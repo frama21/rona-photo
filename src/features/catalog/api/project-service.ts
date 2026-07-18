@@ -1,0 +1,266 @@
+/**
+ * Project lifecycle: create (directory-bound or OPFS), open, recent list,
+ * original-file access, sidecar writing (PRD FR-CAT-001, FR-SYS-002).
+ */
+import { storage, initStorage } from "@shared/api/storage"
+import {
+  pickDirectory,
+  persistDirectoryHandle,
+  loadDirectoryHandle,
+  ensureHandlePermission,
+  getFileFromPath,
+  writeFileInDirectory,
+  readJSONFromDirectory,
+  supportsFileSystemAccess
+} from "@shared/api/filesystem-api"
+import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@shared/config/constants"
+import { uuid } from "@shared/lib/uuid"
+import { hydrateEditSettings } from "@entities/adjustment"
+import { disposeThumbnailRenderer, disposePreviewRenderer } from "@features/image-processing"
+import type { ImageRecord } from "@entities/image"
+import type { ProjectDB, RecentProject } from "@entities/project"
+import { defaultSmartCollections } from "@entities/project"
+import { useAppStore, scheduleProjectSave, registerDirHandleResolver } from "@app/store"
+
+const RECENTS_KEY = "recent-projects"
+
+/** Directory handles for open directory-mode projects (module state, not serializable). */
+const dirHandles = new Map<string, FileSystemDirectoryHandle>()
+
+export function getProjectDirHandle(projectId: string): FileSystemDirectoryHandle | null {
+  return dirHandles.get(projectId) ?? null
+}
+
+// Let db-sync write `.lumen-db.json` into the folder for directory-mode saves.
+registerDirHandleResolver(getProjectDirHandle)
+
+async function updateRecents(entry: RecentProject): Promise<void> {
+  const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
+  const next = [entry, ...recents.filter(r => r.id !== entry.id)].slice(0, 10)
+  await storage.kv.set(RECENTS_KEY, next)
+}
+
+export async function getRecentProjects(): Promise<RecentProject[]> {
+  await initStorage()
+  return (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
+}
+
+function emptyDB(id: string, name: string, mode: "directory" | "opfs"): ProjectDB {
+  const now = new Date().toISOString()
+  return {
+    version: DB_VERSION,
+    id,
+    name,
+    createdAt: now,
+    updatedAt: now,
+    settings: { mode, previewResolution: 1920, writeSidecars: mode === "directory" },
+    images: [],
+    collections: [],
+    smartCollections: defaultSmartCollections(uuid),
+    presets: [],
+    exportPresets: []
+  }
+}
+
+function loadIntoStore(db: ProjectDB): void {
+  // Opening a project (possibly switching from another) must not leak the
+  // previous one's object URLs or reuse its offscreen thumbnail renderer.
+  storage.releaseUrls()
+  disposeThumbnailRenderer()
+  disposePreviewRenderer()
+  useAppStore.getState().catalog.setProject({
+    id: db.id,
+    name: db.name,
+    mode: db.settings.mode,
+    settings: db.settings,
+    createdAt: db.createdAt,
+    // Settings written by an older build can lack fields this build renders
+    // with; hydrating on load keeps the engine from ever seeing `undefined`.
+    images: db.images.map(img => ({
+      ...img,
+      editSettings: hydrateEditSettings(img.editSettings)
+    })),
+    collections: db.collections,
+    smartCollections: db.smartCollections,
+    presets: db.presets,
+    exportPresets: db.exportPresets,
+    thumbSigs: db.thumbSigs ?? {}
+  })
+  useAppStore.getState().ui.setView("library")
+}
+
+/**
+ * Creates a project bound to a user-picked folder (Chromium).
+ * Returns the picked directory handle so the caller can start a scan.
+ */
+export async function createProjectFromDirectory(): Promise<{
+  projectId: string
+  handle: FileSystemDirectoryHandle
+} | null> {
+  const handle = await pickDirectory("readwrite")
+  if (!handle) return null
+
+  const projectId = uuid()
+  const db = emptyDB(projectId, handle.name, "directory")
+  // Register the handle first so the DB is created as `.lumen-db.json` in the
+  // picked folder (FR-CAT-001), not in OPFS.
+  dirHandles.set(projectId, handle)
+  await persistDirectoryHandle(projectId, handle)
+  await storage.writeProjectDB(projectId, db, handle)
+  loadIntoStore(db)
+  await updateRecents({
+    id: projectId,
+    name: db.name,
+    mode: "directory",
+    imageCount: 0,
+    lastOpenedAt: new Date().toISOString()
+  })
+  return { projectId, handle }
+}
+
+/** Creates an OPFS-backed project (fallback path, all browsers). */
+export async function createOpfsProject(name: string): Promise<string> {
+  const projectId = uuid()
+  const db = emptyDB(projectId, name, "opfs")
+  await storage.writeProjectDB(projectId, db)
+  loadIntoStore(db)
+  await updateRecents({
+    id: projectId,
+    name,
+    mode: "opfs",
+    imageCount: 0,
+    lastOpenedAt: new Date().toISOString()
+  })
+  return projectId
+}
+
+export async function openProject(projectId: string): Promise<boolean> {
+  // Reconnect the folder handle first (directory-mode; null for OPFS or when
+  // permission is denied), so the DB is read from the folder when present.
+  let handle = await loadDirectoryHandle(projectId)
+  if (handle && !(await ensureHandlePermission(handle, "readwrite"))) {
+    handle = null // folder unreachable → read-only
+  }
+
+  const db = await storage.readProjectDB<ProjectDB>(projectId, handle)
+  if (!db) return false
+
+  if (db.settings.mode === "directory") {
+    if (handle) {
+      dirHandles.set(projectId, handle)
+      // Migrate-on-open: a legacy directory project's DB lived only in OPFS.
+      // If the folder has no `.lumen-db.json` yet, seed it (keeping the OPFS
+      // copy as a safety net until the next save overwrites it in-folder).
+      const inFolder = await readJSONFromDirectory(handle, PROJECT_DB_FOLDER_FILENAME)
+      if (!inFolder) {
+        await storage.writeProjectDB(projectId, db, handle).catch(() => undefined)
+      }
+      // Mark files missing if they disappeared externally (FR-SYS-002).
+      // Enhanced .DNGs are synthesised into OPFS, not the picked folder, so a
+      // folder-absence check would wrongly flag every one of them missing.
+      await Promise.all(
+        db.images.map(async img => {
+          if (img.enhanced) return
+          const file = await getFileFromPath(handle!, img.relativePath)
+          img.missing = file === null
+        })
+      )
+    } else {
+      // Folder unreachable — open read-only from previews
+      for (const img of db.images) img.missing = true
+    }
+  }
+
+  loadIntoStore(db)
+  await updateRecents({
+    id: db.id,
+    name: db.name,
+    mode: db.settings.mode,
+    imageCount: db.images.length,
+    lastOpenedAt: new Date().toISOString()
+  })
+  return true
+}
+
+export async function deleteProjectById(projectId: string): Promise<void> {
+  await storage.deleteProject(projectId)
+  const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
+  await storage.kv.set(
+    RECENTS_KEY,
+    recents.filter(r => r.id !== projectId)
+  )
+  dirHandles.delete(projectId)
+}
+
+/** Fetches the original file for an image from its source (folder or OPFS copy). */
+export async function getOriginalBlob(image: ImageRecord): Promise<Blob | null> {
+  const state = useAppStore.getState().catalog
+  if (!state.projectId) return null
+
+  // Enhanced .DNGs are synthesised into the OPFS `originals` bucket (never the
+  // picked folder), so read them from OPFS regardless of project mode —
+  // otherwise directory mode would hand back the untouched pre-enhancement RAW.
+  if (image.enhanced) return storage.readAsset(state.projectId, "originals", image.relativePath)
+
+  if (state.projectMode === "directory") {
+    const handle = dirHandles.get(state.projectId)
+    if (!handle) return null
+    return getFileFromPath(handle, image.relativePath)
+  }
+  return storage.readAsset(state.projectId, "originals", image.relativePath)
+}
+
+/** Writes a .lumen.json sidecar next to the original (directory mode only). */
+export async function writeSidecar(image: ImageRecord): Promise<boolean> {
+  const state = useAppStore.getState().catalog
+  if (!state.projectId || state.projectMode !== "directory" || !state.projectSettings.writeSidecars) {
+    return false
+  }
+  const handle = dirHandles.get(state.projectId)
+  if (!handle) return false
+
+  const sidecar = {
+    app: "LUMEN",
+    version: DB_VERSION,
+    fileName: image.fileName,
+    updatedAt: new Date().toISOString(),
+    rating: image.rating,
+    colorLabel: image.colorLabel,
+    flag: image.flag,
+    keywords: image.keywords,
+    metadata: image.metadata,
+    editSettings: image.editSettings,
+    masks: image.masks
+  }
+  const sidecarPath = image.relativePath.replace(/\.[^.]+$/, "") + SIDECAR_EXTENSION
+  const written = await writeFileInDirectory(handle, sidecarPath, JSON.stringify(sidecar, null, 2))
+
+  if (written) {
+    // Also write a Lightroom-compatible .xmp sidecar; its failure never
+    // affects the .lumen.json result. Lazy import keeps the XMP serializer
+    // out of the catalog chunk.
+    try {
+      const { editSettingsToXmpString } = await import("@features/presets/api/xmp")
+      const xmpPath = image.relativePath.replace(/\.[^.]+$/, "") + ".xmp"
+      await writeFileInDirectory(handle, xmpPath, editSettingsToXmpString(image))
+    } catch {
+      // ignore — XMP sidecar is best-effort
+    }
+  }
+  return written
+}
+
+/** Keeps recent-project image counts fresh after imports. */
+export async function refreshRecentCount(): Promise<void> {
+  const c = useAppStore.getState().catalog
+  if (!c.projectId) return
+  await updateRecents({
+    id: c.projectId,
+    name: c.projectName,
+    mode: c.projectMode,
+    imageCount: c.images.length,
+    lastOpenedAt: new Date().toISOString()
+  })
+}
+
+export { supportsFileSystemAccess, scheduleProjectSave }

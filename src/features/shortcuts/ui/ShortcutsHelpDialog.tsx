@@ -1,0 +1,198 @@
+/** Keyboard shortcut reference + rebinding dialog (UID §11.1, FR-SYS-003). */
+import { useEffect, useState } from "react"
+import { RotateCcw } from "lucide-react"
+import { useAppStore } from "@app/store"
+import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Kbd, ScrollArea } from "@shared/ui"
+import { SHORTCUTS, effectiveShortcut, type ShortcutAction, type ShortcutDef } from "@shared/config/shortcuts"
+import { cn } from "@shared/lib/cn"
+
+const IS_MAC = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform)
+
+const GROUPS: Array<{ title: string; actions: ShortcutAction[] }> = [
+  {
+    title: "Views",
+    actions: [
+      "gridView",
+      "developView",
+      "loupeView",
+      "fullscreen",
+      "lightsOut",
+      "beforeAfter",
+      "prevImage",
+      "nextImage",
+      "zoomIn",
+      "zoomOut",
+      "zoomFit"
+    ]
+  },
+  {
+    title: "Rating",
+    actions: [
+      "rate1",
+      "rate2",
+      "rate3",
+      "rate4",
+      "rate5",
+      "labelRed",
+      "labelYellow",
+      "labelGreen",
+      "labelBlue",
+      "labelPurple"
+    ]
+  },
+  {
+    title: "Flags",
+    actions: ["flagPick", "flagReject", "flagUnflag"]
+  },
+  {
+    title: "Editing",
+    actions: ["undo", "redo", "selectAll", "deselect", "quickExport"]
+  },
+  {
+    title: "Tools",
+    actions: ["cropTool", "spotTool", "redEyeTool", "brushTool", "linearTool", "radialTool"]
+  }
+]
+
+function keyLabel(key: string): string {
+  switch (key) {
+    case "ArrowLeft":
+      return "←"
+    case "ArrowRight":
+      return "→"
+    case "ArrowUp":
+      return "↑"
+    case "ArrowDown":
+      return "↓"
+    case " ":
+      return "Space"
+    default:
+      return key.length === 1 ? key.toUpperCase() : key
+  }
+}
+
+function ShortcutKeys({ def }: { def: ShortcutDef }) {
+  return (
+    <span className="flex items-center gap-1">
+      {def.ctrlOrCmd && <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>}
+      {def.shift && <Kbd>⇧</Kbd>}
+      {def.alt && <Kbd>{IS_MAC ? "⌥" : "Alt"}</Kbd>}
+      <Kbd>{keyLabel(def.key)}</Kbd>
+      {def.altKeys?.map(k => (
+        <span key={k} className="flex items-center gap-1">
+          <span className="text-xs text-muted-foreground">or</span>
+          <Kbd>{keyLabel(k)}</Kbd>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+export function ShortcutsHelpDialog() {
+  const open = useAppStore(s => s.ui.shortcutsHelpOpen)
+  const setOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
+  const overrides = useAppStore(s => s.ui.shortcutOverrides)
+  const setShortcutOverride = useAppStore(s => s.ui.setShortcutOverride)
+  const resetShortcutOverrides = useAppStore(s => s.ui.resetShortcutOverrides)
+
+  const [capturing, setCapturing] = useState<ShortcutAction | null>(null)
+  const hasOverrides = Object.keys(overrides).length > 0
+
+  // While rebinding, capture the next key combo. Capture phase + stopPropagation
+  // so the global dispatcher never fires the key we're binding.
+  useEffect(() => {
+    if (!capturing) return
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.key === "Escape") {
+        setCapturing(null)
+        return
+      }
+      if (["Shift", "Control", "Meta", "Alt"].includes(e.key)) return // wait for a real key
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
+      setShortcutOverride(capturing, {
+        key,
+        ctrlOrCmd: e.metaKey || e.ctrlKey || undefined,
+        shift: e.shiftKey || undefined,
+        alt: e.altKey || undefined
+      })
+      setCapturing(null)
+    }
+    window.addEventListener("keydown", onKey, true)
+    return () => window.removeEventListener("keydown", onKey, true)
+  }, [capturing, setShortcutOverride])
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={o => {
+        if (!o) setCapturing(null)
+        setOpen(o)
+      }}
+    >
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Keyboard Shortcuts</DialogTitle>
+          <DialogDescription>
+            Click a shortcut to rebind it, then press the new keys. Develop-only shortcuts apply in the Develop view.
+          </DialogDescription>
+        </DialogHeader>
+        <ScrollArea className="max-h-[60vh] pr-3">
+          <div className="space-y-5">
+            {GROUPS.map(group => (
+              <section key={group.title} aria-label={group.title}>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {group.title}
+                </h3>
+                <ul className="space-y-1">
+                  {group.actions.map(action => {
+                    const def: ShortcutDef = effectiveShortcut(SHORTCUTS[action], overrides[action])
+                    const custom = !!overrides[action]
+                    const isCapturing = capturing === action
+                    return (
+                      <li key={action} className="flex items-center justify-between gap-4 text-sm">
+                        <span className="text-foreground">
+                          {def.description}
+                          {def.context && (
+                            <span className="ml-1.5 text-xs text-muted-foreground">
+                              ({def.context === "develop" ? "Develop" : "Library"})
+                            </span>
+                          )}
+                          {custom && <span className="ml-1.5 text-[10px] text-primary">· custom</span>}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setCapturing(isCapturing ? null : action)}
+                          className={cn(
+                            "rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            isCapturing ? "ring-2 ring-selection" : "hover:bg-muted"
+                          )}
+                          aria-label={`Rebind ${def.description}`}
+                        >
+                          {isCapturing ? (
+                            <span className="text-xs italic text-muted-foreground">Press keys… (Esc)</span>
+                          ) : (
+                            <ShortcutKeys def={def} />
+                          )}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </ScrollArea>
+        {hasOverrides && (
+          <div className="flex justify-end border-t border-panel-border pt-3">
+            <Button variant="outline" size="sm" onClick={() => resetShortcutOverrides()}>
+              <RotateCcw aria-hidden className="mr-1.5 size-3.5" />
+              Reset shortcuts to defaults
+            </Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      The Content-Security-Policy (TDD §13.2) is injected here at build time by
+      `cspMetaPlugin` in vite.config.ts — it is deliberately absent in dev,
+      where React Refresh's inline preamble would be blocked by it. See the
+      plugin's comment, and README ▸ Deployment before adding a CSP header.
+    -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Keep this private tool out of search engines (robots.txt blocks crawling; this blocks indexing of any linked URL). -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta
+      name="description"
+      content="LUMEN — professional client-side photo editor. Your photos never leave your device."
+    />
+    <meta name="theme-color" content="#0a0a0d" />
+    <title>LUMEN — Photo Editor</title>
+    <script src="/theme-init.js"></script>
+    <!--
+      Boot preloader (Design.md §5). No inline <script> — the shipped CSP has no
+      'unsafe-inline' for script-src — but style-src allows 'unsafe-inline', so a
+      pure-CSS splash paints instantly, before the JS bundle downloads and React
+      mounts. React's createRoot replaces #root's children, so it removes itself.
+      Keyframes are defined here (globals.css hasn't loaded yet at first paint).
+    -->
+    <style>
+      html {
+        background: #fafafb;
+      }
+      html.dark {
+        background: #0a0a0d;
+      }
+      body {
+        margin: 0;
+      }
+      .lumen-boot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        color: #16161a;
+        font-family: "Space Grotesk", system-ui, sans-serif;
+      }
+      html.dark .lumen-boot {
+        color: #eaeaee;
+      }
+      .lumen-boot__mark {
+        color: inherit;
+        animation: lumenIris 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .lumen-boot__mark svg {
+        display: block;
+      }
+      .lumen-boot__word {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+        padding-left: 2px;
+      }
+      .lumen-boot__meter {
+        position: relative;
+        width: 132px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: rgba(128, 128, 140, 0.22);
+      }
+      .lumen-boot__seg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 40%;
+        border-radius: 2px;
+        background: #ff9e4d;
+        box-shadow: 0 0 12px -1px rgba(255, 158, 77, 0.7);
+        animation: lumenSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes lumenIris {
+        from {
+          opacity: 0;
+          transform: rotate(-32deg) scale(0.7);
+        }
+        to {
+          opacity: 1;
+          transform: rotate(0) scale(1);
+        }
+      }
+      @keyframes lumenSweep {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(320%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lumen-boot__mark {
+          animation: none;
+        }
+        .lumen-boot__seg {
+          animation: none;
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="lumen-boot" role="status" aria-label="Loading LUMEN">
+        <span class="lumen-boot__mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+            <circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="3" />
+            <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.82">
+              <line x1="32" y1="14" x2="41" y2="29" />
+              <line x1="47.6" y1="23" x2="35" y2="34.5" />
+              <line x1="47.6" y1="41" x2="30.5" y2="37.5" />
+              <line x1="32" y1="50" x2="26.5" y2="33.5" />
+              <line x1="16.4" y1="41" x2="29" y2="29.5" />
+              <line x1="16.4" y1="23" x2="33.5" y2="26.5" />
+            </g>
+            <circle cx="32" cy="32" r="4.5" fill="#ff9e4d" />
+          </svg>
+        </span>
+        <span class="lumen-boot__word">LUMEN</span>
+        <span class="lumen-boot__meter"><span class="lumen-boot__seg"></span></span>
+      </div>
+    </div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

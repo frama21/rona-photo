@@ -1,0 +1,178 @@
+import { memo, useState } from "react"
+import { Check, ImageOff } from "lucide-react"
+import { useAppStore, type ThumbSizeSetting } from "@app/store"
+import type { ImageRecord } from "@entities/image"
+import { useThumbnail } from "@features/catalog"
+import { ColorLabelDot, EnhancedBadge, FlagIcon, RatingStars } from "@features/rating-labeling"
+import { PhotoMenuItems } from "@features/photo-actions"
+import { ContextMenu, ContextMenuTrigger, Skeleton } from "@shared/ui"
+import { cn } from "@shared/lib/cn"
+
+export interface GridItemProps {
+  image: ImageRecord
+  /** Ids of all images currently visible in the grid, for shift-range select. */
+  visibleIds: string[]
+  thumbSize: ThumbSizeSetting
+  /** When set, cells are draggable to reorder photos within this collection. */
+  reorderCollectionId?: string | null
+}
+
+/** Photo being dragged for in-collection reorder — module-scoped so a target cell reads it without prop threading. */
+let draggedPhotoId: string | null = null
+
+function fileExtension(fileName: string): string {
+  const dot = fileName.lastIndexOf(".")
+  return dot >= 0 ? fileName.slice(dot + 1).toUpperCase() : "?"
+}
+
+/** One grid cell: square thumbnail + 28px meta strip (UID §6.2). */
+export const GridItem = memo(function GridItem({
+  image,
+  visibleIds,
+  thumbSize,
+  reorderCollectionId
+}: GridItemProps) {
+  const selected = useAppStore(s => s.catalog.selectedImageIds.includes(image.id))
+  const isActive = useAppStore(s => s.catalog.activeImageId === image.id)
+  const thumbUrl = useThumbnail(image, thumbSize === "small" ? "sm" : thumbSize === "large" ? "lg" : "md")
+  const [isDragging, setIsDragging] = useState(false)
+
+  // RAW files decode through libraw-wasm (Phase 3) — placeholder only when truly undecodable
+  const noPreview = image.unsupported
+
+  /** Ids the context-menu actions apply to: selection when this image is part of it. */
+  const targetIds = (): string[] => {
+    const { selectedImageIds } = useAppStore.getState().catalog
+    return selected && selectedImageIds.length > 1 ? selectedImageIds : [image.id]
+  }
+
+  const openInDevelop = () => {
+    const state = useAppStore.getState()
+    state.editor.openInEditor(image.id)
+    state.ui.setView("develop")
+  }
+
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div
+          role="option"
+          aria-selected={selected}
+          aria-label={image.fileName}
+          tabIndex={0}
+          draggable={!!reorderCollectionId}
+          onDragStart={
+            reorderCollectionId
+              ? () => {
+                  draggedPhotoId = image.id
+                  setIsDragging(true)
+                }
+              : undefined
+          }
+          onDragEnd={
+            reorderCollectionId
+              ? () => {
+                  draggedPhotoId = null
+                  setIsDragging(false)
+                }
+              : undefined
+          }
+          onDragOver={
+            reorderCollectionId
+              ? e => {
+                  if (draggedPhotoId && draggedPhotoId !== image.id) e.preventDefault()
+                }
+              : undefined
+          }
+          onDrop={
+            reorderCollectionId
+              ? e => {
+                  e.preventDefault()
+                  if (draggedPhotoId && draggedPhotoId !== image.id) {
+                    useAppStore
+                      .getState()
+                      .catalog.reorderInCollection(reorderCollectionId, draggedPhotoId, image.id)
+                  }
+                  draggedPhotoId = null
+                }
+              : undefined
+          }
+          className={cn(
+            "group flex h-full w-full flex-col overflow-hidden rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            reorderCollectionId ? "cursor-grab" : "cursor-pointer",
+            isDragging && "opacity-40",
+            (selected || isActive) && "ring-2 ring-selection"
+          )}
+          onClick={e => {
+            const catalog = useAppStore.getState().catalog
+            if (e.shiftKey) catalog.rangeSelectTo(image.id, visibleIds)
+            else if (e.metaKey || e.ctrlKey) catalog.toggleSelection(image.id)
+            else catalog.selectImage(image.id)
+          }}
+          onDoubleClick={openInDevelop}
+          onKeyDown={e => {
+            if (e.key === "Enter") {
+              useAppStore.getState().catalog.selectImage(image.id)
+            }
+          }}
+        >
+          <div
+            className={cn(
+              "relative min-h-0 flex-1 overflow-hidden bg-image-bg transition-[filter]",
+              "group-hover:brightness-110",
+              isActive && "brightness-105"
+            )}
+          >
+            {noPreview ? (
+              <div
+                className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground"
+                title={image.decodeError}
+              >
+                <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide">
+                  {fileExtension(image.fileName)}
+                </span>
+                <ImageOff aria-hidden className="h-5 w-5" />
+                <span className="text-[10px]">Preview unavailable</span>
+              </div>
+            ) : thumbUrl ? (
+              <img
+                src={thumbUrl}
+                alt={image.fileName}
+                loading="lazy"
+                draggable={false}
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <Skeleton className="h-full w-full rounded-none" />
+            )}
+            {selected && (
+              <span
+                aria-hidden
+                className="absolute left-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-selection text-primary-foreground"
+              >
+                <Check className="h-3 w-3" />
+              </span>
+            )}
+          </div>
+          {/* 28px meta strip */}
+          <div className="flex h-7 shrink-0 items-center gap-1 bg-panel px-1.5">
+            <RatingStars rating={image.rating} size="sm" readOnly />
+            <ColorLabelDot label={image.colorLabel} size={7} />
+            <FlagIcon flag={image.flag} />
+            <EnhancedBadge enhanced={image.enhanced} />
+            <span className="min-w-0 flex-1 truncate text-right text-[10px] text-muted-foreground">
+              {image.fileName}
+            </span>
+          </div>
+        </div>
+      </ContextMenuTrigger>
+
+      <PhotoMenuItems
+        image={image}
+        targetIds={targetIds}
+        onEditInDevelop={openInDevelop}
+        onEnhance={() => useAppStore.getState().ui.openEnhanceDialog(targetIds())}
+      />
+    </ContextMenu>
+  )
+})

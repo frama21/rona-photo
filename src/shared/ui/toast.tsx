@@ -1,0 +1,132 @@
+import * as React from "react"
+import { AnimatePresence, motion } from "framer-motion"
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
+
+import { cn } from "../lib/cn"
+
+export type ToastType = "success" | "error" | "info" | "warning"
+
+export interface ToastOptions {
+  type?: ToastType
+  title: string
+  description?: string
+  /** Auto-dismiss delay in ms. Defaults to 4000 (UID §10.2). */
+  duration?: number
+}
+
+interface ToastItem {
+  id: number
+  type: ToastType
+  title: string
+  description?: string
+  duration: number
+}
+
+/* Module-level store (standalone, not coupled to any app store). */
+let toastItems: ToastItem[] = []
+let nextToastId = 0
+const listeners = new Set<() => void>()
+
+function emitChange(): void {
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function getSnapshot(): ToastItem[] {
+  return toastItems
+}
+
+/** Show a toast. Returns its id for programmatic dismissal via dismissToast. */
+export function toast(opts: ToastOptions): number {
+  const id = ++nextToastId
+  toastItems = [
+    ...toastItems,
+    {
+      id,
+      type: opts.type ?? "info",
+      title: opts.title,
+      description: opts.description,
+      duration: opts.duration ?? 4000
+    }
+  ]
+  emitChange()
+  return id
+}
+
+/** Dismiss a toast by the id returned from toast(). */
+export function dismissToast(id: number): void {
+  if (!toastItems.some(item => item.id === id)) return
+  toastItems = toastItems.filter(item => item.id !== id)
+  emitChange()
+}
+
+const toastIcons: Record<ToastType, React.ReactNode> = {
+  success: <CheckCircle2 className="h-4 w-4 shrink-0 text-status-success" aria-hidden="true" />,
+  error: <XCircle className="h-4 w-4 shrink-0 text-status-error" aria-hidden="true" />,
+  info: <Info className="h-4 w-4 shrink-0 text-status-info" aria-hidden="true" />,
+  warning: <AlertTriangle className="h-4 w-4 shrink-0 text-status-warning" aria-hidden="true" />
+}
+
+function ToastCard({ item }: { item: ToastItem }) {
+  React.useEffect(() => {
+    if (item.duration <= 0) return
+    const timer = window.setTimeout(() => dismissToast(item.id), item.duration)
+    return () => window.clearTimeout(timer)
+  }, [item.id, item.duration])
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: 64 }}
+      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+      role="status"
+      aria-live={item.type === "error" ? "assertive" : "polite"}
+      className={cn(
+        "pointer-events-auto flex w-80 items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg"
+      )}
+    >
+      {toastIcons[item.type]}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium leading-tight">{item.title}</p>
+        {item.description ? <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p> : null}
+      </div>
+      <button
+        type="button"
+        aria-label="Dismiss notification"
+        onClick={() => dismissToast(item.id)}
+        className="shrink-0 rounded-sm text-muted-foreground opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </motion.div>
+  )
+}
+
+/** Fixed bottom-right toast stack. Mount once at the app root. */
+export function Toaster() {
+  const items = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+
+  return (
+    <div
+      role="region"
+      aria-label="Notifications"
+      className="pointer-events-none fixed bottom-4 right-4 z-800 flex flex-col items-end gap-2"
+    >
+      <AnimatePresence initial={false}>
+        {items.map(item => (
+          <ToastCard key={item.id} item={item} />
+        ))}
+      </AnimatePresence>
+    </div>
+  )
+}

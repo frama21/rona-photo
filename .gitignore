@@ -1,0 +1,51 @@
+# --- Claude ---
+.claude
+
+# --- Dependencies ---
+node_modules/
+.pnpm-store/
+
+# --- Build output ---
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# --- Environment ---
+.env
+.env.local
+.env.*.local
+
+# --- Test artifacts ---
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# --- Editor / OS ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# --- PWA / misc ---
+.wrangler/
+.vercel/
+.netlify/
+
+# --- LUMEN sidecars in sample folders (never commit user photos) ---
+*.lumen.json
+
+# Firebase Hosting config (firebase.json + .firebaserc) is version-controlled
+# like the Dockerfile — it carries the production security headers. Only the
+# local build cache and debug logs are ignored.
+.firebase
+firebase-debug.log

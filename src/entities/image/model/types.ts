@@ -1,0 +1,114 @@
+import type { EditSettings } from "@entities/adjustment"
+import type { Mask } from "@entities/mask"
+
+export interface ExifData {
+  camera?: string
+  lens?: string
+  iso?: number
+  aperture?: number
+  /** Shutter speed in seconds. */
+  shutter?: number
+  focalLength?: number
+  dateTime?: string
+  colorSpace?: string
+  orientation?: number
+  gps?: { lat: number; lng: number }
+}
+
+export type ColorLabel = "none" | "red" | "yellow" | "green" | "blue" | "purple"
+export type Flag = "none" | "pick" | "reject"
+export type Rating = 0 | 1 | 2 | 3 | 4 | 5
+
+/** Which AI enhancement was baked into an image (see FR-AI-004/005). */
+export type EnhancementType = "denoise" | "superres"
+
+/**
+ * Records that an image is the .DNG output of an AI enhancement — the source
+ * pixels plus one AI op (denoise OR super-resolution) baked in. Drives the
+ * "Enhanced" badge and keeps a trail back to the original.
+ */
+export interface EnhancementInfo {
+  type: EnhancementType
+  /** Denoise strength 0–100 (type === "denoise"). */
+  strength?: number
+  /** Super-resolution factor (type === "superres"). */
+  scale?: 2 | 4
+  /** Id of the image this was enhanced from. */
+  sourceId: string
+  /** ISO timestamp of the enhancement. */
+  at: string
+}
+
+export interface HistoryState {
+  id: string
+  label: string
+  at: string // ISO timestamp
+  settings: EditSettings
+  masks: Mask[]
+}
+
+export interface Snapshot {
+  id: string
+  name: string
+  createdAt: string
+  settings: EditSettings
+  masks: Mask[]
+}
+
+export interface EditableMetadata {
+  title?: string
+  caption?: string
+  copyright?: string
+  /**
+   * Overrides `exif.gps` (PRD FR-META-004 "Location (GPS)"). Kept separate so
+   * the camera's own reading is never destroyed — clearing the override brings
+   * it straight back.
+   */
+  location?: { lat: number; lng: number }
+}
+
+export interface ImageRecord {
+  id: string // UUID v4
+  fileName: string
+  relativePath: string
+  fileSize: number
+  mimeType: string
+  dimensions: { width: number; height: number }
+  captureDate: string
+  importDate: string
+  exif: ExifData
+  rating: Rating
+  colorLabel: ColorLabel
+  flag: Flag
+  keywords: string[]
+  metadata: EditableMetadata
+  editSettings: EditSettings
+  masks: Mask[]
+  snapshots: Snapshot[]
+  history: HistoryState[]
+  /** Index into history representing the current state (-1 = at initial import state). */
+  historyIndex: number
+  /** Perceptual hash (aHash, 16 hex chars) for duplicate detection. */
+  phash: string
+  /** RAW files are cataloged but not decodable until the WASM decoder ships (Phase 3). */
+  isRaw: boolean
+  /** Decoding failed or format unsupported by this browser. */
+  unsupported: boolean
+  /** Human-readable reason the decode failed (set with `unsupported`). */
+  decodeError?: string
+  /** Why the decode failed — drives the wording/icon shown to the user. */
+  decodeErrorKind?: "raw" | "undecodable"
+  /** Source file no longer found (external deletion). */
+  missing: boolean
+  /** Has been edited at least once. */
+  processed: boolean
+  /** ISO timestamp of the last edit; absent until the photo is first edited. */
+  editedAt?: string
+  /** Present when this image is an AI-enhanced .DNG (denoise / super-resolution). */
+  enhanced?: EnhancementInfo
+  /**
+   * Verbatim Lightroom crs:* keys LUMEN doesn't model, captured from a `.xmp`
+   * sidecar at import, re-emitted on write so a round-trip stays non-lossy.
+   */
+  xmpExtra?: Record<string, string>
+}

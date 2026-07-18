@@ -1,0 +1,108 @@
+/** Central configuration constants (PRD §4/§5, TDD Appendix A). */
+
+export const APP_NAME = import.meta.env.VITE_APP_NAME ?? "LUMEN"
+export const APP_VERSION = "1.0.0"
+export const MAX_CATALOG_SIZE = Number(import.meta.env.VITE_MAX_CATALOG_SIZE ?? 10000)
+
+/** Thumbnail variants generated at import (PRD FR-CAT-002). */
+export const THUMBNAIL_SIZES = [
+  { name: "sm", maxDimension: 320 },
+  { name: "md", maxDimension: 640 },
+  { name: "lg", maxDimension: 1280 }
+] as const
+
+/** Preview variants for fast viewport rendering. */
+export const PREVIEW_SIZES = [{ name: "preview", maxDimension: 1920 }] as const
+
+export const DEFAULT_PREVIEW_RESOLUTION = 1920
+
+/**
+ * Long edges offered by Settings ▸ Preview resolution.
+ *
+ * PRD FR-CAT-002 names a fixed 1920/3840 pair. LUMEN writes one preview per
+ * photo at the project's chosen long edge instead of both: the second variant
+ * would double import time and preview storage for every catalog, and only a
+ * 4K display can tell them apart. 3840 is offered here so that display gets it.
+ */
+export const PREVIEW_RESOLUTION_CHOICES = [
+  { value: 1280, label: "1280 px — fastest" },
+  { value: 1920, label: "1920 px — balanced" },
+  { value: 2560, label: "2560 px — sharper" },
+  { value: 3840, label: "3840 px — 4K displays" }
+] as const
+
+export const HISTORY_LIMIT = 200 // PRD FR-HIS-001
+export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3
+export const UI_PERSIST_DEBOUNCE_MS = 500
+
+/** Formats the browser can typically decode natively or with bundled decoders. */
+export const EDITABLE_EXTENSIONS = new Set([
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "gif",
+  "bmp",
+  "avif",
+  "tif",
+  "tiff",
+  "heic",
+  "heif"
+])
+
+/** RAW formats — detected & cataloged; decoding requires the WASM decoder (Phase 3). */
+export const RAW_EXTENSIONS = new Set([
+  "cr2",
+  "cr3",
+  "nef",
+  "nrw",
+  "arw",
+  "raf",
+  "orf",
+  "rw2",
+  "dng",
+  "pef",
+  "rwl",
+  "3fr",
+  "fff",
+  "iiq"
+])
+
+export const IMPORTABLE_EXTENSIONS = new Set([...EDITABLE_EXTENSIONS, ...RAW_EXTENSIONS])
+
+export const PROJECT_DB_FILENAME = "project-db.json"
+/**
+ * The in-folder database for directory-mode projects (FR-CAT-001). The leading
+ * dot is load-bearing: `scanDirectory` skips names starting with '.', so the DB
+ * and its `.bak` sibling are never re-imported as photos.
+ */
+export const PROJECT_DB_FOLDER_FILENAME = ".lumen-db.json"
+export const SIDECAR_EXTENSION = ".lumen.json"
+export const DB_VERSION = "1.0.0"
+
+export const MAX_MASKS_PER_IMAGE = 8
+export const MAX_ZOOM = 16
+export const MIN_ZOOM = 0.05
+
+export const EXPORT_DEFAULTS = {
+  format: "jpeg" as const,
+  bitDepth: 8 as const,
+  quality: 85,
+  colorSpace: "srgb" as const,
+  resizeMode: "original" as const,
+  resizeValue: 2048,
+  ppi: 240,
+  sharpenFor: "screen" as const,
+  metadata: "all" as const,
+  namingTemplate: "{OriginalName}"
+}
+
+export const GESTURE_CONFIG = {
+  minSwipeDistance: 50,
+  maxTapDuration: 300,
+  maxTapMovement: 10,
+  doubleTapDelay: 300,
+  longPressDelay: 500,
+  pinchThreshold: 0.1,
+  rotationThreshold: 15
+} as const

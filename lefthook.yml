@@ -1,0 +1,13 @@
+# Git hooks (DEVELOPMENT_GUIDE §1 / TDD §2.7)
+# Activate with: pnpm lefthook install
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.{ts,tsx,js,jsx}"
+      run: pnpm eslint {staged_files}
+    format-check:
+      glob: "*.{ts,tsx,js,jsx,css,md,json}"
+      run: pnpm prettier --check {staged_files}
+    typecheck:
+      run: pnpm typecheck

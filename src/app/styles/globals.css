@@ -1,0 +1,362 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Tailwind v4 dark variant driven by the .dark class (UID: light/dark/system theme) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Map LUMEN tokens into the Tailwind v4 theme */
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-canvas: hsl(var(--canvas-bg));
+  --color-panel: hsl(var(--panel-bg));
+  --color-panel-border: hsl(var(--panel-border));
+  --color-toolbar: hsl(var(--toolbar-bg));
+  --color-image-bg: hsl(var(--image-bg));
+  --color-selection: hsl(var(--selection));
+  --color-rating-star: hsl(var(--rating-star));
+  --color-label-red: hsl(var(--label-red));
+  --color-label-yellow: hsl(var(--label-yellow));
+  --color-label-green: hsl(var(--label-green));
+  --color-label-blue: hsl(var(--label-blue));
+  --color-label-purple: hsl(var(--label-purple));
+  --color-status-success: hsl(var(--status-success));
+  --color-status-warning: hsl(var(--status-warning));
+  --color-status-error: hsl(var(--status-error));
+  --color-status-info: hsl(var(--status-info));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  /* Smooth theme transition (UID FR-SYS-005) */
+  body,
+  .theme-transition * {
+    transition:
+      background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      border-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  ::selection {
+    background: hsl(var(--selection) / 0.35);
+  }
+
+  /* Focus visible only for keyboard navigation (UID §11.3) */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
+  }
+
+  /* Slim scrollbars for panel density */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  /**
+   * Lights out (UID §11.1, key L): dim every chrome surface so only the photo
+   * carries weight. Panels stay interactive and come back on hover — the
+   * canvas/viewer is explicitly excluded so the image never dims.
+   */
+  [data-lights-out="true"]
+    :is(
+      header,
+      aside,
+      [role="toolbar"],
+      [aria-label="Filmstrip"],
+      [aria-label="Status bar"],
+      [aria-label="Catalog sidebar"],
+      [aria-label="Adjustments"],
+      [aria-label="Metadata panel"]
+    ) {
+    opacity: 0.28;
+    transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  [data-lights-out="true"]
+    :is(
+      header,
+      aside,
+      [role="toolbar"],
+      [aria-label="Filmstrip"],
+      [aria-label="Status bar"],
+      [aria-label="Catalog sidebar"],
+      [aria-label="Adjustments"],
+      [aria-label="Metadata panel"]
+    ):hover,
+  [data-lights-out="true"]
+    :is(
+      header,
+      aside,
+      [role="toolbar"],
+      [aria-label="Filmstrip"],
+      [aria-label="Status bar"],
+      [aria-label="Catalog sidebar"],
+      [aria-label="Adjustments"],
+      [aria-label="Metadata panel"]
+    ):focus-within {
+    opacity: 1;
+  }
+
+  /* Checkerboard backdrop for transparency (UID §7.2) */
+  .bg-checkerboard {
+    background-image:
+      linear-gradient(45deg, hsl(var(--image-bg)) 25%, transparent 25%),
+      linear-gradient(-45deg, hsl(var(--image-bg)) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, hsl(var(--image-bg)) 75%),
+      linear-gradient(-45deg, transparent 75%, hsl(var(--image-bg)) 75%);
+    background-size: 16px 16px;
+    background-position:
+      0 0,
+      0 8px,
+      8px -8px,
+      -8px 0;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Skeleton shimmer (UID §10.2) */
+  .animate-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 25%,
+      hsl(var(--muted-foreground) / 0.15) 50%,
+      hsl(var(--muted)) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  /* Radix accordion open/close (uses --radix-accordion-content-height) */
+  .animate-accordion-down {
+    animation: accordion-down 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .animate-accordion-up {
+    animation: accordion-up 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  /* Entrance animations for overlays/popovers (UID §10.1 standard durations) */
+  .animate-fade-in {
+    animation: fade-in 150ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  .animate-dialog-in {
+    animation: dialog-in 200ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  /* Mobile catalog drawer slide-in from the left (UID §8.4). */
+  .animate-drawer-in {
+    animation: drawer-in 220ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  /* Mobile Develop tool panel: grows in place so the viewer/filmstrip get
+     pushed up smoothly rather than jumping (UID §8.3). The `to` height must
+     match the panel's h-[40vh] class in MobileSheet. */
+  .animate-sheet-up {
+    animation: sheet-up 220ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  /**
+   * Signature motion — "develop" (Design.md §4). Content surfaces from black
+   * like a print coming up in the tray: a fast brightness/contrast bloom with a
+   * hair of scale. Applied to each page on view change, so Library↔Develop —
+   * the app's signature move — reads as an exposure rather than a hard cut.
+   * Reduced-motion neutralizes it via the global @media block below.
+   */
+  .animate-develop {
+    animation: develop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  /* Staggered fade-up for hero clusters (Welcome). Pair with inline delays. */
+  .animate-rise {
+    animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  /* Aperture iris — the boot/logo mark opening. */
+  .animate-iris {
+    animation: iris 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  /* Indeterminate light-meter sweep for loaders (a bar of light traversing). */
+  .animate-meter {
+    animation: meter 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  /* Mobile sub-drawer drill-in (Develop tool groups): slides from the right. */
+  .animate-sub-in {
+    animation: sub-in 200ms cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Only `transform: scale` here — centering is done with the `translate` CSS
+   property (Tailwind v4 `-translate-x-1/2`/`-translate-y-1/2`), a separate
+   property. Putting translate() in `transform` too would stack on top of it and
+   the modal would fly in from the corner before snapping to centre. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes sheet-up {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: 40vh;
+    opacity: 1;
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+    filter: brightness(0.35) contrast(1.25) saturate(0.85);
+    transform: scale(0.994);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes iris {
+  from {
+    opacity: 0;
+    transform: rotate(-32deg) scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+@keyframes meter {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+@keyframes sub-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Respect prefers-reduced-motion (UID §11.5) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

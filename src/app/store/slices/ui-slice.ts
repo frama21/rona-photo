@@ -1,0 +1,167 @@
+import type { StateCreator } from "zustand"
+import type { AppStore, Theme, UISlice } from "../types"
+
+type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>
+
+/**
+ * LUMEN offers only light/dark and ships dark-first. Older persisted stores may
+ * still hold the retired 'system' value — resolve anything unexpected to dark,
+ * deterministically, so the pre-paint theme-init.js and this agree in every
+ * case (avoids a light↔dark flash on load).
+ */
+export function normalizeTheme(value: unknown): Theme {
+  return value === "light" ? "light" : "dark"
+}
+
+/**
+ * Shipped defaults for every preference the persist middleware writes.
+ * "Reset to Defaults" (UID §14.4) replays this, so a new persisted preference
+ * belongs here as well as in the initial state below.
+ */
+const DEFAULT_PREFERENCES = {
+  theme: "dark",
+  accentColor: "amber",
+  density: "normal",
+  defaultExportQuality: 85,
+  cropGuide: "thirds",
+  gpuBackend: "auto",
+  notifyOnExport: false,
+  sidebarOpen: true,
+  panelOpen: true,
+  filmstripVisible: true,
+  openPanels: ["light"],
+  shortcutOverrides: {}
+} as const satisfies Partial<UISlice>
+
+export const createUISlice: Creator = set => ({
+  view: "welcome",
+  ...DEFAULT_PREFERENCES,
+  openPanels: [...DEFAULT_PREFERENCES.openPanels],
+  shortcutOverrides: { ...DEFAULT_PREFERENCES.shortcutOverrides },
+  lightsOut: false,
+  autoSync: false,
+  // Transient (never persisted): the mobile catalog drawer always starts closed
+  // so a small screen opens on the photos, not the menu.
+  mobileSidebarOpen: false,
+  mobileBottomSheet: "none",
+  importDialogOpen: false,
+  exportDialogOpen: false,
+  settingsOpen: false,
+  settingsSection: "general",
+  shortcutsHelpOpen: false,
+  enhanceDialogOpen: false,
+  enhanceTargetIds: [],
+
+  setView: view =>
+    set(s => {
+      s.ui.view = view
+    }),
+  setTheme: theme =>
+    set(s => {
+      s.ui.theme = theme
+    }),
+  setAccentColor: color =>
+    set(s => {
+      s.ui.accentColor = color
+    }),
+  setDensity: density =>
+    set(s => {
+      s.ui.density = density
+    }),
+  setDefaultExportQuality: quality =>
+    set(s => {
+      s.ui.defaultExportQuality = Math.min(100, Math.max(1, Math.round(quality)))
+    }),
+  setCropGuide: guide =>
+    set(s => {
+      s.ui.cropGuide = guide
+    }),
+  setGpuBackend: backend =>
+    set(s => {
+      s.ui.gpuBackend = backend
+    }),
+  setNotifyOnExport: on =>
+    set(s => {
+      s.ui.notifyOnExport = on
+    }),
+  setAutoSync: on =>
+    set(s => {
+      s.ui.autoSync = on
+    }),
+  resetPreferences: () =>
+    set(s => {
+      Object.assign(s.ui, DEFAULT_PREFERENCES, {
+        openPanels: [...DEFAULT_PREFERENCES.openPanels],
+        shortcutOverrides: {},
+        lightsOut: false,
+        autoSync: false
+      })
+    }),
+  setShortcutOverride: (action, binding) =>
+    set(s => {
+      if (binding) s.ui.shortcutOverrides[action] = binding
+      else delete s.ui.shortcutOverrides[action]
+    }),
+  resetShortcutOverrides: () =>
+    set(s => {
+      s.ui.shortcutOverrides = {}
+    }),
+  toggleLightsOut: () =>
+    set(s => {
+      s.ui.lightsOut = !s.ui.lightsOut
+    }),
+  toggleSidebar: () =>
+    set(s => {
+      s.ui.sidebarOpen = !s.ui.sidebarOpen
+    }),
+  setMobileSidebarOpen: open =>
+    set(s => {
+      s.ui.mobileSidebarOpen = open
+    }),
+  togglePanel: () =>
+    set(s => {
+      s.ui.panelOpen = !s.ui.panelOpen
+    }),
+  toggleFilmstrip: () =>
+    set(s => {
+      s.ui.filmstripVisible = !s.ui.filmstripVisible
+    }),
+  setMobileBottomSheet: sheet =>
+    set(s => {
+      s.ui.mobileBottomSheet = sheet
+    }),
+  setImportDialogOpen: open =>
+    set(s => {
+      s.ui.importDialogOpen = open
+    }),
+  setExportDialogOpen: open =>
+    set(s => {
+      s.ui.exportDialogOpen = open
+    }),
+  openEnhanceDialog: ids =>
+    set(s => {
+      s.ui.enhanceTargetIds = ids
+      s.ui.enhanceDialogOpen = true
+    }),
+  closeEnhanceDialog: () =>
+    set(s => {
+      s.ui.enhanceDialogOpen = false
+    }),
+  setSettingsOpen: (open, section) =>
+    set(s => {
+      s.ui.settingsOpen = open
+      if (section) s.ui.settingsSection = section
+    }),
+  setSettingsSection: section =>
+    set(s => {
+      s.ui.settingsSection = section
+    }),
+  setShortcutsHelpOpen: open =>
+    set(s => {
+      s.ui.shortcutsHelpOpen = open
+    }),
+  setOpenPanels: panels =>
+    set(s => {
+      s.ui.openPanels = panels
+    })
+})

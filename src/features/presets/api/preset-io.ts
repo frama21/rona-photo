@@ -1,0 +1,139 @@
+/**
+ * Preset import/export serialization (PRD FR-PRE-001/002).
+ * File format: { app: 'LUMEN', type: 'presets', version, presets: Preset[] }.
+ * parsePresetFile also accepts a bare array of presets or a single preset object.
+ */
+import type { EditSettings, PanelKey } from "@entities/adjustment"
+import { PANEL_FIELDS } from "@entities/adjustment"
+import type { Preset } from "@entities/preset"
+import { uuid } from "@shared/lib/uuid"
+import { parseXmpString, parseLrtemplate } from "./xmp"
+
+export function serializePresets(presets: Preset[]): string {
+  return JSON.stringify({ app: "LUMEN", type: "presets", version: "1.0.0", presets }, null, 2)
+}
+
+/** Reverse lookup: which panels do the given setting keys belong to? */
+function derivePanelsFromSettings(settings: Record<string, unknown>): PanelKey[] {
+  const keys = new Set(Object.keys(settings))
+  const panels: PanelKey[] = []
+  for (const [panel, fields] of Object.entries(PANEL_FIELDS) as [PanelKey, (keyof EditSettings)[]][]) {
+    if (fields.some(field => keys.has(field as string))) {
+      panels.push(panel)
+    }
+  }
+  return panels
+}
+
+function isValidPanelKey(value: unknown): value is PanelKey {
+  return typeof value === "string" && value in PANEL_FIELDS
+}
+
+/**
+ * Parses a preset file. Accepts the LUMEN wrapper format, a bare array of
+ * presets, or a single preset object. Each imported preset gets a fresh id,
+ * category 'user', and a folder / panels fallback.
+ * @throws Error with a descriptive message when the file is invalid.
+ */
+export function parsePresetFile(text: string): Preset[] {
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    throw new Error("File is not valid JSON.")
+  }
+
+  let items: unknown[]
+  if (Array.isArray(data)) {
+    items = data
+  } else if (data !== null && typeof data === "object") {
+    const wrapper = data as { presets?: unknown }
+    if (Array.isArray(wrapper.presets)) {
+      items = wrapper.presets
+    } else if ("presets" in wrapper) {
+      throw new Error('Invalid preset file: "presets" is not an array.')
+    } else {
+      items = [data]
+    }
+  } else {
+    throw new Error("Invalid preset file: expected an object or an array of presets.")
+  }
+
+  if (items.length === 0) {
+    throw new Error("Preset file contains no presets.")
+  }
+
+  return items.map((item, index) => {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) {
+      throw new Error(`Preset #${index + 1} is not an object.`)
+    }
+    const raw = item as Record<string, unknown>
+    if (typeof raw.name !== "string" || raw.name.trim().length === 0) {
+      throw new Error(`Preset #${index + 1} is missing a "name".`)
+    }
+    if (raw.settings === null || typeof raw.settings !== "object" || Array.isArray(raw.settings)) {
+      throw new Error(`Preset "${raw.name}" is missing a "settings" object.`)
+    }
+
+    const settings = raw.settings as Partial<EditSettings>
+    const declaredPanels = Array.isArray(raw.panels) ? raw.panels.filter(isValidPanelKey) : []
+    const panels =
+      declaredPanels.length > 0 ? declaredPanels : derivePanelsFromSettings(settings as Record<string, unknown>)
+
+    return {
+      id: uuid(),
+      name: raw.name.trim(),
+      folder: typeof raw.folder === "string" && raw.folder.trim().length > 0 ? raw.folder.trim() : "Imported",
+      category: "user" as const,
+      createdAt: new Date().toISOString(),
+      panels,
+      settings
+    }
+  })
+}
+
+/** Builds a user preset from parsed settings (XMP / lrtemplate import path). */
+function presetFromSettings(name: string, settings: Partial<EditSettings>): Preset {
+  return {
+    id: uuid(),
+    name,
+    folder: "Imported",
+    category: "user",
+    createdAt: new Date().toISOString(),
+    panels: derivePanelsFromSettings(settings as Record<string, unknown>),
+    settings
+  }
+}
+
+/** "my preset.xmp" → "my preset" (fallback preset name). */
+function baseName(fileName: string): string {
+  return fileName.replace(/\.[^.]+$/, "").trim() || fileName
+}
+
+/**
+ * Parses a preset import file, dispatching by extension:
+ * .xmp → Adobe camera-raw sidecar, .lrtemplate → Lightroom develop preset,
+ * anything else → LUMEN JSON (parsePresetFile).
+ * @throws Error with a descriptive message when the file is invalid.
+ */
+export function parsePresetImport(fileName: string, text: string): Preset[] {
+  const ext = /\.([^.]+)$/.exec(fileName.toLowerCase())?.[1]
+
+  if (ext === "xmp") {
+    const { settings } = parseXmpString(text)
+    if (Object.keys(settings).length === 0) {
+      throw new Error("No camera-raw develop settings found in the XMP file.")
+    }
+    return [presetFromSettings(baseName(fileName), settings)]
+  }
+
+  if (ext === "lrtemplate") {
+    const { name, settings } = parseLrtemplate(text)
+    if (Object.keys(settings).length === 0) {
+      throw new Error("No develop settings found in the Lightroom template.")
+    }
+    return [presetFromSettings(name ?? baseName(fileName), settings)]
+  }
+
+  return parsePresetFile(text)
+}

@@ -1,0 +1,16 @@
+# Build output & deps
+node_modules/
+dist/
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+
+# Generated / binary assets
+pnpm-lock.yaml
+public/models/
+*.min.js
+*.min.css
+
+# Docs snapshots that are not hand-authored
+CHANGELOG.md

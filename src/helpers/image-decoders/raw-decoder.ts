@@ -1,0 +1,205 @@
+/**
+ * RAW decoding via libraw-wasm (TDD §7, Phase 3). The library runs LibRaw in
+ * its own Web Worker; this module adds:
+ *  - lazy loading (the ~3MB WASM is only fetched when a RAW file appears)
+ *  - a serialized decode queue (RAW decode is CPU-bound; one at a time)
+ *  - a fast import path using the embedded JPEG preview when available
+ *  - metadata → ExifData mapping
+ */
+import type { ExifData } from "@entities/image"
+
+export interface RawDecodeResult {
+  bitmap: ImageBitmap
+  /** Full sensor output dimensions (may exceed the bitmap for preview decodes). */
+  fullWidth: number
+  fullHeight: number
+  exif: ExifData
+  /** True when the bitmap came from the embedded JPEG preview, not a demosaic. */
+  fromEmbeddedPreview: boolean
+}
+
+type LibRawModule = typeof import("libraw-wasm")
+type LibRawInstance = InstanceType<LibRawModule["default"]>
+
+let modulePromise: Promise<LibRawModule> | null = null
+let queue: Promise<unknown> = Promise.resolve()
+
+function loadModule(): Promise<LibRawModule> {
+  if (!modulePromise) {
+    modulePromise = import("libraw-wasm")
+  }
+  return modulePromise
+}
+
+/** Serializes decode jobs so only one LibRaw worker crunches at a time. */
+function enqueue<T>(job: () => Promise<T>): Promise<T> {
+  const run = queue.then(job, job)
+  queue = run.catch(() => undefined)
+  return run
+}
+
+function gpsToDecimal(
+  dms: [number, number, number] | undefined,
+  ref: string | null | undefined
+): number | undefined {
+  if (!dms) return undefined
+  const [d, m, s] = dms
+  if (![d, m, s].every(n => Number.isFinite(n))) return undefined
+  const dec = d + m / 60 + s / 3600
+  return ref === "S" || ref === "W" ? -dec : dec
+}
+
+function mapMetadata(meta: Record<string, unknown> | undefined): ExifData {
+  if (!meta) return {}
+  const m = meta as {
+    camera_make?: string
+    camera_model?: string
+    iso_speed?: number
+    shutter?: number
+    aperture?: number
+    focal_len?: number
+    timestamp?: Date | number
+    flip?: number
+    lens?: { Lens?: string }
+    gps_data?: {
+      latitude: [number, number, number]
+      longitude: [number, number, number]
+      latref: string | null
+      longref: string | null
+      gpsparsed: boolean
+    }
+  }
+  const make = m.camera_make?.trim()
+  const model = m.camera_model?.trim()
+  const camera = model && make && !model.startsWith(make) ? `${make} ${model}` : (model ?? make)
+
+  let dateTime: string | undefined
+  if (m.timestamp) {
+    const d = m.timestamp instanceof Date ? m.timestamp : new Date(Number(m.timestamp) * 1000)
+    if (!Number.isNaN(d.getTime()) && d.getTime() > 0) dateTime = d.toISOString()
+  }
+
+  const lat = m.gps_data?.gpsparsed ? gpsToDecimal(m.gps_data.latitude, m.gps_data.latref) : undefined
+  const lng = m.gps_data?.gpsparsed ? gpsToDecimal(m.gps_data.longitude, m.gps_data.longref) : undefined
+
+  return {
+    camera,
+    lens: m.lens?.Lens || undefined,
+    iso: m.iso_speed && m.iso_speed > 0 ? Math.round(m.iso_speed) : undefined,
+    shutter: m.shutter && m.shutter > 0 ? m.shutter : undefined,
+    aperture: m.aperture && m.aperture > 0 ? m.aperture : undefined,
+    focalLength: m.focal_len && m.focal_len > 0 ? m.focal_len : undefined,
+    dateTime,
+    orientation: typeof m.flip === "number" ? m.flip : undefined,
+    gps: lat !== undefined && lng !== undefined ? { lat, lng } : undefined
+  }
+}
+
+/** Expands packed RGB (colors=3) into RGBA ImageData-compatible bytes. */
+function toImageData(
+  data: Uint8Array | Uint16Array,
+  width: number,
+  height: number,
+  colors: number,
+  bits: number
+): ImageData {
+  const out = new Uint8ClampedArray(width * height * 4)
+  const pixels = width * height
+  const shift = bits === 16 ? 8 : 0
+  for (let i = 0; i < pixels; i++) {
+    const src = i * colors
+    const dst = i * 4
+    if (colors >= 3) {
+      out[dst] = data[src] >> shift
+      out[dst + 1] = data[src + 1] >> shift
+      out[dst + 2] = data[src + 2] >> shift
+    } else {
+      const g = data[src] >> shift
+      out[dst] = g
+      out[dst + 1] = g
+      out[dst + 2] = g
+    }
+    out[dst + 3] = 255
+  }
+  return new ImageData(out, width, height)
+}
+
+async function withInstance<T>(
+  buffer: ArrayBuffer,
+  settings: Record<string, unknown>,
+  fn: (raw: LibRawInstance) => Promise<T>
+): Promise<T> {
+  const mod = await loadModule()
+  const raw = new mod.default()
+  try {
+    await raw.open(new Uint8Array(buffer), settings)
+    return await fn(raw)
+  } finally {
+    raw.dispose()
+  }
+}
+
+/**
+ * Fast decode for import: embedded JPEG preview when it is large enough,
+ * otherwise a half-size demosaic. Returns full sensor dimensions in metadata.
+ */
+export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
+  return enqueue(async () => {
+    const buffer = await file.arrayBuffer()
+    return withInstance(buffer, { useCameraWb: true, halfSize: true }, async raw => {
+      const meta = (await raw.metadata(false)) as Record<string, unknown> | undefined
+      const exif = mapMetadata(meta)
+      const fullWidth = Number(meta?.width ?? 0)
+      const fullHeight = Number(meta?.height ?? 0)
+
+      // Preferred: embedded JPEG preview (fast, full color pipeline already applied)
+      try {
+        const thumb = await raw.thumbnailData()
+        if (thumb && thumb.format === "jpeg" && thumb.data.length > 0) {
+          const blob = new Blob([thumb.data as BufferSource], { type: "image/jpeg" })
+          const bitmap = await createImageBitmap(blob)
+          if (Math.max(bitmap.width, bitmap.height) >= 1024) {
+            return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true }
+          }
+          bitmap.close()
+        }
+      } catch {
+        /* fall through to demosaic */
+      }
+
+      const img = await raw.imageData()
+      if (!img) throw new Error("RAW decode produced no image data")
+      const imageData = toImageData(img.data, img.width, img.height, img.colors, img.bits)
+      const bitmap = await createImageBitmap(imageData)
+      return {
+        bitmap,
+        fullWidth: fullWidth || img.width,
+        fullHeight: fullHeight || img.height,
+        exif,
+        fromEmbeddedPreview: false
+      }
+    })
+  })
+}
+
+/** Full-resolution demosaic for Develop/Export (camera WB, AHD quality). */
+export function decodeRawFull(file: File): Promise<RawDecodeResult> {
+  return enqueue(async () => {
+    const buffer = await file.arrayBuffer()
+    return withInstance(buffer, { useCameraWb: true, outputBps: 8, userQual: 3 }, async raw => {
+      const meta = (await raw.metadata(false)) as Record<string, unknown> | undefined
+      const exif = mapMetadata(meta)
+      const img = await raw.imageData()
+      if (!img) throw new Error("RAW decode produced no image data")
+      const imageData = toImageData(img.data, img.width, img.height, img.colors, img.bits)
+      const bitmap = await createImageBitmap(imageData)
+      return {
+        bitmap,
+        fullWidth: img.width,
+        fullHeight: img.height,
+        exif,
+        fromEmbeddedPreview: false
+      }
+    })
+  })
+}

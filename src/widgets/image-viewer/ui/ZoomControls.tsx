@@ -1,0 +1,76 @@
+/** Floating zoom controls, bottom-right of the viewer (UID §7.2). */
+import { Maximize, Minus, Plus } from "lucide-react"
+import { useAppStore } from "@app/store"
+import { MAX_ZOOM, MIN_ZOOM } from "@shared/config/constants"
+import { clamp } from "@shared/lib/math"
+import { Button, IconTooltip } from "@shared/ui"
+
+interface ZoomControlsProps {
+  /** Effective on-screen scale (fit-derived when zoom === 0). */
+  displayScale: number
+  isFit: boolean
+}
+
+function zoomTo(zoom: number): void {
+  const { editor } = useAppStore.getState()
+  if (zoom === 0) {
+    editor.setZoom(0)
+    editor.setPan({ x: 0, y: 0 })
+  } else {
+    editor.setZoom(clamp(zoom, MIN_ZOOM, MAX_ZOOM))
+  }
+}
+
+export function ZoomControls({ displayScale, isFit }: ZoomControlsProps) {
+  return (
+    <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1 rounded-md border border-panel-border bg-toolbar/90 px-2 py-1 backdrop-blur">
+      <IconTooltip label="Zoom out" side="top">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          aria-label="Zoom out"
+          onClick={() => zoomTo(displayScale / 1.25)}
+        >
+          <Minus aria-hidden="true" />
+        </Button>
+      </IconTooltip>
+      <IconTooltip label="Fit to screen" side="top">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          aria-label="Fit to screen"
+          onClick={() => zoomTo(0)}
+        >
+          <Maximize aria-hidden="true" />
+        </Button>
+      </IconTooltip>
+      <IconTooltip label="Zoom to 100%" side="top">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 px-1.5 font-mono text-xs"
+          aria-label="Zoom to 100%"
+          onClick={() => zoomTo(1)}
+        >
+          1:1
+        </Button>
+      </IconTooltip>
+      <IconTooltip label="Zoom in" side="top">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          aria-label="Zoom in"
+          onClick={() => zoomTo(displayScale * 1.25)}
+        >
+          <Plus aria-hidden="true" />
+        </Button>
+      </IconTooltip>
+      <span className="min-w-10 text-right font-mono text-xs text-muted-foreground">
+        {isFit ? "Fit" : `${Math.round(displayScale * 100)}%`}
+      </span>
+    </div>
+  )
+}

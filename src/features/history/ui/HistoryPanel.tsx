@@ -1,0 +1,169 @@
+/** Edit history panel for the active develop image (PRD FR-HIS-001/002). */
+import * as React from "react"
+import { Redo2, Undo2 } from "lucide-react"
+import { useAppStore } from "@app/store"
+import { renderSettingsPreview } from "@features/image-processing"
+import type { HistoryState } from "@entities/image"
+import { Button, IconTooltip, Separator } from "@shared/ui"
+import { cn } from "@shared/lib/cn"
+import { SnapshotsList } from "./SnapshotsList"
+
+const MAX_DISPLAYED = 200
+
+function timeOf(iso: string): string {
+  const d = new Date(iso)
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString()
+}
+
+/**
+ * @param showSnapshots append the Snapshots list below (standalone use).
+ * @param headless drop the titled header bar — the caller (e.g. an accordion
+ *   trigger) already labels the section; only the undo/redo controls remain.
+ */
+export function HistoryPanel({
+  showSnapshots = true,
+  headless = false
+}: { showSnapshots?: boolean; headless?: boolean } = {}): React.JSX.Element {
+  const img = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId))
+  const undo = useAppStore(s => s.editor.undo)
+  const redo = useAppStore(s => s.editor.redo)
+  const jumpToHistory = useAppStore(s => s.editor.jumpToHistory)
+
+  // Hover-preview of any past state, rendered from that state's settings + masks.
+  const [hovered, setHovered] = React.useState<HistoryState | null>(null)
+  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null)
+  const previewCache = React.useRef(new Map<string, string>())
+
+  React.useEffect(() => {
+    if (!hovered || !img) {
+      setPreviewUrl(null)
+      return
+    }
+    const key = `${img.id}:${hovered.id}`
+    const cached = previewCache.current.get(key)
+    if (cached) {
+      setPreviewUrl(cached)
+      return
+    }
+    let cancelled = false
+    setPreviewUrl(null)
+    void renderSettingsPreview(img, hovered.settings, hovered.masks).then(url => {
+      if (cancelled || !url) return
+      previewCache.current.set(key, url)
+      setPreviewUrl(url)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [hovered, img])
+
+  if (!img) {
+    return <p className="px-2 py-2 text-xs text-muted-foreground">No image open in Develop.</p>
+  }
+
+  const { history, historyIndex } = img
+  // Newest first; display capped at 200 entries (stack itself is already capped).
+  const displayed = history
+    .map((entry, index) => ({ entry, index }))
+    .slice(-MAX_DISPLAYED)
+    .reverse()
+
+  const canUndo = historyIndex >= 0
+  const canRedo = historyIndex < history.length - 1
+
+  return (
+    <div className="flex flex-col">
+      <div className={cn("flex items-center gap-1 px-2 py-1.5", !headless && "border-b border-panel-border")}>
+        {headless ? (
+          <span className="flex-1" />
+        ) : (
+          <span className="flex-1 text-xs font-semibold text-foreground">History</span>
+        )}
+        <IconTooltip label="Undo">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 [&_svg]:size-3.5"
+            aria-label="Undo"
+            disabled={!canUndo}
+            onClick={undo}
+          >
+            <Undo2 aria-hidden="true" />
+          </Button>
+        </IconTooltip>
+        <IconTooltip label="Redo">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 [&_svg]:size-3.5"
+            aria-label="Redo"
+            disabled={!canRedo}
+            onClick={redo}
+          >
+            <Redo2 aria-hidden="true" />
+          </Button>
+        </IconTooltip>
+      </div>
+
+      {/* Fixed-ratio box with the state name overlaid — height never changes on
+          hover, so the list below cannot shift under the cursor. */}
+      <div className="px-2 py-2">
+        <div className="relative flex aspect-3/2 w-full items-center justify-center overflow-hidden rounded bg-black/40">
+          {previewUrl ? (
+            <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
+          ) : (
+            <span className="px-2 text-center text-[11px] text-muted-foreground">
+              {hovered ? "Rendering preview…" : "Hover a state to preview"}
+            </span>
+          )}
+          {hovered && (
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-[11px] font-medium text-white">
+              {hovered.label}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Fixed-height, internally scrolling list keeps the column tidy however
+          long the history grows (a heavy edit easily reaches the 200 cap). */}
+      <ul className="max-h-64 overflow-y-auto py-1">
+        {displayed.map(({ entry, index }) => (
+          <li key={entry.id}>
+            <button
+              type="button"
+              onClick={() => jumpToHistory(index)}
+              onMouseEnter={() => setHovered(entry)}
+              onMouseLeave={() => setHovered(null)}
+              onFocus={() => setHovered(entry)}
+              onBlur={() => setHovered(null)}
+              className={`flex min-h-11 w-full items-center gap-2 px-2 py-1 text-left md:min-h-6 ${
+                index === historyIndex ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-muted"
+              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+            >
+              <span className="min-w-0 flex-1 truncate text-xs">{entry.label}</span>
+              <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{timeOf(entry.at)}</span>
+            </button>
+          </li>
+        ))}
+        <li>
+          <button
+            type="button"
+            onClick={() => jumpToHistory(-1)}
+            className={`flex min-h-11 w-full items-center px-2 py-1 text-left md:min-h-6 ${
+              historyIndex === -1 ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted"
+            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+          >
+            <span className="truncate text-xs">Import</span>
+          </button>
+        </li>
+      </ul>
+
+      {showSnapshots && (
+        <>
+          <Separator />
+          <SnapshotsList />
+        </>
+      )}
+    </div>
+  )
+}
