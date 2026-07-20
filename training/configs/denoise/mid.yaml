@@ -1,26 +1,21 @@
-# Denoise (NAFNet) — mid tier (default shipped denoise). Exports to denoise.onnx
+# Denoise (NAFNet, MID tier) — shipped denoise.onnx
 defaults: [base]
-
 task: denoise
-
-model:
-  name: nafnet
-  width: 64
-  num_blocks: 8
-  img_channels: 3
-
+model: {name: nafnet, width: 64, num_blocks: 8, img_channels: 3}
 data:
-  dataset: denoise
-  root: data/denoise
+  train_dir: data/denoise/train
+  val_dir: data/denoise/val
   image_size: 128
   noise_type: gaussian
-  num_workers: 4
-
+  noise_level: [0.0, 0.2]
+  num_workers: 8
 training:
-  batch_size: 16
+  batch_size: 32
+  num_epochs: 250
   monitor: val_psnr
   mode: max
-  output_dir: runs/denoise-mid
-
-export:
-  deploy_name: denoise
+  early_stop_patience: 30
+  output_dir: runs/denoise
+optimizer: {name: adamw, lr: 0.001, weight_decay: 0.0001}
+scheduler: {name: cosine, t_max: 250, eta_min: 0.000001}
+export: {deploy_name: denoise}

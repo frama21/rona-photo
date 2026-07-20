@@ -35,7 +35,7 @@ The application supports the complete professional photography workflow: import 
 
 - 100% client-side processing (privacy-first, zero latency)
 - Full RAW format support via WebAssembly decoders
-- Client-side AI (TensorFlow.js / ONNX Runtime Web) for auto-masking, auto-enhance, and AI noise reduction
+- Client-side AI (ONNX Runtime Web) for auto-masking, auto-enhance, and AI noise reduction
 - Non-destructive editing with XMP/JSON sidecar compatibility
 - Identical feature parity across desktop and mobile
 - Open-source architecture with Feature Sliced Design
@@ -333,7 +333,7 @@ All edits are **non-destructive**. The original RAW/JPEG file is never modified.
 - Masks are editable: Add, Subtract, Intersect
 - Each mask can have independent adjustment settings (all Light & Color controls apply per-mask)
 - Mask overlay visualization with color (red default, customizable)
-- AI models run client-side via TensorFlow.js / ONNX Runtime Web
+- AI models run client-side via ONNX Runtime Web
 
 #### 4.4.6 L3.6: Healing & Clone (P1)
 
@@ -458,7 +458,7 @@ All edits are **non-destructive**. The original RAW/JPEG file is never modified.
 
 ### 4.8 L7: AI & Automation (P0–P1)
 
-All AI features run **client-side** using TensorFlow.js and ONNX Runtime Web. No data sent to external servers.
+All AI features run **client-side** using ONNX Runtime Web (WebGPU + wasm). No data sent to external servers.
 
 #### FR-AI-001: Auto-Enhance
 
@@ -648,7 +648,7 @@ interface ImageRecord {
 | Thumbnails    | OPFS / IndexedDB                  | JPEG Blob   | ~50KB per image       |
 | Previews      | OPFS / IndexedDB                  | JPEG Blob   | ~200KB per image      |
 | Edit Settings | In DB                             | JSON        | ~2KB per image        |
-| AI Models     | Cache Storage / OPFS              | ONNX / TFJS | ~100MB total          |
+| AI Models     | Cache Storage / OPFS              | ONNX | ~100MB total          |
 | Sidecar Files | User's File System                | XMP / JSON  | ~5KB per file         |
 
 ### 6.3 Backup & Export

@@ -1,28 +1,21 @@
-# Super-resolution x4 (PLKSR) — mid tier (default shipped x4). Exports to superres-x4.onnx
+# Super-resolution x4 (PLKSR, MID tier) — shipped superres-x4.onnx
 defaults: [base]
-
 task: sr
-
-model:
-  name: plksr
-  scale: 4
-  width: 64
-  num_blocks: 12
-  img_channels: 3
-
+model: {name: plksr, scale: 4, width: 64, num_blocks: 12, img_channels: 3}
 data:
-  dataset: super_resolution
-  root: data/superres
+  train_dir: data/superres/train
+  val_dir: data/superres/val
   scale: 4
-  image_size: 128
+  image_size: 192
   degradation: bicubic
-  num_workers: 4
-
+  num_workers: 8
 training:
-  batch_size: 12
+  batch_size: 16
+  num_epochs: 300
   monitor: val_psnr
   mode: max
-  output_dir: runs/superres-x4-mid
-
-export:
-  deploy_name: superres-x4
+  early_stop_patience: 30
+  output_dir: runs/superres-x4
+optimizer: {name: adamw, lr: 0.0002, weight_decay: 0.0001}
+scheduler: {name: cosine, t_max: 300, eta_min: 0.000001}
+export: {deploy_name: superres-x4}

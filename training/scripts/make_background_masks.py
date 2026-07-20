@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Create background-segmentation data by inverting subject (saliency) masks.
+"""Background-segmentation data by inverting subject (saliency) masks, per split.
 
-background mask = 255 − subject mask; images are reused (symlinked). This is why
-Select Background is its own trained model, not a runtime inversion. Reads/writes
-the flat ``images/`` + ``masks/`` layout SegmentationDataset expects.
+background mask = 255 - subject mask; images are reused (symlinked). Processes
+both train/ and val/ so the split matches the subject dataset. Reads/writes the
+SegmentationDataset layout <root>/{train,val}/{images,masks}.
 
     python make_background_masks.py data/segmentation/subject data/segmentation/background
 """
@@ -18,25 +18,20 @@ import numpy as np
 from PIL import Image
 
 
-def main() -> None:
-    if len(sys.argv) != 3:
-        raise SystemExit("usage: make_background_masks.py <subject dir> <background dir>")
-    subj, bg = Path(sys.argv[1]), Path(sys.argv[2])
+def _convert_split(subj: Path, bg: Path) -> int:
     (bg / "images").mkdir(parents=True, exist_ok=True)
     (bg / "masks").mkdir(parents=True, exist_ok=True)
-
     img_dir = subj / "images"
     n = 0
     for mp in sorted((subj / "masks").glob("*.png")):
         base = mp.stem
         img = next(
-            (img_dir / f"{base}{ext}" for ext in (".jpg", ".jpeg", ".png") if (img_dir / f"{base}{ext}").exists()),
+            (img_dir / f"{base}{e}" for e in (".jpg", ".jpeg", ".png") if (img_dir / f"{base}{e}").exists()),
             None,
         )
         if img is None:
             continue
-        inv = 255 - np.asarray(Image.open(mp).convert("L"))
-        Image.fromarray(inv).save(bg / "masks" / f"{base}.png")
+        Image.fromarray(255 - np.asarray(Image.open(mp).convert("L"))).save(bg / "masks" / f"{base}.png")
         dst = bg / "images" / img.name
         if not dst.exists():
             try:
@@ -44,7 +39,18 @@ def main() -> None:
             except OSError:
                 Image.open(img).convert("RGB").save(dst)
         n += 1
-    print(f"  background: {n} frames -> {bg}")
+    return n
+
+
+def main() -> None:
+    if len(sys.argv) != 3:
+        raise SystemExit("usage: make_background_masks.py <subject root> <background root>")
+    subj_root, bg_root = Path(sys.argv[1]), Path(sys.argv[2])
+    total = 0
+    for split in ("train", "val"):
+        if (subj_root / split / "masks").is_dir():
+            total += _convert_split(subj_root / split, bg_root / split)
+    print(f"  background: {total} frames -> {bg_root}")
 
 
 if __name__ == "__main__":

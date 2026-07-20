@@ -1,26 +1,19 @@
-# Sky segmentation (U2Net) — fixed 256x256. Exports to segment-sky.onnx
+# Sky segmentation (U2Net, MID tier) — shipped segment-sky.onnx
 defaults: [base]
-
 task: segment
-
-model:
-  name: u2net
-  num_classes: 1
-  base_channels: 16
-  img_channels: 3
-
+model: {name: u2net, num_classes: 1, base_channels: 32, img_channels: 3}
 data:
-  dataset: segmentation
-  root: data/segmentation/sky
+  train_dir: data/segmentation/sky/train
+  val_dir: data/segmentation/sky/val
   image_size: 256
-  num_workers: 4
-
+  num_workers: 8
 training:
-  batch_size: 8
+  batch_size: 16
+  num_epochs: 150
   monitor: val_iou
   mode: max
+  early_stop_patience: 25
   output_dir: runs/segment-sky
-
-export:
-  deploy_name: segment-sky
-  input_size: 256
+optimizer: {name: adamw, lr: 0.001, weight_decay: 0.00001}
+scheduler: {name: cosine, t_max: 150, eta_min: 0.000001}
+export: {deploy_name: segment-sky, input_size: 256}

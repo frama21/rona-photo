@@ -70,21 +70,33 @@ class DataPipeline:
 
     # -- transforms ----------------------------------------------------------
     def build_transform(self) -> Optional[Callable]:
-        """Geometric augmentation only (no Normalize). Identity if albumentations absent."""
+        """Task-aware GEOMETRIC augmentation only — no Normalize, no ToTensorV2.
+
+        The transform must (a) leave the output as a numpy HWC array in [0,1] (the
+        datasets call ``hwc_to_chw01`` / ``from_numpy`` afterwards), and (b) apply
+        the SAME spatial transform to the paired target so the pair stays aligned:
+        SR's ``hr`` and denoise's ``clean`` are declared as extra image targets;
+        segmentation's ``mask`` is a native albumentations target. Identity when
+        albumentations is unavailable.
+        """
         try:
             import albumentations as A  # type: ignore
-            from albumentations.pytorch import ToTensorV2  # type: ignore
         except ImportError:
             self.logger.info("albumentations unavailable; using identity transform.")
             return None
 
-        return A.Compose(
-            [
-                A.HorizontalFlip(p=0.5),
-                A.RandomRotate90(p=0.5),
-                ToTensorV2(),
-            ]
-        )
+        geometric = [A.HorizontalFlip(p=0.5), A.RandomRotate90(p=0.5)]
+        if self.task == "sr":
+            # LR and HR differ in size; albumentations shares the spatial params
+            # across targets, so the pair stays consistent — disable its equal-size
+            # guard (safe here: only size-agnostic flip/rotate).
+            return A.Compose(
+                geometric, additional_targets={"hr": "image"}, is_check_shapes=False
+            )
+        if self.task == "denoise":
+            return A.Compose(geometric, additional_targets={"clean": "image"})
+        # segment: 'mask' is a native target — spatial transforms apply to it too.
+        return A.Compose(geometric)
 
     # -- datasets / loaders --------------------------------------------------
     def _dataset_kwargs(self, split: str) -> Dict[str, Any]:

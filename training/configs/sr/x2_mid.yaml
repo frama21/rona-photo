@@ -1,0 +1,21 @@
+# Super-resolution x2 (PLKSR, MID tier) — shipped superres-x2.onnx
+defaults: [base]
+task: sr
+model: {name: plksr, scale: 2, width: 64, num_blocks: 12, img_channels: 3}
+data:
+  train_dir: data/superres/train
+  val_dir: data/superres/val
+  scale: 2
+  image_size: 128
+  degradation: bicubic
+  num_workers: 8
+training:
+  batch_size: 32
+  num_epochs: 300
+  monitor: val_psnr
+  mode: max
+  early_stop_patience: 30
+  output_dir: runs/superres-x2
+optimizer: {name: adamw, lr: 0.0002, weight_decay: 0.0001}
+scheduler: {name: cosine, t_max: 300, eta_min: 0.000001}
+export: {deploy_name: superres-x2}

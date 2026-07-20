@@ -173,11 +173,11 @@ bash scripts/download_datasets.sh
 
 | Model(s) | Dataset | Source | Lands in |
 |---|---|---|---|
-| `superres-x2` / `superres-x4` | **DIV2K** (800 + 100 HR, ~4 GB) | `data.vision.ee.ethz.ch` | `data/superres/HR/` |
-| `denoise` | **DIV2K clean** (noise synthesised on the fly) | symlinked from superres | `data/denoise/clean/` → `../superres/HR` |
-| `segment-subject` | **DUTS-TR** (~10.5k images + masks) | `saliencydetection.net` | `data/segmentation/subject/{images,masks}/` |
-| `segment-background` | **derived** — inverse of DUTS subject masks | `make_background_masks.py` | `data/segmentation/background/{images,masks}/` |
-| `segment-sky` | **ADE20K** → binary sky (class 3) | `data.csail.mit.edu` + `make_sky_masks.py` | `data/segmentation/sky/{images,masks}/` |
+| `superres-x2` / `superres-x4` | **DIV2K** (800 + 100 HR, ~4 GB) | `data.vision.ee.ethz.ch` | `data/superres/{train,val}/HR/` |
+| `denoise` | **DIV2K clean** (noise synthesised on the fly) | symlinked from superres | `data/denoise/{train,val}/clean/` |
+| `segment-subject` | **DUTS-TR** (~10.5k images + masks) | `saliencydetection.net` | `data/segmentation/subject/{train,val}/{images,masks}/` |
+| `segment-background` | **derived** — inverse of DUTS subject masks | `make_background_masks.py` | `data/segmentation/background/{train,val}/{images,masks}/` |
+| `segment-sky` | **ADE20K** → binary sky (class 3) | `data.csail.mit.edu` + `make_sky_masks.py` | `data/segmentation/sky/{train,val}/{images,masks}/` |
 
 Details:
 

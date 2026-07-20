@@ -58,7 +58,7 @@ LUMEN follows a **modular, layered architecture** built on top of React 19 with 
 │                              INFRASTRUCTURE LAYER                            │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
 │  │  Image Proc │  │   Storage   │  │    RAW      │  │       AI / ML       │ │
-│  │  (WebGL/2D) │  │(OPFS/IDB)   │  │  (WASM)     │  │  (TF.js/ONNX)       │ │
+│  │  (WebGL/2D) │  │(OPFS/IDB)   │  │  (WASM)     │  │  (ONNX RTWeb)       │ │
 │  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────────────┘ │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                              BROWSER APIs                                    │
@@ -133,12 +133,11 @@ User Action → UI Event Handler → Store Action → Service Layer →
 | Category         | Technology             | Version | Purpose                         |
 | ---------------- | ---------------------- | ------- | ------------------------------- |
 | **Runtime**      | ONNX Runtime Web       | 1.18+   | Cross-platform ML inference     |
-| **Alternative**  | TensorFlow.js          | 4.x     | Fallback / custom model support |
-| **Models**       | ONNX / TFJS format     | —       | Pre-trained client-side models  |
-| **Segmentation** | DeepLabV3 / MobileNet  | ONNX    | AI masking (subject, sky)       |
+| **Models**       | ONNX format (opset 17) | —       | Pre-trained client-side models  |
+| **Segmentation** | U2Net (subject/bg/sky) | ONNX    | AI masking (subject, sky)       |
 | **Enhancement**  | Custom lightweight CNN | ONNX    | Auto-enhance, auto-WB           |
-| **Denoising**    | U-Net / NAFNet variant | ONNX    | AI noise reduction              |
-| **Super-Res**    | Real-ESRGAN lite       | ONNX    | 2x/4x upscaling                 |
+| **Denoising**    | NAFNet                | ONNX    | AI noise reduction              |
+| **Super-Res**    | PLKSR (x2/x4)         | ONNX    | 2x/4x upscaling                 |
 
 ### 2.6 Storage & Persistence
 

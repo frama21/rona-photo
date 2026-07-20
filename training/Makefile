@@ -37,7 +37,7 @@ train-denoise:
 	$(PY) -m lumen_ai_engine.scripts.train -c configs/denoise/mid.yaml
 
 train-superres-x2:
-	$(PY) -m lumen_ai_engine.scripts.train -c configs/sr/x2_low.yaml
+	$(PY) -m lumen_ai_engine.scripts.train -c configs/sr/x2_mid.yaml
 
 train-superres-x4:
 	$(PY) -m lumen_ai_engine.scripts.train -c configs/sr/x4_mid.yaml

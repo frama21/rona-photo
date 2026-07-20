@@ -40,7 +40,7 @@ class Slot(NamedTuple):
 # The six shipped deploy files. Each maps to one chosen config/tier.
 DEFAULT_SLOTS: List[Slot] = [
     Slot("denoise/mid.yaml", "denoise"),
-    Slot("sr/x2_low.yaml", "superres-x2"),
+    Slot("sr/x2_mid.yaml", "superres-x2"),
     Slot("sr/x4_mid.yaml", "superres-x4"),
     Slot("segmentation/subject.yaml", "segment-subject"),
     Slot("segmentation/background.yaml", "segment-background"),
