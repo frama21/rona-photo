@@ -1,0 +1,21 @@
+# lumen_ai_engine — GPU (NVIDIA/CUDA Linux) training.
+#
+# Install the CUDA build of PyTorch from the official index FIRST, then this
+# file. Pick the index that matches your GPU:
+#   * Ampere / Ada / Hopper:              cu124  (CUDA 12.4)
+#   * Blackwell (RTX 50-series, sm_120):  cu128  (CUDA 12.8) — needs torch >= 2.7
+#
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+#   pip install -r requirements-gpu.txt
+#
+# This file intentionally does NOT pin torch so pip does not pull the CPU wheel.
+onnx>=1.16
+onnxruntime>=1.16
+onnxsim
+hydra-core>=1.3
+omegaconf>=2.3
+albumentations
+numpy>=1.24
+pillow>=10.0
+pyyaml>=6.0
+pytest>=8.0

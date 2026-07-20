@@ -1,0 +1,26 @@
+# Subject segmentation (U2Net) — fixed 256x256. Exports to segment-subject.onnx
+defaults: [base]
+
+task: segment
+
+model:
+  name: u2net
+  num_classes: 1
+  base_channels: 16
+  img_channels: 3
+
+data:
+  dataset: segmentation
+  root: data/segmentation/subject
+  image_size: 256
+  num_workers: 4
+
+training:
+  batch_size: 8
+  monitor: val_iou
+  mode: max
+  output_dir: runs/segment-subject
+
+export:
+  deploy_name: segment-subject
+  input_size: 256

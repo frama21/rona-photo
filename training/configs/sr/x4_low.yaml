@@ -1,0 +1,28 @@
+# Super-resolution x4 (PLKSR) — low tier. Exports to superres-x4.onnx
+defaults: [base]
+
+task: sr
+
+model:
+  name: plksr
+  scale: 4
+  width: 48
+  num_blocks: 8
+  img_channels: 3
+
+data:
+  dataset: super_resolution
+  root: data/superres
+  scale: 4
+  image_size: 128
+  degradation: bicubic
+  num_workers: 4
+
+training:
+  batch_size: 16
+  monitor: val_psnr
+  mode: max
+  output_dir: runs/superres-x4-low
+
+export:
+  deploy_name: superres-x4

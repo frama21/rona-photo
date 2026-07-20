@@ -1,11 +1,15 @@
 /**
- * AI mask generation (PRD FR-AI-002, Phase 3).
- * - Subject: U²-Net (u2netp, Apache-2.0) salient-object segmentation via ONNX.
- * - Background: the subject mask inverted (no extra inference).
- * - Sky: gradient/color region-growing heuristic (a dedicated sky model can
- *   replace this by dropping sky.onnx into /models/ — see docs).
- * Generated masks are rasterized to grayscale PNGs in project storage and
- * referenced by AIMask.bitmapRef.
+ * AI mask generation (PRD FR-AI-002) — 100% on-device via ONNX Runtime Web.
+ *
+ * Three dedicated segmentation models (PyTorch → ONNX, MobileUNet):
+ * - Subject:    `segment-subject.onnx`
+ * - Background: `segment-background.onnx`  (its own model, not the subject inverted)
+ * - Sky:        `segment-sky.onnx`  (falls back to a colour region-grow heuristic
+ *               when the model isn't deployed yet)
+ *
+ * Each model takes a 256×256 RGB tensor in [0,1] (NCHW) and returns a single-
+ * channel sigmoid mask [1,1,256,256]. Generated masks are rasterized to grayscale
+ * PNGs in project storage and referenced by AIMask.bitmapRef.
  */
 import { storage } from "@shared/api/storage"
 import { uuid } from "@shared/lib/uuid"
@@ -14,14 +18,28 @@ import type { AIMask } from "@entities/mask"
 import { aiSessions } from "@features/ai-enhance/api/ai-session"
 import { useAppStore } from "@app/store"
 
-const SUBJECT_MODEL = "u2netp"
-const SUBJECT_INPUT_SIZE = 320
+const SUBJECT_MODEL = "segment-subject"
+const BACKGROUND_MODEL = "segment-background"
+const SKY_MODEL = "segment-sky"
+const SEG_INPUT_SIZE = 256
+
+const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
 
 function makeCanvas(width: number, height: number): OffscreenCanvas {
   return new OffscreenCanvas(width, height)
 }
 
-/** Resize + normalize a bitmap into a CHW float tensor (ImageNet stats). */
+/** True when /models/<name>.onnx answers a HEAD probe (used to pick model vs heuristic). */
+async function modelDeployed(modelName: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${MODELS_BASE}${modelName}.onnx`, { method: "HEAD" })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+/** Resize + normalize a bitmap into a CHW float tensor in [0,1] (no ImageNet stats). */
 function preprocess(bitmap: ImageBitmap, size: number): Float32Array {
   const canvas = makeCanvas(size, size)
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!
@@ -29,43 +47,28 @@ function preprocess(bitmap: ImageBitmap, size: number): Float32Array {
   const { data } = ctx.getImageData(0, 0, size, size)
 
   const out = new Float32Array(3 * size * size)
-  const mean = [0.485, 0.456, 0.406]
-  const std = [0.229, 0.224, 0.225]
   const plane = size * size
-  // u2net normalizes by the per-image max value (rembg convention)
-  let maxVal = 1
-  for (let i = 0; i < data.length; i += 4) {
-    maxVal = Math.max(maxVal, data[i], data[i + 1], data[i + 2])
-  }
   for (let i = 0; i < plane; i++) {
     const src = i * 4
-    out[i] = (data[src] / maxVal - mean[0]) / std[0]
-    out[plane + i] = (data[src + 1] / maxVal - mean[1]) / std[1]
-    out[2 * plane + i] = (data[src + 2] / maxVal - mean[2]) / std[2]
+    out[i] = data[src] / 255
+    out[plane + i] = data[src + 1] / 255
+    out[2 * plane + i] = data[src + 2] / 255
   }
   return out
 }
 
-/** Min-max normalizes a probability map and rasterizes it as grayscale. */
+/** Rasterizes a [0,1] sigmoid mask as grayscale, smoothly upscaled to image size. */
 function maskMapToCanvas(
   map: Float32Array,
   mapSize: number,
   outWidth: number,
   outHeight: number
 ): OffscreenCanvas {
-  let min = Infinity
-  let max = -Infinity
-  for (let i = 0; i < map.length; i++) {
-    if (map[i] < min) min = map[i]
-    if (map[i] > max) max = map[i]
-  }
-  const range = Math.max(max - min, 1e-6)
-
   const small = makeCanvas(mapSize, mapSize)
   const sctx = small.getContext("2d")!
   const imageData = sctx.createImageData(mapSize, mapSize)
   for (let i = 0; i < map.length; i++) {
-    const v = Math.round(((map[i] - min) / range) * 255)
+    const v = Math.round(Math.min(1, Math.max(0, map[i])) * 255)
     imageData.data[i * 4] = v
     imageData.data[i * 4 + 1] = v
     imageData.data[i * 4 + 2] = v
@@ -73,7 +76,6 @@ function maskMapToCanvas(
   }
   sctx.putImageData(imageData, 0, 0)
 
-  // Smooth upscale to image dimensions
   const out = makeCanvas(outWidth, outHeight)
   const octx = out.getContext("2d")!
   octx.imageSmoothingEnabled = true
@@ -125,15 +127,14 @@ function buildMask(
   }
 }
 
-/** Runs U²-Net subject segmentation on the working bitmap. */
-async function inferSubjectCanvas(bitmap: ImageBitmap): Promise<OffscreenCanvas> {
-  const input = preprocess(bitmap, SUBJECT_INPUT_SIZE)
-  const tensor = await aiSessions.createTensor(input, [1, 3, SUBJECT_INPUT_SIZE, SUBJECT_INPUT_SIZE])
-  const outputs = await aiSessions.run(SUBJECT_MODEL, tensor)
-  const session = await aiSessions.loadModel(SUBJECT_MODEL)
-  // First output is the fused saliency map d0: [1,1,320,320]
-  const first = outputs[session.outputNames[0]]
-  return maskMapToCanvas(first.data as Float32Array, SUBJECT_INPUT_SIZE, bitmap.width, bitmap.height)
+/** Runs a segmentation model on the working bitmap and returns a full-res mask canvas. */
+async function inferMaskCanvas(bitmap: ImageBitmap, modelName: string): Promise<OffscreenCanvas> {
+  const input = preprocess(bitmap, SEG_INPUT_SIZE)
+  const tensor = await aiSessions.createTensor(input, [1, 3, SEG_INPUT_SIZE, SEG_INPUT_SIZE])
+  const outputs = await aiSessions.run(modelName, tensor)
+  const session = await aiSessions.loadModel(modelName)
+  const first = outputs[session.outputNames[0]] // [1,1,256,256] sigmoid
+  return maskMapToCanvas(first.data as Float32Array, SEG_INPUT_SIZE, bitmap.width, bitmap.height)
 }
 
 export interface GeneratedMask {
@@ -201,18 +202,6 @@ function isolateRegionAtPoint(canvas: OffscreenCanvas, point: MaskPoint, thresho
   return canvas
 }
 
-function invertCanvas(canvas: OffscreenCanvas): OffscreenCanvas {
-  const ctx = canvas.getContext("2d", { willReadFrequently: true })!
-  const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = 255 - img.data[i]
-    img.data[i + 1] = 255 - img.data[i + 1]
-    img.data[i + 2] = 255 - img.data[i + 2]
-  }
-  ctx.putImageData(img, 0, 0)
-  return canvas
-}
-
 export async function generateSubjectMask(
   bitmap: ImageBitmap,
   existingCount: number,
@@ -223,22 +212,17 @@ export async function generateSubjectMask(
   const opId = `ai-mask-${Date.now()}`
   status.startOperation(opId, asBackground ? "Detecting background…" : "Detecting subject…")
   try {
-    let canvas = await inferSubjectCanvas(bitmap)
-    // A click means "this one" — keep only the region under the cursor.
-    // For background, the click marks the SUBJECT to exclude, so isolate the
-    // region first and invert the map instead of relying on the mask's invert
-    // flag (which would otherwise flip the whole multi-subject map).
-    if (point) {
-      canvas = isolateRegionAtPoint(canvas, point)
-      if (asBackground) canvas = invertCanvas(canvas)
-    }
+    let canvas = await inferMaskCanvas(bitmap, asBackground ? BACKGROUND_MODEL : SUBJECT_MODEL)
+    // A click means "this one" — keep only the region under the cursor. Only
+    // meaningful for subject (multiple objects); the background model already
+    // segments the whole background.
+    if (point && !asBackground) canvas = isolateRegionAtPoint(canvas, point)
     const ref = await saveMaskBitmap(canvas)
     const mask = buildMask(
       asBackground ? "ai-background" : "ai-subject",
       asBackground ? "Background (AI)" : "Subject (AI)",
       ref,
-      // Point-picked background is already inverted in the bitmap above
-      asBackground && !point,
+      false,
       existingCount
     )
     const maskBitmap = await createImageBitmap(canvas)
@@ -251,9 +235,9 @@ export async function generateSubjectMask(
 }
 
 /**
- * Sky segmentation heuristic: region-grow over smooth, sky-colored gradients,
- * seeded either from the clicked point or (without one) from the top rows.
- * Replace with an ONNX model when available.
+ * Sky segmentation. Uses the `segment-sky` ONNX model when deployed; otherwise
+ * falls back to a region-grow heuristic over smooth, sky-colored gradients so
+ * the feature keeps working before the model is trained.
  */
 export async function generateSkyMask(
   bitmap: ImageBitmap,
@@ -264,6 +248,18 @@ export async function generateSkyMask(
   const opId = `ai-sky-${Date.now()}`
   status.startOperation(opId, "Detecting sky…")
   try {
+    // Preferred path: the trained ONNX sky model.
+    if (await modelDeployed(SKY_MODEL)) {
+      const canvas = await inferMaskCanvas(bitmap, SKY_MODEL)
+      const ref = await saveMaskBitmap(canvas)
+      const mask = buildMask("ai-sky", "Sky (AI)", ref, false, existingCount)
+      const maskBitmap = await createImageBitmap(canvas)
+      useAppStore.getState().status.completeOperation(opId)
+      return { mask, bitmap: maskBitmap }
+    }
+
+    // Fallback heuristic (model not installed yet): region-grow over smooth,
+    // sky-colored gradients, seeded from the clicked point or the top rows.
     const size = 256
     const aspect = bitmap.width / bitmap.height
     const w = aspect >= 1 ? size : Math.round(size * aspect)
@@ -275,10 +271,6 @@ export async function generateSkyMask(
 
     const luma = (i: number) => 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]
 
-    // Without a click we look for sky-like pixels (bright & bluish). With a
-    // click the USER decides what counts as the region, so we grow by color
-    // similarity to the seed instead — that lets it pick a wall, water, a
-    // grey overcast sky, anything they point at.
     const seedIdx = point
       ? (Math.round(Math.min(Math.max(point.y, 0), 1) * (h - 1)) * w +
           Math.round(Math.min(Math.max(point.x, 0), 1) * (w - 1))) *
@@ -296,19 +288,15 @@ export async function generateSkyMask(
       const r = data[i]
       const g = data[i + 1]
       const b = data[i + 2]
-      // bright & bluish, or bright & near-neutral (overcast / sunset glow)
       const bluish = b >= r - 12 && b >= g - 12
       return luma(i) > 90 && bluish
     }
 
-    // BFS region grow with local smoothness check. Seeds: the clicked point
-    // (so the user picks the region) or the top rows when no point is given.
     const mask = new Uint8Array(w * h)
     const queue: number[] = []
     if (point) {
       const sx = Math.round(Math.min(Math.max(point.x, 0), 1) * (w - 1))
       const sy = Math.round(Math.min(Math.max(point.y, 0), 1) * (h - 1))
-      // Seed a small disc so a single odd pixel can't strand the fill
       for (let dy = -2; dy <= 2; dy++) {
         for (let dx = -2; dx <= 2; dx++) {
           const nx = sx + dx
@@ -356,7 +344,6 @@ export async function generateSkyMask(
       }
     }
 
-    // Rasterize with slight blur for soft edges
     const maskCanvas = makeCanvas(w, h)
     const mctx = maskCanvas.getContext("2d")!
     const maskData = mctx.createImageData(w, h)

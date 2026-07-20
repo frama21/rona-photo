@@ -1,0 +1,26 @@
+# Denoise (NAFNet) — mobile tier. Exports to denoise.onnx
+defaults: [base]
+
+task: denoise
+
+model:
+  name: nafnet
+  width: 32
+  num_blocks: 4
+  img_channels: 3
+
+data:
+  dataset: denoise
+  root: data/denoise
+  image_size: 128
+  noise_type: gaussian
+  num_workers: 4
+
+training:
+  batch_size: 32
+  monitor: val_psnr
+  mode: max
+  output_dir: runs/denoise-mobile
+
+export:
+  deploy_name: denoise

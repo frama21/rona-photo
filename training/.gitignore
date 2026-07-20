@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Datasets (bring your own — see scripts/download_datasets.sh)
+data/
+
+# Training + export artifacts
+runs/
+onnx_models/
+*.pt
+*.pth
+*.onnx
+*.onnx.metadata.json
+lumen-onnx-models.tgz
+
+.DS_Store

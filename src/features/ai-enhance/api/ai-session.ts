@@ -21,9 +21,12 @@ const MODEL_CACHE = "lumen-models"
  * same model are pruned on fetch. Default "1" for models not listed.
  */
 const MODEL_VERSIONS: Record<string, string> = {
-  u2netp: "1",
+  denoise: "1",
+  "superres-x2": "1",
   "superres-x4": "1",
-  denoise: "1"
+  "segment-subject": "1",
+  "segment-background": "1",
+  "segment-sky": "1"
 }
 
 function modelUrl(modelName: string): string {
@@ -100,7 +103,10 @@ export class AISessionManager {
       try {
         const [ort, modelBuffer] = await Promise.all([loadOrt(), fetchModel(modelName)])
         const session = await ort.InferenceSession.create(modelBuffer, {
-          executionProviders: ["wasm"],
+          // WebGPU runs inference on the iGPU (fast path on GPU-less laptops and
+          // mobile); ORT falls back to the wasm (CPU) EP where WebGPU is absent
+          // (e.g. older iOS Safari). Both ship in the same jsep build wired below.
+          executionProviders: ["webgpu", "wasm"],
           graphOptimizationLevel: "all"
         })
         this.sessions.set(modelName, session)

@@ -1,0 +1,39 @@
+# Base config shared by every leaf via `defaults: [base]`.
+# Values here are overridden by the leaf config and by CLI dotlist overrides.
+
+training:
+  num_epochs: 100
+  batch_size: 16
+  steps_per_epoch: null      # null -> one pass over the loader per epoch
+  monitor: val_loss          # metric BaseTrainer tracks the best model by
+  mode: min                  # 'min' for loss, 'max' for psnr/iou (set per leaf)
+  log_interval: 50
+  val_interval: 1
+  save_interval: 1
+  early_stop_patience: 0
+  output_dir: runs/default
+
+optimizer:
+  name: adamw
+  lr: 0.0003
+  weight_decay: 0.0001
+
+scheduler:
+  name: cosine
+  t_max: 100
+  eta_min: 0.000001
+
+data:
+  root: data
+  image_size: 128
+  num_workers: 4
+  pin_memory: true
+
+hardware:
+  device: auto               # auto -> cuda if available else cpu
+  amp: true
+
+export:
+  out_dir: ../public/models
+  opset: 17
+  quantize: false

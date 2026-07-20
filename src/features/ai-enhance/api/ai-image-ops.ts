@@ -237,23 +237,14 @@ export async function applyAINoiseReduction(
 }
 
 /**
- * AI super-resolution (FR-AI-005): runs the 'superres-x4' model at 4x and
- * downsamples to 2x when requested (single ×4 model serves both factors).
+ * AI super-resolution (FR-AI-005): a dedicated model per factor —
+ * 'superres-x2' (2×) / 'superres-x4' (4×) — each upscaling by its own scale.
  */
 export async function applyAISuperResolution(
   source: ImageBitmap | OffscreenCanvas,
   scale: 2 | 4,
   run: Pick<TiledModelOptions, "signal" | "onProgress"> = {}
 ): Promise<OffscreenCanvas> {
-  const upscaled = await runTiledImageModel("superres-x4", source, { scale: 4, ...run })
-  if (scale === 4) return upscaled
-
-  const w = source.width * 2
-  const h = source.height * 2
-  const canvas = new OffscreenCanvas(w, h)
-  const ctx = get2d(canvas)
-  ctx.imageSmoothingEnabled = true
-  ctx.imageSmoothingQuality = "high"
-  ctx.drawImage(upscaled, 0, 0, w, h)
-  return canvas
+  const modelName = scale === 4 ? "superres-x4" : "superres-x2"
+  return runTiledImageModel(modelName, source, { scale, ...run })
 }

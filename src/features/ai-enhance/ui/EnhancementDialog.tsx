@@ -181,9 +181,11 @@ export function EnhancementDialog() {
     setScale(2)
     setMode("duplicate")
     let cancelled = false
-    void Promise.all([probeModel("denoise"), probeModel("superres-x4")]).then(([denoise, superres]) => {
-      if (!cancelled) setModels({ denoise, superres })
-    })
+    void Promise.all([probeModel("denoise"), probeModel("superres-x2"), probeModel("superres-x4")]).then(
+      ([denoise, sr2, sr4]) => {
+        if (!cancelled) setModels({ denoise, superres: sr2 || sr4 })
+      }
+    )
     return () => {
       cancelled = true
     }

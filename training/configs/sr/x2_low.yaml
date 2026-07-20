@@ -1,0 +1,28 @@
+# Super-resolution x2 (PLKSR) — low tier (default shipped x2). Exports to superres-x2.onnx
+defaults: [base]
+
+task: sr
+
+model:
+  name: plksr
+  scale: 2
+  width: 48
+  num_blocks: 8
+  img_channels: 3
+
+data:
+  dataset: super_resolution
+  root: data/superres
+  scale: 2
+  image_size: 128
+  degradation: bicubic
+  num_workers: 4
+
+training:
+  batch_size: 16
+  monitor: val_psnr
+  mode: max
+  output_dir: runs/superres-x2-low
+
+export:
+  deploy_name: superres-x2

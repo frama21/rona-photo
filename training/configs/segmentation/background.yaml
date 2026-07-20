@@ -1,0 +1,27 @@
+# Background segmentation (U2Net) — fixed 256x256. Exports to segment-background.onnx
+defaults: [base]
+
+task: segment
+
+model:
+  name: u2net
+  num_classes: 1
+  base_channels: 16
+  img_channels: 3
+
+data:
+  dataset: segmentation
+  root: data/segmentation/background
+  image_size: 256
+  invert: true          # background = inverse of the subject mask
+  num_workers: 4
+
+training:
+  batch_size: 8
+  monitor: val_iou
+  mode: max
+  output_dir: runs/segment-background
+
+export:
+  deploy_name: segment-background
+  input_size: 256

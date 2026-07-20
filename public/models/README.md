@@ -1,41 +1,34 @@
 # AI Models
 
 Client-side ONNX models loaded lazily by `AISessionManager` and cached in
-Cache Storage for offline use. All inference runs on-device — no image data
-ever leaves the browser.
+Cache Storage for offline use. All inference runs on-device via **ONNX Runtime
+Web** — WebGPU execution provider (iGPU) with a wasm (CPU) fallback. No image
+data ever leaves the browser.
 
-| File | Purpose | Source / License |
-|---|---|---|
-| `u2netp.onnx` (4.5MB) | Subject/Background segmentation (Select Subject / Select Background) | U²-Net "small" — Qin et al., [xuebinqin/U-2-Net](https://github.com/xuebinqin/U-2-Net), Apache-2.0. ONNX export distributed by [danielgatis/rembg](https://github.com/danielgatis/rembg) (MIT). |
-| `superres-x4.onnx` (4.9MB) | AI Super-Resolution 2×/4× (Enhancement dialog) | Real-ESRGAN `realesr-general-x4v3` — [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), BSD-3-Clause (ONNX export MIT). |
-| `denoise.onnx` (28.5MB) | AI Denoise (Enhancement dialog) | `1xDeNoise_realplksr_otf` (RealPLKSR) by **Philip Hofmann** — [Phhofm/models](https://github.com/Phhofm/models/releases/tag/1xDeNoise_realplksr_otf), **CC-BY-4.0**. |
+These models are produced by the PyTorch training toolkit in [`/training`](../../training/)
+(`torch.onnx.export`). Drop the exported `.onnx` files here (same names) to enable
+each feature; until then the feature reports "model not installed" (Sky falls back
+to a colour heuristic).
 
-## Attribution (CC-BY-4.0)
+| File | Feature | Input → Output | Arch |
+|---|---|---|---|
+| `denoise.onnx` | AI Denoise | `[1,3,H,W]` 0..1 → `[1,3,H,W]` | DnCNN-lite (residual) |
+| `superres-x2.onnx` | AI Super-Resolution 2× | `[1,3,H,W]` → `[1,3,2H,2W]` | ESPCN (sub-pixel) |
+| `superres-x4.onnx` | AI Super-Resolution 4× | `[1,3,H,W]` → `[1,3,4H,4W]` | ESPCN (sub-pixel) |
+| `segment-subject.onnx` | Select Subject | `[1,3,256,256]` → `[1,1,256,256]` sigmoid | MobileUNet |
+| `segment-background.onnx` | Select Background | `[1,3,256,256]` → `[1,1,256,256]` sigmoid | MobileUNet |
+| `segment-sky.onnx` | Select Sky | `[1,3,256,256]` → `[1,1,256,256]` sigmoid | MobileUNet |
 
-`denoise.onnx` is **"1xDeNoise_realplksr_otf" by Philip Hofmann**, licensed under
-[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source:
-<https://github.com/Phhofm/models>. Used unmodified.
-
-## Optional drop-in slots (auto-detected)
-
-| File | Activates |
-|---|---|
-| `sky.onnx` | ONNX path for Select Sky (replaces the built-in heuristic) |
-
-Expected I/O for drop-ins: single input `float32 [1,3,H,W]` in 0–1 RGB,
-single output `[1,3,H*scale,W*scale]` (image ops) or `[1,1,H,W]` (masks).
-See `docs/IMPLEMENTATION_STATUS.md` §4.2 for model recommendations.
+All tensors are **NCHW, RGB, float32 in [0,1]**. Image-op models (denoise /
+super-res) use dynamic H/W for tiled inference (tile 224, overlap 16);
+segmentation models use a fixed 256×256 input.
 
 ## Updating a model
 
-Models are lazily downloaded on first use and cached **CacheFirst** in the
-browser (Cache Storage `lumen-models` + SW `lumen-ai-assets`), so replacing a
-`.onnx` in place would **never reach** users who already cached the old one. To
-push an update:
+Models are cached **CacheFirst** in the browser (Cache Storage `lumen-models`
++ SW `lumen-ai-assets`), so replacing an `.onnx` in place would never reach
+users who already cached it. To push an update:
 
-1. Replace the file (keep the same name, e.g. `denoise.onnx`).
-2. **Bump its version** in `MODEL_VERSIONS` in `src/features/ai-enhance/api/ai-session.ts`
-   (e.g. `denoise: "1"` → `"2"`).
-3. Deploy. The app shell auto-updates (SW `autoUpdate`); on the next use the
-   versioned URL (`denoise.onnx?v=2`) is a fresh cache key, so the new model
-   downloads once and the stale `?v=1` entry is pruned.
+1. Replace the file (keep the same name).
+2. **Bump its version** in `MODEL_VERSIONS` in `src/features/ai-enhance/api/ai-session.ts`.
+3. Deploy. The versioned URL (`<name>.onnx?v=2`) is a fresh cache key.

@@ -1,0 +1,28 @@
+# Super-resolution x2 (PLKSR) — mobile tier. Exports to superres-x2.onnx
+defaults: [base]
+
+task: sr
+
+model:
+  name: plksr
+  scale: 2
+  width: 32
+  num_blocks: 4
+  img_channels: 3
+
+data:
+  dataset: super_resolution
+  root: data/superres
+  scale: 2
+  image_size: 128
+  degradation: bicubic
+  num_workers: 4
+
+training:
+  batch_size: 24
+  monitor: val_psnr
+  mode: max
+  output_dir: runs/superres-x2-mobile
+
+export:
+  deploy_name: superres-x2
