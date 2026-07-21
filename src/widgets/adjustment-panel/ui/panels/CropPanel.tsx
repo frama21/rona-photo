@@ -1,7 +1,7 @@
-import { Crop as CropIcon } from "lucide-react"
+import { Crop as CropIcon, FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
 import { useAppStore } from "@app/store"
 import type { CropAspect, ParamMeta } from "@entities/adjustment"
-import { ASPECT_PRESETS } from "@features/image-processing"
+import { ASPECT_PRESETS, nextOrientation, rotateCropRect } from "@features/image-processing"
 import { applyCropAspect } from "@widgets/image-viewer/ui/CropOverlay"
 import {
   Button,
@@ -31,7 +31,9 @@ function useImageAspect(): number {
     const id = s.editor.editingImageId ?? s.catalog.activeImageId
     const img = id ? s.catalog.images.find(i => i.id === id) : undefined
     if (!img || img.dimensions.height === 0) return 3 / 2
-    return img.dimensions.width / img.dimensions.height
+    const aspect = img.dimensions.width / img.dimensions.height
+    // A 90°/270° turn swaps the framed aspect the crop rect lives in.
+    return s.editor.editSettings.geometry.orientation % 2 === 1 ? 1 / aspect : aspect
   })
 }
 
@@ -39,7 +41,25 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
   const { compact } = props
   const crop = useAppStore(s => s.editor.editSettings.crop)
   const cropping = useAppStore(s => s.editor.activeTool === "crop")
+  const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
+  const flipV = useAppStore(s => s.editor.editSettings.geometry.flipV)
   const imageAspect = useImageAspect()
+
+  // A 90° turn. dir +1 = clockwise (right), -1 = counter-clockwise (left). The
+  // crop rect is transformed alongside so it keeps framing the same content.
+  const rotate = (dir: 1 | -1): void => {
+    const { editor } = useAppStore.getState()
+    const g = editor.editSettings.geometry
+    editor.setAdjustment("geometry.orientation", nextOrientation(g.orientation, dir))
+    editor.setAdjustment("crop.rect", rotateCropRect(editor.editSettings.crop.rect, dir))
+    editor.commitHistory(dir === 1 ? "Rotate Right" : "Rotate Left")
+  }
+
+  const toggleFlip = (axis: "flipH" | "flipV", current: boolean): void => {
+    const { editor } = useAppStore.getState()
+    editor.setAdjustment(`geometry.${axis}`, !current)
+    editor.commitHistory(axis === "flipH" ? "Flip Horizontal" : "Flip Vertical")
+  }
 
   // Shared with the viewer's floating crop toolbar so both stay in sync.
   const applyAspect = (aspect: CropAspect, customRatio?: [number, number]): void => {
@@ -73,6 +93,52 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
         <CropIcon className="h-3.5 w-3.5" aria-hidden="true" />
         {cropping ? "Done Cropping" : "Crop & Straighten"}
       </Button>
+      {/* Coarse 90° rotation + flips. Rotate turns the whole frame (and carries
+          the crop rect with it); flips mirror in place. */}
+      <div className="mb-2 grid grid-cols-4 gap-1">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7 px-0 text-xs"
+          onClick={() => rotate(-1)}
+          aria-label="Rotate left 90°"
+          title="Rotate left"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7 px-0 text-xs"
+          onClick={() => rotate(1)}
+          aria-label="Rotate right 90°"
+          title="Rotate right"
+        >
+          <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
+        <Button
+          variant={flipH ? "secondary" : "outline"}
+          size="sm"
+          className="h-7 px-0 text-xs"
+          onClick={() => toggleFlip("flipH", flipH)}
+          aria-pressed={flipH}
+          aria-label="Flip horizontal"
+          title="Flip horizontal"
+        >
+          <FlipHorizontal2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
+        <Button
+          variant={flipV ? "secondary" : "outline"}
+          size="sm"
+          className="h-7 px-0 text-xs"
+          onClick={() => toggleFlip("flipV", flipV)}
+          aria-pressed={flipV}
+          aria-label="Flip vertical"
+          title="Flip vertical"
+        >
+          <FlipVertical2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
+      </div>
       <div className="flex items-center gap-2">
         <Label htmlFor="crop-aspect-select" className="w-18 shrink-0 text-xs text-muted-foreground">
           Aspect

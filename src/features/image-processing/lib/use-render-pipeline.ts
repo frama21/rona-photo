@@ -16,6 +16,7 @@ import { createRenderer, type Renderer, type ResolvedBackend } from "./engine/re
 import { applyRetouch } from "./engine/retouch"
 import { applyAdjustmentsCPU } from "./engine/cpu-renderer"
 import { croppedDimensions } from "./engine/crop-math"
+import { orientSource, orientedSize } from "./engine/orient"
 import { computeHistogram, samplePixels, type HistogramData } from "./engine/histogram"
 import { loadEditBitmap } from "../api/preview-loader"
 import { getLutForSettings } from "../api/lut-store"
@@ -132,7 +133,9 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       // Guided Upright draws over the uncropped frame (like the crop tool), so
       // its normalized guide coordinates map straight to source coordinates.
       const applyCrop = activeTool !== "crop" && activeTool !== "guided-upright"
-      const dims = croppedDimensions(bitmap.width, bitmap.height, editSettings, applyCrop)
+      const orientation = editSettings.geometry.orientation
+      const oriented = orientedSize(bitmap.width, bitmap.height, orientation)
+      const dims = croppedDimensions(oriented.width, oriented.height, editSettings, applyCrop)
       if (canvas.width !== dims.width || canvas.height !== dims.height) {
         canvas.width = dims.width
         canvas.height = dims.height
@@ -165,11 +168,13 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
             )
           }
         }
-        // Retouch spots are baked into the source texture (like Lightroom)
-        const retouchKey = JSON.stringify(editSettings.retouch)
+        // Retouch spots are baked into the source texture (like Lightroom); the
+        // 90° orientation is baked in the same step (after retouch, so spots turn
+        // with the content). Re-upload only when either changes.
+        const retouchKey = `${orientation}:${JSON.stringify(editSettings.retouch)}`
         if (retouchKey !== retouchKeyRef.current) {
           retouchKeyRef.current = retouchKey
-          renderer.setImage(applyRetouch(bitmap, editSettings.retouch))
+          renderer.setImage(orientSource(applyRetouch(bitmap, editSettings.retouch), orientation))
         }
         const lutKey = editSettings.lut.enabled ? (editSettings.lut.fileName ?? "") : ""
         if (lutKey !== lutKeyRef.current) {
@@ -195,14 +200,15 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
         // CPU fallback (TDD §14.1): crop + core adjustments
         const ctx = canvas.getContext("2d")
         if (!ctx) return
+        const src = orientSource(bitmap, orientation)
         const rect =
           applyCrop && editSettings.crop.enabled ? editSettings.crop.rect : { x: 0, y: 0, width: 1, height: 1 }
         ctx.drawImage(
-          bitmap,
-          rect.x * bitmap.width,
-          rect.y * bitmap.height,
-          rect.width * bitmap.width,
-          rect.height * bitmap.height,
+          src as CanvasImageSource,
+          rect.x * src.width,
+          rect.y * src.height,
+          rect.width * src.width,
+          rect.height * src.height,
           0,
           0,
           dims.width,

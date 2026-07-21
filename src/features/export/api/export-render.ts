@@ -22,6 +22,7 @@ import type { GpuBackend } from "@app/store"
 import { applyRetouch } from "@features/image-processing/lib/engine/retouch"
 import { applyAdjustmentsCPU } from "@features/image-processing/lib/engine/cpu-renderer"
 import { croppedDimensions } from "@features/image-processing/lib/engine/crop-math"
+import { orientSource } from "@features/image-processing/lib/engine/orient"
 import type { ParsedLUT } from "@features/image-processing"
 
 /**
@@ -367,8 +368,11 @@ function clearMaskTextures(masks: Mask[]): void {
 export async function composeExport(input: ComposeExportInput): Promise<Blob> {
   const { source, editSettings, masks, settings } = input
 
-  const retouched = applyRetouch(source, editSettings.retouch)
-  const crop = croppedDimensions(source.width, source.height, editSettings, true)
+  // Bake the 90° orientation into the source after retouch, so spots turn with
+  // the content and all crop/aspect math below stays in the oriented frame.
+  const oriented = orientSource(applyRetouch(source, editSettings.retouch), editSettings.geometry.orientation)
+  const retouched = oriented
+  const crop = croppedDimensions(oriented.width, oriented.height, editSettings, true)
   const target = targetDimensions(crop.width, crop.height, settings)
 
   const exportSettings = deepClone(editSettings)
@@ -399,11 +403,11 @@ export async function composeExport(input: ComposeExportInput): Promise<Blob> {
     const ctx = composited.getContext("2d", { alpha: settings.format === "png" })!
     const rect = editSettings.crop.enabled ? editSettings.crop.rect : { x: 0, y: 0, width: 1, height: 1 }
     ctx.drawImage(
-      retouched,
-      rect.x * source.width,
-      rect.y * source.height,
-      rect.width * source.width,
-      rect.height * source.height,
+      retouched as CanvasImageSource,
+      rect.x * oriented.width,
+      rect.y * oriented.height,
+      rect.width * oriented.width,
+      rect.height * oriented.height,
       0,
       0,
       target.width,

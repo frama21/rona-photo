@@ -3,6 +3,7 @@ export { createRenderer, type Renderer, type ResolvedBackend } from "./lib/engin
 export { detectWebGPU, hasWebGPUApi } from "./lib/engine/webgpu-support"
 export { applyAdjustmentsCPU } from "./lib/engine/cpu-renderer"
 export { applyRetouch } from "./lib/engine/retouch"
+export { orientedSize, orientSource, rotateCropRect, nextOrientation, type Orientation } from "./lib/engine/orient"
 export { rasterizeBrushMask } from "./lib/engine/brush-raster"
 export { parseLUT, parseCubeLUT, parse3dlLUT, type ParsedLUT } from "./lib/engine/lut"
 export { computeHistogram, samplePixels, type HistogramData } from "./lib/engine/histogram"
