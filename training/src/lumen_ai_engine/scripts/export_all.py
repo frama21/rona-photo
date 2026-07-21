@@ -83,6 +83,7 @@ def export_slot(slot: Slot, args: argparse.Namespace) -> Path:
     scale = (config.get("model") or {}).get("scale")
     export_cfg = config.get("export") or {}
 
+    in_channels = int((config.get("model") or {}).get("img_channels", 3))
     return export_model_for_slot(
         model=model,
         deploy_name=slot.deploy_name,
@@ -91,6 +92,7 @@ def export_slot(slot: Slot, args: argparse.Namespace) -> Path:
         out_dir=args.out_dir,
         quantize=args.quantize or bool(export_cfg.get("quantize", False)),
         opset_version=int(export_cfg.get("opset", 17)),
+        in_channels=in_channels,
     )
 
 

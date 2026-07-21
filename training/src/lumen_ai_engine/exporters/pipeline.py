@@ -176,6 +176,7 @@ def export_model_for_slot(
     quantize: bool = False,
     opset_version: int = 17,
     metadata: Optional[Dict[str, Any]] = None,
+    in_channels: int = 3,
 ) -> Path:
     """Export ``model`` to ``<out_dir>/<deploy_name>.onnx`` for a deploy slot.
 
@@ -189,10 +190,11 @@ def export_model_for_slot(
 
     task = task.lower()
     if task == "segment":
-        dummy_input = torch.rand(1, 3, 256, 256)
+        dummy_input = torch.rand(1, in_channels, 256, 256)
         dynamic_axes: Optional[Dict[str, Dict[int, str]]] = None
     elif task in {"denoise", "sr", "super_resolution", "superres"}:
-        dummy_input = torch.rand(1, 3, 64, 64)
+        # in_channels defaults to 3 (sRGB); denoise-RAW packs Bayer -> 4 channels.
+        dummy_input = torch.rand(1, in_channels, 64, 64)
         dynamic_axes = _IMAGE_DYNAMIC_AXES
     else:
         raise ExportError(f"Unknown export task '{task}' for slot '{deploy_name}'.")

@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."   # -> training/
 
-PYBIN="./.venv/bin/python"; [ -x "$PYBIN" ] || PYBIN="python3"
+PYBIN="$PWD/.venv/bin/python"; [ -x "$PYBIN" ] || PYBIN="python3"
 mkdir -p data && cd data
 
 fetch() { if [ -f "$2" ]; then echo "  have $2"; else echo "  downloading $2 …"; curl -L --fail --retry 3 -o "$2" "$1"; fi; }

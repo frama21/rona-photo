@@ -180,6 +180,21 @@ class TrainingEngine:
             task, model, optimizer, scheduler, train_loader, val_loader, device
         )
 
+        resume = self._get("training.resume")
+        if resume:
+            resume_path = Path(str(resume))
+            if resume_path.exists():
+                trainer.load_checkpoint(resume_path)
+                self.logger.info(
+                    "Resumed from %s (starting at epoch %d)",
+                    resume_path,
+                    trainer.current_epoch,
+                )
+            else:
+                self.logger.warning(
+                    "training.resume=%s not found; starting fresh.", resume_path
+                )
+
         config_container = OmegaConf.to_container(self.config, resolve=True)
         exp_name = self._get("experiment_name") or self._get(
             "export.deploy_name", model_name

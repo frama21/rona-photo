@@ -175,7 +175,8 @@ class ONNXExporter:
         # Frontend tiles image-op models at 224px (non-multiple of 32/64); make
         # sure dynamic H/W + PixelShuffle behave at arbitrary sizes.
         if self.dynamic_axes:
-            tile = np.random.rand(1, 3, 224, 224).astype(np.float32)
+            in_ch = int(self.dummy_input.shape[1])
+            tile = np.random.rand(1, in_ch, 224, 224).astype(np.float32)
             session.run(None, {input_name: tile})
             logger.info("Validated dynamic-shape run at 224x224 for %s", self.output_path)
 

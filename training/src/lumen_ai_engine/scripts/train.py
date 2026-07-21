@@ -13,6 +13,7 @@ trainers subtree); ``TrainingEngine`` is a thin wiring layer over it.
 from __future__ import annotations
 
 import argparse
+import os
 from typing import Any, Dict, List, Optional
 
 from lumen_ai_engine.engine.config_manager import ConfigManager
@@ -70,10 +71,33 @@ def _build_tracker(config: Dict[str, Any]) -> ExperimentTracker:
     return NoOpTracker(logger)
 
 
+def _cap_gpu_memory(gpu: Optional[int]) -> None:
+    """Optionally hard-cap this process's share of GPU memory.
+
+    Set ``LUMEN_CUDA_MEM_FRACTION`` (e.g. ``0.55``) to bound how much of total
+    VRAM the caching allocator may take. Used when sharing a GPU with other
+    users so training can never starve their processes — if we need more we OOM
+    ourselves (recoverable) instead of crowding them out.
+    """
+    frac = os.environ.get("LUMEN_CUDA_MEM_FRACTION")
+    if not frac:
+        return
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            dev = 0 if gpu is None else int(gpu)
+            torch.cuda.set_per_process_memory_fraction(float(frac), dev)
+            logger.info("Capped GPU memory to fraction %s on cuda:%d", frac, dev)
+    except Exception as exc:  # pragma: no cover - best-effort guard
+        logger.warning("Could not cap GPU memory (%s); continuing", exc)
+
+
 def main(argv: Optional[List[str]] = None) -> Dict[str, Any]:
     """Entry point: resolve config, seed, and run training."""
     args = parse_args(argv)
     seed_everything(args.seed)
+    _cap_gpu_memory(args.gpu)
 
     manager = ConfigManager(args.config, overrides=_build_overrides(args))
     if not manager.validate():
