@@ -264,18 +264,51 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
             opacity={0.45}
           />
         )}
-        {cursor && (
-          <circle
-            cx={cursor.x}
-            cy={cursor.y}
-            r={Math.max(2, brushSettings.size / 2)}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            className="text-foreground"
-            opacity={0.9}
-          />
-        )}
+        {cursor &&
+          (() => {
+            // Two concentric rings, Lightroom-style: the outer ring is the brush
+            // edge (full size), the inner ring marks the hard core — the gap
+            // between them visualises the feathered falloff. feather 0 → rings
+            // coincide (hard brush); feather 100 → inner collapses to the centre.
+            const outer = Math.max(2, brushSettings.size / 2)
+            const inner = Math.max(0, outer * (1 - brushSettings.feather / 100))
+            const ring = brushSettings.erase ? "text-status-error" : "text-foreground"
+            return (
+              <g className={ring}>
+                {/* Dark backing so both rings read on any background. */}
+                <circle
+                  cx={cursor.x}
+                  cy={cursor.y}
+                  r={outer}
+                  fill="none"
+                  stroke="#000"
+                  strokeWidth={3}
+                  opacity={0.3}
+                />
+                <circle
+                  cx={cursor.x}
+                  cy={cursor.y}
+                  r={outer}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.25}
+                  opacity={0.95}
+                />
+                {brushSettings.feather > 1 && inner > 1 && (
+                  <circle
+                    cx={cursor.x}
+                    cy={cursor.y}
+                    r={inner}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1}
+                    opacity={0.65}
+                    strokeDasharray="3 3"
+                  />
+                )}
+              </g>
+            )
+          })()}
       </g>
     )
   }

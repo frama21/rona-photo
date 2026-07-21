@@ -168,6 +168,11 @@ export interface EditorSlice {
   activeTool: ToolType
   brushSettings: BrushToolSettings
   showMaskOverlay: boolean
+  /**
+   * Transient: momentarily hide the red mask overlay while the user scrubs a
+   * masking slider, so they can preview the actual effect. Not persisted.
+   */
+  overlaySuppressed: boolean
   /** When set, the viewer waits for a click to pick the AI mask region. */
   aiPickMode: AIPickKind | null
   zoom: number // 0 = fit
@@ -213,6 +218,7 @@ export interface EditorSlice {
   setActiveTool: (tool: ToolType) => void
   setBrushSettings: (updates: Partial<BrushToolSettings>) => void
   setShowMaskOverlay: (show: boolean) => void
+  setOverlaySuppressed: (suppressed: boolean) => void
   setAiPickMode: (mode: AIPickKind | null) => void
   setZoom: (zoom: number) => void
   setPan: (pan: { x: number; y: number }) => void

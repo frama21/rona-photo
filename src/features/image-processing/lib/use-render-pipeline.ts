@@ -54,6 +54,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const beforeAfter = useAppStore(s => s.editor.beforeAfter)
   const activeTool = useAppStore(s => s.editor.activeTool)
   const showMaskOverlay = useAppStore(s => s.editor.showMaskOverlay)
+  const overlaySuppressed = useAppStore(s => s.editor.overlaySuppressed)
   const activeMaskId = useAppStore(s => s.editor.activeMaskId)
 
   // The sampler is passed in (not a canvas): with a GPU backend we read the
@@ -182,7 +183,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
           // Overlay follows the selected mask, whatever its kind — AI masks
           // have no tool, so gating on the tool used to hide them entirely.
           // The "Show overlay" switch is the user's control here.
-          maskOverlayId: showMaskOverlay ? activeMaskId : null,
+          maskOverlayId: showMaskOverlay && !overlaySuppressed ? activeMaskId : null,
           // Same seed as export and the thumbnail regenerator (render-image.ts):
           // a shared grain pattern is part of WYSIWYG.
           grainSeed: grainSeedFor(image)
@@ -220,7 +221,17 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     })
 
     return () => cancelAnimationFrame(rafRef.current)
-  }, [canvas, image, renderVersion, beforeAfter, activeTool, showMaskOverlay, activeMaskId, loading])
+  }, [
+    canvas,
+    image,
+    renderVersion,
+    beforeAfter,
+    activeTool,
+    showMaskOverlay,
+    overlaySuppressed,
+    activeMaskId,
+    loading
+  ])
 
   return { canvasRef, outputSize, histogram, loading, gpuAvailable, activeBackend }
 }
