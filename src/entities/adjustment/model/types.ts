@@ -125,6 +125,8 @@ export interface EditSettings {
     yOffset: number // -100..+100
     flipH: boolean
     flipV: boolean
+    /** Coarse 90° orientation: quarter-turns clockwise, 0..3. */
+    orientation: 0 | 1 | 2 | 3
   }
   crop: {
     enabled: boolean

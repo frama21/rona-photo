@@ -60,6 +60,14 @@ export function AdjustmentPanel(props: {
     (next: string): void => {
       pendingScrollRef.current = next === "" ? null : next
       setOpenPanels(next === "" ? [] : [next])
+      // Crop is a live on-canvas tool: opening its section arms the crop overlay
+      // immediately, and closing it (or opening any other section) puts it away.
+      const { editor } = useAppStore.getState()
+      if (next === "crop") {
+        if (editor.activeTool !== "crop") editor.setActiveTool("crop")
+      } else if (editor.activeTool === "crop") {
+        editor.setActiveTool("none")
+      }
     },
     [setOpenPanels]
   )

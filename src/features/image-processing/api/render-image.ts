@@ -15,6 +15,7 @@ import type { Renderer } from "../lib/engine/renderer"
 import { applyRetouch } from "../lib/engine/retouch"
 import { applyAdjustmentsCPU } from "../lib/engine/cpu-renderer"
 import { croppedDimensions } from "../lib/engine/crop-math"
+import { orientSource, orientedSize } from "../lib/engine/orient"
 import { getLutForSettings } from "./lut-store"
 
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
@@ -51,7 +52,8 @@ export function renderOutputSize(
   opts: RenderRecordOptions
 ): { width: number; height: number } {
   const applyCrop = opts.applyCrop ?? true
-  const dims = croppedDimensions(bitmap.width, bitmap.height, settings, applyCrop)
+  const o = orientedSize(bitmap.width, bitmap.height, settings.geometry.orientation)
+  const dims = croppedDimensions(o.width, o.height, settings, applyCrop)
   const cap = opts.maxDim
   if (!cap || (dims.width <= cap && dims.height <= cap)) return dims
   const scale = cap / Math.max(dims.width, dims.height)
@@ -104,7 +106,7 @@ export async function renderRecordToCanvas(
         if (bmp) renderer.setMaskBitmap(mask.id, bmp)
       }
     }
-    renderer.setImage(applyRetouch(bitmap, settings.retouch))
+    renderer.setImage(orientSource(applyRetouch(bitmap, settings.retouch), settings.geometry.orientation))
     renderer.setLUT(await getLutForSettings(settings))
     renderer.render(settings, masks, {
       applyCrop,
@@ -118,13 +120,14 @@ export async function renderRecordToCanvas(
   // CPU fallback (TDD §14.1): crop + core adjustments, no masks/detail.
   const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null
   if (!ctx) return
+  const src = orientSource(bitmap, settings.geometry.orientation)
   const rect = applyCrop && settings.crop.enabled ? settings.crop.rect : { x: 0, y: 0, width: 1, height: 1 }
   ctx.drawImage(
-    bitmap as CanvasImageSource,
-    rect.x * bitmap.width,
-    rect.y * bitmap.height,
-    rect.width * bitmap.width,
-    rect.height * bitmap.height,
+    src as CanvasImageSource,
+    rect.x * src.width,
+    rect.y * src.height,
+    rect.width * src.width,
+    rect.height * src.height,
     0,
     0,
     dims.width,
