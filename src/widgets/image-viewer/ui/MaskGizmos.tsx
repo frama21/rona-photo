@@ -265,16 +265,32 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
           />
         )}
         {cursor && (
-          <circle
-            cx={cursor.x}
-            cy={cursor.y}
-            r={Math.max(2, brushSettings.size / 2)}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            className="text-foreground"
-            opacity={0.9}
-          />
+          <>
+            {/* Outer ring: full brush extent, including the feathered falloff. */}
+            <circle
+              cx={cursor.x}
+              cy={cursor.y}
+              r={Math.max(2, brushSettings.size / 2)}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1}
+              className="text-foreground"
+              opacity={0.4}
+            />
+            {/* Inner ring: the hard, full-strength core — same falloff math as
+                the real stamp in brush-raster.ts, so the cursor never lies
+                about what a stroke will actually look like. */}
+            <circle
+              cx={cursor.x}
+              cy={cursor.y}
+              r={Math.max(1, (brushSettings.size / 2) * (1 - brushSettings.feather / 100) * 0.9)}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              className="text-foreground"
+              opacity={0.9}
+            />
+          </>
         )}
       </g>
     )

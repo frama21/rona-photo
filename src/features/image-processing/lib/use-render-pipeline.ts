@@ -55,6 +55,13 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const activeTool = useAppStore(s => s.editor.activeTool)
   const showMaskOverlay = useAppStore(s => s.editor.showMaskOverlay)
   const activeMaskId = useAppStore(s => s.editor.activeMaskId)
+  const suppressMaskOverlay = useAppStore(s => s.editor.suppressMaskOverlay)
+  // The red overlay is scoped to the Masking panel being open — on desktop
+  // that's the accordion section, on mobile the bottom sheet — same "panel
+  // state drives the tool" pattern the Crop grid uses.
+  const isMaskingPanelOpen = useAppStore(
+    s => s.ui.openPanels[0] === "masking" || s.ui.mobileBottomSheet === "masks"
+  )
 
   // The sampler is passed in (not a canvas): with a GPU backend we read the
   // clean, overlay-free render target, since the canvas may carry the red mask
@@ -181,8 +188,10 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
           showOriginal: beforeAfter,
           // Overlay follows the selected mask, whatever its kind — AI masks
           // have no tool, so gating on the tool used to hide them entirely.
-          // The "Show overlay" switch is the user's control here.
-          maskOverlayId: showMaskOverlay ? activeMaskId : null,
+          // Three gates: the "Show overlay" switch (user preference), the
+          // Masking panel being open (auto, like the Crop grid), and not
+          // mid-drag on a slider (so the live effect is visible while tuning).
+          maskOverlayId: showMaskOverlay && isMaskingPanelOpen && !suppressMaskOverlay ? activeMaskId : null,
           // Same seed as export and the thumbnail regenerator (render-image.ts):
           // a shared grain pattern is part of WYSIWYG.
           grainSeed: grainSeedFor(image)
@@ -220,7 +229,18 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     })
 
     return () => cancelAnimationFrame(rafRef.current)
-  }, [canvas, image, renderVersion, beforeAfter, activeTool, showMaskOverlay, activeMaskId, loading])
+  }, [
+    canvas,
+    image,
+    renderVersion,
+    beforeAfter,
+    activeTool,
+    showMaskOverlay,
+    activeMaskId,
+    suppressMaskOverlay,
+    isMaskingPanelOpen,
+    loading
+  ])
 
   return { canvasRef, outputSize, histogram, loading, gpuAvailable, activeBackend }
 }

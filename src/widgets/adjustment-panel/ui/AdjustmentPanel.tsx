@@ -81,12 +81,19 @@ export function AdjustmentPanel(props: {
   // The reverse direction: Enter/Escape inside the crop overlay (or the R
   // shortcut from elsewhere) change activeTool directly, so mirror it back
   // onto the accordion rather than leaving the panel open on a dead tool.
+  // `activeTool` only sets up *when* this re-runs — the effect re-reads both
+  // values fresh via getState() rather than trusting this render's closure,
+  // since on mount (or right after the effect above just fired in the same
+  // commit) that closure can still be one tick stale and race the two
+  // effects into a spurious open→close→reopen commit loop.
   const activeTool = useAppStore(s => s.editor.activeTool)
   useEffect(() => {
-    const currentOpen = useAppStore.getState().ui.openPanels[0] ?? ""
-    if (activeTool === "crop" && currentOpen !== "crop") {
+    const state = useAppStore.getState()
+    const tool = state.editor.activeTool
+    const currentOpen = state.ui.openPanels[0] ?? ""
+    if (tool === "crop" && currentOpen !== "crop") {
       setOpenPanels(["crop"])
-    } else if (activeTool !== "crop" && currentOpen === "crop") {
+    } else if (tool !== "crop" && currentOpen === "crop") {
       setOpenPanels([])
     }
   }, [activeTool, setOpenPanels])

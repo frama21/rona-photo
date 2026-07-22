@@ -112,6 +112,7 @@ export const createEditorSlice: Creator = (set, get) => ({
   activeTool: "none",
   brushSettings: { size: 80, feather: 50, flow: 100, erase: false },
   showMaskOverlay: true,
+  suppressMaskOverlay: false,
   aiPickMode: null,
   zoom: 0,
   pan: { x: 0, y: 0 },
@@ -378,6 +379,11 @@ export const createEditorSlice: Creator = (set, get) => ({
   setShowMaskOverlay: show =>
     set(s => {
       s.editor.showMaskOverlay = show
+    }),
+
+  setSuppressMaskOverlay: suppress =>
+    set(s => {
+      s.editor.suppressMaskOverlay = suppress
     }),
 
   setAiPickMode: mode =>
