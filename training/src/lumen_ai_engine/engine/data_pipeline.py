@@ -109,6 +109,10 @@ class DataPipeline:
             "transform": self.transform,
         }
 
+        samples_per_epoch = self._get("data.samples_per_epoch")
+        if samples_per_epoch is not None:
+            kwargs["samples_per_epoch"] = int(samples_per_epoch)
+
         if self.task == "sr":
             kwargs["scale"] = int(self._get("model.scale", 2))
             degradation = self._get("data.degradation")

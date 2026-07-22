@@ -13,13 +13,14 @@ data:
   train_dir: data/denoise_raw/train
   val_dir: data/denoise_raw/val
   image_size: 128             # PACKED pixels (== 256 Bayer)
-  num_workers: 8
+  samples_per_epoch: 20000    # many fresh random crops/epoch (320 imgs is few)
+  num_workers: 12
 training:
-  batch_size: 16
-  num_epochs: 300
+  batch_size: 32              # GPU is free post-reboot; full-spec batch
+  num_epochs: 200             # ~625 steps/ep x 200 = ~125k iters (well-trained)
   monitor: val_psnr
   mode: max
-  early_stop_patience: 50
+  early_stop_patience: 40     # anti-overfit: stop when val_psnr plateaus
   output_dir: runs/denoise_raw
 optimizer:
   name: adamw
@@ -27,7 +28,7 @@ optimizer:
   weight_decay: 0.0001
 scheduler:
   name: cosine
-  t_max: 300
+  t_max: 200
   eta_min: 0.000001
 export:
   deploy_name: denoise

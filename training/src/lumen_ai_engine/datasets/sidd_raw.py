@@ -63,6 +63,7 @@ class SIDDRawDataset(Dataset):
         split: str = "train",
         image_size: int = 128,
         length: int = 256,
+        samples_per_epoch: Optional[int] = None,
         **_: object,
     ) -> None:
         # image_size is in *packed* pixels (128 packed == 256 Bayer).
@@ -70,6 +71,9 @@ class SIDDRawDataset(Dataset):
         self.split = split
         self.image_size = int(image_size)
         self._length = length
+        # Train sees many fresh random crops per image per epoch (SIDD has only
+        # 320 huge images; one crop each would badly undertrain the denoiser).
+        self.samples_per_epoch = int(samples_per_epoch) if samples_per_epoch else None
         self.pairs: List[Tuple[Path, Path]] = []
         if self.root is not None:
             noisy_dir, clean_dir = self.root / "noisy", self.root / "clean"
@@ -80,7 +84,11 @@ class SIDDRawDataset(Dataset):
                         self.pairs.append((n, c))
 
     def __len__(self) -> int:
-        return len(self.pairs) if self.pairs else self._length
+        if not self.pairs:
+            return self._length
+        if self.split == "train" and self.samples_per_epoch:
+            return self.samples_per_epoch
+        return len(self.pairs)
 
     def _rand_crop(self, noisy: np.ndarray, clean: np.ndarray, rng) -> Tuple[np.ndarray, np.ndarray]:
         _, h, w = noisy.shape
@@ -106,12 +114,12 @@ class SIDDRawDataset(Dataset):
             noisy = np.clip(clean + rng.normal(0, 0.05, clean.shape), 0, 1).astype(np.float32)
             return torch.from_numpy(noisy), torch.from_numpy(clean)
 
-        npath, cpath = self.pairs[idx]
+        npath, cpath = self.pairs[idx % len(self.pairs)]
         noisy = np.load(npath).astype(np.float32)
         clean = np.load(cpath).astype(np.float32)
         if self.split == "train":
-            rng = np.random.default_rng(idx + 1)
-            noisy, clean = self._rand_crop(noisy, clean, rng)
+            # fresh (unseeded) rng -> a new random crop every call/epoch
+            noisy, clean = self._rand_crop(noisy, clean, np.random.default_rng())
         else:
             noisy, clean = self._center_crop(noisy), self._center_crop(clean)
         return torch.from_numpy(np.ascontiguousarray(noisy)), torch.from_numpy(np.ascontiguousarray(clean))
