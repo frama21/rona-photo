@@ -78,7 +78,7 @@ export function applyCropAspect(aspect: CropAspect, imageAspect: number, customR
 }
 
 /** Commits the current crop and leaves the tool. */
-function commitCrop(): void {
+export function commitCrop(): void {
   const { editor } = useAppStore.getState()
   editor.setAdjustment("crop.enabled", true)
   editor.commitHistory("Crop")

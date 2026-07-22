@@ -361,7 +361,7 @@ export class WebGPURenderer implements Renderer {
     const totalAngle = g.rotate + (useCrop ? c.angle : 0)
     const lens = settings.lensProfile
     const defr = settings.defringe
-    const d = new Float32Array(20)
+    const d = new Float32Array(24)
     d.set([rect.x, rect.y, rect.width, rect.height], 0)
     d.set([degToRad(totalAngle), g.scale / 100, g.aspect / 100, lens.enabled ? lens.distortion / 100 : 0], 4)
     d.set([g.flipH ? -1 : 1, g.flipV ? -1 : 1, g.vertical / 100, g.horizontal / 100], 8)
@@ -383,6 +383,7 @@ export class WebGPURenderer implements Renderer {
       ],
       16
     )
+    d.set([g.rotate90 / 90, 0, 0, 0], 20)
     return d
   }
 

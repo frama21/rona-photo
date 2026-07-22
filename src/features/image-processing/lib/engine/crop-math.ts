@@ -111,7 +111,7 @@ export function aspectValue(
 
 /**
  * Output pixel dimensions after crop for a given source size.
- * The crop rect is normalized to the source image.
+ * The crop rect is normalized to the (quarter-turned) source image.
  */
 export function croppedDimensions(
   srcWidth: number,
@@ -119,14 +119,35 @@ export function croppedDimensions(
   settings: EditSettings,
   applyCrop: boolean
 ): { width: number; height: number } {
+  const turned = settings.geometry.rotate90 === 90 || settings.geometry.rotate90 === 270
+  const effWidth = turned ? srcHeight : srcWidth
+  const effHeight = turned ? srcWidth : srcHeight
   if (!applyCrop || !settings.crop.enabled) {
-    return { width: srcWidth, height: srcHeight }
+    return { width: effWidth, height: effHeight }
   }
   const { rect } = settings.crop
   return {
-    width: Math.max(1, Math.round(srcWidth * rect.width)),
-    height: Math.max(1, Math.round(srcHeight * rect.height))
+    width: Math.max(1, Math.round(effWidth * rect.width)),
+    height: Math.max(1, Math.round(effHeight * rect.height))
   }
+}
+
+/**
+ * Rotates a normalized crop rect 90° so it keeps selecting the same visual
+ * content after a hard quarter-turn of the whole frame. `direction` is +1 for
+ * clockwise (Rotate Right), -1 for counter-clockwise (Rotate Left) — derived
+ * from the point mapping (x,y) -> (1-y,x) for CW (verified against all four
+ * corners of the unit square), and its inverse for CCW.
+ */
+export function rotateCropRect90(
+  rect: { x: number; y: number; width: number; height: number },
+  direction: 1 | -1
+): { x: number; y: number; width: number; height: number } {
+  const rotated =
+    direction === 1
+      ? { x: 1 - rect.y - rect.height, y: rect.x, width: rect.height, height: rect.width }
+      : { x: rect.y, y: 1 - rect.x - rect.width, width: rect.height, height: rect.width }
+  return clampCropRect(rotated)
 }
 
 /** Clamps a crop rect to [0,1] bounds, preserving size where possible. */

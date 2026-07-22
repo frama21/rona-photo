@@ -1,7 +1,7 @@
 /** Central configuration constants (PRD §4/§5, TDD Appendix A). */
 
 export const APP_NAME = import.meta.env.VITE_APP_NAME ?? "LUMEN"
-export const APP_VERSION = "1.0.0"
+export const APP_VERSION = "1.1.0"
 export const MAX_CATALOG_SIZE = Number(import.meta.env.VITE_MAX_CATALOG_SIZE ?? 10000)
 
 /** Thumbnail variants generated at import (PRD FR-CAT-002). */

@@ -125,6 +125,8 @@ export interface EditSettings {
     yOffset: number // -100..+100
     flipH: boolean
     flipV: boolean
+    /** Hard quarter-turn (CW degrees), independent of the fine `rotate` straighten angle. */
+    rotate90: 0 | 90 | 180 | 270
   }
   crop: {
     enabled: boolean

@@ -112,7 +112,7 @@ export const createEditorSlice: Creator = (set, get) => ({
   activeTool: "none",
   brushSettings: { size: 80, feather: 50, flow: 100, erase: false },
   showMaskOverlay: true,
-  aiPickMode: null,
+  suppressMaskOverlay: false,
   zoom: 0,
   pan: { x: 0, y: 0 },
   viewport: { cx: 0.5, cy: 0.5, w: 1, h: 1 },
@@ -380,11 +380,9 @@ export const createEditorSlice: Creator = (set, get) => ({
       s.editor.showMaskOverlay = show
     }),
 
-  setAiPickMode: mode =>
+  setSuppressMaskOverlay: suppress =>
     set(s => {
-      s.editor.aiPickMode = mode
-      // Picking happens on the photo itself — get other tools out of the way
-      if (mode) s.editor.activeTool = "none"
+      s.editor.suppressMaskOverlay = suppress
     }),
 
   setZoom: zoom =>

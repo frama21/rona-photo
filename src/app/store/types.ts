@@ -149,9 +149,6 @@ export interface CatalogSlice {
 export type ToolType =
   "none" | "crop" | "brush" | "linear" | "radial" | "heal" | "clone" | "redeye" | "guided-upright"
 
-/** AI mask kinds the user can point at in the viewer (PRD FR-AI-002). */
-export type AIPickKind = "subject" | "sky" | "background"
-
 export interface BrushToolSettings {
   size: number // px in screen space
   feather: number // 0..100
@@ -168,8 +165,9 @@ export interface EditorSlice {
   activeTool: ToolType
   brushSettings: BrushToolSettings
   showMaskOverlay: boolean
-  /** When set, the viewer waits for a click to pick the AI mask region. */
-  aiPickMode: AIPickKind | null
+  /** True while a slider in the Masking panel is actively being dragged, so
+   *  the red overlay steps aside to show the real effect underneath. */
+  suppressMaskOverlay: boolean
   zoom: number // 0 = fit
   pan: { x: number; y: number }
   /**
@@ -213,7 +211,7 @@ export interface EditorSlice {
   setActiveTool: (tool: ToolType) => void
   setBrushSettings: (updates: Partial<BrushToolSettings>) => void
   setShowMaskOverlay: (show: boolean) => void
-  setAiPickMode: (mode: AIPickKind | null) => void
+  setSuppressMaskOverlay: (suppress: boolean) => void
   setZoom: (zoom: number) => void
   setPan: (pan: { x: number; y: number }) => void
   setViewport: (viewport: { cx: number; cy: number; w: number; h: number }) => void

@@ -469,7 +469,6 @@ All AI features run **client-side** using TensorFlow.js and ONNX Runtime Web. No
 #### FR-AI-002: AI Masking
 
 - **Subject Detection:** Segment primary subject using MobileNetV3/DeepLabV3-style model
-- **Sky Detection:** Segment sky region
 - **Background Detection:** Inverse of subject
 - Models: ~15–30MB each, lazy-loaded on first use
 - Mask refinement: Expand, Contract, Feather, Smooth edges
