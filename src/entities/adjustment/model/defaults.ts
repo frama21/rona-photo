@@ -66,7 +66,8 @@ export function createDefaultEditSettings(): EditSettings {
       xOffset: 0,
       yOffset: 0,
       flipH: false,
-      flipV: false
+      flipV: false,
+      rotate90: 0
     },
     crop: {
       enabled: false,

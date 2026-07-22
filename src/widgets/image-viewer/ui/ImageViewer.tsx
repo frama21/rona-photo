@@ -15,6 +15,7 @@ import { useImageGestures } from "@shared/lib/gestures"
 import { clamp } from "@shared/lib/math"
 import { cn } from "@shared/lib/cn"
 import { Badge, Button, IconTooltip } from "@shared/ui"
+import { onTransformPulse } from "../lib/transform-pulse"
 import { AIPickOverlay } from "./AIPickOverlay"
 import { CropOverlay, CropToolbar } from "./CropOverlay"
 import { GuideUprightOverlay, GuideUprightToolbar } from "./GuideUprightOverlay"
@@ -186,6 +187,9 @@ function QuickRatingMenu({
 export function ImageViewer({ image, pipeline }: ImageViewerProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
+  /** Just the canvas's own transform layer — spins/mirrors for the Rotate/Flip
+   *  animation cue without touching the crop grid, which is a sibling. */
+  const canvasPulseRef = useRef<HTMLDivElement>(null)
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
   const [gpuNoticeDismissed, setGpuNoticeDismissed] = useState(false)
   const [spaceDown, setSpaceDown] = useState(false)
@@ -224,6 +228,11 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
   // Latest view metrics for native/gesture handlers
   const viewRef = useRef({ displayScale, fit })
   viewRef.current = { displayScale, fit }
+
+  // Latest display size for the pulse animation's effect (registered once,
+  // fired from an event outside React's render cycle).
+  const dispRef = useRef({ dispW, dispH })
+  dispRef.current = { dispW, dispH }
 
   // Publish the visible region (normalized) for the left-panel Navigator.
   useEffect(() => {
@@ -388,6 +397,33 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
     }
   }, [])
 
+  // ---- Rotate/Flip animation cue ------------------------------------------
+  // geometry.rotate90/flipH/flipV commit instantly, so this plays a matching
+  // spin/mirror on the canvas's own layer (not the crop grid, a sibling) to
+  // cover what would otherwise be a jump cut. A rotate briefly scales down so
+  // the swept bounding box never exceeds the stage's clipped bounds.
+  useEffect(
+    () =>
+      onTransformPulse(kind => {
+        const el = canvasPulseRef.current
+        if (!el) return
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        const { dispW: w, dispH: h } = dispRef.current
+        const shrink = w > 0 && h > 0 ? Math.min(w, h) / Math.max(w, h) : 1
+        const keyframes: Keyframe[] =
+          kind === "rotateRight"
+            ? [{ transform: `rotate(-90deg) scale(${shrink})` }, { transform: "rotate(0deg) scale(1)" }]
+            : kind === "rotateLeft"
+              ? [{ transform: `rotate(90deg) scale(${shrink})` }, { transform: "rotate(0deg) scale(1)" }]
+              : kind === "flipH"
+                ? [{ transform: "scaleX(-1)" }, { transform: "scaleX(1)" }]
+                : [{ transform: "scaleY(-1)" }, { transform: "scaleY(1)" }]
+        el.getAnimations().forEach(a => a.cancel())
+        el.animate(keyframes, { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" })
+      }),
+    []
+  )
+
   // Close the quick menu when navigating to another image.
   useEffect(() => setQuickMenu(null), [image.id])
 
@@ -496,15 +532,17 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
           >
             {/* While cropping the pipeline renders the image unrotated; preview the
                 straighten angle by spinning the canvas under the fixed crop rect. */}
-            <canvas
-              ref={pipeline.canvasRef}
-              className="block h-full w-full max-w-none"
-              style={
-                activeTool === "crop" && cropSettings.angle !== 0
-                  ? { transform: `rotate(${cropSettings.angle}deg)` }
-                  : undefined
-              }
-            />
+            <div ref={canvasPulseRef} className="h-full w-full">
+              <canvas
+                ref={pipeline.canvasRef}
+                className="block h-full w-full max-w-none"
+                style={
+                  activeTool === "crop" && cropSettings.angle !== 0
+                    ? { transform: `rotate(${cropSettings.angle}deg)` }
+                    : undefined
+                }
+              />
+            </div>
             {activeTool === "crop" && hasOutput && (
               <CropOverlay dispW={dispW} dispH={dispH} imageAspect={outW / outH} />
             )}

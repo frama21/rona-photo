@@ -5,7 +5,8 @@ import {
   clampCropRect,
   centeredCropRect,
   cropGuideLines,
-  croppedDimensions
+  croppedDimensions,
+  rotateCropRect90
 } from "../crop-math"
 import { createDefaultEditSettings } from "@entities/adjustment"
 
@@ -60,6 +61,62 @@ describe("croppedDimensions", () => {
     s.crop.rect = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 }
     expect(croppedDimensions(4000, 3000, s, true)).toEqual({ width: 2000, height: 1500 })
     expect(croppedDimensions(4000, 3000, s, false)).toEqual({ width: 4000, height: 3000 })
+  })
+  it("swaps dimensions for a 90/270 quarter-turn", () => {
+    const s = createDefaultEditSettings()
+    s.geometry.rotate90 = 90
+    expect(croppedDimensions(4000, 3000, s, true)).toEqual({ width: 3000, height: 4000 })
+    s.geometry.rotate90 = 270
+    expect(croppedDimensions(4000, 3000, s, true)).toEqual({ width: 3000, height: 4000 })
+  })
+  it("keeps dimensions unswapped for a 180 turn", () => {
+    const s = createDefaultEditSettings()
+    s.geometry.rotate90 = 180
+    expect(croppedDimensions(4000, 3000, s, true)).toEqual({ width: 4000, height: 3000 })
+  })
+  it("combines a quarter-turn with a crop rect", () => {
+    const s = createDefaultEditSettings()
+    s.geometry.rotate90 = 90
+    s.crop.enabled = true
+    s.crop.rect = { x: 0, y: 0, width: 0.5, height: 1 }
+    // The effective (turned) frame is 3000x4000; the crop takes half its width.
+    expect(croppedDimensions(4000, 3000, s, true)).toEqual({ width: 1500, height: 4000 })
+  })
+})
+
+describe("rotateCropRect90", () => {
+  it("rotates a full-frame rect onto itself", () => {
+    const full = { x: 0, y: 0, width: 1, height: 1 }
+    expect(rotateCropRect90(full, 1)).toEqual({ x: 0, y: 0, width: 1, height: 1 })
+    expect(rotateCropRect90(full, -1)).toEqual({ x: 0, y: 0, width: 1, height: 1 })
+  })
+
+  it("rotates the top-left quadrant to the top-right for a clockwise turn", () => {
+    const topLeft = { x: 0, y: 0, width: 0.5, height: 0.5 }
+    expect(rotateCropRect90(topLeft, 1)).toEqual({ x: 0.5, y: 0, width: 0.5, height: 0.5 })
+  })
+
+  it("rotates the top-left quadrant to the bottom-left for a counter-clockwise turn", () => {
+    const topLeft = { x: 0, y: 0, width: 0.5, height: 0.5 }
+    expect(rotateCropRect90(topLeft, -1)).toEqual({ x: 0, y: 0.5, width: 0.5, height: 0.5 })
+  })
+
+  it("returns to the start after four clockwise turns", () => {
+    let r = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 }
+    for (let i = 0; i < 4; i++) r = rotateCropRect90(r, 1)
+    expect(r.x).toBeCloseTo(0.1)
+    expect(r.y).toBeCloseTo(0.2)
+    expect(r.width).toBeCloseTo(0.3)
+    expect(r.height).toBeCloseTo(0.4)
+  })
+
+  it("left undoes right (and vice versa)", () => {
+    const r = { x: 0.1, y: 0.2, width: 0.3, height: 0.15 }
+    const roundTrip = rotateCropRect90(rotateCropRect90(r, 1), -1)
+    expect(roundTrip.x).toBeCloseTo(r.x)
+    expect(roundTrip.y).toBeCloseTo(r.y)
+    expect(roundTrip.width).toBeCloseTo(r.width)
+    expect(roundTrip.height).toBeCloseTo(r.height)
   })
 })
 
