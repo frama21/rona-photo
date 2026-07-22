@@ -337,6 +337,7 @@ export class LumenRenderer implements Renderer {
     const totalAngle = g.rotate + (useCrop ? c.angle : 0)
     gl.uniform1f(this.loc(name, "uAngle"), degToRad(totalAngle))
     gl.uniform2f(this.loc(name, "uFlip"), g.flipH ? -1 : 1, g.flipV ? -1 : 1)
+    gl.uniform1i(this.loc(name, "uRotate90"), g.rotate90 / 90)
     gl.uniform2f(this.loc(name, "uPerspective"), g.vertical / 100, g.horizontal / 100)
     gl.uniform2f(this.loc(name, "uOffset"), g.xOffset / 100, -g.yOffset / 100)
     gl.uniform1f(this.loc(name, "uScale"), g.scale / 100)

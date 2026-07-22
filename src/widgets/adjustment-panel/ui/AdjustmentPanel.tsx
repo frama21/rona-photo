@@ -4,6 +4,7 @@ import { useAppStore } from "@app/store"
 import type { HistogramData } from "@features/image-processing"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, toast } from "@shared/ui"
 import { HistogramWidget } from "@widgets/histogram"
+import { commitCrop } from "@widgets/image-viewer/ui/CropOverlay"
 import { MobileToolPanel } from "./MobileToolPanel"
 import { PANEL_SECTIONS } from "./panel-registry"
 
@@ -63,6 +64,32 @@ export function AdjustmentPanel(props: {
     },
     [setOpenPanels]
   )
+
+  // Crop is a live viewer tool, not just a settings panel: opening its section
+  // should immediately arm the on-canvas grid, and leaving it (collapse,
+  // switch panel) should commit + disarm — like clicking "Done" used to.
+  useEffect(() => {
+    if (openValue === "crop") {
+      if (useAppStore.getState().editor.activeTool !== "crop") {
+        useAppStore.getState().editor.setActiveTool("crop")
+      }
+    } else if (useAppStore.getState().editor.activeTool === "crop") {
+      commitCrop()
+    }
+  }, [openValue])
+
+  // The reverse direction: Enter/Escape inside the crop overlay (or the R
+  // shortcut from elsewhere) change activeTool directly, so mirror it back
+  // onto the accordion rather than leaving the panel open on a dead tool.
+  const activeTool = useAppStore(s => s.editor.activeTool)
+  useEffect(() => {
+    const currentOpen = useAppStore.getState().ui.openPanels[0] ?? ""
+    if (activeTool === "crop" && currentOpen !== "crop") {
+      setOpenPanels(["crop"])
+    } else if (activeTool !== "crop" && currentOpen === "crop") {
+      setOpenPanels([])
+    }
+  }, [activeTool, setOpenPanels])
 
   // Reveal a newly opened section. Guarded by pendingScrollRef so this never
   // fires on unrelated re-renders (rehydrate, histogram updates) and never

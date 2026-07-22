@@ -14,6 +14,7 @@ export {
   croppedDimensions,
   clampCropRect,
   centeredCropRect,
+  rotateCropRect90,
   type GuideLine
 } from "./lib/engine/crop-math"
 export { useRenderPipeline, type PipelineState } from "./lib/use-render-pipeline"

@@ -1,10 +1,12 @@
-import { Crop as CropIcon } from "lucide-react"
+import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
 import { useAppStore } from "@app/store"
 import type { CropAspect, ParamMeta } from "@entities/adjustment"
-import { ASPECT_PRESETS } from "@features/image-processing"
+import { ASPECT_PRESETS, rotateCropRect90 } from "@features/image-processing"
+import { dispatchTransformPulse } from "@widgets/image-viewer/lib/transform-pulse"
 import { applyCropAspect } from "@widgets/image-viewer/ui/CropOverlay"
 import {
   Button,
+  IconTooltip,
   Input,
   Label,
   Select,
@@ -31,14 +33,19 @@ function useImageAspect(): number {
     const id = s.editor.editingImageId ?? s.catalog.activeImageId
     const img = id ? s.catalog.images.find(i => i.id === id) : undefined
     if (!img || img.dimensions.height === 0) return 3 / 2
-    return img.dimensions.width / img.dimensions.height
+    const rotate90 = s.editor.editSettings.geometry.rotate90
+    const turned = rotate90 === 90 || rotate90 === 270
+    const w = turned ? img.dimensions.height : img.dimensions.width
+    const h = turned ? img.dimensions.width : img.dimensions.height
+    return w / h
   })
 }
 
 export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
   const { compact } = props
   const crop = useAppStore(s => s.editor.editSettings.crop)
-  const cropping = useAppStore(s => s.editor.activeTool === "crop")
+  const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
+  const flipV = useAppStore(s => s.editor.editSettings.geometry.flipV)
   const imageAspect = useImageAspect()
 
   // Shared with the viewer's floating crop toolbar so both stay in sync.
@@ -60,19 +67,78 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
     editor.commitHistory(`${label} ${checked ? "On" : "Off"}`)
   }
 
+  // Hard 90° turn of the whole photo — distinct from the continuous Angle
+  // (straighten) slider below. Carries the crop rect along with it so the
+  // same visual selection stays framed, just reoriented.
+  const rotateQuarter = (direction: 1 | -1): void => {
+    const { editor } = useAppStore.getState()
+    const rotate90 = editor.editSettings.geometry.rotate90
+    const next = (((rotate90 + direction * 90) % 360) + 360) % 360
+    editor.setAdjustment("geometry.rotate90", next)
+    editor.setAdjustment("crop.rect", rotateCropRect90(crop.rect, direction))
+    editor.commitHistory(direction === 1 ? "Rotate Right" : "Rotate Left")
+    dispatchTransformPulse(direction === 1 ? "rotateRight" : "rotateLeft")
+  }
+
+  const toggleFlip = (axis: "flipH" | "flipV", current: boolean): void => {
+    const { editor } = useAppStore.getState()
+    editor.setAdjustment(`geometry.${axis}`, !current)
+    editor.commitHistory(axis === "flipH" ? "Flip Horizontal" : "Flip Vertical")
+    dispatchTransformPulse(axis)
+  }
+
   return (
     <div>
-      {/* Enter/leave the crop tool from here — the tool rail was removed. It's a
-          toggle: click again (or press Escape) to finish. */}
-      <Button
-        variant={cropping ? "default" : "outline"}
-        size="sm"
-        className="mb-2 h-7 w-full text-xs"
-        onClick={() => useAppStore.getState().editor.setActiveTool(cropping ? "none" : "crop")}
-      >
-        <CropIcon className="h-3.5 w-3.5" aria-hidden="true" />
-        {cropping ? "Done Cropping" : "Crop & Straighten"}
-      </Button>
+      {/* Opening/closing this section arms and disarms the crop tool (see
+          AdjustmentPanel), so these buttons only handle orientation. */}
+      <div className="mb-2 grid grid-cols-4 gap-1">
+        <IconTooltip label="Rotate left 90°" side="top">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-7 w-full [&_svg]:size-3.5"
+            aria-label="Rotate left 90°"
+            onClick={() => rotateQuarter(-1)}
+          >
+            <RotateCcw aria-hidden="true" />
+          </Button>
+        </IconTooltip>
+        <IconTooltip label="Rotate right 90°" side="top">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-7 w-full [&_svg]:size-3.5"
+            aria-label="Rotate right 90°"
+            onClick={() => rotateQuarter(1)}
+          >
+            <RotateCw aria-hidden="true" />
+          </Button>
+        </IconTooltip>
+        <IconTooltip label="Flip horizontal" side="top">
+          <Button
+            variant={flipH ? "secondary" : "outline"}
+            size="icon"
+            className="h-7 w-full [&_svg]:size-3.5"
+            aria-label="Flip horizontal"
+            aria-pressed={flipH}
+            onClick={() => toggleFlip("flipH", flipH)}
+          >
+            <FlipHorizontal2 aria-hidden="true" />
+          </Button>
+        </IconTooltip>
+        <IconTooltip label="Flip vertical" side="top">
+          <Button
+            variant={flipV ? "secondary" : "outline"}
+            size="icon"
+            className="h-7 w-full [&_svg]:size-3.5"
+            aria-label="Flip vertical"
+            aria-pressed={flipV}
+            onClick={() => toggleFlip("flipV", flipV)}
+          >
+            <FlipVertical2 aria-hidden="true" />
+          </Button>
+        </IconTooltip>
+      </div>
       <div className="flex items-center gap-2">
         <Label htmlFor="crop-aspect-select" className="w-18 shrink-0 text-xs text-muted-foreground">
           Aspect

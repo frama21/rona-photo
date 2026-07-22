@@ -106,11 +106,11 @@ const HEADER = COMMON + VERTEX
 // ---------------------------------------------------------------- GEOMETRY
 // Slots: 0=uCropRect(x,y,w,h) 1=(angle,scale,aspectSqueeze,distortion)
 //        2=(flipX,flipY,perspV,perspH) 3=(offX,offY,caR,caB)
-//        4=(defringe,lensVigAmt,lensVigMid,srcAspect)
+//        4=(defringe,lensVigAmt,lensVigMid,srcAspect) 5=(rotate90Turns,_,_,_)
 export const MODULE_GEOMETRY =
   HEADER +
   /* wgsl */ `
-struct U { d: array<vec4<f32>, 5> };
+struct U { d: array<vec4<f32>, 6> };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var tex0: texture_2d<f32>;
@@ -123,6 +123,7 @@ fn transformUV(uv: vec2<f32>) -> vec2<f32> {
   let uAngle = u.d[1].x;
   let uSrcAspect = u.d[4].w;
   let uFlip = vec2<f32>(u.d[2].x, u.d[2].y);
+  let uRotate90 = i32(u.d[5].x);
 
   var p = uv - 0.5;
   p = p / max(uScale, 0.01);
@@ -132,13 +133,29 @@ fn transformUV(uv: vec2<f32>) -> vec2<f32> {
   let wh = 1.0 + uPerspective.y * p.x * 1.2;
   p.x = p.x / max(wv, 0.1);
   p.y = p.y / max(wh, 0.1);
-  var pa = vec2<f32>(p.x * uSrcAspect, p.y);
+  // Rotation uses the *effective* aspect — swapped when a hard quarter-turn is
+  // active — since the fine straighten angle is calibrated to the photo as
+  // currently displayed.
+  var effAspect = uSrcAspect;
+  if (uRotate90 == 1 || uRotate90 == 3) { effAspect = 1.0 / uSrcAspect; }
+  var pa = vec2<f32>(p.x * effAspect, p.y);
   let cs = cos(uAngle);
   let sn = sin(uAngle);
   pa = vec2<f32>(pa.x * cs - pa.y * sn, pa.x * sn + pa.y * cs);
-  p = vec2<f32>(pa.x / uSrcAspect, pa.y);
+  p = vec2<f32>(pa.x / effAspect, pa.y);
   p = p * uFlip;
   return p + 0.5;
+}
+
+// Undoes a turns-step clockwise quarter-turn of the displayed frame, mapping
+// a point back to where it lives in the untouched source texture. Mirrors
+// shaders.ts's invQuarterTurn (same point-permutation math) and
+// crop-math.ts's rotateCropRect90, which crop.rect is rotated by on click.
+fn invQuarterTurn(uv: vec2<f32>, turns: i32) -> vec2<f32> {
+  if (turns == 1) { return vec2<f32>(uv.y, 1.0 - uv.x); }
+  if (turns == 2) { return vec2<f32>(1.0 - uv.x, 1.0 - uv.y); }
+  if (turns == 3) { return vec2<f32>(1.0 - uv.y, uv.x); }
+  return uv;
 }
 
 @fragment
@@ -149,15 +166,19 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let uDefringeAmount = u.d[4].x;
   let uLensVignette = vec2<f32>(u.d[4].y, u.d[4].z);
   let uSrcAspect = u.d[4].w;
+  let uRotate90 = i32(u.d[5].x);
 
   let uvWin = transformUV(vUV);
   // The vertex stage flips V so WebGPU's uv-space has v=0 at the TOP (matching
   // display/screen space), so the source-Y maps straight through (no 1-v flip,
   // unlike the WebGL2 shader whose uv-space had v=0 at the bottom).
-  let uv = vec2<f32>(
+  let uvDisplay = vec2<f32>(
     uCropRect.x + uvWin.x * uCropRect.z,
     uCropRect.y + uvWin.y * uCropRect.w
   );
+  // crop.rect is authored against the quarter-turned display, not the raw
+  // source — undo the turn last so it lands on the real texture pixels.
+  let uv = invQuarterTurn(uvDisplay, uRotate90);
 
   var c = uv - 0.5;
   c.x = c.x * uSrcAspect;

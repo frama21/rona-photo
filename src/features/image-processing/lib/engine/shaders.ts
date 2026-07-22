@@ -99,6 +99,7 @@ uniform vec2 uCA;            // red, blue fringe scale [-1,1]
 uniform float uDefringeAmount; // 0..1, 0 = off (identity)
 uniform vec2 uLensVignette;  // amount [-1,1], midpoint 0..1 (lens falloff correction)
 uniform float uSrcAspect;    // source width / height
+uniform int uRotate90;       // 0..3 quarter-turns CW (geometry.rotate90 / 90)
 
 vec2 transformUV(vec2 uv) {
   // Work in centered coordinates of the crop window
@@ -117,11 +118,14 @@ vec2 transformUV(vec2 uv) {
   p.x /= max(wv, 0.1);
   p.y /= max(wh, 0.1);
 
-  // Rotation (aspect-corrected so it stays rigid)
-  vec2 pa = vec2(p.x * uSrcAspect, p.y);
+  // Rotation (aspect-corrected so it stays rigid). Uses the *effective*
+  // aspect — swapped when a hard quarter-turn is active — since the fine
+  // straighten angle is calibrated to the photo as currently displayed.
+  float effAspect = (uRotate90 == 1 || uRotate90 == 3) ? 1.0 / uSrcAspect : uSrcAspect;
+  vec2 pa = vec2(p.x * effAspect, p.y);
   float cs = cos(uAngle), sn = sin(uAngle);
   pa = vec2(pa.x * cs - pa.y * sn, pa.x * sn + pa.y * cs);
-  p = vec2(pa.x / uSrcAspect, pa.y);
+  p = vec2(pa.x / effAspect, pa.y);
 
   // Flip
   p *= uFlip;
@@ -129,16 +133,33 @@ vec2 transformUV(vec2 uv) {
   return p + 0.5;
 }
 
+/**
+ * Undoes a turns-step clockwise quarter-turn of the displayed frame, mapping
+ * a point back to where it lives in the untouched source texture. Exact (no
+ * interpolation) since it's a pure coordinate permutation — the inverse of
+ * the same CW point map crop.rect is rotated by in crop-math.ts's
+ * rotateCropRect90, (x,y) -> (1-y,x), verified corner-by-corner there.
+ */
+vec2 invQuarterTurn(vec2 uv, int turns) {
+  if (turns == 1) return vec2(uv.y, 1.0 - uv.x);
+  if (turns == 2) return vec2(1.0 - uv.x, 1.0 - uv.y);
+  if (turns == 3) return vec2(1.0 - uv.y, uv.x);
+  return uv;
+}
+
 void main() {
   vec2 uvWin = transformUV(vUV);
-  // Map crop-window coords into full source coords. The source texture keeps
-  // native row order (t=0 = image top; UNPACK_FLIP_Y is ignored for
-  // ImageBitmap uploads), while our output space has y=0 at the bottom —
+  // Map crop-window coords into the full *displayed* frame. The source
+  // texture keeps native row order (t=0 = image top; UNPACK_FLIP_Y is ignored
+  // for ImageBitmap uploads), while our output space has y=0 at the bottom —
   // so flip y during the mapping.
-  vec2 uv = vec2(
+  vec2 uvDisplay = vec2(
     uCropRect.x + uvWin.x * uCropRect.z,
     uCropRect.y + (1.0 - uvWin.y) * uCropRect.w
   );
+  // crop.rect is authored against the quarter-turned display, not the raw
+  // source — undo the turn last so it lands on the real texture pixels.
+  vec2 uv = invQuarterTurn(uvDisplay, uRotate90);
 
   // Manual lens distortion around the full-image center
   vec2 c = uv - 0.5;
