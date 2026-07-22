@@ -32,7 +32,7 @@ A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive
 - Effects & Detail: Clarity, Dehaze, Vignette (amount/midpoint/feather/roundness), Film Grain, Sharpening (amount/radius/detail/masking), Noise Reduction (luminance + colour, each with detail)
 - Geometry & Optics: crop with aspect presets, angle and six composition guides (thirds, golden ratio, diagonal, triangle, grid, center cross), rotate/flip, keystone correction, manual distortion, CA & vignetting correction
 - Local adjustments: Brush / Linear / Radial masks, each with its own Light & Color settings
-- **AI masking, 100% on-device**: Select Subject & Select Background (U²-Net via ONNX Runtime Web, model bundled, cached for offline), Select Sky (heuristic, model slot ready)
+- **AI masking, 100% on-device, fully automatic**: Select Subject & Select Background (PicoDet-S person detection + U²-Net segmentation via ONNX Runtime Web, models bundled, cached for offline)
 - **Auto & Guided Upright** — algorithmic horizon detection for one-click level, or draw 2–4 lines for perspective (keystone) correction
 - Healing, Clone and **Red Eye** spot removal
 - Full history with labeled states, unlimited undo/redo, named snapshots
@@ -54,7 +54,7 @@ A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive
 - Storage: OPFS with IndexedDB fallback, atomic writes with backup recovery, auto-save, catalog sharding at scale
 - Security: strict Content-Security-Policy shipped with the app, cross-origin isolation + clickjacking/transport headers on the production host, no inline scripts, zero network calls for your photos — see [docs/SECURITY.md](docs/SECURITY.md)
 
-> **Phase 3 status:** RAW decoding (libraw-wasm), AI Subject/Background masking (ONNX + U²-Net), Auto Upright, XMP interop, and **AI Denoise & Super-Resolution** are all **live** — the on-device models (`u2netp.onnx`, `superres-x4.onnx`, `denoise.onnx`) are bundled in `public/models/` and validated end-to-end. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the full matrix. Select Sky uses a heuristic (model slot ready).
+> **Phase 3 status:** RAW decoding (libraw-wasm), AI Subject/Background masking (PicoDet-S + U²-Net, fully automatic), Auto Upright, XMP interop, and **AI Denoise & Super-Resolution** are all **live** — the on-device models (`picodet-s.onnx`, `u2netp.onnx`, `superres-x4.onnx`, `denoise.onnx`) are bundled in `public/models/` and validated end-to-end. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the full matrix.
 
 ---
 

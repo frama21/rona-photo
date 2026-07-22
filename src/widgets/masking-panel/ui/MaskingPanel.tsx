@@ -148,8 +148,10 @@ function SliderRow({
 /**
  * Live tool-preference sliders (Size/Feather/Flow) for the brush — these
  * write to the shared `brushSettings`, not a per-mask value, so unlike
- * SliderRow they have nothing to commit to history, only the overlay
- * suppression toggle in common.
+ * SliderRow they have nothing to commit to history. They also don't suppress
+ * the mask overlay: they only shape the *next* stroke, so they can never
+ * change what an already-painted stroke looks like — hiding the overlay
+ * while adjusting them would blank out already-correct paint for no reason.
  */
 function BrushSlider({
   label,
@@ -166,7 +168,6 @@ function BrushSlider({
   max: number
   onChange: (v: number) => void
 }): React.JSX.Element {
-  const setSuppressMaskOverlay = useAppStore(s => s.editor.setSuppressMaskOverlay)
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between">
@@ -178,11 +179,7 @@ function BrushSlider({
         min={min}
         max={max}
         step={1}
-        onValueChange={([v]) => {
-          onChange(v)
-          setSuppressMaskOverlay(true)
-        }}
-        onValueCommit={() => setSuppressMaskOverlay(false)}
+        onValueChange={([v]) => onChange(v)}
         aria-label={label}
       />
     </div>
@@ -390,21 +387,39 @@ export function MaskingPanel(): React.JSX.Element {
   const setShowMaskOverlay = useAppStore(s => s.editor.setShowMaskOverlay)
 
   const atCapacity = masks.length >= MAX_MASKS_PER_IMAGE
+  const [aiBusy, setAiBusy] = React.useState(false)
 
   /**
-   * AI masks are point-guided (PRD FR-AI-002): choosing one arms the viewer,
-   * then the user clicks the region they want and the mask is built there.
+   * AI masks are fully automatic (PRD FR-AI-002): PicoDet-S detects a person
+   * and U²-Net segments that region (or the whole photo, if none is found) —
+   * no click on the photo is needed. Progress shows in the status bar via
+   * generateSubjectMask's own startOperation/completeOperation.
    */
-  const startAIPick = React.useCallback((kind: "subject" | "sky" | "background") => {
+  const runAIMask = React.useCallback(async (kind: "subject" | "background") => {
     const state = useAppStore.getState()
-    if (!state.editor.editingImageId) return
-    state.editor.setAiPickMode(kind)
-    toast({
-      type: "info",
-      title: kind === "background" ? "Click the subject to exclude" : `Click the ${kind} in the photo`,
-      description: "Press Esc to cancel.",
-      duration: 3000
-    })
+    const record = state.catalog.images.find(i => i.id === state.editor.editingImageId)
+    if (!record) return
+    setAiBusy(true)
+    try {
+      const [{ loadEditBitmap }, ai] = await Promise.all([
+        import("@features/image-processing"),
+        import("@features/masking")
+      ])
+      const bitmap = await loadEditBitmap(record)
+      if (!bitmap) throw new Error("Could not load image preview")
+      const count = useAppStore.getState().editor.masks.length
+      const generated = await ai.generateSubjectMask(bitmap, count, kind === "background")
+      useAppStore.getState().editor.addMaskObject(generated.mask)
+      toast({
+        type: "success",
+        title: `${generated.mask.name.split(": ")[1] ?? "AI mask"} created`,
+        description: "Adjust its sliders to apply local edits."
+      })
+    } catch (err) {
+      toast({ type: "error", title: "AI mask failed", description: (err as Error).message })
+    } finally {
+      setAiBusy(false)
+    }
   }, [])
 
   return (
@@ -437,8 +452,9 @@ export function MaskingPanel(): React.JSX.Element {
             AI Masks — on-device
           </DropdownMenuLabel>
           <DropdownMenuItem
-            onSelect={() => startAIPick("subject")}
-            title="Segment the main subject (U²-Net, runs locally)"
+            onSelect={() => void runAIMask("subject")}
+            disabled={aiBusy}
+            title="Detects and segments the main subject automatically"
           >
             <Sparkles className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
             Select Subject
@@ -446,14 +462,11 @@ export function MaskingPanel(): React.JSX.Element {
               AI
             </Badge>
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => startAIPick("sky")} title="Detect the sky region">
-            <Sparkles className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
-            Select Sky
-            <Badge variant="secondary" className="ml-auto text-[10px]">
-              AI
-            </Badge>
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => startAIPick("background")} title="Inverse of the detected subject">
+          <DropdownMenuItem
+            onSelect={() => void runAIMask("background")}
+            disabled={aiBusy}
+            title="Inverse of the detected subject"
+          >
             <ImageIcon className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
             Select Background
             <Badge variant="secondary" className="ml-auto text-[10px]">

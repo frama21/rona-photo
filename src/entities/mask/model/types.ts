@@ -1,6 +1,6 @@
 import type { MaskAdjustments } from "@entities/adjustment"
 
-export type MaskKind = "brush" | "linear" | "radial" | "ai-subject" | "ai-sky" | "ai-background"
+export type MaskKind = "brush" | "linear" | "radial" | "ai-subject" | "ai-background"
 
 /**
  * How a mask combines with the group it belongs to. "new" starts a group and
@@ -62,7 +62,7 @@ export interface RadialMask extends MaskBase {
 
 /** AI masks carry a rasterized bitmap reference (Phase 3); typed now for forward compat. */
 export interface AIMask extends MaskBase {
-  kind: "ai-subject" | "ai-sky" | "ai-background"
+  kind: "ai-subject" | "ai-background"
   /** Asset filename of the rasterized mask in project storage. */
   bitmapRef: string | null
 }
