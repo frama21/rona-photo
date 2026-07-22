@@ -57,11 +57,30 @@ export function rasterizeBrushMask(
   height: number
 ): OffscreenCanvas | HTMLCanvasElement {
   const canvas = makeCanvas(width, height)
-  const ctx = canvas.getContext("2d", { willReadFrequently: false }) as
+  const ctx = canvas.getContext("2d", { willReadFrequently: true }) as
     OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
   ctx.clearRect(0, 0, width, height)
   for (const stroke of mask.strokes) {
     stampStroke(ctx, stroke, width, height)
   }
+  // Stamps above encode coverage as alpha over solid white so overlapping
+  // strokes accumulate via normal alpha compositing (real airbrush buildup).
+  // But both GPU backends read this canvas's RED channel as the coverage
+  // value (matching how AI masks bake coverage into RGB with alpha pinned
+  // to 255 — see ai-mask.ts's logitsToGrayscaleCanvas), and an unpremultiplied
+  // canvas readback reports RGB at its "true" color (255,255,255) regardless
+  // of alpha. Left as-is, every painted pixel would read back as full
+  // strength no matter how soft Feather or low Flow was. Bake alpha into RGB
+  // here, once, so the uploaded texture matches that convention.
+  const img = ctx.getImageData(0, 0, width, height)
+  const data = img.data
+  for (let i = 0; i < data.length; i += 4) {
+    const coverage = data[i + 3]
+    data[i] = coverage
+    data[i + 1] = coverage
+    data[i + 2] = coverage
+    data[i + 3] = 255
+  }
+  ctx.putImageData(img, 0, 0)
   return canvas
 }

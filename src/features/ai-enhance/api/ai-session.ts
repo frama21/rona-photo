@@ -21,9 +21,10 @@ const MODEL_CACHE = "lumen-models"
  * same model are pruned on fetch. Default "1" for models not listed.
  */
 const MODEL_VERSIONS: Record<string, string> = {
-  u2netp: "1",
   "superres-x4": "1",
-  denoise: "1"
+  denoise: "1",
+  "picodet-s": "1",
+  u2netp: "1"
 }
 
 function modelUrl(modelName: string): string {

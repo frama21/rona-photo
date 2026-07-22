@@ -422,7 +422,12 @@ float refinedMask(vec2 uv) {
 float componentCoverage(vec2 uv) {
   float m = refinedMask(uv);
   if (uInvert == 1) m = 1.0 - m;
-  return m * uDensity;
+  // Density is a ceiling, not a dimmer: it only pulls down coverage that's
+  // already built up past it (e.g. from overlapping low-Flow brush passes),
+  // matching Lightroom's Density semantics and this app's own mask panel
+  // tooltip. A plain multiply would instead rescale every pixel, dimming
+  // even lightly-painted areas nowhere near the cap.
+  return min(m, uDensity);
 }`
 
 /**

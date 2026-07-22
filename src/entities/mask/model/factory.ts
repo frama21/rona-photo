@@ -9,7 +9,6 @@ function nextName(kind: MaskKind, existing: Mask[]): string {
     linear: "Linear Gradient",
     radial: "Radial Gradient",
     "ai-subject": "Subject (AI)",
-    "ai-sky": "Sky (AI)",
     "ai-background": "Background (AI)"
   }
   maskCounter = Math.max(maskCounter, existing.length)

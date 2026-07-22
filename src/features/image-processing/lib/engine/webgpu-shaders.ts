@@ -414,7 +414,8 @@ fn componentCoverage(uv: vec2<f32>) -> f32 {
   let uDensity = u.d[0].z;
   var m = refinedMask(uv);
   if (uInvert == 1) { m = 1.0 - m; }
-  return m * uDensity;
+  // Density is a ceiling, not a dimmer — see shaders.ts's componentCoverage.
+  return min(m, uDensity);
 }`
 
 /**

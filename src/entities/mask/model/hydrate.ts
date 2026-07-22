@@ -12,14 +12,7 @@
 import { createDefaultMaskAdjustments, type MaskAdjustments } from "@entities/adjustment"
 import type { AIMask, BrushMask, BrushStroke, CombineMode, LinearMask, Mask, RadialMask } from "./types"
 
-const MASK_KINDS: ReadonlySet<string> = new Set([
-  "brush",
-  "linear",
-  "radial",
-  "ai-subject",
-  "ai-sky",
-  "ai-background"
-])
+const MASK_KINDS: ReadonlySet<string> = new Set(["brush", "linear", "radial", "ai-subject", "ai-background"])
 const COMBINE_MODES: ReadonlySet<string> = new Set(["new", "add", "subtract", "intersect"])
 
 // Bound the two attacker-controlled counts so a tiny sidecar can't declare a

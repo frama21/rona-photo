@@ -16,7 +16,6 @@ import { clamp } from "@shared/lib/math"
 import { cn } from "@shared/lib/cn"
 import { Badge, Button, IconTooltip } from "@shared/ui"
 import { onTransformPulse } from "../lib/transform-pulse"
-import { AIPickOverlay } from "./AIPickOverlay"
 import { CropOverlay, CropToolbar } from "./CropOverlay"
 import { GuideUprightOverlay, GuideUprightToolbar } from "./GuideUprightOverlay"
 import { MaskGizmos } from "./MaskGizmos"
@@ -566,7 +565,6 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
               />
             )}
             {activeTool === "guided-upright" && hasOutput && <GuideUprightOverlay dispW={dispW} dispH={dispH} />}
-            {hasOutput && <AIPickOverlay toImage={toImage} />}
           </div>
 
           {/* Space+drag pan layer sits above all overlays */}

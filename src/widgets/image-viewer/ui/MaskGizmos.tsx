@@ -3,7 +3,7 @@
  * Coordinates are stored in FULL-image normalized space; the parent supplies
  * converters that account for zoom, pan and an applied crop.
  */
-import { useRef, useState } from "react"
+import { useId, useRef, useState } from "react"
 import { useAppStore } from "@app/store"
 import type { BrushStroke } from "@entities/mask"
 
@@ -46,6 +46,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
   const masks = useAppStore(s => s.editor.masks)
   const brushSettings = useAppStore(s => s.editor.brushSettings)
 
+  const featherFilterId = useId()
   const rootRef = useRef<SVGSVGElement>(null)
   const dragRef = useRef<Drag | null>(null)
   const lastScreenRef = useRef<Point | null>(null)
@@ -245,36 +246,79 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
 
   const renderBrush = () => {
     if (activeTool !== "brush") return null
+    // Flow is the stamp's peak alpha in brush-raster.ts (floored at 5% so a
+    // stroke is never truly invisible); mirror that here scaled for on-screen
+    // visibility so dragging the Flow slider visibly changes the live trail.
+    const flowOpacity = Math.max(brushSettings.flow / 100, 0.08) * 0.7
+    // Same hardness→feather relationship as stampStroke, turned into a blur
+    // radius so a soft brush visibly previews with a soft edge while dragging.
+    const featherBlur = brushSettings.size * (brushSettings.feather / 100) * 0.15
     return (
       <g>
         {livePoints && livePoints.length > 0 && (
-          <polyline
-            points={livePoints
-              .map(p => {
-                const d = toDisplay(p)
-                return `${d.x},${d.y}`
-              })
-              .join(" ")}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={brushSettings.size}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={brushSettings.erase ? "text-status-error" : "text-status-info"}
-            opacity={0.45}
-          />
+          <>
+            <defs>
+              {/* userSpaceOnUse with an explicit region, not the objectBoundingBox
+                  default: a mostly-straight (or perfectly vertical/horizontal)
+                  polyline has a near-zero-width geometry bbox — which excludes
+                  stroke-width entirely — so a percentage-based filter region
+                  clips the blurred stroke down to a thin, sharp-edged sliver
+                  instead of a soft trail. Sizing it to the whole canvas avoids
+                  ever computing (and getting wrong) a per-stroke bounding box. */}
+              <filter id={featherFilterId} filterUnits="userSpaceOnUse" x={0} y={0} width={dispW} height={dispH}>
+                <feGaussianBlur stdDeviation={featherBlur} />
+              </filter>
+            </defs>
+            <polyline
+              points={livePoints
+                .map(p => {
+                  const d = toDisplay(p)
+                  return `${d.x},${d.y}`
+                })
+                .join(" ")}
+              fill="none"
+              // Paint strokes preview in the same red as the real mask
+              // overlay (shaders.ts's fixed vec3(1.0,0.15,0.15) tint, not a
+              // themed token) so the live trail never implies a different
+              // result than what actually gets painted. Erase previews in a
+              // neutral color instead, since it removes rather than adds.
+              stroke={brushSettings.erase ? "currentColor" : "rgb(255, 38, 38)"}
+              strokeWidth={brushSettings.size}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeOpacity={flowOpacity}
+              filter={`url(#${featherFilterId})`}
+              className={brushSettings.erase ? "text-foreground" : undefined}
+            />
+          </>
         )}
         {cursor && (
-          <circle
-            cx={cursor.x}
-            cy={cursor.y}
-            r={Math.max(2, brushSettings.size / 2)}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            className="text-foreground"
-            opacity={0.9}
-          />
+          <>
+            {/* Outer ring: full brush extent, including the feathered falloff. */}
+            <circle
+              cx={cursor.x}
+              cy={cursor.y}
+              r={Math.max(2, brushSettings.size / 2)}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1}
+              className="text-foreground"
+              opacity={0.4}
+            />
+            {/* Inner ring: the hard, full-strength core — same falloff math as
+                the real stamp in brush-raster.ts, so the cursor never lies
+                about what a stroke will actually look like. */}
+            <circle
+              cx={cursor.x}
+              cy={cursor.y}
+              r={Math.max(1, (brushSettings.size / 2) * (1 - brushSettings.feather / 100) * 0.9)}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              className="text-foreground"
+              opacity={0.9}
+            />
+          </>
         )}
       </g>
     )

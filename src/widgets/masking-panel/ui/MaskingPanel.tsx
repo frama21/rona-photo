@@ -36,6 +36,9 @@ import {
   Slider,
   Switch,
   Toggle,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   toast
 } from "@shared/ui"
 
@@ -75,8 +78,27 @@ const MASK_PARAMS: MaskParamMeta[] = [
   { key: "clarity", label: "Clarity", min: -100, max: 100, step: 1, decimals: 0 }
 ]
 
+/** Label that reveals a short explanation on hover — the dotted underline is
+ *  the only hint it needs; no one has to be told to hover it first. */
+function HintLabel({ text, hint }: { text: string; hint?: string }): React.JSX.Element {
+  if (!hint) return <span className="text-xs text-muted-foreground">{text}</span>
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="cursor-help text-xs text-muted-foreground underline decoration-dotted underline-offset-2">
+          {text}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="left" className="max-w-56 text-xs">
+        {hint}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 function SliderRow({
   label,
+  hint,
   value,
   min,
   max,
@@ -86,6 +108,7 @@ function SliderRow({
   onCommit
 }: {
   label: string
+  hint?: string
   value: number
   min: number
   max: number
@@ -94,10 +117,11 @@ function SliderRow({
   onChange: (v: number) => void
   onCommit: (v: number) => void
 }): React.JSX.Element {
+  const setSuppressMaskOverlay = useAppStore(s => s.editor.setSuppressMaskOverlay)
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">{label}</span>
+        <HintLabel text={label} hint={hint} />
         <span className="text-xs tabular-nums text-foreground">{value.toFixed(decimals)}</span>
       </div>
       <Slider
@@ -105,12 +129,57 @@ function SliderRow({
         min={min}
         max={max}
         step={step}
-        onValueChange={([v]) => onChange(v)}
+        onValueChange={([v]) => {
+          onChange(v)
+          setSuppressMaskOverlay(true)
+        }}
         onValueCommit={([v]) => {
           // Re-apply before committing (keyboard commit can precede change)
           onChange(v)
           onCommit(v)
+          setSuppressMaskOverlay(false)
         }}
+        aria-label={label}
+      />
+    </div>
+  )
+}
+
+/**
+ * Live tool-preference sliders (Size/Feather/Flow) for the brush — these
+ * write to the shared `brushSettings`, not a per-mask value, so unlike
+ * SliderRow they have nothing to commit to history. They also don't suppress
+ * the mask overlay: they only shape the *next* stroke, so they can never
+ * change what an already-painted stroke looks like — hiding the overlay
+ * while adjusting them would blank out already-correct paint for no reason.
+ */
+function BrushSlider({
+  label,
+  hint,
+  value,
+  min,
+  max,
+  onChange
+}: {
+  label: string
+  hint: string
+  value: number
+  min: number
+  max: number
+  onChange: (v: number) => void
+}): React.JSX.Element {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <div className="flex items-center justify-between">
+        <HintLabel text={label} hint={hint} />
+        <span className="text-xs tabular-nums text-foreground">{Math.round(value)}</span>
+      </div>
+      <Slider
+        value={[value]}
+        min={min}
+        max={max}
+        step={1}
+        onValueChange={([v]) => onChange(v)}
         aria-label={label}
       />
     </div>
@@ -219,6 +288,7 @@ function MaskCard({ mask, index }: { mask: Mask; index: number }): React.JSX.Ele
 
           <SliderRow
             label="Density"
+            hint="Caps the maximum overall strength, no matter how many times you brush over an area."
             value={mask.density}
             min={0}
             max={100}
@@ -226,28 +296,6 @@ function MaskCard({ mask, index }: { mask: Mask; index: number }): React.JSX.Ele
             decimals={0}
             onChange={v => updateMask(mask.id, { density: v })}
             onCommit={v => commitHistory(`Mask Density ${v}`)}
-          />
-
-          <SliderRow
-            label="Refine"
-            value={mask.refineExpand ?? 0}
-            min={-100}
-            max={100}
-            step={1}
-            decimals={0}
-            onChange={v => updateMask(mask.id, { refineExpand: v })}
-            onCommit={v => commitHistory(`Mask ${v >= 0 ? "Expand" : "Contract"} ${v}`)}
-          />
-
-          <SliderRow
-            label="Smooth"
-            value={mask.refineSmooth ?? 0}
-            min={0}
-            max={100}
-            step={1}
-            decimals={0}
-            onChange={v => updateMask(mask.id, { refineSmooth: v })}
-            onCommit={v => commitHistory(`Mask Smooth ${v}`)}
           />
 
           {mask.kind === "radial" && (
@@ -265,9 +313,7 @@ function MaskCard({ mask, index }: { mask: Mask; index: number }): React.JSX.Ele
 
           {mask.kind === "brush" && (
             <div className="flex flex-col gap-2 rounded bg-muted/50 p-2">
-              <p className="text-[11px] text-muted-foreground">
-                Paint with K — Alt/erase toggle in brush settings
-              </p>
+              <p className="text-[11px] text-muted-foreground">Paint with K</p>
               <div className="flex items-center justify-between">
                 <Label htmlFor={`mask-erase-${mask.id}`} className="text-xs">
                   Erase
@@ -278,20 +324,30 @@ function MaskCard({ mask, index }: { mask: Mask; index: number }): React.JSX.Ele
                   onCheckedChange={on => setBrushSettings({ erase: on })}
                 />
               </div>
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Brush Size</span>
-                  <span className="text-xs tabular-nums text-foreground">{Math.round(brushSettings.size)}</span>
-                </div>
-                <Slider
-                  value={[brushSettings.size]}
-                  min={5}
-                  max={300}
-                  step={1}
-                  onValueChange={([v]) => setBrushSettings({ size: v })}
-                  aria-label="Brush size"
-                />
-              </div>
+              <BrushSlider
+                label="Size"
+                hint="Brush diameter. Large for broad areas like sky, small for fine detail like eyes."
+                value={brushSettings.size}
+                min={5}
+                max={300}
+                onChange={v => setBrushSettings({ size: v })}
+              />
+              <BrushSlider
+                label="Feather"
+                hint="Edge softness. Higher blends the stroke smoothly into the surrounding area — good for skin."
+                value={brushSettings.feather}
+                min={0}
+                max={100}
+                onChange={v => setBrushSettings({ feather: v })}
+              />
+              <BrushSlider
+                label="Flow"
+                hint="Strength applied per stroke. Lower it to build up an effect gradually with repeated passes."
+                value={brushSettings.flow}
+                min={0}
+                max={100}
+                onChange={v => setBrushSettings({ flow: v })}
+              />
             </div>
           )}
 
@@ -331,21 +387,39 @@ export function MaskingPanel(): React.JSX.Element {
   const setShowMaskOverlay = useAppStore(s => s.editor.setShowMaskOverlay)
 
   const atCapacity = masks.length >= MAX_MASKS_PER_IMAGE
+  const [aiBusy, setAiBusy] = React.useState(false)
 
   /**
-   * AI masks are point-guided (PRD FR-AI-002): choosing one arms the viewer,
-   * then the user clicks the region they want and the mask is built there.
+   * AI masks are fully automatic (PRD FR-AI-002): PicoDet-S detects a person
+   * and U²-Net segments that region (or the whole photo, if none is found) —
+   * no click on the photo is needed. Progress shows in the status bar via
+   * generateSubjectMask's own startOperation/completeOperation.
    */
-  const startAIPick = React.useCallback((kind: "subject" | "sky" | "background") => {
+  const runAIMask = React.useCallback(async (kind: "subject" | "background") => {
     const state = useAppStore.getState()
-    if (!state.editor.editingImageId) return
-    state.editor.setAiPickMode(kind)
-    toast({
-      type: "info",
-      title: kind === "background" ? "Click the subject to exclude" : `Click the ${kind} in the photo`,
-      description: "Press Esc to cancel.",
-      duration: 3000
-    })
+    const record = state.catalog.images.find(i => i.id === state.editor.editingImageId)
+    if (!record) return
+    setAiBusy(true)
+    try {
+      const [{ loadEditBitmap }, ai] = await Promise.all([
+        import("@features/image-processing"),
+        import("@features/masking")
+      ])
+      const bitmap = await loadEditBitmap(record)
+      if (!bitmap) throw new Error("Could not load image preview")
+      const count = useAppStore.getState().editor.masks.length
+      const generated = await ai.generateSubjectMask(bitmap, count, kind === "background")
+      useAppStore.getState().editor.addMaskObject(generated.mask)
+      toast({
+        type: "success",
+        title: `${generated.mask.name.split(": ")[1] ?? "AI mask"} created`,
+        description: "Adjust its sliders to apply local edits."
+      })
+    } catch (err) {
+      toast({ type: "error", title: "AI mask failed", description: (err as Error).message })
+    } finally {
+      setAiBusy(false)
+    }
   }, [])
 
   return (
@@ -378,8 +452,9 @@ export function MaskingPanel(): React.JSX.Element {
             AI Masks — on-device
           </DropdownMenuLabel>
           <DropdownMenuItem
-            onSelect={() => startAIPick("subject")}
-            title="Segment the main subject (U²-Net, runs locally)"
+            onSelect={() => void runAIMask("subject")}
+            disabled={aiBusy}
+            title="Detects and segments the main subject automatically"
           >
             <Sparkles className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
             Select Subject
@@ -387,14 +462,11 @@ export function MaskingPanel(): React.JSX.Element {
               AI
             </Badge>
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => startAIPick("sky")} title="Detect the sky region">
-            <Sparkles className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
-            Select Sky
-            <Badge variant="secondary" className="ml-auto text-[10px]">
-              AI
-            </Badge>
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => startAIPick("background")} title="Inverse of the detected subject">
+          <DropdownMenuItem
+            onSelect={() => void runAIMask("background")}
+            disabled={aiBusy}
+            title="Inverse of the detected subject"
+          >
             <ImageIcon className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
             Select Background
             <Badge variant="secondary" className="ml-auto text-[10px]">
