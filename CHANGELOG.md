@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-07-23
+
+### Added
+
+- Masking: radial gradient masks can now be rotated — drag the new handle on the ellipse, or use the Angle slider in the panel.
+
+### Fixed
+
+- Masking: brush Feather now actually softens a stroke's edge — previously it stayed close to a hard edge (in both the overlay and the applied effect) almost regardless of the slider; the live preview while painting now matches the committed result too.
+- Masking: the on-canvas mask outline (the draggable line/ellipse) no longer lingers on screen after closing the Masking panel.
+- Masking: the red overlay no longer gets stuck hidden after releasing an adjustment slider inside the Masking panel.
+
 ## [1.1.0] - 2026-07-22
 
 ### Added

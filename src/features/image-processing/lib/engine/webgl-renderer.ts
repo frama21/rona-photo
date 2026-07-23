@@ -436,7 +436,11 @@ export class LumenRenderer implements Renderer {
     }
     if (mask.kind === "radial") {
       gl.uniform4f(this.loc(name, "uRadial"), mask.cx, 1 - mask.cy, mask.rx, mask.ry)
-      gl.uniform2f(this.loc(name, "uRadialParams"), degToRad(mask.angle), mask.feather / 100)
+      // The 1 - mask.cy above mirrors Y (WebGL's fragment-shader v-space is
+      // bottom-up); negate the angle to match, so a positive mask.angle spins
+      // the same direction here as it does in WebGPU and the SVG gizmo, both
+      // of which operate in un-flipped mask space.
+      gl.uniform2f(this.loc(name, "uRadialParams"), degToRad(-mask.angle), mask.feather / 100)
     } else {
       gl.uniform4f(this.loc(name, "uRadial"), 0.5, 0.5, 0.3, 0.3)
       gl.uniform2f(this.loc(name, "uRadialParams"), 0, 0.5)
