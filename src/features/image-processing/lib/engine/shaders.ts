@@ -386,8 +386,14 @@ float maskValue(vec2 uv) {
   }
   // radial
   vec2 d = uv - uRadial.xy;
+  // uv is normalized independently per axis (u by width, v by height), so
+  // rotating it directly would shear on a non-square target. Bring d into
+  // isotropic (fraction-of-width) units before rotating, then convert back.
+  float aspect = uMaskTexel.y / uMaskTexel.x; // width / height
+  d.y /= aspect;
   float cs = cos(-uRadialParams.x), sn = sin(-uRadialParams.x);
   d = vec2(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+  d.y *= aspect;
   d /= max(uRadial.zw, vec2(EPS));
   float r = length(d);
   float feather = max(uRadialParams.y, 0.01);
