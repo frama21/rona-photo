@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState, useCallback } from "react"
 import { throttle } from "@shared/lib/debounce"
 import type { ImageRecord } from "@entities/image"
-import { useAppStore } from "@app/store"
+import { useAppStore, selectIsMaskingPanelOpen } from "@app/store"
 import { createRenderer, type Renderer, type ResolvedBackend } from "./engine/renderer"
 import { applyRetouch } from "./engine/retouch"
 import { applyAdjustmentsCPU } from "./engine/cpu-renderer"
@@ -58,10 +58,9 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const suppressMaskOverlay = useAppStore(s => s.editor.suppressMaskOverlay)
   // The red overlay is scoped to the Masking panel being open — on desktop
   // that's the accordion section, on mobile the bottom sheet — same "panel
-  // state drives the tool" pattern the Crop grid uses.
-  const isMaskingPanelOpen = useAppStore(
-    s => s.ui.openPanels[0] === "masking" || s.ui.mobileBottomSheet === "masks"
-  )
+  // state drives the tool" pattern the Crop grid uses. Shared with the
+  // gizmo's own visibility gate in ImageViewer.tsx so both hide together.
+  const isMaskingPanelOpen = useAppStore(selectIsMaskingPanelOpen)
 
   // The sampler is passed in (not a canvas): with a GPU backend we read the
   // clean, overlay-free render target, since the canvas may carry the red mask

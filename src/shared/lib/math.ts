@@ -25,3 +25,9 @@ export function roundTo(value: number, decimals: number): number {
 export function degToRad(deg: number): number {
   return (deg * Math.PI) / 180
 }
+
+/** Wraps degrees into (-180, 180], e.g. for absolute-angle drag handles. */
+export function normalizeAngleDeg(deg: number): number {
+  const wrapped = ((deg % 360) + 360) % 360
+  return wrapped > 180 ? wrapped - 360 : wrapped
+}

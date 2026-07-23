@@ -62,3 +62,11 @@ registerStoreForSync(useAppStore)
 export type { AppStore } from "./types"
 export * from "./types"
 export { scheduleProjectSave, flushProjectSave, buildProjectDB, registerDirHandleResolver } from "./db-sync"
+
+/**
+ * Whether the Masking panel is open — the desktop accordion section or the
+ * mobile bottom sheet. Shared by the render pipeline (red overlay) and the
+ * on-canvas gizmo so both hide together when the panel closes.
+ */
+export const selectIsMaskingPanelOpen = (s: AppStore): boolean =>
+  s.ui.openPanels[0] === "masking" || s.ui.mobileBottomSheet === "masks"

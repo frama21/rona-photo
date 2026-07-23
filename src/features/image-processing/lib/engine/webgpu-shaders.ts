@@ -369,9 +369,16 @@ fn maskValue(uv: vec2<f32>) -> f32 {
     return 1.0 - smoothstep(0.0, 1.0, t);
   }
   var d = uv - uRadial.xy;
+  // uv is normalized independently per axis (u by width, v by height), so
+  // rotating it directly would shear on a non-square target. Bring d into
+  // isotropic (fraction-of-width) units before rotating, then convert back.
+  let uMaskTexel = vec2<f32>(u.d[6].z, u.d[6].w);
+  let aspect = uMaskTexel.y / uMaskTexel.x; // width / height
+  d.y = d.y / aspect;
   let cs = cos(-uRadialParams.x);
   let sn = sin(-uRadialParams.x);
   d = vec2<f32>(d.x * cs - d.y * sn, d.x * sn + d.y * cs);
+  d.y = d.y * aspect;
   d = d / max(uRadial.zw, vec2<f32>(EPS));
   let r = length(d);
   let feather = max(uRadialParams.y, 0.01);
