@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { FileWarning, Flag as FlagPickIcon, FlagOff, Loader2, X } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore, selectIsMaskingPanelOpen } from "@app/store"
 import type { ToolType } from "@app/store"
 import type { ColorLabel, ImageRecord } from "@entities/image"
 import { visibleImages } from "@features/catalog"
@@ -209,6 +209,7 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
   const beforeAfter = useAppStore(s => s.editor.beforeAfter)
   const cropSettings = useAppStore(s => s.editor.editSettings.crop)
   const activeMaskId = useAppStore(s => s.editor.activeMaskId)
+  const isMaskingPanelOpen = useAppStore(selectIsMaskingPanelOpen)
 
   const { width: outW, height: outH } = pipeline.outputSize
   const hasOutput = outW > 0 && outH > 0
@@ -479,7 +480,8 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
         : ""
 
   const showMaskGizmos =
-    activeTool === "brush" || activeTool === "linear" || activeTool === "radial" || activeMaskId !== null
+    isMaskingPanelOpen &&
+    (activeTool === "brush" || activeTool === "linear" || activeTool === "radial" || activeMaskId !== null)
 
   return (
     <div
