@@ -2,9 +2,9 @@
 
 # LUMEN — Client-Side Photo Editor
 
-**Version:** 0.2.0
+**Version:** 0.3.0
 **Date:** August 2026
-**Status:** Trained — model exported, not yet wired into the app
+**Status:** Shipped — trained, exported, and wired into the Light panel's Auto button (`src/features/ai-enhance/lib/auto-enhance-cnn.ts`)
 **Purpose:** Recommend a concrete CNN architecture, training approach, and integration workflow to close FR-AI-001 (Auto-Enhance) and FR-AI-003 (Auto White Balance) from 🟡 (heuristic-only) to a real model-backed implementation, without changing any existing call sites.
 
 Legend: ✅ implemented · 🟡 partial / simplified · ⏳ planned (not started) · 🧩 architecture ready (types/hooks in place, engine pending)
