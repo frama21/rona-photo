@@ -24,7 +24,8 @@ const MODEL_VERSIONS: Record<string, string> = {
   "superres-x4": "1",
   denoise: "1",
   "picodet-s": "1",
-  u2netp: "1"
+  u2netp: "1",
+  "auto-enhance-cnn": "1"
 }
 
 function modelUrl(modelName: string): string {

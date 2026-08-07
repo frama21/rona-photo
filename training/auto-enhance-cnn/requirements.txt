@@ -1,0 +1,19 @@
+# Install torch separately first, matched to the machine:
+#   CUDA (Blackwell / RTX 50xx needs cu128 or newer):
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#   CPU only:
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#
+# torch 2.5/cu121 does NOT support sm_120 (Blackwell) and will fail at runtime with
+# "no kernel image is available for execution on the device".
+
+numpy>=1.26
+pillow>=10.0
+rawpy>=0.22          # DNG decode; mirrors the app's libraw-wasm front end
+tifffile>=2024.1.30  # Expert-C 16-bit TIFF targets
+tqdm>=4.66
+matplotlib>=3.8   # evaluation report figures
+onnx>=1.16
+onnxruntime>=1.18    # parity check against the PyTorch model
+onnxconverter-common>=1.14  # float16 conversion
+onnxscript>=0.1      # required by torch>=2.6's ONNX exporter
