@@ -1,5 +1,7 @@
 # --- Claude ---
 .claude
+CLAUDE.md
+graphify-out
 
 # --- Dependencies ---
 node_modules/

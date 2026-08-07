@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# Training data is NOT kept here - it is ~50GB of FiveK, rebuildable with
+# prepare_data.py. Nothing in this folder depends on it at inference time.
+data/
+
+# Checkpoints from non-shipped sweep runs are noise; their history.json is kept
+# so the curves in the report stay reproducible.
+runs/base/*.pt
+runs/bighead/*.pt
+runs/hilr/*.pt
+runs/nocrop/*.pt
+runs/r2_lowlr/*.pt
+runs/r2_short/*.pt
+runs/r2_wd/*.pt
+
+# NOTE: runs/r2_big/best.pt (4.4MB) IS tracked on purpose. The ONNX exports are
+# inference-only - you cannot resume training or re-export to a different opset
+# from them. Since the FiveK cache is deleted after training, this checkpoint is
+# the only thing that makes the shipped model reproducible without re-downloading
+# ~50GB and rebuilding the dataset.
