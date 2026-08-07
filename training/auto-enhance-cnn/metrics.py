@@ -1,0 +1,146 @@
+"""
+Metric implementations for the auto-enhance evaluation.
+
+Everything is torch-only (no skimage/scipy) so it runs on the GPU in batches and
+adds no dependencies beyond what training already needs.
+
+Two families:
+
+* **Image-space** - how close the rendered result is to Expert C: PSNR, SSIM,
+  Delta-E76. These are the metrics that actually matter to a photo editor.
+* **Parameter-space** - how close the predicted sliders are to a *reference* set
+  of sliders. There is no ground-truth parameter vector in FiveK (only the expert's
+  image), so the reference is recovered by optimising parameters through the same
+  differentiable renderer until the render matches Expert C. See
+  ``fit_reference_params``.
+"""
+
+from __future__ import annotations
+
+import torch
+import torch.nn.functional as F
+from torch import Tensor
+
+from lumen_render import apply_light_color
+from model import PARAM_ORDER, decode_params
+
+
+# --------------------------------------------------------------------------------------
+# Image-space metrics
+# --------------------------------------------------------------------------------------
+def psnr(a: Tensor, b: Tensor, eps: float = 1e-10) -> Tensor:
+    """Per-image PSNR in dB for [0,1] images. a, b: (B,3,H,W) -> (B,)"""
+    mse = ((a - b) ** 2).flatten(1).mean(1)
+    return 10.0 * torch.log10(1.0 / mse.clamp_min(eps))
+
+
+def _gaussian_window(size: int, sigma: float, device, dtype) -> Tensor:
+    coords = torch.arange(size, device=device, dtype=dtype) - (size - 1) / 2.0
+    g = torch.exp(-(coords ** 2) / (2 * sigma ** 2))
+    g = g / g.sum()
+    return (g[:, None] @ g[None, :]).expand(3, 1, size, size).contiguous()
+
+
+def ssim(a: Tensor, b: Tensor, window: int = 11, sigma: float = 1.5) -> Tensor:
+    """Standard SSIM with an 11x11 gaussian window. a, b: (B,3,H,W) -> (B,)"""
+    w = _gaussian_window(window, sigma, a.device, a.dtype)
+    pad = window // 2
+    mu_a = F.conv2d(a, w, padding=pad, groups=3)
+    mu_b = F.conv2d(b, w, padding=pad, groups=3)
+    mu_a2, mu_b2, mu_ab = mu_a * mu_a, mu_b * mu_b, mu_a * mu_b
+    sa = F.conv2d(a * a, w, padding=pad, groups=3) - mu_a2
+    sb = F.conv2d(b * b, w, padding=pad, groups=3) - mu_b2
+    sab = F.conv2d(a * b, w, padding=pad, groups=3) - mu_ab
+    c1, c2 = 0.01 ** 2, 0.03 ** 2
+    m = ((2 * mu_ab + c1) * (2 * sab + c2)) / ((mu_a2 + mu_b2 + c1) * (sa + sb + c2))
+    return m.flatten(1).mean(1)
+
+
+def _srgb_to_lab(rgb: Tensor) -> Tensor:
+    """sRGB [0,1] (B,3,H,W) -> CIE L*a*b* under D65."""
+    lin = torch.where(rgb <= 0.04045, rgb / 12.92,
+                      ((rgb.clamp_min(0) + 0.055) / 1.055) ** 2.4)
+    r, g, b = lin[:, 0:1], lin[:, 1:2], lin[:, 2:3]
+    x = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b
+    y = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b
+    z = 0.0193339 * r + 0.1191920 * g + 0.9503041 * b
+    # D65 white point
+    x, y, z = x / 0.95047, y / 1.00000, z / 1.08883
+
+    def f(t: Tensor) -> Tensor:
+        d = 6.0 / 29.0
+        return torch.where(t > d ** 3, t.clamp_min(1e-8) ** (1.0 / 3.0),
+                           t / (3 * d * d) + 4.0 / 29.0)
+
+    fx, fy, fz = f(x), f(y), f(z)
+    return torch.cat([116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)], dim=1)
+
+
+def delta_e76(a: Tensor, b: Tensor) -> Tensor:
+    """
+    Mean CIE76 colour difference per image. a, b: (B,3,H,W) -> (B,)
+
+    CIE76 (plain euclidean distance in Lab), not CIEDE2000 - simpler, and adequate
+    for tracking relative improvement. Reported as such in the report so it is not
+    mistaken for the newer standard.
+    """
+    la, lb = _srgb_to_lab(a), _srgb_to_lab(b)
+    return ((la - lb) ** 2).sum(1).clamp_min(0).sqrt().flatten(1).mean(1)
+
+
+# --------------------------------------------------------------------------------------
+# Regression metrics
+# --------------------------------------------------------------------------------------
+def r2_score(pred: Tensor, true: Tensor) -> Tensor:
+    """
+    Coefficient of determination per column. pred, true: (N, K) -> (K,)
+
+    R2 = 1 - SS_res / SS_tot. Where a column of `true` is constant, SS_tot is 0 and
+    R2 is undefined; NaN is returned there rather than a misleading 0 or 1.
+    """
+    ss_res = ((true - pred) ** 2).sum(0)
+    ss_tot = ((true - true.mean(0, keepdim=True)) ** 2).sum(0)
+    out = 1.0 - ss_res / ss_tot
+    return torch.where(ss_tot > 1e-12, out, torch.full_like(out, float("nan")))
+
+
+# --------------------------------------------------------------------------------------
+# Reference parameter recovery
+# --------------------------------------------------------------------------------------
+def fit_reference_params(
+    inp: Tensor, gt: Tensor, steps: int = 300, lr: float = 0.05
+) -> Tensor:
+    """
+    Recover the parameter vector that best reproduces ``gt`` from ``inp`` through
+    the app's own renderer.
+
+    FiveK gives us the expert's *image*, never their slider values, so parameter-space
+    metrics need a reference. Optimising directly through the differentiable renderer
+    gives the best parameters this transform can achieve for each image - i.e. the
+    ceiling the CNN is being measured against, which is the fair comparison. Anything
+    the renderer physically cannot express shows up as irreducible error for both.
+
+    Args:
+        inp: (B,3,H,W) source images in [0,1]
+        gt:  (B,3,H,W) Expert C targets in [0,1]
+    Returns:
+        (B, 10) parameters in app units, ordered by ``PARAM_ORDER``.
+    """
+    b = inp.shape[0]
+    raw = torch.zeros(b, len(PARAM_ORDER), device=inp.device, requires_grad=True)
+    opt = torch.optim.Adam([raw], lr=lr)
+    for _ in range(steps):
+        opt.zero_grad(set_to_none=True)
+        # tanh keeps the search inside the same range the model can express
+        out = apply_light_color(inp, decode_params(torch.tanh(raw)))
+        loss = F.l1_loss(out, gt)
+        loss.backward()
+        opt.step()
+    with torch.no_grad():
+        p = decode_params(torch.tanh(raw.detach()))
+    return torch.cat([p[k] for k in PARAM_ORDER], dim=1)
+
+
+def params_to_matrix(p: dict[str, Tensor]) -> Tensor:
+    """dict of (B,1) -> (B, 10) in PARAM_ORDER."""
+    return torch.cat([p[k] for k in PARAM_ORDER], dim=1)

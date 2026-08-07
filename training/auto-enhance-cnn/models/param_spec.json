@@ -1,0 +1,58 @@
+{
+  "order": [
+    "exposure",
+    "contrast",
+    "highlights",
+    "shadows",
+    "whites",
+    "blacks",
+    "vibrance",
+    "saturation",
+    "temp",
+    "tint"
+  ],
+  "spec": {
+    "exposure": {
+      "kind": "symmetric",
+      "scale": 3.0
+    },
+    "contrast": {
+      "kind": "symmetric",
+      "scale": 100.0
+    },
+    "highlights": {
+      "kind": "symmetric",
+      "scale": 100.0
+    },
+    "shadows": {
+      "kind": "symmetric",
+      "scale": 100.0
+    },
+    "whites": {
+      "kind": "symmetric",
+      "scale": 100.0
+    },
+    "blacks": {
+      "kind": "symmetric",
+      "scale": 100.0
+    },
+    "vibrance": {
+      "kind": "symmetric",
+      "scale": 100.0
+    },
+    "saturation": {
+      "kind": "symmetric",
+      "scale": 100.0
+    },
+    "temp": {
+      "kind": "piecewise",
+      "neutral": 5500.0,
+      "down": 3000.0,
+      "up": 14500.0
+    },
+    "tint": {
+      "kind": "symmetric",
+      "scale": 100.0
+    }
+  }
+}
