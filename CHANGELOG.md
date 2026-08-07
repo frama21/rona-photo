@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-08-07
+
+### Added
+
+- Light: the Auto button now follows its instant correction with an on-device AI refinement — a small CNN trained on MIT-Adobe FiveK nudges the same sliders a little further over roughly half a second and commits its own separate undo step ("AI Refine"), so the original one-click result is always still there to fall back to if the model isn't available.
+
 ## [1.2.0] - 2026-07-23
 
 ### Added
