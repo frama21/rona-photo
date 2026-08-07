@@ -1,5 +1,5 @@
 """
-Dataset over the cached (input, Expert-C) pairs produced by prepare_data.py.
+Dataset over the cached (input, Expert-X) pairs produced by prepare_data.py.
 
 The predicted parameters are *global*, so both tensors are whole-image resizes
 rather than crops - a random crop would change the image statistics that determine
@@ -8,6 +8,21 @@ the correct exposure/WB, and the label would no longer match.
 Two resolutions come out of each sample:
   * ``net``    (NET_SIZE)    - what the CNN sees
   * ``inp``/``gt`` (RENDER_SIZE) - what the differentiable renderer and loss use
+
+Multi-expert support (EVALUATION_AND_IMPROVEMENTS.md "training data scale"):
+FiveK ships 5 independent experts' retouching of every photo; this project only
+ever trained against Expert C. ``prepare_data.py --experts A,C,D`` can cache more
+than one, and this module stays backward compatible with a plain Expert-C-only
+cache by encoding the "which expert" question in the stem string itself rather
+than changing any function's return type:
+
+    "a0001-jmac_DSC1459"          -> {stem}_in.png / {stem}_gt.png   (the default,
+                                       byte-for-byte how every prior run looked)
+    "a0001-jmac_DSC1459::A"       -> {stem}_in.png / {stem}_gt_A.png (opt-in extra)
+
+So a cache built with only ``--experts C`` produces exactly the old filenames and
+``discover_stems`` returns plain strings exactly as before - nothing downstream
+(train.py, evaluate.py) needs to know multi-expert caches exist at all.
 """
 
 from __future__ import annotations
@@ -26,6 +41,18 @@ RENDER_SIZE = 256
 def _to_tensor(im: Image.Image) -> torch.Tensor:
     t = torch.frombuffer(im.tobytes(), dtype=torch.uint8).clone()
     return t.view(im.size[1], im.size[0], 3).permute(2, 0, 1).float() / 255.0
+
+
+def _split_key(key: str) -> tuple[str, str]:
+    """'{base}' -> (base, 'C'); '{base}::{expert}' -> (base, expert)."""
+    if "::" in key:
+        base, expert = key.split("::", 1)
+        return base, expert
+    return key, "C"
+
+
+def _gt_filename(base: str, expert: str) -> str:
+    return f"{base}_gt.png" if expert == "C" else f"{base}_gt_{expert}.png"
 
 
 class FiveKPairs(Dataset):
@@ -49,9 +76,9 @@ class FiveKPairs(Dataset):
         return x, y, x + cw, y + ch
 
     def __getitem__(self, i: int) -> dict[str, torch.Tensor]:
-        stem = self.stems[i]
-        inp = Image.open(self.cache / f"{stem}_in.png").convert("RGB")
-        gt = Image.open(self.cache / f"{stem}_gt.png").convert("RGB")
+        base, expert = _split_key(self.stems[i])
+        inp = Image.open(self.cache / f"{base}_in.png").convert("RGB")
+        gt = Image.open(self.cache / _gt_filename(base, expert)).convert("RGB")
 
         if self.augment:
             if random.random() < 0.5:
@@ -79,16 +106,37 @@ class FiveKPairs(Dataset):
 
 
 def discover_stems(cache_dir: Path) -> list[str]:
-    """Stems that have both halves of the pair present."""
+    """
+    Keys with both halves of a pair present - plain "{base}" for Expert C (the
+    default; identical to every prior version of this function), plus
+    "{base}::{expert}" for any additional experts prepare_data.py cached.
+    """
     cache = Path(cache_dir)
-    stems = sorted(p.name[: -len("_in.png")] for p in cache.glob("*_in.png"))
-    return [s for s in stems if (cache / f"{s}_gt.png").exists()]
+    bases = sorted(p.name[: -len("_in.png")] for p in cache.glob("*_in.png"))
+    keys: list[str] = []
+    for base in bases:
+        if (cache / f"{base}_gt.png").exists():
+            keys.append(base)
+        for gt_path in sorted(cache.glob(f"{base}_gt_*.png")):
+            expert = gt_path.stem.rsplit("_gt_", 1)[1]
+            keys.append(f"{base}::{expert}")
+    return keys
 
 
 def split_stems(stems: list[str], val_frac: float = 0.1, seed: int = 1234
                 ) -> tuple[list[str], list[str]]:
+    """
+    Splits by *base image*, not by key: every expert's version of the same source
+    photo must land in the same split. Without this, a multi-expert cache would let
+    the model see e.g. Expert A's crop of a photo in training and Expert C's crop of
+    the *same* photo in validation - answering from memory, not generalising.
+    """
+    bases = sorted({_split_key(s)[0] for s in stems})
     rng = random.Random(seed)
-    shuffled = stems[:]
+    shuffled = bases[:]
     rng.shuffle(shuffled)
     n_val = max(1, int(len(shuffled) * val_frac))
-    return shuffled[n_val:], shuffled[:n_val]
+    val_bases = set(shuffled[:n_val])
+    tr = [s for s in stems if _split_key(s)[0] not in val_bases]
+    va = [s for s in stems if _split_key(s)[0] in val_bases]
+    return tr, va

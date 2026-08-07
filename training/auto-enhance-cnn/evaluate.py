@@ -115,12 +115,14 @@ def direction_class(v: np.ndarray, name: str) -> np.ndarray:
 
 
 # --------------------------------------------------------------------------------------
-def collect(model, loader, device, fit_steps: int) -> dict:
-    pred_params, ref_params = [], []
+def collect(model, loader, device, fit_steps: int, identifiability_n: int = 0) -> dict:
+    pred_params, ref_params, ref_fit_loss = [], [], []
+    ident_zero, ident_random = [], []
     img = {k: [] for k in ("psnr_out", "psnr_in", "ssim_out", "ssim_in",
                            "de_out", "de_in", "mae_out", "mae_in", "mse_out", "mse_in",
                            "psnr_ref", "ssim_ref")}
     samples = []
+    seen = 0
 
     for bi, batch in enumerate(tqdm(loader, desc="evaluate")):
         net = batch["net"].to(device)
@@ -134,8 +136,26 @@ def collect(model, loader, device, fit_steps: int) -> dict:
         pred_params.append(params_to_matrix(p).cpu())
 
         # Reference: best parameters this renderer can achieve for each image.
-        ref = fit_reference_params(inp, gt, steps=fit_steps)
+        ref, fit_loss = fit_reference_params(inp, gt, steps=fit_steps, init="zeros")
         ref_params.append(ref.cpu())
+        ref_fit_loss.append(fit_loss.cpu())
+
+        # Identifiability check (EVALUATION_AND_IMPROVEMENTS.md "reference
+        # stability"): re-fit the same images from a different starting point and
+        # compare. If a parameter's low R2 is (partly) because many different
+        # values render near-identically - not because the model predicts it
+        # poorly - two independent fits on the SAME image should land in
+        # different places for that parameter despite similar pixel loss. Capped
+        # to the first `identifiability_n` images total since it doubles the
+        # already-heaviest step in this script.
+        remaining = identifiability_n - seen
+        if remaining > 0:
+            k = min(remaining, inp.shape[0])
+            ref2, _ = fit_reference_params(inp[:k], gt[:k], steps=fit_steps, init="random")
+            ident_zero.append(ref[:k].cpu())
+            ident_random.append(ref2.cpu())
+            seen += k
+
         with torch.no_grad():
             ref_render = apply_light_color(
                 inp, {k: ref[:, i:i + 1] for i, k in enumerate(PARAM_ORDER)}
@@ -161,6 +181,9 @@ def collect(model, loader, device, fit_steps: int) -> dict:
     return {
         "pred": torch.cat(pred_params),
         "ref": torch.cat(ref_params),
+        "ref_fit_loss": torch.cat(ref_fit_loss),
+        "ident_zero": torch.cat(ident_zero) if ident_zero else None,
+        "ident_random": torch.cat(ident_random) if ident_random else None,
         "img": {k: torch.cat(v) for k, v in img.items()},
         "samples": samples,
     }
@@ -297,8 +320,12 @@ def main() -> None:
     ap.add_argument("--device", default="auto")
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--limit", type=int, default=0, help="cap val images (0 = all)")
-    ap.add_argument("--fit-steps", type=int, default=300)
+    ap.add_argument("--fit-steps", type=int, default=400)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--identifiability-n", type=int, default=40,
+                    help="re-fit this many val images from a random init too, to "
+                         "measure how much the 'reference' parameter target moves "
+                         "under a different optimum for the same pixel loss (0 disables)")
     args = ap.parse_args()
 
     device = torch.device(args.device if args.device != "auto"
@@ -322,10 +349,25 @@ def main() -> None:
                         shuffle=False, num_workers=args.workers,
                         pin_memory=device.type == "cuda")
 
-    res = collect(model, loader, device, args.fit_steps)
+    res = collect(model, loader, device, args.fit_steps, args.identifiability_n)
     pred = res["pred"].numpy()
     ref = res["ref"].numpy()
     im = {k: v.numpy() for k, v in res["img"].items()}
+    ref_fit_loss = res["ref_fit_loss"].numpy()
+
+    identifiability = None
+    if res["ident_zero"] is not None:
+        z, r = res["ident_zero"].numpy(), res["ident_random"].numpy()
+        identifiability = []
+        for i, name in enumerate(PARAM_ORDER):
+            d = np.abs(z[:, i] - r[:, i])
+            # ref_std (full val set, computed below in per_param) is the scale to
+            # judge this against; report the raw stats here and let the report
+            # section put mean_abs_diff next to that column.
+            identifiability.append({
+                "param": name, "n": int(z.shape[0]),
+                "mean_abs_diff": float(d.mean()), "max_abs_diff": float(d.max()),
+            })
 
     # ---- regression metrics -----------------------------------------------------
     r2 = r2_score(res["pred"], res["ref"]).numpy()
@@ -399,6 +441,8 @@ def main() -> None:
         "val_images": len(va),
         "trainable_params": count_parameters(model),
         "reference_fit_steps": args.fit_steps,
+        "reference_fit_loss_mean": float(ref_fit_loss.mean()),
+        "reference_fit_loss_p90": float(np.percentile(ref_fit_loss, 90)),
         "device": str(device),
     }
     payload = {
@@ -407,11 +451,12 @@ def main() -> None:
         "parameter_metrics": per_param,
         "direction_reports": {k: v for k, v in reports.items()},
         "roc_auc": {k: (None if np.isnan(v[2]) else v[2]) for k, v in rocs.items()},
+        "identifiability": identifiability,
         "history": history,
     }
     (out_dir / "metrics.json").write_text(json.dumps(payload, indent=2))
 
-    write_reports(out_dir, meta, image_metrics, per_param, reports, rocs, b64, history)
+    write_reports(out_dir, meta, image_metrics, per_param, reports, rocs, b64, history, identifiability)
     print(f"\nwrote {out_dir}/report.md, report.html, report.pdf, metrics.json")
 
 
@@ -440,11 +485,13 @@ REFERENCE_NOTE = (
     "is recovered per image by optimising parameters through the same differentiable "
     "renderer until the render best matches Expert C. It is therefore the **ceiling this "
     "transform can reach**, and parameter metrics measure the model against that ceiling "
-    "rather than against an unattainable ideal.\n"
+    "rather than against an unattainable ideal. Section 5 quantifies how solid that "
+    "ceiling estimate actually is for each parameter.\n"
 )
 
 
-def write_reports(out_dir: Path, meta, image_metrics, per_param, reports, rocs, b64, history):
+def write_reports(out_dir: Path, meta, image_metrics, per_param, reports, rocs, b64, history,
+                  identifiability=None):
     # ---------- markdown ----------
     md = [f"# Auto-Enhance CNN — Evaluation Report\n",
           f"Generated {meta['generated_utc']} · checkpoint `{meta['checkpoint']}` "
@@ -497,23 +544,55 @@ def write_reports(out_dir: Path, meta, image_metrics, per_param, reports, rocs, 
          for k, v in rocs.items()],
         ["decision", "AUC"]))
 
+    md.append("\n## 5. Reference stability (identifiability check)\n")
+    md.append(
+        f"The reference fit itself converged to a mean pixel L1 of "
+        f"{meta['reference_fit_loss_mean']:.5f} (90th percentile "
+        f"{meta['reference_fit_loss_p90']:.5f}) after {meta['reference_fit_steps']} steps — "
+        "low and tight means the 'ceiling' in section 1 is trustworthy; a high tail means "
+        "some fits did not fully converge.\n"
+    )
+    if identifiability:
+        md.append(
+            "\nSeparately: is a parameter's low R² in section 2 because the model predicts it "
+            "poorly, or because many different values render near-identically for that image "
+            "(the renderer's tone zones overlap — see §2.1 of "
+            "`../EVALUATION_AND_IMPROVEMENTS.md`)? Re-fitting "
+            f"{identifiability[0]['n']} validation images from a **different starting point** "
+            "and comparing the two answers isolates this: a large gap here for a parameter with "
+            "low R² means the reference itself is not a stable target for it, and the model "
+            "cannot be faulted for not matching an arbitrary point.\n"
+        )
+        md.append(_md_table(
+            [[d["param"], f"{d['mean_abs_diff']:.3g}", f"{d['max_abs_diff']:.3g}",
+              f"{d['mean_abs_diff'] / max(p['ref_std'], 1e-6):.2f}"]
+             for d, p in zip(identifiability, per_param)],
+            ["parameter", "mean abs diff (zero vs random init)", "max abs diff",
+             "mean diff ÷ ref σ"]))
+        md.append(
+            "\n`mean diff ÷ ref σ` above 0.3-0.4 means two independent fits routinely land "
+            "further apart than a third of the parameter's whole observed spread — for those "
+            "parameters, a chunk of the 'low R²' in section 2 is reference instability, not "
+            "(only) model error.\n"
+        )
+
     order = ["learning_curves", "metric_distributions", "pred_vs_reference",
              "residuals", "confusion_matrices", "roc", "samples"]
     titles = {
-        "learning_curves": "5. Learning curves",
-        "metric_distributions": "6. Metric distributions",
-        "pred_vs_reference": "7. Predicted vs reference",
-        "residuals": "8. Residual plots",
-        "confusion_matrices": "9. Direction confusion matrices (derived)",
-        "roc": "10. ROC curves (derived)",
-        "samples": "11. Qualitative samples",
+        "learning_curves": "6. Learning curves",
+        "metric_distributions": "7. Metric distributions",
+        "pred_vs_reference": "8. Predicted vs reference",
+        "residuals": "9. Residual plots",
+        "confusion_matrices": "10. Direction confusion matrices (derived)",
+        "roc": "11. ROC curves (derived)",
+        "samples": "12. Qualitative samples",
     }
     for k in order:
         if k in b64:
             md.append(f"\n## {titles[k]}\n\n![{k}](figures/{k}.png)\n")
 
     if history:
-        md.append("\n## 12. Training log\n")
+        md.append("\n## 13. Training log\n")
         md.append(_md_table(
             [[str(h["epoch"]), f"{h['train_l1']:.5f}", f"{h['val_l1']:.5f}",
               f"{h['sec']:.0f}"] for h in history],
@@ -608,7 +687,13 @@ img{{border-color:#333;background:#fff}}}}
         for p in per_param:
             lines.append(f"  {p['param']:<12}{p['mae']:>10.4g}{p['rmse']:>12.4g}"
                          f"{p['r2']:>11.3f}{p['bias']:>12.4g}")
-        lines += ["", "NOTE: this is a regression model. Classification-style metrics",
+        lines += ["",
+                  f"reference fit converged to L1={meta['reference_fit_loss_mean']:.5f} "
+                  f"(p90={meta['reference_fit_loss_p90']:.5f}) - low/tight means the",
+                  "ceiling above is trustworthy; see report.md section 5 for the",
+                  "identifiability check quantifying reference-target stability.",
+                  "",
+                  "NOTE: this is a regression model. Classification-style metrics",
                   "(confusion matrix, ROC/AUC, precision/recall/F1) in the following",
                   "pages are derived from an explicit binarisation of the regression",
                   "output, not native to the task."]

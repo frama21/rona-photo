@@ -108,8 +108,8 @@ def r2_score(pred: Tensor, true: Tensor) -> Tensor:
 # Reference parameter recovery
 # --------------------------------------------------------------------------------------
 def fit_reference_params(
-    inp: Tensor, gt: Tensor, steps: int = 300, lr: float = 0.05
-) -> Tensor:
+    inp: Tensor, gt: Tensor, steps: int = 400, lr: float = 0.05, init: str = "zeros"
+) -> tuple[Tensor, Tensor]:
     """
     Recover the parameter vector that best reproduces ``gt`` from ``inp`` through
     the app's own renderer.
@@ -120,25 +120,57 @@ def fit_reference_params(
     ceiling the CNN is being measured against, which is the fair comparison. Anything
     the renderer physically cannot express shows up as irreducible error for both.
 
+    A cosine LR decay (0.05 -> ~0) replaces the earlier fixed-LR run: a constant
+    lr=0.05 for the full 300 steps left visible residual oscillation late in the fit
+    on some images (the fit was still hunting, not converged), which quietly widened
+    whatever gap exists between "ceiling" and "model" in the report. This does not
+    fix parameter-space non-uniqueness (see ``init``) - it only makes each individual
+    fit converge more reliably to *a* good optimum.
+
+    Convex? No - many parameter combinations render near-identically (the tone zones'
+    smoothstep windows overlap: highlights/whites both touch the top of the range,
+    shadows/blacks both touch the bottom), so this is a non-convex search that can
+    land in different optima depending on ``init``. The returned final loss lets a
+    caller flag images where the fit did not converge well; running twice with
+    ``init="zeros"`` vs ``init="random"`` and comparing the two parameter vectors
+    (see ``evaluate.py``'s identifiability check) quantifies how much that
+    non-uniqueness actually moves the "reference" used for parameter-space metrics.
+
     Args:
         inp: (B,3,H,W) source images in [0,1]
         gt:  (B,3,H,W) Expert C targets in [0,1]
+        init: "zeros" (the identity edit - deterministic, used as the default/primary
+              reference) or "random" (small random init - used only to probe
+              identifiability by comparing against a "zeros" fit on the same images).
     Returns:
-        (B, 10) parameters in app units, ordered by ``PARAM_ORDER``.
+        (params, final_loss) - params: (B, 10) in app units, ordered by ``PARAM_ORDER``.
+        final_loss: (B,) the L1 pixel loss each fit actually converged to, so a high
+        value can be flagged as "ceiling estimate is unreliable for this image"
+        rather than silently trusted.
     """
     b = inp.shape[0]
-    raw = torch.zeros(b, len(PARAM_ORDER), device=inp.device, requires_grad=True)
+    if init == "zeros":
+        raw = torch.zeros(b, len(PARAM_ORDER), device=inp.device, requires_grad=True)
+    elif init == "random":
+        raw = (torch.randn(b, len(PARAM_ORDER), device=inp.device) * 0.3).requires_grad_(True)
+    else:
+        raise ValueError(f"unknown init: {init!r}")
+
     opt = torch.optim.Adam([raw], lr=lr)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)
+    per_image_loss = None
     for _ in range(steps):
         opt.zero_grad(set_to_none=True)
         # tanh keeps the search inside the same range the model can express
         out = apply_light_color(inp, decode_params(torch.tanh(raw)))
-        loss = F.l1_loss(out, gt)
-        loss.backward()
+        per_image_loss = (out - gt).abs().flatten(1).mean(1)
+        per_image_loss.mean().backward()
         opt.step()
+        sched.step()
     with torch.no_grad():
         p = decode_params(torch.tanh(raw.detach()))
-    return torch.cat([p[k] for k in PARAM_ORDER], dim=1)
+        final_loss = per_image_loss.detach()
+    return torch.cat([p[k] for k in PARAM_ORDER], dim=1), final_loss
 
 
 def params_to_matrix(p: dict[str, Tensor]) -> Tensor:

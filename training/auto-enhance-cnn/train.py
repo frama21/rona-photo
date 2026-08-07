@@ -51,6 +51,14 @@ def cap_vram(device: torch.device, vram_gb: float) -> None:
     print(f"VRAM cap: {vram_gb:.0f} GB of {total:.0f} GB (fraction {frac:.3f})")
 
 
+# Only the tanh outputs beyond this magnitude are penalised. This is deliberately
+# NOT a blanket "pull everything toward zero" term (see SAT_PENALTY_FIX note below) -
+# it only discourages the pathological extreme where tanh saturates and its gradient
+# vanishes, while leaving the model completely free to predict full-range corrections
+# for images that genuinely need them.
+SAT_MARGIN = 0.95
+
+
 def run_epoch(model, loader, device, opt=None, scaler=None, param_penalty=0.0):
     train = opt is not None
     model.train(train)
@@ -71,9 +79,20 @@ def run_epoch(model, loader, device, opt=None, scaler=None, param_penalty=0.0):
             params = decode_params(raw.float())
             out = apply_light_color(inp.float(), params)
             l1 = nn.functional.l1_loss(out, gt)
-            # Mild pull toward neutral - discourages extreme slider values that look
-            # alarming in the UI even when they score well.
-            loss = l1 + param_penalty * raw.float().pow(2).mean()
+            # SAT_PENALTY_FIX (see EVALUATION_AND_IMPROVEMENTS.md "param_penalty"):
+            # this used to be `param_penalty * raw.pow(2).mean()` - a blanket L2 pull
+            # toward zero on EVERY tanh output, every step. That directly competes
+            # with the pixel-loss gradient, and the parameters with the *weakest*
+            # natural pixel-space signal (blacks, vibrance, whites - their smoothstep
+            # windows overlap with contrast/exposure's, so the marginal pixel effect
+            # of moving them alone is small) lose that tug-of-war most often, which
+            # reads exactly as "the model won't commit to large corrections for these"
+            # in the residual plots. The fix only fires once a tanh output nears
+            # saturation, which is the actual failure mode worth guarding against
+            # (vanishing gradient at the tanh extremes) - it no longer suppresses
+            # legitimate full-range predictions for images that need them.
+            over = (raw.float().abs() - SAT_MARGIN).clamp_min(0.0)
+            loss = l1 + param_penalty * over.pow(2).mean()
 
         if train:
             opt.zero_grad(set_to_none=True)
@@ -104,7 +123,11 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--weight-decay", type=float, default=1e-4)
-    ap.add_argument("--param-penalty", type=float, default=1e-3)
+    ap.add_argument("--param-penalty", type=float, default=1e-2,
+                    help="weight on the tanh-saturation guard (only fires above "
+                         "|tanh output| > %g, see SAT_MARGIN) - not a shrink-to-zero "
+                         "term, so this needs a higher coefficient than the old "
+                         "always-on penalty did to have any effect at all" % SAT_MARGIN)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--device", default="auto")
     ap.add_argument("--vram-gb", type=float, default=0.0,
@@ -114,6 +137,12 @@ def main() -> None:
     ap.add_argument("--crop-min", type=float, default=0.6,
                     help="min scale for crop augmentation (1.0 disables cropping)")
     ap.add_argument("--head-dim", type=int, default=256)
+    ap.add_argument("--patience", type=int, default=25,
+                    help="stop after this many epochs with no val_l1 improvement; "
+                         "0 disables early stopping. Every sweep run this project has "
+                         "actually trained plateaued by epoch ~20-30 and never improved "
+                         "again through epoch 100-300 (EVALUATION_AND_IMPROVEMENTS.md) "
+                         "- this stops wasting GPU time once that plateau is confirmed.")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -148,6 +177,7 @@ def main() -> None:
 
     args.out.mkdir(parents=True, exist_ok=True)
     best = float("inf")
+    best_epoch = 0
     history = []
 
     for ep in range(1, args.epochs + 1):
@@ -159,18 +189,25 @@ def main() -> None:
         dt = time.time() - t0
 
         history.append({"epoch": ep, "train_l1": tr_l1, "val_l1": va_l1, "sec": dt})
+        stall = ep - best_epoch
         print(f"[{ep:3d}/{args.epochs}] train_l1={tr_l1:.5f}  val_l1={va_l1:.5f}  "
-              f"lr={sched.get_last_lr()[0]:.2e}  {dt:.0f}s", flush=True)
+              f"lr={sched.get_last_lr()[0]:.2e}  {dt:.0f}s"
+              + (f"  (no improvement in {stall})" if stall > 0 else ""), flush=True)
 
         if va_l1 < best:
-            best = va_l1
+            best, best_epoch = va_l1, ep
             torch.save({"model": model.state_dict(), "epoch": ep, "val_l1": va_l1,
                         "param_order": PARAM_ORDER}, args.out / "best.pt")
         (args.out / "history.json").write_text(json.dumps(history, indent=2))
 
-    torch.save({"model": model.state_dict(), "epoch": args.epochs,
+        if args.patience > 0 and ep - best_epoch >= args.patience:
+            print(f"early stop: no val_l1 improvement in {args.patience} epochs "
+                  f"(best was epoch {best_epoch})")
+            break
+
+    torch.save({"model": model.state_dict(), "epoch": history[-1]["epoch"],
                 "param_order": PARAM_ORDER}, args.out / "last.pt")
-    print(f"done. best val_l1={best:.5f} -> {args.out / 'best.pt'}")
+    print(f"done. best val_l1={best:.5f} (epoch {best_epoch}) -> {args.out / 'best.pt'}")
 
 
 if __name__ == "__main__":
