@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef } from "react"
 import { Camera, RotateCcw } from "lucide-react"
 import { useAppStore } from "@shared/store"
-import type { HistogramData } from "@features/image-processing"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, toast } from "@shared/ui"
 import { HistogramWidget } from "@widgets/histogram"
 import { commitCrop } from "@widgets/image-viewer"
@@ -41,12 +40,8 @@ function PanelFooter(): React.JSX.Element {
   )
 }
 
-export function AdjustmentPanel(props: {
-  histogram: HistogramData | null
-  compact?: boolean
-  activeSection?: string
-}): React.JSX.Element {
-  const { histogram, compact, activeSection } = props
+export function AdjustmentPanel(props: { compact?: boolean; activeSection?: string }): React.JSX.Element {
+  const { compact, activeSection } = props
   const openPanels = useAppStore(s => s.ui.openPanels)
   const setOpenPanels = useAppStore(s => s.ui.setOpenPanels)
 
@@ -129,7 +124,7 @@ export function AdjustmentPanel(props: {
   return (
     <aside className="flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel" aria-label="Adjustments">
       <div className="shrink-0 border-b border-panel-border p-3">
-        <HistogramWidget data={histogram} />
+        <HistogramWidget />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Accordion type="single" collapsible value={openValue} onValueChange={handleValueChange} className="px-3">

@@ -18,6 +18,7 @@ export {
   rotateCropRect90,
   type GuideLine
 } from "@engine/render/crop-math"
+export { useHistogram } from "./lib/histogram-signal"
 export { useRenderPipeline, type PipelineState } from "./lib/use-render-pipeline"
 export { loadEditBitmap, evictEditBitmap, previewAssetName } from "./api/preview-loader"
 export { requestThumbnail, releaseThumbnail, disposeThumbnailRenderer } from "./api/thumbnail-service"

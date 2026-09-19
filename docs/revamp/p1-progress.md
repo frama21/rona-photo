@@ -138,3 +138,53 @@ The three pointer-driven overlays, with drag e2e written first (`crop`, `masking
 **Every file in `src/` is now ≤ 400 lines except the four waived renderer/shader files (ADR-0016)**; the baseline shrank 11 → 4 during WP-1.6. Flows: 12 e2e (crop ×2, masking, viewer, sidebar, export dialog, settings, metadata, edit/export/persistence ×3, dev seed).
 
 **Finding F-21 (accessibility, not fixed):** the crop tool's Enter / Escape / arrow keys are ignored while a button has focus (`ignores()` in `use-crop-keyboard`), and opening the tool from its button — the normal path — leaves focus on that button, so a keyboard user must first move focus to the canvas. Also drags are the only way to move the crop rect and mask gizmos (WCAG 2.5.7): tracked for WP-3.1.
+
+## Batch 1.7 — in-repo virtualisation (WP-1.7)
+
+`@tanstack/react-virtual` is gone (dependency and forbidden-deps baseline: 17 → 16 legacy entries, all Radix).
+
+| Piece                             | Role                                                                                                                                                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/lib/virtual-list.ts`      | Pure 1-D fixed-size core: `computeRange` (window + overscan, total function — bad input gives an empty range, never NaN) and `scrollOffsetFor` (`start`/`center`/`end`/`auto`, clamped to the scrollable range) |
+| `shared/lib/virtual-grid.ts`      | Pure grid layout: columns, stretched cell width, row height, row count                                                                                                                                          |
+| `shared/lib/use-virtual-range.ts` | React binding: passive rAF-throttled scroll listener, `ResizeObserver`, `scrollToIndex`, and scroll restore per `restoreKey` (SRS-LIB-003)                                                                      |
+
+`ImageGrid` (rows, overscan 4, `restoreKey: "library-grid"`) and `Filmstrip` (horizontal, overscan 10, `auto` alignment for the active photo) use it; the DOM shape is unchanged.
+
+Tests: 11 unit/property tests (window covers the viewport, in bounds, bounded size independent of catalogue size, monotonic in the scroll offset, `auto` always leaves the target inside the viewport) and 2 e2e flows on a 3,000-photo dev-seeded catalogue (≤ 150 nodes at top and bottom, position kept across Library → Develop → Library; filmstrip keeps the active photo in view over 500 photos). Flows: 13.
+
+Two bugs found by these tests before merge: `scrollOffsetFor` treated a stale offset past the end as "visible" (now clamped first), and the scroll restore raced the first layout — the grid width is unmeasured on mount, so the content was too short and the browser clamped `scrollTop` to 0. The restore is now deferred until the content is tall enough.
+
+Perf gate (`pnpm test:perf` / `check:perf`): both profiles within thresholds (≤ 60 nodes, p95 ≤ 20 ms). One low-end run read heap 103 MB against the 100 MB gate and passed on the immediate re-run (GC timing; baseline 57 MB) — noted, gate left unchanged.
+
+## Batch 1.8 — typed route table + history (WP-1.8, SRS-ARC-011)
+
+New `src/app/routing/`: `route-table.ts` (pure mapping store state ⇄ `welcome | library | develop | compare` and their hash paths) and `history-sync.ts` (mirrors screen changes into `history`; on Back/Forward closes an open overlay first, then moves between screens, and rewrites the entry when the target cannot be honoured). No router dependency; the store is still the single source of truth, so shortcuts and buttons needed no change. Started from `app/init`.
+
+Tests: 7 unit tests (mapping, path round-trip, URL mirroring, Back/Forward, overlay-first, fallback, project closed) and 2 e2e flows in a real browser (`navigation`: Library ⇄ Develop with `goBack`/`goForward`, Back dismissing the Settings dialog without leaving Develop; a stale `#/develop` deep link lands on Welcome). Flows: 15.
+
+Also: the baseline `e2e/smoke.spec.ts` is repaired (audit F-13 — it was stale, not a product bug), and the "installable" assertion it could never make against the dev server moved to `pnpm check:dist` (manifest link + file in the production build).
+
+Known limits: overlays do not have their own history entries (Back after an overlay re-pushes the current screen, which drops any Forward stack); the Develop route restores the _active_ photo, not the one from the entry that was left.
+
+## Batch 1.9 — performance foundation (WP-1.9, SRS-NFR-003/008)
+
+Measured first, with a new flow (`hot-path`): the React DevTools hook (dev build) sums React render time per commit while Exposure is dragged for ~40 ticks.
+
+| Step                                                   | React render time per slider tick |
+| ------------------------------------------------------ | --------------------------------- |
+| Start of WP-1.9                                        | ≈ 27 ms (3 commits per tick)      |
+| Render subscription moved out of React                 | ≈ 27 ms (no change — see below)   |
+| Stable Develop photo identity + histogram out of state | ≈ 10 ms                           |
+| …plus React Compiler (evaluation, **not enabled**)     | ≈ 2.7 ms                          |
+
+What was wrong, and what changed:
+
+1. **Every tick re-rendered the whole Develop tree.** `writeBack` copies the edit into the catalog record on each tick, so the record got a new identity and `DevelopPage` (which selected it) re-rendered the panel, viewer, filmstrip, navbar… `pages/develop/lib/use-editing-image` now keeps the record stable across edit-only changes (`editSettings`, `masks`, `editedAt`, `processed` are ignored; nothing in the tree reads them from the record).
+2. **The histogram lived in `DevelopPage` state** and was published every ~120 ms, re-rendering the page each time. It is now an external signal (`image-processing/lib/histogram-signal`, `useHistogram`), read by `HistogramWidget` itself; the `histogram` prop on `AdjustmentPanel` is gone.
+3. **Render scheduling no longer depends on React.** `useRenderPipeline` subscribes to the store directly (rAF-coalesced by `RenderController`); a tick schedules a frame without re-rendering the hook's host. This alone did not move the number (item 1 dominated) but it is what the SDD (§5.2) specifies and removes the hook's effect churn per tick.
+4. **Bug found on the way (SRS-LIB-003):** React Suspense parks the outgoing screen with `display: none` while the next one loads, and a hidden scroller reports `scrollTop = 0`; the grid saved that as the position. `use-virtual-range` now ignores scroll events from a zero-sized element. This surfaced as a load-dependent failure of the scroll-restore flow.
+
+**React Compiler evaluation (TC-142, ADR-0014).** With `LUMEN_REACT_COMPILER=1` (opt-in switch in `vite.config.ts`, off by default) the suite is green — 392 unit tests, 16 flows, 54 goldens — and React time per tick drops ≈ 4× (10.7 → 2.7 ms). Cost: +28 KB gzip across the lazy chunks (`develop` 33.7 → 49.8, `shortcuts` 24.3 → 30.1, `use-edge-swipe` 23.8 → 33.7) and +7 KB initial JS (229 → 237 of 252), so three per-chunk budgets fail. It stays off pending an owner decision (budgets vs. gain); the real-GPU slider baseline (F-17) is still missing, and `sliderDrag.scriptingMsPerFrame` (≈ 42–54 ms) is dominated by software GL, so it does not move with any of this.
+
+Perf gates unchanged and green (`check:perf`). Flows: 16.

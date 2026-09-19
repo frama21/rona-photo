@@ -10,20 +10,19 @@
  */
 import { useEffect, useState, useCallback } from "react"
 import type { ImageRecord } from "@engine/domain/image-record"
-import { useAppStore, selectIsMaskingPanelOpen } from "@shared/store"
+import { useAppStore, selectIsMaskingPanelOpen, type AppStore } from "@shared/store"
 import { RenderController } from "@engine/render/render-controller"
 import type { ResolvedBackend } from "@engine/render/renderer"
-import type { HistogramData } from "@engine/render/histogram"
 import { loadEditBitmap } from "../api/preview-loader"
 import { getLutForSettings } from "../api/lut-store"
 import { grainSeedFor } from "../api/render-image"
+import { setHistogram } from "./histogram-signal"
 
 export interface PipelineState {
   /** Attach to the <canvas> that displays the image. */
   canvasRef: (canvas: HTMLCanvasElement | null) => void
   /** Natural (pre-zoom) pixel size of the rendered output. */
   outputSize: { width: number; height: number }
-  histogram: HistogramData | null
   loading: boolean
   gpuAvailable: boolean
   /** Backend actually in use for the live preview (null while initialising / CPU). */
@@ -35,11 +34,42 @@ function bumpRenderVersion(): void {
   useAppStore.setState(s => ({ editor: { ...s.editor, renderVersion: s.editor.renderVersion + 1 } }))
 }
 
+/** Store fields that change what a frame looks like; a change in any of them schedules a render. */
+function renderInputs(s: AppStore): unknown[] {
+  const e = s.editor
+  return [
+    e.renderVersion,
+    e.beforeAfter,
+    e.activeTool,
+    e.showMaskOverlay,
+    e.activeMaskId,
+    e.suppressMaskOverlay,
+    selectIsMaskingPanelOpen(s)
+  ]
+}
+
+function frameFor(s: AppStore, image: ImageRecord) {
+  const { editSettings, masks, activeTool, beforeAfter, showMaskOverlay, activeMaskId, suppressMaskOverlay } =
+    s.editor
+  return {
+    settings: editSettings,
+    masks,
+    // Guided Upright draws over the uncropped frame (like the crop tool), so its normalized guide coordinates map
+    // straight to source coordinates.
+    applyCrop: activeTool !== "crop" && activeTool !== "guided-upright",
+    showOriginal: beforeAfter,
+    // Overlay follows the selected mask, whatever its kind — AI masks have no tool, so gating on the tool used to
+    // hide them entirely. Three gates: the "Show overlay" switch, the Masking panel being open (auto, like the Crop
+    // grid), and not mid-drag on a slider (so the live effect is visible while tuning).
+    maskOverlayId: showMaskOverlay && selectIsMaskingPanelOpen(s) && !suppressMaskOverlay ? activeMaskId : null,
+    grainSeed: grainSeedFor(image)
+  }
+}
+
 /** Thin React binding: owns state for the UI and forwards everything else to the framework-free RenderController. */
 export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
   const [outputSize, setOutputSize] = useState({ width: 0, height: 0 })
-  const [histogram, setHistogram] = useState<HistogramData | null>(null)
   const [loading, setLoading] = useState(false)
   const [gpuAvailable, setGpuAvailable] = useState(true)
   const [activeBackend, setActiveBackend] = useState<ResolvedBackend | null>(null)
@@ -65,17 +95,6 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   )
 
   const gpuBackend = useAppStore(s => s.ui.gpuBackend)
-  const renderVersion = useAppStore(s => s.editor.renderVersion)
-  const beforeAfter = useAppStore(s => s.editor.beforeAfter)
-  const activeTool = useAppStore(s => s.editor.activeTool)
-  const showMaskOverlay = useAppStore(s => s.editor.showMaskOverlay)
-  const activeMaskId = useAppStore(s => s.editor.activeMaskId)
-  const suppressMaskOverlay = useAppStore(s => s.editor.suppressMaskOverlay)
-  // The red overlay is scoped to the Masking panel being open — on desktop
-  // that's the accordion section, on mobile the bottom sheet — same "panel
-  // state drives the tool" pattern the Crop grid uses. Shared with the
-  // gizmo's own visibility gate in ImageViewer.tsx so both hide together.
-  const isMaskingPanelOpen = useAppStore(selectIsMaskingPanelOpen)
 
   const canvasRef = useCallback((el: HTMLCanvasElement | null) => {
     setCanvas(el)
@@ -94,6 +113,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   useEffect(() => {
     let disposed = false
     controller.setSource(null)
+    setHistogram(null)
     if (!image) return
     setLoading(true)
     loadEditBitmap(image).then(bitmap => {
@@ -107,42 +127,22 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     }
   }, [image?.id, controller]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Render on every relevant change, coalesced to animation frames by the controller.
+  // Render on every relevant store change, coalesced to animation frames by the controller. The subscription lives
+  // outside React (SRS-NFR-003/008): a slider tick bumps `renderVersion` and schedules a frame without re-rendering
+  // the viewer tree.
   useEffect(() => {
     if (!canvas || !image) return
-    // Guided Upright draws over the uncropped frame (like the crop tool), so
-    // its normalized guide coordinates map straight to source coordinates.
-    const applyCrop = activeTool !== "crop" && activeTool !== "guided-upright"
-    controller.requestRender(() => {
-      const { editSettings, masks } = useAppStore.getState().editor
-      return {
-        settings: editSettings,
-        masks,
-        applyCrop,
-        showOriginal: beforeAfter,
-        // Overlay follows the selected mask, whatever its kind — AI masks
-        // have no tool, so gating on the tool used to hide them entirely.
-        // Three gates: the "Show overlay" switch (user preference), the
-        // Masking panel being open (auto, like the Crop grid), and not
-        // mid-drag on a slider (so the live effect is visible while tuning).
-        maskOverlayId: showMaskOverlay && isMaskingPanelOpen && !suppressMaskOverlay ? activeMaskId : null,
-        grainSeed: grainSeedFor(image)
-      }
+    const request = () => controller.requestRender(() => frameFor(useAppStore.getState(), image))
+    request()
+    const unsubscribe = useAppStore.subscribe((state, prev) => {
+      const before = renderInputs(prev)
+      if (renderInputs(state).some((v, i) => v !== before[i])) request()
     })
-    return () => controller.cancelPending()
-  }, [
-    controller,
-    canvas,
-    image,
-    renderVersion,
-    beforeAfter,
-    activeTool,
-    showMaskOverlay,
-    activeMaskId,
-    suppressMaskOverlay,
-    isMaskingPanelOpen,
-    loading
-  ])
+    return () => {
+      unsubscribe()
+      controller.cancelPending()
+    }
+  }, [controller, canvas, image, loading])
 
-  return { canvasRef, outputSize, histogram, loading, gpuAvailable, activeBackend }
+  return { canvasRef, outputSize, loading, gpuAvailable, activeBackend }
 }

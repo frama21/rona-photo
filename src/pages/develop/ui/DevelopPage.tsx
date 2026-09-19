@@ -18,6 +18,7 @@ import { DevelopPhotoContextMenu } from "@features/photo-actions"
 import { EnhancementDialog } from "@features/ai-enhance"
 import { useEdgeSwipe } from "@shared/lib/use-edge-swipe"
 import { Button } from "@shared/ui"
+import { useEditingImage } from "../lib/use-editing-image"
 
 const SHEET_TITLES: Record<string, string> = {
   tools: "Adjustments",
@@ -27,7 +28,7 @@ const SHEET_TITLES: Record<string, string> = {
 
 export function DevelopPage() {
   const editingImageId = useAppStore(s => s.editor.editingImageId)
-  const image = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId) ?? null)
+  const image = useEditingImage()
   const panelOpen = useAppStore(s => s.ui.panelOpen)
   const mobileSheet = useAppStore(s => s.ui.mobileBottomSheet)
   const [section, setSection] = useState("light")
@@ -86,7 +87,6 @@ export function DevelopPage() {
               so it stays put while the tool panel below scrolls. */}
           <div className="absolute right-2 top-2 z-20 w-40 md:hidden">
             <HistogramWidget
-              data={pipeline.histogram}
               compact
               className="border border-panel-border bg-panel/85 shadow-md backdrop-blur-sm"
             />
@@ -97,7 +97,7 @@ export function DevelopPage() {
             overflow. Width/border/background live on the aside itself. */}
         {panelOpen && (
           <div className="hidden min-h-0 shrink-0 md:flex">
-            <AdjustmentPanel histogram={pipeline.histogram} />
+            <AdjustmentPanel />
           </div>
         )}
       </div>
@@ -125,7 +125,7 @@ export function DevelopPage() {
           st.ui.setMobileBottomSheet("none")
         }}
       >
-        <AdjustmentPanel histogram={pipeline.histogram} compact activeSection={sheetSection} />
+        <AdjustmentPanel compact activeSection={sheetSection} />
       </MobileSheet>
       <MobileToolbar activeSection={section} onSectionChange={setSection} />
 

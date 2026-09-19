@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
 import { useAppStore } from "@shared/store"
-import type { HistogramData } from "@features/image-processing"
+import { useHistogram, type HistogramData } from "@features/image-processing"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { ExifReadout } from "./ExifReadout"
@@ -166,12 +166,12 @@ function zoneAt(fraction: number): (typeof DRAG_ZONES)[number] {
 }
 
 export function HistogramWidget(props: {
-  data: HistogramData | null
   className?: string
   /** Mobile mini-histogram: shorter, and no desktop-only hover zone overlay. */
   compact?: boolean
 }): React.JSX.Element {
-  const { data, className, compact } = props
+  const { className, compact } = props
+  const data = useHistogram()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dragRef = useRef<HistogramDrag | null>(null)
   const [hoverZone, setHoverZone] = useState<string | null>(null)
