@@ -1,6 +1,6 @@
 import { memo } from "react"
 import { X } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { ParamMeta } from "@engine/domain/edit-settings"
 import { Slider } from "@shared/ui"
 import { cn } from "@shared/lib/cn"

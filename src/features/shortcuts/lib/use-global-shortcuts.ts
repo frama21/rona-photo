@@ -3,8 +3,8 @@
  * One window-level keydown listener dispatching to store actions.
  */
 import { useEffect } from "react"
-import { useAppStore } from "@app/store"
-import type { AppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
+import type { AppStore } from "@shared/store"
 import { visibleImages } from "@features/catalog"
 import type { ColorLabel, Flag, Rating } from "@engine/domain/image-record"
 import {

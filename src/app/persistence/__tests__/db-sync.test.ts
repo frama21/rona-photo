@@ -1,7 +1,15 @@
 /** Persistence scheduling of v1.3.0 (SRS-DAT-006, SRS-CON-014, SRS-NFR-020). Contract for app/persistence (WP-1.4). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { resetStore, writeProjectDB } from "./store-test-utils"
-import { buildProjectDB, flushProjectSave, registerDirHandleResolver, scheduleProjectSave } from "../db-sync"
+import { resetStore, writeProjectDB } from "@shared/store/__tests__/store-test-utils"
+import { buildProjectDB } from "@engine/domain/project-db"
+import { useAppStore } from "@shared/store"
+import {
+  flushProjectSave,
+  persistedProjectChanged,
+  registerDirHandleResolver,
+  scheduleProjectSave,
+  startPersistence
+} from "../db-sync"
 import { makeImageRecord } from "../../../test/factories"
 import { DB_VERSION } from "@shared/config/constants"
 
@@ -25,19 +33,28 @@ function withImages(n: number, mode: "opfs" | "directory" = "opfs") {
   })
 }
 
+let stop: () => void
 beforeEach(() => {
   vi.useFakeTimers()
   store = resetStore(["a"])
   registerDirHandleResolver(() => null)
+  stop = startPersistence(useAppStore)
 })
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  stop()
+  vi.useRealTimers()
+})
 
 describe("buildProjectDB", () => {
   it("is null without a project and otherwise mirrors the catalog with the DB version", () => {
-    expect(buildProjectDB(store.getState())).toMatchObject({ version: DB_VERSION, id: "p1", name: "Test" })
-    expect(buildProjectDB(store.getState())!.images).toHaveLength(1)
+    expect(buildProjectDB(store.getState().catalog, "T")).toMatchObject({
+      version: DB_VERSION,
+      id: "p1",
+      name: "Test"
+    })
+    expect(buildProjectDB(store.getState().catalog, "T")!.images).toHaveLength(1)
     store.getState().catalog.closeProject()
-    expect(buildProjectDB(store.getState())).toBeNull()
+    expect(buildProjectDB(store.getState().catalog, "T")).toBeNull()
   })
 })
 
@@ -109,5 +126,73 @@ describe("directory mode (SRS-CON-014)", () => {
     scheduleProjectSave(true)
     await vi.advanceTimersByTimeAsync(0)
     expect(writeProjectDB).toHaveBeenCalledWith("p1", expect.objectContaining({ id: "p1" }), handle)
+  })
+})
+
+describe("the store drives saving (SRS-ARC-007)", () => {
+  const cat = () => store.getState().catalog
+
+  it("a change to a persisted part schedules one debounced save", async () => {
+    cat().setRating(["a"], 3)
+    cat().setRating(["a"], 4)
+    expect(writeProjectDB).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(writeProjectDB).toHaveBeenCalledTimes(1)
+  })
+
+  it("transient state never persists: selection, filter, sort, view, editor view state", async () => {
+    cat().selectImage("a")
+    cat().setFilter({ minRating: 2 })
+    cat().setSort({ direction: "asc" })
+    cat().setView("survey")
+    store.getState().editor.setZoom(2)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(writeProjectDB).not.toHaveBeenCalled()
+  })
+
+  it("an unchanged thumbnail signature does not save", async () => {
+    cat().setThumbSig("a", "s1")
+    await vi.advanceTimersByTimeAsync(1000)
+    writeProjectDB.mockClear()
+    cat().setThumbSig("a", "s1")
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(writeProjectDB).not.toHaveBeenCalled()
+  })
+
+  it("opening or closing a project is not an edit", async () => {
+    cat().closeProject()
+    withImages(3) // opens a project again (null -> p1)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(writeProjectDB).not.toHaveBeenCalled()
+  })
+
+  it("closing with a save pending writes the OLD project immediately from its own snapshot", async () => {
+    cat().setRating(["a"], 5)
+    cat().closeProject()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(writeProjectDB).toHaveBeenCalledTimes(1)
+    const written = writeProjectDB.mock.calls[0] as unknown as [string, { images: Array<{ rating: number }> }]
+    expect(written[0]).toBe("p1")
+    expect(written[1].images[0].rating).toBe(5)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(writeProjectDB).toHaveBeenCalledTimes(1)
+  })
+
+  it("editor edits reach disk through the catalog mirror", async () => {
+    store.getState().editor.openInEditor("a")
+    writeProjectDB.mockClear()
+    store.getState().editor.setAdjustment("exposure", 0.5)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(writeProjectDB).toHaveBeenCalledTimes(1)
+  })
+
+  it("persistedProjectChanged compares the persisted references of the same project only", () => {
+    const s = store.getState()
+    expect(persistedProjectChanged(s, s)).toBe(false)
+    expect(persistedProjectChanged({ ...s, catalog: { ...s.catalog, images: [] } }, s)).toBe(true)
+    expect(persistedProjectChanged({ ...s, catalog: { ...s.catalog, projectId: "other", images: [] } }, s)).toBe(
+      false
+    )
+    expect(persistedProjectChanged({ ...s, catalog: { ...s.catalog, selectedImageIds: ["a"] } }, s)).toBe(false)
   })
 })

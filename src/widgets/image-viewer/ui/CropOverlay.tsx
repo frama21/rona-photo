@@ -11,7 +11,7 @@
  *  - Enter                      → commit, Escape → revert to the tool-entry snapshot
  */
 import { useEffect, useRef, useState } from "react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { CropAspect, CropGuide } from "@engine/domain/edit-settings"
 import {
   ASPECT_PRESETS,
@@ -22,7 +22,7 @@ import {
   cropGuideLines
 } from "@features/image-processing"
 import { cn } from "@shared/lib/cn"
-import { clamp } from "@shared/lib/math"
+import { clamp } from "@engine/util"
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@shared/ui"
 
 interface CropRect {

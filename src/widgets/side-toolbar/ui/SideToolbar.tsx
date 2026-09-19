@@ -1,7 +1,7 @@
 /** Develop left tool rail (UID §7.2) — desktop only, 48px wide. */
 import type { LucideIcon } from "lucide-react"
 import { Bandage, Circle, Eye, EyeOff, Crop as CropIcon, MousePointer2, Paintbrush, Stamp } from "lucide-react"
-import { useAppStore, type ToolType } from "@app/store"
+import { useAppStore, type ToolType } from "@shared/store"
 import { Kbd, Separator, Toggle, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 
 /** Selects a mask tool, reusing/creating a mask of that kind when sensible. */

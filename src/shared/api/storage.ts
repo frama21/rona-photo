@@ -4,8 +4,13 @@
  */
 import { OPFSClient } from "./opfs-client"
 import { idbFiles, idbKV } from "./idb-client"
-import { PROJECT_DB_FILENAME, PROJECT_DB_FOLDER_FILENAME } from "../config/constants"
-import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "./filesystem-api"
+import {
+  PROJECT_DB_BACKUP_FILENAME,
+  PROJECT_DB_BACKUP_FOLDER_FILENAME,
+  PROJECT_DB_FILENAME,
+  PROJECT_DB_FOLDER_FILENAME
+} from "../config/constants"
+import { atomicWriteJSONInDirectory, readJSONFromDirectory, writeFileInDirectory } from "./filesystem-api"
 
 export type AssetKind = "thumbnails" | "previews" | "originals" | "masks"
 export type ThumbSize = "sm" | "md" | "lg" | "preview"
@@ -176,6 +181,27 @@ export const storage = {
       jobs.push(idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(meta)))
     }
     await Promise.all(jobs)
+  },
+
+  /**
+   * Keeps the pre-migration copy of a project database (SRS-DAT-003): `.lumen-db.v1.bak` in the project folder, or
+   * `project-db.v1.bak.json` beside the OPFS/IndexedDB copy. An existing backup is never overwritten — the first
+   * one is the oldest, and therefore the rollback point.
+   */
+  async backupProjectDB(
+    projectId: string,
+    raw: unknown,
+    dirHandle?: FileSystemDirectoryHandle | null
+  ): Promise<void> {
+    await initStorage()
+    const json = JSON.stringify(raw)
+    if (dirHandle) {
+      if (await readJSONFromDirectory(dirHandle, PROJECT_DB_BACKUP_FOLDER_FILENAME)) return
+      await writeFileInDirectory(dirHandle, PROJECT_DB_BACKUP_FOLDER_FILENAME, json)
+      return
+    }
+    if (await readJSONFile([projectId], PROJECT_DB_BACKUP_FILENAME)) return
+    await writeJSONFile([projectId], PROJECT_DB_BACKUP_FILENAME, json)
   },
 
   async readProjectDB<T>(projectId: string, dirHandle?: FileSystemDirectoryHandle | null): Promise<T | null> {

@@ -18,3 +18,4 @@ export {
   SOURCE_SIG,
   THUMB_ENGINE_VERSION
 } from "./lib/render-signature"
+export { COLOR_LABELS, isColorLabel } from "./lib/labels"

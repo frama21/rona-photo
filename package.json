@@ -19,7 +19,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "ci": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm check:coverage && pnpm check && pnpm build && pnpm check:size",
+    "ci": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm check:coverage && pnpm check && pnpm build && pnpm check:dist && pnpm check:size",
     "icons": "node scripts/generate-icons.mjs",
     "check:deps": "node scripts/check-deps.mjs",
     "check:cycles": "node scripts/check-cycles.mjs",
@@ -34,7 +34,8 @@
     "check:features": "node scripts/check-features.mjs",
     "test:coverage": "vitest run --coverage",
     "check:coverage": "node scripts/check-coverage.mjs",
-    "test:flows": "playwright test --project=flows --reporter=list"
+    "test:flows": "playwright test --project=flows --reporter=list",
+    "check:dist": "node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

@@ -1,6 +1,6 @@
 /** Catalog slice behaviour of v1.3.0 (SRS-BL-002/003/004/007, SRS-LIB-005). Contract for the store split (WP-1.4). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { resetStore, writeProjectDB } from "./store-test-utils"
+import { resetStore } from "./store-test-utils"
 import { makeImageRecord } from "../../../test/factories"
 
 const ids = ["a", "b", "c", "d", "e"]
@@ -213,7 +213,7 @@ describe("sync edits (FR-PRE-003)", () => {
   })
 })
 
-describe("filter, sort, view, persistence hook", () => {
+describe("filter, sort, view", () => {
   it("filter merges and resets; sort and view are independent", () => {
     cat().setFilter({ minRating: 3, labels: ["red"] })
     expect(cat().filter).toMatchObject({ minRating: 3, labels: ["red"], search: "" })
@@ -224,25 +224,5 @@ describe("filter, sort, view, persistence hook", () => {
     cat().setView("survey")
     cat().setGridThumbSize("large")
     expect([cat().view, cat().gridThumbSize]).toEqual(["survey", "large"])
-  })
-
-  it("mutations schedule one debounced save; setThumbSig skips an unchanged signature", async () => {
-    cat().setRating(["a"], 3)
-    cat().setRating(["a"], 4)
-    expect(writeProjectDB).not.toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(1000)
-    expect(writeProjectDB).toHaveBeenCalledTimes(1)
-    cat().setThumbSig("a", "s1")
-    await vi.advanceTimersByTimeAsync(1000)
-    writeProjectDB.mockClear()
-    cat().setThumbSig("a", "s1")
-    await vi.advanceTimersByTimeAsync(2000)
-    expect(writeProjectDB).not.toHaveBeenCalled()
-  })
-
-  it("selection changes do not persist", async () => {
-    cat().selectImage("b")
-    await vi.advanceTimersByTimeAsync(2000)
-    expect(writeProjectDB).not.toHaveBeenCalled()
   })
 })

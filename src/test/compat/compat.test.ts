@@ -11,6 +11,7 @@ import { parsePresetFile, serializePresets } from "@features/presets/api/preset-
 import { parseXmpString } from "@features/presets/api/xmp"
 import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@shared/api/filesystem-api"
 import { hydrateEditSettings as frozenSettings, hydrateMasks as frozenMasks } from "./frozen"
+import { CURRENT_SCHEMA, migrateProjectDB } from "@engine/domain/project-db"
 import * as C from "./corpus"
 
 // ---- in-memory stand-ins for browser storage (no OPFS/IndexedDB in jsdom) --------------------
@@ -183,7 +184,7 @@ describe("localStorage (lumen-store)", () => {
     vi.resetModules()
     localStorage.clear()
     if (value) localStorage.setItem("lumen-store", JSON.stringify(value))
-    const { useAppStore } = await import("@app/store")
+    const { useAppStore } = await import("@shared/store")
     return useAppStore.getState()
   }
 
@@ -207,5 +208,20 @@ describe("localStorage (lumen-store)", () => {
   it("empty storage yields shipped defaults", async () => {
     const s = await openWith(null)
     expect([s.ui.theme, s.ui.accentColor, s.ui.density]).toEqual(["dark", "amber", "normal"])
+  })
+})
+
+describe("database written by v2 (rollback guarantee, SRS-DAT-005)", () => {
+  it("a migrated v2 database still holds every v1 field and the frozen v1.3.0 hydrate opens it identically", () => {
+    const v1 = C.makeDb(40) as unknown as { images: Img[] }
+    const r = migrateProjectDB(v1 as never)
+    if (r.status !== "ok") throw new Error("unreachable")
+    expect((r.db as { schemaVersion?: number }).schemaVersion).toBe(CURRENT_SCHEMA)
+    // Additive only: dropping the new field yields exactly the v1 database.
+    const rest: Record<string, unknown> = { ...(r.db as unknown as Record<string, unknown>) }
+    delete rest.schemaVersion
+    expect(rest).toEqual(v1)
+    // v1.3.0 code ignores the unknown field and hydrates the same state.
+    expect(hydrateAll(r.db as never, frozenSettings)).toEqual(hydrateAll(v1, liveSettings))
   })
 })

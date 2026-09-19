@@ -1,9 +1,9 @@
 /** Settings dialog (UID §14.4): left section nav + content pane. */
 import { useEffect, useState } from "react"
 import { Check, Moon, Sun } from "lucide-react"
-import { useAppStore } from "@app/store"
-import type { AccentColor, GpuBackend, InterfaceDensity, SettingsSection, Theme } from "@app/store"
-import { getRecentProjects, seedDemoCatalog } from "@features/catalog"
+import { useAppStore } from "@shared/store"
+import type { AccentColor, GpuBackend, InterfaceDensity, SettingsSection, Theme } from "@shared/store"
+import { getRecentProjects } from "@features/catalog"
 import { detectWebGPU } from "@features/image-processing"
 import { storageBackend } from "@shared/api/storage"
 import {
@@ -199,6 +199,8 @@ function DeveloperSubsection() {
     setSeeding(true)
     useAppStore.getState().status.startOperation(opId, `Seeding ${count.toLocaleString()} demo photos…`)
     try {
+      // Dynamic import: this block only renders under import.meta.env.DEV, so the seeder is absent from production bundles.
+      const { seedDemoCatalog } = await import("@features/catalog/dev/seed-demo")
       await seedDemoCatalog(count, done => {
         useAppStore.getState().status.updateOperation(opId, Math.round((done / count) * 100))
       })

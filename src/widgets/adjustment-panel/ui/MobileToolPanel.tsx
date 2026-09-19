@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { useAppStore } from "@app/store"
-import type { ToolType } from "@app/store"
+import { useAppStore } from "@shared/store"
+import type { ToolType } from "@shared/store"
 import { panelLabel, renderPanel } from "./panel-registry"
 
 interface Group {

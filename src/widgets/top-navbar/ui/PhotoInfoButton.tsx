@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Info } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import {
   Button,
   Dialog,

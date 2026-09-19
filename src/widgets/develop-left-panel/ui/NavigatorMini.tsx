@@ -1,4 +1,4 @@
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail } from "@features/catalog"
 

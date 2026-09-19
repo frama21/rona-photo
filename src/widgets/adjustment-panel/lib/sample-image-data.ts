@@ -1,4 +1,4 @@
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { loadEditBitmap, samplePixels } from "@features/image-processing"
 
 /**

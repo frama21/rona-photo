@@ -1,4 +1,4 @@
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { CatalogSidebar } from "@widgets/catalog-sidebar"
 import { ImageGrid } from "@widgets/image-grid"
 import { CompareView } from "@widgets/compare-view"

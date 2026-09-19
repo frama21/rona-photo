@@ -50,6 +50,8 @@ export interface CatalogSlice {
   presets: Preset[]
   exportPresets: ExportPreset[]
   keywordSets: KeywordSet[]
+  /** The database was written by a newer build: edits stay in memory and are never saved (SRS-DAT-004). */
+  readOnly: boolean
 
   selectedImageIds: string[]
   activeImageId: string | null
@@ -83,6 +85,7 @@ export interface CatalogSlice {
     exportPresets: ExportPreset[]
     keywordSets?: KeywordSet[]
     thumbSigs: Record<string, string>
+    readOnly?: boolean
   }) => void
   closeProject: () => void
 

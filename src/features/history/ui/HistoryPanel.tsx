@@ -1,7 +1,7 @@
 /** Edit history panel for the active develop image (PRD FR-HIS-001/002). */
 import * as React from "react"
 import { Redo2, Undo2 } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { renderSettingsPreview } from "@features/image-processing"
 import type { HistoryState } from "@engine/domain/image-record"
 import { Button, IconTooltip, Separator } from "@shared/ui"

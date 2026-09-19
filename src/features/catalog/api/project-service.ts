@@ -18,8 +18,8 @@ import { uuid } from "@shared/lib/uuid"
 import { hydrateEditSettings } from "@engine/domain/edit-settings"
 import type { ImageRecord } from "@engine/domain/image-record"
 import type { ProjectDB, RecentProject } from "@engine/domain/project-db"
-import { defaultSmartCollections } from "@engine/domain/project-db"
-import { useAppStore, scheduleProjectSave, registerDirHandleResolver } from "@app/store"
+import { defaultSmartCollections, migrateProjectDB } from "@engine/domain/project-db"
+import { useAppStore } from "@shared/store"
 
 const RECENTS_KEY = "recent-projects"
 
@@ -29,9 +29,6 @@ const dirHandles = new Map<string, FileSystemDirectoryHandle>()
 export function getProjectDirHandle(projectId: string): FileSystemDirectoryHandle | null {
   return dirHandles.get(projectId) ?? null
 }
-
-// Let db-sync write `.lumen-db.json` into the folder for directory-mode saves.
-registerDirHandleResolver(getProjectDirHandle)
 
 async function updateRecents(entry: RecentProject): Promise<void> {
   const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
@@ -70,7 +67,7 @@ export function onProjectSwitch(hook: () => void): void {
   projectSwitchHooks.push(hook)
 }
 
-function loadIntoStore(db: ProjectDB): void {
+function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
   // Opening a project (possibly switching from another) must not leak the
   // previous one's object URLs or reuse its offscreen thumbnail renderer.
   storage.releaseUrls()
@@ -91,7 +88,10 @@ function loadIntoStore(db: ProjectDB): void {
     smartCollections: db.smartCollections,
     presets: db.presets,
     exportPresets: db.exportPresets,
-    thumbSigs: db.thumbSigs ?? {}
+    // v1.3.0 forgot this line: keyword sets vanished on every open and the next save wrote the empty list.
+    keywordSets: db.keywordSets,
+    thumbSigs: db.thumbSigs ?? {},
+    readOnly: opts.readOnly
   })
   useAppStore.getState().ui.setView("library")
 }
@@ -149,8 +149,17 @@ export async function openProject(projectId: string): Promise<boolean> {
     handle = null // folder unreachable → read-only
   }
 
-  const db = await storage.readProjectDB<ProjectDB>(projectId, handle)
-  if (!db) return false
+  const raw = await storage.readProjectDB<ProjectDB>(projectId, handle)
+  if (!raw) return false
+
+  // Schema evolution (SRS-DAT-002…004): a newer database opens read-only and untouched; an older one is backed up
+  // before anything can write the migrated form back.
+  const migration = migrateProjectDB(raw)
+  const readOnly = migration.status === "newer"
+  const db = migration.db
+  if (migration.status === "ok" && migration.applied.length > 0) {
+    await storage.backupProjectDB(projectId, raw, handle)
+  }
 
   if (db.settings.mode === "directory") {
     if (handle) {
@@ -159,7 +168,7 @@ export async function openProject(projectId: string): Promise<boolean> {
       // If the folder has no `.lumen-db.json` yet, seed it (keeping the OPFS
       // copy as a safety net until the next save overwrites it in-folder).
       const inFolder = await readJSONFromDirectory(handle, PROJECT_DB_FOLDER_FILENAME)
-      if (!inFolder) {
+      if (!inFolder && !readOnly) {
         await storage.writeProjectDB(projectId, db, handle).catch(() => undefined)
       }
       // Mark files missing if they disappeared externally (FR-SYS-002).
@@ -178,7 +187,7 @@ export async function openProject(projectId: string): Promise<boolean> {
     }
   }
 
-  loadIntoStore(db)
+  loadIntoStore(db, { readOnly })
   await updateRecents({
     id: db.id,
     name: db.name,
@@ -270,4 +279,4 @@ export async function refreshRecentCount(): Promise<void> {
   })
 }
 
-export { supportsFileSystemAccess, scheduleProjectSave }
+export { supportsFileSystemAccess }

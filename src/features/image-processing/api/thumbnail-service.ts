@@ -14,7 +14,7 @@
  */
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
 import { storage } from "@shared/api/storage"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { Renderer } from "@engine/render/renderer"
 import { createRendererLease } from "@engine/render/renderer-lease"
 import { previewAssetName } from "./preview-asset"

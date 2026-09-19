@@ -13,13 +13,19 @@ import {
 } from "@shared/config/constants"
 import { uuid } from "@shared/lib/uuid"
 import { createDefaultEditSettings, hydrateEditSettings } from "@engine/domain/edit-settings"
-import type { ColorLabel, Flag, ImageRecord, Rating } from "@engine/domain/image-record"
+import {
+  isColorLabel,
+  type ColorLabel,
+  type Flag,
+  type ImageRecord,
+  type Rating
+} from "@engine/domain/image-record"
 import { hydrateMasks } from "@engine/domain/masks"
 import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@engine/codec/decode/decode-image"
 import { generateThumbnails } from "@engine/codec/decode/thumbnail-generator"
 import { computePHash } from "@engine/codec/decode/phash"
 import { extractExif } from "@engine/codec/exif/extract-exif"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { refreshRecentCount } from "./project-service"
 
 export interface ImportOptions {
@@ -43,7 +49,6 @@ function sizesFor(previewResolution: number): Array<{ name: string; maxDimension
   return [...THUMBNAIL_SIZES, ...PREVIEW_SIZES.map(s => ({ name: s.name, maxDimension: previewResolution }))]
 }
 
-const COLOR_LABELS: ReadonlySet<string> = new Set(["red", "yellow", "green", "blue", "purple"])
 const FLAGS: ReadonlySet<string> = new Set(["pick", "reject", "none"])
 
 function clampRating(value: unknown): Rating {
@@ -54,7 +59,7 @@ function clampRating(value: unknown): Rating {
 /** Lightroom Label ("Blue"/localized) → LUMEN ColorLabel, else "none". */
 function toColorLabel(label: string | undefined): ColorLabel {
   const l = label?.trim().toLowerCase() ?? ""
-  return (COLOR_LABELS.has(l) ? l : "none") as ColorLabel
+  return (isColorLabel(l) ? l : "none") as ColorLabel
 }
 
 function markEdited(record: ImageRecord): void {
@@ -75,7 +80,7 @@ async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: 
       const data = JSON.parse(await sidecar.lumen.text()) as Record<string, unknown>
       if (data && data.app === "LUMEN") {
         record.rating = clampRating(data.rating)
-        if (typeof data.colorLabel === "string" && COLOR_LABELS.has(data.colorLabel)) {
+        if (isColorLabel(data.colorLabel)) {
           record.colorLabel = data.colorLabel as ColorLabel
         }
         if (typeof data.flag === "string" && FLAGS.has(data.flag)) record.flag = data.flag as Flag

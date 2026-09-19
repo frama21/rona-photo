@@ -13,7 +13,7 @@ import { DEFAULT_PREVIEW_RESOLUTION } from "@shared/config/constants"
 import type { ImageRecord } from "@engine/domain/image-record"
 import { decodeImageFile } from "@engine/codec/decode/decode-image"
 import { getOriginalBlob } from "@features/catalog/api/project-service"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { previewAssetName } from "./preview-asset"
 
 export { previewAssetName }

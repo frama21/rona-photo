@@ -2,7 +2,7 @@
 import type { ImageRecord } from "@engine/domain/image-record"
 import { evaluateSmartCollection } from "@engine/domain/project-db"
 import type { Collection, SmartCollection } from "@engine/domain/project-db"
-import type { FilterState, SortState } from "@app/store"
+import type { FilterState, SortState } from "@shared/store"
 
 export function filterImages(
   images: ImageRecord[],

@@ -1,4 +1,4 @@
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { formatAperture, formatFocalLength, formatShutter } from "@shared/lib/format"
 import { cn } from "@shared/lib/cn"
 

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Loader2, WandSparkles } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { LIGHT_PARAMS } from "@engine/domain/edit-settings"
 import { applyAutoEnhanceCNNResult, computeAutoEnhance, computeAutoEnhanceCNN } from "@features/ai-enhance"
 import { Button, toast } from "@shared/ui"

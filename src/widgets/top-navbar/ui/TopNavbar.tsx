@@ -1,8 +1,8 @@
 /** Top navigation bar (UID §5.2): logo, mode switcher, search, status, actions. */
 import { useEffect, useMemo, useState } from "react"
 import { Download, FileDown, Menu, Moon, MoreVertical, PanelLeft, PanelLeftClose, Search, Sun } from "lucide-react"
-import { useAppStore, flushProjectSave } from "@app/store"
-import type { DbSaveStatus, Theme } from "@app/store"
+import { useAppStore } from "@shared/store"
+import type { DbSaveStatus, Theme } from "@shared/store"
 import { writeSidecar } from "@features/catalog"
 import {
   ApertureMark,
@@ -20,7 +20,7 @@ import {
   toast
 } from "@shared/ui"
 import { formatAperture, formatFocalLength, formatShutter } from "@shared/lib/format"
-import { debounce } from "@shared/lib/debounce"
+import { debounce } from "@engine/util"
 import { cn } from "@shared/lib/cn"
 import { PhotoInfoButton } from "./PhotoInfoButton"
 
@@ -190,8 +190,8 @@ export function TopNavbar() {
     }
   }
 
+  // Persistence flushes a pending save itself when the open project changes (app/persistence).
   const closeProject = () => {
-    flushProjectSave()
     useAppStore.getState().catalog.closeProject()
     setView("welcome")
   }

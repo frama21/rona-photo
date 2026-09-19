@@ -4,7 +4,7 @@
  */
 import { useRef, useState } from "react"
 import { FolderOpen, FolderPlus, ImagePlus, Upload, X } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { attachSidecars, createOpfsProject, importFiles, toScannedFiles } from "@features/catalog"
 import type { ImportSummary } from "@features/catalog"
 import {

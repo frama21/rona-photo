@@ -10,7 +10,7 @@
  * The DNG original is kept for download/interop.
  */
 import { uuid } from "@shared/lib/uuid"
-import { deepClone } from "@shared/lib/clone"
+import { deepClone } from "@engine/util"
 import { storage } from "@shared/api/storage"
 import { THUMBNAIL_SIZES, PREVIEW_SIZES, DEFAULT_PREVIEW_RESOLUTION } from "@shared/config/constants"
 import { SOURCE_SIG, displayThumbName } from "@engine/domain/image-record"
@@ -19,7 +19,7 @@ import { encodeDngBestEffort } from "@engine/codec/encode/dng"
 import { computePHash } from "@engine/codec/decode/phash"
 import { generateThumbnails, type ThumbnailResult } from "@engine/codec/decode/thumbnail-generator"
 import { loadEditBitmap, evictEditBitmap } from "@features/image-processing/api/preview-loader"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import {
   applyAINoiseReduction,
   applyAISuperResolution,

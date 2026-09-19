@@ -5,7 +5,6 @@ import { createCatalogSlice } from "./slices/catalog-slice"
 import { createEditorSlice } from "./slices/editor-slice"
 import { createUISlice, normalizeTheme } from "./slices/ui-slice"
 import { createStatusSlice } from "./slices/status-slice"
-import { registerStoreForSync } from "./db-sync"
 import type { AppStore } from "./types"
 
 export const useAppStore = create<AppStore>()(
@@ -57,11 +56,8 @@ export const useAppStore = create<AppStore>()(
   )
 )
 
-registerStoreForSync(useAppStore)
-
 export type { AppStore } from "./types"
 export * from "./types"
-export { scheduleProjectSave, flushProjectSave, buildProjectDB, registerDirHandleResolver } from "./db-sync"
 
 /**
  * Whether the Masking panel is open — the desktop accordion section or the

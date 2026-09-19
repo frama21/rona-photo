@@ -1,13 +1,13 @@
 /**
  * Synthetic catalog seeding for the 10k stress test (PRD Phase 4).
- * Dev-only utility: generates ImageRecords with realistic randomized
+ * Dev-only utility (never in a production build — SRS-ARC-010, `pnpm check:dist`): generates ImageRecords with realistic randomized
  * metadata plus a handful of shared tiny thumbnails so the grid renders.
  */
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { storage } from "@shared/api/storage"
 import { uuid } from "@shared/lib/uuid"
 import { createDefaultEditSettings } from "@engine/domain/edit-settings"
-import type { ColorLabel, ExifData, Flag, ImageRecord, Rating } from "@engine/domain/image-record"
+import { COLOR_LABELS, type ExifData, type Flag, type ImageRecord, type Rating } from "@engine/domain/image-record"
 
 const BATCH_SIZE = 500
 /** Above this count, only the first THUMB_LIMIT records get thumbnails. */
@@ -28,7 +28,6 @@ const CAMERA_POOL: Array<{ camera: string; lenses: string[] }> = [
 const APERTURE_POOL = [1.4, 1.8, 2, 2.8, 4, 5.6, 8, 11, 16]
 const SHUTTER_POOL = [1 / 4000, 1 / 2000, 1 / 1000, 1 / 500, 1 / 250, 1 / 125, 1 / 60, 1 / 30, 1 / 8, 0.5]
 const FOCAL_POOL = [16, 24, 35, 50, 85, 105, 135, 200]
-const COLOR_LABELS: ColorLabel[] = ["red", "yellow", "green", "blue", "purple"]
 const KEYWORD_POOL = [
   "Trip/Bali/Ubud",
   "Trip/Bali/Uluwatu",

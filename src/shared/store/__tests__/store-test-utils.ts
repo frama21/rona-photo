@@ -1,5 +1,5 @@
 import { vi } from "vitest"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { makeImageRecord } from "../../../test/factories"
 
 /** Records what would be persisted; the real storage backend needs OPFS/IndexedDB. */

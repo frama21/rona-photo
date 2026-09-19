@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react"
 import { Slider } from "@shared/ui"
-import { clamp } from "@shared/lib/math"
+import { clamp } from "@engine/util"
 import { cn } from "@shared/lib/cn"
 
 export interface ColorWheelValue {

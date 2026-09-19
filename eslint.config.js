@@ -93,11 +93,11 @@ export default ts.config(
         node: { extensions: [".ts", ".tsx", ".js", ".jsx"] }
       },
       "boundaries/elements": [
-        // `store` must precede `app` — boundaries matches the first pattern, and
-        // the global Zustand store lives in app/store but is deliberately consumed
-        // app-wide (see the allow-list), unlike the rest of the app layer.
+        // `store` must precede `shared` — boundaries matches the first pattern, and
+        // the global Zustand store lives in shared/store but is consumed app-wide
+        // (see the allow-list), while it may only reach engine and shared code.
         { type: "engine", pattern: "src/engine" },
-        { type: "store", pattern: "src/app/store" },
+        { type: "store", pattern: "src/shared/store" },
         { type: "app", pattern: "src/app" },
         { type: "pages", pattern: "src/pages" },
         { type: "widgets", pattern: "src/widgets" },
@@ -115,11 +115,11 @@ export default ts.config(
         {
           default: "disallow",
           rules: [
-            // The global Zustand store (app/store) is a distinct `store` element
+            // The global Zustand store (shared/store) is a distinct `store` element
             // consumed app-wide by design; it may reach data/service layers but
             // not the UI layers above it.
             { from: "engine", allow: ["engine"] },
-            { from: "store", allow: ["store", "engine", "features", "shared"] },
+            { from: "store", allow: ["store", "engine", "shared"] },
             {
               from: "app",
               allow: ["app", "store", "engine", "pages", "widgets", "features", "shared"]

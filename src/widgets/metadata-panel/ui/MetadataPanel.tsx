@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { AlertTriangle, PanelRightClose, PanelRightOpen, Plus, Trash2, X } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { EditableMetadata, ImageRecord } from "@engine/domain/image-record"
 import { collectKeywordSuggestions, splitKeywordPath } from "@features/catalog"
 import {

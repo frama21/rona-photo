@@ -14,7 +14,7 @@ import { uuid } from "@shared/lib/uuid"
 import { createDefaultMaskAdjustments } from "@engine/domain/edit-settings"
 import type { AIMask } from "@engine/domain/masks"
 import { aiSessions } from "@features/ai-enhance/api/ai-session"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 
 const DETECTOR_MODEL = "picodet-s"
 const SEGMENTER_MODEL = "u2netp"
@@ -30,13 +30,9 @@ const DETECTOR_STD = [58.395, 57.12, 57.375]
 // outstretched hands, hair or feet that U²-Net would otherwise pick up fine.
 const BBOX_PADDING_RATIO = 0.15
 
-function makeCanvas(width: number, height: number): OffscreenCanvas {
-  return new OffscreenCanvas(width, height)
-}
-
 /** Resizes a source straight to `size`×`size` (no letterbox) and reads back raw RGBA. */
 function drawToSquare(source: ImageBitmap | OffscreenCanvas, size: number): Uint8ClampedArray {
-  const canvas = makeCanvas(size, size)
+  const canvas = new OffscreenCanvas(size, size)
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!
   ctx.drawImage(source, 0, 0, size, size)
   return ctx.getImageData(0, 0, size, size).data
@@ -168,7 +164,7 @@ async function segment(
   // the subject; keeping it soft — matching this model's original (pre-AI
   // model swap) integration in this codebase — lets those regions come
   // through as partial coverage instead of being thrown away outright.
-  const small = makeCanvas(SEGMENTER_INPUT_SIZE, SEGMENTER_INPUT_SIZE)
+  const small = new OffscreenCanvas(SEGMENTER_INPUT_SIZE, SEGMENTER_INPUT_SIZE)
   const sctx = small.getContext("2d")!
   const imageData = sctx.createImageData(SEGMENTER_INPUT_SIZE, SEGMENTER_INPUT_SIZE)
   for (let i = 0; i < map.length; i++) {
@@ -181,7 +177,7 @@ async function segment(
   sctx.putImageData(imageData, 0, 0)
 
   // Smooth upscale back to full crop resolution.
-  const out = makeCanvas(outWidth, outHeight)
+  const out = new OffscreenCanvas(outWidth, outHeight)
   const octx = out.getContext("2d")!
   octx.imageSmoothingEnabled = true
   octx.imageSmoothingQuality = "high"
@@ -206,12 +202,12 @@ async function inferSubjectCanvas(bitmap: ImageBitmap): Promise<OffscreenCanvas>
     return segment(bitmap, bitmap.width, bitmap.height)
   }
 
-  const crop = makeCanvas(cropW, cropH)
+  const crop = new OffscreenCanvas(cropW, cropH)
   crop.getContext("2d")!.drawImage(bitmap, box.x1, box.y1, cropW, cropH, 0, 0, cropW, cropH)
   const cropMask = await segment(crop, cropW, cropH)
 
   // Everywhere outside the detected region has no coverage.
-  const full = makeCanvas(bitmap.width, bitmap.height)
+  const full = new OffscreenCanvas(bitmap.width, bitmap.height)
   full.getContext("2d")!.drawImage(cropMask, box.x1, box.y1)
   return full
 }

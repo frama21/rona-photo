@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { ParamMeta } from "@engine/domain/edit-settings"
 import { detectHorizonAngle } from "@features/crop-transform"
 import { loadEditBitmap, samplePixels } from "@features/image-processing"

@@ -17,10 +17,10 @@
  * file, a network hiccup, or a malformed output all resolve to `null` so the
  * heuristic-only result silently stands, exactly like the existing 🟡/🧩 status.
  */
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "@engine/domain/edit-settings"
 import type { EditSettings, ParamMeta } from "@engine/domain/edit-settings"
-import { clamp } from "@shared/lib/math"
+import { clamp } from "@engine/util"
 import { aiSessions } from "../api/ai-session"
 
 const MODEL_NAME = "auto-enhance-cnn"

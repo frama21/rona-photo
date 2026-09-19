@@ -2,9 +2,8 @@ import type { StateCreator } from "zustand"
 import { extractPanels, applyPartialSettings, PANEL_FIELDS } from "@engine/domain/edit-settings"
 import type { PanelKey } from "@engine/domain/edit-settings"
 import { uuid } from "@shared/lib/uuid"
-import { deepClone } from "@shared/lib/clone"
-import { matchedExposure } from "@features/catalog/lib/exposure-match"
-import { scheduleProjectSave } from "../db-sync"
+import { deepClone } from "@engine/util"
+import { matchedExposure } from "@engine/domain/exposure-match"
 import type { AppStore, CatalogSlice, FilterState } from "../types"
 
 export const DEFAULT_FILTER: FilterState = {
@@ -36,6 +35,7 @@ export const createCatalogSlice: Creator = (set, get) => ({
   presets: [],
   exportPresets: [],
   keywordSets: [],
+  readOnly: false,
 
   selectedImageIds: [],
   activeImageId: null,
@@ -59,6 +59,7 @@ export const createCatalogSlice: Creator = (set, get) => ({
       s.catalog.presets = db.presets
       s.catalog.exportPresets = db.exportPresets
       s.catalog.keywordSets = db.keywordSets ?? []
+      s.catalog.readOnly = db.readOnly ?? false
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = db.images[0]?.id ?? null
       s.catalog.filter = { ...DEFAULT_FILTER }
@@ -68,7 +69,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
     set(s => {
       Object.assign(s.catalog.projectSettings, updates)
     })
-    scheduleProjectSave()
   },
 
   closeProject: () =>
@@ -81,6 +81,7 @@ export const createCatalogSlice: Creator = (set, get) => ({
       s.catalog.presets = []
       s.catalog.exportPresets = []
       s.catalog.keywordSets = []
+      s.catalog.readOnly = false
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = null
       s.catalog.thumbSigs = {}
@@ -94,7 +95,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         s.catalog.activeImageId = records[0].id
       }
     })
-    scheduleProjectSave()
   },
 
   removeImages: ids => {
@@ -113,7 +113,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       }
       for (const id of ids) delete s.catalog.thumbSigs[id]
     })
-    scheduleProjectSave()
   },
 
   setThumbSig: (imageId, sig) => {
@@ -124,7 +123,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       s.catalog.thumbSigs[imageId] = sig
     })
     // Debounced — a burst of regenerations collapses into one save.
-    scheduleProjectSave()
   },
 
   updateImage: (id, updates) => {
@@ -132,7 +130,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       const img = s.catalog.images.find(i => i.id === id)
       if (img) Object.assign(img, updates)
     })
-    scheduleProjectSave()
   },
 
   selectImage: id =>
@@ -185,7 +182,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         if (ids.includes(img.id)) img.rating = rating
       }
     })
-    scheduleProjectSave()
   },
 
   setColorLabel: (ids, label) => {
@@ -194,7 +190,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         if (ids.includes(img.id)) img.colorLabel = label
       }
     })
-    scheduleProjectSave()
   },
 
   setFlag: (ids, flag) => {
@@ -203,7 +198,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         if (ids.includes(img.id)) img.flag = flag
       }
     })
-    scheduleProjectSave()
   },
 
   addKeywords: (ids, keywords) => {
@@ -216,7 +210,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         }
       }
     })
-    scheduleProjectSave()
   },
 
   removeKeyword: (ids, keyword) => {
@@ -226,7 +219,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         img.keywords = img.keywords.filter(k => k !== keyword)
       }
     })
-    scheduleProjectSave()
   },
 
   createCollection: name => {
@@ -239,7 +231,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         createdAt: new Date().toISOString()
       })
     })
-    scheduleProjectSave()
     return id
   },
 
@@ -248,7 +239,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       const c = s.catalog.collections.find(c => c.id === id)
       if (c) c.name = name
     })
-    scheduleProjectSave()
   },
 
   deleteCollection: id => {
@@ -256,7 +246,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       s.catalog.collections = s.catalog.collections.filter(c => c.id !== id)
       if (s.catalog.filter.collectionId === id) s.catalog.filter.collectionId = null
     })
-    scheduleProjectSave()
   },
 
   addToCollection: (imageIds, collectionId) => {
@@ -267,7 +256,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         if (!c.imageIds.includes(id)) c.imageIds.push(id)
       }
     })
-    scheduleProjectSave()
   },
 
   removeFromCollection: (imageIds, collectionId) => {
@@ -276,7 +264,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       if (!c) return
       c.imageIds = c.imageIds.filter(id => !imageIds.includes(id))
     })
-    scheduleProjectSave()
   },
 
   reorderInCollection: (collectionId, dragId, targetId) => {
@@ -289,7 +276,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       c.imageIds.splice(from, 1)
       c.imageIds.splice(to, 0, dragId)
     })
-    scheduleProjectSave()
   },
 
   reorderCollections: orderedIds => {
@@ -300,14 +286,12 @@ export const createCatalogSlice: Creator = (set, get) => ({
       for (const c of s.catalog.collections) if (!orderedIds.includes(c.id)) next.push(c)
       s.catalog.collections = next
     })
-    scheduleProjectSave()
   },
 
   createSmartCollection: sc => {
     set(s => {
       s.catalog.smartCollections.push(sc)
     })
-    scheduleProjectSave()
   },
 
   deleteSmartCollection: id => {
@@ -315,7 +299,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       s.catalog.smartCollections = s.catalog.smartCollections.filter(c => c.id !== id)
       if (s.catalog.filter.smartCollectionId === id) s.catalog.filter.smartCollectionId = null
     })
-    scheduleProjectSave()
   },
 
   reorderSmartCollections: orderedIds => {
@@ -325,7 +308,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
       for (const c of s.catalog.smartCollections) if (!orderedIds.includes(c.id)) next.push(c)
       s.catalog.smartCollections = next
     })
-    scheduleProjectSave()
   },
 
   createKeywordSet: (name, keywords) => {
@@ -333,7 +315,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
     set(s => {
       s.catalog.keywordSets.push({ id, name, keywords: [...new Set(keywords.map(k => k.trim()).filter(Boolean))] })
     })
-    scheduleProjectSave()
     return id
   },
 
@@ -346,42 +327,36 @@ export const createCatalogSlice: Creator = (set, get) => ({
         target.keywords = [...new Set(updates.keywords.map(k => k.trim()).filter(Boolean))]
       }
     })
-    scheduleProjectSave()
   },
 
   deleteKeywordSet: id => {
     set(s => {
       s.catalog.keywordSets = s.catalog.keywordSets.filter(k => k.id !== id)
     })
-    scheduleProjectSave()
   },
 
   addPreset: preset => {
     set(s => {
       s.catalog.presets.push(preset)
     })
-    scheduleProjectSave()
   },
 
   deletePreset: id => {
     set(s => {
       s.catalog.presets = s.catalog.presets.filter(p => p.id !== id)
     })
-    scheduleProjectSave()
   },
 
   addExportPreset: preset => {
     set(s => {
       s.catalog.exportPresets.push(preset)
     })
-    scheduleProjectSave()
   },
 
   deleteExportPreset: id => {
     set(s => {
       s.catalog.exportPresets = s.catalog.exportPresets.filter(p => p.id !== id)
     })
-    scheduleProjectSave()
   },
 
   matchTotalExposures: (fromId, toIds) => {
@@ -415,7 +390,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         }
       }
     })
-    scheduleProjectSave()
     return { matched, skipped }
   },
 
@@ -440,7 +414,6 @@ export const createCatalogSlice: Creator = (set, get) => ({
         }
       }
     })
-    scheduleProjectSave()
   },
 
   setFilter: filter =>

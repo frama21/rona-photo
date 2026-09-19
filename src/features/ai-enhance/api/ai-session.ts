@@ -8,7 +8,7 @@ import type * as ortTypes from "onnxruntime-web"
 // a public/-dir copy would get wrapped by Vite's ?import analysis in dev).
 import ortJsepMjsUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url"
 import ortJsepWasmUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 
 const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
 const MODEL_CACHE = "lumen-models"

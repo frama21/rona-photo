@@ -9,8 +9,7 @@
  * WebGL2 context and the six shader programs compile once for a whole batch,
  * not once per photo.
  */
-import { clamp } from "@shared/lib/math"
-import { deepClone } from "@shared/lib/clone"
+import { clamp, deepClone } from "@engine/util"
 import type { EditSettings } from "@engine/domain/edit-settings"
 import type { Mask } from "@engine/domain/masks"
 import type { ExportSettings, WatermarkSettings } from "@engine/domain/preset"
@@ -19,7 +18,7 @@ import type { ExifWriteSource } from "@engine/codec/exif/exif-writer"
 import { convertFloatRGBAInPlace, convert8BitRGBAInPlace } from "./color-convert"
 import type { Renderer } from "@engine/render/renderer"
 import { createRendererLease } from "@engine/render/renderer-lease"
-import type { GpuBackend } from "@app/store"
+import type { GpuBackend } from "@shared/store"
 import { applyRetouch } from "@engine/render/retouch"
 import { applyAdjustmentsCPU } from "@engine/render/cpu-renderer"
 import { croppedDimensions } from "@engine/render/crop-math"

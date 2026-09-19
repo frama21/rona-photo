@@ -5,7 +5,7 @@
 import { storage } from "@shared/api/storage"
 import type { EditSettings } from "@engine/domain/edit-settings"
 import { parseLUT, type ParsedLUT } from "@engine/render/lut"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 
 const cache = new Map<string, ParsedLUT>()
 

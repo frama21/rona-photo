@@ -1,5 +1,5 @@
 import { RotateCcw } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { PANEL_LABELS, type PanelKey } from "@engine/domain/edit-settings"
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 

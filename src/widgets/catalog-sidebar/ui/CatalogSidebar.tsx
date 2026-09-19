@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { ChevronRight, FolderPlus, Images, Layers, Plus, Sparkles, Tag, Trash2, X } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { ColorLabel, Flag, Rating } from "@engine/domain/image-record"
 import type { SmartRule, SmartRuleField, SmartRuleOp } from "@engine/domain/project-db"
 import { buildKeywordTree, confirmDeleteFromDisk, rejectedImageIds, type KeywordNode } from "@features/catalog"

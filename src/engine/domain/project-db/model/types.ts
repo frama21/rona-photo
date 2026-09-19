@@ -56,7 +56,10 @@ export interface KeywordSet {
 
 /** Project database persisted as JSON (PRD §6.1). */
 export interface ProjectDB {
+  /** Legacy format tag (always "1.0.0"); see `schemaVersion` for the evolving version. */
   version: string
+  /** Additive schema version; absent = 1 (written by v1.x). Migrations live in lib/migrate.ts. */
+  schemaVersion?: number
   id: string
   name: string
   createdAt: string

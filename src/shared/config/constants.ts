@@ -59,6 +59,9 @@ export { RAW_EXTENSIONS }
 export const IMPORTABLE_EXTENSIONS = new Set([...EDITABLE_EXTENSIONS, ...RAW_EXTENSIONS])
 
 export const PROJECT_DB_FILENAME = "project-db.json"
+/** Pre-migration copy of the database (SRS-DAT-003); the leading dot keeps the folder one out of the photo scan. */
+export const PROJECT_DB_BACKUP_FILENAME = "project-db.v1.bak.json"
+export const PROJECT_DB_BACKUP_FOLDER_FILENAME = ".lumen-db.v1.bak"
 /**
  * The in-folder database for directory-mode projects (FR-CAT-001). The leading
  * dot is load-bearing: `scanDirectory` skips names starting with '.', so the DB
@@ -66,7 +69,8 @@ export const PROJECT_DB_FILENAME = "project-db.json"
  */
 export const PROJECT_DB_FOLDER_FILENAME = ".lumen-db.json"
 export const SIDECAR_EXTENSION = ".lumen.json"
-export const DB_VERSION = "1.0.0"
+// ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
+export { DB_VERSION } from "@engine/domain/project-db/lib/build"
 
 export const MAX_MASKS_PER_IMAGE = 8
 export const MAX_ZOOM = 16

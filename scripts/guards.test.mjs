@@ -52,3 +52,12 @@ test("perf: a metric over its gate is reported", () => {
   assert.deepEqual(overGate(r, { lcpMs: 2900, cls: 0.02 }), ["lcpMs: 3000 > 2900"])
   assert.deepEqual(overGate(r, { lcpMs: 3500 }), [])
 })
+
+import { findLeaks } from "./check-dist.mjs"
+test("dist: a bundle containing dev-only markers is reported", () => {
+  const files = [
+    { name: "ok.js", text: "console.log('fine')" },
+    { name: "leak.js", text: 'const n = "DEMO_0001.jpg"' }
+  ]
+  assert.deepEqual(findLeaks(files), ["leak.js"])
+})

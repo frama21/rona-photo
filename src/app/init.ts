@@ -1,9 +1,15 @@
 /** Application bootstrap (TDD §3.1 app/init). */
 import { initStorage } from "@shared/api/storage"
-import { flushProjectSave } from "@app/store"
+import { getProjectDirHandle } from "@features/catalog"
+import { useAppStore } from "@shared/store"
+import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./persistence"
 
 export function initApp(): void {
   void initStorage()
+
+  // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
+  registerDirHandleResolver(getProjectDirHandle)
+  startPersistence(useAppStore)
 
   // Flush pending project writes when the tab closes (TDD §4.3)
   window.addEventListener("beforeunload", () => {

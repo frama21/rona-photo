@@ -22,7 +22,7 @@ import { grainSeedFor } from "@features/image-processing/api/render-image"
 import { getOriginalBlob, getProjectDirHandle } from "@features/catalog/api/project-service"
 import type { ComposeExportInput } from "./export-render"
 import { renderExportJob, disposeExportWorker } from "./export-worker-client"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 
 export interface ExportResult {
   exported: number

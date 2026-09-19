@@ -4,10 +4,10 @@
  * converters that account for zoom, pan and an applied crop.
  */
 import { useId, useRef, useState } from "react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { BrushStroke } from "@engine/domain/masks"
 import { formatSigned } from "@shared/lib/format"
-import { degToRad, normalizeAngleDeg } from "@shared/lib/math"
+import { degToRad, normalizeAngleDeg } from "@engine/util"
 
 interface Point {
   x: number

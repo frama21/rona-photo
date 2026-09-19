@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { HistogramData } from "@features/image-processing"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { cn } from "@shared/lib/cn"

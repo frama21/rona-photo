@@ -1,7 +1,7 @@
 /** Mobile Develop bottom toolbar (<md; UID §8.2): horizontal tool sections. */
 import type { LucideIcon } from "lucide-react"
 import { Crop as CropIcon, Layers, Palette, SlidersHorizontal, Sparkles, Sun, WandSparkles } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { cn } from "@shared/lib/cn"
 
 export interface MobileToolbarProps {

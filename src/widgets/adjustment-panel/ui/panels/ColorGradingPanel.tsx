@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { ParamMeta, ToneWheel } from "@engine/domain/edit-settings"
 import { Tabs, TabsList, TabsTrigger } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"

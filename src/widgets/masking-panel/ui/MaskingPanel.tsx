@@ -12,7 +12,7 @@ import {
   Sparkles,
   Trash2
 } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { MaskAdjustments } from "@engine/domain/edit-settings"
 import type { CombineMode, Mask } from "@engine/domain/masks"
 import { MAX_MASKS_PER_IMAGE } from "@shared/config/constants"

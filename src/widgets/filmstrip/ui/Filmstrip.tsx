@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { ColorLabel, ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail, visibleImages } from "@features/catalog"
 import { EnhancedBadge } from "@features/rating-labeling"

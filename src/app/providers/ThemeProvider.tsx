@@ -5,7 +5,7 @@
  * `[data-density]` overrides.
  */
 import { useEffect, type ReactNode } from "react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useAppStore(s => s.ui.theme)

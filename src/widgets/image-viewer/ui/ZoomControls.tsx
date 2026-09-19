@@ -1,8 +1,8 @@
 /** Floating zoom controls, bottom-right of the viewer (UID §7.2). */
 import { Maximize, Minus, Plus } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { MAX_ZOOM, MIN_ZOOM } from "@shared/config/constants"
-import { clamp } from "@shared/lib/math"
+import { clamp } from "@engine/util"
 import { Button, IconTooltip } from "@shared/ui"
 
 interface ZoomControlsProps {

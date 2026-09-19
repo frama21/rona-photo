@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react"
 import { FolderOpen, Image as ImageIcon, Save, Trash2, Type } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type {
   ExportColorSpace,
   ExportFormat,

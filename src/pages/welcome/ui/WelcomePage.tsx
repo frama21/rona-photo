@@ -12,8 +12,8 @@ import {
   Sun,
   Trash2
 } from "lucide-react"
-import { useAppStore } from "@app/store"
-import type { Theme } from "@app/store"
+import { useAppStore } from "@shared/store"
+import type { Theme } from "@shared/store"
 import {
   createOpfsProject,
   createProjectFromDirectory,

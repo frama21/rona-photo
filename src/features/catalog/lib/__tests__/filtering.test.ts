@@ -1,7 +1,7 @@
 /** Grid/filmstrip filter + sort pipeline (SRS-BL-002/003/004). */
 import { describe, it, expect } from "vitest"
 import { filterImages, sortImages, visibleImages } from "../filtering"
-import { DEFAULT_FILTER } from "@app/store/slices/catalog-slice"
+import { DEFAULT_FILTER } from "@shared/store/slices/catalog-slice"
 import { makeImageRecord } from "../../../../test/factories"
 
 const imgs = [

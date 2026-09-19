@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react"
 import { Camera, RotateCcw } from "lucide-react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import type { HistogramData } from "@features/image-processing"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, toast } from "@shared/ui"
 import { HistogramWidget } from "@widgets/histogram"

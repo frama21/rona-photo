@@ -13,7 +13,7 @@
  * by the horizontal guides' *x*, matching the shader's `p.x /= 1 + kv·1.2·p.y`
  * and `p.y /= 1 + kh·1.2·p.x`.
  */
-import { clamp } from "@shared/lib/math"
+import { clamp } from "@engine/util"
 
 export interface GuideLine {
   /** Endpoints in normalized image space [0,1], y DOWN (screen convention). */

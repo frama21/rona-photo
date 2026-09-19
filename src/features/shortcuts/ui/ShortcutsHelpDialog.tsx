@@ -1,8 +1,17 @@
 /** Keyboard shortcut reference + rebinding dialog (UID §11.1, FR-SYS-003). */
 import { useEffect, useState } from "react"
 import { RotateCcw } from "lucide-react"
-import { useAppStore } from "@app/store"
-import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Kbd, ScrollArea } from "@shared/ui"
+import { useAppStore } from "@shared/store"
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Kbd,
+  ScrollArea
+} from "@shared/ui"
 import { SHORTCUTS, effectiveShortcut, type ShortcutAction, type ShortcutDef } from "@shared/config/shortcuts"
 import { cn } from "@shared/lib/cn"
 
@@ -135,7 +144,8 @@ export function ShortcutsHelpDialog() {
         <DialogHeader>
           <DialogTitle>Keyboard Shortcuts</DialogTitle>
           <DialogDescription>
-            Click a shortcut to rebind it, then press the new keys. Develop-only shortcuts apply in the Develop view.
+            Click a shortcut to rebind it, then press the new keys. Develop-only shortcuts apply in the Develop
+            view.
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-[60vh] pr-3">

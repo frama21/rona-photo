@@ -10,7 +10,7 @@ import {
   LayoutGrid,
   Square
 } from "lucide-react"
-import { useAppStore, type SortField, type ThumbSizeSetting } from "@app/store"
+import { useAppStore, type SortField, type ThumbSizeSetting } from "@shared/store"
 import { visibleImages } from "@features/catalog"
 import {
   Button,
@@ -111,7 +111,9 @@ export function ImageGrid() {
 
   // Manual ordering (drag-to-reorder) is offered only inside a real collection.
   const inCollection = !!filter.collectionId
-  const sortOptions = inCollection ? [...SORT_OPTIONS, { value: "custom" as SortField, label: "Custom" }] : SORT_OPTIONS
+  const sortOptions = inCollection
+    ? [...SORT_OPTIONS, { value: "custom" as SortField, label: "Custom" }]
+    : SORT_OPTIONS
   const reorderCollectionId = sort.field === "custom" && filter.collectionId ? filter.collectionId : null
 
   return (

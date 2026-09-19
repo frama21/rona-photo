@@ -1,6 +1,6 @@
 /** Develop view (UID §7.2 desktop, §8.2 mobile): viewer + tools + panels. */
 import { useEffect, useState } from "react"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { useRenderPipeline } from "@features/image-processing"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
 import { AdjustmentPanel } from "@widgets/adjustment-panel"

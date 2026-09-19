@@ -12,10 +12,8 @@ import type { Mask } from "@engine/domain/masks"
 import type { HistoryState, ImageRecord } from "@engine/domain/image-record"
 import { BUILT_IN_PRESETS } from "@engine/domain/preset"
 import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@shared/config/constants"
-import { clamp } from "@shared/lib/math"
+import { clamp, deepClone } from "@engine/util"
 import { uuid } from "@shared/lib/uuid"
-import { deepClone } from "@shared/lib/clone"
-import { scheduleProjectSave } from "../db-sync"
 import type { AppStore, EditorSlice } from "../types"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], EditorSlice>
@@ -150,7 +148,6 @@ export const createEditorSlice: Creator = (set, get) => ({
     })
     const panel = panelForPath(path)
     if (panel) touchedPanels.add(panel)
-    scheduleProjectSave()
   },
 
   commitHistory: label => {
@@ -174,7 +171,6 @@ export const createEditorSlice: Creator = (set, get) => ({
     })
     runAutoSync(get)
     touchedPanels.clear()
-    scheduleProjectSave()
   },
 
   undo: () => {
@@ -189,7 +185,6 @@ export const createEditorSlice: Creator = (set, get) => ({
         restoreState(s, createDefaultEditSettings(), [])
       }
     })
-    scheduleProjectSave()
   },
 
   redo: () => {
@@ -200,7 +195,6 @@ export const createEditorSlice: Creator = (set, get) => ({
       const state = img.history[img.historyIndex]
       restoreState(s, state.settings, state.masks)
     })
-    scheduleProjectSave()
   },
 
   jumpToHistory: index => {
@@ -215,7 +209,6 @@ export const createEditorSlice: Creator = (set, get) => ({
         restoreState(s, createDefaultEditSettings(), [])
       }
     })
-    scheduleProjectSave()
   },
 
   createSnapshot: name => {
@@ -230,7 +223,6 @@ export const createEditorSlice: Creator = (set, get) => ({
         masks: deepClone(s.editor.masks)
       })
     })
-    scheduleProjectSave()
   },
 
   restoreSnapshot: snapshotId => {
@@ -249,7 +241,6 @@ export const createEditorSlice: Creator = (set, get) => ({
       if (!img) return
       img.snapshots = img.snapshots.filter(sn => sn.id !== snapshotId)
     })
-    scheduleProjectSave()
   },
 
   resetAllSettings: () => {
@@ -326,7 +317,6 @@ export const createEditorSlice: Creator = (set, get) => ({
       s.editor.renderVersion++
       writeBack(s)
     })
-    scheduleProjectSave()
   },
 
   deleteMask: id => {
@@ -352,7 +342,6 @@ export const createEditorSlice: Creator = (set, get) => ({
       s.editor.renderVersion++
       writeBack(s)
     })
-    scheduleProjectSave()
   },
 
   clearMasks: () => {

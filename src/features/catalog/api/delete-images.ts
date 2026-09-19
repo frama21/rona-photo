@@ -11,7 +11,7 @@ import { storage } from "@shared/api/storage"
 import { deleteFileInDirectory } from "@shared/api/filesystem-api"
 import { SIDECAR_EXTENSION } from "@shared/config/constants"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { getProjectDirHandle } from "./project-service"
 
 export interface DeleteFromDiskResult {

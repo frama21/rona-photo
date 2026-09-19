@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 /** First matching area wins, so order matters (hooks before UI, stores before everything else). */
 export const AREAS = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
-  ["stores", /^src\/app\/store\//],
+  ["stores", /^src\/(shared\/store|app\/persistence)\//],
   ["engine", /^src\/(engine|features\/image-processing\/lib\/engine|helpers)\//],
   ["shared-lib", /^src\/shared\/(lib|api|config)\//],
   ["ui", /^src\/(widgets|pages|shared\/ui|app\/(providers|App)|features\/[^/]+\/ui)\//],

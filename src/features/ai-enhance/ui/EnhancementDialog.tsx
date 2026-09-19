@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Sparkles, Wand2, ScanSearch } from "lucide-react"
 import type { ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail } from "@features/catalog"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
 import { registerOperationCancel, unregisterOperationCancel } from "@shared/lib/operation-cancel"
 import {
   Button,

@@ -10,7 +10,7 @@
  */
 import { useEffect, useState, useCallback } from "react"
 import type { ImageRecord } from "@engine/domain/image-record"
-import { useAppStore, selectIsMaskingPanelOpen } from "@app/store"
+import { useAppStore, selectIsMaskingPanelOpen } from "@shared/store"
 import { RenderController } from "@engine/render/render-controller"
 import type { ResolvedBackend } from "@engine/render/renderer"
 import type { HistogramData } from "@engine/render/histogram"
