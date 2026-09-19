@@ -8,7 +8,13 @@ import { useAppStore } from "@shared/store"
 import { ContextMenu, ContextMenuTrigger } from "@shared/ui"
 import { PhotoMenuItems } from "./PhotoMenuItems"
 
-export function DevelopPhotoContextMenu({ image, children }: { image: ImageRecord; children: React.ReactNode }) {
+export function DevelopPhotoContextMenu({
+  image,
+  children
+}: {
+  image: ImageRecord
+  children: React.ReactElement
+}) {
   const openEnhanceDialog = useAppStore(s => s.ui.openEnhanceDialog)
 
   // Develop edits one photo at a time.
@@ -17,16 +23,14 @@ export function DevelopPhotoContextMenu({ image, children }: { image: ImageRecor
   return (
     <ContextMenu>
       <ContextMenuTrigger
-        asChild
+        render={children}
         onPointerDown={e => {
           // Desktop right-click still opens the menu via onContextMenu. Suppress
-          // Radix's touch/pen long-press so it can't collide with the viewer's
+          // the touch/pen long-press so it can't collide with the viewer's
           // own long-press quick-rating menu (double menu on mobile).
           if (e.pointerType !== "mouse") e.preventDefault()
         }}
-      >
-        {children}
-      </ContextMenuTrigger>
+      />
       <PhotoMenuItems image={image} targetIds={targetIds} onEnhance={() => openEnhanceDialog([image.id])} />
     </ContextMenu>
   )

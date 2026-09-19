@@ -18,17 +18,19 @@ export function ResetPanelButton(props: { panel: PanelKey }): React.JSX.Element 
   const { panel } = props
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6"
-          aria-label={`Reset ${PANEL_LABELS[panel]} settings`}
-          onClick={() => useAppStore.getState().editor.resetPanelSettings(panel)}
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6"
+            aria-label={`Reset ${PANEL_LABELS[panel]} settings`}
+            onClick={() => useAppStore.getState().editor.resetPanelSettings(panel)}
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+        }
+      />
       <TooltipContent side="left" className="text-xs">
         Reset {PANEL_LABELS[panel]}
       </TooltipContent>

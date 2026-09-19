@@ -88,41 +88,43 @@ export function CollectionsSection({
           </div>
         ) : (
           <ContextMenu key={c.id}>
-            <ContextMenuTrigger asChild>
-              <div
-                draggable
-                onDragStart={() => setDragId(c.id)}
-                onDragOver={e => {
-                  if (dragId && dragId !== c.id) e.preventDefault()
-                }}
-                onDrop={e => {
-                  e.preventDefault()
-                  if (dragId) {
-                    useAppStore.getState().catalog.reorderCollections(
-                      reorderedIds(
-                        collections.map(x => x.id),
-                        dragId,
-                        c.id
+            <ContextMenuTrigger
+              render={
+                <div
+                  draggable
+                  onDragStart={() => setDragId(c.id)}
+                  onDragOver={e => {
+                    if (dragId && dragId !== c.id) e.preventDefault()
+                  }}
+                  onDrop={e => {
+                    e.preventDefault()
+                    if (dragId) {
+                      useAppStore.getState().catalog.reorderCollections(
+                        reorderedIds(
+                          collections.map(x => x.id),
+                          dragId,
+                          c.id
+                        )
                       )
-                    )
-                  }
-                  setDragId(null)
-                }}
-                onDragEnd={() => setDragId(null)}
-                className={cn("cursor-grab", dragId === c.id && "opacity-40")}
-              >
-                <RowButton
-                  active={activeCollectionId === c.id}
-                  count={c.imageIds.length}
-                  onClick={() => onFilter({ collectionId: c.id, smartCollectionId: null })}
+                    }
+                    setDragId(null)
+                  }}
+                  onDragEnd={() => setDragId(null)}
+                  className={cn("cursor-grab", dragId === c.id && "opacity-40")}
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <Layers aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                    {c.name}
-                  </span>
-                </RowButton>
-              </div>
-            </ContextMenuTrigger>
+                  <RowButton
+                    active={activeCollectionId === c.id}
+                    count={c.imageIds.length}
+                    onClick={() => onFilter({ collectionId: c.id, smartCollectionId: null })}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Layers aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                      {c.name}
+                    </span>
+                  </RowButton>
+                </div>
+              }
+            />
             <ContextMenuContent className="w-52">
               <ContextMenuItem
                 onSelect={() => {

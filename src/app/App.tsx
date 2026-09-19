@@ -3,6 +3,7 @@ import { MotionConfig } from "framer-motion"
 import { TooltipProvider } from "@shared/ui/tooltip"
 import { Toaster } from "@shared/ui/toast"
 import { SkipLink } from "@shared/ui/skip-link"
+import { AnnouncerRegions } from "@shared/a11y"
 import { RouteLoader } from "@shared/ui/route-loader"
 import { useAppStore } from "@shared/store"
 import { ThemeProvider } from "./providers/ThemeProvider"
@@ -69,6 +70,7 @@ export function App() {
               <CurrentPage />
             </div>
             <LightsOutLayer />
+            <AnnouncerRegions />
             <Toaster />
           </TooltipProvider>
         </MotionConfig>

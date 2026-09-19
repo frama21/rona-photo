@@ -1,7 +1,7 @@
 // One check per guard: each must fail on a deliberate violation (SRS-ARC-013, -005, NFR-005).
 import test from "node:test"
 import assert from "node:assert/strict"
-import { findViolations, pkgName } from "./check-deps.mjs"
+import { asChildUses, findViolations, pkgName } from "./check-deps.mjs"
 import { newCycles } from "./check-cycles.mjs"
 import { overBudget } from "./check-size.mjs"
 import { graphProblems, layoutProblems } from "./check-features.mjs"
@@ -103,4 +103,11 @@ test("contrast: WCAG ratios are computed and a failing pair is reported", () => 
     failures({ "--fg": "#cccccc", "--surface-1": "#fafafa" }, "t").some(m => m.includes("--fg on --surface-1"))
   )
   assert.deepEqual(tokensOf(":root {\n  --a: #123456;\n  --b: var(--a);\n  }\n", ":root"), { "--a": "#123456" })
+})
+
+test("deps: asChild as a JSX prop is flagged; prose and identifiers are not", () => {
+  assert.equal(asChildUses("<TooltipTrigger asChild><Button /></TooltipTrigger>"), 1)
+  assert.equal(asChildUses('<Trigger className="x" asChild onClick={f}>'), 1)
+  assert.equal(asChildUses("// never `asChild`, use render\nconst a = 1"), 0)
+  assert.equal(asChildUses("<Trigger render={<Button />} />"), 0)
 })

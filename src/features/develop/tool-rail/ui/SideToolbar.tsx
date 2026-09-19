@@ -38,19 +38,21 @@ interface ToolButtonProps {
 function ToolButton({ icon: Icon, label, kbd, pressed, onActivate, onDeactivate }: ToolButtonProps) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Toggle
-          aria-label={label}
-          pressed={pressed}
-          onPressedChange={on => {
-            if (on) onActivate()
-            else onDeactivate?.()
-          }}
-          className="h-9 w-9 p-0"
-        >
-          <Icon aria-hidden="true" />
-        </Toggle>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Toggle
+            aria-label={label}
+            pressed={pressed}
+            onPressedChange={on => {
+              if (on) onActivate()
+              else onDeactivate?.()
+            }}
+            className="h-9 w-9 p-0"
+          >
+            <Icon aria-hidden="true" />
+          </Toggle>
+        }
+      />
       <TooltipContent side="right" className="flex items-center gap-1.5">
         {label}
         {kbd ? <Kbd>{kbd}</Kbd> : null}
@@ -128,16 +130,18 @@ export function SideToolbar() {
         onDeactivate={deselect}
       />
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Toggle
-            aria-label="Linear Gradient Mask"
-            pressed={activeTool === "linear"}
-            onPressedChange={on => (on ? activateMaskTool("linear") : deselect())}
-            className="h-9 w-9 p-0"
-          >
-            <LinearGradientIcon />
-          </Toggle>
-        </TooltipTrigger>
+        <TooltipTrigger
+          render={
+            <Toggle
+              aria-label="Linear Gradient Mask"
+              pressed={activeTool === "linear"}
+              onPressedChange={on => (on ? activateMaskTool("linear") : deselect())}
+              className="h-9 w-9 p-0"
+            >
+              <LinearGradientIcon />
+            </Toggle>
+          }
+        />
         <TooltipContent side="right" className="flex items-center gap-1.5">
           Linear Gradient Mask
           <Kbd>M</Kbd>
@@ -155,27 +159,29 @@ export function SideToolbar() {
       <div className="mt-auto flex flex-col items-center gap-1">
         <Separator className="my-1 w-8" />
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Toggle
-              aria-label="Before / After"
-              pressed={beforeAfter}
-              onPressedChange={on => useAppStore.getState().editor.setBeforeAfter(on)}
-              className="h-9 w-9 p-0"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                aria-hidden="true"
+          <TooltipTrigger
+            render={
+              <Toggle
+                aria-label="Before / After"
+                pressed={beforeAfter}
+                onPressedChange={on => useAppStore.getState().editor.setBeforeAfter(on)}
+                className="h-9 w-9 p-0"
               >
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <line x1="12" y1="4" x2="12" y2="20" />
-                <path d="M7 9v6" opacity="0.5" />
-              </svg>
-            </Toggle>
-          </TooltipTrigger>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <line x1="12" y1="4" x2="12" y2="20" />
+                  <path d="M7 9v6" opacity="0.5" />
+                </svg>
+              </Toggle>
+            }
+          />
           <TooltipContent side="right" className="flex items-center gap-1.5">
             Before / After
             <Kbd>\</Kbd>

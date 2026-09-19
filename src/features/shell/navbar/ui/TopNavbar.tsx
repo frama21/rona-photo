@@ -260,11 +260,13 @@ export function TopNavbar() {
         </Button>
         <DropdownMenu>
           <IconTooltip label="More actions">
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="More actions">
-                <MoreVertical />
-              </Button>
-            </DropdownMenuTrigger>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" size="icon" aria-label="More actions">
+                  <MoreVertical />
+                </Button>
+              }
+            />
           </IconTooltip>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => setImportDialogOpen(true)}>Import Photos…</DropdownMenuItem>

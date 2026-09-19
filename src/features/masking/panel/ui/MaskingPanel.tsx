@@ -65,12 +65,14 @@ export function MaskingPanel(): React.JSX.Element {
   return (
     <div className="flex flex-col gap-2 p-2">
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs" disabled={atCapacity}>
-            <Plus aria-hidden="true" />
-            Create Mask
-          </Button>
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs" disabled={atCapacity}>
+              <Plus aria-hidden="true" />
+              Create Mask
+            </Button>
+          }
+        />
         <DropdownMenuContent align="start" className="w-56">
           <DropdownMenuItem onSelect={() => addMask("brush")}>
             <Paintbrush className="mr-2 h-3.5 w-3.5" aria-hidden="true" />

@@ -53,118 +53,120 @@ export const GridItem = memo(function GridItem({
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          role="option"
-          aria-selected={selected}
-          aria-label={image.fileName}
-          tabIndex={0}
-          draggable={!!reorderCollectionId}
-          onDragStart={
-            reorderCollectionId
-              ? () => {
-                  draggedPhotoId = image.id
-                  setIsDragging(true)
-                }
-              : undefined
-          }
-          onDragEnd={
-            reorderCollectionId
-              ? () => {
-                  draggedPhotoId = null
-                  setIsDragging(false)
-                }
-              : undefined
-          }
-          onDragOver={
-            reorderCollectionId
-              ? e => {
-                  if (draggedPhotoId && draggedPhotoId !== image.id) e.preventDefault()
-                }
-              : undefined
-          }
-          onDrop={
-            reorderCollectionId
-              ? e => {
-                  e.preventDefault()
-                  if (draggedPhotoId && draggedPhotoId !== image.id) {
-                    useAppStore
-                      .getState()
-                      .catalog.reorderInCollection(reorderCollectionId, draggedPhotoId, image.id)
-                  }
-                  draggedPhotoId = null
-                }
-              : undefined
-          }
-          className={cn(
-            "group flex h-full w-full flex-col overflow-hidden rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            reorderCollectionId ? "cursor-grab" : "cursor-pointer",
-            isDragging && "opacity-40",
-            (selected || isActive) && "ring-2 ring-selection"
-          )}
-          onClick={e => {
-            const catalog = useAppStore.getState().catalog
-            if (e.shiftKey) catalog.rangeSelectTo(image.id, visibleIds)
-            else if (e.metaKey || e.ctrlKey) catalog.toggleSelection(image.id)
-            else catalog.selectImage(image.id)
-          }}
-          onDoubleClick={openInDevelop}
-          onKeyDown={e => {
-            if (e.key === "Enter") {
-              useAppStore.getState().catalog.selectImage(image.id)
-            }
-          }}
-        >
+      <ContextMenuTrigger
+        render={
           <div
+            role="option"
+            aria-selected={selected}
+            aria-label={image.fileName}
+            tabIndex={0}
+            draggable={!!reorderCollectionId}
+            onDragStart={
+              reorderCollectionId
+                ? () => {
+                    draggedPhotoId = image.id
+                    setIsDragging(true)
+                  }
+                : undefined
+            }
+            onDragEnd={
+              reorderCollectionId
+                ? () => {
+                    draggedPhotoId = null
+                    setIsDragging(false)
+                  }
+                : undefined
+            }
+            onDragOver={
+              reorderCollectionId
+                ? e => {
+                    if (draggedPhotoId && draggedPhotoId !== image.id) e.preventDefault()
+                  }
+                : undefined
+            }
+            onDrop={
+              reorderCollectionId
+                ? e => {
+                    e.preventDefault()
+                    if (draggedPhotoId && draggedPhotoId !== image.id) {
+                      useAppStore
+                        .getState()
+                        .catalog.reorderInCollection(reorderCollectionId, draggedPhotoId, image.id)
+                    }
+                    draggedPhotoId = null
+                  }
+                : undefined
+            }
             className={cn(
-              "relative min-h-0 flex-1 overflow-hidden bg-image-bg transition-[filter]",
-              "group-hover:brightness-110",
-              isActive && "brightness-105"
+              "group flex h-full w-full flex-col overflow-hidden rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              reorderCollectionId ? "cursor-grab" : "cursor-pointer",
+              isDragging && "opacity-40",
+              (selected || isActive) && "ring-2 ring-selection"
             )}
+            onClick={e => {
+              const catalog = useAppStore.getState().catalog
+              if (e.shiftKey) catalog.rangeSelectTo(image.id, visibleIds)
+              else if (e.metaKey || e.ctrlKey) catalog.toggleSelection(image.id)
+              else catalog.selectImage(image.id)
+            }}
+            onDoubleClick={openInDevelop}
+            onKeyDown={e => {
+              if (e.key === "Enter") {
+                useAppStore.getState().catalog.selectImage(image.id)
+              }
+            }}
           >
-            {noPreview ? (
-              <div
-                className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground"
-                title={image.decodeError}
-              >
-                <span className="rounded bg-surface-hover px-1.5 py-0.5 text-xs font-semibold tracking-wide">
-                  {fileExtension(image.fileName)}
+            <div
+              className={cn(
+                "relative min-h-0 flex-1 overflow-hidden bg-image-bg transition-[filter]",
+                "group-hover:brightness-110",
+                isActive && "brightness-105"
+              )}
+            >
+              {noPreview ? (
+                <div
+                  className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground"
+                  title={image.decodeError}
+                >
+                  <span className="rounded bg-surface-hover px-1.5 py-0.5 text-xs font-semibold tracking-wide">
+                    {fileExtension(image.fileName)}
+                  </span>
+                  <ImageOff aria-hidden className="h-5 w-5" />
+                  <span className="text-xs">Preview unavailable</span>
+                </div>
+              ) : thumbUrl ? (
+                <img
+                  src={thumbUrl}
+                  alt={image.fileName}
+                  loading="lazy"
+                  draggable={false}
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <Skeleton className="h-full w-full rounded-none" />
+              )}
+              {selected && (
+                <span
+                  aria-hidden
+                  className="absolute left-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-selection text-primary-foreground"
+                >
+                  <Check className="h-3 w-3" />
                 </span>
-                <ImageOff aria-hidden className="h-5 w-5" />
-                <span className="text-xs">Preview unavailable</span>
-              </div>
-            ) : thumbUrl ? (
-              <img
-                src={thumbUrl}
-                alt={image.fileName}
-                loading="lazy"
-                draggable={false}
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <Skeleton className="h-full w-full rounded-none" />
-            )}
-            {selected && (
-              <span
-                aria-hidden
-                className="absolute left-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-selection text-primary-foreground"
-              >
-                <Check className="h-3 w-3" />
+              )}
+            </div>
+            {/* 28px meta strip */}
+            <div className="flex h-7 shrink-0 items-center gap-1 bg-panel px-1.5">
+              <RatingStars rating={image.rating} size="sm" readOnly />
+              <ColorLabelDot label={image.colorLabel} size={7} />
+              <FlagIcon flag={image.flag} />
+              <EnhancedBadge enhanced={image.enhanced} />
+              <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">
+                {image.fileName}
               </span>
-            )}
+            </div>
           </div>
-          {/* 28px meta strip */}
-          <div className="flex h-7 shrink-0 items-center gap-1 bg-panel px-1.5">
-            <RatingStars rating={image.rating} size="sm" readOnly />
-            <ColorLabelDot label={image.colorLabel} size={7} />
-            <FlagIcon flag={image.flag} />
-            <EnhancedBadge enhanced={image.enhanced} />
-            <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">
-              {image.fileName}
-            </span>
-          </div>
-        </div>
-      </ContextMenuTrigger>
+        }
+      />
 
       <PhotoMenuItems
         image={image}

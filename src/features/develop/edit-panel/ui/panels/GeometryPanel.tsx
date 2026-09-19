@@ -122,13 +122,15 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
         {UPRIGHT_MODES.map(m =>
           m.disabled ? (
             <Tooltip key={m.value}>
-              <TooltipTrigger asChild>
-                <span className="w-full">
-                  <ToggleGroupItem value={m.value} disabled className="h-7 w-full px-1 text-xs">
-                    {m.label}
-                  </ToggleGroupItem>
-                </span>
-              </TooltipTrigger>
+              <TooltipTrigger
+                render={
+                  <span className="w-full">
+                    <ToggleGroupItem value={m.value} disabled className="h-7 w-full px-1 text-xs">
+                      {m.label}
+                    </ToggleGroupItem>
+                  </span>
+                }
+              />
               <TooltipContent side="left" className="max-w-52 text-xs">
                 Perspective estimation planned
               </TooltipContent>

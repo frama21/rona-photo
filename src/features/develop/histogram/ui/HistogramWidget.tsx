@@ -117,19 +117,21 @@ function ClippingIndicator(props: { lit: boolean; side: "left" | "right"; label:
   const { lit, side, label } = props
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          aria-label={label}
-          role="img"
-          className={cn(
-            "absolute top-1 inline-flex",
-            side === "left" ? "left-1" : "right-1",
-            lit ? "text-status-warning" : "text-muted-foreground/30"
-          )}
-        >
-          <Triangle className="h-2.5 w-2.5" fill="currentColor" aria-hidden="true" />
-        </span>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <span
+            aria-label={label}
+            role="img"
+            className={cn(
+              "absolute top-1 inline-flex",
+              side === "left" ? "left-1" : "right-1",
+              lit ? "text-status-warning" : "text-muted-foreground/30"
+            )}
+          >
+            <Triangle className="h-2.5 w-2.5" fill="currentColor" aria-hidden="true" />
+          </span>
+        }
+      />
       <TooltipContent side="bottom" className="text-xs">
         {label}
       </TooltipContent>

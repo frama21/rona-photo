@@ -226,9 +226,7 @@ export function WelcomePage() {
             openFolderButton
           ) : (
             <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="inline-block rounded-md">{openFolderButton}</span>
-              </TooltipTrigger>
+              <TooltipTrigger render={<span className="inline-block rounded-md">{openFolderButton}</span>} />
               <TooltipContent>
                 Folder-bound projects need the File System Access API (Chrome / Edge). Use &ldquo;New
                 Project&rdquo; instead.
@@ -307,16 +305,18 @@ export function WelcomePage() {
                     </span>
                   </button>
                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Actions for ${project.name}`}
-                        className="shrink-0"
-                      >
-                        <MoreVertical />
-                      </Button>
-                    </DropdownMenuTrigger>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Actions for ${project.name}`}
+                          className="shrink-0"
+                        >
+                          <MoreVertical />
+                        </Button>
+                      }
+                    />
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onSelect={() => void handleDeleteRecent(project)}>
                         <Trash2 className="mr-2 size-4" aria-hidden="true" /> Delete Project

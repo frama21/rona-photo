@@ -44,11 +44,13 @@ export function HintLabel({ text, hint }: { text: string; hint?: string }): Reac
   if (!hint) return <span className="text-xs text-muted-foreground">{text}</span>
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="cursor-help text-xs text-muted-foreground underline decoration-dotted underline-offset-2">
-          {text}
-        </span>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <span className="cursor-help text-xs text-muted-foreground underline decoration-dotted underline-offset-2">
+            {text}
+          </span>
+        }
+      />
       <TooltipContent side="left" className="max-w-56 text-xs">
         {hint}
       </TooltipContent>
