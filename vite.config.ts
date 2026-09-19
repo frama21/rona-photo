@@ -185,8 +185,6 @@ export default defineConfig({
       // Regex keeps the ?url query intact on the rewritten id
       { find: /^onnxruntime-web\/dist\//, replacement: `${ortDist}/` },
       { find: "@app", replacement: resolve(__dirname, "./src/app") },
-      { find: "@pages", replacement: resolve(__dirname, "./src/pages") },
-      { find: "@widgets", replacement: resolve(__dirname, "./src/widgets") },
       { find: "@features", replacement: resolve(__dirname, "./src/features") },
       { find: "@shared", replacement: resolve(__dirname, "./src/shared") },
       { find: "@engine", replacement: resolve(__dirname, "./src/engine") },

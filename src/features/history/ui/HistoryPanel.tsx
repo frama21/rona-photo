@@ -2,7 +2,7 @@
 import * as React from "react"
 import { Redo2, Undo2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
-import { renderSettingsPreview } from "@features/image-processing"
+import { renderSettingsPreview } from "@features/catalog"
 import type { HistoryState } from "@engine/domain/image-record"
 import { Button, IconTooltip, Separator } from "@shared/ui"
 import { cn } from "@shared/lib/cn"

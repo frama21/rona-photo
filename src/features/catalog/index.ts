@@ -19,3 +19,4 @@ export { meteredBrightness, matchedExposure } from "@engine/domain/exposure-matc
 export { useThumbnail, type DisplaySize } from "./lib/use-thumbnail"
 export { buildKeywordTree, collectKeywordSuggestions, splitKeywordPath } from "./lib/keyword-tree"
 export type { KeywordNode, KeywordSource } from "./lib/keyword-tree"
+export * from "./processing"

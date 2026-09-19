@@ -7,9 +7,9 @@ import { readFileSync, writeFileSync } from "node:fs"
 export const AREAS = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
   ["stores", /^src\/(shared\/store|app\/persistence)\//],
-  ["engine", /^src\/(engine|features\/image-processing\/lib\/engine|helpers)\//],
+  ["engine", /^src\/engine\//],
   ["shared-lib", /^src\/shared\/(lib|api|config)\//],
-  ["ui", /^src\/(widgets|pages|shared\/ui|app\/(providers|App)|features\/[^/]+\/ui)\//],
+  ["ui", /^src\/(shared\/ui|app\/(providers|App)|features\/([^/]+\/)+ui)\//],
   ["feature-logic", /^src\/features\//]
 ]
 export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }

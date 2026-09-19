@@ -13,7 +13,7 @@ import { storage } from "@shared/api/storage"
 import { uuid } from "@shared/lib/uuid"
 import { createDefaultMaskAdjustments } from "@engine/domain/edit-settings"
 import type { AIMask } from "@engine/domain/masks"
-import { aiSessions } from "@features/ai-enhance/api/ai-session"
+import { aiSessions } from "@features/ai"
 import { useAppStore } from "@shared/store"
 
 const DETECTOR_MODEL = "picodet-s"
@@ -231,18 +231,6 @@ async function saveMaskBitmap(canvas: OffscreenCanvas): Promise<string> {
   const blob = await canvas.convertToBlob({ type: "image/png" })
   await storage.writeAsset(projectId, "masks", ref, blob)
   return ref
-}
-
-export async function loadMaskBitmap(bitmapRef: string): Promise<ImageBitmap | null> {
-  const projectId = useAppStore.getState().catalog.projectId
-  if (!projectId) return null
-  const blob = await storage.readAsset(projectId, "masks", bitmapRef)
-  if (!blob) return null
-  try {
-    return await createImageBitmap(blob)
-  } catch {
-    return null
-  }
 }
 
 function buildMask(kind: AIMask["kind"], name: string, bitmapRef: string, existingCount: number): AIMask {

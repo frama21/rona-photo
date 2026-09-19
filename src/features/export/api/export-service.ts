@@ -17,9 +17,13 @@ import { registerOperationCancel, unregisterOperationCancel } from "@shared/lib/
 import type { ImageRecord } from "@engine/domain/image-record"
 import type { ExportSettings } from "@engine/domain/preset"
 import type { ExifWriteSource } from "@engine/codec/exif/exif-writer"
-import { getLutForSettings } from "@features/image-processing/api/lut-store"
-import { grainSeedFor } from "@features/image-processing/api/render-image"
-import { getOriginalBlob, getProjectDirHandle } from "@features/catalog/api/project-service"
+import {
+  loadMaskBitmap,
+  getLutForSettings,
+  grainSeedFor,
+  getOriginalBlob,
+  getProjectDirHandle
+} from "@features/catalog"
 import type { ComposeExportInput } from "./export-render"
 import { renderExportJob, disposeExportWorker } from "./export-worker-client"
 import { useAppStore } from "@shared/store"
@@ -197,7 +201,6 @@ async function resolveExportInputs(
   const aiMaskBitmaps: Array<{ id: string; bitmap: ImageBitmap }> = []
   for (const mask of image.masks) {
     if (mask.kind.startsWith("ai-") && "bitmapRef" in mask && mask.bitmapRef) {
-      const { loadMaskBitmap } = await import("@features/masking/api/ai-mask")
       const bmp = await loadMaskBitmap(mask.bitmapRef)
       if (bmp) aiMaskBitmaps.push({ id: mask.id, bitmap: bmp })
     }

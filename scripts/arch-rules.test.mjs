@@ -74,7 +74,7 @@ test("features: generated rules forbid deep imports and non-graph edges for migr
     "deep import is forbidden"
   )
   assert.ok(
-    !(await lint("@features/develop", "src/features/catalog/a.ts")).includes("no-restricted-imports"),
+    !(await lint("@features/develop", "src/features/unlisted/a.ts")).includes("no-restricted-imports"),
     "unmigrated features are not restricted"
   )
 })

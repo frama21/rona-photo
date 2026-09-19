@@ -5,7 +5,7 @@ import { useAppStore } from "@shared/store"
 import { applyPartialSettings, extractPanels, PANEL_LABELS, type PanelKey } from "@engine/domain/edit-settings"
 import { renderSignature } from "@engine/domain/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@engine/domain/preset"
-import { renderSettingsPreview } from "@features/image-processing"
+import { renderSettingsPreview } from "@features/catalog"
 import { saveBlob } from "@shared/api/filesystem-api"
 import { uuid } from "@shared/lib/uuid"
 import {

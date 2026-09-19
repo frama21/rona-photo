@@ -82,7 +82,7 @@ pnpm dev           # http://localhost:5173
 | `pnpm preview`                   | Serve the production build locally                                                                     |
 | `pnpm test`                      | Vitest unit tests                                                                                      |
 | `pnpm test:e2e`                  | Playwright E2E (needs `npx playwright install chromium` once)                                          |
-| `pnpm lint` / `lint:fix`         | ESLint 9 flat config incl. FSD boundary rules                                                          |
+| `pnpm lint` / `lint:fix`         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                      |
 | `pnpm typecheck`                 | `tsc --noEmit`                                                                                         |
 | `pnpm format`                    | Prettier (with Tailwind class sorting)                                                                 |
 | `pnpm run ci`                    | lint + typecheck + test + guards (`check`) + build + size budget (`pnpm ci` alone is a pnpm built-in)  |
@@ -95,20 +95,17 @@ First edit → export in 60 seconds: **New Project** → drop photos onto the im
 
 ## Architecture
 
-Feature-Sliced Design with enforced import boundaries (ESLint `boundaries` plugin):
+Four layers with enforced import boundaries (ESLint `boundaries` plugin) and a lint-enforced feature dependency graph (`features.graph.json`):
 
 ```
 src/
-├── app/        # bootstrap, providers, Zustand store (catalog/editor/ui/status slices)
-├── pages/      # welcome, library, develop, settings — thin composition
-├── widgets/    # navbar, grid, filmstrip, viewer, adjustment panel, dialogs…
-├── features/   # catalog, image-processing (WebGL2/WebGPU engine), masking, presets,
-│               # history, export, ai-enhance, crop-transform, photo-actions,
-│               # shortcuts, rating-labeling
-├── entities/   # adjustment (EditSettings), image, project, mask, preset
-├── shared/     # UI kit (Radix + Tailwind), storage (OPFS/IDB), config, utils
-└── helpers/    # image decoders (RAW/TIFF/native, thumbnails, pHash),
-                # image encoders (16-bit PNG/TIFF, ICC, DNG), EXIF read/write
+├── app/        # bootstrap, providers, typed route table + history, persistence, styles
+├── features/   # one dir per capability with a public index.ts: welcome, library, develop,
+│               # compare, metadata, catalog, import, export, presets, history, masking,
+│               # ai, settings, shortcuts, shell
+├── shared/     # UI kit, Zustand store, storage (OPFS/IDB), config, utils, virtualisation core
+└── engine/     # React-free, worker-safe core: domain (settings, masks, schema), render
+                # (WebGL2/WebGPU/CPU), codec (decoders/encoders/EXIF/colour), util
 
 training/       # standalone PyTorch project that trains the Auto-Enhance CNN
                 # (outside the Vite build; only the exported .onnx ships)

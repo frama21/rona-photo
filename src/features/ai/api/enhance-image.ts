@@ -1,0 +1,272 @@
+/**
+ * Enhancement pipeline (FR-AI-004/005): bakes ONE AI op — denoise OR
+ * super-resolution — into a photo and emits a best-effort .DNG (see
+ * `encodeDngBestEffort`). RAW-only. The result stays "raw" (isRaw) but with the
+ * chosen enhancement already applied; an `enhanced` marker drives the badge.
+ *
+ * The app never re-decodes the synthetic DNG to display it — it writes the
+ * enhanced pixels straight into the preview/thumbnail assets the viewer and
+ * grid read from, so editing works even where the DNG couldn't be parsed back.
+ * The DNG original is kept for download/interop.
+ */
+import { uuid } from "@shared/lib/uuid"
+import { deepClone } from "@engine/util"
+import { storage } from "@shared/api/storage"
+import { THUMBNAIL_SIZES, PREVIEW_SIZES, DEFAULT_PREVIEW_RESOLUTION } from "@shared/config/constants"
+import { SOURCE_SIG, displayThumbName } from "@engine/domain/image-record"
+import type { EnhancementInfo, EnhancementType, ImageRecord } from "@engine/domain/image-record"
+import { encodeDngBestEffort } from "@engine/codec/encode/dng"
+import { computePHash } from "@engine/codec/decode/phash"
+import { generateThumbnails, type ThumbnailResult } from "@engine/codec/decode/thumbnail-generator"
+import { loadEditBitmap, evictEditBitmap } from "@features/catalog"
+import { useAppStore } from "@shared/store"
+import {
+  applyAINoiseReduction,
+  applyAISuperResolution,
+  EnhancementCancelledError,
+  ModelMissingError
+} from "./ai-image-ops"
+
+export type EnhanceMode = "duplicate" | "replace"
+
+/** Per-image run controls: cancel + 0..1 tile progress for this photo. */
+export interface ImageRunOptions {
+  signal?: AbortSignal
+  onProgress?: (fraction: number) => void
+}
+
+export interface EnhanceOption {
+  type: EnhancementType
+  /** Denoise strength 0–100 (type === "denoise"). */
+  strength?: number
+  /** Super-resolution factor (type === "superres"). */
+  scale?: 2 | 4
+}
+
+export interface EnhanceResult {
+  ok: boolean
+  imageId?: string
+  error?: "not-raw" | "no-source" | "model-missing" | "failed" | "cancelled"
+  /** Missing model's name when error === "model-missing". */
+  modelName?: string
+  /** Failure detail when error === "failed". */
+  message?: string
+}
+
+/** DNG output resolution stamp (cosmetic — these files carry no camera DPI). */
+const DNG_PPI = 300
+
+function stripExtension(fileName: string): string {
+  const dot = fileName.lastIndexOf(".")
+  return dot > 0 ? fileName.slice(0, dot) : fileName
+}
+
+/** Enhanced photos are always RAW, so the demosaic-preview name applies. */
+function previewName(id: string): string {
+  return `${id}-demosaic.jpg`
+}
+
+/** Writes the three display thumbnails + the editor preview + the DNG original. */
+async function writeEnhancedAssets(
+  projectId: string,
+  id: string,
+  relativePath: string,
+  thumbs: ThumbnailResult[],
+  dng: Blob
+): Promise<void> {
+  for (const thumb of thumbs) {
+    if (thumb.name === "preview") {
+      await storage.writeAsset(projectId, "previews", previewName(id), thumb.blob, "preview")
+    } else {
+      await storage.writeAsset(projectId, "thumbnails", `${id}.jpg`, thumb.blob, thumb.name as "sm" | "md" | "lg")
+    }
+  }
+  await storage.writeAsset(projectId, "originals", relativePath, dng)
+}
+
+/** Neutralises the AI edit-settings so a baked enhancement can't double-apply. */
+function bakedEditSettings(image: ImageRecord): ImageRecord["editSettings"] {
+  return {
+    ...deepClone(image.editSettings),
+    aiNoiseReduction: { enabled: false, strength: 50 },
+    aiSuperResolution: { enabled: false, scale: 1 }
+  }
+}
+
+export async function enhanceImage(
+  image: ImageRecord,
+  option: EnhanceOption,
+  mode: EnhanceMode,
+  run: ImageRunOptions = {}
+): Promise<EnhanceResult> {
+  if (!image.isRaw) return { ok: false, error: "not-raw" }
+
+  const { catalog } = useAppStore.getState()
+  const projectId = catalog.projectId
+  if (!projectId) return { ok: false, error: "no-source" }
+
+  try {
+    const source = await loadEditBitmap(image)
+    if (!source) return { ok: false, error: "no-source" }
+
+    // Run the single selected AI op (throws ModelMissingError if not installed).
+    const result =
+      option.type === "denoise"
+        ? await applyAINoiseReduction(source, option.strength ?? 50, run)
+        : await applyAISuperResolution(source, option.scale ?? 2, run)
+
+    const { width, height } = result
+    const ctx = result.getContext("2d")
+    if (!ctx) throw new Error("2D context unavailable for enhanced output")
+    const rgba = ctx.getImageData(0, 0, width, height).data
+    const dng = encodeDngBestEffort(rgba, width, height, DNG_PPI)
+
+    // Regenerate display assets from the enhanced pixels.
+    const rendered = await createImageBitmap(result)
+    const previewResolution = catalog.projectSettings.previewResolution || DEFAULT_PREVIEW_RESOLUTION
+    const sizes = [
+      ...THUMBNAIL_SIZES,
+      ...PREVIEW_SIZES.map(s => ({ name: s.name, maxDimension: previewResolution }))
+    ]
+    const thumbs = await generateThumbnails(rendered, sizes)
+    const phash = computePHash(rendered)
+    rendered.close()
+
+    const at = new Date().toISOString()
+    const enhanced: EnhancementInfo = {
+      type: option.type,
+      ...(option.type === "denoise" ? { strength: option.strength ?? 50 } : { scale: option.scale ?? 2 }),
+      sourceId: image.id,
+      at
+    }
+    const enhancedName = `${stripExtension(image.fileName)} (Enhanced).dng`
+
+    if (mode === "duplicate") {
+      const newId = uuid()
+      const relativePath = `${newId}.dng` // OPFS-stored, uniquely keyed by id
+      await writeEnhancedAssets(projectId, newId, relativePath, thumbs, dng)
+
+      const record: ImageRecord = {
+        ...deepClone(image),
+        id: newId,
+        fileName: enhancedName,
+        relativePath,
+        fileSize: dng.size,
+        mimeType: "image/x-adobe-dng",
+        dimensions: { width, height },
+        importDate: at,
+        editSettings: bakedEditSettings(image),
+        masks: [],
+        snapshots: [],
+        history: [],
+        historyIndex: -1,
+        phash,
+        isRaw: true,
+        unsupported: false,
+        missing: false,
+        processed: false,
+        editedAt: undefined,
+        enhanced
+      }
+      catalog.addImages([record])
+      return { ok: true, imageId: newId }
+    }
+
+    // --- replace -----------------------------------------------------------
+    // Write the DNG to its OWN id-keyed OPFS path and repoint relativePath —
+    // never overwrite the source original at image.relativePath (that would
+    // destroy the full-resolution RAW, which the AI op only ever saw at preview
+    // resolution). The source original is left intact.
+    const prevSig = catalog.thumbSigs[image.id]
+    const replacePath = `${image.id}.dng`
+    await writeEnhancedAssets(projectId, image.id, replacePath, thumbs, dng)
+    evictEditBitmap(image.id)
+    catalog.updateImage(image.id, {
+      fileName: enhancedName,
+      relativePath: replacePath,
+      mimeType: "image/x-adobe-dng",
+      fileSize: dng.size,
+      dimensions: { width, height },
+      editSettings: bakedEditSettings(image),
+      masks: [],
+      snapshots: [],
+      history: [],
+      historyIndex: -1,
+      phash,
+      isRaw: true,
+      unsupported: false,
+      missing: false,
+      processed: false,
+      editedAt: undefined,
+      enhanced
+    })
+    // Point the grid at the fresh `${id}.jpg` and retire the stale generation.
+    catalog.setThumbSig(image.id, SOURCE_SIG)
+    if (prevSig && prevSig !== SOURCE_SIG) {
+      await storage.deleteThumbGeneration(projectId, displayThumbName(image.id, prevSig))
+    }
+    // Refresh the open editor if it was the photo we just replaced.
+    const editor = useAppStore.getState().editor
+    if (editor.editingImageId === image.id) editor.openInEditor(image.id)
+
+    return { ok: true, imageId: image.id }
+  } catch (err) {
+    if (err instanceof EnhancementCancelledError) return { ok: false, error: "cancelled" }
+    if (err instanceof ModelMissingError) return { ok: false, error: "model-missing", modelName: err.modelName }
+    return { ok: false, error: "failed", message: (err as Error).message }
+  }
+}
+
+export interface BatchEnhanceResult {
+  /** Ids of the images produced/updated (new ids for duplicate, same for replace). */
+  succeeded: string[]
+  failed: number
+  /** True when a model was missing — the run aborts early (all photos would fail). */
+  modelMissing: boolean
+  modelName?: string
+  /** True when the run was cancelled (partial results are still returned). */
+  cancelled: boolean
+}
+
+/** Batch run controls: cancel + overall 0..1 progress with the current photo name. */
+export interface BatchRunOptions {
+  signal?: AbortSignal
+  onProgress?: (fraction: number, currentName: string) => void
+}
+
+/**
+ * Runs {@link enhanceImage} over a batch (RAW-only callers pass RAW records).
+ * Sequential — the tiled model already saturates the CPU, so parallelism would
+ * only thrash. Aborts early on a missing model (every photo would fail the same
+ * way) or on cancellation. UI concerns (status op, toasts, focus) belong to the
+ * caller; progress is reported as one overall fraction spanning all photos+tiles.
+ */
+export async function enhanceImages(
+  images: ImageRecord[],
+  option: EnhanceOption,
+  mode: EnhanceMode,
+  run: BatchRunOptions = {}
+): Promise<BatchEnhanceResult> {
+  const succeeded: string[] = []
+  let failed = 0
+  const total = images.length
+  for (let i = 0; i < total; i++) {
+    if (run.signal?.aborted) return { succeeded, failed, modelMissing: false, cancelled: true }
+    run.onProgress?.(i / total, images[i].fileName)
+    const result = await enhanceImage(images[i], option, mode, {
+      signal: run.signal,
+      onProgress: frac => run.onProgress?.((i + frac) / total, images[i].fileName)
+    })
+    if (result.ok && result.imageId) {
+      succeeded.push(result.imageId)
+    } else if (result.error === "model-missing") {
+      return { succeeded, failed, modelMissing: true, modelName: result.modelName, cancelled: false }
+    } else if (result.error === "cancelled") {
+      return { succeeded, failed, modelMissing: false, cancelled: true }
+    } else {
+      failed++
+    }
+  }
+  run.onProgress?.(1, "")
+  return { succeeded, failed, modelMissing: false, cancelled: false }
+}

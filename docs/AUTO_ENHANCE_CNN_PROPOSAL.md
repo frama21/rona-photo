@@ -4,7 +4,7 @@
 
 **Version:** 0.3.0
 **Date:** August 2026
-**Status:** Shipped — trained, exported, and wired into the Light panel's Auto button (`src/features/ai-enhance/lib/auto-enhance-cnn.ts`)
+**Status:** Shipped — trained, exported, and wired into the Light panel's Auto button (`src/features/ai/lib/auto-enhance-cnn.ts`)
 **Purpose:** Recommend a concrete CNN architecture, training approach, and integration workflow to close FR-AI-001 (Auto-Enhance) and FR-AI-003 (Auto White Balance) from 🟡 (heuristic-only) to a real model-backed implementation, without changing any existing call sites.
 
 Legend: ✅ implemented · 🟡 partial / simplified · ⏳ planned (not started) · 🧩 architecture ready (types/hooks in place, engine pending)
@@ -43,7 +43,7 @@ FR-AI-003: "AI-based WB estimation using color constancy model. Fallback to gray
 
 This proposal follows that single-model architecture.
 
-The current implementation (`src/features/ai-enhance/lib/auto-enhance.ts`) is a pure histogram/percentile heuristic — `computeAutoEnhance()` and `estimateAutoWB()` — explicitly documented in its own header comment as an "algorithmic fallback... the ONNX model path (`AISessionManager`) plugs in during Phase 3 without changing callers." This proposal is that Phase 3 plug-in.
+The current implementation (`src/features/ai/lib/auto-enhance.ts`) is a pure histogram/percentile heuristic — `computeAutoEnhance()` and `estimateAutoWB()` — explicitly documented in its own header comment as an "algorithmic fallback... the ONNX model path (`AISessionManager`) plugs in during Phase 3 without changing callers." This proposal is that Phase 3 plug-in.
 
 ### Why now, and for whom
 
@@ -188,8 +188,8 @@ heuristic stays the baseline, and the CNN refines it.
 
 Everything below is additive — no existing call site changes, per `auto-enhance.ts`'s own design comment.
 
-1. Drop `auto-enhance-cnn.onnx` into `public/models/`; add a row to `public/models/README.md` matching the existing table format (size, purpose, license); add a `MODEL_VERSIONS` entry in `src/features/ai-enhance/api/ai-session.ts` (starting at version `"1"`, same convention as `superres-x4`/`denoise`/`picodet-s`/`u2netp`).
-2. Add `computeAutoEnhanceCNN(imageData: ImageData): Promise<Partial<EditSettings> | null>` alongside the existing heuristic in `src/features/ai-enhance/lib/auto-enhance.ts` (or a sibling file in the same feature):
+1. Drop `auto-enhance-cnn.onnx` into `public/models/`; add a row to `public/models/README.md` matching the existing table format (size, purpose, license); add a `MODEL_VERSIONS` entry in `src/features/ai/api/ai-session.ts` (starting at version `"1"`, same convention as `superres-x4`/`denoise`/`picodet-s`/`u2netp`).
+2. Add `computeAutoEnhanceCNN(imageData: ImageData): Promise<Partial<EditSettings> | null>` alongside the existing heuristic in `src/features/ai/lib/auto-enhance.ts` (or a sibling file in the same feature):
    - Use `aiSessions.loadModel()` / `aiSessions.createTensor()` / `aiSessions.run()` directly — **not** `runTiledImageModel` (that helper is shaped for full image-to-image tiled output like denoise/super-res, not a small regression vector).
    - Preprocess following `ai-mask.ts`'s pattern: fixed-size resize (224×224), CHW float32, whatever mean/std convention the trained model expects (document it inline, the same way `ai-mask.ts` documents its detector vs. segmenter normalization difference).
    - Postprocess: inverse-scale the raw output vector using each field's `min`/`max` from `LIGHT_PARAMS`/`COLOR_PARAMS` (`entities/adjustment/model/defaults.ts`), then clamp with the same bounds the heuristic already respects.
@@ -204,7 +204,7 @@ Per `IMPLEMENTATION_STATUS.md` §4.2's own explicit recommendation — **not a n
 
 > "Auto-enhance CNN: run asynchronously after the instant heuristic and morph values when it lands."
 
-Concretely, in `LightPanel.handleAuto` (`src/widgets/adjustment-panel/ui/panels/LightPanel.tsx`):
+Concretely, in `LightPanel.handleAuto` (`src/features/develop/edit-panel/ui/panels/LightPanel.tsx`):
 
 1. Keep applying `computeAutoEnhance`/`estimateAutoWB` immediately, exactly as today (unchanged) — the one-click action still feels instant.
 2. In the background, call `computeAutoEnhanceCNN`, surfaced through the existing status-bar operation pattern (`status.startOperation`/`completeOperation`, the same one `ai-mask.ts` and the enhance dialog already use) so it's visible but non-blocking.
@@ -216,7 +216,7 @@ Concretely, in `LightPanel.handleAuto` (`src/widgets/adjustment-panel/ui/panels/
 
 ## 7. Testing & Rollout
 
-- Extend the existing `auto-enhance` unit-test suite (`src/features/ai-enhance/lib/__tests__/auto-enhance.test.ts`, part of the 177 tests noted in `IMPLEMENTATION_STATUS.md`'s NFR audit) with a mocked-ORT-session path for `computeAutoEnhanceCNN`, following the same bounds-checking style already used for the heuristic (values stay within each field's slider range).
+- Extend the existing `auto-enhance` unit-test suite (`src/features/ai/lib/__tests__/auto-enhance.test.ts`, part of the 177 tests noted in `IMPLEMENTATION_STATUS.md`'s NFR audit) with a mocked-ORT-session path for `computeAutoEnhanceCNN`, following the same bounds-checking style already used for the heuristic (values stay within each field's slider range).
 - Add a small golden-image regression check: a handful of representative photos with known-good expected output ranges, to catch silent model/preprocessing regressions on re-export or requantization.
 - Add a perf assertion that inference stays non-blocking (leverages the existing `ort.env.wasm.proxy = true` worker-proxy mode — no new threading code needed).
 - Rollout: ship the model file gated behind the existing probe-and-fallback pattern, so it can be deployed independently of a code release (same operational pattern as `denoise.onnx`/`superres-x4.onnx` today) and rolled back instantly by removing the file / bumping `MODEL_VERSIONS` without a code change.

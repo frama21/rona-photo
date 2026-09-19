@@ -4,6 +4,7 @@ import assert from "node:assert/strict"
 import { findViolations, pkgName } from "./check-deps.mjs"
 import { newCycles } from "./check-cycles.mjs"
 import { overBudget } from "./check-size.mjs"
+import { graphProblems, layoutProblems } from "./check-features.mjs"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
   const base = ["@radix-ui/react-dialog"]
@@ -69,4 +70,14 @@ test("file size: new oversized files and growth of baselined ones fail; shrunk o
   assert.equal(sizeViolations({ "a.ts": 501 }, baseline).length, 1)
   assert.equal(sizeViolations({ "c.ts": 401 }, baseline).length, 1)
   assert.deepEqual(resolved({ "a.ts": 399 }, baseline), ["a.ts"])
+})
+
+test("features: a cyclic graph, a stray top-level dir and a feature without index.ts are flagged", () => {
+  assert.equal(graphProblems({ graph: { a: ["b"], b: ["a"] } }).length, 1)
+  assert.deepEqual(graphProblems({ graph: { a: ["b"], b: [] }, migrated: ["a"] }), [])
+  const graph = { a: [] }
+  assert.deepEqual(layoutProblems({ topLevel: ["app", "features"], features: { a: true }, graph }), [])
+  assert.equal(layoutProblems({ topLevel: ["app", "widgets"], features: { a: true }, graph }).length, 1)
+  assert.equal(layoutProblems({ topLevel: ["app"], features: { a: false }, graph }).length, 1)
+  assert.equal(layoutProblems({ topLevel: ["app"], features: { a: true, b: true }, graph }).length, 1)
 })

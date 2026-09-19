@@ -13,7 +13,7 @@ explain _why_ (the non-obvious decision), never _what_ (which the code already
 says).
 
 - **Decomposed rendering in the histogram.**
-  [`src/widgets/histogram/ui/HistogramWidget.tsx`](../src/widgets/histogram/ui/HistogramWidget.tsx)
+  [`src/features/develop/histogram/ui/HistogramWidget.tsx`](../src/features/develop/histogram/ui/HistogramWidget.tsx)
   never draws inline. The pixel work is split into pure helpers —
   `smoothBins()`, `curvePoints()`, `traceCurve()`, `draw()`, `zoneAt()` — so the
   React component body is orchestration and event wiring only. Each helper does
@@ -119,7 +119,7 @@ names that describe the thing.
   throughout ([`tokens.css`](../src/app/styles/tokens.css) →
   [`globals.css`](../src/app/styles/globals.css)). The _one_ documented exception
   is canvas pixels: `CHANNELS` and `LUMA_FILL` in
-  [`HistogramWidget.tsx`](../src/widgets/histogram/ui/HistogramWidget.tsx) are
+  [`HistogramWidget.tsx`](../src/features/develop/histogram/ui/HistogramWidget.tsx) are
   literal RGB, and the comment states why (the token rule governs DOM styling; a
   2D canvas needs literal colours). The exception is named, so it can't be
   mistaken for drift. Magic layout numbers are tokens too — the z-index scale
@@ -127,9 +127,9 @@ names that describe the thing.
   `500` / `800`.
 - **Landmarks and labelled regions.** Each page renders a real
   `<main id="main-content">`
-  ([`LibraryPage.tsx`](../src/pages/library/ui/LibraryPage.tsx),
-  [`DevelopPage.tsx`](../src/pages/develop/ui/DevelopPage.tsx),
-  [`WelcomePage.tsx`](../src/pages/welcome/ui/WelcomePage.tsx)), and the chrome is
+  ([`LibraryPage.tsx`](../src/features/library/ui/LibraryPage.tsx),
+  [`DevelopPage.tsx`](../src/features/develop/ui/DevelopPage.tsx),
+  [`WelcomePage.tsx`](../src/features/welcome/ui/WelcomePage.tsx)), and the chrome is
   a set of `aria-label`led regions (`Filmstrip`, `Adjustments`,
   `Catalog sidebar`, `Status bar`, `Metadata panel`). Those labels do double duty:
   the Lights-Out utility in [`globals.css`](../src/app/styles/globals.css) dims
@@ -149,7 +149,7 @@ Accessibility is designed into the tokens and components, per
 - **Focus is a second colour channel.** `:focus-visible` draws a 2px cyan
   outline from `--ring` ([`globals.css`](../src/app/styles/globals.css)), a
   different hue from the amber `--selection`. A grid cell
-  ([`GridItem.tsx`](../src/widgets/image-grid/ui/GridItem.tsx)) carries
+  ([`GridItem.tsx`](../src/features/library/grid/ui/GridItem.tsx)) carries
   `focus-visible:ring-ring` (focus, cyan) _and_ `ring-selection` (selected,
   amber) at once, plus a `Check` glyph on the selected item — so state is never
   signalled by hue alone, and keyboard focus stays legible on an already-selected
@@ -166,8 +166,8 @@ Accessibility is designed into the tokens and components, per
   WCAG 2.4.1 bypass, visually hidden until focused.
 - **Comfortable touch targets.** Interactive rows and buttons are `h-11` / `min-h-11`
   (44px) on mobile and tighten to `md:h-7` on desktop — see
-  [`Filmstrip.tsx`](../src/widgets/filmstrip/ui/Filmstrip.tsx),
-  [`CatalogSidebar.tsx`](../src/widgets/catalog-sidebar/ui/CatalogSidebar.tsx),
+  [`Filmstrip.tsx`](../src/features/develop/filmstrip/ui/Filmstrip.tsx),
+  [`CatalogSidebar.tsx`](../src/features/library/sidebar/ui/CatalogSidebar.tsx),
   and [`HistoryPanel.tsx`](../src/features/history/ui/HistoryPanel.tsx).
 - **AA contrast, hand-tuned in both themes.** `--muted-foreground` is darkened to
   `40%` in light and lifted to `66%` in dark; `--ring` and the status colours were

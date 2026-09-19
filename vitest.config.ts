@@ -18,8 +18,6 @@ export default defineConfig({
       "onnxruntime-web/dist": ortDist,
       "@": resolve(__dirname, "./src"),
       "@app": resolve(__dirname, "./src/app"),
-      "@pages": resolve(__dirname, "./src/pages"),
-      "@widgets": resolve(__dirname, "./src/widgets"),
       "@features": resolve(__dirname, "./src/features"),
       "@shared": resolve(__dirname, "./src/shared"),
       "@engine": resolve(__dirname, "./src/engine")

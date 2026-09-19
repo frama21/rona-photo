@@ -1,0 +1,365 @@
+/** Welcome / onboarding screen (UID §14.1). */
+import { useCallback, useEffect, useState } from "react"
+import {
+  CircleHelp,
+  FolderOpen,
+  ImagePlus,
+  Info,
+  Loader2,
+  Moon,
+  MoreVertical,
+  Settings,
+  Sun,
+  Trash2
+} from "lucide-react"
+import { useAppStore } from "@shared/store"
+import type { Theme } from "@shared/store"
+import {
+  createOpfsProject,
+  createProjectFromDirectory,
+  deleteProjectById,
+  getRecentProjects,
+  importFiles,
+  openProject
+} from "@features/catalog"
+import { SettingsDialog } from "@features/settings"
+import { ShortcutsHelpDialog } from "@features/shortcuts"
+import { scanDirectory, supportsFileSystemAccess } from "@shared/api/filesystem-api"
+import { APP_VERSION } from "@shared/config/constants"
+import type { RecentProject } from "@engine/domain/project-db"
+import {
+  ApertureMark,
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Input,
+  Progress,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  toast
+} from "@shared/ui"
+
+function relativeTime(iso: string): string {
+  const then = new Date(iso).getTime()
+  if (Number.isNaN(then)) return "—"
+  const diffMs = Date.now() - then
+  const minutes = Math.round(diffMs / 60_000)
+  if (minutes < 1) return "just now"
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours} h ago`
+  const days = Math.round(hours / 24)
+  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`
+  const months = Math.round(days / 30)
+  if (months < 12) return `${months} month${months === 1 ? "" : "s"} ago`
+  const years = Math.round(months / 12)
+  return `${years} year${years === 1 ? "" : "s"} ago`
+}
+
+function ImportProgress() {
+  const operations = useAppStore(s => s.status.operations)
+  const running = operations.find(op => op.state === "running")
+  if (!running) return null
+  return (
+    <div className="flex w-80 items-center gap-2 text-xs text-muted-foreground">
+      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+      <span className="truncate">{running.label}</span>
+      {running.progress >= 0 && (
+        <Progress value={running.progress} className="w-24 shrink-0" aria-label={running.label} />
+      )}
+    </div>
+  )
+}
+
+function ThemeFooterToggle() {
+  const theme = useAppStore(s => s.ui.theme)
+  const setTheme = useAppStore(s => s.ui.setTheme)
+  const next: Theme = theme === "dark" ? "light" : "dark"
+
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => setTheme(next)}
+      aria-label={`Switch to ${next} theme`}
+      className="gap-1.5 text-xs text-muted-foreground"
+    >
+      {theme === "dark" ? <Moon /> : <Sun />} {theme === "dark" ? "Dark" : "Light"}
+    </Button>
+  )
+}
+
+export function WelcomePage() {
+  const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
+  const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
+  const setImportDialogOpen = useAppStore(s => s.ui.setImportDialogOpen)
+
+  const [recents, setRecents] = useState<RecentProject[]>([])
+  const [busy, setBusy] = useState(false)
+  const [namePromptOpen, setNamePromptOpen] = useState(false)
+  const [projectName, setProjectName] = useState("My Photos")
+  const fsSupported = supportsFileSystemAccess()
+
+  const refreshRecents = useCallback(() => {
+    getRecentProjects()
+      .then(setRecents)
+      .catch(() => setRecents([]))
+  }, [])
+
+  useEffect(() => {
+    refreshRecents()
+  }, [refreshRecents])
+
+  const handleOpenFolder = async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      const result = await createProjectFromDirectory()
+      if (!result) return // cancelled
+      const files = await scanDirectory(result.handle, true)
+      if (files.length === 0) {
+        toast({ type: "info", title: "No photos found in this folder" })
+        return
+      }
+      const summary = await importFiles(files)
+      toast({
+        type: "success",
+        title: `Imported ${summary.imported} photo${summary.imported === 1 ? "" : "s"}`,
+        description: summary.errors.length > 0 ? `${summary.errors.length} file(s) failed to import` : undefined
+      })
+    } catch (err) {
+      toast({
+        type: "error",
+        title: "Could not open project folder",
+        description: (err as Error).message
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleCreateOpfsProject = async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      await createOpfsProject(projectName.trim() || "My Photos")
+      setImportDialogOpen(true)
+    } catch (err) {
+      toast({
+        type: "error",
+        title: "Could not create project",
+        description: (err as Error).message
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleOpenRecent = async (id: string) => {
+    if (busy) return
+    setBusy(true)
+    try {
+      const ok = await openProject(id)
+      if (!ok) {
+        toast({ type: "error", title: "Project could not be opened" })
+        refreshRecents()
+      }
+    } catch (err) {
+      toast({
+        type: "error",
+        title: "Failed to open project",
+        description: (err as Error).message
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleDeleteRecent = async (project: RecentProject) => {
+    if (!window.confirm(`Delete project "${project.name}"? This cannot be undone.`)) return
+    try {
+      await deleteProjectById(project.id)
+      toast({ type: "success", title: `Deleted "${project.name}"` })
+    } catch (err) {
+      toast({
+        type: "error",
+        title: "Failed to delete project",
+        description: (err as Error).message
+      })
+    }
+    refreshRecents()
+  }
+
+  const openFolderButton = (
+    <Button className="h-11 w-80 md:h-9" onClick={handleOpenFolder} disabled={busy || !fsSupported}>
+      <FolderOpen aria-hidden="true" /> Open Project Folder
+    </Button>
+  )
+
+  return (
+    <TooltipProvider>
+      {/* id matches SkipLink's target, as Library and Develop do — without it
+          the skip link has nowhere to go on the first screen a user lands on. */}
+      <main
+        id="main-content"
+        aria-label="Welcome"
+        className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-canvas px-4 py-10"
+      >
+        <div className="flex flex-col items-center gap-4 text-center">
+          <ApertureMark size={64} className="animate-iris" />
+          <h1 className="animate-rise font-display text-4xl font-semibold tracking-[0.22em] text-foreground [animation-delay:80ms]">
+            LUMEN
+          </h1>
+          <p className="animate-rise font-mono text-[11px] uppercase tracking-[0.32em] text-muted-foreground [animation-delay:160ms]">
+            Light, developed in the browser
+          </p>
+        </div>
+
+        <div className="flex flex-col items-center gap-3 [animation-delay:240ms] animate-rise">
+          {fsSupported ? (
+            openFolderButton
+          ) : (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="inline-block rounded-md">{openFolderButton}</span>
+              </TooltipTrigger>
+              <TooltipContent>
+                Folder-bound projects need the File System Access API (Chrome / Edge). Use &ldquo;New
+                Project&rdquo; instead.
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {namePromptOpen ? (
+            <form
+              className="flex w-80 items-center gap-2"
+              onSubmit={e => {
+                e.preventDefault()
+                void handleCreateOpfsProject()
+              }}
+            >
+              <Input
+                id="new-project-name"
+                name="new-project-name"
+                value={projectName}
+                onChange={e => setProjectName(e.target.value)}
+                aria-label="Project name"
+                placeholder="Project name"
+                className="h-9 flex-1"
+              />
+              <Button type="submit" size="sm" disabled={busy}>
+                Create
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setNamePromptOpen(false)}>
+                Cancel
+              </Button>
+            </form>
+          ) : (
+            <Button
+              variant="outline"
+              className="h-11 w-80 md:h-9"
+              onClick={() => setNamePromptOpen(true)}
+              disabled={busy}
+            >
+              <ImagePlus aria-hidden="true" /> New Project (Import Photos)
+            </Button>
+          )}
+
+          <ImportProgress />
+          {busy && (
+            <div className="flex w-80 items-center gap-2 text-xs text-muted-foreground" role="status">
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              <span>Opening project…</span>
+            </div>
+          )}
+        </div>
+
+        {recents.length > 0 && (
+          <section aria-label="Recent projects" className="w-full max-w-md">
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Recent Projects
+            </h2>
+            <ul className="space-y-1.5">
+              {recents.map(project => (
+                <li
+                  key={project.id}
+                  className="flex items-center gap-2 rounded-lg border border-panel-border bg-panel px-3 py-2 transition-colors hover:bg-accent"
+                >
+                  <button
+                    type="button"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    onClick={() => void handleOpenRecent(project.id)}
+                    disabled={busy}
+                  >
+                    <FolderOpen className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-foreground">{project.name}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {project.imageCount.toLocaleString()} photo
+                        {project.imageCount === 1 ? "" : "s"} · {relativeTime(project.lastOpenedAt)}
+                      </span>
+                    </span>
+                  </button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Actions for ${project.name}`}
+                        className="shrink-0"
+                      >
+                        <MoreVertical />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => void handleDeleteRecent(project)}>
+                        <Trash2 className="mr-2 size-4" aria-hidden="true" /> Delete Project
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* UID §14.1: "Footer: Links to help, settings, about" */}
+        <footer className="flex items-center gap-2 text-xs text-muted-foreground">
+          <ThemeFooterToggle />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShortcutsHelpOpen(true)}
+            className="gap-1.5 text-xs text-muted-foreground"
+          >
+            <CircleHelp aria-hidden="true" /> Help
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSettingsOpen(true)}
+            className="gap-1.5 text-xs text-muted-foreground"
+          >
+            <Settings aria-hidden="true" /> Settings
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSettingsOpen(true, "about")}
+            className="gap-1.5 text-xs text-muted-foreground"
+          >
+            <Info aria-hidden="true" /> About
+          </Button>
+          <span>v{APP_VERSION}</span>
+        </footer>
+
+        <SettingsDialog />
+        <ShortcutsHelpDialog />
+      </main>
+    </TooltipProvider>
+  )
+}

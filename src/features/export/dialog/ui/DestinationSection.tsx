@@ -1,0 +1,61 @@
+import { FolderOpen } from "lucide-react"
+import type { ExportDestinationKind } from "../../api/export-service"
+import { Button, Label } from "@shared/ui"
+import type { ExportForm } from "../lib/use-export-form"
+import { SelectField } from "./SelectRow"
+
+const HELP: Record<ExportDestinationKind, string> = {
+  folder: "All photos are written here — you are asked once, not per photo.",
+  source: "Each photo is written next to its original file.",
+  downloads: "Files go to your browser's download folder."
+}
+
+/** Location (UID §14.3): one destination for the whole batch. */
+export function DestinationSection({
+  form
+}: {
+  form: Pick<
+    ExportForm,
+    "canPickFolder" | "projectMode" | "destinationKind" | "setDestinationKind" | "exportFolder" | "chooseFolder"
+  >
+}) {
+  const { canPickFolder, projectMode, destinationKind, setDestinationKind, exportFolder, chooseFolder } = form
+  const options: Array<{ value: ExportDestinationKind; label: string }> = [
+    ...(canPickFolder ? [{ value: "folder" as const, label: "Choose folder…" }] : []),
+    ...(projectMode === "directory" ? [{ value: "source" as const, label: "Same as source" }] : []),
+    { value: "downloads", label: "Downloads" }
+  ]
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor="export-destination" className="text-xs">
+        Destination
+      </Label>
+      <SelectField
+        id="export-destination"
+        value={destinationKind}
+        options={options}
+        onChange={setDestinationKind}
+        triggerClass="w-full"
+      />
+
+      {destinationKind === "folder" && (
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 text-xs"
+            onClick={() => void chooseFolder()}
+          >
+            <FolderOpen aria-hidden className="h-3.5 w-3.5" />
+            {exportFolder ? "Change…" : "Choose…"}
+          </Button>
+          <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={exportFolder?.name}>
+            {exportFolder ? exportFolder.name : "No folder chosen yet"}
+          </span>
+        </div>
+      )}
+      <p className="text-[11px] text-muted-foreground">{HELP[destinationKind]}</p>
+    </div>
+  )
+}

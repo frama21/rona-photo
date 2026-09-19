@@ -10,17 +10,7 @@ import buildFeatureRules from "./scripts/feature-rules.mjs"
 // Feature dependency graph (ADR-0001). Rules are generated for migrated features only.
 const featureGraph = JSON.parse(readFileSync(new URL("./features.graph.json", import.meta.url), "utf8"))
 
-const REACT_AND_UI = [
-  "react",
-  "react-dom",
-  "react/*",
-  "react-dom/*",
-  "@shared/*",
-  "@app/*",
-  "@pages/*",
-  "@widgets/*",
-  "@features/*"
-]
+const REACT_AND_UI = ["react", "react-dom", "react/*", "react-dom/*", "@shared/*", "@app/*", "@features/*"]
 
 const featureRules = buildFeatureRules(featureGraph)
 
@@ -99,8 +89,6 @@ export default ts.config(
         { type: "engine", pattern: "src/engine" },
         { type: "store", pattern: "src/shared/store" },
         { type: "app", pattern: "src/app" },
-        { type: "pages", pattern: "src/pages" },
-        { type: "widgets", pattern: "src/widgets" },
         { type: "features", pattern: "src/features" },
         { type: "shared", pattern: "src/shared" }
       ]
@@ -122,15 +110,7 @@ export default ts.config(
             { from: "store", allow: ["store", "engine", "shared"] },
             {
               from: "app",
-              allow: ["app", "store", "engine", "pages", "widgets", "features", "shared"]
-            },
-            {
-              from: "pages",
-              allow: ["pages", "store", "engine", "widgets", "features", "shared"]
-            },
-            {
-              from: "widgets",
-              allow: ["widgets", "store", "engine", "features", "shared"]
+              allow: ["app", "store", "engine", "features", "shared"]
             },
             { from: "features", allow: ["features", "store", "engine", "shared"] },
             { from: "shared", allow: ["shared", "engine"] }

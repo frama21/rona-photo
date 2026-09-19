@@ -17,5 +17,7 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0011](0011-model-manifest-with-sha-256-verification.md)         | Model manifest with SHA-256 verification                                                            | Accepted                           |
 | [0012](0012-trusted-types-in-report-only-mode-first.md)          | Trusted Types in report-only mode first                                                             | Accepted                           |
 | [0013](0013-forbidden-dependency-guard-radix-tanstack-ratche.md) | Forbidden-dependency guard (Radix, TanStack) — ratchet                                              | Accepted (implemented in P0)       |
-| [0014](0014-react-compiler-only-after-p1-measurement.md)         | React Compiler only after P1 measurement                                                            | Accepted (deferred)                |
+| [0014](0014-react-compiler-only-after-p1-measurement.md)         | React Compiler only after P1 measurement                                                            | Accepted (adopted in P1)           |
 | [0015](0015-storybook-narrowed-for-component-docs-and-intera.md) | Storybook (narrowed) for component docs and interaction checks; screenshot baselines via Playwright | Accepted                           |
+| [0016](0016-size-waiver-for-renderers-and-shaders.md)            | Size waiver for renderers and shaders                                                               | Accepted                           |
+| [0017](0017-feature-directory-map-and-graph-amendments.md)       | Feature directory map and graph amendments                                                          | Accepted                           |

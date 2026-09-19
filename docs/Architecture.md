@@ -11,7 +11,7 @@ LUMEN is a fully client-side, browser-based Lightroom alternative: a RAW-aware c
 ## Table of contents
 
 1. [Overview & goals](#1-overview--goals)
-2. [Feature-Sliced Design](#2-feature-sliced-design)
+2. [Code structure — four layers and a feature graph](#2-code-structure--four-layers-and-a-feature-graph)
 3. [Application shell & boot](#3-application-shell--boot)
 4. [State — the Zustand store](#4-state--the-zustand-store)
 5. [Render pipeline](#5-render-pipeline)
@@ -32,73 +32,52 @@ LUMEN is built around four non-negotiable properties. Every architectural decisi
 | **Non-destructive** | Originals are never modified. Every edit is a parameter, replayable.            | Edits live as an `EditSettings` object in a per-project JSON database; the render pipeline recomputes pixels from the original on every frame. Export renders to a new file. |
 | **Private**         | Photos never leave the device.                                                  | Originals stay in the user's own folder (File System Access) or in the browser's Origin Private File System. No telemetry; `index.html` even carries `noindex, nofollow`.    |
 
-The technology stack is React 19 + TypeScript (strict) + Vite 8 + Tailwind CSS v4 + Zustand 5 (immer + persist) + Radix + framer-motion, with `libraw-wasm` for RAW decoding and `onnxruntime-web` for on-device AI. The codebase is organized as **Feature-Sliced Design** with import boundaries enforced by `eslint-plugin-boundaries`.
+The technology stack is React 19 + TypeScript (strict) + Vite 8 + Tailwind CSS v4 + Zustand 5 (immer + persist) + Radix + framer-motion, with `libraw-wasm` for RAW decoding and `onnxruntime-web` for on-device AI. The codebase is organised as four layers (`app`, `features`, `shared`, `engine`) with a lint-enforced feature dependency graph.
 
 ---
 
-## 2. Feature-Sliced Design
+## 2. Code structure — four layers and a feature graph
 
-The `src/` tree is split into seven layers. Each layer may only import from layers strictly _below_ it, which keeps the dependency graph acyclic and the app-specific logic out of the shared foundation.
+Since the v2 restructure (revamp P1) `src/` has exactly four layers plus `test/` support code (`pnpm check:features` fails on any other top-level directory). Layers only import downward; features import each other only along `features.graph.json`.
 
-### 2.1 The seven layers
+### 2.1 The layers
 
-| Layer        | Path            | Responsibility                                                                                                                                                                                                                                         |
-| ------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **app**      | `src/app/`      | Bootstrap, providers, the Zustand store (catalog/editor/ui/status slices), global styles. The only layer that composes everything.                                                                                                                     |
-| **pages**    | `src/pages/`    | Thin route-level composition — `welcome`, `library`, `develop`, `settings`.                                                                                                                                                                            |
-| **widgets**  | `src/widgets/`  | Composite UI sections — `top-navbar`, `image-grid`, `filmstrip`, `image-viewer`, `adjustment-panel`, `masking-panel`, `histogram`, `export-dialog`, `import-dialog`, `compare-view`, `catalog-sidebar`, and more.                                      |
-| **features** | `src/features/` | Business capabilities — `catalog`, `image-processing` (the WebGL2/WebGPU engine), `masking`, `presets`, `history`, `export`, `ai-enhance` (Auto-Enhance CNN, AI denoise/super-res), `shortcuts`, `crop-transform`, `photo-actions`, `rating-labeling`. |
-| **entities** | `src/entities/` | Domain models and their pure helpers — `adjustment` (`EditSettings`), `image`, `project`, `mask`, `preset`.                                                                                                                                            |
-| **shared**   | `src/shared/`   | Framework-agnostic foundation — the Radix+Tailwind UI kit (`shared/ui`), storage clients (`shared/api`), config (`shared/config`), utilities (`shared/lib`), global types.                                                                             |
-| **helpers**  | `src/helpers/`  | Cross-cutting, feature-independent utilities — `image-decoders`, `image-encoders`, `exif-parser`.                                                                                                                                                      |
+| Layer        | Path            | Responsibility                                                                                                                                                                                                               |
+| ------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **app**      | `src/app/`      | Bootstrap (`init.ts`), providers, the typed route table and history sync (`routing/`), persistence (`persistence/`, subscribes to the store), global styles. Composes everything.                                            |
+| **features** | `src/features/` | One directory per capability, each with a public `index.ts`: `welcome`, `library`, `develop`, `compare`, `metadata`, `catalog`, `import`, `export`, `presets`, `history`, `masking`, `ai`, `settings`, `shortcuts`, `shell`. |
+| **shared**   | `src/shared/`   | UI kit (`ui`), the Zustand store (`store`), storage clients (`api`), config, UI-adjacent helpers and the virtualisation core (`lib`).                                                                                        |
+| **engine**   | `src/engine/`   | React-free, worker-safe core: `domain` (settings, masks, records, schema/migrations, XMP), `render` (WebGL2/WebGPU/CPU renderers, shaders, `RenderController`), `codec`, `util`.                                             |
 
 ### 2.2 Dependency direction
 
-The allowed import edges (top may import bottom, never the reverse):
-
 ```
-app     → pages, widgets, features, entities, shared, helpers
-pages   → widgets, features, entities, shared, helpers
-widgets → features, entities, shared, helpers
-features→ entities, shared, helpers
-entities→ shared, helpers
-shared  → shared (leaf; no upward imports)
-helpers → shared
+app      → features, shared, engine
+features → features (graph only), shared, engine
+shared   → engine
+engine   → engine
 ```
 
-Each slice exposes a public API via its `index.ts` barrel; internal modules (`lib/`, `model/`, `api/`, `ui/` sub-files) are not imported across slice boundaries. For example, `App.tsx` imports `WelcomePage` from `@pages/welcome` and `useGlobalShortcuts` from `@features/shortcuts` — never a deep path into either.
+`shared/store` is the one `shared` module that features and app use freely; it may only reach `shared` and `engine`. Inside a feature, code is grouped by sub-unit (`develop/viewer`, `develop/edit-panel`, `library/grid`, `shell/navbar`, …), each with its own `index.ts` that the feature root re-exports; other features see only the root.
 
 ### 2.3 Enforcement
 
-`eslint-plugin-boundaries` classifies every file by its layer (from the `src/<layer>/` path) and rejects a disallowed import at lint time, so the diagram above is a compile-gate, not a convention. Path aliases in `vite.config.ts` — `@app`, `@pages`, `@widgets`, `@features`, `@entities`, `@shared`, `@helpers`, plus `@/` for `src/` — give each layer a stable import prefix that the boundary rules key off.
+- `eslint-plugin-boundaries` enforces the layer direction; the engine additionally may not import React, UI, app layers or DOM globals.
+- `scripts/feature-rules.mjs` generates, from `features.graph.json`, per-feature `no-restricted-imports` rules: public API only (`@features/<name>`), and only along declared edges. `pnpm check:features` proves the graph is a DAG and that `src/` has only the allowed top-level directories and an `index.ts` per feature. `pnpm check:cycles` fails on any import cycle.
+- Dynamic imports are not covered by `no-restricted-imports`; the only deliberate deep import is the DEV-only demo seeder (kept out of the public API so it stays out of `dist`, checked by `pnpm check:dist`).
 
 ### 2.4 The `src/` tree
 
 ```
 src/
-├── app/                     # bootstrap, providers, store, styles
-│   ├── main.tsx             # createRoot + StrictMode entry
-│   ├── App.tsx              # provider tree + routing switch
-│   ├── init.ts              # storage init, beforeunload flush, SW register
-│   ├── providers/           # ThemeProvider, ErrorBoundary
-│   ├── store/               # Zustand store
-│   │   ├── index.ts         #   create() + middleware wiring
-│   │   ├── types.ts         #   AppStore + slice interfaces
-│   │   ├── db-sync.ts       #   debounced project persistence
-│   │   └── slices/          #   catalog / editor / ui / status
-│   └── styles/              # globals.css, design tokens
-├── pages/                   # welcome, library, develop, settings
-├── widgets/                 # navbar, grid, filmstrip, viewer, panels, dialogs…
-├── features/                # catalog, image-processing, masking, presets,
-│                            # history, export, ai-enhance, shortcuts,
-│                            # crop-transform, photo-actions, rating-labeling
-│   └── image-processing/lib/engine/   # renderer (interface), webgl-renderer,
-│                                      # webgpu-renderer, shaders, cpu-renderer,
-│                                      # retouch, lut, crop-math, histogram…
-├── entities/                # adjustment, image, project, mask, preset
-├── shared/                  # ui/ (Radix+Tailwind kit), api/ (storage),
-│                            # config/ (constants), lib/ (utils), types/
-└── helpers/                 # image-decoders, image-encoders, exif-parser
+├── app/         main.tsx · App.tsx · init.ts · providers/ · routing/ · persistence/ · styles/
+├── features/
+│   ├── welcome/  library/{grid,sidebar}  compare/  metadata/{rating,actions}  catalog/{processing}
+│   ├── develop/{viewer,edit-panel,histogram,filmstrip,tool-rail,left-panel,mobile-toolbar,crop,pipeline}
+│   ├── import/  export/{dialog}  presets/{sync}  history/  masking/{panel}  ai/  settings/  shortcuts/  shell/{navbar,status-bar}
+├── shared/      ui/ · store/ · api/ · config/ · lib/
+├── engine/      util/ · domain/ · render/ · codec/
+└── test/        factories, setup, compatibility corpus
 ```
 
 ---
@@ -199,7 +178,7 @@ Project data is **not** in `localStorage`; it is persisted separately and deboun
 
 ## 5. Render pipeline
 
-The Develop viewer is driven by a multi-pass GPU engine behind a backend-agnostic `Renderer` interface (`engine/renderer.ts`). `createRenderer(canvas, preference)` is async and returns the **WebGL2** backend (`webgl-renderer.ts`, the `LumenRenderer` class) or the **WebGPU** backend (`webgpu-renderer.ts`, `WebGPURenderer`, a WGSL port of the same passes in `webgpu-shaders.ts`), chosen by `Settings ▸ Performance ▸ GPU rendering` (Auto / WebGL2 / WebGPU; Auto prefers WebGPU when an adapter exists and falls back to WebGL2 on any failure). The same factory serves the live preview, thumbnail regeneration and export. It is orchestrated by the React hook `useRenderPipeline` (`src/features/image-processing/lib/use-render-pipeline.ts`). Shader names below (`FRAG_*`) are the WebGL2 spelling; the WebGPU port mirrors each pass.
+The Develop viewer is driven by a multi-pass GPU engine behind a backend-agnostic `Renderer` interface (`engine/renderer.ts`). `createRenderer(canvas, preference)` is async and returns the **WebGL2** backend (`webgl-renderer.ts`, the `LumenRenderer` class) or the **WebGPU** backend (`webgpu-renderer.ts`, `WebGPURenderer`, a WGSL port of the same passes in `webgpu-shaders.ts`), chosen by `Settings ▸ Performance ▸ GPU rendering` (Auto / WebGL2 / WebGPU; Auto prefers WebGPU when an adapter exists and falls back to WebGL2 on any failure). The same factory serves the live preview, thumbnail regeneration and export. It is orchestrated by the React hook `useRenderPipeline` (`src/features/develop/pipeline/lib/use-render-pipeline.ts`). Shader names below (`FRAG_*`) are the WebGL2 spelling; the WebGPU port mirrors each pass.
 
 ### 5.1 Pass order
 

@@ -1,0 +1,95 @@
+/**
+ * Export dialog (UID §14.3, PRD FR-EXP): format/quality/resize/watermark
+ * options, naming templates, export presets, and batch progress.
+ * Composition only: state lives in `useExportForm`, the sections are their own components.
+ */
+import { buildFileName, pickExportFolder } from "../../api/export-service"
+import { useAppStore } from "@shared/store"
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Separator
+} from "@shared/ui"
+import { executeExport } from "../lib/execute-export"
+import { useExportForm } from "../lib/use-export-form"
+import { DestinationSection } from "./DestinationSection"
+import { ImageSettingsColumn } from "./ImageSettingsColumn"
+import { NamingSection, PresetSection } from "./NamingAndPresets"
+
+export function ExportDialog() {
+  const open = useAppStore(s => s.ui.exportDialogOpen)
+  const setOpen = useAppStore(s => s.ui.setExportDialogOpen)
+  const form = useExportForm(open)
+  const { settings, records, destinationKind, exportFolder, setExportFolder } = form
+
+  const handleExport = async () => {
+    if (records.length === 0) return
+
+    // Folder mode with nothing picked yet: open the picker from this click
+    // (a user gesture) instead of failing — one dialog for the whole batch.
+    let folder = exportFolder
+    if (destinationKind === "folder" && !folder) {
+      folder = await pickExportFolder()
+      if (!folder) return // user cancelled
+      setExportFolder(folder)
+    }
+
+    // Close immediately and run in the background — progress + a ✕ to cancel
+    // live in the status bar, so the user can keep editing while it renders.
+    const destination = { kind: destinationKind, directory: folder }
+    setOpen(false)
+    void executeExport(records, settings, destination)
+  }
+
+  const namePreview =
+    records.length > 0 ? buildFileName(settings.namingTemplate, records[0], 1, settings.format) : null
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle className="text-sm">Export</DialogTitle>
+          <DialogDescription className="text-xs">
+            Render and save {records.length} photo{records.length === 1 ? "" : "s"} with the settings below.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <ImageSettingsColumn form={form} />
+
+          {/* RIGHT column — destination, naming, presets, summary */}
+          <div className="flex flex-col gap-3">
+            <DestinationSection form={form} />
+            <Separator />
+            <NamingSection
+              template={settings.namingTemplate}
+              preview={namePreview}
+              onChange={v => form.update("namingTemplate", v)}
+            />
+            <Separator />
+            <PresetSection form={form} />
+            <Separator />
+            <p className="text-xs text-muted-foreground">
+              Exporting {records.length} photo{records.length === 1 ? "" : "s"} — progress and cancel appear in the
+              status bar so you can keep working.
+            </p>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button size="sm" onClick={handleExport} disabled={records.length === 0}>
+            Export
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
