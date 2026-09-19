@@ -5,7 +5,7 @@
  */
 import { useId, useRef, useState } from "react"
 import { useAppStore } from "@app/store"
-import type { BrushStroke } from "@entities/mask"
+import type { BrushStroke } from "@engine/domain/masks"
 import { formatSigned } from "@shared/lib/format"
 import { degToRad, normalizeAngleDeg } from "@shared/lib/math"
 

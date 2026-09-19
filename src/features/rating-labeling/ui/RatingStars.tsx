@@ -1,5 +1,5 @@
 import { Star } from "lucide-react"
-import type { Rating } from "@entities/image"
+import type { Rating } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
 
 export interface RatingStarsProps {

@@ -1,5 +1,5 @@
 import { Flag as FlagIconSvg, FlagOff } from "lucide-react"
-import type { Flag } from "@entities/image"
+import type { Flag } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
 
 export interface FlagIconProps {

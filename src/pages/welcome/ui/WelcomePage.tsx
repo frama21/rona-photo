@@ -26,7 +26,7 @@ import { SettingsDialog } from "@pages/settings"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
 import { scanDirectory, supportsFileSystemAccess } from "@shared/api/filesystem-api"
 import { APP_VERSION } from "@shared/config/constants"
-import type { RecentProject } from "@entities/project"
+import type { RecentProject } from "@engine/domain/project-db"
 import {
   ApertureMark,
   Button,

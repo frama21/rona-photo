@@ -49,11 +49,7 @@ export const CASES: GoldenCase[] = [
   {
     id: "lut-17-unaligned",
     lut: 17,
-    settings: { lut: { enabled: true, fileName: "golden17.cube", intensity: 80 } },
-    knownDefect: {
-      webgl2:
-        "F-7: texImage3D of RGB8 rows (17*3=51 B) without UNPACK_ALIGNMENT=1 -> LUT renders near-black on WebGL2"
-    }
+    settings: { lut: { enabled: true, fileName: "golden17.cube", intensity: 80 } }
   },
   { id: "clarity-dehaze", settings: { clarity: 60, dehaze: 40 } },
   { id: "vignette", settings: { vignette: { amount: -50, midpoint: 40, feather: 60, roundness: 0 } } },

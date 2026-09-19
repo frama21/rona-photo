@@ -4,7 +4,7 @@
  * (AISessionManager) plugs in during Phase 3 without changing callers.
  */
 import { clamp, roundTo } from "@shared/lib/math"
-import type { EditSettings } from "@entities/adjustment"
+import type { EditSettings } from "@engine/domain/edit-settings"
 
 interface Stats {
   mean: number

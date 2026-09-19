@@ -7,7 +7,7 @@
  */
 import { Sparkles } from "lucide-react"
 import { useAppStore } from "@app/store"
-import type { ColorLabel, ImageRecord, Rating } from "@entities/image"
+import type { ColorLabel, ImageRecord, Rating } from "@engine/domain/image-record"
 import { confirmDeleteFromDisk } from "@features/catalog"
 import { ColorLabelDot } from "@features/rating-labeling"
 import {

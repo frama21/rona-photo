@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from "react"
 import { storage } from "@shared/api/storage"
-import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@entities/image"
+import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
 import { requestThumbnail, releaseThumbnail } from "@features/image-processing"
 import { useAppStore } from "@app/store"
 

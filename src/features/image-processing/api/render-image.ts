@@ -8,13 +8,13 @@
  * but shares `grainSeedFor`, so the one remaining source of divergence — the
  * grain seed, which differed between Develop and export — is closed too.
  */
-import type { ImageRecord } from "@entities/image"
-import type { EditSettings } from "@entities/adjustment"
-import type { Mask } from "@entities/mask"
-import type { Renderer } from "../lib/engine/renderer"
-import { applyRetouch } from "../lib/engine/retouch"
-import { applyAdjustmentsCPU } from "../lib/engine/cpu-renderer"
-import { croppedDimensions } from "../lib/engine/crop-math"
+import type { ImageRecord } from "@engine/domain/image-record"
+import type { EditSettings } from "@engine/domain/edit-settings"
+import type { Mask } from "@engine/domain/masks"
+import type { Renderer } from "@engine/render/renderer"
+import { applyRetouch } from "@engine/render/retouch"
+import { applyAdjustmentsCPU } from "@engine/render/cpu-renderer"
+import { croppedDimensions } from "@engine/render/crop-math"
 import { getLutForSettings } from "./lut-store"
 
 type AnyCanvas = HTMLCanvasElement | OffscreenCanvas

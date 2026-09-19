@@ -10,21 +10,16 @@
  */
 import { storage } from "@shared/api/storage"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@shared/config/constants"
-import type { ImageRecord } from "@entities/image"
-import { decodeImageFile } from "@helpers/image-decoders/decode-image"
+import type { ImageRecord } from "@engine/domain/image-record"
+import { decodeImageFile } from "@engine/codec/decode/decode-image"
 import { getOriginalBlob } from "@features/catalog/api/project-service"
 import { useAppStore } from "@app/store"
+import { previewAssetName } from "./preview-asset"
+
+export { previewAssetName }
 
 const bitmapCache = new Map<string, ImageBitmap>()
 const MAX_CACHED = 6
-
-/** Marks previews rendered from a RAW demosaic (vs. the embedded JPEG). */
-const DEMOSAIC_PREVIEW_SUFFIX = "-demosaic"
-
-/** The persisted preview asset an image renders from (RAW demosaic vs embedded). */
-export function previewAssetName(image: ImageRecord): string {
-  return image.isRaw ? `${image.id}${DEMOSAIC_PREVIEW_SUFFIX}.jpg` : `${image.id}.jpg`
-}
 
 /** Long edge for generated previews — follows Settings ▸ Preview resolution. */
 function previewMaxDimension(): number {
@@ -85,7 +80,7 @@ export async function loadEditBitmap(image: ImageRecord): Promise<ImageBitmap | 
         if (image.enhanced) {
           // The synthetic .DNG is a TIFF, not a real raw — decode via the TIFF
           // path, never libraw (which would reject it).
-          const { decodeEnhancedDng } = await import("@helpers/image-decoders/decode-image")
+          const { decodeEnhancedDng } = await import("@engine/codec/decode/decode-image")
           decodedBitmap = await decodeEnhancedDng(original)
         } else {
           // 'full' forces the RAW demosaic path — matching the exporter

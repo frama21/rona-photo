@@ -6,8 +6,14 @@ import { useEffect } from "react"
 import { useAppStore } from "@app/store"
 import type { AppStore } from "@app/store"
 import { visibleImages } from "@features/catalog"
-import type { ColorLabel, Flag, Rating } from "@entities/image"
-import { SHORTCUTS, matchShortcut, effectiveShortcut, type ShortcutAction, type ShortcutDef } from "@shared/config/shortcuts"
+import type { ColorLabel, Flag, Rating } from "@engine/domain/image-record"
+import {
+  SHORTCUTS,
+  matchShortcut,
+  effectiveShortcut,
+  type ShortcutAction,
+  type ShortcutDef
+} from "@shared/config/shortcuts"
 import { MAX_ZOOM, MIN_ZOOM } from "@shared/config/constants"
 
 function isEditableTarget(target: EventTarget | null): boolean {

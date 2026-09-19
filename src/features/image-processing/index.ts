@@ -1,11 +1,12 @@
-export { LumenRenderer, type RenderOptions } from "./lib/engine/webgl-renderer"
-export { createRenderer, type Renderer, type ResolvedBackend } from "./lib/engine/renderer"
-export { detectWebGPU, hasWebGPUApi } from "./lib/engine/webgpu-support"
-export { applyAdjustmentsCPU } from "./lib/engine/cpu-renderer"
-export { applyRetouch } from "./lib/engine/retouch"
-export { rasterizeBrushMask } from "./lib/engine/brush-raster"
-export { parseLUT, parseCubeLUT, parse3dlLUT, type ParsedLUT } from "./lib/engine/lut"
-export { computeHistogram, samplePixels, type HistogramData } from "./lib/engine/histogram"
+import "./api/project-switch"
+export { LumenRenderer, type RenderOptions } from "@engine/render/webgl-renderer"
+export { createRenderer, type Renderer, type ResolvedBackend } from "@engine/render/renderer"
+export { detectWebGPU, hasWebGPUApi } from "@engine/render/webgpu-support"
+export { applyAdjustmentsCPU } from "@engine/render/cpu-renderer"
+export { applyRetouch } from "@engine/render/retouch"
+export { rasterizeBrushMask } from "@engine/render/brush-raster"
+export { parseLUT, parseCubeLUT, parse3dlLUT, type ParsedLUT } from "@engine/render/lut"
+export { computeHistogram, samplePixels, type HistogramData } from "@engine/render/histogram"
 export {
   ASPECT_PRESETS,
   CROP_GUIDES,
@@ -16,7 +17,7 @@ export {
   centeredCropRect,
   rotateCropRect90,
   type GuideLine
-} from "./lib/engine/crop-math"
+} from "@engine/render/crop-math"
 export { useRenderPipeline, type PipelineState } from "./lib/use-render-pipeline"
 export { loadEditBitmap, evictEditBitmap, previewAssetName } from "./api/preview-loader"
 export { requestThumbnail, releaseThumbnail, disposeThumbnailRenderer } from "./api/thumbnail-service"

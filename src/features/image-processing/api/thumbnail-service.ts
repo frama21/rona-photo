@@ -12,12 +12,13 @@
  * demosaic preview yet (never opened in Develop) is left on its fast camera-JPEG
  * thumbnail and self-heals the first time it is opened.
  */
-import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@entities/image"
+import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
 import { storage } from "@shared/api/storage"
 import { useAppStore } from "@app/store"
-import { createRenderer, type Renderer } from "../lib/engine/renderer"
-import { previewAssetName } from "./preview-loader"
-import { generateThumbnails } from "@helpers/image-decoders/thumbnail-generator"
+import type { Renderer } from "@engine/render/renderer"
+import { createRendererLease } from "@engine/render/renderer-lease"
+import { previewAssetName } from "./preview-asset"
+import { generateThumbnails } from "@engine/codec/decode/thumbnail-generator"
 import { renderRecordToCanvas } from "./render-image"
 
 /** Display sizes a thumbnail is emitted at — always all three per regen, so a */
@@ -35,39 +36,26 @@ const CAPTURE_MAX = 1280
 
 // -- Singleton offscreen renderer (amortizes the WebGL2 context + 6-program
 //    GLSL compile; one instance respects the live-context cap). ----------------
-let renderer: Renderer | null = null
-let rendererPromise: Promise<Renderer | null> | null = null
-let glCanvas: OffscreenCanvas | null = null
+const lease = createRendererLease({
+  width: CAPTURE_MAX,
+  height: CAPTURE_MAX,
+  preference: () => useAppStore.getState().ui.gpuBackend
+})
 let cpuCanvas: OffscreenCanvas | null = null
 
-function supportsOffscreen(): boolean {
-  return typeof OffscreenCanvas !== "undefined"
-}
-
 /** Lazily creates the shared offscreen renderer (WebGPU/WebGL2 per preference). */
-async function ensureRenderer(): Promise<Renderer | null> {
-  if (!supportsOffscreen()) return null
-  if (renderer) return renderer
-  if (!rendererPromise) {
-    glCanvas = new OffscreenCanvas(CAPTURE_MAX, CAPTURE_MAX)
-    const pref = useAppStore.getState().ui.gpuBackend
-    rendererPromise = createRenderer(glCanvas, pref).then(r => {
-      renderer = r
-      return r
-    })
-  }
-  return rendererPromise
-}
+const ensureRenderer = (): Promise<Renderer | null> => lease.acquire()
 
 function outputCanvas(available: boolean): OffscreenCanvas {
-  if (available) return glCanvas!
-  // The GL context owns glCanvas; the 2D fallback needs its own surface.
+  if (available) return lease.canvas!
+  // The GL context owns the lease canvas; the 2D fallback needs its own surface.
   if (!cpuCanvas) cpuCanvas = new OffscreenCanvas(CAPTURE_MAX, CAPTURE_MAX)
   return cpuCanvas
 }
 
 /** Drops AI-mask textures a job registered, so they never bleed into the next. */
 function clearMaskTextures(image: ImageRecord): void {
+  const renderer = lease.peek()
   if (!renderer) return
   for (const mask of image.masks) {
     if (mask.kind.startsWith("ai-") && renderer.hasMaskBitmap(mask.id)) {
@@ -246,10 +234,7 @@ export function releaseThumbnail(imageId: string): void {
 
 /** Frees the offscreen renderer (call on project close). */
 export function disposeThumbnailRenderer(): void {
-  renderer?.dispose()
-  renderer = null
-  rendererPromise = null
-  glCanvas = null
+  lease.dispose()
   cpuCanvas = null
   jobs.clear()
   stack.length = 0

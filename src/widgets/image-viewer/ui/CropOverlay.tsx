@@ -12,7 +12,7 @@
  */
 import { useEffect, useRef, useState } from "react"
 import { useAppStore } from "@app/store"
-import type { CropAspect, CropGuide } from "@entities/adjustment"
+import type { CropAspect, CropGuide } from "@engine/domain/edit-settings"
 import {
   ASPECT_PRESETS,
   CROP_GUIDES,

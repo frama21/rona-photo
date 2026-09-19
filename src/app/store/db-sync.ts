@@ -4,7 +4,7 @@
  */
 import { storage } from "@shared/api/storage"
 import { AUTOSAVE_DEBOUNCE_MS, DB_VERSION } from "@shared/config/constants"
-import type { ProjectDB } from "@entities/project"
+import type { ProjectDB } from "@engine/domain/project-db"
 import type { AppStore } from "./types"
 
 type StoreApi = {

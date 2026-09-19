@@ -5,8 +5,8 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { createHash } from "node:crypto"
-import { hydrateEditSettings as liveSettings } from "@entities/adjustment"
-import { hydrateMasks as liveMasks } from "@entities/mask"
+import { hydrateEditSettings as liveSettings } from "@engine/domain/edit-settings"
+import { hydrateMasks as liveMasks } from "@engine/domain/masks"
 import { parsePresetFile, serializePresets } from "@features/presets/api/preset-io"
 import { parseXmpString } from "@features/presets/api/xmp"
 import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@shared/api/filesystem-api"

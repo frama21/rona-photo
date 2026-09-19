@@ -1,5 +1,5 @@
 import { useAppStore } from "@app/store"
-import type { ImageRecord } from "@entities/image"
+import type { ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail } from "@features/catalog"
 
 const MAX_W = 216

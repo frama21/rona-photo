@@ -1,6 +1,6 @@
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
 import { useAppStore } from "@app/store"
-import type { CropAspect, ParamMeta } from "@entities/adjustment"
+import type { CropAspect, ParamMeta } from "@engine/domain/edit-settings"
 import { ASPECT_PRESETS, rotateCropRect90 } from "@features/image-processing"
 import { dispatchTransformPulse } from "@widgets/image-viewer/lib/transform-pulse"
 import { applyCropAspect } from "@widgets/image-viewer/ui/CropOverlay"

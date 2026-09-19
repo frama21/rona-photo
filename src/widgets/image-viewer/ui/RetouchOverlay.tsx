@@ -7,7 +7,7 @@
  */
 import { useRef } from "react"
 import { useAppStore } from "@app/store"
-import type { RetouchSpot } from "@entities/adjustment"
+import type { RetouchSpot } from "@engine/domain/edit-settings"
 import { clamp } from "@shared/lib/math"
 import { uuid } from "@shared/lib/uuid"
 

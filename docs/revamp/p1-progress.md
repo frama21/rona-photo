@@ -1,0 +1,73 @@
+# P1 progress log — restructure and performance foundation
+
+Branch `refactor/revamp-p1` (from `refactor/revamp-p0`). One entry per batch; work packages refer to [SDD §17](05-SDD.md). Carry-over items from P0 are in [audit-p0.md §10](audit-p0.md).
+
+## Batch 1.1 — scaffolding and architecture guardrails (WP-1.1)
+
+- `@engine/*` alias in `tsconfig.app.json`, `vite.config.ts`, `vitest.config.ts`; `src/engine/` exists with its first real content: `engine/util/math.ts` (moved from `shared/lib`, `clamp01` added; `shared/lib/math.ts` is a transitional re-export so ~80 importers keep working). The two duplicate `clamp01` copies (`ai-enhance/api/ai-image-ops.ts`, `export/api/color-convert.ts`) now import it — first item of SRS-ARC-008 closed.
+- ESLint: new `engine` boundary element (imports only itself), plus `no-restricted-imports` (React/UI/app layers) and `no-restricted-globals` (`document`, `window`, `localStorage`, …) for `src/engine/**`; every other layer may import `engine`.
+- `features.graph.json` (SDD §3.4) with a `migrated` list. `scripts/feature-rules.mjs` turns it into per-feature ESLint overrides (public API only, allowed edges only); they apply to migrated features only, so today nothing is restricted and each feature opts in as it moves. `pnpm check:features` proves the graph is a DAG and that all edges and migrated names are declared.
+- `scripts/arch-rules.test.mjs`: 6 tests, each rule proven against a deliberate violation with the real `eslint.config.js` (SRS-ARC-003/004). `pnpm check` includes them.
+
+Not done here (later batches): moving features to their v2 folders, `@shared/store`/`@app/persistence` split, path-alias cleanup (`@pages/@widgets/@entities/@helpers`).
+
+## Batch 1.2 — coverage measurement and test-before-move backfill (WP-1.2)
+
+**Coverage is now measured and ratcheted.** `pnpm test:coverage` (Vitest v8, `@vitest/coverage-v8`) writes `coverage/coverage-summary.json`; `pnpm check:coverage` (`scripts/check-coverage.mjs`) aggregates line coverage per SRS area and fails if an area drops below `scripts/coverage-baseline.json` (slack 0.3 pt). `pnpm run ci` runs both. The SRS floors are goals, the baseline is the gate (SRS-NFR-022 "coverage shall not decrease").
+
+| Area                                         | Before (v1.3.0) | After batch | SRS floor |
+| -------------------------------------------- | --------------- | ----------- | --------- |
+| stores (`app/store`)                         | 2.6 %           | **95.3 %**  | 80 %      |
+| engine (renderer lib, helpers, entities)     | 37.5 %          | 41.9 %      | 90 %      |
+| shared-lib (`shared/lib,api,config`)         | 28.6 %          | 33.6 %      | 90 %      |
+| feature logic                                | 27.5 %          | 29.7 %      | —         |
+| hooks                                        | 0 %             | 0 %         | 70 %      |
+| UI (widgets, pages, `shared/ui`, feature UI) | 0 %             | 0 %         | 60 %      |
+
+**New tests (218 → 313, +95 in this batch):** `app/store/__tests__` — catalog slice (selection semantics, organisation, collections, keyword sets, sync/match-exposure, filters, debounced persistence), editor slice (live vs. commit, history incl. cap and redo-branch, snapshots, resets, presets, masks and the 8-mask limit, zoom clamp, Auto-Sync narrowing and crop/retouch exclusion), UI and status slices, and `db-sync` (adaptive 1/2/3 s debounce, save status, directory-mode read-only, no OPFS fallback). Plus `catalog/lib/filtering`, `.3dl`/`parseLUT`, `debounce`/`throttle`, and byte-level container helpers (JPEG density/ICC/EXIF segments, PNG `pHYs`, CRC-32). Helpers: `src/test/factories.ts` (`makeImageRecord`), `store-test-utils.ts`. Mutation checks were run on the store tests (redo-branch, debounce threshold, collection cleanup, Auto-Sync gate) and on filtering/CRC — each mutation failed a test.
+
+**v1.3.0 quirks pinned, not fixed** (candidates for later): `throttle` defers even the first call if it happens within one interval of page load (`last` starts at 0 against `performance.now()`); a `.3dl` LUT with only 3 mesh points is read as data (mesh detection needs > 3 values; real LUTs are 17/33/65); `catalog-slice` imports `@features/catalog/lib/exposure-match` (store → feature dependency that WP-1.4 must invert).
+
+**Still uncovered and blocking the moves (next backfill targets):** the WebGL2/WebGPU renderers (0 % — protected by the golden suite instead), `use-render-pipeline`, `export-render`/`export-service`/`export-worker-client`, `import-images`, `project-service`, `filesystem-api`/`opfs-client`, RAW/image decoders. Hooks and UI have no component-test harness yet (0 %); the floors there are addressed in P2 with the kit migration. `src/app/init.ts` and `main.tsx` are excluded from coverage (v8 remap cannot parse `init.ts`).
+
+## Batch 1.3 — engine extraction, part 1 (WP-1.3)
+
+Every step was verified with typecheck, lint, unit tests, `pnpm build`, and — for anything touching rendering — the **golden suite**: after the whole move it renders **pixel-identically** on both backends (54 passed), and the new `flows` e2e covers the offscreen paths the goldens do not reach.
+
+**Moved into `src/engine/`** (old paths removed; ~80 importers rewritten by codemod, no shims for these):
+
+| From                                                                                                                                 | To                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `entities/adjustment`                                                                                                                | `engine/domain/edit-settings`                                                   |
+| `entities/mask`                                                                                                                      | `engine/domain/masks`                                                           |
+| `features/image-processing/lib/engine/*` (renderers, shaders, retouch, LUT, histogram, crop-math, brush-raster, CPU renderer, tests) | `engine/render/*`                                                               |
+| `shared/lib/color.ts`                                                                                                                | `engine/codec/color/conversions.ts`                                             |
+| `shared/lib/{math,clone}.ts`                                                                                                         | `engine/util/` (transitional re-exports stay in `shared/lib` for ~80 importers) |
+
+The engine is now React-free and worker-safe **by lint**: the new rules immediately caught real leaks (a `@shared` import in `settings-utils`, four hand-copied `document.createElement("canvas")` fallbacks), which fixed themselves as part of the move. `GpuBackend` is now defined by the engine (`GpuPreference`); the store re-exports it.
+
+**Deduplicated (SRS-ARC-008 progress):** `clamp01` (done in 1.1), **`makeCanvas` ×4 + an inline copy in `histogram` → one `engine/util/canvas.ts`** (`ai-mask.ts` keeps its trivial `new OffscreenCanvas` wrapper), **`ensureRenderer` ×3 → `RendererLease`** (`engine/render/renderer-lease.ts`, 5 unit tests; semantics preserved: memoised creation, failed creation cached as `null`, preference read at creation, optional per-call resize for export).
+
+**Import cycles: 2 → 0** (baseline emptied, `INEFFECTIVE_DYNAMIC_IMPORT` build warning gone): `previewAssetName` moved to its own module (`api/preview-asset.ts`), and `catalog/project-service` no longer imports rendering — it exposes `onProjectSwitch(hook)` and `image-processing` registers its renderer disposal (dependency inversion; test in `catalog/api/__tests__/project-switch.test.ts`).
+
+**Bug fixed — WebGL2 LUT (audit F-7):** `gl.pixelStorei(UNPACK_ALIGNMENT, 1)` around the RGB8 3D upload. The `lut-17-unaligned` WebGL2 golden is now blessed and matches WebGPU exactly (mid-grey 136/128/118 on both; before: 26). This is the only deliberate output change of the batch.
+
+**New e2e:** `e2e/flows/edit-export.spec.ts` (`pnpm test:flows`) — UJ-01 on the running app: create project → import → Develop → Exposure → thumbnail regenerates → export downloads a JPEG (~10 s on SwiftShader). Not in `pnpm run ci` (needs a browser); slow CI job later.
+
+**Not done in this batch (1.3b):** `RenderController` extracted from `use-render-pipeline`; codecs (`helpers/image-decoders|image-encoders|exif-parser` → `engine/codec`) and the `u16` ×3 consolidation; platform ports (`shared/api` → `engine/platform`); AI (`ai-enhance`, `masking/api/ai-mask` → `engine/ai`); workers; the `webgl2/`, `webgpu/`, `passes/` folder layout inside `engine/render`; `entities/{image,preset,project}` → `engine/domain`. `engine/render` still contains both backends in flat files.
+
+**Coverage baseline re-based after the move:** the `shared-lib` area fell from 33.6 % to 28.3 % only because well-covered files (`math`, `clone`, `color`) left it for `engine` (43.9 %, up from 41.9 %); no test was lost (319 tests, +6). Baseline: stores 95.6, engine 43.9, shared-lib 28.3, feature-logic 31.1, hooks 0, UI 0.
+
+## Batch 1.3b — engine extraction, part 2 (WP-1.3)
+
+Verified like part 1 (typecheck, lint, 331 unit tests, build, golden 54/54 pixel-identical, `flows` e2e — extended to assert that the **Develop canvas really renders and changes when Exposure moves**).
+
+**Moved into `src/engine/`:** `entities/{image,preset,project}` → `engine/domain/{image-record,preset,project-db}` (the `entities` layer no longer exists; `@entities` alias and lint element removed); `helpers/image-decoders|image-encoders|exif-parser` → `engine/codec/{decode,encode,exif}` (the `helpers` layer and alias are gone too); `shared/lib/debounce` → `engine/util/debounce` (transitional re-export in `shared/lib`). The engine now contains every pure/rendering/codec module the SDD names except platform, AI and workers.
+
+**Deduplicated (SRS-ARC-008 essentially complete for the listed items):** `u16` ×3, the big-endian writers and CRC-32 → `engine/util/bytes.ts`; the fifth inline canvas fallback (`phash`) → `makeCanvas`. RAW extension table and `fileExtension` moved to `engine/codec/decode/formats.ts` (`shared/config/constants` and `filesystem-api` re-export them) so the codecs no longer import `shared`. Remaining duplicates: the colour-label lists in `catalog/api/{seed-demo,import-images}` and `ai-mask`'s trivial `new OffscreenCanvas` wrapper.
+
+**`RenderController` extracted** (`engine/render/render-controller.ts`, 12 unit tests, two mutation checks): renderer lifecycle with stale-renderer discard, rAF coalescing (100 requests → 1 render), retouch bake and LUT upload only when their key changes, AI-mask upload once and only into the current renderer, CPU fallback, 120 ms throttled histogram. It never reads a store: the frame and dependencies (`loadLut`, `loadMaskBitmap`, `invalidate`, callbacks) are injected. `useRenderPipeline` shrank from 245 to ~130 lines and is now a thin binding (React state for the UI + forwarding), created once via a `useState` initialiser.
+
+**Coverage baseline re-based again:** `shared-lib` fell to 24.5 % only because `debounce` (well covered) moved to `engine` (46 %, up from 43.9 %); no test lost (331 tests, +12).
+
+**Still to do in P1 (1.3c and later):** platform ports (`shared/api/{storage,opfs,idb,filesystem}` → `engine/platform` with a `StoragePort`), AI (`ai-enhance`, `masking/api/ai-mask` → `engine/ai`), workers, the `webgl2/`/`webgpu/`/`passes/` layout inside `engine/render`, retiring the transitional `shared/lib/{math,clone,debounce}` re-exports as features migrate. WP-1.4 (store/persistence split) is next in the plan and does not depend on those.

@@ -1,9 +1,16 @@
-import type { CropGuide, EditSettings, PanelKey } from "@entities/adjustment"
+import type { GpuPreference } from "@engine/render/renderer"
+import type { CropGuide, EditSettings, PanelKey } from "@engine/domain/edit-settings"
 import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@shared/config/shortcuts"
-import type { ColorLabel, Flag, ImageRecord, Rating } from "@entities/image"
-import type { Mask } from "@entities/mask"
-import type { ExportPreset, Preset } from "@entities/preset"
-import type { Collection, KeywordSet, ProjectMode, ProjectSettings, SmartCollection } from "@entities/project"
+import type { ColorLabel, Flag, ImageRecord, Rating } from "@engine/domain/image-record"
+import type { Mask } from "@engine/domain/masks"
+import type { ExportPreset, Preset } from "@engine/domain/preset"
+import type {
+  Collection,
+  KeywordSet,
+  ProjectMode,
+  ProjectSettings,
+  SmartCollection
+} from "@engine/domain/project-db"
 
 // ---------------------------------------------------------------------------
 // Catalog slice (TDD §4.2)
@@ -225,7 +232,7 @@ export interface EditorSlice {
 export type AppView = "welcome" | "library" | "develop"
 export type Theme = "light" | "dark"
 /** GPU rendering backend preference (Settings ▸ Performance). */
-export type GpuBackend = "auto" | "webgl2" | "webgpu"
+export type GpuBackend = GpuPreference
 export type MobileSheet = "none" | "tools" | "presets" | "export" | "masks"
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
 export type AccentColor = "blue" | "violet" | "emerald" | "amber" | "rose"

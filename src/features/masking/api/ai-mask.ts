@@ -11,8 +11,8 @@
  */
 import { storage } from "@shared/api/storage"
 import { uuid } from "@shared/lib/uuid"
-import { createDefaultMaskAdjustments } from "@entities/adjustment"
-import type { AIMask } from "@entities/mask"
+import { createDefaultMaskAdjustments } from "@engine/domain/edit-settings"
+import type { AIMask } from "@engine/domain/masks"
 import { aiSessions } from "@features/ai-enhance/api/ai-session"
 import { useAppStore } from "@app/store"
 

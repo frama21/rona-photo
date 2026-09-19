@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react"
 import { ChevronRight, FolderPlus, Images, Layers, Plus, Sparkles, Tag, Trash2, X } from "lucide-react"
 import { useAppStore } from "@app/store"
-import type { ColorLabel, Flag, Rating } from "@entities/image"
-import type { SmartRule, SmartRuleField, SmartRuleOp } from "@entities/project"
+import type { ColorLabel, Flag, Rating } from "@engine/domain/image-record"
+import type { SmartRule, SmartRuleField, SmartRuleOp } from "@engine/domain/project-db"
 import { buildKeywordTree, confirmDeleteFromDisk, rejectedImageIds, type KeywordNode } from "@features/catalog"
 import { ColorLabelDot, RatingStars } from "@features/rating-labeling"
 import {

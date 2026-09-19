@@ -1,5 +1,5 @@
 import { Sparkles } from "lucide-react"
-import type { EnhancementInfo } from "@entities/image"
+import type { EnhancementInfo } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
 
 export interface EnhancedBadgeProps {
@@ -17,11 +17,5 @@ function labelFor(enhanced: EnhancementInfo): string {
 export function EnhancedBadge({ enhanced, className }: EnhancedBadgeProps) {
   if (!enhanced) return null
   const label = labelFor(enhanced)
-  return (
-    <Sparkles
-      role="img"
-      aria-label={label}
-      className={cn("h-3 w-3 shrink-0 text-primary", className)}
-    />
-  )
+  return <Sparkles role="img" aria-label={label} className={cn("h-3 w-3 shrink-0 text-primary", className)} />
 }

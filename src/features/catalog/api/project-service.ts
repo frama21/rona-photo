@@ -15,11 +15,10 @@ import {
 } from "@shared/api/filesystem-api"
 import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@shared/config/constants"
 import { uuid } from "@shared/lib/uuid"
-import { hydrateEditSettings } from "@entities/adjustment"
-import { disposeThumbnailRenderer, disposePreviewRenderer } from "@features/image-processing"
-import type { ImageRecord } from "@entities/image"
-import type { ProjectDB, RecentProject } from "@entities/project"
-import { defaultSmartCollections } from "@entities/project"
+import { hydrateEditSettings } from "@engine/domain/edit-settings"
+import type { ImageRecord } from "@engine/domain/image-record"
+import type { ProjectDB, RecentProject } from "@engine/domain/project-db"
+import { defaultSmartCollections } from "@engine/domain/project-db"
 import { useAppStore, scheduleProjectSave, registerDirHandleResolver } from "@app/store"
 
 const RECENTS_KEY = "recent-projects"
@@ -62,12 +61,20 @@ function emptyDB(id: string, name: string, mode: "directory" | "opfs"): ProjectD
   }
 }
 
+/**
+ * Callbacks run whenever a project is (re)loaded, before its state lands in the store. Rendering registers
+ * its renderer disposal here so the catalog never imports rendering (dependency inversion, ADR-0001).
+ */
+const projectSwitchHooks: Array<() => void> = []
+export function onProjectSwitch(hook: () => void): void {
+  projectSwitchHooks.push(hook)
+}
+
 function loadIntoStore(db: ProjectDB): void {
   // Opening a project (possibly switching from another) must not leak the
   // previous one's object URLs or reuse its offscreen thumbnail renderer.
   storage.releaseUrls()
-  disposeThumbnailRenderer()
-  disposePreviewRenderer()
+  for (const hook of projectSwitchHooks) hook()
   useAppStore.getState().catalog.setProject({
     id: db.id,
     name: db.name,

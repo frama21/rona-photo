@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Droplets, Loader2 } from "lucide-react"
 import { useAppStore } from "@app/store"
-import { COLOR_PARAMS } from "@entities/adjustment"
+import { COLOR_PARAMS } from "@engine/domain/edit-settings"
 import { estimateAutoWB } from "@features/ai-enhance"
 import { Button, Label, Switch, toast } from "@shared/ui"
 import { sampleActiveImageData } from "../../lib/sample-image-data"

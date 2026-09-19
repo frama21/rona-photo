@@ -52,23 +52,9 @@ export const EDITABLE_EXTENSIONS = new Set([
   "heif"
 ])
 
-/** RAW formats — detected & cataloged; decoding requires the WASM decoder (Phase 3). */
-export const RAW_EXTENSIONS = new Set([
-  "cr2",
-  "cr3",
-  "nef",
-  "nrw",
-  "arw",
-  "raf",
-  "orf",
-  "rw2",
-  "dng",
-  "pef",
-  "rwl",
-  "3fr",
-  "fff",
-  "iiq"
-])
+// ponytail: single definition lives in the engine (decoders need it); re-exported so shared/import code keeps its import.
+import { RAW_EXTENSIONS } from "@engine/codec/decode/formats"
+export { RAW_EXTENSIONS }
 
 export const IMPORTABLE_EXTENSIONS = new Set([...EDITABLE_EXTENSIONS, ...RAW_EXTENSIONS])
 

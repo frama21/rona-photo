@@ -18,8 +18,8 @@
  * heuristic-only result silently stands, exactly like the existing 🟡/🧩 status.
  */
 import { useAppStore } from "@app/store"
-import { COLOR_PARAMS, LIGHT_PARAMS } from "@entities/adjustment"
-import type { EditSettings, ParamMeta } from "@entities/adjustment"
+import { COLOR_PARAMS, LIGHT_PARAMS } from "@engine/domain/edit-settings"
+import type { EditSettings, ParamMeta } from "@engine/domain/edit-settings"
 import { clamp } from "@shared/lib/math"
 import { aiSessions } from "../api/ai-session"
 

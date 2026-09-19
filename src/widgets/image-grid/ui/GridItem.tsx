@@ -1,7 +1,7 @@
 import { memo, useState } from "react"
 import { Check, ImageOff } from "lucide-react"
 import { useAppStore, type ThumbSizeSetting } from "@app/store"
-import type { ImageRecord } from "@entities/image"
+import type { ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail } from "@features/catalog"
 import { ColorLabelDot, EnhancedBadge, FlagIcon, RatingStars } from "@features/rating-labeling"
 import { PhotoMenuItems } from "@features/photo-actions"

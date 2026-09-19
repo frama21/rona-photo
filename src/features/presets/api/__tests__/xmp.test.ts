@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { createDefaultEditSettings } from "@entities/adjustment"
-import type { ImageRecord } from "@entities/image"
+import { createDefaultEditSettings } from "@engine/domain/edit-settings"
+import type { ImageRecord } from "@engine/domain/image-record"
 import { editSettingsToXmpString, parseXmpString, parseLrtemplate } from "../xmp"
 
 function makeImage(overrides: Partial<ImageRecord> = {}): ImageRecord {

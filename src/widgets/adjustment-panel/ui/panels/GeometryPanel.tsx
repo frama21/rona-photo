@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
 import { useAppStore } from "@app/store"
-import type { ParamMeta } from "@entities/adjustment"
+import type { ParamMeta } from "@engine/domain/edit-settings"
 import { detectHorizonAngle } from "@features/crop-transform"
 import { loadEditBitmap, samplePixels } from "@features/image-processing"
 import { Button, ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger, toast } from "@shared/ui"

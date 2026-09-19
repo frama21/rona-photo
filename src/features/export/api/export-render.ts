@@ -11,17 +11,18 @@
  */
 import { clamp } from "@shared/lib/math"
 import { deepClone } from "@shared/lib/clone"
-import type { EditSettings } from "@entities/adjustment"
-import type { Mask } from "@entities/mask"
-import type { ExportSettings, WatermarkSettings } from "@entities/preset"
-import { applyOutputResolution } from "@helpers/image-encoders/resolution"
-import type { ExifWriteSource } from "@helpers/exif-parser/exif-writer"
+import type { EditSettings } from "@engine/domain/edit-settings"
+import type { Mask } from "@engine/domain/masks"
+import type { ExportSettings, WatermarkSettings } from "@engine/domain/preset"
+import { applyOutputResolution } from "@engine/codec/encode/resolution"
+import type { ExifWriteSource } from "@engine/codec/exif/exif-writer"
 import { convertFloatRGBAInPlace, convert8BitRGBAInPlace } from "./color-convert"
-import { createRenderer, type Renderer } from "@features/image-processing/lib/engine/renderer"
+import type { Renderer } from "@engine/render/renderer"
+import { createRendererLease } from "@engine/render/renderer-lease"
 import type { GpuBackend } from "@app/store"
-import { applyRetouch } from "@features/image-processing/lib/engine/retouch"
-import { applyAdjustmentsCPU } from "@features/image-processing/lib/engine/cpu-renderer"
-import { croppedDimensions } from "@features/image-processing/lib/engine/crop-math"
+import { applyRetouch } from "@engine/render/retouch"
+import { applyAdjustmentsCPU } from "@engine/render/cpu-renderer"
+import { croppedDimensions } from "@engine/render/crop-math"
 import type { ParsedLUT } from "@features/image-processing"
 
 /**
@@ -63,28 +64,23 @@ const OUTPUT_SHARPEN: Record<ExportSettings["sharpenFor"], number> = {
 type AnyCanvas = OffscreenCanvas
 
 // -- Batch-amortized renderer -------------------------------------------------
-let renderer: Renderer | null = null
-let rendererPromise: Promise<Renderer | null> | null = null
-let renderCanvas: OffscreenCanvas | null = null
+// The preference is read when the renderer is first created, so keep the latest one the caller passed.
+let currentPreference: GpuBackend = "auto"
+const lease = createRendererLease({
+  width: 1,
+  height: 1,
+  preference: () => currentPreference,
+  resizeOnAcquire: true
+})
 
-async function ensureRenderer(width: number, height: number, pref: GpuBackend): Promise<Renderer | null> {
-  if (typeof OffscreenCanvas === "undefined") return null
-  if (!renderCanvas) renderCanvas = new OffscreenCanvas(width, height)
-  else {
-    renderCanvas.width = width
-    renderCanvas.height = height
-  }
-  if (renderer) return renderer
-  if (!rendererPromise) rendererPromise = createRenderer(renderCanvas, pref).then(r => (renderer = r))
-  return rendererPromise
+function ensureRenderer(width: number, height: number, pref: GpuBackend): Promise<Renderer | null> {
+  currentPreference = pref
+  return lease.acquire(width, height)
 }
 
 /** Frees the batch renderer (call after a batch, or on worker teardown). */
 export function disposeComposeRenderer(): void {
-  renderer?.dispose()
-  renderer = null
-  rendererPromise = null
-  renderCanvas = null
+  lease.dispose()
 }
 
 export function targetDimensions(
@@ -282,10 +278,10 @@ async function encodeHighBitDepth(
   const ppi = clamp(Math.round(settings.ppi), 72, 600)
   const { data, width, height } = float
   if (settings.format === "tiff") {
-    const { encodeTiff16 } = await import("@helpers/image-encoders/tiff16")
+    const { encodeTiff16 } = await import("@engine/codec/encode/tiff16")
     return encodeTiff16(data, width, height, ppi, tiffTags)
   }
-  const { encodePng16 } = await import("@helpers/image-encoders/png16")
+  const { encodePng16 } = await import("@engine/codec/encode/png16")
   return encodePng16(data, width, height, ppi)
 }
 
@@ -308,21 +304,21 @@ async function embedMetadata(
   // 1) EXIF
   if (settings.format === "jpeg") {
     if (input.originalForExif) {
-      const { copyExifIntoJpeg } = await import("@helpers/exif-parser/jpeg-exif")
+      const { copyExifIntoJpeg } = await import("@engine/codec/exif/jpeg-exif")
       out = await copyExifIntoJpeg(input.originalForExif, out)
     } else if (input.exifSource) {
-      const { buildExifBlock, exifApp1Segment } = await import("@helpers/exif-parser/exif-writer")
+      const { buildExifBlock, exifApp1Segment } = await import("@engine/codec/exif/exif-writer")
       const tiff = buildExifBlock({ ...input.exifSource, width: target.width, height: target.height })
       const app1 = tiff && exifApp1Segment(tiff)
       if (app1) {
-        const { injectJpegExifSegment } = await import("@helpers/exif-parser/jpeg-exif")
+        const { injectJpegExifSegment } = await import("@engine/codec/exif/jpeg-exif")
         out = new Blob([injectJpegExifSegment(new Uint8Array(await out.arrayBuffer()), app1) as BufferSource], {
           type: "image/jpeg"
         })
       }
     }
   } else if (settings.format === "png" && input.exifSource) {
-    const { buildExifBlock, injectPngExif } = await import("@helpers/exif-parser/exif-writer")
+    const { buildExifBlock, injectPngExif } = await import("@engine/codec/exif/exif-writer")
     const tiff = buildExifBlock({ ...input.exifSource, width: target.width, height: target.height })
     if (tiff) {
       out = new Blob([injectPngExif(new Uint8Array(await out.arrayBuffer()), tiff) as BufferSource], {
@@ -333,15 +329,15 @@ async function embedMetadata(
 
   // 2) ICC profile (wide-gamut JPEG/PNG only; the pixels were already converted)
   if (settings.colorSpace !== "srgb" && (settings.format === "jpeg" || settings.format === "png")) {
-    const { iccProfileFor } = await import("@helpers/image-encoders/icc-profiles")
+    const { iccProfileFor } = await import("@engine/codec/encode/icc-profiles")
     const profile = iccProfileFor(settings.colorSpace)
     if (profile) {
       const bytes = new Uint8Array(await out.arrayBuffer())
       if (settings.format === "jpeg") {
-        const { injectJpegIcc } = await import("@helpers/image-encoders/icc-embed")
+        const { injectJpegIcc } = await import("@engine/codec/encode/icc-embed")
         out = new Blob([injectJpegIcc(bytes, profile) as BufferSource], { type: "image/jpeg" })
       } else {
-        const { injectPngIcc } = await import("@helpers/image-encoders/icc-embed")
+        const { injectPngIcc } = await import("@engine/codec/encode/icc-embed")
         out = new Blob([(await injectPngIcc(bytes, profile)) as BufferSource], { type: "image/png" })
       }
     }
@@ -352,6 +348,7 @@ async function embedMetadata(
 
 /** Drops any AI-mask textures a compose registered, so they never bleed. */
 function clearMaskTextures(masks: Mask[]): void {
+  const renderer = lease.peek()
   if (!renderer) return
   for (const mask of masks) {
     if (mask.kind.startsWith("ai-") && renderer.hasMaskBitmap(mask.id)) {
@@ -418,7 +415,7 @@ export async function composeExport(input: ComposeExportInput): Promise<Blob> {
   // PNG get an Exif block spliced in afterwards (embedMetadata).
   let tiffTags: Record<string, Array<string | number>> = {}
   if (settings.format === "tiff" && input.exifSource) {
-    const { baselineTiffTags } = await import("@helpers/exif-parser/exif-writer")
+    const { baselineTiffTags } = await import("@engine/codec/exif/exif-writer")
     tiffTags = baselineTiffTags({ ...input.exifSource, width: target.width, height: target.height })
   }
 

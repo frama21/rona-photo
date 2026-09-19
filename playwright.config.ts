@@ -10,7 +10,24 @@ export default defineConfig({
     trace: "on-first-retry"
   },
   projects: [
-    { name: "chromium", testIgnore: ["golden/**", "perf/**"], use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium", testIgnore: ["golden/**", "perf/**", "flows/**"], use: { ...devices["Desktop Chrome"] } },
+    // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
+    {
+      name: "flows",
+      testMatch: "flows/**/*.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: [
+            "--use-angle=swiftshader",
+            "--enable-unsafe-swiftshader",
+            "--ignore-gpu-blocklist",
+            "--enable-unsafe-webgpu",
+            "--enable-features=Vulkan"
+          ]
+        }
+      }
+    },
     // Production-build performance baseline (needs `pnpm build`; serves it on :4173).
     { name: "perf", testMatch: "perf/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     {

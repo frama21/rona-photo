@@ -14,9 +14,9 @@ import {
 import { uuid } from "@shared/lib/uuid"
 import { notifyIfHidden } from "@shared/lib/notify"
 import { registerOperationCancel, unregisterOperationCancel } from "@shared/lib/operation-cancel"
-import type { ImageRecord } from "@entities/image"
-import type { ExportSettings } from "@entities/preset"
-import type { ExifWriteSource } from "@helpers/exif-parser/exif-writer"
+import type { ImageRecord } from "@engine/domain/image-record"
+import type { ExportSettings } from "@engine/domain/preset"
+import type { ExifWriteSource } from "@engine/codec/exif/exif-writer"
 import { getLutForSettings } from "@features/image-processing/api/lut-store"
 import { grainSeedFor } from "@features/image-processing/api/render-image"
 import { getOriginalBlob, getProjectDirHandle } from "@features/catalog/api/project-service"
@@ -178,11 +178,11 @@ async function resolveExportInputs(
       // A best-effort enhanced .DNG is a plain 16-bit RGB TIFF — decode it via
       // the TIFF path (never libraw, which rejects it), preferring the DNG's own
       // resolution and falling back to the baked demosaic preview.
-      const { decodeEnhancedDng } = await import("@helpers/image-decoders/decode-image")
+      const { decodeEnhancedDng } = await import("@engine/codec/decode/decode-image")
       source = original ? await decodeEnhancedDng(original) : await createImageBitmap(sourceBlob)
     } else if (image.isRaw && original) {
       // Full-resolution demosaic through libraw-wasm's own worker (Phase 3).
-      const { decodeImageFile } = await import("@helpers/image-decoders/decode-image")
+      const { decodeImageFile } = await import("@engine/codec/decode/decode-image")
       const decoded = await decodeImageFile(new File([original], image.fileName, { type: image.mimeType }), "full")
       source = decoded.bitmap
     } else {

@@ -6,33 +6,27 @@
  * (the renderer + its canvas are shared across calls). Returns a JPEG data URL
  * for easy <img src=> use + string caching by the caller.
  */
-import { createRenderer, type Renderer } from "../lib/engine/renderer"
+import type { Renderer } from "@engine/render/renderer"
+import { createRendererLease } from "@engine/render/renderer-lease"
 import { renderRecordToCanvas } from "./render-image"
-import { previewAssetName } from "./preview-loader"
+import { previewAssetName } from "./preview-asset"
 import { storage } from "@shared/api/storage"
 import { useAppStore } from "@app/store"
-import type { ImageRecord } from "@entities/image"
-import type { EditSettings } from "@entities/adjustment"
-import type { Mask } from "@entities/mask"
+import type { ImageRecord } from "@engine/domain/image-record"
+import type { EditSettings } from "@engine/domain/edit-settings"
+import type { Mask } from "@engine/domain/masks"
 
 const CAPTURE = 256
-let renderer: Renderer | null = null
-let rendererPromise: Promise<Renderer | null> | null = null
-let canvas: OffscreenCanvas | null = null
+const lease = createRendererLease({
+  width: CAPTURE,
+  height: CAPTURE,
+  preference: () => useAppStore.getState().ui.gpuBackend
+})
 /** Small LRU of decoded preview bitmaps keyed by image id. */
 const sourceCache = new Map<string, ImageBitmap>()
 let queue: Promise<unknown> = Promise.resolve()
 
-async function ensureRenderer(): Promise<Renderer | null> {
-  if (typeof OffscreenCanvas === "undefined") return null
-  if (renderer) return renderer
-  if (!rendererPromise) {
-    canvas = new OffscreenCanvas(CAPTURE, CAPTURE)
-    const pref = useAppStore.getState().ui.gpuBackend
-    rendererPromise = createRenderer(canvas, pref).then(r => (renderer = r))
-  }
-  return rendererPromise
-}
+const ensureRenderer = (): Promise<Renderer | null> => lease.acquire()
 
 async function sourceFor(image: ImageRecord): Promise<ImageBitmap | null> {
   const cached = sourceCache.get(image.id)
@@ -78,6 +72,7 @@ export async function renderSettingsPreview(
     const source = await sourceFor(image)
     if (!source) return null
     const r = await ensureRenderer()
+    const canvas = lease.canvas
     if (!r || !r.isAvailable || !canvas) return null
     const synthetic: ImageRecord = { ...image, editSettings: settings, masks }
     await renderRecordToCanvas(r, canvas, source, synthetic, { applyCrop: true, maxDim })
@@ -94,10 +89,7 @@ export async function renderSettingsPreview(
 
 /** Frees the preview renderer + cached bitmaps (call on project close). */
 export function disposePreviewRenderer(): void {
-  renderer?.dispose()
-  renderer = null
-  rendererPromise = null
-  canvas = null
+  lease.dispose()
   for (const b of sourceCache.values()) b.close()
   sourceCache.clear()
 }

@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react"
 import { useAppStore } from "@app/store"
 import type { ToolType } from "@app/store"
-import type { RetouchSpot } from "@entities/adjustment"
+import type { RetouchSpot } from "@engine/domain/edit-settings"
 import { Badge, Button, Slider, ToggleGroup, ToggleGroupItem } from "@shared/ui"
 import { PanelActions, PanelCaption } from "./PanelChrome"
 

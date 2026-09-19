@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { FileWarning, Flag as FlagPickIcon, FlagOff, Loader2, X } from "lucide-react"
 import { useAppStore, selectIsMaskingPanelOpen } from "@app/store"
 import type { ToolType } from "@app/store"
-import type { ColorLabel, ImageRecord } from "@entities/image"
+import type { ColorLabel, ImageRecord } from "@engine/domain/image-record"
 import { visibleImages } from "@features/catalog"
 import type { PipelineState } from "@features/image-processing"
 import { LABEL_DOT_CLASSES, RatingStars } from "@features/rating-labeling"

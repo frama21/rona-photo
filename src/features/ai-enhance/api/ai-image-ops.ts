@@ -6,6 +6,7 @@
  * a missing model surfaces as ModelMissingError before any work starts.
  */
 import { aiSessions } from "./ai-session"
+import { clamp01 } from "@engine/util"
 
 const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
 
@@ -95,10 +96,6 @@ function axisWeight(i: number, len: number, overlap: number): number {
   const fromStart = i < overlap ? seamWeight(i, overlap) : 1
   const fromEnd = len - 1 - i < overlap ? seamWeight(len - 1 - i, overlap) : 1
   return Math.min(fromStart, fromEnd)
-}
-
-function clamp01(v: number): number {
-  return v < 0 ? 0 : v > 1 ? 1 : v
 }
 
 function get2d(canvas: OffscreenCanvas, willReadFrequently = false): OffscreenCanvasRenderingContext2D {

@@ -1,6 +1,6 @@
 import type { StateCreator } from "zustand"
-import { extractPanels, applyPartialSettings, PANEL_FIELDS } from "@entities/adjustment"
-import type { PanelKey } from "@entities/adjustment"
+import { extractPanels, applyPartialSettings, PANEL_FIELDS } from "@engine/domain/edit-settings"
+import type { PanelKey } from "@engine/domain/edit-settings"
 import { uuid } from "@shared/lib/uuid"
 import { deepClone } from "@shared/lib/clone"
 import { matchedExposure } from "@features/catalog/lib/exposure-match"

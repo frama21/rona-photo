@@ -3,9 +3,9 @@
  * Maps EditSettings to/from Adobe Camera Raw (crs:) keys so LUMEN edits can
  * round-trip with Lightroom via .xmp sidecars and .lrtemplate presets.
  */
-import type { EditSettings } from "@entities/adjustment"
-import { COLOR_RANGES, createDefaultEditSettings } from "@entities/adjustment"
-import type { ImageRecord } from "@entities/image"
+import type { EditSettings } from "@engine/domain/edit-settings"
+import { COLOR_RANGES, createDefaultEditSettings } from "@engine/domain/edit-settings"
+import type { ImageRecord } from "@engine/domain/image-record"
 
 const CRS_NS = "http://ns.adobe.com/camera-raw-settings/1.0/"
 const XMP_NS = "http://ns.adobe.com/xap/1.0/"

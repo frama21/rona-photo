@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { COLOR_PARAMS, LIGHT_PARAMS } from "@entities/adjustment"
-import type { ParamMeta } from "@entities/adjustment"
+import { COLOR_PARAMS, LIGHT_PARAMS } from "@engine/domain/edit-settings"
+import type { ParamMeta } from "@engine/domain/edit-settings"
 import { aiSessions } from "../../api/ai-session"
 import { computeAutoEnhanceCNN, decodeAutoEnhanceCNNOutput } from "../auto-enhance-cnn"
 

@@ -1,7 +1,7 @@
 /** Pure filter/sort pipeline for grid & filmstrip (PRD FR-CAT-004, FR-META). */
-import type { ImageRecord } from "@entities/image"
-import { evaluateSmartCollection } from "@entities/project"
-import type { Collection, SmartCollection } from "@entities/project"
+import type { ImageRecord } from "@engine/domain/image-record"
+import { evaluateSmartCollection } from "@engine/domain/project-db"
+import type { Collection, SmartCollection } from "@engine/domain/project-db"
 import type { FilterState, SortState } from "@app/store"
 
 export function filterImages(
@@ -96,9 +96,7 @@ export function visibleImages(
     if (collection) {
       const pos = new Map(collection.imageIds.map((id, i) => [id, i]))
       const dir = sort.direction === "asc" ? 1 : -1
-      return [...filtered].sort(
-        (a, b) => ((pos.get(a.id) ?? Infinity) - (pos.get(b.id) ?? Infinity)) * dir
-      )
+      return [...filtered].sort((a, b) => ((pos.get(a.id) ?? Infinity) - (pos.get(b.id) ?? Infinity)) * dir)
     }
   }
   return sortImages(filtered, sort)

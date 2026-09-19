@@ -10,7 +10,7 @@
 import { storage } from "@shared/api/storage"
 import { deleteFileInDirectory } from "@shared/api/filesystem-api"
 import { SIDECAR_EXTENSION } from "@shared/config/constants"
-import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@entities/image"
+import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
 import { useAppStore } from "@app/store"
 import { getProjectDirHandle } from "./project-service"
 

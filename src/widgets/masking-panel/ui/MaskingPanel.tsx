@@ -13,8 +13,8 @@ import {
   Trash2
 } from "lucide-react"
 import { useAppStore } from "@app/store"
-import type { MaskAdjustments } from "@entities/adjustment"
-import type { CombineMode, Mask } from "@entities/mask"
+import type { MaskAdjustments } from "@engine/domain/edit-settings"
+import type { CombineMode, Mask } from "@engine/domain/masks"
 import { MAX_MASKS_PER_IMAGE } from "@shared/config/constants"
 import { formatSigned } from "@shared/lib/format"
 import {

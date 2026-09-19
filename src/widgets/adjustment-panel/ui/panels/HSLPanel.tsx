@@ -1,4 +1,4 @@
-import { COLOR_RANGES, type ColorRange, type ParamMeta } from "@entities/adjustment"
+import { COLOR_RANGES, type ColorRange, type ParamMeta } from "@engine/domain/edit-settings"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ResetPanelButton } from "./PanelChrome"

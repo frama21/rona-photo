@@ -3,7 +3,7 @@
  * Library, minus "Edit in Develop", plus "Enhancement"). The Enhancement dialog
  * itself is store-driven and mounted once per page.
  */
-import type { ImageRecord } from "@entities/image"
+import type { ImageRecord } from "@engine/domain/image-record"
 import { useAppStore } from "@app/store"
 import { ContextMenu, ContextMenuTrigger } from "@shared/ui"
 import { PhotoMenuItems } from "./PhotoMenuItems"

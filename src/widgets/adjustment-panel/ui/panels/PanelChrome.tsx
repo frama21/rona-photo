@@ -1,6 +1,6 @@
 import { RotateCcw } from "lucide-react"
 import { useAppStore } from "@app/store"
-import { PANEL_LABELS, type PanelKey } from "@entities/adjustment"
+import { PANEL_LABELS, type PanelKey } from "@engine/domain/edit-settings"
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 
 /** Right-aligned action row shown at the top of each panel's content. */

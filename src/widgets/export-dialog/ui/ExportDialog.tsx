@@ -14,8 +14,8 @@ import type {
   SharpenTarget,
   WatermarkKind,
   WatermarkSettings
-} from "@entities/preset"
-import type { ImageRecord } from "@entities/image"
+} from "@engine/domain/preset"
+import type { ImageRecord } from "@engine/domain/image-record"
 import {
   buildFileName,
   canPickExportFolder,
