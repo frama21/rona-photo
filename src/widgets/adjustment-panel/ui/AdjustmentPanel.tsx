@@ -4,7 +4,7 @@ import { useAppStore } from "@shared/store"
 import type { HistogramData } from "@features/image-processing"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, toast } from "@shared/ui"
 import { HistogramWidget } from "@widgets/histogram"
-import { commitCrop } from "@widgets/image-viewer/ui/CropOverlay"
+import { commitCrop } from "@widgets/image-viewer"
 import { MobileToolPanel } from "./MobileToolPanel"
 import { PANEL_SECTIONS } from "./panel-registry"
 

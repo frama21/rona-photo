@@ -1,0 +1,88 @@
+/**
+ * Develop viewer interactions (UID §7.2): zoom, keyboard tools, before/after, crop toolbar, mask gizmo, retouch.
+ * The safety net for splitting the ImageViewer hotspot (WP-1.6): every behaviour below must survive the refactor.
+ */
+import { test, expect, type Page } from "@playwright/test"
+
+async function openDevelop(page: Page) {
+  await page.goto("/")
+  await page.getByRole("button", { name: /new project/i }).click()
+  await page.getByRole("textbox").first().fill("viewer")
+  await page.getByRole("button", { name: "Create" }).click()
+  await page.waitForSelector('input[type="file"]', { state: "attached" })
+  await page.evaluate(async () => {
+    const c = new OffscreenCanvas(1200, 800)
+    const ctx = c.getContext("2d")!
+    const g = ctx.createLinearGradient(0, 0, 1200, 800)
+    g.addColorStop(0, "#284")
+    g.addColorStop(1, "#c93")
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 1200, 800)
+    const blob = await c.convertToBlob({ type: "image/jpeg", quality: 0.9 })
+    const dt = new DataTransfer()
+    dt.items.add(new File([blob], "viewer.jpg", { type: "image/jpeg" }))
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    input.files = dt.files
+    input.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+  await page
+    .getByRole("button", { name: /^Import( \d+)?/ })
+    .last()
+    .click()
+  const photo = page.getByRole("option").first()
+  await photo.waitFor({ timeout: 60_000 })
+  await photo.dblclick()
+  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+}
+
+const viewer = (page: Page) => page.getByRole("application", { name: "Image viewer" })
+const canvas = (page: Page) => viewer(page).locator("canvas").first()
+
+test("zoom, fit, before/after, tools and gizmos in the Develop viewer", async ({ page }) => {
+  test.setTimeout(120_000)
+  await openDevelop(page)
+  await expect
+    .poll(async () => (await canvas(page).boundingBox())?.width ?? 0, { timeout: 30_000 })
+    .toBeGreaterThan(50)
+
+  // Zoom buttons and the readout
+  await page.getByRole("button", { name: "Fit to screen" }).click()
+  await page.waitForTimeout(300)
+  const fitWidth = (await canvas(page).boundingBox())!.width
+  await page.getByRole("button", { name: "Zoom to 100%" }).click()
+  await expect.poll(async () => (await canvas(page).boundingBox())!.width).not.toBeCloseTo(fitWidth, -1)
+  await page.getByRole("button", { name: "Fit to screen" }).click()
+  await expect.poll(async () => (await canvas(page).boundingBox())!.width).toBeCloseTo(fitWidth, -1)
+
+  // ctrl+wheel zooms around the cursor
+  const box = (await viewer(page).boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.keyboard.down("Control")
+  await page.mouse.wheel(0, -300)
+  await page.keyboard.up("Control")
+  await expect.poll(async () => (await canvas(page).boundingBox())!.width).toBeGreaterThan(fitWidth + 5)
+  await page.getByRole("button", { name: "Fit to screen" }).click()
+
+  // Before / After badge
+  await page.getByRole("button", { name: "Before / After" }).click()
+  await expect(viewer(page).getByText("BEFORE")).toBeVisible()
+  await page.getByRole("button", { name: "Before / After" }).click()
+  await expect(viewer(page).getByText("BEFORE")).toBeHidden()
+
+  // Crop tool: toolbar appears, Escape leaves it
+  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeVisible()
+  await viewer(page).getByRole("button", { name: "Done" }).click()
+  await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeHidden()
+  await expect(viewer(page)).toHaveClass(/cursor-grab/)
+
+  // Quick rating menu is touch-only: it must not open on a mouse long-press
+  await page.mouse.move(box.x + 100, box.y + 100)
+  await page.mouse.down()
+  await page.waitForTimeout(700)
+  await page.mouse.up()
+  await expect(page.getByRole("group", { name: "Quick rating" })).toBeHidden()
+
+  // Canvas still renders (non-trivial screenshot)
+  expect((await canvas(page).screenshot()).length).toBeGreaterThan(2000)
+})

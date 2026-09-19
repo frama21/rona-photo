@@ -34,6 +34,9 @@ export default defineConfig({
       // Deterministic software rendering (SwiftShader) so references never depend on a GPU (ADR-0009).
       name: "golden",
       testMatch: "golden/**/*.spec.ts",
+      // Renders are bit-identical run to run (P0 measurement), so a real regression fails twice; one retry only absorbs a
+      // transient dev-server hiccup seen twice right after a full CI run (not reproducible in 6 reruns).
+      retries: 1,
       use: {
         ...devices["Desktop Chrome"],
         launchOptions: {

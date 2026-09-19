@@ -26,7 +26,7 @@
     "check:trace": "node docs/revamp/scripts/check-trace.mjs",
     "check:size": "node scripts/check-size.mjs",
     "test:guards": "node --test scripts/guards.test.mjs scripts/arch-rules.test.mjs",
-    "check": "pnpm check:deps && pnpm check:cycles && pnpm check:features && pnpm check:trace && pnpm test:guards",
+    "check": "pnpm check:deps && pnpm check:cycles && pnpm check:features && pnpm check:files && pnpm check:trace && pnpm test:guards",
     "test:golden": "playwright test --project=golden --reporter=list",
     "test:golden:measure": "GOLDEN_MEASURE=1 playwright test --project=golden golden/measure.spec.ts --reporter=list",
     "test:perf": "playwright test --project=perf --reporter=list",
@@ -35,7 +35,8 @@
     "test:coverage": "vitest run --coverage",
     "check:coverage": "node scripts/check-coverage.mjs",
     "test:flows": "playwright test --project=flows --reporter=list",
-    "check:dist": "node scripts/check-dist.mjs"
+    "check:dist": "node scripts/check-dist.mjs",
+    "check:files": "node scripts/check-file-size.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

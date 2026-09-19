@@ -101,7 +101,7 @@ async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: 
   }
   if (sidecar.xmp) {
     try {
-      const { parseXmpString } = await import("@features/presets/api/xmp")
+      const { parseXmpString } = await import("@engine/domain/xmp")
       const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
       record.editSettings = hydrateEditSettings(settings)
       if (rating !== undefined) record.rating = clampRating(rating)

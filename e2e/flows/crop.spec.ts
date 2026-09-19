@@ -1,0 +1,89 @@
+/**
+ * Crop tool (PRD L3.7): handle drags, aspect presets, straighten, keyboard commit/revert.
+ * Safety net for splitting CropOverlay (WP-1.6c). Output shape is observed through the canvas box after Done.
+ */
+import { test, expect, type Page } from "@playwright/test"
+import { createProjectWithPhoto } from "./helpers"
+
+const viewer = (page: Page) => page.getByRole("application", { name: "Image viewer" })
+const canvas = (page: Page) => viewer(page).locator("canvas").first()
+const aspect = async (page: Page) => {
+  const b = (await canvas(page).boundingBox())!
+  return b.width / b.height
+}
+
+async function openCrop(page: Page) {
+  await createProjectWithPhoto(page, "crop")
+  await page.getByRole("option").first().dblclick()
+  await viewer(page).waitFor({ timeout: 60_000 })
+  await expect
+    .poll(async () => (await canvas(page).boundingBox())?.width ?? 0, { timeout: 30_000 })
+    .toBeGreaterThan(50)
+  await page.getByRole("button", { name: "Fit to screen" }).click()
+  await page.waitForTimeout(300)
+}
+
+test("dragging a handle crops, Done applies it, Escape reverts", async ({ page }) => {
+  test.setTimeout(120_000)
+  await openCrop(page)
+  const original = await aspect(page)
+  const box = (await canvas(page).boundingBox())!
+
+  // Free-aspect crop: pull the south-east corner in more horizontally than vertically
+  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeVisible()
+  // The default aspect is locked to the original; "Free" lets the two axes move independently
+  await viewer(page).getByRole("combobox", { name: "Crop aspect ratio" }).click()
+  await page.getByRole("option", { name: "Free" }).click()
+  await expect(page.getByRole("option", { name: "Free" })).toBeHidden() // a closing select still blocks pointer events
+  const corner = { x: box.x + box.width, y: box.y + box.height }
+  await page.mouse.move(corner.x - 2, corner.y - 2)
+  await page.mouse.down()
+  await page.mouse.move(corner.x - box.width * 0.4, corner.y - box.height * 0.1, { steps: 8 })
+  await page.mouse.up()
+  await viewer(page).getByRole("button", { name: "Done" }).click()
+  await expect.poll(() => aspect(page)).toBeLessThan(original * 0.9)
+
+  // Re-enter and revert with Escape: the crop entered with is restored
+  const cropped = await aspect(page)
+  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  const b2 = (await canvas(page).boundingBox())!
+  await page.mouse.move(b2.x + b2.width - 2, b2.y + b2.height - 2)
+  await page.mouse.down()
+  await page.mouse.move(b2.x + b2.width * 0.4, b2.y + b2.height * 0.4, { steps: 6 })
+  await page.mouse.up()
+  // Keys are ignored while a button has focus (audit F-21): opening the tool from its button leaves focus there.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.keyboard.press("Escape")
+  await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeHidden()
+  await expect.poll(() => aspect(page)).toBeCloseTo(cropped, 1)
+})
+
+test("aspect presets, straighten badge and keyboard commit", async ({ page }) => {
+  test.setTimeout(120_000)
+  await openCrop(page)
+  await page.getByRole("button", { name: "Crop", exact: true }).click()
+
+  // 1:1 preset makes a square crop
+  await viewer(page).getByRole("combobox", { name: "Crop aspect ratio" }).click()
+  await page.getByRole("option", { name: "1:1" }).click()
+  await expect(page.getByRole("option", { name: "1:1" })).toBeHidden()
+  await viewer(page).getByRole("button", { name: "Done" }).click()
+  await expect.poll(() => aspect(page)).toBeCloseTo(1, 1)
+
+  // Straighten: dragging outside the rect shows a live angle readout
+  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  const overlay = viewer(page).locator('[role="presentation"]').first()
+  const ob = (await overlay.boundingBox())!
+  await page.mouse.move(ob.x + 4, ob.y + ob.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(ob.x + 60, ob.y + ob.height / 2, { steps: 5 })
+  await expect(viewer(page).getByText(/^[+-]?\d+\.\d°$/)).toBeVisible()
+  await page.mouse.up()
+
+  // Arrow nudge then Enter commits and leaves the tool
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.keyboard.press("ArrowLeft")
+  await page.keyboard.press("Enter")
+  await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeHidden()
+})

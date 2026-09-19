@@ -1,0 +1,108 @@
+import { useMemo, useState } from "react"
+import { ChevronRight, Tag } from "lucide-react"
+import { buildKeywordTree, type KeywordNode } from "@features/catalog"
+import { useAppStore } from "@shared/store"
+import { cn } from "@shared/lib/cn"
+import { SectionHeader } from "./parts"
+
+/** One row of the hierarchical keyword tree (PRD FR-META-005), rendered recursively. */
+function KeywordTreeRow({
+  node,
+  depth,
+  expanded,
+  onToggle,
+  activePath,
+  onSelect
+}: {
+  node: KeywordNode
+  depth: number
+  expanded: ReadonlySet<string>
+  onToggle: (path: string) => void
+  activePath: string
+  onSelect: (path: string) => void
+}) {
+  const isExpanded = expanded.has(node.path)
+  const hasChildren = node.children.length > 0
+  const active = activePath === node.path
+
+  return (
+    <>
+      <div className="flex items-center" style={{ paddingLeft: depth * 12 }}>
+        {hasChildren ? (
+          <button
+            type="button"
+            aria-label={`${isExpanded ? "Collapse" : "Expand"} keyword ${node.name}`}
+            aria-expanded={isExpanded}
+            className="ml-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onClick={() => onToggle(node.path)}
+          >
+            <ChevronRight aria-hidden className={cn("h-3 w-3 transition-transform", isExpanded && "rotate-90")} />
+          </button>
+        ) : (
+          <span aria-hidden className="ml-1.5 h-5 w-5 shrink-0" />
+        )}
+        <button
+          type="button"
+          title={node.path}
+          onClick={() => onSelect(node.path)}
+          className={cn(
+            "flex h-11 min-w-0 flex-1 items-center gap-2 pl-1 pr-3 text-left text-sm md:h-7 md:text-xs",
+            "transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            active ? "bg-selection/20 text-foreground" : "text-muted-foreground"
+          )}
+          aria-current={active ? "true" : undefined}
+        >
+          <Tag aria-hidden className="h-3.5 w-3.5 shrink-0" />
+          <span className="min-w-0 flex-1 truncate">{node.name}</span>
+          <span className="shrink-0 tabular-nums text-muted-foreground">{node.count}</span>
+        </button>
+      </div>
+      {isExpanded &&
+        node.children.map(child => (
+          <KeywordTreeRow
+            key={child.path}
+            node={child}
+            depth={depth + 1}
+            expanded={expanded}
+            onToggle={onToggle}
+            activePath={activePath}
+            onSelect={onSelect}
+          />
+        ))}
+    </>
+  )
+}
+
+/** KEYWORDS (PRD FR-META-005): the tree filters the grid by searching the keyword path. */
+export function KeywordsSection() {
+  const images = useAppStore(s => s.catalog.images)
+  const search = useAppStore(s => s.catalog.filter.search)
+  const setFilter = useAppStore(s => s.catalog.setFilter)
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
+  const keywordTree = useMemo(() => buildKeywordTree(images), [images])
+
+  return (
+    <section>
+      <SectionHeader title="Keywords" />
+      {keywordTree.length === 0 && <p className="px-3 py-1 text-xs text-muted-foreground/70">No keywords yet</p>}
+      {keywordTree.map(node => (
+        <KeywordTreeRow
+          key={node.path}
+          node={node}
+          depth={0}
+          expanded={expanded}
+          onToggle={path =>
+            setExpanded(prev => {
+              const next = new Set(prev)
+              if (next.has(path)) next.delete(path)
+              else next.add(path)
+              return next
+            })
+          }
+          activePath={search}
+          onSelect={path => setFilter({ search: path })}
+        />
+      ))}
+    </section>
+  )
+}

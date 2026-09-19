@@ -1,0 +1,106 @@
+import { useState } from "react"
+import { useAppStore } from "@shared/store"
+import type { EditableMetadata, ImageRecord } from "@engine/domain/image-record"
+import { Input, Label } from "@shared/ui"
+import { parseCoordinates } from "@shared/lib/format"
+import { cn } from "@shared/lib/cn"
+
+/** The location actually in force: a manual override, else the camera's own. */
+type TextMetadataField = "title" | "caption" | "copyright"
+
+export function effectiveLocation(image: ImageRecord): { lat: number; lng: number } | undefined {
+  return image.metadata.location ?? image.exif.gps
+}
+
+export function InfoSection({ image }: { image: ImageRecord }) {
+  const [locationError, setLocationError] = useState(false)
+
+  const patch = (updates: Partial<EditableMetadata>) => {
+    const catalog = useAppStore.getState().catalog
+    const current = catalog.images.find(img => img.id === image.id)
+    if (!current) return
+    catalog.updateImage(image.id, { metadata: { ...current.metadata, ...updates } })
+  }
+
+  const commitText = (field: TextMetadataField, value: string) => {
+    const current = useAppStore.getState().catalog.images.find(img => img.id === image.id)
+    if (!current || (current.metadata[field] ?? "") === value) return
+    patch({ [field]: value })
+  }
+
+  const commitLocation = (value: string) => {
+    if (value.trim() === "") {
+      setLocationError(false)
+      // Clearing drops the override so the camera's EXIF reading resurfaces.
+      if (image.metadata.location) patch({ location: undefined })
+      return
+    }
+    const parsed = parseCoordinates(value)
+    if (!parsed) {
+      setLocationError(true)
+      return
+    }
+    setLocationError(false)
+    patch({ location: parsed })
+  }
+
+  const fields: { field: TextMetadataField; label: string }[] = [
+    { field: "title", label: "Title" },
+    { field: "caption", label: "Caption" },
+    { field: "copyright", label: "Copyright" }
+  ]
+
+  const location = effectiveLocation(image)
+  const fromCamera = !image.metadata.location && image.exif.gps !== undefined
+
+  return (
+    <div className="flex flex-col gap-2">
+      {fields.map(({ field, label }) => (
+        <div key={field} className="flex flex-col gap-1">
+          <Label htmlFor={`meta-${field}`} className="text-xs text-muted-foreground">
+            {label}
+          </Label>
+          <Input
+            id={`meta-${field}`}
+            className="h-7 text-xs"
+            defaultValue={image.metadata[field] ?? ""}
+            onBlur={e => commitText(field, e.target.value)}
+            onKeyDown={e => {
+              if (e.key === "Enter") (e.target as HTMLInputElement).blur()
+            }}
+          />
+        </div>
+      ))}
+
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="meta-location" className="text-xs text-muted-foreground">
+          Location
+        </Label>
+        <Input
+          id="meta-location"
+          className="h-7 font-mono text-xs"
+          placeholder="-8.409518, 115.188919"
+          aria-invalid={locationError}
+          aria-describedby="meta-location-hint"
+          defaultValue={location ? `${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}` : ""}
+          onBlur={e => commitLocation(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur()
+          }}
+        />
+        <p
+          id="meta-location-hint"
+          className={cn("text-xs", locationError ? "text-status-error" : "text-muted-foreground")}
+        >
+          {locationError
+            ? "Enter latitude and longitude, e.g. -8.409518, 115.188919"
+            : fromCamera
+              ? "From the camera. Editing overrides it; clearing restores it."
+              : image.metadata.location
+                ? "Manually set. Clear the field to restore the camera reading."
+                : "Latitude, longitude in decimal degrees."}
+        </p>
+      </div>
+    </div>
+  )
+}

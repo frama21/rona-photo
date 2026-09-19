@@ -1,0 +1,224 @@
+import { useState } from "react"
+import { FolderPlus, Plus, Sparkles } from "lucide-react"
+import type { SmartRule, SmartRuleField, SmartRuleOp } from "@engine/domain/project-db"
+import { useAppStore } from "@shared/store"
+import { cn } from "@shared/lib/cn"
+import { uuid } from "@shared/lib/uuid"
+import {
+  Button,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@shared/ui"
+import { reorderedIds } from "../lib/reorder"
+import { BOOLEAN_FIELDS, coerceRuleValue, RULE_FIELDS, RULE_OPS, type RuleDraft } from "../lib/smart-rules"
+import { RowButton, SectionHeader } from "./parts"
+
+const NEW_RULE: RuleDraft = { field: "rating", op: "gte", value: "" }
+
+/** SMART COLLECTIONS: rule-based collections, with the "New Smart Collection" dialog. */
+export function SmartCollectionsSection({
+  activeSmartId,
+  onFilter
+}: {
+  activeSmartId: string | null
+  onFilter: (updates: { smartCollectionId: string; collectionId: null }) => void
+}) {
+  const smartCollections = useAppStore(s => s.catalog.smartCollections)
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [name, setName] = useState("")
+  const [match, setMatch] = useState<"all" | "any">("all")
+  const [rules, setRules] = useState<RuleDraft[]>([NEW_RULE])
+  const [dragId, setDragId] = useState<string | null>(null)
+
+  const updateRule = (index: number, updates: Partial<RuleDraft>) => {
+    setRules(prev => prev.map((r, i) => (i === index ? { ...r, ...updates } : r)))
+  }
+
+  const create = () => {
+    const trimmed = name.trim()
+    const validRules: SmartRule[] = rules
+      .filter(r => r.value.trim() !== "" || BOOLEAN_FIELDS.has(r.field))
+      .map(r => ({ field: r.field, op: r.op, value: coerceRuleValue(r.field, r.value || "true") }))
+    if (!trimmed || validRules.length === 0) return
+    useAppStore.getState().catalog.createSmartCollection({ id: uuid(), name: trimmed, match, rules: validRules })
+    setDialogOpen(false)
+    setName("")
+    setMatch("all")
+    setRules([NEW_RULE])
+  }
+
+  return (
+    <>
+      <section>
+        <SectionHeader
+          title="Smart Collections"
+          action={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-5 w-5"
+              aria-label="New smart collection"
+              onClick={() => setDialogOpen(true)}
+            >
+              <Plus aria-hidden className="size-3.5!" />
+            </Button>
+          }
+        />
+        {smartCollections.length === 0 && (
+          <p className="px-3 py-1 text-xs text-muted-foreground/70">No smart collections</p>
+        )}
+        {smartCollections.map(sc => (
+          <ContextMenu key={sc.id}>
+            <ContextMenuTrigger asChild>
+              <div
+                draggable
+                onDragStart={() => setDragId(sc.id)}
+                onDragOver={e => {
+                  if (dragId && dragId !== sc.id) e.preventDefault()
+                }}
+                onDrop={e => {
+                  e.preventDefault()
+                  if (dragId) {
+                    useAppStore.getState().catalog.reorderSmartCollections(
+                      reorderedIds(
+                        smartCollections.map(x => x.id),
+                        dragId,
+                        sc.id
+                      )
+                    )
+                  }
+                  setDragId(null)
+                }}
+                onDragEnd={() => setDragId(null)}
+                className={cn("cursor-grab", dragId === sc.id && "opacity-40")}
+              >
+                <RowButton
+                  active={activeSmartId === sc.id}
+                  onClick={() => onFilter({ smartCollectionId: sc.id, collectionId: null })}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Sparkles aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                    {sc.name}
+                  </span>
+                </RowButton>
+              </div>
+            </ContextMenuTrigger>
+            <ContextMenuContent className="w-44">
+              <ContextMenuItem
+                className="text-status-error"
+                onSelect={() => {
+                  if (window.confirm(`Delete smart collection “${sc.name}”?`)) {
+                    useAppStore.getState().catalog.deleteSmartCollection(sc.id)
+                  }
+                }}
+              >
+                Delete
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        ))}
+      </section>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>New Smart Collection</DialogTitle>
+            <DialogDescription>Photos matching the rules below are included automatically.</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Input
+                id="smart-collection-name"
+                name="smart-collection-name"
+                aria-label="Smart collection name"
+                placeholder="Name"
+                className="h-8 flex-1 text-sm"
+                value={name}
+                onChange={e => setName(e.target.value)}
+              />
+              <Select value={match} onValueChange={v => setMatch(v as "all" | "any")}>
+                <SelectTrigger aria-label="Match mode" className="h-8 w-28 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Match all</SelectItem>
+                  <SelectItem value="any">Match any</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {rules.map((rule, i) => (
+              <div key={i} className="flex items-center gap-1.5">
+                <Select value={rule.field} onValueChange={v => updateRule(i, { field: v as SmartRuleField })}>
+                  <SelectTrigger aria-label={`Rule ${i + 1} field`} className="h-8 w-32 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RULE_FIELDS.map(f => (
+                      <SelectItem key={f.value} value={f.value}>
+                        {f.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={rule.op} onValueChange={v => updateRule(i, { op: v as SmartRuleOp })}>
+                  <SelectTrigger aria-label={`Rule ${i + 1} operator`} className="h-8 w-24 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RULE_OPS.map(o => (
+                      <SelectItem key={o.value} value={o.value}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  id={`smart-rule-${i + 1}-value`}
+                  name={`smart-rule-${i + 1}-value`}
+                  aria-label={`Rule ${i + 1} value`}
+                  placeholder={BOOLEAN_FIELDS.has(rule.field) ? "true / false" : "Value"}
+                  className="h-8 flex-1 text-xs"
+                  value={rule.value}
+                  onChange={e => updateRule(i, { value: e.target.value })}
+                />
+              </div>
+            ))}
+            {rules.length < 3 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="self-start"
+                onClick={() => setRules(prev => [...prev, NEW_RULE])}
+              >
+                <FolderPlus aria-hidden className="size-3.5!" />
+                Add rule
+              </Button>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={create} disabled={!name.trim()}>
+              Create
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}

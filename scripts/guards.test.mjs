@@ -61,3 +61,12 @@ test("dist: a bundle containing dev-only markers is reported", () => {
   ]
   assert.deepEqual(findLeaks(files), ["leak.js"])
 })
+
+import { sizeViolations, resolved } from "./check-file-size.mjs"
+test("file size: new oversized files and growth of baselined ones fail; shrunk ones are reported", () => {
+  const baseline = { "a.ts": 500 }
+  assert.deepEqual(sizeViolations({ "a.ts": 500, "b.ts": 300 }, baseline), [])
+  assert.equal(sizeViolations({ "a.ts": 501 }, baseline).length, 1)
+  assert.equal(sizeViolations({ "c.ts": 401 }, baseline).length, 1)
+  assert.deepEqual(resolved({ "a.ts": 399 }, baseline), ["a.ts"])
+})

@@ -7,7 +7,7 @@ import type { EditSettings, PanelKey } from "@engine/domain/edit-settings"
 import { PANEL_FIELDS } from "@engine/domain/edit-settings"
 import type { Preset } from "@engine/domain/preset"
 import { uuid } from "@shared/lib/uuid"
-import { parseXmpString, parseLrtemplate } from "./xmp"
+import { parseXmpString, parseLrtemplate } from "@engine/domain/xmp"
 
 export function serializePresets(presets: Preset[]): string {
   return JSON.stringify({ app: "LUMEN", type: "presets", version: "1.0.0", presets }, null, 2)

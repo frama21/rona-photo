@@ -1,0 +1,30 @@
+import type { Page } from "@playwright/test"
+
+/** New OPFS project with one generated JPEG imported; resolves when the photo is in the grid. */
+export async function createProjectWithPhoto(page: Page, name: string): Promise<void> {
+  await page.goto("/")
+  await page.getByRole("button", { name: /new project/i }).click()
+  await page.getByRole("textbox").first().fill(name)
+  await page.getByRole("button", { name: "Create" }).click()
+  await page.waitForSelector('input[type="file"]', { state: "attached" })
+  await page.evaluate(async () => {
+    const c = new OffscreenCanvas(1200, 800)
+    const ctx = c.getContext("2d")!
+    const g = ctx.createLinearGradient(0, 0, 1200, 800)
+    g.addColorStop(0, "#284")
+    g.addColorStop(1, "#c93")
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 1200, 800)
+    const blob = await c.convertToBlob({ type: "image/jpeg", quality: 0.9 })
+    const dt = new DataTransfer()
+    dt.items.add(new File([blob], "flow.jpg", { type: "image/jpeg" }))
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    input.files = dt.files
+    input.dispatchEvent(new Event("change", { bubbles: true }))
+  })
+  await page
+    .getByRole("button", { name: /^Import( \d+)?/ })
+    .last()
+    .click()
+  await page.getByRole("option").first().waitFor({ timeout: 60_000 })
+}

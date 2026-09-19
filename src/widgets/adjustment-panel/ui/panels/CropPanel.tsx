@@ -3,7 +3,7 @@ import { useAppStore } from "@shared/store"
 import type { CropAspect, ParamMeta } from "@engine/domain/edit-settings"
 import { ASPECT_PRESETS, rotateCropRect90 } from "@features/image-processing"
 import { dispatchTransformPulse } from "@widgets/image-viewer/lib/transform-pulse"
-import { applyCropAspect } from "@widgets/image-viewer/ui/CropOverlay"
+import { applyCropAspect } from "@widgets/image-viewer"
 import {
   Button,
   IconTooltip,

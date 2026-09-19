@@ -15,6 +15,8 @@ const BACKENDS = ["webgl2", "webgpu"] as const
 type Backend = (typeof BACKENDS)[number]
 
 async function open(page: Page) {
+  page.on("pageerror", e => console.warn("[golden pageerror]", e.message))
+  page.on("console", m => m.type() === "error" && console.warn("[golden console]", m.text()))
   await page.goto("/e2e/golden/harness.html")
   await page.waitForFunction(() => document.title === "ready")
 }

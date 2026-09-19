@@ -1,0 +1,122 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { Flag as FlagPickIcon, FlagOff } from "lucide-react"
+import { COLOR_LABELS, type ImageRecord } from "@engine/domain/image-record"
+import { clamp } from "@engine/util"
+import { LABEL_DOT_CLASSES, RatingStars } from "@features/rating-labeling"
+import { cn } from "@shared/lib/cn"
+import { Button } from "@shared/ui"
+import { useAppStore } from "@shared/store"
+
+/**
+ * Floating quick-rating panel opened by a touch long-press on the photo
+ * (UID §8.4): stars, color labels and pick/reject flags for the image.
+ */
+export function QuickRatingMenu({
+  image,
+  point,
+  onClose
+}: {
+  image: ImageRecord
+  point: { x: number; y: number }
+  onClose: () => void
+}) {
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState(point)
+
+  // Keep the panel fully on-screen (it renders above the press point).
+  useLayoutEffect(() => {
+    const el = panelRef.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    setPos({
+      x: clamp(point.x, 8 + r.width / 2, Math.max(8 + r.width / 2, window.innerWidth - 8 - r.width / 2)),
+      y: clamp(point.y, r.height + 20, window.innerHeight - 8)
+    })
+  }, [point])
+
+  // Dismiss on outside tap or Escape.
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const panel = panelRef.current
+      if (panel && e.target instanceof Node && !panel.contains(e.target)) onClose()
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
+    }
+    window.addEventListener("pointerdown", onPointerDown, true)
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true)
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [onClose])
+
+  const catalog = () => useAppStore.getState().catalog
+
+  return (
+    <div
+      ref={panelRef}
+      role="group"
+      aria-label="Quick rating"
+      className="fixed z-600 flex flex-col items-stretch gap-1 rounded-lg border border-panel-border bg-toolbar p-2 shadow-lg"
+      style={{ left: pos.x, top: pos.y, transform: "translate(-50%, calc(-100% - 12px))" }}
+    >
+      <div className="flex justify-center">
+        <RatingStars rating={image.rating} onChange={r => catalog().setRating([image.id], r)} />
+      </div>
+
+      <div className="flex items-center justify-center" role="group" aria-label="Color label">
+        {COLOR_LABELS.map(label => {
+          const active = image.colorLabel === label
+          return (
+            <button
+              key={label}
+              type="button"
+              aria-label={`${label} label`}
+              aria-pressed={active}
+              className="flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              onClick={() => catalog().setColorLabel([image.id], active ? "none" : label)}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-4 w-4 rounded-full",
+                  LABEL_DOT_CLASSES[label],
+                  active && "ring-2 ring-ring ring-offset-2 ring-offset-toolbar"
+                )}
+              />
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="flex items-stretch gap-1">
+        <Button
+          type="button"
+          variant={image.flag === "pick" ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={image.flag === "pick"}
+          className="h-11 flex-1 gap-1.5"
+          onClick={() => catalog().setFlag([image.id], image.flag === "pick" ? "none" : "pick")}
+        >
+          <FlagPickIcon
+            aria-hidden="true"
+            className={cn("h-4 w-4", image.flag === "pick" && "fill-current text-status-info")}
+          />
+          Pick
+        </Button>
+        <Button
+          type="button"
+          variant={image.flag === "reject" ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={image.flag === "reject"}
+          className="h-11 flex-1 gap-1.5"
+          onClick={() => catalog().setFlag([image.id], image.flag === "reject" ? "none" : "reject")}
+        >
+          <FlagOff aria-hidden="true" className={cn("h-4 w-4", image.flag === "reject" && "text-status-error")} />
+          Reject
+        </Button>
+      </div>
+    </div>
+  )
+}

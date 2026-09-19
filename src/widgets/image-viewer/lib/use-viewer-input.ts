@@ -1,0 +1,162 @@
+/** Input side of the Develop viewer: Space-to-pan, Escape, twist "peek" rotation, transform-pulse cue, touch gestures. */
+import { useEffect, useRef, useState, type RefObject } from "react"
+import { useAppStore } from "@shared/store"
+import { useImageGestures } from "@shared/lib/gestures"
+import { navigateBy } from "./navigate-by"
+import { onTransformPulse } from "./transform-pulse"
+import type { ViewerGeometry } from "./use-viewer-geometry"
+
+export interface ViewerInput {
+  spaceDown: boolean
+  /** View-only rotation from a two-finger twist (never an edit) and whether it is easing back to 0. */
+  viewRotation: number
+  rotateEaseBack: boolean
+  /** Touch long-press quick-rating menu anchor, or null when closed. */
+  quickMenu: { x: number; y: number } | null
+  closeQuickMenu: () => void
+}
+
+export function useViewerInput(opts: {
+  stageRef: RefObject<HTMLDivElement | null>
+  /** Just the canvas's own transform layer — spun/mirrored for the Rotate/Flip cue without touching the crop grid. */
+  canvasPulseRef: RefObject<HTMLDivElement | null>
+  geometry: Pick<ViewerGeometry, "viewRef" | "dispRef" | "zoomAround" | "toggleFit100">
+  imageId: string
+  gesturesEnabled: boolean
+}): ViewerInput {
+  const { stageRef, canvasPulseRef, geometry, imageId, gesturesEnabled } = opts
+  const { viewRef, dispRef, zoomAround, toggleFit100 } = geometry
+
+  const [spaceDown, setSpaceDown] = useState(false)
+  const spaceRef = useRef(false)
+  const [quickMenu, setQuickMenu] = useState<{ x: number; y: number } | null>(null)
+  const [viewRotation, setViewRotation] = useState(0)
+  const [rotateEaseBack, setRotateEaseBack] = useState(false)
+  const viewRotationRef = useRef(0)
+  const easeTimerRef = useRef(0)
+
+  // ---- Keyboard: Space pans, Escape exits the active tool ---------------
+  useEffect(() => {
+    const isEditable = (t: EventTarget | null) =>
+      t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isEditable(e.target)) return
+      if (e.code === "Space") {
+        e.preventDefault()
+        if (!spaceRef.current) {
+          spaceRef.current = true
+          setSpaceDown(true)
+        }
+      } else if (e.key === "Escape") {
+        // The crop overlay owns Escape (it reverts to its entry snapshot first).
+        if (useAppStore.getState().editor.activeTool === "crop") return
+        useAppStore.getState().editor.setActiveTool("none")
+      }
+    }
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.code === "Space") {
+        spaceRef.current = false
+        setSpaceDown(false)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    window.addEventListener("keyup", onKeyUp)
+    return () => {
+      window.removeEventListener("keydown", onKeyDown)
+      window.removeEventListener("keyup", onKeyUp)
+    }
+  }, [])
+
+  // ---- View rotation ease-back -------------------------------------------
+  // The twist is a peek gesture: on pointer release the wrapper eases back to
+  // 0 over 200ms, then the transition is removed so pan/zoom stay immediate.
+  useEffect(() => {
+    const settle = () => {
+      if (viewRotationRef.current === 0) return
+      viewRotationRef.current = 0
+      setRotateEaseBack(true)
+      setViewRotation(0)
+      window.clearTimeout(easeTimerRef.current)
+      easeTimerRef.current = window.setTimeout(() => setRotateEaseBack(false), 220)
+    }
+    window.addEventListener("pointerup", settle)
+    window.addEventListener("pointercancel", settle)
+    return () => {
+      window.removeEventListener("pointerup", settle)
+      window.removeEventListener("pointercancel", settle)
+      window.clearTimeout(easeTimerRef.current)
+    }
+  }, [])
+
+  // ---- Rotate/Flip animation cue ------------------------------------------
+  // geometry.rotate90/flipH/flipV commit instantly, so this plays a matching
+  // spin/mirror on the canvas's own layer (not the crop grid, a sibling) to
+  // cover what would otherwise be a jump cut. A rotate briefly scales down so
+  // the swept bounding box never exceeds the stage's clipped bounds.
+  useEffect(
+    () =>
+      onTransformPulse(kind => {
+        const el = canvasPulseRef.current
+        if (!el) return
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        const { dispW: w, dispH: h } = dispRef.current
+        const shrink = w > 0 && h > 0 ? Math.min(w, h) / Math.max(w, h) : 1
+        const keyframes: Keyframe[] =
+          kind === "rotateRight"
+            ? [{ transform: `rotate(-90deg) scale(${shrink})` }, { transform: "rotate(0deg) scale(1)" }]
+            : kind === "rotateLeft"
+              ? [{ transform: `rotate(90deg) scale(${shrink})` }, { transform: "rotate(0deg) scale(1)" }]
+              : kind === "flipH"
+                ? [{ transform: "scaleX(-1)" }, { transform: "scaleX(1)" }]
+                : [{ transform: "scaleY(-1)" }, { transform: "scaleY(1)" }]
+        el.getAnimations().forEach(a => a.cancel())
+        el.animate(keyframes, { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" })
+      }),
+    [canvasPulseRef, dispRef]
+  )
+
+  // Close the quick menu when navigating to another image.
+  useEffect(() => setQuickMenu(null), [imageId])
+
+  // ---- Gestures ----------------------------------------------------------
+  useImageGestures(
+    stageRef,
+    {
+      onDoubleTap: e => {
+        const { activeTool: tool } = useAppStore.getState().editor
+        if (tool === "none") toggleFit100(e.clientX, e.clientY)
+      },
+      onLongPress: e => {
+        const { activeTool: tool } = useAppStore.getState().editor
+        if (tool !== "none" || e.pointerType !== "touch") return
+        setQuickMenu({ x: e.clientX, y: e.clientY })
+      },
+      onPinch: (scale, center) => {
+        zoomAround(viewRef.current.displayScale * scale, center.x, center.y)
+      },
+      onRotate: angleDeg => {
+        if (useAppStore.getState().editor.activeTool !== "none") return
+        setRotateEaseBack(false)
+        viewRotationRef.current += angleDeg
+        setViewRotation(viewRotationRef.current)
+      },
+      onPan: (dx, dy) => {
+        const { editor } = useAppStore.getState()
+        const { displayScale: ds, fit: f } = viewRef.current
+        const panAllowed = spaceRef.current || (editor.activeTool === "none" && ds > f * 1.001)
+        if (panAllowed) {
+          editor.setPan({ x: editor.pan.x + dx, y: editor.pan.y + dy })
+        }
+      },
+      onSwipe: dir => {
+        const { editor } = useAppStore.getState()
+        if (editor.zoom !== 0 || editor.activeTool !== "none") return
+        if (dir === "left") navigateBy(1)
+        else if (dir === "right") navigateBy(-1)
+      }
+    },
+    gesturesEnabled
+  )
+
+  return { spaceDown, viewRotation, rotateEaseBack, quickMenu, closeQuickMenu: () => setQuickMenu(null) }
+}

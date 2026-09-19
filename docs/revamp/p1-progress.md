@@ -92,3 +92,49 @@ Verified with typecheck, lint, 348 unit tests, build, and the `flows` e2e — ex
 - **Transitional shims retired:** the ~15 remaining importers of `@shared/lib/{math,clone,debounce}` now import `@engine/util`; the three re-export files are deleted. (`RAW_EXTENSIONS` and `DB_VERSION` remain re-exported from `shared/config/constants` because that module uses them itself.)
 - **Demo seeding out of the production graph (REQ-ARC-008, SRS-ARC-010):** `seedDemoCatalog` moved to `features/catalog/dev/seed-demo.ts`, is no longer exported by the feature, and is loaded by a dynamic `import()` inside the `import.meta.env.DEV`-only Developer block of Settings ▸ Performance. New guard **`pnpm check:dist`** (`scripts/check-dist.mjs`, in `pnpm run ci` after the build) fails if any production JS contains a dev marker (`DEMO_`, the seeder's UI copy) — 59 files clean today; a unit test proves it detects a leak. A dev-server e2e (`e2e/flows/dev-seed.spec.ts`) proves the seeder still works in `pnpm dev`.
 - Initial JS on Welcome: 229,235 B gzip (budget 252,000).
+
+## Batch 1.6 — hotspot decomposition, part 1 (WP-1.6)
+
+Safety net first: four new e2e flows written and passing **before** each split (`viewer`, `export-dialog`, `sidebar`, plus the earlier edit/export/persistence flows — 7 flows, ≈ 40 s): zoom/fit/wheel/before-after/crop/heal-cursor/touch-only quick menu; every conditional field of the export form; collections CRUD, smart-collection dialog, filters. UI coverage is still ~0 % by unit tests, so these are what protect the refactors.
+
+| Hotspot              | Before                | After                                                                                                                                                                                           |
+| -------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `presets/api/xmp.ts` | 471 lines, one module | `engine/domain/xmp/{crs-map,xml,write,read,lrtemplate}.ts` (≤ 178 each); the key table is now the single mapping for writer and reader                                                          |
+| `ImageViewer.tsx`    | 621                   | 211 + `use-viewer-geometry` (190) + `use-viewer-input` (162) + `QuickRatingMenu`, `UnsupportedCard`, `navigate-by`                                                                              |
+| `ExportDialog.tsx`   | 812                   | 95 + `use-export-form` (166) + `export-form` tables + `ImageSettingsColumn`, `WatermarkSection`, `DestinationSection`, `NamingAndPresets`, `SelectRow` (the "label + select" shape repeated 6×) |
+| `CatalogSidebar.tsx` | 784                   | 94 + `CollectionsSection`, `SmartCollectionsSection` (incl. its dialog), `KeywordsSection`, `FiltersSection`, `DeleteRejectedButton`, `parts` + pure `reorder`/`smart-rules` (unit-tested)      |
+
+Two more colour-label copies (`LABEL_OPTIONS`, `QUICK_LABELS`) folded into `COLOR_LABELS`. No visible behaviour change was intended or observed; the export dialog's destination select and the sidebar dialog now live in their own components.
+
+**Size ratchet (`pnpm check:files`, SRS-ARC-009).** No new file over 400 lines, no growth of a baselined one; 11 baselined today (`guards-baseline.json` › `oversizedFiles`). **ADR-0016** waives the four renderer/shader files (split by pass later, golden-verified) and lists the remaining seven as _not_ waived: `SettingsDialog` (538), `CropOverlay` (582), `MaskGizmos` (442), `MaskingPanel` (551), `MetadataPanel` (485), `export-render` (463), `catalog-slice` (444).
+
+Coverage baseline re-based: `engine` 50.3 % (xmp moved in), `feature-logic` 24.5 %.
+
+## Batch 1.6b — hotspot decomposition, part 2 (WP-1.6)
+
+| Hotspot              | Before | After                                                                                                                                                                                                                                                                                                                                    |
+| -------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog-slice.ts`   | 444    | 24-line composer + 7 parts in `slices/catalog/` (`project`, `selection`, `organisation`, `collections`, `presets`, `sync`, `view`; ≤ 147 each). Covered by the 65 store/persistence tests, which passed unchanged.                                                                                                                       |
+| `SettingsDialog.tsx` | 538    | 71 + one file per section in `pages/settings/ui/sections/` (General, Appearance, Performance, Shortcuts, Storage, About, the DEV-only Developer block, `Row`)                                                                                                                                                                            |
+| `export-render.ts`   | 463    | 173 (renderer lease + `composeExport`) + `export-dimensions` (pure, now unit-tested: 6 tests), `export-watermark`, `export-encode`, `export-types`. The compute core no longer imports the store's `GpuBackend` or `@features/image-processing` — only engine types — which is what its "store-free, worker-safe" header always claimed. |
+| `MetadataPanel.tsx`  | 485    | 111 + `InfoSection`, `ExifSection`, `KeywordsSection`, `KeywordSetsBlock`, `FileSection`                                                                                                                                                                                                                                                 |
+
+Safety net added first, as before: e2e flows `settings` (theme/accent/density reach the document, every section renders, accent survives a reload) and `metadata` (title/caption/copyright, decimal-degree location, hierarchical keywords add/remove and their appearance in the sidebar tree, file info). 10 flows now. The stale path in `public/theme-init.js` (`src/app/store/index.ts`) was corrected.
+
+**Oversized files: 11 → 7** (`pnpm check:files`). Remaining: the four waived renderer/shader files (ADR-0016) plus `CropOverlay` (582), `MaskGizmos` (442) and `MaskingPanel` (551) — pointer-driven overlays that need drag e2e before being cut.
+
+## Batch 1.6c — hotspot decomposition, part 3 (WP-1.6)
+
+The three pointer-driven overlays, with drag e2e written first (`crop`, `masking`; the crop drag test initially raced a closing Select — fixed by waiting for the option to disappear, 8/8 stable runs since).
+
+| Hotspot            | Before | After                                                                                                                                                                                                          |
+| ------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CropOverlay.tsx`  | 582    | 186 + `lib/crop-drag` (pure `applyDrag`, 8 unit tests: move, free/aspect-locked resize, anchors, clamps, minimum size) + `lib/crop-actions` + `lib/use-crop-keyboard` + `CropChrome` (drawing) + `CropToolbar` |
+| `MaskGizmos.tsx`   | 442    | 232 (pointer handling) + `lib/mask-geometry` (pure hit tests and pointer → parameter math, 7 unit tests incl. the rotated-frame case) + `LinearGizmo`, `RadialGizmo`, `BrushLayer`                             |
+| `MaskingPanel.tsx` | 551    | 154 + `MaskCard` (221) + `MaskSliders` (158)                                                                                                                                                                   |
+
+`applyCropAspect`/`commitCrop` are now exported from the `@widgets/image-viewer` index instead of being deep-imported from a component file.
+
+**Every file in `src/` is now ≤ 400 lines except the four waived renderer/shader files (ADR-0016)**; the baseline shrank 11 → 4 during WP-1.6. Flows: 12 e2e (crop ×2, masking, viewer, sidebar, export dialog, settings, metadata, edit/export/persistence ×3, dev seed).
+
+**Finding F-21 (accessibility, not fixed):** the crop tool's Enter / Escape / arrow keys are ignored while a button has focus (`ignores()` in `use-crop-keyboard`), and opening the tool from its button — the normal path — leaves focus on that button, so a keyboard user must first move focus to the canvas. Also drags are the only way to move the crop rect and mask gizmos (WCAG 2.5.7): tracked for WP-3.1.

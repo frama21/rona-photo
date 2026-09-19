@@ -256,7 +256,7 @@ export async function writeSidecar(image: ImageRecord): Promise<boolean> {
     // affects the .lumen.json result. Lazy import keeps the XMP serializer
     // out of the catalog chunk.
     try {
-      const { editSettingsToXmpString } = await import("@features/presets/api/xmp")
+      const { editSettingsToXmpString } = await import("@engine/domain/xmp")
       const xmpPath = image.relativePath.replace(/\.[^.]+$/, "") + ".xmp"
       await writeFileInDirectory(handle, xmpPath, editSettingsToXmpString(image))
     } catch {
