@@ -1,8 +1,11 @@
 # Auto-Enhance CNN — training framework
 
-Trains the ~5MB CNN described in [`docs/AUTO_ENHANCE_CNN_PROPOSAL.md`](../../docs/AUTO_ENHANCE_CNN_PROPOSAL.md),
-which closes **FR-AI-001** (Auto-Enhance) and **FR-AI-003** (Auto White Balance) —
-both currently 🟡 heuristic-only in `docs/IMPLEMENTATION_STATUS.md`.
+Trains the CNN described in [`docs/AUTO_ENHANCE_CNN_PROPOSAL.md`](../../docs/AUTO_ENHANCE_CNN_PROPOSAL.md).
+The exported model ships as `public/models/auto-enhance-cnn.onnx` (fp16, ≈2.5MB) and powers the
+Light panel's **Auto ▸ AI Refine** step (FR-AI-001, ✅ in v1.3.0; see
+`docs/IMPLEMENTATION_STATUS.md` §5j). FR-AI-003 (Auto White Balance) is still the gray-world
+heuristic — the model's temp/tint outputs only apply through the Light panel's Auto.
+The model currently shipped is the pre-fix `runs/r2_big` checkpoint (see "Evaluation" below).
 
 This directory is **standalone**. It sits outside `src/` on purpose: it is not part of
 the Vite build, is not covered by the FSD import-boundary ESLint rules, and is not in

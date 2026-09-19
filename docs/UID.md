@@ -615,18 +615,26 @@ Layout:
 │ [+ Create Mask]             │
 │                             │
 │ ┌─ Mask 1: Subject (AI) ─┐  │
-│ │ [👁] [✏️] [🗑]          │  │
+│ │ [👁] [⇄ invert] [🗑]    │  │
+│ │ Combine: [New mask ▾]    │  │
+│ │ Density ────●─── 100     │  │
 │ │ Exposure +0.50           │  │
-│ │ Contrast +15             │  │
 │ └──────────────────────────┘  │
 │                             │
 │ ┌─ Mask 2: Brush ────────┐  │
-│ │ [👁] [✏️] [🗑]          │  │
-│ │ Temp -500                │  │
+│ │ Combine: [Subtract ▾]    │  │
+│ │ Erase ○  Size / Feather  │  │
+│ │ / Flow (tooltips)        │  │
 │ └──────────────────────────┘  │
+│ (Radial: Feather + Angle)   │
 │                             │
-│ [Add] [Subtract] [Intersect]│
+│ [Brush][Linear][Radial]     │
+│ [Select Subject]            │
+│ [Select Background]         │
+│ [x] Show overlay            │
 └─────────────────────────────┘
+
+Combine modes are New mask / Add / Subtract / Intersect. Select Subject/Background run automatically (no click on the photo). The red overlay is visible only while this panel is open and hides while a slider is being dragged.
 ```
 
 ---

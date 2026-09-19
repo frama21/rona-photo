@@ -58,18 +58,24 @@ cp .env.example .env.local
 
 ### 1.4 Project Scripts
 
-| Script      | Command          | Description                                            |
-| ----------- | ---------------- | ------------------------------------------------------ |
-| `dev`       | `pnpm dev`       | Start Vite dev server with HMR                         |
-| `build`     | `pnpm build`     | Production build with type checking                    |
-| `preview`   | `pnpm preview`   | Preview production build locally                       |
-| `test`      | `pnpm test`      | Run Vitest unit tests                                  |
-| `test:e2e`  | `pnpm test:e2e`  | Run Playwright E2E tests                               |
-| `lint`      | `pnpm lint`      | Run ESLint on all files                                |
-| `lint:fix`  | `pnpm lint:fix`  | Auto-fix ESLint issues                                 |
-| `format`    | `pnpm format`    | Run Prettier on all files                              |
-| `typecheck` | `pnpm typecheck` | Run TypeScript compiler (no emit)                      |
-| `ci`        | `pnpm ci`        | Run full CI pipeline (lint + typecheck + test + build) |
+| Script        | Command                        | Description                                                                                                            |
+| ------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `dev`         | `pnpm dev`                     | Start Vite dev server with HMR                                                                                         |
+| `build`       | `pnpm build`                   | Production build with type checking                                                                                    |
+| `preview`     | `pnpm preview`                 | Preview production build locally                                                                                       |
+| `test`        | `pnpm test`                    | Run Vitest unit tests                                                                                                  |
+| `test:e2e`    | `pnpm test:e2e`                | Run Playwright E2E tests                                                                                               |
+| `lint`        | `pnpm lint`                    | Run ESLint on all files                                                                                                |
+| `lint:fix`    | `pnpm lint:fix`                | Auto-fix ESLint issues                                                                                                 |
+| `format`      | `pnpm format`                  | Run Prettier on all files                                                                                              |
+| `typecheck`   | `pnpm typecheck`               | Run TypeScript compiler (no emit)                                                                                      |
+| `ci`          | `pnpm run ci`                  | Full pipeline: lint + typecheck + test + guards + build + size budget (`pnpm ci` is a built-in pnpm command and fails) |
+| `check`       | `pnpm check`                   | Guards only: forbidden deps, import cycles, traceability, guard self-tests                                             |
+| `test:golden` | `pnpm test:golden`             | Golden-image render tests (Chromium + SwiftShader); `GOLDEN_UPDATE=1` rewrites references                              |
+| `test:perf`   | `pnpm build && pnpm test:perf` | Production performance baseline → `perf/baseline.json`; then `pnpm check:perf`                                         |
+| `icons`       | `pnpm icons`                   | Regenerate PWA icons (dependency-free PNG encoder)                                                                     |
+
+> **Models & training.** ONNX models live in `public/models/` (see its README, including the cache-busting `MODEL_VERSIONS` procedure when replacing one). The Auto-Enhance CNN is trained by the standalone Python project in `training/auto-enhance-cnn/` — outside `src/`, the Vite build, `tsconfig` and the FSD lint rules; only the exported `.onnx` crosses over. `pnpm test` covers the TS side (CNN output decoding, fallbacks); the Python side has its own `test_render.py` / `test_dataset.py` / `smoke_test.py`.
 
 ---
 

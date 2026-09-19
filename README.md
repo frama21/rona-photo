@@ -4,9 +4,9 @@
 
 **Professional photo editing. In your browser. Nothing leaves your device.**
 
-A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive Develop pipeline on WebGL2, and offline-first PWA. No uploads, no cloud, no subscription.
+A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive Develop pipeline on WebGL2 (or WebGPU), and offline-first PWA. No uploads, no cloud, no subscription.
 
-`React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `OPFS` · `libraw-wasm` · `ONNX Runtime Web`
+`React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `ONNX Runtime Web`
 
 </div>
 
@@ -27,12 +27,13 @@ A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive
 **Develop — 100% non-destructive**
 
 - Light: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, live RGB histogram with clipping indicators
-- Color: Temp/Tint white balance, Vibrance (skin-tone protected), Saturation, Auto WB & Auto Enhance (on-device heuristics)
+- Color: Temp/Tint white balance, Vibrance (skin-tone protected), Saturation, Auto WB (gray-world), and **Auto** in the Light panel: an instant histogram correction followed by an on-device **AI Refine** pass (a small CNN nudges the same sliders and commits its own undo step)
 - Color Grading: 3-way wheels (shadows/midtones/highlights), HSL mixer for 8 color ranges, B&W mode, **LUT import (.cube/.3dl)**
 - Effects & Detail: Clarity, Dehaze, Vignette (amount/midpoint/feather/roundness), Film Grain, Sharpening (amount/radius/detail/masking), Noise Reduction (luminance + colour, each with detail)
-- Geometry & Optics: crop with aspect presets, angle and six composition guides (thirds, golden ratio, diagonal, triangle, grid, center cross), rotate/flip, keystone correction, manual distortion, CA & vignetting correction
-- Local adjustments: Brush / Linear / Radial masks, each with its own Light & Color settings
+- Geometry & Optics: crop with aspect presets, angle and six composition guides (thirds, golden ratio, diagonal, triangle, grid, center cross), rotate (free angle + hard 90°)/flip, keystone correction, manual distortion, CA & vignetting correction
+- Local adjustments: Brush (size/feather/flow) / Linear / Radial (rotatable) masks, each with its own Light & Color settings, combinable with **Add / Subtract / Intersect**
 - **AI masking, 100% on-device, fully automatic**: Select Subject & Select Background (PicoDet-S person detection + U²-Net segmentation via ONNX Runtime Web, models bundled, cached for offline)
+- **AI Enhancement** (right-click ▸ Enhancement): on-device **denoise** or **2×/4× super-resolution** for RAW photos, single or batch, saved as a best-effort `.dng`
 - **Auto & Guided Upright** — algorithmic horizon detection for one-click level, or draw 2–4 lines for perspective (keystone) correction
 - Healing, Clone and **Red Eye** spot removal
 - Full history with labeled states, unlimited undo/redo, named snapshots
@@ -41,7 +42,7 @@ A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive
 
 **Export**
 
-- JPEG / PNG / TIFF, resize modes (long edge, short edge, width, height, megapixels)
+- JPEG / PNG / TIFF, sRGB / Adobe RGB / Display P3 (ICC profile embedded), EXIF written for every format, resize modes (long edge, short edge, width, height, megapixels)
 - **8- or 16-bit** PNG/TIFF (16-bit read straight from the float render pipeline), output sharpening, text or graphic watermark, resolution (72–600 PPI, written into the file), filename templates (`{OriginalName}`, `{Sequence}`, `{Date}`)
 - Batch queue **rendered + encoded in a Web Worker** (the UI stays responsive during a large export), progress, ETA & cancel, one destination folder per batch, export presets, quick export (⌘⇧E)
 
@@ -54,7 +55,7 @@ A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive
 - Storage: OPFS with IndexedDB fallback, atomic writes with backup recovery, auto-save, catalog sharding at scale
 - Security: strict Content-Security-Policy shipped with the app, cross-origin isolation + clickjacking/transport headers on the production host, no inline scripts, zero network calls for your photos — see [docs/SECURITY.md](docs/SECURITY.md)
 
-> **Phase 3 status:** RAW decoding (libraw-wasm), AI Subject/Background masking (PicoDet-S + U²-Net, fully automatic), Auto Upright, XMP interop, and **AI Denoise & Super-Resolution** are all **live** — the on-device models (`picodet-s.onnx`, `u2netp.onnx`, `superres-x4.onnx`, `denoise.onnx`) are bundled in `public/models/` and validated end-to-end. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the full matrix.
+> **Phase 3 status:** RAW decoding (libraw-wasm), AI Subject/Background masking (PicoDet-S + U²-Net, fully automatic), Auto Upright, XMP interop, and **AI Denoise & Super-Resolution** are all **live**, and since 1.3.0 so is **Auto ▸ AI Refine** — the on-device models (`picodet-s.onnx`, `u2netp.onnx`, `superres-x4.onnx`, `denoise.onnx`, `auto-enhance-cnn.onnx`) are bundled in `public/models/` and validated end-to-end. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the full matrix.
 
 ---
 
@@ -74,18 +75,19 @@ pnpm dev           # http://localhost:5173
 
 ### Scripts
 
-| Script                   | Description                                                   |
-| ------------------------ | ------------------------------------------------------------- |
-| `pnpm dev`               | Vite dev server (COOP/COEP headers pre-configured for WASM)   |
-| `pnpm build`             | Type-check + production build + PWA assets                    |
-| `pnpm preview`           | Serve the production build locally                            |
-| `pnpm test`              | Vitest unit tests                                             |
-| `pnpm test:e2e`          | Playwright E2E (needs `npx playwright install chromium` once) |
-| `pnpm lint` / `lint:fix` | ESLint 9 flat config incl. FSD boundary rules                 |
-| `pnpm typecheck`         | `tsc --noEmit`                                                |
-| `pnpm format`            | Prettier (with Tailwind class sorting)                        |
-| `pnpm ci`                | lint + typecheck + test + build                               |
-| `pnpm icons`             | Regenerate PWA icons (dependency-free PNG encoder)            |
+| Script                           | Description                                                                                            |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                       | Vite dev server (COOP/COEP headers pre-configured for WASM)                                            |
+| `pnpm build`                     | Type-check + production build + PWA assets                                                             |
+| `pnpm preview`                   | Serve the production build locally                                                                     |
+| `pnpm test`                      | Vitest unit tests                                                                                      |
+| `pnpm test:e2e`                  | Playwright E2E (needs `npx playwright install chromium` once)                                          |
+| `pnpm lint` / `lint:fix`         | ESLint 9 flat config incl. FSD boundary rules                                                          |
+| `pnpm typecheck`                 | `tsc --noEmit`                                                                                         |
+| `pnpm format`                    | Prettier (with Tailwind class sorting)                                                                 |
+| `pnpm run ci`                    | lint + typecheck + test + guards (`check`) + build + size budget (`pnpm ci` alone is a pnpm built-in)  |
+| `pnpm test:golden` / `test:perf` | Golden-image render tests / production performance baseline (revamp P0, see `docs/revamp/audit-p0.md`) |
+| `pnpm icons`                     | Regenerate PWA icons (dependency-free PNG encoder)                                                     |
 
 First edit → export in 60 seconds: **New Project** → drop photos onto the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
 
@@ -100,19 +102,25 @@ src/
 ├── app/        # bootstrap, providers, Zustand store (catalog/editor/ui/status slices)
 ├── pages/      # welcome, library, develop, settings — thin composition
 ├── widgets/    # navbar, grid, filmstrip, viewer, adjustment panel, dialogs…
-├── features/   # catalog, image-processing (WebGL engine), masking, presets,
-│               # history, export, ai-enhance, shortcuts, rating-labeling
+├── features/   # catalog, image-processing (WebGL2/WebGPU engine), masking, presets,
+│               # history, export, ai-enhance, crop-transform, photo-actions,
+│               # shortcuts, rating-labeling
 ├── entities/   # adjustment (EditSettings), image, project, mask, preset
 ├── shared/     # UI kit (Radix + Tailwind), storage (OPFS/IDB), config, utils
-└── helpers/    # image decoders (TIFF/native), EXIF parser, thumbnails, pHash
+└── helpers/    # image decoders (RAW/TIFF/native, thumbnails, pHash),
+                # image encoders (16-bit PNG/TIFF, ICC, DNG), EXIF read/write
+
+training/       # standalone PyTorch project that trains the Auto-Enhance CNN
+                # (outside the Vite build; only the exported .onnx ships)
 ```
 
-**Render pipeline** (per frame, WebGL2 with CPU fallback):
+**Render pipeline** (per frame; WebGL2 or WebGPU behind one `Renderer` interface, Settings ▸ Performance ▸ GPU rendering, with CPU fallback):
 
 ```
 source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
        ─▶ ADJUST   (WB·exposure·tone·HSL·grading·dehaze·B&W·LUT)
-       ─▶ MASK×N   (per-mask local adjustments, brush/linear/radial)
+       ─▶ MASK×N   (per-mask local adjustments, brush/linear/radial/AI,
+                    compound Add/Subtract/Intersect groups)
        ─▶ BLUR     (half-res gaussian for clarity/NR)
        ─▶ FINISH   (clarity·sharpen·NR·vignette·grain) ─▶ canvas / export
 ```
@@ -129,7 +137,7 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
 | Firefox 121+           | 🟡 import-copy mode    | ✅ WebGL2 | ✅                    |
 | Safari 17+ (macOS/iOS) | 🟡 import-copy mode    | ✅ WebGL2 | ✅ Add to Home Screen |
 
-If WebGL2 is unavailable the app degrades to a CPU preview of the core adjustments.
+If neither WebGPU nor WebGL2 is available the app degrades to a CPU preview of the core adjustments.
 
 ## Deployment
 
@@ -156,22 +164,27 @@ If you add a CSP header anyway, scope it to HTML documents only. A blanket `/*` 
 
 ## Documentation
 
-| Doc                                                            | Contents                                                                                   |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [docs/SPEC.md](docs/SPEC.md)                                   | Product & functional specification (requirement IDs + status)                              |
-| [docs/Architecture.md](docs/Architecture.md)                   | System architecture: FSD layers, store, render pipeline, storage, rebrand rationale        |
-| [docs/Design.md](docs/Design.md)                               | Design system — the "Darkroom Instrument" direction (palette, type, motion, loaders, a11y) |
-| [docs/Principles.md](docs/Principles.md)                       | Engineering principles — Clean Code, YAGNI, DRY, KISS, Semantic, A11y                      |
-| [docs/SECURITY.md](docs/SECURITY.md)                           | Security model, threat model, headers/CSP, untrusted-input handling, vuln reporting        |
-| [docs/PRD.md](docs/PRD.md)                                     | Product requirements & roadmap                                                             |
-| [docs/TDD.md](docs/TDD.md)                                     | Technical design (architecture, pipeline, storage)                                         |
-| [docs/UID.md](docs/UID.md)                                     | Screen specs (visual system superseded by [Design.md](docs/Design.md))                     |
-| [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md)         | Contributor quick-start, conventions                                                       |
-| [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) | ✅/🟡/⏳ feature matrix + Phase 3/4 implementation recommendations                         |
+| Doc                                                                    | Contents                                                                                   |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [docs/SPEC.md](docs/SPEC.md)                                           | Product & functional specification (requirement IDs + status)                              |
+| [docs/Architecture.md](docs/Architecture.md)                           | System architecture: FSD layers, store, render pipeline, storage, rebrand rationale        |
+| [docs/Design.md](docs/Design.md)                                       | Design system — the "Darkroom Instrument" direction (palette, type, motion, loaders, a11y) |
+| [docs/Principles.md](docs/Principles.md)                               | Engineering principles — Clean Code, YAGNI, DRY, KISS, Semantic, A11y                      |
+| [docs/SECURITY.md](docs/SECURITY.md)                                   | Security model, threat model, headers/CSP, untrusted-input handling, vuln reporting        |
+| [docs/PRD.md](docs/PRD.md)                                             | Product requirements & roadmap                                                             |
+| [docs/TDD.md](docs/TDD.md)                                             | Technical design (architecture, pipeline, storage)                                         |
+| [docs/UID.md](docs/UID.md)                                             | Screen specs (visual system superseded by [Design.md](docs/Design.md))                     |
+| [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md)                 | Contributor quick-start, conventions                                                       |
+| [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)         | ✅/🟡/⏳ feature matrix + Phase 3/4 implementation recommendations                         |
+| [docs/AUTO_ENHANCE_CNN_PROPOSAL.md](docs/AUTO_ENHANCE_CNN_PROPOSAL.md) | Auto-Enhance CNN design, training and runtime integration (shipped in 1.3.0)               |
+| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)      | Training framework, evaluation report and known limitations of the shipped model           |
+| [public/models/README.md](public/models/README.md)                     | Bundled ONNX models, licenses/attribution, model-update procedure                          |
+| [PRODUCT_KNOWLEDGE.md](PRODUCT_KNOWLEDGE.md)                           | Complete single-file product knowledge: features, flows, architecture, AI, limits, gotchas |
+| [CHANGELOG.md](CHANGELOG.md)                                           | Release notes (Keep a Changelog / SemVer)                                                  |
 
 ## Privacy
 
-LUMEN makes **zero network requests with your image data**. Decoding, editing, AI (when enabled), and export all run in your browser. Close the tab and nothing has left your machine.
+LUMEN makes **zero network requests with your image data**. Decoding, editing, AI (models are bundled and run on-device), and export all run in your browser. Close the tab and nothing has left your machine.
 
 ## License
 

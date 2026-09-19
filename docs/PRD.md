@@ -4,7 +4,7 @@
 
 **Version:** 1.0.0  
 **Date:** July 2026  
-**Status:** Draft  
+**Status:** Draft — original product intent; shipped state lives in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) and [SPEC.md](SPEC.md)  
 **Author:** Product Team  
 **Classification:** Internal / Open Source
 
@@ -318,17 +318,17 @@ All edits are **non-destructive**. The original RAW/JPEG file is never modified.
 
 #### 4.4.5 L3.5: Masking & Selection (P0–P1)
 
-| Mask Type              | Description                                      | Priority |
-| ---------------------- | ------------------------------------------------ | -------- |
-| **AI Subject Mask**    | One-click AI segmentation of main subject        | P0       |
-| **AI Sky Mask**        | One-click AI segmentation of sky                 | P0       |
-| **AI Background Mask** | One-click inverse of subject                     | P0       |
-| **Brush Mask**         | Freehand brush with size, feather, flow, density | P0       |
-| **Linear Gradient**    | Fade in one direction                            | P0       |
-| **Radial Gradient**    | Circular/elliptical gradient with feather        | P0       |
-| **Color Range**        | Select by color similarity with fuzziness        | P1       |
-| **Luminance Range**    | Select by brightness range                       | P1       |
-| **Depth Range**        | If depth map available in RAW                    | P2       |
+| Mask Type              | Description                                                                            | Priority |
+| ---------------------- | -------------------------------------------------------------------------------------- | -------- |
+| **AI Subject Mask**    | One-click, fully automatic segmentation of main subject (PicoDet-S + U²-Net)           | P0       |
+| **AI Sky Mask**        | ~~One-click AI segmentation of sky~~ — dropped (removed in v1.1.0; was heuristic-only) | —        |
+| **AI Background Mask** | One-click inverse of subject                                                           | P0       |
+| **Brush Mask**         | Freehand brush with size, feather, flow, density                                       | P0       |
+| **Linear Gradient**    | Fade in one direction                                                                  | P0       |
+| **Radial Gradient**    | Circular/elliptical gradient with feather                                              | P0       |
+| **Color Range**        | Select by color similarity with fuzziness                                              | P1       |
+| **Luminance Range**    | Select by brightness range                                                             | P1       |
+| **Depth Range**        | If depth map available in RAW                                                          | P2       |
 
 - Masks are editable: Add, Subtract, Intersect
 - Each mask can have independent adjustment settings (all Light & Color controls apply per-mask)
@@ -464,14 +464,15 @@ All AI features run **client-side** using TensorFlow.js and ONNX Runtime Web. No
 
 - One-click intelligent correction
 - Adjusts: Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Vibrance, Saturation, WB
-- Uses lightweight CNN model (~5MB) for scene analysis
+- Uses lightweight CNN model (shipped: MobileNetV3-Small, ≈2.5MB fp16) for scene analysis — runs as "AI Refine" after the instant histogram heuristic
+- Predicts 10 parameters (Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Vibrance, Saturation, Temp, Tint); the model is trained on MIT-Adobe FiveK, see `training/auto-enhance-cnn/`
 
 #### FR-AI-002: AI Masking
 
-- **Subject Detection:** Segment primary subject using MobileNetV3/DeepLabV3-style model
+- **Subject Detection:** Detect a person (PicoDet-S), then segment that region with U²-Net (shipped; falls back to the whole photo when no person is found)
 - **Background Detection:** Inverse of subject
 - Models: ~15–30MB each, lazy-loaded on first use
-- Mask refinement: Expand, Contract, Feather, Smooth edges
+- Mask refinement: Feather (brush + gradients). Expand/Contract/Smooth panel controls were removed in v1.1.0
 
 #### FR-AI-003: Auto White Balance
 
@@ -728,7 +729,7 @@ interface ImageRecord {
 
 - Full RAW format support via WASM decoder
 - AI Auto-Enhance
-- AI Subject/Sky/Background masking
+- AI Subject/Background masking (Sky dropped)
 - AI Noise Reduction
 - AI Super-Resolution
 - Auto Upright / Horizon detection

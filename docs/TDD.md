@@ -130,15 +130,15 @@ User Action → UI Event Handler → Store Action → Service Layer →
 
 ### 2.5 AI / Machine Learning
 
-| Category         | Technology             | Version | Purpose                         |
-| ---------------- | ---------------------- | ------- | ------------------------------- |
-| **Runtime**      | ONNX Runtime Web       | 1.18+   | Cross-platform ML inference     |
-| **Alternative**  | TensorFlow.js          | 4.x     | Fallback / custom model support |
-| **Models**       | ONNX / TFJS format     | —       | Pre-trained client-side models  |
-| **Segmentation** | DeepLabV3 / MobileNet  | ONNX    | AI masking (subject, sky)       |
-| **Enhancement**  | Custom lightweight CNN | ONNX    | Auto-enhance, auto-WB           |
-| **Denoising**    | U-Net / NAFNet variant | ONNX    | AI noise reduction              |
-| **Super-Res**    | Real-ESRGAN lite       | ONNX    | 2x/4x upscaling                 |
+| Category         | Technology                                     | Version | Purpose                                                                              |
+| ---------------- | ---------------------------------------------- | ------- | ------------------------------------------------------------------------------------ |
+| **Runtime**      | ONNX Runtime Web                               | 1.18+   | Cross-platform ML inference                                                          |
+| **Alternative**  | TensorFlow.js                                  | 4.x     | Fallback / custom model support                                                      |
+| **Models**       | ONNX / TFJS format                             | —       | Pre-trained client-side models                                                       |
+| **Segmentation** | PicoDet-S + U²-Net (u2netp)                    | ONNX    | AI masking (subject, background) — shipped                                           |
+| **Enhancement**  | MobileNetV3-Small regressor (trained on FiveK) | ONNX    | Auto-enhance "AI Refine" (10 Light/Color params) — shipped; Auto-WB stays gray-world |
+| **Denoising**    | 1xDeNoise RealPLKSR (+ Real-ESRGAN super-res)  | ONNX    | AI noise reduction / super-resolution — shipped                                      |
+| **Super-Res**    | Real-ESRGAN lite                               | ONNX    | 2x/4x upscaling                                                                      |
 
 ### 2.6 Storage & Persistence
 
@@ -962,10 +962,10 @@ export class ThumbnailGenerator {
 
 ```
 ONNX Runtime Web (WebAssembly)
-  ├── Auto-Enhance     ~5MB  (CNN)
-  ├── AI Masking       ~20MB (DeepLab)
-  ├── AI Denoise       ~30MB (U-Net)
-  └── Super-Res        ~15MB (ESRGAN)
+  ├── Auto-Enhance     ~2.5MB (CNN, fp16)
+  ├── AI Masking       ~9MB   (PicoDet-S 4.6MB + U²-Net 4.4MB)
+  ├── AI Denoise       ~29MB  (RealPLKSR)
+  └── Super-Res        ~5MB   (Real-ESRGAN x4v3)
          │
          │ Lazy-loaded on first use
          ▼
@@ -1036,31 +1036,27 @@ export class AISessionManager {
 
 ### 8.3 AI Masking Implementation
 
+Select Subject / Select Background are a **fully automatic two-stage pipeline** (no click on the photo): **PicoDet-S** (`picodet-s.onnx`) detects a person (COCO class 0, confidence > 0.5) and returns the best bounding box; **U²-Net** (`u2netp.onnx`) then segments that padded crop — or the whole photo when no person is found — into a **soft, continuous coverage map** (no hard cutoff). Background is the inverted map. Both models are Apache-2.0 and bundled in `public/models/`. (The original design assumed a single DeepLabV3 model, and an intermediate build used click-prompted TinySAM; Select Sky was dropped — it was never model-backed.)
+
 ```typescript
-// features/masking/api/ai-mask.ts
+// features/masking/api/ai-mask.ts (abridged)
 export async function generateSubjectMask(
-  imageData: ImageData,
-  sessionManager: AISessionManager
-): Promise<MaskData> {
-  const inputSize = 513
-  const preprocessed = preprocessImage(imageData, inputSize)
-
-  const tensor = new ort.Tensor("float32", preprocessed, [1, 3, inputSize, inputSize])
-
-  const [output] = await sessionManager.runInference("deeplab-subject", tensor, ["output"])
-
-  const maskData = postprocessMask(output, imageData.width, imageData.height)
-
-  return {
-    id: crypto.randomUUID(),
-    type: "ai-subject",
-    data: maskData,
-    feather: 0,
-    density: 100,
-    invert: false
-  }
+  bitmap: ImageBitmap,
+  existingCount: number,
+  asBackground: boolean
+): Promise<GeneratedMask> {
+  // start a status operation, then:
+  let canvas = await inferSubjectCanvas(bitmap) // PicoDet-S box -> U²-Net on the crop
+  if (asBackground) canvas = invertCanvas(canvas)
+  const ref = await saveMaskBitmap(canvas) // PNG in project storage ("masks" asset kind)
+  const mask = buildMask(asBackground ? "ai-background" : "ai-subject", name, ref, existingCount)
+  return { mask, bitmap: await createImageBitmap(canvas) } // uploaded as a GPU mask texture
 }
 ```
+
+### 8.4 Auto-Enhance CNN ("AI Refine")
+
+`features/ai-enhance/lib/auto-enhance-cnn.ts` runs `auto-enhance-cnn.onnx` (MobileNetV3-Small, ≈2.5MB fp16) directly on `AISessionManager` primitives: the sampled bitmap is resized to a 224×224 square, converted to a `[0,1]` CHW float32 tensor (ImageNet normalisation is baked into the graph), and the graph returns 10 tanh outputs in `PARAM_ORDER` (exposure, contrast, highlights, shadows, whites, blacks, vibrance, saturation, temp, tint). `decodeAutoEnhanceCNNOutput` maps them to app units (symmetric scale, or a piecewise map around 5500K for temp) and clamps to each slider's range, dropping non-finite values. `computeAutoEnhanceCNN` returns `null` on any failure (HEAD probe for the model, inference error) so the instant histogram heuristic stands; `applyAutoEnhanceCNNResult` tweens the sliders over ~400 ms and commits one `"AI Refine"` history entry. It is invoked from the Light panel's Auto button after `computeAutoEnhance`. Training pipeline and rationale: `training/auto-enhance-cnn/` and [AUTO_ENHANCE_CNN_PROPOSAL.md](AUTO_ENHANCE_CNN_PROPOSAL.md).
 
 ---
 

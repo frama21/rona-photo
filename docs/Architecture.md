@@ -42,15 +42,15 @@ The `src/` tree is split into seven layers. Each layer may only import from laye
 
 ### 2.1 The seven layers
 
-| Layer        | Path            | Responsibility                                                                                                                                                                                                    |
-| ------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **app**      | `src/app/`      | Bootstrap, providers, the Zustand store (catalog/editor/ui/status slices), global styles. The only layer that composes everything.                                                                                |
-| **pages**    | `src/pages/`    | Thin route-level composition — `welcome`, `library`, `develop`, `settings`.                                                                                                                                       |
-| **widgets**  | `src/widgets/`  | Composite UI sections — `top-navbar`, `image-grid`, `filmstrip`, `image-viewer`, `adjustment-panel`, `masking-panel`, `histogram`, `export-dialog`, `import-dialog`, `compare-view`, `catalog-sidebar`, and more. |
-| **features** | `src/features/` | Business capabilities — `catalog`, `image-processing` (the WebGL engine), `masking`, `presets`, `history`, `export`, `ai-enhance`, `shortcuts`, `crop-transform`, `rating-labeling`.                              |
-| **entities** | `src/entities/` | Domain models and their pure helpers — `adjustment` (`EditSettings`), `image`, `project`, `mask`, `preset`.                                                                                                       |
-| **shared**   | `src/shared/`   | Framework-agnostic foundation — the Radix+Tailwind UI kit (`shared/ui`), storage clients (`shared/api`), config (`shared/config`), utilities (`shared/lib`), global types.                                        |
-| **helpers**  | `src/helpers/`  | Cross-cutting, feature-independent utilities — `image-decoders`, `image-encoders`, `exif-parser`.                                                                                                                 |
+| Layer        | Path            | Responsibility                                                                                                                                                                                                                                         |
+| ------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **app**      | `src/app/`      | Bootstrap, providers, the Zustand store (catalog/editor/ui/status slices), global styles. The only layer that composes everything.                                                                                                                     |
+| **pages**    | `src/pages/`    | Thin route-level composition — `welcome`, `library`, `develop`, `settings`.                                                                                                                                                                            |
+| **widgets**  | `src/widgets/`  | Composite UI sections — `top-navbar`, `image-grid`, `filmstrip`, `image-viewer`, `adjustment-panel`, `masking-panel`, `histogram`, `export-dialog`, `import-dialog`, `compare-view`, `catalog-sidebar`, and more.                                      |
+| **features** | `src/features/` | Business capabilities — `catalog`, `image-processing` (the WebGL2/WebGPU engine), `masking`, `presets`, `history`, `export`, `ai-enhance` (Auto-Enhance CNN, AI denoise/super-res), `shortcuts`, `crop-transform`, `photo-actions`, `rating-labeling`. |
+| **entities** | `src/entities/` | Domain models and their pure helpers — `adjustment` (`EditSettings`), `image`, `project`, `mask`, `preset`.                                                                                                                                            |
+| **shared**   | `src/shared/`   | Framework-agnostic foundation — the Radix+Tailwind UI kit (`shared/ui`), storage clients (`shared/api`), config (`shared/config`), utilities (`shared/lib`), global types.                                                                             |
+| **helpers**  | `src/helpers/`  | Cross-cutting, feature-independent utilities — `image-decoders`, `image-encoders`, `exif-parser`.                                                                                                                                                      |
 
 ### 2.2 Dependency direction
 
@@ -91,8 +91,9 @@ src/
 ├── widgets/                 # navbar, grid, filmstrip, viewer, panels, dialogs…
 ├── features/                # catalog, image-processing, masking, presets,
 │                            # history, export, ai-enhance, shortcuts,
-│                            # crop-transform, rating-labeling
-│   └── image-processing/lib/engine/   # webgl-renderer, shaders, cpu-renderer,
+│                            # crop-transform, photo-actions, rating-labeling
+│   └── image-processing/lib/engine/   # renderer (interface), webgl-renderer,
+│                                      # webgpu-renderer, shaders, cpu-renderer,
 │                                      # retouch, lut, crop-math, histogram…
 ├── entities/                # adjustment, image, project, mask, preset
 ├── shared/                  # ui/ (Radix+Tailwind kit), api/ (storage),
@@ -198,19 +199,21 @@ Project data is **not** in `localStorage`; it is persisted separately and deboun
 
 ## 5. Render pipeline
 
-The Develop viewer is driven by a multi-pass WebGL2 engine (`src/features/image-processing/lib/engine/webgl-renderer.ts`, the `LumenRenderer` class), orchestrated by the React hook `useRenderPipeline` (`src/features/image-processing/lib/use-render-pipeline.ts`).
+The Develop viewer is driven by a multi-pass GPU engine behind a backend-agnostic `Renderer` interface (`engine/renderer.ts`). `createRenderer(canvas, preference)` is async and returns the **WebGL2** backend (`webgl-renderer.ts`, the `LumenRenderer` class) or the **WebGPU** backend (`webgpu-renderer.ts`, `WebGPURenderer`, a WGSL port of the same passes in `webgpu-shaders.ts`), chosen by `Settings ▸ Performance ▸ GPU rendering` (Auto / WebGL2 / WebGPU; Auto prefers WebGPU when an adapter exists and falls back to WebGL2 on any failure). The same factory serves the live preview, thumbnail regeneration and export. It is orchestrated by the React hook `useRenderPipeline` (`src/features/image-processing/lib/use-render-pipeline.ts`). Shader names below (`FRAG_*`) are the WebGL2 spelling; the WebGPU port mirrors each pass.
 
 ### 5.1 Pass order
 
 ```
 source ─▶ GEOMETRY (crop · rotate · flip · keystone · distortion · CA)
        ─▶ ADJUST   (WB · exposure · tone · HSL · color grading · dehaze · B&W · LUT)
-       ─▶ MASK×N   (per-mask local Light & Color, brush / linear / radial / AI)
+       ─▶ MASK×N   (per-mask local Light & Color, brush / linear / radial / AI;
+                    compound groups first fold Add/Subtract/Intersect components
+                    in a coverage pass — FRAG_COVERAGE)
        ─▶ BLUR     (half-res separable H+V gaussian, feeds clarity / NR)
        ─▶ FINISH   (clarity · sharpen · NR · vignette · grain) ─▶ screen / export
 ```
 
-Each pass is its own fragment shader (`FRAG_GEOMETRY`, `FRAG_ADJUST`, `FRAG_MASK`, `FRAG_BLUR`, `FRAG_FINISH`, `FRAG_COPY` in `engine/shaders.ts`) drawn over a full-screen quad.
+Each pass is its own fragment shader (`FRAG_GEOMETRY`, `FRAG_ADJUST`, `FRAG_MASK`, `FRAG_COVERAGE`, `FRAG_BLUR`, `FRAG_FINISH`, `FRAG_COPY` in `engine/shaders.ts`) drawn over a full-screen quad.
 
 ### 5.2 Float16 targets and resource pooling
 
@@ -222,11 +225,23 @@ Targets are pooled, not allocated per frame: **three full-resolution ping-pong t
 
 The hook wires the store to the canvas:
 
-1. **Renderer lifecycle** — a `LumenRenderer` is created when the `<canvas>` mounts and disposed on unmount; `gpuAvailable` reflects `renderer.isAvailable`.
+1. **Renderer lifecycle** — a renderer is created (async, via `createRenderer`) when the `<canvas>` mounts and disposed on unmount; `gpuAvailable` reflects `renderer.isAvailable`.
 2. **Bitmap load** — when `image.id` changes, `loadEditBitmap` fetches the edit-resolution bitmap; completion bumps `editor.renderVersion` to trigger a render.
 3. **Coalesced render** — an effect keyed on `renderVersion`, `beforeAfter`, `activeTool`, `showMaskOverlay`, `activeMaskId`, and `loading` cancels any pending frame and schedules one via `requestAnimationFrame`. Inside the frame it computes cropped dimensions (`croppedDimensions`), resizes the canvas only when needed, lazily loads AI mask bitmaps, bakes retouch spots into the source texture (`applyRetouch`) only when the retouch key changes, uploads the LUT only when its key changes, then calls `renderer.render(editSettings, masks, options)`. The grain seed is derived from the image (`grainSeedFor`) so the preview, thumbnail regenerator, and export share one grain pattern (WYSIWYG).
-4. **CPU fallback** — when WebGL2 is unavailable, it draws the (optionally cropped) bitmap with Canvas 2D and applies core adjustments via `applyAdjustmentsCPU` (`engine/cpu-renderer.ts`) — a reduced but functional preview.
+4. **CPU fallback** — when neither WebGPU nor WebGL2 is available, it draws the (optionally cropped) bitmap with Canvas 2D and applies core adjustments via `applyAdjustmentsCPU` (`engine/cpu-renderer.ts`) — a reduced but functional preview.
 5. **Histogram** — sampled throttled (~120 ms) from the _clean_, overlay-free render target (`renderer.sampleCleanOutput`), so painting a red mask overlay never skews the RGB histogram.
+
+### 5.4 On-device AI (`features/ai-enhance`, `features/masking`)
+
+All models are ONNX files in `public/models/`, run by `AISessionManager` (`features/ai-enhance/api/ai-session.ts`) on `onnxruntime-web` (wasm EP, worker-proxied), fetched lazily on first use and cached `CacheFirst` (see §8.3). No image data leaves the browser.
+
+| Model                              | Used by                                                | Role                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `picodet-s.onnx` + `u2netp.onnx`   | `masking/api/ai-mask.ts`                               | Select Subject / Background: person detection, then segmentation of that crop (or the whole photo) into a soft coverage map                                                                                                                                                                                                                                                                          |
+| `superres-x4.onnx`, `denoise.onnx` | `ai-enhance/api/ai-image-ops.ts`, `enhance-image.ts`   | Tiled inference (`runTiledImageModel`) behind the right-click ▸ Enhancement dialog; result baked into a best-effort `.dng`                                                                                                                                                                                                                                                                           |
+| `auto-enhance-cnn.onnx`            | `ai-enhance/lib/auto-enhance-cnn.ts`, `LightPanel.tsx` | **Auto ▸ AI Refine**: after the instant histogram heuristic, a 224×224 MobileNetV3-Small regresses 10 Light/Color parameters; the result is tweened onto the sliders (~400 ms) and committed as its own history entry, `"AI Refine"`. Never throws — any failure leaves the heuristic result. Model output is untrusted: non-finite values are dropped and each value is clamped to its slider range |
+
+The CNN is trained outside the app (`training/auto-enhance-cnn/`, PyTorch) through a differentiable port of the Light+Color shader, so the parameters it predicts drive the same transform at inference; only the exported `.onnx` crosses into `src/`. See [AUTO_ENHANCE_CNN_PROPOSAL.md](AUTO_ENHANCE_CNN_PROPOSAL.md).
 
 ---
 

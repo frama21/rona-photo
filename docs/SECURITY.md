@@ -185,6 +185,11 @@ they never reach an HTML/script sink.
   unknown `kind` dropped, geometry `Number.isFinite`-guarded, stroke/point counts
   bounded — a crafted `.lumen.json` cannot inject NaN geometry or a render-time
   `TypeError`.
+- **Model output is untrusted too.** The Auto-Enhance CNN's output vector
+  (`decodeAutoEnhanceCNNOutput`, `features/ai-enhance/lib/auto-enhance-cnn.ts`)
+  reaches slider state and then GL uniforms, so non-finite elements are dropped and
+  every value is clamped to its slider range before being applied. All inference
+  failures resolve to `null` (heuristic result stands) rather than throwing.
 
 ---
 
