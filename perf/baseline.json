@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "date": "2026-09-19",
+    "browser": "149.0.7827.55",
+    "gpu": "SwiftShader (software)",
+    "build": "pnpm build (production, vite preview)",
+    "chunksGzipOver5KB": {
+      "UTIF-CygdPMox.js": 29159,
+      "UTIF-zRx7nCOR.js": 29154,
+      "develop-BiY5nIIZ.js": 34624,
+      "exif-reader-D5dE9gBa.js": 35688,
+      "library-BIahLWqs.js": 10964,
+      "ort.bundle.min-Dk_3afac.js": 105976,
+      "project-service-DgrhTYrw.js": 10261,
+      "radix-DunYtQmD.js": 49614,
+      "react-vendor-ByWHF5_-.js": 55699,
+      "shortcuts-efgsgJwH.js": 24271,
+      "state-DvdE59se.js": 6136,
+      "store-Chyd1B9j.js": 7714,
+      "ui-vendor-BLySDdhG.js": 46524,
+      "use-edge-swipe-CkcEuHiC.js": 28929,
+      "webgl-renderer-Cjam1QUI.js": 12342,
+      "webgl-renderer-Df7PluJl.js": 12417,
+      "webgpu-renderer-BIJNCZuX.js": 10760,
+      "webgpu-renderer-DtcXYPvP.js": 10725
+    }
+  },
+  "desktop": {
+    "cpuThrottle": 1,
+    "network": "none",
+    "coldLoad": {
+      "lcpMs": 120,
+      "fcpMs": 57,
+      "clsMax": 0,
+      "loadMs": 65,
+      "requests": 27,
+      "transferBytes": 364251,
+      "initialJs": [
+        {
+          "file": "theme-init.js",
+          "transfer": 1168
+        },
+        {
+          "file": "index-CLzA3woh.js",
+          "transfer": 4798
+        },
+        {
+          "file": "rolldown-runtime-DAXXjFlN.js",
+          "transfer": 1004
+        },
+        {
+          "file": "radix-DunYtQmD.js",
+          "transfer": 49914
+        },
+        {
+          "file": "react-vendor-ByWHF5_-.js",
+          "transfer": 55999
+        },
+        {
+          "file": "ui-vendor-BLySDdhG.js",
+          "transfer": 46824
+        },
+        {
+          "file": "state-DvdE59se.js",
+          "transfer": 6436
+        },
+        {
+          "file": "adjustment-BOWH6jqB.js",
+          "transfer": 1817
+        },
+        {
+          "file": "filesystem-api-DENRXb1u.js",
+          "transfer": 2756
+        },
+        {
+          "file": "mask-DaDBtj_Z.js",
+          "transfer": 1318
+        },
+        {
+          "file": "math-BAMLSzf8.js",
+          "transfer": 531
+        },
+        {
+          "file": "store-Chyd1B9j.js",
+          "transfer": 8014
+        },
+        {
+          "file": "preload-helper-Czpn1I53.js",
+          "transfer": 975
+        },
+        {
+          "file": "brush-raster-BrVbV_iH.js",
+          "transfer": 1232
+        },
+        {
+          "file": "color-BUjAsoXc.js",
+          "transfer": 1219
+        },
+        {
+          "file": "webgl-renderer-Df7PluJl.js",
+          "transfer": 12717
+        },
+        {
+          "file": "webgpu-support-DoXQkZGS.js",
+          "transfer": 641
+        },
+        {
+          "file": "decode-image-DW4DhFH3.js",
+          "transfer": 1672
+        },
+        {
+          "file": "project-service-DgrhTYrw.js",
+          "transfer": 10561
+        },
+        {
+          "file": "shortcuts-efgsgJwH.js",
+          "transfer": 24571
+        },
+        {
+          "file": "virtual_pwa-register-fgyRIHnY.js",
+          "transfer": 897
+        },
+        {
+          "file": "workbox-window-CVWsNF5I.js",
+          "transfer": 1703
+        }
+      ]
+    },
+    "sliderDrag": {
+      "scriptingMsPerFrame": 42.06,
+      "scriptingShareOfWall": 0.679,
+      "frames": 378,
+      "frameP50": 17,
+      "frameP95": 200,
+      "maxInteractionMs": 64,
+      "slowInteractions": 35
+    },
+    "write10kDbMs": 73,
+    "open10kToGridMs": 585,
+    "gridScroll": {
+      "images": 10000,
+      "frames": 237,
+      "frameP50": 17,
+      "frameP95": 17,
+      "frameMax": 33,
+      "maxItemNodes": 36,
+      "longTasks": 0,
+      "longTaskMs": 0
+    },
+    "incrementalSave10kMs": 3141,
+    "heapMB": 81
+  },
+  "low-end": {
+    "cpuThrottle": 4,
+    "network": "slow-4G",
+    "coldLoad": {
+      "lcpMs": 2633,
+      "fcpMs": 1123,
+      "clsMax": 0,
+      "loadMs": 2018,
+      "requests": 27,
+      "transferBytes": 364251,
+      "initialJs": [
+        {
+          "file": "theme-init.js",
+          "transfer": 1168
+        },
+        {
+          "file": "index-CLzA3woh.js",
+          "transfer": 4798
+        },
+        {
+          "file": "rolldown-runtime-DAXXjFlN.js",
+          "transfer": 1004
+        },
+        {
+          "file": "radix-DunYtQmD.js",
+          "transfer": 49914
+        },
+        {
+          "file": "react-vendor-ByWHF5_-.js",
+          "transfer": 55999
+        },
+        {
+          "file": "ui-vendor-BLySDdhG.js",
+          "transfer": 46824
+        },
+        {
+          "file": "state-DvdE59se.js",
+          "transfer": 6436
+        },
+        {
+          "file": "adjustment-BOWH6jqB.js",
+          "transfer": 1817
+        },
+        {
+          "file": "filesystem-api-DENRXb1u.js",
+          "transfer": 2756
+        },
+        {
+          "file": "mask-DaDBtj_Z.js",
+          "transfer": 1318
+        },
+        {
+          "file": "math-BAMLSzf8.js",
+          "transfer": 531
+        },
+        {
+          "file": "store-Chyd1B9j.js",
+          "transfer": 8014
+        },
+        {
+          "file": "preload-helper-Czpn1I53.js",
+          "transfer": 975
+        },
+        {
+          "file": "brush-raster-BrVbV_iH.js",
+          "transfer": 1232
+        },
+        {
+          "file": "color-BUjAsoXc.js",
+          "transfer": 1219
+        },
+        {
+          "file": "webgl-renderer-Df7PluJl.js",
+          "transfer": 12717
+        },
+        {
+          "file": "webgpu-support-DoXQkZGS.js",
+          "transfer": 641
+        },
+        {
+          "file": "decode-image-DW4DhFH3.js",
+          "transfer": 1672
+        },
+        {
+          "file": "project-service-DgrhTYrw.js",
+          "transfer": 10561
+        },
+        {
+          "file": "shortcuts-efgsgJwH.js",
+          "transfer": 24571
+        },
+        {
+          "file": "virtual_pwa-register-fgyRIHnY.js",
+          "transfer": 897
+        },
+        {
+          "file": "workbox-window-CVWsNF5I.js",
+          "transfer": 1703
+        }
+      ]
+    },
+    "sliderDrag": {
+      "scriptingMsPerFrame": 46.09,
+      "scriptingShareOfWall": 0.669,
+      "frames": 429,
+      "frameP50": 17,
+      "frameP95": 251,
+      "maxInteractionMs": 112,
+      "slowInteractions": 27
+    },
+    "write10kDbMs": 64,
+    "open10kToGridMs": 1364,
+    "gridScroll": {
+      "images": 10000,
+      "frames": 235,
+      "frameP50": 17,
+      "frameP95": 18,
+      "frameMax": 34,
+      "maxItemNodes": 36,
+      "longTasks": 0,
+      "longTaskMs": 0
+    },
+    "incrementalSave10kMs": 3410,
+    "heapMB": 57
+  }
+}

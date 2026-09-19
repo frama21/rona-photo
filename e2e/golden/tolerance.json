@@ -1,0 +1,11 @@
+{
+  "_note": "Measured 2026-09-19 on Chromium 149 headless shell + SwiftShader: 4 repeated renders of all 27 cases per backend were bit-identical (max/mean diff 0). SRS-ENG-003 bound (2/255, 0.3) kept for max; mean tightened. WebGPU vs WebGL2 is NOT within this bound (see e2e/golden/measurement.json, audit-p0.md F-8..F-10), so parity is reported, not enforced.",
+  "webgl2": {
+    "maxAbs": 2,
+    "meanAbs": 0.05
+  },
+  "webgpu": {
+    "maxAbs": 2,
+    "meanAbs": 0.05
+  }
+}

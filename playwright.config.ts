@@ -9,10 +9,35 @@ export default defineConfig({
     baseURL: "http://localhost:5173",
     trace: "on-first-retry"
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "pnpm dev",
-    url: "http://localhost:5173",
-    reuseExistingServer: !process.env.CI
-  }
+  projects: [
+    { name: "chromium", testIgnore: ["golden/**", "perf/**"], use: { ...devices["Desktop Chrome"] } },
+    // Production-build performance baseline (needs `pnpm build`; serves it on :4173).
+    { name: "perf", testMatch: "perf/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    {
+      // Deterministic software rendering (SwiftShader) so references never depend on a GPU (ADR-0009).
+      name: "golden",
+      testMatch: "golden/**/*.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: [
+            "--use-angle=swiftshader",
+            "--enable-unsafe-swiftshader",
+            "--ignore-gpu-blocklist",
+            "--enable-unsafe-webgpu",
+            "--enable-features=Vulkan",
+            "--disable-gpu-rasterization"
+          ]
+        }
+      }
+    }
+  ],
+  webServer: [
+    { command: "pnpm dev", url: "http://localhost:5173", reuseExistingServer: !process.env.CI },
+    {
+      command: "pnpm preview --port 4173 --strictPort",
+      url: "http://localhost:4173",
+      reuseExistingServer: !process.env.CI
+    }
+  ]
 })
