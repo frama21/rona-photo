@@ -1,1 +1,1 @@
-export { SideToolbar } from "./ui/SideToolbar"
+export { ToolRail } from "./ui/ToolRail"

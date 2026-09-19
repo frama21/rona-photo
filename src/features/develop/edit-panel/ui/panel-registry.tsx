@@ -1,4 +1,5 @@
 import { HistoryPanel } from "@features/history"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@shared/ui"
 import { PresetsPanel } from "@features/presets"
 import { MaskingPanel } from "@features/masking"
 import { ColorGradingPanel } from "./panels/ColorGradingPanel"
@@ -41,6 +42,53 @@ export const PANEL_SECTIONS: PanelSection[] = [
   { value: "presets", label: "Presets", render: () => <PresetsPanel /> },
   { value: "history", label: "History", render: () => <HistoryPanel /> }
 ]
+
+/**
+ * Desktop information architecture (UI/UX §5.2, SRS-DSN-008): the accordion holds only the six edit sections; Color
+ * carries Color Mix, Grading and LUT as sub-groups. Crop, Healing, Masking and Presets are tool panels opened from
+ * the tool rail. (Mobile keeps the flat list above.)
+ */
+export const EDIT_SECTIONS = ["light", "color", "effects", "detail", "optics", "geometry"] as const
+export const TOOL_PANELS = ["crop", "retouch", "masking", "presets"] as const
+export type ToolPanelId = (typeof TOOL_PANELS)[number]
+
+export function isToolPanel(value: string): value is ToolPanelId {
+  return (TOOL_PANELS as readonly string[]).includes(value)
+}
+
+/** Color section on desktop: the basics plus its collapsed sub-groups. */
+function ColorSection(): React.JSX.Element {
+  return (
+    <div className="flex flex-col gap-1">
+      <ColorPanel compact={false} />
+      <Accordion type="multiple">
+        <AccordionItem value="mix">
+          <AccordionTrigger className="normal-case">Color Mix</AccordionTrigger>
+          <AccordionContent>
+            <HSLPanel />
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="grading">
+          <AccordionTrigger className="normal-case">Grading</AccordionTrigger>
+          <AccordionContent>
+            <ColorGradingPanel compact={false} />
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="lut" className="border-b-0">
+          <AccordionTrigger className="normal-case">LUT</AccordionTrigger>
+          <AccordionContent>
+            <LutPanel compact={false} />
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
+  )
+}
+
+/** What the desktop accordion renders for a section: Color is the composed one, the rest come from the flat list. */
+export function renderDesktopSection(value: string): React.ReactNode {
+  return value === "color" ? <ColorSection /> : renderPanel(value, false)
+}
 
 const BY_VALUE = new Map(PANEL_SECTIONS.map(s => [s.value, s]))
 

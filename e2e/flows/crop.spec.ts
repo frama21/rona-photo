@@ -30,7 +30,7 @@ test("dragging a handle crops, Done applies it, Escape reverts", async ({ page }
   const box = (await canvas(page).boundingBox())!
 
   // Free-aspect crop: pull the south-east corner in more horizontally than vertically
-  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Crop & Straighten" }).click()
   await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeVisible()
   // The default aspect is locked to the original; "Free" lets the two axes move independently
   await viewer(page).getByRole("combobox", { name: "Crop aspect ratio" }).click()
@@ -46,7 +46,7 @@ test("dragging a handle crops, Done applies it, Escape reverts", async ({ page }
 
   // Re-enter and revert with Escape: the crop entered with is restored
   const cropped = await aspect(page)
-  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Crop & Straighten" }).click()
   const b2 = (await canvas(page).boundingBox())!
   await page.mouse.move(b2.x + b2.width - 2, b2.y + b2.height - 2)
   await page.mouse.down()
@@ -62,7 +62,7 @@ test("dragging a handle crops, Done applies it, Escape reverts", async ({ page }
 test("aspect presets, straighten badge and keyboard commit", async ({ page }) => {
   test.setTimeout(120_000)
   await openCrop(page)
-  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Crop & Straighten" }).click()
 
   // 1:1 preset makes a square crop
   await viewer(page).getByRole("combobox", { name: "Crop aspect ratio" }).click()
@@ -72,7 +72,7 @@ test("aspect presets, straighten badge and keyboard commit", async ({ page }) =>
   await expect.poll(() => aspect(page)).toBeCloseTo(1, 1)
 
   // Straighten: dragging outside the rect shows a live angle readout
-  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Crop & Straighten" }).click()
   const overlay = viewer(page).locator('[role="presentation"]').first()
   const ob = (await overlay.boundingBox())!
   await page.mouse.move(ob.x + 4, ob.y + ob.height / 2)

@@ -44,6 +44,6 @@
     "export": ["catalog"],
     "settings": ["catalog", "shortcuts"],
     "shortcuts": ["catalog"],
-    "shell": ["catalog"]
+    "shell": ["catalog", "metadata"]
   }
 }

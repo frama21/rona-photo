@@ -1,52 +1,59 @@
 import { HistoryPanel, SnapshotsList } from "@features/history"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@shared/ui"
+import { PhotoInfo } from "@features/metadata"
+import { useAppStore } from "@shared/store"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui"
 import { CollectionsList } from "./CollectionsList"
 import { NavigatorMini } from "./NavigatorMini"
 
-/** All sections start open — this column is for browsing, not focus. */
-const DEFAULT_OPEN = ["navigator", "snapshots", "history", "collections"]
+/** Info tab: read-only details of the photo being edited. */
+function InfoTab(): React.JSX.Element {
+  const image = useAppStore(s => {
+    const id = s.editor.editingImageId
+    return id ? (s.catalog.images.find(i => i.id === id) ?? null) : null
+  })
+  return image ? (
+    <div className="p-2">
+      <PhotoInfo image={image} />
+    </div>
+  ) : (
+    <p className="p-2 text-xs text-muted-foreground">No photo open.</p>
+  )
+}
 
 /**
- * Develop left panel (UID §7.2) — desktop only. The tool rail moved into the
- * right panel's sections (Crop, Healing, Masking, …); the left side is the
- * browsing/state column: Navigator, Snapshots, History and Collections, each a
- * collapsible section mirroring the right panel's accordion.
+ * Develop left panel (UI/UX §5.2) — desktop only: the Navigator, then tabs for Snapshots, History and Info (plus the
+ * Collections switcher, kept from v1.3.0 — nothing is removed, only regrouped so the first screen is calm).
  */
 export function DevelopLeftPanel(): React.JSX.Element {
   return (
     <aside
-      aria-label="Navigator, snapshots, history and collections"
+      aria-label="Navigator, snapshots, history and info"
       className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
     >
-      <Accordion type="multiple" defaultValue={DEFAULT_OPEN}>
-        <AccordionItem value="navigator">
-          <AccordionTrigger className="px-2">Navigator</AccordionTrigger>
-          <AccordionContent className="p-0">
-            <NavigatorMini />
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="snapshots">
-          <AccordionTrigger className="px-2">Snapshots</AccordionTrigger>
-          <AccordionContent className="p-0">
-            <SnapshotsList headless />
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="history">
-          <AccordionTrigger className="px-2">History</AccordionTrigger>
-          <AccordionContent className="p-0">
-            <HistoryPanel showSnapshots={false} headless />
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="collections" className="border-b-0">
-          <AccordionTrigger className="px-2">Collections</AccordionTrigger>
-          <AccordionContent className="p-0">
-            <CollectionsList />
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <div className="shrink-0 border-b border-panel-border">
+        <p className="px-2 pt-2.5 text-xs font-medium uppercase tracking-wide">Navigator</p>
+        <NavigatorMini />
+      </div>
+      <Tabs defaultValue="history" className="flex min-h-0 flex-1 flex-col">
+        <TabsList className="mx-2 mt-2 w-auto shrink-0 justify-start">
+          <TabsTrigger value="snapshots">Snapshots</TabsTrigger>
+          <TabsTrigger value="history">History</TabsTrigger>
+          <TabsTrigger value="info">Info</TabsTrigger>
+          <TabsTrigger value="collections">Sets</TabsTrigger>
+        </TabsList>
+        <TabsContent value="snapshots" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+          <SnapshotsList headless />
+        </TabsContent>
+        <TabsContent value="history" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+          <HistoryPanel showSnapshots={false} headless />
+        </TabsContent>
+        <TabsContent value="info" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+          <InfoTab />
+        </TabsContent>
+        <TabsContent value="collections" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+          <CollectionsList />
+        </TabsContent>
+      </Tabs>
     </aside>
   )
 }

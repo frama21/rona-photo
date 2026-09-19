@@ -180,7 +180,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
         />
       </div>
       {/* Numeric equivalents of the wheel and slider (SRS-CTL-004, WCAG 2.5.7). */}
-      <div className="flex w-full items-center justify-between gap-1 text-xs text-muted-foreground">
+      <div className="grid w-full grid-cols-3 gap-0.5 text-xs text-muted-foreground">
         {(
           [
             ["Hue", "hue", 0, 360],
@@ -188,7 +188,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
             ["Lum", "lum", -100, 100]
           ] as const
         ).map(([short, key, min, max]) => (
-          <label key={key} className="flex items-center gap-0.5">
+          <label key={key} className="flex min-w-0 flex-col items-center">
             {short}
             <NumberField
               aria-label={`${label} ${short === "Sat" ? "saturation" : key}`}
@@ -196,7 +196,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
               min={min}
               max={max}
               step={1}
-              className="w-10"
+              className="w-full min-w-0 px-0 text-center"
               onValueChange={v => onChange({ ...latest.current, [key]: v })}
               onValueCommit={() => onCommit()}
             />

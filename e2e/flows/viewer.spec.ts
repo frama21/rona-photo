@@ -70,7 +70,7 @@ test("zoom, fit, before/after, tools and gizmos in the Develop viewer", async ({
   await expect(viewer(page).getByText("BEFORE")).toBeHidden()
 
   // Crop tool: toolbar appears, Escape leaves it
-  await page.getByRole("button", { name: "Crop", exact: true }).click()
+  await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Crop & Straighten" }).click()
   await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeVisible()
   await viewer(page).getByRole("button", { name: "Done" }).click()
   await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeHidden()

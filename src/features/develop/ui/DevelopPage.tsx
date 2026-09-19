@@ -11,6 +11,7 @@ import { HistogramWidget } from "../histogram"
 import { ImageViewer } from "../viewer"
 import { ImportDialog } from "@features/import"
 import { DevelopLeftPanel } from "../left-panel"
+import { ToolRail } from "../tool-rail"
 import { StatusBar, TopNavbar } from "@features/shell"
 import { SettingsDialog } from "@features/settings"
 import { DevelopPhotoContextMenu } from "@features/metadata"
@@ -76,6 +77,7 @@ export function DevelopPage() {
 
       <div className="flex min-h-0 flex-1">
         <DevelopLeftPanel />
+        <ToolRail />
         <main id="main-content" aria-label="Develop" className="relative flex min-w-0 flex-1 flex-col">
           <DevelopPhotoContextMenu image={image}>
             <div className="flex min-h-0 flex-1 flex-col">

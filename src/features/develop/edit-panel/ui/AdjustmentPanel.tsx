@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useRef } from "react"
-import { Camera, RotateCcw } from "lucide-react"
+import { Camera, ChevronLeft, RotateCcw } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, toast } from "@shared/ui"
 import { HistogramWidget } from "../../histogram"
 import { commitCrop } from "../../viewer"
 import { MobileToolPanel } from "./MobileToolPanel"
-import { PANEL_SECTIONS } from "./panel-registry"
+import {
+  EDIT_SECTIONS,
+  isToolPanel,
+  panelLabel,
+  PANEL_SECTIONS,
+  renderDesktopSection,
+  renderPanel
+} from "./panel-registry"
 
 function PanelFooter(): React.JSX.Element {
   const handleResetAll = (): void => {
@@ -121,27 +128,55 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
     )
   }
 
+  const toolPanel = isToolPanel(openValue) ? openValue : null
+
   return (
     <aside className="flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel" aria-label="Adjustments">
       <div className="shrink-0 border-b border-panel-border p-3">
         <HistogramWidget />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <Accordion type="single" collapsible value={openValue} onValueChange={handleValueChange} className="px-3">
-          {/* History (+ snapshots) live in the desktop left panel now, not here. */}
-          {PANEL_SECTIONS.filter(section => section.value !== "history").map(section => (
-            <AccordionItem
-              key={section.value}
-              value={section.value}
-              ref={el => {
-                itemRefs.current[section.value] = el
-              }}
-            >
-              <AccordionTrigger>{section.label}</AccordionTrigger>
-              <AccordionContent>{section.render(false)}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        {toolPanel ? (
+          // A tool opened from the rail replaces the edit sections; "Edit" returns to them.
+          <section aria-label={panelLabel(toolPanel)}>
+            <div className="flex items-center gap-1 border-b border-panel-border px-2 py-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1 px-1.5 text-xs"
+                onClick={() => handleValueChange("light")}
+              >
+                <ChevronLeft aria-hidden="true" />
+                Edit
+              </Button>
+              <h2 className="text-xs font-medium uppercase tracking-wide">{panelLabel(toolPanel)}</h2>
+            </div>
+            <div className="px-3 py-2">{renderPanel(toolPanel, false)}</div>
+          </section>
+        ) : (
+          <Accordion
+            type="single"
+            collapsible
+            value={(EDIT_SECTIONS as readonly string[]).includes(openValue) ? openValue : ""}
+            onValueChange={handleValueChange}
+            className="px-3"
+          >
+            {PANEL_SECTIONS.filter(section => (EDIT_SECTIONS as readonly string[]).includes(section.value)).map(
+              section => (
+                <AccordionItem
+                  key={section.value}
+                  value={section.value}
+                  ref={el => {
+                    itemRefs.current[section.value] = el
+                  }}
+                >
+                  <AccordionTrigger>{section.label}</AccordionTrigger>
+                  <AccordionContent>{renderDesktopSection(section.value)}</AccordionContent>
+                </AccordionItem>
+              )
+            )}
+          </Accordion>
+        )}
       </div>
       <PanelFooter />
     </aside>

@@ -16,8 +16,8 @@ async function openMasking(page: Page) {
       timeout: 30_000
     })
     .toBeGreaterThan(50)
-  const trigger = page.getByRole("button", { name: "Masking", exact: true })
-  if ((await trigger.getAttribute("aria-expanded")) === "false") await trigger.click()
+  const trigger = page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Masking" })
+  if ((await trigger.getAttribute("aria-pressed")) === "false") await trigger.click()
 }
 
 async function create(page: Page, kind: "Brush" | "Linear Gradient" | "Radial Gradient") {

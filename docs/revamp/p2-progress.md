@@ -68,3 +68,13 @@ Not done here (by design): the domain controls (ColorWheel, histogram, tool rail
 - Verification: `pnpm run ci` exit 0 (454 tests), 21 flows, 54 goldens; initial JS 250.2 KB.
 
 Not done: curve editor (no curve tool exists yet), crop/mask/retouch handles (WP-3.1), filmstrip roving focus (WP-3.2).
+
+## Batch 2.6 — panels and the Develop information architecture (WP-2.6, SRS-DSN-008)
+
+- **Edit panel (right).** The desktop accordion holds only the six edit sections of UI/UX §5.2 — Light (open by default), Color, Effects, Detail, Optics, Geometry. **Color** carries **Color Mix** (HSL), **Grading** (the three wheels) and **LUT** as collapsed sub-groups. The old top-level entries for HSL, Color Grading, LUT, Crop, Healing, Masking, Presets and History are gone from the desktop list; the mobile drill-down keeps the flat registry (unchanged).
+- **Tool rail (mounted for the first time).** `ToolRail` sits between the left panel and the viewer: Edit, Crop & Straighten, Healing, Masking, Presets. A tool opens its panel in the right column in place of the edit sections (header with "Edit" to go back); pressing the open tool again also returns. It reuses `ui.openPanels`, so the existing crop arming, masking-overlay gating and shortcuts (R, Q, K) keep working untouched. One tab stop, arrow keys move (toolbar pattern). The dead `SideToolbar` is deleted.
+- **Left panel.** Navigator on top, then tabs **Snapshots · History · Info · Sets** (Sets = the v1.3.0 collections switcher, kept — nothing is removed). Info shows the photo's file, camera/exposure, catalog and description: the content moved out of the navbar's info dialog into `PhotoInfo` (feature `metadata`), which both use; graph edge `shell → metadata` added.
+- **Reachability test (SRS-DSN-008).** `e2e/flows/reachability.spec.ts` walks 19 tools/areas from the Develop screen, each with ≤ 2 interactions and a landmark that proves it is on screen (Light, Auto, Color, Color Mix, Grading, LUT, Effects, Detail, Optics, Geometry, Crop, Healing, Masking, Presets, Snapshots, History, Info, Sets, Export). The crop, masking and viewer flows were updated to open tools from the rail.
+- **Fixes on the way.** ColorWheel's numeric fields sit in a three-column grid so three wheels fit the 320 px panel; a negative margin on the nested accordion had scrolled the whole panel 4 px sideways (labels clipped) and was removed.
+- Not done: the Library sidebar keeps its v1.3.0 sections (Catalog, Collections, Smart Collections, Keywords, Filters — already restyled by the tokens); a redesign of it, the mobile panel IA, and screen-level layout polish belong to WP-2.7 with the screens.
+- Verification: `pnpm run ci` exit 0, 22 flows, 54 goldens, perf gates green; initial JS 250.8 KB.
