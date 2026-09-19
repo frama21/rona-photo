@@ -1,6 +1,6 @@
 # ADR-0014 — React Compiler only after P1 measurement
 
-**Status:** Accepted (deferred) · 2026-09-19 (P0, WP-0.6)
+**Status:** Accepted · adopted 2026-09-20 (P1, WP-1.9) · originally deferred 2026-09-19 (P0, WP-0.6)
 
 **Context.** Hot paths must stay outside React reconciliation regardless (SRS-NFR-003/008). Slider-drag numbers from P0 are dominated by software GL (audit F-17) and cannot show a compiler benefit.
 

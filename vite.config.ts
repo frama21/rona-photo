@@ -1,5 +1,6 @@
 import { defineConfig, type Connect, type Plugin } from "vite"
-import react from "@vitejs/plugin-react"
+import react, { reactCompilerPreset } from "@vitejs/plugin-react"
+import babel from "@rolldown/plugin-babel"
 import tailwindcss from "@tailwindcss/vite"
 import { VitePWA } from "vite-plugin-pwa"
 import { resolve, dirname } from "node:path"
@@ -131,6 +132,8 @@ export default defineConfig({
     cspMetaPlugin(),
     previewCspHeaderPlugin(),
     react(),
+    // React Compiler (ADR-0014): auto-memoises components; LUMEN_REACT_COMPILER=0 builds without it for comparison.
+    ...(process.env.LUMEN_REACT_COMPILER === "0" ? [] : [babel({ presets: [reactCompilerPreset()] })]),
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",

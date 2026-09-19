@@ -58,7 +58,8 @@ test("slider drag: React render work stays small and the viewer does not re-rend
   const r = await page.evaluate(() => (window as never as { __react: { commits: number; ms: number } }).__react)
   const perTick = r.ms / steps
   test.info().annotations.push({ type: "react-ms-per-tick", description: perTick.toFixed(2) })
-  // Before WP-1.9 the whole Develop tree re-rendered per tick (≈ 27 ms in this harness); now ≈ 10 ms.
-  expect(perTick).toBeLessThan(18)
+  // Before WP-1.9 the whole Develop tree re-rendered per tick (≈ 27 ms in this harness); ≈ 10 ms after it, ≈ 2.7 ms with
+  // the React Compiler on. The bound leaves room for noise but fails if the compiler or the isolation is lost.
+  expect(perTick).toBeLessThan(8)
   expect(r.commits).toBeGreaterThan(0) // the hook is live
 })
