@@ -139,6 +139,10 @@ async function importJpeg(page: Page) {
 async function sliderDrag(page: Page, cdp: CDPSession): Promise<Result> {
   const slider = page.locator('[aria-label="Exposure"] [role="slider"]').first() // the thumb itself has no accessible name (audit F-14)
   await slider.waitFor({ timeout: 30000 })
+  // The panel appears before the 12 MP source is decoded and the first frame drawn; measure steady state, not the
+  // load (otherwise "max interaction" is whichever event happens to land on the decode).
+  await page.getByText("Loading image…").waitFor({ state: "detached", timeout: 60000 })
+  await page.waitForTimeout(1500)
   const box = (await slider.boundingBox())!
   const track = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   await page.evaluate(() => {
@@ -403,6 +407,9 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
     result.incrementalSave10kMs = Math.round(
       await page.evaluate(() => (window as never as { __save: Promise<number> }).__save)
     )
+    // Force a collection first: an unforced read swings 60–116 MB on the same build depending on GC timing.
+    await cdp.send("HeapProfiler.enable")
+    await cdp.send("HeapProfiler.collectGarbage")
     result.heapMB = Math.round(
       (await page.evaluate(
         () => (performance as never as { memory: { usedJSHeapSize: number } }).memory.usedJSHeapSize

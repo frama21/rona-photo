@@ -1,12 +1,12 @@
 {
-  "_note": "CI gates accepted by the owner 2026-09-19 (docs/revamp/audit-p0.md §9). Goals are in the SRS, not here.",
+  "_note": "CI gates accepted by the owner 2026-09-19 (docs/revamp/audit-p0.md \u00a79). Goals are in the SRS, not here.",
   "desktop": {
     "lcpMs": 900,
     "cls": 0.02,
     "open10kToGridMs": 650,
     "gridFrameP95": 20,
     "maxItemNodes": 60,
-    "heapMB": 100
+    "heapMB": 80
   },
   "low-end": {
     "lcpMs": 2900,
@@ -14,6 +14,6 @@
     "open10kToGridMs": 1500,
     "gridFrameP95": 20,
     "maxItemNodes": 60,
-    "heapMB": 100
+    "heapMB": 80
   }
 }

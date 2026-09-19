@@ -148,7 +148,7 @@
       "longTaskMs": 0
     },
     "incrementalSave10kMs": 3141,
-    "heapMB": 81
+    "heapMB": 60
   },
   "low-end": {
     "cpuThrottle": 4,

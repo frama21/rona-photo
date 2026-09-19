@@ -176,7 +176,7 @@ Measured first, with a new flow (`hot-path`): the React DevTools hook (dev build
 | Start of WP-1.9                                        | ≈ 27 ms (3 commits per tick)      |
 | Render subscription moved out of React                 | ≈ 27 ms (no change — see below)   |
 | Stable Develop photo identity + histogram out of state | ≈ 10 ms                           |
-| …plus React Compiler (evaluation, **not enabled**)     | ≈ 2.7 ms                          |
+| …plus React Compiler (**adopted**, see below)          | ≈ 2.7 ms                          |
 
 What was wrong, and what changed:
 
@@ -185,6 +185,26 @@ What was wrong, and what changed:
 3. **Render scheduling no longer depends on React.** `useRenderPipeline` subscribes to the store directly (rAF-coalesced by `RenderController`); a tick schedules a frame without re-rendering the hook's host. This alone did not move the number (item 1 dominated) but it is what the SDD (§5.2) specifies and removes the hook's effect churn per tick.
 4. **Bug found on the way (SRS-LIB-003):** React Suspense parks the outgoing screen with `display: none` while the next one loads, and a hidden scroller reports `scrollTop = 0`; the grid saved that as the position. `use-virtual-range` now ignores scroll events from a zero-sized element. This surfaced as a load-dependent failure of the scroll-restore flow.
 
-**React Compiler evaluation (TC-142, ADR-0014).** With `LUMEN_REACT_COMPILER=1` (opt-in switch in `vite.config.ts`, off by default) the suite is green — 392 unit tests, 16 flows, 54 goldens — and React time per tick drops ≈ 4× (10.7 → 2.7 ms). Cost: +28 KB gzip across the lazy chunks (`develop` 33.7 → 49.8, `shortcuts` 24.3 → 30.1, `use-edge-swipe` 23.8 → 33.7) and +7 KB initial JS (229 → 237 of 252), so three per-chunk budgets fail. It stays off pending an owner decision (budgets vs. gain); the real-GPU slider baseline (F-17) is still missing, and `sliderDrag.scriptingMsPerFrame` (≈ 42–54 ms) is dominated by software GL, so it does not move with any of this.
+**React Compiler evaluation (TC-142, ADR-0014).** With the compiler on the suite is green — 392 unit tests, 16 flows, 54 goldens — and React time per tick drops ≈ 4× (10.7 → 2.7 ms). Cost: +28 KB gzip across the lazy chunks (`develop` 33.7 → 49.8, `shortcuts` 24.3 → 30.1, `use-edge-swipe` 23.8 → 33.7) and +7 KB initial JS (229 → 237 of 252).
+
+**Decision (owner, 2026-09-20): adopted, budgets raised.** `develop` 38,087 → 54,800, `shortcuts` 26,699 → 33,100, `use-edge-swipe` 31,822 → 37,100 (measured + 10 %); the initial-JS gate is unchanged. `LUMEN_REACT_COMPILER=0` builds without it. `sliderDrag.scriptingMsPerFrame` (≈ 42–54 ms) is dominated by software GL (F-17) and does not move; the `hot-path` flow bounds React time per tick at 8 ms instead. One desktop perf run failed a gate once and passed on three re-runs (not reproduced; same class as the earlier heap noise).
 
 Perf gates unchanged and green (`check:perf`). Flows: 16.
+
+## Batch 1.11 — feature directory migration (WP-1.11, ADR-0017)
+
+Found by the R1 gate check: WP-1.1 only scaffolded the structure, `pages/` and `widgets/` were never moved (SRS-ARC-001/002/003, TC-001/004 unmet). Done as a scripted, mechanical move (import specifiers resolved to files and rewritten, then `tsc` as the judge), 154 files moved.
+
+- `src/` is now `app, features, shared, engine` (+ `test/`). 15 features, each with an `index.ts`; sub-units (`develop/viewer`, `library/grid`, …) have their own index that the feature root re-exports. Map and graph amendments in ADR-0017.
+- `features/image-processing` dissolved (renderer re-exports → `@engine/render/*`; pipeline hook → `develop/pipeline`; thumbnail/preview/LUT/mask-bitmap → `catalog/processing`). `loadMaskBitmap` moved to catalog, removing the last feature-level cycle.
+- **All 15 features are now `migrated`**: generated lint rules (public API only, declared edges only) apply everywhere and pass. `check:features` also asserts the layout; the guard test covers a stray top-level dir and a feature without `index.ts`. `@pages`/`@widgets` aliases and their boundary elements are gone.
+- Side effects: initial JS on Welcome 236.6 → **220.8 KB** gzip (the `shortcuts` chunk fell 30.1 → 9.2 KB); coverage areas re-based to the new paths; `docs/Architecture.md` §2 and the README structure block rewritten.
+- Verification: `pnpm run ci` exit 0 (392 tests, 0 cycles), 16 flows + 2 smoke, 54 goldens.
+
+Still open for R1: long tasks off the main thread (SRS-ENG-010, TC-104) — deferred to the start of P2 with its own ADR (decision below in the R1 report).
+
+**Perf harness fix (heap).** The desktop heap gate flaked three times (60–116 MB on the same build): `usedJSHeapSize` was read without forcing a collection. The harness now runs `HeapProfiler.collectGarbage` first; the reading is stable at 57–60 MB, the baseline heap entries were re-measured (60 / 57 MB, previously 86 / 57 unforced) and the gate tightened 100 → 80 MB.
+
+## Batch 1.10 — R1 release report (WP-1.10)
+
+[r1-release.md](r1-release.md): exit-gate table against the P1/R1 test cases, the P0-vs-R1 performance comparison (`perf/r1.json`), decisions, and carry-overs. Result: releasable as a refactor with two stated exceptions (SRS-ENG-010 not met; REQ-PRF-006 shown for interaction latency, not for the three named metrics on the software-GL harness). The slider-drag perf scenario now waits for the source to load before measuring; without that, the first pointer event landed on the 12 MP decode and read as a 650 ms "interaction".
