@@ -31,9 +31,13 @@ test("top bar: Help and Settings do not move between Library and Develop; projec
   await expect(page.getByRole("banner").getByRole("button", { name: "Undo" })).toBeVisible()
   await expect(page.getByRole("banner").getByRole("button", { name: "Redo" })).toBeVisible()
   await expect(page.getByRole("banner").getByRole("button", { name: "Before / After" })).toBeVisible()
-  const dev = [await help.boundingBox(), await settings.boundingBox()]
-  expect(dev[0]).toEqual(lib[0])
-  expect(dev[1]).toEqual(lib[1])
+  // the page-enter animation (scale 0.985 → 1, 160 ms) must have finished before positions are comparable
+  await expect
+    .poll(async () => {
+      const [h, st] = [await help.boundingBox(), await settings.boundingBox()]
+      return [h, st].every((b, i) => Math.abs(b!.x - lib[i]!.x) < 0.5 && Math.abs(b!.y - lib[i]!.y) < 0.5)
+    })
+    .toBe(true)
   expect(lib[0]!.height).toBeLessThanOrEqual(48)
 })
 

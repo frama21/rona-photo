@@ -110,6 +110,7 @@ export function ImportDialog() {
 
   const [files, setFiles] = useState<ScannedFile[]>([])
   const [includeSubfolders, setIncludeSubfolders] = useState(true)
+  const [readSidecars, setReadSidecars] = useState(true)
   const [skipDuplicates, setSkipDuplicates] = useState(false)
   const [dragOver, setDragOver] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -154,7 +155,9 @@ export function ImportDialog() {
       toast({ type: "error", title: "Could not read some dropped items" })
     }
     // Pair dropped sidecars to their images (and drop the sidecar entries).
-    const paired = attachSidecars(collected)
+    const paired = readSidecars
+      ? attachSidecars(collected)
+      : collected.filter(f => IMPORTABLE_EXTENSIONS.has(fileExtension(f.file.name)))
     if (paired.length > 0) setFiles(prev => dedupeMerge(prev, paired))
   }
 
@@ -311,6 +314,16 @@ export function ImportDialog() {
             />
             <Label htmlFor="import-subfolders" className="cursor-pointer text-xs">
               Include subfolders
+            </Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="import-read-sidecars"
+              checked={readSidecars}
+              onCheckedChange={v => setReadSidecars(v === true)}
+            />
+            <Label htmlFor="import-read-sidecars" className="cursor-pointer text-xs">
+              Read edits from .xmp / .lumen.json sidecars
             </Label>
           </div>
           <div className="flex items-center gap-2">

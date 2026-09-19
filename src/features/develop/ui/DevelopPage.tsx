@@ -12,7 +12,7 @@ import { ImageViewer } from "../viewer"
 import { ImportDialog } from "@features/import"
 import { DevelopLeftPanel } from "../left-panel"
 import { ToolRail } from "../tool-rail"
-import { StatusBar, TopNavbar } from "@features/shell"
+import { ProjectBanners, StatusBar, TopNavbar } from "@features/shell"
 import { SettingsDialog } from "@features/settings"
 import { DevelopPhotoContextMenu } from "@features/metadata"
 import { EnhancementDialog } from "@features/ai"
@@ -74,6 +74,7 @@ export function DevelopPage() {
   return (
     <div className="animate-develop flex min-h-0 flex-1 flex-col">
       <TopNavbar />
+      <ProjectBanners />
 
       <div className="flex min-h-0 flex-1">
         <DevelopLeftPanel />

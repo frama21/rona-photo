@@ -5,7 +5,7 @@ import { CompareView } from "@features/compare"
 import { MetadataPanel } from "@features/metadata"
 import { ImportDialog } from "@features/import"
 import { ExportDialog } from "@features/export"
-import { TopNavbar, StatusBar } from "@features/shell"
+import { ProjectBanners, TopNavbar, StatusBar } from "@features/shell"
 import { SettingsDialog } from "@features/settings"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
 import { EnhancementDialog } from "@features/ai"
@@ -31,6 +31,7 @@ export function LibraryPage() {
   return (
     <div className="animate-develop flex h-dvh flex-col bg-background text-foreground">
       <TopNavbar />
+      <ProjectBanners />
 
       <div className="relative flex min-h-0 flex-1">
         <CatalogSidebar />

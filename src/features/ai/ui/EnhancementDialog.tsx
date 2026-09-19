@@ -5,6 +5,7 @@
  * both Library (multi-select batch) and Develop (single photo). RAW-only:
  * non-RAW targets are skipped and the count reflects only the RAW photos.
  */
+import { isSlowDevice } from "@shared/lib/device"
 import { useEffect, useMemo, useState } from "react"
 import { Sparkles, Wand2, ScanSearch } from "lucide-react"
 import type { ImageRecord } from "@engine/domain/image-record"
@@ -341,6 +342,13 @@ export function EnhancementDialog() {
             </p>
           </div>
         </div>
+
+        {isSlowDevice() && (
+          <p className="text-xs text-muted-foreground">
+            This device may take several minutes per photo. You can keep working — progress and Cancel are in the
+            status bar.
+          </p>
+        )}
 
         <DialogFooter>
           <Button variant="ghost" onClick={closeDialog}>
