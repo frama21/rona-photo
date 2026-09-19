@@ -4,6 +4,7 @@
  * Falls back gracefully: callers should check `isAvailable` and use the CPU
  * renderer when WebGL2 is missing (TDD §14.1 GPU error strategy).
  */
+import { readPixelsAsync } from "./gl-readback"
 import { whiteBalanceGains, hslToRgb } from "@engine/codec/color/conversions"
 import { degToRad, clamp } from "@engine/util"
 import { COLOR_RANGES, type EditSettings } from "@engine/domain/edit-settings"
@@ -680,11 +681,9 @@ export class LumenRenderer implements Renderer {
     gl.bindVertexArray(this.vao)
     this.passCopy(source, this.histTarget)
 
-    const pixels = new Uint8ClampedArray(w * h * 4)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.histTarget.fbo)
-    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-    return new ImageData(pixels, w, h)
+    // Non-blocking readback: a plain readPixels would stall the main thread for the whole frame (gl-readback.ts).
+    const pixels = await readPixelsAsync(gl, w, h, this.histTarget.fbo, { isDead: () => this.gl !== gl })
+    return pixels ? new ImageData(pixels, w, h) : null
   }
 
   /**

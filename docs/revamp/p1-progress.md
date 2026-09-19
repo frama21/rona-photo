@@ -212,3 +212,7 @@ Still open for R1: long tasks off the main thread (SRS-ENG-010, TC-104) — defe
 **Correction to the R1 gate (ADR-0018).** The "RAW/AI on the main thread" gap was a mistake: LibRaw and ONNX already run in workers (libraw-wasm's own worker, `ort.env.wasm.proxy`). Measured instead: `e2e/perf/long-tasks` (AI subject mask, production build) — long tasks 73/78/416 ms, ~4 ms of JS; gate < 700 ms on software GL. No worker WP is needed; RAW is unmeasured (no sample in the repo).
 
 **RAW long-task measurement (ADR-0018 addendum).** Added `e2e/fixtures/raw/lx7.rw2` (CC0) and `e2e/perf/raw-long-tasks.spec.ts`: import (embedded preview) 0 long tasks; Develop open (full demosaic) 2 long tasks, 530-594 / 400-438 ms, mostly JS. Follow-up candidate: move `toImageData` off the main thread.
+
+## Batch 1.12 — RAW long-task follow-up (ADR-0018)
+
+Profiled the RAW Develop open per function: the suspected `toImageData` loop costs ~15 ms; the real JS block was a synchronous `readPixels` inside `sampleCleanOutput` (histogram). Replaced by a pixel-pack-buffer + fence readback (`engine/render/gl-readback.ts`, unit-tested with a fake GL); the WebGPU renderer was already async. JS during Develop open fell ≈ 690 → 140–195 ms; the remaining ~400–510 ms long tasks are software-GL work executed in the renderer process (harness artifact) and are left for the real-GPU baseline. Gates: `pnpm run ci` exit 0, 16 flows, 54 goldens, perf gates green.
