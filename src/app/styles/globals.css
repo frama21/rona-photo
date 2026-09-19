@@ -4,9 +4,9 @@
 /* Tailwind v4 dark variant driven by the .dark class (UID: light/dark/system theme) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Map LUMEN tokens into the Tailwind v4 theme. New names first (doc §3.10); the second block is the transitional
-   v1.3.0 vocabulary used by components until WP-2.2…2.7 rebuild them (`accent` there still means the hover surface;
-   the brand accent is `primary`/`selection` until the rename at the end of P2). */
+/* Map LUMEN tokens into the Tailwind v4 theme. New names first (doc §3.10: `accent` is the brand accent, `muted` the
+   secondary text colour); the second block is the transitional v1.3.0 vocabulary (`primary`, `muted-foreground`,
+   `panel`, `selection`, …) that components still use until WP-2.3…2.7 rebuild them; it is removed at the end of P2. */
 @theme inline {
   --color-surface: var(--surface-1);
   --color-surface-raised: var(--surface-2);
@@ -16,6 +16,7 @@
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
   --color-accent-soft: var(--accent-soft);
+  --color-subtle: var(--fg-subtle);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -32,10 +33,10 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
+  --color-muted: var(--fg-muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--surface-3);
-  --color-accent-foreground: var(--fg);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-fg);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);

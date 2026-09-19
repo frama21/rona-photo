@@ -28,7 +28,7 @@ export function SettingsDialog() {
   const setSection = useAppStore(s => s.ui.setSettingsSection)
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={next => setOpen(next)}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>Settings</DialogTitle>
@@ -46,8 +46,8 @@ export function SettingsDialog() {
                     className={cn(
                       "w-full rounded-md px-2.5 py-1.5 text-left text-sm transition-colors",
                       section === s.id
-                        ? "bg-accent text-accent-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        ? "bg-surface-hover text-foreground"
+                        : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                     )}
                   >
                     {s.label}

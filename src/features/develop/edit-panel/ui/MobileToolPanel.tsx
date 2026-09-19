@@ -85,7 +85,7 @@ export function MobileToolPanel({ activeSection }: { activeSection: string }): R
               key={value}
               type="button"
               onClick={() => openSub(value)}
-              className="flex items-center justify-between rounded-md px-2 py-2.5 text-sm text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex items-center justify-between rounded-md px-2 py-2.5 text-sm text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {panelLabel(value)}
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />

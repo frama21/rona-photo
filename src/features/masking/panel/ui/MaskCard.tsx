@@ -85,7 +85,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
         <button
           type="button"
           onClick={selectMask}
-          className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-left text-xs text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-left text-xs text-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title={mask.name}
         >
           {mask.name}
@@ -168,7 +168,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
           )}
 
           {mask.kind === "brush" && (
-            <div className="flex flex-col gap-2 rounded bg-muted/50 p-2">
+            <div className="flex flex-col gap-2 rounded bg-surface-hover/50 p-2">
               <p className="text-xs text-muted-foreground">Paint with K</p>
               <div className="flex items-center justify-between">
                 <Label htmlFor={`mask-erase-${mask.id}`} className="text-xs">

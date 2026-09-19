@@ -1,13 +1,56 @@
 import * as React from "react"
-import * as AccordionPrimitive from "@radix-ui/react-accordion"
+import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import { ChevronDown } from "lucide-react"
 
 import { cn } from "../lib/cn"
 
-const Accordion = AccordionPrimitive.Root
+type RootProps = Omit<
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
+  "value" | "defaultValue" | "onValueChange" | "multiple"
+> &
+  (
+    | {
+        type: "single"
+        /** Accepted for v1.x call sites; Base UI single mode is always collapsible. */
+        collapsible?: boolean
+        value?: string
+        defaultValue?: string
+        onValueChange?: (value: string) => void
+      }
+    | { type: "multiple"; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void }
+  )
+
+/**
+ * Keeps the v1.x call shape (`type`, string value in single mode) on top of Base UI's array-valued accordion, so
+ * screens migrate without edits. In single mode a closed accordion reports `""`.
+ */
+const Accordion = React.forwardRef<HTMLDivElement, RootProps>(
+  ({ type, value, defaultValue, onValueChange, ...rest }, ref) => {
+    const single = type === "single"
+    const props = { ...rest } as Record<string, unknown>
+    delete props.collapsible
+    const toArray = (v: string | string[] | undefined) =>
+      v === undefined ? undefined : Array.isArray(v) ? v : v === "" ? [] : [v]
+    return (
+      <AccordionPrimitive.Root
+        ref={ref}
+        multiple={!single}
+        value={toArray(value)}
+        defaultValue={toArray(defaultValue)}
+        onValueChange={next => {
+          if (!onValueChange) return
+          if (single) (onValueChange as (v: string) => void)((next[0] as string | undefined) ?? "")
+          else (onValueChange as (v: string[]) => void)(next as string[])
+        }}
+        {...props}
+      />
+    )
+  }
+)
+Accordion.displayName = "Accordion"
 
 const AccordionItem = React.forwardRef<
-  React.ComponentRef<typeof AccordionPrimitive.Item>,
+  HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
 >(({ className, ...props }, ref) => (
   <AccordionPrimitive.Item ref={ref} className={cn("border-b border-panel-border", className)} {...props} />
@@ -15,37 +58,40 @@ const AccordionItem = React.forwardRef<
 AccordionItem.displayName = "AccordionItem"
 
 const AccordionTrigger = React.forwardRef<
-  React.ComponentRef<typeof AccordionPrimitive.Trigger>,
+  HTMLButtonElement,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Header className="flex">
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex flex-1 items-center justify-between py-2.5 text-xs font-medium uppercase tracking-wide transition-colors duration-150 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&[data-state=open]>svg]:rotate-180",
+        "flex flex-1 items-center justify-between py-2.5 text-xs font-medium uppercase tracking-wide transition-colors duration-(--dur-base) focus-visible:outline-none [&[data-panel-open]>svg]:rotate-180",
         className
       )}
       {...props}
     >
       {children}
-      <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200" />
+      <ChevronDown
+        className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-base)"
+        aria-hidden="true"
+      />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ))
-AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName
+AccordionTrigger.displayName = "AccordionTrigger"
 
 const AccordionContent = React.forwardRef<
-  React.ComponentRef<typeof AccordionPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Panel>
 >(({ className, children, ...props }, ref) => (
-  <AccordionPrimitive.Content
+  <AccordionPrimitive.Panel
     ref={ref}
-    className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+    className="h-(--accordion-panel-height) overflow-hidden text-sm transition-[height] duration-(--dur-base) ease-(--ease) data-ending-style:h-0 data-starting-style:h-0"
     {...props}
   >
     <div className={cn("pb-3 pt-0", className)}>{children}</div>
-  </AccordionPrimitive.Content>
+  </AccordionPrimitive.Panel>
 ))
-AccordionContent.displayName = AccordionPrimitive.Content.displayName
+AccordionContent.displayName = "AccordionContent"
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent }

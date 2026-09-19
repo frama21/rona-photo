@@ -15,3 +15,20 @@ The whole app takes the new identity in one step; components are rebuilt onto th
 - Verification: `pnpm run ci` exit 0 (393 tests); 16 flows, 2 smoke, 54 goldens; light/dark screenshots of Welcome, Library, Develop and Settings reviewed. Initial JS 221.2 KB (no growth).
 
 Not done here (by design): component rebuilds, the tool rail / IA change, i18n, per-breakpoint screenshot baselines (WP-2.9). Colour-literal count and the legacy alias list are the progress meters for the rest of P2.
+
+## Batch 1.12 (folded in) — RAW long-task follow-up
+
+See [p1-progress.md](p1-progress.md) "Batch 1.12" and ADR-0018: histogram readback is non-blocking (`engine/render/gl-readback.ts`); the `toImageData` guess was wrong (~15 ms).
+
+## Batch 2.2 — primitives on Base UI (WP-2.2)
+
+`@base-ui/react` is pinned to 1.8.0 (exact, ADR-0006). Rebuilt in `shared/ui`: **Button, Input, Checkbox, Switch, Select, Tabs, Toggle, ToggleGroup, Accordion**, plus **Dialog, Label and Separator** (see below). Radix packages removed: accordion, checkbox, dialog, label, select, separator, switch, tabs, toggle, toggle-group (forbidden-deps baseline 16 → 6: context-menu, dropdown-menu, popover, scroll-area, slider, tooltip remain for WP-2.3/2.4).
+
+- **Call shapes preserved** so screens did not change: `Accordion type="single|multiple" collapsible value` (string in single mode, `""` when closed) and `ToggleGroup type="single|multiple"` are adapters over Base UI's array-valued components; `Select` builds Base UI's `items` from its `<SelectItem>` children so the trigger shows the label, not the raw value, and forwards only non-null values. `Tabs` sets `activateOnFocus` (arrow keys select, as Radix did — the P0 spike finding). Buttons compose with `render`, never `asChild`.
+- **Dialog moved early (planned for WP-2.3).** A Base UI popup portaled out of a Radix modal dialog is inert (the dialog's outside-pointer lock), so Select could not work inside the Export, Settings and Smart-collection dialogs. Dialog therefore moved with Select; the remaining Radix overlays (menus, popover, tooltip) are not shown inside dialogs, so they can follow in WP-2.3.
+- **Behaviour changes, deliberate.** Single-select toggle groups are now toggle buttons with `aria-pressed` (Radix exposed `role=radio`); 3 e2e assertions updated. Focus is drawn by the global two-tone `:focus-visible` ring, so per-component `ring-*` classes and `shadow-*` on primitives were dropped (flat by default, doc 03 §3.5). Accordion animates `height` with `--accordion-panel-height`; the old `animate-accordion-*` keyframes are now unused.
+- **Token rename done early.** The clash noted in 2.1 is resolved: `bg-accent`/`text-accent-foreground` (hover surface) became `bg-surface-hover`/`text-foreground` in 31 files, `bg-muted` → `bg-surface-hover`, and the Tailwind colours `accent`/`accent-foreground`/`muted` now mean what doc 03 says (brand accent, on-accent text, secondary text). Remaining legacy aliases: `primary*`, `secondary*`, `muted-foreground`, `card`, `popover`, `destructive`, `input`, `ring`, `panel*`, `toolbar`, `selection`, `status-*`, `rating-star`, `image-bg`.
+- **Size.** Base UI is a 57.7 KB gzip chunk (`base-ui`, split out of `react-vendor`, whose pattern would have swallowed `@base-ui/react/`); the Radix chunk fell 49.6 → 28.4 KB. Initial JS on Welcome is 258.6 KB, above the 252 KB gate for as long as both libraries ship, so `__initial` is **temporarily 262,000** (new budgets: `base-ui` 63,500; `radix` ratcheted down to 31,300). **Exit condition:** back to ≤ 252,000 when the last Radix package is gone (WP-2.3/2.4); if it is not, lazy-load dialogs.
+- **Tests.** 10 new component tests (`shared/ui/__tests__/primitives.test.tsx`): Switch/Checkbox/Toggle state, the ToggleGroup and Accordion compat contracts (including release → `""`), Tabs activation on focus, Select label display, Button. 16 flows, 54 goldens, `pnpm run ci` green (406 tests).
+
+Not done: Slider (WP-2.4, stays custom `AdjustmentSlider`), menus/popover/tooltip/scroll-area (WP-2.3), Storybook and per-component stories (WP-2.9), i18n.

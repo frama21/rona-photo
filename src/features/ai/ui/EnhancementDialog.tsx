@@ -139,7 +139,9 @@ function OptionCard({
       aria-pressed={selected}
       className={cn(
         "flex flex-col gap-1 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        selected ? "border-selection bg-selection/10 ring-1 ring-selection" : "border-panel-border hover:bg-muted"
+        selected
+          ? "border-selection bg-selection/10 ring-1 ring-selection"
+          : "border-panel-border hover:bg-surface-hover"
       )}
     >
       <span className="flex items-center gap-2 text-sm font-medium text-foreground">

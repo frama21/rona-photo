@@ -38,7 +38,7 @@ test("export dialog shows the right fields for each option", async ({ page }) =>
   // Watermark: text field, then graphic chooser, position/opacity/scale
   await dialog.getByRole("switch", { name: "Watermark" }).click()
   await expect(dialog.getByRole("textbox", { name: "Watermark text" })).toBeVisible()
-  await dialog.getByRole("radio", { name: "Graphic" }).click()
+  await dialog.getByRole("button", { name: "Graphic" }).click()
   await expect(dialog.getByRole("button", { name: "Choose Logo…" })).toBeVisible()
   await expect(dialog.locator(`[aria-label="Watermark size"]`)).toBeVisible()
   await expect(dialog.getByRole("combobox", { name: "Position" })).toBeVisible()

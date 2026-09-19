@@ -31,7 +31,7 @@ export function RowButton({
       onClick={onClick}
       className={cn(
         "flex h-11 w-full min-w-0 items-center gap-2 px-3 text-left text-sm md:h-7 md:text-xs",
-        "transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
         active ? "bg-selection/20 text-foreground" : "text-muted-foreground"
       )}
       aria-current={active ? "true" : undefined}

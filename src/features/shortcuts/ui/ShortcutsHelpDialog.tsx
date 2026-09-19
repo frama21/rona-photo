@@ -176,7 +176,7 @@ export function ShortcutsHelpDialog() {
                           onClick={() => setCapturing(isCapturing ? null : action)}
                           className={cn(
                             "rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                            isCapturing ? "ring-2 ring-selection" : "hover:bg-muted"
+                            isCapturing ? "ring-2 ring-selection" : "hover:bg-surface-hover"
                           )}
                           aria-label={`Rebind ${def.description}`}
                         >

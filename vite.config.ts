@@ -205,6 +205,8 @@ export default defineConfig({
       output: {
         manualChunks(id: string) {
           if (!id.includes("node_modules")) return undefined
+          // Base UI lives under `@base-ui/react/`, which the react pattern below would swallow.
+          if (/[\\/]@base-ui[\\/]/.test(id)) return "base-ui"
           if (/[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return "react-vendor"
           if (/[\\/](framer-motion|motion-dom|motion-utils|lucide-react)[\\/]/.test(id)) {
             return "ui-vendor"

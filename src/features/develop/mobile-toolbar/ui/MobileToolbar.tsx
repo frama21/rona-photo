@@ -66,8 +66,8 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
               className={cn(
                 "flex h-11 min-w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium transition-colors",
                 active
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-surface-hover text-foreground"
+                  : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />

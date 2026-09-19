@@ -58,7 +58,7 @@ function PresetRow({ preset, deletable }: PresetRowProps): React.JSX.Element {
         onMouseLeave={() => onHover(null)}
         onFocus={() => onHover(preset)}
         onBlur={() => onHover(null)}
-        className="min-w-0 flex-1 truncate rounded px-2 py-1 text-left text-xs text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="min-w-0 flex-1 truncate rounded px-2 py-1 text-left text-xs text-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title={preset.name}
       >
         {preset.name}

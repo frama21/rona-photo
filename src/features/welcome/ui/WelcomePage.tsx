@@ -289,7 +289,7 @@ export function WelcomePage() {
               {recents.map(project => (
                 <li
                   key={project.id}
-                  className="flex items-center gap-2 rounded-lg border border-panel-border bg-panel px-3 py-2 transition-colors hover:bg-accent"
+                  className="flex items-center gap-2 rounded-lg border border-panel-border bg-panel px-3 py-2 transition-colors hover:bg-surface-hover"
                 >
                   <button
                     type="button"

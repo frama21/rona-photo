@@ -10,14 +10,14 @@ test("settings sections render and preferences apply", async ({ page }) => {
 
   // Appearance: theme + accent + density reach the document
   await section("Appearance").click()
-  await dialog.getByRole("radio", { name: "Light theme" }).click()
+  await dialog.getByRole("button", { name: "Light theme" }).click()
   await expect(page.locator("html")).not.toHaveClass(/dark/)
-  await dialog.getByRole("radio", { name: "Dark theme" }).click()
+  await dialog.getByRole("button", { name: "Dark theme" }).click()
   await expect(page.locator("html")).toHaveClass(/dark/)
   await dialog.getByRole("radio", { name: "Rose" }).click()
   await expect(page.locator("html")).toHaveAttribute("data-accent", "rose")
-  await dialog.getByRole("radio", { name: "Compact" }).click()
-  await expect(dialog.getByRole("radio", { name: "Compact" })).toHaveAttribute("aria-checked", "true")
+  await dialog.getByRole("button", { name: "Compact" }).click()
+  await expect(dialog.getByRole("button", { name: "Compact" })).toHaveAttribute("aria-pressed", "true")
 
   // Performance: dev block exists only in dev builds; GPU backend choice is offered
   await section("Performance").click()

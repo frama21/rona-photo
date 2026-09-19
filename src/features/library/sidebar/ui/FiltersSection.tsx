@@ -45,7 +45,7 @@ export function FiltersSection() {
                 aria-pressed={active}
                 className={cn(
                   "flex h-6 w-6 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                  active ? "bg-accent ring-1 ring-selection" : "hover:bg-accent"
+                  active ? "bg-surface-hover ring-1 ring-selection" : "hover:bg-surface-hover"
                 )}
                 onClick={() =>
                   setFilter({

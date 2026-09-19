@@ -55,7 +55,7 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
                   "rounded-full px-2 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                   activeSet?.id === set.id
                     ? "bg-selection text-primary-foreground"
-                    : "bg-muted text-foreground hover:bg-accent"
+                    : "bg-surface-hover text-foreground hover:bg-surface-hover"
                 )}
               >
                 {set.name}
@@ -70,7 +70,7 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
                     key={kw}
                     type="button"
                     title={`Apply ${kw}`}
-                    className="rounded-full border border-panel-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    className="rounded-full border border-panel-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     onClick={() => apply([kw])}
                   >
                     {splitKeywordPath(kw).pop() ?? kw}

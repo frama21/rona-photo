@@ -46,7 +46,7 @@ export function KeywordsSection({ image }: { image: ImageRecord }) {
             <li
               key={kw}
               title={kw}
-              className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-foreground"
+              className="flex items-center gap-1 rounded-full bg-surface-hover px-2 py-0.5 text-xs text-foreground"
             >
               {splitKeywordPath(kw).pop() ?? kw}
               <button
@@ -80,7 +80,7 @@ export function KeywordsSection({ image }: { image: ImageRecord }) {
               <button
                 type="button"
                 title={kw}
-                className="rounded-full border border-panel-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="rounded-full border border-panel-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 onClick={() => addSuggestion(kw)}
               >
                 {kw}

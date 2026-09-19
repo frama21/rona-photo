@@ -137,7 +137,9 @@ export function HistoryPanel({
               onFocus={() => setHovered(entry)}
               onBlur={() => setHovered(null)}
               className={`flex min-h-11 w-full items-center gap-2 px-2 py-1 text-left md:min-h-6 ${
-                index === historyIndex ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-muted"
+                index === historyIndex
+                  ? "bg-surface-hover text-foreground"
+                  : "text-foreground hover:bg-surface-hover"
               } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
             >
               <span className="min-w-0 flex-1 truncate text-xs">{entry.label}</span>
@@ -150,7 +152,9 @@ export function HistoryPanel({
             type="button"
             onClick={() => jumpToHistory(-1)}
             className={`flex min-h-11 w-full items-center px-2 py-1 text-left md:min-h-6 ${
-              historyIndex === -1 ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted"
+              historyIndex === -1
+                ? "bg-surface-hover text-foreground"
+                : "text-muted-foreground hover:bg-surface-hover"
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
           >
             <span className="truncate text-xs">Import</span>

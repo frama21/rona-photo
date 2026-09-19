@@ -226,7 +226,7 @@ export function ImportDialog() {
         </DialogHeader>
 
         {!projectId && (
-          <div className="flex items-center justify-between gap-3 rounded-md border border-panel-border bg-muted p-3">
+          <div className="flex items-center justify-between gap-3 rounded-md border border-panel-border bg-surface-hover p-3">
             <p className="text-xs text-muted-foreground">No project is open. Create one to start importing.</p>
             <Button size="sm" onClick={handleCreateProject} disabled={creatingProject}>
               <FolderPlus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -255,7 +255,7 @@ export function ImportDialog() {
           className={cn(
             "flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed border-panel-border p-10 text-center transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            dragOver && "border-selection bg-accent"
+            dragOver && "border-selection bg-surface-hover"
           )}
         >
           <ImagePlus className="h-8 w-8 text-muted-foreground" aria-hidden="true" />

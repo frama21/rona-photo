@@ -72,7 +72,7 @@ export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
         Import LUT… (.cube, .3dl)
       </Button>
       {lut.fileName ? (
-        <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-muted px-2 py-1.5">
+        <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-surface-hover px-2 py-1.5">
           <span className="truncate text-xs text-foreground" title={lut.fileName}>
             {lut.fileName}
           </span>
