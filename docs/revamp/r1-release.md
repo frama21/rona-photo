@@ -44,17 +44,17 @@ React work per slider tick (dev build, `hot-path` flow): 27 ms → 2.7 ms (Devel
 
 ## 4. Carried into P2 / open
 
-| Item                                                                                            | Where                                        |
-| ----------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| RAW decode and AI inference into workers, `engine/platform` + `engine/ai` (SRS-ENG-010, TC-104) | First WP of P2; needs its own ADR (proposed) |
-| Real-GPU device baseline for slider/INP; then re-check REQ-PRF-006 metrics (F-17)               | With the device                              |
-| F-8/F-9 WebGL2 vs WebGPU geometry/grain divergence                                              | P2 (golden per backend keeps it visible)     |
-| F-14 unnamed slider thumb, F-21 crop keys and drag-only interaction (WCAG 2.5.7)                | WP-3.1                                       |
-| F-15 CSP blocks the inlined JetBrains font                                                      | WP-2.1 (font swap)                           |
-| `amber` accent and legacy `system` theme migration                                              | WP-2.1                                       |
-| Tighten the `develop`/`shortcuts` chunk budgets (sizes fell after the migration)                | Next size review                             |
-| The CI workflow has never run on GitHub                                                         | On first push                                |
+| Item                                                                                                                                                       | Where                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| A RAW sample (DNG) in the test corpus to measure the RAW main-thread share; tighten the long-task bound with the real-GPU baseline (SRS-ENG-010, ADR-0018) | With the device / sample                 |
+| Real-GPU device baseline for slider/INP; then re-check REQ-PRF-006 metrics (F-17)                                                                          | With the device                          |
+| F-8/F-9 WebGL2 vs WebGPU geometry/grain divergence                                                                                                         | P2 (golden per backend keeps it visible) |
+| F-14 unnamed slider thumb, F-21 crop keys and drag-only interaction (WCAG 2.5.7)                                                                           | WP-3.1                                   |
+| F-15 CSP blocks the inlined JetBrains font                                                                                                                 | WP-2.1 (font swap)                       |
+| `amber` accent and legacy `system` theme migration                                                                                                         | WP-2.1                                   |
+| Tighten the `develop`/`shortcuts` chunk budgets (sizes fell after the migration)                                                                           | Next size review                         |
+| The CI workflow has never run on GitHub                                                                                                                    | On first push                            |
 
 ## 5. Verdict
 
-R1 is **releasable as a refactor** (behaviour parity and all structural, data and quality gates green) with two stated exceptions: SRS-ENG-010 is not met, and the REQ-PRF-006 improvement is shown for interaction latency but not for the three named metrics on the software-GL harness. Both are recorded above rather than waived silently; ENG-010 needs an owner decision (see the message that accompanies this report).
+R1 is **releasable as a refactor**: behaviour parity and all structural, data and quality gates are green. Exceptions, recorded rather than waived: the REQ-PRF-006 improvement is shown for interaction latency but not for the three named metrics on the software-GL harness (needs a real-GPU device), and the RAW half of SRS-ENG-010 is unmeasured for lack of a RAW sample. (An earlier draft of this report said RAW/AI ran on the main thread; that was wrong — it looked only for `new Worker` in `src/` and missed the workers inside `libraw-wasm` and onnxruntime.)

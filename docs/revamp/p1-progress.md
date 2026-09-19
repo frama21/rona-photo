@@ -208,3 +208,5 @@ Still open for R1: long tasks off the main thread (SRS-ENG-010, TC-104) — defe
 ## Batch 1.10 — R1 release report (WP-1.10)
 
 [r1-release.md](r1-release.md): exit-gate table against the P1/R1 test cases, the P0-vs-R1 performance comparison (`perf/r1.json`), decisions, and carry-overs. Result: releasable as a refactor with two stated exceptions (SRS-ENG-010 not met; REQ-PRF-006 shown for interaction latency, not for the three named metrics on the software-GL harness). The slider-drag perf scenario now waits for the source to load before measuring; without that, the first pointer event landed on the 12 MP decode and read as a 650 ms "interaction".
+
+**Correction to the R1 gate (ADR-0018).** The "RAW/AI on the main thread" gap was a mistake: LibRaw and ONNX already run in workers (libraw-wasm's own worker, `ort.env.wasm.proxy`). Measured instead: `e2e/perf/long-tasks` (AI subject mask, production build) — long tasks 73/78/416 ms, ~4 ms of JS; gate < 700 ms on software GL. No worker WP is needed; RAW is unmeasured (no sample in the repo).

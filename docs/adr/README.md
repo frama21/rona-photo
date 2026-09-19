@@ -21,3 +21,4 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0015](0015-storybook-narrowed-for-component-docs-and-intera.md) | Storybook (narrowed) for component docs and interaction checks; screenshot baselines via Playwright | Accepted                           |
 | [0016](0016-size-waiver-for-renderers-and-shaders.md)            | Size waiver for renderers and shaders                                                               | Accepted                           |
 | [0017](0017-feature-directory-map-and-graph-amendments.md)       | Feature directory map and graph amendments                                                          | Accepted                           |
+| [0018](0018-long-tasks-already-in-workers-measure-dont-move.md)  | Long tasks already in workers: measure, do not move                                                 | Accepted                           |
