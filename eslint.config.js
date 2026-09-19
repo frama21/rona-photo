@@ -6,17 +6,29 @@ import jsxA11y from "eslint-plugin-jsx-a11y"
 import boundaries from "eslint-plugin-boundaries"
 
 export default ts.config(
-  { ignores: ["dist", "dev-dist", "node_modules", "coverage", "playwright-report", "test-results"] },
+  {
+    ignores: [
+      "dist",
+      "dev-dist",
+      "node_modules",
+      "coverage",
+      "playwright-report",
+      "test-results",
+      ".kilo",
+      "graphify-out"
+    ]
+  },
   js.configs.recommended,
   ...ts.configs.recommended,
   {
     // Node.js scripts (icon generator, tooling)
-    files: ["scripts/**/*.mjs", "*.config.{js,ts}"],
+    files: ["scripts/**/*.mjs", "docs/**/*.mjs", "*.config.{js,ts}"],
     languageOptions: {
       globals: {
         Buffer: "readonly",
         console: "readonly",
         process: "readonly",
+        URL: "readonly",
         __dirname: "readonly"
       }
     }

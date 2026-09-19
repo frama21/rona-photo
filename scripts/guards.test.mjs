@@ -1,0 +1,54 @@
+// One check per guard: each must fail on a deliberate violation (SRS-ARC-013, -005, NFR-005).
+import test from "node:test"
+import assert from "node:assert/strict"
+import { findViolations, pkgName } from "./check-deps.mjs"
+import { newCycles } from "./check-cycles.mjs"
+import { overBudget } from "./check-size.mjs"
+
+test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
+  const base = ["@radix-ui/react-dialog"]
+  assert.deepEqual(findViolations(["@radix-ui/react-dialog", "react"], base), [])
+  assert.deepEqual(findViolations(["@radix-ui/react-menubar", "@tanstack/react-query", "radix-ui"], base), [
+    "@radix-ui/react-menubar",
+    "@tanstack/react-query",
+    "radix-ui"
+  ])
+})
+
+test("deps: pkgName handles scopes, subpaths and aliases", () => {
+  assert.equal(pkgName("@radix-ui/react-slot/dist/x"), "@radix-ui/react-slot")
+  assert.equal(pkgName("react/jsx-runtime"), "react")
+  assert.equal(pkgName("./local"), null)
+  assert.equal(pkgName("@features/catalog"), null)
+})
+
+test("cycles: only cycles outside the baseline fail", () => {
+  assert.deepEqual(newCycles([["a", "b"]], ["a > b"]), [])
+  assert.deepEqual(
+    newCycles(
+      [
+        ["a", "b"],
+        ["c", "d"]
+      ],
+      ["a > b"]
+    ),
+    ["c > d"]
+  )
+})
+
+test("size: chunk over budget is reported", () => {
+  assert.deepEqual(overBudget({ index: 100 }, { index: 100 }), [])
+  assert.equal(overBudget({ index: 101 }, { index: 100 }).length, 1)
+})
+
+import { overGate } from "./check-perf.mjs"
+test("perf: a metric over its gate is reported", () => {
+  const r = {
+    coldLoad: { lcpMs: 3000, clsMax: 0 },
+    open10kToGridMs: 100,
+    gridScroll: { frameP95: 10, maxItemNodes: 36 },
+    heapMB: 50
+  }
+  assert.deepEqual(overGate(r, { lcpMs: 2900, cls: 0.02 }), ["lcpMs: 3000 > 2900"])
+  assert.deepEqual(overGate(r, { lcpMs: 3500 }), [])
+})
