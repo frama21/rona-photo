@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useVirtualizer } from "@tanstack/react-virtual"
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
@@ -22,6 +21,8 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from "@shared/ui"
+import { computeGridLayout } from "@shared/lib/virtual-grid"
+import { useVirtualRange } from "@shared/lib/use-virtual-range"
 import { GridItem } from "./GridItem"
 
 const TARGET_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
@@ -88,24 +89,30 @@ export function ImageGrid() {
     return () => ro.disconnect()
   }, [])
 
-  const usable = Math.max(0, width - PADDING * 2)
   const cellTarget =
     width > 0 && width < MOBILE_BREAKPOINT ? MOBILE_CELL_WIDTH[thumbSize] : TARGET_CELL_WIDTH[thumbSize]
-  const columns = Math.max(2, Math.floor(usable / cellTarget))
-  const colWidth = columns > 0 ? (usable - GAP * (columns - 1)) / columns : 0
-  const rowHeight = colWidth + META_STRIP
-  const rowCount = Math.ceil(visible.length / columns)
-
-  const virtualizer = useVirtualizer({
-    count: rowCount,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => rowHeight + GAP,
-    overscan: 4
+  const {
+    columns,
+    cellWidth: colWidth,
+    rowHeight,
+    rowCount
+  } = computeGridLayout({
+    width,
+    padding: PADDING,
+    gap: GAP,
+    targetCellWidth: cellTarget,
+    minColumns: 2,
+    metaHeight: META_STRIP,
+    count: visible.length
   })
 
-  useEffect(() => {
-    virtualizer.measure()
-  }, [rowHeight, virtualizer])
+  const { items: rows, totalSize } = useVirtualRange({
+    scrollRef: parentRef,
+    count: rowCount,
+    itemSize: rowHeight + GAP,
+    overscan: 4,
+    restoreKey: "library-grid"
+  })
 
   const canCompare = selectedCount >= 2 && selectedCount <= 4
 
@@ -221,14 +228,14 @@ export function ImageGrid() {
             aria-label="Photo grid"
             aria-multiselectable="true"
             className="relative w-full"
-            style={{ height: virtualizer.getTotalSize() + PADDING * 2 }}
+            style={{ height: totalSize + PADDING * 2 }}
           >
-            {virtualizer.getVirtualItems().map(row => {
+            {rows.map(row => {
               const start = row.index * columns
               const rowImages = visible.slice(start, start + columns)
               return (
                 <div
-                  key={row.key}
+                  key={row.index}
                   className="absolute left-0 flex w-full"
                   style={{
                     top: 0,

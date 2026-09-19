@@ -3,7 +3,7 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useVirtualizer } from "@tanstack/react-virtual"
+import { useVirtualRange } from "@shared/lib/use-virtual-range"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { ColorLabel, ImageRecord } from "@engine/domain/image-record"
@@ -104,25 +104,23 @@ function FilmstripContent() {
   const cellSize = isDesktop ? 88 : 56
 
   const scrollRef = useRef<HTMLDivElement>(null)
-  const virtualizer = useVirtualizer({
-    horizontal: true,
+  const {
+    items: cells,
+    totalSize,
+    scrollToIndex
+  } = useVirtualRange({
+    scrollRef,
     count: items.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => cellSize + GAP,
-    overscan: 10
+    itemSize: cellSize + GAP,
+    overscan: 10,
+    horizontal: true
   })
-
-  // Remeasure when the breakpoint (and therefore cell size) changes
-  useEffect(() => {
-    virtualizer.measure()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cellSize])
 
   // Keep the active image in view
   useEffect(() => {
     if (!activeImageId) return
     const index = items.findIndex(i => i.id === activeImageId)
-    if (index >= 0) virtualizer.scrollToIndex(index, { align: "auto" })
+    if (index >= 0) scrollToIndex(index, "auto")
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeImageId, items])
 
@@ -168,8 +166,8 @@ function FilmstripContent() {
             No photos match the current filter
           </div>
         ) : (
-          <div className="relative h-full" style={{ width: `${virtualizer.getTotalSize()}px` }}>
-            {virtualizer.getVirtualItems().map(vi => {
+          <div className="relative h-full" style={{ width: `${totalSize}px` }}>
+            {cells.map(vi => {
               const image = items[vi.index]
               return (
                 <div
