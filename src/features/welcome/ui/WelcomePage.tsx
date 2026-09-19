@@ -1,20 +1,8 @@
 /** Welcome / onboarding screen (UID §14.1). */
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
-import {
-  CircleHelp,
-  FolderOpen,
-  ImagePlus,
-  Info,
-  Loader2,
-  Moon,
-  MoreVertical,
-  Settings,
-  Sun,
-  Trash2
-} from "lucide-react"
+import { CircleHelp, FolderOpen, ImagePlus, Info, Loader2, MoreVertical, Settings, Trash2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
-import type { Theme } from "@shared/store"
 import {
   createOpfsProject,
   createProjectFromDirectory,
@@ -34,6 +22,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  IconTooltip,
   Input,
   Progress,
   Tooltip,
@@ -75,24 +64,6 @@ function ImportProgress() {
         <Progress value={running.progress} className="w-24 shrink-0" aria-label={running.label} />
       )}
     </div>
-  )
-}
-
-function ThemeFooterToggle() {
-  const theme = useAppStore(s => s.ui.theme)
-  const setTheme = useAppStore(s => s.ui.setTheme)
-  const next: Theme = theme === "dark" ? "light" : "dark"
-
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={() => setTheme(next)}
-      aria-label={`Switch to ${next} theme`}
-      className="gap-1.5 text-xs text-muted-foreground"
-    >
-      {theme === "dark" ? <Moon /> : <Sun />} {theme === "dark" ? "Dark" : "Light"}
-    </Button>
   )
 }
 
@@ -199,8 +170,13 @@ export function WelcomePage() {
   }
 
   const openFolderButton = (
-    <Button className="h-11 w-80 md:h-9" onClick={handleOpenFolder} disabled={busy || !fsSupported}>
-      <FolderOpen aria-hidden="true" /> Open Project Folder
+    <Button
+      variant="outline"
+      className="h-11 w-80 md:h-9"
+      onClick={handleOpenFolder}
+      disabled={busy || !fsSupported}
+    >
+      <FolderOpen aria-hidden="true" /> Open folder
     </Button>
   )
 
@@ -211,8 +187,21 @@ export function WelcomePage() {
       <main
         id="main-content"
         aria-label="Welcome"
-        className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-canvas px-4 py-10"
+        className="relative flex min-h-dvh flex-col items-center justify-center gap-8 bg-canvas px-4 py-10"
       >
+        {/* Help and Settings sit top-right on every screen (WCAG 3.2.6). */}
+        <div className="absolute right-3 top-2 flex items-center gap-1">
+          <IconTooltip label="Keyboard shortcuts and help">
+            <Button variant="ghost" size="icon" aria-label="Help" onClick={() => setShortcutsHelpOpen(true)}>
+              <CircleHelp />
+            </Button>
+          </IconTooltip>
+          <IconTooltip label="Settings">
+            <Button variant="ghost" size="icon" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+              <Settings />
+            </Button>
+          </IconTooltip>
+        </div>
         <div className="flex flex-col items-center gap-4 text-center">
           <LumenMark size={64} className="animate-iris" />
           <h1 className="animate-rise [animation-delay:80ms]">
@@ -225,18 +214,6 @@ export function WelcomePage() {
         </div>
 
         <div className="flex flex-col items-center gap-3 [animation-delay:240ms] animate-rise">
-          {fsSupported ? (
-            openFolderButton
-          ) : (
-            <Tooltip>
-              <TooltipTrigger render={<span className="inline-block rounded-md">{openFolderButton}</span>} />
-              <TooltipContent>
-                Folder-bound projects need the File System Access API (Chrome / Edge). Use &ldquo;New
-                Project&rdquo; instead.
-              </TooltipContent>
-            </Tooltip>
-          )}
-
           {namePromptOpen ? (
             <form
               className="flex w-80 items-center gap-2"
@@ -262,15 +239,24 @@ export function WelcomePage() {
               </Button>
             </form>
           ) : (
-            <Button
-              variant="outline"
-              className="h-11 w-80 md:h-9"
-              onClick={() => setNamePromptOpen(true)}
-              disabled={busy}
-            >
-              <ImagePlus aria-hidden="true" /> New Project (Import Photos)
+            <Button className="h-11 w-80 md:h-9" onClick={() => setNamePromptOpen(true)} disabled={busy}>
+              <ImagePlus aria-hidden="true" /> New project
             </Button>
           )}
+
+          {fsSupported ? (
+            openFolderButton
+          ) : (
+            <Tooltip>
+              <TooltipTrigger render={<span className="inline-block rounded-md">{openFolderButton}</span>} />
+              <TooltipContent>
+                Folder-bound projects need the File System Access API (Chrome / Edge). Use &ldquo;New
+                Project&rdquo; instead.
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          <p className="text-xs text-muted-foreground">Your photos never leave this device.</p>
 
           <ImportProgress />
           {busy && (
@@ -334,23 +320,6 @@ export function WelcomePage() {
 
         {/* UID §14.1: "Footer: Links to help, settings, about" */}
         <footer className="flex items-center gap-2 text-xs text-muted-foreground">
-          <ThemeFooterToggle />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShortcutsHelpOpen(true)}
-            className="gap-1.5 text-xs text-muted-foreground"
-          >
-            <CircleHelp aria-hidden="true" /> Help
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSettingsOpen(true)}
-            className="gap-1.5 text-xs text-muted-foreground"
-          >
-            <Settings aria-hidden="true" /> Settings
-          </Button>
           <Button
             variant="ghost"
             size="sm"

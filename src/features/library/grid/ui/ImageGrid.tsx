@@ -1,19 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import {
-  ArrowDownWideNarrow,
-  ArrowUpNarrowWide,
-  Columns2,
-  Grid2x2,
-  Grid3x3,
-  ImageOff,
-  LayoutGrid,
-  Square
-} from "lucide-react"
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
 import { useAppStore, type SortField, type ThumbSizeSetting } from "@shared/store"
 import { visibleImages } from "@features/catalog"
 import {
   Button,
   Select,
+  Slider,
   SelectContent,
   SelectItem,
   SelectTrigger,
@@ -24,6 +16,7 @@ import {
 import { computeGridLayout } from "@shared/lib/virtual-grid"
 import { useVirtualRange } from "@shared/lib/use-virtual-range"
 import { GridItem } from "./GridItem"
+import { SearchField } from "./SearchField"
 
 const TARGET_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
   small: 160,
@@ -41,6 +34,8 @@ const MOBILE_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
   large: 175
 }
 const MOBILE_BREAKPOINT = 640
+
+const THUMB_SIZES: ThumbSizeSetting[] = ["small", "medium", "large"]
 
 const GAP = 8
 const PADDING = 8
@@ -129,26 +124,17 @@ export function ImageGrid() {
           on the smallest screens so the essential sort/selection/view controls
           never overflow. */}
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-panel-border bg-toolbar px-2 sm:px-3">
-        <ToggleGroup
-          type="single"
-          size="sm"
-          aria-label="Thumbnail size"
-          className="hidden sm:flex"
-          value={thumbSize}
-          onValueChange={v => {
-            if (v) setGridThumbSize(v as ThumbSizeSetting)
-          }}
-        >
-          <ToggleGroupItem value="small" aria-label="Small thumbnails" className="h-6 w-6 p-0">
-            <Grid3x3 aria-hidden className="h-3.5 w-3.5" />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="medium" aria-label="Medium thumbnails" className="h-6 w-6 p-0">
-            <Grid2x2 aria-hidden className="h-3.5 w-3.5" />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="large" aria-label="Large thumbnails" className="h-6 w-6 p-0">
-            <Square aria-hidden className="h-3.5 w-3.5" />
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <div className="hidden w-24 items-center sm:flex">
+          <Slider
+            aria-label="Thumbnail size"
+            min={0}
+            max={2}
+            step={1}
+            value={[THUMB_SIZES.indexOf(thumbSize)]}
+            valueText={v => THUMB_SIZES[v] ?? thumbSize}
+            onValueChange={([v]) => setGridThumbSize(THUMB_SIZES[v] ?? "medium")}
+          />
+        </div>
 
         <Select value={sort.field} onValueChange={v => setSort({ field: v as SortField })}>
           <SelectTrigger aria-label="Sort by" className="h-6 w-28 text-xs sm:w-32">
@@ -176,6 +162,7 @@ export function ImageGrid() {
           )}
         </Button>
 
+        <SearchField />
         <div className="flex-1" />
 
         {selectedCount > 0 && (

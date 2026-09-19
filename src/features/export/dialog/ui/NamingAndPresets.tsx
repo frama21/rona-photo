@@ -1,5 +1,5 @@
 import { Save, Trash2 } from "lucide-react"
-import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@shared/ui"
+import { Button, Input, Label, Toggle } from "@shared/ui"
 import type { ExportForm } from "../lib/use-export-form"
 
 export function NamingSection({
@@ -36,43 +36,36 @@ export function NamingSection({
   )
 }
 
-export function PresetSection({
+/** Preset chips (UI/UX §5.3): one press applies a saved export preset; the active one is pressed. */
+export function PresetChips({
   form
 }: {
   form: Pick<ExportForm, "exportPresets" | "presetId" | "applyPreset" | "savePreset" | "deletePreset">
 }) {
   const { exportPresets, presetId, applyPreset, savePreset, deletePreset } = form
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor="export-preset" className="text-xs">
-        Export Preset
-      </Label>
-      <div className="flex items-center gap-2">
-        <Select value={presetId || undefined} onValueChange={applyPreset}>
-          <SelectTrigger id="export-preset" className="h-8 flex-1 text-xs">
-            <SelectValue placeholder={exportPresets.length === 0 ? "No presets saved" : "Choose preset…"} />
-          </SelectTrigger>
-          <SelectContent>
-            {exportPresets.map(p => (
-              <SelectItem key={p.id} value={p.id} className="text-xs">
-                {p.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button variant="outline" size="icon" aria-label="Save current settings as preset" onClick={savePreset}>
-          <Save className="h-3.5 w-3.5" aria-hidden="true" />
-        </Button>
-        <Button
+    <div role="group" aria-label="Export presets" className="flex flex-wrap items-center gap-1.5">
+      {exportPresets.length === 0 && <span className="text-xs text-muted-foreground">No presets saved yet</span>}
+      {exportPresets.map(p => (
+        <Toggle
+          key={p.id}
           variant="outline"
-          size="icon"
-          aria-label="Delete selected preset"
-          onClick={deletePreset}
-          disabled={!presetId}
+          size="sm"
+          pressed={presetId === p.id}
+          onPressedChange={on => on && applyPreset(p.id)}
+          className="rounded-full"
         >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          {p.name}
+        </Toggle>
+      ))}
+      <Button variant="ghost" size="sm" className="ml-auto text-xs" onClick={savePreset}>
+        <Save aria-hidden="true" /> Save as preset
+      </Button>
+      {presetId && (
+        <Button variant="ghost" size="sm" className="text-xs" onClick={deletePreset}>
+          <Trash2 aria-hidden="true" /> Delete
         </Button>
-      </div>
+      )}
     </div>
   )
 }

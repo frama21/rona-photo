@@ -12,8 +12,7 @@ test("Back/Forward move between Library and Develop; Back closes an overlay firs
   await expect(page).toHaveURL(/#\/develop$/)
 
   // Overlay open: Back only dismisses it
-  await page.getByRole("button", { name: "More actions" }).click()
-  await page.getByRole("menuitem", { name: /settings/i }).click()
+  await page.getByRole("button", { name: "Settings", exact: true }).click()
   await expect(page.getByRole("dialog")).toBeVisible()
   await page.goBack()
   await expect(page.getByRole("dialog")).toBeHidden()

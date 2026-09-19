@@ -1,8 +1,19 @@
 /** Top navigation bar (UID §5.2): logo, mode switcher, search, status, actions. */
-import { useEffect, useMemo, useState } from "react"
-import { Download, FileDown, Menu, Moon, MoreVertical, PanelLeft, PanelLeftClose, Search, Sun } from "lucide-react"
+import {
+  ChevronDown,
+  CircleHelp,
+  Download,
+  FileDown,
+  Menu,
+  PanelLeft,
+  PanelLeftClose,
+  Redo2,
+  Settings,
+  SplitSquareHorizontal,
+  Undo2
+} from "lucide-react"
 import { useAppStore } from "@shared/store"
-import type { DbSaveStatus, Theme } from "@shared/store"
+import type { DbSaveStatus } from "@shared/store"
 import { writeSidecar } from "@features/catalog"
 import {
   LumenMark,
@@ -14,51 +25,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   IconTooltip,
-  Input,
   Tabs,
   TabsList,
   TabsTrigger,
+  Toggle,
   toast
 } from "@shared/ui"
-import { formatAperture, formatFocalLength, formatShutter } from "@shared/lib/format"
-import { debounce } from "@engine/util"
 import { cn } from "@shared/lib/cn"
-import { PhotoInfoButton } from "./PhotoInfoButton"
-
-/**
- * Light-meter readout (Design.md §3, signature): the active photo's exposure in
- * instrument mono, like a meter's LCD. Context-aware — only appears when a photo
- * is active and it carries EXIF, and only where there's room (≥lg).
- */
-function LightMeterReadout() {
-  const view = useAppStore(s => s.ui.view)
-  const exif = useAppStore(s => {
-    const id = s.editor.editingImageId ?? s.catalog.activeImageId
-    return s.catalog.images.find(i => i.id === id)?.exif ?? null
-  })
-  // In Develop the exposure shows under the histogram — don't repeat it here.
-  if (view === "develop") return null
-  if (!exif || (exif.aperture == null && exif.shutter == null && exif.iso == null)) return null
-  const parts = [
-    formatAperture(exif.aperture),
-    formatShutter(exif.shutter),
-    exif.iso != null ? `ISO ${exif.iso}` : null,
-    formatFocalLength(exif.focalLength)
-  ].filter((p): p is string => p != null && p !== "—")
-  if (parts.length === 0) return null
-  return (
-    <span
-      className="hidden items-center gap-2 border-l border-panel-border pl-3 font-mono text-xs tracking-tight text-muted-foreground lg:flex"
-      aria-label="Exposure of the active photo"
-    >
-      {parts.map((p, i) => (
-        <span key={i} className={i === 0 ? "text-foreground/80" : undefined}>
-          {p}
-        </span>
-      ))}
-    </span>
-  )
-}
 
 const SAVE_STATUS: Record<DbSaveStatus, { label: string; dotClass: string } | null> = {
   idle: null,
@@ -85,48 +58,39 @@ function SaveStatusIndicator() {
   )
 }
 
-function ThemeToggle() {
-  const theme = useAppStore(s => s.ui.theme)
-  const setTheme = useAppStore(s => s.ui.setTheme)
-  const next: Theme = theme === "dark" ? "light" : "dark"
-
+/** Develop-only actions: undo, redo, before/after. */
+function EditActions() {
+  const editing = (s: ReturnType<typeof useAppStore.getState>) =>
+    s.catalog.images.find(i => i.id === s.editor.editingImageId)
+  const canUndo = useAppStore(s => (editing(s)?.historyIndex ?? -1) >= 0)
+  const canRedo = useAppStore(s => {
+    const img = editing(s)
+    return !!img && img.historyIndex < img.history.length - 1
+  })
+  const beforeAfter = useAppStore(s => s.editor.beforeAfter)
+  const { undo, redo, setBeforeAfter } = useAppStore.getState().editor
   return (
-    <IconTooltip label={`Switch to ${next} theme`}>
-      <Button variant="ghost" size="icon" aria-label={`Switch to ${next} theme`} onClick={() => setTheme(next)}>
-        {theme === "dark" ? <Moon /> : <Sun />}
-      </Button>
-    </IconTooltip>
-  )
-}
-
-function SearchField() {
-  const setFilter = useAppStore(s => s.catalog.setFilter)
-  const storeSearch = useAppStore(s => s.catalog.filter.search)
-  const [value, setValue] = useState(storeSearch)
-
-  const debouncedSetFilter = useMemo(() => debounce((search: string) => setFilter({ search }), 300), [setFilter])
-  useEffect(() => () => debouncedSetFilter.cancel(), [debouncedSetFilter])
-
-  return (
-    <div className="relative hidden lg:block">
-      <Search
-        className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-        aria-hidden="true"
-      />
-      <Input
-        id="navbar-search"
-        name="navbar-search"
-        type="search"
-        value={value}
-        onChange={e => {
-          setValue(e.target.value)
-          debouncedSetFilter(e.target.value)
-        }}
-        placeholder="Search photos…"
-        aria-label="Search photos"
-        className="h-8 w-48 pl-7 text-xs"
-      />
-    </div>
+    <>
+      <IconTooltip label="Undo">
+        <Button variant="ghost" size="icon" aria-label="Undo" disabled={!canUndo} onClick={undo}>
+          <Undo2 />
+        </Button>
+      </IconTooltip>
+      <IconTooltip label="Redo">
+        <Button variant="ghost" size="icon" aria-label="Redo" disabled={!canRedo} onClick={redo}>
+          <Redo2 />
+        </Button>
+      </IconTooltip>
+      <Toggle
+        aria-label="Before / After"
+        title="Before / After (\\)"
+        pressed={beforeAfter}
+        onPressedChange={setBeforeAfter}
+        className="size-8 p-0"
+      >
+        <SplitSquareHorizontal aria-hidden="true" />
+      </Toggle>
+    </>
   )
 }
 
@@ -198,11 +162,9 @@ export function TopNavbar() {
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar px-3">
-      {/* Left: menu (mobile drawer) / collapse (desktop), logo, wordmark, project */}
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        {/* Mobile: open the catalog drawer. Hidden in Develop, which has no
-            catalog sidebar (it uses the tool rail instead). */}
+    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar px-3">
+      {/* Left: catalog drawer / sidebar toggle (Library) and the project menu (mark + name) */}
+      <div className="flex min-w-0 flex-1 items-center gap-1">
         {view !== "develop" && (
           <IconTooltip label="Open catalog">
             <Button
@@ -216,7 +178,6 @@ export function TopNavbar() {
             </Button>
           </IconTooltip>
         )}
-        {/* Desktop (Library only): collapse/expand the catalog sidebar. */}
         {view !== "develop" && (
           <IconTooltip label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}>
             <Button
@@ -230,13 +191,33 @@ export function TopNavbar() {
             </Button>
           </IconTooltip>
         )}
-        <LumenMark size={22} />
-        <LumenWordmark height={14} className="hidden md:block" />
-        {projectName && <span className="min-w-0 truncate text-xs text-muted-foreground">{projectName}</span>}
-        <LightMeterReadout />
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="ghost" className="min-w-0 gap-2 px-2" aria-label="Project menu">
+                <LumenMark size={22} />
+                <LumenWordmark height={14} className="hidden shrink-0 md:block" />
+                {projectName && (
+                  <span className="min-w-0 truncate text-xs font-normal text-muted-foreground">{projectName}</span>
+                )}
+                <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Button>
+            }
+          />
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem onSelect={() => setImportDialogOpen(true)}>Import Photos…</DropdownMenuItem>
+            <DropdownMenuItem disabled={projectMode !== "directory"} onSelect={() => void handleWriteSidecars()}>
+              <FileDown className="mr-2 size-4" aria-hidden="true" />
+              Write Sidecars (JSON + XMP)
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={closeProject}>Close Project</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <SaveStatusIndicator />
       </div>
 
-      {/* Center: mode switcher */}
+      {/* Centre: Library | Develop */}
       <Tabs value={view === "develop" ? "develop" : "library"} onValueChange={handleModeChange}>
         <TabsList aria-label="Application mode">
           <TabsTrigger value="library" className="text-xs">
@@ -248,38 +229,28 @@ export function TopNavbar() {
         </TabsList>
       </Tabs>
 
-      {/* Right: search, save status, theme, export, overflow */}
-      <div className="flex flex-1 items-center justify-end gap-1.5">
-        <SearchField />
-        <SaveStatusIndicator />
-        {view === "develop" && <PhotoInfoButton />}
-        <ThemeToggle />
-        <Button size="sm" onClick={() => setExportDialogOpen(true)} disabled={!hasSelection && !activeImageId}>
+      {/* Right: undo, redo, before/after (Develop) · help, settings (never move, WCAG 3.2.6) · Export */}
+      <div className="flex flex-1 items-center justify-end gap-1">
+        {view === "develop" && <EditActions />}
+        <IconTooltip label="Keyboard shortcuts and help">
+          <Button variant="ghost" size="icon" aria-label="Help" onClick={() => setShortcutsHelpOpen(true)}>
+            <CircleHelp />
+          </Button>
+        </IconTooltip>
+        <IconTooltip label="Settings">
+          <Button variant="ghost" size="icon" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+            <Settings />
+          </Button>
+        </IconTooltip>
+        <Button
+          size="sm"
+          className="ml-1"
+          onClick={() => setExportDialogOpen(true)}
+          disabled={!hasSelection && !activeImageId}
+        >
           <Download aria-hidden="true" />
           <span className="hidden sm:inline">Export</span>
         </Button>
-        <DropdownMenu>
-          <IconTooltip label="More actions">
-            <DropdownMenuTrigger
-              render={
-                <Button variant="ghost" size="icon" aria-label="More actions">
-                  <MoreVertical />
-                </Button>
-              }
-            />
-          </IconTooltip>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setImportDialogOpen(true)}>Import Photos…</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setShortcutsHelpOpen(true)}>Keyboard Shortcuts</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>Settings</DropdownMenuItem>
-            <DropdownMenuItem disabled={projectMode !== "directory"} onSelect={() => void handleWriteSidecars()}>
-              <FileDown className="mr-2 size-4" aria-hidden="true" />
-              Write Sidecars (JSON + XMP)
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={closeProject}>Close Project</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
     </header>
   )

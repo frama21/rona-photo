@@ -3,6 +3,7 @@
  * options, naming templates, export presets, and batch progress.
  * Composition only: state lives in `useExportForm`, the sections are their own components.
  */
+import { describeExport } from "../lib/export-summary"
 import { buildFileName, pickExportFolder } from "../../api/export-service"
 import { useAppStore } from "@shared/store"
 import {
@@ -19,7 +20,7 @@ import { executeExport } from "../lib/execute-export"
 import { useExportForm } from "../lib/use-export-form"
 import { DestinationSection } from "./DestinationSection"
 import { ImageSettingsColumn } from "./ImageSettingsColumn"
-import { NamingSection, PresetSection } from "./NamingAndPresets"
+import { NamingSection, PresetChips } from "./NamingAndPresets"
 
 export function ExportDialog() {
   const open = useAppStore(s => s.ui.exportDialogOpen)
@@ -59,6 +60,8 @@ export function ExportDialog() {
           </DialogDescription>
         </DialogHeader>
 
+        <PresetChips form={form} />
+
         <div className="grid gap-6 md:grid-cols-2">
           <ImageSettingsColumn form={form} />
 
@@ -72,11 +75,11 @@ export function ExportDialog() {
               onChange={v => form.update("namingTemplate", v)}
             />
             <Separator />
-            <PresetSection form={form} />
-            <Separator />
+            <p aria-live="polite" className="text-xs font-medium text-foreground">
+              {describeExport(settings, records.length)}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Exporting {records.length} photo{records.length === 1 ? "" : "s"} — progress and cancel appear in the
-              status bar so you can keep working.
+              Progress and cancel appear in the status bar, so you can keep working.
             </p>
           </div>
         </div>

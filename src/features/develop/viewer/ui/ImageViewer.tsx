@@ -10,7 +10,7 @@ import type { ToolType } from "@shared/store"
 import type { ImageRecord } from "@engine/domain/image-record"
 import type { PipelineState } from "../../pipeline"
 import { cn } from "@shared/lib/cn"
-import { Badge, Button, IconTooltip } from "@shared/ui"
+import { Badge, Button } from "@shared/ui"
 import { useViewerGeometry } from "../lib/use-viewer-geometry"
 import { useViewerInput } from "../lib/use-viewer-input"
 import { CropOverlay } from "./CropOverlay"
@@ -172,33 +172,6 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
 
           {activeTool === "crop" && hasOutput && <CropToolbar imageAspect={outW / outH} />}
           {activeTool === "guided-upright" && hasOutput && <GuideUprightToolbar />}
-
-          {/* Before / After toggle (was in the removed tool rail; shortcut: \ ). */}
-          {hasOutput && (
-            <IconTooltip label="Before / After (\)" side="top">
-              <Button
-                variant={beforeAfter ? "default" : "ghost"}
-                size="icon"
-                aria-label="Before / After"
-                aria-pressed={beforeAfter}
-                className="absolute bottom-3 left-3 z-20 h-8 w-8 rounded-md border border-panel-border bg-toolbar/90 backdrop-blur"
-                onClick={() => useAppStore.getState().editor.setBeforeAfter(!beforeAfter)}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                  className="h-4 w-4"
-                >
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <line x1="12" y1="4" x2="12" y2="20" />
-                </svg>
-              </Button>
-            </IconTooltip>
-          )}
 
           <ZoomControls displayScale={displayScale} isFit={zoom === 0} />
 
