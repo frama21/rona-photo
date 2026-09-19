@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { useHistogram } from "../../pipeline"
-import { type HistogramData } from "@engine/render/histogram"
+import { describeHistogram, summarizeHistogram, type HistogramData } from "@engine/render/histogram"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { ExifReadout } from "./ExifReadout"
+import { HistogramZones } from "./HistogramZones"
 
 /**
  * Channel colors are canvas-only (allowed exception): the CSP-of-theme rule
@@ -178,6 +179,8 @@ export function HistogramWidget(props: {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dragRef = useRef<HistogramDrag | null>(null)
   const [hoverZone, setHoverZone] = useState<string | null>(null)
+  const summaryId = useId()
+  const summary = useMemo(() => (data ? describeHistogram(summarizeHistogram(data)) : "No histogram data"), [data])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -239,15 +242,17 @@ export function HistogramWidget(props: {
       <div
         className={cn("relative w-full shrink-0 overflow-hidden bg-canvas", compact ? "h-12" : "h-30")}
         aria-label="Histogram"
-        role="img"
+        role="group"
+        aria-describedby={summaryId}
       >
+        <p id={summaryId} className="sr-only">
+          {summary}
+        </p>
         {data ? (
           <>
             <canvas ref={canvasRef} className="h-full w-full" />
-            {/* Pointer shortcut for the Light panel's sliders (UID §6.2). Hidden
-                from assistive tech on purpose: every value it touches already has
-                a real, labelled, keyboard-operable slider in the panel below, and
-                a second unlabeled control over a canvas would only add noise. */}
+            {/* Pointer shortcut for the Light panel's sliders (UID §6.2). The pointer layer itself is hidden from
+                assistive tech; the same five zones are keyboard-operable sliders in <HistogramZones /> below. */}
             <div
               aria-hidden
               className="absolute inset-0 cursor-ew-resize touch-none"
@@ -285,6 +290,7 @@ export function HistogramWidget(props: {
                 ))}
               </div>
             )}
+            <HistogramZones />
             <ClippingIndicator lit={data.clippedShadows} side="left" label="Shadow clipping" />
             <ClippingIndicator lit={data.clippedHighlights} side="right" label="Highlight clipping" />
           </>

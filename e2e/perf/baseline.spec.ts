@@ -137,7 +137,7 @@ async function importJpeg(page: Page) {
 
 /** S4: drag the Exposure slider for ~3 s; scripting time per frame, max event duration, frames. */
 async function sliderDrag(page: Page, cdp: CDPSession): Promise<Result> {
-  const slider = page.getByRole("slider", { name: "Exposure" })
+  const slider = page.getByRole("slider", { name: "Exposure", exact: true })
   await slider.waitFor({ timeout: 30000 })
   // The panel appears before the 12 MP source is decoded and the first frame drawn; measure steady state, not the
   // load (otherwise "max interaction" is whichever event happens to land on the decode).

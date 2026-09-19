@@ -8,7 +8,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap
 import { useAppStore } from "@shared/store"
 import type { ColorLabel, ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail, visibleImages } from "@features/catalog"
-import { EnhancedBadge } from "@features/metadata"
+import { EnhancedBadge, describePhoto } from "@features/metadata"
 import { cn } from "@shared/lib/cn"
 import { Skeleton } from "@shared/ui"
 import { SyncSettingsDialog } from "@features/presets"
@@ -40,7 +40,7 @@ function FilmstripCell({
       type="button"
       onClick={onClick}
       onDoubleClick={onDoubleClick}
-      aria-label={image.fileName}
+      aria-label={describePhoto(image)}
       aria-current={active ? "true" : undefined}
       className={cn(
         "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-transform duration-150",

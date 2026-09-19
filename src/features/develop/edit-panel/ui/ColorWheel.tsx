@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react"
-import { Slider } from "@shared/ui"
+import { NumberField, Slider } from "@shared/ui"
 import { clamp } from "@engine/util"
 import { cn } from "@shared/lib/cn"
 
@@ -53,8 +53,30 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
     []
   )
 
+  /** Value before the current pointer drag or key run — what Escape restores, and how "unchanged" is detected. */
+  const startRef = useRef<ColorWheelValue | null>(null)
+  const latest = useRef(value)
+  latest.current = value
+
+  const finish = (): void => {
+    const start = startRef.current
+    startRef.current = null
+    draggingRef.current = false
+    // One history entry per gesture, and none when it ended where it began.
+    if (start && (start.hue !== latest.current.hue || start.sat !== latest.current.sat)) onCommit()
+  }
+
+  const cancel = (): void => {
+    const start = startRef.current
+    if (!start) return
+    startRef.current = null
+    draggingRef.current = false
+    onChange(start)
+  }
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
     draggingRef.current = true
+    startRef.current = { ...value }
     e.currentTarget.setPointerCapture(e.pointerId)
     onChange({ ...value, ...pointToHueSat(e.clientX, e.clientY) })
   }
@@ -66,32 +88,43 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>): void => {
     if (!draggingRef.current) return
-    draggingRef.current = false
-    e.currentTarget.releasePointerCapture(e.pointerId)
-    onCommit()
+    e.currentTarget.releasePointerCapture?.(e.pointerId)
+    finish()
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (e.key === "Escape") {
+      if (!startRef.current) return // nothing in progress: let dialogs and menus have it
+      e.preventDefault()
+      e.stopPropagation()
+      cancel()
+      return
+    }
+    const step = e.shiftKey ? 10 : 1
     let { hue, sat } = value
     switch (e.key) {
       case "ArrowLeft":
-        hue = (hue + 355) % 360
+        hue = (hue - step + 360) % 360
         break
       case "ArrowRight":
-        hue = (hue + 5) % 360
+        hue = (hue + step) % 360
         break
       case "ArrowUp":
-        sat = clamp(sat + 5, 0, 100)
+        sat = clamp(sat + step, 0, 100)
         break
       case "ArrowDown":
-        sat = clamp(sat - 5, 0, 100)
+        sat = clamp(sat - step, 0, 100)
         break
       default:
         return
     }
     e.preventDefault()
+    if (!draggingRef.current && !startRef.current) startRef.current = { ...value }
     onChange({ ...value, hue, sat })
-    onCommit()
+  }
+
+  const handleKeyUp = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (!draggingRef.current && e.key.startsWith("Arrow")) finish()
   }
 
   const handleReset = (): void => {
@@ -125,6 +158,8 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
         onPointerCancel={handlePointerUp}
         onDoubleClick={handleReset}
         onKeyDown={handleKeyDown}
+        onKeyUp={handleKeyUp}
+        onBlur={finish}
       >
         <div
           aria-hidden="true"
@@ -140,18 +175,34 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
           step={1}
           value={[value.lum]}
           onValueChange={([v]) => onChange({ ...value, lum: v })}
-          onValueCommit={([v]) => {
-            // Re-apply before committing (keyboard commit can precede change)
-            onChange({ ...value, lum: v })
-            onCommit()
-          }}
+          onValueCommit={() => onCommit()}
           className="py-1"
         />
-        <span className="w-8 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{value.lum}</span>
       </div>
-      <span className="text-xs tabular-nums text-muted-foreground/70">
-        H {Math.round(value.hue)}° · S {value.sat}
-      </span>
+      {/* Numeric equivalents of the wheel and slider (SRS-CTL-004, WCAG 2.5.7). */}
+      <div className="flex w-full items-center justify-between gap-1 text-xs text-muted-foreground">
+        {(
+          [
+            ["Hue", "hue", 0, 360],
+            ["Sat", "sat", 0, 100],
+            ["Lum", "lum", -100, 100]
+          ] as const
+        ).map(([short, key, min, max]) => (
+          <label key={key} className="flex items-center gap-0.5">
+            {short}
+            <NumberField
+              aria-label={`${label} ${short === "Sat" ? "saturation" : key}`}
+              value={value[key]}
+              min={min}
+              max={max}
+              step={1}
+              className="w-10"
+              onValueChange={v => onChange({ ...latest.current, [key]: v })}
+              onValueCommit={() => onCommit()}
+            />
+          </label>
+        ))}
+      </div>
     </div>
   )
 }

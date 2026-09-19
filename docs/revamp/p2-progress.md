@@ -57,3 +57,14 @@ Tooltip, Popover, DropdownMenu, ContextMenu and ScrollArea are on Base UI; Dialo
 - **Tests.** 13 component tests for Slider/NumberField (keys, hold-a-key one commit, Escape mid-drag, frame coalescing, unmount releases scrub, disabled), 14 model tests, and a browser flow (`sliders`): keys, Shift, End/Home, typed value with Enter, Escape mid-drag, reset. `pnpm run ci` exit 0 (441 tests), 19 flows, 54 goldens, perf gates green.
 
 Not done here (by design): the domain controls (ColorWheel, histogram, tool rail, filmstrip items) are WP-2.5; per-panel layout and information architecture are WP-2.6.
+
+## Batch 2.5 — domain controls (WP-2.5, SRS-CTL-010)
+
+- **Histogram.** A text summary ("Mostly midtones; no shadows clipping; no highlights clipping", from `summarizeHistogram`/`describeHistogram` in `engine/render/histogram`, 3 tests) is the group's accessible description. The five tonal drag zones (Blacks · Shadows · Exposure · Highlights · Whites) are now also five keyboard-operable sliders (`HistogramZones`) on the shared slider model — arrows, Shift ×10, Page, Home/End, Escape cancels, one history entry per key run — and a commit is announced through the announcer ("Exposure +0.10 EV"). The pointer layer is unchanged. Sampling was already throttled and read from the clean target.
+- **ColorWheel.** Keyboard steps are 1 (Shift 10) instead of 5 and a run of presses makes **one** history entry on release (it used to make one per key press); Escape restores the value from before the drag or key run; a click or run that ends where it began no longer creates an entry; numeric Hue / Sat / Lum fields mirror the wheel and slider (WCAG 2.5.7). 4 tests.
+- **Roving focus.** `shared/a11y/use-roving-focus` (7 tests): one tab stop, arrow/Home/End navigation, wrap, skips disabled items; used by the tool rail (`role=toolbar`, vertical). **Finding:** `SideToolbar` (the tool rail) is not mounted anywhere in the current Develop layout — it was already dead code in the v1.3.0 tree of P1 — so its accessibility work only takes effect when WP-2.6 places the rail per the new information architecture. Grid and filmstrip use the same hook in WP-3.2.
+- **Photos announced as text.** `describePhoto` builds the accessible name ("flow.jpg, 3 stars, red label, picked, AI enhanced"); the filmstrip cell and the grid option use it. Before, the button's `aria-label` (file name only) hid the rating and label, which were only drawn. 2 tests + an e2e that rates a photo and finds it by name in the grid and the filmstrip.
+- Selectors for the Exposure slider in e2e now use `exact: true`, because the histogram zone is also a slider named "Exposure (histogram zone)".
+- Verification: `pnpm run ci` exit 0 (454 tests), 21 flows, 54 goldens; initial JS 250.2 KB.
+
+Not done: curve editor (no curve tool exists yet), crop/mask/retouch handles (WP-3.1), filmstrip roving focus (WP-3.2).

@@ -3,7 +3,14 @@ import { Check, ImageOff } from "lucide-react"
 import { useAppStore, type ThumbSizeSetting } from "@shared/store"
 import type { ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail } from "@features/catalog"
-import { ColorLabelDot, EnhancedBadge, FlagIcon, RatingStars, PhotoMenuItems } from "@features/metadata"
+import {
+  ColorLabelDot,
+  EnhancedBadge,
+  FlagIcon,
+  RatingStars,
+  PhotoMenuItems,
+  describePhoto
+} from "@features/metadata"
 import { ContextMenu, ContextMenuTrigger, Skeleton } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 
@@ -58,7 +65,7 @@ export const GridItem = memo(function GridItem({
           <div
             role="option"
             aria-selected={selected}
-            aria-label={image.fileName}
+            aria-label={describePhoto(image)}
             tabIndex={0}
             draggable={!!reorderCollectionId}
             onDragStart={

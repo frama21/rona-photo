@@ -64,3 +64,35 @@ export function samplePixels(source: HTMLCanvasElement | OffscreenCanvas, maxDim
   ctx.drawImage(source, 0, 0, w, h)
   return ctx.getImageData(0, 0, w, h)
 }
+
+export type TonalRange = "shadows" | "midtones" | "highlights"
+
+export interface HistogramSummary {
+  clippedShadows: boolean
+  clippedHighlights: boolean
+  /** Where most of the luminance falls (thirds of 0…255); null for an empty histogram. */
+  dominant: TonalRange | null
+}
+
+/** Reduces a histogram to what a screen-reader user needs (SRS-CTL-010 text summary). */
+export function summarizeHistogram(data: HistogramData): HistogramSummary {
+  const thirds = [0, 0, 0]
+  for (let i = 0; i < 256; i++) thirds[i < 85 ? 0 : i < 171 ? 1 : 2] += data.luma[i]
+  const total = thirds[0] + thirds[1] + thirds[2]
+  const ranges: TonalRange[] = ["shadows", "midtones", "highlights"]
+  const top = thirds.indexOf(Math.max(...thirds))
+  return {
+    clippedShadows: data.clippedShadows,
+    clippedHighlights: data.clippedHighlights,
+    dominant: total === 0 ? null : ranges[top]
+  }
+}
+
+export function describeHistogram(s: HistogramSummary): string {
+  const clip = (name: string, on: boolean) => (on ? `${name} are clipped` : `no ${name.toLowerCase()} clipping`)
+  return [
+    s.dominant ? `Mostly ${s.dominant}` : "No image data",
+    clip("Shadows", s.clippedShadows),
+    clip("Highlights", s.clippedHighlights)
+  ].join("; ")
+}

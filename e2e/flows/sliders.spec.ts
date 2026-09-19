@@ -7,7 +7,7 @@ test("Exposure: keys, Shift+key, typed value, Escape mid-drag and reset", async 
   await createProjectWithPhoto(page, "sliders")
   await page.getByRole("option").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  const slider = page.getByRole("slider", { name: "Exposure" })
+  const slider = page.getByRole("slider", { name: "Exposure", exact: true })
   const field = page.getByRole("textbox", { name: "Exposure value" })
   await expect(slider).toHaveAttribute("aria-valuenow", "0")
   await expect(slider).toHaveAttribute("aria-valuetext", "0.00 EV")
@@ -46,4 +46,27 @@ test("Exposure: keys, Shift+key, typed value, Escape mid-drag and reset", async 
   await reset.click()
   await expect(slider).toHaveAttribute("aria-valuenow", "0")
   await expect(reset).toBeDisabled()
+})
+
+test("histogram: text summary and keyboard-operable tonal zones drive the same values", async ({ page }) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "histogram")
+  await page.getByRole("option").first().dblclick()
+  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+
+  const histogram = page.getByRole("group", { name: "Histogram" }).first()
+  await expect(histogram).toBeVisible()
+  // the summary is exposed as the group's description once a histogram has been sampled
+  await expect(histogram.locator("p.sr-only")).toContainText(/Mostly (shadows|midtones|highlights); .*clip/i, {
+    timeout: 30_000
+  })
+
+  const zone = page.getByRole("slider", { name: "Exposure (histogram zone)" }).first()
+  const panel = page.getByRole("slider", { name: "Exposure", exact: true })
+  await zone.focus()
+  await page.keyboard.press("Shift+ArrowRight")
+  await expect(panel).toHaveAttribute("aria-valuenow", "0.1")
+  await page.keyboard.press("Escape") // nothing to cancel once the key run ended: value stays
+  await expect(panel).toHaveAttribute("aria-valuenow", "0.1")
+  await expect(page.getByRole("status").filter({ hasText: "Exposure +0.10 EV" })).toBeVisible()
 })

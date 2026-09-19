@@ -1,0 +1,18 @@
+import { describe, it, expect } from "vitest"
+import { describePhoto } from "../describe-photo"
+
+const base = { fileName: "IMG_1.jpg", rating: 0, colorLabel: "none", flag: "none", enhanced: undefined } as const
+
+describe("describePhoto", () => {
+  it("is just the file name for an unmarked photo", () => {
+    expect(describePhoto(base)).toBe("IMG_1.jpg")
+  })
+
+  it("adds rating, colour label, flag and AI status as text", () => {
+    expect(describePhoto({ ...base, rating: 4, colorLabel: "red", flag: "pick" })).toBe(
+      "IMG_1.jpg, 4 stars, red label, picked"
+    )
+    expect(describePhoto({ ...base, rating: 1, flag: "reject" })).toBe("IMG_1.jpg, 1 star, rejected")
+    expect(describePhoto({ ...base, enhanced: { mode: "x" } as never })).toBe("IMG_1.jpg, AI enhanced")
+  })
+})

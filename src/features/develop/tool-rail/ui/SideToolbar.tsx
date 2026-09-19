@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react"
 import { Bandage, Circle, Eye, EyeOff, Crop as CropIcon, MousePointer2, Paintbrush, Stamp } from "lucide-react"
 import { useAppStore, type ToolType } from "@shared/store"
 import { Kbd, Separator, Toggle, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
+import { useRovingFocus } from "@shared/a11y"
 
 /** Selects a mask tool, reusing/creating a mask of that kind when sensible. */
 function activateMaskTool(kind: "brush" | "linear" | "radial"): void {
@@ -41,6 +42,7 @@ function ToolButton({ icon: Icon, label, kbd, pressed, onActivate, onDeactivate 
       <TooltipTrigger
         render={
           <Toggle
+            data-roving-item=""
             aria-label={label}
             pressed={pressed}
             onPressedChange={on => {
@@ -88,8 +90,16 @@ export function SideToolbar() {
   const setTool = (tool: ToolType) => useAppStore.getState().editor.setActiveTool(tool)
   const deselect = () => setTool("none")
 
+  const roving = useRovingFocus<HTMLDivElement>({ orientation: "vertical" })
+
   return (
-    <div className="hidden w-12 shrink-0 flex-col items-center gap-1 border-r border-panel-border bg-toolbar py-2 md:flex">
+    <div
+      role="toolbar"
+      aria-label="Tools"
+      aria-orientation="vertical"
+      {...roving}
+      className="hidden w-12 shrink-0 flex-col items-center gap-1 border-r border-panel-border bg-toolbar py-2 md:flex"
+    >
       <ToolButton
         icon={MousePointer2}
         label="Hand / Select"
@@ -133,6 +143,7 @@ export function SideToolbar() {
         <TooltipTrigger
           render={
             <Toggle
+              data-roving-item=""
               aria-label="Linear Gradient Mask"
               pressed={activeTool === "linear"}
               onPressedChange={on => (on ? activateMaskTool("linear") : deselect())}
@@ -162,6 +173,7 @@ export function SideToolbar() {
           <TooltipTrigger
             render={
               <Toggle
+                data-roving-item=""
                 aria-label="Before / After"
                 pressed={beforeAfter}
                 onPressedChange={on => useAppStore.getState().editor.setBeforeAfter(on)}
