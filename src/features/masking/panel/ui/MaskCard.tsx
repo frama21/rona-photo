@@ -169,7 +169,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
 
           {mask.kind === "brush" && (
             <div className="flex flex-col gap-2 rounded bg-muted/50 p-2">
-              <p className="text-[11px] text-muted-foreground">Paint with K</p>
+              <p className="text-xs text-muted-foreground">Paint with K</p>
               <div className="flex items-center justify-between">
                 <Label htmlFor={`mask-erase-${mask.id}`} className="text-xs">
                   Erase
@@ -208,7 +208,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
           )}
 
           {isComponent ? (
-            <p className="border-t border-panel-border pt-2 text-[11px] text-muted-foreground">
+            <p className="border-t border-panel-border pt-2 text-xs text-muted-foreground">
               Adjustments come from the group&apos;s base mask — this mask only shapes the coverage.
             </p>
           ) : (

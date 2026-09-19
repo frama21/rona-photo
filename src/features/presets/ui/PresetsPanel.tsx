@@ -94,7 +94,7 @@ function FolderGroup({
 }): React.JSX.Element {
   return (
     <div>
-      <p className="px-2 pb-0.5 pt-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="px-2 pb-0.5 pt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {folder}
       </p>
       {presets.map(preset => (
@@ -333,12 +333,12 @@ export function PresetsPanel(): React.JSX.Element {
             {previewUrl ? (
               <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
             ) : (
-              <span className="px-2 text-center text-[11px] text-muted-foreground">
+              <span className="px-2 text-center text-xs text-muted-foreground">
                 {hovered ? "Rendering preview…" : "Hover a preset to preview"}
               </span>
             )}
             {hovered && (
-              <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-[11px] font-medium text-white">
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-xs font-medium text-white">
                 {hovered.name}
               </span>
             )}
@@ -348,14 +348,14 @@ export function PresetsPanel(): React.JSX.Element {
 
       <PreviewHoverContext.Provider value={setHovered}>
         <div className="px-1 pb-2">
-          <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="px-1 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Built-in
           </p>
           {builtInGroups.map(([folder, presets]) => (
             <FolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
           ))}
 
-          <p className="px-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="px-1 pt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             User Presets
           </p>
           {userGroups.length === 0 ? (

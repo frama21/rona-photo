@@ -25,9 +25,7 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
   return (
     <div className="mt-1 border-t border-panel-border pt-2">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Keyword Sets
-        </span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Keyword Sets</span>
         <IconTooltip label="Save current keywords as a set" side="left">
           <Button
             variant="ghost"
@@ -42,7 +40,7 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
         </IconTooltip>
       </div>
       {keywordSets.length === 0 ? (
-        <p className="text-[11px] text-muted-foreground/70">
+        <p className="text-xs text-muted-foreground/70">
           Add keywords, then save them as a reusable set for one-click tagging.
         </p>
       ) : (

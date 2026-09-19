@@ -66,7 +66,7 @@ export function StatusBar() {
         )}
       </span>
       <span className="ml-auto flex items-center gap-2">
-        <Badge variant="outline" className="h-4 px-1.5 text-[10px] font-normal uppercase">
+        <Badge variant="outline" className="h-4 px-1.5 text-xs font-normal uppercase">
           {backend === "opfs" ? "OPFS" : "IndexedDB"}
         </Badge>
         <span>{SAVE_LABEL[dbSaveStatus]}</span>

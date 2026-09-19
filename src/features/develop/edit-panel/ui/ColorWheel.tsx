@@ -147,9 +147,9 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
           }}
           className="py-1"
         />
-        <span className="w-8 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground">{value.lum}</span>
+        <span className="w-8 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{value.lum}</span>
       </div>
-      <span className="text-[10px] tabular-nums text-muted-foreground/70">
+      <span className="text-xs tabular-nums text-muted-foreground/70">
         H {Math.round(value.hue)}° · S {value.sat}
       </span>
     </div>

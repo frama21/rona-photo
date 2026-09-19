@@ -127,11 +127,11 @@ export const GridItem = memo(function GridItem({
                 className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground"
                 title={image.decodeError}
               >
-                <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide">
+                <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold tracking-wide">
                   {fileExtension(image.fileName)}
                 </span>
                 <ImageOff aria-hidden className="h-5 w-5" />
-                <span className="text-[10px]">Preview unavailable</span>
+                <span className="text-xs">Preview unavailable</span>
               </div>
             ) : thumbUrl ? (
               <img
@@ -159,7 +159,7 @@ export const GridItem = memo(function GridItem({
             <ColorLabelDot label={image.colorLabel} size={7} />
             <FlagIcon flag={image.flag} />
             <EnhancedBadge enhanced={image.enhanced} />
-            <span className="min-w-0 flex-1 truncate text-right text-[10px] text-muted-foreground">
+            <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">
               {image.fileName}
             </span>
           </div>

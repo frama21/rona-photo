@@ -4,57 +4,81 @@
 /* Tailwind v4 dark variant driven by the .dark class (UID: light/dark/system theme) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Map LUMEN tokens into the Tailwind v4 theme */
+/* Map LUMEN tokens into the Tailwind v4 theme. New names first (doc §3.10); the second block is the transitional
+   v1.3.0 vocabulary used by components until WP-2.2…2.7 rebuild them (`accent` there still means the hover surface;
+   the brand accent is `primary`/`selection` until the rename at the end of P2). */
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
+  --color-surface: var(--surface-1);
+  --color-surface-raised: var(--surface-2);
+  --color-surface-hover: var(--surface-3);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-focus-outer: var(--focus-outer);
+  --color-focus-inner: var(--focus-inner);
 
-  --color-canvas: hsl(var(--canvas-bg));
-  --color-panel: hsl(var(--panel-bg));
-  --color-panel-border: hsl(var(--panel-border));
-  --color-toolbar: hsl(var(--toolbar-bg));
-  --color-image-bg: hsl(var(--image-bg));
-  --color-selection: hsl(var(--selection));
-  --color-rating-star: hsl(var(--rating-star));
-  --color-label-red: hsl(var(--label-red));
-  --color-label-yellow: hsl(var(--label-yellow));
-  --color-label-green: hsl(var(--label-green));
-  --color-label-blue: hsl(var(--label-blue));
-  --color-label-purple: hsl(var(--label-purple));
-  --color-status-success: hsl(var(--status-success));
-  --color-status-warning: hsl(var(--status-warning));
-  --color-status-error: hsl(var(--status-error));
-  --color-status-info: hsl(var(--status-info));
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--surface-3);
+  --color-accent-foreground: var(--fg);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
+  --color-canvas: var(--canvas-bg);
+  --color-panel: var(--panel-bg);
+  --color-panel-border: var(--panel-border);
+  --color-toolbar: var(--toolbar-bg);
+  --color-image-bg: var(--image-bg);
+  --color-selection: var(--selection);
+  --color-rating-star: var(--rating-star);
+  --color-label-red: var(--label-red);
+  --color-label-yellow: var(--label-yellow);
+  --color-label-green: var(--label-green);
+  --color-label-blue: var(--label-blue);
+  --color-label-purple: var(--label-purple);
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --color-status-error: var(--status-error);
+  --color-status-info: var(--status-info);
 
+  /* Shape (doc §3.5): 6 / 8 / 12 / 16 */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  /* Type (doc §3.4): one family; no text below 12 px — px, not rem, so compact density never goes under it. */
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-display: var(--font-display);
+  --font-mono: var(--font-sans);
+  --font-display: var(--font-sans);
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+
+  --shadow-e1: var(--shadow-e1);
+  --shadow-e2: var(--shadow-e2);
 }
 
 @layer base {
   * {
-    border-color: hsl(var(--border));
+    border-color: var(--border);
   }
   html,
   body,
@@ -62,8 +86,8 @@
     height: 100%;
   }
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.4;
@@ -78,13 +102,15 @@
       border-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
   }
   ::selection {
-    background: hsl(var(--selection) / 0.35);
+    background: color-mix(in oklab, var(--accent) 35%, transparent);
   }
 
   /* Focus visible only for keyboard navigation (UID §11.3) */
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 1px;
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--focus-inner),
+      0 0 0 4px var(--focus-outer);
   }
 
   /* Slim scrollbars for panel density */
@@ -93,11 +119,11 @@
     height: 8px;
   }
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted-foreground) / 0.3);
+    background: color-mix(in oklab, var(--fg-muted) 30%, transparent);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.5);
+    background: color-mix(in oklab, var(--fg-muted) 50%, transparent);
   }
   ::-webkit-scrollbar-track {
     background: transparent;
@@ -152,10 +178,10 @@
   /* Checkerboard backdrop for transparency (UID §7.2) */
   .bg-checkerboard {
     background-image:
-      linear-gradient(45deg, hsl(var(--image-bg)) 25%, transparent 25%),
-      linear-gradient(-45deg, hsl(var(--image-bg)) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, hsl(var(--image-bg)) 75%),
-      linear-gradient(-45deg, transparent 75%, hsl(var(--image-bg)) 75%);
+      linear-gradient(45deg, var(--image-bg) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--image-bg) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--image-bg) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--image-bg) 75%);
     background-size: 16px 16px;
     background-position:
       0 0,
@@ -163,17 +189,14 @@
       8px -8px,
       -8px 0;
   }
-  .tabular-nums {
+  .tabular-nums,
+  .font-mono {
+    /* One family (Inter): readouts stay aligned with tabular figures instead of a monospace font (doc 03 §3.4). */
     font-variant-numeric: tabular-nums;
   }
   /* Skeleton shimmer (UID §10.2) */
   .animate-shimmer {
-    background: linear-gradient(
-      90deg,
-      hsl(var(--muted)) 25%,
-      hsl(var(--muted-foreground) / 0.15) 50%,
-      hsl(var(--muted)) 75%
-    );
+    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
   }
@@ -216,22 +239,19 @@
     animation: sheet-up 220ms cubic-bezier(0, 0, 0.2, 1);
   }
   /**
-   * Signature motion — "develop" (Design.md §4). Content surfaces from black
-   * like a print coming up in the tray: a fast brightness/contrast bloom with a
-   * hair of scale. Applied to each page on view change, so Library↔Develop —
-   * the app's signature move — reads as an exposure rather than a hard cut.
-   * Reduced-motion neutralizes it via the global @media block below.
+   * Page enter (doc §3.7): a 160 ms opacity fade with scale 0.985 → 1, so the image "settles in". Only opacity and
+   * transform animate. Reduced motion zeroes the duration token.
    */
   .animate-develop {
-    animation: develop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: develop var(--dur-base) var(--ease) both;
   }
   /* Staggered fade-up for hero clusters (Welcome). Pair with inline delays. */
   .animate-rise {
     animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  /* Aperture iris — the boot/logo mark opening. */
+  /* Boot/logo mark fading in over the background — no rotation (doc §2.5). */
   .animate-iris {
-    animation: iris 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: fade-in var(--dur-slow) var(--ease) both;
   }
   /* Indeterminate light-meter sweep for loaders (a bar of light traversing). */
   .animate-meter {
@@ -302,12 +322,10 @@
 @keyframes develop {
   from {
     opacity: 0;
-    filter: brightness(0.35) contrast(1.25) saturate(0.85);
-    transform: scale(0.994);
+    transform: scale(0.985);
   }
   to {
     opacity: 1;
-    filter: none;
     transform: none;
   }
 }
@@ -319,16 +337,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-@keyframes iris {
-  from {
-    opacity: 0;
-    transform: rotate(-32deg) scale(0.72);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(0) scale(1);
   }
 }
 @keyframes meter {

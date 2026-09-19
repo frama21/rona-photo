@@ -28,7 +28,7 @@ export function ExifReadout({ className }: { className?: string }): React.JSX.El
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-mono text-[10px] leading-tight text-muted-foreground",
+        "flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-mono text-xs leading-tight text-muted-foreground",
         className
       )}
       aria-label="Exposure of the active photo"

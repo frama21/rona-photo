@@ -112,7 +112,7 @@ function SourcePreview({ image, caption }: { image: ImageRecord; caption: string
           <img src={url} alt={image.fileName} className="h-full w-full object-cover" draggable={false} />
         ) : null}
       </div>
-      <figcaption className="mt-1.5 text-center text-[11px] text-muted-foreground">{caption}</figcaption>
+      <figcaption className="mt-1.5 text-center text-xs text-muted-foreground">{caption}</figcaption>
     </figure>
   )
 }
@@ -147,7 +147,7 @@ function OptionCard({
         {title}
       </span>
       <span className="text-xs text-muted-foreground">{desc}</span>
-      {note ? <span className="text-[10px] italic text-status-warning">{note}</span> : null}
+      {note ? <span className="text-xs italic text-status-warning">{note}</span> : null}
     </button>
   )
 }
@@ -304,7 +304,7 @@ export function EnhancementDialog() {
                     </ToggleGroup>
                   </div>
                 )}
-                <p className="text-[11px] leading-snug text-muted-foreground">
+                <p className="text-xs leading-snug text-muted-foreground">
                   Applied to the RAW pixels; existing edits are preserved on top.
                 </p>
               </div>
@@ -328,7 +328,7 @@ export function EnhancementDialog() {
                 Replace
               </ToggleGroupItem>
             </ToggleGroup>
-            <p className="mt-1.5 text-[11px] text-muted-foreground">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               {mode === "duplicate"
                 ? rawCount > 1
                   ? "Keeps the originals and adds enhanced copies."

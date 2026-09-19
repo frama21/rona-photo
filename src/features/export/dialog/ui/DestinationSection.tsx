@@ -55,7 +55,7 @@ export function DestinationSection({
           </span>
         </div>
       )}
-      <p className="text-[11px] text-muted-foreground">{HELP[destinationKind]}</p>
+      <p className="text-xs text-muted-foreground">{HELP[destinationKind]}</p>
     </div>
   )
 }

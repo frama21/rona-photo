@@ -169,7 +169,7 @@ export function ShortcutsHelpDialog() {
                               ({def.context === "develop" ? "Develop" : "Library"})
                             </span>
                           )}
-                          {custom && <span className="ml-1.5 text-[10px] text-primary">· custom</span>}
+                          {custom && <span className="ml-1.5 text-xs text-primary">· custom</span>}
                         </span>
                         <button
                           type="button"

@@ -88,7 +88,7 @@ export function MaskingPanel(): React.JSX.Element {
             <DropdownMenuShortcut>Shift+M</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel className="text-[10px] font-normal uppercase tracking-wider text-muted-foreground">
+          <DropdownMenuLabel className="text-xs font-normal uppercase tracking-wider text-muted-foreground">
             AI Masks — on-device
           </DropdownMenuLabel>
           <DropdownMenuItem
@@ -98,7 +98,7 @@ export function MaskingPanel(): React.JSX.Element {
           >
             <Sparkles className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
             Select Subject
-            <Badge variant="secondary" className="ml-auto text-[10px]">
+            <Badge variant="secondary" className="ml-auto text-xs">
               AI
             </Badge>
           </DropdownMenuItem>
@@ -109,7 +109,7 @@ export function MaskingPanel(): React.JSX.Element {
           >
             <ImageIcon className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
             Select Background
-            <Badge variant="secondary" className="ml-auto text-[10px]">
+            <Badge variant="secondary" className="ml-auto text-xs">
               AI
             </Badge>
           </DropdownMenuItem>

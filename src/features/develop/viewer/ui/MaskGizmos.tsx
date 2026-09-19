@@ -221,7 +221,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
       </svg>
       {angleBadge && (
         <div
-          className="pointer-events-none absolute z-20 rounded border border-panel-border bg-toolbar/90 px-1.5 py-0.5 font-mono text-[10px] text-foreground backdrop-blur"
+          className="pointer-events-none absolute z-20 rounded border border-panel-border bg-toolbar/90 px-1.5 py-0.5 font-mono text-xs text-foreground backdrop-blur"
           style={{ left: angleBadge.x + 14, top: angleBadge.y + 14 }}
         >
           {formatSigned(angleBadge.angle, 0)}°

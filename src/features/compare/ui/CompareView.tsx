@@ -139,7 +139,7 @@ function CompareCell({ image }: { image: ImageRecord }) {
             title={image.decodeError}
           >
             <ImageOff aria-hidden className="h-6 w-6" />
-            <span className="text-[10px]">Preview unavailable</span>
+            <span className="text-xs">Preview unavailable</span>
           </div>
         ) : url ? (
           <img src={url} alt={image.fileName} className="h-full w-full object-contain" />
@@ -157,7 +157,7 @@ function CompareCell({ image }: { image: ImageRecord }) {
         </Button>
       </div>
       <div className="flex h-7 shrink-0 items-center gap-2 bg-panel px-2">
-        <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">{image.fileName}</span>
+        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{image.fileName}</span>
         <RatingStars
           rating={image.rating}
           size="sm"
@@ -296,10 +296,10 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
           )}
 
           {/* Which photo is which */}
-          <span className="absolute bottom-1.5 left-1.5 max-w-[45%] truncate rounded bg-panel/80 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+          <span className="absolute bottom-1.5 left-1.5 max-w-[45%] truncate rounded bg-panel/80 px-1.5 py-0.5 text-xs text-muted-foreground">
             {swipe ? `Left: ${top.fileName}` : `Base: ${base.fileName}`}
           </span>
-          <span className="absolute bottom-1.5 right-1.5 max-w-[45%] truncate rounded bg-panel/80 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+          <span className="absolute bottom-1.5 right-1.5 max-w-[45%] truncate rounded bg-panel/80 px-1.5 py-0.5 text-xs text-muted-foreground">
             {swipe ? `Right: ${base.fileName}` : `Top: ${top.fileName}`}
           </span>
         </div>
@@ -324,7 +324,7 @@ function OverlayLayer({ image, style }: { image: ImageRecord; style?: React.CSSP
           title={image.decodeError}
         >
           <ImageOff aria-hidden className="h-6 w-6" />
-          <span className="text-[10px]">Preview unavailable — {image.fileName}</span>
+          <span className="text-xs">Preview unavailable — {image.fileName}</span>
         </div>
       ) : url ? (
         <img

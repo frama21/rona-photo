@@ -191,7 +191,8 @@ describe("localStorage (lumen-store)", () => {
   it("v1.3.0 preferences load untouched", async () => {
     const s = await openWith(C.LOCAL_STORAGE.current)
     expect(s.ui.theme).toBe("light")
-    expect(s.ui.accentColor).toBe("amber")
+    // v1.3.0 stored "amber"; v2 has no amber accent, so it loads as the default blue (SRS-DSN-005, deliberate change).
+    expect(s.ui.accentColor).toBe("blue")
     expect(s.ui.density).toBe("compact")
     expect(s.ui.gpuBackend).toBe("webgl2")
     expect(s.ui.openPanels).toEqual(["light", "color"])
@@ -207,7 +208,7 @@ describe("localStorage (lumen-store)", () => {
 
   it("empty storage yields shipped defaults", async () => {
     const s = await openWith(null)
-    expect([s.ui.theme, s.ui.accentColor, s.ui.density]).toEqual(["dark", "amber", "normal"])
+    expect([s.ui.theme, s.ui.accentColor, s.ui.density]).toEqual(["dark", "blue", "normal"])
   })
 })
 

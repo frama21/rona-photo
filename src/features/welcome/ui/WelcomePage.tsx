@@ -28,7 +28,8 @@ import { scanDirectory, supportsFileSystemAccess } from "@shared/api/filesystem-
 import { APP_VERSION } from "@shared/config/constants"
 import type { RecentProject } from "@engine/domain/project-db"
 import {
-  ApertureMark,
+  LumenMark,
+  LumenWordmark,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -210,12 +211,13 @@ export function WelcomePage() {
         className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-canvas px-4 py-10"
       >
         <div className="flex flex-col items-center gap-4 text-center">
-          <ApertureMark size={64} className="animate-iris" />
-          <h1 className="animate-rise font-display text-4xl font-semibold tracking-[0.22em] text-foreground [animation-delay:80ms]">
-            LUMEN
+          <LumenMark size={64} className="animate-iris" />
+          <h1 className="animate-rise [animation-delay:80ms]">
+            <span className="sr-only">LUMEN</span>
+            <LumenWordmark height={28} decorative />
           </h1>
-          <p className="animate-rise font-mono text-[11px] uppercase tracking-[0.32em] text-muted-foreground [animation-delay:160ms]">
-            Light, developed in the browser
+          <p className="animate-rise max-w-md text-sm text-muted-foreground [animation-delay:160ms]">
+            Professional photo editing. In your browser. Nothing leaves your device.
           </p>
         </div>
 

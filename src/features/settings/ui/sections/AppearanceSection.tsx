@@ -4,11 +4,9 @@ import type { AccentColor, InterfaceDensity, Theme } from "@shared/store"
 import { cn } from "@shared/lib/cn"
 import { ToggleGroup, ToggleGroupItem } from "@shared/ui"
 
-// Each swatch reads the single --selection-<id> token from tokens.css (no
-// duplicated literals), so the picker can't drift from the live accent. Amber is
-// first — it is LUMEN's default accent and matches the primary sodium.
+// Each swatch reads the single --accent-<id> token from tokens.css (no duplicated literals), so the picker can't
+// drift from the live accent. Blue is the default (doc 03 §3.2).
 const ACCENTS: Array<{ id: AccentColor; label: string }> = [
-  { id: "amber", label: "Amber" },
   { id: "blue", label: "Blue" },
   { id: "violet", label: "Violet" },
   { id: "emerald", label: "Emerald" },
@@ -63,7 +61,7 @@ export function AppearanceSection() {
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 selected && "ring-2 ring-foreground ring-offset-2 ring-offset-background"
               )}
-              style={{ backgroundColor: `hsl(var(--selection-${accent.id}))` }}
+              style={{ backgroundColor: `var(--accent-${accent.id})` }}
             >
               {selected && <Check className="size-4 text-white" aria-hidden="true" />}
             </button>

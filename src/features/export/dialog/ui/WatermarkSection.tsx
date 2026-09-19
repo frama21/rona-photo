@@ -145,7 +145,7 @@ export function WatermarkSection({
                   </Button>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground">PNG with transparency works best · max 5MB</p>
+              <p className="text-xs text-muted-foreground">PNG with transparency works best · max 5MB</p>
             </div>
           )}
 

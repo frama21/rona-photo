@@ -112,12 +112,12 @@ export function HistoryPanel({
           {previewUrl ? (
             <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
           ) : (
-            <span className="px-2 text-center text-[11px] text-muted-foreground">
+            <span className="px-2 text-center text-xs text-muted-foreground">
               {hovered ? "Rendering preview…" : "Hover a state to preview"}
             </span>
           )}
           {hovered && (
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-[11px] font-medium text-white">
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-xs font-medium text-white">
               {hovered.label}
             </span>
           )}
@@ -141,7 +141,7 @@ export function HistoryPanel({
               } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
             >
               <span className="min-w-0 flex-1 truncate text-xs">{entry.label}</span>
-              <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{timeOf(entry.at)}</span>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{timeOf(entry.at)}</span>
             </button>
           </li>
         ))}

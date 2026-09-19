@@ -5,6 +5,8 @@ import { findViolations, pkgName } from "./check-deps.mjs"
 import { newCycles } from "./check-cycles.mjs"
 import { overBudget } from "./check-size.mjs"
 import { graphProblems, layoutProblems } from "./check-features.mjs"
+import { countLiterals, regressions as tokenRegressions } from "./check-tokens.mjs"
+import { contrast, failures, tokensOf } from "./check-contrast.mjs"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
   const base = ["@radix-ui/react-dialog"]
@@ -80,4 +82,25 @@ test("features: a cyclic graph, a stray top-level dir and a feature without inde
   assert.equal(layoutProblems({ topLevel: ["app", "widgets"], features: { a: true }, graph }).length, 1)
   assert.equal(layoutProblems({ topLevel: ["app"], features: { a: false }, graph }).length, 1)
   assert.equal(layoutProblems({ topLevel: ["app"], features: { a: true, b: true }, graph }).length, 1)
+})
+
+test("tokens: colour literals are counted per file and a new one fails", () => {
+  assert.equal(countLiterals('className="bg-accent text-fg"'), 0)
+  assert.equal(countLiterals('style={{ color: "#ff0000", background: "rgb(0 0 0 / .3)", x: "hsl(1 2% 3%)" }}'), 3)
+  assert.equal(countLiterals('href="#/library" id="#main-content"'), 0)
+  assert.deepEqual(tokenRegressions({ "a.tsx": 2 }, { "a.tsx": 2 }), [])
+  assert.equal(tokenRegressions({ "a.tsx": 3, "b.tsx": 1 }, { "a.tsx": 2 }).length, 2)
+})
+
+test("contrast: WCAG ratios are computed and a failing pair is reported", () => {
+  assert.equal(contrast("#000000", "#ffffff").toFixed(2), "21.00")
+  assert.equal(contrast("#777777", "#777777"), 1)
+  assert.deepEqual(
+    failures({ "--fg": "#1d1d1d", "--surface-1": "#fafafa" }, "t").filter(m => m.includes("--fg on --surface-1")),
+    []
+  )
+  assert.ok(
+    failures({ "--fg": "#cccccc", "--surface-1": "#fafafa" }, "t").some(m => m.includes("--fg on --surface-1"))
+  )
+  assert.deepEqual(tokensOf(":root {\n  --a: #123456;\n  --b: var(--a);\n  }\n", ":root"), { "--a": "#123456" })
 })

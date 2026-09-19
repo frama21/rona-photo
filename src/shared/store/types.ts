@@ -238,7 +238,7 @@ export type Theme = "light" | "dark"
 export type GpuBackend = GpuPreference
 export type MobileSheet = "none" | "tools" | "presets" | "export" | "masks"
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
-export type AccentColor = "blue" | "violet" | "emerald" | "amber" | "rose"
+export type AccentColor = "blue" | "violet" | "emerald" | "rose"
 export type InterfaceDensity = "normal" | "compact"
 export type SettingsSection = "general" | "appearance" | "performance" | "shortcuts" | "storage" | "about"
 

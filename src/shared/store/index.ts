@@ -3,7 +3,7 @@ import { devtools, persist } from "zustand/middleware"
 import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./slices/catalog-slice"
 import { createEditorSlice } from "./slices/editor-slice"
-import { createUISlice, normalizeTheme } from "./slices/ui-slice"
+import { createUISlice, normalizeAccent, normalizeTheme } from "./slices/ui-slice"
 import { createStatusSlice } from "./slices/status-slice"
 import type { AppStore } from "./types"
 
@@ -44,6 +44,8 @@ export const useAppStore = create<AppStore>()(
           const ui = { ...current.ui, ...(p.ui ?? {}) }
           // Migrate the retired 'system' theme from older persisted stores.
           ui.theme = normalizeTheme(ui.theme)
+          // The retired v1.x 'amber' accent (and anything unknown) becomes the default blue (SRS-DSN-005).
+          ui.accentColor = normalizeAccent(ui.accentColor)
           return {
             ...current,
             ui,

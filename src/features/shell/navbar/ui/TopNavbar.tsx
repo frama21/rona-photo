@@ -5,7 +5,8 @@ import { useAppStore } from "@shared/store"
 import type { DbSaveStatus, Theme } from "@shared/store"
 import { writeSidecar } from "@features/catalog"
 import {
-  ApertureMark,
+  LumenMark,
+  LumenWordmark,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -47,7 +48,7 @@ function LightMeterReadout() {
   if (parts.length === 0) return null
   return (
     <span
-      className="hidden items-center gap-2 border-l border-panel-border pl-3 font-mono text-[11px] tracking-tight text-muted-foreground lg:flex"
+      className="hidden items-center gap-2 border-l border-panel-border pl-3 font-mono text-xs tracking-tight text-muted-foreground lg:flex"
       aria-label="Exposure of the active photo"
     >
       {parts.map((p, i) => (
@@ -229,10 +230,8 @@ export function TopNavbar() {
             </Button>
           </IconTooltip>
         )}
-        <ApertureMark size={22} />
-        <span className="hidden font-display text-[15px] font-semibold tracking-[0.16em] text-foreground md:inline">
-          LUMEN
-        </span>
+        <LumenMark size={22} />
+        <LumenWordmark height={14} className="hidden md:block" />
         {projectName && <span className="min-w-0 truncate text-xs text-muted-foreground">{projectName}</span>}
         <LightMeterReadout />
       </div>

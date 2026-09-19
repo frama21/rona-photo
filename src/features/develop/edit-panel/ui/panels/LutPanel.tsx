@@ -86,7 +86,7 @@ export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
           </button>
         </div>
       ) : (
-        <p className="mt-2 text-[11px] text-muted-foreground/70">No LUT imported.</p>
+        <p className="mt-2 text-xs text-muted-foreground/70">No LUT imported.</p>
       )}
       <div className="mt-2">
         <AdjustmentSlider

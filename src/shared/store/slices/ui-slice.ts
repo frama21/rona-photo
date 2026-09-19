@@ -1,5 +1,5 @@
 import type { StateCreator } from "zustand"
-import type { AppStore, Theme, UISlice } from "../types"
+import type { AccentColor, AppStore, Theme, UISlice } from "../types"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>
 
@@ -13,6 +13,13 @@ export function normalizeTheme(value: unknown): Theme {
   return value === "light" ? "light" : "dark"
 }
 
+const ACCENTS: readonly AccentColor[] = ["blue", "violet", "emerald", "rose"]
+
+/** v2 has four accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, blue. */
+export function normalizeAccent(value: unknown): AccentColor {
+  return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
+}
+
 /**
  * Shipped defaults for every preference the persist middleware writes.
  * "Reset to Defaults" (UID §14.4) replays this, so a new persisted preference
@@ -20,7 +27,7 @@ export function normalizeTheme(value: unknown): Theme {
  */
 const DEFAULT_PREFERENCES = {
   theme: "dark",
-  accentColor: "amber",
+  accentColor: "blue",
   density: "normal",
   defaultExportQuality: 85,
   cropGuide: "thirds",

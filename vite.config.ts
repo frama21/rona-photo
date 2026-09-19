@@ -167,14 +167,15 @@ export default defineConfig({
         name: "LUMEN Photo Editor",
         short_name: "LUMEN",
         description: "Professional client-side photo editor",
-        theme_color: "#0a0a0d",
-        background_color: "#0a0a0d",
+        theme_color: "#1c1c1c",
+        background_color: "#1c1c1c",
         display: "standalone",
         orientation: "any",
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+          { src: "/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+          { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       }
     })

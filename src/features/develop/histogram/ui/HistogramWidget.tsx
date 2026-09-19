@@ -271,7 +271,7 @@ export function HistogramWidget(props: {
                   >
                     <span
                       className={cn(
-                        "mb-1 rounded-sm px-1 text-[9px] leading-none",
+                        "mb-1 rounded-sm px-1 text-xs leading-none",
                         z.label === hoverZone
                           ? "bg-toolbar/90 font-medium text-foreground"
                           : "text-muted-foreground/70"

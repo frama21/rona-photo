@@ -134,7 +134,7 @@ function EnhanceMenuItem({ targetIds, onEnhance }: { targetIds: () => string[]; 
       <span className="flex w-full items-center gap-2">
         <Sparkles className="size-4" aria-hidden="true" />
         {rawCount > 1 ? `Enhancement (${rawCount})` : "Enhancement"}
-        {rawCount === 0 ? <span className="ml-auto text-[10px] text-muted-foreground">RAW only</span> : null}
+        {rawCount === 0 ? <span className="ml-auto text-xs text-muted-foreground">RAW only</span> : null}
       </span>
     </ContextMenuItem>
   )

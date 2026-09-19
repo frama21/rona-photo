@@ -23,12 +23,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const dark = theme === "dark"
     document.documentElement.classList.toggle("dark", dark)
-    // theme-color can't use var(), so these literals mirror the app background:
-    // dark matches index.html's pre-paint meta + the PWA manifest (#0a0a0d),
-    // light matches index.html's pre-paint html background (#fafafb). Keeping
-    // them aligned stops the browser chrome from flashing on hydration.
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute("content", dark ? "#0a0a0d" : "#fafafb")
+    // theme-color can't use var(), so these literals mirror --bg (tokens.css): keeping them aligned stops the browser
+    // chrome from flashing on hydration. Both media-scoped metas from index.html follow the explicit choice.
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach(meta => meta.setAttribute("content", dark ? "#1c1c1c" : "#f3f3f3"))
   }, [theme])
 
   return children

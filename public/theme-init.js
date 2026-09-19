@@ -22,9 +22,13 @@
     if (dark) document.documentElement.classList.add("dark")
     // Accent and density are applied here too — ThemeProvider re-applies them
     // on mount, but only after hydration, and the panels would jump.
-    if (ui && ui.accentColor) document.documentElement.dataset.accent = ui.accentColor
+    // Only the four v2 accents are valid; a missing or retired id (e.g. v1.x "amber") keeps the default, blue
+    // (SRS-DSN-005 — mirrors normalizeAccent() in the store).
+    var accent = ui ? ui.accentColor : null
+    if (accent === "violet" || accent === "emerald" || accent === "rose")
+      document.documentElement.dataset.accent = accent
     if (ui && ui.density) document.documentElement.dataset.density = ui.density
   } catch (e) {
-    /* no stored preference — fall through to the light default */
+    /* no stored preference — fall through to the defaults */
   }
 })()

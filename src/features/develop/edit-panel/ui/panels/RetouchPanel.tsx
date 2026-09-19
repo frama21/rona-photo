@@ -93,12 +93,12 @@ export function RetouchPanel(): React.JSX.Element {
       <PanelCaption>Spot opacity is fixed at 100% in this phase.</PanelCaption>
       <div className="mt-2 space-y-1">
         {spots.length === 0 ? (
-          <p className="text-[11px] text-muted-foreground/70">No retouch spots yet.</p>
+          <p className="text-xs text-muted-foreground/70">No retouch spots yet.</p>
         ) : (
           spots.map((spot, i) => (
             <div key={spot.id} className="flex items-center justify-between gap-2 rounded-sm bg-muted px-2 py-1">
               <span className="flex items-center gap-1.5 text-xs text-foreground">
-                <Badge variant="secondary" className="px-1.5 py-0 text-[10px] capitalize">
+                <Badge variant="secondary" className="px-1.5 py-0 text-xs capitalize">
                   {spot.mode === "redeye" ? "red eye" : spot.mode}
                 </Badge>
                 Spot {i + 1}

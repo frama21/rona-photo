@@ -45,7 +45,7 @@ function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
           />
         )}
       </div>
-      <span className="font-mono text-[10px] text-muted-foreground">
+      <span className="font-mono text-xs text-muted-foreground">
         {zoom === 0 ? "Fit" : `${Math.round(zoom * 100)}%`}
       </span>
     </div>

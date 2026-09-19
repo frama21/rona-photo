@@ -64,7 +64,7 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
               aria-pressed={active}
               onClick={() => activate(section)}
               className={cn(
-                "flex h-11 min-w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-[10px] font-medium transition-colors",
+                "flex h-11 min-w-12 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium transition-colors",
                 active
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"

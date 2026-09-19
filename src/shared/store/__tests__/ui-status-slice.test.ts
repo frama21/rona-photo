@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
 import { resetStore } from "./store-test-utils"
 import { registerOperationCancel } from "@shared/lib/operation-cancel"
+import { normalizeAccent } from "../slices/ui-slice"
 
 let store: ReturnType<typeof resetStore>
 const ui = () => store.getState().ui
@@ -31,13 +32,18 @@ describe("ui slice", () => {
     ui().resetPreferences()
     expect([ui().theme, ui().accentColor, ui().density, ui().gpuBackend]).toEqual([
       "dark",
-      "amber",
+      "blue",
       "normal",
       "auto"
     ])
     expect(ui().openPanels).toEqual(["light"])
     expect(ui().shortcutOverrides).toEqual({})
     expect([ui().lightsOut, ui().autoSync]).toEqual([false, false])
+  })
+
+  it("accent ids: the four v2 ids are kept; a missing or retired id (v1.x amber) resolves to blue", () => {
+    for (const id of ["blue", "violet", "emerald", "rose"]) expect(normalizeAccent(id)).toBe(id)
+    for (const bad of ["amber", "", "purple", undefined, null, 7]) expect(normalizeAccent(bad)).toBe("blue")
   })
 
   it("shortcut overrides can be set, cleared with null and reset", () => {
