@@ -1,8 +1,8 @@
 import { memo } from "react"
-import { X } from "lucide-react"
+import { RotateCcw } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { ParamMeta } from "@engine/domain/edit-settings"
-import { Slider } from "@shared/ui"
+import { NumberField, Slider } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { formatSigned } from "@shared/lib/format"
 
@@ -37,6 +37,10 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
     useAppStore.getState().editor.setAdjustment(path, v)
   }
 
+  const commit = (v: number): void => {
+    useAppStore.getState().editor.commitHistory(`${commitLabel} ${formatSigned(v, meta.decimals)}`)
+  }
+
   const reset = (): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment(path, meta.defaultValue)
@@ -44,7 +48,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
   }
 
   return (
-    <div className={cn("group flex items-center gap-2", compact ? "py-2" : "py-1")} onDoubleClick={reset}>
+    <div className={cn("group flex items-center gap-2", compact ? "py-1.5" : "py-0.5")} onDoubleClick={reset}>
       <span
         className={cn("shrink-0 truncate text-xs text-muted-foreground", compact ? "w-16" : "w-18")}
         title={label}
@@ -65,39 +69,32 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
           max={meta.max}
           step={meta.step}
           value={[value]}
+          valueText={v => `${formatSigned(v, meta.decimals)}${meta.unit ? ` ${meta.unit}` : ""}`}
           onValueChange={([v]) => setAdjustment(v)}
-          onValueCommit={([v]) => {
-            // Re-apply before committing: with keyboard input Radix can fire
-            // commit before the change reaches the store, which would snapshot
-            // a stale value into history.
-            setAdjustment(v)
-            useAppStore.getState().editor.commitHistory(`${commitLabel} ${formatSigned(v, meta.decimals)}`)
-          }}
-          className={cn("py-1.5", trackGradient && "**:data-orientation:bg-transparent")}
+          onValueCommit={([v]) => commit(v)}
+          trackClassName={trackGradient ? "bg-transparent" : undefined}
         />
       </div>
-      <span
-        className={cn(
-          "w-11 shrink-0 text-right text-xs tabular-nums",
-          modified ? "font-medium text-foreground" : "text-muted-foreground"
-        )}
-      >
-        {value.toFixed(meta.decimals)}
-      </span>
+      <NumberField
+        aria-label={`${label} value`}
+        value={value}
+        min={meta.min}
+        max={meta.max}
+        step={meta.step}
+        decimals={meta.decimals}
+        className={modified ? "font-medium text-foreground" : "text-muted-foreground"}
+        onValueChange={setAdjustment}
+        onValueCommit={commit}
+      />
       <button
         type="button"
         aria-label={`Reset ${label}`}
         title={`Reset ${label}`}
         onClick={reset}
-        className={cn(
-          "shrink-0 rounded-sm p-0.5 text-muted-foreground transition-opacity hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          modified
-            ? "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-            : "pointer-events-none opacity-0"
-        )}
-        tabIndex={modified ? 0 : -1}
+        disabled={!modified}
+        className="shrink-0 rounded-sm p-1 text-muted-foreground transition-colors duration-(--dur-base) hover:text-foreground focus-visible:outline-none disabled:opacity-30"
       >
-        <X className="h-3 w-3" aria-hidden="true" />
+        <RotateCcw className="size-3" aria-hidden="true" />
       </button>
     </div>
   )

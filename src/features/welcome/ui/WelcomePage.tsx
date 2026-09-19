@@ -1,5 +1,5 @@
 /** Welcome / onboarding screen (UID §14.1). */
-import { useCallback, useEffect, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import {
   CircleHelp,
   FolderOpen,
@@ -13,6 +13,7 @@ import {
   Trash2
 } from "lucide-react"
 import { useAppStore } from "@shared/store"
+import { ShortcutsHelpDialog } from "@features/shortcuts"
 import type { Theme } from "@shared/store"
 import {
   createOpfsProject,
@@ -22,8 +23,6 @@ import {
   importFiles,
   openProject
 } from "@features/catalog"
-import { SettingsDialog } from "@features/settings"
-import { ShortcutsHelpDialog } from "@features/shortcuts"
 import { scanDirectory, supportsFileSystemAccess } from "@shared/api/filesystem-api"
 import { APP_VERSION } from "@shared/config/constants"
 import type { RecentProject } from "@engine/domain/project-db"
@@ -43,6 +42,9 @@ import {
   TooltipTrigger,
   toast
 } from "@shared/ui"
+
+// Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
+const SettingsDialog = lazy(() => import("@features/settings").then(m => ({ default: m.SettingsDialog })))
 
 function relativeTime(iso: string): string {
   const then = new Date(iso).getTime()
@@ -97,6 +99,7 @@ function ThemeFooterToggle() {
 export function WelcomePage() {
   const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
   const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
+  const settingsOpen = useAppStore(s => s.ui.settingsOpen)
   const setImportDialogOpen = useAppStore(s => s.ui.setImportDialogOpen)
 
   const [recents, setRecents] = useState<RecentProject[]>([])
@@ -359,7 +362,7 @@ export function WelcomePage() {
           <span>v{APP_VERSION}</span>
         </footer>
 
-        <SettingsDialog />
+        <Suspense fallback={null}>{settingsOpen && <SettingsDialog />}</Suspense>
         <ShortcutsHelpDialog />
       </main>
     </TooltipProvider>

@@ -25,5 +25,5 @@ test("the More actions menu opens, activates an item and closes; icon buttons sh
   await page.keyboard.press("Escape")
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeHidden()
   await page.getByRole("button", { name: /Collapse sidebar/ }).hover()
-  await expect(page.getByRole("tooltip")).toBeVisible()
+  await expect(page.getByRole("tooltip").filter({ hasText: "Collapse sidebar" })).toBeVisible()
 })

@@ -45,7 +45,7 @@ test("create -> import -> edit -> thumbnail regenerates -> export downloads a JP
   const before = await thumbSrc()
 
   await photo.dblclick()
-  const exposure = page.locator('[aria-label="Exposure"] [role="slider"]').first()
+  const exposure = page.getByRole("slider", { name: "Exposure" })
   await exposure.waitFor({ timeout: 60_000 })
   // The live preview goes through RenderController: the canvas must show a real image that reacts to the slider.
   const canvasShot = () => page.locator('[aria-label="Image viewer"] canvas').first().screenshot()
@@ -95,7 +95,7 @@ test("an edit is saved by the store-driven persistence and survives a reload", a
   await photo.waitFor({ timeout: 60_000 })
   await photo.dblclick()
 
-  const exposure = page.locator('[aria-label="Exposure"] [role="slider"]').first()
+  const exposure = page.getByRole("slider", { name: "Exposure" })
   await exposure.waitFor({ timeout: 60_000 })
   await exposure.focus()
   for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight")
@@ -108,7 +108,7 @@ test("an edit is saved by the store-driven persistence and survives a reload", a
   const again = page.getByRole("option").first()
   await again.waitFor({ timeout: 60_000 })
   await again.dblclick()
-  const slider = page.locator('[aria-label="Exposure"] [role="slider"]').first()
+  const slider = page.getByRole("slider", { name: "Exposure" })
   await slider.waitFor({ timeout: 60_000 })
   await expect.poll(() => slider.getAttribute("aria-valuenow")).toBe(edited)
 })

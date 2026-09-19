@@ -25,19 +25,6 @@ export const MASK_PARAMS: MaskParamMeta[] = [
   { key: "clarity", label: "Clarity", min: -100, max: 100, step: 1, decimals: 0 }
 ]
 
-/** Keys Radix's Slider treats as value-changing — used to bracket the
- *  overlay-suppress flag around a keyboard interaction (see SliderRow). */
-export const SLIDER_KEYS = new Set([
-  "ArrowLeft",
-  "ArrowRight",
-  "ArrowUp",
-  "ArrowDown",
-  "PageUp",
-  "PageDown",
-  "Home",
-  "End"
-])
-
 /** Label that reveals a short explanation on hover — the dotted underline is
  *  the only hint it needs; no one has to be told to hover it first. */
 export function HintLabel({ text, hint }: { text: string; hint?: string }): React.JSX.Element {
@@ -91,24 +78,11 @@ export function SliderRow({
         min={min}
         max={max}
         step={step}
-        // The suppress toggle is bracketed by raw pointer/key lifecycle
-        // events, not onValueChange/onValueCommit: for a *controlled*
-        // Radix Slider, onValueCommit can fire before onValueChange in the
-        // same tick (keyboard), or not fire at all if a drag ends back at
-        // its starting value (mouse) — either way the "true" write would
-        // stick and the overlay would never come back. Pointer/key down-up
-        // pairs always fire regardless of whether the value changed.
-        onPointerDown={() => setSuppressMaskOverlay(true)}
-        onPointerUp={() => setSuppressMaskOverlay(false)}
-        onKeyDown={e => {
-          if (SLIDER_KEYS.has(e.key)) setSuppressMaskOverlay(true)
-        }}
-        onKeyUp={e => {
-          if (SLIDER_KEYS.has(e.key)) setSuppressMaskOverlay(false)
-        }}
+        // The overlay hides for exactly the length of a gesture: the slider guarantees a matching false for every true
+        // (commit, Escape or unmount), so it can never stay hidden (SRS-CTL-009).
+        onScrubChange={setSuppressMaskOverlay}
         onValueChange={([v]) => onChange(v)}
         onValueCommit={([v]) => {
-          // Re-apply before committing (keyboard commit can precede change)
           onChange(v)
           onCommit(v)
         }}
