@@ -27,8 +27,7 @@ export class GlobalErrorBoundary extends Component<{ children: ReactNode }, Stat
         <div className="flex h-full flex-col items-center justify-center gap-4 bg-background p-8 text-center">
           <h1 className="text-xl font-semibold text-foreground">{t("app.error-boundary.something-went-wrong")}</h1>
           <p className="max-w-md text-sm text-muted-foreground">
-            {this.state.error?.message ?? "An unexpected error occurred."} Your edits are saved locally and will be
-            restored.
+            {this.state.error?.message ?? t("app.error-boundary.unexpected")} {t("app.error-boundary.edits-saved")}
           </p>
           <div className="flex gap-2">
             <Button onClick={() => this.setState({ hasError: false, error: null })}>

@@ -3,6 +3,7 @@ import { Trash2 } from "lucide-react"
 import { confirmDeleteFromDisk, rejectedImageIds } from "@features/catalog"
 import { useAppStore } from "@shared/store"
 import { Button } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 /**
  * PRD FR-META-003: "Option to permanently delete rejected files from disk."
@@ -11,6 +12,7 @@ import { Button } from "@shared/ui"
  * the destructive action is never idly present.
  */
 export function DeleteRejectedButton() {
+  const t = useT()
   // Count, not ids: a fresh array from the selector would re-render this on
   // every unrelated catalog change. The ids are read once, on click.
   const count = useAppStore(s => s.catalog.images.filter(img => img.flag === "reject").length)
@@ -31,7 +33,7 @@ export function DeleteRejectedButton() {
       }}
     >
       <Trash2 aria-hidden className="size-3!" />
-      Delete {count} rejected…
+      {t("library.delete-rejected-button.label", { count })}
     </Button>
   )
 }

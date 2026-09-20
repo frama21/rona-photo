@@ -84,7 +84,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
       />
       {settings.colorSpace !== "srgb" && settings.format === "tiff" && (
         <p className="text-right text-xs text-muted-foreground">
-          TIFF exports stay sRGB — choose JPEG or PNG for {COLOR_SPACE_LABELS[settings.colorSpace]}
+          {t("export.image-settings-column.tiff-srgb", { space: COLOR_SPACE_LABELS[settings.colorSpace] })}
         </p>
       )}
 

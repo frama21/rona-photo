@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest"
-import { formatCoordinates, parseCoordinates } from "../format"
+import {
+  formatBytes,
+  formatCoordinates,
+  formatMegapixels,
+  formatNumber,
+  formatRelative,
+  formatSigned,
+  parseCoordinates
+} from "../format"
 
 describe("parseCoordinates", () => {
   it("parses a comma-separated decimal pair", () => {
@@ -44,5 +52,28 @@ describe("formatCoordinates", () => {
   it("renders an em dash when there is no fix", () => {
     expect(formatCoordinates(undefined)).toBe("—")
     expect(formatCoordinates({ lat: NaN, lng: 0 })).toBe("—")
+  })
+})
+
+describe("locale formatting (SRS-I18-007)", () => {
+  it("uses the locale's separators for numbers, sizes and megapixels", () => {
+    expect(formatNumber(1234.5, "en", 1)).toBe("1,234.5")
+    expect(formatNumber(1234.5, "id", 1)).toBe("1.234,5")
+    expect(formatNumber(5500, "id", 0, false)).toBe("5500")
+    expect(formatBytes(2_621_440, "en")).toBe("2.5 MB")
+    expect(formatBytes(2_621_440, "id")).toBe("2,5 MB")
+    expect(formatMegapixels(6000, 4000, "id")).toBe("24,0 MP")
+  })
+
+  it("keeps the ASCII form without a locale (history labels) and localises with one", () => {
+    expect(formatSigned(0.5, 2)).toBe("+0.50")
+    expect(formatSigned(0.5, 2, "id")).toBe("+0,50")
+  })
+
+  it("formats relative time in the active language", () => {
+    const now = Date.parse("2026-09-20T12:00:00Z")
+    expect(formatRelative("2026-09-20T09:00:00Z", "en", now)).toBe("3 hours ago")
+    expect(formatRelative("2026-09-20T09:00:00Z", "id", now)).toBe("3 jam yang lalu")
+    expect(formatRelative("nope", "en", now)).toBe("—")
   })
 })

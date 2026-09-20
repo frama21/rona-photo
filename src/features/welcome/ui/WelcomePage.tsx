@@ -31,27 +31,11 @@ import {
   TooltipTrigger,
   toast
 } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useLocale, useT } from "@shared/i18n"
+import { formatRelative } from "@shared/lib/format-intl"
 
 // Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
 const SettingsDialog = lazy(() => import("@features/settings").then(m => ({ default: m.SettingsDialog })))
-
-function relativeTime(iso: string): string {
-  const then = new Date(iso).getTime()
-  if (Number.isNaN(then)) return "—"
-  const diffMs = Date.now() - then
-  const minutes = Math.round(diffMs / 60_000)
-  if (minutes < 1) return "just now"
-  if (minutes < 60) return `${minutes} min ago`
-  const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours} h ago`
-  const days = Math.round(hours / 24)
-  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`
-  const months = Math.round(days / 30)
-  if (months < 12) return `${months} month${months === 1 ? "" : "s"} ago`
-  const years = Math.round(months / 12)
-  return `${years} year${years === 1 ? "" : "s"} ago`
-}
 
 function ImportProgress() {
   const operations = useAppStore(s => s.status.operations)
@@ -70,6 +54,7 @@ function ImportProgress() {
 
 export function WelcomePage() {
   const t = useT()
+  const locale = useLocale()
 
   const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
   const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
@@ -301,8 +286,8 @@ export function WelcomePage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-foreground">{project.name}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {project.imageCount.toLocaleString()} photo
-                        {project.imageCount === 1 ? "" : "s"} · {relativeTime(project.lastOpenedAt)}
+                        {t("common.photo-count", { count: project.imageCount })} ·{" "}
+                        {formatRelative(project.lastOpenedAt, locale)}
                       </span>
                     </span>
                   </button>

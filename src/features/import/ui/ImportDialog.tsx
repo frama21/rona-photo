@@ -343,9 +343,7 @@ export function ImportDialog() {
 
         {files.length > 0 && !importing && (
           <div className="flex items-center justify-between rounded-md border border-panel-border bg-panel px-3 py-2">
-            <p className="text-xs text-foreground">
-              {files.length} photo{files.length === 1 ? "" : "s"} ready to import
-            </p>
+            <p className="text-xs text-foreground">{t("import.import-dialog.ready", { count: files.length })}</p>
             <Button
               variant="ghost"
               size="sm"

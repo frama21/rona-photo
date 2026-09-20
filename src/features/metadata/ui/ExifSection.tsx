@@ -9,7 +9,7 @@ import {
   formatMegapixels,
   formatShutter
 } from "@shared/lib/format"
-import { useT } from "@shared/i18n"
+import { useLocale, useT } from "@shared/i18n"
 
 function ExifRow({ label, value }: { label: string; value: string }) {
   return (
@@ -24,6 +24,7 @@ function ExifRow({ label, value }: { label: string; value: string }) {
 
 export function ExifSection({ image }: { image: ImageRecord }) {
   const t = useT()
+  const locale = useLocale()
 
   const { exif, dimensions } = image
   return (
@@ -35,9 +36,12 @@ export function ExifSection({ image }: { image: ImageRecord }) {
       <ExifRow label={t("common.shutter")} value={formatShutter(exif.shutter)} />
       <ExifRow label={t("common.iso")} value={exif.iso != null ? String(exif.iso) : "—"} />
       <ExifRow label={t("common.dimensions")} value={`${dimensions.width} × ${dimensions.height}`} />
-      <ExifRow label={t("common.megapixels")} value={formatMegapixels(dimensions.width, dimensions.height)} />
-      <ExifRow label={t("common.size")} value={formatBytes(image.fileSize)} />
-      <ExifRow label={t("common.captured")} value={formatDate(image.captureDate)} />
+      <ExifRow
+        label={t("common.megapixels")}
+        value={formatMegapixels(dimensions.width, dimensions.height, locale)}
+      />
+      <ExifRow label={t("common.size")} value={formatBytes(image.fileSize, locale)} />
+      <ExifRow label={t("common.captured")} value={formatDate(image.captureDate, locale)} />
       <ExifRow label={t("common.color-space")} value={exif.colorSpace ?? "—"} />
       <ExifRow label={t("common.gps")} value={formatCoordinates(effectiveLocation(image))} />
     </dl>

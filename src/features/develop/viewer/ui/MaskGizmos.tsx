@@ -20,6 +20,7 @@ import {
 import { BrushLayer } from "./BrushLayer"
 import { LinearGizmo } from "./LinearGizmo"
 import { RadialGizmo } from "./RadialGizmo"
+import { useLocale } from "@shared/i18n"
 
 interface MaskGizmosProps {
   dispW: number
@@ -50,6 +51,7 @@ function ensureMask(kind: "brush" | "linear" | "radial"): string | null {
 }
 
 export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: MaskGizmosProps) {
+  const locale = useLocale()
   const activeTool = useAppStore(s => s.editor.activeTool)
   const activeMaskId = useAppStore(s => s.editor.activeMaskId)
   const masks = useAppStore(s => s.editor.masks)
@@ -224,7 +226,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
           className="pointer-events-none absolute z-20 rounded border border-panel-border bg-toolbar/90 px-1.5 py-0.5 font-mono text-xs text-foreground backdrop-blur"
           style={{ left: angleBadge.x + 14, top: angleBadge.y + 14 }}
         >
-          {formatSigned(angleBadge.angle, 0)}°
+          {formatSigned(angleBadge.angle, 0, locale)}°
         </div>
       )}
     </>

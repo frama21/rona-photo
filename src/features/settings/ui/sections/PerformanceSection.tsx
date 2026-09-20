@@ -181,8 +181,9 @@ export function PerformanceSection() {
         {t("settings.performance-section.reset-to-defaults")}
       </Button>
       <p className="text-xs text-muted-foreground">
-        Restores theme, accent, density, export quality and panel layout
-        {projectId ? ", plus this project's preview resolution." : "."}
+        {projectId
+          ? t("settings.performance-section.reset-note-project")
+          : t("settings.performance-section.reset-note")}
       </p>
 
       {import.meta.env.DEV && (

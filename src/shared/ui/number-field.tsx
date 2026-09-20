@@ -3,6 +3,8 @@ import * as React from "react"
 import { cn } from "../lib/cn"
 import { valueForKey } from "../lib/slider-model"
 import { useSliderGesture } from "../lib/use-slider-gesture"
+import { useLocale } from "@shared/i18n"
+import { formatNumber } from "@shared/lib/format-intl"
 
 export interface NumberFieldProps {
   value: number
@@ -48,7 +50,10 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       onScrub: onScrubChange
     })
     const [text, setText] = React.useState<string | null>(null) // non-null while the user is editing
-    const shown = text ?? gesture.value.toFixed(decimals)
+    const locale = useLocale()
+    // The field is edited as plain text, so the separator is the locale's; parsing accepts both `.` and `,`.
+    const fmt = (v: number) => formatNumber(v, locale, decimals, false)
+    const shown = text ?? fmt(gesture.value)
 
     const finish = (type: "settle" | "cancel") => {
       gesture.dispatch({ type })
@@ -69,7 +74,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
           className
         )}
         onFocus={e => {
-          setText(gesture.value.toFixed(decimals))
+          setText(fmt(gesture.value))
           e.currentTarget.select()
         }}
         onChange={e => {
@@ -91,7 +96,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
             const next = valueForKey(e.key, e.shiftKey, gesture.value, range)
             if (next !== null) {
               gesture.dispatch({ type: "change", value: next })
-              setText(next.toFixed(decimals))
+              setText(fmt(next))
             }
           }
         }}

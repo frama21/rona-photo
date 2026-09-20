@@ -7,13 +7,13 @@ import type { HistoryState } from "@engine/domain/image-record"
 import { Button, IconTooltip, Separator } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { SnapshotsList } from "./SnapshotsList"
-import { useT } from "@shared/i18n"
+import { useLocale, useT } from "@shared/i18n"
 
 const MAX_DISPLAYED = 200
 
-function timeOf(iso: string): string {
+function timeOf(iso: string, locale: string): string {
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString()
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString(locale)
 }
 
 /**
@@ -26,6 +26,7 @@ export function HistoryPanel({
   headless = false
 }: { showSnapshots?: boolean; headless?: boolean } = {}): React.JSX.Element {
   const t = useT()
+  const locale = useLocale()
 
   const img = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId))
   const undo = useAppStore(s => s.editor.undo)
@@ -146,7 +147,9 @@ export function HistoryPanel({
               } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
             >
               <span className="min-w-0 flex-1 truncate text-xs">{entry.label}</span>
-              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{timeOf(entry.at)}</span>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {timeOf(entry.at, locale)}
+              </span>
             </button>
           </li>
         ))}

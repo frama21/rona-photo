@@ -54,7 +54,7 @@ export function CompareView() {
     } else if (compared.length === 0) {
       state.catalog.setView("grid")
     }
-  }, [compared])
+  }, [compared, t])
 
   if (compared.length < 2) return null
 
@@ -320,6 +320,7 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
 }
 
 function OverlayLayer({ image, style }: { image: ImageRecord; style?: React.CSSProperties }) {
+  const t = useT()
   const lgUrl = useThumbnail(image, "lg")
   const mdUrl = useThumbnail(image, "md")
   const url = lgUrl ?? mdUrl
@@ -335,7 +336,9 @@ function OverlayLayer({ image, style }: { image: ImageRecord; style?: React.CSSP
           title={image.decodeError}
         >
           <ImageOff aria-hidden className="h-6 w-6" />
-          <span className="text-xs">Preview unavailable — {image.fileName}</span>
+          <span className="text-xs">
+            {t("compare.compare-view.preview-unavailable", { name: image.fileName })}
+          </span>
         </div>
       ) : url ? (
         <img

@@ -2,10 +2,12 @@ import { useEffect, useState } from "react"
 import { getRecentProjects } from "@features/catalog"
 import { storageBackend } from "@shared/api/storage"
 import { Row } from "./parts"
-import { useT } from "@shared/i18n"
+import { useLocale, useT } from "@shared/i18n"
+import { formatNumber } from "@shared/lib/format"
 
 export function StorageSection() {
   const t = useT()
+  const locale = useLocale()
 
   const [persisted, setPersisted] = useState<boolean | null>(null)
   const [projectCount, setProjectCount] = useState<number | null>(null)
@@ -44,7 +46,7 @@ export function StorageSection() {
       />
       <Row
         label={t("settings.storage-section.projects")}
-        value={projectCount === null ? "—" : projectCount.toLocaleString()}
+        value={projectCount === null ? "—" : formatNumber(projectCount, locale)}
       />
       {persisted === false && (
         <p className="text-xs text-status-warning">

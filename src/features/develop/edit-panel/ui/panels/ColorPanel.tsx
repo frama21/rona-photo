@@ -71,7 +71,7 @@ export function ColorPanel(props: { compact?: boolean }): React.JSX.Element {
           ) : (
             <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          Auto WB
+          {t("develop.color-panel.auto-wb")}
         </Button>
       </PanelActions>
       <AdjustmentSlider

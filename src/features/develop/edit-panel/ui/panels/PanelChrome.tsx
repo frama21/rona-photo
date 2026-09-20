@@ -35,7 +35,7 @@ export function ResetPanelButton(props: { panel: PanelKey }): React.JSX.Element 
         }
       />
       <TooltipContent side="left" className="text-xs">
-        Reset {PANEL_LABELS[panel]}
+        {t("develop.panel-chrome.reset-tooltip", { panel: PANEL_LABELS[panel] })}
       </TooltipContent>
     </Tooltip>
   )

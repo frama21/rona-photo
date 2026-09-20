@@ -139,3 +139,13 @@ Not done: curve editor (no curve tool exists yet), crop/mask/retouch handles (WP
 - **Size.** Initial JS 251.9 KB of 252 KB (unchanged); `develop` 59.7 KB of 63.7 KB.
 - **Tests.** 28 flows, 54 goldens, CI green.
 - **Left for WP-2.8:** `Intl` formatting of numbers/dates/sizes (SRS-I18-007), decimal `,`/`.` input (SRS-I18-009), pseudo-locale checks at three widths, and the 26 remaining literals.
+
+## Batch 2.8e — Intl formatting, decimal input, pseudo-locale widths (WP-2.8, part 5 — closes WP-2.8)
+
+- **Formatting (SRS-I18-007, TC-119).** `shared/lib/format-intl.ts`: `formatNumber(value, locale, decimals)` and `formatRelative` (`Intl.RelativeTimeFormat`, "3 jam yang lalu"). File sizes, megapixels, dates, times, photo/selection counts (through ICU plurals, whose `#` is `Intl.NumberFormat`), slider `aria-valuetext`, crop/mask angle badges and mask slider values now follow the active language ("2,5 MB", "24,0 MP"). Callers pass the locale from `useLocale()`, so the React Compiler re-runs them on a language switch. **Fixed on purpose:** history labels (stored data), photographic notation (`ƒ/2.8`, `1/250s`, `85mm`) and GPS coordinates (`.` required, SRS-I18-010).
+- **Decimal input (SRS-I18-009, TC-121).** `NumberField` shows the locale's separator (grouping off, so `5500` never reads as `5.5`) and parses both `.` and `,`; a component test types `1,25` and `0.75` in Indonesian.
+- **Last literals.** The remaining 23 mixed text-plus-expression sites are keys; the literal baseline is **0** (636 keys, en/id parity).
+- **Pseudo-locale (TC-120).** A flow loads `?locale=pseudo` at 1440, 768 and 390 px: no horizontal page overflow, and the Settings dialog stays inside the viewport.
+- **Size.** `format-intl.ts` is a separate small module: putting `formatNumber` in `format.ts` would have pulled that whole module into the initial chunk (+0.7 KB, over the gate). Initial JS 251,978 of 252,000 B — **22 B headroom**; the next addition to the Welcome path must first move something out (the `catalog` chunk pulled in by Welcome and `init.ts` is the candidate).
+- **Tests.** 477 unit, 31 flows, 54 goldens, CI green; `shared-lib` coverage 32.6 → 35.2 % (baseline raised).
+- **Known gap.** The export summary line (`describeExport`) is still English (non-JSX, not seen by the scanner); track with the Indonesian glossary review (A-16).

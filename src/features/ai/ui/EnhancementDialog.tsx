@@ -241,7 +241,7 @@ export function EnhancementDialog() {
             <span className="font-medium text-foreground">{countLabel}</span>
             {skipped > 0 ? (
               <span className="text-muted-foreground">
-                · {skipped} non-RAW file{skipped === 1 ? "" : "s"} skipped
+                · {t("ai.enhancement-dialog.skipped", { count: skipped })}
               </span>
             ) : null}
           </div>

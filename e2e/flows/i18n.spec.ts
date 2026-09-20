@@ -64,3 +64,29 @@ test("dev pseudo-locale (?locale=pseudo) shows accented, lengthened copy", async
   await page.goto("/?locale=pseudo")
   await expect(page.getByRole("button", { name: /^\[.+·+\]$/ }).first()).toBeVisible({ timeout: 15_000 })
 })
+
+for (const [name, width, height] of [
+  ["desktop", 1440, 900],
+  ["tablet", 768, 1024],
+  ["phone", 390, 844]
+] as const) {
+  test(`pseudo-locale (+40 % copy) does not overflow the page or the Settings dialog at ${name} width`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto("/?locale=pseudo")
+    await expect(page.getByRole("button", { name: /^\[.+·+\]$/ }).first()).toBeVisible({ timeout: 15_000 })
+
+    const overflow = () =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(await overflow()).toBeLessThanOrEqual(0)
+
+    await page.getByRole("button", { name: /^\[Séttíñgš/ }).click()
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    const box = await dialog.boundingBox()
+    expect(box!.x).toBeGreaterThanOrEqual(-1)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1)
+    expect(await overflow()).toBeLessThanOrEqual(0)
+  })
+}

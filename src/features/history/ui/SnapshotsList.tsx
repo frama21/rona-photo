@@ -15,10 +15,11 @@ import {
   Input,
   Label
 } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useLocale, useT } from "@shared/i18n"
 
 export function SnapshotsList({ headless = false }: { headless?: boolean } = {}): React.JSX.Element {
   const t = useT()
+  const locale = useLocale()
 
   const snapshots = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId)?.snapshots)
   const restoreSnapshot = useAppStore(s => s.editor.restoreSnapshot)
@@ -67,7 +68,7 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
             <li key={snap.id} className="group flex min-h-11 items-center gap-1 px-2 md:min-h-7">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs text-foreground">{snap.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{formatDate(snap.createdAt)}</p>
+                <p className="truncate text-xs text-muted-foreground">{formatDate(snap.createdAt, locale)}</p>
               </div>
               <Button
                 variant="ghost"

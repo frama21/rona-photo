@@ -108,7 +108,7 @@ export function RetouchPanel(): React.JSX.Element {
                 <Badge variant="secondary" className="px-1.5 py-0 text-xs capitalize">
                   {spot.mode === "redeye" ? "red eye" : spot.mode}
                 </Badge>
-                Spot {i + 1}
+                {t("develop.retouch-panel.spot", { number: i + 1 })}
               </span>
               <button
                 type="button"

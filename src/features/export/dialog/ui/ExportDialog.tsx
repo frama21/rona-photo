@@ -59,7 +59,7 @@ export function ExportDialog() {
         <DialogHeader>
           <DialogTitle className="text-sm">{t("common.export")}</DialogTitle>
           <DialogDescription className="text-xs">
-            Render and save {records.length} photo{records.length === 1 ? "" : "s"} with the settings below.
+            {t("export.export-dialog.description", { count: records.length })}
           </DialogDescription>
         </DialogHeader>
 

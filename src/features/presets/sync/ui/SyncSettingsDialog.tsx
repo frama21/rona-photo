@@ -125,7 +125,7 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
             </p>
           )}
           <span className="shrink-0 text-xs text-muted-foreground">
-            → {targetIds.length} selected photo{targetIds.length === 1 ? "" : "s"}
+            → {t("presets.sync-settings-dialog.targets", { count: targetIds.length })}
           </span>
         </div>
 
@@ -180,7 +180,9 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
             onClick={handleApply}
             disabled={!source || targetIds.length === 0 || checked.length === 0}
           >
-            Sync {targetIds.length > 0 ? `${targetIds.length} Photo${targetIds.length === 1 ? "" : "s"}` : ""}
+            {targetIds.length > 0
+              ? t("presets.sync-settings-dialog.sync-count", { count: targetIds.length })
+              : t("presets.sync-settings-dialog.sync")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -41,10 +41,8 @@ export function StatusBar() {
       className="hidden h-6 shrink-0 items-center gap-4 border-t border-panel-border bg-toolbar px-3 text-xs text-muted-foreground md:flex"
       aria-label={t("shell.status-bar.status-bar")}
     >
-      <span>
-        {visibleCount.toLocaleString()} photo{visibleCount === 1 ? "" : "s"}
-      </span>
-      {selectedCount > 0 && <span>{selectedCount.toLocaleString()} selected</span>}
+      <span>{t("common.photo-count", { count: visibleCount })}</span>
+      {selectedCount > 0 && <span>{t("shell.status-bar.selected-count", { count: selectedCount })}</span>}
       {/* Always mounted so aria-live announcements fire when an operation starts */}
       <span role="status" aria-live="polite" className="flex items-center gap-2">
         {runningOp && (

@@ -99,7 +99,7 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
         ) : (
           <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
         )}
-        Remove Chromatic Aberration
+        {t("develop.optics-panel.remove-ca")}
       </Button>
       <div className="flex items-center gap-2">
         <Switch

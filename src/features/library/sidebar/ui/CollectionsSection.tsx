@@ -146,7 +146,7 @@ export function CollectionsSection({
                     st.addToCollection(st.selectedImageIds, c.id)
                   }}
                 >
-                  Add {selectedCount} selected
+                  {t("library.collections-section.add-selected", { count: selectedCount })}
                 </ContextMenuItem>
               )}
               <ContextMenuSeparator />

@@ -74,7 +74,7 @@ export function LightPanel(props: { compact?: boolean }): React.JSX.Element {
           ) : (
             <WandSparkles className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          Auto
+          {t("develop.light-panel.auto")}
         </Button>
       </PanelActions>
       {Object.entries(LIGHT_PARAMS).map(([path, meta]) => (

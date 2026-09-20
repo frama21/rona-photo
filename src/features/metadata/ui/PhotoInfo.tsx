@@ -8,7 +8,7 @@ import {
   formatMegapixels,
   formatShutter
 } from "@shared/lib/format"
-import { useT } from "@shared/i18n"
+import { useLocale, useT } from "@shared/i18n"
 
 const FLAG_LABEL: Record<string, string> = { none: "—", pick: "Pick", reject: "Reject" }
 
@@ -37,6 +37,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /** Read-only details of one photo: file, camera/exposure EXIF, catalog state, description. Used by the info dialog and the Develop left panel's Info tab. */
 export function PhotoInfo({ image }: { image: ImageRecord }): React.JSX.Element {
   const t = useT()
+  const locale = useLocale()
 
   const { exif, dimensions, metadata } = image
   const location = metadata.location ?? exif.gps
@@ -49,10 +50,13 @@ export function PhotoInfo({ image }: { image: ImageRecord }): React.JSX.Element 
           label={t("metadata.photo-info.type")}
           value={`${image.mimeType || "—"}${image.isRaw ? " · RAW" : ""}`}
         />
-        <Row label={t("common.size")} value={formatBytes(image.fileSize)} />
+        <Row label={t("common.size")} value={formatBytes(image.fileSize, locale)} />
         <Row label={t("common.dimensions")} value={`${dimensions.width} × ${dimensions.height}`} />
-        <Row label={t("common.megapixels")} value={formatMegapixels(dimensions.width, dimensions.height)} />
-        <Row label={t("metadata.photo-info.imported")} value={formatDate(image.importDate)} />
+        <Row
+          label={t("common.megapixels")}
+          value={formatMegapixels(dimensions.width, dimensions.height, locale)}
+        />
+        <Row label={t("metadata.photo-info.imported")} value={formatDate(image.importDate, locale)} />
       </Section>
 
       <Section title={t("metadata.photo-info.camera-exposure")}>
@@ -62,7 +66,7 @@ export function PhotoInfo({ image }: { image: ImageRecord }): React.JSX.Element 
         <Row label={t("common.aperture")} value={formatAperture(exif.aperture)} />
         <Row label={t("common.shutter")} value={formatShutter(exif.shutter)} />
         <Row label={t("common.iso")} value={exif.iso != null ? String(exif.iso) : "—"} />
-        <Row label={t("common.captured")} value={formatDate(image.captureDate)} />
+        <Row label={t("common.captured")} value={formatDate(image.captureDate, locale)} />
         <Row label={t("common.color-space")} value={exif.colorSpace ?? "—"} />
         <Row label={t("common.gps")} value={formatCoordinates(location)} />
       </Section>

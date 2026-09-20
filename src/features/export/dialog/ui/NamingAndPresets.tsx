@@ -26,7 +26,8 @@ export function NamingSection({
         className="h-8 font-mono text-xs"
       />
       <p className="text-xs text-muted-foreground">
-        Tokens: <code className="rounded bg-surface-hover px-1">{"{OriginalName}"}</code>{" "}
+        {t("export.naming-and-presets.tokens")}{" "}
+        <code className="rounded bg-surface-hover px-1">{"{OriginalName}"}</code>{" "}
         <code className="rounded bg-surface-hover px-1">{"{Sequence}"}</code>{" "}
         <code className="rounded bg-surface-hover px-1">{"{Date}"}</code>
       </p>

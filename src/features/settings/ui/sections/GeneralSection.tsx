@@ -3,6 +3,7 @@ import { APP_NAME, APP_VERSION } from "@shared/config/constants"
 import { useT, LOCALES, type Locale } from "@shared/i18n"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator } from "@shared/ui"
 import { Row } from "./parts"
+import { formatNumber } from "@shared/lib/format"
 
 export function GeneralSection() {
   const projectName = useAppStore(s => s.catalog.projectName)
@@ -46,7 +47,7 @@ export function GeneralSection() {
             label={t("settings.general-section.storage-mode")}
             value={projectMode === "directory" ? "Folder-bound" : "Browser storage (OPFS)"}
           />
-          <Row label={t("settings.general-section.photos")} value={imageCount.toLocaleString()} />
+          <Row label={t("settings.general-section.photos")} value={formatNumber(imageCount, locale)} />
         </>
       ) : (
         <p className="text-sm text-muted-foreground">{t("settings.general-section.no-project-open")}</p>

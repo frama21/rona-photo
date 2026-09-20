@@ -2,7 +2,8 @@
 import type { PointerEvent as ReactPointerEvent } from "react"
 import { cn } from "@shared/lib/cn"
 import type { DragMode } from "../lib/crop-drag"
-import { useT } from "@shared/i18n"
+import { useLocale, useT } from "@shared/i18n"
+import { formatSigned } from "@shared/lib/format"
 
 const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {
   nw: "cursor-nwse-resize",
@@ -18,8 +19,8 @@ const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {
 /** Fine rotation guide spacing in display px. */
 export const FINE_GRID_PX = 24
 
-function formatAngle(angle: number): string {
-  return `${angle > 0 ? "+" : ""}${angle.toFixed(1)}°`
+function formatAngle(angle: number, locale: string): string {
+  return `${formatSigned(angle, 1, locale)}°`
 }
 
 export interface CropChromeProps {
@@ -51,6 +52,7 @@ export function CropChrome({
   onStartDrag
 }: CropChromeProps) {
   const t = useT()
+  const locale = useLocale()
 
   const fineCols = straightening
     ? Array.from({ length: Math.max(0, Math.ceil(rw / FINE_GRID_PX) - 1) }, (_, i) => (i + 1) * FINE_GRID_PX)
@@ -186,7 +188,7 @@ export function CropChrome({
           className="pointer-events-none absolute z-20 rounded border border-panel-border bg-toolbar/90 px-1.5 py-0.5 font-mono text-xs text-foreground backdrop-blur"
           style={{ left: badge.x + 14, top: badge.y + 14 }}
         >
-          {formatAngle(badge.angle)}
+          {formatAngle(badge.angle, locale)}
         </div>
       )}
 

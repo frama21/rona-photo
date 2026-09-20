@@ -12,7 +12,7 @@ import { formatSigned } from "@shared/lib/format"
 import { valueForKey } from "@shared/lib/slider-model"
 import { useSliderGesture } from "@shared/lib/use-slider-gesture"
 import { LIGHT_PARAMS } from "@engine/domain/edit-settings"
-import { useT } from "@shared/i18n"
+import { useLocale, useT } from "@shared/i18n"
 
 export const ZONES = [
   { path: "blacks", label: "Blacks" },
@@ -26,6 +26,7 @@ const KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp
 
 function Zone({ path, label, index }: { path: (typeof ZONES)[number]["path"]; label: string; index: number }) {
   const t = useT()
+  const locale = useLocale()
   const meta = LIGHT_PARAMS[path]
   const value = useAppStore(s => s.editor.editSettings[path])
   const range = { min: meta.min, max: meta.max, step: meta.step }
@@ -33,11 +34,11 @@ function Zone({ path, label, index }: { path: (typeof ZONES)[number]["path"]; la
     onLive: v => useAppStore.getState().editor.setAdjustment(path, v),
     onCommit: v => {
       useAppStore.getState().editor.commitHistory(label)
-      announce(`${labelOf(t, label)} ${formatSigned(v, meta.decimals)}${meta.unit ? ` ${meta.unit}` : ""}`)
+      announce(`${labelOf(t, label)} ${formatSigned(v, meta.decimals, locale)}${meta.unit ? ` ${meta.unit}` : ""}`)
     }
   })
   const shown = gesture.value
-  const text = `${formatSigned(shown, meta.decimals)}${meta.unit ? ` ${meta.unit}` : ""}`
+  const text = `${formatSigned(shown, meta.decimals, locale)}${meta.unit ? ` ${meta.unit}` : ""}`
 
   return (
     <div
