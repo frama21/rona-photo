@@ -285,7 +285,7 @@ export function HistogramWidget(props: {
                         "mb-1 rounded-sm px-1 text-xs leading-none",
                         z.label === hoverZone
                           ? "bg-toolbar/90 font-medium text-foreground"
-                          : "text-muted-foreground/70"
+                          : "text-muted-foreground"
                       )}
                     >
                       {labelOf(t, z.label)}
@@ -308,7 +308,7 @@ export function HistogramWidget(props: {
           </>
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <span className="text-xs text-muted-foreground/60">
+            <span className="text-xs text-muted-foreground">
               {t("develop.histogram-widget.no-histogram-data")}
             </span>
           </div>

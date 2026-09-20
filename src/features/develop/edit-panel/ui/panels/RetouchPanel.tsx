@@ -97,7 +97,7 @@ export function RetouchPanel(): React.JSX.Element {
       <PanelCaption>{t("develop.retouch-panel.spot-opacity-is-fixed")}</PanelCaption>
       <div className="mt-2 space-y-1">
         {spots.length === 0 ? (
-          <p className="text-xs text-muted-foreground/70">{t("develop.retouch-panel.no-retouch-spots-yet")}</p>
+          <p className="text-xs text-muted-foreground">{t("develop.retouch-panel.no-retouch-spots-yet")}</p>
         ) : (
           spots.map((spot, i) => (
             <div

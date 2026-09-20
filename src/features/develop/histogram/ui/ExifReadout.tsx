@@ -39,7 +39,7 @@ export function ExifReadout({ className }: { className?: string }): React.JSX.El
       {parts.length > 0 ? (
         parts.map((p, i) => <span key={i}>{p}</span>)
       ) : (
-        <span className="text-muted-foreground/50">{t("develop.exif-readout.no-exposure-exif")}</span>
+        <span className="text-muted-foreground">{t("develop.exif-readout.no-exposure-exif")}</span>
       )}
     </div>
   )

@@ -28,6 +28,7 @@ function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
       <div
         className="relative overflow-hidden rounded bg-image-bg"
         style={{ width: bw, height: bh }}
+        role="img"
         aria-label={t("develop.navigator-mini.photo-navigator")}
       >
         {thumb ? (

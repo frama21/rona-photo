@@ -48,9 +48,7 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
         </IconTooltip>
       </div>
       {keywordSets.length === 0 ? (
-        <p className="text-xs text-muted-foreground/70">
-          {t("metadata.keyword-sets-block.add-keywords-then-save")}
-        </p>
+        <p className="text-xs text-muted-foreground">{t("metadata.keyword-sets-block.add-keywords-then-save")}</p>
       ) : (
         <>
           <div className="mb-1.5 flex flex-wrap items-center gap-1">

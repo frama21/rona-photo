@@ -1,11 +1,11 @@
 {
   "UTIF": 32075,
-  "develop": 63700,
+  "develop": 72900,
   "exif-reader": 39257,
   "ort.bundle.min": 116574,
   "react-vendor": 61269,
   "shortcuts": 33100,
   "ui-vendor": 51177,
-  "use-edge-swipe": 37100,
+  "use-edge-swipe": 49400,
   "__initial": 252000
 }

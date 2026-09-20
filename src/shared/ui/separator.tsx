@@ -13,7 +13,7 @@ const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
     <SeparatorPrimitive
       ref={ref}
       orientation={orientation}
-      {...(decorative ? { role: "none" } : {})}
+      {...(decorative ? { role: "none", "aria-orientation": undefined } : {})}
       className={cn("shrink-0 bg-border", orientation === "horizontal" ? "h-px w-full" : "h-full w-px", className)}
       {...props}
     />

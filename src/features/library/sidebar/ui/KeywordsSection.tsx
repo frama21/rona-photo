@@ -38,7 +38,7 @@ function KeywordTreeRow({
               name: node.name
             })}
             aria-expanded={isExpanded}
-            className="ml-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             onClick={() => onToggle(node.path)}
           >
             <ChevronRight aria-hidden className={cn("h-3 w-3 transition-transform", isExpanded && "rotate-90")} />
@@ -92,9 +92,7 @@ export function KeywordsSection() {
     <section>
       <SectionHeader title={t("common.keywords")} />
       {keywordTree.length === 0 && (
-        <p className="px-3 py-1 text-xs text-muted-foreground/70">
-          {t("library.keywords-section.no-keywords-yet")}
-        </p>
+        <p className="px-3 py-1 text-xs text-muted-foreground">{t("library.keywords-section.no-keywords-yet")}</p>
       )}
       {keywordTree.map(node => (
         <KeywordTreeRow

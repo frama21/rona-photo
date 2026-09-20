@@ -28,7 +28,7 @@ function Row({ label, value }: { label: string; value: string }): React.JSX.Elem
 function Section({ title, children }: { title: string; children: React.ReactNode }): React.JSX.Element {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground/70">{title}</p>
+      <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">{children}</dl>
     </div>
   )

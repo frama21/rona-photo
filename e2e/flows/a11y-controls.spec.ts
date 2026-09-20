@@ -11,5 +11,7 @@ test("a rated photo is named with its rating in the grid and the filmstrip", asy
   await expect(page.getByRole("option", { name: /flow\.jpg, 3 stars/ })).toBeVisible()
   await photo.dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await expect(page.getByRole("button", { name: /flow\.jpg, 3 stars/ }).first()).toBeVisible()
+  await expect(
+    page.getByRole("listbox", { name: "Filmstrip" }).getByRole("option", { name: /flow\.jpg, 3 stars/ })
+  ).toBeVisible()
 })

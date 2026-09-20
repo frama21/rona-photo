@@ -40,10 +40,11 @@ function FilmstripCell({
   return (
     <button
       type="button"
+      role="option"
+      aria-selected={active}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       aria-label={describePhoto(image, t)}
-      aria-current={active ? "true" : undefined}
       className={cn(
         "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-transform duration-150",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -178,8 +179,7 @@ function FilmstripContent() {
               return (
                 <div
                   key={image.id}
-                  role="option"
-                  aria-selected={image.id === activeImageId}
+                  role="presentation"
                   className="absolute top-1/2"
                   style={{
                     width: `${cellSize}px`,

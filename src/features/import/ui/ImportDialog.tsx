@@ -239,17 +239,10 @@ export function ImportDialog() {
           </div>
         )}
 
+        {/* A drop target, not a control: the buttons inside open the pickers (no nested interactive role). */}
         <div
-          role="button"
-          tabIndex={0}
+          role="group"
           aria-label={t("import.import-dialog.drop-photos-or-folders")}
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={e => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              fileInputRef.current?.click()
-            }
-          }}
           onDragOver={e => {
             e.preventDefault()
             setDragOver(true)
@@ -257,8 +250,7 @@ export function ImportDialog() {
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           className={cn(
-            "flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed border-panel-border p-10 text-center transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex flex-col items-center gap-3 rounded-lg border-2 border-dashed border-panel-border p-10 text-center transition-colors",
             dragOver && "border-selection bg-surface-hover"
           )}
         >

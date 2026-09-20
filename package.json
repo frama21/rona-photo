@@ -60,6 +60,7 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.49.1",
     "@rolldown/plugin-babel": "^0.2.4",
@@ -96,5 +97,13 @@
     "overrides": {
       "handlebars@<4.7.9": ">=4.7.9"
     }
-  }
+  },
+  "sideEffects": [
+    "*.css",
+    "src/main.tsx",
+    "src/app/init.ts",
+    "src/shared/i18n/**",
+    "src/features/**/index.ts",
+    "src/shared/ui/index.ts"
+  ]
 }

@@ -30,7 +30,7 @@ function RowButton(props: {
 
 function GroupLabel({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <p className="px-2 pb-0.5 pt-2 text-xs font-medium uppercase tracking-wider text-muted-foreground/70">
+    <p className="px-2 pb-0.5 pt-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
       {children}
     </p>
   )

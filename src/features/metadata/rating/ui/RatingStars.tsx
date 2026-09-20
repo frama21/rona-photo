@@ -41,11 +41,7 @@ export function RatingStars({ rating, onChange, size = "md", readOnly = false }:
   }
 
   return (
-    <span
-      className="inline-flex items-center gap-px"
-      role="group"
-      aria-label={t("metadata.rating-stars.set-rating")}
-    >
+    <span className="inline-flex items-center" role="group" aria-label={t("metadata.rating-stars.set-rating")}>
       {STARS.map(n => (
         <button
           key={n}
@@ -53,7 +49,7 @@ export function RatingStars({ rating, onChange, size = "md", readOnly = false }:
           aria-label={t("metadata.rating-stars.rate", { count: n })}
           aria-pressed={n <= rating}
           className={cn(
-            "rounded-sm p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            "inline-flex size-6 items-center justify-center rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
             "hover:text-rating-star",
             n <= rating ? "text-rating-star" : "text-muted-foreground/40"
           )}

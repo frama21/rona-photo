@@ -8,15 +8,18 @@ const Checkbox = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<ty
   ({ className, ...props }, ref) => (
     <CheckboxPrimitive.Root
       ref={ref}
+      // 24 px hit area (WCAG 2.5.8) around the 16 px box; the negative margin keeps the layout the box had.
       className={cn(
-        "peer flex size-4 shrink-0 items-center justify-center rounded-sm border border-border-strong transition-colors duration-(--dur-base) focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-checked:border-accent data-checked:bg-accent data-checked:text-accent-foreground data-indeterminate:border-accent data-indeterminate:bg-accent data-indeterminate:text-accent-foreground",
+        "group peer -m-1 flex size-6 shrink-0 items-center justify-center rounded-sm focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
-        <Check className="size-3" aria-hidden="true" />
-      </CheckboxPrimitive.Indicator>
+      <span className="flex size-4 items-center justify-center rounded-sm border border-border-strong transition-colors duration-(--dur-base) group-data-checked:border-accent group-data-checked:bg-accent group-data-checked:text-accent-foreground group-data-indeterminate:border-accent group-data-indeterminate:bg-accent group-data-indeterminate:text-accent-foreground">
+        <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
+          <Check className="size-3" aria-hidden="true" />
+        </CheckboxPrimitive.Indicator>
+      </span>
     </CheckboxPrimitive.Root>
   )
 )
