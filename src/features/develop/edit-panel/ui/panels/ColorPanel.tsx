@@ -7,12 +7,15 @@ import { Button, Label, Switch, toast } from "@shared/ui"
 import { sampleActiveImageData } from "../../lib/sample-image-data"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 /* Slider track gradients (inline hsl allowed for these functional color ramps). */
 const TEMP_GRADIENT = "linear-gradient(to right, hsl(220 75% 60%), hsl(45 90% 60%))"
 const TINT_GRADIENT = "linear-gradient(to right, hsl(120 60% 45%), hsl(300 65% 55%))"
 
 export function ColorPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
+
   const { compact } = props
   const [busy, setBusy] = useState(false)
   const monochrome = useAppStore(s => s.editor.editSettings.monochrome)
@@ -28,7 +31,11 @@ export function ColorPanel(props: { compact?: boolean }): React.JSX.Element {
     try {
       const imageData = await sampleActiveImageData()
       if (!imageData) {
-        toast({ type: "warning", title: "Auto WB unavailable", description: "Could not load image pixels." })
+        toast({
+          type: "warning",
+          title: t("develop.color-panel.auto-wb-unavailable"),
+          description: t("common.could-not-load")
+        })
         return
       }
       const { temp, tint } = estimateAutoWB(imageData)
@@ -37,7 +44,7 @@ export function ColorPanel(props: { compact?: boolean }): React.JSX.Element {
       editor.setAdjustment("tint", tint)
       editor.commitHistory("Auto White Balance")
     } catch {
-      toast({ type: "error", title: "Auto white balance failed" })
+      toast({ type: "error", title: t("develop.color-panel.auto-white-balance-failed") })
     } finally {
       setBusy(false)
     }
@@ -49,7 +56,7 @@ export function ColorPanel(props: { compact?: boolean }): React.JSX.Element {
         <div className="flex items-center gap-1.5">
           <Switch id="color-bw-switch" checked={monochrome} onCheckedChange={toggleMonochrome} />
           <Label htmlFor="color-bw-switch" className="text-xs">
-            B&amp;W
+            {t("develop.color-panel.b-w")}
           </Label>
         </div>
         <Button
@@ -68,21 +75,31 @@ export function ColorPanel(props: { compact?: boolean }): React.JSX.Element {
         </Button>
       </PanelActions>
       <AdjustmentSlider
-        label="Temp"
+        label={t("common.temp")}
         path="temp"
         meta={COLOR_PARAMS.temp}
         compact={compact}
         trackGradient={TEMP_GRADIENT}
       />
       <AdjustmentSlider
-        label="Tint"
+        label={t("common.tint")}
         path="tint"
         meta={COLOR_PARAMS.tint}
         compact={compact}
         trackGradient={TINT_GRADIENT}
       />
-      <AdjustmentSlider label="Vibrance" path="vibrance" meta={COLOR_PARAMS.vibrance} compact={compact} />
-      <AdjustmentSlider label="Saturation" path="saturation" meta={COLOR_PARAMS.saturation} compact={compact} />
+      <AdjustmentSlider
+        label={t("common.vibrance")}
+        path="vibrance"
+        meta={COLOR_PARAMS.vibrance}
+        compact={compact}
+      />
+      <AdjustmentSlider
+        label={t("common.saturation")}
+        path="saturation"
+        meta={COLOR_PARAMS.saturation}
+        compact={compact}
+      />
     </div>
   )
 }

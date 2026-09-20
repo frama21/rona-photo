@@ -1,6 +1,7 @@
 import { useAppStore } from "@shared/store"
 import { formatAperture, formatFocalLength, formatShutter } from "@shared/lib/format"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 /**
  * Exposure readout under the histogram (Design.md §3): the active photo's
@@ -10,6 +11,8 @@ import { cn } from "@shared/lib/cn"
  * so the readout is always visibly present while a photo is open.
  */
 export function ExifReadout({ className }: { className?: string }): React.JSX.Element | null {
+  const t = useT()
+
   const exif = useAppStore(s => {
     const id = s.editor.editingImageId ?? s.catalog.activeImageId
     return s.catalog.images.find(i => i.id === id)?.exif ?? null
@@ -31,12 +34,12 @@ export function ExifReadout({ className }: { className?: string }): React.JSX.El
         "flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 font-mono text-xs leading-tight text-muted-foreground",
         className
       )}
-      aria-label="Exposure of the active photo"
+      aria-label={t("develop.exif-readout.exposure-of-the-active")}
     >
       {parts.length > 0 ? (
         parts.map((p, i) => <span key={i}>{p}</span>)
       ) : (
-        <span className="text-muted-foreground/50">No exposure EXIF</span>
+        <span className="text-muted-foreground/50">{t("develop.exif-readout.no-exposure-exif")}</span>
       )}
     </div>
   )

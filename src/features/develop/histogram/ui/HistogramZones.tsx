@@ -4,6 +4,7 @@
  * model — so arrows/Shift/Page/Home/End behave like the panel sliders, Escape cancels, and one keypress run makes one
  * history entry. The zones are transparent and let pointer events through to the drag layer below.
  */
+import { labelOf } from "../../lib/labels"
 import { useAppStore } from "@shared/store"
 import { cn } from "@shared/lib/cn"
 import { announce } from "@shared/a11y"
@@ -11,6 +12,7 @@ import { formatSigned } from "@shared/lib/format"
 import { valueForKey } from "@shared/lib/slider-model"
 import { useSliderGesture } from "@shared/lib/use-slider-gesture"
 import { LIGHT_PARAMS } from "@engine/domain/edit-settings"
+import { useT } from "@shared/i18n"
 
 export const ZONES = [
   { path: "blacks", label: "Blacks" },
@@ -23,6 +25,7 @@ export const ZONES = [
 const KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"])
 
 function Zone({ path, label, index }: { path: (typeof ZONES)[number]["path"]; label: string; index: number }) {
+  const t = useT()
   const meta = LIGHT_PARAMS[path]
   const value = useAppStore(s => s.editor.editSettings[path])
   const range = { min: meta.min, max: meta.max, step: meta.step }
@@ -30,7 +33,7 @@ function Zone({ path, label, index }: { path: (typeof ZONES)[number]["path"]; la
     onLive: v => useAppStore.getState().editor.setAdjustment(path, v),
     onCommit: v => {
       useAppStore.getState().editor.commitHistory(label)
-      announce(`${label} ${formatSigned(v, meta.decimals)}${meta.unit ? ` ${meta.unit}` : ""}`)
+      announce(`${labelOf(t, label)} ${formatSigned(v, meta.decimals)}${meta.unit ? ` ${meta.unit}` : ""}`)
     }
   })
   const shown = gesture.value
@@ -40,7 +43,7 @@ function Zone({ path, label, index }: { path: (typeof ZONES)[number]["path"]; la
     <div
       role="slider"
       tabIndex={0}
-      aria-label={`${label} (histogram zone)`}
+      aria-label={t("develop.histogram-zones.zone", { zone: labelOf(t, label) })}
       aria-valuemin={meta.min}
       aria-valuemax={meta.max}
       aria-valuenow={shown}
@@ -66,15 +69,21 @@ function Zone({ path, label, index }: { path: (typeof ZONES)[number]["path"]; la
       onBlur={() => gesture.dispatch({ type: "settle" })}
     >
       <span className="mb-1 hidden rounded-sm bg-toolbar/90 px-1 text-xs leading-none text-foreground group-focus-visible/zone:inline">
-        {label}
+        {labelOf(t, label)}
       </span>
     </div>
   )
 }
 
 export function HistogramZones() {
+  const t = useT()
+
   return (
-    <div role="group" aria-label="Tonal zones" className="pointer-events-none absolute inset-0 flex">
+    <div
+      role="group"
+      aria-label={t("develop.histogram-zones.tonal-zones")}
+      className="pointer-events-none absolute inset-0 flex"
+    >
       {ZONES.map((z, i) => (
         <Zone key={z.path} path={z.path} label={z.label} index={i} />
       ))}

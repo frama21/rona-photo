@@ -4,9 +4,12 @@ import { useAppStore } from "@shared/store"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui"
 import { CollectionsList } from "./CollectionsList"
 import { NavigatorMini } from "./NavigatorMini"
+import { useT } from "@shared/i18n"
 
 /** Info tab: read-only details of the photo being edited. */
 function InfoTab(): React.JSX.Element {
+  const t = useT()
+
   const image = useAppStore(s => {
     const id = s.editor.editingImageId
     return id ? (s.catalog.images.find(i => i.id === id) ?? null) : null
@@ -16,7 +19,7 @@ function InfoTab(): React.JSX.Element {
       <PhotoInfo image={image} />
     </div>
   ) : (
-    <p className="p-2 text-xs text-muted-foreground">No photo open.</p>
+    <p className="p-2 text-xs text-muted-foreground">{t("develop.develop-left-panel.no-photo-open")}</p>
   )
 }
 
@@ -25,21 +28,25 @@ function InfoTab(): React.JSX.Element {
  * Collections switcher, kept from v1.3.0 — nothing is removed, only regrouped so the first screen is calm).
  */
 export function DevelopLeftPanel(): React.JSX.Element {
+  const t = useT()
+
   return (
     <aside
-      aria-label="Navigator, snapshots, history and info"
+      aria-label={t("develop.develop-left-panel.navigator-snapshots-history-and")}
       className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
     >
       <div className="shrink-0 border-b border-panel-border">
-        <p className="px-2 pt-2.5 text-xs font-medium uppercase tracking-wide">Navigator</p>
+        <p className="px-2 pt-2.5 text-xs font-medium uppercase tracking-wide">
+          {t("develop.develop-left-panel.navigator")}
+        </p>
         <NavigatorMini />
       </div>
       <Tabs defaultValue="history" className="flex min-h-0 flex-1 flex-col">
         <TabsList className="mx-2 mt-2 w-auto shrink-0 justify-start">
-          <TabsTrigger value="snapshots">Snapshots</TabsTrigger>
-          <TabsTrigger value="history">History</TabsTrigger>
-          <TabsTrigger value="info">Info</TabsTrigger>
-          <TabsTrigger value="collections">Sets</TabsTrigger>
+          <TabsTrigger value="snapshots">{t("develop.develop-left-panel.snapshots")}</TabsTrigger>
+          <TabsTrigger value="history">{t("common.history")}</TabsTrigger>
+          <TabsTrigger value="info">{t("common.info")}</TabsTrigger>
+          <TabsTrigger value="collections">{t("develop.develop-left-panel.sets")}</TabsTrigger>
         </TabsList>
         <TabsContent value="snapshots" className="mt-0 min-h-0 flex-1 overflow-y-auto">
           <SnapshotsList headless />

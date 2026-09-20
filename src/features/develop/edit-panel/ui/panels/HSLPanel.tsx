@@ -1,3 +1,5 @@
+import { useT } from "@shared/i18n"
+import { labelOf } from "../../../lib/labels"
 import { COLOR_RANGES, type ColorRange, type ParamMeta } from "@engine/domain/edit-settings"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
@@ -61,6 +63,7 @@ function RangeRow(props: {
 }
 
 export function HSLPanel(): React.JSX.Element {
+  const t = useT()
   // B&W lives with the other global colour controls now (ColorPanel, beside
   // Auto WB); this panel is the HSL mixer only. When B&W is on the mixer's
   // Luminance channel drives the monochrome conversion, as before.
@@ -73,14 +76,14 @@ export function HSLPanel(): React.JSX.Element {
         <TabsList className="grid h-7 w-full grid-cols-3">
           {CHANNELS.map(c => (
             <TabsTrigger key={c.key} value={c.key} className="h-6 text-xs">
-              {c.label}
+              {labelOf(t, c.label)}
             </TabsTrigger>
           ))}
         </TabsList>
         {CHANNELS.map(c => (
           <TabsContent key={c.key} value={c.key} className="mt-2 space-y-0.5">
             {COLOR_RANGES.map(range => (
-              <RangeRow key={range} range={range} channel={c.key} channelLabel={c.label} />
+              <RangeRow key={range} range={range} channel={c.key} channelLabel={labelOf(t, c.label)} />
             ))}
           </TabsContent>
         ))}

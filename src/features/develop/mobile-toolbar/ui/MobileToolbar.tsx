@@ -2,6 +2,7 @@
 import type { LucideIcon } from "lucide-react"
 import { Crop as CropIcon, Layers, Palette, SlidersHorizontal, Sparkles, Sun, WandSparkles } from "lucide-react"
 import { useAppStore } from "@shared/store"
+import { useT, type MessageKey } from "@shared/i18n"
 import { cn } from "@shared/lib/cn"
 
 export interface MobileToolbarProps {
@@ -11,22 +12,23 @@ export interface MobileToolbarProps {
 
 interface SectionDef {
   id: string
-  label: string
+  labelKey: MessageKey
   icon: LucideIcon
   sheet: "tools" | "masks" | "presets"
 }
 
 const SECTIONS: SectionDef[] = [
-  { id: "light", label: "Light", icon: Sun, sheet: "tools" },
-  { id: "color", label: "Color", icon: Palette, sheet: "tools" },
-  { id: "effects", label: "Effects", icon: Sparkles, sheet: "tools" },
-  { id: "detail", label: "Detail", icon: SlidersHorizontal, sheet: "tools" },
-  { id: "masks", label: "Masks", icon: Layers, sheet: "masks" },
-  { id: "presets", label: "Presets", icon: WandSparkles, sheet: "presets" },
-  { id: "crop", label: "Crop", icon: CropIcon, sheet: "tools" }
+  { id: "light", labelKey: "develop.panel.light", icon: Sun, sheet: "tools" },
+  { id: "color", labelKey: "common.color", icon: Palette, sheet: "tools" },
+  { id: "effects", labelKey: "develop.panel.effects", icon: Sparkles, sheet: "tools" },
+  { id: "detail", labelKey: "common.detail", icon: SlidersHorizontal, sheet: "tools" },
+  { id: "masks", labelKey: "develop.panel.masks", icon: Layers, sheet: "masks" },
+  { id: "presets", labelKey: "common.presets", icon: WandSparkles, sheet: "presets" },
+  { id: "crop", labelKey: "develop.panel.crop", icon: CropIcon, sheet: "tools" }
 ]
 
 export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarProps) {
+  const t = useT()
   const sheet = useAppStore(s => s.ui.mobileBottomSheet)
 
   const isActive = (section: SectionDef) =>
@@ -60,7 +62,7 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
             <button
               key={section.id}
               type="button"
-              aria-label={section.label}
+              aria-label={t(section.labelKey)}
               aria-pressed={active}
               onClick={() => activate(section)}
               className={cn(
@@ -71,7 +73,7 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
               )}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
-              {section.label}
+              {t(section.labelKey)}
             </button>
           )
         })}

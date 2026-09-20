@@ -21,6 +21,7 @@ import { QuickRatingMenu } from "./QuickRatingMenu"
 import { RetouchOverlay } from "./RetouchOverlay"
 import { UnsupportedCard } from "./UnsupportedCard"
 import { ZoomControls } from "./ZoomControls"
+import { useT } from "@shared/i18n"
 
 /** Tools that place a retouch spot — they share the overlay and the crosshair. */
 function isRetouchTool(tool: ToolType): boolean {
@@ -33,6 +34,8 @@ export interface ImageViewerProps {
 }
 
 export function ImageViewer({ image, pipeline }: ImageViewerProps) {
+  const t = useT()
+
   const stageRef = useRef<HTMLDivElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   /** Just the canvas's own transform layer — spins/mirrors for the Rotate/Flip
@@ -78,7 +81,7 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
     <div
       ref={stageRef}
       role="application"
-      aria-label="Image viewer"
+      aria-label={t("develop.image-viewer.image-viewer")}
       className={cn(
         "relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden bg-canvas",
         cursorClass
@@ -87,12 +90,14 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
       {/* GPU fallback notice */}
       {!pipeline.gpuAvailable && !gpuNoticeDismissed && (
         <div className="absolute inset-x-0 top-0 z-40 flex items-center justify-center gap-2 border-b border-panel-border bg-panel/95 px-3 py-1.5">
-          <span className="text-xs text-status-warning">GPU unavailable — reduced-quality CPU preview</span>
+          <span className="text-xs text-status-warning">
+            {t("develop.image-viewer.gpu-unavailable-reduced-quality")}
+          </span>
           <Button
             variant="ghost"
             size="icon"
             className="h-11 w-11 md:h-5 md:w-5"
-            aria-label="Dismiss GPU notice"
+            aria-label={t("develop.image-viewer.dismiss-gpu-notice")}
             onClick={() => setGpuNoticeDismissed(true)}
           >
             <X className="h-3 w-3" aria-hidden="true" />
@@ -103,7 +108,7 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
       {/* Before badge */}
       {beforeAfter && !image.unsupported && (
         <Badge variant="secondary" className="absolute left-3 top-3 z-30 font-mono text-xs tracking-widest">
-          BEFORE
+          {t("develop.image-viewer.before")}
         </Badge>
       )}
 
@@ -166,7 +171,7 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
           {pipeline.loading && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-canvas/60">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
-              <span className="sr-only">Loading image…</span>
+              <span className="sr-only">{t("develop.image-viewer.loading-image")}</span>
             </div>
           )}
 

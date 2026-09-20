@@ -68,7 +68,7 @@ export function SmartCollectionsSection({
     <>
       <section>
         <SectionHeader
-          title={t("library.smart-collections-section.smart-collections")}
+          title={t("common.smart-collections")}
           action={
             <Button
               variant="ghost"

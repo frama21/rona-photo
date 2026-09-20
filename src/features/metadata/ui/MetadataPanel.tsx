@@ -80,7 +80,7 @@ function PanelBody({ image }: { image: ImageRecord }) {
     <Accordion type="multiple" defaultValue={["info", "exif", "keywords", "file"]}>
       <AccordionItem value="info">
         <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          {t("metadata.metadata-panel.info")}
+          {t("common.info")}
         </AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
           <InfoSection image={image} />

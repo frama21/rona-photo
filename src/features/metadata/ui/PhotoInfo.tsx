@@ -69,7 +69,7 @@ export function PhotoInfo({ image }: { image: ImageRecord }): React.JSX.Element 
 
       <Section title={t("common.catalog")}>
         <Row label={t("common.rating")} value={image.rating > 0 ? "★".repeat(image.rating) : "—"} />
-        <Row label={t("metadata.photo-info.color-label")} value={cap(image.colorLabel)} />
+        <Row label={t("common.color-label-2")} value={cap(image.colorLabel)} />
         <Row label={t("common.flag")} value={FLAG_LABEL[image.flag] ?? "—"} />
         <Row label={t("common.keywords")} value={image.keywords.length > 0 ? image.keywords.join(", ") : "—"} />
       </Section>

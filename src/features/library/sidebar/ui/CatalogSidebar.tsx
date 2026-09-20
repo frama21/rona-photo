@@ -42,7 +42,7 @@ export function CatalogSidebar() {
         >
           <span className="inline-flex items-center gap-2">
             <Images aria-hidden className="h-3.5 w-3.5 shrink-0" />
-            {t("library.catalog-sidebar.all-photos")}
+            {t("common.all-photos")}
           </span>
         </RowButton>
       </section>

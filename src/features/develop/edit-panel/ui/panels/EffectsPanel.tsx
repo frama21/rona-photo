@@ -1,6 +1,7 @@
 import { EFFECTS_PARAMS, type ParamMeta } from "@engine/domain/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { GroupHeading, PanelActions } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 function meta(label: string, min: number, max: number, defaultValue: number): ParamMeta {
   return { label, min, max, step: 1, decimals: 0, defaultValue }
@@ -20,6 +21,8 @@ const GRAIN: Array<{ path: string; meta: ParamMeta }> = [
 ]
 
 export function EffectsPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
+
   const { compact } = props
   return (
     <div>
@@ -27,7 +30,7 @@ export function EffectsPanel(props: { compact?: boolean }): React.JSX.Element {
       {Object.entries(EFFECTS_PARAMS).map(([path, m]) => (
         <AdjustmentSlider key={path} label={m.label} path={path} meta={m} compact={compact} />
       ))}
-      <GroupHeading>Vignette</GroupHeading>
+      <GroupHeading>{t("develop.effects-panel.vignette")}</GroupHeading>
       {VIGNETTE.map(({ path, meta: m }) => (
         <AdjustmentSlider
           key={path}
@@ -38,7 +41,7 @@ export function EffectsPanel(props: { compact?: boolean }): React.JSX.Element {
           compact={compact}
         />
       ))}
-      <GroupHeading>Grain</GroupHeading>
+      <GroupHeading>{t("develop.effects-panel.grain")}</GroupHeading>
       {GRAIN.map(({ path, meta: m }) => (
         <AdjustmentSlider
           key={path}

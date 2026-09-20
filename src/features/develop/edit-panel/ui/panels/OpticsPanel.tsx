@@ -8,6 +8,7 @@ import { cn } from "@shared/lib/cn"
 import { sampleActiveImageData } from "../../lib/sample-image-data"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { GroupHeading, PanelActions, PanelCaption } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 function meta(label: string, min: number, max: number, defaultValue = 0): ParamMeta {
   return { label, min, max, step: 1, decimals: 0, defaultValue }
@@ -32,6 +33,8 @@ function SliderGroup(props: {
 }
 
 export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
+
   const { compact } = props
   const lensEnabled = useAppStore(s => s.editor.editSettings.lensProfile.enabled)
   const defringeEnabled = useAppStore(s => s.editor.editSettings.defringe.enabled)
@@ -53,7 +56,11 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
     try {
       const imageData = await sampleActiveImageData()
       if (!imageData) {
-        toast({ type: "warning", title: "Remove CA unavailable", description: "Could not load image pixels." })
+        toast({
+          type: "warning",
+          title: t("develop.optics-panel.remove-ca-unavailable"),
+          description: t("common.could-not-load")
+        })
         return
       }
       const { caRed, caBlue } = estimateChromaticAberration(imageData)
@@ -65,9 +72,13 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
       editor.setAdjustment("defringe.enabled", true)
       if (hadDefringe === 0) editor.setAdjustment("defringe.amount", 60)
       editor.commitHistory("Remove Chromatic Aberration")
-      toast({ type: "success", title: "Chromatic aberration removed", description: `CA R ${caRed} · B ${caBlue}` })
+      toast({
+        type: "success",
+        title: t("develop.optics-panel.chromatic-aberration-removed"),
+        description: `CA R ${caRed} · B ${caBlue}`
+      })
     } catch {
-      toast({ type: "error", title: "Remove chromatic aberration failed" })
+      toast({ type: "error", title: t("develop.optics-panel.remove-chromatic-aberration-failed") })
     } finally {
       setCaBusy(false)
     }
@@ -97,7 +108,7 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
           onCheckedChange={v => setSwitch("lensProfile.enabled", v, "Lens Profile")}
         />
         <Label htmlFor="optics-lens-profile" className="text-xs">
-          Lens Profile
+          {t("develop.optics-panel.lens-profile")}
         </Label>
       </div>
       <PanelCaption>
@@ -107,39 +118,39 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
       </PanelCaption>
       <SliderGroup enabled={lensEnabled} className="mt-2">
         <AdjustmentSlider
-          label="Distortion"
+          label={t("common.distortion")}
           path="lensProfile.distortion"
           meta={meta("Distortion", -100, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="CA Red"
+          label={t("common.ca-red")}
           path="lensProfile.caRed"
           meta={meta("CA Red", -100, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="CA Blue"
+          label={t("common.ca-blue")}
           path="lensProfile.caBlue"
           meta={meta("CA Blue", -100, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="Vignetting"
+          label={t("common.vignetting")}
           historyLabel="Vignetting Correction"
           path="lensProfile.vignetteAmount"
           meta={meta("Vignetting", -100, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="Vignetting Mid"
+          label={t("common.vignetting-mid")}
           historyLabel="Vignetting Midpoint"
           path="lensProfile.vignetteMidpoint"
           meta={meta("Vignetting Mid", 0, 100, 50)}
           compact={compact}
         />
       </SliderGroup>
-      <GroupHeading>Defringe</GroupHeading>
+      <GroupHeading>{t("develop.optics-panel.defringe")}</GroupHeading>
       <div className="flex items-center gap-2 pb-1">
         <Switch
           id="optics-defringe"
@@ -147,12 +158,12 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
           onCheckedChange={v => setSwitch("defringe.enabled", v, "Defringe")}
         />
         <Label htmlFor="optics-defringe" className="text-xs">
-          Defringe
+          {t("develop.optics-panel.defringe")}
         </Label>
       </div>
       <SliderGroup enabled={defringeEnabled}>
         <AdjustmentSlider
-          label="Amount"
+          label={t("common.amount")}
           historyLabel="Defringe Amount"
           path="defringe.amount"
           meta={meta("Amount", 0, 100)}

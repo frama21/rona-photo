@@ -7,3 +7,5 @@
 **Decision.** These four files are waived for R1: they are one cohesive pass graph per backend, protected by the golden suite, and splitting them by pass (SDD §6.2, `webgl2/`, `webgpu/`, `passes/`) is a rendering-engine change that needs its own golden-verified step, not a mechanical cut. They may not grow. Every other file in `src/` is within the limit; a new oversized file fails `pnpm check:files`.
 
 **Consequences.** The ratchet makes the debt visible and monotone: the count can only go down. A waiver here never covers new files.
+
+**Amendment (P2, WP-2.8).** The i18n message catalogues (`src/shared/i18n/locales/{en,id}.ts`) are exempt from the 400-line guideline: they are flat data, one key per entry, and grow with the product's copy. They are checked by `check:i18n` instead.

@@ -1,3 +1,4 @@
+import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
@@ -8,6 +9,7 @@ import { samplePixels } from "@engine/render/histogram"
 import { Button, ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger, toast } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 function meta(label: string, min: number, max: number, defaultValue = 0, step = 1, decimals = 0): ParamMeta {
   return { label, min, max, step, decimals, defaultValue }
@@ -42,6 +44,8 @@ async function sampleForUpright(): Promise<ImageData | null> {
 }
 
 export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
+
   const { compact } = props
   const upright = useAppStore(s => s.editor.editSettings.geometry.upright)
   const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
@@ -56,8 +60,8 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
       if (!imageData) {
         toast({
           type: "warning",
-          title: "Auto Upright unavailable",
-          description: "Could not load image pixels."
+          title: t("develop.geometry-panel.auto-upright-unavailable"),
+          description: t("common.could-not-load")
         })
         return
       }
@@ -71,18 +75,18 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
       if (confidence < 0.15) {
         toast({
           type: "warning",
-          title: "Horizon unclear — adjust manually",
+          title: t("develop.geometry-panel.horizon-unclear-adjust-manually"),
           description: `Detected ${angle.toFixed(1)}° tilt at low confidence.`
         })
       } else {
         toast({
           type: "info",
-          title: "Auto Upright",
+          title: t("develop.geometry-panel.auto-upright"),
           description: `Corrected ${angle.toFixed(1)}° horizon tilt.`
         })
       }
     } catch {
-      toast({ type: "error", title: "Auto Upright failed" })
+      toast({ type: "error", title: t("develop.geometry-panel.auto-upright-failed") })
     } finally {
       setUprightBusy(false)
     }
@@ -117,7 +121,7 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
         value={upright}
         onValueChange={setUpright}
         className="mb-1 grid w-full grid-cols-5 gap-1"
-        aria-label="Upright mode"
+        aria-label={t("develop.geometry-panel.upright-mode")}
       >
         {UPRIGHT_MODES.map(m =>
           m.disabled ? (
@@ -126,65 +130,62 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
                 render={
                   <span className="w-full">
                     <ToggleGroupItem value={m.value} disabled className="h-7 w-full px-1 text-xs">
-                      {m.label}
+                      {labelOf(t, m.label)}
                     </ToggleGroupItem>
                   </span>
                 }
               />
               <TooltipContent side="left" className="max-w-52 text-xs">
-                Perspective estimation planned
+                {t("develop.geometry-panel.perspective-estimation-planned")}
               </TooltipContent>
             </Tooltip>
           ) : (
             <ToggleGroupItem key={m.value} value={m.value} disabled={uprightBusy} className="h-7 px-1 text-xs">
-              {m.label}
+              {labelOf(t, m.label)}
             </ToggleGroupItem>
           )
         )}
       </ToggleGroup>
-      <PanelCaption>
-        Auto and Level detect the horizon from image edges. Guided lets you draw 2–4 lines for perspective
-        correction. Full auto-perspective is planned.
-      </PanelCaption>
+      <PanelCaption>{t("develop.geometry-panel.auto-and-level-detect")}</PanelCaption>
       <div className="mt-2">
         <AdjustmentSlider
-          label="Rotate"
+          label={t("develop.geometry-panel.rotate")}
           path="geometry.rotate"
           meta={meta("Rotate", -45, 45, 0, 0.1, 1)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="Vertical"
+          label={t("develop.geometry-panel.vertical")}
           path="geometry.vertical"
           meta={meta("Vertical", -100, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="Horizontal"
+          label={t("develop.geometry-panel.horizontal")}
           path="geometry.horizontal"
           meta={meta("Horizontal", -100, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="Scale"
+          label={t("develop.geometry-panel.scale")}
           path="geometry.scale"
           meta={meta("Scale", 50, 150, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="X Offset"
+          label={t("develop.geometry-panel.x-offset")}
           path="geometry.xOffset"
           meta={meta("X Offset", -100, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="Y Offset"
+          label={t("develop.geometry-panel.y-offset")}
           path="geometry.yOffset"
           meta={meta("Y Offset", -100, 100)}
           compact={compact}
         />
         <AdjustmentSlider
-          label="Aspect"
+          label={t("common.aspect")}
           path="geometry.aspect"
           meta={meta("Aspect", -100, 100)}
           compact={compact}
@@ -199,7 +200,7 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
           aria-pressed={flipH}
         >
           <FlipHorizontal2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Flip H
+          {t("develop.geometry-panel.flip-h")}
         </Button>
         <Button
           variant={flipV ? "secondary" : "outline"}
@@ -209,7 +210,7 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
           aria-pressed={flipV}
         >
           <FlipVertical2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Flip V
+          {t("develop.geometry-panel.flip-v")}
         </Button>
       </div>
     </div>

@@ -11,6 +11,7 @@ import { useAppStore } from "@shared/store"
 import { solveGuidedUpright, type GuideLine } from "../../crop"
 import { Button, toast } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 interface Segment {
   x1: number
@@ -149,6 +150,8 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
 
 /** Floating toolbar for the Guided Upright tool (mirrors CropToolbar). */
 export function GuideUprightToolbar() {
+  const t = useT()
+
   const [, force] = useState(0)
   useEffect(() => {
     const cb = () => force(n => n + 1)
@@ -201,13 +204,13 @@ export function GuideUprightToolbar() {
         disabled={segments.length === 0}
         onClick={() => setSegments([])}
       >
-        Reset
+        {t("common.reset")}
       </Button>
       <Button size="sm" className="h-7 px-2 text-xs" disabled={!canApply} onClick={apply}>
-        Apply
+        {t("develop.guide-upright-overlay.apply")}
       </Button>
       <Button variant="secondary" size="sm" className="h-7 px-2 text-xs" onClick={done}>
-        Done
+        {t("common.done")}
       </Button>
     </div>
   )

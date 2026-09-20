@@ -119,3 +119,14 @@ Not done: curve editor (no curve tool exists yet), crop/mask/retouch handles (WP
 - **Copy that is not JSX.** Module-level tables (`RULE_FIELDS`, `RULE_OPS`, sort options, colour labels, Info fields) now hold a `labelKey: MessageKey` and the component renders `t(x.labelKey)` — the compiler-safe shape, because a `label` read from a module constant would be memoised in the old language. `describePhoto(image, t)` takes `t` as an argument for the same reason and now speaks both languages ("3 bintang, label Hijau, terpilih"); it is plural-aware.
 - **Still to do for non-JSX copy** (about 240 sites, mostly toast titles and tables in `develop`, `export`, `import`, `ai`, `presets`, `history`, `masking`): handled feature by feature in 2.8c–d with the same two shapes — `labelKey` for tables, `t()` at call time for toasts.
 - **Tests.** 473 unit (`describePhoto` in both languages), 28 flows (the `i18n` flow now also checks the Library sidebar and a rated photo's name in Indonesian), 54 goldens. Initial JS 251.9 KB (unchanged: catalogues are lazy).
+
+## Batch 2.8c — develop extraction (WP-2.8, part 3)
+
+- **Extracted:** the whole `develop` feature — edit panels (Light, Color, Grading, HSL, Effects, Detail, Optics, Geometry, Crop, LUT, Retouch), viewer (crop, upright, zoom, quick rating, GPU notice), histogram and its zones, filmstrip, left panel, tool rail, mobile toolbar/sheet — and the **toast titles and descriptions** in those panels. 160 keys with Indonesian strings (catalogue 380). **Baseline 345 → 213 literals** (39 files left).
+- **Engine-owned labels.** Slider metadata (`LIGHT_PARAMS…`), crop presets/guides, HSL and grading channels are English data in the engine, which cannot call `t`. `develop/lib/labels.ts` maps each English label to a catalogue key (`labelOf(t, label)`); a label not in the table (ratios such as "3:2") passes through. History entry names remain English on purpose: they are stored project data.
+- **Panel registry.** `PANEL_SECTIONS` and the mobile group tables hold `labelKey`; `panelLabel(t, id)` takes `t`.
+- **Tooling.** The extractor learned toast calls; the dedupe pass folded 50 more groups into `common.*`.
+- **Size.** Extraction grows the `develop` chunk (React Compiler cache slots for `t` closures): 49.8 → 57.9 KB gzip; its budget is raised to 63,700 (measured + 10 %). Initial JS unchanged at 251.9 KB (catalogues are lazy).
+- **File-size guard.** The catalogues (`locales/en.ts`, `id.ts`) are exempt from the 400-line guideline — flat data, checked by `check:i18n` instead (ADR-0016 amendment).
+- **Tests.** The `i18n` flow now also opens Develop in Indonesian and finds the "Eksposur" slider, the "Potong & Luruskan" rail button and the "Riwayat" tab. 473 unit, 28 flows, 54 goldens.
+- **Left for 2.8d:** `export`, `import`, `ai`, `presets`, `history`, `masking`, `compare`, `shortcuts` (213 literals) and the remaining non-JSX copy (toasts with interpolation, error messages, `GuideUprightOverlay`).

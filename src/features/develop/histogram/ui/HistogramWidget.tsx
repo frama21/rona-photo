@@ -1,3 +1,4 @@
+import { labelOf } from "../../lib/labels"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
 import { useAppStore } from "@shared/store"
@@ -7,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { ExifReadout } from "./ExifReadout"
 import { HistogramZones } from "./HistogramZones"
+import { useT } from "@shared/i18n"
 
 /**
  * Channel colors are canvas-only (allowed exception): the CSP-of-theme rule
@@ -174,6 +176,8 @@ export function HistogramWidget(props: {
   /** Mobile mini-histogram: shorter, and no desktop-only hover zone overlay. */
   compact?: boolean
 }): React.JSX.Element {
+  const t = useT()
+
   const { className, compact } = props
   const data = useHistogram()
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -241,7 +245,7 @@ export function HistogramWidget(props: {
     <div className={cn("flex flex-col overflow-hidden rounded-md", className)}>
       <div
         className={cn("relative w-full shrink-0 overflow-hidden bg-canvas", compact ? "h-12" : "h-30")}
-        aria-label="Histogram"
+        aria-label={t("develop.histogram-widget.histogram")}
         role="group"
         aria-describedby={summaryId}
       >
@@ -284,19 +288,29 @@ export function HistogramWidget(props: {
                           : "text-muted-foreground/70"
                       )}
                     >
-                      {z.label}
+                      {labelOf(t, z.label)}
                     </span>
                   </div>
                 ))}
               </div>
             )}
             <HistogramZones />
-            <ClippingIndicator lit={data.clippedShadows} side="left" label="Shadow clipping" />
-            <ClippingIndicator lit={data.clippedHighlights} side="right" label="Highlight clipping" />
+            <ClippingIndicator
+              lit={data.clippedShadows}
+              side="left"
+              label={t("develop.histogram-widget.shadow-clipping")}
+            />
+            <ClippingIndicator
+              lit={data.clippedHighlights}
+              side="right"
+              label={t("develop.histogram-widget.highlight-clipping")}
+            />
           </>
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <span className="text-xs text-muted-foreground/60">No histogram data</span>
+            <span className="text-xs text-muted-foreground/60">
+              {t("develop.histogram-widget.no-histogram-data")}
+            </span>
           </div>
         )}
       </div>

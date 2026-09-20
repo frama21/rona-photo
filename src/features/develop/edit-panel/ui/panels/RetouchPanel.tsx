@@ -1,9 +1,11 @@
+import { labelOf } from "../../../lib/labels"
 import { Trash2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { ToolType } from "@shared/store"
 import type { RetouchSpot } from "@engine/domain/edit-settings"
 import { Badge, Button, Slider, ToggleGroup, ToggleGroupItem } from "@shared/ui"
 import { PanelActions, PanelCaption } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 function BrushSettingRow(props: {
   label: string
@@ -38,6 +40,8 @@ const SPOT_TOOLS: Array<{ tool: ToolType; label: string }> = [
 ]
 
 export function RetouchPanel(): React.JSX.Element {
+  const t = useT()
+
   const brushSettings = useAppStore(s => s.editor.brushSettings)
   const spots = useAppStore(s => s.editor.editSettings.retouch)
   const activeTool = useAppStore(s => s.editor.activeTool)
@@ -62,12 +66,12 @@ export function RetouchPanel(): React.JSX.Element {
         type="single"
         value={SPOT_TOOLS.some(t => t.tool === activeTool) ? activeTool : ""}
         onValueChange={v => useAppStore.getState().editor.setActiveTool((v || "none") as ToolType)}
-        aria-label="Retouch tool"
+        aria-label={t("develop.retouch-panel.retouch-tool")}
         className="justify-start pb-1"
       >
         {SPOT_TOOLS.map(({ tool, label }) => (
           <ToggleGroupItem key={tool} value={tool} className="h-7 px-2 text-xs">
-            {label}
+            {labelOf(t, label)}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -77,23 +81,23 @@ export function RetouchPanel(): React.JSX.Element {
           : "Click the photo to place a spot, then drag either ring. Alt+click removes one."}
       </PanelCaption>
       <BrushSettingRow
-        label="Brush Size"
+        label={t("develop.retouch-panel.brush-size")}
         min={5}
         max={300}
         value={brushSettings.size}
         onChange={v => useAppStore.getState().editor.setBrushSettings({ size: v })}
       />
       <BrushSettingRow
-        label="Feather"
+        label={t("develop.retouch-panel.feather")}
         min={0}
         max={100}
         value={brushSettings.feather}
         onChange={v => useAppStore.getState().editor.setBrushSettings({ feather: v })}
       />
-      <PanelCaption>Spot opacity is fixed at 100% in this phase.</PanelCaption>
+      <PanelCaption>{t("develop.retouch-panel.spot-opacity-is-fixed")}</PanelCaption>
       <div className="mt-2 space-y-1">
         {spots.length === 0 ? (
-          <p className="text-xs text-muted-foreground/70">No retouch spots yet.</p>
+          <p className="text-xs text-muted-foreground/70">{t("develop.retouch-panel.no-retouch-spots-yet")}</p>
         ) : (
           spots.map((spot, i) => (
             <div
@@ -120,10 +124,10 @@ export function RetouchPanel(): React.JSX.Element {
       </div>
       {spots.length > 0 ? (
         <Button variant="outline" size="sm" className="mt-2 h-7 w-full text-xs" onClick={clearAll}>
-          Clear all
+          {t("develop.retouch-panel.clear-all")}
         </Button>
       ) : null}
-      <PanelCaption>Heal is Q, Red Eye is Shift+Q.</PanelCaption>
+      <PanelCaption>{t("develop.retouch-panel.heal-is-q-red")}</PanelCaption>
     </div>
   )
 }

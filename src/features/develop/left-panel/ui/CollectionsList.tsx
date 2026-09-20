@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import { Images, Layers, Sparkles } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 function RowButton(props: {
   active: boolean
@@ -41,6 +42,8 @@ function GroupLabel({ children }: { children: React.ReactNode }): React.JSX.Elem
  * within a set without leaving Develop.
  */
 export function CollectionsList(): React.JSX.Element {
+  const t = useT()
+
   const collections = useAppStore(s => s.catalog.collections)
   const smartCollections = useAppStore(s => s.catalog.smartCollections)
   const filter = useAppStore(s => s.catalog.filter)
@@ -53,10 +56,10 @@ export function CollectionsList(): React.JSX.Element {
       <RowButton
         active={allActive}
         icon={Images}
-        label="All Photos"
+        label={t("common.all-photos")}
         onClick={() => setFilter({ collectionId: null, smartCollectionId: null })}
       />
-      {collections.length > 0 && <GroupLabel>Collections</GroupLabel>}
+      {collections.length > 0 && <GroupLabel>{t("common.collections")}</GroupLabel>}
       {collections.map(c => (
         <RowButton
           key={c.id}
@@ -66,7 +69,7 @@ export function CollectionsList(): React.JSX.Element {
           onClick={() => setFilter({ collectionId: c.id, smartCollectionId: null })}
         />
       ))}
-      {smartCollections.length > 0 && <GroupLabel>Smart Collections</GroupLabel>}
+      {smartCollections.length > 0 && <GroupLabel>{t("common.smart-collections")}</GroupLabel>}
       {smartCollections.map(sc => (
         <RowButton
           key={sc.id}

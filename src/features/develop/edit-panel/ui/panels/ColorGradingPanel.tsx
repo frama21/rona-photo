@@ -1,3 +1,4 @@
+import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
 import { useAppStore } from "@shared/store"
 import type { ParamMeta, ToneWheel } from "@engine/domain/edit-settings"
@@ -5,6 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ColorWheel } from "../ColorWheel"
 import { PanelActions } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 const BLENDING_META: ParamMeta = {
   label: "Blending",
@@ -43,13 +45,25 @@ function GradingWheel(props: { zone: "shadows" | "midtones" | "highlights"; labe
 }
 
 export function ColorGradingPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
+
   const { compact } = props
   const [zone, setZone] = useState<(typeof ZONES)[number]["key"]>("midtones")
 
   const sliders = (
     <div className="mt-3">
-      <AdjustmentSlider label="Blending" path="colorGrading.blending" meta={BLENDING_META} compact={compact} />
-      <AdjustmentSlider label="Balance" path="colorGrading.balance" meta={BALANCE_META} compact={compact} />
+      <AdjustmentSlider
+        label={t("common.blending")}
+        path="colorGrading.blending"
+        meta={BLENDING_META}
+        compact={compact}
+      />
+      <AdjustmentSlider
+        label={t("common.balance")}
+        path="colorGrading.balance"
+        meta={BALANCE_META}
+        compact={compact}
+      />
     </div>
   )
 
@@ -63,13 +77,13 @@ export function ColorGradingPanel(props: { compact?: boolean }): React.JSX.Eleme
           <TabsList className="grid w-full grid-cols-3">
             {ZONES.map(z => (
               <TabsTrigger key={z.key} value={z.key} className="text-xs">
-                {z.label}
+                {labelOf(t, z.label)}
               </TabsTrigger>
             ))}
           </TabsList>
         </Tabs>
         <div className="mt-3 flex justify-center">
-          <GradingWheel key={zone} zone={zone} label={ZONES.find(z => z.key === zone)!.label} />
+          <GradingWheel key={zone} zone={zone} label={labelOf(t, ZONES.find(z => z.key === zone)!.label)} />
         </div>
         {sliders}
       </div>
@@ -81,7 +95,7 @@ export function ColorGradingPanel(props: { compact?: boolean }): React.JSX.Eleme
       <PanelActions panel="colorGrading" />
       <div className="grid grid-cols-3 gap-2">
         {ZONES.map(z => (
-          <GradingWheel key={z.key} zone={z.key} label={z.label} />
+          <GradingWheel key={z.key} zone={z.key} label={labelOf(t, z.label)} />
         ))}
       </div>
       {sliders}

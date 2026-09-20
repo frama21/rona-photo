@@ -117,7 +117,7 @@ export function ImageGrid() {
   // Manual ordering (drag-to-reorder) is offered only inside a real collection.
   const inCollection = !!filter.collectionId
   const sortOptions = inCollection
-    ? [...SORT_OPTIONS, { value: "custom" as SortField, labelKey: "library.image-grid.sort-custom" as const }]
+    ? [...SORT_OPTIONS, { value: "custom" as SortField, labelKey: "common.custom" as const }]
     : SORT_OPTIONS
   const reorderCollectionId = sort.field === "custom" && filter.collectionId ? filter.collectionId : null
 

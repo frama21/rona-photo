@@ -82,6 +82,8 @@ function FilmstripCell({
 }
 
 function FilmstripContent() {
+  const t = useT()
+
   const images = useAppStore(s => s.catalog.images)
   const filter = useAppStore(s => s.catalog.filter)
   const sort = useAppStore(s => s.catalog.sort)
@@ -149,7 +151,7 @@ function FilmstripContent() {
     <div className="flex h-full items-stretch">
       <button
         type="button"
-        aria-label="Scroll filmstrip left"
+        aria-label={t("develop.filmstrip.scroll-filmstrip-left")}
         onClick={() => scrollByPage(-1)}
         className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-8"
       >
@@ -160,12 +162,12 @@ function FilmstripContent() {
         ref={scrollRef}
         className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
         role="listbox"
-        aria-label="Filmstrip"
+        aria-label={t("develop.filmstrip.filmstrip")}
         aria-orientation="horizontal"
       >
         {items.length === 0 ? (
           <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-            No photos match the current filter
+            {t("develop.filmstrip.no-photos-match-the")}
           </div>
         ) : (
           <div className="relative h-full" style={{ width: `${totalSize}px` }}>
@@ -198,7 +200,7 @@ function FilmstripContent() {
 
       <button
         type="button"
-        aria-label="Scroll filmstrip right"
+        aria-label={t("develop.filmstrip.scroll-filmstrip-right")}
         onClick={() => scrollByPage(1)}
         className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-8"
       >
@@ -218,6 +220,8 @@ export interface FilmstripProps {
 }
 
 export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
+  const t = useT()
+
   const filmstripVisible = useAppStore(s => s.ui.filmstripVisible)
   const toggleFilmstrip = useAppStore(s => s.ui.toggleFilmstrip)
   const view = useAppStore(s => s.ui.view)
@@ -238,7 +242,7 @@ export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
       >
         <button
           type="button"
-          aria-label="Show filmstrip"
+          aria-label={t("develop.filmstrip.show-filmstrip")}
           onClick={toggleFilmstrip}
           className="absolute right-2 -top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
         >
@@ -257,7 +261,7 @@ export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
     >
       <button
         type="button"
-        aria-label="Hide filmstrip"
+        aria-label={t("develop.filmstrip.hide-filmstrip")}
         onClick={toggleFilmstrip}
         className="absolute right-2 -top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
       >
@@ -272,14 +276,14 @@ export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
             className="flex h-11 items-center gap-1 rounded-full border border-panel-border bg-panel px-3 text-xs text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2"
           >
             <RefreshCw className="h-3 w-3" aria-hidden="true" />
-            Sync…
+            {t("develop.filmstrip.sync")}
           </button>
           {/* Auto-Sync (PRD FR-PRE-003). Lit while armed, because every edit
               you make from here lands on the whole selection. */}
           <button
             type="button"
             aria-pressed={autoSync}
-            title="Auto-Sync: apply each edit to every selected photo"
+            title={t("develop.filmstrip.auto-sync-apply-each")}
             onClick={() => setAutoSync(!autoSync)}
             className={cn(
               "flex h-11 items-center gap-1 rounded-full border px-3 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2",
@@ -289,7 +293,7 @@ export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
             )}
           >
             <Zap className="h-3 w-3" aria-hidden="true" />
-            Auto Sync
+            {t("develop.filmstrip.auto-sync")}
           </button>
         </div>
       )}

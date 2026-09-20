@@ -1,6 +1,8 @@
+import { labelOf } from "../../../lib/labels"
 import type { ParamMeta } from "@engine/domain/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { GroupHeading, PanelActions, PanelCaption } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 const SHARPENING: Array<{ path: string; meta: ParamMeta }> = [
   {
@@ -45,27 +47,29 @@ const NOISE: Array<{ path: string; meta: ParamMeta }> = [
 ]
 
 export function DetailPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
+
   const { compact } = props
 
   return (
     <div>
       <PanelActions panel="detail" />
-      <GroupHeading>Sharpening</GroupHeading>
+      <GroupHeading>{t("develop.detail-panel.sharpening")}</GroupHeading>
       {SHARPENING.map(({ path, meta }) => (
         <AdjustmentSlider
           key={path}
-          label={meta.label}
+          label={labelOf(t, meta.label)}
           historyLabel={`Sharpen ${meta.label}`}
           path={path}
           meta={meta}
           compact={compact}
         />
       ))}
-      <GroupHeading>Noise Reduction</GroupHeading>
+      <GroupHeading>{t("develop.detail-panel.noise-reduction")}</GroupHeading>
       {NOISE.map(({ path, meta }) => (
         <AdjustmentSlider
           key={path}
-          label={meta.label}
+          label={labelOf(t, meta.label)}
           historyLabel={`NR ${meta.label}`}
           path={path}
           meta={meta}
@@ -74,7 +78,7 @@ export function DetailPanel(props: { compact?: boolean }): React.JSX.Element {
       ))}
       {/* The AI Denoise / Super-Resolution controls moved to the Enhancement
           dialog — they now bake into a .DNG rather than run at export. */}
-      <PanelCaption>AI Denoise &amp; Super-Resolution are in the right-click ▸ Enhancement menu.</PanelCaption>
+      <PanelCaption>{t("develop.detail-panel.ai-denoise-super-resolution")}</PanelCaption>
     </div>
   )
 }

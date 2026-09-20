@@ -1,3 +1,4 @@
+import type { MessageKey, t as Translate } from "@shared/i18n"
 import { HistoryPanel } from "@features/history"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@shared/ui"
 import { PresetsPanel } from "@features/presets"
@@ -13,10 +14,11 @@ import { LightPanel } from "./panels/LightPanel"
 import { LutPanel } from "./panels/LutPanel"
 import { OpticsPanel } from "./panels/OpticsPanel"
 import { RetouchPanel } from "./panels/RetouchPanel"
+import { useT } from "@shared/i18n"
 
 export interface PanelSection {
   value: string
-  label: string
+  labelKey: MessageKey
   render: (compact: boolean) => React.ReactNode
 }
 
@@ -27,20 +29,24 @@ export interface PanelSection {
  * the two surfaces in lockstep — a new panel appears in both.
  */
 export const PANEL_SECTIONS: PanelSection[] = [
-  { value: "light", label: "Light", render: c => <LightPanel compact={c} /> },
-  { value: "color", label: "Color", render: c => <ColorPanel compact={c} /> },
-  { value: "colorGrading", label: "Color Grading", render: c => <ColorGradingPanel compact={c} /> },
-  { value: "hsl", label: "HSL", render: () => <HSLPanel /> },
-  { value: "effects", label: "Effects", render: c => <EffectsPanel compact={c} /> },
-  { value: "detail", label: "Detail", render: c => <DetailPanel compact={c} /> },
-  { value: "optics", label: "Optics", render: c => <OpticsPanel compact={c} /> },
-  { value: "geometry", label: "Geometry", render: c => <GeometryPanel compact={c} /> },
-  { value: "crop", label: "Crop", render: c => <CropPanel compact={c} /> },
-  { value: "retouch", label: "Healing", render: () => <RetouchPanel /> },
-  { value: "lut", label: "LUT", render: c => <LutPanel compact={c} /> },
-  { value: "masking", label: "Masking", render: () => <MaskingPanel /> },
-  { value: "presets", label: "Presets", render: () => <PresetsPanel /> },
-  { value: "history", label: "History", render: () => <HistoryPanel /> }
+  { value: "light", labelKey: "develop.panel.light", render: c => <LightPanel compact={c} /> },
+  { value: "color", labelKey: "common.color", render: c => <ColorPanel compact={c} /> },
+  {
+    value: "colorGrading",
+    labelKey: "develop.panel.colorgrading",
+    render: c => <ColorGradingPanel compact={c} />
+  },
+  { value: "hsl", labelKey: "develop.panel.hsl", render: () => <HSLPanel /> },
+  { value: "effects", labelKey: "develop.panel.effects", render: c => <EffectsPanel compact={c} /> },
+  { value: "detail", labelKey: "common.detail", render: c => <DetailPanel compact={c} /> },
+  { value: "optics", labelKey: "develop.panel.optics", render: c => <OpticsPanel compact={c} /> },
+  { value: "geometry", labelKey: "develop.panel.geometry", render: c => <GeometryPanel compact={c} /> },
+  { value: "crop", labelKey: "develop.panel.crop", render: c => <CropPanel compact={c} /> },
+  { value: "retouch", labelKey: "common.healing", render: () => <RetouchPanel /> },
+  { value: "lut", labelKey: "common.lut", render: c => <LutPanel compact={c} /> },
+  { value: "masking", labelKey: "common.masking", render: () => <MaskingPanel /> },
+  { value: "presets", labelKey: "common.presets", render: () => <PresetsPanel /> },
+  { value: "history", labelKey: "common.history", render: () => <HistoryPanel /> }
 ]
 
 /**
@@ -58,24 +64,26 @@ export function isToolPanel(value: string): value is ToolPanelId {
 
 /** Color section on desktop: the basics plus its collapsed sub-groups. */
 function ColorSection(): React.JSX.Element {
+  const t = useT()
+
   return (
     <div className="flex flex-col gap-1">
       <ColorPanel compact={false} />
       <Accordion type="multiple">
         <AccordionItem value="mix">
-          <AccordionTrigger className="normal-case">Color Mix</AccordionTrigger>
+          <AccordionTrigger className="normal-case">{t("develop.panel-registry.color-mix")}</AccordionTrigger>
           <AccordionContent>
             <HSLPanel />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="grading">
-          <AccordionTrigger className="normal-case">Grading</AccordionTrigger>
+          <AccordionTrigger className="normal-case">{t("develop.panel-registry.grading")}</AccordionTrigger>
           <AccordionContent>
             <ColorGradingPanel compact={false} />
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="lut" className="border-b-0">
-          <AccordionTrigger className="normal-case">LUT</AccordionTrigger>
+          <AccordionTrigger className="normal-case">{t("common.lut")}</AccordionTrigger>
           <AccordionContent>
             <LutPanel compact={false} />
           </AccordionContent>
@@ -92,8 +100,9 @@ export function renderDesktopSection(value: string): React.ReactNode {
 
 const BY_VALUE = new Map(PANEL_SECTIONS.map(s => [s.value, s]))
 
-export function panelLabel(value: string): string {
-  return BY_VALUE.get(value)?.label ?? value
+export function panelLabel(t: typeof Translate, value: string): string {
+  const section = BY_VALUE.get(value)
+  return section ? t(section.labelKey) : value
 }
 
 export function renderPanel(value: string, compact: boolean): React.ReactNode {

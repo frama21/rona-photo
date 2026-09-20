@@ -1,3 +1,4 @@
+import { labelOf } from "../../../lib/labels"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { CropAspect, ParamMeta } from "@engine/domain/edit-settings"
@@ -18,6 +19,7 @@ import {
 } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 const ANGLE_META: ParamMeta = {
   label: "Angle",
@@ -42,6 +44,8 @@ function useImageAspect(): number {
 }
 
 export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
+
   const { compact } = props
   const crop = useAppStore(s => s.editor.editSettings.crop)
   const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
@@ -92,46 +96,46 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
       {/* Opening/closing this section arms and disarms the crop tool (see
           AdjustmentPanel), so these buttons only handle orientation. */}
       <div className="mb-2 grid grid-cols-4 gap-1">
-        <IconTooltip label="Rotate left 90°" side="top">
+        <IconTooltip label={t("develop.crop-panel.rotate-left-90")} side="top">
           <Button
             variant="outline"
             size="icon"
             className="h-7 w-full [&_svg]:size-3.5"
-            aria-label="Rotate left 90°"
+            aria-label={t("develop.crop-panel.rotate-left-90")}
             onClick={() => rotateQuarter(-1)}
           >
             <RotateCcw aria-hidden="true" />
           </Button>
         </IconTooltip>
-        <IconTooltip label="Rotate right 90°" side="top">
+        <IconTooltip label={t("develop.crop-panel.rotate-right-90")} side="top">
           <Button
             variant="outline"
             size="icon"
             className="h-7 w-full [&_svg]:size-3.5"
-            aria-label="Rotate right 90°"
+            aria-label={t("develop.crop-panel.rotate-right-90")}
             onClick={() => rotateQuarter(1)}
           >
             <RotateCw aria-hidden="true" />
           </Button>
         </IconTooltip>
-        <IconTooltip label="Flip horizontal" side="top">
+        <IconTooltip label={t("develop.crop-panel.flip-horizontal")} side="top">
           <Button
             variant={flipH ? "secondary" : "outline"}
             size="icon"
             className="h-7 w-full [&_svg]:size-3.5"
-            aria-label="Flip horizontal"
+            aria-label={t("develop.crop-panel.flip-horizontal")}
             aria-pressed={flipH}
             onClick={() => toggleFlip("flipH", flipH)}
           >
             <FlipHorizontal2 aria-hidden="true" />
           </Button>
         </IconTooltip>
-        <IconTooltip label="Flip vertical" side="top">
+        <IconTooltip label={t("develop.crop-panel.flip-vertical")} side="top">
           <Button
             variant={flipV ? "secondary" : "outline"}
             size="icon"
             className="h-7 w-full [&_svg]:size-3.5"
-            aria-label="Flip vertical"
+            aria-label={t("develop.crop-panel.flip-vertical")}
             aria-pressed={flipV}
             onClick={() => toggleFlip("flipV", flipV)}
           >
@@ -141,20 +145,24 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
       </div>
       <div className="flex items-center gap-2">
         <Label htmlFor="crop-aspect-select" className="w-18 shrink-0 text-xs text-muted-foreground">
-          Aspect
+          {t("common.aspect")}
         </Label>
         <Select value={crop.aspectRatio} onValueChange={v => applyAspect(v as CropAspect)}>
-          <SelectTrigger id="crop-aspect-select" className="h-7 flex-1 text-xs" aria-label="Crop aspect ratio">
-            <SelectValue placeholder="Aspect" />
+          <SelectTrigger
+            id="crop-aspect-select"
+            className="h-7 flex-1 text-xs"
+            aria-label={t("common.crop-aspect-ratio")}
+          >
+            <SelectValue placeholder={t("common.aspect")} />
           </SelectTrigger>
           <SelectContent>
             {ASPECT_PRESETS.map(p => (
               <SelectItem key={p.value} value={p.value} className="text-xs">
-                {p.label}
+                {labelOf(t, p.label)}
               </SelectItem>
             ))}
             <SelectItem value="custom" className="text-xs">
-              Custom
+              {t("common.custom")}
             </SelectItem>
           </SelectContent>
         </Select>
@@ -170,7 +178,7 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
             value={crop.customRatio[0]}
             onChange={e => handleCustomRatio(0, e.target.value)}
             className="h-7 w-16 text-xs"
-            aria-label="Custom aspect width"
+            aria-label={t("develop.crop-panel.custom-aspect-width")}
           />
           <span className="text-xs text-muted-foreground">:</span>
           <Input
@@ -182,13 +190,13 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
             value={crop.customRatio[1]}
             onChange={e => handleCustomRatio(1, e.target.value)}
             className="h-7 w-16 text-xs"
-            aria-label="Custom aspect height"
+            aria-label={t("develop.crop-panel.custom-aspect-height")}
           />
         </div>
       ) : null}
       <div className="mt-1.5">
         <AdjustmentSlider
-          label="Angle"
+          label={t("common.angle")}
           historyLabel="Crop Angle"
           path="crop.angle"
           meta={ANGLE_META}
@@ -202,7 +210,7 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
           onCheckedChange={v => setSwitch("crop.constrainToImage", v, "Constrain Crop")}
         />
         <Label htmlFor="crop-constrain" className="text-xs">
-          Constrain to image
+          {t("develop.crop-panel.constrain-to-image")}
         </Label>
       </div>
       <div className="mt-2 flex items-center gap-2">
@@ -212,7 +220,7 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
           onCheckedChange={v => setSwitch("crop.enabled", v, "Crop")}
         />
         <Label htmlFor="crop-enabled" className="text-xs">
-          Enable crop
+          {t("develop.crop-panel.enable-crop")}
         </Label>
         <Button
           variant="ghost"
@@ -220,13 +228,10 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
           className="ml-auto h-6 px-1.5 text-xs"
           onClick={() => useAppStore.getState().editor.resetPanelSettings("crop")}
         >
-          Reset Crop
+          {t("develop.crop-panel.reset-crop")}
         </Button>
       </div>
-      <PanelCaption>
-        Crop tool (R): drag inside to move, handles to resize, outside to straighten. Enter applies, Escape
-        cancels.
-      </PanelCaption>
+      <PanelCaption>{t("develop.crop-panel.crop-tool-r-drag")}</PanelCaption>
     </div>
   )
 }

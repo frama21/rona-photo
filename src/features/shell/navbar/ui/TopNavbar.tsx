@@ -247,7 +247,7 @@ export function TopNavbar() {
             {t("shell.top-navbar.library")}
           </TabsTrigger>
           <TabsTrigger value="develop" disabled={!activeImageId} className="text-xs">
-            {t("shell.top-navbar.develop")}
+            {t("common.develop")}
           </TabsTrigger>
         </TabsList>
       </Tabs>

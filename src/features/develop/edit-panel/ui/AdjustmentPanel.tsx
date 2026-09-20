@@ -13,8 +13,11 @@ import {
   renderDesktopSection,
   renderPanel
 } from "./panel-registry"
+import { useT } from "@shared/i18n"
 
 function PanelFooter(): React.JSX.Element {
+  const t = useT()
+
   const handleResetAll = (): void => {
     if (window.confirm("Reset all settings for this photo?")) {
       useAppStore.getState().editor.resetAllSettings()
@@ -37,17 +40,19 @@ function PanelFooter(): React.JSX.Element {
         onClick={handleResetAll}
       >
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-        Reset All
+        {t("develop.adjustment-panel.reset-all")}
       </Button>
       <Button variant="outline" size="sm" className="h-7 flex-1 text-xs" onClick={handleSnapshot}>
         <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-        Snapshot
+        {t("develop.adjustment-panel.snapshot")}
       </Button>
     </div>
   )
 }
 
 export function AdjustmentPanel(props: { compact?: boolean; activeSection?: string }): React.JSX.Element {
+  const t = useT()
+
   const { compact, activeSection } = props
   const openPanels = useAppStore(s => s.ui.openPanels)
   const setOpenPanels = useAppStore(s => s.ui.setOpenPanels)
@@ -131,14 +136,17 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
   const toolPanel = isToolPanel(openValue) ? openValue : null
 
   return (
-    <aside className="flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel" aria-label="Adjustments">
+    <aside
+      className="flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel"
+      aria-label={t("develop.adjustment-panel.adjustments")}
+    >
       <div className="shrink-0 border-b border-panel-border p-3">
         <HistogramWidget />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {toolPanel ? (
           // A tool opened from the rail replaces the edit sections; "Edit" returns to them.
-          <section aria-label={panelLabel(toolPanel)}>
+          <section aria-label={panelLabel(t, toolPanel)}>
             <div className="flex items-center gap-1 border-b border-panel-border px-2 py-1.5">
               <Button
                 variant="ghost"
@@ -147,9 +155,9 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
                 onClick={() => handleValueChange("light")}
               >
                 <ChevronLeft aria-hidden="true" />
-                Edit
+                {t("common.edit")}
               </Button>
-              <h2 className="text-xs font-medium uppercase tracking-wide">{panelLabel(toolPanel)}</h2>
+              <h2 className="text-xs font-medium uppercase tracking-wide">{panelLabel(t, toolPanel)}</h2>
             </div>
             <div className="px-3 py-2">{renderPanel(toolPanel, false)}</div>
           </section>
@@ -170,7 +178,7 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
                     itemRefs.current[section.value] = el
                   }}
                 >
-                  <AccordionTrigger>{section.label}</AccordionTrigger>
+                  <AccordionTrigger>{t(section.labelKey)}</AccordionTrigger>
                   <AccordionContent>{renderDesktopSection(section.value)}</AccordionContent>
                 </AccordionItem>
               )

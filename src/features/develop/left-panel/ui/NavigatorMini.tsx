@@ -1,11 +1,14 @@
 import { useAppStore } from "@shared/store"
 import type { ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail } from "@features/catalog"
+import { useT } from "@shared/i18n"
 
 const MAX_W = 216
 const MAX_H = 150
 
 function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
+  const t = useT()
+
   const thumb = useThumbnail(image, "md")
   const zoom = useAppStore(s => s.editor.zoom)
   const viewport = useAppStore(s => s.editor.viewport)
@@ -25,7 +28,7 @@ function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
       <div
         className="relative overflow-hidden rounded bg-image-bg"
         style={{ width: bw, height: bh }}
-        aria-label="Photo navigator"
+        aria-label={t("develop.navigator-mini.photo-navigator")}
       >
         {thumb ? (
           <img src={thumb} alt="" className="h-full w-full object-cover" draggable={false} />
@@ -54,9 +57,11 @@ function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
 
 /** Left-panel Navigator (UID §7.2): the photo with the current view region. */
 export function NavigatorMini(): React.JSX.Element {
+  const t = useT()
+
   const image = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId) ?? null)
   if (!image) {
-    return <p className="px-2 py-2 text-xs text-muted-foreground">No image open.</p>
+    return <p className="px-2 py-2 text-xs text-muted-foreground">{t("develop.navigator-mini.no-image-open")}</p>
   }
   return <NavigatorInner key={image.id} image={image} />
 }

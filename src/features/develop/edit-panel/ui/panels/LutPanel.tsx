@@ -6,6 +6,7 @@ import { importLutFile } from "@features/catalog"
 import { Button, toast } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
+import { useT } from "@shared/i18n"
 
 const INTENSITY_META: ParamMeta = {
   label: "Intensity",
@@ -17,6 +18,8 @@ const INTENSITY_META: ParamMeta = {
 }
 
 export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
+
   const { compact } = props
   const lut = useAppStore(s => s.editor.editSettings.lut)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -31,7 +34,7 @@ export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
     } catch {
       toast({
         type: "error",
-        title: "Invalid LUT file",
+        title: t("develop.lut-panel.invalid-lut-file"),
         description: `${file.name} could not be parsed as .cube or .3dl.`
       })
     }
@@ -69,7 +72,7 @@ export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
         onClick={() => fileInputRef.current?.click()}
       >
         <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-        Import LUT… (.cube, .3dl)
+        {t("develop.lut-panel.import-lut-cube-3dl")}
       </Button>
       {lut.fileName ? (
         <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-surface-hover px-2 py-1.5">
@@ -86,11 +89,11 @@ export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
           </button>
         </div>
       ) : (
-        <p className="mt-2 text-xs text-muted-foreground/70">No LUT imported.</p>
+        <p className="mt-2 text-xs text-muted-foreground/70">{t("develop.lut-panel.no-lut-imported")}</p>
       )}
       <div className="mt-2">
         <AdjustmentSlider
-          label="Intensity"
+          label={t("common.intensity")}
           historyLabel="LUT Intensity"
           path="lut.intensity"
           meta={INTENSITY_META}

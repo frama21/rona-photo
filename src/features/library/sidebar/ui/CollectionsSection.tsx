@@ -55,7 +55,7 @@ export function CollectionsSection({
   return (
     <section>
       <SectionHeader
-        title={t("library.collections-section.collections")}
+        title={t("common.collections")}
         action={
           <Button
             variant="ghost"

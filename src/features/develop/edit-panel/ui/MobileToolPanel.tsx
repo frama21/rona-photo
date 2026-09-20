@@ -2,12 +2,13 @@ import { useEffect, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { ToolType } from "@shared/store"
+import { useT, type MessageKey } from "@shared/i18n"
 import { panelLabel, renderPanel } from "./panel-registry"
 
 interface Group {
   /** The panel shown at the top level of this bottom-nav section. */
   base: string
-  label: string
+  labelKey: MessageKey
   /** Panels reachable as sub-drawers (drill-down) from this section. */
   subs: string[]
 }
@@ -19,16 +20,17 @@ interface Group {
  * bottom-nav section ids (see MobileToolbar).
  */
 const GROUPS: Record<string, Group> = {
-  light: { base: "light", label: "Light", subs: [] },
-  color: { base: "color", label: "Color", subs: ["colorGrading", "hsl", "lut"] },
-  effects: { base: "effects", label: "Effects", subs: [] },
-  detail: { base: "detail", label: "Detail", subs: ["optics", "retouch"] },
-  masks: { base: "masking", label: "Masks", subs: [] },
-  presets: { base: "presets", label: "Presets", subs: ["history"] },
-  crop: { base: "crop", label: "Crop", subs: ["geometry"] }
+  light: { base: "light", labelKey: "develop.panel.light", subs: [] },
+  color: { base: "color", labelKey: "common.color", subs: ["colorGrading", "hsl", "lut"] },
+  effects: { base: "effects", labelKey: "develop.panel.effects", subs: [] },
+  detail: { base: "detail", labelKey: "common.detail", subs: ["optics", "retouch"] },
+  masks: { base: "masking", labelKey: "develop.panel.masks", subs: [] },
+  presets: { base: "presets", labelKey: "common.presets", subs: ["history"] },
+  crop: { base: "crop", labelKey: "develop.panel.crop", subs: ["geometry"] }
 }
 
 export function MobileToolPanel({ activeSection }: { activeSection: string }): React.JSX.Element {
+  const t = useT()
   const group = GROUPS[activeSection] ?? GROUPS.light
   const [sub, setSub] = useState<string | null>(null)
 
@@ -64,9 +66,9 @@ export function MobileToolPanel({ activeSection }: { activeSection: string }): R
           className="-ml-1 flex w-fit items-center gap-1 rounded-md py-1 pr-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          {group.label}
+          {t(group.labelKey)}
         </button>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{panelLabel(sub)}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{panelLabel(t, sub)}</p>
         {renderPanel(sub, true)}
       </div>
     )
@@ -75,7 +77,7 @@ export function MobileToolPanel({ activeSection }: { activeSection: string }): R
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{group.label}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t(group.labelKey)}</p>
         <div className="mt-2">{renderPanel(group.base, true)}</div>
       </div>
       {group.subs.length > 0 && (
@@ -87,7 +89,7 @@ export function MobileToolPanel({ activeSection }: { activeSection: string }): R
               onClick={() => openSub(value)}
               className="flex items-center justify-between rounded-md px-2 py-2.5 text-sm text-foreground transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {panelLabel(value)}
+              {panelLabel(t, value)}
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </button>
           ))}

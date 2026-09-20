@@ -3,11 +3,13 @@
  * column (the edit sections come back with "Edit"); pressed = that panel is open. One tab stop with arrow-key
  * navigation (toolbar pattern, SRS-CTL-018).
  */
+import { labelOf } from "../../lib/labels"
 import type { LucideIcon } from "lucide-react"
 import { Bandage, Crop as CropIcon, Layers, SlidersHorizontal, Sparkles } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { useRovingFocus } from "@shared/a11y"
 import { Toggle, Tooltip, TooltipContent, TooltipTrigger, Kbd } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 interface RailTool {
   id: string
@@ -25,6 +27,8 @@ const TOOLS: RailTool[] = [
 ]
 
 export function ToolRail(): React.JSX.Element {
+  const t = useT()
+
   const open = useAppStore(s => s.ui.openPanels[0] ?? "")
   const setOpenPanels = useAppStore(s => s.ui.setOpenPanels)
   const roving = useRovingFocus<HTMLDivElement>({ orientation: "vertical" })
@@ -33,7 +37,7 @@ export function ToolRail(): React.JSX.Element {
   return (
     <div
       role="toolbar"
-      aria-label="Tools"
+      aria-label={t("develop.tool-rail.tools")}
       aria-orientation="vertical"
       {...roving}
       className="hidden w-12 shrink-0 flex-col items-center gap-1 border-r border-panel-border bg-toolbar py-2 md:flex"
@@ -46,7 +50,7 @@ export function ToolRail(): React.JSX.Element {
               render={
                 <Toggle
                   data-roving-item=""
-                  aria-label={label}
+                  aria-label={labelOf(t, label)}
                   pressed={pressed}
                   onPressedChange={() => {
                     // Pressing the open tool again returns to the edit sections.
@@ -60,7 +64,7 @@ export function ToolRail(): React.JSX.Element {
               }
             />
             <TooltipContent side="right" className="flex items-center gap-1.5">
-              {label}
+              {labelOf(t, label)}
               {kbd ? <Kbd>{kbd}</Kbd> : null}
             </TooltipContent>
           </Tooltip>

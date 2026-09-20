@@ -1,3 +1,5 @@
+import { useT } from "@shared/i18n"
+import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
 import { Loader2, WandSparkles } from "lucide-react"
 import { useAppStore } from "@shared/store"
@@ -30,6 +32,7 @@ async function refineWithCNN(imageData: ImageData): Promise<void> {
 }
 
 export function LightPanel(props: { compact?: boolean }): React.JSX.Element {
+  const t = useT()
   const { compact } = props
   const [busy, setBusy] = useState(false)
 
@@ -39,12 +42,16 @@ export function LightPanel(props: { compact?: boolean }): React.JSX.Element {
     try {
       imageData = await sampleActiveImageData()
       if (!imageData) {
-        toast({ type: "warning", title: "Auto enhance unavailable", description: "Could not load image pixels." })
+        toast({
+          type: "warning",
+          title: t("develop.light-panel.auto-enhance-unavailable"),
+          description: t("common.could-not-load")
+        })
         return
       }
       useAppStore.getState().editor.applyAutoEnhance(computeAutoEnhance(imageData))
     } catch {
-      toast({ type: "error", title: "Auto enhance failed" })
+      toast({ type: "error", title: t("develop.light-panel.auto-enhance-failed") })
       return
     } finally {
       setBusy(false)
@@ -71,7 +78,7 @@ export function LightPanel(props: { compact?: boolean }): React.JSX.Element {
         </Button>
       </PanelActions>
       {Object.entries(LIGHT_PARAMS).map(([path, meta]) => (
-        <AdjustmentSlider key={path} label={meta.label} path={path} meta={meta} compact={compact} />
+        <AdjustmentSlider key={path} label={labelOf(t, meta.label)} path={path} meta={meta} compact={compact} />
       ))}
     </div>
   )

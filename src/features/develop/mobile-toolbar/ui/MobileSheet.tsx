@@ -9,6 +9,7 @@
 import type { ReactNode } from "react"
 import { X } from "lucide-react"
 import { Button } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 export interface MobileSheetProps {
   open: boolean
@@ -18,6 +19,8 @@ export interface MobileSheetProps {
 }
 
 export function MobileSheet({ open, title, onClose, children }: MobileSheetProps) {
+  const t = useT()
+
   if (!open) return null
   return (
     <section
@@ -26,7 +29,13 @@ export function MobileSheet({ open, title, onClose, children }: MobileSheetProps
     >
       <div className="flex shrink-0 items-center justify-between border-b border-panel-border px-4 py-1.5">
         <span className="text-sm font-medium">{title}</span>
-        <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Close panel" onClick={onClose}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9"
+          aria-label={t("develop.mobile-sheet.close-panel")}
+          onClick={onClose}
+        >
           <X aria-hidden="true" />
         </Button>
       </div>

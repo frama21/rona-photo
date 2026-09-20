@@ -6,6 +6,7 @@ import { LABEL_DOT_CLASSES, RatingStars } from "@features/metadata"
 import { cn } from "@shared/lib/cn"
 import { Button } from "@shared/ui"
 import { useAppStore } from "@shared/store"
+import { useT } from "@shared/i18n"
 
 /**
  * Floating quick-rating panel opened by a touch long-press on the photo
@@ -20,6 +21,8 @@ export function QuickRatingMenu({
   point: { x: number; y: number }
   onClose: () => void
 }) {
+  const t = useT()
+
   const panelRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState(point)
 
@@ -57,7 +60,7 @@ export function QuickRatingMenu({
     <div
       ref={panelRef}
       role="group"
-      aria-label="Quick rating"
+      aria-label={t("develop.quick-rating-menu.quick-rating")}
       className="fixed z-600 flex flex-col items-stretch gap-1 rounded-lg border border-panel-border bg-toolbar p-2 shadow-lg"
       style={{ left: pos.x, top: pos.y, transform: "translate(-50%, calc(-100% - 12px))" }}
     >
@@ -65,7 +68,7 @@ export function QuickRatingMenu({
         <RatingStars rating={image.rating} onChange={r => catalog().setRating([image.id], r)} />
       </div>
 
-      <div className="flex items-center justify-center" role="group" aria-label="Color label">
+      <div className="flex items-center justify-center" role="group" aria-label={t("common.color-label-2")}>
         {COLOR_LABELS.map(label => {
           const active = image.colorLabel === label
           return (
@@ -103,7 +106,7 @@ export function QuickRatingMenu({
             aria-hidden="true"
             className={cn("h-4 w-4", image.flag === "pick" && "fill-current text-status-info")}
           />
-          Pick
+          {t("common.pick")}
         </Button>
         <Button
           type="button"
@@ -114,7 +117,7 @@ export function QuickRatingMenu({
           onClick={() => catalog().setFlag([image.id], image.flag === "reject" ? "none" : "reject")}
         >
           <FlagOff aria-hidden="true" className={cn("h-4 w-4", image.flag === "reject" && "text-status-error")} />
-          Reject
+          {t("common.reject")}
         </Button>
       </div>
     </div>

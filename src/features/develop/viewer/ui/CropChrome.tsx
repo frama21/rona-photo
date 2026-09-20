@@ -2,6 +2,7 @@
 import type { PointerEvent as ReactPointerEvent } from "react"
 import { cn } from "@shared/lib/cn"
 import type { DragMode } from "../lib/crop-drag"
+import { useT } from "@shared/i18n"
 
 const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {
   nw: "cursor-nwse-resize",
@@ -49,6 +50,8 @@ export function CropChrome({
   hintVisible,
   onStartDrag
 }: CropChromeProps) {
+  const t = useT()
+
   const fineCols = straightening
     ? Array.from({ length: Math.max(0, Math.ceil(rw / FINE_GRID_PX) - 1) }, (_, i) => (i + 1) * FINE_GRID_PX)
     : []
@@ -194,7 +197,7 @@ export function CropChrome({
           hintVisible ? "opacity-100" : "opacity-0"
         )}
       >
-        Drag outside the crop to straighten
+        {t("develop.crop-chrome.drag-outside-the-crop")}
       </div>
     </>
   )

@@ -19,6 +19,7 @@ import { EnhancementDialog } from "@features/ai"
 import { useEdgeSwipe } from "@shared/lib/use-edge-swipe"
 import { Button } from "@shared/ui"
 import { useEditingImage } from "../lib/use-editing-image"
+import { useT } from "@shared/i18n"
 
 const SHEET_TITLES: Record<string, string> = {
   tools: "Adjustments",
@@ -27,6 +28,8 @@ const SHEET_TITLES: Record<string, string> = {
 }
 
 export function DevelopPage() {
+  const t = useT()
+
   const editingImageId = useAppStore(s => s.editor.editingImageId)
   const image = useEditingImage()
   const panelOpen = useAppStore(s => s.ui.panelOpen)
@@ -60,11 +63,13 @@ export function DevelopPage() {
         <TopNavbar />
         <main
           id="main-content"
-          aria-label="Develop"
+          aria-label={t("common.develop")}
           className="flex flex-1 flex-col items-center justify-center gap-3 bg-canvas"
         >
-          <p className="text-sm text-muted-foreground">No image selected for editing.</p>
-          <Button onClick={() => useAppStore.getState().ui.setView("library")}>Back to Library</Button>
+          <p className="text-sm text-muted-foreground">{t("develop.develop-page.no-image-selected-for")}</p>
+          <Button onClick={() => useAppStore.getState().ui.setView("library")}>
+            {t("develop.develop-page.back-to-library")}
+          </Button>
         </main>
         <StatusBar />
       </div>
@@ -79,7 +84,7 @@ export function DevelopPage() {
       <div className="flex min-h-0 flex-1">
         <DevelopLeftPanel />
         <ToolRail />
-        <main id="main-content" aria-label="Develop" className="relative flex min-w-0 flex-1 flex-col">
+        <main id="main-content" aria-label={t("common.develop")} className="relative flex min-w-0 flex-1 flex-col">
           <DevelopPhotoContextMenu image={image}>
             <div className="flex min-h-0 flex-1 flex-col">
               <ImageViewer image={image} pipeline={pipeline} />
