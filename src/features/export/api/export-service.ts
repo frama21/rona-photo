@@ -27,6 +27,7 @@ import {
 import type { ComposeExportInput } from "./export-render"
 import { renderExportJob, disposeExportWorker } from "./export-worker-client"
 import { useAppStore } from "@shared/store"
+import { errorMessage } from "@shared/lib/error-message"
 
 export interface ExportResult {
   exported: number
@@ -314,7 +315,7 @@ export async function exportImages(
       await writeExport(blob, fileName, image, destination)
       result.exported++
     } catch (err) {
-      result.failed.push({ fileName: image.fileName, reason: (err as Error).message })
+      result.failed.push({ fileName: image.fileName, reason: errorMessage(err) })
     }
     const done = i + 1
     useAppStore

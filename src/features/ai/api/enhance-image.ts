@@ -26,6 +26,7 @@ import {
   EnhancementCancelledError,
   ModelMissingError
 } from "./ai-image-ops"
+import { errorMessage } from "@shared/lib/error-message"
 
 export type EnhanceMode = "duplicate" | "replace"
 
@@ -213,7 +214,7 @@ export async function enhanceImage(
   } catch (err) {
     if (err instanceof EnhancementCancelledError) return { ok: false, error: "cancelled" }
     if (err instanceof ModelMissingError) return { ok: false, error: "model-missing", modelName: err.modelName }
-    return { ok: false, error: "failed", message: (err as Error).message }
+    return { ok: false, error: "failed", message: errorMessage(err) }
   }
 }
 

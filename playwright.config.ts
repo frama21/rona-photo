@@ -12,7 +12,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: ["golden/**", "perf/**", "flows/**", "visual/**", "pwa/**", "soak/**"],
+      testIgnore: ["golden/**", "perf/**", "flows/**", "visual/**", "pwa/**", "soak/**", "xbrowser/**"],
       use: { ...devices["Desktop Chrome"] }
     },
     // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
@@ -55,6 +55,9 @@ export default defineConfig({
       }
     },
     // Production-build performance baseline (needs `pnpm build`; serves it on :4173).
+    // Reduced smoke set on the other engines (SRS-NFR-027): `pnpm exec playwright install firefox webkit` once.
+    { name: "firefox", testMatch: "xbrowser/**/*.spec.ts", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", testMatch: "xbrowser/**/*.spec.ts", use: { ...devices["Desktop Safari"] } },
     // Long-running heap check on the production build (needs `pnpm build`; serves it on :4173). Not part of test:perf.
     {
       name: "soak",

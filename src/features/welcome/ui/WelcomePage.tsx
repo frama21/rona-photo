@@ -33,6 +33,7 @@ import {
 } from "@shared/ui"
 import { useLocale, useT } from "@shared/i18n"
 import { formatRelative } from "@shared/lib/format-intl"
+import { errorMessage } from "@shared/lib/error-message"
 
 // Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
 const SettingsDialog = lazy(() => import("@features/settings").then(m => ({ default: m.SettingsDialog })))
@@ -101,7 +102,7 @@ export function WelcomePage() {
       toast({
         type: "error",
         title: t("welcome.welcome-page.could-not-open-project"),
-        description: (err as Error).message
+        description: errorMessage(err)
       })
     } finally {
       setBusy(false)
@@ -118,7 +119,7 @@ export function WelcomePage() {
       toast({
         type: "error",
         title: t("common.could-not-create"),
-        description: (err as Error).message
+        description: errorMessage(err)
       })
     } finally {
       setBusy(false)
@@ -138,7 +139,7 @@ export function WelcomePage() {
       toast({
         type: "error",
         title: t("welcome.welcome-page.failed-to-open-project"),
-        description: (err as Error).message
+        description: errorMessage(err)
       })
     } finally {
       setBusy(false)
@@ -154,7 +155,7 @@ export function WelcomePage() {
       toast({
         type: "error",
         title: t("welcome.welcome-page.failed-to-delete-project"),
-        description: (err as Error).message
+        description: errorMessage(err)
       })
     }
     refreshRecents()

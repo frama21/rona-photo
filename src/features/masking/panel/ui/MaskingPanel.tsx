@@ -18,6 +18,7 @@ import {
 } from "@shared/ui"
 import { MaskCard } from "./MaskCard"
 import { useT } from "@shared/i18n"
+import { errorMessage } from "@shared/lib/error-message"
 
 /** Masking panel widget (no props). */
 export function MaskingPanel(): React.JSX.Element {
@@ -65,7 +66,7 @@ export function MaskingPanel(): React.JSX.Element {
         toast({
           type: "error",
           title: t("masking.masking-panel.ai-mask-failed"),
-          description: (err as Error).message
+          description: errorMessage(err)
         })
       } finally {
         setAiBusy(false)

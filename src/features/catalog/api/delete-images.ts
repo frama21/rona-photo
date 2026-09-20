@@ -13,6 +13,7 @@ import { SIDECAR_EXTENSION } from "@shared/config/constants"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
 import { useAppStore } from "@shared/store"
 import { getProjectDirHandle } from "./project-service"
+import { errorMessage } from "@shared/lib/error-message"
 
 export interface DeleteFromDiskResult {
   deleted: number
@@ -74,7 +75,7 @@ export async function deleteImagesFromDisk(ids: string[]): Promise<DeleteFromDis
       removedIds.push(image.id)
       result.deleted++
     } catch (err) {
-      result.failed.push({ fileName: image.fileName, reason: (err as Error).message })
+      result.failed.push({ fileName: image.fileName, reason: errorMessage(err) })
     }
     useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / targets.length) * 100))
   }

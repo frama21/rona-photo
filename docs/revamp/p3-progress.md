@@ -82,3 +82,23 @@ Branch `refactor/revamp-p1`. One entry per batch; work packages refer to [SDD §
 - **Owner review pack (TC-123).** `pnpm i18n:review` writes [i18n-review-id.md](i18n-review-id.md): every message, English beside Indonesian by feature, the glossary, the style rules and a correction column. **Sign-off is the owner's (A-16/Q-16) and is still open**; corrections come back as key + text and are applied here.
 - **A layout bug the extra Indonesian text exposed.** At phone width the Settings dialog was two columns and cut its content off ("LUMEN", the language select). It now stacks the section list above the content below `sm`; a flow asserts nothing in the dialog is clipped and the four phone baselines were re-recorded.
 - **Tests.** 533 unit, 57 flows, goldens, visual, stories and CI green.
+
+## Batch 3.5 — WCAG 2.2 AA audit, AT matrix, cross-browser (WP-3.5 — closes P3)
+
+- **Automated audit checks (`wcag.spec`).** Reflow at 320 px and at 200 % zoom (Welcome, Library, Settings, Export); WCAG 1.4.12 text-spacing overrides; a focus ring on every tab stop of Library and Develop and **label-in-name** (2.5.3) on each; Help in the same top-right place, immediately before Settings, on Welcome, Library and Develop; reduced motion (no animation over 5 ms); a page title and language. All pass.
+- **Accessibility-tree spec (`at-tree.spec`).** The six AT scripts of Test Plan §10.4 as assertions on roles, names, values and announcements (grid cell, Exposure value text, crop fields and handles, export dialog, language switch).
+- **Two defects found and fixed.**
+  - **The Develop canvas had a name but no description (SRS-A11-002):** it now carries `aria-describedby` — "flow.jpg, 3 stars. 1200 × 800 px. 2 edits applied. Showing the edited version." — localised.
+  - **A storage failure hung the import.** WebKit's private context rejects Blob writes to IndexedDB with `null`; `(err as Error).message` then threw inside the `catch`, `completeOperation` was skipped and the status bar stayed on "Importing…" for ever. New `errorMessage()` replaces the 20 unsafe `(err as Error).message` sites, `importFiles` completes its operation in a `finally`, the IndexedDB client throws a readable error (localised), and the import toast now includes the first failure's reason. Unit-tested (null, string, object reasons; the IDB mock).
+- **Cross-browser (`pnpm test:xbrowser`, SRS-NFR-023/027).** Firefox and WebKit projects with a reduced smoke set. WebKit (Playwright's private context: no OPFS, no Blob in IndexedDB): Welcome, Help, Settings and the language switch pass, and the import journey verifies the clean failure. **Firefox could not be launched in this development sandbox** (its content process is refused by macOS sandboxing); the CI job (`xbrowser`, Linux, non-blocking until it has run) is the place. The full journey on real Safari is part of the AT matrix.
+- **Documents.** [wcag-audit-r3.md](wcag-audit-r3.md): every WCAG 2.2 A/AA criterion with status (Automated / Design / Manual / N/A), evidence and findings — **not signed off** (rows marked Manual need people and devices); [at-matrix.md](at-matrix.md): the matrix, the six scripts with expected announcements, and how to record a run — **not run**.
+- **Tests.** 536 unit, 64 flows, goldens, visual, offline, stories and CI green; 866 keys.
+
+### P3 exit (R3) — status
+
+| Gate (Test Plan §4)            | State                                                              |
+| ------------------------------ | ------------------------------------------------------------------ |
+| Manual WCAG audit passed       | Prepared and half automated; **manual rows + owner sign-off open** |
+| AT matrix run                  | **Not run** (needs NVDA, VoiceOver, TalkBack)                      |
+| Soak and low-end budgets green | Met (LCP 2.3 s, soak slope 0.78 MB/min)                            |
+| Indonesian 100 % and reviewed  | 100 % coverage met; **owner review open** (A-16/Q-16)              |

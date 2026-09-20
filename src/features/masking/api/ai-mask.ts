@@ -15,6 +15,7 @@ import { createDefaultMaskAdjustments } from "@engine/domain/edit-settings"
 import type { AIMask } from "@engine/domain/masks"
 import { aiSessions } from "@features/ai"
 import { useAppStore } from "@shared/store"
+import { errorMessage } from "@shared/lib/error-message"
 
 const DETECTOR_MODEL = "picodet-s"
 const SEGMENTER_MODEL = "u2netp"
@@ -276,7 +277,7 @@ export async function generateSubjectMask(
     useAppStore.getState().status.completeOperation(opId)
     return { mask, bitmap: maskBitmap }
   } catch (err) {
-    useAppStore.getState().status.failOperation(opId, (err as Error).message)
+    useAppStore.getState().status.failOperation(opId, errorMessage(err))
     throw err
   }
 }

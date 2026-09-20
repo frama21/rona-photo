@@ -6,6 +6,7 @@
 import { toast } from "@shared/ui"
 import { deleteImagesFromDisk } from "../api/delete-images"
 import { t } from "@shared/i18n"
+import { errorMessage } from "@shared/lib/error-message"
 
 /** Runs the deletion after an explicit confirmation. Returns photos erased. */
 export async function confirmDeleteFromDisk(ids: string[], subject: string): Promise<number> {
@@ -37,7 +38,7 @@ export async function confirmDeleteFromDisk(ids: string[], subject: string): Pro
     toast({
       type: "error",
       title: t("catalog.confirm-delete.delete-failed"),
-      description: (err as Error).message
+      description: errorMessage(err)
     })
     return 0
   }

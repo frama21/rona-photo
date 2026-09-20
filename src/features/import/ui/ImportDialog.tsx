@@ -31,6 +31,7 @@ import {
   toast
 } from "@shared/ui"
 import { useT, type t as Translate } from "@shared/i18n"
+import { errorMessage } from "@shared/lib/error-message"
 
 const ACCEPT = "image/*,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.dng,.tif,.tiff,.heic,.heif"
 
@@ -93,6 +94,8 @@ function summaryDescription(summary: ImportSummary, t: typeof Translate): string
   }
   if (summary.errors.length > 0) {
     parts.push(t("import.import-dialog.failed-count", { count: summary.errors.length }))
+    // The first reason, so "1 failed" is not a dead end (a storage error, a corrupt file…)
+    parts.push(summary.errors[0].message)
   }
   return parts.join(" · ")
 }
@@ -195,7 +198,7 @@ export function ImportDialog() {
       toast({
         type: "error",
         title: t("common.could-not-create"),
-        description: (err as Error).message
+        description: errorMessage(err)
       })
     } finally {
       setCreatingProject(false)
@@ -215,7 +218,7 @@ export function ImportDialog() {
       setFiles([])
       setOpen(false)
     } catch (err) {
-      toast({ type: "error", title: t("import.import-dialog.import-failed"), description: (err as Error).message })
+      toast({ type: "error", title: t("import.import-dialog.import-failed"), description: errorMessage(err) })
     } finally {
       setImporting(false)
     }

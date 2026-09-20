@@ -29,6 +29,7 @@ import {
 import { cn } from "@shared/lib/cn"
 import { enhanceImages, type EnhanceMode, type EnhanceOption } from "../api/enhance-image"
 import { t, useT } from "@shared/i18n"
+import { errorMessage } from "@shared/lib/error-message"
 
 type OptionType = "denoise" | "superres"
 
@@ -89,11 +90,11 @@ async function executeEnhancement(
       })
     }
   } catch (err) {
-    status.failOperation(opId, (err as Error).message)
+    status.failOperation(opId, errorMessage(err))
     toast({
       type: "error",
       title: t("ai.enhancement-dialog.enhancement-failed"),
-      description: (err as Error).message
+      description: errorMessage(err)
     })
   } finally {
     unregisterOperationCancel(opId)

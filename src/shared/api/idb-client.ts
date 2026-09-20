@@ -2,6 +2,8 @@
  * IndexedDB fallback backend (TDD §6.1) using idb-keyval stores.
  * Keys mirror the OPFS layout: `${projectId}/${...path}/${fileName}`.
  */
+import { t } from "@shared/i18n"
+import { errorMessage } from "@shared/lib/error-message"
 import { createStore, get, set, del, keys, type UseStore } from "idb-keyval"
 
 const fileStore: UseStore = createStore("lumen-files", "files")
@@ -9,7 +11,12 @@ const kvStore: UseStore = createStore("lumen-kv", "kv")
 
 export const idbFiles = {
   async write(key: string, data: Blob | string): Promise<void> {
-    await set(key, data, fileStore)
+    try {
+      await set(key, data, fileStore)
+    } catch (err) {
+      // Safari private browsing rejects Blob writes with a null reason: say what happened instead
+      throw new Error(t("storage.idb-write-failed", { reason: errorMessage(err, "") }))
+    }
   },
   async read(key: string): Promise<Blob | string | undefined> {
     return get(key, fileStore)

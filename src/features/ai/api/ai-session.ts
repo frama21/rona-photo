@@ -9,6 +9,7 @@ import type * as ortTypes from "onnxruntime-web"
 import ortJsepMjsUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url"
 import ortJsepWasmUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url"
 import { useAppStore } from "@shared/store"
+import { errorMessage } from "@shared/lib/error-message"
 
 const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
 const MODEL_CACHE = "lumen-models"
@@ -75,7 +76,7 @@ async function fetchModel(modelName: string): Promise<ArrayBuffer> {
       await cache.put(url, response.clone())
       return response.arrayBuffer()
     } catch (err) {
-      if ((err as Error).message.includes("HTTP")) throw err
+      if (errorMessage(err).includes("HTTP")) throw err
       // Cache API unavailable — plain fetch below
     }
   }
@@ -109,7 +110,7 @@ export class AISessionManager {
         useAppStore.getState().status.completeOperation(opId)
         return session
       } catch (err) {
-        useAppStore.getState().status.failOperation(opId, (err as Error).message)
+        useAppStore.getState().status.failOperation(opId, errorMessage(err))
         throw err
       } finally {
         this.loading.delete(modelName)

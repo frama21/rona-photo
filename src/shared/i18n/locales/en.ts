@@ -252,10 +252,14 @@ export const en = {
   "develop.histogram-zones.tonal-zones": "Tonal zones",
   "develop.histogram-zones.zone": "{zone} (histogram zone)",
   "develop.image-viewer.before": "BEFORE",
+  "develop.image-viewer.description":
+    "{photo}. {width} × {height} px. {edits, plural, =0 {No edits.} one {# edit applied.} other {# edits applied.}} {view}",
   "develop.image-viewer.dismiss-gpu-notice": "Dismiss GPU notice",
   "develop.image-viewer.gpu-unavailable-reduced-quality": "GPU unavailable — reduced-quality CPU preview",
   "develop.image-viewer.image-viewer": "Image viewer",
   "develop.image-viewer.loading-image": "Loading image…",
+  "develop.image-viewer.showing-edited": "Showing the edited version.",
+  "develop.image-viewer.showing-original": "Showing the original.",
   "develop.label.auto": "Auto",
   "develop.label.blacks": "Blacks",
   "develop.label.center-cross": "Center Cross",
@@ -881,6 +885,8 @@ export const en = {
   "shortcuts.shortcuts-help-dialog.press-keys-esc": "Press keys… (Esc)",
   "shortcuts.shortcuts-help-dialog.rebind": "Rebind {action}",
   "shortcuts.shortcuts-help-dialog.reset-shortcuts-to-defaults": "Reset shortcuts to defaults",
+  "storage.idb-write-failed":
+    "The browser would not store the file (private browsing blocks it). Use a normal window or Chrome/Edge with the OPFS storage. {reason}",
   "ui.dialog.close": "Close",
   "ui.skip-link.skip-to-main-content": "Skip to main content",
   "ui.toast.dismiss-notification": "Dismiss notification",

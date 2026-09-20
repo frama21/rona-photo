@@ -3,6 +3,7 @@ import type { ImageRecord } from "@engine/domain/image-record"
 import { exportImages, type ExportDestination } from "../../api/export-service"
 import { toast } from "@shared/ui"
 import { t } from "@shared/i18n"
+import { errorMessage } from "@shared/lib/error-message"
 
 /**
  * Runs the batch export in the background (the dialog closes first). Progress
@@ -40,7 +41,7 @@ export async function executeExport(
     toast({
       type: "error",
       title: t("export.execute-export.export-failed"),
-      description: (err as Error).message
+      description: errorMessage(err)
     })
   }
 }

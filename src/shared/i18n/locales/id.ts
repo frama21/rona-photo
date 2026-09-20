@@ -255,11 +255,15 @@ export const id: Record<MessageKey, string> = {
   "develop.histogram-zones.tonal-zones": "Zona tonal",
   "develop.histogram-zones.zone": "{zone} (zona histogram)",
   "develop.image-viewer.before": "SEBELUM",
+  "develop.image-viewer.description":
+    "{photo}. {width} × {height} px. {edits, plural, =0 {Belum ada suntingan.} other {# suntingan diterapkan.}} {view}",
   "develop.image-viewer.dismiss-gpu-notice": "Tutup pemberitahuan GPU",
   "develop.image-viewer.gpu-unavailable-reduced-quality":
     "GPU tidak tersedia — pratinjau CPU dengan kualitas lebih rendah",
   "develop.image-viewer.image-viewer": "Penampil gambar",
   "develop.image-viewer.loading-image": "Memuat gambar…",
+  "develop.image-viewer.showing-edited": "Menampilkan versi yang disunting.",
+  "develop.image-viewer.showing-original": "Menampilkan versi asli.",
   "develop.label.auto": "Otomatis",
   "develop.label.blacks": "Blacks",
   "develop.label.center-cross": "Silang tengah",
@@ -882,6 +886,8 @@ export const id: Record<MessageKey, string> = {
   "shortcuts.shortcuts-help-dialog.press-keys-esc": "Tekan tombol… (Esc)",
   "shortcuts.shortcuts-help-dialog.rebind": "Ubah pintasan {action}",
   "shortcuts.shortcuts-help-dialog.reset-shortcuts-to-defaults": "Kembalikan pintasan ke bawaan",
+  "storage.idb-write-failed":
+    "Peramban tidak mau menyimpan file (mode privat memblokirnya). Pakai jendela biasa, atau Chrome/Edge dengan penyimpanan OPFS. {reason}",
   "ui.dialog.close": "Tutup",
   "ui.skip-link.skip-to-main-content": "Lompat ke konten utama",
   "ui.toast.dismiss-notification": "Tutup notifikasi",

@@ -15,6 +15,7 @@ import { uuid } from "@shared/lib/uuid"
 import { toast } from "@shared/ui"
 import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "./export-form"
 import { t } from "@shared/i18n"
+import { errorMessage } from "@shared/lib/error-message"
 
 export function useExportForm(open: boolean) {
   const images = useAppStore(s => s.catalog.images)
@@ -91,7 +92,7 @@ export function useExportForm(open: boolean) {
       toast({
         type: "error",
         title: t("export.use-export-form.could-not-load-logo"),
-        description: (err as Error).message
+        description: errorMessage(err)
       })
     }
   }

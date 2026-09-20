@@ -3,7 +3,7 @@
  * crop / mask / retouch overlays, before-after badge, GPU fallback notice.
  * Composition only: geometry lives in `use-viewer-geometry`, input in `use-viewer-input`.
  */
-import { useRef, useState } from "react"
+import { useRef, useState, useId } from "react"
 import { Loader2, X } from "lucide-react"
 import { useAppStore, selectIsMaskingPanelOpen } from "@shared/store"
 import type { ToolType } from "@shared/store"
@@ -22,6 +22,7 @@ import { RetouchOverlay } from "./RetouchOverlay"
 import { UnsupportedCard } from "./UnsupportedCard"
 import { ZoomControls } from "./ZoomControls"
 import { PhotoControls } from "./PhotoControls"
+import { describePhoto } from "@features/metadata"
 import { useT } from "@shared/i18n"
 
 /** Tools that place a retouch spot — they share the overlay and the crosshair. */
@@ -37,6 +38,7 @@ export interface ImageViewerProps {
 export function ImageViewer({ image, pipeline }: ImageViewerProps) {
   const t = useT()
 
+  const descriptionId = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   /** Just the canvas's own transform layer — spins/mirrors for the Rotate/Flip
@@ -83,11 +85,22 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
       ref={stageRef}
       role="application"
       aria-label={t("develop.image-viewer.image-viewer")}
+      aria-describedby={descriptionId}
       className={cn(
         "relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden bg-canvas",
         cursorClass
       )}
     >
+      {/* What the canvas shows, for people who cannot see it (SRS-A11-002): the photo, its size and how many edits it has */}
+      <p id={descriptionId} className="sr-only">
+        {t("develop.image-viewer.description", {
+          photo: describePhoto(image, t),
+          width: image.dimensions.width,
+          height: image.dimensions.height,
+          edits: image.historyIndex + 1,
+          view: beforeAfter ? t("develop.image-viewer.showing-original") : t("develop.image-viewer.showing-edited")
+        })}
+      </p>
       {/* GPU fallback notice */}
       {!pipeline.gpuAvailable && !gpuNoticeDismissed && (
         <div className="absolute inset-x-0 top-0 z-40 flex items-center justify-center gap-2 border-b border-panel-border bg-panel/95 px-3 py-1.5">

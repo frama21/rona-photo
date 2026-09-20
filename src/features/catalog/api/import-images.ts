@@ -27,6 +27,7 @@ import { computePHash } from "@engine/codec/decode/phash"
 import { extractExif } from "@engine/codec/exif/extract-exif"
 import { useAppStore } from "@shared/store"
 import { refreshRecentCount } from "./project-service"
+import { errorMessage } from "@shared/lib/error-message"
 
 export interface ImportOptions {
   /** Skip files whose pHash closely matches an existing image. */
@@ -229,41 +230,44 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   const existingHashes = new Set(state.catalog.images.map(img => img.phash).filter(h => h.length > 0))
   const batch: ImageRecord[] = []
 
-  for (let i = 0; i < queue.length; i++) {
-    const scanned = queue[i]
-    try {
-      const record = await processFile(projectId, scanned, copyOriginal, previewResolution)
+  try {
+    for (let i = 0; i < queue.length; i++) {
+      const scanned = queue[i]
+      try {
+        const record = await processFile(projectId, scanned, copyOriginal, previewResolution)
 
-      if (options.skipDuplicates && record.phash && existingHashes.has(record.phash)) {
-        summary.skippedDuplicates++
-        await storage.deleteAssetsFor(projectId, record.id)
-      } else {
-        batch.push(record)
-        if (record.phash) existingHashes.add(record.phash)
-        if (record.unsupported) {
-          summary.unsupported++
-          if (record.isRaw) summary.rawCataloged++
+        if (options.skipDuplicates && record.phash && existingHashes.has(record.phash)) {
+          summary.skippedDuplicates++
+          await storage.deleteAssetsFor(projectId, record.id)
         } else {
-          summary.imported++
+          batch.push(record)
+          if (record.phash) existingHashes.add(record.phash)
+          if (record.unsupported) {
+            summary.unsupported++
+            if (record.isRaw) summary.rawCataloged++
+          } else {
+            summary.imported++
+          }
         }
+      } catch (err) {
+        summary.errors.push({ file: scanned.file.name, message: errorMessage(err) })
       }
-    } catch (err) {
-      summary.errors.push({ file: scanned.file.name, message: (err as Error).message })
+
+      useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / queue.length) * 100))
+
+      // Flush records in chunks so the grid fills progressively
+      if (batch.length >= 8) {
+        useAppStore.getState().catalog.addImages(batch.splice(0, batch.length))
+      }
     }
 
-    useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / queue.length) * 100))
-
-    // Flush records in chunks so the grid fills progressively
-    if (batch.length >= 8) {
-      useAppStore.getState().catalog.addImages(batch.splice(0, batch.length))
+    if (batch.length > 0) {
+      useAppStore.getState().catalog.addImages(batch)
     }
+  } finally {
+    // however the loop ends, the status bar must not be left on "Importing…"
+    useAppStore.getState().status.completeOperation(opId)
   }
-
-  if (batch.length > 0) {
-    useAppStore.getState().catalog.addImages(batch)
-  }
-
-  useAppStore.getState().status.completeOperation(opId)
   await refreshRecentCount()
   return summary
 }

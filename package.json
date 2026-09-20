@@ -40,6 +40,7 @@
     "test:flows": "playwright test --project=flows --reporter=list",
     "test:pwa": "playwright test --project=pwa --reporter=list",
     "test:soak": "playwright test --project=soak --reporter=list",
+    "test:xbrowser": "playwright test --project=firefox --project=webkit --reporter=list",
     "test:visual": "playwright test --project=visual --reporter=list",
     "check:dist": "node scripts/check-dist.mjs",
     "check:files": "node scripts/check-file-size.mjs",
