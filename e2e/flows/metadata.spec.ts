@@ -5,7 +5,7 @@ import { createProjectWithPhoto } from "./helpers"
 test("metadata panel edits title, location and keywords and shows file info", async ({ page }) => {
   test.setTimeout(90_000)
   await createProjectWithPhoto(page, "meta")
-  await page.getByRole("option").first().click()
+  await page.getByRole("gridcell").first().click()
   const panel = page.getByRole("complementary", { name: "Metadata panel" })
   await expect(panel).toBeVisible()
 

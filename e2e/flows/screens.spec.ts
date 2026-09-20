@@ -26,7 +26,7 @@ test("top bar: Help and Settings do not move between Library and Develop; projec
   const settings = page.getByRole("button", { name: "Settings", exact: true })
   const lib = [await help.boundingBox(), await settings.boundingBox()]
   await expect(page.getByRole("slider", { name: "Thumbnail size" })).toBeVisible()
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await expect(page.getByRole("banner").getByRole("button", { name: "Undo" })).toBeVisible()
   await expect(page.getByRole("banner").getByRole("button", { name: "Redo" })).toBeVisible()

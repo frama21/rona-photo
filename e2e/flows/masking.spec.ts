@@ -9,7 +9,7 @@ const viewer = (page: Page) => page.getByRole("application", { name: "Image view
 
 async function openMasking(page: Page) {
   await createProjectWithPhoto(page, "masks")
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await viewer(page).waitFor({ timeout: 60_000 })
   await expect
     .poll(async () => (await viewer(page).locator("canvas").first().boundingBox())?.width ?? 0, {

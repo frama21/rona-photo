@@ -74,7 +74,7 @@ for (const [size, viewport] of [
         await expectClean(page, "Export dialog")
         await page.keyboard.press("Escape")
 
-        await page.getByRole("option").first().dblclick()
+        await page.getByRole("gridcell").first().dblclick()
         await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
         await expectClean(page, "Develop")
         if (size === "desktop") {
@@ -107,7 +107,7 @@ for (const [size, viewport] of [
 
         // Compare is a desktop/tablet arrangement (UI/UX §5.1); the phone reaches it through a different surface.
         if (size === "phone") return
-        const photos = page.getByRole("listbox", { name: "Photo grid" }).getByRole("option")
+        const photos = page.getByRole("grid", { name: "Photo grid" }).getByRole("gridcell")
         await photos.nth(0).click()
         await photos.nth(1).click({ modifiers: ["Shift"] })
         await page.getByRole("button", { name: /^Compare view/ }).click()

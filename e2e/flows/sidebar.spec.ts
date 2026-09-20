@@ -22,7 +22,7 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
 
   // Add the selected photo through the context menu
   await side.getByRole("button", { name: /All Photos/ }).click()
-  await page.getByRole("option").first().click()
+  await page.getByRole("gridcell").first().click()
   await best.click({ button: "right" })
   await page.getByRole("menuitem", { name: /Add 1 selected/ }).click()
   await expect(best).toContainText("1")
@@ -49,9 +49,9 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
   // Filters: min rating hides the unrated photo, Reset brings it back
   await side.getByRole("button", { name: /All Photos/ }).click()
   await side.getByRole("button", { name: "Rate 3 stars" }).click()
-  await expect(page.getByRole("option")).toHaveCount(0)
+  await expect(page.getByRole("gridcell")).toHaveCount(0)
   await side.getByRole("button", { name: "Reset filters" }).click()
-  await expect(page.getByRole("option")).toHaveCount(1)
+  await expect(page.getByRole("gridcell")).toHaveCount(1)
   await side.getByRole("button", { name: "Filter red label" }).click()
   await expect(side.getByRole("button", { name: "Filter red label" })).toHaveAttribute("aria-pressed", "true")
   await side.getByRole("button", { name: "Reset filters" }).click()

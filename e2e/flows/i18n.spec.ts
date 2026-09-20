@@ -30,12 +30,12 @@ test("Settings ▸ General ▸ Language switches the UI to Indonesian without a 
       .or(page.getByText("Katalog", { exact: true }))
       .first()
   ).toBeVisible()
-  await page.getByRole("option").first().click()
+  await page.getByRole("gridcell").first().click()
   await page.keyboard.press("4")
-  await expect(page.getByRole("option", { name: /flow\.jpg, 4 bintang/ })).toBeVisible()
+  await expect(page.getByRole("gridcell", { name: /flow\.jpg, 4 bintang/ })).toBeVisible()
 
   // Develop: sliders, tool rail and left tabs speak Indonesian too
-  await page.getByRole("option", { name: /flow\.jpg/ }).dblclick()
+  await page.getByRole("gridcell", { name: /flow\.jpg/ }).dblclick()
   await page.getByRole("application", { name: "Penampil gambar" }).waitFor({ timeout: 60_000 })
   await expect(page.getByRole("slider", { name: "Eksposur", exact: true })).toBeVisible()
   await expect(

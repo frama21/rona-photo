@@ -73,14 +73,14 @@ test("RAW import and Develop open: main-thread long tasks stay bounded", async (
       .getByRole("button", { name: /^Import( \d+)?/ })
       .last()
       .click()
-    await page.getByRole("option", { name: /lx7\.rw2/i }).waitFor({ timeout: 60_000 })
+    await page.getByRole("gridcell", { name: /lx7\.rw2/i }).waitFor({ timeout: 60_000 })
     await page.waitForTimeout(1500) // let thumbnails settle
   })
   const imp = await drain(page)
-  await expect(page.getByRole("option").first()).toBeVisible()
+  await expect(page.getByRole("gridcell").first()).toBeVisible()
 
   await profile("develop", async () => {
-    await page.getByRole("option").first().dblclick()
+    await page.getByRole("gridcell").first().dblclick()
     await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
     await page.waitForTimeout(3000) // full demosaic follows the preview
   })

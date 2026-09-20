@@ -5,7 +5,7 @@ import { createProjectWithPhoto } from "./helpers"
 test("Exposure: keys, Shift+key, typed value, Escape mid-drag and reset", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "sliders")
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   const slider = page.getByRole("slider", { name: "Exposure", exact: true })
   const field = page.getByRole("textbox", { name: "Exposure value" })
@@ -51,7 +51,7 @@ test("Exposure: keys, Shift+key, typed value, Escape mid-drag and reset", async 
 test("histogram: text summary and keyboard-operable tonal zones drive the same values", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "histogram")
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
 
   const histogram = page.getByRole("group", { name: "Histogram" }).first()

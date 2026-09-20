@@ -50,7 +50,7 @@ test("Tab never lands on an element that is entirely covered (Welcome, Library, 
   await page.locator("body").click({ position: { x: 5, y: 5 } })
   expect(await obscuredStops(page, 60)).toEqual([])
 
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await page.locator("body").click({ position: { x: 5, y: 5 } })
   expect(await obscuredStops(page, 70)).toEqual([])
@@ -104,7 +104,7 @@ test.describe("phone width", () => {
     await page.locator("body").click({ position: { x: 5, y: 5 } })
     expect(await obscuredStops(page, 40)).toEqual([])
 
-    await page.getByRole("option").first().dblclick()
+    await page.getByRole("gridcell").first().dblclick()
     await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
     await page.locator("body").click({ position: { x: 5, y: 5 } })
     expect(await obscuredStops(page, 60)).toEqual([])

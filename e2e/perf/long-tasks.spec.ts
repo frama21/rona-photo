@@ -20,7 +20,7 @@ test("AI subject mask: main-thread long tasks stay bounded", async ({ page }) =>
     ).observe({ type: "longtask", buffered: true })
   })
   await createProjectWithPhoto(page, "lt")
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await page.waitForTimeout(2000)
   await page

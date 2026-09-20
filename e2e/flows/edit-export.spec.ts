@@ -38,7 +38,7 @@ test("create -> import -> edit -> thumbnail regenerates -> export downloads a JP
   await page.getByRole("button", { name: "Create" }).click()
   await importJpeg(page)
 
-  const photo = page.getByRole("option").first()
+  const photo = page.getByRole("gridcell").first()
   await photo.waitFor({ timeout: 60_000 })
   const thumbSrc = async () => photo.locator("img").first().getAttribute("src")
   await expect.poll(thumbSrc, { timeout: 30_000 }).toBeTruthy()
@@ -91,7 +91,7 @@ test("an edit is saved by the store-driven persistence and survives a reload", a
   await page.getByRole("textbox").first().fill("persist")
   await page.getByRole("button", { name: "Create" }).click()
   await importJpeg(page)
-  const photo = page.getByRole("option").first()
+  const photo = page.getByRole("gridcell").first()
   await photo.waitFor({ timeout: 60_000 })
   await photo.dblclick()
 
@@ -105,7 +105,7 @@ test("an edit is saved by the store-driven persistence and survives a reload", a
 
   await page.reload()
   await page.getByText("persist").first().click()
-  const again = page.getByRole("option").first()
+  const again = page.getByRole("gridcell").first()
   await again.waitFor({ timeout: 60_000 })
   await again.dblclick()
   const slider = page.getByRole("slider", { name: "Exposure", exact: true })

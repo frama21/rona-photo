@@ -27,11 +27,14 @@ const GAP = 8
 function FilmstripCell({
   image,
   active,
+  tabbable,
   onClick,
   onDoubleClick
 }: {
   image: ImageRecord
   active: boolean
+  /** The one cell in the tab order (roving tabindex): the active photo. */
+  tabbable: boolean
   onClick: () => void
   onDoubleClick: () => void
 }) {
@@ -41,6 +44,8 @@ function FilmstripCell({
     <button
       type="button"
       role="option"
+      data-image-id={image.id}
+      tabIndex={tabbable ? 0 : -1}
       aria-selected={active}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
@@ -144,6 +149,50 @@ function FilmstripContent() {
     s.ui.setView("develop")
   }
 
+  // The tab stop stays mounted even when scrolled out of the window, so Tab can always reach the strip.
+  const tabIndex = items.findIndex(
+    i => i.id === (items.some(x => x.id === activeImageId) ? activeImageId : items[0]?.id)
+  )
+  const mountedCells =
+    tabIndex < 0 || cells.some(c => c.index === tabIndex)
+      ? cells
+      : [...cells, { index: tabIndex, start: tabIndex * (cellSize + GAP) }]
+
+  // ---- Keyboard (SRS-CTL-018): one tab stop; ←/→ move to (and open) the neighbour, Home/End the ends ----------------
+  const tabId = items.some(i => i.id === activeImageId) ? activeImageId : (items[0]?.id ?? null)
+  const pendingFocus = useRef(false)
+  const onListKeyDown = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const from = Math.max(
+      0,
+      items.findIndex(i => i.id === tabId)
+    )
+    const to =
+      e.key === "ArrowLeft"
+        ? Math.max(0, from - 1)
+        : e.key === "ArrowRight"
+          ? Math.min(items.length - 1, from + 1)
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? items.length - 1
+              : -1
+    if (to < 0 || items.length === 0) return
+    e.preventDefault()
+    e.stopPropagation() // the global ←/→ "previous/next photo" must not also fire
+    pendingFocus.current = true
+    scrollToIndex(to, "auto")
+    handleClick(items[to].id)
+  }
+  useEffect(() => {
+    if (!pendingFocus.current || !tabId) return
+    const cell = scrollRef.current?.querySelector<HTMLElement>(`[data-image-id="${CSS.escape(tabId)}"]`)
+    if (cell) {
+      pendingFocus.current = false
+      cell.focus({ preventScroll: true })
+    }
+  })
+
   const scrollByPage = (direction: -1 | 1) => {
     const el = scrollRef.current
     if (!el) return
@@ -165,8 +214,10 @@ function FilmstripContent() {
         ref={scrollRef}
         className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
         role="listbox"
+        tabIndex={-1} // the options hold focus (roving tabindex)
         aria-label={t("develop.filmstrip.filmstrip")}
         aria-orientation="horizontal"
+        onKeyDown={onListKeyDown}
       >
         {items.length === 0 ? (
           <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
@@ -174,7 +225,7 @@ function FilmstripContent() {
           </div>
         ) : (
           <div className="relative h-full" style={{ width: `${totalSize}px` }}>
-            {cells.map(vi => {
+            {mountedCells.map(vi => {
               const image = items[vi.index]
               return (
                 <div
@@ -190,6 +241,7 @@ function FilmstripContent() {
                   <FilmstripCell
                     image={image}
                     active={image.id === activeImageId}
+                    tabbable={image.id === tabId}
                     onClick={() => handleClick(image.id)}
                     onDoubleClick={() => handleDoubleClick(image.id)}
                   />

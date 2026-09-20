@@ -14,7 +14,7 @@ const aspect = async (page: Page) => {
 
 async function openCrop(page: Page) {
   await createProjectWithPhoto(page, "crop")
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await viewer(page).waitFor({ timeout: 60_000 })
   await expect
     .poll(async () => (await canvas(page).boundingBox())?.width ?? 0, { timeout: 30_000 })

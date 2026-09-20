@@ -40,7 +40,7 @@ async function createProject(page: Page): Promise<void> {
     .getByRole("button", { name: /^(Import|Impor)( \d+)?/ })
     .last()
     .click()
-  await page.getByRole("option").first().waitFor({ timeout: 60_000 })
+  await page.getByRole("gridcell").first().waitFor({ timeout: 60_000 })
 }
 
 async function settle(page: Page): Promise<void> {
@@ -90,7 +90,7 @@ for (const [size, width, height] of WIDTHS) {
           await expect(page.getByRole("dialog")).toBeVisible()
           await shot(page, `export-${size}-${theme}-${lang}`)
           await page.keyboard.press("Escape")
-          await page.getByRole("option").first().dblclick()
+          await page.getByRole("gridcell").first().dblclick()
           await page.getByRole("application").first().waitFor({ timeout: 60_000 })
           await shot(page, `develop-${size}-${theme}-${lang}`)
         })

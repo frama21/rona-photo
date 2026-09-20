@@ -13,7 +13,7 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from "@shared/ui"
-import { computeGridLayout } from "@shared/lib/virtual-grid"
+import { computeGridLayout, gridNavigate } from "@shared/lib/virtual-grid"
 import { useVirtualRange } from "@shared/lib/use-virtual-range"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
@@ -104,12 +104,60 @@ export function ImageGrid() {
     count: visible.length
   })
 
-  const { items: rows, totalSize } = useVirtualRange({
+  const {
+    items: virtualRows,
+    totalSize,
+    scrollToIndex
+  } = useVirtualRange({
     scrollRef: parentRef,
     count: rowCount,
     itemSize: rowHeight + GAP,
     overscan: 4,
     restoreKey: "library-grid"
+  })
+
+  // ---- Grid keyboard (SRS-LIB-004): one cell in the tab order, arrows/Page/Home/End move it ----------------------------
+  const activeImageId = useAppStore(s => s.catalog.activeImageId)
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const pendingFocus = useRef(false)
+  const gridRef = useRef<HTMLDivElement>(null)
+  // an id that is no longer visible falls back to the first cell
+  const focusIndex = Math.max(0, visibleIds.indexOf(focusId ?? activeImageId ?? ""))
+  const tabId = visibleIds[focusIndex] ?? null
+
+  // The row holding the tab stop stays mounted even when scrolled far away, so Tab can always enter the grid.
+  const focusRow = Math.floor(focusIndex / columns)
+  const rows = useMemo(() => {
+    if (visible.length === 0 || virtualRows.some(r => r.index === focusRow)) return virtualRows
+    return [...virtualRows, { index: focusRow, start: focusRow * (rowHeight + GAP) }]
+  }, [virtualRows, focusRow, rowHeight, visible.length])
+
+  const onGridKeyDown = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const viewport = parentRef.current?.clientHeight ?? 0
+    const next = gridNavigate(focusIndex, e.key, {
+      columns,
+      count: visible.length,
+      pageRows: Math.max(1, Math.floor(viewport / (rowHeight + GAP)))
+    })
+    if (next === null) return
+    e.preventDefault()
+    e.stopPropagation() // the global ←/→ "previous/next photo" must not also fire
+    const id = visibleIds[next]
+    setFocusId(id)
+    pendingFocus.current = true
+    scrollToIndex(Math.floor(next / columns), "auto")
+    if (e.shiftKey) useAppStore.getState().catalog.rangeSelectTo(id, visibleIds)
+  }
+
+  // Focus the target cell as soon as it is in the DOM (scrolling may have to render its row first).
+  useEffect(() => {
+    if (!pendingFocus.current || !tabId) return
+    const cell = gridRef.current?.querySelector<HTMLElement>(`[data-image-id="${CSS.escape(tabId)}"]`)
+    if (cell) {
+      pendingFocus.current = false
+      cell.focus({ preventScroll: false })
+    }
   })
 
   const canCompare = selectedCount >= 2 && selectedCount <= 4
@@ -214,9 +262,14 @@ export function ImageGrid() {
           <EmptyState hasImages={images.length > 0} />
         ) : (
           <div
-            role="listbox"
+            ref={gridRef}
+            role="grid"
+            tabIndex={-1} // the cells hold focus (roving tabindex); this only lets a click on the gap land here
             aria-label={t("library.image-grid.photo-grid")}
             aria-multiselectable="true"
+            aria-rowcount={rowCount}
+            aria-colcount={columns}
+            onKeyDown={onGridKeyDown}
             className="relative w-full"
             style={{ height: totalSize + PADDING * 2 }}
           >
@@ -226,6 +279,8 @@ export function ImageGrid() {
               return (
                 <div
                   key={row.index}
+                  role="row"
+                  aria-rowindex={row.index + 1}
                   className="absolute left-0 flex w-full"
                   style={{
                     top: 0,
@@ -236,13 +291,16 @@ export function ImageGrid() {
                     gap: GAP
                   }}
                 >
-                  {rowImages.map(image => (
-                    <div key={image.id} style={{ width: colWidth, height: rowHeight }}>
+                  {rowImages.map((image, col) => (
+                    <div key={image.id} role="presentation" style={{ width: colWidth, height: rowHeight }}>
                       <GridItem
                         image={image}
                         visibleIds={visibleIds}
                         thumbSize={thumbSize}
                         reorderCollectionId={reorderCollectionId}
+                        colIndex={col + 1}
+                        tabbable={image.id === tabId}
+                        onFocusCell={setFocusId}
                       />
                     </div>
                   ))}

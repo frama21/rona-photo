@@ -5,10 +5,10 @@ import { createProjectWithPhoto } from "./helpers"
 test("a rated photo is named with its rating in the grid and the filmstrip", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "rated")
-  const photo = page.getByRole("option").first()
+  const photo = page.getByRole("gridcell").first()
   await photo.click()
   await page.keyboard.press("3")
-  await expect(page.getByRole("option", { name: /flow\.jpg, 3 stars/ })).toBeVisible()
+  await expect(page.getByRole("gridcell", { name: /flow\.jpg, 3 stars/ })).toBeVisible()
   await photo.dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await expect(
@@ -25,7 +25,7 @@ test("touch gestures have visible alternatives: zoom, previous/next photo, and a
   await page.getByRole("button", { name: "Project menu" }).click()
   await expect(page.getByRole("menuitem", { name: /Import/ })).toBeVisible()
   await page.keyboard.press("Escape")
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   const viewer = page.getByRole("application", { name: "Image viewer" })
   await viewer.waitFor({ timeout: 60_000 })
   for (const name of ["Zoom in", "Zoom out", "Fit to screen", "Previous photo", "Next photo"])

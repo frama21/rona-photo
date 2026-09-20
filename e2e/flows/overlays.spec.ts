@@ -5,7 +5,7 @@ import { createProjectWithPhoto } from "./helpers"
 test("a photo's context menu opens from the keyboard and closes on Escape", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "overlays")
-  const photo = page.getByRole("option").first()
+  const photo = page.getByRole("gridcell").first()
   await photo.focus()
   await page.keyboard.press("Shift+F10")
   await expect(page.getByRole("menuitem", { name: "Rating" })).toBeVisible()

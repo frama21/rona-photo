@@ -29,7 +29,7 @@ async function openDevelop(page: Page) {
     .getByRole("button", { name: /^Import( \d+)?/ })
     .last()
     .click()
-  const photo = page.getByRole("option").first()
+  const photo = page.getByRole("gridcell").first()
   await photo.waitFor({ timeout: 60_000 })
   await photo.dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })

@@ -94,7 +94,7 @@ const PATHS: Path[] = [
 test("every tool is reachable in at most two interactions", async ({ page }) => {
   test.setTimeout(240_000)
   await createProjectWithPhoto(page, "reach")
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
 
   for (const path of PATHS) {

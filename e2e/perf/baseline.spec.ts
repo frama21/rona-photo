@@ -286,8 +286,8 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
     // S4 Develop slider drag on a real 12 MP JPEG (throttled)
     await createProject(page, "perf-dev")
     await importJpeg(page)
-    await page.getByRole("option").first().waitFor({ timeout: 120_000 })
-    await page.getByRole("option").first().dblclick()
+    await page.getByRole("gridcell").first().waitFor({ timeout: 120_000 })
+    await page.getByRole("gridcell").first().dblclick()
     await throttle(cdp, cfg.cpu, false)
     result.sliderDrag = await sliderDrag(page, cdp)
     await throttle(cdp, 1, false)
@@ -326,7 +326,7 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
           () => {
             const t = performance.now()
             const mo = new MutationObserver(() => {
-              if (document.querySelector('[role="listbox"][aria-label="Photo grid"] > div')) {
+              if (document.querySelector('[role="grid"][aria-label="Photo grid"] > div')) {
                 mo.disconnect()
                 requestAnimationFrame(() => requestAnimationFrame(() => res(performance.now() - t)))
               }
@@ -341,11 +341,11 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
     result.open10kToGridMs = Math.round(
       await page.evaluate(() => (window as never as { __open: Promise<number> }).__open)
     )
-    await page.getByRole("listbox", { name: "Photo grid" }).waitFor()
+    await page.getByRole("grid", { name: "Photo grid" }).waitFor()
 
     // S3 grid scroll, 4 s programmatic scroll, frame times + DOM nodes + long tasks
     const scroll = await page.evaluate(async () => {
-      const list = document.querySelector('[role="listbox"][aria-label="Photo grid"]') as HTMLElement
+      const list = document.querySelector('[role="grid"][aria-label="Photo grid"]') as HTMLElement
       const sc = list.parentElement as HTMLElement
       const frames: number[] = []
       let maxNodes = 0,
@@ -383,7 +383,7 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
       longTaskMs: Math.round(scroll.ltMs)
     }
     // S6 incremental save on the 10k catalog: rating one photo -> status "Saved" again (includes the autosave debounce).
-    await page.getByRole("option").first().click()
+    await page.getByRole("gridcell").first().click()
     await page.evaluate(() => {
       ;(window as never as { __save: Promise<number> }).__save = new Promise(res => {
         const t0 = performance.now()

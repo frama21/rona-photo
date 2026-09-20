@@ -24,6 +24,11 @@ export interface GridItemProps {
   thumbSize: ThumbSizeSetting
   /** When set, cells are draggable to reorder photos within this collection. */
   reorderCollectionId?: string | null
+  /** 1-based column within the row, for grid semantics (SRS-LIB-004). */
+  colIndex: number
+  /** The one cell in the tab order (roving tabindex); the arrow keys move it. */
+  tabbable: boolean
+  onFocusCell: (id: string) => void
 }
 
 /** Photo being dragged for in-collection reorder — module-scoped so a target cell reads it without prop threading. */
@@ -39,7 +44,10 @@ export const GridItem = memo(function GridItem({
   image,
   visibleIds,
   thumbSize,
-  reorderCollectionId
+  reorderCollectionId,
+  colIndex,
+  tabbable,
+  onFocusCell
 }: GridItemProps) {
   const t = useT()
 
@@ -68,10 +76,13 @@ export const GridItem = memo(function GridItem({
       <ContextMenuTrigger
         render={
           <div
-            role="option"
+            role="gridcell"
+            data-image-id={image.id}
+            aria-colindex={colIndex}
             aria-selected={selected}
             aria-label={describePhoto(image, t)}
-            tabIndex={0}
+            tabIndex={tabbable ? 0 : -1}
+            onFocus={() => onFocusCell(image.id)}
             draggable={!!reorderCollectionId}
             onDragStart={
               reorderCollectionId
@@ -128,6 +139,11 @@ export const GridItem = memo(function GridItem({
                 e.preventDefault()
                 e.stopPropagation()
                 movePhotoInCollection(reorderCollectionId, image.id, dir)
+                return
+              }
+              if (e.key === " ") {
+                e.preventDefault()
+                useAppStore.getState().catalog.toggleSelection(image.id)
                 return
               }
               if (e.key === "Enter") {

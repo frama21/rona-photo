@@ -43,7 +43,7 @@ test("after the first load: offline import -> edit -> export, no failed requests
     .getByRole("button", { name: /^Import( \d+)?/ })
     .last()
     .click()
-  const photo = page.getByRole("option").first()
+  const photo = page.getByRole("gridcell").first()
   await photo.waitFor({ timeout: 60_000 })
 
   await photo.dblclick()

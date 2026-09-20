@@ -26,5 +26,5 @@ export async function createProjectWithPhoto(page: Page, name: string): Promise<
     .getByRole("button", { name: /^Import( \d+)?/ })
     .last()
     .click()
-  await page.getByRole("option").first().waitFor({ timeout: 60_000 })
+  await page.getByRole("gridcell").first().waitFor({ timeout: 60_000 })
 }

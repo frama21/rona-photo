@@ -7,7 +7,7 @@ test("Back/Forward move between Library and Develop; Back closes an overlay firs
   await createProjectWithPhoto(page, "nav")
   await expect(page).toHaveURL(/#\/library$/)
 
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await expect(page).toHaveURL(/#\/develop$/)
 
@@ -21,7 +21,7 @@ test("Back/Forward move between Library and Develop; Back closes an overlay firs
 
   // No overlay: Back returns to the Library, Forward to Develop again
   await page.goBack()
-  await expect(page.getByRole("listbox", { name: "Photo grid" })).toBeVisible()
+  await expect(page.getByRole("grid", { name: "Photo grid" })).toBeVisible()
   await expect(page).toHaveURL(/#\/library$/)
   await page.goForward()
   await expect(page.getByRole("application", { name: "Image viewer" })).toBeVisible({ timeout: 30_000 })

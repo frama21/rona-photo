@@ -25,7 +25,7 @@ test("slider drag: React render work stays small and the viewer does not re-rend
     }
   })
   await createProjectWithPhoto(page, "hot")
-  await page.getByRole("option").first().dblclick()
+  await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   const thumb = page.getByRole("slider", { name: "Exposure", exact: true })
   await thumb.waitFor({ timeout: 30_000 })
