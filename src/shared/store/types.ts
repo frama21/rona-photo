@@ -277,6 +277,10 @@ export interface UISlice {
   settingsOpen: boolean
   settingsSection: SettingsSection
   shortcutsHelpOpen: boolean
+  /** A new service worker is waiting (SRS-PWA-002) — transient. The update controller applies it; never during editing. */
+  updateReady: boolean
+  /** The user pressed "Reload" on the update notice. */
+  updateApplyRequested: boolean
   /** AI Enhancement dialog (Library + Develop) — transient, never persisted. */
   enhanceDialogOpen: boolean
   /** Image ids the Enhancement dialog acts on (RAW ones are processed). */
@@ -313,6 +317,8 @@ export interface UISlice {
   setSettingsOpen: (open: boolean, section?: SettingsSection) => void
   setSettingsSection: (section: SettingsSection) => void
   setShortcutsHelpOpen: (open: boolean) => void
+  setUpdateReady: (ready: boolean) => void
+  requestUpdateApply: () => void
   setOpenPanels: (panels: string[]) => void
   /** Remaps (or clears, when binding is null) one shortcut action. */
   setShortcutOverride: (action: ShortcutAction, binding: ShortcutBinding | null) => void

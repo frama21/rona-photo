@@ -1,6 +1,6 @@
 /** Project-level states that must be explained, not hidden (UI/UX §5.4): read-only and save failure. */
 import { useAppStore } from "@shared/store"
-import { Banner } from "@shared/ui"
+import { Banner, Button } from "@shared/ui"
 import { useT } from "@shared/i18n"
 
 export function ProjectBanners(): React.JSX.Element | null {
@@ -8,12 +8,27 @@ export function ProjectBanners(): React.JSX.Element | null {
 
   const readOnly = useAppStore(s => s.catalog.readOnly)
   const saveFailed = useAppStore(s => s.status.dbSaveStatus === "error")
-  if (!readOnly && !saveFailed) return null
+  const updateReady = useAppStore(s => s.ui.updateReady)
+  const requestUpdateApply = useAppStore(s => s.ui.requestUpdateApply)
+  if (!readOnly && !saveFailed && !updateReady) return null
   return (
     <>
       {readOnly && (
         <Banner tone="warning" title={t("shell.project-banners.read-only-project")}>
           {t("shell.project-banners.this-project-was-saved")}
+        </Banner>
+      )}
+      {updateReady && (
+        <Banner
+          tone="info"
+          title={t("shell.project-banners.update-ready")}
+          action={
+            <Button size="sm" variant="outline" onClick={requestUpdateApply}>
+              {t("shell.project-banners.reload")}
+            </Button>
+          }
+        >
+          {t("shell.project-banners.update-note")}
         </Banner>
       )}
       {saveFailed && !readOnly && (

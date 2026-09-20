@@ -5,6 +5,7 @@ import { createCatalogSlice } from "./slices/catalog-slice"
 import { createEditorSlice } from "./slices/editor-slice"
 import { createUISlice, normalizeAccent, normalizeLocale, normalizeTheme } from "./slices/ui-slice"
 import { createStatusSlice } from "./slices/status-slice"
+import { migratePrefs, PREFS_VERSION } from "./migrations"
 import type { AppStore } from "./types"
 
 export const useAppStore = create<AppStore>()(
@@ -18,6 +19,8 @@ export const useAppStore = create<AppStore>()(
       })),
       {
         name: "lumen-store",
+        version: PREFS_VERSION,
+        migrate: migratePrefs,
         // Persist UI preferences only (TDD §4.3); project data lives in OPFS
         partialize: state => ({
           ui: {

@@ -652,8 +652,12 @@ export const id: Record<MessageKey, string> = {
     "Tanpa penyimpanan permanen, browser bisa menghapus data proyek saat ruang penyimpanan menipis.",
   "shell.project-banners.changes-could-not-be": "Perubahan tidak bisa disimpan.",
   "shell.project-banners.read-only-project": "Proyek hanya-baca.",
+  "shell.project-banners.reload": "Muat ulang",
   "shell.project-banners.this-project-was-saved":
     "Proyek ini disimpan oleh LUMEN versi yang lebih baru, jadi dibuka dalam mode hanya-baca dan perubahanmu tidak akan disimpan. Perbarui LUMEN untuk mengeditnya.",
+  "shell.project-banners.update-note":
+    "Pekerjaanmu tersimpan. Versi baru dipasang saat kamu menutup proyek ini, atau muat ulang sekarang.",
+  "shell.project-banners.update-ready": "Versi baru sudah siap",
   "shell.project-banners.your-edits-are-still":
     "Editanmu masih ada di layar. Biarkan tab ini tetap terbuka dan pastikan folder proyek bisa diakses.",
   "shell.status-bar.cancel-operation": "Batalkan {operation}",

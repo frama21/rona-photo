@@ -58,7 +58,7 @@ test("perf: a metric over its gate is reported", () => {
   assert.deepEqual(overGate(r, { lcpMs: 3500 }), [])
 })
 
-import { findLeaks } from "./check-dist.mjs"
+import { findLeaks, swProblems } from "./check-dist.mjs"
 test("dist: a bundle containing dev-only markers is reported", () => {
   const files = [
     { name: "ok.js", text: "console.log('fine')" },
@@ -135,4 +135,12 @@ test("i18n: missing, extra and unused catalogue keys are flagged; template prefi
   assert.equal(keyProblems(["a.one", "b.two"], ["a.one"], used).length, 2) // b.two: missing in id + unused
   assert.equal(keyProblems(["a.one"], ["a.one", "x.y"], used).length, 1)
   assert.deepEqual(keysOf('  "a.one": "A",\n  "b.two": "B"'), ["a.one", "b.two"])
+})
+
+test("swProblems: a worker that claims clients or lacks the caches is rejected; the message-driven one passes", () => {
+  const good =
+    'lumen-ai-assets lumen-wasm cleanupOutdatedCaches self.addEventListener("message",e=>{e.data.type==="SKIP_WAITING"&&self.skipWaiting()})'
+  assert.deepEqual(swProblems(good), [])
+  assert.ok(swProblems(good + " clientsClaim()").length > 0)
+  assert.ok(swProblems("cleanupOutdatedCaches SKIP_WAITING").length > 0)
 })

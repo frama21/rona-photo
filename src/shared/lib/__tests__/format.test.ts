@@ -1,10 +1,14 @@
 import { describe, it, expect } from "vitest"
+import { setLocale } from "@shared/i18n"
 import {
+  formatAperture,
   formatBytes,
   formatCoordinates,
+  formatFocalLength,
   formatMegapixels,
   formatNumber,
   formatRelative,
+  formatShutter,
   formatSigned,
   parseCoordinates
 } from "../format"
@@ -75,5 +79,26 @@ describe("locale formatting (SRS-I18-007)", () => {
     expect(formatRelative("2026-09-20T09:00:00Z", "en", now)).toBe("3 hours ago")
     expect(formatRelative("2026-09-20T09:00:00Z", "id", now)).toBe("3 jam yang lalu")
     expect(formatRelative("nope", "en", now)).toBe("—")
+  })
+})
+
+describe("photographic notation is locale-free (SRS-I18-008, TC-120)", () => {
+  it("reads the same in English and Indonesian, and coordinates always use a dot", async () => {
+    const read = () => [
+      formatAperture(2.8),
+      formatShutter(1 / 250),
+      formatShutter(2),
+      formatFocalLength(85),
+      formatCoordinates({ lat: -8.409518, lng: 115.188919 })
+    ]
+    await setLocale("en")
+    const en = read()
+    await setLocale("id")
+    try {
+      expect(read()).toEqual(en)
+    } finally {
+      await setLocale("en")
+    }
+    expect(en).toEqual(["ƒ/2.8", "1/250s", "2s", "85mm", "8.409518° S, 115.188919° E"])
   })
 })

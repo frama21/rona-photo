@@ -5,28 +5,28 @@
     "gpu": "SwiftShader (software)",
     "build": "pnpm build (production, vite preview)",
     "chunksGzipOver5KB": {
-      "ShortcutsHelpDialog-fqpjlBQQ.js": 7366,
-      "ShortcutsHelpEntry-DRjITFW9.js": 20307,
+      "ShortcutsHelpDialog-Qz5stxDw.js": 7367,
+      "ShortcutsHelpEntry-DmKq8Erx.js": 20306,
       "UTIF-CgyuN2j3.js": 29160,
       "UTIF-zRx7nCOR.js": 29154,
-      "catalog-gILMNk3n.js": 10030,
+      "catalog-BgHYlcd5.js": 10032,
       "cn-B6KiDbIe.js": 8600,
       "composite-BvRPggyV.js": 21516,
-      "develop-BNQxWWFR.js": 66230,
-      "en-pPwqkcaO.js": 10195,
+      "develop-Du92qRB5.js": 66112,
+      "en-5qRVpNFX.js": 10584,
       "exif-reader-D5dE9gBa.js": 35688,
       "format-intl-Dl2lJWhm.js": 15804,
-      "id-BbgK9vt-.js": 10622,
-      "index-B03Pkgdz.js": 8528,
-      "library-BlWkNtf6.js": 24048,
+      "id-B_FyGc7j.js": 11027,
+      "index-CWohF8sc.js": 8637,
+      "library-CkPpr6hR.js": 24047,
       "ort.bundle.min-Dk_3afac.js": 105976,
       "react-vendor-D1LHYfIS.js": 59075,
-      "settings-DJbHxW6Y.js": 22694,
+      "settings-BW2ye97z.js": 22695,
       "state-DeHBVh5N.js": 6140,
-      "store-B4q-n2-e.js": 7442,
-      "thumbnail-service-BWkGl65t.js": 6214,
+      "store-tOvCLHYO.js": 7607,
+      "thumbnail-service-C4H7P7I5.js": 6217,
       "ui-vendor-D9SGctsV.js": 46617,
-      "use-edge-swipe-B_vVd-6W.js": 44896,
+      "use-edge-swipe-CNyh0jHB.js": 45190,
       "webgl-renderer-CYa3nmyE.js": 12780,
       "webgl-renderer-DFG0Kr4l.js": 12810,
       "webgpu-renderer-V6JZoSaw.js": 10709,
@@ -37,20 +37,20 @@
     "cpuThrottle": 1,
     "network": "none",
     "coldLoad": {
-      "lcpMs": 154,
-      "fcpMs": 125,
+      "lcpMs": 160,
+      "fcpMs": 127,
       "clsMax": 0,
-      "loadMs": 95,
+      "loadMs": 87,
       "requests": 27,
-      "transferBytes": 301937,
+      "transferBytes": 302638,
       "initialJs": [
         {
           "file": "theme-init.js",
           "transfer": 1497
         },
         {
-          "file": "index-B03Pkgdz.js",
-          "transfer": 8828
+          "file": "index-CWohF8sc.js",
+          "transfer": 8937
         },
         {
           "file": "rolldown-runtime-DAXXjFlN.js",
@@ -101,44 +101,44 @@
           "transfer": 504
         },
         {
-          "file": "store-B4q-n2-e.js",
-          "transfer": 7742
+          "file": "store-tOvCLHYO.js",
+          "transfer": 7907
         },
         {
-          "file": "ShortcutsHelpEntry-DRjITFW9.js",
-          "transfer": 20607
+          "file": "ShortcutsHelpEntry-DmKq8Erx.js",
+          "transfer": 20606
         },
         {
           "file": "canvas-CIZpJvU4.js",
           "transfer": 473
         },
         {
-          "file": "storage-ChfS7iyh.js",
-          "transfer": 3982
+          "file": "storage-B5Q93JRe.js",
+          "transfer": 3983
         },
         {
           "file": "conversions-E9P2ySxN.js",
           "transfer": 1219
         },
         {
-          "file": "thumbnail-service-BWkGl65t.js",
-          "transfer": 6514
+          "file": "thumbnail-service-C4H7P7I5.js",
+          "transfer": 6517
         },
         {
           "file": "decode-image-BFxJExid.js",
           "transfer": 1667
         },
         {
-          "file": "catalog-gILMNk3n.js",
-          "transfer": 10330
+          "file": "catalog-BgHYlcd5.js",
+          "transfer": 10332
         },
         {
-          "file": "virtual_pwa-register-fgyRIHnY.js",
+          "file": "virtual_pwa-register-Bs0EFQUA.js",
           "transfer": 897
         },
         {
-          "file": "en-pPwqkcaO.js",
-          "transfer": 10495
+          "file": "en-5qRVpNFX.js",
+          "transfer": 10884
         },
         {
           "file": "workbox-window-CVWsNF5I.js",
@@ -147,47 +147,47 @@
       ]
     },
     "sliderDrag": {
-      "scriptingMsPerFrame": 0.59,
+      "scriptingMsPerFrame": 0.58,
       "scriptingShareOfWall": 0.008,
-      "frames": 274,
+      "frames": 272,
       "frameP50": 17,
-      "frameP95": 250,
-      "maxInteractionMs": 24,
-      "slowInteractions": 23
+      "frameP95": 248,
+      "maxInteractionMs": 168,
+      "slowInteractions": 19
     },
-    "write10kDbMs": 73,
+    "write10kDbMs": 72,
     "open10kToGridMs": 601,
     "gridScroll": {
       "images": 10000,
       "frames": 239,
       "frameP50": 17,
-      "frameP95": 18,
+      "frameP95": 19,
       "frameMax": 19,
       "maxItemNodes": 36,
       "longTasks": 0,
       "longTaskMs": 0
     },
-    "incrementalSave10kMs": 3096,
+    "incrementalSave10kMs": 3098,
     "heapMB": 57
   },
   "low-end": {
     "cpuThrottle": 4,
     "network": "slow-4G",
     "coldLoad": {
-      "lcpMs": 2724,
-      "fcpMs": 2301,
+      "lcpMs": 2723,
+      "fcpMs": 2294,
       "clsMax": 0,
-      "loadMs": 2002,
+      "loadMs": 1984,
       "requests": 27,
-      "transferBytes": 301937,
+      "transferBytes": 302638,
       "initialJs": [
         {
           "file": "theme-init.js",
           "transfer": 1497
         },
         {
-          "file": "index-B03Pkgdz.js",
-          "transfer": 8828
+          "file": "index-CWohF8sc.js",
+          "transfer": 8937
         },
         {
           "file": "rolldown-runtime-DAXXjFlN.js",
@@ -238,44 +238,44 @@
           "transfer": 504
         },
         {
-          "file": "store-B4q-n2-e.js",
-          "transfer": 7742
+          "file": "store-tOvCLHYO.js",
+          "transfer": 7907
         },
         {
-          "file": "ShortcutsHelpEntry-DRjITFW9.js",
-          "transfer": 20607
+          "file": "ShortcutsHelpEntry-DmKq8Erx.js",
+          "transfer": 20606
         },
         {
           "file": "canvas-CIZpJvU4.js",
           "transfer": 473
         },
         {
-          "file": "storage-ChfS7iyh.js",
-          "transfer": 3982
+          "file": "storage-B5Q93JRe.js",
+          "transfer": 3983
         },
         {
           "file": "conversions-E9P2ySxN.js",
           "transfer": 1219
         },
         {
-          "file": "thumbnail-service-BWkGl65t.js",
-          "transfer": 6514
+          "file": "thumbnail-service-C4H7P7I5.js",
+          "transfer": 6517
         },
         {
           "file": "decode-image-BFxJExid.js",
           "transfer": 1667
         },
         {
-          "file": "catalog-gILMNk3n.js",
-          "transfer": 10330
+          "file": "catalog-BgHYlcd5.js",
+          "transfer": 10332
         },
         {
-          "file": "virtual_pwa-register-fgyRIHnY.js",
+          "file": "virtual_pwa-register-Bs0EFQUA.js",
           "transfer": 897
         },
         {
-          "file": "en-pPwqkcaO.js",
-          "transfer": 10495
+          "file": "en-5qRVpNFX.js",
+          "transfer": 10884
         },
         {
           "file": "workbox-window-CVWsNF5I.js",
@@ -284,16 +284,16 @@
       ]
     },
     "sliderDrag": {
-      "scriptingMsPerFrame": 1.78,
-      "scriptingShareOfWall": 0.024,
-      "frames": 340,
+      "scriptingMsPerFrame": 1.75,
+      "scriptingShareOfWall": 0.023,
+      "frames": 341,
       "frameP50": 17,
-      "frameP95": 219,
-      "maxInteractionMs": 24,
+      "frameP95": 218,
+      "maxInteractionMs": 16,
       "slowInteractions": 23
     },
-    "write10kDbMs": 67,
-    "open10kToGridMs": 1399,
+    "write10kDbMs": 69,
+    "open10kToGridMs": 1358,
     "gridScroll": {
       "images": 10000,
       "frames": 239,
@@ -304,7 +304,7 @@
       "longTasks": 0,
       "longTaskMs": 0
     },
-    "incrementalSave10kMs": 3391,
+    "incrementalSave10kMs": 3421,
     "heapMB": 57
   }
 }

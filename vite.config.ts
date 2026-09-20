@@ -136,7 +136,7 @@ export default defineConfig({
     ...(process.env.LUMEN_REACT_COMPILER === "0" ? [] : [babel({ presets: [reactCompilerPreset()] })]),
     tailwindcss(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         // The UI is Latin; don't bloat the offline precache with Cyrillic/Greek/

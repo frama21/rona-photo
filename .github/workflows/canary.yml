@@ -1,0 +1,40 @@
+# Canary channel (PRD §9.3, SDD environments): opt-in testers get the next build on a separate Firebase Hosting preview
+# URL before production is switched. Manual only. Needs the repository secret FIREBASE_SERVICE_ACCOUNT (a service-account
+# JSON with the Firebase Hosting Admin role) — NOT YET CONFIGURED, and this workflow has never run.
+name: canary
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: canary
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      # The same gates as production, before anything is published.
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm check:dist
+      - run: pnpm check:size
+      - name: Deploy to the canary preview channel (expires in 14 days)
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" \
+            pnpm dlx firebase-tools@14 hosting:channel:deploy canary --only sastrala-lumen --expires 14d
+          rm -f "$RUNNER_TEMP/sa.json"

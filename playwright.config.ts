@@ -12,7 +12,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: ["golden/**", "perf/**", "flows/**", "visual/**"],
+      testIgnore: ["golden/**", "perf/**", "flows/**", "visual/**", "pwa/**"],
       use: { ...devices["Desktop Chrome"] }
     },
     // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
@@ -36,6 +36,17 @@ export default defineConfig({
     {
       name: "visual",
       testMatch: "visual/**/*.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+        }
+      }
+    },
+    // Offline journey on the production build with its service worker (needs `pnpm build`; serves it on :4173).
+    {
+      name: "pwa",
+      testMatch: "pwa/**/*.spec.ts",
       use: {
         ...devices["Desktop Chrome"],
         launchOptions: {

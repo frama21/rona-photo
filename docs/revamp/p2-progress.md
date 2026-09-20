@@ -174,3 +174,13 @@ Not done: curve editor (no curve tool exists yet), crop/mask/retouch handles (WP
 - **Coverage.** `hooks` 12.5 → 22.6 % (baseline raised).
 - **Tests.** 481 unit, 44 flows, 54 goldens, 24 visual, story a11y, CI green.
 - **WP-2.9 is closed** except Linux screenshot baselines (recorded when CI first runs).
+
+## Batch 2.10 — preference migration, PWA update controller, offline, canary, R2 report (WP-2.10 — closes P2)
+
+- **Preference migration (SRS-DAT-009, TC-054).** `store/migrations.ts`: persisted UI preferences carry a version (2) and a registry of one step per version — v0 (what v1.3.0 wrote, unversioned): `system` theme → dark, retired `amber`/unknown accent → blue; v1: missing/unsupported locale → the browser's. A newer store is left alone; the hydrate merge still normalises every value. 5 tests over v1.x fixtures, unknown values, newer and corrupt stores.
+- **Update controller (SRS-PWA-002, TC-125).** `registerType: "prompt"` — the new worker waits. `app/update-controller.ts` applies it when no project is open (Welcome) or when the user presses **Reload** on the new "A new version is ready" banner; with a project open it only shows the notice. 4 controller tests + a banner test. The built worker is guarded in `check:dist` (caches present, `cleanupOutdatedCaches`, no `clientsClaim`, no skip-waiting on install) with a guard test (SRS-PWA-001/004).
+- **Offline journey (SRS-PWA-003, TC-126).** New `pwa` project (`pnpm test:pwa`, production build, service worker active): after one online load, offline reload → create project → import → edit → export, **zero failed requests**.
+- **Photographic notation (TC-120)** now has its own test (identical in en/id).
+- **Canary.** `.github/workflows/canary.yml` (manual; same gates, then a Firebase Hosting preview channel, 14 days) and [canary.md](canary.md). Needs the `FIREBASE_SERVICE_ACCOUNT` secret; never run.
+- **R2 report:** [r2-release.md](r2-release.md) — gate table, decisions, carried items, verdict (releasable to a canary, not yet to production).
+- **Tests.** 492 unit, 44 flows, 54 goldens, 24 visual, 1 offline, perf gates, CI green.

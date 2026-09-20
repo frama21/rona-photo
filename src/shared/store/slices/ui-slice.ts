@@ -63,6 +63,8 @@ export const createUISlice: Creator = set => ({
   settingsOpen: false,
   settingsSection: "general",
   shortcutsHelpOpen: false,
+  updateReady: false,
+  updateApplyRequested: false,
   enhanceDialogOpen: false,
   enhanceTargetIds: [],
 
@@ -179,6 +181,14 @@ export const createUISlice: Creator = set => ({
   setShortcutsHelpOpen: open =>
     set(s => {
       s.ui.shortcutsHelpOpen = open
+    }),
+  setUpdateReady: ready =>
+    set(s => {
+      s.ui.updateReady = ready
+    }),
+  requestUpdateApply: () =>
+    set(s => {
+      s.ui.updateApplyRequested = true
     }),
   setOpenPanels: panels =>
     set(s => {

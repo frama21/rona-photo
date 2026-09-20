@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest"
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@shared/store"
 import { ProjectBanners } from "../ProjectBanners"
 
@@ -29,5 +29,14 @@ describe("ProjectBanners (UI/UX §5.4)", () => {
     act(() => useAppStore.setState(s => ({ catalog: { ...s.catalog, readOnly: true } })))
     expect(screen.queryByRole("alert")).toBeNull()
     expect(screen.getByRole("status")).toHaveTextContent("Read-only project.")
+  })
+
+  it("offers the waiting update and asks for it only when the user presses Reload", () => {
+    render(<ProjectBanners />)
+    act(() => useAppStore.getState().ui.setUpdateReady(true))
+    expect(screen.getByRole("status")).toHaveTextContent("A new version is ready")
+    expect(useAppStore.getState().ui.updateApplyRequested).toBe(false)
+    fireEvent.click(screen.getByRole("button", { name: "Reload" }))
+    expect(useAppStore.getState().ui.updateApplyRequested).toBe(true)
   })
 })

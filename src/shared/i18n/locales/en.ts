@@ -652,8 +652,12 @@ export const en = {
     "Without persistent storage the browser may evict project data under storage pressure.",
   "shell.project-banners.changes-could-not-be": "Changes could not be saved.",
   "shell.project-banners.read-only-project": "Read-only project.",
+  "shell.project-banners.reload": "Reload",
   "shell.project-banners.this-project-was-saved":
     "This project was saved by a newer version of LUMEN, so it opens read-only and nothing you change will be saved. Update LUMEN to edit it.",
+  "shell.project-banners.update-note":
+    "Your work is saved. It installs when you close this project, or reload now.",
+  "shell.project-banners.update-ready": "A new version is ready",
   "shell.project-banners.your-edits-are-still":
     "Your edits are still on screen. Keep this tab open and check that the project folder is reachable.",
   "shell.status-bar.cancel-operation": "Cancel {operation}",
