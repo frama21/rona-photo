@@ -17,11 +17,13 @@ export function SectionHeader({ title, action }: { title: string; action?: React
 export function RowButton({
   active,
   onClick,
+  onKeyDown,
   children,
   count
 }: {
   active: boolean
   onClick: () => void
+  onKeyDown?: (e: React.KeyboardEvent) => void
   children: React.ReactNode
   count?: number
 }) {
@@ -29,6 +31,7 @@ export function RowButton({
     <button
       type="button"
       onClick={onClick}
+      onKeyDown={onKeyDown}
       className={cn(
         "flex h-11 w-full min-w-0 items-center gap-2 px-3 text-left text-sm md:h-7 md:text-xs",
         "transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",

@@ -14,6 +14,8 @@ import {
 import { ContextMenu, ContextMenuTrigger, Skeleton } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { useT } from "@shared/i18n"
+import { moveDirectionForKey } from "../../sidebar/lib/reorder"
+import { movePhotoInCollection } from "../../sidebar/lib/move-actions"
 
 export interface GridItemProps {
   image: ImageRecord
@@ -121,6 +123,13 @@ export const GridItem = memo(function GridItem({
             }}
             onDoubleClick={openInDevelop}
             onKeyDown={e => {
+              const dir = reorderCollectionId ? moveDirectionForKey(e) : null
+              if (reorderCollectionId && dir) {
+                e.preventDefault()
+                e.stopPropagation()
+                movePhotoInCollection(reorderCollectionId, image.id, dir)
+                return
+              }
               if (e.key === "Enter") {
                 useAppStore.getState().catalog.selectImage(image.id)
               }
@@ -183,6 +192,7 @@ export const GridItem = memo(function GridItem({
         targetIds={targetIds}
         onEditInDevelop={openInDevelop}
         onEnhance={() => useAppStore.getState().ui.openEnhanceDialog(targetIds())}
+        onMove={reorderCollectionId ? dir => movePhotoInCollection(reorderCollectionId, image.id, dir) : undefined}
       />
     </ContextMenu>
   )

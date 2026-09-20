@@ -72,7 +72,7 @@ export function ZoomControls({ displayScale, isFit }: ZoomControlsProps) {
         </Button>
       </IconTooltip>
       <span className="min-w-10 text-right font-mono text-xs text-muted-foreground">
-        {isFit ? "Fit" : `${Math.round(displayScale * 100)}%`}
+        {isFit ? t("develop.zoom-controls.fit") : `${Math.round(displayScale * 100)}%`}
       </span>
     </div>
   )

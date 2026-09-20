@@ -30,6 +30,8 @@ export function QuickRatingMenu({
   useLayoutEffect(() => {
     const el = panelRef.current
     if (!el) return
+    // Opened from the on-screen button: keyboard focus moves into the menu (Escape closes it).
+    el.querySelector<HTMLElement>("button")?.focus({ preventScroll: true })
     const r = el.getBoundingClientRect()
     setPos({
       x: clamp(point.x, 8 + r.width / 2, Math.max(8 + r.width / 2, window.innerWidth - 8 - r.width / 2)),

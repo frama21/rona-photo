@@ -21,6 +21,7 @@ import { QuickRatingMenu } from "./QuickRatingMenu"
 import { RetouchOverlay } from "./RetouchOverlay"
 import { UnsupportedCard } from "./UnsupportedCard"
 import { ZoomControls } from "./ZoomControls"
+import { PhotoControls } from "./PhotoControls"
 import { useT } from "@shared/i18n"
 
 /** Tools that place a retouch spot — they share the overlay and the crosshair. */
@@ -53,7 +54,7 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
 
   const geometry = useViewerGeometry(stageRef, wrapperRef, pipeline.outputSize)
   const { outW, outH, hasOutput, displayScale, dispW, dispH, fullDispW, fullDispH, toImage, toDisplay } = geometry
-  const { spaceDown, viewRotation, rotateEaseBack, quickMenu, closeQuickMenu } = useViewerInput({
+  const { spaceDown, viewRotation, rotateEaseBack, quickMenu, closeQuickMenu, openQuickMenu } = useViewerInput({
     stageRef,
     canvasPulseRef,
     geometry,
@@ -180,6 +181,7 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
           {activeTool === "guided-upright" && hasOutput && <GuideUprightToolbar />}
 
           <ZoomControls displayScale={displayScale} isFit={zoom === 0} />
+          <PhotoControls onRate={openQuickMenu} />
 
           {quickMenu && activeTool === "none" && (
             <QuickRatingMenu image={image} point={quickMenu} onClose={closeQuickMenu} />

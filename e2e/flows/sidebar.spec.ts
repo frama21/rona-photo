@@ -62,3 +62,35 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
   await page.getByRole("menuitem", { name: "Delete" }).click()
   await expect(side.getByText("No collections yet")).toBeVisible()
 })
+
+test("collections reorder without dragging: Alt+arrows and Move up/down/top/bottom, with the new position announced", async ({
+  page
+}) => {
+  test.setTimeout(90_000)
+  await createProjectWithPhoto(page, "reorder")
+  const side = page.getByRole("complementary", { name: "Catalog sidebar" })
+  for (const name of ["Alpha", "Beta", "Gamma"]) {
+    await side.getByRole("button", { name: "New collection" }).click()
+    await side.getByRole("textbox", { name: "New collection name" }).fill(name)
+    await page.keyboard.press("Enter")
+  }
+  const order = async () =>
+    (await side.getByRole("button", { name: /^(Alpha|Beta|Gamma)/ }).allInnerTexts()).map(t =>
+      t.split("\n")[0].trim()
+    )
+  expect(await order()).toEqual(["Alpha", "Beta", "Gamma"])
+
+  // Keyboard: Alt+ArrowDown on the focused row moves it down, Alt+Shift+ArrowUp sends it to the top
+  await side.getByRole("button", { name: /^Alpha/ }).focus()
+  await page.keyboard.press("Alt+ArrowDown")
+  await expect.poll(order).toEqual(["Beta", "Alpha", "Gamma"])
+  await expect(page.getByRole("status").filter({ hasText: "Alpha moved to position 2 of 3" })).toBeVisible()
+  await side.getByRole("button", { name: /^Gamma/ }).focus()
+  await page.keyboard.press("Alt+Shift+ArrowUp")
+  await expect.poll(order).toEqual(["Gamma", "Beta", "Alpha"])
+
+  // Menu: Move to bottom
+  await side.getByRole("button", { name: /^Gamma/ }).click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Move to bottom" }).click()
+  await expect.poll(order).toEqual(["Beta", "Alpha", "Gamma"])
+})

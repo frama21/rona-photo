@@ -23,7 +23,9 @@ import {
   SelectTrigger,
   SelectValue
 } from "@shared/ui"
-import { reorderedIds } from "../lib/reorder"
+import { moveDirectionForKey, reorderedIds } from "../lib/reorder"
+import { moveCollection } from "../lib/move-actions"
+import { MoveMenuItems } from "./MoveMenuItems"
 import { BOOLEAN_FIELDS, coerceRuleValue, RULE_FIELDS, RULE_OPS, type RuleDraft } from "../lib/smart-rules"
 import { RowButton, SectionHeader } from "./parts"
 import { useT } from "@shared/i18n"
@@ -113,6 +115,12 @@ export function SmartCollectionsSection({
                   className={cn("cursor-grab", dragId === sc.id && "opacity-40")}
                 >
                   <RowButton
+                    onKeyDown={e => {
+                      const dir = moveDirectionForKey(e)
+                      if (!dir) return
+                      e.preventDefault()
+                      moveCollection("smart", sc.id, dir)
+                    }}
                     active={activeSmartId === sc.id}
                     onClick={() => onFilter({ smartCollectionId: sc.id, collectionId: null })}
                   >
@@ -125,6 +133,7 @@ export function SmartCollectionsSection({
               }
             />
             <ContextMenuContent className="w-44">
+              <MoveMenuItems onMove={dir => moveCollection("smart", sc.id, dir)} />
               <ContextMenuItem
                 className="text-status-error"
                 onSelect={() => {

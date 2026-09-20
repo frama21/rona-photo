@@ -18,6 +18,8 @@ export interface ViewerInput {
   /** Touch long-press quick-rating menu anchor, or null when closed. */
   quickMenu: { x: number; y: number } | null
   closeQuickMenu: () => void
+  /** The visible alternative to the long-press: open the same menu from a button. */
+  openQuickMenu: (anchor: { x: number; y: number }) => void
 }
 
 export function useViewerInput(opts: {
@@ -210,5 +212,12 @@ export function useViewerInput(opts: {
     gesturesEnabled
   )
 
-  return { spaceDown, viewRotation, rotateEaseBack, quickMenu, closeQuickMenu: () => setQuickMenu(null) }
+  return {
+    spaceDown,
+    viewRotation,
+    rotateEaseBack,
+    quickMenu,
+    closeQuickMenu: () => setQuickMenu(null),
+    openQuickMenu: setQuickMenu
+  }
 }

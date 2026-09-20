@@ -11,7 +11,9 @@ import {
   ContextMenuTrigger,
   Input
 } from "@shared/ui"
-import { reorderedIds } from "../lib/reorder"
+import { moveDirectionForKey, reorderedIds } from "../lib/reorder"
+import { moveCollection } from "../lib/move-actions"
+import { MoveMenuItems } from "./MoveMenuItems"
 import { focusOnMount, RowButton, SectionHeader } from "./parts"
 import { useT } from "@shared/i18n"
 
@@ -118,6 +120,12 @@ export function CollectionsSection({
                   className={cn("cursor-grab", dragId === c.id && "opacity-40")}
                 >
                   <RowButton
+                    onKeyDown={e => {
+                      const dir = moveDirectionForKey(e)
+                      if (!dir) return
+                      e.preventDefault()
+                      moveCollection("collection", c.id, dir)
+                    }}
                     active={activeCollectionId === c.id}
                     count={c.imageIds.length}
                     onClick={() => onFilter({ collectionId: c.id, smartCollectionId: null })}
@@ -131,6 +139,7 @@ export function CollectionsSection({
               }
             />
             <ContextMenuContent className="w-52">
+              <MoveMenuItems onMove={dir => moveCollection("collection", c.id, dir)} />
               <ContextMenuItem
                 onSelect={() => {
                   setRenameValue(c.name)

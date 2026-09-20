@@ -37,9 +37,11 @@ export interface PhotoMenuItemsProps {
   onEditInDevelop?: () => void
   /** When set, renders "Enhancement" (Develop); disabled for non-RAW images. */
   onEnhance?: () => void
+  /** When set (a manually ordered collection), renders "Order in collection" — reorder without dragging. */
+  onMove?: (direction: "up" | "down" | "top" | "bottom") => void
 }
 
-export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }: PhotoMenuItemsProps) {
+export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance, onMove }: PhotoMenuItemsProps) {
   const t = useT()
 
   return (
@@ -90,6 +92,18 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
           </ContextMenuItem>
         </ContextMenuSubContent>
       </ContextMenuSub>
+      {onMove ? (
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>{t("library.reorder.in-collection")}</ContextMenuSubTrigger>
+          <ContextMenuSubContent>
+            {(["up", "down", "top", "bottom"] as const).map(direction => (
+              <ContextMenuItem key={direction} onSelect={() => onMove(direction)}>
+                {t(`library.reorder.${direction}`)}
+              </ContextMenuItem>
+            ))}
+          </ContextMenuSubContent>
+        </ContextMenuSub>
+      ) : null}
       <AddToCollectionSub targetIds={targetIds} />
       <SyncSettingsItem />
       <ContextMenuSeparator />
