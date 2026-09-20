@@ -10,6 +10,7 @@ import { useAppStore } from "@shared/store"
 import type { RetouchSpot } from "@engine/domain/edit-settings"
 import { clamp } from "@engine/util"
 import { uuid } from "@shared/lib/uuid"
+import { RetouchKeyHandles } from "./RetouchKeyHandles"
 
 interface Point {
   x: number
@@ -21,6 +22,8 @@ interface RetouchOverlayProps {
   dispH: number
   /** Display px width of the FULL image (uncropped). */
   fullDispW: number
+  /** Display px height of the FULL image (uncropped). */
+  fullDispH: number
   toImage: (clientX: number, clientY: number) => Point
   toDisplay: (p: Point) => Point
 }
@@ -33,7 +36,7 @@ const SPOT_HISTORY_LABEL: Record<RetouchSpot["mode"], string> = {
   redeye: "Red eye removal"
 }
 
-export function RetouchOverlay({ dispW, dispH, fullDispW, toImage, toDisplay }: RetouchOverlayProps) {
+export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: RetouchOverlayProps) {
   const activeTool = useAppStore(s => s.editor.activeTool)
   const retouch = useAppStore(s => s.editor.editSettings.retouch)
   const brushSize = useAppStore(s => s.editor.brushSettings.size)
@@ -128,69 +131,72 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, toImage, toDisplay }: 
   }
 
   return (
-    <svg
-      ref={rootRef}
-      role="presentation"
-      width={dispW}
-      height={dispH}
-      className="absolute inset-0 z-10 cursor-crosshair touch-none overflow-visible"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-    >
-      {retouch.map(spot => {
-        const dst = toDisplay({ x: spot.dstX, y: spot.dstY })
-        const rPx = Math.max(6, spot.radius * fullDispW)
-        if (spot.mode === "redeye") {
+    <>
+      <svg
+        ref={rootRef}
+        role="presentation"
+        width={dispW}
+        height={dispH}
+        className="absolute inset-0 z-10 cursor-crosshair touch-none overflow-visible"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {retouch.map(spot => {
+          const dst = toDisplay({ x: spot.dstX, y: spot.dstY })
+          const rPx = Math.max(6, spot.radius * fullDispW)
+          if (spot.mode === "redeye") {
+            return (
+              <circle
+                key={spot.id}
+                cx={dst.x}
+                cy={dst.y}
+                r={rPx}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                opacity={0.95}
+                className="text-label-red"
+              />
+            )
+          }
+          const src = toDisplay({ x: spot.srcX, y: spot.srcY })
           return (
-            <circle
-              key={spot.id}
-              cx={dst.x}
-              cy={dst.y}
-              r={rPx}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              opacity={0.95}
-              className="text-label-red"
-            />
+            <g key={spot.id} className="text-foreground">
+              <line
+                x1={dst.x}
+                y1={dst.y}
+                x2={src.x}
+                y2={src.y}
+                stroke="currentColor"
+                strokeWidth={1}
+                opacity={0.6}
+              />
+              <circle
+                cx={dst.x}
+                cy={dst.y}
+                r={rPx}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                opacity={0.95}
+              />
+              <circle
+                cx={src.x}
+                cy={src.y}
+                r={rPx}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+                opacity={0.7}
+              />
+            </g>
           )
-        }
-        const src = toDisplay({ x: spot.srcX, y: spot.srcY })
-        return (
-          <g key={spot.id} className="text-foreground">
-            <line
-              x1={dst.x}
-              y1={dst.y}
-              x2={src.x}
-              y2={src.y}
-              stroke="currentColor"
-              strokeWidth={1}
-              opacity={0.6}
-            />
-            <circle
-              cx={dst.x}
-              cy={dst.y}
-              r={rPx}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              opacity={0.95}
-            />
-            <circle
-              cx={src.x}
-              cy={src.y}
-              r={rPx}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              strokeDasharray="4 3"
-              opacity={0.7}
-            />
-          </g>
-        )
-      })}
-    </svg>
+        })}
+      </svg>
+      <RetouchKeyHandles spots={retouch} toDisplay={toDisplay} fullDispW={fullDispW} fullDispH={fullDispH} />
+    </>
   )
 }

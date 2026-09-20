@@ -1,9 +1,8 @@
 import * as React from "react"
 import { useAppStore } from "@shared/store"
 import type { MaskAdjustments } from "@engine/domain/edit-settings"
-import { Slider, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
-import { useLocale } from "@shared/i18n"
-import { formatNumber } from "@shared/lib/format"
+import { NumberField, Slider, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 export interface MaskParamMeta {
   key: keyof MaskAdjustments
@@ -69,12 +68,26 @@ export function SliderRow({
   onCommit: (v: number) => void
 }): React.JSX.Element {
   const setSuppressMaskOverlay = useAppStore(s => s.editor.setSuppressMaskOverlay)
-  const locale = useLocale()
+  const t = useT()
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between">
         <HintLabel text={label} hint={hint} />
-        <span className="text-xs tabular-nums text-foreground">{formatNumber(value, locale, decimals)}</span>
+        <NumberField
+          aria-label={t("masking.mask-sliders.value", { label })}
+          className="w-14"
+          min={min}
+          max={max}
+          step={step}
+          decimals={decimals}
+          value={value}
+          onScrubChange={setSuppressMaskOverlay}
+          onValueChange={onChange}
+          onValueCommit={v => {
+            onChange(v)
+            onCommit(v)
+          }}
+        />
       </div>
       <Slider
         value={[value]}

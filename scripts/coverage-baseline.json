@@ -1,9 +1,9 @@
 {
   "other": 91,
   "stores": 95.8,
-  "ui": 10.5,
-  "engine": 51.2,
-  "feature-logic": 30.3,
-  "hooks": 28.3,
+  "ui": 11.7,
+  "engine": 51.8,
+  "feature-logic": 31.6,
+  "hooks": 28,
   "shared-lib": 50.5
 }

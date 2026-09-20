@@ -70,3 +70,37 @@ test("linear, radial and brush masks are created by dragging and recorded in his
   await page.getByRole("button", { name: "Clear All Masks" }).click()
   await expect(page.getByText("No masks yet")).toBeVisible()
 })
+
+test("gradients by keyboard and numbers: handles nudge with arrows, fields edit position, direction and radius", async ({
+  page
+}) => {
+  test.setTimeout(150_000)
+  await openMasking(page)
+
+  await create(page, "Linear Gradient")
+  await drag(page, [0.5, 0.2], [0.5, 0.7]) // place it, then edit without the pointer
+  const startX = page.getByRole("textbox", { name: "X (%)" })
+  const before = Number(await startX.inputValue())
+  const start = page.getByRole("button", { name: "Gradient start point" })
+  await start.focus()
+  await page.keyboard.press("Shift+ArrowRight")
+  await expect.poll(async () => Number(await startX.inputValue())).toBeGreaterThan(before)
+  await expect(page.getByRole("status").filter({ hasText: /Gradient start point/ })).toBeVisible()
+  await startX.fill("25")
+  await startX.press("Enter")
+  await expect(startX).toHaveValue("25.0")
+  const direction = page.getByRole("textbox", { name: "Direction (°)" })
+  await direction.fill("0")
+  await direction.press("Enter")
+  await expect(direction).toHaveValue("0.0")
+
+  await create(page, "Radial Gradient")
+  await drag(page, [0.5, 0.5], [0.7, 0.65])
+  const rx = page.getByRole("textbox", { name: "Radius X (%)" })
+  await rx.fill("30")
+  await rx.press("Enter")
+  await expect(rx).toHaveValue("30.0")
+  await page.getByRole("button", { name: "Radial gradient horizontal radius" }).focus()
+  await page.keyboard.press("Shift+ArrowLeft")
+  await expect.poll(async () => Number(await rx.inputValue())).toBeLessThan(30)
+})

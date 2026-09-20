@@ -20,6 +20,7 @@ import {
 import { BrushLayer } from "./BrushLayer"
 import { LinearGizmo } from "./LinearGizmo"
 import { RadialGizmo } from "./RadialGizmo"
+import { MaskKeyHandles } from "./MaskKeyHandles"
 import { useLocale } from "@shared/i18n"
 
 interface MaskGizmosProps {
@@ -221,6 +222,9 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
           />
         )}
       </svg>
+      {activeMask && (activeMask.kind === "linear" || activeMask.kind === "radial") && (
+        <MaskKeyHandles mask={activeMask} toDisplay={toDisplay} fullDispW={fullDispW} fullDispH={fullDispH} />
+      )}
       {angleBadge && (
         <div
           className="pointer-events-none absolute z-20 rounded border border-panel-border bg-toolbar/90 px-1.5 py-0.5 font-mono text-xs text-foreground backdrop-blur"

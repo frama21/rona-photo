@@ -126,3 +126,32 @@ test("touch: holding a finger on the photo shows the original until release; a d
   await expect(stage.getByText("BEFORE")).toBeHidden()
   await fire("pointerup")
 })
+
+test("clone/heal spots by keyboard and numbers: rings nudge with arrows, the panel edits position and source offset", async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await openDevelop(page)
+  await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Healing" }).click()
+  await page.getByRole("button", { name: "Heal", exact: true }).click()
+  const box = (await canvas(page).boundingBox())!
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5) // place a spot
+
+  const dest = page.getByRole("button", { name: "Spot 1, destination ring" })
+  await expect(dest).toBeAttached()
+  await page.locator("summary").filter({ hasText: "Spot 1" }).click() // opens the numeric fields
+  const x = page.getByRole("textbox", { name: "Spot 1: X (%)" })
+  const before = Number(await x.inputValue())
+  await dest.focus()
+  await page.keyboard.press("Shift+ArrowRight")
+  await expect.poll(async () => Number(await x.inputValue())).toBeGreaterThan(before)
+  await expect(page.getByRole("status").filter({ hasText: /Spot 1 destination/ })).toBeVisible()
+
+  const offset = page.getByRole("textbox", { name: "Spot 1: Source ΔX (%)" })
+  await offset.fill("-10")
+  await offset.press("Enter")
+  await expect(offset).toHaveValue("-10.0")
+  await page.getByRole("button", { name: "Spot 1, source ring" }).focus()
+  await page.keyboard.press("Shift+ArrowRight")
+  await expect.poll(async () => Number(await offset.inputValue())).toBeGreaterThan(-10)
+})

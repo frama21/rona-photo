@@ -14,6 +14,7 @@ import {
   Switch,
   Toggle
 } from "@shared/ui"
+import { MaskGeometryFields } from "./MaskGeometryFields"
 import { MASK_PARAMS, SliderRow, BrushSlider } from "./MaskSliders"
 import { useT } from "@shared/i18n"
 
@@ -144,6 +145,8 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
             onChange={v => updateMask(mask.id, { density: v })}
             onCommit={v => commitHistory(`Mask Density ${v}`)}
           />
+
+          {(mask.kind === "linear" || mask.kind === "radial") && <MaskGeometryFields mask={mask} />}
 
           {mask.kind === "radial" && (
             <>

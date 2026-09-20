@@ -3,9 +3,11 @@ import { Trash2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { ToolType } from "@shared/store"
 import type { RetouchSpot } from "@engine/domain/edit-settings"
-import { Badge, Button, Slider, ToggleGroup, ToggleGroupItem } from "@shared/ui"
+import { Badge, Button, Label, NumberField, Slider, ToggleGroup, ToggleGroupItem } from "@shared/ui"
+import { announce } from "@shared/a11y"
+import { setSpotField, spotFields, type SpotField } from "../../../viewer/lib/retouch-keys"
 import { PanelActions, PanelCaption } from "./PanelChrome"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
 function BrushSettingRow(props: {
   label: string
@@ -38,6 +40,60 @@ const SPOT_TOOLS: Array<{ tool: ToolType; label: string }> = [
   { tool: "clone", label: "Clone" },
   { tool: "redeye", label: "Red Eye" }
 ]
+
+/** Numeric position of a spot's destination and its source offset (SRS-CTL-013). */
+function SpotFields({ spot, number }: { spot: RetouchSpot; number: number }): React.JSX.Element {
+  const t = useT()
+  const f = spotFields(spot)
+  const fields: Array<{ field: SpotField; labelKey: MessageKey }> = [
+    { field: "x", labelKey: "develop.retouch-panel.field-x" },
+    { field: "y", labelKey: "develop.retouch-panel.field-y" },
+    ...(spot.mode === "redeye"
+      ? []
+      : [
+          { field: "offsetX" as const, labelKey: "develop.retouch-panel.field-offset-x" as const },
+          { field: "offsetY" as const, labelKey: "develop.retouch-panel.field-offset-y" as const }
+        ])
+  ]
+  const apply = (field: SpotField, v: number): void => {
+    const { editor } = useAppStore.getState()
+    editor.setAdjustment(
+      "retouch",
+      editor.editSettings.retouch.map(s => (s.id === spot.id ? { ...s, ...setSpotField(s, field, v) } : s))
+    )
+  }
+  return (
+    <fieldset className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 pb-1">
+      <legend className="sr-only">{t("develop.retouch-panel.position", { number })}</legend>
+      {fields.map(({ field, labelKey }) => (
+        <div key={field} className="flex items-center justify-between gap-1.5">
+          <Label htmlFor={`spot-${spot.id}-${field}`} className="text-xs text-muted-foreground">
+            {t(labelKey)}
+          </Label>
+          <NumberField
+            id={`spot-${spot.id}-${field}`}
+            aria-label={t("develop.retouch-panel.spot-field", {
+              spot: t("develop.retouch-panel.spot", { number }),
+              label: t(labelKey)
+            })}
+            className="w-16"
+            min={field === "offsetX" || field === "offsetY" ? -100 : 0}
+            max={100}
+            step={0.1}
+            decimals={1}
+            value={f[field]}
+            onValueChange={v => apply(field, v)}
+            onValueCommit={v => {
+              apply(field, v)
+              useAppStore.getState().editor.commitHistory(`Spot ${number} ${field}`)
+              announce(`${t("develop.retouch-panel.spot", { number })} ${t(labelKey)} ${v}%`)
+            }}
+          />
+        </div>
+      ))}
+    </fieldset>
+  )
+}
 
 export function RetouchPanel(): React.JSX.Element {
   const t = useT()
@@ -100,25 +156,25 @@ export function RetouchPanel(): React.JSX.Element {
           <p className="text-xs text-muted-foreground">{t("develop.retouch-panel.no-retouch-spots-yet")}</p>
         ) : (
           spots.map((spot, i) => (
-            <div
-              key={spot.id}
-              className="flex items-center justify-between gap-2 rounded-sm bg-surface-hover px-2 py-1"
-            >
-              <span className="flex items-center gap-1.5 text-xs text-foreground">
-                <Badge variant="secondary" className="px-1.5 py-0 text-xs capitalize">
-                  {spot.mode === "redeye" ? "red eye" : spot.mode}
-                </Badge>
-                {t("develop.retouch-panel.spot", { number: i + 1 })}
-              </span>
-              <button
-                type="button"
-                aria-label={t("develop.retouch-panel.delete-spot", { number: i + 1 })}
-                onClick={() => deleteSpot(spot.id)}
-                className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-status-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </div>
+            <details key={spot.id} className="rounded-sm bg-surface-hover px-2 py-1">
+              <summary className="flex cursor-pointer items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="flex items-center gap-1.5 text-xs text-foreground">
+                  <Badge variant="secondary" className="px-1.5 py-0 text-xs capitalize">
+                    {spot.mode === "redeye" ? "red eye" : spot.mode}
+                  </Badge>
+                  {t("develop.retouch-panel.spot", { number: i + 1 })}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t("develop.retouch-panel.delete-spot", { number: i + 1 })}
+                  onClick={() => deleteSpot(spot.id)}
+                  className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-status-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </summary>
+              <SpotFields spot={spot} number={i + 1} />
+            </details>
           ))
         )}
       </div>

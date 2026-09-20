@@ -11,3 +11,14 @@ export type {
 export { createMask } from "./model/factory"
 export { hydrateMasks } from "./model/hydrate"
 export { groupMasks, combineModeOf, type MaskGroup } from "./model/groups"
+export {
+  linearFields,
+  setLinearField,
+  radialFields,
+  setRadialField,
+  nudgeMaskHandle,
+  type LinearField,
+  type RadialField,
+  type MaskHandle,
+  type MaskPatch
+} from "./model/gradient-fields"

@@ -158,6 +158,7 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
                 dispW={dispW}
                 dispH={dispH}
                 fullDispW={fullDispW}
+                fullDispH={fullDispH}
                 toImage={toImage}
                 toDisplay={toDisplay}
               />
