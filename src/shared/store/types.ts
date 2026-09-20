@@ -289,6 +289,8 @@ export interface UISlice {
   openPanels: string[]
   /** User keyboard remaps over the default shortcut map (FR-SYS-003). */
   shortcutOverrides: ShortcutOverrides
+  /** Single-character shortcuts (G, P, 1…9…) fire; off keeps only chords and arrows (WCAG 2.1.4, SRS-CTL-017). */
+  singleKeyShortcuts: boolean
 
   setView: (view: AppView) => void
   setTheme: (theme: Theme) => void
@@ -323,6 +325,7 @@ export interface UISlice {
   /** Remaps (or clears, when binding is null) one shortcut action. */
   setShortcutOverride: (action: ShortcutAction, binding: ShortcutBinding | null) => void
   resetShortcutOverrides: () => void
+  setSingleKeyShortcuts: (on: boolean) => void
 }
 
 // ---------------------------------------------------------------------------

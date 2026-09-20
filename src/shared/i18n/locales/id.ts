@@ -644,6 +644,9 @@ export const id: Record<MessageKey, string> = {
   "settings.settings-dialog.settings-sections": "Bagian pengaturan",
   "settings.shortcuts-section.lumen-supports-lightroom-style":
     "LUMEN mendukung pintasan keyboard ala Lightroom untuk memberi rating, menandai, dan mengedit.",
+  "settings.shortcuts-section.single-key": "Pintasan satu tombol",
+  "settings.shortcuts-section.single-key-note":
+    "Huruf dan angka seperti G, P, atau 3. Matikan jika sering terpicu tak sengaja (misalnya lewat input suara); pintasan Ctrl/Cmd dan tombol panah tetap aktif.",
   "settings.shortcuts-section.view-keyboard-shortcuts": "Lihat pintasan keyboard",
   "settings.storage-section.persistent-storage": "Penyimpanan permanen",
   "settings.storage-section.projects": "Proyek",
@@ -679,6 +682,7 @@ export const id: Record<MessageKey, string> = {
   "shell.top-navbar.write-sidecars-json-xmp": "Tulis sidecar (JSON + XMP)",
   "shortcuts.shortcuts-help-dialog.click-a-shortcut-to":
     "Klik sebuah pintasan untuk mengubahnya, lalu tekan tombol barunya. Pintasan khusus Edit hanya berlaku di tampilan Edit.",
+  "shortcuts.shortcuts-help-dialog.conflict": "“{action}” tidak bisa memakai tombol itu: sudah dipakai “{other}”.",
   "shortcuts.shortcuts-help-dialog.custom": "· kustom",
   "shortcuts.shortcuts-help-dialog.keyboard-shortcuts": "Pintasan keyboard",
   "shortcuts.shortcuts-help-dialog.or": "atau",

@@ -43,7 +43,8 @@ const DEFAULT_PREFERENCES = {
   panelOpen: true,
   filmstripVisible: true,
   openPanels: ["light"],
-  shortcutOverrides: {}
+  shortcutOverrides: {},
+  singleKeyShortcuts: true
 } as const satisfies Partial<UISlice>
 
 export const createUISlice: Creator = set => ({
@@ -118,6 +119,10 @@ export const createUISlice: Creator = set => ({
         lightsOut: false,
         autoSync: false
       })
+    }),
+  setSingleKeyShortcuts: on =>
+    set(s => {
+      s.ui.singleKeyShortcuts = on
     }),
   setShortcutOverride: (action, binding) =>
     set(s => {

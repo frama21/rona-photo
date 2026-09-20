@@ -12,7 +12,14 @@ import {
   Kbd,
   ScrollArea
 } from "@shared/ui"
-import { SHORTCUTS, effectiveShortcut, type ShortcutAction, type ShortcutDef } from "@shared/config/shortcuts"
+import {
+  SHORTCUTS,
+  effectiveShortcut,
+  findShortcutConflict,
+  type ShortcutAction,
+  type ShortcutDef
+} from "@shared/config/shortcuts"
+import { announce } from "@shared/a11y"
 import { cn } from "@shared/lib/cn"
 import { useT } from "@shared/i18n"
 
@@ -110,6 +117,7 @@ export function ShortcutsHelpDialog() {
   const resetShortcutOverrides = useAppStore(s => s.ui.resetShortcutOverrides)
 
   const [capturing, setCapturing] = useState<ShortcutAction | null>(null)
+  const [conflict, setConflict] = useState<string | null>(null)
   const hasOverrides = Object.keys(overrides).length > 0
 
   // While rebinding, capture the next key combo. Capture phase + stopPropagation
@@ -125,17 +133,30 @@ export function ShortcutsHelpDialog() {
       }
       if (["Shift", "Control", "Meta", "Alt"].includes(e.key)) return // wait for a real key
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
-      setShortcutOverride(capturing, {
+      const binding = {
         key,
         ctrlOrCmd: e.metaKey || e.ctrlKey || undefined,
         shift: e.shiftKey || undefined,
         alt: e.altKey || undefined
-      })
+      }
+      // A binding another shortcut already uses is refused, and says so (SRS-CTL-017).
+      const other = findShortcutConflict(capturing, binding, useAppStore.getState().ui.shortcutOverrides)
+      if (other) {
+        const message = t("shortcuts.shortcuts-help-dialog.conflict", {
+          action: SHORTCUTS[capturing].description,
+          other: SHORTCUTS[other].description
+        })
+        setConflict(message)
+        announce(message, "assertive")
+      } else {
+        setConflict(null)
+        setShortcutOverride(capturing, binding)
+      }
       setCapturing(null)
     }
     window.addEventListener("keydown", onKey, true)
     return () => window.removeEventListener("keydown", onKey, true)
-  }, [capturing, setShortcutOverride])
+  }, [capturing, setShortcutOverride, t])
 
   return (
     <Dialog
@@ -202,6 +223,11 @@ export function ShortcutsHelpDialog() {
             ))}
           </div>
         </ScrollArea>
+        {conflict && (
+          <p role="alert" className="text-xs text-danger">
+            {conflict}
+          </p>
+        )}
         {hasOverrides && (
           <div className="flex justify-end border-t border-panel-border pt-3">
             <Button variant="outline" size="sm" onClick={() => resetShortcutOverrides()}>

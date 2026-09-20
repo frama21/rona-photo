@@ -12,9 +12,17 @@ import {
   matchShortcut,
   effectiveShortcut,
   type ShortcutAction,
+  isCharacterShortcut,
   type ShortcutDef
 } from "@shared/config/shortcuts"
 import { MAX_ZOOM, MIN_ZOOM } from "@shared/config/constants"
+
+/** A dialog or menu owns the keyboard while focus is inside it (SRS-CTL-017: no shortcuts while an overlay captures keys). */
+function isInsideOverlay(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element && target.closest('[role="dialog"], [role="alertdialog"], [role="menu"]') !== null
+  )
+}
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -221,7 +229,7 @@ export function useGlobalShortcuts(): void {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent): void {
       if (e.defaultPrevented || e.repeat) return
-      if (isEditableTarget(e.target)) return
+      if (isEditableTarget(e.target) || isInsideOverlay(e.target)) return
 
       const state = useAppStore.getState()
       const view = state.ui.view
@@ -234,6 +242,7 @@ export function useGlobalShortcuts(): void {
       for (const [name, baseDef] of Object.entries(SHORTCUTS) as Array<[ShortcutAction, ShortcutDef]>) {
         const def = effectiveShortcut(baseDef, overrides[name])
         if (!matchShortcut(e, def)) continue
+        if (!state.ui.singleKeyShortcuts && isCharacterShortcut(def)) continue
         if (def.context) {
           if (def.context === context && contextMatch === null) contextMatch = name
         } else if (globalMatch === null) {

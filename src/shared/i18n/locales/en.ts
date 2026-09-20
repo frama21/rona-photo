@@ -644,6 +644,9 @@ export const en = {
   "settings.settings-dialog.settings-sections": "Settings sections",
   "settings.shortcuts-section.lumen-supports-lightroom-style":
     "LUMEN supports Lightroom-style keyboard shortcuts for rating, flagging, and editing.",
+  "settings.shortcuts-section.single-key": "Single-key shortcuts",
+  "settings.shortcuts-section.single-key-note":
+    "Letters and digits such as G, P or 3. Turn off if they trigger by accident (for example with speech input); Ctrl/Cmd shortcuts and arrows stay.",
   "settings.shortcuts-section.view-keyboard-shortcuts": "View Keyboard Shortcuts",
   "settings.storage-section.persistent-storage": "Persistent storage",
   "settings.storage-section.projects": "Projects",
@@ -679,6 +682,7 @@ export const en = {
   "shell.top-navbar.write-sidecars-json-xmp": "Write Sidecars (JSON + XMP)",
   "shortcuts.shortcuts-help-dialog.click-a-shortcut-to":
     "Click a shortcut to rebind it, then press the new keys. Develop-only shortcuts apply in the Develop view.",
+  "shortcuts.shortcuts-help-dialog.conflict": "“{action}” cannot use that key: it already belongs to “{other}”.",
   "shortcuts.shortcuts-help-dialog.custom": "· custom",
   "shortcuts.shortcuts-help-dialog.keyboard-shortcuts": "Keyboard Shortcuts",
   "shortcuts.shortcuts-help-dialog.or": "or",

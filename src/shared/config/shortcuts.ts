@@ -96,3 +96,30 @@ export function matchShortcut(e: KeyboardEvent, def: ShortcutDef): boolean {
   if (key === def.key) return !!def.shift === e.shiftKey
   return def.altKeys?.includes(key) ?? false
 }
+
+/** A printable-character shortcut (WCAG 2.1.4): one character, no Ctrl/Cmd/Alt. Arrow keys and chords are not. */
+export function isCharacterShortcut(def: ShortcutDef): boolean {
+  return def.key.length === 1 && !def.ctrlOrCmd && !def.alt
+}
+
+const sameCombo = (a: ShortcutDef, b: ShortcutDef): boolean =>
+  a.key === b.key && !!a.ctrlOrCmd === !!b.ctrlOrCmd && !!a.shift === !!b.shift && !!a.alt === !!b.alt
+
+/**
+ * The action that already uses `binding` in a context that overlaps `action`'s (a global shortcut overlaps every
+ * context; two shortcuts in different views may share a key, as `0` does). null when the binding is free.
+ */
+export function findShortcutConflict(
+  action: ShortcutAction,
+  binding: ShortcutBinding,
+  overrides: ShortcutOverrides
+): ShortcutAction | null {
+  const mine: ShortcutDef = { ...binding, description: "", context: (SHORTCUTS[action] as ShortcutDef).context }
+  for (const [name, base] of Object.entries(SHORTCUTS) as Array<[ShortcutAction, ShortcutDef]>) {
+    if (name === action) continue
+    const other = effectiveShortcut(base, overrides[name])
+    const overlap = !mine.context || !other.context || mine.context === other.context
+    if (overlap && sameCombo(mine, other)) return name
+  }
+  return null
+}

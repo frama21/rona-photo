@@ -23,7 +23,21 @@ function set(next: State) {
   listeners.forEach(l => l())
 }
 
+/** Repeated polite updates (a slider being dragged, arrow nudges) are spoken at most this often; the latest wins. */
+const POLITE_GAP_MS = 250
+let lastPolite = -Infinity
+let pendingPolite: ReturnType<typeof setTimeout> | undefined
+
 export function announce(message: string, politeness: Politeness = "polite"): void {
+  if (politeness === "assertive") return emit(message, politeness)
+  const wait = lastPolite + POLITE_GAP_MS - Date.now()
+  clearTimeout(pendingPolite)
+  if (wait <= 0) return emit(message, politeness)
+  pendingPolite = setTimeout(() => emit(message, politeness), wait)
+}
+
+function emit(message: string, politeness: Politeness): void {
+  if (politeness === "polite") lastPolite = Date.now()
   const current = state[politeness]
   // A repeated identical message is not re-read unless the text node changes.
   const text = current === message ? message + "​" : message
@@ -34,6 +48,8 @@ export function announce(message: string, politeness: Politeness = "polite"): vo
 
 /** Test helper: empties both regions and cancels pending clears. */
 export function resetAnnouncer(): void {
+  clearTimeout(pendingPolite)
+  lastPolite = -Infinity
   clearTimeout(timers.polite)
   clearTimeout(timers.assertive)
   set({ polite: "", assertive: "" })
