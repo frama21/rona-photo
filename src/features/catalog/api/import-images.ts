@@ -73,7 +73,7 @@ function markEdited(record: ImageRecord): void {
  * (FR-CAT-002 / §4.5). A LUMEN `.lumen.json` wins over a Lightroom `.xmp`; both
  * are best-effort — a malformed sidecar never fails the photo's import.
  */
-async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: File }): Promise<void> {
+export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: File }): Promise<void> {
   // The LUMEN parse is guarded on its own so a corrupt `.lumen.json` still lets
   // a valid sibling `.xmp` be applied (that fallback exists for exactly this).
   if (sidecar.lumen) {
@@ -104,12 +104,26 @@ async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: 
     try {
       const { parseXmpString } = await import("@engine/domain/xmp")
       const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
+      // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
+      if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
       record.editSettings = hydrateEditSettings(settings)
       if (rating !== undefined) record.rating = clampRating(rating)
       const color = toColorLabel(label)
       if (color !== "none") record.colorLabel = color
       if (unmapped) record.xmpExtra = unmapped
       markEdited(record)
+      // One history entry (SRS-FTR-004): the develop panel shows where these settings came from, and Undo returns to the
+      // untouched photo.
+      record.history = [
+        {
+          id: uuid(),
+          label: "Imported from XMP", // i18n-ignore: history names are stored project data, English by design
+          at: new Date().toISOString(),
+          settings: structuredClone(record.editSettings),
+          masks: []
+        }
+      ]
+      record.historyIndex = 0
     } catch {
       // best-effort: ignore an unreadable/malformed sidecar
     }

@@ -31,3 +31,4 @@ export {
   extractPanels,
   applyPartialSettings
 } from "./lib/settings-utils"
+export { clampEditSettings } from "./lib/clamp-settings"

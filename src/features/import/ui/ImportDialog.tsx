@@ -209,7 +209,10 @@ export function ImportDialog() {
     if (files.length === 0 || !projectId) return
     setImporting(true)
     try {
-      const summary = await importFiles(files, { skipDuplicates })
+      // The checkbox is read here, not when files are staged, so it also governs the picker and folder routes
+      // and can be flipped at any time before Import (SRS-FTR-004).
+      const queue = readSidecars ? files : files.map(({ file, relativePath }) => ({ file, relativePath }))
+      const summary = await importFiles(queue, { skipDuplicates })
       toast({
         type: summary.errors.length > 0 ? "warning" : "success",
         title: t("import.import-dialog.imported-photos", { count: summary.imported }),

@@ -10,6 +10,7 @@
  */
 import { createDefaultEditSettings } from "./defaults"
 import type { EditSettings } from "./types"
+import { clampEditSettings } from "../lib/clamp-settings"
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v)
@@ -39,5 +40,6 @@ function mergeOnto<T>(base: T, stored: unknown): T {
 
 /** Returns a complete EditSettings, filling anything the stored copy lacks. */
 export function hydrateEditSettings(stored: unknown): EditSettings {
-  return mergeOnto(createDefaultEditSettings(), stored)
+  // finite by construction (mergeOnto), then inside each slider's range
+  return clampEditSettings(mergeOnto(createDefaultEditSettings(), stored))
 }

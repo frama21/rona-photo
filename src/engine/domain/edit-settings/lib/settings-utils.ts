@@ -1,6 +1,7 @@
 import type { EditSettings, PanelKey } from "../model/types"
 import { createDefaultEditSettings, PANEL_FIELDS } from "../model/defaults"
 import { deepClone } from "@engine/util"
+import { clampEditSettings } from "./clamp-settings"
 
 /** Deep-ish clone via structuredClone (EditSettings is plain data). */
 export function cloneSettings(settings: EditSettings): EditSettings {
@@ -61,5 +62,5 @@ export function applyPartialSettings(settings: EditSettings, partial: Partial<Ed
       ;(next as unknown as Record<string, unknown>)[key] = deepClone(value)
     }
   }
-  return next
+  return clampEditSettings(next)
 }
