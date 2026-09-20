@@ -1,5 +1,4 @@
 import { lazy, Suspense } from "react"
-import { MotionConfig } from "framer-motion"
 import { TooltipProvider } from "@shared/ui/tooltip"
 import { Toaster } from "@shared/ui/toast"
 import { SkipLink } from "@shared/ui/skip-link"
@@ -62,23 +61,18 @@ export function App() {
   return (
     <GlobalErrorBoundary>
       <ThemeProvider>
-        {/* reducedMotion="user" makes framer-motion (toast, and any future JS
-            animation) honour prefers-reduced-motion — the CSS @media block only
-            covers CSS animations, so the toast used to slide regardless. */}
-        <MotionConfig reducedMotion="user">
-          <TooltipProvider>
-            <div
-              data-lights-out={lightsOut ? "true" : undefined}
-              className="flex h-full flex-col overflow-hidden bg-background text-foreground"
-            >
-              <SkipLink />
-              <CurrentPage />
-            </div>
-            <LightsOutLayer />
-            <AnnouncerRegions />
-            <Toaster />
-          </TooltipProvider>
-        </MotionConfig>
+        <TooltipProvider>
+          <div
+            data-lights-out={lightsOut ? "true" : undefined}
+            className="flex h-full flex-col overflow-hidden bg-background text-foreground"
+          >
+            <SkipLink />
+            <CurrentPage />
+          </div>
+          <LightsOutLayer />
+          <AnnouncerRegions />
+          <Toaster />
+        </TooltipProvider>
       </ThemeProvider>
     </GlobalErrorBoundary>
   )

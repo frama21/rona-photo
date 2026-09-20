@@ -1,5 +1,4 @@
 import * as React from "react"
-import { AnimatePresence, motion } from "framer-motion"
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 
 import { cn } from "../lib/cn"
@@ -76,7 +75,7 @@ const toastIcons: Record<ToastType, React.ReactNode> = {
   warning: <AlertTriangle className="h-4 w-4 shrink-0 text-status-warning" aria-hidden="true" />
 }
 
-function ToastCard({ item }: { item: ToastItem }) {
+function ToastCard({ item, leaving = false }: { item: ToastItem; leaving?: boolean }) {
   const t = useT()
 
   React.useEffect(() => {
@@ -86,17 +85,13 @@ function ToastCard({ item }: { item: ToastItem }) {
   }, [item.id, item.duration])
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: 64 }}
-      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+    <div
       role="status"
       data-toast-id={item.id}
       aria-live={item.type === "error" ? "assertive" : "polite"}
       className={cn(
-        "pointer-events-auto flex w-80 items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg"
+        "pointer-events-auto flex w-80 items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg",
+        leaving ? "animate-toast-out" : "animate-toast-in"
       )}
     >
       {toastIcons[item.type]}
@@ -112,7 +107,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       >
         <X className="h-4 w-4" />
       </button>
-    </motion.div>
+    </div>
   )
 }
 
@@ -121,6 +116,22 @@ export function Toaster() {
   const t = useT()
 
   const items = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+
+  // A dismissed toast stays mounted for its 200 ms exit animation, without receiving focus or a second dismissal.
+  const [ghosts, setGhosts] = React.useState<ToastItem[]>([])
+  const previous = React.useRef<ToastItem[]>(items)
+  React.useEffect(() => {
+    const gone = previous.current.filter(p => !items.some(i => i.id === p.id))
+    previous.current = items
+    if (gone.length === 0) return
+    setGhosts(g => [...g, ...gone])
+    const timer = window.setTimeout(() => setGhosts(g => g.filter(x => !gone.includes(x))), 200)
+    return () => window.clearTimeout(timer)
+  }, [items])
+  const shown = [
+    ...items.map(item => ({ item, leaving: false })),
+    ...ghosts.filter(g => !items.some(i => i.id === g.id)).map(item => ({ item, leaving: true }))
+  ]
 
   // A toast must never be the only thing between the user and the control they just focused (SRS-A11-009, WCAG 2.4.11).
   // Toasts are transient and already announced, so one that would cover the focused element is dismissed.
@@ -145,11 +156,9 @@ export function Toaster() {
       aria-label={t("ui.toast.notifications")}
       className="pointer-events-none fixed bottom-4 right-4 z-800 flex flex-col items-end gap-2"
     >
-      <AnimatePresence initial={false}>
-        {items.map(item => (
-          <ToastCard key={item.id} item={item} />
-        ))}
-      </AnimatePresence>
+      {shown.map(({ item, leaving }) => (
+        <ToastCard key={item.id} item={item} leaving={leaving} />
+      ))}
     </div>
   )
 }

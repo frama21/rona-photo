@@ -12,7 +12,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: ["golden/**", "perf/**", "flows/**", "visual/**", "pwa/**"],
+      testIgnore: ["golden/**", "perf/**", "flows/**", "visual/**", "pwa/**", "soak/**"],
       use: { ...devices["Desktop Chrome"] }
     },
     // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
@@ -55,6 +55,17 @@ export default defineConfig({
       }
     },
     // Production-build performance baseline (needs `pnpm build`; serves it on :4173).
+    // Long-running heap check on the production build (needs `pnpm build`; serves it on :4173). Not part of test:perf.
+    {
+      name: "soak",
+      testMatch: "soak/**/*.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+        }
+      }
+    },
     { name: "perf", testMatch: "perf/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     {
       // Deterministic software rendering (SwiftShader) so references never depend on a GPU (ADR-0009).

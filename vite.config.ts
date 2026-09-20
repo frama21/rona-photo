@@ -82,6 +82,29 @@ function cspMetaPlugin(): Plugin {
 }
 
 /**
+ * The English catalogue is awaited before the first render (`initApp()`), yet only `index.js` knows to `import()` it, so
+ * the browser found it a full round trip after the entry script ran. Preloading it from the HTML starts the fetch in
+ * parallel with the entry (SRS-NFR-002, Welcome LCP on the low-end profile). English is the default; Indonesian users
+ * still fetch theirs after the entry, as before.
+ */
+function preloadLocalePlugin(): Plugin {
+  return {
+    name: "lumen-preload-locale",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(_html, ctx) {
+        const file = Object.keys(ctx.bundle ?? {}).find(f => /^assets\/en-[\w-]+\.js$/.test(f))
+        if (!file) return []
+        return [
+          { tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: `/${file}` }, injectTo: "head" }
+        ]
+      }
+    }
+  }
+}
+
+/**
  * Sends the CSP with navigation requests only — NOT with every response.
  *
  * This is load-bearing, not tidiness. A dedicated worker fetched over http(s)
@@ -130,6 +153,7 @@ const securityHeaders = {
 export default defineConfig({
   plugins: [
     cspMetaPlugin(),
+    preloadLocalePlugin(),
     previewCspHeaderPlugin(),
     react(),
     // React Compiler (ADR-0014): auto-memoises components; LUMEN_REACT_COMPILER=0 builds without it for comparison.
@@ -208,7 +232,7 @@ export default defineConfig({
           // Anchored to node_modules/: `@base-ui/react/` must not land in the React chunk. Base UI itself is left to
           // automatic splitting so dialogs, menus and selects only ship with the screens that use them.
           if (/[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return "react-vendor"
-          if (/[\\/](framer-motion|motion-dom|motion-utils|lucide-react)[\\/]/.test(id)) {
+          if (/[\\/](lucide-react)[\\/]/.test(id)) {
             return "ui-vendor"
           }
           if (/[\\/](zustand|immer)[\\/]/.test(id)) return "state"
