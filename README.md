@@ -75,19 +75,20 @@ pnpm dev           # http://localhost:5173
 
 ### Scripts
 
-| Script                           | Description                                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `pnpm dev`                       | Vite dev server (COOP/COEP headers pre-configured for WASM)                                            |
-| `pnpm build`                     | Type-check + production build + PWA assets                                                             |
-| `pnpm preview`                   | Serve the production build locally                                                                     |
-| `pnpm test`                      | Vitest unit tests                                                                                      |
-| `pnpm test:e2e`                  | Playwright E2E (needs `npx playwright install chromium` once)                                          |
-| `pnpm lint` / `lint:fix`         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                      |
-| `pnpm typecheck`                 | `tsc --noEmit`                                                                                         |
-| `pnpm format`                    | Prettier (with Tailwind class sorting)                                                                 |
-| `pnpm run ci`                    | lint + typecheck + test + guards (`check`) + build + size budget (`pnpm ci` alone is a pnpm built-in)  |
-| `pnpm test:golden` / `test:perf` | Golden-image render tests / production performance baseline (revamp P0, see `docs/revamp/audit-p0.md`) |
-| `pnpm icons`                     | Regenerate PWA icons (dependency-free PNG encoder)                                                     |
+| Script                              | Description                                                                                                                         |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                         |
+| `pnpm build`                        | Type-check + production build + PWA assets                                                                                          |
+| `pnpm preview`                      | Serve the production build locally                                                                                                  |
+| `pnpm test`                         | Vitest unit tests                                                                                                                   |
+| `pnpm test:e2e`                     | Playwright E2E (needs `npx playwright install chromium` once)                                                                       |
+| `pnpm lint` / `lint:fix`            | ESLint 9 flat config incl. layer and feature-graph boundary rules                                                                   |
+| `pnpm typecheck`                    | `tsc --noEmit`                                                                                                                      |
+| `pnpm format`                       | Prettier (with Tailwind class sorting)                                                                                              |
+| `pnpm run ci`                       | lint + typecheck + test + guards (`check`) + build + size budget (`pnpm ci` alone is a pnpm built-in)                               |
+| `pnpm test:golden` / `test:perf`    | Golden-image render tests / production performance baseline (revamp P0, see `docs/revamp/audit-p0.md`)                              |
+| `pnpm test:visual` / `test:stories` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story; `pnpm storybook` runs the component docs |
+| `pnpm icons`                        | Regenerate PWA icons (dependency-free PNG encoder)                                                                                  |
 
 First edit → export in 60 seconds: **New Project** → drop photos onto the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
 

@@ -166,3 +166,11 @@ Not done: curve editor (no curve tool exists yet), crop/mask/retouch handles (WP
 - **Platform note.** Baselines are macOS renders (`*-darwin.png`); CI on Linux needs its own baseline set, recorded once when CI first runs (CI has never run on GitHub, so this is still open).
 - **Not covered:** Compare is not reachable in the phone flow (a desktop/tablet arrangement); no baselines yet for Compare, Import or read-only/failed-save banners.
 - **Tests.** 478 unit, 43 flows (axe now desktop + phone), 54 goldens, 24 visual, CI green; 669 keys.
+
+## Batch 2.9c — Storybook (narrowed) and phone before/after (WP-2.9, part 3 — closes WP-2.9)
+
+- **Storybook (SRS-UIK-005, TC-049; ADR-0015 update).** 10 `shared/ui` components and 2 domain controls with their states; theme and language are toolbar globals; `pnpm test:stories` runs axe over **every story × both themes × both languages** (critical/serious fail). Overlays, Tabs, Accordion, Tooltip and the heavier domain controls are the remaining cut-line-1 items.
+- **Phone: no Compare, peek instead (owner decision, 2026-09-20).** Compare is a desktop/tablet arrangement. On a phone, **holding a finger still on the photo (250 ms) shows the original until release**; moving (pan) or a second finger (pinch) cancels the peek. A longer hold still opens the quick-rating menu. Unit test (hold, pan, pinch, mouse ignored) and a flow with synthetic touch events.
+- **Coverage.** `hooks` 12.5 → 22.6 % (baseline raised).
+- **Tests.** 481 unit, 44 flows, 54 goldens, 24 visual, story a11y, CI green.
+- **WP-2.9 is closed** except Linux screenshot baselines (recorded when CI first runs).

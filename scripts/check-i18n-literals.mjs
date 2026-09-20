@@ -23,6 +23,7 @@ export const EXCLUDED = [
   /\/__tests__\//,
   /^src\/test\//,
   /^src\/shared\/i18n\//,
+  /\.stories\.tsx$/, // component docs, not shipped
   /^src\/features\/catalog\/dev\//,
   /DeveloperSubsection\.tsx$/
 ]

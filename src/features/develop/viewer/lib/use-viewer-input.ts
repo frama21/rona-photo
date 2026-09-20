@@ -6,6 +6,10 @@ import { navigateBy } from "./navigate-by"
 import { onTransformPulse } from "./transform-pulse"
 import type { ViewerGeometry } from "./use-viewer-geometry"
 
+/** A finger held still this long on the photo shows the original; moving past the slop is a pan/pinch instead. */
+const PEEK_DELAY_MS = 250
+const PEEK_SLOP_PX = 10
+
 export interface ViewerInput {
   spaceDown: boolean
   /** View-only rotation from a two-finger twist (never an edit) and whether it is easing back to 0. */
@@ -117,6 +121,54 @@ export function useViewerInput(opts: {
 
   // Close the quick menu when navigating to another image.
   useEffect(() => setQuickMenu(null), [imageId])
+
+  // ---- Touch peek: holding a finger on the photo shows the original until release (phone stand-in for Compare) ----
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage || !gesturesEnabled) return
+    let timer = 0
+    let peeking = false
+    let start = { x: 0, y: 0 }
+    let touches = 0
+    const end = () => {
+      window.clearTimeout(timer)
+      timer = 0
+      if (peeking) {
+        peeking = false
+        useAppStore.getState().editor.setBeforeAfter(false)
+      }
+    }
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return
+      touches++
+      end()
+      if (touches > 1 || useAppStore.getState().editor.activeTool !== "none") return
+      start = { x: e.clientX, y: e.clientY }
+      timer = window.setTimeout(() => {
+        peeking = true
+        useAppStore.getState().editor.setBeforeAfter(true)
+      }, PEEK_DELAY_MS)
+    }
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch" && Math.hypot(e.clientX - start.x, e.clientY - start.y) > PEEK_SLOP_PX) end()
+    }
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return
+      touches = Math.max(0, touches - 1)
+      end()
+    }
+    stage.addEventListener("pointerdown", onDown)
+    stage.addEventListener("pointermove", onMove)
+    window.addEventListener("pointerup", onUp)
+    window.addEventListener("pointercancel", onUp)
+    return () => {
+      end()
+      stage.removeEventListener("pointerdown", onDown)
+      stage.removeEventListener("pointermove", onMove)
+      window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onUp)
+    }
+  }, [stageRef, gesturesEnabled])
 
   // ---- Gestures ----------------------------------------------------------
   useImageGestures(

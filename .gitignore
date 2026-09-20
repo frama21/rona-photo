@@ -51,3 +51,4 @@ pnpm-debug.log*
 # local build cache and debug logs are ignored.
 .firebase
 firebase-debug.log
+storybook-static

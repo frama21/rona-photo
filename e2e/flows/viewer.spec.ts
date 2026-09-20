@@ -86,3 +86,43 @@ test("zoom, fit, before/after, tools and gizmos in the Develop viewer", async ({
   // Canvas still renders (non-trivial screenshot)
   expect((await canvas(page).screenshot()).length).toBeGreaterThan(2000)
 })
+
+test("touch: holding a finger on the photo shows the original until release; a drag does not", async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await openDevelop(page)
+  const stage = viewer(page)
+  const box = (await stage.boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  const fire = (type: string, dx = 0) =>
+    stage.evaluate(
+      (el, a) => {
+        const target = el.querySelector("canvas") ?? el
+        target.dispatchEvent(
+          new PointerEvent(a.type, {
+            pointerId: 7,
+            pointerType: "touch",
+            isPrimary: true,
+            bubbles: true,
+            clientX: a.x + a.dx,
+            clientY: a.y
+          })
+        )
+        if (a.type === "pointerup")
+          window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 7, pointerType: "touch" }))
+      },
+      { type, x, y, dx }
+    )
+
+  await fire("pointerdown")
+  await expect(stage.getByText("BEFORE")).toBeVisible()
+  await fire("pointerup")
+  await expect(stage.getByText("BEFORE")).toBeHidden()
+
+  await fire("pointerdown")
+  await fire("pointermove", 40) // moved past the slop: a pan, not a peek
+  await page.waitForTimeout(450)
+  await expect(stage.getByText("BEFORE")).toBeHidden()
+  await fire("pointerup")
+})
