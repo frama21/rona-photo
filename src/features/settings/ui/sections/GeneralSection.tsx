@@ -16,7 +16,7 @@ export function GeneralSection() {
   return (
     <div className="space-y-3">
       <Row label={t("settings.general-section.application")} value={APP_NAME} />
-      <Row label={t("settings.general-section.version")} value={APP_VERSION} />
+      <Row label={t("common.version")} value={APP_VERSION} />
       <Separator />
       <div className="flex items-center justify-between gap-3">
         <div>

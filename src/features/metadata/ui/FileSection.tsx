@@ -1,8 +1,11 @@
 import { AlertTriangle } from "lucide-react"
 import type { ImageRecord } from "@engine/domain/image-record"
 import { Badge } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 export function FileSection({ image }: { image: ImageRecord }) {
+  const t = useT()
+
   const format = image.isRaw ? "RAW" : (image.mimeType.split("/")[1] ?? "image").toUpperCase()
   return (
     <div className="flex flex-col gap-1.5 text-xs">
@@ -18,7 +21,7 @@ export function FileSection({ image }: { image: ImageRecord }) {
       {image.missing && (
         <p className="flex items-center gap-1.5 text-status-warning">
           <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
-          Source file is missing
+          {t("metadata.file-section.source-file-is-missing")}
         </p>
       )}
       {image.unsupported && (

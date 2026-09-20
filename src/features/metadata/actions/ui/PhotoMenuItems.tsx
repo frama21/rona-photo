@@ -18,14 +18,15 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger
 } from "@shared/ui"
+import { useT, type MessageKey } from "@shared/i18n"
 
-const LABEL_MENU: { value: ColorLabel; label: string }[] = [
-  { value: "none", label: "None" },
-  { value: "red", label: "Red" },
-  { value: "yellow", label: "Yellow" },
-  { value: "green", label: "Green" },
-  { value: "blue", label: "Blue" },
-  { value: "purple", label: "Purple" }
+const LABEL_MENU: { value: ColorLabel; labelKey: MessageKey }[] = [
+  { value: "none", labelKey: "metadata.color-label.none" },
+  { value: "red", labelKey: "metadata.color-label.red" },
+  { value: "yellow", labelKey: "metadata.color-label.yellow" },
+  { value: "green", labelKey: "metadata.color-label.green" },
+  { value: "blue", labelKey: "metadata.color-label.blue" },
+  { value: "purple", labelKey: "metadata.color-label.purple" }
 ]
 
 export interface PhotoMenuItemsProps {
@@ -39,12 +40,18 @@ export interface PhotoMenuItemsProps {
 }
 
 export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }: PhotoMenuItemsProps) {
+  const t = useT()
+
   return (
     <ContextMenuContent className="w-56">
-      {onEditInDevelop ? <ContextMenuItem onSelect={onEditInDevelop}>Edit in Develop</ContextMenuItem> : null}
+      {onEditInDevelop ? (
+        <ContextMenuItem onSelect={onEditInDevelop}>
+          {t("metadata.photo-menu-items.edit-in-develop")}
+        </ContextMenuItem>
+      ) : null}
       {onEnhance ? <EnhanceMenuItem targetIds={targetIds} onEnhance={onEnhance} /> : null}
       <ContextMenuSub>
-        <ContextMenuSubTrigger>Rating</ContextMenuSubTrigger>
+        <ContextMenuSubTrigger>{t("common.rating")}</ContextMenuSubTrigger>
         <ContextMenuSubContent>
           {([0, 1, 2, 3, 4, 5] as Rating[]).map(r => (
             <ContextMenuItem key={r} onSelect={() => useAppStore.getState().catalog.setRating(targetIds(), r)}>
@@ -54,7 +61,7 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
         </ContextMenuSubContent>
       </ContextMenuSub>
       <ContextMenuSub>
-        <ContextMenuSubTrigger>Color Label</ContextMenuSubTrigger>
+        <ContextMenuSubTrigger>{t("common.color-label")}</ContextMenuSubTrigger>
         <ContextMenuSubContent>
           {LABEL_MENU.map(l => (
             <ContextMenuItem
@@ -63,23 +70,23 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
             >
               <span className="flex items-center gap-2">
                 <ColorLabelDot label={l.value} size={8} />
-                {l.label}
+                {t(l.labelKey)}
               </span>
             </ContextMenuItem>
           ))}
         </ContextMenuSubContent>
       </ContextMenuSub>
       <ContextMenuSub>
-        <ContextMenuSubTrigger>Flag</ContextMenuSubTrigger>
+        <ContextMenuSubTrigger>{t("common.flag")}</ContextMenuSubTrigger>
         <ContextMenuSubContent>
           <ContextMenuItem onSelect={() => useAppStore.getState().catalog.setFlag(targetIds(), "pick")}>
-            Pick
+            {t("common.pick")}
           </ContextMenuItem>
           <ContextMenuItem onSelect={() => useAppStore.getState().catalog.setFlag(targetIds(), "none")}>
-            Unflagged
+            {t("common.unflagged")}
           </ContextMenuItem>
           <ContextMenuItem onSelect={() => useAppStore.getState().catalog.setFlag(targetIds(), "reject")}>
-            Reject
+            {t("common.reject")}
           </ContextMenuItem>
         </ContextMenuSubContent>
       </ContextMenuSub>
@@ -101,7 +108,7 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
           }
         }}
       >
-        Remove from Catalog
+        {t("metadata.photo-menu-items.remove-from-catalog")}
       </ContextMenuItem>
       <ContextMenuItem
         className="text-status-error"
@@ -110,7 +117,7 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
           void confirmDeleteFromDisk(ids, ids.length > 1 ? `${ids.length} photos` : `“${image.fileName}”`)
         }}
       >
-        Delete from Disk…
+        {t("metadata.photo-menu-items.delete-from-disk")}
       </ContextMenuItem>
     </ContextMenuContent>
   )
@@ -123,6 +130,8 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
  * while a menu is open.
  */
 function EnhanceMenuItem({ targetIds, onEnhance }: { targetIds: () => string[]; onEnhance: () => void }) {
+  const t = useT()
+
   const rawCount = useAppStore(s => {
     const ids = new Set(targetIds())
     let n = 0
@@ -134,20 +143,24 @@ function EnhanceMenuItem({ targetIds, onEnhance }: { targetIds: () => string[]; 
       <span className="flex w-full items-center gap-2">
         <Sparkles className="size-4" aria-hidden="true" />
         {rawCount > 1 ? `Enhancement (${rawCount})` : "Enhancement"}
-        {rawCount === 0 ? <span className="ml-auto text-xs text-muted-foreground">RAW only</span> : null}
+        {rawCount === 0 ? (
+          <span className="ml-auto text-xs text-muted-foreground">{t("metadata.photo-menu-items.raw-only")}</span>
+        ) : null}
       </span>
     </ContextMenuItem>
   )
 }
 
 function AddToCollectionSub({ targetIds }: { targetIds: () => string[] }) {
+  const t = useT()
+
   const collections = useAppStore(s => s.catalog.collections)
   return (
     <ContextMenuSub>
-      <ContextMenuSubTrigger>Add to Collection</ContextMenuSubTrigger>
+      <ContextMenuSubTrigger>{t("metadata.photo-menu-items.add-to-collection")}</ContextMenuSubTrigger>
       <ContextMenuSubContent>
         {collections.length === 0 ? (
-          <ContextMenuItem disabled>No collections</ContextMenuItem>
+          <ContextMenuItem disabled>{t("metadata.photo-menu-items.no-collections")}</ContextMenuItem>
         ) : (
           collections.map(c => (
             <ContextMenuItem
@@ -164,6 +177,8 @@ function AddToCollectionSub({ targetIds }: { targetIds: () => string[] }) {
 }
 
 function SyncSettingsItem() {
+  const t = useT()
+
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
   const selectedCount = useAppStore(s => s.catalog.selectedImageIds.length)
   if (!activeImageId || selectedCount <= 1) return null
@@ -176,7 +191,7 @@ function SyncSettingsItem() {
         }
       }}
     >
-      Sync Settings from Active
+      {t("metadata.photo-menu-items.sync-settings-from-active")}
     </ContextMenuItem>
   )
 }

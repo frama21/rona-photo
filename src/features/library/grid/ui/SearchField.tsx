@@ -3,8 +3,11 @@ import { Search } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { Input } from "@shared/ui"
 import { debounce } from "@engine/util"
+import { useT } from "@shared/i18n"
 
 export function SearchField() {
+  const t = useT()
+
   const setFilter = useAppStore(s => s.catalog.setFilter)
   const storeSearch = useAppStore(s => s.catalog.filter.search)
   const [value, setValue] = useState(storeSearch)
@@ -27,8 +30,8 @@ export function SearchField() {
           setValue(e.target.value)
           debouncedSetFilter(e.target.value)
         }}
-        placeholder="Search photos…"
-        aria-label="Search photos"
+        placeholder={t("library.search-field.search-photos")}
+        aria-label={t("library.search-field.search-photos-2")}
         className="h-7 w-44 pl-7 text-xs"
       />
     </div>

@@ -13,6 +13,7 @@ import {
 } from "@features/metadata"
 import { ContextMenu, ContextMenuTrigger, Skeleton } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 export interface GridItemProps {
   image: ImageRecord
@@ -38,6 +39,8 @@ export const GridItem = memo(function GridItem({
   thumbSize,
   reorderCollectionId
 }: GridItemProps) {
+  const t = useT()
+
   const selected = useAppStore(s => s.catalog.selectedImageIds.includes(image.id))
   const isActive = useAppStore(s => s.catalog.activeImageId === image.id)
   const thumbUrl = useThumbnail(image, thumbSize === "small" ? "sm" : thumbSize === "large" ? "lg" : "md")
@@ -65,7 +68,7 @@ export const GridItem = memo(function GridItem({
           <div
             role="option"
             aria-selected={selected}
-            aria-label={describePhoto(image)}
+            aria-label={describePhoto(image, t)}
             tabIndex={0}
             draggable={!!reorderCollectionId}
             onDragStart={
@@ -139,7 +142,7 @@ export const GridItem = memo(function GridItem({
                     {fileExtension(image.fileName)}
                   </span>
                   <ImageOff aria-hidden className="h-5 w-5" />
-                  <span className="text-xs">Preview unavailable</span>
+                  <span className="text-xs">{t("library.grid-item.preview-unavailable")}</span>
                 </div>
               ) : thumbUrl ? (
                 <img

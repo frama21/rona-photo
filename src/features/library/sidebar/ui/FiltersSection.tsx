@@ -18,23 +18,30 @@ import {
 } from "@shared/ui"
 import { DeleteRejectedButton } from "./DeleteRejectedButton"
 import { SectionHeader } from "./parts"
+import { useT } from "@shared/i18n"
 
 export function FiltersSection() {
+  const t = useT()
+
   const filter = useAppStore(s => s.catalog.filter)
   const setFilter = useAppStore(s => s.catalog.setFilter)
   const resetFilter = useAppStore(s => s.catalog.resetFilter)
 
   return (
     <section className="flex flex-col gap-3 px-3">
-      <SectionHeader title="Filters" />
+      <SectionHeader title={t("library.filters-section.filters")} />
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">Min rating</span>
+        <span className="text-xs text-muted-foreground">{t("library.filters-section.min-rating")}</span>
         <RatingStars rating={filter.minRating as Rating} size="sm" onChange={r => setFilter({ minRating: r })} />
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">Labels</span>
-        <div className="flex items-center gap-1.5" role="group" aria-label="Filter by color label">
+        <span className="text-xs text-muted-foreground">{t("library.filters-section.labels")}</span>
+        <div
+          className="flex items-center gap-1.5"
+          role="group"
+          aria-label={t("library.filters-section.filter-by-color-label")}
+        >
           {COLOR_LABELS.map(label => {
             const active = filter.labels.includes(label)
             return (
@@ -61,46 +68,46 @@ export function FiltersSection() {
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">Flag</span>
+        <span className="text-xs text-muted-foreground">{t("common.flag")}</span>
         <ToggleGroup
           type="multiple"
           size="sm"
-          aria-label="Filter by flag"
+          aria-label={t("library.filters-section.filter-by-flag")}
           value={filter.flags}
           onValueChange={v => setFilter({ flags: v as Flag[] })}
         >
-          <ToggleGroupItem value="pick" aria-label="Picked" className="h-6 px-1.5 text-xs">
-            Pick
+          <ToggleGroupItem value="pick" aria-label={t("common.picked")} className="h-6 px-1.5 text-xs">
+            {t("common.pick")}
           </ToggleGroupItem>
-          <ToggleGroupItem value="none" aria-label="Unflagged" className="h-6 px-1.5 text-xs">
-            Unflagged
+          <ToggleGroupItem value="none" aria-label={t("common.unflagged")} className="h-6 px-1.5 text-xs">
+            {t("common.unflagged")}
           </ToggleGroupItem>
-          <ToggleGroupItem value="reject" aria-label="Rejected" className="h-6 px-1.5 text-xs">
-            Reject
+          <ToggleGroupItem value="reject" aria-label={t("common.rejected")} className="h-6 px-1.5 text-xs">
+            {t("common.reject")}
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-muted-foreground">File type</span>
+        <span className="text-xs text-muted-foreground">{t("library.filters-section.file-type")}</span>
         <Select
           value={filter.fileType}
           onValueChange={v => setFilter({ fileType: v as "all" | "raw" | "non-raw" })}
         >
-          <SelectTrigger aria-label="File type filter" className="h-7 w-28 text-xs">
+          <SelectTrigger aria-label={t("library.filters-section.file-type-filter")} className="h-7 w-28 text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="raw">RAW</SelectItem>
-            <SelectItem value="non-raw">Non-RAW</SelectItem>
+            <SelectItem value="all">{t("library.filters-section.all")}</SelectItem>
+            <SelectItem value="raw">{t("library.filters-section.raw")}</SelectItem>
+            <SelectItem value="non-raw">{t("library.filters-section.non-raw")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="flex items-center justify-between">
         <Label htmlFor="hide-rejected" className="text-xs text-muted-foreground">
-          Hide rejected
+          {t("library.filters-section.hide-rejected")}
         </Label>
         <Switch
           id="hide-rejected"
@@ -113,7 +120,7 @@ export function FiltersSection() {
 
       <Button variant="ghost" size="sm" className="self-start" onClick={() => resetFilter()}>
         <X aria-hidden className="size-3!" />
-        Reset filters
+        {t("library.filters-section.reset-filters")}
       </Button>
     </section>
   )

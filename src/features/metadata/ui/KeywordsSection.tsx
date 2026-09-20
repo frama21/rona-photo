@@ -5,8 +5,11 @@ import type { ImageRecord } from "@engine/domain/image-record"
 import { collectKeywordSuggestions, splitKeywordPath } from "@features/catalog"
 import { Input } from "@shared/ui"
 import { KeywordSetsBlock } from "./KeywordSetsBlock"
+import { useT } from "@shared/i18n"
 
 export function KeywordsSection({ image }: { image: ImageRecord }) {
+  const t = useT()
+
   const [draft, setDraft] = useState("")
   const images = useAppStore(s => s.catalog.images)
 
@@ -41,7 +44,7 @@ export function KeywordsSection({ image }: { image: ImageRecord }) {
   return (
     <div className="flex flex-col gap-2">
       {image.keywords.length > 0 && (
-        <ul className="flex flex-wrap gap-1" aria-label="Keywords">
+        <ul className="flex flex-wrap gap-1" aria-label={t("common.keywords")}>
           {image.keywords.map(kw => (
             <li
               key={kw}
@@ -64,8 +67,8 @@ export function KeywordsSection({ image }: { image: ImageRecord }) {
       <Input
         id="meta-keywords"
         name="meta-keywords"
-        aria-label="Add keywords"
-        placeholder="Add keywords (a/b/c for hierarchy)…"
+        aria-label={t("metadata.keywords-section.add-keywords")}
+        placeholder={t("metadata.keywords-section.add-keywords-a-b")}
         className="h-7 text-xs"
         value={draft}
         onChange={e => setDraft(e.target.value)}
@@ -74,7 +77,7 @@ export function KeywordsSection({ image }: { image: ImageRecord }) {
         }}
       />
       {suggestions.length > 0 && (
-        <ul className="flex flex-wrap gap-1" aria-label="Keyword suggestions">
+        <ul className="flex flex-wrap gap-1" aria-label={t("metadata.keywords-section.keyword-suggestions")}>
           {suggestions.map(kw => (
             <li key={kw}>
               <button

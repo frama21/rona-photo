@@ -5,9 +5,12 @@ import type { ImageRecord } from "@engine/domain/image-record"
 import { splitKeywordPath } from "@features/catalog"
 import { Button, IconTooltip } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 /** Reusable keyword sets (FR-META-005): one-click tagging of the selection. */
 export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; targetIds: () => string[] }) {
+  const t = useT()
+
   const keywordSets = useAppStore(s => s.catalog.keywordSets)
   const [activeSetId, setActiveSetId] = useState<string | null>(null)
   const activeSet = keywordSets.find(s => s.id === activeSetId) ?? keywordSets[0] ?? null
@@ -25,13 +28,15 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
   return (
     <div className="mt-1 border-t border-panel-border pt-2">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Keyword Sets</span>
-        <IconTooltip label="Save current keywords as a set" side="left">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("metadata.keyword-sets-block.keyword-sets")}
+        </span>
+        <IconTooltip label={t("metadata.keyword-sets-block.save-current-keywords-as")} side="left">
           <Button
             variant="ghost"
             size="icon"
             className="h-5 w-5"
-            aria-label="Save current keywords as a set"
+            aria-label={t("metadata.keyword-sets-block.save-current-keywords-as")}
             disabled={image.keywords.length === 0}
             onClick={saveCurrent}
           >
@@ -41,7 +46,7 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
       </div>
       {keywordSets.length === 0 ? (
         <p className="text-xs text-muted-foreground/70">
-          Add keywords, then save them as a reusable set for one-click tagging.
+          {t("metadata.keyword-sets-block.add-keywords-then-save")}
         </p>
       ) : (
         <>
@@ -84,9 +89,9 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
                   className="h-6 text-xs"
                   onClick={() => apply(activeSet.keywords)}
                 >
-                  Apply all
+                  {t("metadata.keyword-sets-block.apply-all")}
                 </Button>
-                <IconTooltip label="Delete set" side="right">
+                <IconTooltip label={t("metadata.keyword-sets-block.delete-set")} side="right">
                   <Button
                     variant="ghost"
                     size="icon"

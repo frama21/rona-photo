@@ -4,6 +4,7 @@ import type { EditableMetadata, ImageRecord } from "@engine/domain/image-record"
 import { Input, Label } from "@shared/ui"
 import { parseCoordinates } from "@shared/lib/format"
 import { cn } from "@shared/lib/cn"
+import { useT, type MessageKey } from "@shared/i18n"
 
 /** The location actually in force: a manual override, else the camera's own. */
 type TextMetadataField = "title" | "caption" | "copyright"
@@ -13,6 +14,8 @@ export function effectiveLocation(image: ImageRecord): { lat: number; lng: numbe
 }
 
 export function InfoSection({ image }: { image: ImageRecord }) {
+  const t = useT()
+
   const [locationError, setLocationError] = useState(false)
 
   const patch = (updates: Partial<EditableMetadata>) => {
@@ -44,10 +47,10 @@ export function InfoSection({ image }: { image: ImageRecord }) {
     patch({ location: parsed })
   }
 
-  const fields: { field: TextMetadataField; label: string }[] = [
-    { field: "title", label: "Title" },
-    { field: "caption", label: "Caption" },
-    { field: "copyright", label: "Copyright" }
+  const fields: { field: TextMetadataField; labelKey: MessageKey }[] = [
+    { field: "title", labelKey: "common.title" as const },
+    { field: "caption", labelKey: "common.caption" as const },
+    { field: "copyright", labelKey: "common.copyright" as const }
   ]
 
   const location = effectiveLocation(image)
@@ -55,10 +58,10 @@ export function InfoSection({ image }: { image: ImageRecord }) {
 
   return (
     <div className="flex flex-col gap-2">
-      {fields.map(({ field, label }) => (
+      {fields.map(({ field, labelKey }) => (
         <div key={field} className="flex flex-col gap-1">
           <Label htmlFor={`meta-${field}`} className="text-xs text-muted-foreground">
-            {label}
+            {t(labelKey)}
           </Label>
           <Input
             id={`meta-${field}`}
@@ -74,7 +77,7 @@ export function InfoSection({ image }: { image: ImageRecord }) {
 
       <div className="flex flex-col gap-1">
         <Label htmlFor="meta-location" className="text-xs text-muted-foreground">
-          Location
+          {t("metadata.info-section.location")}
         </Label>
         <Input
           id="meta-location"

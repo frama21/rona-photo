@@ -6,9 +6,12 @@ import { FiltersSection } from "./FiltersSection"
 import { KeywordsSection } from "./KeywordsSection"
 import { RowButton, SectionHeader } from "./parts"
 import { SmartCollectionsSection } from "./SmartCollectionsSection"
+import { useT } from "@shared/i18n"
 
 /** Left sidebar: catalog tree, collections, smart collections, keywords, filters (UID §7.1). */
 export function CatalogSidebar() {
+  const t = useT()
+
   const sidebarOpen = useAppStore(s => s.ui.sidebarOpen)
   const mobileOpen = useAppStore(s => s.ui.mobileSidebarOpen)
   const setMobileSidebarOpen = useAppStore(s => s.ui.setMobileSidebarOpen)
@@ -31,7 +34,7 @@ export function CatalogSidebar() {
   const sidebarBody = (
     <div className="flex flex-col gap-4 py-3">
       <section>
-        <SectionHeader title="Catalog" />
+        <SectionHeader title={t("common.catalog")} />
         <RowButton
           active={allPhotosActive}
           count={imageCount}
@@ -39,7 +42,7 @@ export function CatalogSidebar() {
         >
           <span className="inline-flex items-center gap-2">
             <Images aria-hidden className="h-3.5 w-3.5 shrink-0" />
-            All Photos
+            {t("library.catalog-sidebar.all-photos")}
           </span>
         </RowButton>
       </section>
@@ -56,7 +59,7 @@ export function CatalogSidebar() {
           navbar). Hidden entirely on mobile, where the drawer below takes over. */}
       {sidebarOpen && (
         <aside
-          aria-label="Catalog sidebar"
+          aria-label={t("library.catalog-sidebar.catalog-sidebar")}
           className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
         >
           {sidebarBody}
@@ -66,20 +69,20 @@ export function CatalogSidebar() {
       {/* Mobile: a slide-in drawer with its own header + close, dismissed by the
           backdrop. Always starts closed (mobileSidebarOpen is never persisted). */}
       {mobileOpen && (
-        <div className="md:hidden" role="dialog" aria-modal="true" aria-label="Catalog">
+        <div className="md:hidden" role="dialog" aria-modal="true" aria-label={t("common.catalog")}>
           <button
             type="button"
-            aria-label="Close catalog"
+            aria-label={t("library.catalog-sidebar.close-catalog")}
             className="animate-fade-in fixed inset-0 z-299 bg-background/70 backdrop-blur-sm"
             onClick={() => setMobileSidebarOpen(false)}
           />
           <aside className="animate-drawer-in fixed inset-y-0 left-0 z-300 flex w-[min(20rem,85vw)] flex-col border-r border-panel-border bg-panel shadow-xl">
             <header className="flex h-14 shrink-0 items-center justify-between border-b border-panel-border px-4 pt-[env(safe-area-inset-top)]">
-              <span className="text-sm font-semibold text-foreground">Catalog</span>
+              <span className="text-sm font-semibold text-foreground">{t("common.catalog")}</span>
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Close catalog"
+                aria-label={t("library.catalog-sidebar.close-catalog")}
                 onClick={() => setMobileSidebarOpen(false)}
               >
                 <X aria-hidden className="size-4!" />

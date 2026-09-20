@@ -10,6 +10,7 @@ import { SettingsDialog } from "@features/settings"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
 import { EnhancementDialog } from "@features/ai"
 import { useEdgeSwipe } from "@shared/lib/use-edge-swipe"
+import { useT } from "@shared/i18n"
 
 /**
  * Library screen: sidebar + grid/compare + metadata panel (UID §7.1).
@@ -20,6 +21,8 @@ import { useEdgeSwipe } from "@shared/lib/use-edge-swipe"
  * photos. (UID §7.1 draws one here; the deviation is deliberate.)
  */
 export function LibraryPage() {
+  const t = useT()
+
   const catalogView = useAppStore(s => s.catalog.view)
 
   // Edge swipe from the left opens the catalog drawer on mobile (UID §8.4).
@@ -36,7 +39,11 @@ export function LibraryPage() {
       <div className="relative flex min-h-0 flex-1">
         <CatalogSidebar />
 
-        <main id="main-content" className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Photo library">
+        <main
+          id="main-content"
+          className="flex min-h-0 min-w-0 flex-1 flex-col"
+          aria-label={t("library.library-page.photo-library")}
+        >
           {catalogView === "compare" ? <CompareView /> : <ImageGrid />}
         </main>
 

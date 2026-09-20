@@ -17,6 +17,7 @@ import { computeGridLayout } from "@shared/lib/virtual-grid"
 import { useVirtualRange } from "@shared/lib/use-virtual-range"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
+import { useT, type MessageKey } from "@shared/i18n"
 
 const TARGET_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
   small: 160,
@@ -41,16 +42,18 @@ const GAP = 8
 const PADDING = 8
 const META_STRIP = 28
 
-const SORT_OPTIONS: { value: SortField; label: string }[] = [
-  { value: "captureDate", label: "Capture Date" },
-  { value: "importDate", label: "Import Date" },
-  { value: "fileName", label: "File Name" },
-  { value: "rating", label: "Rating" },
-  { value: "editTime", label: "Edit Time" }
+const SORT_OPTIONS: { value: SortField; labelKey: MessageKey }[] = [
+  { value: "captureDate", labelKey: "library.image-grid.sort-capturedate" },
+  { value: "importDate", labelKey: "library.image-grid.sort-importdate" },
+  { value: "fileName", labelKey: "common.file-name" },
+  { value: "rating", labelKey: "common.rating" },
+  { value: "editTime", labelKey: "library.image-grid.sort-edittime" }
 ]
 
 /** Virtualized library grid with toolbar (UID §6.2, PRD FR-CAT-004). */
 export function ImageGrid() {
+  const t = useT()
+
   const images = useAppStore(s => s.catalog.images)
   const filter = useAppStore(s => s.catalog.filter)
   const sort = useAppStore(s => s.catalog.sort)
@@ -114,7 +117,7 @@ export function ImageGrid() {
   // Manual ordering (drag-to-reorder) is offered only inside a real collection.
   const inCollection = !!filter.collectionId
   const sortOptions = inCollection
-    ? [...SORT_OPTIONS, { value: "custom" as SortField, label: "Custom" }]
+    ? [...SORT_OPTIONS, { value: "custom" as SortField, labelKey: "library.image-grid.sort-custom" as const }]
     : SORT_OPTIONS
   const reorderCollectionId = sort.field === "custom" && filter.collectionId ? filter.collectionId : null
 
@@ -126,7 +129,7 @@ export function ImageGrid() {
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-panel-border bg-toolbar px-2 sm:px-3">
         <div className="hidden w-24 items-center sm:flex">
           <Slider
-            aria-label="Thumbnail size"
+            aria-label={t("library.image-grid.thumbnail-size")}
             min={0}
             max={2}
             step={1}
@@ -137,13 +140,13 @@ export function ImageGrid() {
         </div>
 
         <Select value={sort.field} onValueChange={v => setSort({ field: v as SortField })}>
-          <SelectTrigger aria-label="Sort by" className="h-6 w-28 text-xs sm:w-32">
+          <SelectTrigger aria-label={t("library.image-grid.sort-by")} className="h-6 w-28 text-xs sm:w-32">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {sortOptions.map(o => (
               <SelectItem key={o.value} value={o.value}>
-                {o.label}
+                {t(o.labelKey)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -169,7 +172,7 @@ export function ImageGrid() {
           <>
             <span className="whitespace-nowrap text-xs text-muted-foreground">
               {selectedCount}
-              <span className="hidden sm:inline"> selected</span>
+              <span className="hidden sm:inline"> {t("library.image-grid.selected")}</span>
             </span>
             <Button
               variant="ghost"
@@ -177,7 +180,7 @@ export function ImageGrid() {
               className="h-6"
               onClick={() => useAppStore.getState().catalog.clearSelection()}
             >
-              Clear
+              {t("library.image-grid.clear")}
             </Button>
           </>
         )}
@@ -185,18 +188,18 @@ export function ImageGrid() {
         <ToggleGroup
           type="single"
           size="sm"
-          aria-label="View mode"
+          aria-label={t("library.image-grid.view-mode")}
           value={view === "compare" ? "compare" : "grid"}
           onValueChange={v => {
             if (v === "grid" || v === "compare") setView(v)
           }}
         >
-          <ToggleGroupItem value="grid" aria-label="Grid view" className="h-6 w-6 p-0">
+          <ToggleGroupItem value="grid" aria-label={t("library.image-grid.grid-view")} className="h-6 w-6 p-0">
             <LayoutGrid aria-hidden className="h-3.5 w-3.5" />
           </ToggleGroupItem>
           <ToggleGroupItem
             value="compare"
-            aria-label="Compare view (select 2–4 photos)"
+            aria-label={t("library.image-grid.compare-view-select-2")}
             disabled={!canCompare}
             className="h-6 w-6 p-0"
           >
@@ -212,7 +215,7 @@ export function ImageGrid() {
         ) : (
           <div
             role="listbox"
-            aria-label="Photo grid"
+            aria-label={t("library.image-grid.photo-grid")}
             aria-multiselectable="true"
             className="relative w-full"
             style={{ height: totalSize + PADDING * 2 }}
@@ -254,12 +257,16 @@ export function ImageGrid() {
 }
 
 function EmptyState({ hasImages }: { hasImages: boolean }) {
+  const t = useT()
+
   const setImportDialogOpen = useAppStore(s => s.ui.setImportDialogOpen)
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
       <ImageOff aria-hidden className="h-10 w-10" />
       <p className="text-sm">{hasImages ? "No photos match" : "Import photos to get started"}</p>
-      {!hasImages && <Button onClick={() => setImportDialogOpen(true)}>Import Photos</Button>}
+      {!hasImages && (
+        <Button onClick={() => setImportDialogOpen(true)}>{t("library.image-grid.import-photos")}</Button>
+      )}
     </div>
   )
 }

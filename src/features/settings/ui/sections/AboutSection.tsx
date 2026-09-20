@@ -8,7 +8,7 @@ export function AboutSection() {
 
   return (
     <div className="space-y-3">
-      <Row label={t("settings.about-section.version")} value={APP_VERSION} />
+      <Row label={t("common.version")} value={APP_VERSION} />
       <Row label={t("settings.about-section.database-format")} value={DB_VERSION} />
       <Separator />
       <p className="text-sm text-foreground">{t("settings.about-section.lumen-is-a-fully")}</p>

@@ -111,3 +111,11 @@ Not done: curve editor (no curve tool exists yet), crop/mask/retouch handles (WP
 - **Tests.** 472 unit, 28 flows (new `i18n`: switch and persist, browser-language first run, pseudo-locale), 54 goldens, perf gates green.
 
 **Not extracted yet (2.8b+):** `library`, `metadata`, `develop`, `export`, `import`, `ai`, `presets`, `history`, `masking`, `compare`, `shortcuts` (≈ 484 JSX literals), plus copy that is not JSX — toast titles, table labels in `.ts` (e.g. Settings section names, panel names), `describePhoto`, error messages — which the scanner does not see yet and will be added to it.
+
+## Batch 2.8b — library and metadata extraction (WP-2.8, part 2)
+
+- **Extracted:** `library` (grid, sidebar, filters, smart collections, search) and `metadata` (panel, sections, context-menu items, Info, keyword sets) — 125 keys with Indonesian strings; the catalogue is 215 keys. **Baseline 484 → 345 literals** (60 files left).
+- **Duplicates folded.** A dedupe pass turns identical English strings that appear under several keys into one `common.*` key when the Indonesian is the same (65 groups: Cancel, Delete, Keywords, Camera…); a per-batch step from now on.
+- **Copy that is not JSX.** Module-level tables (`RULE_FIELDS`, `RULE_OPS`, sort options, colour labels, Info fields) now hold a `labelKey: MessageKey` and the component renders `t(x.labelKey)` — the compiler-safe shape, because a `label` read from a module constant would be memoised in the old language. `describePhoto(image, t)` takes `t` as an argument for the same reason and now speaks both languages ("3 bintang, label Hijau, terpilih"); it is plural-aware.
+- **Still to do for non-JSX copy** (about 240 sites, mostly toast titles and tables in `develop`, `export`, `import`, `ai`, `presets`, `history`, `masking`): handled feature by feature in 2.8c–d with the same two shapes — `labelKey` for tables, `t()` at call time for toasts.
+- **Tests.** 473 unit (`describePhoto` in both languages), 28 flows (the `i18n` flow now also checks the Library sidebar and a rated photo's name in Indonesian), 54 goldens. Initial JS 251.9 KB (unchanged: catalogues are lazy).

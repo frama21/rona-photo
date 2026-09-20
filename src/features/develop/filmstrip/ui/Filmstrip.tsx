@@ -9,6 +9,7 @@ import { useAppStore } from "@shared/store"
 import type { ColorLabel, ImageRecord } from "@engine/domain/image-record"
 import { useThumbnail, visibleImages } from "@features/catalog"
 import { EnhancedBadge, describePhoto } from "@features/metadata"
+import { useT } from "@shared/i18n"
 import { cn } from "@shared/lib/cn"
 import { Skeleton } from "@shared/ui"
 import { SyncSettingsDialog } from "@features/presets"
@@ -34,13 +35,14 @@ function FilmstripCell({
   onClick: () => void
   onDoubleClick: () => void
 }) {
+  const t = useT()
   const url = useThumbnail(image, "sm")
   return (
     <button
       type="button"
       onClick={onClick}
       onDoubleClick={onDoubleClick}
-      aria-label={describePhoto(image)}
+      aria-label={describePhoto(image, t)}
       aria-current={active ? "true" : undefined}
       className={cn(
         "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-transform duration-150",

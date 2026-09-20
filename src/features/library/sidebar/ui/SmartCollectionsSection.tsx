@@ -26,6 +26,7 @@ import {
 import { reorderedIds } from "../lib/reorder"
 import { BOOLEAN_FIELDS, coerceRuleValue, RULE_FIELDS, RULE_OPS, type RuleDraft } from "../lib/smart-rules"
 import { RowButton, SectionHeader } from "./parts"
+import { useT } from "@shared/i18n"
 
 const NEW_RULE: RuleDraft = { field: "rating", op: "gte", value: "" }
 
@@ -37,6 +38,8 @@ export function SmartCollectionsSection({
   activeSmartId: string | null
   onFilter: (updates: { smartCollectionId: string; collectionId: null }) => void
 }) {
+  const t = useT()
+
   const smartCollections = useAppStore(s => s.catalog.smartCollections)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [name, setName] = useState("")
@@ -65,13 +68,13 @@ export function SmartCollectionsSection({
     <>
       <section>
         <SectionHeader
-          title="Smart Collections"
+          title={t("library.smart-collections-section.smart-collections")}
           action={
             <Button
               variant="ghost"
               size="icon"
               className="h-5 w-5"
-              aria-label="New smart collection"
+              aria-label={t("library.smart-collections-section.new-smart-collection")}
               onClick={() => setDialogOpen(true)}
             >
               <Plus aria-hidden className="size-3.5!" />
@@ -79,7 +82,9 @@ export function SmartCollectionsSection({
           }
         />
         {smartCollections.length === 0 && (
-          <p className="px-3 py-1 text-xs text-muted-foreground/70">No smart collections</p>
+          <p className="px-3 py-1 text-xs text-muted-foreground/70">
+            {t("library.smart-collections-section.no-smart-collections")}
+          </p>
         )}
         {smartCollections.map(sc => (
           <ContextMenu key={sc.id}>
@@ -128,7 +133,7 @@ export function SmartCollectionsSection({
                   }
                 }}
               >
-                Delete
+                {t("common.delete")}
               </ContextMenuItem>
             </ContextMenuContent>
           </ContextMenu>
@@ -138,27 +143,32 @@ export function SmartCollectionsSection({
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>New Smart Collection</DialogTitle>
-            <DialogDescription>Photos matching the rules below are included automatically.</DialogDescription>
+            <DialogTitle>{t("library.smart-collections-section.new-smart-collection-2")}</DialogTitle>
+            <DialogDescription>
+              {t("library.smart-collections-section.photos-matching-the-rules")}
+            </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Input
                 id="smart-collection-name"
                 name="smart-collection-name"
-                aria-label="Smart collection name"
-                placeholder="Name"
+                aria-label={t("library.smart-collections-section.smart-collection-name")}
+                placeholder={t("common.name")}
                 className="h-8 flex-1 text-sm"
                 value={name}
                 onChange={e => setName(e.target.value)}
               />
               <Select value={match} onValueChange={v => setMatch(v as "all" | "any")}>
-                <SelectTrigger aria-label="Match mode" className="h-8 w-28 text-xs">
+                <SelectTrigger
+                  aria-label={t("library.smart-collections-section.match-mode")}
+                  className="h-8 w-28 text-xs"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Match all</SelectItem>
-                  <SelectItem value="any">Match any</SelectItem>
+                  <SelectItem value="all">{t("library.smart-collections-section.match-all")}</SelectItem>
+                  <SelectItem value="any">{t("library.smart-collections-section.match-any")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -171,7 +181,7 @@ export function SmartCollectionsSection({
                   <SelectContent>
                     {RULE_FIELDS.map(f => (
                       <SelectItem key={f.value} value={f.value}>
-                        {f.label}
+                        {t(f.labelKey)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -183,7 +193,7 @@ export function SmartCollectionsSection({
                   <SelectContent>
                     {RULE_OPS.map(o => (
                       <SelectItem key={o.value} value={o.value}>
-                        {o.label}
+                        {t(o.labelKey)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -207,16 +217,16 @@ export function SmartCollectionsSection({
                 onClick={() => setRules(prev => [...prev, NEW_RULE])}
               >
                 <FolderPlus aria-hidden className="size-3.5!" />
-                Add rule
+                {t("library.smart-collections-section.add-rule")}
               </Button>
             )}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setDialogOpen(false)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button onClick={create} disabled={!name.trim()}>
-              Create
+              {t("common.create")}
             </Button>
           </DialogFooter>
         </DialogContent>

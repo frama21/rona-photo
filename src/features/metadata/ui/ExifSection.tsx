@@ -9,6 +9,7 @@ import {
   formatMegapixels,
   formatShutter
 } from "@shared/lib/format"
+import { useT } from "@shared/i18n"
 
 function ExifRow({ label, value }: { label: string; value: string }) {
   return (
@@ -22,21 +23,23 @@ function ExifRow({ label, value }: { label: string; value: string }) {
 }
 
 export function ExifSection({ image }: { image: ImageRecord }) {
+  const t = useT()
+
   const { exif, dimensions } = image
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-xs">
-      <ExifRow label="Camera" value={exif.camera ?? "—"} />
-      <ExifRow label="Lens" value={exif.lens ?? "—"} />
-      <ExifRow label="Focal" value={formatFocalLength(exif.focalLength)} />
-      <ExifRow label="Aperture" value={formatAperture(exif.aperture)} />
-      <ExifRow label="Shutter" value={formatShutter(exif.shutter)} />
-      <ExifRow label="ISO" value={exif.iso != null ? String(exif.iso) : "—"} />
-      <ExifRow label="Dimensions" value={`${dimensions.width} × ${dimensions.height}`} />
-      <ExifRow label="Megapixels" value={formatMegapixels(dimensions.width, dimensions.height)} />
-      <ExifRow label="Size" value={formatBytes(image.fileSize)} />
-      <ExifRow label="Captured" value={formatDate(image.captureDate)} />
-      <ExifRow label="Color Space" value={exif.colorSpace ?? "—"} />
-      <ExifRow label="GPS" value={formatCoordinates(effectiveLocation(image))} />
+      <ExifRow label={t("common.camera")} value={exif.camera ?? "—"} />
+      <ExifRow label={t("common.lens")} value={exif.lens ?? "—"} />
+      <ExifRow label={t("common.focal")} value={formatFocalLength(exif.focalLength)} />
+      <ExifRow label={t("common.aperture")} value={formatAperture(exif.aperture)} />
+      <ExifRow label={t("common.shutter")} value={formatShutter(exif.shutter)} />
+      <ExifRow label={t("common.iso")} value={exif.iso != null ? String(exif.iso) : "—"} />
+      <ExifRow label={t("common.dimensions")} value={`${dimensions.width} × ${dimensions.height}`} />
+      <ExifRow label={t("common.megapixels")} value={formatMegapixels(dimensions.width, dimensions.height)} />
+      <ExifRow label={t("common.size")} value={formatBytes(image.fileSize)} />
+      <ExifRow label={t("common.captured")} value={formatDate(image.captureDate)} />
+      <ExifRow label={t("common.color-space")} value={exif.colorSpace ?? "—"} />
+      <ExifRow label={t("common.gps")} value={formatCoordinates(effectiveLocation(image))} />
     </dl>
   )
 }

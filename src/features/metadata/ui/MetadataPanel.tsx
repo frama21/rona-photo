@@ -6,11 +6,14 @@ import { ExifSection } from "./ExifSection"
 import { FileSection } from "./FileSection"
 import { InfoSection, effectiveLocation } from "./InfoSection"
 import { KeywordsSection } from "./KeywordsSection"
+import { useT } from "@shared/i18n"
 
 export { effectiveLocation }
 
 /** Right metadata panel for Library view (PRD FR-META-004/005). Desktop only. */
 export function MetadataPanel() {
+  const t = useT()
+
   const panelOpen = useAppStore(s => s.ui.panelOpen)
   const togglePanel = useAppStore(s => s.ui.togglePanel)
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
@@ -23,11 +26,11 @@ export function MetadataPanel() {
   if (!panelOpen) {
     return (
       <div className="hidden shrink-0 border-l border-panel-border bg-panel md:block">
-        <IconTooltip label="Show metadata panel" side="left">
+        <IconTooltip label={t("metadata.metadata-panel.show-metadata-panel")} side="left">
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Show metadata panel"
+            aria-label={t("metadata.metadata-panel.show-metadata-panel")}
             className="h-9 w-8 rounded-none"
             onClick={togglePanel}
           >
@@ -40,16 +43,18 @@ export function MetadataPanel() {
 
   return (
     <aside
-      aria-label="Metadata panel"
+      aria-label={t("metadata.metadata-panel.metadata-panel")}
       className="hidden w-80 shrink-0 flex-col overflow-hidden border-l border-panel-border bg-panel md:flex"
     >
       <div className="flex h-9 shrink-0 items-center justify-between border-b border-panel-border pl-3 pr-1">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Metadata</span>
-        <IconTooltip label="Hide metadata panel" side="left">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("metadata.metadata-panel.metadata")}
+        </span>
+        <IconTooltip label={t("metadata.metadata-panel.hide-metadata-panel")} side="left">
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Hide metadata panel"
+            aria-label={t("metadata.metadata-panel.hide-metadata-panel")}
             className="h-7 w-7"
             onClick={togglePanel}
           >
@@ -59,7 +64,7 @@ export function MetadataPanel() {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!activeImage || !activeImageId ? (
-          <p className="p-4 text-xs text-muted-foreground">No image selected</p>
+          <p className="p-4 text-xs text-muted-foreground">{t("metadata.metadata-panel.no-image-selected")}</p>
         ) : (
           <PanelBody key={activeImage.id} image={activeImage} />
         )}
@@ -69,11 +74,13 @@ export function MetadataPanel() {
 }
 
 function PanelBody({ image }: { image: ImageRecord }) {
+  const t = useT()
+
   return (
     <Accordion type="multiple" defaultValue={["info", "exif", "keywords", "file"]}>
       <AccordionItem value="info">
         <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          Info
+          {t("metadata.metadata-panel.info")}
         </AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
           <InfoSection image={image} />
@@ -82,7 +89,7 @@ function PanelBody({ image }: { image: ImageRecord }) {
 
       <AccordionItem value="exif">
         <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          EXIF
+          {t("metadata.metadata-panel.exif")}
         </AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
           <ExifSection image={image} />
@@ -91,7 +98,7 @@ function PanelBody({ image }: { image: ImageRecord }) {
 
       <AccordionItem value="keywords">
         <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          Keywords
+          {t("common.keywords")}
         </AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
           <KeywordsSection image={image} />
@@ -100,7 +107,7 @@ function PanelBody({ image }: { image: ImageRecord }) {
 
       <AccordionItem value="file">
         <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          File
+          {t("common.file")}
         </AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
           <FileSection image={image} />

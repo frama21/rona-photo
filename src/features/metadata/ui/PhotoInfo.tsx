@@ -8,6 +8,7 @@ import {
   formatMegapixels,
   formatShutter
 } from "@shared/lib/format"
+import { useT } from "@shared/i18n"
 
 const FLAG_LABEL: Record<string, string> = { none: "—", pick: "Pick", reject: "Reject" }
 
@@ -35,44 +36,49 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 /** Read-only details of one photo: file, camera/exposure EXIF, catalog state, description. Used by the info dialog and the Develop left panel's Info tab. */
 export function PhotoInfo({ image }: { image: ImageRecord }): React.JSX.Element {
+  const t = useT()
+
   const { exif, dimensions, metadata } = image
   const location = metadata.location ?? exif.gps
   return (
     <div className="flex flex-col gap-4">
-      <Section title="File">
-        <Row label="Name" value={image.fileName} />
-        <Row label="Path" value={image.relativePath} />
-        <Row label="Type" value={`${image.mimeType || "—"}${image.isRaw ? " · RAW" : ""}`} />
-        <Row label="Size" value={formatBytes(image.fileSize)} />
-        <Row label="Dimensions" value={`${dimensions.width} × ${dimensions.height}`} />
-        <Row label="Megapixels" value={formatMegapixels(dimensions.width, dimensions.height)} />
-        <Row label="Imported" value={formatDate(image.importDate)} />
+      <Section title={t("common.file")}>
+        <Row label={t("common.name")} value={image.fileName} />
+        <Row label={t("metadata.photo-info.path")} value={image.relativePath} />
+        <Row
+          label={t("metadata.photo-info.type")}
+          value={`${image.mimeType || "—"}${image.isRaw ? " · RAW" : ""}`}
+        />
+        <Row label={t("common.size")} value={formatBytes(image.fileSize)} />
+        <Row label={t("common.dimensions")} value={`${dimensions.width} × ${dimensions.height}`} />
+        <Row label={t("common.megapixels")} value={formatMegapixels(dimensions.width, dimensions.height)} />
+        <Row label={t("metadata.photo-info.imported")} value={formatDate(image.importDate)} />
       </Section>
 
-      <Section title="Camera & Exposure">
-        <Row label="Camera" value={exif.camera ?? "—"} />
-        <Row label="Lens" value={exif.lens ?? "—"} />
-        <Row label="Focal" value={formatFocalLength(exif.focalLength)} />
-        <Row label="Aperture" value={formatAperture(exif.aperture)} />
-        <Row label="Shutter" value={formatShutter(exif.shutter)} />
-        <Row label="ISO" value={exif.iso != null ? String(exif.iso) : "—"} />
-        <Row label="Captured" value={formatDate(image.captureDate)} />
-        <Row label="Color Space" value={exif.colorSpace ?? "—"} />
-        <Row label="GPS" value={formatCoordinates(location)} />
+      <Section title={t("metadata.photo-info.camera-exposure")}>
+        <Row label={t("common.camera")} value={exif.camera ?? "—"} />
+        <Row label={t("common.lens")} value={exif.lens ?? "—"} />
+        <Row label={t("common.focal")} value={formatFocalLength(exif.focalLength)} />
+        <Row label={t("common.aperture")} value={formatAperture(exif.aperture)} />
+        <Row label={t("common.shutter")} value={formatShutter(exif.shutter)} />
+        <Row label={t("common.iso")} value={exif.iso != null ? String(exif.iso) : "—"} />
+        <Row label={t("common.captured")} value={formatDate(image.captureDate)} />
+        <Row label={t("common.color-space")} value={exif.colorSpace ?? "—"} />
+        <Row label={t("common.gps")} value={formatCoordinates(location)} />
       </Section>
 
-      <Section title="Catalog">
-        <Row label="Rating" value={image.rating > 0 ? "★".repeat(image.rating) : "—"} />
-        <Row label="Color label" value={cap(image.colorLabel)} />
-        <Row label="Flag" value={FLAG_LABEL[image.flag] ?? "—"} />
-        <Row label="Keywords" value={image.keywords.length > 0 ? image.keywords.join(", ") : "—"} />
+      <Section title={t("common.catalog")}>
+        <Row label={t("common.rating")} value={image.rating > 0 ? "★".repeat(image.rating) : "—"} />
+        <Row label={t("metadata.photo-info.color-label")} value={cap(image.colorLabel)} />
+        <Row label={t("common.flag")} value={FLAG_LABEL[image.flag] ?? "—"} />
+        <Row label={t("common.keywords")} value={image.keywords.length > 0 ? image.keywords.join(", ") : "—"} />
       </Section>
 
       {(metadata.title || metadata.caption || metadata.copyright) && (
-        <Section title="Description">
-          {metadata.title ? <Row label="Title" value={metadata.title} /> : null}
-          {metadata.caption ? <Row label="Caption" value={metadata.caption} /> : null}
-          {metadata.copyright ? <Row label="Copyright" value={metadata.copyright} /> : null}
+        <Section title={t("metadata.photo-info.description")}>
+          {metadata.title ? <Row label={t("common.title")} value={metadata.title} /> : null}
+          {metadata.caption ? <Row label={t("common.caption")} value={metadata.caption} /> : null}
+          {metadata.copyright ? <Row label={t("common.copyright")} value={metadata.copyright} /> : null}
         </Section>
       )}
     </div>

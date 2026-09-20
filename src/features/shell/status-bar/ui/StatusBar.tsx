@@ -54,7 +54,7 @@ export function StatusBar() {
               <Progress value={runningOp.progress} className="w-24" aria-label={runningOp.label} />
             )}
             {runningOp.cancellable && (
-              <IconTooltip label={t("shell.status-bar.cancel")}>
+              <IconTooltip label={t("common.cancel")}>
                 <button
                   type="button"
                   onClick={() => cancelOperation(runningOp.id)}

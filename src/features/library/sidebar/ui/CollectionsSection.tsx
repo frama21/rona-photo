@@ -13,6 +13,7 @@ import {
 } from "@shared/ui"
 import { reorderedIds } from "../lib/reorder"
 import { focusOnMount, RowButton, SectionHeader } from "./parts"
+import { useT } from "@shared/i18n"
 
 /** COLLECTIONS: create, rename, drag-reorder, add the selection, delete. `onFilter` applies a catalog filter. */
 export function CollectionsSection({
@@ -22,6 +23,8 @@ export function CollectionsSection({
   activeCollectionId: string | null
   onFilter: (updates: { collectionId: string | null; smartCollectionId: null }) => void
 }) {
+  const t = useT()
+
   const collections = useAppStore(s => s.catalog.collections)
   const selectedCount = useAppStore(s => s.catalog.selectedImageIds.length)
 
@@ -52,13 +55,13 @@ export function CollectionsSection({
   return (
     <section>
       <SectionHeader
-        title="Collections"
+        title={t("library.collections-section.collections")}
         action={
           <Button
             variant="ghost"
             size="icon"
             className="h-5 w-5"
-            aria-label="New collection"
+            aria-label={t("library.collections-section.new-collection")}
             onClick={() => setCreating(true)}
           >
             <Plus aria-hidden className="size-3.5!" />
@@ -66,7 +69,9 @@ export function CollectionsSection({
         }
       />
       {collections.length === 0 && !creating && (
-        <p className="px-3 py-1 text-xs text-muted-foreground/70">No collections yet</p>
+        <p className="px-3 py-1 text-xs text-muted-foreground/70">
+          {t("library.collections-section.no-collections-yet")}
+        </p>
       )}
       {collections.map(c =>
         renamingId === c.id ? (
@@ -75,7 +80,7 @@ export function CollectionsSection({
               ref={focusOnMount}
               id="collection-rename-input"
               name="collection-rename-input"
-              aria-label="Rename collection"
+              aria-label={t("library.collections-section.rename-collection")}
               className="h-7 text-xs"
               value={renameValue}
               onChange={e => setRenameValue(e.target.value)}
@@ -132,7 +137,7 @@ export function CollectionsSection({
                   setRenamingId(c.id)
                 }}
               >
-                Rename
+                {t("library.collections-section.rename")}
               </ContextMenuItem>
               {selectedCount > 0 && (
                 <ContextMenuItem
@@ -153,7 +158,7 @@ export function CollectionsSection({
                   }
                 }}
               >
-                Delete
+                {t("common.delete")}
               </ContextMenuItem>
             </ContextMenuContent>
           </ContextMenu>
@@ -165,8 +170,8 @@ export function CollectionsSection({
             ref={focusOnMount}
             id="collection-new-name"
             name="collection-new-name"
-            aria-label="New collection name"
-            placeholder="Collection name"
+            aria-label={t("library.collections-section.new-collection-name")}
+            placeholder={t("library.collections-section.collection-name")}
             className="h-7 text-xs"
             value={newName}
             onChange={e => setNewName(e.target.value)}

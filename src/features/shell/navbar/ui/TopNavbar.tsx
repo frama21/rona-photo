@@ -255,21 +255,21 @@ export function TopNavbar() {
       {/* Right: undo, redo, before/after (Develop) · help, settings (never move, WCAG 3.2.6) · Export */}
       <div className="flex flex-1 items-center justify-end gap-1">
         {view === "develop" && <EditActions />}
-        <IconTooltip label={t("shell.top-navbar.keyboard-shortcuts-and-help")}>
+        <IconTooltip label={t("common.keyboard-shortcuts-and")}>
           <Button
             variant="ghost"
             size="icon"
-            aria-label={t("shell.top-navbar.help")}
+            aria-label={t("common.help")}
             onClick={() => setShortcutsHelpOpen(true)}
           >
             <CircleHelp />
           </Button>
         </IconTooltip>
-        <IconTooltip label={t("shell.top-navbar.settings")}>
+        <IconTooltip label={t("common.settings")}>
           <Button
             variant="ghost"
             size="icon"
-            aria-label={t("shell.top-navbar.settings")}
+            aria-label={t("common.settings")}
             onClick={() => setSettingsOpen(true)}
           >
             <Settings />

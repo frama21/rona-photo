@@ -1,6 +1,7 @@
 import { Flag as FlagIconSvg, FlagOff } from "lucide-react"
 import type { Flag } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 export interface FlagIconProps {
   flag: Flag
@@ -10,17 +11,23 @@ export interface FlagIconProps {
 
 /** Pick / reject flag glyph; 'none' renders nothing. */
 export function FlagIcon({ flag, className }: FlagIconProps) {
+  const t = useT()
+
   if (flag === "none") return null
   if (flag === "pick") {
     return (
       <FlagIconSvg
         role="img"
-        aria-label="Picked"
+        aria-label={t("common.picked")}
         className={cn("h-3 w-3 shrink-0 fill-current text-status-info", className)}
       />
     )
   }
   return (
-    <FlagOff role="img" aria-label="Rejected" className={cn("h-3 w-3 shrink-0 text-status-error", className)} />
+    <FlagOff
+      role="img"
+      aria-label={t("common.rejected")}
+      className={cn("h-3 w-3 shrink-0 text-status-error", className)}
+    />
   )
 }

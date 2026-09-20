@@ -4,6 +4,7 @@ import { buildKeywordTree, type KeywordNode } from "@features/catalog"
 import { useAppStore } from "@shared/store"
 import { cn } from "@shared/lib/cn"
 import { SectionHeader } from "./parts"
+import { useT } from "@shared/i18n"
 
 /** One row of the hierarchical keyword tree (PRD FR-META-005), rendered recursively. */
 function KeywordTreeRow({
@@ -75,6 +76,8 @@ function KeywordTreeRow({
 
 /** KEYWORDS (PRD FR-META-005): the tree filters the grid by searching the keyword path. */
 export function KeywordsSection() {
+  const t = useT()
+
   const images = useAppStore(s => s.catalog.images)
   const search = useAppStore(s => s.catalog.filter.search)
   const setFilter = useAppStore(s => s.catalog.setFilter)
@@ -83,8 +86,12 @@ export function KeywordsSection() {
 
   return (
     <section>
-      <SectionHeader title="Keywords" />
-      {keywordTree.length === 0 && <p className="px-3 py-1 text-xs text-muted-foreground/70">No keywords yet</p>}
+      <SectionHeader title={t("common.keywords")} />
+      {keywordTree.length === 0 && (
+        <p className="px-3 py-1 text-xs text-muted-foreground/70">
+          {t("library.keywords-section.no-keywords-yet")}
+        </p>
+      )}
       {keywordTree.map(node => (
         <KeywordTreeRow
           key={node.path}

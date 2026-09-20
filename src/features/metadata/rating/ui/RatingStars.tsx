@@ -1,6 +1,7 @@
 import { Star } from "lucide-react"
 import type { Rating } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 export interface RatingStarsProps {
   rating: Rating
@@ -16,6 +17,8 @@ const STARS: Rating[] = [1, 2, 3, 4, 5]
  * current rating again clears it to 0.
  */
 export function RatingStars({ rating, onChange, size = "md", readOnly = false }: RatingStarsProps) {
+  const t = useT()
+
   const iconClass = size === "sm" ? "h-3 w-3" : "h-4 w-4"
   const interactive = !readOnly && onChange != null
 
@@ -34,7 +37,11 @@ export function RatingStars({ rating, onChange, size = "md", readOnly = false }:
   }
 
   return (
-    <span className="inline-flex items-center gap-px" role="group" aria-label="Set rating">
+    <span
+      className="inline-flex items-center gap-px"
+      role="group"
+      aria-label={t("metadata.rating-stars.set-rating")}
+    >
       {STARS.map(n => (
         <button
           key={n}

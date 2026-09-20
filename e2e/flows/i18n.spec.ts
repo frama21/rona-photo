@@ -23,6 +23,17 @@ test("Settings ▸ General ▸ Language switches the UI to Indonesian without a 
   await expect(page.getByRole("tab", { name: "Edit" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Ekspor", exact: true })).toBeVisible()
 
+  // Library copy follows too, including names that combine parts (rating, colour label)
+  await expect(
+    page
+      .getByRole("heading", { name: "Katalog" })
+      .or(page.getByText("Katalog", { exact: true }))
+      .first()
+  ).toBeVisible()
+  await page.getByRole("option").first().click()
+  await page.keyboard.press("4")
+  await expect(page.getByRole("option", { name: /flow\.jpg, 4 bintang/ })).toBeVisible()
+
   await page.reload()
   await expect(page.locator("html")).toHaveAttribute("lang", "id")
   await expect(page.getByRole("button", { name: "Proyek baru" }))

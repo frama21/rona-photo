@@ -34,7 +34,7 @@ export function SettingsDialog() {
     <Dialog open={open} onOpenChange={next => setOpen(next)}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{t("settings.settings-dialog.settings")}</DialogTitle>
+          <DialogTitle>{t("common.settings")}</DialogTitle>
           <DialogDescription className="sr-only">
             {t("settings.settings-dialog.application-settings-and-preferences")}
           </DialogDescription>

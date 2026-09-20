@@ -194,21 +194,21 @@ export function WelcomePage() {
       >
         {/* Help and Settings sit top-right on every screen (WCAG 3.2.6). */}
         <div className="absolute right-3 top-2 flex items-center gap-1">
-          <IconTooltip label={t("welcome.welcome-page.keyboard-shortcuts-and-help")}>
+          <IconTooltip label={t("common.keyboard-shortcuts-and")}>
             <Button
               variant="ghost"
               size="icon"
-              aria-label={t("welcome.welcome-page.help")}
+              aria-label={t("common.help")}
               onClick={() => setShortcutsHelpOpen(true)}
             >
               <CircleHelp />
             </Button>
           </IconTooltip>
-          <IconTooltip label={t("welcome.welcome-page.settings")}>
+          <IconTooltip label={t("common.settings")}>
             <Button
               variant="ghost"
               size="icon"
-              aria-label={t("welcome.welcome-page.settings")}
+              aria-label={t("common.settings")}
               onClick={() => setSettingsOpen(true)}
             >
               <Settings />
@@ -245,10 +245,10 @@ export function WelcomePage() {
                 className="h-9 flex-1"
               />
               <Button type="submit" size="sm" disabled={busy}>
-                {t("welcome.welcome-page.create")}
+                {t("common.create")}
               </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => setNamePromptOpen(false)}>
-                {t("welcome.welcome-page.cancel")}
+                {t("common.cancel")}
               </Button>
             </form>
           ) : (

@@ -1,26 +1,27 @@
+import type { MessageKey } from "@shared/i18n"
 import type { SmartRuleField, SmartRuleOp } from "@engine/domain/project-db"
 
-export const RULE_FIELDS: { value: SmartRuleField; label: string }[] = [
-  { value: "rating", label: "Rating" },
-  { value: "colorLabel", label: "Color Label" },
-  { value: "flag", label: "Flag" },
-  { value: "iso", label: "ISO" },
-  { value: "camera", label: "Camera" },
-  { value: "lens", label: "Lens" },
-  { value: "keyword", label: "Keyword" },
-  { value: "fileName", label: "File Name" },
-  { value: "isRaw", label: "Is RAW" },
-  { value: "processed", label: "Processed" }
+export const RULE_FIELDS: { value: SmartRuleField; labelKey: MessageKey }[] = [
+  { value: "rating", labelKey: "common.rating" },
+  { value: "colorLabel", labelKey: "common.color-label" },
+  { value: "flag", labelKey: "common.flag" },
+  { value: "iso", labelKey: "common.iso" },
+  { value: "camera", labelKey: "common.camera" },
+  { value: "lens", labelKey: "common.lens" },
+  { value: "keyword", labelKey: "library.smart-rules.field-keyword" },
+  { value: "fileName", labelKey: "common.file-name" },
+  { value: "isRaw", labelKey: "library.smart-rules.field-israw" },
+  { value: "processed", labelKey: "library.smart-rules.field-processed" }
 ]
 
-export const RULE_OPS: { value: SmartRuleOp; label: string }[] = [
-  { value: "eq", label: "is" },
-  { value: "neq", label: "is not" },
-  { value: "gt", label: ">" },
-  { value: "gte", label: "≥" },
-  { value: "lt", label: "<" },
-  { value: "lte", label: "≤" },
-  { value: "contains", label: "contains" }
+export const RULE_OPS: { value: SmartRuleOp; labelKey: MessageKey }[] = [
+  { value: "eq", labelKey: "library.smart-rules.op-eq" },
+  { value: "neq", labelKey: "library.smart-rules.op-neq" },
+  { value: "gt", labelKey: "library.smart-rules.op-gt" },
+  { value: "gte", labelKey: "library.smart-rules.op-gte" },
+  { value: "lt", labelKey: "library.smart-rules.op-lt" },
+  { value: "lte", labelKey: "library.smart-rules.op-lte" },
+  { value: "contains", labelKey: "library.smart-rules.op-contains" }
 ]
 
 export const NUMERIC_FIELDS = new Set<SmartRuleField>(["rating", "iso", "aperture", "focalLength"])
