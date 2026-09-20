@@ -17,6 +17,16 @@
     // store default and normalizeTheme()).
     var stored = localStorage.getItem("lumen-store")
     var ui = stored ? (JSON.parse(stored).state || {}).ui : null
+    // <html lang> before first paint (SRS-I18-004): the stored language, else the browser's first supported one.
+    var lang = ui && (ui.locale === "id" || ui.locale === "en") ? ui.locale : null
+    if (!lang) {
+      var langs = navigator.languages || []
+      for (var i = 0; i < langs.length && !lang; i++) {
+        var base = String(langs[i]).toLowerCase().split("-")[0]
+        if (base === "id" || base === "en") lang = base
+      }
+    }
+    document.documentElement.lang = lang || "en"
     var theme = ui ? ui.theme : null
     var dark = theme !== "light"
     if (dark) document.documentElement.classList.add("dark")

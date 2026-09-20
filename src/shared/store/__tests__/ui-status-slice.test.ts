@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
 import { resetStore } from "./store-test-utils"
 import { registerOperationCancel } from "@shared/lib/operation-cancel"
-import { normalizeAccent } from "../slices/ui-slice"
+import { normalizeAccent, normalizeLocale } from "../slices/ui-slice"
+import { getLocale, setLocale as applyLocale } from "@shared/i18n"
 
 let store: ReturnType<typeof resetStore>
 const ui = () => store.getState().ui
@@ -44,6 +45,19 @@ describe("ui slice", () => {
   it("accent ids: the four v2 ids are kept; a missing or retired id (v1.x amber) resolves to blue", () => {
     for (const id of ["blue", "violet", "emerald", "rose"]) expect(normalizeAccent(id)).toBe(id)
     for (const bad of ["amber", "", "purple", undefined, null, 7]) expect(normalizeAccent(bad)).toBe("blue")
+  })
+
+  it("locale: setLocale stores the choice and switches the runtime; unknown stored values resolve to the browser language", async () => {
+    expect(normalizeLocale("id")).toBe("id")
+    expect(normalizeLocale("en")).toBe("en")
+    for (const bad of ["fr", "", undefined, null, 3]) expect(normalizeLocale(bad)).toBe("en") // jsdom: en-US
+    ui().setLocale("id")
+    expect(ui().locale).toBe("id")
+    await applyLocale("id") // queued behind the action's own switch
+    expect(getLocale()).toBe("id")
+    ui().setLocale("en")
+    await applyLocale("en")
+    expect(getLocale()).toBe("en")
   })
 
   it("shortcut overrides can be set, cleared with null and reset", () => {

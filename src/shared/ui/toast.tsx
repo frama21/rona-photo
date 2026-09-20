@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 
 import { cn } from "../lib/cn"
+import { useT } from "@shared/i18n"
 
 export type ToastType = "success" | "error" | "info" | "warning"
 
@@ -76,6 +77,8 @@ const toastIcons: Record<ToastType, React.ReactNode> = {
 }
 
 function ToastCard({ item }: { item: ToastItem }) {
+  const t = useT()
+
   React.useEffect(() => {
     if (item.duration <= 0) return
     const timer = window.setTimeout(() => dismissToast(item.id), item.duration)
@@ -102,7 +105,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       </div>
       <button
         type="button"
-        aria-label="Dismiss notification"
+        aria-label={t("ui.toast.dismiss-notification")}
         onClick={() => dismissToast(item.id)}
         className="shrink-0 rounded-sm text-muted-foreground opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -114,12 +117,14 @@ function ToastCard({ item }: { item: ToastItem }) {
 
 /** Fixed bottom-right toast stack. Mount once at the app root. */
 export function Toaster() {
+  const t = useT()
+
   const items = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 
   return (
     <div
       role="region"
-      aria-label="Notifications"
+      aria-label={t("ui.toast.notifications")}
       className="pointer-events-none fixed bottom-4 right-4 z-800 flex flex-col items-end gap-2"
     >
       <AnimatePresence initial={false}>

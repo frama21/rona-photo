@@ -3,7 +3,7 @@ import { devtools, persist } from "zustand/middleware"
 import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./slices/catalog-slice"
 import { createEditorSlice } from "./slices/editor-slice"
-import { createUISlice, normalizeAccent, normalizeTheme } from "./slices/ui-slice"
+import { createUISlice, normalizeAccent, normalizeLocale, normalizeTheme } from "./slices/ui-slice"
 import { createStatusSlice } from "./slices/status-slice"
 import type { AppStore } from "./types"
 
@@ -23,6 +23,7 @@ export const useAppStore = create<AppStore>()(
           ui: {
             theme: state.ui.theme,
             accentColor: state.ui.accentColor,
+            locale: state.ui.locale,
             density: state.ui.density,
             defaultExportQuality: state.ui.defaultExportQuality,
             cropGuide: state.ui.cropGuide,
@@ -46,6 +47,7 @@ export const useAppStore = create<AppStore>()(
           ui.theme = normalizeTheme(ui.theme)
           // The retired v1.x 'amber' accent (and anything unknown) becomes the default blue (SRS-DSN-005).
           ui.accentColor = normalizeAccent(ui.accentColor)
+          ui.locale = normalizeLocale(ui.locale)
           return {
             ...current,
             ui,

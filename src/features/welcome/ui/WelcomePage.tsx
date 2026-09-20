@@ -31,6 +31,7 @@ import {
   TooltipTrigger,
   toast
 } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 // Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
 const SettingsDialog = lazy(() => import("@features/settings").then(m => ({ default: m.SettingsDialog })))
@@ -68,6 +69,8 @@ function ImportProgress() {
 }
 
 export function WelcomePage() {
+  const t = useT()
+
   const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
   const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
   const settingsOpen = useAppStore(s => s.ui.settingsOpen)
@@ -176,7 +179,7 @@ export function WelcomePage() {
       onClick={handleOpenFolder}
       disabled={busy || !fsSupported}
     >
-      <FolderOpen aria-hidden="true" /> Open folder
+      <FolderOpen aria-hidden="true" /> {t("welcome.welcome-page.open-folder")}
     </Button>
   )
 
@@ -186,18 +189,28 @@ export function WelcomePage() {
           the skip link has nowhere to go on the first screen a user lands on. */}
       <main
         id="main-content"
-        aria-label="Welcome"
+        aria-label={t("welcome.welcome-page.welcome")}
         className="relative flex min-h-dvh flex-col items-center justify-center gap-8 bg-canvas px-4 py-10"
       >
         {/* Help and Settings sit top-right on every screen (WCAG 3.2.6). */}
         <div className="absolute right-3 top-2 flex items-center gap-1">
-          <IconTooltip label="Keyboard shortcuts and help">
-            <Button variant="ghost" size="icon" aria-label="Help" onClick={() => setShortcutsHelpOpen(true)}>
+          <IconTooltip label={t("welcome.welcome-page.keyboard-shortcuts-and-help")}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("welcome.welcome-page.help")}
+              onClick={() => setShortcutsHelpOpen(true)}
+            >
               <CircleHelp />
             </Button>
           </IconTooltip>
-          <IconTooltip label="Settings">
-            <Button variant="ghost" size="icon" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+          <IconTooltip label={t("welcome.welcome-page.settings")}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("welcome.welcome-page.settings")}
+              onClick={() => setSettingsOpen(true)}
+            >
               <Settings />
             </Button>
           </IconTooltip>
@@ -205,11 +218,11 @@ export function WelcomePage() {
         <div className="flex flex-col items-center gap-4 text-center">
           <LumenMark size={64} className="animate-iris" />
           <h1 className="animate-rise [animation-delay:80ms]">
-            <span className="sr-only">LUMEN</span>
+            <span className="sr-only">{t("welcome.welcome-page.lumen")}</span>
             <LumenWordmark height={28} decorative />
           </h1>
           <p className="animate-rise max-w-md text-sm text-muted-foreground [animation-delay:160ms]">
-            Professional photo editing. In your browser. Nothing leaves your device.
+            {t("welcome.welcome-page.professional-photo-editing-in")}
           </p>
         </div>
 
@@ -227,20 +240,20 @@ export function WelcomePage() {
                 name="new-project-name"
                 value={projectName}
                 onChange={e => setProjectName(e.target.value)}
-                aria-label="Project name"
-                placeholder="Project name"
+                aria-label={t("welcome.welcome-page.project-name")}
+                placeholder={t("welcome.welcome-page.project-name")}
                 className="h-9 flex-1"
               />
               <Button type="submit" size="sm" disabled={busy}>
-                Create
+                {t("welcome.welcome-page.create")}
               </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => setNamePromptOpen(false)}>
-                Cancel
+                {t("welcome.welcome-page.cancel")}
               </Button>
             </form>
           ) : (
             <Button className="h-11 w-80 md:h-9" onClick={() => setNamePromptOpen(true)} disabled={busy}>
-              <ImagePlus aria-hidden="true" /> New project
+              <ImagePlus aria-hidden="true" /> {t("welcome.welcome-page.new-project")}
             </Button>
           )}
 
@@ -249,28 +262,25 @@ export function WelcomePage() {
           ) : (
             <Tooltip>
               <TooltipTrigger render={<span className="inline-block rounded-md">{openFolderButton}</span>} />
-              <TooltipContent>
-                Folder-bound projects need the File System Access API (Chrome / Edge). Use &ldquo;New
-                Project&rdquo; instead.
-              </TooltipContent>
+              <TooltipContent>{t("welcome.welcome-page.folder-bound-projects-need")}</TooltipContent>
             </Tooltip>
           )}
 
-          <p className="text-xs text-muted-foreground">Your photos never leave this device.</p>
+          <p className="text-xs text-muted-foreground">{t("welcome.welcome-page.your-photos-never-leave")}</p>
 
           <ImportProgress />
           {busy && (
             <div className="flex w-80 items-center gap-2 text-xs text-muted-foreground" role="status">
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-              <span>Opening project…</span>
+              <span>{t("welcome.welcome-page.opening-project")}</span>
             </div>
           )}
         </div>
 
         {recents.length > 0 && (
-          <section aria-label="Recent projects" className="w-full max-w-md">
+          <section aria-label={t("welcome.welcome-page.recent-projects")} className="w-full max-w-md">
             <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Recent Projects
+              {t("welcome.welcome-page.recent-projects-2")}
             </h2>
             <ul className="space-y-1.5">
               {recents.map(project => (
@@ -308,7 +318,8 @@ export function WelcomePage() {
                     />
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onSelect={() => void handleDeleteRecent(project)}>
-                        <Trash2 className="mr-2 size-4" aria-hidden="true" /> Delete Project
+                        <Trash2 className="mr-2 size-4" aria-hidden="true" />{" "}
+                        {t("welcome.welcome-page.delete-project")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -326,7 +337,7 @@ export function WelcomePage() {
             onClick={() => setSettingsOpen(true, "about")}
             className="gap-1.5 text-xs text-muted-foreground"
           >
-            <Info aria-hidden="true" /> About
+            <Info aria-hidden="true" /> {t("welcome.welcome-page.about")}
           </Button>
           <span>v{APP_VERSION}</span>
         </footer>

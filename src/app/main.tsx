@@ -6,10 +6,11 @@ import "./styles/globals.css"
 import { App } from "./App"
 import { initApp } from "./init"
 
-initApp()
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-)
+// The boot splash from index.html stays up until the interface language has loaded.
+void initApp().then(() => {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  )
+})

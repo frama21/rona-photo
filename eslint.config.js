@@ -50,6 +50,7 @@ export default ts.config(
       globals: {
         document: "readonly",
         localStorage: "readonly",
+        navigator: "readonly",
         window: "readonly"
       }
     },

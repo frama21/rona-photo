@@ -9,6 +9,7 @@ import { PerformanceSection } from "./sections/PerformanceSection"
 import { ShortcutsSection } from "./sections/ShortcutsSection"
 import { StorageSection } from "./sections/StorageSection"
 import { AboutSection } from "./sections/AboutSection"
+import { useT } from "@shared/i18n"
 
 const SECTIONS: Array<{ id: SettingsSection; label: string }> = [
   { id: "general", label: "General" },
@@ -20,6 +21,8 @@ const SECTIONS: Array<{ id: SettingsSection; label: string }> = [
 ]
 
 export function SettingsDialog() {
+  const t = useT()
+
   const open = useAppStore(s => s.ui.settingsOpen)
   const setOpen = useAppStore(s => s.ui.setSettingsOpen)
   // The section lives in the store so callers can deep-link into it — the
@@ -31,11 +34,16 @@ export function SettingsDialog() {
     <Dialog open={open} onOpenChange={next => setOpen(next)}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
-          <DialogDescription className="sr-only">Application settings and preferences</DialogDescription>
+          <DialogTitle>{t("settings.settings-dialog.settings")}</DialogTitle>
+          <DialogDescription className="sr-only">
+            {t("settings.settings-dialog.application-settings-and-preferences")}
+          </DialogDescription>
         </DialogHeader>
         <div className="flex min-h-72 gap-4">
-          <nav aria-label="Settings sections" className="w-36 shrink-0 border-r border-panel-border pr-2">
+          <nav
+            aria-label={t("settings.settings-dialog.settings-sections")}
+            className="w-36 shrink-0 border-r border-panel-border pr-2"
+          >
             <ul className="space-y-0.5">
               {SECTIONS.map(s => (
                 <li key={s.id}>

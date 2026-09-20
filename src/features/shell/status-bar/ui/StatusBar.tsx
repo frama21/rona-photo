@@ -6,6 +6,7 @@ import type { DbSaveStatus } from "@shared/store"
 import { visibleImages } from "@features/catalog"
 import { storageBackend } from "@shared/api/storage"
 import { Badge, IconTooltip, Progress } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 const SAVE_LABEL: Record<DbSaveStatus, string> = {
   idle: "Ready",
@@ -15,6 +16,8 @@ const SAVE_LABEL: Record<DbSaveStatus, string> = {
 }
 
 export function StatusBar() {
+  const t = useT()
+
   const images = useAppStore(s => s.catalog.images)
   const filter = useAppStore(s => s.catalog.filter)
   const sort = useAppStore(s => s.catalog.sort)
@@ -36,7 +39,7 @@ export function StatusBar() {
   return (
     <footer
       className="hidden h-6 shrink-0 items-center gap-4 border-t border-panel-border bg-toolbar px-3 text-xs text-muted-foreground md:flex"
-      aria-label="Status bar"
+      aria-label={t("shell.status-bar.status-bar")}
     >
       <span>
         {visibleCount.toLocaleString()} photo{visibleCount === 1 ? "" : "s"}
@@ -51,7 +54,7 @@ export function StatusBar() {
               <Progress value={runningOp.progress} className="w-24" aria-label={runningOp.label} />
             )}
             {runningOp.cancellable && (
-              <IconTooltip label="Cancel">
+              <IconTooltip label={t("shell.status-bar.cancel")}>
                 <button
                   type="button"
                   onClick={() => cancelOperation(runningOp.id)}

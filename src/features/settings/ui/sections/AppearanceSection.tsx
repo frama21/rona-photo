@@ -3,6 +3,7 @@ import { useAppStore } from "@shared/store"
 import type { AccentColor, InterfaceDensity, Theme } from "@shared/store"
 import { cn } from "@shared/lib/cn"
 import { ToggleGroup, ToggleGroupItem } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 // Each swatch reads the single --accent-<id> token from tokens.css (no duplicated literals), so the picker can't
 // drift from the live accent. Blue is the default (doc 03 §3.2).
@@ -14,6 +15,8 @@ const ACCENTS: Array<{ id: AccentColor; label: string }> = [
 ]
 
 export function AppearanceSection() {
+  const t = useT()
+
   const theme = useAppStore(s => s.ui.theme)
   const setTheme = useAppStore(s => s.ui.setTheme)
   const accentColor = useAppStore(s => s.ui.accentColor)
@@ -24,7 +27,7 @@ export function AppearanceSection() {
   return (
     <div className="space-y-3">
       <span id="settings-theme-label" className="text-sm font-medium leading-none">
-        Theme
+        {t("settings.appearance-section.theme")}
       </span>
       <ToggleGroup
         type="single"
@@ -32,19 +35,33 @@ export function AppearanceSection() {
         onValueChange={v => {
           if (v) setTheme(v as Theme)
         }}
-        aria-label="Theme"
+        aria-label={t("settings.appearance-section.theme")}
         className="justify-start"
       >
-        <ToggleGroupItem value="light" aria-label="Light theme" className="gap-1.5 text-xs">
-          <Sun className="size-4" /> Light
+        <ToggleGroupItem
+          value="light"
+          aria-label={t("settings.appearance-section.light-theme")}
+          className="gap-1.5 text-xs"
+        >
+          <Sun className="size-4" /> {t("settings.appearance-section.light")}
         </ToggleGroupItem>
-        <ToggleGroupItem value="dark" aria-label="Dark theme" className="gap-1.5 text-xs">
-          <Moon className="size-4" /> Dark
+        <ToggleGroupItem
+          value="dark"
+          aria-label={t("settings.appearance-section.dark-theme")}
+          className="gap-1.5 text-xs"
+        >
+          <Moon className="size-4" /> {t("settings.appearance-section.dark")}
         </ToggleGroupItem>
       </ToggleGroup>
 
-      <span className="block pt-1 text-sm font-medium leading-none">Accent color</span>
-      <div role="radiogroup" aria-label="Accent color" className="flex items-center gap-2">
+      <span className="block pt-1 text-sm font-medium leading-none">
+        {t("settings.appearance-section.accent-color")}
+      </span>
+      <div
+        role="radiogroup"
+        aria-label={t("settings.appearance-section.accent-color")}
+        className="flex items-center gap-2"
+      >
         {ACCENTS.map(accent => {
           const selected = accent.id === accentColor
           return (
@@ -68,29 +85,29 @@ export function AppearanceSection() {
           )
         })}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Tints selection rings, the active sidebar row, and drop targets.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("settings.appearance-section.tints-selection-rings-the")}</p>
 
-      <span className="block pt-1 text-sm font-medium leading-none">Interface density</span>
+      <span className="block pt-1 text-sm font-medium leading-none">
+        {t("settings.appearance-section.interface-density")}
+      </span>
       <ToggleGroup
         type="single"
         value={density}
         onValueChange={v => {
           if (v) setDensity(v as InterfaceDensity)
         }}
-        aria-label="Interface density"
+        aria-label={t("settings.appearance-section.interface-density")}
         className="justify-start"
       >
         <ToggleGroupItem value="compact" className="text-xs">
-          Compact
+          {t("settings.appearance-section.compact")}
         </ToggleGroupItem>
         <ToggleGroupItem value="normal" className="text-xs">
-          Normal
+          {t("settings.appearance-section.normal")}
         </ToggleGroupItem>
       </ToggleGroup>
       <p className="text-xs text-muted-foreground">
-        Compact tightens spacing and type so more of a panel fits on screen.
+        {t("settings.appearance-section.compact-tightens-spacing-and")}
       </p>
     </div>
   )

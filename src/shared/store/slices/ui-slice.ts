@@ -1,4 +1,5 @@
 import type { StateCreator } from "zustand"
+import { detectLocale, LOCALES, setLocale as applyLocale, type Locale } from "@shared/i18n"
 import type { AccentColor, AppStore, Theme, UISlice } from "../types"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>
@@ -18,6 +19,11 @@ const ACCENTS: readonly AccentColor[] = ["blue", "violet", "emerald", "rose"]
 /** v2 has four accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, blue. */
 export function normalizeAccent(value: unknown): AccentColor {
   return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
+}
+
+/** A stored locale that is not one of ours resolves to the browser's language (SRS-I18-003). */
+export function normalizeLocale(value: unknown): Locale {
+  return (LOCALES as readonly unknown[]).includes(value) ? (value as Locale) : detectLocale()
 }
 
 /**
@@ -43,6 +49,7 @@ const DEFAULT_PREFERENCES = {
 export const createUISlice: Creator = set => ({
   view: "welcome",
   ...DEFAULT_PREFERENCES,
+  locale: detectLocale(),
   openPanels: [...DEFAULT_PREFERENCES.openPanels],
   shortcutOverrides: { ...DEFAULT_PREFERENCES.shortcutOverrides },
   lightsOut: false,
@@ -67,6 +74,12 @@ export const createUISlice: Creator = set => ({
     set(s => {
       s.ui.theme = theme
     }),
+  setLocale: locale => {
+    set(s => {
+      s.ui.locale = locale
+    })
+    void applyLocale(locale) // loads the catalogue, flips <html lang>, re-renders subscribers
+  },
   setAccentColor: color =>
     set(s => {
       s.ui.accentColor = color

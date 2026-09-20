@@ -32,6 +32,7 @@ import {
   toast
 } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 const SAVE_STATUS: Record<DbSaveStatus, { label: string; dotClass: string } | null> = {
   idle: null,
@@ -60,6 +61,8 @@ function SaveStatusIndicator() {
 
 /** Develop-only actions: undo, redo, before/after. */
 function EditActions() {
+  const t = useT()
+
   const editing = (s: ReturnType<typeof useAppStore.getState>) =>
     s.catalog.images.find(i => i.id === s.editor.editingImageId)
   const canUndo = useAppStore(s => (editing(s)?.historyIndex ?? -1) >= 0)
@@ -71,19 +74,31 @@ function EditActions() {
   const { undo, redo, setBeforeAfter } = useAppStore.getState().editor
   return (
     <>
-      <IconTooltip label="Undo">
-        <Button variant="ghost" size="icon" aria-label="Undo" disabled={!canUndo} onClick={undo}>
+      <IconTooltip label={t("shell.top-navbar.undo")}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("shell.top-navbar.undo")}
+          disabled={!canUndo}
+          onClick={undo}
+        >
           <Undo2 />
         </Button>
       </IconTooltip>
-      <IconTooltip label="Redo">
-        <Button variant="ghost" size="icon" aria-label="Redo" disabled={!canRedo} onClick={redo}>
+      <IconTooltip label={t("shell.top-navbar.redo")}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("shell.top-navbar.redo")}
+          disabled={!canRedo}
+          onClick={redo}
+        >
           <Redo2 />
         </Button>
       </IconTooltip>
       <Toggle
-        aria-label="Before / After"
-        title="Before / After (\\)"
+        aria-label={t("shell.top-navbar.before-after")}
+        title={t("shell.top-navbar.before-after-2")}
         pressed={beforeAfter}
         onPressedChange={setBeforeAfter}
         className="size-8 p-0"
@@ -95,6 +110,8 @@ function EditActions() {
 }
 
 export function TopNavbar() {
+  const t = useT()
+
   const view = useAppStore(s => s.ui.view)
   const setView = useAppStore(s => s.ui.setView)
   const sidebarOpen = useAppStore(s => s.ui.sidebarOpen)
@@ -166,12 +183,12 @@ export function TopNavbar() {
       {/* Left: catalog drawer / sidebar toggle (Library) and the project menu (mark + name) */}
       <div className="flex min-w-0 flex-1 items-center gap-1">
         {view !== "develop" && (
-          <IconTooltip label="Open catalog">
+          <IconTooltip label={t("shell.top-navbar.open-catalog")}>
             <Button
               variant="ghost"
               size="icon"
               className="md:hidden"
-              aria-label="Open catalog"
+              aria-label={t("shell.top-navbar.open-catalog")}
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
             >
               <Menu />
@@ -194,7 +211,11 @@ export function TopNavbar() {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button variant="ghost" className="min-w-0 gap-2 px-2" aria-label="Project menu">
+              <Button
+                variant="ghost"
+                className="min-w-0 gap-2 px-2"
+                aria-label={t("shell.top-navbar.project-menu")}
+              >
                 <LumenMark size={22} />
                 <LumenWordmark height={14} className="hidden shrink-0 md:block" />
                 {projectName && (
@@ -205,13 +226,15 @@ export function TopNavbar() {
             }
           />
           <DropdownMenuContent align="start">
-            <DropdownMenuItem onSelect={() => setImportDialogOpen(true)}>Import Photos…</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setImportDialogOpen(true)}>
+              {t("shell.top-navbar.import-photos")}
+            </DropdownMenuItem>
             <DropdownMenuItem disabled={projectMode !== "directory"} onSelect={() => void handleWriteSidecars()}>
               <FileDown className="mr-2 size-4" aria-hidden="true" />
-              Write Sidecars (JSON + XMP)
+              {t("shell.top-navbar.write-sidecars-json-xmp")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={closeProject}>Close Project</DropdownMenuItem>
+            <DropdownMenuItem onSelect={closeProject}>{t("shell.top-navbar.close-project")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <SaveStatusIndicator />
@@ -219,12 +242,12 @@ export function TopNavbar() {
 
       {/* Centre: Library | Develop */}
       <Tabs value={view === "develop" ? "develop" : "library"} onValueChange={handleModeChange}>
-        <TabsList aria-label="Application mode">
+        <TabsList aria-label={t("shell.top-navbar.application-mode")}>
           <TabsTrigger value="library" className="text-xs">
-            Library
+            {t("shell.top-navbar.library")}
           </TabsTrigger>
           <TabsTrigger value="develop" disabled={!activeImageId} className="text-xs">
-            Develop
+            {t("shell.top-navbar.develop")}
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -232,13 +255,23 @@ export function TopNavbar() {
       {/* Right: undo, redo, before/after (Develop) · help, settings (never move, WCAG 3.2.6) · Export */}
       <div className="flex flex-1 items-center justify-end gap-1">
         {view === "develop" && <EditActions />}
-        <IconTooltip label="Keyboard shortcuts and help">
-          <Button variant="ghost" size="icon" aria-label="Help" onClick={() => setShortcutsHelpOpen(true)}>
+        <IconTooltip label={t("shell.top-navbar.keyboard-shortcuts-and-help")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("shell.top-navbar.help")}
+            onClick={() => setShortcutsHelpOpen(true)}
+          >
             <CircleHelp />
           </Button>
         </IconTooltip>
-        <IconTooltip label="Settings">
-          <Button variant="ghost" size="icon" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
+        <IconTooltip label={t("shell.top-navbar.settings")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("shell.top-navbar.settings")}
+            onClick={() => setSettingsOpen(true)}
+          >
             <Settings />
           </Button>
         </IconTooltip>
@@ -249,7 +282,7 @@ export function TopNavbar() {
           disabled={!hasSelection && !activeImageId}
         >
           <Download aria-hidden="true" />
-          <span className="hidden sm:inline">Export</span>
+          <span className="hidden sm:inline">{t("shell.top-navbar.export")}</span>
         </Button>
       </div>
     </header>

@@ -18,6 +18,7 @@ import {
   toast
 } from "@shared/ui"
 import { DeveloperSubsection } from "./DeveloperSubsection"
+import { useT } from "@shared/i18n"
 
 /** Quality presets for the export dialog's starting value (UID §14.4). */
 const EXPORT_QUALITY_CHOICES = [
@@ -29,6 +30,8 @@ const EXPORT_QUALITY_CHOICES = [
 ]
 
 export function PerformanceSection() {
+  const t = useT()
+
   const projectId = useAppStore(s => s.catalog.projectId)
   const previewResolution = useAppStore(s => s.catalog.projectSettings.previewResolution)
   const updateProjectSettings = useAppStore(s => s.catalog.updateProjectSettings)
@@ -74,14 +77,18 @@ export function PerformanceSection() {
   return (
     <div className="space-y-3">
       <Label className="text-sm" htmlFor="preview-resolution">
-        Preview resolution
+        {t("settings.performance-section.preview-resolution")}
       </Label>
       <Select
         value={String(previewResolution)}
         onValueChange={v => updateProjectSettings({ previewResolution: Number(v) })}
         disabled={!projectId}
       >
-        <SelectTrigger id="preview-resolution" className="w-48" aria-label="Preview resolution">
+        <SelectTrigger
+          id="preview-resolution"
+          className="w-48"
+          aria-label={t("settings.performance-section.preview-resolution")}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -99,10 +106,14 @@ export function PerformanceSection() {
       </p>
 
       <Label className="block pt-1 text-sm" htmlFor="default-export-quality">
-        Default export quality
+        {t("settings.performance-section.default-export-quality")}
       </Label>
       <Select value={String(defaultExportQuality)} onValueChange={v => setDefaultExportQuality(Number(v))}>
-        <SelectTrigger id="default-export-quality" className="w-48" aria-label="Default export quality">
+        <SelectTrigger
+          id="default-export-quality"
+          className="w-48"
+          aria-label={t("settings.performance-section.default-export-quality")}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -113,21 +124,23 @@ export function PerformanceSection() {
           ))}
         </SelectContent>
       </Select>
-      <p className="text-xs text-muted-foreground">
-        Where the quality slider starts for new JPEG and WebP exports.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("settings.performance-section.where-the-quality-slider")}</p>
 
       <Label className="block pt-1 text-sm" htmlFor="gpu-backend">
-        GPU rendering
+        {t("settings.performance-section.gpu-rendering")}
       </Label>
       <Select value={gpuBackend} onValueChange={v => setGpuBackend(v as GpuBackend)}>
-        <SelectTrigger id="gpu-backend" className="w-48" aria-label="GPU rendering backend">
+        <SelectTrigger
+          id="gpu-backend"
+          className="w-48"
+          aria-label={t("settings.performance-section.gpu-rendering-backend")}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="auto">Auto (recommended)</SelectItem>
-          <SelectItem value="webgpu">WebGPU</SelectItem>
-          <SelectItem value="webgl2">WebGL2</SelectItem>
+          <SelectItem value="auto">{t("settings.performance-section.auto-recommended")}</SelectItem>
+          <SelectItem value="webgpu">{t("settings.performance-section.webgpu")}</SelectItem>
+          <SelectItem value="webgl2">{t("settings.performance-section.webgl2")}</SelectItem>
         </SelectContent>
       </Select>
       <p className="text-xs text-muted-foreground">
@@ -145,7 +158,7 @@ export function PerformanceSection() {
               : gpuBackend === "webgpu"
                 ? "Forced WebGPU — falls back to WebGL2 if it can't initialise."
                 : "Forced WebGL2."}{" "}
-            Takes effect the next time an image opens in Develop.
+            {t("settings.performance-section.takes-effect-the-next")}
           </>
         )}
       </p>
@@ -154,10 +167,10 @@ export function PerformanceSection() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <Label htmlFor="notify-on-export" className="text-sm">
-            Notify when export finishes
+            {t("settings.performance-section.notify-when-export-finishes")}
           </Label>
           <p className="text-xs text-muted-foreground">
-            A system notification for a background export/enhance, when this tab isn&apos;t focused.
+            {t("settings.performance-section.a-system-notification-for")}
           </p>
         </div>
         <Switch id="notify-on-export" checked={notifyOnExport} onCheckedChange={handleNotifyToggle} />
@@ -165,7 +178,7 @@ export function PerformanceSection() {
 
       <Separator />
       <Button variant="outline" size="sm" onClick={handleReset}>
-        Reset to Defaults
+        {t("settings.performance-section.reset-to-defaults")}
       </Button>
       <p className="text-xs text-muted-foreground">
         Restores theme, accent, density, export quality and panel layout

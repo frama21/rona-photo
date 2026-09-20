@@ -7,6 +7,8 @@ import { overBudget } from "./check-size.mjs"
 import { graphProblems, layoutProblems } from "./check-features.mjs"
 import { countLiterals, regressions as tokenRegressions } from "./check-tokens.mjs"
 import { contrast, failures, tokensOf } from "./check-contrast.mjs"
+import { findLiterals, regressions as i18nRegressions } from "./check-i18n-literals.mjs"
+import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.mjs"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
   const base = ["@radix-ui/react-dialog"]
@@ -110,4 +112,27 @@ test("deps: asChild as a JSX prop is flagged; prose and identifiers are not", ()
   assert.equal(asChildUses('<Trigger className="x" asChild onClick={f}>'), 1)
   assert.equal(asChildUses("// never `asChild`, use render\nconst a = 1"), 0)
   assert.equal(asChildUses("<Trigger render={<Button />} />"), 0)
+})
+
+test("i18n: JSX text and text attributes are flagged, catalogue calls and symbols are not", () => {
+  assert.equal(findLiterals("<Button>Save</Button>").length, 1)
+  assert.equal(findLiterals('<Button aria-label="Close" title={"Hide"} />').length, 2)
+  assert.equal(findLiterals('<Button>{t("a.b")}</Button>').length, 0)
+  assert.equal(
+    findLiterals('<span>—</span><span>&times;</span><Icon aria-label={t("x.y")} className="Foo Bar" />').length,
+    0
+  )
+  assert.equal(i18nRegressions({ "a.tsx": 2 }, { "a.tsx": 2 }).length, 0)
+  assert.equal(i18nRegressions({ "a.tsx": 3 }, { "a.tsx": 2 }).length, 1)
+})
+
+test("i18n: missing, extra and unused catalogue keys are flagged; template prefixes count as used", () => {
+  const used = usedIn('t("a.one"); t(`lang.${l}`); const k = "c.static"')
+  assert.deepEqual(
+    keyProblems(["a.one", "lang.en", "lang.id", "c.static"], ["a.one", "lang.en", "lang.id", "c.static"], used),
+    []
+  )
+  assert.equal(keyProblems(["a.one", "b.two"], ["a.one"], used).length, 2) // b.two: missing in id + unused
+  assert.equal(keyProblems(["a.one"], ["a.one", "x.y"], used).length, 1)
+  assert.deepEqual(keysOf('  "a.one": "A",\n  "b.two": "B"'), ["a.one", "b.two"])
 })

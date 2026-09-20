@@ -3,6 +3,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
 
 import { cn } from "../lib/cn"
+import { useT } from "@shared/i18n"
 
 const Dialog = DialogPrimitive.Root
 
@@ -31,27 +32,30 @@ DialogOverlay.displayName = "DialogOverlay"
 const DialogContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Popup>
->(({ className, children, ...props }, ref) => (
-  <DialogPortal>
-    <DialogOverlay />
-    <DialogPrimitive.Popup
-      ref={ref}
-      className={cn(
-        "fixed left-1/2 top-1/2 z-500 grid max-h-[85vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border border-border bg-background p-6 shadow-e2 animate-dialog-in",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close
-        aria-label="Close"
-        className="absolute right-3 top-3 rounded-sm opacity-70 transition-opacity duration-(--dur-base) hover:opacity-100 focus-visible:outline-none disabled:pointer-events-none"
+>(({ className, children, ...props }, ref) => {
+  const t = useT()
+  return (
+    <DialogPortal>
+      <DialogOverlay />
+      <DialogPrimitive.Popup
+        ref={ref}
+        className={cn(
+          "fixed left-1/2 top-1/2 z-500 grid max-h-[85vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border border-border bg-background p-6 shadow-e2 animate-dialog-in",
+          className
+        )}
+        {...props}
       >
-        <X className="size-4" aria-hidden="true" />
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Popup>
-  </DialogPortal>
-))
+        {children}
+        <DialogPrimitive.Close
+          aria-label={t("ui.dialog.close")}
+          className="absolute right-3 top-3 rounded-sm opacity-70 transition-opacity duration-(--dur-base) hover:opacity-100 focus-visible:outline-none disabled:pointer-events-none"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Popup>
+    </DialogPortal>
+  )
+})
 DialogContent.displayName = "DialogContent"
 
 function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

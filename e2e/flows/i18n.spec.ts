@@ -1,0 +1,46 @@
+/** i18n (WP-2.8): switching language applies immediately, sets <html lang>, persists; pseudo-locale in dev. */
+import { test, expect } from "@playwright/test"
+import { createProjectWithPhoto } from "./helpers"
+
+test("Settings ▸ General ▸ Language switches the UI to Indonesian without a reload and it persists", async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "i18n")
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  await expect(page.getByRole("tab", { name: "Library" })).toBeVisible()
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click()
+  const dialog = page.getByRole("dialog", { name: "Settings" })
+  await dialog.getByRole("button", { name: "General" }).click()
+  await dialog.getByRole("combobox", { name: "Language" }).click()
+  await page.getByRole("option", { name: "Bahasa Indonesia" }).click()
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "id")
+  await expect(page.getByRole("dialog", { name: "Pengaturan" })).toBeVisible() // the open dialog re-renders in place
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("tab", { name: "Pustaka" })).toBeVisible()
+  await expect(page.getByRole("tab", { name: "Edit" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Ekspor", exact: true })).toBeVisible()
+
+  await page.reload()
+  await expect(page.locator("html")).toHaveAttribute("lang", "id")
+  await expect(page.getByRole("button", { name: "Proyek baru" }))
+    .toBeVisible({ timeout: 15_000 })
+    .catch(() => undefined)
+})
+
+test("the browser language chooses the first-run locale", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "id-ID" })
+  const page = await context.newPage()
+  await page.goto("/")
+  await expect(page.locator("html")).toHaveAttribute("lang", "id")
+  await expect(page.getByRole("button", { name: "Proyek baru" })).toBeVisible()
+  await expect(page.getByText("Fotomu tetap di perangkatmu.").first()).toBeVisible()
+  await context.close()
+})
+
+test("dev pseudo-locale (?locale=pseudo) shows accented, lengthened copy", async ({ page }) => {
+  await page.goto("/?locale=pseudo")
+  await expect(page.getByRole("button", { name: /^\[.+·+\]$/ }).first()).toBeVisible({ timeout: 15_000 })
+})

@@ -1,0 +1,59 @@
+// i18n catalogue guard (SRS-I18-005): every key exists in both locales, and every key is used. Keys used through a
+// template (`t(`language.${l}`)`) count as used by prefix. English is the source: an unused key is dead copy.
+import { readdirSync, readFileSync, statSync } from "node:fs"
+import { join } from "node:path"
+
+/** Keys declared in a catalogue file (`"a.b": "…"`). */
+export function keysOf(source) {
+  return [...source.matchAll(/^\s*"([^"]+)":/gm)].map(m => m[1])
+}
+
+/** Static keys and template prefixes referenced in a source text. */
+export function usedIn(source) {
+  const keys = new Set()
+  const prefixes = new Set()
+  for (const m of source.matchAll(/\bt\(\s*"([^"]+)"/g)) keys.add(m[1])
+  for (const m of source.matchAll(/\bt\(\s*`([^`$]*)\$\{/g)) prefixes.add(m[1])
+  for (const m of source.matchAll(/\bt\(\s*`([^`$]+)`/g)) keys.add(m[1])
+  // keys held in data (`labelKey: "develop.light.exposure"`) are referenced as plain strings
+  for (const m of source.matchAll(/["'`]([a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)["'`]/g)) keys.add(m[1])
+  return { keys, prefixes }
+}
+
+export function problems(en, id, used) {
+  const bad = []
+  const idSet = new Set(id)
+  const enSet = new Set(en)
+  for (const k of en) if (!idSet.has(k)) bad.push(`"${k}" is in en but not in id`)
+  for (const k of id) if (!enSet.has(k)) bad.push(`"${k}" is in id but not in en`)
+  for (const k of en)
+    if (!used.keys.has(k) && ![...used.prefixes].some(p => k.startsWith(p))) bad.push(`"${k}" is never used`)
+  return bad
+}
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) walk(p, out)
+    else if (/\.(ts|tsx)$/.test(name)) out.push(p)
+  }
+  return out
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const en = keysOf(readFileSync("src/shared/i18n/locales/en.ts", "utf8"))
+  const id = keysOf(readFileSync("src/shared/i18n/locales/id.ts", "utf8"))
+  const used = { keys: new Set(), prefixes: new Set() }
+  for (const f of walk("src")) {
+    if (f.includes("/i18n/locales/") || f.includes("__tests__")) continue
+    const u = usedIn(readFileSync(f, "utf8"))
+    u.keys.forEach(k => used.keys.add(k))
+    u.prefixes.forEach(p => used.prefixes.add(p))
+  }
+  const bad = problems(en, id, used)
+  console.log(`i18n keys: ${en.length} en, ${id.length} id, ${bad.length} problem(s)`)
+  if (bad.length) {
+    console.error("FAIL\n  " + bad.join("\n  "))
+    process.exit(1)
+  }
+}

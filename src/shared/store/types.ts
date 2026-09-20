@@ -246,6 +246,8 @@ export interface UISlice {
   view: AppView
   theme: Theme
   accentColor: AccentColor
+  /** Interface language (SRS-I18-003); persisted, defaults to the browser's first supported language. */
+  locale: import("@shared/i18n").Locale
   density: InterfaceDensity
   /** Seeds the JPEG/WebP quality slider for new exports (UID §14.4). */
   defaultExportQuality: number // 1..100
@@ -287,6 +289,7 @@ export interface UISlice {
   setView: (view: AppView) => void
   setTheme: (theme: Theme) => void
   setAccentColor: (color: AccentColor) => void
+  setLocale: (locale: import("@shared/i18n").Locale) => void
   setDensity: (density: InterfaceDensity) => void
   setDefaultExportQuality: (quality: number) => void
   setCropGuide: (guide: CropGuide) => void

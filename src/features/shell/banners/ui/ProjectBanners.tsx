@@ -1,22 +1,24 @@
 /** Project-level states that must be explained, not hidden (UI/UX §5.4): read-only and save failure. */
 import { useAppStore } from "@shared/store"
 import { Banner } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 export function ProjectBanners(): React.JSX.Element | null {
+  const t = useT()
+
   const readOnly = useAppStore(s => s.catalog.readOnly)
   const saveFailed = useAppStore(s => s.status.dbSaveStatus === "error")
   if (!readOnly && !saveFailed) return null
   return (
     <>
       {readOnly && (
-        <Banner tone="warning" title="Read-only project.">
-          This project was saved by a newer version of LUMEN, so it opens read-only and nothing you change will be
-          saved. Update LUMEN to edit it.
+        <Banner tone="warning" title={t("shell.project-banners.read-only-project")}>
+          {t("shell.project-banners.this-project-was-saved")}
         </Banner>
       )}
       {saveFailed && !readOnly && (
-        <Banner tone="error" title="Changes could not be saved.">
-          Your edits are still on screen. Keep this tab open and check that the project folder is reachable.
+        <Banner tone="error" title={t("shell.project-banners.changes-could-not-be")}>
+          {t("shell.project-banners.your-edits-are-still")}
         </Banner>
       )}
     </>

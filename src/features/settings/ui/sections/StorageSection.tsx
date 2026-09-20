@@ -2,8 +2,11 @@ import { useEffect, useState } from "react"
 import { getRecentProjects } from "@features/catalog"
 import { storageBackend } from "@shared/api/storage"
 import { Row } from "./parts"
+import { useT } from "@shared/i18n"
 
 export function StorageSection() {
+  const t = useT()
+
   const [persisted, setPersisted] = useState<boolean | null>(null)
   const [projectCount, setProjectCount] = useState<number | null>(null)
 
@@ -32,17 +35,20 @@ export function StorageSection() {
   return (
     <div className="space-y-3">
       <Row
-        label="Storage backend"
+        label={t("settings.storage-section.storage-backend")}
         value={storageBackend() === "opfs" ? "OPFS (Origin Private File System)" : "IndexedDB"}
       />
       <Row
-        label="Persistent storage"
+        label={t("settings.storage-section.persistent-storage")}
         value={persisted === null ? "Checking…" : persisted ? "Granted" : "Not granted"}
       />
-      <Row label="Projects" value={projectCount === null ? "—" : projectCount.toLocaleString()} />
+      <Row
+        label={t("settings.storage-section.projects")}
+        value={projectCount === null ? "—" : projectCount.toLocaleString()}
+      />
       {persisted === false && (
         <p className="text-xs text-status-warning">
-          Without persistent storage the browser may evict project data under storage pressure.
+          {t("settings.storage-section.without-persistent-storage-the")}
         </p>
       )}
     </div>
