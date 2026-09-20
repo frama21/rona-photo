@@ -17,6 +17,10 @@ import { useAppStore } from "@shared/store"
 import { clamp } from "@engine/util"
 import { applyDrag, type CropRect, type DragMode } from "../lib/crop-drag"
 import { useCropKeyboard } from "../lib/use-crop-keyboard"
+import { cropInPixels, nudgeCropHandle } from "../lib/crop-keys"
+import { useCropSource } from "../../lib/use-crop-source"
+import { announce } from "@shared/a11y"
+import { useT } from "@shared/i18n"
 import { CropChrome } from "./CropChrome"
 
 type Drag =
@@ -85,6 +89,32 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
   }
 
   useCropKeyboard(dispW, dispH, snapshotRef)
+
+  /** Arrow keys on a focused handle resize the crop from that handle (Shift = 10 px); the result is announced. */
+  const source = useCropSource()
+  const t = useT()
+  const nudge = (mode: Exclude<DragMode, "move">, e: React.KeyboardEvent) => {
+    const aspect = aspectValue(crop.aspectRatio, crop.customRatio, imageAspect)
+    const next = nudgeCropHandle(
+      mode,
+      rect,
+      e.key,
+      e.shiftKey,
+      { width: dispW, height: dispH },
+      aspect,
+      imageAspect
+    )
+    if (!next) return
+    e.preventDefault()
+    e.stopPropagation()
+    const { editor } = useAppStore.getState()
+    editor.setAdjustment("crop.enabled", true)
+    editor.setAdjustment("crop.rect", next)
+    const px = cropInPixels(next, source)
+    announce(t("develop.crop.announce", px))
+    nudgedHandleRef.current = true
+  }
+  const nudgedHandleRef = useRef(false)
 
   // ---- Pointer ------------------------------------------------------------
   const startRectDrag = (mode: DragMode) => (e: React.PointerEvent) => {
@@ -167,6 +197,13 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onKeyUp={e => {
+        // One history entry per key press or hold, not per repeat.
+        if (nudgedHandleRef.current && e.key.startsWith("Arrow")) {
+          nudgedHandleRef.current = false
+          useAppStore.getState().editor.commitHistory("Crop")
+        }
+      }}
     >
       <CropChrome
         dispW={dispW}
@@ -180,6 +217,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
         badge={badge}
         hintVisible={hintVisible}
         onStartDrag={startRectDrag}
+        onNudge={nudge}
       />
     </div>
   )

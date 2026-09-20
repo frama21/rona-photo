@@ -87,3 +87,37 @@ test("aspect presets, straighten badge and keyboard commit", async ({ page }) =>
   await page.keyboard.press("Enter")
   await expect(viewer(page).getByRole("combobox", { name: "Crop aspect ratio" })).toBeHidden()
 })
+
+test("crop by keyboard and by numbers: handles resize with arrows, fields edit the rect, changes are announced", async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await openCrop(page)
+  await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Crop & Straighten" }).click()
+  await viewer(page).getByRole("combobox", { name: "Crop aspect ratio" }).click()
+  await page.getByRole("option", { name: "Free" }).click()
+  await expect(page.getByRole("option", { name: "Free" })).toBeHidden()
+
+  const width = page.getByRole("spinbutton", { name: "Width" }).or(page.getByRole("textbox", { name: "Width" }))
+  const before = Number(await width.first().inputValue())
+  expect(before).toBeGreaterThan(0)
+
+  // Tab-reachable handle; ArrowLeft on the right edge shrinks the crop (Shift = 10 px steps)
+  const edge = page.getByRole("button", { name: "Resize crop, right edge" })
+  await edge.focus()
+  await page.keyboard.press("Shift+ArrowLeft")
+  await page.keyboard.press("Shift+ArrowLeft")
+  await expect
+    .poll(async () => Number(await width.first().inputValue()), { message: "width should shrink" })
+    .toBeLessThan(before)
+  await expect(page.getByRole("status").filter({ hasText: /^Crop \d/ })).toBeVisible()
+
+  // Numeric entry: set the width, then the position
+  await width.first().fill("1000")
+  await width.first().press("Enter")
+  await expect(width.first()).toHaveValue("1000")
+  const x = page.getByRole("textbox", { name: "X", exact: true })
+  await x.fill("50")
+  await x.press("Enter")
+  await expect(x).toHaveValue("50")
+})

@@ -1,8 +1,8 @@
 /** Presentation of the crop overlay: dimmed surround, rect + guides, drag zones, handles, angle readout, hint. */
-import type { PointerEvent as ReactPointerEvent } from "react"
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react"
 import { cn } from "@shared/lib/cn"
 import type { DragMode } from "../lib/crop-drag"
-import { useLocale, useT } from "@shared/i18n"
+import { useLocale, useT, type MessageKey } from "@shared/i18n"
 import { formatSigned } from "@shared/lib/format"
 
 const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {
@@ -14,6 +14,17 @@ const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {
   s: "cursor-ns-resize",
   e: "cursor-ew-resize",
   w: "cursor-ew-resize"
+}
+
+const HANDLE_LABELS: Record<Exclude<DragMode, "move">, MessageKey> = {
+  nw: "develop.crop-chrome.handle-nw",
+  n: "develop.crop-chrome.handle-n",
+  ne: "develop.crop-chrome.handle-ne",
+  e: "develop.crop-chrome.handle-e",
+  se: "develop.crop-chrome.handle-se",
+  s: "develop.crop-chrome.handle-s",
+  sw: "develop.crop-chrome.handle-sw",
+  w: "develop.crop-chrome.handle-w"
 }
 
 /** Fine rotation guide spacing in display px. */
@@ -36,6 +47,8 @@ export interface CropChromeProps {
   badge: { x: number; y: number; angle: number } | null
   hintVisible: boolean
   onStartDrag: (mode: DragMode) => (e: ReactPointerEvent) => void
+  /** Arrow key on a focused handle (Shift = larger step). */
+  onNudge: (mode: Exclude<DragMode, "move">, e: ReactKeyboardEvent) => void
 }
 
 export function CropChrome({
@@ -49,7 +62,8 @@ export function CropChrome({
   straightening,
   badge,
   hintVisible,
-  onStartDrag
+  onStartDrag,
+  onNudge
 }: CropChromeProps) {
   const t = useT()
   const locale = useLocale()
@@ -170,16 +184,19 @@ export function CropChrome({
         />
       ))}
 
-      {/* Corner + edge handles: 16px hit area, 10px visual */}
+      {/* Corner + edge handles: 24px hit area (WCAG 2.5.8), 10px visual. Real buttons, so Tab reaches them and arrows resize (WCAG 2.5.7). */}
       {handles.map(h => (
-        <div
+        <button
           key={h.mode}
-          className={`absolute flex h-4 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center ${HANDLE_CURSORS[h.mode]}`}
+          type="button"
+          aria-label={t(HANDLE_LABELS[h.mode])}
+          className={`absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${HANDLE_CURSORS[h.mode]}`}
           style={{ left: h.left, top: h.top }}
           onPointerDown={onStartDrag(h.mode)}
+          onKeyDown={e => onNudge(h.mode, e)}
         >
           <span aria-hidden="true" className="h-2.5 w-2.5 border border-background bg-foreground" />
-        </div>
+        </button>
       ))}
 
       {/* Live angle readout next to the cursor */}

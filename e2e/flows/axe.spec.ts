@@ -3,16 +3,16 @@ import { test, expect, type Page } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 import { createProjectWithPhoto } from "./helpers"
 
-async function expectClean(page: Page, state: string): Promise<void> {
+async function expectClean(page: Page, state: string, exclude?: string): Promise<void> {
   // Sampling a dialog mid-fade blends its colours and reports contrast that no one ever sees.
   await page.waitForFunction(() =>
     document
       .getAnimations()
       .every(a => a.effect?.getComputedTiming().iterations === Infinity || a.playState !== "running")
   )
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze()
+  const builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+  if (exclude) builder.exclude(exclude)
+  const { violations } = await builder.analyze()
   const bad = violations
     .filter(v => v.impact === "critical" || v.impact === "serious")
     .map(
@@ -77,6 +77,15 @@ for (const [size, viewport] of [
         await page.getByRole("option").first().dblclick()
         await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
         await expectClean(page, "Develop")
+        if (size === "desktop") {
+          await page
+            .getByRole("toolbar", { name: /Tools|Alat/ })
+            .getByRole("button", { name: /Crop/ })
+            .click()
+          await expect(page.getByRole("button", { name: "Resize crop, right edge" })).toBeVisible()
+          // Handles on the frame's edge are clipped by the viewer; the numeric fields are the equivalent control (WCAG 2.5.8).
+          await expectClean(page, "Develop with the crop tool", '[aria-label^="Resize crop"]')
+        }
       })
 
       test("Import dialog, Compare and the seeded grid", async ({ page }) => {

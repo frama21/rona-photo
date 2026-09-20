@@ -2,7 +2,10 @@ import { labelOf } from "../../../lib/labels"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { CropAspect, ParamMeta } from "@engine/domain/edit-settings"
-import { ASPECT_PRESETS, rotateCropRect90 } from "@engine/render/crop-math"
+import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@engine/render/crop-math"
+import { cropInPixels, setCropField, type CropField } from "../../../viewer/lib/crop-keys"
+import { useCropSource } from "../../../lib/use-crop-source"
+import { announce } from "@shared/a11y"
 import { dispatchTransformPulse } from "../../../viewer/lib/transform-pulse"
 import { applyCropAspect } from "../../../viewer"
 import {
@@ -10,6 +13,7 @@ import {
   IconTooltip,
   Input,
   Label,
+  NumberField,
   Select,
   SelectContent,
   SelectItem,
@@ -19,7 +23,14 @@ import {
 } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption } from "./PanelChrome"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
+
+const CROP_FIELDS: Array<{ field: CropField; labelKey: MessageKey }> = [
+  { field: "x", labelKey: "develop.crop-panel.field-x" },
+  { field: "y", labelKey: "develop.crop-panel.field-y" },
+  { field: "width", labelKey: "develop.crop-panel.field-width" },
+  { field: "height", labelKey: "develop.crop-panel.field-height" }
+]
 
 const ANGLE_META: ParamMeta = {
   label: "Angle",
@@ -30,19 +41,6 @@ const ANGLE_META: ParamMeta = {
   defaultValue: 0
 }
 
-function useImageAspect(): number {
-  return useAppStore(s => {
-    const id = s.editor.editingImageId ?? s.catalog.activeImageId
-    const img = id ? s.catalog.images.find(i => i.id === id) : undefined
-    if (!img || img.dimensions.height === 0) return 3 / 2
-    const rotate90 = s.editor.editSettings.geometry.rotate90
-    const turned = rotate90 === 90 || rotate90 === 270
-    const w = turned ? img.dimensions.height : img.dimensions.width
-    const h = turned ? img.dimensions.width : img.dimensions.height
-    return w / h
-  })
-}
-
 export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
   const t = useT()
 
@@ -50,7 +48,8 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
   const crop = useAppStore(s => s.editor.editSettings.crop)
   const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
   const flipV = useAppStore(s => s.editor.editSettings.geometry.flipV)
-  const imageAspect = useImageAspect()
+  const source = useCropSource()
+  const imageAspect = source.width / source.height
 
   // Shared with the viewer's floating crop toolbar so both stay in sync.
   const applyAspect = (aspect: CropAspect, customRatio?: [number, number]): void => {
@@ -63,6 +62,14 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
     const next: [number, number] = [...crop.customRatio]
     next[index] = n
     applyAspect("custom", next)
+  }
+
+  const setField = (field: CropField, px: number): void => {
+    const { editor } = useAppStore.getState()
+    const current = editor.editSettings.crop
+    const aspect = aspectValue(current.aspectRatio, current.customRatio, imageAspect)
+    editor.setAdjustment("crop.enabled", true)
+    editor.setAdjustment("crop.rect", setCropField(current.rect, field, px, source, aspect))
   }
 
   const setSwitch = (path: string, checked: boolean, label: string): void => {
@@ -194,6 +201,36 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
           />
         </div>
       ) : null}
+      <fieldset className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+        <legend className="sr-only">{t("develop.crop-panel.position-size")}</legend>
+        {CROP_FIELDS.map(({ field, labelKey }) => (
+          <div key={field} className="flex items-center justify-between gap-1.5">
+            <Label htmlFor={`crop-field-${field}`} className="text-xs text-muted-foreground">
+              {t(labelKey)}
+            </Label>
+            <NumberField
+              id={`crop-field-${field}`}
+              aria-label={t(labelKey)}
+              className="w-16"
+              min={field === "width" || field === "height" ? 1 : 0}
+              max={field === "x" || field === "width" ? source.width : source.height}
+              step={1}
+              value={cropInPixels(crop.rect, source)[field]}
+              onValueChange={px => setField(field, px)}
+              onValueCommit={px => {
+                setField(field, px)
+                useAppStore.getState().editor.commitHistory("Crop")
+                announce(
+                  t(
+                    "develop.crop.announce",
+                    cropInPixels(useAppStore.getState().editor.editSettings.crop.rect, source)
+                  )
+                )
+              }}
+            />
+          </div>
+        ))}
+      </fieldset>
       <div className="mt-1.5">
         <AdjustmentSlider
           label={t("common.angle")}
