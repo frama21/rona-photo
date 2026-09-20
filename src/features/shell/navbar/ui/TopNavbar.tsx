@@ -270,7 +270,7 @@ export function TopNavbar() {
           disabled={!hasSelection && !activeImageId}
         >
           <Download aria-hidden="true" />
-          <span className="hidden sm:inline">{t("common.export")}</span>
+          <span className="sr-only sm:not-sr-only">{t("common.export")}</span>
         </Button>
       </div>
     </header>

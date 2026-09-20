@@ -10,7 +10,11 @@ export default defineConfig({
     trace: "on-first-retry"
   },
   projects: [
-    { name: "chromium", testIgnore: ["golden/**", "perf/**", "flows/**"], use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "chromium",
+      testIgnore: ["golden/**", "perf/**", "flows/**", "visual/**"],
+      use: { ...devices["Desktop Chrome"] }
+    },
     // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
     {
       name: "flows",
@@ -25,6 +29,17 @@ export default defineConfig({
             "--enable-unsafe-webgpu",
             "--enable-features=Vulkan"
           ]
+        }
+      }
+    },
+    // Screenshot baselines per breakpoint × theme × locale (SRS-NFR-025); software GL like flows.
+    {
+      name: "visual",
+      testMatch: "visual/**/*.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: {
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
         }
       }
     },

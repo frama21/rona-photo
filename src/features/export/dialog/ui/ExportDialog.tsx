@@ -79,7 +79,7 @@ export function ExportDialog() {
             />
             <Separator />
             <p aria-live="polite" className="text-xs font-medium text-foreground">
-              {describeExport(settings, records.length)}
+              {describeExport(settings, records.length, t)}
             </p>
             <p className="text-xs text-muted-foreground">{t("export.export-dialog.progress-and-cancel-appear")}</p>
           </div>

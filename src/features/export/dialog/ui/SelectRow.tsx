@@ -1,4 +1,5 @@
 import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@shared/ui"
+import type { MessageKey } from "@shared/i18n"
 
 interface SelectFieldProps<T extends string> {
   id: string
@@ -44,6 +45,14 @@ export function SelectRow<T extends string>({ label, ...field }: SelectFieldProp
       <SelectField {...field} />
     </div>
   )
+}
+
+/** `{ jpeg: "export.key" }` + `t` → options in the active language. */
+export function translatedOptions<T extends string>(
+  labels: Record<T, MessageKey>,
+  t: (key: MessageKey) => string
+): Array<{ value: T; label: string }> {
+  return (Object.keys(labels) as T[]).map(value => ({ value, label: t(labels[value]) }))
 }
 
 /** `{ jpeg: "JPEG" }` → `[{ value: "jpeg", label: "JPEG" }]` */

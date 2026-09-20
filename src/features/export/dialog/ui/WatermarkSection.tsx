@@ -158,7 +158,7 @@ export function WatermarkSection({
             id="export-wm-position"
             label={t("export.watermark-section.position")}
             value={wm.position}
-            options={WATERMARK_POSITIONS}
+            options={WATERMARK_POSITIONS.map(o => ({ value: o.value, label: t(o.labelKey) }))}
             onChange={(v: WatermarkSettings["position"]) => updateWatermark("position", v)}
             triggerClass="w-36"
           />

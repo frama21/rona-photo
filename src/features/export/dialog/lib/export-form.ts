@@ -9,6 +9,7 @@ import type {
   WatermarkSettings
 } from "@engine/domain/preset"
 import { EXPORT_DEFAULTS } from "@shared/config/constants"
+import type { MessageKey } from "@shared/i18n"
 
 export const DEFAULT_WATERMARK: WatermarkSettings = {
   enabled: false,
@@ -49,32 +50,32 @@ export const COLOR_SPACE_LABELS: Record<ExportColorSpace, string> = {
   "display-p3": "Display P3"
 }
 
-export const RESIZE_LABELS: Record<ResizeMode, string> = {
-  original: "Original",
-  "long-edge": "Long Edge",
-  "short-edge": "Short Edge",
-  width: "Width",
-  height: "Height",
-  megapixels: "Megapixels"
+export const RESIZE_LABELS: Record<ResizeMode, MessageKey> = {
+  original: "export.resize.original",
+  "long-edge": "export.resize.long-edge",
+  "short-edge": "export.resize.short-edge",
+  width: "export.resize.width",
+  height: "export.resize.height",
+  megapixels: "export.resize.megapixels"
 }
 
-export const SHARPEN_LABELS: Record<SharpenTarget, string> = {
-  none: "None",
-  screen: "Screen",
-  matte: "Matte",
-  glossy: "Glossy"
+export const SHARPEN_LABELS: Record<SharpenTarget, MessageKey> = {
+  none: "export.sharpen.none",
+  screen: "export.sharpen.screen",
+  matte: "export.sharpen.matte",
+  glossy: "export.sharpen.glossy"
 }
 
-export const METADATA_LABELS: Record<MetadataMode, string> = {
-  all: "All",
-  copyright: "Copyright Only",
-  none: "None"
+export const METADATA_LABELS: Record<MetadataMode, MessageKey> = {
+  all: "export.metadata.all",
+  copyright: "export.metadata.copyright",
+  none: "export.metadata.none"
 }
 
-export const WATERMARK_POSITIONS: Array<{ value: WatermarkSettings["position"]; label: string }> = [
-  { value: "top-left", label: "Top Left" },
-  { value: "top-right", label: "Top Right" },
-  { value: "center", label: "Center" },
-  { value: "bottom-left", label: "Bottom Left" },
-  { value: "bottom-right", label: "Bottom Right" }
+export const WATERMARK_POSITIONS: Array<{ value: WatermarkSettings["position"]; labelKey: MessageKey }> = [
+  { value: "top-left", labelKey: "export.position.top-left" },
+  { value: "top-right", labelKey: "export.position.top-right" },
+  { value: "center", labelKey: "export.position.center" },
+  { value: "bottom-left", labelKey: "export.position.bottom-left" },
+  { value: "bottom-right", labelKey: "export.position.bottom-right" }
 ]

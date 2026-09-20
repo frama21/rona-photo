@@ -38,6 +38,7 @@
     "test:coverage": "vitest run --coverage",
     "check:coverage": "node scripts/check-coverage.mjs",
     "test:flows": "playwright test --project=flows --reporter=list",
+    "test:visual": "playwright test --project=visual --reporter=list",
     "check:dist": "node scripts/check-dist.mjs",
     "check:files": "node scripts/check-file-size.mjs"
   },

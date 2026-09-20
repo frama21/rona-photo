@@ -33,71 +33,78 @@ async function expectClean(page: Page, state: string): Promise<void> {
   expect(bad, `axe violations on ${state}`).toEqual([])
 }
 
-for (const theme of ["light", "dark"] as const) {
-  test.describe(`axe, ${theme} theme`, () => {
-    test.use({ colorScheme: theme })
+for (const [size, viewport] of [
+  ["desktop", { width: 1280, height: 720 }],
+  ["phone", { width: 390, height: 844 }]
+] as const) {
+  for (const theme of ["light", "dark"] as const) {
+    test.describe(`axe, ${size}, ${theme} theme`, () => {
+      test.use({ colorScheme: theme, viewport })
 
-    test("Welcome, Help and Settings", async ({ page }) => {
-      await page.goto("/")
-      await expect(page.getByRole("button", { name: /^New project/ })).toBeVisible()
-      await expectClean(page, "Welcome")
+      test("Welcome, Help and Settings", async ({ page }) => {
+        await page.goto("/")
+        await expect(page.getByRole("button", { name: /^New project/ })).toBeVisible()
+        await expectClean(page, "Welcome")
 
-      await page.getByRole("button", { name: "Help" }).click()
-      await expect(page.getByRole("dialog")).toBeVisible()
-      await expectClean(page, "Help dialog")
-      await page.keyboard.press("Escape")
+        await page.getByRole("button", { name: "Help" }).click()
+        await expect(page.getByRole("dialog")).toBeVisible()
+        await expectClean(page, "Help dialog")
+        await page.keyboard.press("Escape")
 
-      await page.getByRole("button", { name: "Settings", exact: true }).click()
-      const dialog = page.getByRole("dialog", { name: "Settings" })
-      await expect(dialog).toBeVisible()
-      await expectClean(page, "Settings ▸ default section")
-      for (const section of ["General", "Appearance", "Performance", "Storage"]) {
-        const item = dialog.getByRole("button", { name: section })
-        if (await item.count()) {
-          await item.first().click()
-          await expectClean(page, `Settings ▸ ${section}`)
+        await page.getByRole("button", { name: "Settings", exact: true }).click()
+        const dialog = page.getByRole("dialog", { name: "Settings" })
+        await expect(dialog).toBeVisible()
+        await expectClean(page, "Settings ▸ default section")
+        for (const section of ["General", "Appearance", "Performance", "Storage"]) {
+          const item = dialog.getByRole("button", { name: section })
+          if (await item.count()) {
+            await item.first().click()
+            await expectClean(page, `Settings ▸ ${section}`)
+          }
         }
-      }
+      })
+
+      test("Library, Export, Import and Develop", async ({ page }) => {
+        test.setTimeout(180_000)
+        await createProjectWithPhoto(page, `axe-${theme}`)
+        await expectClean(page, "Library")
+
+        await page.getByRole("button", { name: "Export" }).click()
+        await expect(page.getByRole("dialog")).toBeVisible()
+        await expectClean(page, "Export dialog")
+        await page.keyboard.press("Escape")
+
+        await page.getByRole("option").first().dblclick()
+        await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+        await expectClean(page, "Develop")
+      })
+
+      test("Import dialog, Compare and the seeded grid", async ({ page }) => {
+        test.setTimeout(240_000)
+        await page.goto("/")
+        await page.getByRole("button", { name: /new project/i }).click()
+        await page.getByRole("textbox").first().fill(`axe2-${theme}`)
+        await page.getByRole("button", { name: "Create" }).click()
+        await expect(page.getByRole("dialog")).toBeVisible()
+        await expectClean(page, "Import dialog")
+        await page.getByRole("button", { name: "Close" }).click()
+
+        await page.getByRole("button", { name: "Settings", exact: true }).click()
+        await page.getByRole("button", { name: "Performance" }).click()
+        await page.getByLabel("Number of demo photos to seed").fill("6")
+        await page.getByRole("button", { name: "Seed demo catalog" }).click()
+        await expect(page.getByText("Seeded 6 demo photos")).toBeVisible({ timeout: 90_000 })
+        await page.keyboard.press("Escape")
+
+        // Compare is a desktop/tablet arrangement (UI/UX §5.1); the phone reaches it through a different surface.
+        if (size === "phone") return
+        const photos = page.getByRole("listbox", { name: "Photo grid" }).getByRole("option")
+        await photos.nth(0).click()
+        await photos.nth(1).click({ modifiers: ["Shift"] })
+        await page.getByRole("button", { name: /^Compare view/ }).click()
+        await expect(page.getByText(/Survey|Compare/).first()).toBeVisible()
+        await expectClean(page, "Compare")
+      })
     })
-
-    test("Library, Export, Import and Develop", async ({ page }) => {
-      test.setTimeout(180_000)
-      await createProjectWithPhoto(page, `axe-${theme}`)
-      await expectClean(page, "Library")
-
-      await page.getByRole("button", { name: "Export" }).click()
-      await expect(page.getByRole("dialog")).toBeVisible()
-      await expectClean(page, "Export dialog")
-      await page.keyboard.press("Escape")
-
-      await page.getByRole("option").first().dblclick()
-      await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-      await expectClean(page, "Develop")
-    })
-
-    test("Import dialog, Compare and the seeded grid", async ({ page }) => {
-      test.setTimeout(240_000)
-      await page.goto("/")
-      await page.getByRole("button", { name: /new project/i }).click()
-      await page.getByRole("textbox").first().fill(`axe2-${theme}`)
-      await page.getByRole("button", { name: "Create" }).click()
-      await expect(page.getByRole("dialog")).toBeVisible()
-      await expectClean(page, "Import dialog")
-      await page.getByRole("button", { name: "Close" }).click()
-
-      await page.getByRole("button", { name: "Settings", exact: true }).click()
-      await page.getByRole("button", { name: "Performance" }).click()
-      await page.getByLabel("Number of demo photos to seed").fill("6")
-      await page.getByRole("button", { name: "Seed demo catalog" }).click()
-      await expect(page.getByText("Seeded 6 demo photos")).toBeVisible({ timeout: 90_000 })
-      await page.keyboard.press("Escape")
-
-      const photos = page.getByRole("listbox", { name: "Photo grid" }).getByRole("option")
-      await photos.nth(0).click()
-      await photos.nth(1).click({ modifiers: ["Shift"] })
-      await page.getByRole("button", { name: /^Compare view/ }).click()
-      await expect(page.getByText(/Survey|Compare/).first()).toBeVisible()
-      await expectClean(page, "Compare")
-    })
-  })
+  }
 }

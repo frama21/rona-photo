@@ -14,7 +14,7 @@ import {
   SHARPEN_LABELS
 } from "../lib/export-form"
 import type { ExportForm } from "../lib/use-export-form"
-import { optionsOf, SelectField, SelectRow } from "./SelectRow"
+import { optionsOf, SelectField, SelectRow, translatedOptions } from "./SelectRow"
 import { WatermarkSection } from "./WatermarkSection"
 import { useT } from "@shared/i18n"
 
@@ -96,7 +96,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
           <SelectField<ResizeMode>
             id="export-resize"
             value={settings.resizeMode}
-            options={optionsOf(RESIZE_LABELS)}
+            options={translatedOptions(RESIZE_LABELS, t)}
             onChange={v => update("resizeMode", v)}
             triggerClass="w-32"
           />
@@ -149,7 +149,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
         id="export-sharpen"
         label={t("export.image-settings-column.sharpen-for")}
         value={settings.sharpenFor}
-        options={optionsOf(SHARPEN_LABELS)}
+        options={translatedOptions(SHARPEN_LABELS, t)}
         onChange={v => update("sharpenFor", v)}
       />
 
@@ -157,7 +157,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
         id="export-metadata"
         label={t("common.metadata")}
         value={settings.metadata}
-        options={optionsOf(METADATA_LABELS)}
+        options={translatedOptions(METADATA_LABELS, t)}
         onChange={v => update("metadata", v)}
       />
       <p className="text-right text-xs text-muted-foreground">

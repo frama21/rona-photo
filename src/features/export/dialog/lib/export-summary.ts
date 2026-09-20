@@ -1,26 +1,29 @@
 import type { ExportSettings } from "@engine/domain/preset"
+import type { MessageKey, t as Translate } from "@shared/i18n"
 
-const RESIZE: Record<string, (v: number) => string> = {
-  original: () => "original size",
-  "long-edge": v => `${v} px long edge`,
-  "short-edge": v => `${v} px short edge`,
-  width: v => `${v} px wide`,
-  height: v => `${v} px high`,
-  megapixels: v => `${(v / 100).toFixed(1)} MP`
+const RESIZE: Record<string, MessageKey> = {
+  original: "export.summary.original",
+  "long-edge": "export.summary.long-edge",
+  "short-edge": "export.summary.short-edge",
+  width: "export.summary.width",
+  height: "export.summary.height",
+  megapixels: "export.summary.megapixels"
 }
 
 const COLOR: Record<string, string> = { srgb: "sRGB", "adobe-rgb": "Adobe RGB", "display-p3": "Display P3" }
 
 /** One line that says what an export will produce ("JPEG · quality 85 · 2048 px long edge · sRGB · 12 photos"). */
-export function describeExport(settings: ExportSettings, count: number): string {
-  const format = settings.format.toUpperCase()
+export function describeExport(settings: ExportSettings, count: number, t: typeof Translate): string {
   const lossy = settings.format === "jpeg"
+  const value = settings.resizeMode === "megapixels" ? settings.resizeValue / 100 : settings.resizeValue
   const parts = [
-    format,
-    lossy ? `quality ${settings.quality}` : settings.bitDepth === 16 ? "16-bit" : "8-bit",
-    (RESIZE[settings.resizeMode] ?? RESIZE.original)(settings.resizeValue),
+    settings.format.toUpperCase(),
+    lossy
+      ? t("export.summary.quality", { quality: settings.quality })
+      : t(settings.bitDepth === 16 ? "export.summary.bit-16" : "export.summary.bit-8"),
+    t(RESIZE[settings.resizeMode] ?? RESIZE.original, { value }),
     COLOR[settings.colorSpace] ?? settings.colorSpace,
-    `${count} photo${count === 1 ? "" : "s"}`
+    t("common.photo-count", { count })
   ]
   return parts.join(" · ")
 }
