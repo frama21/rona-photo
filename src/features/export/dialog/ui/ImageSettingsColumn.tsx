@@ -16,6 +16,7 @@ import {
 import type { ExportForm } from "../lib/use-export-form"
 import { optionsOf, SelectField, SelectRow } from "./SelectRow"
 import { WatermarkSection } from "./WatermarkSection"
+import { useT } from "@shared/i18n"
 
 const BIT_DEPTHS = [
   { value: "8", label: "8-bit" },
@@ -24,6 +25,8 @@ const BIT_DEPTHS = [
 
 /** Left column of the export dialog: format, quality, size, colour, sharpening, metadata and watermark. */
 export function ImageSettingsColumn({ form }: { form: ExportForm }) {
+  const t = useT()
+
   const { settings, update } = form
   const resizeIsMp = settings.resizeMode === "megapixels"
   const resizeDisplayValue = resizeIsMp ? settings.resizeValue / 100 : settings.resizeValue
@@ -32,7 +35,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
     <div className="flex flex-col gap-3">
       <SelectRow<ExportFormat>
         id="export-format"
-        label="Format"
+        label={t("export.image-settings-column.format")}
         value={settings.format}
         options={optionsOf(FORMAT_LABELS)}
         onChange={v => update("format", v)}
@@ -41,11 +44,11 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
       {settings.format === "jpeg" && (
         <div className="flex items-center gap-3">
           <Label htmlFor="export-quality" className="w-20 shrink-0 text-xs">
-            Quality
+            {t("export.image-settings-column.quality")}
           </Label>
           <Slider
             id="export-quality"
-            aria-label="JPEG quality"
+            aria-label={t("export.image-settings-column.jpeg-quality")}
             min={1}
             max={100}
             step={1}
@@ -61,7 +64,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
       {settings.format !== "jpeg" && (
         <SelectRow
           id="export-bitdepth"
-          label="Bit Depth"
+          label={t("export.image-settings-column.bit-depth")}
           value={String(settings.bitDepth ?? 8)}
           options={BIT_DEPTHS}
           onChange={v => update("bitDepth", Number(v) as 8 | 16)}
@@ -69,14 +72,12 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
         />
       )}
       {settings.format !== "jpeg" && (settings.bitDepth ?? 8) === 16 && (
-        <p className="text-xs text-muted-foreground">
-          Full 16-bit from the render pipeline; falls back to 8-bit if the browser can&rsquo;t read it back.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("export.image-settings-column.full-16-bit-from")}</p>
       )}
 
       <SelectRow<ExportColorSpace>
         id="export-colorspace"
-        label="Color Space"
+        label={t("common.color-space")}
         value={settings.colorSpace}
         options={optionsOf(COLOR_SPACE_LABELS)}
         onChange={v => update("colorSpace", v)}
@@ -89,7 +90,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
 
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor="export-resize" className="text-xs">
-          Resize
+          {t("export.image-settings-column.resize")}
         </Label>
         <div className="flex items-center gap-2">
           <SelectField<ResizeMode>
@@ -124,7 +125,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
 
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor="export-ppi" className="text-xs">
-          Resolution
+          {t("export.image-settings-column.resolution")}
         </Label>
         <div className="flex items-center gap-1">
           <Input
@@ -140,13 +141,13 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
             }}
             className="h-8 w-20 text-xs"
           />
-          <span className="text-xs text-muted-foreground">PPI</span>
+          <span className="text-xs text-muted-foreground">{t("export.image-settings-column.ppi")}</span>
         </div>
       </div>
 
       <SelectRow<SharpenTarget>
         id="export-sharpen"
-        label="Sharpen For"
+        label={t("export.image-settings-column.sharpen-for")}
         value={settings.sharpenFor}
         options={optionsOf(SHARPEN_LABELS)}
         onChange={v => update("sharpenFor", v)}
@@ -154,13 +155,13 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
 
       <SelectRow<MetadataMode>
         id="export-metadata"
-        label="Metadata"
+        label={t("common.metadata")}
         value={settings.metadata}
         options={optionsOf(METADATA_LABELS)}
         onChange={v => update("metadata", v)}
       />
       <p className="text-right text-xs text-muted-foreground">
-        &ldquo;All&rdquo; keeps EXIF for JPEG originals; RAW/PNG exports carry none
+        {t("export.image-settings-column.all-keeps-exif-for")}
       </p>
 
       <Separator />

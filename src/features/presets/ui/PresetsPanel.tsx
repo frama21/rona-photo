@@ -22,6 +22,7 @@ import {
   toast
 } from "@shared/ui"
 import { parsePresetImport, serializePresets } from "../api/preset-io"
+import { useT } from "@shared/i18n"
 
 const DEFAULT_SAVE_PANELS: PanelKey[] = ["light", "color", "colorGrading", "hsl", "effects", "detail"]
 
@@ -45,6 +46,8 @@ interface PresetRowProps {
 }
 
 function PresetRow({ preset, deletable }: PresetRowProps): React.JSX.Element {
+  const t = useT()
+
   const applyPreset = useAppStore(s => s.editor.applyPresetToCurrent)
   const deletePreset = useAppStore(s => s.catalog.deletePreset)
   const onHover = React.useContext(PreviewHoverContext)
@@ -68,11 +71,11 @@ function PresetRow({ preset, deletable }: PresetRowProps): React.JSX.Element {
           variant="ghost"
           size="icon"
           className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
-          aria-label={`Delete preset ${preset.name}`}
+          aria-label={t("presets.presets-panel.delete-preset", { name: preset.name })}
           onClick={() => {
-            if (window.confirm(`Delete preset "${preset.name}"?`)) {
+            if (window.confirm(t("presets.presets-panel.confirm-delete", { name: preset.name }))) {
               deletePreset(preset.id)
-              toast({ type: "info", title: `Deleted preset "${preset.name}"` })
+              toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
             }
           }}
         >
@@ -111,6 +114,8 @@ function SavePresetDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }): React.JSX.Element {
+  const t = useT()
+
   const addPreset = useAppStore(s => s.catalog.addPreset)
   const [name, setName] = React.useState("")
   const [folder, setFolder] = React.useState("My Presets")
@@ -141,7 +146,7 @@ function SavePresetDialog({
       panels,
       settings
     })
-    toast({ type: "success", title: `Preset "${trimmed}" saved` })
+    toast({ type: "success", title: t("common.preset-name-saved", { name: trimmed }) })
     onOpenChange(false)
   }
 
@@ -149,25 +154,25 @@ function SavePresetDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Save Preset</DialogTitle>
-          <DialogDescription>Capture the current develop settings as a reusable preset.</DialogDescription>
+          <DialogTitle>{t("presets.presets-panel.save-preset")}</DialogTitle>
+          <DialogDescription>{t("presets.presets-panel.capture-the-current-develop")}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="preset-name" className="text-xs">
-              Name
+              {t("common.name")}
             </Label>
             <Input
               id="preset-name"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="e.g. Moody Portrait"
+              placeholder={t("presets.presets-panel.e-g-moody-portrait")}
               className="h-8 text-sm"
             />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="preset-folder" className="text-xs">
-              Folder
+              {t("presets.presets-panel.folder")}
             </Label>
             <Input
               id="preset-folder"
@@ -177,7 +182,9 @@ function SavePresetDialog({
             />
           </div>
           <fieldset>
-            <legend className="pb-1.5 text-xs font-medium text-foreground">Included panels</legend>
+            <legend className="pb-1.5 text-xs font-medium text-foreground">
+              {t("presets.presets-panel.included-panels")}
+            </legend>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
               {(Object.keys(PANEL_LABELS) as PanelKey[]).map(panel => (
                 <label key={panel} className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
@@ -194,10 +201,10 @@ function SavePresetDialog({
         </div>
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button size="sm" onClick={save} disabled={!name.trim() || panels.length === 0}>
-            Save Preset
+            {t("presets.presets-panel.save-preset")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -207,6 +214,8 @@ function SavePresetDialog({
 
 /** Embeddable presets panel (no props). */
 export function PresetsPanel(): React.JSX.Element {
+  const t = useT()
+
   const userPresets = useAppStore(s => s.catalog.presets)
   const addPreset = useAppStore(s => s.catalog.addPreset)
   const [saveOpen, setSaveOpen] = React.useState(false)
@@ -259,12 +268,12 @@ export function PresetsPanel(): React.JSX.Element {
           : "JSON"
       toast({
         type: "success",
-        title: `Imported ${presets.length} preset${presets.length === 1 ? "" : "s"} from ${format}`
+        title: t("presets.presets-panel.presets-imported", { count: presets.length, format })
       })
     } catch (err) {
       toast({
         type: "error",
-        title: "Preset import failed",
+        title: t("presets.presets-panel.preset-import-failed"),
         description: err instanceof Error ? err.message : "Unknown error"
       })
     }
@@ -274,14 +283,14 @@ export function PresetsPanel(): React.JSX.Element {
     const json = serializePresets(userPresets)
     const result = await saveBlob(new Blob([json], { type: "application/json" }), "lumen-presets.json")
     if (result === "saved") {
-      toast({ type: "success", title: `Exported ${userPresets.length} presets` })
+      toast({ type: "success", title: t("presets.presets-panel.presets-exported", { count: userPresets.length }) })
     }
   }
 
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-1 border-b border-panel-border px-2 py-1.5">
-        <span className="flex-1 text-xs font-semibold text-foreground">Presets</span>
+        <span className="flex-1 text-xs font-semibold text-foreground">{t("common.presets")}</span>
         <Button
           variant="ghost"
           size="sm"
@@ -289,13 +298,13 @@ export function PresetsPanel(): React.JSX.Element {
           onClick={() => setSaveOpen(true)}
         >
           <Plus aria-hidden="true" />
-          Save
+          {t("presets.presets-panel.save")}
         </Button>
         <Button
           variant="ghost"
           size="icon"
           className="h-6 w-6 [&_svg]:size-3.5"
-          aria-label="Import presets from file"
+          aria-label={t("presets.presets-panel.import-presets-from-file")}
           onClick={() => fileInputRef.current?.click()}
         >
           <Upload aria-hidden="true" />
@@ -304,7 +313,7 @@ export function PresetsPanel(): React.JSX.Element {
           variant="ghost"
           size="icon"
           className="h-6 w-6 [&_svg]:size-3.5"
-          aria-label="Export presets to file"
+          aria-label={t("presets.presets-panel.export-presets-to-file")}
           disabled={userPresets.length === 0}
           onClick={() => void handleExport()}
         >
@@ -349,18 +358,18 @@ export function PresetsPanel(): React.JSX.Element {
       <PreviewHoverContext.Provider value={setHovered}>
         <div className="px-1 pb-2">
           <p className="px-1 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Built-in
+            {t("presets.presets-panel.built-in")}
           </p>
           {builtInGroups.map(([folder, presets]) => (
             <FolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
           ))}
 
           <p className="px-1 pt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            User Presets
+            {t("presets.presets-panel.user-presets")}
           </p>
           {userGroups.length === 0 ? (
             <p className="px-2 py-1.5 text-xs text-muted-foreground">
-              No user presets yet. Click Save to create one.
+              {t("presets.presets-panel.no-user-presets-yet")}
             </p>
           ) : (
             userGroups.map(([folder, presets]) => (

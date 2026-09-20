@@ -63,7 +63,7 @@ function FilmstripCell({
       {(image.rating > 0 || image.colorLabel !== "none") && (
         <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-linear-to-t from-black/60 to-transparent px-1 pb-0.5 pt-2">
           {image.rating > 0 && (
-            <span className="flex" aria-label={`${image.rating} stars`}>
+            <span className="flex" aria-label={t("metadata.describe-photo.stars", { count: image.rating })}>
               {Array.from({ length: image.rating }, (_, i) => (
                 <Star key={i} className="h-2 w-2 text-rating-star" fill="currentColor" aria-hidden="true" />
               ))}
@@ -72,7 +72,9 @@ function FilmstripCell({
           {image.colorLabel !== "none" && (
             <span
               className={cn("ml-auto h-2 w-2 rounded-full", LABEL_BG[image.colorLabel])}
-              aria-label={`${image.colorLabel} label`}
+              aria-label={t("metadata.describe-photo.label", {
+                color: t(`metadata.color-label.${image.colorLabel}`)
+              })}
             />
           )}
         </span>

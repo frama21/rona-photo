@@ -1,5 +1,6 @@
 import type { ColorLabel } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 export interface ColorLabelDotProps {
   label: ColorLabel
@@ -17,12 +18,14 @@ export const LABEL_DOT_CLASSES: Record<Exclude<ColorLabel, "none">, string> = {
 
 /** Small colored dot representing an image color label; 'none' renders nothing. */
 export function ColorLabelDot({ label, size = 8 }: ColorLabelDotProps) {
+  const t = useT()
+
   if (label === "none") return null
   return (
     <span
       role="img"
-      aria-label={`${label} label`}
-      title={`${label} label`}
+      aria-label={t("metadata.describe-photo.label", { color: t(`metadata.color-label.${label}`) })}
+      title={t("metadata.describe-photo.label", { color: t(`metadata.color-label.${label}`) })}
       className={cn("inline-block shrink-0 rounded-full", LABEL_DOT_CLASSES[label])}
       style={{ width: size, height: size }}
     />

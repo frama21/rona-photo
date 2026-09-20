@@ -5,6 +5,7 @@ import { Button, Input, Label, Slider, Switch, ToggleGroup, ToggleGroupItem } fr
 import { WATERMARK_POSITIONS } from "../lib/export-form"
 import type { ExportForm } from "../lib/use-export-form"
 import { SelectRow } from "./SelectRow"
+import { useT } from "@shared/i18n"
 
 /** A labelled slider with its numeric readout, shared by opacity and scale. */
 function SliderRow({
@@ -53,6 +54,8 @@ export function WatermarkSection({
 }: {
   form: Pick<ExportForm, "settings" | "updateWatermark" | "watermarkKind" | "logoUrl" | "handleLogoUpload">
 }) {
+  const t = useT()
+
   const { settings, updateWatermark, watermarkKind, logoUrl, handleLogoUpload } = form
   const logoInputRef = useRef<HTMLInputElement>(null)
   const wm = settings.watermark
@@ -61,7 +64,7 @@ export function WatermarkSection({
     <>
       <div className="flex items-center justify-between gap-3">
         <Label htmlFor="export-watermark" className="text-xs">
-          Watermark
+          {t("export.watermark-section.watermark")}
         </Label>
         <Switch
           id="export-watermark"
@@ -77,15 +80,15 @@ export function WatermarkSection({
             value={watermarkKind}
             onValueChange={v => v && updateWatermark("kind", v as WatermarkKind)}
             className="self-start"
-            aria-label="Watermark type"
+            aria-label={t("export.watermark-section.watermark-type")}
           >
             <ToggleGroupItem value="text" className="h-7 px-3 text-xs">
               <Type aria-hidden className="mr-1.5 h-3 w-3" />
-              Text
+              {t("export.watermark-section.text")}
             </ToggleGroupItem>
             <ToggleGroupItem value="image" className="h-7 px-3 text-xs">
               <ImageIcon aria-hidden className="mr-1.5 h-3 w-3" />
-              Graphic
+              {t("export.watermark-section.graphic")}
             </ToggleGroupItem>
           </ToggleGroup>
 
@@ -93,8 +96,8 @@ export function WatermarkSection({
             <Input
               id="export-wm-text"
               name="export-wm-text"
-              aria-label="Watermark text"
-              placeholder="© Your Name"
+              aria-label={t("export.watermark-section.watermark-text")}
+              placeholder={t("export.watermark-section.your-name")}
               value={wm.text}
               onChange={e => updateWatermark("text", e.target.value)}
               className="h-8 text-xs"
@@ -105,7 +108,7 @@ export function WatermarkSection({
                 {logoUrl ? (
                   <img
                     src={logoUrl}
-                    alt="Watermark preview"
+                    alt={t("export.watermark-section.watermark-preview")}
                     className="h-10 w-10 shrink-0 rounded border border-panel-border bg-checkerboard object-contain"
                   />
                 ) : (
@@ -141,17 +144,19 @@ export function WatermarkSection({
                     className="h-8 text-xs"
                     onClick={() => updateWatermark("imageRef", null)}
                   >
-                    Remove
+                    {t("export.watermark-section.remove")}
                   </Button>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">PNG with transparency works best · max 5MB</p>
+              <p className="text-xs text-muted-foreground">
+                {t("export.watermark-section.png-with-transparency-works")}
+              </p>
             </div>
           )}
 
           <SelectRow
             id="export-wm-position"
-            label="Position"
+            label={t("export.watermark-section.position")}
             value={wm.position}
             options={WATERMARK_POSITIONS}
             onChange={(v: WatermarkSettings["position"]) => updateWatermark("position", v)}
@@ -159,7 +164,7 @@ export function WatermarkSection({
           />
           <SliderRow
             id="export-wm-opacity"
-            label="Opacity"
+            label={t("common.opacity")}
             ariaLabel="Watermark opacity"
             value={wm.opacity}
             min={0}

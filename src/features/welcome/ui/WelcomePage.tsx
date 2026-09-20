@@ -100,19 +100,22 @@ export function WelcomePage() {
       if (!result) return // cancelled
       const files = await scanDirectory(result.handle, true)
       if (files.length === 0) {
-        toast({ type: "info", title: "No photos found in this folder" })
+        toast({ type: "info", title: t("welcome.welcome-page.no-photos-found-in") })
         return
       }
       const summary = await importFiles(files)
       toast({
         type: "success",
-        title: `Imported ${summary.imported} photo${summary.imported === 1 ? "" : "s"}`,
-        description: summary.errors.length > 0 ? `${summary.errors.length} file(s) failed to import` : undefined
+        title: t("welcome.welcome-page.imported-photos", { count: summary.imported }),
+        description:
+          summary.errors.length > 0
+            ? t("welcome.welcome-page.files-failed", { count: summary.errors.length })
+            : undefined
       })
     } catch (err) {
       toast({
         type: "error",
-        title: "Could not open project folder",
+        title: t("welcome.welcome-page.could-not-open-project"),
         description: (err as Error).message
       })
     } finally {
@@ -129,7 +132,7 @@ export function WelcomePage() {
     } catch (err) {
       toast({
         type: "error",
-        title: "Could not create project",
+        title: t("common.could-not-create"),
         description: (err as Error).message
       })
     } finally {
@@ -143,13 +146,13 @@ export function WelcomePage() {
     try {
       const ok = await openProject(id)
       if (!ok) {
-        toast({ type: "error", title: "Project could not be opened" })
+        toast({ type: "error", title: t("welcome.welcome-page.project-could-not-be") })
         refreshRecents()
       }
     } catch (err) {
       toast({
         type: "error",
-        title: "Failed to open project",
+        title: t("welcome.welcome-page.failed-to-open-project"),
         description: (err as Error).message
       })
     } finally {
@@ -158,14 +161,14 @@ export function WelcomePage() {
   }
 
   const handleDeleteRecent = async (project: RecentProject) => {
-    if (!window.confirm(`Delete project "${project.name}"? This cannot be undone.`)) return
+    if (!window.confirm(t("welcome.welcome-page.confirm-delete", { name: project.name }))) return
     try {
       await deleteProjectById(project.id)
-      toast({ type: "success", title: `Deleted "${project.name}"` })
+      toast({ type: "success", title: t("welcome.welcome-page.deleted-project", { name: project.name }) })
     } catch (err) {
       toast({
         type: "error",
-        title: "Failed to delete project",
+        title: t("welcome.welcome-page.failed-to-delete-project"),
         description: (err as Error).message
       })
     }
@@ -309,7 +312,7 @@ export function WelcomePage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`Actions for ${project.name}`}
+                          aria-label={t("welcome.welcome-page.project-actions", { name: project.name })}
                           className="shrink-0"
                         >
                           <MoreVertical />

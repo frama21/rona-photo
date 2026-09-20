@@ -75,7 +75,7 @@ export function QuickRatingMenu({
             <button
               key={label}
               type="button"
-              aria-label={`${label} label`}
+              aria-label={t("metadata.describe-photo.label", { color: t(`metadata.color-label.${label}`) })}
               aria-pressed={active}
               className="flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               onClick={() => catalog().setColorLabel([image.id], active ? "none" : label)}

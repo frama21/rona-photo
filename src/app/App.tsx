@@ -10,6 +10,7 @@ import { ThemeProvider } from "./providers/ThemeProvider"
 import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
 import { WelcomePage } from "@features/welcome"
 import { useGlobalShortcuts } from "@features/shortcuts"
+import { useT } from "@shared/i18n"
 
 // Route-level code splitting (TDD §12.5 bundle budgets): the heavy Library and
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
@@ -17,13 +18,15 @@ const LibraryPage = lazy(() => import("@features/library").then(m => ({ default:
 const DevelopPage = lazy(() => import("@features/develop").then(m => ({ default: m.DevelopPage })))
 
 function CurrentPage() {
+  const t = useT()
+
   const view = useAppStore(s => s.ui.view)
   const projectId = useAppStore(s => s.catalog.projectId)
   useGlobalShortcuts()
 
   if (!projectId || view === "welcome") return <WelcomePage />
   return (
-    <Suspense fallback={<RouteLoader label="Opening workspace" />}>
+    <Suspense fallback={<RouteLoader label={t("app.app.opening-workspace")} />}>
       {view === "develop" ? <DevelopPage /> : <LibraryPage />}
     </Suspense>
   )
@@ -35,6 +38,8 @@ function CurrentPage() {
  * hovering the dimmed area brings it back, like Lightroom's dimmed mode.
  */
 function LightsOutLayer() {
+  const t = useT()
+
   const lightsOut = useAppStore(s => s.ui.lightsOut)
   const toggleLightsOut = useAppStore(s => s.ui.toggleLightsOut)
   if (!lightsOut) return null
@@ -42,11 +47,11 @@ function LightsOutLayer() {
     <div className="pointer-events-none fixed inset-0 z-750 flex items-start justify-center">
       <button
         type="button"
-        aria-label="Turn the lights back on"
+        aria-label={t("app.app.turn-the-lights-back")}
         onClick={toggleLightsOut}
         className="pointer-events-auto mt-3 rounded-full border border-panel-border bg-toolbar/90 px-3 py-1 text-xs text-muted-foreground shadow-lg backdrop-blur transition-opacity hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        Lights out — press L to exit
+        {t("app.app.lights-out-press-l")}
       </button>
     </div>
   )

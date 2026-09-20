@@ -30,6 +30,7 @@ import {
   Progress,
   toast
 } from "@shared/ui"
+import { useT, type t as Translate } from "@shared/i18n"
 
 const ACCEPT = "image/*,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.dng,.tif,.tiff,.heic,.heif"
 
@@ -78,29 +79,27 @@ function dedupeMerge(prev: ScannedFile[], next: ScannedFile[]): ScannedFile[] {
   return [...prev, ...next.filter(f => !seen.has(`${f.relativePath}:${f.file.size}`))]
 }
 
-function summaryDescription(summary: ImportSummary): string {
+function summaryDescription(summary: ImportSummary, t: typeof Translate): string {
   const parts: string[] = []
   if (summary.skippedDuplicates > 0) {
-    parts.push(
-      `${summary.skippedDuplicates} suspected duplicate${summary.skippedDuplicates === 1 ? "" : "s"} skipped`
-    )
+    parts.push(t("import.import-dialog.duplicates-skipped", { count: summary.skippedDuplicates }))
   }
   if (summary.rawCataloged > 0) {
-    parts.push(
-      `${summary.rawCataloged} RAW file${summary.rawCataloged === 1 ? "" : "s"} cataloged — RAW decoding lands in Phase 3`
-    )
+    parts.push(t("import.import-dialog.raw-cataloged", { count: summary.rawCataloged }))
   }
   const otherUnsupported = summary.unsupported - summary.rawCataloged
   if (otherUnsupported > 0) {
-    parts.push(`${otherUnsupported} unsupported file${otherUnsupported === 1 ? "" : "s"}`)
+    parts.push(t("import.import-dialog.unsupported-files", { count: otherUnsupported }))
   }
   if (summary.errors.length > 0) {
-    parts.push(`${summary.errors.length} failed`)
+    parts.push(t("import.import-dialog.failed-count", { count: summary.errors.length }))
   }
   return parts.join(" · ")
 }
 
 export function ImportDialog() {
+  const t = useT()
+
   const open = useAppStore(s => s.ui.importDialogOpen)
   const setOpen = useAppStore(s => s.ui.setImportDialogOpen)
   const projectId = useAppStore(s => s.catalog.projectId)
@@ -152,7 +151,7 @@ export function ImportDialog() {
         }
       }
     } catch {
-      toast({ type: "error", title: "Could not read some dropped items" })
+      toast({ type: "error", title: t("import.import-dialog.could-not-read-some") })
     }
     // Pair dropped sidecars to their images (and drop the sidecar entries).
     const paired = readSidecars
@@ -178,12 +177,12 @@ export function ImportDialog() {
     try {
       const scanned = await scanDirectory(handle, includeSubfolders)
       if (scanned.length === 0) {
-        toast({ type: "info", title: "No importable photos found in that folder" })
+        toast({ type: "info", title: t("import.import-dialog.no-importable-photos-found") })
       } else {
         setFiles(prev => dedupeMerge(prev, scanned))
       }
     } catch {
-      toast({ type: "error", title: "Could not read the selected folder" })
+      toast({ type: "error", title: t("import.import-dialog.could-not-read-the") })
     }
   }
 
@@ -191,9 +190,13 @@ export function ImportDialog() {
     setCreatingProject(true)
     try {
       await createOpfsProject("My Photos")
-      toast({ type: "success", title: 'Project "My Photos" created' })
+      toast({ type: "success", title: t("import.import-dialog.project-my-photos-created") })
     } catch (err) {
-      toast({ type: "error", title: "Could not create project", description: (err as Error).message })
+      toast({
+        type: "error",
+        title: t("common.could-not-create"),
+        description: (err as Error).message
+      })
     } finally {
       setCreatingProject(false)
     }
@@ -206,13 +209,13 @@ export function ImportDialog() {
       const summary = await importFiles(files, { skipDuplicates })
       toast({
         type: summary.errors.length > 0 ? "warning" : "success",
-        title: `Imported ${summary.imported} photo${summary.imported === 1 ? "" : "s"}`,
-        description: summaryDescription(summary) || undefined
+        title: t("import.import-dialog.imported-photos", { count: summary.imported }),
+        description: summaryDescription(summary, t) || undefined
       })
       setFiles([])
       setOpen(false)
     } catch (err) {
-      toast({ type: "error", title: "Import failed", description: (err as Error).message })
+      toast({ type: "error", title: t("import.import-dialog.import-failed"), description: (err as Error).message })
     } finally {
       setImporting(false)
     }
@@ -222,18 +225,16 @@ export function ImportDialog() {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle className="text-sm">Import Photos</DialogTitle>
-          <DialogDescription className="text-xs">
-            Add photos to your catalog from files or folders.
-          </DialogDescription>
+          <DialogTitle className="text-sm">{t("common.import-photos")}</DialogTitle>
+          <DialogDescription className="text-xs">{t("import.import-dialog.add-photos-to-your")}</DialogDescription>
         </DialogHeader>
 
         {!projectId && (
           <div className="flex items-center justify-between gap-3 rounded-md border border-panel-border bg-surface-hover p-3">
-            <p className="text-xs text-muted-foreground">No project is open. Create one to start importing.</p>
+            <p className="text-xs text-muted-foreground">{t("import.import-dialog.no-project-is-open")}</p>
             <Button size="sm" onClick={handleCreateProject} disabled={creatingProject}>
               <FolderPlus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-              Create Project
+              {t("import.import-dialog.create-project")}
             </Button>
           </div>
         )}
@@ -241,7 +242,7 @@ export function ImportDialog() {
         <div
           role="button"
           tabIndex={0}
-          aria-label="Drop photos or folders here, or press Enter to browse files"
+          aria-label={t("import.import-dialog.drop-photos-or-folders")}
           onClick={() => fileInputRef.current?.click()}
           onKeyDown={e => {
             if (e.key === "Enter" || e.key === " ") {
@@ -262,8 +263,8 @@ export function ImportDialog() {
           )}
         >
           <ImagePlus className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
-          <p className="text-sm text-foreground">Drag &amp; drop photos or folders here</p>
-          <p className="text-xs text-muted-foreground">— or —</p>
+          <p className="text-sm text-foreground">{t("import.import-dialog.drag-drop-photos-or")}</p>
+          <p className="text-xs text-muted-foreground">{t("import.import-dialog.or")}</p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Button
               size="sm"
@@ -274,7 +275,7 @@ export function ImportDialog() {
               }}
             >
               <Upload className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-              Select from Computer
+              {t("import.import-dialog.select-from-computer")}
             </Button>
             {supportsFileSystemAccess() && (
               <Button
@@ -286,7 +287,7 @@ export function ImportDialog() {
                 }}
               >
                 <FolderOpen className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                Select Folder…
+                {t("import.import-dialog.select-folder")}
               </Button>
             )}
           </div>
@@ -313,7 +314,7 @@ export function ImportDialog() {
               onCheckedChange={v => setIncludeSubfolders(v === true)}
             />
             <Label htmlFor="import-subfolders" className="cursor-pointer text-xs">
-              Include subfolders
+              {t("import.import-dialog.include-subfolders")}
             </Label>
           </div>
           <div className="flex items-center gap-2">
@@ -323,7 +324,7 @@ export function ImportDialog() {
               onCheckedChange={v => setReadSidecars(v === true)}
             />
             <Label htmlFor="import-read-sidecars" className="cursor-pointer text-xs">
-              Read edits from .xmp / .lumen.json sidecars
+              {t("import.import-dialog.read-edits-from-xmp")}
             </Label>
           </div>
           <div className="flex items-center gap-2">
@@ -333,21 +334,24 @@ export function ImportDialog() {
               onCheckedChange={v => setSkipDuplicates(v === true)}
             />
             <Label htmlFor="import-skip-duplicates" className="cursor-pointer text-xs">
-              Don&apos;t import suspected duplicates
+              {t("import.import-dialog.don-t-import-suspected")}
             </Label>
           </div>
         </div>
 
-        <p className="text-xs text-muted-foreground">
-          Supported: JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…)
-        </p>
+        <p className="text-xs text-muted-foreground">{t("import.import-dialog.supported-jpeg-png-webp")}</p>
 
         {files.length > 0 && !importing && (
           <div className="flex items-center justify-between rounded-md border border-panel-border bg-panel px-3 py-2">
             <p className="text-xs text-foreground">
               {files.length} photo{files.length === 1 ? "" : "s"} ready to import
             </p>
-            <Button variant="ghost" size="sm" aria-label="Clear staged files" onClick={() => setFiles([])}>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={t("import.import-dialog.clear-staged-files")}
+              onClick={() => setFiles([])}
+            >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           </div>
@@ -362,7 +366,7 @@ export function ImportDialog() {
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={() => handleOpenChange(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button size="sm" onClick={handleImport} disabled={files.length === 0 || !projectId || importing}>
             {importing

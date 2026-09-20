@@ -55,7 +55,7 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
         <ContextMenuSubContent>
           {([0, 1, 2, 3, 4, 5] as Rating[]).map(r => (
             <ContextMenuItem key={r} onSelect={() => useAppStore.getState().catalog.setRating(targetIds(), r)}>
-              {r === 0 ? "No rating" : `${"★".repeat(r)}${"☆".repeat(5 - r)}`}
+              {r === 0 ? t("metadata.photo-menu-items.no-rating") : `${"★".repeat(r)}${"☆".repeat(5 - r)}`}
             </ContextMenuItem>
           ))}
         </ContextMenuSubContent>
@@ -100,8 +100,8 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
           if (
             window.confirm(
               ids.length > 1
-                ? `Remove ${ids.length} photos from the catalog?`
-                : `Remove “${image.fileName}” from the catalog?`
+                ? t("metadata.photo-menu-items.confirm-remove-many", { count: ids.length })
+                : t("metadata.photo-menu-items.confirm-remove-one", { name: image.fileName })
             )
           ) {
             useAppStore.getState().catalog.removeImages(ids)
@@ -114,7 +114,12 @@ export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance }:
         className="text-status-error"
         onSelect={() => {
           const ids = targetIds()
-          void confirmDeleteFromDisk(ids, ids.length > 1 ? `${ids.length} photos` : `“${image.fileName}”`)
+          void confirmDeleteFromDisk(
+            ids,
+            ids.length > 1
+              ? t("metadata.photo-menu-items.subject-many", { count: ids.length })
+              : t("metadata.photo-menu-items.subject-one", { name: image.fileName })
+          )
         }}
       >
         {t("metadata.photo-menu-items.delete-from-disk")}
@@ -142,7 +147,9 @@ function EnhanceMenuItem({ targetIds, onEnhance }: { targetIds: () => string[]; 
     <ContextMenuItem disabled={rawCount === 0} onSelect={onEnhance}>
       <span className="flex w-full items-center gap-2">
         <Sparkles className="size-4" aria-hidden="true" />
-        {rawCount > 1 ? `Enhancement (${rawCount})` : "Enhancement"}
+        {rawCount > 1
+          ? t("metadata.photo-menu-items.enhancement-count", { count: rawCount })
+          : t("metadata.photo-menu-items.enhancement")}
         {rawCount === 0 ? (
           <span className="ml-auto text-xs text-muted-foreground">{t("metadata.photo-menu-items.raw-only")}</span>
         ) : null}

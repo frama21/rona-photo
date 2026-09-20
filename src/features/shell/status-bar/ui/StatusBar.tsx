@@ -58,7 +58,7 @@ export function StatusBar() {
                 <button
                   type="button"
                   onClick={() => cancelOperation(runningOp.id)}
-                  aria-label={`Cancel ${runningOp.label}`}
+                  aria-label={t("shell.status-bar.cancel-operation", { operation: runningOp.label })}
                   className="flex size-4 items-center justify-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="size-3" aria-hidden="true" />

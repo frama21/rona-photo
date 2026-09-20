@@ -130,3 +130,12 @@ Not done: curve editor (no curve tool exists yet), crop/mask/retouch handles (WP
 - **File-size guard.** The catalogues (`locales/en.ts`, `id.ts`) are exempt from the 400-line guideline — flat data, checked by `check:i18n` instead (ADR-0016 amendment).
 - **Tests.** The `i18n` flow now also opens Develop in Indonesian and finds the "Eksposur" slider, the "Potong & Luruskan" rail button and the "Riwayat" tab. 473 unit, 28 flows, 54 goldens.
 - **Left for 2.8d:** `export`, `import`, `ai`, `presets`, `history`, `masking`, `compare`, `shortcuts` (213 literals) and the remaining non-JSX copy (toasts with interpolation, error messages, `GuideUprightOverlay`).
+
+## Batch 2.8d — remaining features extracted (WP-2.8, part 4)
+
+- **Extracted:** `export`, `import`, `ai`, `presets`, `history`, `masking`, `compare`, `shortcuts`, plus the leftovers in `catalog`, `shell`, `welcome`, `settings`, `library`, `metadata`, `develop` and `app` (error boundary). The catalogue is 614 keys, en/id parity enforced. **Baseline 213 → 26 literals** (18 files); the 26 left are counted in the ratchet and can only go down.
+- **Interpolated copy** (`aria-label`, `title`, `window.confirm/prompt`) now uses parameterised keys with ICU plurals (`Rate {count, plural, …}`); colour names reuse `metadata.color-label.*`, so "Green label" reads "Label Hijau" everywhere. Non-component code (`confirmDeleteFromDisk`, `executeEnhancement`) calls the module-level `t` at call time.
+- **Coverage.** `other` re-baselined 90.7 → 89.8 % (new translation branches in untested UI glue; no logic removed).
+- **Size.** Initial JS 251.9 KB of 252 KB (unchanged); `develop` 59.7 KB of 63.7 KB.
+- **Tests.** 28 flows, 54 goldens, CI green.
+- **Left for WP-2.8:** `Intl` formatting of numbers/dates/sizes (SRS-I18-007), decimal `,`/`.` input (SRS-I18-009), pseudo-locale checks at three widths, and the 26 remaining literals.

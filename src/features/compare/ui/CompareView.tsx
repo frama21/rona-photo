@@ -6,6 +6,7 @@ import { useThumbnail } from "@features/catalog"
 import { RatingStars } from "@features/metadata"
 import { Button, Skeleton, Slider, Toggle, ToggleGroup, ToggleGroupItem, toast } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 type CompareMode = "side-by-side" | "overlay"
 
@@ -22,6 +23,8 @@ type CompareMode = "side-by-side" | "overlay"
  * divider reveals a left/right split ("swipe" mode).
  */
 export function CompareView() {
+  const t = useT()
+
   const images = useAppStore(s => s.catalog.images)
   const selectedIds = useAppStore(s => s.catalog.selectedImageIds)
   const [mode, setMode] = useState<CompareMode>("side-by-side")
@@ -45,7 +48,7 @@ export function CompareView() {
     if (state.catalog.view !== "compare") return
     if (compared.length === 1) {
       const winner = compared[0]
-      toast({ type: "success", title: `Winner: ${winner.fileName}` })
+      toast({ type: "success", title: t("compare.compare-view.winner", { name: winner.fileName }) })
       state.catalog.selectImage(winner.id)
       state.catalog.setView("grid")
     } else if (compared.length === 0) {
@@ -70,24 +73,28 @@ export function CompareView() {
         <ToggleGroup
           type="single"
           size="sm"
-          aria-label="Compare mode"
+          aria-label={t("compare.compare-view.compare-mode")}
           value={mode}
           onValueChange={v => {
             if (v) setMode(v as CompareMode)
           }}
         >
-          <ToggleGroupItem value="side-by-side" aria-label="Side by side mode" className="h-6 px-2 text-xs">
+          <ToggleGroupItem
+            value="side-by-side"
+            aria-label={t("compare.compare-view.side-by-side-mode")}
+            className="h-6 px-2 text-xs"
+          >
             <Columns2 aria-hidden className="size-3.5!" />
-            Side by side
+            {t("compare.compare-view.side-by-side")}
           </ToggleGroupItem>
           <ToggleGroupItem
             value="overlay"
-            aria-label="Overlay mode"
+            aria-label={t("compare.compare-view.overlay-mode")}
             className="h-6 px-2 text-xs"
             disabled={compared.length !== 2}
           >
             <Layers aria-hidden className="size-3.5!" />
-            Overlay
+            {t("compare.compare-view.overlay")}
           </ToggleGroupItem>
         </ToggleGroup>
         <Button
@@ -96,7 +103,7 @@ export function CompareView() {
           className="h-6"
           onClick={() => useAppStore.getState().catalog.setView("grid")}
         >
-          Back to Grid
+          {t("compare.compare-view.back-to-grid")}
         </Button>
       </div>
       {overlayActive ? (
@@ -121,6 +128,8 @@ export function CompareView() {
 }
 
 function CompareCell({ image }: { image: ImageRecord }) {
+  const t = useT()
+
   // 'lg' with a 'md' fallback — both are regenerated in step with Develop; the
   // 1280px 'lg' is plenty for a compare cell and coalesces into one regen job.
   const lgUrl = useThumbnail(image, "lg")
@@ -139,7 +148,7 @@ function CompareCell({ image }: { image: ImageRecord }) {
             title={image.decodeError}
           >
             <ImageOff aria-hidden className="h-6 w-6" />
-            <span className="text-xs">Preview unavailable</span>
+            <span className="text-xs">{t("common.preview-unavailable")}</span>
           </div>
         ) : url ? (
           <img src={url} alt={image.fileName} className="h-full w-full object-contain" />
@@ -149,7 +158,7 @@ function CompareCell({ image }: { image: ImageRecord }) {
         <Button
           variant="secondary"
           size="icon"
-          aria-label={`Eliminate ${image.fileName}`}
+          aria-label={t("compare.compare-view.eliminate", { name: image.fileName })}
           className="absolute right-1.5 top-1.5 h-7 w-7"
           onClick={() => useAppStore.getState().catalog.toggleSelection(image.id)}
         >
@@ -180,6 +189,8 @@ function clampPercent(value: number): number {
 }
 
 function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) {
+  const t = useT()
+
   const [opacity, setOpacity] = useState(50)
   const [swipe, setSwipe] = useState(false)
   const [split, setSplit] = useState(50)
@@ -218,7 +229,7 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
             id="overlay-opacity-label"
             className={cn("text-xs", swipe ? "text-muted-foreground/50" : "text-muted-foreground")}
           >
-            Opacity
+            {t("common.opacity")}
           </span>
           <Slider
             aria-labelledby="overlay-opacity-label"
@@ -243,14 +254,14 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
           size="sm"
           pressed={swipe}
           onPressedChange={setSwipe}
-          aria-label="Toggle split swipe mode"
+          aria-label={t("compare.compare-view.toggle-split-swipe-mode")}
           className="h-6 px-2 text-xs"
         >
-          Split
+          {t("compare.compare-view.split")}
         </Toggle>
         {swipe && (
           <span className="hidden text-xs text-muted-foreground sm:block">
-            Drag the divider to reveal each photo
+            {t("compare.compare-view.drag-the-divider-to")}
           </span>
         )}
       </div>
@@ -271,7 +282,7 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
             <div
               role="slider"
               tabIndex={0}
-              aria-label="Overlay split position"
+              aria-label={t("compare.compare-view.overlay-split-position")}
               aria-orientation="vertical"
               aria-valuemin={0}
               aria-valuemax={100}

@@ -24,7 +24,11 @@ export function RatingStars({ rating, onChange, size = "md", readOnly = false }:
 
   if (!interactive) {
     return (
-      <span className="inline-flex items-center gap-px" role="img" aria-label={`${rating} of 5 stars`}>
+      <span
+        className="inline-flex items-center gap-px"
+        role="img"
+        aria-label={t("metadata.rating-stars.of-five", { rating })}
+      >
         {STARS.map(n => (
           <Star
             key={n}
@@ -46,7 +50,7 @@ export function RatingStars({ rating, onChange, size = "md", readOnly = false }:
         <button
           key={n}
           type="button"
-          aria-label={`Rate ${n} star${n > 1 ? "s" : ""}`}
+          aria-label={t("metadata.rating-stars.rate", { count: n })}
           aria-pressed={n <= rating}
           className={cn(
             "rounded-sm p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",

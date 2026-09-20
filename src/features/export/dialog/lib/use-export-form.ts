@@ -14,6 +14,7 @@ import { useAppStore } from "@shared/store"
 import { uuid } from "@shared/lib/uuid"
 import { toast } from "@shared/ui"
 import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "./export-form"
+import { t } from "@shared/i18n"
 
 export function useExportForm(open: boolean) {
   const images = useAppStore(s => s.catalog.images)
@@ -77,13 +78,21 @@ export function useExportForm(open: boolean) {
   /** Stores the picked logo in project storage and keeps its ref (FR-EXP-002). */
   const handleLogoUpload = async (file: File) => {
     if (file.size > MAX_LOGO_BYTES) {
-      toast({ type: "error", title: "Logo too large", description: "Choose an image under 5MB." })
+      toast({
+        type: "error",
+        title: t("export.use-export-form.logo-too-large"),
+        description: t("export.use-export-form.choose-an-image-under")
+      })
       return
     }
     try {
       updateWatermark("imageRef", await saveWatermarkImage(file))
     } catch (err) {
-      toast({ type: "error", title: "Could not load logo", description: (err as Error).message })
+      toast({
+        type: "error",
+        title: t("export.use-export-form.could-not-load-logo"),
+        description: (err as Error).message
+      })
     }
   }
 
@@ -118,12 +127,12 @@ export function useExportForm(open: boolean) {
   }
 
   const savePreset = () => {
-    const name = window.prompt("Export preset name")
+    const name = window.prompt(t("export.use-export-form.preset-name"))
     if (!name || !name.trim()) return
     const preset = { id: uuid(), name: name.trim(), settings }
     useAppStore.getState().catalog.addExportPreset(preset)
     setPresetId(preset.id)
-    toast({ type: "success", title: `Preset "${preset.name}" saved` })
+    toast({ type: "success", title: t("common.preset-name-saved", { name: preset.name }) })
   }
 
   const deletePreset = () => {

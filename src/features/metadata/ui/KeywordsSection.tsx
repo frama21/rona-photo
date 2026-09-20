@@ -54,7 +54,7 @@ export function KeywordsSection({ image }: { image: ImageRecord }) {
               {splitKeywordPath(kw).pop() ?? kw}
               <button
                 type="button"
-                aria-label={`Remove keyword ${kw}`}
+                aria-label={t("metadata.keywords-section.remove", { keyword: kw })}
                 className="rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 onClick={() => useAppStore.getState().catalog.removeKeyword([image.id], kw)}
               >

@@ -48,7 +48,9 @@ export function FiltersSection() {
               <button
                 key={label}
                 type="button"
-                aria-label={`Filter ${label} label`}
+                aria-label={t("library.filters-section.filter-color", {
+                  color: t(`metadata.color-label.${label}`)
+                })}
                 aria-pressed={active}
                 className={cn(
                   "flex h-6 w-6 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",

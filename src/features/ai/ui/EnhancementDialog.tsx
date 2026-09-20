@@ -28,6 +28,7 @@ import {
 } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { enhanceImages, type EnhanceMode, type EnhanceOption } from "../api/enhance-image"
+import { t, useT } from "@shared/i18n"
 
 type OptionType = "denoise" | "superres"
 
@@ -59,8 +60,8 @@ async function executeEnhancement(
       status.failOperation(opId, "model not installed")
       toast({
         type: "error",
-        title: "AI model not installed",
-        description: `Add ${result.modelName}.onnx to /models/ to enable this enhancement.`
+        title: t("ai.enhancement-dialog.ai-model-not-installed"),
+        description: t("ai.enhancement-dialog.add-model", { model: result.modelName ?? "" })
       })
       return
     }
@@ -77,7 +78,7 @@ async function executeEnhancement(
     if (result.cancelled) {
       toast({
         type: "info",
-        title: "Enhancement cancelled",
+        title: t("ai.enhancement-dialog.enhancement-cancelled"),
         description: done > 0 ? `${done} done before cancelling.` : undefined
       })
     } else {
@@ -89,7 +90,11 @@ async function executeEnhancement(
     }
   } catch (err) {
     status.failOperation(opId, (err as Error).message)
-    toast({ type: "error", title: "Enhancement failed", description: (err as Error).message })
+    toast({
+      type: "error",
+      title: t("ai.enhancement-dialog.enhancement-failed"),
+      description: (err as Error).message
+    })
   } finally {
     unregisterOperationCancel(opId)
   }
@@ -156,6 +161,8 @@ function OptionCard({
 }
 
 export function EnhancementDialog() {
+  const t = useT()
+
   const open = useAppStore(s => s.ui.enhanceDialogOpen)
   const closeDialog = useAppStore(s => s.ui.closeEnhanceDialog)
   const targetIds = useAppStore(s => s.ui.enhanceTargetIds)
@@ -223,11 +230,9 @@ export function EnhancementDialog() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="size-4 text-primary" aria-hidden="true" />
-            Enhancement
+            {t("ai.enhancement-dialog.enhancement")}
           </DialogTitle>
-          <DialogDescription>
-            Bake one AI enhancement in. The result is saved as a best-effort .DNG.
-          </DialogDescription>
+          <DialogDescription>{t("ai.enhancement-dialog.bake-one-ai-enhancement")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
@@ -245,7 +250,7 @@ export function EnhancementDialog() {
             <OptionCard
               selected={selected === "denoise"}
               icon={<Wand2 className="size-4" aria-hidden="true" />}
-              title="AI Denoise"
+              title={t("ai.enhancement-dialog.ai-denoise")}
               desc="Remove sensor noise while keeping detail."
               note={models.denoise ? undefined : "model not installed"}
               onSelect={() => setSelected("denoise")}
@@ -253,7 +258,7 @@ export function EnhancementDialog() {
             <OptionCard
               selected={selected === "superres"}
               icon={<ScanSearch className="size-4" aria-hidden="true" />}
-              title="AI Super-Resolution"
+              title={t("ai.enhancement-dialog.ai-super-resolution")}
               desc="Upscale resolution and recover detail."
               note={models.superres ? undefined : "model not installed"}
               onSelect={() => setSelected("superres")}
@@ -274,13 +279,13 @@ export function EnhancementDialog() {
                   <div>
                     <div className="flex items-center justify-between">
                       <Label htmlFor="enhance-strength" className="text-xs">
-                        Strength
+                        {t("ai.enhancement-dialog.strength")}
                       </Label>
                       <span className="text-xs tabular-nums text-muted-foreground">{strength}%</span>
                     </div>
                     <Slider
                       id="enhance-strength"
-                      aria-label="Denoise strength"
+                      aria-label={t("ai.enhancement-dialog.denoise-strength")}
                       className="mt-2"
                       min={0}
                       max={100}
@@ -291,7 +296,7 @@ export function EnhancementDialog() {
                   </div>
                 ) : (
                   <div>
-                    <Label className="text-xs">Scale</Label>
+                    <Label className="text-xs">{t("common.scale")}</Label>
                     <ToggleGroup
                       type="single"
                       value={String(scale)}
@@ -308,16 +313,16 @@ export function EnhancementDialog() {
                   </div>
                 )}
                 <p className="text-xs leading-snug text-muted-foreground">
-                  Applied to the RAW pixels; existing edits are preserved on top.
+                  {t("ai.enhancement-dialog.applied-to-the-raw")}
                 </p>
               </div>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">Select an enhancement to configure it.</p>
+            <p className="text-xs text-muted-foreground">{t("ai.enhancement-dialog.select-an-enhancement-to")}</p>
           )}
 
           <div>
-            <Label className="text-xs">Output</Label>
+            <Label className="text-xs">{t("ai.enhancement-dialog.output")}</Label>
             <ToggleGroup
               type="single"
               value={mode}
@@ -325,10 +330,10 @@ export function EnhancementDialog() {
               className="mt-2 justify-start"
             >
               <ToggleGroupItem value="duplicate" className="px-4 text-xs">
-                Duplicate
+                {t("ai.enhancement-dialog.duplicate")}
               </ToggleGroupItem>
               <ToggleGroupItem value="replace" className="px-4 text-xs">
-                Replace
+                {t("ai.enhancement-dialog.replace")}
               </ToggleGroupItem>
             </ToggleGroup>
             <p className="mt-1.5 text-xs text-muted-foreground">
@@ -344,15 +349,12 @@ export function EnhancementDialog() {
         </div>
 
         {isSlowDevice() && (
-          <p className="text-xs text-muted-foreground">
-            This device may take several minutes per photo. You can keep working — progress and Cancel are in the
-            status bar.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("ai.enhancement-dialog.this-device-may-take")}</p>
         )}
 
         <DialogFooter>
           <Button variant="ghost" onClick={closeDialog}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button onClick={run} disabled={!selected || selectedModelMissing || rawCount === 0}>
             {rawCount > 1 ? `Enhance ${rawCount}` : "Enhance"}

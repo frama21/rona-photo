@@ -5,6 +5,7 @@ import type { ParamMeta } from "@engine/domain/edit-settings"
 import { NumberField, Slider } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { formatSigned } from "@shared/lib/format"
+import { useT } from "@shared/i18n"
 
 /** Resolve a numeric value at a dot-path, e.g. "vignette.amount". */
 function getByPath(obj: unknown, path: string): number {
@@ -28,6 +29,8 @@ export interface AdjustmentSliderProps {
 }
 
 export const AdjustmentSlider = memo(function AdjustmentSlider(props: AdjustmentSliderProps): React.JSX.Element {
+  const t = useT()
+
   const { label, path, meta, compact, historyLabel, trackGradient } = props
   const value = useAppStore(s => getByPath(s.editor.editSettings, path))
   const modified = value !== meta.defaultValue
@@ -76,7 +79,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
         />
       </div>
       <NumberField
-        aria-label={`${label} value`}
+        aria-label={t("develop.adjustment-slider.value", { label })}
         value={value}
         min={meta.min}
         max={meta.max}
@@ -88,8 +91,8 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
       />
       <button
         type="button"
-        aria-label={`Reset ${label}`}
-        title={`Reset ${label}`}
+        aria-label={t("develop.adjustment-slider.reset", { label })}
+        title={t("develop.adjustment-slider.reset", { label })}
         onClick={reset}
         disabled={!modified}
         className="shrink-0 rounded-sm p-1 text-muted-foreground transition-colors duration-(--dur-base) hover:text-foreground focus-visible:outline-none disabled:opacity-30"

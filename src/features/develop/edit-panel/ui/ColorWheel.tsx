@@ -2,6 +2,13 @@ import { useCallback, useRef } from "react"
 import { NumberField, Slider } from "@shared/ui"
 import { clamp } from "@engine/util"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
+
+const FIELD_KEYS = {
+  hue: "develop.color-wheel.field-hue",
+  sat: "develop.color-wheel.field-sat",
+  lum: "develop.color-wheel.field-lum"
+} as const
 
 export interface ColorWheelValue {
   hue: number // 0..360
@@ -26,6 +33,8 @@ const WHEEL_SAT_GRADIENT = "radial-gradient(circle, hsl(0 0% 100%) 0%, hsl(0 0% 
  * Angle convention matches conic-gradient: 0° at top, clockwise.
  */
 export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
+  const t = useT()
+
   const { value, onChange, onCommit, label, className } = props
   const wheelRef = useRef<HTMLDivElement>(null)
   const draggingRef = useRef(false)
@@ -145,7 +154,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
         ref={wheelRef}
         role="slider"
         tabIndex={0}
-        aria-label={`${label} hue and saturation`}
+        aria-label={t("develop.color-wheel.hue-saturation", { label })}
         aria-valuemin={0}
         aria-valuemax={360}
         aria-valuenow={value.hue}
@@ -169,7 +178,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
       </div>
       <div className="flex w-full items-center gap-1.5">
         <Slider
-          aria-label={`${label} luminance`}
+          aria-label={t("develop.color-wheel.luminance", { label })}
           min={-100}
           max={100}
           step={1}
@@ -191,7 +200,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
           <label key={key} className="flex min-w-0 flex-col items-center">
             {short}
             <NumberField
-              aria-label={`${label} ${short === "Sat" ? "saturation" : key}`}
+              aria-label={t("develop.color-wheel.field", { label, field: t(FIELD_KEYS[key]) })}
               value={value[key]}
               min={min}
               max={max}

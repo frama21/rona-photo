@@ -51,7 +51,7 @@ export function PerformanceSection() {
     }
     void requestNotifyPermission().then(granted => {
       setNotifyOnExport(granted)
-      if (!granted) toast({ type: "info", title: "Notifications are blocked in your browser" })
+      if (!granted) toast({ type: "info", title: t("settings.performance-section.notifications-are-blocked-in") })
     })
   }
 
@@ -71,7 +71,7 @@ export function PerformanceSection() {
   const handleReset = () => {
     resetPreferences()
     if (projectId) updateProjectSettings({ previewResolution: DEFAULT_PREVIEW_RESOLUTION })
-    toast({ type: "success", title: "Settings reset to defaults" })
+    toast({ type: "success", title: t("settings.performance-section.settings-reset-to-defaults") })
   }
 
   return (

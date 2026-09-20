@@ -88,7 +88,7 @@ export function RetouchPanel(): React.JSX.Element {
         onChange={v => useAppStore.getState().editor.setBrushSettings({ size: v })}
       />
       <BrushSettingRow
-        label={t("develop.retouch-panel.feather")}
+        label={t("common.feather")}
         min={0}
         max={100}
         value={brushSettings.feather}
@@ -112,7 +112,7 @@ export function RetouchPanel(): React.JSX.Element {
               </span>
               <button
                 type="button"
-                aria-label={`Delete spot ${i + 1}`}
+                aria-label={t("develop.retouch-panel.delete-spot", { number: i + 1 })}
                 onClick={() => deleteSpot(spot.id)}
                 className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-status-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >

@@ -22,6 +22,8 @@ function KeywordTreeRow({
   activePath: string
   onSelect: (path: string) => void
 }) {
+  const t = useT()
+
   const isExpanded = expanded.has(node.path)
   const hasChildren = node.children.length > 0
   const active = activePath === node.path
@@ -32,7 +34,9 @@ function KeywordTreeRow({
         {hasChildren ? (
           <button
             type="button"
-            aria-label={`${isExpanded ? "Collapse" : "Expand"} keyword ${node.name}`}
+            aria-label={t(isExpanded ? "library.keywords-section.collapse" : "library.keywords-section.expand", {
+              name: node.name
+            })}
             aria-expanded={isExpanded}
             className="ml-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             onClick={() => onToggle(node.path)}

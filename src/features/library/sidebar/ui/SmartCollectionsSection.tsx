@@ -128,7 +128,7 @@ export function SmartCollectionsSection({
               <ContextMenuItem
                 className="text-status-error"
                 onSelect={() => {
-                  if (window.confirm(`Delete smart collection “${sc.name}”?`)) {
+                  if (window.confirm(t("library.smart-collections-section.confirm-delete", { name: sc.name }))) {
                     useAppStore.getState().catalog.deleteSmartCollection(sc.id)
                   }
                 }}
@@ -175,7 +175,10 @@ export function SmartCollectionsSection({
             {rules.map((rule, i) => (
               <div key={i} className="flex items-center gap-1.5">
                 <Select value={rule.field} onValueChange={v => updateRule(i, { field: v as SmartRuleField })}>
-                  <SelectTrigger aria-label={`Rule ${i + 1} field`} className="h-8 w-32 text-xs">
+                  <SelectTrigger
+                    aria-label={t("library.smart-collections-section.rule-field", { number: i + 1 })}
+                    className="h-8 w-32 text-xs"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -187,7 +190,10 @@ export function SmartCollectionsSection({
                   </SelectContent>
                 </Select>
                 <Select value={rule.op} onValueChange={v => updateRule(i, { op: v as SmartRuleOp })}>
-                  <SelectTrigger aria-label={`Rule ${i + 1} operator`} className="h-8 w-24 text-xs">
+                  <SelectTrigger
+                    aria-label={t("library.smart-collections-section.rule-operator", { number: i + 1 })}
+                    className="h-8 w-24 text-xs"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -201,7 +207,7 @@ export function SmartCollectionsSection({
                 <Input
                   id={`smart-rule-${i + 1}-value`}
                   name={`smart-rule-${i + 1}-value`}
-                  aria-label={`Rule ${i + 1} value`}
+                  aria-label={t("library.smart-collections-section.rule-value", { number: i + 1 })}
                   placeholder={BOOLEAN_FIELDS.has(rule.field) ? "true / false" : "Value"}
                   className="h-8 flex-1 text-xs"
                   value={rule.value}

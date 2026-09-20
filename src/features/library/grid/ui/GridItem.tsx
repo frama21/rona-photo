@@ -142,7 +142,7 @@ export const GridItem = memo(function GridItem({
                     {fileExtension(image.fileName)}
                   </span>
                   <ImageOff aria-hidden className="h-5 w-5" />
-                  <span className="text-xs">{t("library.grid-item.preview-unavailable")}</span>
+                  <span className="text-xs">{t("common.preview-unavailable")}</span>
                 </div>
               ) : thumbUrl ? (
                 <img

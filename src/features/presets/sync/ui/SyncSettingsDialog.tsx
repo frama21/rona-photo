@@ -21,6 +21,7 @@ import {
   Skeleton,
   toast
 } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 const ALL_PANELS = Object.keys(PANEL_LABELS) as PanelKey[]
 const DEFAULT_UNCHECKED: ReadonlySet<PanelKey> = new Set(["crop", "retouch", "geometry"])
@@ -47,6 +48,8 @@ export interface SyncSettingsDialogProps {
 }
 
 export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogProps) {
+  const t = useT()
+
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
   const selectedImageIds = useAppStore(s => s.catalog.selectedImageIds)
   const images = useAppStore(s => s.catalog.images)
@@ -69,8 +72,11 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
     useAppStore.getState().catalog.syncSettings(activeImageId, targetIds, checked)
     toast({
       type: "success",
-      title: "Settings synchronized",
-      description: `${checked.length} panel${checked.length === 1 ? "" : "s"} applied to ${targetIds.length} photo${targetIds.length === 1 ? "" : "s"}.`
+      title: t("presets.sync-settings-dialog.settings-synchronized"),
+      description: t("presets.sync-settings-dialog.panels-applied", {
+        panels: checked.length,
+        photos: targetIds.length
+      })
     })
     onOpenChange(false)
   }
@@ -81,15 +87,15 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
     if (matched === 0) {
       toast({
         type: "warning",
-        title: "Could not match exposures",
-        description: "Matching reads shutter, aperture and ISO from EXIF, and these photos have none."
+        title: t("presets.sync-settings-dialog.could-not-match-exposures"),
+        description: t("presets.sync-settings-dialog.matching-reads-shutter-aperture")
       })
       return
     }
     toast({
       type: "success",
-      title: `Exposure matched on ${matched} photo${matched === 1 ? "" : "s"}`,
-      description: skipped > 0 ? `${skipped} skipped — no shutter/aperture/ISO in EXIF.` : undefined
+      title: t("presets.sync-settings-dialog.exposure-matched", { count: matched }),
+      description: skipped > 0 ? t("presets.sync-settings-dialog.skipped-no-exif", { count: skipped }) : undefined
     })
     onOpenChange(false)
   }
@@ -98,9 +104,9 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-sm">Sync Settings</DialogTitle>
+          <DialogTitle className="text-sm">{t("presets.sync-settings-dialog.sync-settings")}</DialogTitle>
           <DialogDescription className="text-xs">
-            Copy develop settings from the active photo to the other selected photos.
+            {t("presets.sync-settings-dialog.copy-develop-settings-from")}
           </DialogDescription>
         </DialogHeader>
 
@@ -110,11 +116,13 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
               <SourceThumb image={source} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium text-foreground">{source.fileName}</p>
-                <p className="text-xs text-muted-foreground">Source photo</p>
+                <p className="text-xs text-muted-foreground">{t("presets.sync-settings-dialog.source-photo")}</p>
               </div>
             </>
           ) : (
-            <p className="text-xs text-muted-foreground">No active photo selected.</p>
+            <p className="text-xs text-muted-foreground">
+              {t("presets.sync-settings-dialog.no-active-photo-selected")}
+            </p>
           )}
           <span className="shrink-0 text-xs text-muted-foreground">
             → {targetIds.length} selected photo{targetIds.length === 1 ? "" : "s"}
@@ -145,10 +153,11 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
             apart from the panel checklist above. */}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-foreground">Match Total Exposures</p>
+            <p className="text-xs font-medium text-foreground">
+              {t("presets.sync-settings-dialog.match-total-exposures")}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Offsets Exposure so every photo matches the source&rsquo;s brightness, using the shutter, aperture
-              and ISO each was shot at.
+              {t("presets.sync-settings-dialog.offsets-exposure-so-every")}
             </p>
           </div>
           <Button
@@ -158,13 +167,13 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
             onClick={handleMatchExposures}
             disabled={!source || targetIds.length === 0}
           >
-            Match
+            {t("presets.sync-settings-dialog.match")}
           </Button>
         </div>
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             size="sm"

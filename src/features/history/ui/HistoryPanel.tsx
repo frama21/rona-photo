@@ -7,6 +7,7 @@ import type { HistoryState } from "@engine/domain/image-record"
 import { Button, IconTooltip, Separator } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { SnapshotsList } from "./SnapshotsList"
+import { useT } from "@shared/i18n"
 
 const MAX_DISPLAYED = 200
 
@@ -24,6 +25,8 @@ export function HistoryPanel({
   showSnapshots = true,
   headless = false
 }: { showSnapshots?: boolean; headless?: boolean } = {}): React.JSX.Element {
+  const t = useT()
+
   const img = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId))
   const undo = useAppStore(s => s.editor.undo)
   const redo = useAppStore(s => s.editor.redo)
@@ -58,7 +61,7 @@ export function HistoryPanel({
   }, [hovered, img])
 
   if (!img) {
-    return <p className="px-2 py-2 text-xs text-muted-foreground">No image open in Develop.</p>
+    return <p className="px-2 py-2 text-xs text-muted-foreground">{t("history.history-panel.no-image-open-in")}</p>
   }
 
   const { history, historyIndex } = img
@@ -77,26 +80,26 @@ export function HistoryPanel({
         {headless ? (
           <span className="flex-1" />
         ) : (
-          <span className="flex-1 text-xs font-semibold text-foreground">History</span>
+          <span className="flex-1 text-xs font-semibold text-foreground">{t("common.history")}</span>
         )}
-        <IconTooltip label="Undo">
+        <IconTooltip label={t("common.undo")}>
           <Button
             variant="ghost"
             size="icon"
             className="h-6 w-6 [&_svg]:size-3.5"
-            aria-label="Undo"
+            aria-label={t("common.undo")}
             disabled={!canUndo}
             onClick={undo}
           >
             <Undo2 aria-hidden="true" />
           </Button>
         </IconTooltip>
-        <IconTooltip label="Redo">
+        <IconTooltip label={t("common.redo")}>
           <Button
             variant="ghost"
             size="icon"
             className="h-6 w-6 [&_svg]:size-3.5"
-            aria-label="Redo"
+            aria-label={t("common.redo")}
             disabled={!canRedo}
             onClick={redo}
           >
@@ -157,7 +160,7 @@ export function HistoryPanel({
                 : "text-muted-foreground hover:bg-surface-hover"
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
           >
-            <span className="truncate text-xs">Import</span>
+            <span className="truncate text-xs">{t("history.history-panel.import")}</span>
           </button>
         </li>
       </ul>

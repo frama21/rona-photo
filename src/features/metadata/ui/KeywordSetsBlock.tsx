@@ -19,7 +19,10 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
 
   const saveCurrent = () => {
     if (image.keywords.length === 0) return
-    const name = window.prompt("Name this keyword set:", `Set ${keywordSets.length + 1}`)
+    const name = window.prompt(
+      t("metadata.keyword-sets-block.name-prompt"),
+      t("metadata.keyword-sets-block.default-name", { number: keywordSets.length + 1 })
+    )
     if (name && name.trim()) {
       setActiveSetId(useAppStore.getState().catalog.createKeywordSet(name.trim(), image.keywords))
     }
@@ -69,12 +72,15 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
           </div>
           {activeSet && (
             <div className="space-y-1.5">
-              <div className="flex flex-wrap gap-1" aria-label={`Keywords in ${activeSet.name}`}>
+              <div
+                className="flex flex-wrap gap-1"
+                aria-label={t("metadata.keyword-sets-block.keywords-in", { name: activeSet.name })}
+              >
                 {activeSet.keywords.map(kw => (
                   <button
                     key={kw}
                     type="button"
-                    title={`Apply ${kw}`}
+                    title={t("metadata.keyword-sets-block.apply", { keyword: kw })}
                     className="rounded-full border border-panel-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     onClick={() => apply([kw])}
                   >
@@ -96,9 +102,11 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
                     variant="ghost"
                     size="icon"
                     className="h-6 w-6 text-status-error"
-                    aria-label={`Delete keyword set ${activeSet.name}`}
+                    aria-label={t("metadata.keyword-sets-block.delete", { name: activeSet.name })}
                     onClick={() => {
-                      if (window.confirm(`Delete keyword set “${activeSet.name}”?`)) {
+                      if (
+                        window.confirm(t("metadata.keyword-sets-block.confirm-delete", { name: activeSet.name }))
+                      ) {
                         useAppStore.getState().catalog.deleteKeywordSet(activeSet.id)
                       }
                     }}

@@ -75,7 +75,7 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
       toast({
         type: "success",
         title: t("develop.optics-panel.chromatic-aberration-removed"),
-        description: `CA R ${caRed} · B ${caBlue}`
+        description: t("develop.optics-panel.ca-summary", { red: caRed, blue: caBlue })
       })
     } catch {
       toast({ type: "error", title: t("develop.optics-panel.remove-chromatic-aberration-failed") })

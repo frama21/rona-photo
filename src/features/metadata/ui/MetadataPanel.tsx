@@ -48,7 +48,7 @@ export function MetadataPanel() {
     >
       <div className="flex h-9 shrink-0 items-center justify-between border-b border-panel-border pl-3 pr-1">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {t("metadata.metadata-panel.metadata")}
+          {t("common.metadata")}
         </span>
         <IconTooltip label={t("metadata.metadata-panel.hide-metadata-panel")} side="left">
           <Button

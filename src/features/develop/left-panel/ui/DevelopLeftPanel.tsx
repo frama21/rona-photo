@@ -43,7 +43,7 @@ export function DevelopLeftPanel(): React.JSX.Element {
       </div>
       <Tabs defaultValue="history" className="flex min-h-0 flex-1 flex-col">
         <TabsList className="mx-2 mt-2 w-auto shrink-0 justify-start">
-          <TabsTrigger value="snapshots">{t("develop.develop-left-panel.snapshots")}</TabsTrigger>
+          <TabsTrigger value="snapshots">{t("common.snapshots")}</TabsTrigger>
           <TabsTrigger value="history">{t("common.history")}</TabsTrigger>
           <TabsTrigger value="info">{t("common.info")}</TabsTrigger>
           <TabsTrigger value="collections">{t("develop.develop-left-panel.sets")}</TabsTrigger>

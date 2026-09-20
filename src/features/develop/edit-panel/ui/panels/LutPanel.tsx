@@ -35,7 +35,7 @@ export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
       toast({
         type: "error",
         title: t("develop.lut-panel.invalid-lut-file"),
-        description: `${file.name} could not be parsed as .cube or .3dl.`
+        description: t("develop.lut-panel.could-not-parse", { file: file.name })
       })
     }
   }
@@ -81,7 +81,7 @@ export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
           </span>
           <button
             type="button"
-            aria-label={`Remove LUT ${lut.fileName}`}
+            aria-label={t("develop.lut-panel.remove", { file: lut.fileName })}
             onClick={removeLut}
             className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >

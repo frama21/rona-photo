@@ -21,8 +21,11 @@ import { useExportForm } from "../lib/use-export-form"
 import { DestinationSection } from "./DestinationSection"
 import { ImageSettingsColumn } from "./ImageSettingsColumn"
 import { NamingSection, PresetChips } from "./NamingAndPresets"
+import { useT } from "@shared/i18n"
 
 export function ExportDialog() {
+  const t = useT()
+
   const open = useAppStore(s => s.ui.exportDialogOpen)
   const setOpen = useAppStore(s => s.ui.setExportDialogOpen)
   const form = useExportForm(open)
@@ -54,7 +57,7 @@ export function ExportDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="text-sm">Export</DialogTitle>
+          <DialogTitle className="text-sm">{t("common.export")}</DialogTitle>
           <DialogDescription className="text-xs">
             Render and save {records.length} photo{records.length === 1 ? "" : "s"} with the settings below.
           </DialogDescription>
@@ -78,18 +81,16 @@ export function ExportDialog() {
             <p aria-live="polite" className="text-xs font-medium text-foreground">
               {describeExport(settings, records.length)}
             </p>
-            <p className="text-xs text-muted-foreground">
-              Progress and cancel appear in the status bar, so you can keep working.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("export.export-dialog.progress-and-cancel-appear")}</p>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button size="sm" onClick={handleExport} disabled={records.length === 0}>
-            Export
+            {t("common.export")}
           </Button>
         </DialogFooter>
       </DialogContent>

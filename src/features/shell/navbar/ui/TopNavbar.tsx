@@ -74,25 +74,13 @@ function EditActions() {
   const { undo, redo, setBeforeAfter } = useAppStore.getState().editor
   return (
     <>
-      <IconTooltip label={t("shell.top-navbar.undo")}>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("shell.top-navbar.undo")}
-          disabled={!canUndo}
-          onClick={undo}
-        >
+      <IconTooltip label={t("common.undo")}>
+        <Button variant="ghost" size="icon" aria-label={t("common.undo")} disabled={!canUndo} onClick={undo}>
           <Undo2 />
         </Button>
       </IconTooltip>
-      <IconTooltip label={t("shell.top-navbar.redo")}>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("shell.top-navbar.redo")}
-          disabled={!canRedo}
-          onClick={redo}
-        >
+      <IconTooltip label={t("common.redo")}>
+        <Button variant="ghost" size="icon" aria-label={t("common.redo")} disabled={!canRedo} onClick={redo}>
           <Redo2 />
         </Button>
       </IconTooltip>
@@ -141,8 +129,8 @@ export function TopNavbar() {
     if (projectMode !== "directory") {
       toast({
         type: "error",
-        title: "Sidecars unavailable",
-        description: "Available for folder-bound projects"
+        title: t("shell.top-navbar.sidecars-unavailable"),
+        description: t("shell.top-navbar.available-for-folder-bound")
       })
       return
     }
@@ -155,7 +143,7 @@ export function TopNavbar() {
           : []
     const records = catalog.images.filter(img => ids.includes(img.id))
     if (records.length === 0) {
-      toast({ type: "info", title: "No photos selected" })
+      toast({ type: "info", title: t("shell.top-navbar.no-photos-selected") })
       return
     }
     let written = 0
@@ -165,10 +153,10 @@ export function TopNavbar() {
     if (written > 0) {
       toast({
         type: "success",
-        title: `Sidecars written for ${written} photo${written === 1 ? "" : "s"}`
+        title: t("shell.top-navbar.sidecars-written", { count: written })
       })
     } else {
-      toast({ type: "error", title: "No sidecars written" })
+      toast({ type: "error", title: t("shell.top-navbar.no-sidecars-written") })
     }
   }
 
@@ -282,7 +270,7 @@ export function TopNavbar() {
           disabled={!hasSelection && !activeImageId}
         >
           <Download aria-hidden="true" />
-          <span className="hidden sm:inline">{t("shell.top-navbar.export")}</span>
+          <span className="hidden sm:inline">{t("common.export")}</span>
         </Button>
       </div>
     </header>

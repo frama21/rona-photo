@@ -14,6 +14,7 @@ import {
 } from "@shared/ui"
 import { SHORTCUTS, effectiveShortcut, type ShortcutAction, type ShortcutDef } from "@shared/config/shortcuts"
 import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
 
 const IS_MAC = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform)
 
@@ -81,6 +82,8 @@ function keyLabel(key: string): string {
 }
 
 function ShortcutKeys({ def }: { def: ShortcutDef }) {
+  const t = useT()
+
   return (
     <span className="flex items-center gap-1">
       {def.ctrlOrCmd && <Kbd>{IS_MAC ? "⌘" : "Ctrl"}</Kbd>}
@@ -89,7 +92,7 @@ function ShortcutKeys({ def }: { def: ShortcutDef }) {
       <Kbd>{keyLabel(def.key)}</Kbd>
       {def.altKeys?.map(k => (
         <span key={k} className="flex items-center gap-1">
-          <span className="text-xs text-muted-foreground">or</span>
+          <span className="text-xs text-muted-foreground">{t("shortcuts.shortcuts-help-dialog.or")}</span>
           <Kbd>{keyLabel(k)}</Kbd>
         </span>
       ))}
@@ -98,6 +101,8 @@ function ShortcutKeys({ def }: { def: ShortcutDef }) {
 }
 
 export function ShortcutsHelpDialog() {
+  const t = useT()
+
   const open = useAppStore(s => s.ui.shortcutsHelpOpen)
   const setOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
   const overrides = useAppStore(s => s.ui.shortcutOverrides)
@@ -142,11 +147,8 @@ export function ShortcutsHelpDialog() {
     >
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Keyboard Shortcuts</DialogTitle>
-          <DialogDescription>
-            Click a shortcut to rebind it, then press the new keys. Develop-only shortcuts apply in the Develop
-            view.
-          </DialogDescription>
+          <DialogTitle>{t("shortcuts.shortcuts-help-dialog.keyboard-shortcuts")}</DialogTitle>
+          <DialogDescription>{t("shortcuts.shortcuts-help-dialog.click-a-shortcut-to")}</DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-[60vh] pr-3">
           <div className="space-y-5">
@@ -169,7 +171,11 @@ export function ShortcutsHelpDialog() {
                               ({def.context === "develop" ? "Develop" : "Library"})
                             </span>
                           )}
-                          {custom && <span className="ml-1.5 text-xs text-primary">· custom</span>}
+                          {custom && (
+                            <span className="ml-1.5 text-xs text-primary">
+                              {t("shortcuts.shortcuts-help-dialog.custom")}
+                            </span>
+                          )}
                         </span>
                         <button
                           type="button"
@@ -178,10 +184,12 @@ export function ShortcutsHelpDialog() {
                             "rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             isCapturing ? "ring-2 ring-selection" : "hover:bg-surface-hover"
                           )}
-                          aria-label={`Rebind ${def.description}`}
+                          aria-label={t("shortcuts.shortcuts-help-dialog.rebind", { action: def.description })}
                         >
                           {isCapturing ? (
-                            <span className="text-xs italic text-muted-foreground">Press keys… (Esc)</span>
+                            <span className="text-xs italic text-muted-foreground">
+                              {t("shortcuts.shortcuts-help-dialog.press-keys-esc")}
+                            </span>
                           ) : (
                             <ShortcutKeys def={def} />
                           )}
@@ -198,7 +206,7 @@ export function ShortcutsHelpDialog() {
           <div className="flex justify-end border-t border-panel-border pt-3">
             <Button variant="outline" size="sm" onClick={() => resetShortcutOverrides()}>
               <RotateCcw aria-hidden className="mr-1.5 size-3.5" />
-              Reset shortcuts to defaults
+              {t("shortcuts.shortcuts-help-dialog.reset-shortcuts-to-defaults")}
             </Button>
           </div>
         )}

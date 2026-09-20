@@ -76,13 +76,13 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
         toast({
           type: "warning",
           title: t("develop.geometry-panel.horizon-unclear-adjust-manually"),
-          description: `Detected ${angle.toFixed(1)}° tilt at low confidence.`
+          description: t("develop.geometry-panel.detected-low-confidence", { angle: angle.toFixed(1) })
         })
       } else {
         toast({
           type: "info",
           title: t("develop.geometry-panel.auto-upright"),
-          description: `Corrected ${angle.toFixed(1)}° horizon tilt.`
+          description: t("develop.geometry-panel.corrected-horizon", { angle: angle.toFixed(1) })
         })
       }
     } catch {
@@ -167,7 +167,7 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
           compact={compact}
         />
         <AdjustmentSlider
-          label={t("develop.geometry-panel.scale")}
+          label={t("common.scale")}
           path="geometry.scale"
           meta={meta("Scale", 50, 150, 100)}
           compact={compact}

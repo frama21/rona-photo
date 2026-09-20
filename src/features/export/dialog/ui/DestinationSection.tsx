@@ -3,6 +3,7 @@ import type { ExportDestinationKind } from "../../api/export-service"
 import { Button, Label } from "@shared/ui"
 import type { ExportForm } from "../lib/use-export-form"
 import { SelectField } from "./SelectRow"
+import { useT } from "@shared/i18n"
 
 const HELP: Record<ExportDestinationKind, string> = {
   folder: "All photos are written here — you are asked once, not per photo.",
@@ -19,6 +20,8 @@ export function DestinationSection({
     "canPickFolder" | "projectMode" | "destinationKind" | "setDestinationKind" | "exportFolder" | "chooseFolder"
   >
 }) {
+  const t = useT()
+
   const { canPickFolder, projectMode, destinationKind, setDestinationKind, exportFolder, chooseFolder } = form
   const options: Array<{ value: ExportDestinationKind; label: string }> = [
     ...(canPickFolder ? [{ value: "folder" as const, label: "Choose folder…" }] : []),
@@ -28,7 +31,7 @@ export function DestinationSection({
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor="export-destination" className="text-xs">
-        Destination
+        {t("export.destination-section.destination")}
       </Label>
       <SelectField
         id="export-destination"

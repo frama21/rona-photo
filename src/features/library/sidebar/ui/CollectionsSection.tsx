@@ -153,7 +153,7 @@ export function CollectionsSection({
               <ContextMenuItem
                 className="text-status-error"
                 onSelect={() => {
-                  if (window.confirm(`Delete collection “${c.name}”?`)) {
+                  if (window.confirm(t("library.collections-section.confirm-delete", { name: c.name }))) {
                     useAppStore.getState().catalog.deleteCollection(c.id)
                   }
                 }}

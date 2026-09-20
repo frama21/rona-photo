@@ -15,8 +15,11 @@ import {
   Input,
   Label
 } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 export function SnapshotsList({ headless = false }: { headless?: boolean } = {}): React.JSX.Element {
+  const t = useT()
+
   const snapshots = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId)?.snapshots)
   const restoreSnapshot = useAppStore(s => s.editor.restoreSnapshot)
   const deleteSnapshot = useAppStore(s => s.editor.deleteSnapshot)
@@ -44,7 +47,7 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
           headless ? "justify-end" : "justify-between border-b border-panel-border"
         )}
       >
-        {!headless && <span className="text-xs font-semibold text-foreground">Snapshots</span>}
+        {!headless && <span className="text-xs font-semibold text-foreground">{t("common.snapshots")}</span>}
         <Button
           variant="ghost"
           size="sm"
@@ -52,12 +55,12 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
           onClick={() => setDialogOpen(true)}
         >
           <Camera aria-hidden="true" />
-          New Snapshot
+          {t("history.snapshots-list.new-snapshot")}
         </Button>
       </div>
 
       {!snapshots || snapshots.length === 0 ? (
-        <p className="px-2 py-2 text-xs text-muted-foreground">No snapshots yet.</p>
+        <p className="px-2 py-2 text-xs text-muted-foreground">{t("history.snapshots-list.no-snapshots-yet")}</p>
       ) : (
         <ul className="py-1">
           {snapshots.map(snap => (
@@ -70,7 +73,7 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                 variant="ghost"
                 size="icon"
                 className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
-                aria-label={`Restore snapshot ${snap.name}`}
+                aria-label={t("history.snapshots-list.restore", { name: snap.name })}
                 onClick={() => restoreSnapshot(snap.id)}
               >
                 <RotateCcw aria-hidden="true" />
@@ -79,9 +82,9 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                 variant="ghost"
                 size="icon"
                 className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
-                aria-label={`Delete snapshot ${snap.name}`}
+                aria-label={t("history.snapshots-list.delete", { name: snap.name })}
                 onClick={() => {
-                  if (window.confirm(`Delete snapshot "${snap.name}"?`)) {
+                  if (window.confirm(t("history.snapshots-list.confirm-delete", { name: snap.name }))) {
                     deleteSnapshot(snap.id)
                   }
                 }}
@@ -96,12 +99,12 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>New Snapshot</DialogTitle>
-            <DialogDescription>Save the current edit state as a named snapshot.</DialogDescription>
+            <DialogTitle>{t("history.snapshots-list.new-snapshot")}</DialogTitle>
+            <DialogDescription>{t("history.snapshots-list.save-the-current-edit")}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="snapshot-name" className="text-xs">
-              Name
+              {t("common.name")}
             </Label>
             <Input
               id="snapshot-name"
@@ -110,16 +113,16 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
               onKeyDown={e => {
                 if (e.key === "Enter") create()
               }}
-              placeholder="e.g. Before B&W conversion"
+              placeholder={t("history.snapshots-list.e-g-before-b")}
               className="h-8 text-sm"
             />
           </div>
           <DialogFooter>
             <Button variant="ghost" size="sm" onClick={() => setDialogOpen(false)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button size="sm" onClick={create} disabled={!name.trim()}>
-              Create
+              {t("common.create")}
             </Button>
           </DialogFooter>
         </DialogContent>

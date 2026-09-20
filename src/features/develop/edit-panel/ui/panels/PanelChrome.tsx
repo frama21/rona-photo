@@ -2,6 +2,7 @@ import { RotateCcw } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { PANEL_LABELS, type PanelKey } from "@engine/domain/edit-settings"
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
+import { useT } from "@shared/i18n"
 
 /** Right-aligned action row shown at the top of each panel's content. */
 export function PanelActions(props: { children?: React.ReactNode; panel: PanelKey }): React.JSX.Element {
@@ -15,6 +16,8 @@ export function PanelActions(props: { children?: React.ReactNode; panel: PanelKe
 }
 
 export function ResetPanelButton(props: { panel: PanelKey }): React.JSX.Element {
+  const t = useT()
+
   const { panel } = props
   return (
     <Tooltip>
@@ -24,7 +27,7 @@ export function ResetPanelButton(props: { panel: PanelKey }): React.JSX.Element 
             variant="ghost"
             size="icon"
             className="h-6 w-6"
-            aria-label={`Reset ${PANEL_LABELS[panel]} settings`}
+            aria-label={t("develop.panel-chrome.reset", { panel: PANEL_LABELS[panel] })}
             onClick={() => useAppStore.getState().editor.resetPanelSettings(panel)}
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

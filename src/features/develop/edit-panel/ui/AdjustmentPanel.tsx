@@ -19,16 +19,16 @@ function PanelFooter(): React.JSX.Element {
   const t = useT()
 
   const handleResetAll = (): void => {
-    if (window.confirm("Reset all settings for this photo?")) {
+    if (window.confirm(t("develop.adjustment-panel.confirm-reset"))) {
       useAppStore.getState().editor.resetAllSettings()
     }
   }
 
   const handleSnapshot = (): void => {
-    const name = window.prompt("Snapshot name")
+    const name = window.prompt(t("develop.adjustment-panel.snapshot-name"))
     if (!name || !name.trim()) return
     useAppStore.getState().editor.createSnapshot(name.trim())
-    toast({ type: "success", title: `Snapshot "${name.trim()}" created` })
+    toast({ type: "success", title: t("develop.adjustment-panel.snapshot-created", { name: name.trim() }) })
   }
 
   return (

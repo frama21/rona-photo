@@ -2,6 +2,7 @@ import type { ExportSettings } from "@engine/domain/preset"
 import type { ImageRecord } from "@engine/domain/image-record"
 import { exportImages, type ExportDestination } from "../../api/export-service"
 import { toast } from "@shared/ui"
+import { t } from "@shared/i18n"
 
 /**
  * Runs the batch export in the background (the dialog closes first). Progress
@@ -17,22 +18,29 @@ export async function executeExport(
     if (result.cancelled) {
       toast({
         type: "info",
-        title: "Export cancelled",
+        title: t("export.execute-export.export-cancelled"),
         description: result.exported > 0 ? `${result.exported} exported before cancelling.` : undefined
       })
     } else if (result.failed.length > 0) {
       toast({
         type: "warning",
-        title: `Exported ${result.exported}, ${result.failed.length} failed`,
+        title: t("export.execute-export.exported-with-failures", {
+          exported: result.exported,
+          failed: result.failed.length
+        }),
         description: result.failed[0]?.reason
       })
     } else {
       toast({
         type: "success",
-        title: `Exported ${result.exported} photo${result.exported === 1 ? "" : "s"}`
+        title: t("export.execute-export.exported", { count: result.exported })
       })
     }
   } catch (err) {
-    toast({ type: "error", title: "Export failed", description: (err as Error).message })
+    toast({
+      type: "error",
+      title: t("export.execute-export.export-failed"),
+      description: (err as Error).message
+    })
   }
 }

@@ -15,6 +15,7 @@ import {
   Toggle
 } from "@shared/ui"
 import { MASK_PARAMS, SliderRow, BrushSlider } from "./MaskSliders"
+import { useT } from "@shared/i18n"
 
 const COMBINE_OPTIONS: Array<{ value: CombineMode; label: string }> = [
   { value: "new", label: "New mask" },
@@ -31,6 +32,8 @@ const COMBINE_GLYPH: Record<Exclude<CombineMode, "new">, string> = {
 }
 
 export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.JSX.Element {
+  const t = useT()
+
   const activeMaskId = useAppStore(s => s.editor.activeMaskId)
   const brushSettings = useAppStore(s => s.editor.brushSettings)
   const updateMask = useAppStore(s => s.editor.updateMask)
@@ -67,7 +70,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
         {isComponent && (
           <span
             className="shrink-0 font-mono text-xs font-semibold text-selection"
-            title={`Combines into the group above (${combineMode})`}
+            title={t("masking.mask-card.combines-into-group", { mode: combineMode })}
             aria-hidden="true"
           >
             {COMBINE_GLYPH[combineMode]}
@@ -95,7 +98,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
           onPressedChange={on => updateMask(mask.id, { invert: on })}
           size="sm"
           className="h-6 min-w-6 shrink-0 px-0 [&_svg]:size-3.5"
-          aria-label={`Invert mask ${mask.name}`}
+          aria-label={t("masking.mask-card.invert", { name: mask.name })}
         >
           <FlipHorizontal2 aria-hidden="true" />
         </Toggle>
@@ -103,7 +106,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
           variant="ghost"
           size="icon"
           className="h-6 w-6 shrink-0 [&_svg]:size-3.5"
-          aria-label={`Delete mask ${mask.name}`}
+          aria-label={t("masking.mask-card.delete", { name: mask.name })}
           onClick={() => deleteMask(mask.id)}
         >
           <Trash2 aria-hidden="true" />
@@ -114,9 +117,9 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
         <div className="mt-2 flex flex-col gap-2">
           {canCombine && (
             <div className="flex items-center justify-between gap-2">
-              <Label className="text-xs text-muted-foreground">Combine</Label>
+              <Label className="text-xs text-muted-foreground">{t("masking.mask-card.combine")}</Label>
               <Select value={combineMode} onValueChange={v => setCombine(v as CombineMode)}>
-                <SelectTrigger className="h-7 w-32 text-xs" aria-label="Combine mode">
+                <SelectTrigger className="h-7 w-32 text-xs" aria-label={t("masking.mask-card.combine-mode")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -131,7 +134,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
           )}
 
           <SliderRow
-            label="Density"
+            label={t("masking.mask-card.density")}
             hint="Caps the maximum overall strength, no matter how many times you brush over an area."
             value={mask.density}
             min={0}
@@ -145,7 +148,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
           {mask.kind === "radial" && (
             <>
               <SliderRow
-                label="Feather"
+                label={t("common.feather")}
                 value={mask.feather}
                 min={0}
                 max={100}
@@ -155,7 +158,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
                 onCommit={v => commitHistory(`Mask Feather ${v}`)}
               />
               <SliderRow
-                label="Angle"
+                label={t("common.angle")}
                 value={mask.angle}
                 min={-180}
                 max={180}
@@ -169,10 +172,10 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
 
           {mask.kind === "brush" && (
             <div className="flex flex-col gap-2 rounded bg-surface-hover/50 p-2">
-              <p className="text-xs text-muted-foreground">Paint with K</p>
+              <p className="text-xs text-muted-foreground">{t("masking.mask-card.paint-with-k")}</p>
               <div className="flex items-center justify-between">
                 <Label htmlFor={`mask-erase-${mask.id}`} className="text-xs">
-                  Erase
+                  {t("masking.mask-card.erase")}
                 </Label>
                 <Switch
                   id={`mask-erase-${mask.id}`}
@@ -181,7 +184,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
                 />
               </div>
               <BrushSlider
-                label="Size"
+                label={t("common.size")}
                 hint="Brush diameter. Large for broad areas like sky, small for fine detail like eyes."
                 value={brushSettings.size}
                 min={5}
@@ -189,7 +192,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
                 onChange={v => setBrushSettings({ size: v })}
               />
               <BrushSlider
-                label="Feather"
+                label={t("common.feather")}
                 hint="Edge softness. Higher blends the stroke smoothly into the surrounding area — good for skin."
                 value={brushSettings.feather}
                 min={0}
@@ -197,7 +200,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
                 onChange={v => setBrushSettings({ feather: v })}
               />
               <BrushSlider
-                label="Flow"
+                label={t("masking.mask-card.flow")}
                 hint="Strength applied per stroke. Lower it to build up an effect gradually with repeated passes."
                 value={brushSettings.flow}
                 min={0}
@@ -209,7 +212,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
 
           {isComponent ? (
             <p className="border-t border-panel-border pt-2 text-xs text-muted-foreground">
-              Adjustments come from the group&apos;s base mask — this mask only shapes the coverage.
+              {t("masking.mask-card.adjustments-come-from-the")}
             </p>
           ) : (
             <div className="flex flex-col gap-2 border-t border-panel-border pt-2">
