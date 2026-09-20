@@ -87,12 +87,3 @@ export function summarizeHistogram(data: HistogramData): HistogramSummary {
     dominant: total === 0 ? null : ranges[top]
   }
 }
-
-export function describeHistogram(s: HistogramSummary): string {
-  const clip = (name: string, on: boolean) => (on ? `${name} are clipped` : `no ${name.toLowerCase()} clipping`)
-  return [
-    s.dominant ? `Mostly ${s.dominant}` : "No image data",
-    clip("Shadows", s.clippedShadows),
-    clip("Highlights", s.clippedHighlights)
-  ].join("; ")
-}

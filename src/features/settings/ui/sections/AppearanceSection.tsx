@@ -3,15 +3,15 @@ import { useAppStore } from "@shared/store"
 import type { AccentColor, InterfaceDensity, Theme } from "@shared/store"
 import { cn } from "@shared/lib/cn"
 import { ToggleGroup, ToggleGroupItem } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
 // Each swatch reads the single --accent-<id> token from tokens.css (no duplicated literals), so the picker can't
 // drift from the live accent. Blue is the default (doc 03 §3.2).
-const ACCENTS: Array<{ id: AccentColor; label: string }> = [
-  { id: "blue", label: "Blue" },
-  { id: "violet", label: "Violet" },
-  { id: "emerald", label: "Emerald" },
-  { id: "rose", label: "Rose" }
+const ACCENTS: Array<{ id: AccentColor; labelKey: MessageKey }> = [
+  { id: "blue", labelKey: "settings.accent.blue" },
+  { id: "violet", labelKey: "settings.accent.violet" },
+  { id: "emerald", labelKey: "settings.accent.emerald" },
+  { id: "rose", labelKey: "settings.accent.rose" }
 ]
 
 export function AppearanceSection() {
@@ -70,8 +70,8 @@ export function AppearanceSection() {
               type="button"
               role="radio"
               aria-checked={selected}
-              aria-label={accent.label}
-              title={accent.label}
+              aria-label={t(accent.labelKey)}
+              title={t(accent.labelKey)}
               onClick={() => setAccentColor(accent.id)}
               className={cn(
                 "flex size-7 items-center justify-center rounded-full transition-shadow",

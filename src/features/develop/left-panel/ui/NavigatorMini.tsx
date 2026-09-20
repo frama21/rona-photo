@@ -50,7 +50,7 @@ function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
         )}
       </div>
       <span className="font-mono text-xs text-muted-foreground">
-        {zoom === 0 ? "Fit" : `${Math.round(zoom * 100)}%`}
+        {zoom === 0 ? t("develop.zoom-controls.fit") : `${Math.round(zoom * 100)}%`}
       </span>
     </div>
   )

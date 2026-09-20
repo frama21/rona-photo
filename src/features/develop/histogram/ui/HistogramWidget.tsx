@@ -3,7 +3,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { useHistogram } from "../../pipeline"
-import { describeHistogram, summarizeHistogram, type HistogramData } from "@engine/render/histogram"
+import { summarizeHistogram, type HistogramData } from "@engine/render/histogram"
+import { describeHistogram } from "../lib/describe-histogram"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { ExifReadout } from "./ExifReadout"
@@ -184,7 +185,11 @@ export function HistogramWidget(props: {
   const dragRef = useRef<HistogramDrag | null>(null)
   const [hoverZone, setHoverZone] = useState<string | null>(null)
   const summaryId = useId()
-  const summary = useMemo(() => (data ? describeHistogram(summarizeHistogram(data)) : "No histogram data"), [data])
+  const summary = useMemo(
+    () =>
+      data ? describeHistogram(summarizeHistogram(data), t) : t("develop.histogram-widget.no-histogram-data"),
+    [data, t]
+  )
 
   useEffect(() => {
     const canvas = canvasRef.current

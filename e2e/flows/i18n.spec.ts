@@ -87,6 +87,8 @@ for (const [name, width, height] of [
     const box = await dialog.boundingBox()
     expect(box!.x).toBeGreaterThanOrEqual(-1)
     expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1)
+    // nothing inside the dialog is cut off horizontally (the phone layout stacks the section list above the content)
+    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     expect(await overflow()).toBeLessThanOrEqual(0)
   })
 }

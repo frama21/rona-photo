@@ -6,13 +6,13 @@ import type { DbSaveStatus } from "@shared/store"
 import { visibleImages } from "@features/catalog"
 import { storageBackend } from "@shared/api/storage"
 import { Badge, IconTooltip, Progress } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
-const SAVE_LABEL: Record<DbSaveStatus, string> = {
-  idle: "Ready",
-  saving: "Saving…",
-  saved: "Saved",
-  error: "Save failed"
+const SAVE_LABEL: Record<DbSaveStatus, MessageKey> = {
+  idle: "shell.save-status.ready",
+  saving: "shell.save-status.saving",
+  saved: "shell.save-status.saved",
+  error: "shell.save-status.failed"
 }
 
 export function StatusBar() {
@@ -70,7 +70,7 @@ export function StatusBar() {
         <Badge variant="outline" className="h-4 px-1.5 text-xs font-normal uppercase">
           {backend === "opfs" ? "OPFS" : "IndexedDB"}
         </Badge>
-        <span>{SAVE_LABEL[dbSaveStatus]}</span>
+        <span>{t(SAVE_LABEL[dbSaveStatus])}</span>
       </span>
     </footer>
   )

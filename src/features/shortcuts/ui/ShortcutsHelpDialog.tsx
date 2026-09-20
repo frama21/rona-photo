@@ -21,13 +21,13 @@ import {
 } from "@shared/config/shortcuts"
 import { announce } from "@shared/a11y"
 import { cn } from "@shared/lib/cn"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
 const IS_MAC = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform)
 
-const GROUPS: Array<{ title: string; actions: ShortcutAction[] }> = [
+const GROUPS: Array<{ titleKey: MessageKey; actions: ShortcutAction[] }> = [
   {
-    title: "Views",
+    titleKey: "shortcuts.group.views",
     actions: [
       "gridView",
       "developView",
@@ -43,7 +43,7 @@ const GROUPS: Array<{ title: string; actions: ShortcutAction[] }> = [
     ]
   },
   {
-    title: "Rating",
+    titleKey: "shortcuts.group.rating",
     actions: [
       "rate1",
       "rate2",
@@ -58,15 +58,15 @@ const GROUPS: Array<{ title: string; actions: ShortcutAction[] }> = [
     ]
   },
   {
-    title: "Flags",
+    titleKey: "shortcuts.group.flags",
     actions: ["flagPick", "flagReject", "flagUnflag"]
   },
   {
-    title: "Editing",
+    titleKey: "shortcuts.group.editing",
     actions: ["undo", "redo", "selectAll", "deselect", "quickExport"]
   },
   {
-    title: "Tools",
+    titleKey: "shortcuts.group.tools",
     actions: ["cropTool", "spotTool", "redEyeTool", "brushTool", "linearTool", "radialTool"]
   }
 ]
@@ -143,8 +143,8 @@ export function ShortcutsHelpDialog() {
       const other = findShortcutConflict(capturing, binding, useAppStore.getState().ui.shortcutOverrides)
       if (other) {
         const message = t("shortcuts.shortcuts-help-dialog.conflict", {
-          action: SHORTCUTS[capturing].description,
-          other: SHORTCUTS[other].description
+          action: t(`shortcuts.action.${capturing}`),
+          other: t(`shortcuts.action.${other}`)
         })
         setConflict(message)
         announce(message, "assertive")
@@ -174,9 +174,9 @@ export function ShortcutsHelpDialog() {
         <ScrollArea className="max-h-[60vh] pr-3">
           <div className="space-y-5">
             {GROUPS.map(group => (
-              <section key={group.title} aria-label={group.title}>
+              <section key={group.titleKey} aria-label={t(group.titleKey)}>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {group.title}
+                  {t(group.titleKey)}
                 </h3>
                 <ul className="space-y-1">
                   {group.actions.map(action => {
@@ -186,10 +186,10 @@ export function ShortcutsHelpDialog() {
                     return (
                       <li key={action} className="flex items-center justify-between gap-4 text-sm">
                         <span className="text-foreground">
-                          {def.description}
+                          {t(`shortcuts.action.${action}`)}
                           {def.context && (
                             <span className="ml-1.5 text-xs text-muted-foreground">
-                              ({def.context === "develop" ? "Develop" : "Library"})
+                              ({def.context === "develop" ? t("common.develop") : t("shell.top-navbar.library")})
                             </span>
                           )}
                           {custom && (
@@ -205,7 +205,9 @@ export function ShortcutsHelpDialog() {
                             "rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             isCapturing ? "ring-2 ring-selection" : "hover:bg-surface-hover"
                           )}
-                          aria-label={t("shortcuts.shortcuts-help-dialog.rebind", { action: def.description })}
+                          aria-label={t("shortcuts.shortcuts-help-dialog.rebind", {
+                            action: t(`shortcuts.action.${action}`)
+                          })}
                         >
                           {isCapturing ? (
                             <span className="text-xs italic text-muted-foreground">

@@ -2,11 +2,13 @@ import * as React from "react"
 import { useAppStore } from "@shared/store"
 import type { MaskAdjustments } from "@engine/domain/edit-settings"
 import { NumberField, Slider, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
 export interface MaskParamMeta {
   key: keyof MaskAdjustments
-  label: string
+  /** English name recorded in history entries (stored project data). */
+  name: string
+  labelKey: MessageKey
   min: number
   max: number
   step: number
@@ -14,16 +16,56 @@ export interface MaskParamMeta {
 }
 
 export const MASK_PARAMS: MaskParamMeta[] = [
-  { key: "exposure", label: "Exposure", min: -5, max: 5, step: 0.01, decimals: 2 },
-  { key: "contrast", label: "Contrast", min: -100, max: 100, step: 1, decimals: 0 },
-  { key: "highlights", label: "Highlights", min: -100, max: 100, step: 1, decimals: 0 },
-  { key: "shadows", label: "Shadows", min: -100, max: 100, step: 1, decimals: 0 },
-  { key: "whites", label: "Whites", min: -100, max: 100, step: 1, decimals: 0 },
-  { key: "blacks", label: "Blacks", min: -100, max: 100, step: 1, decimals: 0 },
-  { key: "temp", label: "Temp", min: -100, max: 100, step: 1, decimals: 0 },
-  { key: "tint", label: "Tint", min: -100, max: 100, step: 1, decimals: 0 },
-  { key: "saturation", label: "Saturation", min: -100, max: 100, step: 1, decimals: 0 },
-  { key: "clarity", label: "Clarity", min: -100, max: 100, step: 1, decimals: 0 }
+  {
+    key: "exposure",
+    name: "Exposure",
+    labelKey: "develop.label.exposure",
+    min: -5,
+    max: 5,
+    step: 0.01,
+    decimals: 2
+  },
+  {
+    key: "contrast",
+    name: "Contrast",
+    labelKey: "develop.label.contrast",
+    min: -100,
+    max: 100,
+    step: 1,
+    decimals: 0
+  },
+  {
+    key: "highlights",
+    name: "Highlights",
+    labelKey: "develop.label.highlights",
+    min: -100,
+    max: 100,
+    step: 1,
+    decimals: 0
+  },
+  {
+    key: "shadows",
+    name: "Shadows",
+    labelKey: "develop.label.shadows",
+    min: -100,
+    max: 100,
+    step: 1,
+    decimals: 0
+  },
+  { key: "whites", name: "Whites", labelKey: "develop.label.whites", min: -100, max: 100, step: 1, decimals: 0 },
+  { key: "blacks", name: "Blacks", labelKey: "develop.label.blacks", min: -100, max: 100, step: 1, decimals: 0 },
+  { key: "temp", name: "Temp", labelKey: "common.temp", min: -100, max: 100, step: 1, decimals: 0 },
+  { key: "tint", name: "Tint", labelKey: "common.tint", min: -100, max: 100, step: 1, decimals: 0 },
+  {
+    key: "saturation",
+    name: "Saturation",
+    labelKey: "common.saturation",
+    min: -100,
+    max: 100,
+    step: 1,
+    decimals: 0
+  },
+  { key: "clarity", name: "Clarity", labelKey: "develop.label.clarity", min: -100, max: 100, step: 1, decimals: 0 }
 ]
 
 /** Label that reveals a short explanation on hover — the dotted underline is

@@ -17,6 +17,19 @@ export const TEXT_ATTRS = new Set([
   "label"
 ])
 
+/** Object properties that hold copy a user reads (`{ label: "Rotate left" }`, toast `title`/`description`, tooltips). */
+export const COPY_PROPS = new Set([
+  "label",
+  "title",
+  "description",
+  "placeholder",
+  "hint",
+  "text",
+  "message",
+  "caption",
+  "tooltip"
+])
+
 /** Files that may hold literals: tests, dev-only tools (English only, and their copy must not ship in the catalogues —
  * `check:dist`) and the i18n catalogues themselves. */
 export const EXCLUDED = [
@@ -25,8 +38,42 @@ export const EXCLUDED = [
   /^src\/shared\/i18n\//,
   /\.stories\.tsx$/, // component docs, not shipped
   /^src\/features\/catalog\/dev\//,
+  /^src\/engine\//, // data labels are English by design; the UI maps them with labelOf (develop/lib/labels.ts)
+  /^src\/shared\/store\//, // history entry names are stored project data, English by design
+  /^src\/app\/main\.tsx$/,
   /DeveloperSubsection\.tsx$/
 ]
+
+/** Copy that is the same in every language: key caps, storage backends, units, code-like values. */
+export const UNTRANSLATED = new Set([
+  "Ctrl",
+  "Alt",
+  "OPFS",
+  "IndexedDB",
+  "px",
+  "MP",
+  "true / false",
+  "8-bit",
+  "16-bit",
+  "WebGPU",
+  "WebGL2"
+])
+
+/** English keys of `develop/lib/labels.ts`: engine data labels that a file renders through `labelOf` are translated. */
+let engineLabels = null
+function engineLabelKeys() {
+  if (engineLabels) return engineLabels
+  try {
+    const src = readFileSync("src/features/develop/lib/labels.ts", "utf8")
+    engineLabels = new Set([...src.matchAll(/^\s*"?([A-Za-z][A-Za-z &'-]*)"?:\s*"[a-z]/gm)].map(m => m[1]))
+  } catch {
+    engineLabels = new Set()
+  }
+  return engineLabels
+}
+
+/** A template literal is copy only if its fixed parts hold words (`${n}%` is not). */
+const templateHasLetters = n => hasLetters([n.head.text, ...n.templateSpans.map(sp => sp.literal.text)].join(" "))
 
 const hasLetters = s => /\p{L}{2,}/u.test(s)
 
@@ -34,8 +81,13 @@ const hasLetters = s => /\p{L}{2,}/u.test(s)
 export function findLiterals(source, fileName = "x.tsx") {
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const out = []
+  const usesLabelOf = /\blabelOf\(/.test(source)
+  const lines = source.split("\n")
   const push = (node, text) => {
+    const clean = text.trim()
+    if (UNTRANSLATED.has(clean) || (usesLabelOf && engineLabelKeys().has(clean))) return
     const { line } = sf.getLineAndCharacterOfPosition(node.getStart())
+    if (/i18n-ignore/.test(lines[line] ?? "")) return // an explained exception, on the same line
     out.push({ line: line + 1, text: text.trim().slice(0, 40) })
   }
   const visit = node => {
@@ -56,6 +108,42 @@ export function findLiterals(source, fileName = "x.tsx") {
       else if (ts.isJsxExpression(init) && init.expression && ts.isTemplateExpression(init.expression))
         push(init, init.expression.getText())
     }
+    // `{ label: "Rotate left" }` and `title: "Saved"` in any .ts/.tsx (toasts, tables, menus)
+    else if (ts.isPropertyAssignment(node) && COPY_PROPS.has(node.name.getText())) {
+      const v = node.initializer
+      if ((ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) && hasLetters(v.text)) push(v, v.text)
+      else if (ts.isTemplateExpression(v) && templateHasLetters(v)) push(v, v.getText())
+    }
+    // `{cond ? "Collapse" : "Expand"}` (also nested) and `{`Import ${n}`}` as JSX text or a text attribute
+    else if (ts.isConditionalExpression(node) || ts.isTemplateExpression(node)) {
+      // climb to the root of a conditional chain / parentheses, then require a JSX expression container
+      let root = node
+      while (
+        root.parent &&
+        (ts.isParenthesizedExpression(root.parent) ||
+          (ts.isConditionalExpression(root.parent) && root.parent.condition !== root))
+      )
+        root = root.parent
+      const container = root.parent
+      const inJsx =
+        container &&
+        ts.isJsxExpression(container) &&
+        !(ts.isJsxAttribute(container.parent) && !TEXT_ATTRS.has(container.parent.name.getText()))
+      if (inJsx && root === node) {
+        const strings = []
+        const collect = n => {
+          if (ts.isConditionalExpression(n)) {
+            collect(n.whenTrue)
+            collect(n.whenFalse)
+          } else if (ts.isParenthesizedExpression(n)) collect(n.expression)
+          else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+            if (hasLetters(n.text)) strings.push([n, n.text])
+          } else if (ts.isTemplateExpression(n) && templateHasLetters(n)) strings.push([n, n.getText()])
+        }
+        collect(node)
+        for (const [n, text] of strings) push(n, text)
+      }
+    }
     ts.forEachChild(node, visit)
   }
   visit(sf)
@@ -73,7 +161,7 @@ function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
-    else if (name.endsWith(".tsx")) out.push(p)
+    else if (/\.tsx?$/.test(name) && !name.endsWith(".d.ts")) out.push(p)
   }
   return out
 }

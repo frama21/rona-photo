@@ -343,7 +343,7 @@ export function PresetsPanel(): React.JSX.Element {
               <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
             ) : (
               <span className="px-2 text-center text-xs text-muted-foreground">
-                {hovered ? "Rendering preview…" : "Hover a preset to preview"}
+                {hovered ? t("history.history-panel.rendering-preview") : t("presets.presets-panel.hover-preset")}
               </span>
             )}
             {hovered && (

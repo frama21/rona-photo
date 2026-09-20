@@ -18,15 +18,15 @@ import {
   toast
 } from "@shared/ui"
 import { DeveloperSubsection } from "./DeveloperSubsection"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
 /** Quality presets for the export dialog's starting value (UID §14.4). */
-const EXPORT_QUALITY_CHOICES = [
-  { value: 100, label: "100% — maximum" },
-  { value: 92, label: "92% — high" },
-  { value: 85, label: "85% — recommended" },
-  { value: 75, label: "75% — smaller files" },
-  { value: 60, label: "60% — web preview" }
+const EXPORT_QUALITY_CHOICES: Array<{ value: number; labelKey: MessageKey }> = [
+  { value: 100, labelKey: "settings.quality.maximum" },
+  { value: 92, labelKey: "settings.quality.high" },
+  { value: 85, labelKey: "settings.quality.recommended" },
+  { value: 75, labelKey: "settings.quality.smaller" },
+  { value: 60, labelKey: "settings.quality.web" }
 ]
 
 export function PerformanceSection() {
@@ -94,15 +94,15 @@ export function PerformanceSection() {
         <SelectContent>
           {PREVIEW_RESOLUTION_CHOICES.map(choice => (
             <SelectItem key={choice.value} value={String(choice.value)}>
-              {choice.label}
+              {t(choice.labelKey)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <p className="text-xs text-muted-foreground">
         {projectId
-          ? "Saved with this project. Applies to previews generated from now on — photos already imported keep their existing previews until re-imported."
-          : "Open a project to change its preview resolution."}
+          ? t("settings.performance-section.preview-saved")
+          : t("settings.performance-section.preview-open-project")}
       </p>
 
       <Label className="block pt-1 text-sm" htmlFor="default-export-quality">
@@ -119,7 +119,7 @@ export function PerformanceSection() {
         <SelectContent>
           {EXPORT_QUALITY_CHOICES.map(q => (
             <SelectItem key={q.value} value={String(q.value)}>
-              {q.label}
+              {t(q.labelKey)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -145,19 +145,21 @@ export function PerformanceSection() {
       </Select>
       <p className="text-xs text-muted-foreground">
         {webgpuSupported === null ? (
-          "Checking WebGPU support…"
+          t("settings.performance-section.webgpu-checking")
         ) : (
           <>
             <span className={cn("font-medium", webgpuSupported ? "text-status-success" : "text-muted-foreground")}>
-              {webgpuSupported ? "WebGPU supported on this device." : "WebGPU not available on this device."}
+              {webgpuSupported
+                ? t("settings.performance-section.webgpu-yes")
+                : t("settings.performance-section.webgpu-no")}
             </span>{" "}
             {gpuBackend === "auto"
               ? webgpuSupported
-                ? "Auto uses WebGPU, falling back to WebGL2 on failure."
-                : "Auto uses WebGL2 here."
+                ? t("settings.performance-section.auto-webgpu")
+                : t("settings.performance-section.auto-webgl2")
               : gpuBackend === "webgpu"
-                ? "Forced WebGPU — falls back to WebGL2 if it can't initialise."
-                : "Forced WebGL2."}{" "}
+                ? t("settings.performance-section.forced-webgpu")
+                : t("settings.performance-section.forced-webgl2")}{" "}
             {t("settings.performance-section.takes-effect-the-next")}
           </>
         )}

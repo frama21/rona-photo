@@ -203,7 +203,11 @@ export function ImageGrid() {
           variant="ghost"
           size="icon"
           className="h-6 w-6"
-          aria-label={sort.direction === "asc" ? "Sort ascending" : "Sort descending"}
+          aria-label={
+            sort.direction === "asc"
+              ? t("library.image-grid.sort-ascending")
+              : t("library.image-grid.sort-descending")
+          }
           onClick={() => setSort({ direction: sort.direction === "asc" ? "desc" : "asc" })}
         >
           {sort.direction === "asc" ? (
@@ -321,7 +325,9 @@ function EmptyState({ hasImages }: { hasImages: boolean }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
       <ImageOff aria-hidden className="h-10 w-10" />
-      <p className="text-sm">{hasImages ? "No photos match" : "Import photos to get started"}</p>
+      <p className="text-sm">
+        {hasImages ? t("library.image-grid.no-match") : t("library.image-grid.get-started")}
+      </p>
       {!hasImages && <Button onClick={() => setImportDialogOpen(true)}>{t("common.import-photos")}</Button>}
     </div>
   )

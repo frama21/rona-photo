@@ -106,7 +106,11 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
                 id="export-resize-value"
                 name="export-resize-value"
                 type="number"
-                aria-label={resizeIsMp ? "Target megapixels" : "Target size in pixels"}
+                aria-label={
+                  resizeIsMp
+                    ? t("export.image-settings-column.target-mp")
+                    : t("export.image-settings-column.target-px")
+                }
                 min={resizeIsMp ? 0.1 : 16}
                 step={resizeIsMp ? 0.1 : 1}
                 value={resizeDisplayValue}
@@ -117,7 +121,11 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
                 }}
                 className="h-8 w-20 text-xs"
               />
-              <span className="text-xs text-muted-foreground">{resizeIsMp ? "MP" : "px"}</span>
+              <span className="text-xs text-muted-foreground">
+                {resizeIsMp
+                  ? t("export.image-settings-column.unit-mp")
+                  : t("export.image-settings-column.unit-px")}
+              </span>
             </div>
           )}
         </div>

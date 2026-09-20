@@ -66,9 +66,7 @@ export function CompareView() {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-canvas">
       <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-panel-border bg-toolbar px-3">
         <span className="hidden truncate text-xs text-muted-foreground sm:block">
-          {overlayActive
-            ? "Compare — overlay two photos to spot differences"
-            : "Compare — eliminate photos until one winner remains"}
+          {overlayActive ? t("compare.compare-view.hint-overlay") : t("compare.compare-view.hint-eliminate")}
         </span>
         <ToggleGroup
           type="single"
@@ -308,10 +306,14 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
 
           {/* Which photo is which */}
           <span className="absolute bottom-1.5 left-1.5 max-w-[45%] truncate rounded bg-panel/80 px-1.5 py-0.5 text-xs text-muted-foreground">
-            {swipe ? `Left: ${top.fileName}` : `Base: ${base.fileName}`}
+            {swipe
+              ? t("compare.compare-view.left", { name: top.fileName })
+              : t("compare.compare-view.base", { name: base.fileName })}
           </span>
           <span className="absolute bottom-1.5 right-1.5 max-w-[45%] truncate rounded bg-panel/80 px-1.5 py-0.5 text-xs text-muted-foreground">
-            {swipe ? `Right: ${base.fileName}` : `Top: ${top.fileName}`}
+            {swipe
+              ? t("compare.compare-view.right", { name: base.fileName })
+              : t("compare.compare-view.top", { name: top.fileName })}
           </span>
         </div>
       </div>

@@ -16,13 +16,13 @@ import {
 } from "@shared/ui"
 import { MaskGeometryFields } from "./MaskGeometryFields"
 import { MASK_PARAMS, SliderRow, BrushSlider } from "./MaskSliders"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
-const COMBINE_OPTIONS: Array<{ value: CombineMode; label: string }> = [
-  { value: "new", label: "New mask" },
-  { value: "add", label: "Add" },
-  { value: "subtract", label: "Subtract" },
-  { value: "intersect", label: "Intersect" }
+const COMBINE_OPTIONS: Array<{ value: CombineMode; labelKey: MessageKey }> = [
+  { value: "new", labelKey: "masking.mask-card.combine-new" },
+  { value: "add", labelKey: "masking.mask-card.combine-add" },
+  { value: "subtract", labelKey: "masking.mask-card.combine-subtract" },
+  { value: "intersect", labelKey: "masking.mask-card.combine-intersect" }
 ]
 
 /** Short glyph shown on a component card to signal how it folds into its group. */
@@ -82,7 +82,11 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
           onPressedChange={on => updateMask(mask.id, { enabled: on })}
           size="sm"
           className="h-6 min-w-6 shrink-0 px-0 [&_svg]:size-3.5"
-          aria-label={mask.enabled ? `Hide mask ${mask.name}` : `Show mask ${mask.name}`}
+          aria-label={
+            mask.enabled
+              ? t("masking.mask-card.hide", { name: mask.name })
+              : t("masking.mask-card.show", { name: mask.name })
+          }
         >
           {mask.enabled ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
         </Toggle>
@@ -126,7 +130,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
                 <SelectContent>
                   {COMBINE_OPTIONS.map(opt => (
                     <SelectItem key={opt.value} value={opt.value} className="text-xs">
-                      {opt.label}
+                      {t(opt.labelKey)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -222,14 +226,14 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
               {MASK_PARAMS.map(param => (
                 <SliderRow
                   key={param.key}
-                  label={param.label}
+                  label={t(param.labelKey)}
                   value={mask.adjustments[param.key]}
                   min={param.min}
                   max={param.max}
                   step={param.step}
                   decimals={param.decimals}
                   onChange={v => setMaskAdjustment(mask.id, param.key, v)}
-                  onCommit={v => commitHistory(`Mask ${param.label} ${formatSigned(v, param.decimals)}`)}
+                  onCommit={v => commitHistory(`Mask ${param.name} ${formatSigned(v, param.decimals)}`)}
                 />
               ))}
             </div>

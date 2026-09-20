@@ -117,7 +117,7 @@ export function HistoryPanel({
             <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
           ) : (
             <span className="px-2 text-center text-xs text-muted-foreground">
-              {hovered ? "Rendering preview…" : "Hover a state to preview"}
+              {hovered ? t("history.history-panel.rendering-preview") : t("history.history-panel.hover-state")}
             </span>
           )}
           {hovered && (

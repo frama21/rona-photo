@@ -133,8 +133,8 @@ export function RetouchPanel(): React.JSX.Element {
       </ToggleGroup>
       <PanelCaption>
         {activeTool === "redeye"
-          ? "Click each red pupil. The circle only has to cover the eye — the red is found within it."
-          : "Click the photo to place a spot, then drag either ring. Alt+click removes one."}
+          ? t("develop.retouch-panel.caption-redeye")
+          : t("develop.retouch-panel.caption-spot")}
       </PanelCaption>
       <BrushSettingRow
         label={t("develop.retouch-panel.brush-size")}
@@ -160,7 +160,7 @@ export function RetouchPanel(): React.JSX.Element {
               <summary className="flex cursor-pointer items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <span className="flex items-center gap-1.5 text-xs text-foreground">
                   <Badge variant="secondary" className="px-1.5 py-0 text-xs capitalize">
-                    {spot.mode === "redeye" ? "red eye" : spot.mode}
+                    {t(`develop.retouch-panel.mode-${spot.mode}`)}
                   </Badge>
                   {t("develop.retouch-panel.spot", { number: i + 1 })}
                 </span>

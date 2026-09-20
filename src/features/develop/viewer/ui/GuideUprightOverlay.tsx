@@ -179,10 +179,10 @@ export function GuideUprightToolbar() {
       clamped
         ? {
             type: "warning",
-            title: "Guides were extreme — correction clamped",
-            description: "Draw lines closer to true vertical/horizontal for a subtler fix."
+            title: t("develop.guide-upright.clamped"),
+            description: t("develop.guide-upright.clamped-hint")
           }
-        : { type: "info", title: "Guided Upright applied" }
+        : { type: "info", title: t("develop.guide-upright.applied") }
     )
   }
 
@@ -194,8 +194,8 @@ export function GuideUprightToolbar() {
     <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-panel-border bg-toolbar/90 px-3 py-1.5 backdrop-blur">
       <span className="text-xs text-muted-foreground">
         {segments.length === 0
-          ? "Draw 2–4 lines along vertical or horizontal features"
-          : `${vCount} vertical · ${hCount} horizontal`}
+          ? t("develop.guide-upright.draw")
+          : t("develop.guide-upright.counts", { vertical: vCount, horizontal: hCount })}
       </span>
       <Button
         variant="ghost"

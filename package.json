@@ -2,7 +2,7 @@
   "name": "LUMEN",
   "private": true,
   "version": "1.3.0",
-  "description": "LUMEN — Client-side photo editor & Lightroom alternative (PWA)",
+  "description": "LUMEN \u2014 Client-side photo editor & Lightroom alternative (PWA)",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
@@ -31,7 +31,7 @@
     "test:golden:measure": "GOLDEN_MEASURE=1 playwright test --project=golden golden/measure.spec.ts --reporter=list",
     "test:perf": "playwright test --project=perf --reporter=list",
     "check:perf": "node scripts/check-perf.mjs",
-    "check:i18n": "node scripts/check-i18n-literals.mjs && node scripts/check-i18n-keys.mjs",
+    "check:i18n": "node scripts/check-i18n-literals.mjs && node scripts/check-i18n-keys.mjs && node scripts/check-i18n-glossary.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:features": "node scripts/check-features.mjs",
@@ -45,7 +45,8 @@
     "check:files": "node scripts/check-file-size.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:stories": "playwright test -c playwright.stories.config.ts"
+    "test:stories": "playwright test -c playwright.stories.config.ts",
+    "i18n:review": "node scripts/i18n-review-pack.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",

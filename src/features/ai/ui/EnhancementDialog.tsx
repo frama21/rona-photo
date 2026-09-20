@@ -339,11 +339,11 @@ export function EnhancementDialog() {
             <p className="mt-1.5 text-xs text-muted-foreground">
               {mode === "duplicate"
                 ? rawCount > 1
-                  ? "Keeps the originals and adds enhanced copies."
-                  : "Keeps the original and adds an enhanced copy."
+                  ? t("ai.enhancement-dialog.duplicate-many")
+                  : t("ai.enhancement-dialog.duplicate-one")
                 : rawCount > 1
-                  ? "Overwrites these photos with the enhanced versions."
-                  : "Overwrites this photo with the enhanced version."}
+                  ? t("ai.enhancement-dialog.replace-many")
+                  : t("ai.enhancement-dialog.replace-one")}
             </p>
           </div>
         </div>
@@ -357,7 +357,9 @@ export function EnhancementDialog() {
             {t("common.cancel")}
           </Button>
           <Button onClick={run} disabled={!selected || selectedModelMissing || rawCount === 0}>
-            {rawCount > 1 ? `Enhance ${rawCount}` : "Enhance"}
+            {rawCount > 1
+              ? t("ai.enhancement-dialog.run-many", { count: rawCount })
+              : t("ai.enhancement-dialog.run")}
           </Button>
         </DialogFooter>
       </DialogContent>

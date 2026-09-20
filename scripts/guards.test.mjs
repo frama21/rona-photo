@@ -8,6 +8,7 @@ import { graphProblems, layoutProblems } from "./check-features.mjs"
 import { countLiterals, regressions as tokenRegressions } from "./check-tokens.mjs"
 import { contrast, failures, tokensOf } from "./check-contrast.mjs"
 import { findLiterals, regressions as i18nRegressions } from "./check-i18n-literals.mjs"
+import { glossaryViolations, messagesOf, styleViolations, untranslated } from "./check-i18n-glossary.mjs"
 import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.mjs"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
@@ -143,4 +144,27 @@ test("swProblems: a worker that claims clients or lacks the caches is rejected; 
   assert.deepEqual(swProblems(good), [])
   assert.ok(swProblems(good + " clientsClaim()").length > 0)
   assert.ok(swProblems("cleanupOutdatedCaches SKIP_WAITING").length > 0)
+})
+
+test("i18n literal scanner sees object copy, nested conditionals and templates, and honours the escape hatches", () => {
+  assert.equal(findLiterals('const item = { label: "Rotate left" }', "x.ts").length, 1)
+  assert.equal(findLiterals('const toast = { title: "Saved", description: "Done" }', "x.ts").length, 2)
+  assert.equal(findLiterals('<p>{a ? "One" : b ? "Two" : "Three"}</p>').length, 3)
+  assert.equal(findLiterals("<p>{`Import ${n} photos`}</p>").length, 1)
+  assert.equal(findLiterals("<p>{`${n}%`}</p>").length, 0) // no words
+  assert.equal(findLiterals('<span>{k ? "Ctrl" : "Alt"}</span>').length, 0) // key caps are the same in every language
+  assert.equal(findLiterals('const m = { label: "Odd" } // i18n-ignore: explained', "x.ts").length, 0)
+  assert.equal(findLiterals('const m = { key: "exposure" }', "x.ts").length, 0) // not a copy property
+})
+
+test("glossary guard: a term must keep its Indonesian word; untranslated messages must be on the reviewed list; style rules", () => {
+  const terms = [{ en: "Export", id: "Ekspor" }]
+  const en = { a: "Export photos", b: "Export failed for {export}" }
+  assert.deepEqual(glossaryViolations(en, { a: "Ekspor foto", b: "Gagal {export}" }, terms), [
+    '"b": "Export failed for {export}" has "Export", but the Indonesian text lacks "Ekspor": "Gagal {export}"'
+  ])
+  assert.deepEqual(untranslated({ a: "Detail", b: "Save" }, { a: "Detail", b: "Simpan" }, []), ["a"])
+  assert.deepEqual(untranslated({ a: "Detail" }, { a: "Detail" }, ["a"]), [])
+  assert.equal(styleViolations({ a: "Suntingan Anda tersimpan", b: "Suntinganmu tersimpan" }).length, 1)
+  assert.deepEqual(messagesOf('"k": "v",\n"l":\n  "w",'), { k: "v", l: "w" })
 })

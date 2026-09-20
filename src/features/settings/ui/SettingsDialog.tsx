@@ -9,15 +9,15 @@ import { PerformanceSection } from "./sections/PerformanceSection"
 import { ShortcutsSection } from "./sections/ShortcutsSection"
 import { StorageSection } from "./sections/StorageSection"
 import { AboutSection } from "./sections/AboutSection"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
-const SECTIONS: Array<{ id: SettingsSection; label: string }> = [
-  { id: "general", label: "General" },
-  { id: "appearance", label: "Appearance" },
-  { id: "performance", label: "Performance" },
-  { id: "shortcuts", label: "Shortcuts" },
-  { id: "storage", label: "Storage" },
-  { id: "about", label: "About" }
+const SECTIONS: Array<{ id: SettingsSection; labelKey: MessageKey }> = [
+  { id: "general", labelKey: "settings.section.general" },
+  { id: "appearance", labelKey: "settings.section.appearance" },
+  { id: "performance", labelKey: "settings.section.performance" },
+  { id: "shortcuts", labelKey: "settings.section.shortcuts" },
+  { id: "storage", labelKey: "settings.section.storage" },
+  { id: "about", labelKey: "settings.section.about" }
 ]
 
 export function SettingsDialog() {
@@ -39,12 +39,12 @@ export function SettingsDialog() {
             {t("settings.settings-dialog.application-settings-and-preferences")}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex min-h-72 gap-4">
+        <div className="flex min-h-72 flex-col gap-3 sm:flex-row sm:gap-4">
           <nav
             aria-label={t("settings.settings-dialog.settings-sections")}
-            className="w-36 shrink-0 border-r border-panel-border pr-2"
+            className="shrink-0 border-b border-panel-border pb-2 sm:w-36 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-2"
           >
-            <ul className="space-y-0.5">
+            <ul className="flex flex-wrap gap-0.5 sm:block sm:space-y-0.5">
               {SECTIONS.map(s => (
                 <li key={s.id}>
                   <button
@@ -58,7 +58,7 @@ export function SettingsDialog() {
                         : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                     )}
                   >
-                    {s.label}
+                    {t(s.labelKey)}
                   </button>
                 </li>
               ))}

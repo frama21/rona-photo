@@ -1,3 +1,4 @@
+import type { MessageKey } from "@shared/i18n"
 /** Central configuration constants (PRD §4/§5, TDD Appendix A). */
 
 import { version, name } from "../../../package.json"
@@ -26,12 +27,12 @@ export const DEFAULT_PREVIEW_RESOLUTION = 1920
  * would double import time and preview storage for every catalog, and only a
  * 4K display can tell them apart. 3840 is offered here so that display gets it.
  */
-export const PREVIEW_RESOLUTION_CHOICES = [
-  { value: 1280, label: "1280 px — fastest" },
-  { value: 1920, label: "1920 px — balanced" },
-  { value: 2560, label: "2560 px — sharper" },
-  { value: 3840, label: "3840 px — 4K displays" }
-] as const
+export const PREVIEW_RESOLUTION_CHOICES: ReadonlyArray<{ value: number; labelKey: MessageKey }> = [
+  { value: 1280, labelKey: "settings.resolution.1280" },
+  { value: 1920, labelKey: "settings.resolution.1920" },
+  { value: 2560, labelKey: "settings.resolution.2560" },
+  { value: 3840, labelKey: "settings.resolution.3840" }
+]
 
 export const HISTORY_LIMIT = 200 // PRD FR-HIS-001
 export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3

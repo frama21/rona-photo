@@ -9,7 +9,7 @@ import { PanelActions } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
 const INTENSITY_META: ParamMeta = {
-  label: "Intensity",
+  label: "Intensity", // i18n-ignore: engine meta; the field is labelled with t("common.intensity") below
   min: 0,
   max: 100,
   step: 1,

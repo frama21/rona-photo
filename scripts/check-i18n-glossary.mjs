@@ -1,0 +1,74 @@
+// Glossary + translation-completeness guard (SRS-I18-011, SRS-I18-005 "100 % coverage"):
+//  1. a glossary term in an English message must appear as its Indonesian term in the Indonesian message;
+//  2. an Indonesian message identical to its English one must be on the reviewed allow-list
+//     (scripts/i18n-same-as-english.json): proper names, units and terms photographers keep in English. A new
+//     untranslated message therefore fails the build until someone decides it is meant to be that way.
+import { readFileSync } from "node:fs"
+
+/** Messages of a catalogue file: { key: value } (values may be double- or single-quoted, on the next line). */
+export function messagesOf(source) {
+  const out = {}
+  for (const m of source.matchAll(/^\s*"([^"]+)":\s*(?:\n\s*)?("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gm))
+    out[m[1]] = JSON.parse(
+      m[2].startsWith("'") ? '"' + m[2].slice(1, -1).replace(/\\'/g, "'").replace(/"/g, '\\"') + '"' : m[2]
+    )
+  return out
+}
+
+const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+/** Messages whose Indonesian text lacks the glossary term for an English term they contain. */
+export function glossaryViolations(en, id, terms) {
+  const bad = []
+  for (const [key, text] of Object.entries(en)) {
+    const translated = id[key]
+    if (translated === undefined) continue
+    for (const { en: term, id: idTerm } of terms) {
+      const re = new RegExp(`\\b${escape(term)}(?:s|es|ed|ing)?\\b`, "i")
+      if (re.test(text.replace(/\{[^}]*\}/g, "")) && !translated.toLowerCase().includes(idTerm.toLowerCase()))
+        bad.push(`"${key}": "${text}" has "${term}", but the Indonesian text lacks "${idTerm}": "${translated}"`)
+    }
+  }
+  return bad
+}
+
+/** Style rules of UI/UX §8.1: "kamu", never "Anda"; no slang. */
+export const FORBIDDEN = [
+  [/\bAnda\b/, 'use "kamu", not "Anda"'],
+  [/\b(nggak|gak|udah|banget|gimana)\b/i, "no slang in the UI"]
+]
+
+export function styleViolations(id) {
+  const bad = []
+  for (const [key, text] of Object.entries(id))
+    for (const [re, why] of FORBIDDEN) if (re.test(text)) bad.push(`"${key}": ${why}: "${text}"`)
+  return bad
+}
+
+/** Keys whose Indonesian text equals the English one (letters only) and are not allow-listed. */
+export function untranslated(en, id, allowed) {
+  const ok = new Set(allowed)
+  return Object.keys(en).filter(k => id[k] === en[k] && /\p{L}{3,}/u.test(en[k]) && !ok.has(k))
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const en = messagesOf(readFileSync("src/shared/i18n/locales/en.ts", "utf8"))
+  const id = messagesOf(readFileSync("src/shared/i18n/locales/id.ts", "utf8"))
+  const { terms } = JSON.parse(readFileSync("scripts/glossary-id.json", "utf8"))
+  const allowed = JSON.parse(readFileSync("scripts/i18n-same-as-english.json", "utf8")).keys
+  const problems = [
+    ...glossaryViolations(en, id, terms),
+    ...styleViolations(id),
+    ...untranslated(en, id, allowed).map(
+      k =>
+        `"${k}" is identical in Indonesian ("${en[k]}"): translate it or add it to scripts/i18n-same-as-english.json`
+    )
+  ]
+  console.log(
+    `i18n glossary: ${Object.keys(en).length} messages, ${terms.length} terms, ${problems.length} problem(s)`
+  )
+  if (problems.length) {
+    console.error("FAIL\n  " + problems.join("\n  "))
+    process.exit(1)
+  }
+}

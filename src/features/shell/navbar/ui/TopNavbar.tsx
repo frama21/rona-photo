@@ -32,16 +32,17 @@ import {
   toast
 } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
-import { useT } from "@shared/i18n"
+import { useT, type MessageKey } from "@shared/i18n"
 
-const SAVE_STATUS: Record<DbSaveStatus, { label: string; dotClass: string } | null> = {
+const SAVE_STATUS: Record<DbSaveStatus, { labelKey: MessageKey; dotClass: string } | null> = {
   idle: null,
-  saving: { label: "Saving…", dotClass: "text-status-warning animate-pulse" },
-  saved: { label: "Saved", dotClass: "text-status-success" },
-  error: { label: "Save failed", dotClass: "text-status-error" }
+  saving: { labelKey: "shell.save-status.saving", dotClass: "text-status-warning animate-pulse" },
+  saved: { labelKey: "shell.save-status.saved", dotClass: "text-status-success" },
+  error: { labelKey: "shell.save-status.failed", dotClass: "text-status-error" }
 }
 
 function SaveStatusIndicator() {
+  const t = useT()
   const status = useAppStore(s => s.status.dbSaveStatus)
   const info = SAVE_STATUS[status]
   if (!info) return null
@@ -49,12 +50,12 @@ function SaveStatusIndicator() {
     <span
       className="flex items-center gap-1.5 text-xs text-muted-foreground"
       role="status"
-      aria-label={info.label}
+      aria-label={t(info.labelKey)}
     >
       <span aria-hidden="true" className={cn("text-[8px] leading-none", info.dotClass)}>
         ●
       </span>
-      <span className="hidden md:inline">{info.label}</span>
+      <span className="hidden md:inline">{t(info.labelKey)}</span>
     </span>
   )
 }
@@ -184,12 +185,16 @@ export function TopNavbar() {
           </IconTooltip>
         )}
         {view !== "develop" && (
-          <IconTooltip label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}>
+          <IconTooltip
+            label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
+          >
             <Button
               variant="ghost"
               size="icon"
               className="hidden md:inline-flex"
-              aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+              aria-label={
+                sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")
+              }
               onClick={toggleSidebar}
             >
               {sidebarOpen ? <PanelLeftClose /> : <PanelLeft />}

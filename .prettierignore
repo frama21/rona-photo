@@ -17,3 +17,4 @@ CHANGELOG.md
 src/test/compat/snapshots
 e2e/golden/references
 docs/revamp/traceability-matrix.md
+docs/revamp/i18n-review-id.md

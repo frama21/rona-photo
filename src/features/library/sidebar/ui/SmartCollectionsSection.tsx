@@ -217,7 +217,11 @@ export function SmartCollectionsSection({
                   id={`smart-rule-${i + 1}-value`}
                   name={`smart-rule-${i + 1}-value`}
                   aria-label={t("library.smart-collections-section.rule-value", { number: i + 1 })}
-                  placeholder={BOOLEAN_FIELDS.has(rule.field) ? "true / false" : "Value"}
+                  placeholder={
+                    BOOLEAN_FIELDS.has(rule.field)
+                      ? t("library.smart-collections-section.true-false")
+                      : t("library.smart-collections-section.value")
+                  }
                   className="h-8 flex-1 text-xs"
                   value={rule.value}
                   onChange={e => updateRule(i, { value: e.target.value })}

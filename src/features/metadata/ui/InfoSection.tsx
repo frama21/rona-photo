@@ -96,12 +96,12 @@ export function InfoSection({ image }: { image: ImageRecord }) {
           className={cn("text-xs", locationError ? "text-status-error" : "text-muted-foreground")}
         >
           {locationError
-            ? "Enter latitude and longitude, e.g. -8.409518, 115.188919"
+            ? t("metadata.info-section.location-error")
             : fromCamera
-              ? "From the camera. Editing overrides it; clearing restores it."
+              ? t("metadata.info-section.from-camera")
               : image.metadata.location
-                ? "Manually set. Clear the field to restore the camera reading."
-                : "Latitude, longitude in decimal degrees."}
+                ? t("metadata.info-section.manual")
+                : t("metadata.info-section.format-hint")}
         </p>
       </div>
     </div>

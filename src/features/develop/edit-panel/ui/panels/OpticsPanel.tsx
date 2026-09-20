@@ -112,9 +112,7 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
         </Label>
       </div>
       <PanelCaption>
-        {lensEnabled
-          ? "Manual distortion, chromatic aberration and vignetting correction. Automatic per-lens profiles are planned."
-          : "Enable Lens Profile to apply corrections."}
+        {lensEnabled ? t("develop.optics-panel.lens-note") : t("develop.optics-panel.lens-enable")}
       </PanelCaption>
       <SliderGroup enabled={lensEnabled} className="mt-2">
         <AdjustmentSlider
@@ -171,9 +169,7 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
         />
       </SliderGroup>
       <PanelCaption>
-        {defringeEnabled
-          ? "Removes purple and green colour fringing along high-contrast edges. Hue-range controls are not exposed yet."
-          : "Enable Defringe to remove purple/green colour fringing."}
+        {defringeEnabled ? t("develop.optics-panel.defringe-note") : t("develop.optics-panel.defringe-enable")}
       </PanelCaption>
     </div>
   )

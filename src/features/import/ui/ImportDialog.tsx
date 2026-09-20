@@ -360,10 +360,10 @@ export function ImportDialog() {
           </Button>
           <Button size="sm" onClick={handleImport} disabled={files.length === 0 || !projectId || importing}>
             {importing
-              ? "Importing…"
+              ? t("import.import-dialog.importing")
               : files.length > 0
-                ? `Import ${files.length} Photo${files.length === 1 ? "" : "s"}`
-                : "Import"}
+                ? t("import.import-dialog.import-count", { count: files.length })
+                : t("import.import-dialog.import")}
           </Button>
         </DialogFooter>
       </DialogContent>

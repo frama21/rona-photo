@@ -134,7 +134,7 @@ export function WatermarkSection({
                   className="h-8 text-xs"
                   onClick={() => logoInputRef.current?.click()}
                 >
-                  {wm.imageRef ? "Replace…" : "Choose Logo…"}
+                  {wm.imageRef ? t("export.watermark-section.replace") : t("export.watermark-section.choose-logo")}
                 </Button>
                 {wm.imageRef && (
                   <Button
@@ -173,8 +173,12 @@ export function WatermarkSection({
           />
           <SliderRow
             id="export-wm-scale"
-            label={watermarkKind === "image" ? "Size" : "Scale"}
-            ariaLabel={watermarkKind === "image" ? "Watermark size" : "Watermark scale"}
+            label={watermarkKind === "image" ? t("common.size") : t("export.watermark-section.scale")}
+            ariaLabel={
+              watermarkKind === "image"
+                ? t("export.watermark-section.size-label")
+                : t("export.watermark-section.scale-label")
+            }
             value={wm.scale}
             min={1}
             max={watermarkKind === "image" ? 50 : 20}
