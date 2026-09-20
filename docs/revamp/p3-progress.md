@@ -43,3 +43,14 @@ Branch `refactor/revamp-p1`. One entry per batch; work packages refer to [SDD §
 - **Gesture alternatives (SRS-CTL-015, TC-070).** Audit result: zoom buttons, the sidebar toggle and the Import menu entry already existed. Added the two missing ones as visible controls at the bottom-left of the Develop viewer — **Previous photo / Next photo** (instead of swiping) and **Rate, label and flag** (the long-press quick-rating menu, now opened from a button; focus moves into it, Escape closes). The "Fit" readout is localised.
 - **Tests.** 525 unit (move logic for collections, smart collections and photos; alt-key mapping), 50 flows (new: collections reorder by keys and by menu with the announcement; the alternatives to touch gestures), goldens and visual unchanged; 723 keys.
 - **Not automated:** reordering photos inside a collection has unit tests but no e2e (it needs a seeded, manually sorted collection).
+
+## Batch 3.1e — focus management (WP-3.1, part 5 — closes WP-3.1)
+
+- **Focus geometry check (SRS-A11-009, TC-073/081).** New flow `focus.spec.ts` presses Tab through Welcome, Library and Develop at desktop and phone width (60–70 stops each) and fails if the focused element is entirely covered or off-screen (five sample points, `elementFromPoint`; `pointer-events: none` controls such as the histogram zones are tested as if they took hits).
+- **Bugs it found and fixed.**
+  - **A toast could hide the focused control.** "Imported 1 photo" sat exactly over the keyword field at the bottom of the right panel. Toasts are transient and already announced, so one that would cover the element that just took focus is now dismissed (`Toaster`, `focusin`).
+  - **A lazy-loaded dialog did not take focus.** Settings (mounted already open) left focus on its trigger, so the first Tab went to the page behind the modal and Escape lost the opener. `DialogContent` now moves focus inside when the popup attaches and, because Settings and Shortcuts are opened from the store (no trigger), remembers the last element focused outside a dialog and gives focus back to it on close.
+- **Trap check.** The flow tabs forward and backward 40 times past both ends of the Settings dialog: focus wraps through the primitive's guard and never leaves; Escape returns focus to the Settings button.
+- **Not in this batch.** Roving focus for the photo grid and the filmstrip (SRS-CTL-018) is WP-3.2; the toolbars already use it.
+- **WP-3.1 summary.** Announcer with debounce; shortcut conflicts, single-key switch and inert overlays; crop, gradients and spots by keyboard and numbers; reorder without dragging; visible alternatives to touch gestures; focus not obscured. 54 flows, 525 unit tests.
+- **Tests.** 54 flows (new: three focus flows + phone), goldens, visual, stories and axe green.

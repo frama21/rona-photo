@@ -93,6 +93,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       exit={{ opacity: 0, x: 64 }}
       transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
       role="status"
+      data-toast-id={item.id}
       aria-live={item.type === "error" ? "assertive" : "polite"}
       className={cn(
         "pointer-events-auto flex w-80 items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg"
@@ -120,6 +121,23 @@ export function Toaster() {
   const t = useT()
 
   const items = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+
+  // A toast must never be the only thing between the user and the control they just focused (SRS-A11-009, WCAG 2.4.11).
+  // Toasts are transient and already announced, so one that would cover the focused element is dismissed.
+  React.useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target
+      if (!(target instanceof HTMLElement) || target.closest("[data-toast-id]")) return
+      const f = target.getBoundingClientRect()
+      document.querySelectorAll<HTMLElement>("[data-toast-id]").forEach(el => {
+        const r = el.getBoundingClientRect()
+        const overlaps = f.left < r.right && f.right > r.left && f.top < r.bottom && f.bottom > r.top
+        if (overlaps) dismissToast(Number(el.dataset.toastId))
+      })
+    }
+    document.addEventListener("focusin", onFocusIn)
+    return () => document.removeEventListener("focusin", onFocusIn)
+  }, [])
 
   return (
     <div
