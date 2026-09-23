@@ -1,23 +1,24 @@
 # Development Guide
 
-# LUMEN — Client-Side Photo Editor
-
-**Version:** 1.0.0  
-**Date:** July 2026  
-**Purpose:** Quick-start reference for developers joining the project
+**Purpose:** a contributor guide covering project structure, adding a feature slice, adding a UI
+component, updating an AI model, and the gotchas that aren't obvious from the code alone
+(SRS-ARC-016). This file is kept in sync with the code in the same change that changes the code
+(SRS-ARC-018) — if you find it wrong, that's a bug, fix it alongside whatever you were actually doing.
 
 ---
 
 ## Table of Contents
 
 1. [Getting Started](#1-getting-started)
-2. [Development Workflow](#2-development-workflow)
-3. [Code Standards](#3-code-standards)
-4. [Feature Development Guide](#4-feature-development-guide)
-5. [Testing Guidelines](#5-testing-guidelines)
-6. [Performance Checklist](#6-performance-checklist)
-7. [Common Patterns](#7-common-patterns)
-8. [Troubleshooting](#8-troubleshooting)
+2. [Project Structure](#2-project-structure)
+3. [Development Workflow](#3-development-workflow)
+4. [Adding a Feature Slice](#4-adding-a-feature-slice)
+5. [Adding a UI Component](#5-adding-a-ui-component)
+6. [Adding a Store Slice](#6-adding-a-store-slice)
+7. [Updating an AI Model](#7-updating-an-ai-model)
+8. [Testing](#8-testing)
+9. [Common Patterns](#9-common-patterns)
+10. [Gotchas](#10-gotchas)
 
 ---
 
@@ -25,528 +26,329 @@
 
 ### 1.1 Prerequisites
 
-- **Node.js:** >= 20.0.0 (LTS recommended)
-- **pnpm:** >= 9.0.0 (`npm install -g pnpm`)
-- **Git:** >= 2.40
-- **Browser:** Chrome 120+ (for development with File System Access API)
+- **Node.js ≥ 20** (Node 24 is what CI runs; `corepack enable` picks up the pinned pnpm version)
+- **pnpm ≥ 9** (`packageManager` in `package.json` pins the exact version; `corepack enable` gets it for you)
+- **Chrome/Edge 120+** recommended for development (File System Access API); Firefox/Safari fall back to an OPFS-backed project instead of a real folder
 
-### 1.2 Installation
+### 1.2 Install and run
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-org/lumen.git
-cd lumen
-
-# Install dependencies
+git clone <this repo>
+cd lumen-photo
 pnpm install
-
-# Start development server
-pnpm dev
-
-# Open http://localhost:5173
+pnpm dev           # http://localhost:5173 — COOP/COEP headers are already configured for WASM
 ```
 
-### 1.3 Environment Setup
+`cp .env.example .env.local` if you need to override a `VITE_*` variable (model base URL, max
+catalog size, feature flags) — the checked-in defaults work for normal development.
 
-```bash
-# Copy environment template
-cp .env.example .env.local
+### 1.3 Scripts you'll actually run day to day
 
-# Required: COOP/COEP headers for WASM support
-# The dev server is pre-configured in vite.config.ts
-```
+| Script                                  | What it does                                                                                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                              | Vite dev server                                                                                                                                |
+| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets                                                                                          |
+| `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                |
+| `pnpm test`                             | Vitest unit tests                                                                                                                              |
+| `pnpm test:watch`                       | Vitest in watch mode                                                                                                                           |
+| `pnpm lint` / `lint:fix`                | ESLint 9 flat config, incl. layer and feature-graph boundary rules ([§2](#2-project-structure))                                                |
+| `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                              |
+| `pnpm format`                           | Prettier, with Tailwind class sorting                                                                                                          |
+| `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
+| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — what CI's `fast` job runs               |
+| `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                              |
+| `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                |
+| `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                           |
+| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                     |
+| `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                        |
 
-### 1.4 Project Scripts
-
-| Script          | Command                                     | Description                                                                                                            |
-| --------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `dev`           | `pnpm dev`                                  | Start Vite dev server with HMR                                                                                         |
-| `build`         | `pnpm build`                                | Production build with type checking                                                                                    |
-| `preview`       | `pnpm preview`                              | Preview production build locally                                                                                       |
-| `test`          | `pnpm test`                                 | Run Vitest unit tests                                                                                                  |
-| `test:e2e`      | `pnpm test:e2e`                             | Run Playwright E2E tests                                                                                               |
-| `lint`          | `pnpm lint`                                 | Run ESLint on all files                                                                                                |
-| `lint:fix`      | `pnpm lint:fix`                             | Auto-fix ESLint issues                                                                                                 |
-| `format`        | `pnpm format`                               | Run Prettier on all files                                                                                              |
-| `typecheck`     | `pnpm typecheck`                            | Run TypeScript compiler (no emit)                                                                                      |
-| `ci`            | `pnpm run ci`                               | Full pipeline: lint + typecheck + test + guards + build + size budget (`pnpm ci` is a built-in pnpm command and fails) |
-| `check`         | `pnpm check`                                | Guards only: forbidden deps, import cycles, traceability, guard self-tests                                             |
-| `test:coverage` | `pnpm test:coverage && pnpm check:coverage` | Coverage per area; fails if an area drops below `scripts/coverage-baseline.json`                                       |
-| `test:golden`   | `pnpm test:golden`                          | Golden-image render tests (Chromium + SwiftShader); `GOLDEN_UPDATE=1` rewrites references                              |
-| `test:perf`     | `pnpm build && pnpm test:perf`              | Production performance baseline → `perf/baseline.json`; then `pnpm check:perf`                                         |
-| `icons`         | `pnpm icons`                                | Regenerate PWA icons (dependency-free PNG encoder)                                                                     |
-
-> **Models & training.** ONNX models live in `public/models/` (see its README, including the cache-busting `MODEL_VERSIONS` procedure when replacing one). The Auto-Enhance CNN is trained by the standalone Python project in `training/auto-enhance-cnn/` — outside `src/`, the Vite build, `tsconfig` and the FSD lint rules; only the exported `.onnx` crosses over. `pnpm test` covers the TS side (CNN output decoding, fallbacks); the Python side has its own `test_render.py` / `test_dataset.py` / `smoke_test.py`.
+Run `pnpm run ci` before you consider anything done — it's the same gate CI runs, so a green
+`pnpm run ci` locally means a green PR (barring the slow e2e jobs, which are `continue-on-error`
+until proven stable on GitHub — see `.github/workflows/ci.yml`).
 
 ---
 
-## 2. Development Workflow
+## 2. Project Structure
 
-### 2.1 Git Branching Strategy
-
-```
-main        ── Production-ready code
-  │
-  ├── develop  ── Integration branch for features
-  │     │
-  │     ├── feature/catalog-grid    ── Feature branches
-  │     ├── feature/ai-masking
-  │     └── feature/export-dialog
-  │
-  ├── hotfix/raw-decoder-crash      ── Critical fixes
-  └── release/v1.0.0               ── Release preparation
-```
-
-### 2.2 Commit Convention
-
-We follow **Conventional Commits**:
+LUMEN is **feature-based**, not the older "entities/widgets/pages" style you may have seen
+elsewhere in this repo's history — that was the pre-revamp layout and no longer exists.
 
 ```
-<type>(<scope>): <description>
-
-[optional body]
-
-[optional footer]
+src/
+├── app/         # Bootstrap, routing, persistence wiring — the only place that "owns" the store's lifecycle
+├── engine/      # React-free: render (WebGL2/WebGPU), codec (decode/encode/EXIF), domain (edit-settings,
+│                #   masks, presets, xmp, project-db). Runs in a Web Worker; no DOM, no React (ADR-0002).
+│                #   May only import itself — enforced by ESLint boundaries, not just convention.
+├── features/    # One directory per feature (welcome, library, develop, export, ai, …). Cross-feature
+│                #   imports go through another feature's `index.ts` only, and only along the edges
+│                #   listed in `features.graph.json` (a DAG, checked by `pnpm check:features`).
+└── shared/      # UI primitives, i18n, config, small utilities. May import engine, not features.
 ```
 
-**Types:**
+Layer import rules (ESLint boundaries, `eslint.config.js`):
 
-- `feat:` New feature
-- `fix:` Bug fix
-- `docs:` Documentation only
-- `style:` Code style (formatting, no logic change)
-- `refactor:` Code refactoring
-- `perf:` Performance improvement
-- `test:` Adding or updating tests
-- `chore:` Build process, dependencies, etc.
+| From       | May import                              |
+| ---------- | --------------------------------------- |
+| `engine`   | `engine` only                           |
+| `shared`   | `shared`, `engine`                      |
+| `features` | `features`, `store`, `engine`, `shared` |
+| `app`      | everything                              |
 
-**Examples:**
+A feature's own internals follow one shape:
 
 ```
-feat(catalog): add virtual scrolling for 10k images
-fix(image-processing): correct exposure calculation in linear space
-docs(readme): update installation instructions
-refactor(masking): extract brush logic into separate hook
+features/my-feature/
+├── model/     # types, constants (optional — small features skip this)
+├── api/       # services, store-adjacent logic, hooks
+├── lib/       # pure functions (the easiest place to unit test)
+├── ui/        # React components
+└── index.ts   # the feature's PUBLIC API — everything another feature imports goes through here
 ```
 
-### 2.3 Pull Request Template
-
-```markdown
-## Description
-
-Brief description of changes
-
-## Type of Change
-
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Breaking change
-- [ ] Documentation update
-
-## Checklist
-
-- [ ] Code follows project style guidelines
-- [ ] Self-review completed
-- [ ] Tests added/updated
-- [ ] Documentation updated
-- [ ] No console errors
-- [ ] Works in both light and dark mode
-- [ ] Responsive on mobile and desktop
-
-## Screenshots (if UI changes)
-```
+Not every feature has all four subdirectories — `diagnostics` (`src/features/diagnostics/`) is a
+good small reference: just `lib/` and `ui/`, each with a colocated `__tests__/`.
 
 ---
 
-## 3. Code Standards
+## 3. Development Workflow
 
-### 3.1 File Organization
+### 3.1 Branching and commits
+
+**Trunk-based, short-lived branches** — no `develop`/`release/*` branches. Branch off `main`,
+keep the branch alive for as long as the change takes, open a PR back to `main`. Flags (feature
+gates, env vars) cover anything that has to land before it's finished.
+
+Commit messages follow **Conventional Commits** (`type(scope): subject`), matching this repo's own
+history:
 
 ```
-Every module (feature/widget/entity) MUST follow this structure:
-
-feature-name/
-├── model/          # Types, schemas, constants
-│   ├── types.ts
-│   └── constants.ts
-├── api/            # Business logic, services, hooks
-│   ├── use-feature.ts
-│   └── feature-service.ts
-├── lib/            # Pure utility functions
-│   └── feature-utils.ts
-├── ui/             # React components
-│   ├── FeatureComponent.tsx
-│   └── FeatureSubComponent.tsx
-└── index.ts        # Public API exports ONLY
+feat(export): default omits GPS even in "All" mode, explicit warned opt-in
+fix(masks): cap the number of masks a sidecar can declare
+docs(security): correct three ASVS rows that claimed a control not yet shipped
+test(security): parser fuzz/property coverage for TIFF, XMP, LUT, presets, masks
+chore(deps): clean pnpm audit via overrides
 ```
 
-### 3.2 Import Order
+Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `perf`, `refactor`. Scope is usually the
+feature or concern touched. No attribution footers.
 
-```typescript
-// 1. React and framework imports
-import { useState, useCallback } from "react"
+### 3.2 Before opening a PR
 
-// 2. Third-party libraries
-import { motion } from "framer-motion"
+- `pnpm run ci` green.
+- If you touched a structural path (new feature, new cross-feature edge, a locked decision), add
+  or update an ADR under `docs/adr/` (see `docs/adr/README.md`). `pnpm check:adr` (SRS-ARC-018)
+  diffs your branch against `main` and flags a structural change with no `docs/`/README touch in
+  the same diff — run it before opening the PR, not as a CI gate (it's a reviewer aid, not a hard
+  block: some structural diffs genuinely don't need a new ADR, and the script can't judge that).
+- If you touched a security-relevant control, keep `docs/SECURITY.md` and, for revamp-tracked work,
+  `docs/revamp/08-Security.md` in sync in the same PR.
 
-// 3. Absolute imports (shared, entities)
-import { cn } from "@shared/lib/cn"
-import { Button } from "@shared/ui/button"
+---
 
-// 4. Relative imports (same feature)
-import { useFeature } from "../api/use-feature"
-import { FeatureCard } from "./FeatureCard"
+## 4. Adding a Feature Slice
 
-// 5. Type-only imports
-import type { FeatureProps } from "../model/types"
+1. **Create the directory** and its public API file:
+
+   ```bash
+   mkdir -p src/features/my-feature/{lib,ui}
+   touch src/features/my-feature/index.ts
+   ```
+
+2. **Write the logic in `lib/`** as plain, pure, exported functions first — they're the cheapest
+   thing to unit-test and the least likely to need a rewrite later. Only reach for `api/` (a hook,
+   a service with side effects) once something genuinely needs React lifecycle or I/O.
+
+3. **Write the UI in `ui/`** — see [§5](#5-adding-a-ui-component).
+
+4. **Export the public API** in `index.ts` — only what other features or `app/` actually need:
+
+   ```ts
+   export { MyFeatureDialog } from "./ui/MyFeatureDialog"
+   export { computeMyFeatureThing } from "./lib/my-feature"
+   export type { MyFeatureState } from "./lib/my-feature"
+   ```
+
+   Nothing outside the feature should ever import past `index.ts` (e.g. `@features/my-feature/lib/my-feature`
+   directly) — that's what the feature-graph lint rule catches.
+
+5. **If another feature needs to import this one**, add the edge to `features.graph.json`'s
+   `graph` object and add the feature's name to `migrated` if it isn't there yet (only `migrated`
+   features get the generated boundary rules — see the file's own `_note`). Run
+   `pnpm check:features` to confirm the graph is still a DAG.
+
+6. **Colocate tests** under `lib/__tests__/` and `ui/__tests__/` — see [§8](#8-testing).
+
+---
+
+## 5. Adding a UI Component
+
+- Compose from `@shared/ui` primitives (Base UI-backed: `Button`, `Dialog`, `Select`, `Switch`, …)
+  rather than reaching for a new dependency — check `src/shared/ui/index.ts` before writing a
+  primitive from scratch.
+- Every user-visible string goes through `useT()` (`@shared/i18n`), not a literal — `pnpm check:i18n`
+  fails a build with an un-catalogued string. New keys go in `src/shared/i18n/locales/en.ts` and
+  `id.ts`, alphabetically, `feature.component-name.key` style.
+- Never use `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function` — these are lint
+  errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
+  keywords) are rendered as text, never as markup.
+- Class names via `cn()` (`@shared/lib/cn` — `clsx` + `tailwind-merge`), not template-literal
+  concatenation.
+- A component with non-trivial keyboard/focus behaviour needs a test using
+  `@testing-library/react` (see `src/features/develop/edit-panel/ui/__tests__/color-wheel.test.tsx`
+  for a real example: fake timers for `requestAnimationFrame`-driven state, a small harness
+  component to hold controlled state, `screen.getByRole` queries).
+
+---
+
+## 6. Adding a Store Slice
+
+The whole app has **one Zustand store** (`useAppStore`, `src/shared/store/`), composed from typed
+slices (`src/shared/store/slices/*.ts`) — there is no per-feature store. Persistence, migration and
+save-to-disk are handled centrally in `src/app/persistence/`; a slice itself knows nothing about
+saving (SRS-ARC-007).
+
+```ts
+// src/shared/store/slices/my-slice.ts
+import type { StateCreator } from "zustand"
+import type { AppStore, MySlice } from "../types"
+
+type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], MySlice>
+
+export const createMySlice: Creator = (set, get) => ({
+  myValue: 0,
+  setMyValue: value =>
+    set(state => {
+      state.mySlice.myValue = value // immer middleware: mutate the draft directly
+    })
+})
 ```
 
-### 3.3 Component Structure
+- Add the slice's shape to the relevant interface in `src/shared/store/types.ts` and wire
+  `createMySlice` into the root store composition.
+- If a field is a **persisted preference**, add its shipped default to `DEFAULT_PREFERENCES` in
+  `ui-slice.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
+  preferences by name) both read from there.
+- A value loaded from `localStorage`/a project file is **untrusted input**: normalise it (see
+  `normalizeTheme`/`normalizeAccent`/`normalizeLocale` in `ui-slice.ts` for the pattern — an
+  unrecognised or retired value resolves to a safe default, deterministically, never throws).
 
-```typescript
-// 1. Imports
-// 2. Types/Interfaces (if not in model)
-// 3. Component (function declaration, not arrow function for display name)
-// 4. Helper functions (below component or in lib/)
-// 5. Exports
+---
 
-export function FeatureCard({ title, description, onAction }: FeatureCardProps) {
-  // Hooks first
-  const [isExpanded, setIsExpanded] = useState(false);
+## 7. Updating an AI Model
 
-  // Callbacks
-  const handleToggle = useCallback(() => {
-    setIsExpanded(prev => !prev);
-  }, []);
+Full procedure: [`public/models/README.md`](../public/models/README.md#updating-a-model). Short version:
 
-  // Derived state
-  const summary = isExpanded ? description : truncate(description, 100);
+1. Replace the `.onnx` file in `public/models/` (same filename).
+2. `pnpm models:manifest` — recomputes size/SHA-256 and bumps the version automatically when the
+   hash changed.
+3. `pnpm check:models` — confirms the manifest matches the file, has a licence and attribution, and
+   a CC-BY model's credit is in that README.
+4. Commit `model-manifest.data.json` and deploy. `ai-session.ts` verifies a model's SHA-256 against
+   the manifest before creating a session (SRS-FTR-051) — an unlisted or tampered file is treated as
+   unavailable, never silently used.
 
-  // Render
+---
+
+## 8. Testing
+
+- **Unit tests** (Vitest) live in a colocated `__tests__/` next to the code they test:
+  `lib/__tests__/foo.test.ts`, `ui/__tests__/Foo.test.tsx`. Import from the sibling file with a
+  relative path (`../foo`), not through the feature's `index.ts` — that would test the public API
+  surface, not the unit.
+- **Pure functions first.** A function with no React and no I/O is the cheapest thing to test
+  well — extract logic into `lib/` specifically so it's easy to cover (this repo's session history
+  is full of "extracted for testability" commits; it's the house style, not a one-off).
+- **Component tests** use `@testing-library/react`: render, query by role, fire events, assert on
+  the rendered output — not implementation details. Fake timers for anything driven by
+  `requestAnimationFrame` (drag/gesture handling).
+- **Scripts and guards** (`scripts/*.mjs`) are tested with Node's built-in test runner, not Vitest —
+  see `scripts/guards.test.mjs`, run via `pnpm run check`'s `test:guards` step.
+- **e2e** (Playwright, `e2e/`) has several projects (`flows`, `golden`, `pwa`, `visual`, `xbrowser`,
+  `deploy`) — `pnpm test:flows` is the one you'll run most; the others need a production build
+  first (`pnpm build`) and are documented at the top of `playwright.config.ts`.
+- Coverage floors live in `scripts/coverage-baseline.json`; `pnpm check:coverage` fails a build that
+  drops below them for any tracked area — it never requires raising a number, only not regressing.
+
+---
+
+## 9. Common Patterns
+
+### 9.1 A pure function, tested, exported for reuse
+
+```ts
+// features/export/api/export-service.ts
+export function canCopyOriginalExif(
+  settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
+  sourceMimeType: string
+): boolean {
   return (
-    <article className="rounded-lg border bg-card p-4">
-      <h3 className="text-lg font-semibold">{title}</h3>
-      <p className="mt-2 text-sm text-muted-foreground">{summary}</p>
-      <Button onClick={handleToggle} variant="ghost" size="sm">
-        {isExpanded ? 'Show less' : 'Show more'}
-      </Button>
-    </article>
-  );
-}
-```
-
-### 3.4 Hook Rules
-
-```typescript
-// ✅ DO: Extract complex logic into custom hooks
-export function useImageZoom() {
-  const [zoom, setZoom] = useState(1)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
-
-  const handleZoomIn = useCallback(() => {
-    setZoom(z => Math.min(z * 1.25, 16))
-  }, [])
-
-  const handleZoomOut = useCallback(() => {
-    setZoom(z => Math.max(z / 1.25, 0.1))
-  }, [])
-
-  return { zoom, pan, handleZoomIn, handleZoomOut, setPan }
-}
-
-// ❌ DON'T: Put everything in useEffect
-// ❌ DON'T: Create hooks that are only used once
-// ❌ DON'T: Return more than 5 values from a hook
-```
-
----
-
-## 4. Feature Development Guide
-
-### 4.1 Adding a New Feature
-
-**Step 1:** Create feature directory
-
-```bash
-mkdir -p src/features/my-feature/{model,api,lib,ui}
-touch src/features/my-feature/index.ts
-```
-
-**Step 2:** Define types in `model/types.ts`
-
-```typescript
-export interface MyFeatureState {
-  items: MyFeatureItem[]
-  isLoading: boolean
-}
-
-export interface MyFeatureItem {
-  id: string
-  name: string
-  value: number
-}
-```
-
-**Step 3:** Create service in `api/my-feature-service.ts`
-
-```typescript
-export class MyFeatureService {
-  async fetchItems(): Promise<MyFeatureItem[]> {
-    // Implementation
-  }
-}
-```
-
-**Step 4:** Create hook in `api/use-my-feature.ts`
-
-```typescript
-export function useMyFeature() {
-  const [items, setItems] = useState<MyFeatureItem[]>([])
-  // ...
-  return { items, isLoading }
-}
-```
-
-**Step 5:** Create UI component in `ui/MyFeatureWidget.tsx`
-
-```typescript
-export function MyFeatureWidget() {
-  const { items, isLoading } = useMyFeature()
-  // ...
-}
-```
-
-**Step 6:** Export public API in `index.ts`
-
-```typescript
-export { MyFeatureWidget } from "./ui/MyFeatureWidget"
-export { useMyFeature } from "./api/use-my-feature"
-export type { MyFeatureState, MyFeatureItem } from "./model/types"
-```
-
-### 4.2 Adding a New Store Slice
-
-```typescript
-// features/my-feature/model/my-feature-slice.ts
-import { StateCreator } from "zustand"
-
-export interface MyFeatureSlice {
-  myFeature: {
-    data: MyFeatureData
-    setData: (data: MyFeatureData) => void
-  }
-}
-
-export const createMyFeatureSlice: StateCreator<MyFeatureSlice, [], [], MyFeatureSlice> = set => ({
-  myFeature: {
-    data: initialData,
-    setData: data =>
-      set(state => ({
-        myFeature: { ...state.myFeature, data }
-      }))
-  }
-})
-```
-
----
-
-## 5. Testing Guidelines
-
-### 5.1 Unit Test Pattern
-
-```typescript
-// features/my-feature/lib/__tests__/my-utils.test.ts
-import { describe, it, expect } from "vitest"
-import { calculateValue } from "../my-utils"
-
-describe("calculateValue", () => {
-  it("should return correct value for positive input", () => {
-    expect(calculateValue(5)).toBe(10)
-  })
-
-  it("should handle zero input", () => {
-    expect(calculateValue(0)).toBe(0)
-  })
-
-  it("should throw for negative input", () => {
-    expect(() => calculateValue(-1)).toThrow("Input must be positive")
-  })
-})
-```
-
-### 5.2 Component Test Pattern
-
-```typescript
-// features/my-feature/ui/__tests__/MyWidget.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react';
-import { MyWidget } from '../MyWidget';
-
-describe('MyWidget', () => {
-  it('renders with default state', () => {
-    render(<MyWidget />);
-    expect(screen.getByText('My Widget')).toBeInTheDocument();
-  });
-
-  it('handles user interaction', () => {
-    render(<MyWidget />);
-    fireEvent.click(screen.getByRole('button', { name: /toggle/i }));
-    expect(screen.getByText('Active')).toBeInTheDocument();
-  });
-});
-```
-
-### 5.3 Test Coverage Requirements
-
-| Module Type      | Minimum Coverage |
-| ---------------- | ---------------- |
-| Utilities (lib/) | 90%              |
-| Services (api/)  | 80%              |
-| Hooks (api/)     | 70%              |
-| Components (ui/) | 60%              |
-| Pages (pages/)   | 50%              |
-
----
-
-## 6. Performance Checklist
-
-Before submitting a PR, verify:
-
-### 6.1 Rendering Performance
-
-- [ ] No unnecessary re-renders (check with React DevTools Profiler)
-- [ ] `React.memo` used for pure components receiving stable props
-- [ ] `useMemo` used for expensive computations
-- [ ] `useCallback` used for functions passed to child components
-- [ ] No inline object/array creation in render (use `useMemo`)
-
-### 6.2 Image Processing Performance
-
-- [ ] WebGL textures reused (not recreated per frame)
-- [ ] Shader programs cached
-- [ ] Preview resolution capped at 1920px long edge
-- [ ] Thumbnails generated at multiple sizes
-- [ ] Full-resolution processing happens in Web Worker
-
-### 6.3 Bundle Performance
-
-- [ ] No large dependencies imported synchronously
-- [ ] AI models lazy-loaded
-- [ ] RAW decoder loaded on-demand
-- [ ] Code-split at route level
-- [ ] Tree-shaking verified (no unused imports)
-
-### 6.4 Memory Performance
-
-- [ ] Object URLs revoked after use (`URL.revokeObjectURL`)
-- [ ] WebGL textures deleted when no longer needed
-- [ ] Event listeners cleaned up in useEffect cleanup
-- [ ] Zustand store not holding unnecessary data
-- [ ] Large arrays processed in chunks
-
----
-
-## 7. Common Patterns
-
-### 7.1 Debounced Store Update
-
-```typescript
-import { useCallback, useRef } from "react"
-
-export function useDebouncedStoreUpdate<T>(updater: (value: T) => void, delay = 300) {
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>()
-
-  return useCallback(
-    (value: T) => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current)
-      }
-      timeoutRef.current = setTimeout(() => {
-        updater(value)
-      }, delay)
-    },
-    [updater, delay]
+    settings.format === "jpeg" &&
+    settings.metadata === "all" &&
+    settings.includeLocation &&
+    sourceMimeType === "image/jpeg"
   )
 }
 ```
 
-### 7.2 Async Operation with Status
+Small, named, independently testable — the pattern to reach for before writing a large
+conditional inline inside an I/O-heavy function that's hard to unit-test directly.
 
-```typescript
-export async function withStatus<T>(operationId: string, label: string, operation: () => Promise<T>): Promise<T> {
-  const status = useStatusStore.getState()
-  status.startOperation(operationId, label)
+### 9.2 Normalising untrusted input onto a safe default
 
-  try {
-    const result = await operation()
-    status.completeOperation(operationId)
-    return result
-  } catch (error) {
-    status.failOperation(operationId, (error as Error).message)
-    throw error
-  }
+```ts
+// shared/store/slices/ui-slice.ts
+export function normalizeAccent(value: unknown): AccentColor {
+  return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
 }
 ```
 
-### 7.3 Conditional Class Names
+Every value coming from `localStorage`, a project file, a sidecar or a preset goes through
+something like this before it reaches app state — never trust, always coerce to a known-good shape.
 
-```typescript
+### 9.3 Conditional class names
+
+```tsx
 import { cn } from "@shared/lib/cn"
 
-// ✅ DO: Use cn() utility (clsx + tailwind-merge)
-const classes = cn(
-  "base-classes",
-  isActive && "active-classes",
-  isLarge ? "text-lg" : "text-sm",
-  "hover:opacity-80 transition-opacity"
-)
-
-// ❌ DON'T: Use template literals for conditional classes
-// ❌ DON'T: Duplicate tailwind classes
+const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text-lg" : "text-sm")
 ```
 
 ---
 
-## 8. Troubleshooting
+## 10. Gotchas
 
-### 8.1 Common Issues
+Real pitfalls hit during this codebase's own development — not hypothetical ones.
 
-| Issue                              | Cause                        | Solution                                                      |
-| ---------------------------------- | ---------------------------- | ------------------------------------------------------------- |
-| `SharedArrayBuffer is not defined` | Missing COOP/COEP headers    | Verify vite.config.ts server.headers                          |
-| `WebGL context lost`               | Too many textures/contexts   | Implement texture pooling, reduce concurrent images           |
-| `OPFS not available`               | Browser doesn't support OPFS | Fallback to IndexedDB automatically                           |
-| `WASM module load failed`          | Incorrect MIME type or path  | Check wasm file is served with correct headers                |
-| `Out of memory`                    | Too many large images open   | Implement LRU cache eviction, reduce preview resolution       |
-| `Slider laggy`                     | Too many re-renders          | Debounce store updates, use requestAnimationFrame             |
-| `Dark mode flash`                  | Theme loaded after render    | Use CSS variable approach, avoid JS theme detection in render |
-
-### 8.2 Debug Commands
-
-```typescript
-// Log current store state
-console.log(useAppStore.getState())
-
-// Subscribe to store changes
-useAppStore.subscribe(state => {
-  console.log("Store updated:", state)
-})
-
-// Check WebGL capabilities
-const gl = canvas.getContext("webgl2")
-console.log("MAX_TEXTURE_SIZE:", gl?.getParameter(gl.MAX_TEXTURE_SIZE))
-console.log("MAX_RENDERBUFFER_SIZE:", gl?.getParameter(gl.MAX_RENDERBUFFER_SIZE))
-
-// Profile render performance
-// React DevTools Profiler → Record → Analyze
-```
-
-### 8.3 Getting Help
-
-- **Documentation:** Check `/docs` folder and Storybook
-- **Issues:** Search existing GitHub issues before creating new
-- **Discussions:** Use GitHub Discussions for questions
-- **Code Review:** Tag @maintainers for architecture decisions
-
----
-
-_End of Development Guide_
+- **`engine/` may only import itself.** Not a style guideline — an ESLint boundary rule
+  (ADR-0002). A shared constant the engine needs (e.g. `RAW_EXTENSIONS`, `MAX_LUT_CUBE_SIZE`) is
+  defined in the engine and _re-exported_ from `shared/config/constants.ts` for everyone else —
+  never the other way around.
+- **`vite.config.ts` and `src/` are different TypeScript projects.** `vite.config.ts` is covered by
+  `tsconfig.node.json` (a separate `composite` project); a `src/` test importing something from
+  `vite.config.ts` directly fails with `TS6307` in both directions, and can produce confusing,
+  unrelated type errors elsewhere by mixing the two projects' lib graphs. If a constant needs to be
+  shared between them (e.g. the CSP string), put it in its own file under `src/shared/config/` and
+  have `vite.config.ts` import _from_ `src/`, then add that one file to `tsconfig.node.json`'s
+  `include`.
+- **The CSP is delivered via `<meta>`, not a header — and that's deliberate.** A dedicated worker
+  script takes its _own_ response headers, not the document's; a site-wide header CSP would apply
+  `script-src` to `/workers/*.js` too and break LibRaw's Emscripten glue (`new Function`). The one
+  exception is `Content-Security-Policy-Report-Only`, which is header-only by spec (`<meta>` can't
+  carry it) and safe to send everywhere since report-only never blocks anything.
+- **`pnpm dlx` for a one-shot tool, `pnpm.overrides` for a transitive vulnerability.** Don't add a
+  new direct dependency for something used once (SBOM generation uses `pnpm dlx @cyclonedx/cdxgen`,
+  not an installed package). When `pnpm audit` flags a transitive dependency, override its version
+  range with an explicit upper bound (`>=patched <nextMajor`) — an unbounded override can silently
+  jump a major version and break an unrelated peer dependency (this happened once with `vitest`).
+- **A CSP-blocked request never reaches Playwright's `request` event.** Chromium blocks a
+  `connect-src` violation before it's dispatched as a network request at all — a network-only e2e
+  assertion can pass even when something is actually trying to phone home. Pair it with a
+  `securitypolicyviolation`/console listener if the test's whole point is catching that regression
+  (see `e2e/pwa/zero-egress.spec.ts`).
+- **Additive-only schema migrations.** `engine/domain/project-db`'s migrations only ever _add_ an
+  optional field with a default — never rename or remove one. That's what makes the v1.3.0 ↔ v2
+  rollback guarantee possible: dropping the new field recovers the old database exactly (see
+  `src/test/compat/upgrade-rehearsal.test.ts`).
+- **`import.meta.env` isn't necessarily ready when `vite.config.ts` loads.** Don't reach for
+  `@shared/*` modules that assume a fully-initialised Vite runtime from inside `vite.config.ts` —
+  keep anything it imports dependency-free.

@@ -12,6 +12,7 @@ import { glossaryViolations, messagesOf, styleViolations, untranslated } from ".
 import { modelProblems } from "./check-models.mjs"
 import { MODELS, sha256 } from "./build-model-manifest.mjs"
 import { checkHeaders, checkCrossOriginIsolation, checkModelBytes } from "./verify-deployment.mjs"
+import { adrProblems } from "./check-adr.mjs"
 import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.mjs"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
@@ -236,4 +237,15 @@ test("post-deploy verification (SRS-NFR-019): headers, isolation and model bytes
   assert.deepEqual(checkModelBytes("known", bytes, entry), [])
   assert.ok(checkModelBytes("known", Buffer.from("tampered"), entry).length > 0)
   assert.ok(checkModelBytes("missing", bytes, undefined)[0].includes("no manifest entry"))
+})
+
+test("ADR/doc ownership guard (SRS-ARC-018): a structural change needs a docs/ADR change alongside it", () => {
+  assert.deepEqual(adrProblems(["src/features/export/api/export-service.ts", "docs/revamp/p4-progress.md"]), [])
+  assert.deepEqual(adrProblems(["README.md", "docs/adr/0019-new-thing.md"]), [])
+  assert.deepEqual(adrProblems(["src/features/export/api/export-service.ts"]), []) // not structural, no doc needed
+
+  const bad = adrProblems(["src/engine/domain/masks/model/hydrate.ts", "eslint.config.js"])
+  assert.equal(bad.length, 1)
+  assert.match(bad[0], /src\/engine\/domain\/masks\/model\/hydrate\.ts/)
+  assert.match(bad[0], /eslint\.config\.js/)
 })

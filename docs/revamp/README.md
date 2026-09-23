@@ -17,7 +17,7 @@
 | 05  | System / Technical Design Document (SDD/TDD) | `05-SDD.md`                         | Draft 0.1                      | 3     |
 | 06  | Test Plan & Quality Assurance                | `06-Test-Plan-and-QA.md`            | Draft 0.1                      | 3     |
 | 07  | Engineering Principles                       | `07-Engineering-Principles.md`      | Draft 0.1                      | 4     |
-| 08  | Security (OWASP)                             | `08-Security.md`                    | Draft 0.1                      | 4     |
+| 08  | Security (OWASP)                             | `08-Security.md`                    | Draft 0.4                      | 4     |
 | —   | ADRs 0001–0015 (`../adr/`)                   | `../adr/README.md`                  | Accepted 2026-09-19            | P0    |
 | —   | P0 code audit (docs vs. code)                | `audit-p0.md`                       | Done 2026-09-19                | P0    |
 
