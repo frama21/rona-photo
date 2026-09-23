@@ -5,7 +5,11 @@
  */
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
-import { CONTENT_SECURITY_POLICY, securityHeaders } from "@shared/config/security-headers"
+import {
+  CONTENT_SECURITY_POLICY,
+  securityHeaders,
+  TRUSTED_TYPES_REPORT_ONLY
+} from "@shared/config/security-headers"
 
 const APPROVED_CSP = [
   "default-src 'self'",
@@ -49,5 +53,16 @@ describe("firebase.json mirrors vite.config.ts's securityHeaders (SRS-NFR-010)",
 
   it("also sends HSTS — the one header only production needs (there is no HTTPS to protect in dev)", () => {
     expect(byKey.get("Strict-Transport-Security")).toBeDefined()
+  })
+})
+
+describe("Trusted Types report-only trial (SRS-NFR-012)", () => {
+  it("is report-only, not enforced — nothing in the approved CSP <meta> requires Trusted Types", () => {
+    expect(CONTENT_SECURITY_POLICY).not.toContain("trusted-types")
+    expect(TRUSTED_TYPES_REPORT_ONLY).toBe("require-trusted-types-for 'script'")
+  })
+
+  it("is carried by securityHeaders (and therefore mirrored into firebase.json by the test above)", () => {
+    expect(securityHeaders["Content-Security-Policy-Report-Only"]).toBe(TRUSTED_TYPES_REPORT_ONLY)
   })
 })

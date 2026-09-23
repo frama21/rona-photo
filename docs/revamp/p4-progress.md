@@ -91,7 +91,17 @@ Also found while wiring this up: the existing `pwa` Playwright project (this tes
 
 - **Tests.** 1 new e2e (verified to both pass clean and fail on an injected cross-origin fetch), `pwa` project now 2/2. CI green.
 
+### Trusted Types report-only trial (SRS-NFR-012, TC-144) — done
+
+`Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` is live on every response (`securityHeaders`, mirrored into `firebase.json` — safe to send everywhere since report-only never blocks anything, so no separate canary build was needed). A `securitypolicyviolation` listener (new `src/shared/lib/trusted-types-report.ts`) feeds the same diagnostics ring buffer "Copy diagnostics" already reads.
+
+**The actual trial**, not just the plumbing: new `e2e/pwa/trusted-types-trial.spec.ts` imports a real RAW file (`e2e/fixtures/raw/lx7.rw2`) through LibRaw decode and runs an ONNX Runtime Auto-Enhance inference, with the report-only header active, capturing every violation. Finding: **neither library's own WASM/Emscripten glue trips the directive** — `require-trusted-types-for 'script'` gates DOM script sinks (`<script>` src, `Worker`/`ServiceWorker` construction, `innerHTML`), not WASM instantiation or `new Function`/`eval` (already covered by `script-src 'wasm-unsafe-eval'`). What does violate, every run: the app's own `Worker` constructor call (the decode/render worker pool RAW decode routes through) and `navigator.serviceWorker.register()` (from `vite-plugin-pwa`'s `registerSW()`) — both take a same-origin, build-hashed, versioned asset URL, never a user-controlled string. The test pins this known shape, so a genuinely new violation (a different sink, or a non-same-origin URL) still fails it.
+
+Enforcement needs one narrowly-scoped `createScriptURL` policy trusting exactly those two call sites — not attempted this batch (report-only already gives the required visibility; a mis-scoped policy is worse than none) — tracked as a 08-Security.md §6.3 follow-up.
+
+- **Tests.** 3 new unit (`trusted-types-report.test.ts`), 3 new/extended CSP-snapshot assertions, 1 new e2e (verified against both the real app and an injected fake violation). 616 unit, `pwa` project now 3/3, CI green.
+
 ### Not yet started
 
-NFR-012 (Trusted Types report-only trial), NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
+NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
 NFR-016 is already satisfied by the P4.2 model manifest work.

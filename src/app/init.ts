@@ -6,6 +6,7 @@ import { setLocale } from "@shared/i18n"
 import { createUpdateController } from "./update-controller"
 import { startHistorySync } from "./routing"
 import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./persistence"
+import { watchTrustedTypesViolations } from "@shared/lib/trusted-types-report"
 
 /** Resolves once the interface language is loaded, so the first render already shows real copy, not keys. */
 export function initApp(): Promise<void> {
@@ -15,6 +16,9 @@ export function initApp(): Promise<void> {
   // Development only: `?locale=pseudo` shows accented, +40 % copy to expose clipping (SRS-I18-006).
   if (import.meta.env.DEV && new URLSearchParams(location.search).get("locale") === "pseudo")
     void setLocale("pseudo")
+
+  // Trusted Types report-only trial (SRS-NFR-012): violations feed "Copy diagnostics", not a server.
+  watchTrustedTypesViolations()
 
   // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
   registerDirHandleResolver(getProjectDirHandle)

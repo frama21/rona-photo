@@ -35,6 +35,15 @@ const crossOriginIsolationHeaders = {
   "Cross-Origin-Resource-Policy": "cross-origin"
 }
 
+/**
+ * Trusted Types report-only trial (SRS-NFR-012). Report-Only never blocks anything — it only makes
+ * the browser fire a `securitypolicyviolation` event — so, unlike the enforced CSP, it is safe to
+ * send on every response (including workers) with no risk to LibRaw/ONNX Runtime. Delivered as a
+ * header only: `<meta>` cannot carry `Content-Security-Policy-Report-Only` at all (spec limitation),
+ * which is also why this can't join the `<meta>`-delivered `CONTENT_SECURITY_POLICY` above.
+ */
+export const TRUSTED_TYPES_REPORT_ONLY = "require-trusted-types-for 'script'"
+
 // Dev/preview security headers. These MIRROR the production "**" headers block in firebase.json —
 // keep the two in sync. (They can't share a source: this object feeds the Vite dev/preview server,
 // firebase.json feeds the production host.)
@@ -48,5 +57,6 @@ export const securityHeaders = {
   // Deny powerful features this editor never uses, so a compromised dependency can't reach them
   // (defense-in-depth; browsing-topics=() opts out of Topics).
   "Permissions-Policy":
-    "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()"
+    "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()",
+  "Content-Security-Policy-Report-Only": TRUSTED_TYPES_REPORT_ONLY
 }

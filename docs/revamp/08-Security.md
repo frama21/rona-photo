@@ -1,6 +1,6 @@
 # 08 — Security Design & Assurance (OWASP-aligned)
 
-**Product:** LUMEN v2 · **Document status:** Draft 0.2 · 2026-09-23 · Owner: _TBD_
+**Product:** LUMEN v2 · **Document status:** Draft 0.3 · 2026-09-23 · Owner: _TBD_
 **Related:** [README](README.md) · [01 PRD](01-PRD.md) (`REQ-SEC-*`) · [04 SRS](04-SRS.md) (`SRS-CON`, `SRS-NFR-010…019`) · [05 SDD](05-SDD.md) · [06 Test Plan](06-Test-Plan-and-QA.md) · [07 Principles](07-Engineering-Principles.md)
 
 > **Scope in one sentence.** LUMEN has **no backend, no accounts and no telemetry**: its security job is to (1) never let user content leave the device, (2) never let a hostile file, dependency or update harm the user, and (3) fail closed. Standards used: **OWASP ASVS 5.0** (17 chapters, three levels), **OWASP Top 10:2025**, and OWASP cheat sheets. Numeric limits marked **TBC** are fixed by measurement in P0.
@@ -184,14 +184,13 @@ Delivered only in the HTML document (SRS-CON-002). **Never** as a site-wide head
 
 Target: **A/A+ on an HTTP-header scanner** (for example Mozilla Observatory) for the production origin, checked at release.
 
-### 6.3 Trusted Types (REQ-SEC-003)
+### 6.3 Trusted Types (REQ-SEC-003, SRS-NFR-012) — trialled, report-only, not yet enforced
 
-React 19.3 integrates with the browser Trusted Types API. Plan:
+`Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` is live on every response (`securityHeaders`, mirrored into `firebase.json`) — always report-only, never blocking, so it's safe to send everywhere rather than gating it to a separate canary build. A `securitypolicyviolation` listener (`src/shared/lib/trusted-types-report.ts`) feeds the diagnostics ring buffer, the same one "Copy diagnostics" already reads (no reporting endpoint, by design).
 
-1. Add `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` **on HTML document responses only** for canary builds.
-2. Collect violations client-side with a `securitypolicyviolation` listener into the diagnostics ring buffer (there is no reporting endpoint by design).
-3. Triage violations from LibRaw/ONNX glue and libraries; create narrowly scoped named policies only where justified; never use `'unsafe-eval'`.
-4. Enforce only if the report is clean; otherwise keep report-only and document residual risk.
+**Finding** (`e2e/pwa/trusted-types-trial.spec.ts`, run against a real RAW file through LibRaw decode + an ONNX Runtime Auto-Enhance inference): **neither library's own WASM/Emscripten glue trips the directive.** `require-trusted-types-for 'script'` gates DOM script sinks — `<script>` src, `Worker`/`ServiceWorker` construction, `innerHTML` — not WASM instantiation or `new Function`/`eval`, which are `script-src 'wasm-unsafe-eval'`'s concern and already permitted there. What _does_ violate, every run: the app's own `Worker` constructor call (the decode/render worker pool RAW decode routes through) and `navigator.serviceWorker.register()` (from `vite-plugin-pwa`'s `registerSW()`) — both take a same-origin, build-hashed, versioned asset URL, never a user-controlled string.
+
+Enforcing would need exactly one narrowly-scoped `trustedTypes.createPolicy(...)` with a `createScriptURL` that trusts those two call sites (and nothing else) — not attempted this batch, since report-only already gives the visibility this requirement asks for and a mis-scoped policy is worse than none. Left report-only; enforcement is a follow-up once that one policy is written and re-verified against this same trial test.
 
 _Residual risk:_ dedicated workers take their own headers and are outside the document CSP; their code is same-origin, hashed and versioned, and no user-controlled string reaches dynamic-code paths.
 
@@ -440,3 +439,4 @@ ignore-scripts=true
 | ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0.1     | 2026-09-19 | First draft; ASVS 5.0 and Top 10:2025 mapping; threat model; supply-chain program; new REQ-SEC-008 and SRS-NFR-017…019                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | 0.2     | 2026-09-23 | P4 review (SRS-NFR-015, TC-147): §5.1/5.2 checked against the shipped codebase, not just the plan. Corrected three rows that named a control as already present when it is still planned — Trusted Types (V3, A05), post-deploy checks (V13, A02), build provenance (A03) — each now cites its tracking NFR. Confirmed done: CSP/header snapshot (NFR-010), input caps (NFR-013/018), audit + SBOM (NFR-014). No new "not applicable" rows were needed — the existing list (V4/V6/V7/V9/V10/V17, A07) still holds with no backend added. |
+| 0.3     | 2026-09-23 | §6.3 Trusted Types trialled (SRS-NFR-012, TC-144): report-only header live everywhere, violations feed diagnostics, e2e trial run against real LibRaw RAW decode + ONNX Auto-Enhance. Finding: neither library's WASM glue violates; only the app's own `Worker` construction and `navigator.serviceWorker.register()` do, both same-origin/hashed. Enforcement deferred pending one narrowly-scoped `createScriptURL` policy.                                                                                                           |
