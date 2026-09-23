@@ -34,7 +34,7 @@ export const createViewPart: Part<
 > = set => ({
   filter: { ...DEFAULT_FILTER },
 
-  sort: { field: "captureDate", direction: "desc" },
+  sort: { field: "importDate", direction: "desc" },
 
   view: "grid",
 

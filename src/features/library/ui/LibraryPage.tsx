@@ -1,6 +1,8 @@
 import { useAppStore } from "@shared/store"
+import { DESKTOP_QUERY } from "@shared/config/breakpoints"
 import { CatalogSidebar } from "../sidebar"
 import { ImageGrid } from "../grid"
+import { LibrarySelectionBar } from "./LibrarySelectionBar"
 import { CompareView } from "@features/compare"
 import { MetadataPanel } from "@features/metadata"
 import { ImportDialog } from "@features/import"
@@ -25,10 +27,11 @@ export function LibraryPage() {
   const t = useT()
 
   const catalogView = useAppStore(s => s.catalog.view)
+  const librarySelectionMode = useAppStore(s => s.ui.librarySelectionMode)
 
   // Edge swipe from the left opens the catalog drawer on mobile (UID §8.4).
   useEdgeSwipe(() => {
-    if (window.matchMedia("(min-width: 768px)").matches) return
+    if (window.matchMedia(DESKTOP_QUERY).matches) return
     useAppStore.getState().ui.setMobileSidebarOpen(true)
   })
 
@@ -51,6 +54,7 @@ export function LibraryPage() {
         <MetadataPanel />
       </div>
 
+      {librarySelectionMode && <LibrarySelectionBar />}
       <StatusBar />
 
       <ImportDialog />

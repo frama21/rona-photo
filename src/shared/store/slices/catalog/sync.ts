@@ -18,7 +18,41 @@ const ALL_SYNC_PANELS: PanelKey[] = (Object.keys(PANEL_FIELDS) as PanelKey[]).fi
   p => p !== "crop" && p !== "retouch"
 )
 
-export const createSyncPart: Part<"matchTotalExposures" | "syncSettings"> = (set, get) => ({
+export const createSyncPart: Part<
+  "matchTotalExposures" | "syncSettings" | "copiedEditSettings" | "copyEditSettings" | "pasteEditSettings"
+> = (set, get) => ({
+  copiedEditSettings: null,
+
+  copyEditSettings: fromId => {
+    const source = get().catalog.images.find(i => i.id === fromId)
+    if (!source) return
+    set(s => {
+      s.catalog.copiedEditSettings = deepClone(source.editSettings)
+    })
+  },
+
+  pasteEditSettings: toIds => {
+    const clip = get().catalog.copiedEditSettings
+    if (!clip) return
+    const now = new Date().toISOString()
+    set(s => {
+      for (const img of s.catalog.images) {
+        if (!toIds.includes(img.id)) continue
+        img.editSettings = deepClone(clip)
+        img.processed = true
+        img.editedAt = now
+      }
+      // If the currently edited image was a paste target, refresh the editor copy
+      if (s.editor.editingImageId && toIds.includes(s.editor.editingImageId)) {
+        const img = s.catalog.images.find(i => i.id === s.editor.editingImageId)
+        if (img) {
+          s.editor.editSettings = deepClone(img.editSettings)
+          s.editor.renderVersion++
+        }
+      }
+    })
+  },
+
   matchTotalExposures: (fromId, toIds) => {
     const source = get().catalog.images.find(i => i.id === fromId)
     if (!source) return { matched: 0, skipped: 0 }

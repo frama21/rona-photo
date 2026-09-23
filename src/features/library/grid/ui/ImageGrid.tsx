@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { DESKTOP_QUERY } from "@shared/config/breakpoints"
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
 import { useAppStore, type SortField, type ThumbSizeSetting } from "@shared/store"
 import { visibleImages } from "@features/catalog"
@@ -50,6 +51,14 @@ const SORT_OPTIONS: { value: SortField; labelKey: MessageKey }[] = [
   { value: "editTime", labelKey: "library.image-grid.sort-edittime" }
 ]
 
+/** Mobile's shorter sort list (UID §8.1): drops Rating/Custom, relabels a couple of fields. */
+const MOBILE_SORT_OPTIONS: { value: SortField; labelKey: MessageKey }[] = [
+  { value: "captureDate", labelKey: "library.image-grid.sort-creationdate" },
+  { value: "editTime", labelKey: "library.image-grid.sort-lastmodified" },
+  { value: "importDate", labelKey: "library.image-grid.sort-importdate" },
+  { value: "fileName", labelKey: "common.file-name" }
+]
+
 /** Virtualized library grid with toolbar (UID §6.2, PRD FR-CAT-004). */
 export function ImageGrid() {
   const t = useT()
@@ -65,6 +74,20 @@ export function ImageGrid() {
   const setSort = useAppStore(s => s.catalog.setSort)
   const setView = useAppStore(s => s.catalog.setView)
   const setGridThumbSize = useAppStore(s => s.catalog.setGridThumbSize)
+  const librarySelectionMode = useAppStore(s => s.ui.librarySelectionMode)
+  const setLibrarySelectionMode = useAppStore(s => s.ui.setLibrarySelectionMode)
+
+  // App-wide mobile breakpoint (UID §8.1) — distinct from the grid's own
+  // container-width check below, which only sizes thumbnail cells.
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY)
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
 
   const visible = useMemo(
     () => visibleImages(images, filter, sort, collections, smartCollections),
@@ -164,9 +187,11 @@ export function ImageGrid() {
 
   // Manual ordering (drag-to-reorder) is offered only inside a real collection.
   const inCollection = !!filter.collectionId
-  const sortOptions = inCollection
-    ? [...SORT_OPTIONS, { value: "custom" as SortField, labelKey: "common.custom" as const }]
-    : SORT_OPTIONS
+  const sortOptions = !isDesktop
+    ? MOBILE_SORT_OPTIONS
+    : inCollection
+      ? [...SORT_OPTIONS, { value: "custom" as SortField, labelKey: "common.custom" as const }]
+      : SORT_OPTIONS
   const reorderCollectionId = sort.field === "custom" && filter.collectionId ? filter.collectionId : null
 
   return (
@@ -175,7 +200,7 @@ export function ImageGrid() {
           on the smallest screens so the essential sort/selection/view controls
           never overflow. */}
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-panel-border bg-toolbar px-2 sm:px-3">
-        <div className="hidden w-24 items-center sm:flex">
+        <div className="hidden w-24 items-center md:flex">
           <Slider
             aria-label={t("library.image-grid.thumbnail-size")}
             min={0}
@@ -237,27 +262,41 @@ export function ImageGrid() {
           </>
         )}
 
-        <ToggleGroup
-          type="single"
+        <div className="hidden md:block">
+          <ToggleGroup
+            type="single"
+            size="sm"
+            aria-label={t("library.image-grid.view-mode")}
+            value={view === "compare" ? "compare" : "grid"}
+            onValueChange={v => {
+              if (v === "grid" || v === "compare") setView(v)
+            }}
+          >
+            <ToggleGroupItem value="grid" aria-label={t("library.image-grid.grid-view")} className="h-6 w-6 p-0">
+              <LayoutGrid aria-hidden className="h-3.5 w-3.5" />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="compare"
+              aria-label={t("library.image-grid.compare-view-select-2")}
+              disabled={!canCompare}
+              className="h-6 w-6 p-0"
+            >
+              <Columns2 aria-hidden className="h-3.5 w-3.5" />
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+        <Button
+          variant={librarySelectionMode ? "secondary" : "ghost"}
           size="sm"
-          aria-label={t("library.image-grid.view-mode")}
-          value={view === "compare" ? "compare" : "grid"}
-          onValueChange={v => {
-            if (v === "grid" || v === "compare") setView(v)
+          className="h-6 md:hidden"
+          onClick={() => {
+            const next = !librarySelectionMode
+            setLibrarySelectionMode(next)
+            if (!next) useAppStore.getState().catalog.clearSelection()
           }}
         >
-          <ToggleGroupItem value="grid" aria-label={t("library.image-grid.grid-view")} className="h-6 w-6 p-0">
-            <LayoutGrid aria-hidden className="h-3.5 w-3.5" />
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="compare"
-            aria-label={t("library.image-grid.compare-view-select-2")}
-            disabled={!canCompare}
-            className="h-6 w-6 p-0"
-          >
-            <Columns2 aria-hidden className="h-3.5 w-3.5" />
-          </ToggleGroupItem>
-        </ToggleGroup>
+          {librarySelectionMode ? t("common.cancel") : t("library.image-grid.select")}
+        </Button>
       </div>
 
       {/* Grid body */}
@@ -305,6 +344,7 @@ export function ImageGrid() {
                         colIndex={col + 1}
                         tabbable={image.id === tabId}
                         onFocusCell={setFocusId}
+                        isDesktop={isDesktop}
                       />
                     </div>
                   ))}

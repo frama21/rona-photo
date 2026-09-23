@@ -220,7 +220,7 @@ describe("filter, sort, view", () => {
     cat().resetFilter()
     expect(cat().filter.minRating).toBe(0)
     cat().setSort({ direction: "asc" })
-    expect(cat().sort).toEqual({ field: "captureDate", direction: "asc" })
+    expect(cat().sort).toEqual({ field: "importDate", direction: "asc" })
     cat().setView("survey")
     cat().setGridThumbSize("large")
     expect([cat().view, cat().gridThumbSize]).toEqual(["survey", "large"])
