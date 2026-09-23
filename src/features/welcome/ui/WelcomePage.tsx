@@ -182,10 +182,10 @@ export function WelcomePage() {
       <main
         id="main-content"
         aria-label={t("welcome.welcome-page.welcome")}
-        className="relative flex min-h-dvh flex-col items-center justify-center gap-8 bg-canvas px-4 py-10"
+        className="relative flex min-h-dvh flex-col items-center justify-center gap-8 bg-canvas px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
       >
         {/* Help and Settings sit top-right on every screen (WCAG 3.2.6). */}
-        <div className="absolute right-3 top-2 flex items-center gap-1">
+        <div className="absolute right-3 top-[calc(0.5rem+env(safe-area-inset-top))] flex items-center gap-1">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
