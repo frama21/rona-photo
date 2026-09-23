@@ -1,7 +1,7 @@
 import * as React from "react"
 import { useAppStore } from "@shared/store"
 import type { MaskAdjustments } from "@engine/domain/edit-settings"
-import { NumberField, Slider, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
+import { NumberField, Slider, SliderField, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { useT, type MessageKey } from "@shared/i18n"
 
 export interface MaskParamMeta {
@@ -96,6 +96,7 @@ export function SliderRow({
   max,
   step,
   decimals,
+  defaultValue,
   onChange,
   onCommit
 }: {
@@ -106,15 +107,25 @@ export function SliderRow({
   max: number
   step: number
   decimals: number
+  /** Neutral value: the fill grows from it and a reset button appears once the value leaves it. */
+  defaultValue?: number
   onChange: (v: number) => void
   onCommit: (v: number) => void
 }): React.JSX.Element {
   const setSuppressMaskOverlay = useAppStore(s => s.editor.setSuppressMaskOverlay)
   const t = useT()
+  const commit = (v: number): void => {
+    onChange(v)
+    onCommit(v)
+  }
   return (
-    <div className="flex flex-col gap-0.5">
-      <div className="flex items-center justify-between">
-        <HintLabel text={label} hint={hint} />
+    <SliderField
+      label={label}
+      labelNode={<HintLabel text={label} hint={hint} />}
+      modified={defaultValue !== undefined && value !== defaultValue}
+      onReset={defaultValue === undefined ? undefined : () => commit(defaultValue)}
+      resetLabel={t("masking.mask-sliders.reset", { label })}
+      value={
         <NumberField
           aria-label={t("masking.mask-sliders.value", { label })}
           className="w-14"
@@ -125,28 +136,24 @@ export function SliderRow({
           value={value}
           onScrubChange={setSuppressMaskOverlay}
           onValueChange={onChange}
-          onValueCommit={v => {
-            onChange(v)
-            onCommit(v)
-          }}
+          onValueCommit={commit}
         />
-      </div>
+      }
+    >
       <Slider
         value={[value]}
         min={min}
         max={max}
         step={step}
+        origin={defaultValue}
         // The overlay hides for exactly the length of a gesture: the slider guarantees a matching false for every true
         // (commit, Escape or unmount), so it can never stay hidden (SRS-CTL-009).
         onScrubChange={setSuppressMaskOverlay}
         onValueChange={([v]) => onChange(v)}
-        onValueCommit={([v]) => {
-          onChange(v)
-          onCommit(v)
-        }}
+        onValueCommit={([v]) => commit(v)}
         aria-label={label}
       />
-    </div>
+    </SliderField>
   )
 }
 
@@ -174,11 +181,11 @@ export function BrushSlider({
   onChange: (v: number) => void
 }): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-0.5">
-      <div className="flex items-center justify-between">
-        <HintLabel text={label} hint={hint} />
-        <span className="text-xs tabular-nums text-foreground">{Math.round(value)}</span>
-      </div>
+    <SliderField
+      label={label}
+      labelNode={<HintLabel text={label} hint={hint} />}
+      value={<span className="text-xs tabular-nums text-foreground">{Math.round(value)}</span>}
+    >
       <Slider
         value={[value]}
         min={min}
@@ -187,6 +194,6 @@ export function BrushSlider({
         onValueChange={([v]) => onChange(v)}
         aria-label={label}
       />
-    </div>
+    </SliderField>
   )
 }

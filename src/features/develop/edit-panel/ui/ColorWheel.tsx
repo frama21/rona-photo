@@ -183,6 +183,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
           max={100}
           step={1}
           value={[value.lum]}
+          origin={0}
           onValueChange={([v]) => onChange({ ...value, lum: v })}
           onValueCommit={() => onCommit()}
           className="py-1"

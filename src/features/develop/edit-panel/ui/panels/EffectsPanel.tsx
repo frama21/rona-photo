@@ -1,6 +1,6 @@
 import { EFFECTS_PARAMS, type ParamMeta } from "@engine/domain/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { GroupHeading, PanelActions } from "./PanelChrome"
+import { PanelActions, PanelSections } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
 function meta(label: string, min: number, max: number, defaultValue: number): ParamMeta {
@@ -20,38 +20,39 @@ const GRAIN: Array<{ path: string; meta: ParamMeta }> = [
   { path: "grain.roughness", meta: meta("Roughness", 0, 100, 50) }
 ]
 
-export function EffectsPanel(props: { compact?: boolean }): React.JSX.Element {
+/** `compact` (mobile) shows the sections as chips instead of stacking them under headings. */
+export function EffectsPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
   const t = useT()
 
-  const { compact } = props
+  const sections = [
+    {
+      value: "effects",
+      label: t("develop.panel.effects"),
+      heading: false,
+      content: Object.entries(EFFECTS_PARAMS).map(([path, m]) => (
+        <AdjustmentSlider key={path} label={m.label} path={path} meta={m} />
+      ))
+    },
+    {
+      value: "vignette",
+      label: t("develop.effects-panel.vignette"),
+      content: VIGNETTE.map(({ path, meta: m }) => (
+        <AdjustmentSlider key={path} label={m.label} historyLabel={`Vignette ${m.label}`} path={path} meta={m} />
+      ))
+    },
+    {
+      value: "grain",
+      label: t("develop.effects-panel.grain"),
+      content: GRAIN.map(({ path, meta: m }) => (
+        <AdjustmentSlider key={path} label={m.label} historyLabel={`Grain ${m.label}`} path={path} meta={m} />
+      ))
+    }
+  ]
+
   return (
     <div>
       <PanelActions panel="effects" />
-      {Object.entries(EFFECTS_PARAMS).map(([path, m]) => (
-        <AdjustmentSlider key={path} label={m.label} path={path} meta={m} compact={compact} />
-      ))}
-      <GroupHeading>{t("develop.effects-panel.vignette")}</GroupHeading>
-      {VIGNETTE.map(({ path, meta: m }) => (
-        <AdjustmentSlider
-          key={path}
-          label={m.label}
-          historyLabel={`Vignette ${m.label}`}
-          path={path}
-          meta={m}
-          compact={compact}
-        />
-      ))}
-      <GroupHeading>{t("develop.effects-panel.grain")}</GroupHeading>
-      {GRAIN.map(({ path, meta: m }) => (
-        <AdjustmentSlider
-          key={path}
-          label={m.label}
-          historyLabel={`Grain ${m.label}`}
-          path={path}
-          meta={m}
-          compact={compact}
-        />
-      ))}
+      <PanelSections sections={sections} compact={compact} label={t("develop.panel.effects")} />
     </div>
   )
 }

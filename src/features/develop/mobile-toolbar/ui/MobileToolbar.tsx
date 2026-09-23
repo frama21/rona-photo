@@ -1,6 +1,6 @@
 /** Mobile Develop bottom toolbar (<md; UID §8.2): horizontal tool sections. */
 import type { LucideIcon } from "lucide-react"
-import { Crop as CropIcon, Layers, Palette, SlidersHorizontal, Sparkles, Sun, WandSparkles } from "lucide-react"
+import { Crop as CropIcon, Layers, SlidersHorizontal, WandSparkles } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { useT, type MessageKey } from "@shared/i18n"
 import { cn } from "@shared/lib/cn"
@@ -17,11 +17,9 @@ interface SectionDef {
   sheet: "tools" | "masks" | "presets"
 }
 
+/** "Edit" gathers every adjustment panel into one tab; its tools live in the row above (MobileEditTools). */
 const SECTIONS: SectionDef[] = [
-  { id: "light", labelKey: "develop.panel.light", icon: Sun, sheet: "tools" },
-  { id: "color", labelKey: "common.color", icon: Palette, sheet: "tools" },
-  { id: "effects", labelKey: "develop.panel.effects", icon: Sparkles, sheet: "tools" },
-  { id: "detail", labelKey: "common.detail", icon: SlidersHorizontal, sheet: "tools" },
+  { id: "edit", labelKey: "common.edit", icon: SlidersHorizontal, sheet: "tools" },
   { id: "masks", labelKey: "develop.panel.masks", icon: Layers, sheet: "masks" },
   { id: "presets", labelKey: "common.presets", icon: WandSparkles, sheet: "presets" },
   { id: "crop", labelKey: "develop.panel.crop", icon: CropIcon, sheet: "tools" }
@@ -41,6 +39,8 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
     if (isActive(section)) {
       st.ui.setMobileBottomSheet("none")
       st.editor.setActiveTool("none")
+      // Still report it, so the page resets per-open state (e.g. tucked-away Edit sliders) for the next open.
+      onSectionChange(section.id)
       return
     }
     onSectionChange(section.id)

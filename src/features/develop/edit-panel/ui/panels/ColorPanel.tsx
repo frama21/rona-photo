@@ -13,10 +13,9 @@ import { useT } from "@shared/i18n"
 const TEMP_GRADIENT = "linear-gradient(to right, hsl(220 75% 60%), hsl(45 90% 60%))"
 const TINT_GRADIENT = "linear-gradient(to right, hsl(120 60% 45%), hsl(300 65% 55%))"
 
-export function ColorPanel(props: { compact?: boolean }): React.JSX.Element {
+export function ColorPanel(): React.JSX.Element {
   const t = useT()
 
-  const { compact } = props
   const [busy, setBusy] = useState(false)
   const monochrome = useAppStore(s => s.editor.editSettings.monochrome)
 
@@ -78,28 +77,16 @@ export function ColorPanel(props: { compact?: boolean }): React.JSX.Element {
         label={t("common.temp")}
         path="temp"
         meta={COLOR_PARAMS.temp}
-        compact={compact}
         trackGradient={TEMP_GRADIENT}
       />
       <AdjustmentSlider
         label={t("common.tint")}
         path="tint"
         meta={COLOR_PARAMS.tint}
-        compact={compact}
         trackGradient={TINT_GRADIENT}
       />
-      <AdjustmentSlider
-        label={t("common.vibrance")}
-        path="vibrance"
-        meta={COLOR_PARAMS.vibrance}
-        compact={compact}
-      />
-      <AdjustmentSlider
-        label={t("common.saturation")}
-        path="saturation"
-        meta={COLOR_PARAMS.saturation}
-        compact={compact}
-      />
+      <AdjustmentSlider label={t("common.vibrance")} path="vibrance" meta={COLOR_PARAMS.vibrance} />
+      <AdjustmentSlider label={t("common.saturation")} path="saturation" meta={COLOR_PARAMS.saturation} />
     </div>
   )
 }

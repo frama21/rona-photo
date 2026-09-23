@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* `md` is the app's single mobile/desktop split: desktop = at least 1024px wide
+   AND a mouse/trackpad as the primary pointer. Phones and touch tablets in
+   either orientation (iPad Pro landscape is 1366px wide) get the mobile layout,
+   since width alone can't tell a landscape tablet from a laptop. Keep in sync
+   with DESKTOP_QUERY in shared/config/breakpoints.ts (the JS side). */
+@custom-variant md (@media (width >= 64rem) and (pointer: fine));
+
 /* Tailwind v4 dark variant driven by the .dark class (UID: light/dark/system theme) */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -66,7 +73,7 @@
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
 
-  /* Type (doc §3.4): one family; no text below 12 px — px, not rem, so compact density never goes under it. */
+  /* Type (doc §3.4): one family; no text below 12 px — px, not rem, so root-size changes never push it under. */
   --font-sans: var(--font-sans);
   --font-mono: var(--font-sans);
   --font-display: var(--font-sans);
@@ -262,6 +269,15 @@
   .animate-sub-in {
     animation: sub-in 200ms cubic-bezier(0, 0, 0.2, 1);
   }
+  /* Mobile Library multi-select action bar: grows in like .animate-sheet-up, but
+     to this bar's own fixed height instead of the tool sheet's 40vh (UID §8.1). */
+  .animate-selectbar-up {
+    animation: selectbar-up 220ms cubic-bezier(0, 0, 0.2, 1);
+  }
+  /* Mobile Develop "Edit" tool row: rises into place above the bottom toolbar (UID §8.2). */
+  .animate-toolrow-in {
+    animation: toolrow-in 180ms cubic-bezier(0, 0, 0.2, 1);
+  }
 }
 
 @keyframes accordion-down {
@@ -317,6 +333,26 @@
   }
   to {
     height: 40vh;
+    opacity: 1;
+  }
+}
+@keyframes toolrow-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes selectbar-up {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: calc(3.5rem + env(safe-area-inset-bottom));
     opacity: 1;
   }
 }

@@ -93,7 +93,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
         <button
           type="button"
           onClick={selectMask}
-          className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-left text-xs text-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-left text-xs pointer-coarse:min-h-10 pointer-coarse:text-sm text-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           title={mask.name}
         >
           {mask.name}
@@ -232,6 +232,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
                   max={param.max}
                   step={param.step}
                   decimals={param.decimals}
+                  defaultValue={0}
                   onChange={v => setMaskAdjustment(mask.id, param.key, v)}
                   onCommit={v => commitHistory(`Mask ${param.name} ${formatSigned(v, param.decimals)}`)}
                 />

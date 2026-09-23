@@ -43,22 +43,19 @@ function RangeRow(props: {
 }): React.JSX.Element {
   const { range, channel, channelLabel } = props
   return (
-    <div className="flex items-center gap-1.5">
-      <span
-        aria-hidden="true"
-        className="h-2 w-2 shrink-0 rounded-full"
-        style={{ backgroundColor: SWATCH_COLORS[range] }}
-      />
-      <div className="min-w-0 flex-1">
-        <AdjustmentSlider
-          label={capitalize(range)}
-          historyLabel={`${capitalize(range)} ${channelLabel}`}
-          path={`hsl.${range}.${channel}`}
-          meta={RANGE_META}
-          compact
+    <AdjustmentSlider
+      label={capitalize(range)}
+      historyLabel={`${capitalize(range)} ${channelLabel}`}
+      path={`hsl.${range}.${channel}`}
+      meta={RANGE_META}
+      leading={
+        <span
+          aria-hidden="true"
+          className="size-2 shrink-0 rounded-full"
+          style={{ backgroundColor: SWATCH_COLORS[range] }}
         />
-      </div>
-    </div>
+      }
+    />
   )
 }
 

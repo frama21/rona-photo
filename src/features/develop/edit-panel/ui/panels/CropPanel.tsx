@@ -41,10 +41,9 @@ const ANGLE_META: ParamMeta = {
   defaultValue: 0
 }
 
-export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
+export function CropPanel(): React.JSX.Element {
   const t = useT()
 
-  const { compact } = props
   const crop = useAppStore(s => s.editor.editSettings.crop)
   const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
   const flipV = useAppStore(s => s.editor.editSettings.geometry.flipV)
@@ -237,7 +236,6 @@ export function CropPanel(props: { compact?: boolean }): React.JSX.Element {
           historyLabel="Crop Angle"
           path="crop.angle"
           meta={ANGLE_META}
-          compact={compact}
         />
       </div>
       <div className="mt-1 flex items-center gap-2">

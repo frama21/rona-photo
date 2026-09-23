@@ -17,10 +17,9 @@ const INTENSITY_META: ParamMeta = {
   defaultValue: 100
 }
 
-export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
+export function LutPanel(): React.JSX.Element {
   const t = useT()
 
-  const { compact } = props
   const lut = useAppStore(s => s.editor.editSettings.lut)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -97,7 +96,6 @@ export function LutPanel(props: { compact?: boolean }): React.JSX.Element {
           historyLabel="LUT Intensity"
           path="lut.intensity"
           meta={INTENSITY_META}
-          compact={compact}
         />
       </div>
     </div>

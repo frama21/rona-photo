@@ -29,8 +29,8 @@ export interface PanelSection {
  * the two surfaces in lockstep — a new panel appears in both.
  */
 export const PANEL_SECTIONS: PanelSection[] = [
-  { value: "light", labelKey: "develop.panel.light", render: c => <LightPanel compact={c} /> },
-  { value: "color", labelKey: "common.color", render: c => <ColorPanel compact={c} /> },
+  { value: "light", labelKey: "develop.panel.light", render: () => <LightPanel /> },
+  { value: "color", labelKey: "common.color", render: () => <ColorPanel /> },
   {
     value: "colorGrading",
     labelKey: "develop.panel.colorgrading",
@@ -40,13 +40,17 @@ export const PANEL_SECTIONS: PanelSection[] = [
   { value: "effects", labelKey: "develop.panel.effects", render: c => <EffectsPanel compact={c} /> },
   { value: "detail", labelKey: "common.detail", render: c => <DetailPanel compact={c} /> },
   { value: "optics", labelKey: "develop.panel.optics", render: c => <OpticsPanel compact={c} /> },
-  { value: "geometry", labelKey: "develop.panel.geometry", render: c => <GeometryPanel compact={c} /> },
-  { value: "crop", labelKey: "develop.panel.crop", render: c => <CropPanel compact={c} /> },
+  { value: "geometry", labelKey: "develop.panel.geometry", render: () => <GeometryPanel /> },
+  { value: "crop", labelKey: "develop.panel.crop", render: () => <CropPanel /> },
   { value: "retouch", labelKey: "common.healing", render: () => <RetouchPanel /> },
-  { value: "lut", labelKey: "common.lut", render: c => <LutPanel compact={c} /> },
+  { value: "lut", labelKey: "common.lut", render: () => <LutPanel /> },
   { value: "masking", labelKey: "common.masking", render: () => <MaskingPanel /> },
-  { value: "presets", labelKey: "common.presets", render: () => <PresetsPanel /> },
-  { value: "history", labelKey: "common.history", render: () => <HistoryPanel /> }
+  { value: "presets", labelKey: "common.presets", render: c => <PresetsPanel compact={c} /> },
+  {
+    value: "history",
+    labelKey: "common.history",
+    render: c => (c ? <HistoryPanel showSnapshots={false} headless /> : <HistoryPanel />)
+  }
 ]
 
 /**
@@ -68,7 +72,7 @@ function ColorSection(): React.JSX.Element {
 
   return (
     <div className="flex flex-col gap-1">
-      <ColorPanel compact={false} />
+      <ColorPanel />
       <Accordion type="multiple">
         <AccordionItem value="mix">
           <AccordionTrigger className="normal-case">{t("develop.panel-registry.color-mix")}</AccordionTrigger>
@@ -85,7 +89,7 @@ function ColorSection(): React.JSX.Element {
         <AccordionItem value="lut" className="border-b-0">
           <AccordionTrigger className="normal-case">{t("common.lut")}</AccordionTrigger>
           <AccordionContent>
-            <LutPanel compact={false} />
+            <LutPanel />
           </AccordionContent>
         </AccordionItem>
       </Accordion>

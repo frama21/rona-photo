@@ -5,41 +5,37 @@
  * shrinks the viewer and pushes the filmstrip up instead of covering them —
  * there is no backdrop and nothing dims. The `animate-sheet-up` keyframe grows
  * its height from 0, so the push reads as a smooth reveal.
+ *
+ * It has no header or close button: the bottom tabs and Edit tools that open it
+ * also close it when tapped again, and chips replace any drill-down.
  */
-import type { ReactNode } from "react"
-import { X } from "lucide-react"
-import { Button } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useEffect, useRef, type ReactNode } from "react"
 
 export interface MobileSheetProps {
   open: boolean
-  title?: string
-  onClose: () => void
+  /** Accessible name of the panel region. */
+  label: string
   children: ReactNode
+  /** Changes whenever the visible panel changes, so the sheet scrolls back to the top. */
+  scrollKey?: string
 }
 
-export function MobileSheet({ open, title, onClose, children }: MobileSheetProps) {
-  const t = useT()
+export function MobileSheet({ open, label, children, scrollKey }: MobileSheetProps) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 })
+  }, [scrollKey])
 
   if (!open) return null
   return (
     <section
-      aria-label={title ?? "Tool panel"}
+      aria-label={label}
       className="animate-sheet-up flex h-[40vh] shrink-0 flex-col overflow-hidden border-t border-panel-border bg-panel md:hidden"
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-panel-border px-4 py-1.5">
-        <span className="text-sm font-medium">{title}</span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9"
-          aria-label={t("develop.mobile-sheet.close-panel")}
-          onClick={onClose}
-        >
-          <X aria-hidden="true" />
-        </Button>
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-2 pb-4">
+        {children}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">{children}</div>
     </section>
   )
 }

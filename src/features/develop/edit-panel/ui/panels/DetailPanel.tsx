@@ -1,7 +1,7 @@
 import { labelOf } from "../../../lib/labels"
 import type { ParamMeta } from "@engine/domain/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { GroupHeading, PanelActions, PanelCaption } from "./PanelChrome"
+import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
 const SHARPENING: Array<{ path: string; meta: ParamMeta }> = [
@@ -46,36 +46,43 @@ const NOISE: Array<{ path: string; meta: ParamMeta }> = [
   }
 ]
 
-export function DetailPanel(props: { compact?: boolean }): React.JSX.Element {
+/** `compact` (mobile) shows Sharpening / Noise Reduction as chips instead of stacking them. */
+export function DetailPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
   const t = useT()
 
-  const { compact } = props
-
-  return (
-    <div>
-      <PanelActions panel="detail" />
-      <GroupHeading>{t("develop.detail-panel.sharpening")}</GroupHeading>
-      {SHARPENING.map(({ path, meta }) => (
+  const sections = [
+    {
+      value: "sharpening",
+      label: t("develop.detail-panel.sharpening"),
+      content: SHARPENING.map(({ path, meta }) => (
         <AdjustmentSlider
           key={path}
           label={labelOf(t, meta.label)}
           historyLabel={`Sharpen ${meta.label}`}
           path={path}
           meta={meta}
-          compact={compact}
         />
-      ))}
-      <GroupHeading>{t("develop.detail-panel.noise-reduction")}</GroupHeading>
-      {NOISE.map(({ path, meta }) => (
+      ))
+    },
+    {
+      value: "noise",
+      label: t("develop.detail-panel.noise-reduction"),
+      content: NOISE.map(({ path, meta }) => (
         <AdjustmentSlider
           key={path}
           label={labelOf(t, meta.label)}
           historyLabel={`NR ${meta.label}`}
           path={path}
           meta={meta}
-          compact={compact}
         />
-      ))}
+      ))
+    }
+  ]
+
+  return (
+    <div>
+      <PanelActions panel="detail" />
+      <PanelSections sections={sections} compact={compact} label={t("common.detail")} />
       {/* The AI Denoise / Super-Resolution controls moved to the Enhancement
           dialog — they now bake into a .DNG rather than run at export. */}
       <PanelCaption>{t("develop.detail-panel.ai-denoise-super-resolution")}</PanelCaption>

@@ -1,11 +1,12 @@
 /** Develop view (UID §7.2 desktop, §8.2 mobile): viewer + tools + panels. */
 import { useEffect, useState } from "react"
+import { DESKTOP_QUERY } from "@shared/config/breakpoints"
 import { useAppStore } from "@shared/store"
 import { useRenderPipeline } from "../pipeline"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
 import { DiagnosticsDialog } from "@features/diagnostics"
 import { AdjustmentPanel } from "../edit-panel"
-import { MobileSheet, MobileToolbar } from "../mobile-toolbar"
+import { MobileEditTools, MobileSheet, MobileToolbar } from "../mobile-toolbar"
 import { ExportDialog } from "@features/export"
 import { Filmstrip } from "../filmstrip"
 import { HistogramWidget } from "../histogram"
@@ -15,18 +16,12 @@ import { DevelopLeftPanel } from "../left-panel"
 import { ToolRail } from "../tool-rail"
 import { ProjectBanners, StatusBar, TopNavbar } from "@features/shell"
 import { SettingsDialog } from "@features/settings"
-import { DevelopPhotoContextMenu } from "@features/metadata"
+import { DevelopPhotoContextMenu, PhotoInfo } from "@features/metadata"
 import { EnhancementDialog } from "@features/ai"
 import { useEdgeSwipe } from "@shared/lib/use-edge-swipe"
-import { Button } from "@shared/ui"
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@shared/ui"
 import { useEditingImage } from "../lib/use-editing-image"
 import { useT } from "@shared/i18n"
-
-const SHEET_TITLES: Record<string, string> = {
-  tools: "Adjustments",
-  masks: "Masks",
-  presets: "Presets"
-}
 
 export function DevelopPage() {
   const t = useT()
@@ -35,14 +30,20 @@ export function DevelopPage() {
   const image = useEditingImage()
   const panelOpen = useAppStore(s => s.ui.panelOpen)
   const mobileSheet = useAppStore(s => s.ui.mobileBottomSheet)
-  const [section, setSection] = useState("light")
+  const mobilePhotoInfoOpen = useAppStore(s => s.ui.mobilePhotoInfoOpen)
+  const setMobilePhotoInfoOpen = useAppStore(s => s.ui.setMobilePhotoInfoOpen)
+  /** Mobile bottom-nav tab (edit | masks | presets | crop) and, inside Edit, the chosen tool. */
+  const [section, setSection] = useState("edit")
+  const [editTool, setEditTool] = useState("light")
+  /** Re-tapping the active Edit tool tucks its sliders away (the tool row stays); tapping it again brings them back. */
+  const [panelHidden, setPanelHidden] = useState(false)
 
   // Single pipeline instance for the whole Develop screen.
   const pipeline = useRenderPipeline(image)
 
   // Edge swipe from the left opens the sidebar drawer on mobile (UID §8.4).
   useEdgeSwipe(() => {
-    if (window.matchMedia("(min-width: 768px)").matches) return
+    if (window.matchMedia(DESKTOP_QUERY).matches) return
     const { ui } = useAppStore.getState()
     if (!ui.sidebarOpen) ui.toggleSidebar()
   })
@@ -56,7 +57,9 @@ export function DevelopPage() {
   }, [editingImageId])
 
   const sheetOpen = mobileSheet === "tools" || mobileSheet === "masks" || mobileSheet === "presets"
-  const sheetSection = mobileSheet === "masks" ? "masks" : mobileSheet === "presets" ? "presets" : section
+  const editOpen = mobileSheet === "tools" && section === "edit"
+  const sheetSection =
+    mobileSheet === "masks" ? "masks" : mobileSheet === "presets" ? "presets" : editOpen ? editTool : section
 
   if (!image) {
     return (
@@ -91,14 +94,6 @@ export function DevelopPage() {
               <ImageViewer image={image} pipeline={pipeline} />
             </div>
           </DevelopPhotoContextMenu>
-          {/* Mobile only (UID §8.2): histogram pinned top-right over the viewer,
-              so it stays put while the tool panel below scrolls. */}
-          <div className="absolute right-2 top-2 z-20 w-40 md:hidden">
-            <HistogramWidget
-              compact
-              className="border border-panel-border bg-panel/85 shadow-md backdrop-blur-sm"
-            />
-          </div>
         </main>
         {/* md:flex (not md:block) so the aside stretches to the row height; as a
             block child it sized to content and its flex-1 scroll area could never
@@ -110,11 +105,11 @@ export function DevelopPage() {
         )}
       </div>
 
-      {/* Rendered unconditionally: Filmstrip owns its collapsed state and
-          renders the thin "Show filmstrip" bar when hidden — gating it here
-          would unmount that bar and strand the user with no way back.
+      {/* Desktop only: mobile hides the filmstrip entirely (UID §8.2);
           MobileToolbar below already pads the safe-area inset on <md. */}
-      <Filmstrip safeAreaBottom={false} />
+      <div className="hidden md:block">
+        <Filmstrip safeAreaBottom={false} />
+      </div>
       <div className="hidden md:block">
         <StatusBar />
       </div>
@@ -122,20 +117,37 @@ export function DevelopPage() {
       {/* Mobile chrome: the inline tool panel sits above the bottom toolbar and
           pushes the viewer + filmstrip up (no overlay); DOM order is the visual
           order now that the panel is a flex child rather than a fixed sheet. */}
+      {/* No header or close button: the bottom tabs and Edit tools toggle it (UID §8.2). */}
       <MobileSheet
-        open={sheetOpen}
-        title={SHEET_TITLES[mobileSheet] ?? "Adjustments"}
-        onClose={() => {
-          const st = useAppStore.getState()
-          // Closing the sheet leaves any active viewer tool (crop, guided-upright,
-          // heal/clone/redeye) so its overlay never lingers behind a closed sheet.
-          if (st.editor.activeTool !== "none") st.editor.setActiveTool("none")
-          st.ui.setMobileBottomSheet("none")
-        }}
+        open={sheetOpen && !panelHidden}
+        label={t("develop.adjustment-panel.adjustments")}
+        scrollKey={sheetSection}
       >
         <AdjustmentPanel compact activeSection={sheetSection} />
       </MobileSheet>
-      <MobileToolbar activeSection={section} onSectionChange={setSection} />
+      {editOpen && (
+        <MobileEditTools
+          active={editTool}
+          collapsed={panelHidden}
+          onChange={tool => {
+            // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
+            useAppStore.getState().editor.setActiveTool("none")
+            if (tool === editTool) {
+              setPanelHidden(hidden => !hidden)
+              return
+            }
+            setEditTool(tool)
+            setPanelHidden(false)
+          }}
+        />
+      )}
+      <MobileToolbar
+        activeSection={section}
+        onSectionChange={next => {
+          setSection(next)
+          setPanelHidden(false)
+        }}
+      />
 
       {/* Global dialogs */}
       <ImportDialog />
@@ -144,6 +156,17 @@ export function DevelopPage() {
       <ShortcutsHelpDialog />
       <DiagnosticsDialog />
       <EnhancementDialog />
+
+      {/* Mobile only: "i" navbar button opens photo EXIF info + histogram (UID §8.2). */}
+      <Dialog open={mobilePhotoInfoOpen} onOpenChange={setMobilePhotoInfoOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("common.info")}</DialogTitle>
+          </DialogHeader>
+          <HistogramWidget />
+          <PhotoInfo image={image} />
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

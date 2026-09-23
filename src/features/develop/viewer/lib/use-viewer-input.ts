@@ -1,5 +1,6 @@
 /** Input side of the Develop viewer: Space-to-pan, Escape, twist "peek" rotation, transform-pulse cue, touch gestures. */
 import { useEffect, useRef, useState, type RefObject } from "react"
+import { DESKTOP_QUERY } from "@shared/config/breakpoints"
 import { useAppStore } from "@shared/store"
 import { useImageGestures } from "@shared/lib/gestures"
 import { navigateBy } from "./navigate-by"
@@ -180,11 +181,6 @@ export function useViewerInput(opts: {
         const { activeTool: tool } = useAppStore.getState().editor
         if (tool === "none") toggleFit100(e.clientX, e.clientY)
       },
-      onLongPress: e => {
-        const { activeTool: tool } = useAppStore.getState().editor
-        if (tool !== "none" || e.pointerType !== "touch") return
-        setQuickMenu({ x: e.clientX, y: e.clientY })
-      },
       onPinch: (scale, center) => {
         zoomAround(viewRef.current.displayScale * scale, center.x, center.y)
       },
@@ -203,6 +199,9 @@ export function useViewerInput(opts: {
         }
       },
       onSwipe: dir => {
+        // Mobile Develop opens a single photo picked in Library; a swipe there
+        // shouldn't jump to a different one (UID §8.2).
+        if (!window.matchMedia(DESKTOP_QUERY).matches) return
         const { editor } = useAppStore.getState()
         if (editor.zoom !== 0 || editor.activeTool !== "none") return
         if (dir === "left") navigateBy(1)

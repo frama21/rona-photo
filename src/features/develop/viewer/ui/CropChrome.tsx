@@ -184,18 +184,21 @@ export function CropChrome({
         />
       ))}
 
-      {/* Corner + edge handles: 24px hit area (WCAG 2.5.8), 10px visual. Real buttons, so Tab reaches them and arrows resize (WCAG 2.5.7). */}
+      {/* Corner + edge handles: 24px hit area (WCAG 2.5.8), 44px on touch; 10px visual (14px on touch). Real buttons, so Tab reaches them and arrows resize (WCAG 2.5.7). */}
       {handles.map(h => (
         <button
           key={h.mode}
           type="button"
           aria-label={t(HANDLE_LABELS[h.mode])}
-          className={`absolute flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${HANDLE_CURSORS[h.mode]}`}
+          className={`absolute flex size-6 pointer-coarse:size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${HANDLE_CURSORS[h.mode]}`}
           style={{ left: h.left, top: h.top }}
           onPointerDown={onStartDrag(h.mode)}
           onKeyDown={e => onNudge(h.mode, e)}
         >
-          <span aria-hidden="true" className="h-2.5 w-2.5 border border-background bg-foreground" />
+          <span
+            aria-hidden="true"
+            className="size-2.5 border border-background bg-foreground pointer-coarse:size-3.5"
+          />
         </button>
       ))}
 

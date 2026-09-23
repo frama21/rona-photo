@@ -1,7 +1,7 @@
 import { RotateCcw } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { PANEL_LABELS, type PanelKey } from "@engine/domain/edit-settings"
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
+import { Button, ChipTabs, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { useT } from "@shared/i18n"
 
 /** Right-aligned action row shown at the top of each panel's content. */
@@ -47,6 +47,37 @@ export function GroupHeading(props: { children: React.ReactNode }): React.JSX.El
     <p className="mb-1 mt-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
       {props.children}
     </p>
+  )
+}
+
+export interface PanelSection {
+  value: string
+  label: string
+  content: React.ReactNode
+  /** Desktop only: set false for a leading section that has no heading of its own. */
+  heading?: boolean
+}
+
+/**
+ * A panel's sub-sections: stacked under headings on desktop, one at a time behind chips on mobile (`compact`) so the
+ * user taps a chip instead of scrolling past the others (UID §8.2).
+ */
+export function PanelSections(props: {
+  sections: PanelSection[]
+  compact: boolean
+  label: string
+}): React.JSX.Element {
+  const { sections, compact, label } = props
+  if (compact) return <ChipTabs aria-label={label} tabs={sections} />
+  return (
+    <>
+      {sections.map(section => (
+        <div key={section.value}>
+          {section.heading === false ? null : <GroupHeading>{section.label}</GroupHeading>}
+          {section.content}
+        </div>
+      ))}
+    </>
   )
 }
 

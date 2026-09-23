@@ -7,7 +7,7 @@ import { Button, Label, Switch, toast } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { sampleActiveImageData } from "../../lib/sample-image-data"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { GroupHeading, PanelActions, PanelCaption } from "./PanelChrome"
+import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
 function meta(label: string, min: number, max: number, defaultValue = 0): ParamMeta {
@@ -32,10 +32,10 @@ function SliderGroup(props: {
   )
 }
 
-export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
+/** `compact` (mobile) shows Lens / Defringe as chips instead of stacking them. */
+export function OpticsPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
   const t = useT()
 
-  const { compact } = props
   const lensEnabled = useAppStore(s => s.editor.editSettings.lensProfile.enabled)
   const defringeEnabled = useAppStore(s => s.editor.editSettings.defringe.enabled)
   const [caBusy, setCaBusy] = useState(false)
@@ -84,93 +84,107 @@ export function OpticsPanel(props: { compact?: boolean }): React.JSX.Element {
     }
   }
 
+  const sections = [
+    {
+      value: "lens",
+      label: t("develop.optics-panel.lens"),
+      heading: false,
+      content: (
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mb-2 h-7 w-full text-xs"
+            disabled={caBusy}
+            onClick={() => void handleRemoveCa()}
+          >
+            {caBusy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {t("develop.optics-panel.remove-ca")}
+          </Button>
+          <div className="flex items-center gap-2">
+            <Switch
+              id="optics-lens-profile"
+              checked={lensEnabled}
+              onCheckedChange={v => setSwitch("lensProfile.enabled", v, "Lens Profile")}
+            />
+            <Label htmlFor="optics-lens-profile" className="text-xs">
+              {t("develop.optics-panel.lens-profile")}
+            </Label>
+          </div>
+          <PanelCaption>
+            {lensEnabled ? t("develop.optics-panel.lens-note") : t("develop.optics-panel.lens-enable")}
+          </PanelCaption>
+          <SliderGroup enabled={lensEnabled} className="mt-2">
+            <AdjustmentSlider
+              label={t("common.distortion")}
+              path="lensProfile.distortion"
+              meta={meta("Distortion", -100, 100)}
+            />
+            <AdjustmentSlider
+              label={t("common.ca-red")}
+              path="lensProfile.caRed"
+              meta={meta("CA Red", -100, 100)}
+            />
+            <AdjustmentSlider
+              label={t("common.ca-blue")}
+              path="lensProfile.caBlue"
+              meta={meta("CA Blue", -100, 100)}
+            />
+            <AdjustmentSlider
+              label={t("common.vignetting")}
+              historyLabel="Vignetting Correction"
+              path="lensProfile.vignetteAmount"
+              meta={meta("Vignetting", -100, 100)}
+            />
+            <AdjustmentSlider
+              label={t("common.vignetting-mid")}
+              historyLabel="Vignetting Midpoint"
+              path="lensProfile.vignetteMidpoint"
+              meta={meta("Vignetting Mid", 0, 100, 50)}
+            />
+          </SliderGroup>
+        </>
+      )
+    },
+    {
+      value: "defringe",
+      label: t("develop.optics-panel.defringe"),
+      content: (
+        <>
+          <div className="flex items-center gap-2 pb-1">
+            <Switch
+              id="optics-defringe"
+              checked={defringeEnabled}
+              onCheckedChange={v => setSwitch("defringe.enabled", v, "Defringe")}
+            />
+            <Label htmlFor="optics-defringe" className="text-xs">
+              {t("develop.optics-panel.defringe")}
+            </Label>
+          </div>
+          <SliderGroup enabled={defringeEnabled}>
+            <AdjustmentSlider
+              label={t("common.amount")}
+              historyLabel="Defringe Amount"
+              path="defringe.amount"
+              meta={meta("Amount", 0, 100)}
+            />
+          </SliderGroup>
+          <PanelCaption>
+            {defringeEnabled ? t("develop.optics-panel.defringe-note") : t("develop.optics-panel.defringe-enable")}
+          </PanelCaption>
+        </>
+      )
+    }
+  ]
+
   return (
     <div>
       <PanelActions panel="optics" />
-      <Button
-        variant="outline"
-        size="sm"
-        className="mb-2 h-7 w-full text-xs"
-        disabled={caBusy}
-        onClick={() => void handleRemoveCa()}
-      >
-        {caBusy ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-        ) : (
-          <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
-        )}
-        {t("develop.optics-panel.remove-ca")}
-      </Button>
-      <div className="flex items-center gap-2">
-        <Switch
-          id="optics-lens-profile"
-          checked={lensEnabled}
-          onCheckedChange={v => setSwitch("lensProfile.enabled", v, "Lens Profile")}
-        />
-        <Label htmlFor="optics-lens-profile" className="text-xs">
-          {t("develop.optics-panel.lens-profile")}
-        </Label>
-      </div>
-      <PanelCaption>
-        {lensEnabled ? t("develop.optics-panel.lens-note") : t("develop.optics-panel.lens-enable")}
-      </PanelCaption>
-      <SliderGroup enabled={lensEnabled} className="mt-2">
-        <AdjustmentSlider
-          label={t("common.distortion")}
-          path="lensProfile.distortion"
-          meta={meta("Distortion", -100, 100)}
-          compact={compact}
-        />
-        <AdjustmentSlider
-          label={t("common.ca-red")}
-          path="lensProfile.caRed"
-          meta={meta("CA Red", -100, 100)}
-          compact={compact}
-        />
-        <AdjustmentSlider
-          label={t("common.ca-blue")}
-          path="lensProfile.caBlue"
-          meta={meta("CA Blue", -100, 100)}
-          compact={compact}
-        />
-        <AdjustmentSlider
-          label={t("common.vignetting")}
-          historyLabel="Vignetting Correction"
-          path="lensProfile.vignetteAmount"
-          meta={meta("Vignetting", -100, 100)}
-          compact={compact}
-        />
-        <AdjustmentSlider
-          label={t("common.vignetting-mid")}
-          historyLabel="Vignetting Midpoint"
-          path="lensProfile.vignetteMidpoint"
-          meta={meta("Vignetting Mid", 0, 100, 50)}
-          compact={compact}
-        />
-      </SliderGroup>
-      <GroupHeading>{t("develop.optics-panel.defringe")}</GroupHeading>
-      <div className="flex items-center gap-2 pb-1">
-        <Switch
-          id="optics-defringe"
-          checked={defringeEnabled}
-          onCheckedChange={v => setSwitch("defringe.enabled", v, "Defringe")}
-        />
-        <Label htmlFor="optics-defringe" className="text-xs">
-          {t("develop.optics-panel.defringe")}
-        </Label>
-      </div>
-      <SliderGroup enabled={defringeEnabled}>
-        <AdjustmentSlider
-          label={t("common.amount")}
-          historyLabel="Defringe Amount"
-          path="defringe.amount"
-          meta={meta("Amount", 0, 100)}
-          compact={compact}
-        />
-      </SliderGroup>
-      <PanelCaption>
-        {defringeEnabled ? t("develop.optics-panel.defringe-note") : t("develop.optics-panel.defringe-enable")}
-      </PanelCaption>
+      <PanelSections sections={sections} compact={compact} label={t("develop.panel.optics")} />
     </div>
   )
 }

@@ -43,10 +43,9 @@ async function sampleForUpright(): Promise<ImageData | null> {
   return samplePixels(canvas, 512)
 }
 
-export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
+export function GeometryPanel(): React.JSX.Element {
   const t = useT()
 
-  const { compact } = props
   const upright = useAppStore(s => s.editor.editSettings.geometry.upright)
   const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
   const flipV = useAppStore(s => s.editor.editSettings.geometry.flipV)
@@ -152,44 +151,29 @@ export function GeometryPanel(props: { compact?: boolean }): React.JSX.Element {
           label={t("develop.geometry-panel.rotate")}
           path="geometry.rotate"
           meta={meta("Rotate", -45, 45, 0, 0.1, 1)}
-          compact={compact}
         />
         <AdjustmentSlider
           label={t("develop.geometry-panel.vertical")}
           path="geometry.vertical"
           meta={meta("Vertical", -100, 100)}
-          compact={compact}
         />
         <AdjustmentSlider
           label={t("develop.geometry-panel.horizontal")}
           path="geometry.horizontal"
           meta={meta("Horizontal", -100, 100)}
-          compact={compact}
         />
-        <AdjustmentSlider
-          label={t("common.scale")}
-          path="geometry.scale"
-          meta={meta("Scale", 50, 150, 100)}
-          compact={compact}
-        />
+        <AdjustmentSlider label={t("common.scale")} path="geometry.scale" meta={meta("Scale", 50, 150, 100)} />
         <AdjustmentSlider
           label={t("develop.geometry-panel.x-offset")}
           path="geometry.xOffset"
           meta={meta("X Offset", -100, 100)}
-          compact={compact}
         />
         <AdjustmentSlider
           label={t("develop.geometry-panel.y-offset")}
           path="geometry.yOffset"
           meta={meta("Y Offset", -100, 100)}
-          compact={compact}
         />
-        <AdjustmentSlider
-          label={t("common.aspect")}
-          path="geometry.aspect"
-          meta={meta("Aspect", -100, 100)}
-          compact={compact}
-        />
+        <AdjustmentSlider label={t("common.aspect")} path="geometry.aspect" meta={meta("Aspect", -100, 100)} />
       </div>
       <div className="mt-2 flex gap-1.5">
         <Button

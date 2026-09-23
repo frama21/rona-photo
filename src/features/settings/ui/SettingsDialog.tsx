@@ -39,12 +39,12 @@ export function SettingsDialog() {
             {t("settings.settings-dialog.application-settings-and-preferences")}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex min-h-72 flex-col gap-3 sm:flex-row sm:gap-4">
+        <div className="flex min-h-72 min-w-0 flex-col gap-3 sm:flex-row sm:gap-4">
           <nav
             aria-label={t("settings.settings-dialog.settings-sections")}
-            className="shrink-0 border-b border-panel-border pb-2 sm:w-36 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-2"
+            className="min-w-0 shrink-0 border-b border-panel-border pb-2 sm:w-36 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-2"
           >
-            <ul className="flex flex-wrap gap-0.5 sm:block sm:space-y-0.5">
+            <ul className="no-scrollbar -m-0.5 flex gap-0.5 overflow-x-auto p-0.5 sm:m-0 sm:block sm:p-0 sm:space-y-0.5">
               {SECTIONS.map(s => (
                 <li key={s.id}>
                   <button
@@ -52,7 +52,7 @@ export function SettingsDialog() {
                     onClick={() => setSection(s.id)}
                     aria-current={section === s.id ? "true" : undefined}
                     className={cn(
-                      "w-full rounded-md px-2.5 py-1.5 text-left text-sm transition-colors",
+                      "w-full rounded-md px-2.5 py-1.5 text-left text-sm whitespace-nowrap transition-colors pointer-coarse:min-h-11",
                       section === s.id
                         ? "bg-surface-hover text-foreground"
                         : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"

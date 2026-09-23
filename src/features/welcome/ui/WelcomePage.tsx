@@ -294,7 +294,7 @@ export function WelcomePage() {
                 >
                   <button
                     type="button"
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left pointer-coarse:min-h-11"
                     onClick={() => void handleOpenRecent(project.id)}
                     disabled={busy}
                   >

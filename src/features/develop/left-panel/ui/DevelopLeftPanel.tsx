@@ -42,11 +42,19 @@ export function DevelopLeftPanel(): React.JSX.Element {
         <NavigatorMini />
       </div>
       <Tabs defaultValue="history" className="flex min-h-0 flex-1 flex-col">
-        <TabsList className="mx-2 mt-2 w-auto shrink-0 justify-start">
-          <TabsTrigger value="snapshots">{t("common.snapshots")}</TabsTrigger>
-          <TabsTrigger value="history">{t("common.history")}</TabsTrigger>
-          <TabsTrigger value="info">{t("common.info")}</TabsTrigger>
-          <TabsTrigger value="collections">{t("develop.develop-left-panel.sets")}</TabsTrigger>
+        <TabsList className="mx-2 mt-2 w-auto shrink-0 justify-start gap-1">
+          <TabsTrigger value="snapshots" className="px-1.5">
+            {t("common.snapshots")}
+          </TabsTrigger>
+          <TabsTrigger value="history" className="px-1.5">
+            {t("common.history")}
+          </TabsTrigger>
+          <TabsTrigger value="info" className="px-1.5">
+            {t("common.info")}
+          </TabsTrigger>
+          <TabsTrigger value="collections" className="px-1.5">
+            {t("develop.develop-left-panel.sets")}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="snapshots" className="mt-0 min-h-0 flex-1 overflow-y-auto">
           <SnapshotsList headless />

@@ -3,6 +3,7 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 import { useEffect, useMemo, useRef, useState } from "react"
+import { DESKTOP_QUERY } from "@shared/config/breakpoints"
 import { useVirtualRange } from "@shared/lib/use-virtual-range"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
 import { useAppStore } from "@shared/store"
@@ -105,10 +106,10 @@ function FilmstripContent() {
   )
 
   const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches
+    () => typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches
   )
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)")
+    const mq = window.matchMedia(DESKTOP_QUERY)
     const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)

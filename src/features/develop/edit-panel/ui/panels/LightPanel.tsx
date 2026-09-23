@@ -3,44 +3,58 @@ import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
 import { Loader2, WandSparkles } from "lucide-react"
 import { useAppStore } from "@shared/store"
-import { LIGHT_PARAMS } from "@engine/domain/edit-settings"
-import { applyAutoEnhanceCNNResult, computeAutoEnhance, computeAutoEnhanceCNN } from "@features/ai"
+import { COLOR_PARAMS, LIGHT_PARAMS } from "@engine/domain/edit-settings"
+import type { EditSettings, ParamMeta } from "@engine/domain/edit-settings"
+import { animateAutoEnhance, blendAutoEnhance, computeAutoEnhance, computeAutoEnhanceCNN } from "@features/ai"
+import { snap } from "@shared/lib/slider-model"
 import { Button, toast } from "@shared/ui"
 import { sampleActiveImageData } from "../../lib/sample-image-data"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
+
+/** Lightroom's Auto scope: every Light slider plus Vibrance and Saturation — never white balance or other panels. */
+const AUTO_PARAMS: Record<string, ParamMeta> = {
+  ...LIGHT_PARAMS,
+  vibrance: COLOR_PARAMS.vibrance,
+  saturation: COLOR_PARAMS.saturation
+}
+
+/** How long Auto waits for the model (first run also downloads it) before settling for the heuristic alone. */
+const CNN_TIMEOUT_MS = 4000
+
+/**
+ * Cuts an Auto result down to AUTO_PARAMS (the heuristic and the model also estimate white balance) and snaps each
+ * value to its slider's range and step, so Auto never leaves a value like -0.087 that reads "0" yet shows a reset.
+ */
+export function toAutoSettings(settings: Partial<EditSettings>): Partial<EditSettings> {
+  const out: Record<string, number> = {}
+  for (const [key, meta] of Object.entries(AUTO_PARAMS)) {
+    const value = (settings as Record<string, unknown>)[key]
+    const snapped = typeof value === "number" ? snap(value, meta) : null
+    if (snapped !== null) out[key] = snapped
+  }
+  return out as Partial<EditSettings>
+}
 
 function activeImageId(): string | null {
   const s = useAppStore.getState()
   return s.editor.editingImageId ?? s.catalog.activeImageId
 }
 
-/**
- * Refines the just-applied heuristic with the Auto-Enhance CNN in the
- * background (training/auto-enhance-cnn/README.md) — non-blocking, and
- * silent on any failure: `computeAutoEnhanceCNN` never throws, and a missing
- * model file is the common case until it's deployed, not an error to surface.
- */
-async function refineWithCNN(imageData: ImageData): Promise<void> {
-  const startedFor = activeImageId()
-  const refined = await computeAutoEnhanceCNN(imageData)
-  if (!refined) return
-  // The user may have switched images while inference ran; only apply if
-  // we're still looking at the same one.
-  if (activeImageId() !== startedFor) return
-  await applyAutoEnhanceCNNResult(refined)
-}
+const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T | null> =>
+  Promise.race([promise, new Promise<null>(resolve => window.setTimeout(() => resolve(null), ms))])
 
-export function LightPanel(props: { compact?: boolean }): React.JSX.Element {
+export function LightPanel(): React.JSX.Element {
   const t = useT()
-  const { compact } = props
   const [busy, setBusy] = useState(false)
 
+  // Heuristic + model (training/auto-enhance-cnn/README.md), blended per parameter by how reliable the model is,
+  // then applied once: a single "Auto Enhance" history entry, so one undo takes the whole Auto back.
   const handleAuto = async (): Promise<void> => {
     setBusy(true)
-    let imageData: ImageData | null = null
     try {
-      imageData = await sampleActiveImageData()
+      const startedFor = activeImageId()
+      const imageData = await sampleActiveImageData()
       if (!imageData) {
         toast({
           type: "warning",
@@ -49,14 +63,16 @@ export function LightPanel(props: { compact?: boolean }): React.JSX.Element {
         })
         return
       }
-      useAppStore.getState().editor.applyAutoEnhance(computeAutoEnhance(imageData))
+      const heuristic = computeAutoEnhance(imageData)
+      const cnn = await withTimeout(computeAutoEnhanceCNN(imageData), CNN_TIMEOUT_MS)
+      // The user may have switched photos while the model ran.
+      if (activeImageId() !== startedFor) return
+      await animateAutoEnhance(toAutoSettings(blendAutoEnhance(heuristic, cnn)))
     } catch {
       toast({ type: "error", title: t("develop.light-panel.auto-enhance-failed") })
-      return
     } finally {
       setBusy(false)
     }
-    if (imageData) void refineWithCNN(imageData)
   }
 
   return (
@@ -78,7 +94,7 @@ export function LightPanel(props: { compact?: boolean }): React.JSX.Element {
         </Button>
       </PanelActions>
       {Object.entries(LIGHT_PARAMS).map(([path, meta]) => (
-        <AdjustmentSlider key={path} label={labelOf(t, meta.label)} path={path} meta={meta} compact={compact} />
+        <AdjustmentSlider key={path} label={labelOf(t, meta.label)} path={path} meta={meta} />
       ))}
     </div>
   )

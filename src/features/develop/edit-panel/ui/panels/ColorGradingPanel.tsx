@@ -52,18 +52,8 @@ export function ColorGradingPanel(props: { compact?: boolean }): React.JSX.Eleme
 
   const sliders = (
     <div className="mt-3">
-      <AdjustmentSlider
-        label={t("common.blending")}
-        path="colorGrading.blending"
-        meta={BLENDING_META}
-        compact={compact}
-      />
-      <AdjustmentSlider
-        label={t("common.balance")}
-        path="colorGrading.balance"
-        meta={BALANCE_META}
-        compact={compact}
-      />
+      <AdjustmentSlider label={t("common.blending")} path="colorGrading.blending" meta={BLENDING_META} />
+      <AdjustmentSlider label={t("common.balance")} path="colorGrading.balance" meta={BALANCE_META} />
     </div>
   )
 

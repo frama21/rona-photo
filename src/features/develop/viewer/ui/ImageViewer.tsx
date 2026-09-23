@@ -193,8 +193,10 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
           {activeTool === "crop" && hasOutput && <CropToolbar imageAspect={outW / outH} />}
           {activeTool === "guided-upright" && hasOutput && <GuideUprightToolbar />}
 
-          <ZoomControls displayScale={displayScale} isFit={zoom === 0} />
-          <PhotoControls onRate={openQuickMenu} />
+          <div className="hidden md:contents">
+            <ZoomControls displayScale={displayScale} isFit={zoom === 0} />
+            <PhotoControls onRate={openQuickMenu} />
+          </div>
 
           {quickMenu && activeTool === "none" && (
             <QuickRatingMenu image={image} point={quickMenu} onClose={closeQuickMenu} />

@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { ToolType } from "@shared/store"
 import type { RetouchSpot } from "@engine/domain/edit-settings"
-import { Badge, Button, Label, NumberField, Slider, ToggleGroup, ToggleGroupItem } from "@shared/ui"
+import { Badge, Button, Label, NumberField, Slider, SliderField, ToggleGroup, ToggleGroupItem } from "@shared/ui"
 import { announce } from "@shared/a11y"
 import { setSpotField, spotFields, type SpotField } from "../../../viewer/lib/retouch-keys"
 import { PanelActions, PanelCaption } from "./PanelChrome"
@@ -18,8 +18,7 @@ function BrushSettingRow(props: {
 }): React.JSX.Element {
   const { label, min, max, value, onChange } = props
   return (
-    <div className="flex items-center gap-2 py-1.5">
-      <span className="w-18 shrink-0 truncate text-xs text-muted-foreground">{label}</span>
+    <SliderField label={label} value={<span className="text-xs tabular-nums text-muted-foreground">{value}</span>}>
       <Slider
         aria-label={label}
         min={min}
@@ -27,10 +26,8 @@ function BrushSettingRow(props: {
         step={1}
         value={[value]}
         onValueChange={([v]) => onChange(v)}
-        className="flex-1 py-1.5"
       />
-      <span className="w-11 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{value}</span>
-    </div>
+    </SliderField>
   )
 }
 
