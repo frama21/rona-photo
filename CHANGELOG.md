@@ -35,6 +35,15 @@ work on phones.
   out of memory) and nothing noticed. The decoder now detects this, times out, and falls back to
   the camera's embedded JPEG preview, so RAW files import and open instead of stalling.
 - The mobile Library sort select sat outside its toolbar strip with a mismatched border.
+- On an iPhone/iPad home-screen install the top bar sat under the status bar and couldn't be
+  tapped; the top bar, Welcome page and catalog drawer now start below it.
+
+### Security
+
+- **Trusted Types default policy**: same-origin script URLs, XMP parsing and the WASM glue's code
+  generation are allowed by sink; anything else is still reported. Safari no longer fills the
+  console with Trusted Types reports, and the report-only header is now sent on the page only, not
+  on worker scripts.
 
 ## [2.0.0] - 2026-09-24
 
