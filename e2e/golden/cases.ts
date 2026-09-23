@@ -17,7 +17,7 @@ export interface GoldenCase {
   masks?: MaskSpec[]
   /** Load the synthetic warm-shift 3D LUT with this many samples per axis. Default 16. */
   lut?: boolean | number
-  /** Backends on which the v1.3.0 output is a known defect: recorded, not blessed (see docs/revamp/audit-p0.md). */
+  /** Backends on which the v1.3.0 output is a known defect: recorded, not blessed (found during the P0 audit). */
   knownDefect?: Partial<Record<"webgl2" | "webgpu", string>>
 }
 

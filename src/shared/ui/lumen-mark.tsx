@@ -4,7 +4,7 @@ import { cn } from "../lib/cn"
 /**
  * The LUMEN brand (doc 03 §2): a "lens of light" mark — two overlapping rings whose overlap is the lumen — and a
  * wordmark drawn from strokes, so no font file is needed and it renders the same everywhere. Geometry is copied from
- * docs/revamp/assets/brand; the overlap gradient is the one place brand colour is not a design token (the mark must
+ * docs/assets/brand; the overlap gradient is the one place brand colour is not a design token (the mark must
  * look identical on any surface and accent). Rings use `currentColor`; decorative by default (aria-hidden) — pair with
  * a visible or labelled name.
  */

@@ -1,8 +1,8 @@
 # UI/UX Design Specification & Design System
 
 **Product:** LUMEN v2 · **Identity name:** _Calm Light_
-**Document status:** Draft 0.1 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
-**Related:** [README](revamp/README.md) · [PRD](PRD.md) (`REQ-DSN-*`, `REQ-UIK-*`, `REQ-A11Y-*`, `REQ-I18-*`) · [User Journey & Flow](User-Journey-and-Flow.md) · [SRS](SRS.md)
+**Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](README.md) · [PRD](PRD.md) (`REQ-DSN-*`, `REQ-UIK-*`, `REQ-A11Y-*`, `REQ-I18-*`) · [User Journey & Flow](User-Journey-and-Flow.md) · [SRS](SRS.md)
 
 > **What is new in this document:** the visual identity of LUMEN is **replaced** (owner decision D-13). This spec defines the new brand mark, colour, typography, components, layouts and accessibility rules. It is built from the owner's brief: **Lightroom (cloud) as reference — simple, elegant, easy to use, easy to read, comfortable to look at for hours; name LUMEN stays; logo to be designed; dark and light themes with equal weight; Indonesian copy in a casual tone.**
 >
@@ -547,7 +547,7 @@ Order follows the "touch once" rule (PRD §9.2): tokens and fonts → primitives
 | Panels: Light, Color, Color Grading, …                      | Progressive IA (§5.2)                                  |
 | Accent picker: blue, violet, emerald, rose (selection only) | Same ids, now drive `--accent`; default `blue`         |
 
-Ship the new look on a **canary URL** first; switch production after the golden-image, axe and screenshot gates pass (PRD §9.3).
+Run the golden-image, axe and screenshot gates (`pnpm run ci` and the slower suites) locally before shipping the new look to production; there is no canary channel (PRD A-15).
 
 ## 10. Design quality gates
 

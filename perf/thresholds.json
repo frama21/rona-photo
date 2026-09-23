@@ -1,5 +1,5 @@
 {
-  "_note": "CI gates accepted by the owner 2026-09-19 (docs/revamp/audit-p0.md \u00a79). Goals are in the SRS, not here.",
+  "_note": "CI gates accepted by the owner 2026-09-19 (P0 measurement pass). Goals are in the SRS, not here.",
   "desktop": {
     "lcpMs": 900,
     "cls": 0.02,

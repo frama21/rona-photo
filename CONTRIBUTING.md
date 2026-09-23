@@ -26,7 +26,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 
 ### 1.1 Prerequisites
 
-- **Node.js ≥ 20** (Node 24 is what CI runs; `corepack enable` picks up the pinned pnpm version)
+- **Node.js ≥ 20** (Node 24 is the pinned version; `corepack enable` picks up the pinned pnpm version)
 - **pnpm ≥ 9** (`packageManager` in `package.json` pins the exact version; `corepack enable` gets it for you)
 - **Chrome/Edge 120+** recommended for development (File System Access API); Firefox/Safari fall back to an OPFS-backed project instead of a real folder
 
@@ -55,16 +55,15 @@ catalog size, feature flags) — the checked-in defaults work for normal develop
 | `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                              |
 | `pnpm format`                           | Prettier, with Tailwind class sorting                                                                                                          |
 | `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
-| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — what CI's `fast` job runs               |
+| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate            |
 | `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                              |
 | `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                |
 | `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                           |
 | `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                     |
 | `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                        |
 
-Run `pnpm run ci` before you consider anything done — it's the same gate CI runs, so a green
-`pnpm run ci` locally means a green PR (barring the slow e2e jobs, which are `continue-on-error`
-until proven stable on GitHub — see `.github/workflows/ci.yml`).
+Run `pnpm run ci` before you consider anything done — it's the whole quality gate, and it only
+runs locally (there is no CI service configured for this repo; see `docs/PRD.md` A-15).
 
 ---
 

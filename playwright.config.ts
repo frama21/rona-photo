@@ -79,8 +79,8 @@ export default defineConfig({
       }
     },
     { name: "perf", testMatch: "perf/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
-    // Post-deploy smoke against a real, just-published URL (SRS-NFR-019); skips itself when DEPLOY_URL isn't set,
-    // so it's a no-op in the regular fast/golden/pwa pipeline and only does anything from canary.yml.
+    // Post-deploy smoke against a real, just-published URL (SRS-NFR-019); skips itself when DEPLOY_URL isn't
+    // set, so it's a no-op unless run by hand after a deploy (`pnpm verify:deploy` / `DEPLOY_URL=... pnpm exec playwright test --project=deploy`).
     { name: "deploy", testMatch: "deploy/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     {
       // Deterministic software rendering (SwiftShader) so references never depend on a GPU (ADR-0009).

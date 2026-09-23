@@ -1,8 +1,8 @@
 # User Journey & User Flow
 
 **Product:** LUMEN v2 (revamp of v1.3.0)
-**Document status:** Draft 0.3 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
-**Related:** [PRD](PRD.md) (personas P1–P6, requirements `REQ-*`) · [README](revamp/README.md)
+**Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [PRD](PRD.md) (personas P1–P6, requirements `REQ-*`) · [README](README.md)
 
 > Diagrams use Mermaid and render on GitHub, GitLab, and most Markdown viewers.
 > Flows describe **target behaviour**. Where v1.3.0 behaviour is being preserved it is marked _(baseline)_; new or changed behaviour is marked _(new)_.

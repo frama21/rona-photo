@@ -14,7 +14,6 @@ export const STRUCTURAL_PATTERNS = [
   /^playwright\.config\.ts$/,
   /^src\/engine\//,
   /^src\/shared\/store\//,
-  /^\.github\/workflows\//,
   /^package\.json$/,
   /^pnpm-lock\.yaml$/
 ]

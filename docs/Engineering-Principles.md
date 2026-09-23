@@ -1,7 +1,7 @@
 # Engineering Principles
 
-**Product:** LUMEN v2 · **Document status:** Draft 0.1 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
-**Related:** [README](revamp/README.md) · [SDD](SDD.md) · [Test Plan](Test-Plan-and-QA.md) · [UI/UX](UIUX-Spec-and-Design-System.md) · [Security](Security.md)
+**Product:** LUMEN v2 · **Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](README.md) · [SDD](SDD.md) · [Test Plan](Test-Plan-and-QA.md) · [UI/UX](UIUX-Spec-and-Design-System.md) · [Security](Security.md)
 
 > A principle that is not enforced is a wish. Every principle below has (a) a **LUMEN-specific meaning**, (b) a **concrete rule**, and (c) an **enforcement** — a lint rule, a CI gate, a checklist item, or a review question. Because one developer maintains this project, enforcement is automated wherever possible.
 

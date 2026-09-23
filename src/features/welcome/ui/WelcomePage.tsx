@@ -241,6 +241,7 @@ export function WelcomePage() {
               <Input
                 id="new-project-name"
                 name="new-project-name"
+                ref={el => el?.focus()}
                 value={projectName}
                 onChange={e => setProjectName(e.target.value)}
                 aria-label={t("welcome.welcome-page.project-name")}

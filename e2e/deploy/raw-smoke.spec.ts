@@ -2,7 +2,7 @@
  * Post-deploy RAW smoke (SRS-NFR-019, TC-158): after a deploy, confirm LibRaw actually decodes on the
  * live host — cross-origin isolation and worker/WASM MIME types are host-configuration-dependent, so
  * this is the one check `scripts/verify-deployment.mjs`'s plain HTTP requests can't make (it needs a
- * real browser). Points at `DEPLOY_URL` (the canary/production URL just published), not `pnpm preview`.
+ * real browser). Points at `DEPLOY_URL` (the production URL just published), not `pnpm preview`.
  */
 import { test, expect } from "@playwright/test"
 import { fileURLToPath } from "node:url"

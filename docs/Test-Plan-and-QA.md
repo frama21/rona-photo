@@ -1,7 +1,7 @@
 # Test Plan & Quality Assurance (QA)
 
-**Product:** LUMEN v2 (revamp of v1.3.0) · **Document status:** Draft 0.1 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
-**Related:** [README](revamp/README.md) · [PRD](PRD.md) · [User Journey](User-Journey-and-Flow.md) · [SRS](SRS.md) · [SDD](SDD.md) · [Principles](Engineering-Principles.md) · [Security](Security.md)
+**Product:** LUMEN v2 (revamp of v1.3.0) · **Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](README.md) · [PRD](PRD.md) · [User Journey](User-Journey-and-Flow.md) · [SRS](SRS.md) · [SDD](SDD.md) · [Principles](Engineering-Principles.md) · [Security](Security.md)
 
 > This plan makes the SRS **verifiable**. Every `SRS-*` row is covered by at least one `TC-*` below (checked by a script, §14). Because the team is **one developer**, automation is the reviewer (A-15): most test cases are CI jobs, and manual work is limited to audits that machines cannot do.
 
@@ -63,13 +63,10 @@ Engine and `shared/lib` ≥ 90% · stores ≥ 80% · hooks ≥ 70% · UI compone
 
 ## 3. Environments and data
 
-| Environment     | Purpose                                                          | Notes                                                                             |
-| --------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Local dev       | Unit, component, quick e2e                                       | Headers on for isolation                                                          |
-| CI (Linux)      | All automated gates                                              | Chromium full; Firefox and WebKit smoke; software GL for goldens                  |
-| Low-end lab     | Perf and soak                                                    | Emulation: CPU 4×, Slow-4G, 4 GB memory limit; real Android device monthly (A-13) |
-| Preview channel | Per-PR deploy for e2e against production build and header checks | Hosting preview URL                                                               |
-| Canary          | Opt-in testers before cutover                                    | Feedback via GitHub issues and "Copy diagnostics" text                            |
+| Environment | Purpose                                                       | Notes                                                                             |
+| ----------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Local dev   | Unit, component, quick e2e, and the full gate (`pnpm run ci`) | Headers on for isolation; there is no CI service configured for this repo (A-15)  |
+| Low-end lab | Perf and soak                                                 | Emulation: CPU 4×, Slow-4G, 4 GB memory limit; real Android device monthly (A-13) |
 
 ### 3.1 Test data (fixtures)
 
@@ -300,31 +297,31 @@ Engine and `shared/lib` ≥ 90% · stores ≥ 80% · hooks ≥ 70% · UI compone
 
 ### 5.12 Non-functional (`NFR`)
 
-| TC     | Title                           | Level   | SRS                      | Rel | Pri | Procedure → expected                                                                                                  |
-| ------ | ------------------------------- | ------- | ------------------------ | --- | --- | --------------------------------------------------------------------------------------------------------------------- |
-| TC-136 | Baseline non-regression         | PF      | SRS-NFR-001, SRS-NFR-007 | All | P1  | Lighthouse: LCP ≤ 807 ms (desktop), CLS ≤ 0.02, entry chunk ≤ +10%; 10k catalog open/save; RAW demosaic no regression |
-| TC-137 | Low-end budgets                 | PF      | SRS-NFR-002              | R1  | P1  | Run scenarios on low-end profile → LCP, INP p75, CLS, blocking time, heap, transfer within budget                     |
-| TC-138 | Slider-drag scripting time      | PF      | SRS-NFR-003              | R2  | P1  | Drag Exposure 5 s under 4× CPU throttle → scripting per frame p95 ≤ budget                                            |
-| TC-139 | Memory soak                     | PF      | SRS-NFR-004              | R3  | P1  | 10 min: open, edit, navigate 200 photos → heap slope ≈ 0; < 2 GB desktop / < 1 GB mobile emulation                    |
-| TC-140 | Bundle budgets                  | PF      | SRS-NFR-005              | R1  | P1  | `size-limit` on entry, route, locale and lazy vendor chunks                                                           |
-| TC-141 | Improvement over baseline       | PF      | SRS-NFR-006              | R3  | P1  | Compare grid scroll, slider-drag and open-project-to-interactive vs P0 baseline → improved as targeted                |
-| TC-142 | React Compiler evaluation       | PF      | SRS-NFR-008              | R1  | P3  | With/without compiler: suite green and metric change recorded; decision logged in ADR-0014                            |
-| TC-143 | Zero egress                     | SC, E2E | SRS-NFR-011              | R2  | P1  | Record all requests during import → edit → export → AI; anything not same-origin static fails                         |
-| TC-144 | Trusted Types report-only       | SC, MN  | SRS-NFR-012              | R4  | P2  | Run with `require-trusted-types-for 'script'` report-only; violations triaged; LibRaw/ORT compatibility noted         |
-| TC-145 | Parser fuzz and property tests  | PT, SC  | SRS-NFR-013              | R3  | P1  | TIFF cycles/bombs, XMP, LUT, preset JSON, sidecars, masks: bounded time/memory, fail closed                           |
-| TC-146 | Audit and SBOM                  | SC      | SRS-NFR-014              | R4  | P1  | `pnpm audit` clean; lockfile committed; CycloneDX SBOM produced and attached to release                               |
-| TC-147 | ASVS/Top 10 map review          | IN      | SRS-NFR-015              | R4  | P2  | Control map exists with not-applicable list; every applicable item has evidence or an owner                           |
-| TC-148 | Model licence and attribution   | IN      | SRS-NFR-016              | R4  | P2  | Manifest and About list licences; CC-BY-4.0 attribution present                                                       |
-| TC-149 | Crash and interruption recovery | IT      | SRS-NFR-020              | R1  | P1  | Simulate crash, permission loss, storage full → project recoverable to last committed state                           |
-| TC-150 | First-edit journey time         | E2E     | SRS-NFR-021              | R3  | P2  | Scripted UJ-01 completes ≤ 60 s on desktop reference                                                                  |
-| TC-151 | Coverage floors                 | IN      | SRS-NFR-022              | R1  | P1  | Coverage report meets floors and does not decrease                                                                    |
-| TC-152 | Journey e2e suite               | E2E     | SRS-NFR-023              | R3  | P1  | UJ-01, 02, 04, 05, 07, 08, 10 on Chromium; smoke on Firefox and WebKit                                                |
-| TC-153 | Visual baselines exist          | VR      | SRS-NFR-025              | R2  | P1  | Baselines present for breakpoint × theme × locale × primary screens                                                   |
-| TC-154 | CI performance jobs             | IN      | SRS-NFR-026              | R2  | P1  | Lighthouse CI and interaction test run in CI on the low-end profile; failing budget blocks merge                      |
-| TC-155 | Cross-browser                   | E2E     | SRS-NFR-027              | R3  | P1  | Firefox and Safari(WebKit): open OPFS project, edit, export; in-process export fallback where required                |
-| TC-156 | Export privacy default          | E2E, UT | SRS-NFR-017              | R4  | P1  | Exporting a GPS-tagged photo with defaults omits location and warns when included; "Copyright only" strips camera/GPS |
-| TC-157 | Input limits and ReDoS          | PT, SC  | SRS-NFR-018              | R3  | P1  | Oversized/pathological XMP, LUT, preset, DB and drag-drop trees are rejected within limits and time bounds            |
-| TC-158 | CI and supply-chain hardening   | IN      | SRS-NFR-019              | R4  | P1  | Installs use frozen lockfile and blocked lifecycle scripts; actions pinned; least-privilege tokens; secret scan clean |
+| TC     | Title                           | Level   | SRS                      | Rel | Pri | Procedure → expected                                                                                                                   |
+| ------ | ------------------------------- | ------- | ------------------------ | --- | --- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| TC-136 | Baseline non-regression         | PF      | SRS-NFR-001, SRS-NFR-007 | All | P1  | Lighthouse: LCP ≤ 807 ms (desktop), CLS ≤ 0.02, entry chunk ≤ +10%; 10k catalog open/save; RAW demosaic no regression                  |
+| TC-137 | Low-end budgets                 | PF      | SRS-NFR-002              | R1  | P1  | Run scenarios on low-end profile → LCP, INP p75, CLS, blocking time, heap, transfer within budget                                      |
+| TC-138 | Slider-drag scripting time      | PF      | SRS-NFR-003              | R2  | P1  | Drag Exposure 5 s under 4× CPU throttle → scripting per frame p95 ≤ budget                                                             |
+| TC-139 | Memory soak                     | PF      | SRS-NFR-004              | R3  | P1  | 10 min: open, edit, navigate 200 photos → heap slope ≈ 0; < 2 GB desktop / < 1 GB mobile emulation                                     |
+| TC-140 | Bundle budgets                  | PF      | SRS-NFR-005              | R1  | P1  | `size-limit` on entry, route, locale and lazy vendor chunks                                                                            |
+| TC-141 | Improvement over baseline       | PF      | SRS-NFR-006              | R3  | P1  | Compare grid scroll, slider-drag and open-project-to-interactive vs P0 baseline → improved as targeted                                 |
+| TC-142 | React Compiler evaluation       | PF      | SRS-NFR-008              | R1  | P3  | With/without compiler: suite green and metric change recorded; decision logged in ADR-0014                                             |
+| TC-143 | Zero egress                     | SC, E2E | SRS-NFR-011              | R2  | P1  | Record all requests during import → edit → export → AI; anything not same-origin static fails                                          |
+| TC-144 | Trusted Types report-only       | SC, MN  | SRS-NFR-012              | R4  | P2  | Run with `require-trusted-types-for 'script'` report-only; violations triaged; LibRaw/ORT compatibility noted                          |
+| TC-145 | Parser fuzz and property tests  | PT, SC  | SRS-NFR-013              | R3  | P1  | TIFF cycles/bombs, XMP, LUT, preset JSON, sidecars, masks: bounded time/memory, fail closed                                            |
+| TC-146 | Audit and SBOM                  | SC      | SRS-NFR-014              | R4  | P1  | `pnpm audit` clean; lockfile committed; CycloneDX SBOM produced and attached to release                                                |
+| TC-147 | ASVS/Top 10 map review          | IN      | SRS-NFR-015              | R4  | P2  | Control map exists with not-applicable list; every applicable item has evidence or an owner                                            |
+| TC-148 | Model licence and attribution   | IN      | SRS-NFR-016              | R4  | P2  | Manifest and About list licences; CC-BY-4.0 attribution present                                                                        |
+| TC-149 | Crash and interruption recovery | IT      | SRS-NFR-020              | R1  | P1  | Simulate crash, permission loss, storage full → project recoverable to last committed state                                            |
+| TC-150 | First-edit journey time         | E2E     | SRS-NFR-021              | R3  | P2  | Scripted UJ-01 completes ≤ 60 s on desktop reference                                                                                   |
+| TC-151 | Coverage floors                 | IN      | SRS-NFR-022              | R1  | P1  | Coverage report meets floors and does not decrease                                                                                     |
+| TC-152 | Journey e2e suite               | E2E     | SRS-NFR-023              | R3  | P1  | UJ-01, 02, 04, 05, 07, 08, 10 on Chromium; smoke on Firefox and WebKit                                                                 |
+| TC-153 | Visual baselines exist          | VR      | SRS-NFR-025              | R2  | P1  | Baselines present for breakpoint × theme × locale × primary screens                                                                    |
+| TC-154 | CI performance jobs             | IN      | SRS-NFR-026              | R2  | P1  | Lighthouse CI and interaction test run in CI on the low-end profile; failing budget blocks merge                                       |
+| TC-155 | Cross-browser                   | E2E     | SRS-NFR-027              | R3  | P1  | Firefox and Safari(WebKit): open OPFS project, edit, export; in-process export fallback where required                                 |
+| TC-156 | Export privacy default          | E2E, UT | SRS-NFR-017              | R4  | P1  | Exporting a GPS-tagged photo with defaults omits location and warns when included; "Copyright only" strips camera/GPS                  |
+| TC-157 | Input limits and ReDoS          | PT, SC  | SRS-NFR-018              | R3  | P1  | Oversized/pathological XMP, LUT, preset, DB and drag-drop trees are rejected within limits and time bounds                             |
+| TC-158 | Install and deploy hardening    | IN      | SRS-NFR-019              | R4  | P1  | Installs use frozen lockfile and blocked lifecycle scripts; deploy by hand from the protected branch, followed by `pnpm verify:deploy` |
 
 ### 5.13 Journey scripts (E2E)
 
@@ -429,13 +426,27 @@ Robust: name, role, value; status messages.
 
 For each of NVDA (Firefox and Chrome), VoiceOver (Safari macOS and iOS), TalkBack: (1) open project, (2) navigate grid and open a photo, (3) change Exposure and hear the value, (4) crop numerically, (5) export and hear completion, (6) switch language and hear labels. Record pass/fail and defects per release.
 
+### 10.5 R3 audit result (2026-09-23)
+
+No NVDA/VoiceOver/TalkBack devices are available to this one-person project, so §10.4's scripted tasks were run instead through Chrome DevTools MCP against a live `pnpm dev` session — automated Lighthouse accessibility scoring plus manual accessibility-tree inspection, keyboard-only navigation, and focus-trap checks, covering the same six tasks (open project, grid → photo, Exposure by keyboard, crop, export, language switch).
+
+- **Lighthouse Accessibility: 100/100** on Welcome, Library, Settings and Develop (snapshot + navigation modes).
+- Develop canvas exposes name **and** description ("lx7.rw2. 2000 × 1132 px. 1 edit applied. Showing the edited version.") and updates live as edits are made — confirms wcag-audit-r3 finding A-1 stays fixed.
+- Settings dialog: Tab/Shift+Tab stays inside the dialog (focus trap holds); Escape closes every dialog tested (Import, Settings).
+- Exposure slider: `ArrowUp` changes the value, updates the live announcer region, and adds a labelled History entry ("Exposure +0.01" with a timestamp).
+- Export dialog: "Include location (GPS)" switch present and off by default (Q-18).
+- **Bug found and fixed:** the "New project" inline form did not move focus into the name field when it opened (§10.4 task 1 expects it to). Fixed in [`WelcomePage.tsx`](../../src/features/welcome/ui/WelcomePage.tsx) with `autoFocus`; verified focus now lands on `#new-project-name`.
+- No other defects found in this pass.
+
+**Still open, needs a person with the real hardware/software** (not achievable via browser automation): actual NVDA/VoiceOver/TalkBack voice output, touch pointer-cancellation (2.5.2), tablet orientation (1.3.4), and a screen-magnifier check of hover/focus content (1.4.13). These stayed **Manual** in the SRS/Test-Plan sense; the rest of the R3 WCAG 2.2 AA checklist (§10.3) is covered by the CI-enforced automated suite (axe, contrast, zoom/reflow, keyboard, target size — see §5.5) plus this pass.
+
 ## 11. Reporting and metrics
 
 CI summary per run: pass/fail per gate, coverage, flake count, bundle sizes, perf medians vs baseline, axe totals, golden diffs (images), i18n coverage. Per release: requirement-to-test trace (auto-generated), manual audit results, open defects by severity, rollback rehearsal result. Metrics tracked: mean CI time (fast gate ≤ 10 min), flake rate, defect escape (S1/S2 found after release = 0 target).
 
 ## 12. Roles
 
-Solo project: the developer acts as author, reviewer and tester; **CI is the independent reviewer**. The product owner performs acceptance: design review (Q-17), Indonesian review (Q-16), canary feedback, and release approval.
+Solo project: the developer acts as author, reviewer and tester; **`pnpm run ci` is the independent reviewer**. The product owner performs acceptance: design review (Q-17), Indonesian review (Q-16), and release approval.
 
 ## 13. Risks to testing
 

@@ -240,7 +240,7 @@ test("post-deploy verification (SRS-NFR-019): headers, isolation and model bytes
 })
 
 test("ADR/doc ownership guard (SRS-ARC-018): a structural change needs a docs/ADR change alongside it", () => {
-  assert.deepEqual(adrProblems(["src/features/export/api/export-service.ts", "docs/revamp/p4-progress.md"]), [])
+  assert.deepEqual(adrProblems(["src/features/export/api/export-service.ts", "docs/SDD.md"]), [])
   assert.deepEqual(adrProblems(["README.md", "docs/adr/0019-new-thing.md"]), [])
   assert.deepEqual(adrProblems(["src/features/export/api/export-service.ts"]), []) // not structural, no doc needed
 

@@ -1,9 +1,9 @@
 # Security Design & Assurance (OWASP-aligned)
 
-**Product:** LUMEN v2 · **Document status:** Draft 0.4 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
-**Related:** [README](revamp/README.md) · [PRD](PRD.md) (`REQ-SEC-*`) · [SRS](SRS.md) (`SRS-CON`, `SRS-NFR-010…019`) · [SDD](SDD.md) · [Test Plan](Test-Plan-and-QA.md) · [Principles](Engineering-Principles.md)
+**Product:** LUMEN v2 · **Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](README.md) · [PRD](PRD.md) (`REQ-SEC-*`) · [SRS](SRS.md) (`SRS-CON`, `SRS-NFR-010…019`) · [SDD](SDD.md) · [Test Plan](Test-Plan-and-QA.md) · [Principles](Engineering-Principles.md)
 
-> **Scope in one sentence.** LUMEN has **no backend, no accounts and no telemetry**: its security job is to (1) never let user content leave the device, (2) never let a hostile file, dependency or update harm the user, and (3) fail closed. Standards used: **OWASP ASVS 5.0** (17 chapters, three levels), **OWASP Top 10:2025**, and OWASP cheat sheets. Numeric limits marked **TBC** are fixed by measurement in P0.
+> **Scope in one sentence.** LUMEN has **no backend, no accounts and no telemetry**: its security job is to (1) never let user content leave the device, (2) never let a hostile file, dependency or update harm the user, and (3) fail closed. Standards used: **OWASP ASVS 5.0** (17 chapters, three levels), **OWASP Top 10:2025**, and OWASP cheat sheets. Numeric limits below reflect what P0 measurement and P4 review settled on; where no file-size cap is listed, none is enforced (structural/dimension limits still apply).
 
 ---
 
@@ -121,7 +121,7 @@ ASVS 5.0 (May 2025) organises requirements in 17 chapters and three levels. Chap
 | V10 OAuth and OIDC                      | No      | —     | None                                                                                                                                                                                                                                                                                                                                                                                             | —              |
 | V11 Cryptography                        | Limited | L1    | WebCrypto SHA-256 for model integrity; no secrets or keys stored; no custom crypto                                                                                                                                                                                                                                                                                                               | TC-135         |
 | V12 Secure Communication                | Yes     | L1    | HTTPS only, HSTS; no mixed content; no third-party origins                                                                                                                                                                                                                                                                                                                                       | TC-016         |
-| V13 Configuration                       | Yes     | L2    | Header and CSP snapshots (SRS-NFR-010, done); hardened build; no debug in production; dependency and build configuration controls (SRS-NFR-014, done: `pnpm audit`/SBOM); post-deploy checks and secret scanning (SRS-NFR-019, done)                                                                                                                                                             | TC-016, TC-158 |
+| V13 Configuration                       | Yes     | L2    | Header and CSP snapshots (SRS-NFR-010, done); hardened build; no debug in production; dependency and build configuration controls (SRS-NFR-014, done: `pnpm audit`/SBOM); frozen-lockfile installs and manual `pnpm verify:deploy` post-deploy checks (SRS-NFR-019, done); no automated secret scanning (not in place)                                                                           | TC-016, TC-158 |
 | V14 Data Protection                     | Yes     | L2    | Data inventory, privacy defaults, no telemetry, export privacy, user-controlled deletion (§8)                                                                                                                                                                                                                                                                                                    | TC-143, TC-156 |
 | V15 Secure Coding and Architecture      | Yes     | L2    | Layered architecture, boundaries, dependency policy, SBOM, safe defaults, threat-model reviews                                                                                                                                                                                                                                                                                                   | TC-005, TC-146 |
 | V16 Security Logging and Error Handling | Adapted | L2    | No server logs; typed errors, fail closed, sanitised in-memory diagnostics; no sensitive data in errors                                                                                                                                                                                                                                                                                          | TC-134, TC-149 |
@@ -180,13 +180,13 @@ Delivered only in the HTML document (SRS-CON-002). **Never** as a site-wide head
 | `Permissions-Policy`                  | `camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()` | Extend as new powerful features appear                                             |
 | `Strict-Transport-Security`           | `max-age=63072000; includeSubDomains; preload`                                                                      | Keep `includeSubDomains`/`preload` only if every subdomain is HTTPS-only           |
 | `Cache-Control`                       | HTML and service worker: `no-cache`; hashed assets: `public, max-age=31536000, immutable`                           | Ensures updates propagate; prevents stale HTML with an old CSP                     |
-| `Content-Security-Policy-Report-Only` | _(HTML documents only, canary)_ Trusted Types trial (below)                                                         | Not allowed on `**`; `<meta>` cannot carry Report-Only                             |
+| `Content-Security-Policy-Report-Only` | Sent on every response (below), Trusted Types trial                                                                 | Not allowed on `**`; `<meta>` cannot carry Report-Only                             |
 
 Target: **A/A+ on an HTTP-header scanner** (for example Mozilla Observatory) for the production origin, checked at release.
 
 ### 6.3 Trusted Types (REQ-SEC-003, SRS-NFR-012) — trialled, report-only, not yet enforced
 
-`Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` is live on every response (`securityHeaders`, mirrored into `firebase.json`) — always report-only, never blocking, so it's safe to send everywhere rather than gating it to a separate canary build. A `securitypolicyviolation` listener (`src/shared/lib/trusted-types-report.ts`) feeds the diagnostics ring buffer, the same one "Copy diagnostics" already reads (no reporting endpoint, by design).
+`Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` is live on every response (`securityHeaders`, mirrored into `firebase.json`) — always report-only, never blocking, so it's safe to send everywhere. A `securitypolicyviolation` listener (`src/shared/lib/trusted-types-report.ts`) feeds the diagnostics ring buffer, the same one "Copy diagnostics" already reads (no reporting endpoint, by design).
 
 **Finding** (`e2e/pwa/trusted-types-trial.spec.ts`, run against a real RAW file through LibRaw decode + an ONNX Runtime Auto-Enhance inference): **neither library's own WASM/Emscripten glue trips the directive.** `require-trusted-types-for 'script'` gates DOM script sinks — `<script>` src, `Worker`/`ServiceWorker` construction, `innerHTML` — not WASM instantiation or `new Function`/`eval`, which are `script-src 'wasm-unsafe-eval'`'s concern and already permitted there. What _does_ violate, every run: the app's own `Worker` constructor call (the decode/render worker pool RAW decode routes through) and `navigator.serviceWorker.register()` (from `vite-plugin-pwa`'s `registerSW()`) — both take a same-origin, build-hashed, versioned asset URL, never a user-controlled string.
 
@@ -204,21 +204,21 @@ React auto-escapes; forbidden sinks (`innerHTML`, `dangerouslySetInnerHTML`, `ev
 
 ## 7. Untrusted input handling and resource limits
 
-Every decoder/parser **fails closed** (bounded work, then a clean error) — never hangs, never allocates from unvalidated size fields (SRS-NFR-013, SRS-NFR-018). All numbers are **TBC** proposals; P0 measures typical maximums and sets them.
+Every decoder/parser **fails closed** (bounded work, then a clean error) — never hangs, never allocates from unvalidated size fields (SRS-NFR-013, SRS-NFR-018).
 
 | Input                       | Validation and limits                                                                                                                                                                              | Failure behaviour                     |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| Image (JPEG/PNG/WebP/…)     | Extension and signature match; declared dimensions sniffed from the header **before** decode; ≤ 512 MP; file size cap (TBC)                                                                        | Skip file with reason                 |
+| Image (JPEG/PNG/WebP/…)     | Extension and signature match; declared dimensions sniffed from the header **before** decode; ≤ 512 MP; no separate file-size cap                                                                  | Skip file with reason                 |
 | TIFF                        | IFD chain pre-scan with visited-offset set; ≤ 64 IFDs; bounds check per read; largest page chosen from declared dimensions; ≤ 512 MP; decode only that page                                        | `E_TIFF_LIMIT`; batch continues       |
 | RAW                         | LibRaw in a worker; input size cap; watchdog/cancel; memory ceiling; crash contained to the worker                                                                                                 | `UnsupportedFormatError`              |
 | EXIF / metadata             | APP1 length ≤ 64 KB per JPEG spec; string fields truncated (e.g. 4,096 chars) for display; GPS parsed to finite numbers                                                                            | Field ignored                         |
-| XMP / sidecar XML           | Size cap (TBC ≤ 1 MB); **no DOM/XML parser** (no XXE/entity expansion); regexes are linear-time (no nested quantifiers); re-emit only whitelisted balanced `rdf:` containers, else escape          | Ignore unmodelled keys                |
+| XMP / sidecar XML           | Size cap ≤ 1 MB; **no DOM/XML parser** (no XXE/entity expansion); regexes are linear-time (no nested quantifiers); re-emit only whitelisted balanced `rdf:` containers, else escape                | Ignore unmodelled keys                |
 | `.lrtemplate`               | Size cap; **custom safe parser** (never `eval`/`Function`); nesting depth ≤ 32                                                                                                                     | Import rejected with reason           |
 | Preset / export-preset JSON | Size cap; depth ≤ 16; merge onto trusted defaults; `Object.hasOwn`; numbers finite-coerced and clamped                                                                                             | Invalid fields dropped                |
-| LUT `.cube` / `.3dl`        | Size cap (TBC ≤ 16 MB); cube size ≤ 65; each value parsed finite; header validated                                                                                                                 | Import rejected                       |
-| Project DB / shards         | Size cap per file (TBC); schema version check; hydrate per record; image count ≤ `VITE_MAX_CATALOG_SIZE`; newer schema → read-only                                                                 | Recover from `.bak` or open read-only |
-| Masks / strokes             | ≤ 8 masks/image; strokes and points bounded (TBC); unknown kinds dropped; geometry finite-guarded                                                                                                  | Mask dropped                          |
-| Watermark image             | ≤ 10 MB and ≤ 8 MP (TBC); decoded as an image only                                                                                                                                                 | Rejected                              |
+| LUT `.cube` / `.3dl`        | Size cap ≤ 16 MB; cube size ≤ 65; each value parsed finite; header validated                                                                                                                       | Import rejected                       |
+| Project DB / shards         | No file-size cap; schema version check; hydrate per record; image count ≤ `VITE_MAX_CATALOG_SIZE`; newer schema → read-only                                                                        | Recover from `.bak` or open read-only |
+| Masks / strokes             | ≤ 8 masks/image; ≤ 4,000 strokes/mask; ≤ 50,000 points/stroke; unknown kinds dropped; geometry finite-guarded                                                                                      | Mask dropped                          |
+| Watermark image             | ≤ 5 MB (`MAX_LOGO_BYTES`); no dimension/megapixel cap — decoded straight to `createImageBitmap`                                                                                                    | Rejected                              |
 | Drag-and-drop trees         | Depth ≤ 32; entries ≤ 50,000 per drop then ask to continue; scan is cancellable                                                                                                                    | Stop and report                       |
 | File / folder names         | Real directory entries only; length ≤ 255; strip control and bidi characters for display; export template sanitises `\ / : * ? " < >` and the pipe character, reserved names, trailing dots/spaces | Renamed safely                        |
 | `localStorage` prefs        | `try/catch` JSON parse; schema-validate; unknown/invalid → defaults; versioned migration                                                                                                           | Defaults                              |
@@ -268,22 +268,26 @@ OWASP Top 10:2025 ranks software supply chain failures third; this is the area w
 | Native-like code (LibRaw WASM, ONNX Runtime): pinned versions, monthly CVE review, no unmaintained forks                                                                                                    | Calendar item + ADR              |
 | Licences checked (CC-BY-4.0 attribution for the denoise model retained)                                                                                                                                     | About screen, TC-148             |
 
-### 9.2 Build and CI hardening (solo maintainer)
+### 9.2 Build hardening (solo maintainer, no CI service)
 
-| Control                                                                                                                                                             | Why                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Pin third-party CI actions by commit SHA; default `permissions: contents: read`; elevate per job                                                                    | Action compromise          |
-| No secrets in PR builds from forks; never run untrusted code with secrets (`pull_request_target` avoided)                                                           | CI secret theft            |
-| Deploy only from CI on the protected branch using a protected environment; prefer short-lived federated credentials to long-lived tokens where the host supports it | Stolen deploy token        |
-| Branch protection on `main` (required CI checks); signed commits and tags                                                                                           | Unauthorised changes       |
-| 2FA on hosting, registry, repository and email accounts; recovery codes stored offline                                                                              | Account takeover           |
-| Secret scanning (e.g. gitleaks) in CI and pre-commit                                                                                                                | Leaked keys                |
-| Build provenance: generate an attestation for the deployed bundle (proposed); record the commit and lockfile hash in `version.json`                                 | Traceability               |
-| Post-deploy verification job (headers, isolation, RAW smoke, model hashes)                                                                                          | Misconfiguration/tampering |
+There is no CI service configured for this repo (PRD A-15): every gate (`pnpm run ci`, the
+slower suites, `pnpm audit`/`pnpm sbom`) runs locally, on demand, before a commit or a release —
+none of it runs automatically on push/PR, and no secret scanner runs anywhere (there is no
+pre-commit secret scan either; see `lefthook.yml`). The controls below apply regardless of CI:
+
+| Control                                                                                                           | Why                        |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Deploy by hand from a local checkout of the protected branch; no stored long-lived deploy token in any CI service | Stolen deploy token        |
+| Branch protection on `main`; signed commits and tags                                                              | Unauthorised changes       |
+| 2FA on hosting, registry, repository and email accounts; recovery codes stored offline                            | Account takeover           |
+| `pnpm verify:deploy <url>` run by hand after every deploy (headers, isolation, RAW smoke, model hashes)           | Misconfiguration/tampering |
+
+A secret scanner (e.g. gitleaks) and automated CI hardening (pinned actions, least-privilege
+tokens, required checks) are not currently in place — flagged here rather than claimed.
 
 ### 9.3 Model and asset integrity
 
-`public/models/manifest.json` lists SHA-256 for every model; the loader verifies the hash before creating a session (SRS-FTR-050/051). This defends against corruption, partial cache poisoning and version mix-ups. It does **not** defend against a fully compromised host that can also change the manifest — that risk is addressed by hosting/CI account security (§9.2) and provenance.
+The model manifest (`src/shared/config/model-manifest.ts`/`model-manifest.data.json`, embedded into the build itself, not fetched separately) lists SHA-256 for every model; the loader verifies the hash before creating a session (SRS-FTR-050/051). This defends against corruption, partial cache poisoning and version mix-ups. It does **not** defend against a fully compromised host that can also change the source before build — that risk is addressed by hosting/CI account security (§9.2) and provenance.
 
 ## 10. Secure development lifecycle
 
@@ -307,7 +311,7 @@ OWASP Top 10:2025 ranks software supply chain failures third; this is the area w
 | ReDoS and limits            | Pathological XMP/preset/LUT strings and huge drag-drop trees complete within time and memory bounds                                   | TC-157                 | R3    |
 | XSS payload corpus          | Names/EXIF/keywords/watermark text such as `<img src=x onerror=…>`, `"><svg/onload=…>`, bidi controls render as inert text            | TC-012, TC-157         | R2    |
 | Unsafe sinks                | Lint fixture for each forbidden sink                                                                                                  | TC-012                 | All   |
-| Dependency and supply chain | Forbidden-dependency guard; `pnpm audit`; SBOM; frozen install with blocked scripts; pinned actions; secret scan                      | TC-005, TC-146, TC-158 | R4    |
+| Dependency and supply chain | Forbidden-dependency guard; `pnpm audit`; SBOM; frozen install with blocked scripts                                                   | TC-005, TC-146, TC-158 | R4    |
 | Model integrity             | Tampered model → unavailable, heuristic fallback, message                                                                             | TC-032, TC-135         | R4    |
 | Service worker              | Update never mid-edit; cache cleanup; recovery SW documented                                                                          | TC-125, TC-127         | R2    |
 | Export privacy              | GPS omitted by default; warning shown; "Copyright only" strips camera/GPS                                                             | TC-156                 | R4    |
