@@ -17,7 +17,7 @@
  * resolve to `null`, so the heuristic-only result stands.
  *
  * Known skew: the model was trained on LibRaw renders WITHOUT auto-brightening, while the app decodes RAWs with it
- * on, so it sees brighter photos than it learned from (+0.4…+1.5 EV on typical test RAWs, up to +4.6 EV on a dark
+ * on, so it sees brighter photos than it learned from (up to +1.6 EV on 6 of 11 test RAWs, +4.6 EV on a dark
  * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
 import { useAppStore } from "@shared/store"
@@ -151,7 +151,8 @@ export async function computeAutoEnhanceCNN(imageData: ImageData): Promise<Parti
  * reports/metrics.json, shipped r2_big checkpoint). Only exposure is learned well; highlights/whites/blacks/vibrance
  * are close to noise (typical error 25–53 slider units), so trusting them fully made Auto jump (e.g. Whites -61).
  * Weighting by R² shrinks each noisy prediction toward the heuristic in proportion to how little it explains.
- * Refresh these from a new metrics.json whenever the model is retrained.
+ * After retraining, copy the weights the training report recommends (training/auto-enhance-cnn evaluate.py §1a,
+ * fitted on the validation split to maximise the blended result) instead of re-deriving them from R².
  */
 export const CNN_TRUST: Partial<Record<keyof EditSettings, number>> = {
   exposure: 0.58,
