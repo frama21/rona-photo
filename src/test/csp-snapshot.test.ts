@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import {
   CONTENT_SECURITY_POLICY,
+  documentHeaders,
   securityHeaders,
   TRUSTED_TYPES_REPORT_ONLY
 } from "@shared/config/security-headers"
@@ -62,7 +63,21 @@ describe("Trusted Types report-only trial (SRS-NFR-012)", () => {
     expect(TRUSTED_TYPES_REPORT_ONLY).toBe("require-trusted-types-for 'script'")
   })
 
-  it("is carried by securityHeaders (and therefore mirrored into firebase.json by the test above)", () => {
-    expect(securityHeaders["Content-Security-Policy-Report-Only"]).toBe(TRUSTED_TYPES_REPORT_ONLY)
+  it("is sent on documents only - never on worker scripts, whose internals no page policy can cover", () => {
+    expect(documentHeaders["Content-Security-Policy-Report-Only"]).toBe(TRUSTED_TYPES_REPORT_ONLY)
+    expect(securityHeaders).not.toHaveProperty("Content-Security-Policy-Report-Only")
+    const firebaseConfig = JSON.parse(readFileSync("firebase.json", "utf8")) as {
+      hosting: { headers: Array<{ source: string; headers: Array<{ key: string; value: string }> }> }
+    }
+    const sourcesWithIt = firebaseConfig.hosting.headers
+      .filter(h => h.headers.some(x => x.key === "Content-Security-Policy-Report-Only"))
+      .map(h => h.source)
+    expect(sourcesWithIt.sort()).toEqual(["/", "/index.html"])
+    for (const source of sourcesWithIt) {
+      const block = firebaseConfig.hosting.headers.find(h => h.source === source)!
+      expect(block.headers.find(x => x.key === "Content-Security-Policy-Report-Only")?.value).toBe(
+        TRUSTED_TYPES_REPORT_ONLY
+      )
+    }
   })
 })

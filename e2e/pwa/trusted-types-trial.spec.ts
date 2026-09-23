@@ -30,7 +30,9 @@ interface Violation {
   sample: string
 }
 
-test("LibRaw decode and ONNX Auto-Enhance: only the known Worker/SW-register sinks report", async ({ page }) => {
+test("LibRaw decode and ONNX Auto-Enhance: no Trusted Types violations with the default policy", async ({
+  page
+}) => {
   test.setTimeout(180_000)
 
   await page.addInitScript(() => {
@@ -72,17 +74,8 @@ test("LibRaw decode and ONNX Auto-Enhance: only the known Worker/SW-register sin
     () => (window as unknown as { __ttViolations: Violation[] }).__ttViolations
   )
 
-  for (const v of violations) {
-    expect(v.disposition).toBe("report") // never "enforce" — the trial header is report-only
-    expect(v.violatedDirective).toBe("require-trusted-types-for")
-    // The two known same-origin sinks: the app's own Worker constructor, or the SW register() call.
-    // Neither ever carries a cross-origin or data:/blob: URL — that would be a real regression.
-    expect(v.sample).toMatch(
-      /^(Worker constructor|ServiceWorkerContainer register)\|(\/|http:\/\/localhost:4173\/)/
-    )
-  }
-  // LibRaw and ONNX Runtime's own WASM/Emscripten glue contributes none of these — confirmed by their
-  // absence: every violation traces to Worker construction or SW registration, never a `<script>` tag,
-  // `eval`, or `new Function` call (which fall under `script-src`, not this directive, and are already
-  // covered by `'wasm-unsafe-eval'` — see CONTENT_SECURITY_POLICY).
+  // With the default policy (src/app/trusted-types-policy.ts) the known same-origin sinks - Worker construction,
+  // SW register(), XMP parsing, WASM glue code generation - are all allowed, so a clean run reports nothing.
+  // Anything that shows up here is a new sink or a cross-origin / data: URL: a real regression to triage.
+  expect(violations).toEqual([])
 })

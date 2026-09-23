@@ -5,6 +5,10 @@ import "@fontsource-variable/inter/wght.css"
 import "./styles/globals.css"
 import { App } from "./App"
 import { initApp } from "./init"
+import { installTrustedTypesPolicy } from "./trusted-types-policy"
+
+// First, before anything creates a worker or parses XMP (Security.md §6.3).
+installTrustedTypesPolicy()
 
 // The boot splash from index.html stays up until the interface language has loaded.
 void initApp().then(() => {
