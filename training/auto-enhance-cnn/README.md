@@ -1,13 +1,17 @@
 # Auto-Enhance CNN — training framework
 
-Trains the CNN wired into the Light panel's **Auto ▸ AI Refine** step (FR-AI-001, ✅ since v1.3.0).
-The exported model ships as `public/models/auto-enhance-cnn.onnx` (fp16, ≈2.5MB). FR-AI-003 (Auto
-White Balance) is still the gray-world heuristic, and the model's temp/tint outputs are not
-applied anywhere. In the app, each output is blended with the heuristic by its validation R²
-(`CNN_TRUST` in `src/features/ai/lib/auto-enhance-cnn.ts`), so update those weights after retraining.
-**Input skew:** `prepare_data.py` renders inputs with `no_auto_bright=True`, but the app decodes RAWs
-with LibRaw auto-brightening on (+0.4…+1.5 EV brighter on typical RAWs); retrain on the app's decode.
-The model currently shipped is the pre-fix `runs/r2_big` checkpoint (see "Evaluation" below).
+Trains the CNN behind the Light panel's **Auto** button (FR-AI-001). The exported model ships as
+`public/models/auto-enhance-cnn.onnx` (fp16, ≈2.5 MB). In the app, Auto blends each parameter as
+`heuristic + CNN_TRUST × (cnn − heuristic)` (`src/features/ai/lib/auto-enhance-cnn.ts`), applies only
+the Light sliders plus Vibrance and Saturation (never white balance), and commits one undo step.
+
+**Status (round 3, Sep 2026):** the model currently shipped is still `runs/r2_big` (the round-2 sweep winner, Aug 2026). This
+round fixed the training pipeline itself — input decode that matches the app, the Auto-scope
+parameter mask, input augmentation, a statistics branch, a held-out test split, blend-aware
+evaluation and a controlled sweep runner. Everything is tested on CPU with synthetic data; **no new
+model has been trained yet** (no GPU/FiveK in that session). See
+[`EVALUATION_AND_IMPROVEMENTS.md`](EVALUATION_AND_IMPROVEMENTS.md) §Round 3 for the findings and
+the pass/fail criteria for the next GPU run, and the [runbook](#runbook-the-next-training-run) below.
 
 This directory is **standalone**. It sits outside `src/` on purpose: it is not part of
 the Vite build, is not covered by the FSD import-boundary ESLint rules, and is not in
@@ -19,14 +23,23 @@ is the exported `.onnx` file and the parameter ranges in `param_spec.json`.
 ## What it does
 
 ```
-photo ──► MobileNetV3-Small ──► 10 params ──► differentiable renderer ──► L1 vs Expert C
-             (the model)                        (lumen_render.py)              │
-                  ▲                                                            │
-                  └──────────────────── backprop ──────────────────────────────┘
+                  ┌─ MobileNetV3-Small ─ avg+max pool ─┐
+photo (app decode)┤                                    ├─ head ─► 10 params ─► renderer ─► L1 + ΔE
+ + input jitter   └─ soft histograms + moments ────────┘   (temp/tint masked to 0)  │     vs expert
+                        ▲                                                            │
+                        └──────────────────────── backprop ──────────────────────────┘
 ```
 
+- **Input** is the DNG decoded the way the app decodes it (LibRaw auto-bright on,
+  `prepare_data.py --input-render app`), then randomly re-exposed (±1 EV), re-toned and
+  re-saturated during training (`augment.py`). The target — the expert's image — is never
+  touched, so the jitter just creates more "this photo needs this correction" examples.
+- **Outputs** keep the 10-value ONNX layout the app decodes, but only the app's Auto scope
+  (Light + Vibrance + Saturation) is trained; temp/tint are forced to exactly 0.
+
 The key idea: `lumen_render.py` is a faithful PyTorch transcription of the **actual
-fragment shader the app runs** (`FRAG_ADJUST`, `src/features/image-processing/lib/engine/shaders.ts`).
+fragment shader the app runs** (the ADJUST pass in `src/engine/render/shaders.ts`), including
+the clamp the default HSL-mixer pass applies before vibrance (added in round 3).
 Every operation in that shader is elementwise and differentiable, so the CNN can be
 trained end-to-end _through_ the renderer.
 
@@ -45,19 +58,23 @@ exposure  contrast  highlights  shadows  whites  blacks  vibrance  saturation  t
 
 ## Files
 
-| File              | Purpose                                                                          |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `lumen_render.py` | Differentiable port of the app's Light + Color pass. **The load-bearing file.**  |
-| `model.py`        | The CNN, plus `PARAM_SPEC` mapping tanh outputs → app units                      |
-| `dataset.py`      | Loads cached pairs; supports 1+ FiveK experts per source image                   |
-| `prepare_data.py` | Downloads FiveK + builds the training cache (`--experts` for more than Expert C) |
-| `train.py`        | End-to-end training loop, with early stopping                                    |
-| `export_onnx.py`  | ONNX export, parity check, fp16/int8 quantisation                                |
-| `metrics.py`      | PSNR / SSIM / Delta-E / R², and reference-parameter recovery                     |
-| `evaluate.py`     | Full evaluation → `report.md` + `report.html` + `report.pdf` + `metrics.json`    |
-| `test_render.py`  | Correctness checks on the renderer port                                          |
-| `test_dataset.py` | Correctness checks on multi-expert stem/key handling and the train/val split     |
-| `smoke_test.py`   | Full pipeline test on synthetic data — **no dataset needed**                     |
+| File              | Purpose                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| `lumen_render.py` | Differentiable port of the app's Light + Color pass. **The load-bearing file.**          |
+| `model.py`        | The CNN (+ statistics branch, parameter mask), `PARAM_SPEC` tanh → app units             |
+| `augment.py`      | Photometric input augmentation (exposure / tone / saturation), input only                |
+| `dataset.py`      | Cached pairs, multi-expert keys, `cache_meta.json`, train/val/test split                 |
+| `prepare_data.py` | Downloads FiveK + builds the cache (`--input-render app\|flat`, `--experts`)             |
+| `train.py`        | Training: EMA, discriminative LR, freeze warm start, ΔE selection, `--init` fine-tuning  |
+| `heuristic.py`    | Python port of the app's instant Auto heuristic (verified identical to the TypeScript)   |
+| `evaluate.py`     | Test-split report: image + parameter metrics, heuristic/CNN/blend, recommended CNN_TRUST |
+| `sweep.py`        | One-variable-at-a-time ablation runner over seeds (`sweep_config.json`)                  |
+| `export_onnx.py`  | ONNX export, parity + app-contract check, fp16/int8                                      |
+| `metrics.py`      | PSNR / SSIM / ΔE76 / ΔE2000 / R², reference-parameter recovery                           |
+| `test_render.py`  | Correctness checks on the renderer port                                                  |
+| `test_dataset.py` | Multi-expert key handling and the train/val split                                        |
+| `test_augment.py` | Augmentation validity, 3-way split, mask/histogram, heuristic and blend                  |
+| `smoke_test.py`   | Full pipeline on synthetic data — **no dataset needed**                                  |
 
 See [`EVALUATION_AND_IMPROVEMENTS.md`](EVALUATION_AND_IMPROVEMENTS.md) for
 the full analysis of the first trained model — what's wrong, why, and what changed here
@@ -85,9 +102,10 @@ Always run these first. A silent divergence in the renderer would train the mode
 against a transform the app does not actually perform.
 
 ```bash
-python test_render.py    # 13 property checks on the math port
+python test_render.py    # property checks on the math port (incl. the HSL-pass clamp)
 python test_dataset.py   # multi-expert stem/key handling, train/val leakage guard
-python smoke_test.py     # trains + exports on synthetic data, offline
+python test_augment.py   # augmentation validity, 3-way split, mask, heuristic port, blend
+python smoke_test.py     # train -> evaluate -> sweep (dry) -> export, synthetic data, offline
 ```
 
 `test_render.py` asserts, among others: neutral parameters are exactly the identity edit,
@@ -99,32 +117,45 @@ one of the 10 parameters receives a finite non-zero gradient.
 > subgradient 0 at exactly zero, which is precisely where training starts (`tanh(0) → 0`).
 > `tint` would have silently never learned. See the comment in `white_balance_gains`.
 
-## Train
+## Runbook: the next training run
+
+Every step below is scripted; the numbers to beat and the pass/fail criteria are in
+`EVALUATION_AND_IMPROVEMENTS.md` §R3.5.
 
 ```bash
-# 1. dataset (~50.8GB raw tar + Expert-C targets; writes a ~3GB cache, then
-#    deletes the sources unless --keep-intermediates)
-python prepare_data.py --root ~/lumen-autoenhance/data --stage all
-#    to also cache other experts for more training data (see EVALUATION_AND_
-#    IMPROVEMENTS.md "training data scale"), re-run --stage cache with more listed:
-python prepare_data.py --root ~/lumen-autoenhance/data --stage cache --experts C,A,D
+# 0. pre-flight on the rented box (30 s; §8.3 lost hours to skipping this)
+nvidia-smi && curl -sI https://data.csail.mit.edu/graphics/fivek/ | head -1
+python test_render.py && python test_dataset.py && python test_augment.py && python smoke_test.py
 
-# 2. train
-python train.py --data ~/lumen-autoenhance/data/cache --out runs/v1
+# 1. dataset: the app's decode, all five experts (~5x the supervision of Expert C alone)
+python prepare_data.py --root ~/lumen-autoenhance/data --stage all --input-render app --experts A,B,C,D,E
+#    persist ~/lumen-autoenhance/data/cache somewhere durable before releasing the box (§8.2)
 
-#    uses the whole GPU by default; on a *shared* card you can cap the allocator:
-python train.py --data ... --out runs/v1 --vram-gb 12
-#    CPU works fine too — the model is small:
-python train.py --data ... --out runs/v1 --device cpu
-#    stops automatically once val_l1 stalls (default patience 25 epochs; 0 disables) -
-#    every run so far plateaued by ~epoch 20-30, see EVALUATION_AND_IMPROVEMENTS.md
+# 2. pretrain on every expert, then fine-tune on Expert C (the target the app ships)
+python train.py --data ~/lumen-autoenhance/data/cache --experts A,B,C,D,E --out runs/r3_pre
+python train.py --data ~/lumen-autoenhance/data/cache --experts C --init runs/r3_pre/best.pt \
+                --lr 3e-4 --freeze-epochs 0 --warmup-epochs 0 --out runs/r3_ft
 
-# 3. export
-python export_onnx.py --ckpt runs/v1/best.pt --out models/
+# 3. controlled ablation of the round-3 changes (baseline + one change each, 3 seeds)
+python sweep.py --data ~/lumen-autoenhance/data/cache --out runs/sweep --seeds 0,1,2
 
-# 4. evaluate → report.md / report.html / report.pdf / metrics.json + figures/
-python evaluate.py --ckpt runs/v1/best.pt --data ~/lumen-autoenhance/data/cache --out reports/
+# 4. evaluate the chosen run on the held-out test split (Expert C)
+python evaluate.py --ckpt runs/r3_ft/best.pt --data ~/lumen-autoenhance/data/cache --out reports/r3
+
+# 5. export (fp16 is what ships; the script refuses a broken contract and warns on int8)
+python export_onnx.py --ckpt runs/r3_ft/best.pt --out models/
 ```
+
+**Shipping a new checkpoint into the app** (only if it passes §R3.5):
+
+1. copy `models/auto-enhance-cnn.fp16.onnx` to `public/models/auto-enhance-cnn.onnx`;
+2. run `pnpm models:manifest` in the app repo — it rewrites the size / SHA-256 in
+   `src/shared/config/model-manifest.data.json` and bumps the version, so cached copies are replaced;
+3. copy the report's recommended `CNN_TRUST` (§1a) into `src/features/ai/lib/auto-enhance-cnn.ts`;
+4. commit `runs/<run>/best.pt` + `history.json` + `config.json` + `split.json` (reproducibility).
+
+Useful knobs: `--device cpu` works (the model is small); `--vram-gb 12` caps a shared GPU;
+`--params all` / `--input-render flat` / `--aug-ev 0 ...` reproduce the pre-round-3 recipe.
 
 Use `--limit N` on `prepare_data.py` to build a smaller subset first.
 
@@ -196,16 +227,18 @@ Real headroom remains — see "Known limitations".
 
 ### Exported sizes
 
-| Artifact                       | Size    | Max delta vs PyTorch |
-| ------------------------------ | ------- | -------------------- |
-| `auto-enhance-cnn.onnx` (fp32) | 4.92 MB | ~1e-08               |
-| `auto-enhance-cnn.fp16.onnx`   | 2.49 MB | ~5e-06               |
-| `auto-enhance-cnn.int8.onnx`   | 1.40 MB | ~6e-05               |
+| Artifact                       | Size    | Max delta vs PyTorch                               |
+| ------------------------------ | ------- | -------------------------------------------------- |
+| `auto-enhance-cnn.onnx` (fp32) | 4.92 MB | ~1e-08                                             |
+| `auto-enhance-cnn.fp16.onnx`   | 2.49 MB | ~5e-06                                             |
+| `auto-enhance-cnn.int8.onnx`   | 1.40 MB | ~6e-05 (round 1) — **0.69 re-measured in round 3** |
 
-Deltas are in tanh units — multiply by 100 for the `-100..100` sliders, so even int8
-drifts ~0.006 slider units. Quantisation is not a quality concern here.
+Deltas are in tanh units — multiply by 100 for the `-100..100` sliders. fp16 is harmless
+(~3e-03 in round 3, ≈0.3 slider units). **int8 is not**: re-exporting `r2_big` with
+onnxruntime 1.30 drifted up to 0.69 (≈69 slider units) on random inputs, and
+`export_onnx.py` now warns on it. Ship fp16.
 
-> **Ship fp16 or int8, not fp32.** At 4.92 MB the fp32 build sits at ~98% of the PRD's
+> **Ship fp16 — not fp32, and not int8 (see above).** At 4.92 MB the fp32 build sits at ~98% of the PRD's
 > ~5MB budget for FR-AI-001, leaving no margin. It only buys +0.13 dB over the smaller
 > round-1 model (4.32 MB) — imperceptible, well under the ~1 dB noticeable threshold.
 > fp16 at 2.49 MB is the sensible default.
@@ -226,6 +259,10 @@ drifts ~0.006 slider units. Quantisation is not a quality concern here.
 - **Single seed per config.** Differences below ~2% between runs are not strongly
   distinguishable; treat the sweep ranking as indicative, not definitive.
 
+- **Trained on a different input than the app gives it** (found in round 3): `r2_big` saw
+  `no_auto_bright` renders, the app shows it LibRaw's auto-bright decode — up to 1.6 EV brighter
+  on 6 of 11 test RAWs (4.6 EV on a dark scene), identical on frames that already clip. It was also trained to predict temp/tint the app now never applies.
+
 These numbers describe the model checkpointed in `runs/r2_big/` — trained _before_ the
 fixes in [`EVALUATION_AND_IMPROVEMENTS.md`](EVALUATION_AND_IMPROVEMENTS.md)
 (the `param_penalty` shrinkage bug in particular is a well-evidenced, plausible
@@ -238,27 +275,20 @@ diff against this table before assuming they helped.
 
 ## Wiring the result into the app
 
-**Done** — this is no longer a plan, it is what's shipped:
+Shipped, and what the app does with it:
 
-- `.onnx` lives at `public/models/auto-enhance-cnn.onnx` (the fp16 export), with its
-  `MODEL_VERSIONS` entry in `src/features/ai-enhance/api/ai-session.ts` and its row in
-  `public/models/README.md`.
-- `computeAutoEnhanceCNN()` in `src/features/ai-enhance/lib/auto-enhance-cnn.ts` runs
-  inference via `aiSessions.loadModel` / `createTensor` / `run` directly (not
-  `runTiledImageModel`, which is shaped for image-to-image output, not a 10-value
-  regression), gated by a HEAD probe so a missing/not-yet-deployed model degrades
-  silently to the existing heuristic.
-- Preprocessing resizes to 224×224 CHW in `[0,1]` with **no** ImageNet normalisation
-  applied client-side — it's baked into the graph, so those constants live in exactly
-  one place (`model.py`'s `forward`).
-- Postprocessing (`decodeAutoEnhanceCNNOutput`) mirrors `model.py`'s `PARAM_SPEC` and
-  clamps to each field's real slider range from `LIGHT_PARAMS`/`COLOR_PARAMS`.
-- The UX is the progressive-enhancement flow from proposal §6: `LightPanel`'s Auto
-  button applies the heuristic instantly (unchanged), then `applyAutoEnhanceCNNResult`
-  morphs the sliders to the CNN's result over ~400ms in the background and commits a
-  separate "AI Refine" history entry, independently undoable from the heuristic step.
+- `.onnx` lives at `public/models/auto-enhance-cnn.onnx` (the fp16 export), verified against
+  its SHA-256 in `src/shared/config/model-manifest.data.json` before use.
+- `computeAutoEnhanceCNN()` in `src/features/ai/lib/auto-enhance-cnn.ts` runs inference via
+  `aiSessions` directly, gated by a HEAD probe so a missing model degrades to the heuristic.
+- Preprocessing: the unedited edit bitmap (the LibRaw decode for RAWs), sampled at 256 px
+  and resized to 224×224 CHW in `[0,1]`; ImageNet normalisation is inside the graph.
+- Postprocessing (`decodeAutoEnhanceCNNOutput`) mirrors `PARAM_SPEC` and clamps to slider
+  ranges.
+- `LightPanel`'s Auto computes the heuristic, awaits the CNN (4 s timeout), blends them per
+  parameter with `CNN_TRUST`, keeps only Light + Vibrance + Saturation, snaps to slider steps,
+  glides the sliders there and commits **one** "Auto Enhance" history entry.
 
-If the shipped `.onnx` is ever replaced with a retrained one, only the file at
-`public/models/auto-enhance-cnn.onnx` and its `MODEL_VERSIONS` version bump need to
-change — the TypeScript side reads `models/param_spec.json`'s ranges, not hardcoded
-numbers, so a retrain with the same `PARAM_ORDER` needs no code changes on that side.
+A retrained model with the same I/O contract (input `image` 1×3×224×224, output `params`
+N×10 in `PARAM_ORDER`) needs no TypeScript change beyond the file, its manifest entry and
+the `CNN_TRUST` weights its report recommends.

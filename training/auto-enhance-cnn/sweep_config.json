@@ -1,0 +1,16 @@
+{
+  "_comment": "Round-3 ablation: baseline = the new train.py defaults; each variant reverts or changes exactly ONE thing. 'flat_input' needs a cache built with --input-render flat and must be run with that --data instead (a cache never mixes renders).",
+  "base": ["--epochs", "120", "--patience", "20", "--workers", "8"],
+  "variants": {
+    "no_photometric_aug": ["--aug-ev", "0", "--aug-tone", "0", "--aug-sat", "0"],
+    "no_stats_branch": ["--no-stats"],
+    "no_maxpool": ["--no-maxpool"],
+    "no_ema": ["--ema", "0"],
+    "l1_only_loss": ["--de-weight", "0"],
+    "select_on_l1": ["--select", "val_l1"],
+    "no_backbone_freeze": ["--freeze-epochs", "0"],
+    "same_lr_backbone": ["--backbone-lr-mult", "1.0"],
+    "all_10_params": ["--params", "all"],
+    "expert_c_only": ["--experts", "C"]
+  }
+}

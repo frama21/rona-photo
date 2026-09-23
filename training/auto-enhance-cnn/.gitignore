@@ -22,3 +22,7 @@ runs/r2_wd/*.pt
 # from them. Since the FiveK cache is deleted after training, this checkpoint is
 # the only thing that makes the shipped model reproducible without re-downloading
 # ~50GB and rebuilding the dataset.
+
+# Round-3 ablation runs (sweep.py): many seeds x variants of checkpoints. Keep only the
+# summary; commit a chosen run's best.pt/config.json/split.json by hand when it ships.
+runs/sweep/**/*.pt
