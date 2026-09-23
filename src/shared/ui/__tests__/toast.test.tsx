@@ -33,6 +33,16 @@ describe("Toaster (CSS animations instead of framer-motion)", () => {
     expect(screen.queryByText("Copied")).toBeNull()
   })
 
+  it("an action button runs its handler once and dismisses the toast (the PWA 'Update now')", () => {
+    const onClick = vi.fn()
+    render(<Toaster />)
+    act(() => void toast({ title: "Update ready", duration: 0, action: { label: "Update now", onClick } }))
+    act(() => screen.getByRole("button", { name: "Update now" }).click())
+    expect(onClick).toHaveBeenCalledTimes(1)
+    act(() => void vi.advanceTimersByTime(250))
+    expect(screen.queryByText("Update ready")).toBeNull()
+  })
+
   it('records an error toast for "Copy diagnostics" (SRS-FTR-040), but not a success/info/warning one', () => {
     act(() => void toast({ type: "error", title: "Import failed", description: "disk full", duration: 0 }))
     expect(recentErrors()).toEqual(["Import failed: disk full"])

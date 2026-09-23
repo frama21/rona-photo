@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 import { cn } from "../lib/cn"
 import { useT } from "@shared/i18n"
 import { recordError } from "../lib/error-log"
+import { Button } from "./button"
 
 export type ToastType = "success" | "error" | "info" | "warning"
 
@@ -11,8 +12,10 @@ export interface ToastOptions {
   type?: ToastType
   title: string
   description?: string
-  /** Auto-dismiss delay in ms. Defaults to 4000 (UID §10.2). */
+  /** Auto-dismiss delay in ms. Defaults to 4000 (UID §10.2); 0 keeps it until dismissed. */
   duration?: number
+  /** One button next to the text (e.g. "Update now"); clicking it runs `onClick` and dismisses the toast. */
+  action?: { label: string; onClick: () => void }
 }
 
 interface ToastItem {
@@ -21,6 +24,7 @@ interface ToastItem {
   title: string
   description?: string
   duration: number
+  action?: ToastOptions["action"]
 }
 
 /* Module-level store (standalone, not coupled to any app store). */
@@ -56,7 +60,8 @@ export function toast(opts: ToastOptions): number {
       type: opts.type ?? "info",
       title: opts.title,
       description: opts.description,
-      duration: opts.duration ?? 4000
+      duration: opts.duration ?? 4000,
+      action: opts.action
     }
   ]
   emitChange()
@@ -92,7 +97,7 @@ function ToastCard({ item, leaving = false }: { item: ToastItem; leaving?: boole
       data-toast-id={item.id}
       aria-live={item.type === "error" ? "assertive" : "polite"}
       className={cn(
-        "pointer-events-auto flex w-80 items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg",
+        "pointer-events-auto flex w-[min(20rem,calc(100vw-2rem))] items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg",
         leaving ? "animate-toast-out" : "animate-toast-in"
       )}
     >
@@ -100,6 +105,18 @@ function ToastCard({ item, leaving = false }: { item: ToastItem; leaving?: boole
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium leading-tight">{item.title}</p>
         {item.description ? <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p> : null}
+        {item.action ? (
+          <Button
+            size="sm"
+            className="mt-2"
+            onClick={() => {
+              item.action?.onClick()
+              dismissToast(item.id)
+            }}
+          >
+            {item.action.label}
+          </Button>
+        ) : null}
       </div>
       <button
         type="button"
@@ -156,7 +173,8 @@ export function Toaster() {
     <div
       role="region"
       aria-label={t("ui.toast.notifications")}
-      className="pointer-events-none fixed bottom-4 right-4 z-800 flex flex-col items-end gap-2"
+      // Phones/tablets: top, under the navbar, so a toast never hides the bottom tool bar; desktop: bottom-right.
+      className="pointer-events-none fixed inset-x-4 top-[calc(3.5rem+env(safe-area-inset-top))] z-800 flex flex-col items-center gap-2 md:inset-x-auto md:top-auto md:right-4 md:bottom-4 md:items-end"
     >
       {shown.map(({ item, leaving }) => (
         <ToastCard key={item.id} item={item} leaving={leaving} />

@@ -3,7 +3,7 @@ import { initStorage } from "@shared/api/storage"
 import { getProjectDirHandle } from "@features/catalog"
 import { useAppStore } from "@shared/store"
 import { setLocale } from "@shared/i18n"
-import { createUpdateController } from "./update-controller"
+import { startPwa } from "./pwa"
 import { startHistorySync } from "./routing"
 import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./persistence"
 import { watchTrustedTypesViolations } from "@shared/lib/trusted-types-report"
@@ -30,15 +30,7 @@ export function initApp(): Promise<void> {
     flushProjectSave()
   })
 
-  // PWA service worker (vite-plugin-pwa virtual module; absent in dev)
-  if (import.meta.env.PROD) {
-    import("virtual:pwa-register")
-      .then(({ registerSW }) => {
-        // A waiting worker is applied only when no project is open or on request (SRS-PWA-002).
-        const controller = createUpdateController(useAppStore, () => void updateSW(true))
-        const updateSW = registerSW({ immediate: true, onNeedRefresh: controller.onNeedRefresh })
-      })
-      .catch(() => undefined)
-  }
+  // Service worker, update and offline notices (SRS-PWA-001/002) — translated, so after the language loads.
+  void ready.then(() => startPwa(useAppStore))
   return ready
 }

@@ -141,8 +141,13 @@ export default defineConfig({
         // The UI is Latin; don't bloat the offline precache with Cyrillic/Greek/
         // Vietnamese font subsets. They stay as regular assets the browser
         // fetches on demand (via unicode-range) if a filename/keyword needs them.
-        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
+        // Store screenshots are only for install UIs, never needed offline.
+        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2", "screenshots/**"],
         maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
+        // Offline navigation: every route is the SPA shell (hash routes never reach the server anyway).
+        navigateFallback: "index.html",
+        // Drop precaches left by older builds once the new worker activates.
+        cleanupOutdatedCaches: true,
         // AI models & ONNX/LibRaw wasm cached on first use → offline capable (FR-SYS-001)
         runtimeCaching: [
           {
@@ -152,25 +157,64 @@ export default defineConfig({
             handler: "CacheFirst",
             options: {
               cacheName: "lumen-ai-assets",
-              expiration: { maxEntries: 20 }
+              expiration: { maxEntries: 20, purgeOnQuotaError: true }
             }
           },
           {
             urlPattern: /\.wasm$/,
             handler: "CacheFirst",
-            options: { cacheName: "lumen-wasm" }
+            options: {
+              cacheName: "lumen-wasm",
+              expiration: { maxEntries: 10, purgeOnQuotaError: true }
+            }
           }
         ]
       },
       manifest: {
+        id: "/",
         name: "LUMEN Photo Editor",
         short_name: "LUMEN",
-        description: "Professional client-side photo editor",
+        description:
+          "Professional photo editor that runs entirely in your browser — RAW development, masks and AI tools, " +
+          "offline. Your photos never leave your device.",
+        lang: "en",
+        dir: "ltr",
+        start_url: "/",
+        scope: "/",
         theme_color: "#1c1c1c",
         background_color: "#1c1c1c",
         display: "standalone",
+        display_override: ["standalone", "minimal-ui"],
         orientation: "any",
+        categories: ["photo", "graphics", "productivity"],
+        prefer_related_applications: false,
+        // One editor window: launching LUMEN again focuses the open one instead of racing it for the same project files.
+        launch_handler: { client_mode: "focus-existing" },
+        screenshots: [
+          {
+            src: "/screenshots/develop-wide.webp",
+            sizes: "1280x800",
+            type: "image/webp",
+            form_factor: "wide",
+            label: "Develop: edit a photo with Light, Color and Effects panels"
+          },
+          {
+            src: "/screenshots/develop-narrow.webp",
+            sizes: "780x1688",
+            type: "image/webp",
+            form_factor: "narrow",
+            label: "Develop on a phone"
+          },
+          {
+            src: "/screenshots/presets-narrow.webp",
+            sizes: "780x1688",
+            type: "image/webp",
+            form_factor: "narrow",
+            label: "Presets gallery on a phone"
+          }
+        ],
         icons: [
+          { src: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
           { src: "/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
