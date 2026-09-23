@@ -7,6 +7,7 @@ import { renderSignature } from "@engine/domain/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@engine/domain/preset"
 import { renderSettingsPreview } from "@features/catalog"
 import { saveBlob } from "@shared/api/filesystem-api"
+import { cn } from "@shared/lib/cn"
 import { uuid } from "@shared/lib/uuid"
 import {
   Button,
@@ -22,20 +23,10 @@ import {
   toast
 } from "@shared/ui"
 import { parsePresetImport, serializePresets } from "../api/preset-io"
+import { groupByFolder, PresetGallery } from "./PresetGallery"
 import { useT } from "@shared/i18n"
 
 const DEFAULT_SAVE_PANELS: PanelKey[] = ["light", "color", "colorGrading", "hsl", "effects", "detail"]
-
-function groupByFolder(presets: Preset[]): Array<[string, Preset[]]> {
-  const groups = new Map<string, Preset[]>()
-  for (const preset of presets) {
-    const folder = preset.folder || "Uncategorized"
-    const list = groups.get(folder)
-    if (list) list.push(preset)
-    else groups.set(folder, [preset])
-  }
-  return [...groups.entries()]
-}
 
 /** Lets a hovered/focused PresetRow ask the panel to render its live preview. */
 const PreviewHoverContext = React.createContext<(preset: Preset | null) => void>(() => {})
@@ -212,8 +203,8 @@ function SavePresetDialog({
   )
 }
 
-/** Embeddable presets panel (no props). */
-export function PresetsPanel(): React.JSX.Element {
+/** Embeddable presets panel; `compact` (mobile) swaps the list for the preview gallery. */
+export function PresetsPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
   const t = useT()
 
   const userPresets = useAppStore(s => s.catalog.presets)
@@ -289,12 +280,17 @@ export function PresetsPanel(): React.JSX.Element {
 
   return (
     <div className="flex flex-col">
-      <div className="flex items-center gap-1 border-b border-panel-border px-2 py-1.5">
-        <span className="flex-1 text-xs font-semibold text-foreground">{t("common.presets")}</span>
+      <div
+        className={cn(
+          "flex items-center gap-1",
+          compact ? "order-last justify-end pt-2" : "border-b border-panel-border px-2 py-1.5"
+        )}
+      >
+        {!compact && <span className="flex-1 text-xs font-semibold text-foreground">{t("common.presets")}</span>}
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 gap-1 px-1.5 text-xs [&_svg]:size-3.5"
+          className={cn("gap-1 text-xs", !compact && "h-6 px-1.5 [&_svg]:size-3.5")}
           onClick={() => setSaveOpen(true)}
         >
           <Plus aria-hidden="true" />
@@ -303,7 +299,7 @@ export function PresetsPanel(): React.JSX.Element {
         <Button
           variant="ghost"
           size="icon"
-          className="h-6 w-6 [&_svg]:size-3.5"
+          className={cn(!compact && "h-6 w-6 [&_svg]:size-3.5")}
           aria-label={t("presets.presets-panel.import-presets-from-file")}
           onClick={() => fileInputRef.current?.click()}
         >
@@ -312,7 +308,7 @@ export function PresetsPanel(): React.JSX.Element {
         <Button
           variant="ghost"
           size="icon"
-          className="h-6 w-6 [&_svg]:size-3.5"
+          className={cn(!compact && "h-6 w-6 [&_svg]:size-3.5")}
           aria-label={t("presets.presets-panel.export-presets-to-file")}
           disabled={userPresets.length === 0}
           onClick={() => void handleExport()}
@@ -334,7 +330,11 @@ export function PresetsPanel(): React.JSX.Element {
         />
       </div>
 
-      {editingImage && (
+      {compact && editingImage && (
+        <PresetGallery key={editingImage.id} image={editingImage} userPresets={userPresets} />
+      )}
+
+      {!compact && editingImage && (
         <div className="border-b border-panel-border px-2 py-2">
           {/* Fixed-ratio box + overlaid caption: nothing here changes height on
               hover, so the preset list never shifts under the cursor. */}
@@ -355,29 +355,31 @@ export function PresetsPanel(): React.JSX.Element {
         </div>
       )}
 
-      <PreviewHoverContext.Provider value={setHovered}>
-        <div className="px-1 pb-2">
-          <p className="px-1 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("presets.presets-panel.built-in")}
-          </p>
-          {builtInGroups.map(([folder, presets]) => (
-            <FolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
-          ))}
-
-          <p className="px-1 pt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("presets.presets-panel.user-presets")}
-          </p>
-          {userGroups.length === 0 ? (
-            <p className="px-2 py-1.5 text-xs text-muted-foreground">
-              {t("presets.presets-panel.no-user-presets-yet")}
+      {!compact && (
+        <PreviewHoverContext.Provider value={setHovered}>
+          <div className="px-1 pb-2">
+            <p className="px-1 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t("presets.presets-panel.built-in")}
             </p>
-          ) : (
-            userGroups.map(([folder, presets]) => (
-              <FolderGroup key={folder} folder={folder} presets={presets} deletable />
-            ))
-          )}
-        </div>
-      </PreviewHoverContext.Provider>
+            {builtInGroups.map(([folder, presets]) => (
+              <FolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
+            ))}
+
+            <p className="px-1 pt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {t("presets.presets-panel.user-presets")}
+            </p>
+            {userGroups.length === 0 ? (
+              <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                {t("presets.presets-panel.no-user-presets-yet")}
+              </p>
+            ) : (
+              userGroups.map(([folder, presets]) => (
+                <FolderGroup key={folder} folder={folder} presets={presets} deletable />
+              ))
+            )}
+          </div>
+        </PreviewHoverContext.Provider>
+      )}
 
       <SavePresetDialog open={saveOpen} onOpenChange={setSaveOpen} />
     </div>

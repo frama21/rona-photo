@@ -28,25 +28,42 @@ let queue: Promise<unknown> = Promise.resolve()
 
 const ensureRenderer = (): Promise<Renderer | null> => lease.acquire()
 
-async function sourceFor(image: ImageRecord): Promise<ImageBitmap | null> {
-  const cached = sourceCache.get(image.id)
+/** Long edge of the downscaled source used for thumbnail-sized previews (preset gallery tiles, swatches). */
+const SMALL_SOURCE = 320
+
+async function sourceFor(image: ImageRecord, small: boolean): Promise<ImageBitmap | null> {
+  const key = small ? `${image.id}:small` : image.id
+  const cached = sourceCache.get(key)
   if (cached) return cached
-  const projectId = useAppStore.getState().catalog.projectId
-  if (!projectId) return null
-  const blob = await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")
-  if (!blob) return null
-  try {
-    const bmp = await createImageBitmap(blob)
-    sourceCache.set(image.id, bmp)
-    if (sourceCache.size > 4) {
-      const oldest = sourceCache.keys().next().value as string
-      sourceCache.get(oldest)?.close()
-      sourceCache.delete(oldest)
+  let bmp: ImageBitmap
+  if (small) {
+    // Tiny outputs don't need the full preview re-uploaded to the GPU on every call: scale it down once.
+    const full = await sourceFor(image, false)
+    if (!full) return null
+    const scale = Math.min(1, SMALL_SOURCE / Math.max(full.width, full.height))
+    bmp = await createImageBitmap(full, {
+      resizeWidth: Math.max(1, Math.round(full.width * scale)),
+      resizeHeight: Math.max(1, Math.round(full.height * scale)),
+      resizeQuality: "medium"
+    })
+  } else {
+    const projectId = useAppStore.getState().catalog.projectId
+    if (!projectId) return null
+    const blob = await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")
+    if (!blob) return null
+    try {
+      bmp = await createImageBitmap(blob)
+    } catch {
+      return null
     }
-    return bmp
-  } catch {
-    return null
   }
+  sourceCache.set(key, bmp)
+  if (sourceCache.size > 8) {
+    const oldest = sourceCache.keys().next().value as string
+    sourceCache.get(oldest)?.close()
+    sourceCache.delete(oldest)
+  }
+  return bmp
 }
 
 async function toDataUrl(blob: Blob): Promise<string> {
@@ -69,7 +86,7 @@ export async function renderSettingsPreview(
   maxDim = 160
 ): Promise<string | null> {
   const run = queue.then(async () => {
-    const source = await sourceFor(image)
+    const source = await sourceFor(image, maxDim <= SMALL_SOURCE)
     if (!source) return null
     const r = await ensureRenderer()
     const canvas = lease.canvas
