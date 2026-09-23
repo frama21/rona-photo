@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.0] - 2026-09-23
+## [2.0.0] - 2026-09-24
 
 A ground-up revamp: new identity and UI kit, a feature-based architecture, English and Indonesian
 localisation, WCAG 2.2 AA accessibility, and a security hardening pass — delivered incrementally
@@ -42,6 +42,19 @@ requirements, design and process record behind this release.
   RAW-file smoke test against the deployed URL.
 - **CONTRIBUTING.md**: a from-scratch contributor guide (structure, adding a feature, adding a UI
   component, updating an AI model, and a "gotchas" section of real pitfalls).
+- **Mobile and tablet Develop, Lightroom-style**: a bottom bar (Edit · Masks · Presets · Crop) with an
+  Edit tool row above it; a headerless panel that the active tool or tab toggles; sections as chips
+  (Effects, Detail, Optics, Crop · Geometry, Presets · History) instead of long scrolls; touch-first
+  tablets get the same layout.
+- **Mobile Library**: sort by import/creation/modified date or file name, Select mode, long-press
+  multi-select with Remove / Copy Edit / Paste Edit, and a single tap to open Develop.
+- **Mobile presets gallery**: each preset shown as the current photo rendered with it, filtered by
+  folder chips; tap to apply, long-press to delete a user preset.
+- **PWA update and offline notices**: an _Update now_ toast when a new version is on the server
+  (checked hourly, on reconnect and when you return to the tab), a confirmation after updating,
+  "Ready to work offline" on first install, and offline/online toasts.
+- **Complete web app manifest**: id, scope, language, categories, launch handling (reopening focuses
+  the open window), SVG icon and install screenshots; iOS/Android home-screen meta tags.
 
 ### Changed
 
@@ -56,6 +69,14 @@ requirements, design and process record behind this release.
   Largest Contentful Paint on low-end hardware; a soak test guards against long-session memory growth.
 - Removed all Radix UI and TanStack packages (16 + 1), replaced by the new UI kit and the in-repo
   virtualisation core.
+- **Histogram** looks like Lightroom's: additive RGB fills with outlines, anchored to the bottom edge,
+  with per-channel clipping indicators.
+- **Light ▸ Auto** works like Lightroom's: it sets the Light sliders plus Vibrance and Saturation
+  (never white balance or other panels) in **one undo step** instead of "Auto Enhance" + "AI Refine".
+  The AI model no longer overrides the fast estimate wholesale — each value moves toward the model
+  only as far as the model is reliable for it — and values snap to each slider's step.
+- **Sliders**: bipolar fill from the neutral value, the reset button left of the value, and ≥ 44 px
+  touch targets across the shared controls on touch devices (mouse layouts unchanged).
 
 ### Security
 
@@ -76,6 +97,15 @@ requirements, design and process record behind this release.
 - Numerous small consistency fixes surfaced by the restructuring and the accessibility/i18n
   passes; see `docs/revamp/p1-progress.md` through `p4-progress.md` for the full batch-by-batch
   record.
+- Swiping vertically over a slider on touch (e.g. in Masks) edited the slider instead of scrolling.
+- Values that round to zero displayed as "-0".
+- A first visit that received an update in the same session kept running the old build; _Update
+  now_ always reloads into the new version.
+
+### Removed
+
+- **Interface density** (Settings ▸ Appearance ▸ Normal/Compact): one size set, with touch devices
+  getting larger targets automatically; a previously saved density value is ignored.
 
 ## [1.3.0] - 2026-08-07
 
