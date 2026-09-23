@@ -1,26 +1,28 @@
 import * as React from "react"
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
+import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { Check } from "lucide-react"
 
 import { cn } from "../lib/cn"
 
-const Checkbox = React.forwardRef<
-  React.ComponentRef<typeof CheckboxPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>
->(({ className, ...props }, ref) => (
-  <CheckboxPrimitive.Root
-    ref={ref}
-    className={cn(
-      "peer h-4 w-4 shrink-0 rounded-sm border border-input shadow-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
-      className
-    )}
-    {...props}
-  >
-    <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
-      <Check className="h-3 w-3" />
-    </CheckboxPrimitive.Indicator>
-  </CheckboxPrimitive.Root>
-))
-Checkbox.displayName = CheckboxPrimitive.Root.displayName
+const Checkbox = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>>(
+  ({ className, ...props }, ref) => (
+    <CheckboxPrimitive.Root
+      ref={ref}
+      // 24 px hit area (WCAG 2.5.8) around the 16 px box; the negative margin keeps the layout the box had.
+      className={cn(
+        "group peer -m-1 flex size-6 pointer-coarse:-m-3.5 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-sm focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+        className
+      )}
+      {...props}
+    >
+      <span className="flex size-4 items-center justify-center rounded-sm border border-border-strong transition-colors duration-(--dur-base) group-data-checked:border-accent group-data-checked:bg-accent group-data-checked:text-accent-foreground group-data-indeterminate:border-accent group-data-indeterminate:bg-accent group-data-indeterminate:text-accent-foreground">
+        <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
+          <Check className="size-3" aria-hidden="true" />
+        </CheckboxPrimitive.Indicator>
+      </span>
+    </CheckboxPrimitive.Root>
+  )
+)
+Checkbox.displayName = "Checkbox"
 
 export { Checkbox }

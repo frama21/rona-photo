@@ -1,0 +1,108 @@
+/** React binding of the virtualisation core: tracks scroll offset and viewport size of one scroll element. */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react"
+import { computeRange, offsetOf, scrollOffsetFor, type Align } from "./virtual-list"
+
+export interface VirtualItem {
+  index: number
+  /** Leading edge along the scroll axis, in px. */
+  start: number
+}
+
+/** Last scroll offset per `restoreKey` — survives the component unmounting (e.g. Library → Develop → Library). */
+const savedOffsets = new Map<string, number>()
+
+export function useVirtualRange(opts: {
+  scrollRef: RefObject<HTMLElement | null>
+  count: number
+  /** Item size along the scroll axis including the gap after it. */
+  itemSize: number
+  overscan: number
+  horizontal?: boolean
+  /** When set, the scroll position is restored on mount and saved on scroll under this key (SRS-LIB-003). */
+  restoreKey?: string
+}) {
+  const { scrollRef, count, itemSize, overscan, horizontal = false, restoreKey } = opts
+  const [offset, setOffset] = useState(() => (restoreKey ? (savedOffsets.get(restoreKey) ?? 0) : 0))
+  const [viewport, setViewport] = useState(0)
+  const rafRef = useRef(0)
+  /** Saved offset not yet applied: the content is too short to reach it until the first real measurement. */
+  const pendingRestore = useRef<number | null>(null)
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const read = () => (horizontal ? el.scrollLeft : el.scrollTop)
+    const size = () => (horizontal ? el.clientWidth : el.clientHeight)
+    setViewport(size())
+    pendingRestore.current = restoreKey ? (savedOffsets.get(restoreKey) ?? null) : null
+    setOffset(read())
+
+    const onScroll = () => {
+      // A hidden element (React Suspense parks the old screen with display:none while the next one loads) reports a
+      // scroll to 0; that is not the user scrolling and must neither cancel a restore nor overwrite the saved offset.
+      if (size() === 0) return
+      pendingRestore.current = null // the user took over
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = requestAnimationFrame(() => {
+        const o = read()
+        setOffset(o)
+        if (restoreKey) savedOffsets.set(restoreKey, o)
+      })
+    }
+    el.addEventListener("scroll", onScroll, { passive: true })
+    const ro = new ResizeObserver(() => setViewport(size()))
+    ro.observe(el)
+    return () => {
+      cancelAnimationFrame(rafRef.current)
+      el.removeEventListener("scroll", onScroll)
+      ro.disconnect()
+    }
+  }, [scrollRef, horizontal, restoreKey])
+
+  const totalSize = count > 0 && itemSize > 0 ? count * itemSize : 0
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    const target = pendingRestore.current
+    if (!el || target === null || viewport <= 0 || totalSize < target + viewport) return
+    if (horizontal) el.scrollLeft = target
+    else el.scrollTop = target
+    pendingRestore.current = null
+    setOffset(target)
+  }, [scrollRef, horizontal, totalSize, viewport])
+
+  const range = useMemo(
+    () => computeRange({ count, itemSize, scrollOffset: offset, viewportSize: viewport, overscan }),
+    [count, itemSize, offset, viewport, overscan]
+  )
+
+  const items = useMemo<VirtualItem[]>(
+    () =>
+      range.end < range.start
+        ? []
+        : Array.from({ length: range.end - range.start + 1 }, (_, k) => {
+            const index = range.start + k
+            return { index, start: offsetOf(index, itemSize) }
+          }),
+    [range.start, range.end, itemSize]
+  )
+
+  const scrollToIndex = useCallback(
+    (index: number, align: Align = "auto") => {
+      const el = scrollRef.current
+      if (!el) return
+      const current = horizontal ? el.scrollLeft : el.scrollTop
+      const target = scrollOffsetFor(index, {
+        itemSize,
+        viewportSize: horizontal ? el.clientWidth : el.clientHeight,
+        scrollOffset: current,
+        count,
+        align
+      })
+      if (horizontal) el.scrollLeft = target
+      else el.scrollTop = target
+    },
+    [scrollRef, itemSize, count, horizontal]
+  )
+
+  return { items, totalSize: range.totalSize, scrollToIndex }
+}

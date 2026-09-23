@@ -88,6 +88,59 @@ def delta_e76(a: Tensor, b: Tensor) -> Tensor:
     return ((la - lb) ** 2).sum(1).clamp_min(0).sqrt().flatten(1).mean(1)
 
 
+def delta_e76_loss(a: Tensor, b: Tensor) -> Tensor:
+    """
+    Training-safe mean CIE76 over the batch (scalar). ``sqrt`` has an infinite gradient
+    at 0, which a perfectly matched pixel hits, so a tiny epsilon keeps it finite. Scaled
+    by 1/100 so it sits on the same order as the sRGB L1 term.
+    """
+    la, lb = _srgb_to_lab(a), _srgb_to_lab(b)
+    return (((la - lb) ** 2).sum(1) + 1e-6).sqrt().mean() / 100.0
+
+
+def delta_e2000(a: Tensor, b: Tensor) -> Tensor:
+    """
+    Mean CIEDE2000 colour difference per image (Sharma, Wu & Dalal 2005 formulation).
+    a, b: (B,3,H,W) sRGB in [0,1] -> (B,). Reported next to CIE76 because it is the
+    perceptual standard; CIE76 over-weights saturated blues/greens.
+    """
+    lab1, lab2 = _srgb_to_lab(a), _srgb_to_lab(b)
+    L1, a1, b1 = lab1[:, 0], lab1[:, 1], lab1[:, 2]
+    L2, a2, b2 = lab2[:, 0], lab2[:, 1], lab2[:, 2]
+    C1 = torch.sqrt(a1 ** 2 + b1 ** 2 + 1e-12)
+    C2 = torch.sqrt(a2 ** 2 + b2 ** 2 + 1e-12)
+    Cbar = (C1 + C2) / 2
+    G = 0.5 * (1 - torch.sqrt(Cbar ** 7 / (Cbar ** 7 + 25.0 ** 7)))
+    a1p, a2p = (1 + G) * a1, (1 + G) * a2
+    C1p = torch.sqrt(a1p ** 2 + b1 ** 2 + 1e-12)
+    C2p = torch.sqrt(a2p ** 2 + b2 ** 2 + 1e-12)
+    h1p = torch.remainder(torch.rad2deg(torch.atan2(b1, a1p)), 360.0)
+    h2p = torch.remainder(torch.rad2deg(torch.atan2(b2, a2p)), 360.0)
+    dLp = L2 - L1
+    dCp = C2p - C1p
+    dh = h2p - h1p
+    dh = torch.where(dh > 180, dh - 360, torch.where(dh < -180, dh + 360, dh))
+    dh = torch.where(C1p * C2p == 0, torch.zeros_like(dh), dh)
+    dHp = 2 * torch.sqrt(C1p * C2p) * torch.sin(torch.deg2rad(dh / 2))
+    Lbp = (L1 + L2) / 2
+    Cbp = (C1p + C2p) / 2
+    hsum = h1p + h2p
+    hbp = torch.where((h1p - h2p).abs() > 180,
+                      torch.where(hsum < 360, (hsum + 360) / 2, (hsum - 360) / 2), hsum / 2)
+    hbp = torch.where(C1p * C2p == 0, hsum, hbp)
+    T = (1 - 0.17 * torch.cos(torch.deg2rad(hbp - 30)) + 0.24 * torch.cos(torch.deg2rad(2 * hbp))
+         + 0.32 * torch.cos(torch.deg2rad(3 * hbp + 6)) - 0.20 * torch.cos(torch.deg2rad(4 * hbp - 63)))
+    dtheta = 30 * torch.exp(-(((hbp - 275) / 25) ** 2))
+    Rc = 2 * torch.sqrt(Cbp ** 7 / (Cbp ** 7 + 25.0 ** 7))
+    Sl = 1 + (0.015 * (Lbp - 50) ** 2) / torch.sqrt(20 + (Lbp - 50) ** 2)
+    Sc = 1 + 0.045 * Cbp
+    Sh = 1 + 0.015 * Cbp * T
+    Rt = -torch.sin(torch.deg2rad(2 * dtheta)) * Rc
+    de = torch.sqrt((dLp / Sl) ** 2 + (dCp / Sc) ** 2 + (dHp / Sh) ** 2
+                    + Rt * (dCp / Sc) * (dHp / Sh) + 1e-12)
+    return de.flatten(1).mean(1)
+
+
 # --------------------------------------------------------------------------------------
 # Regression metrics
 # --------------------------------------------------------------------------------------
@@ -108,7 +161,8 @@ def r2_score(pred: Tensor, true: Tensor) -> Tensor:
 # Reference parameter recovery
 # --------------------------------------------------------------------------------------
 def fit_reference_params(
-    inp: Tensor, gt: Tensor, steps: int = 400, lr: float = 0.05, init: str = "zeros"
+    inp: Tensor, gt: Tensor, steps: int = 400, lr: float = 0.05, init: str = "zeros",
+    active: list[str] | None = None,
 ) -> tuple[Tensor, Tensor]:
     """
     Recover the parameter vector that best reproduces ``gt`` from ``inp`` through
@@ -142,6 +196,9 @@ def fit_reference_params(
         init: "zeros" (the identity edit - deterministic, used as the default/primary
               reference) or "random" (small random init - used only to probe
               identifiability by comparing against a "zeros" fit on the same images).
+        active: parameters the fit may move (default all 10). Pass the model's active
+              set so the ceiling is the best *the app's Auto* could do - fitting temp/
+              tint the app never applies would report an unreachable ceiling.
     Returns:
         (params, final_loss) - params: (B, 10) in app units, ordered by ``PARAM_ORDER``.
         final_loss: (B,) the L1 pixel loss each fit actually converged to, so a high
@@ -156,19 +213,21 @@ def fit_reference_params(
     else:
         raise ValueError(f"unknown init: {init!r}")
 
+    mask = torch.tensor([1.0 if (active is None or k in active) else 0.0 for k in PARAM_ORDER],
+                        device=inp.device).view(1, -1)
     opt = torch.optim.Adam([raw], lr=lr)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=steps)
     per_image_loss = None
     for _ in range(steps):
         opt.zero_grad(set_to_none=True)
         # tanh keeps the search inside the same range the model can express
-        out = apply_light_color(inp, decode_params(torch.tanh(raw)))
+        out = apply_light_color(inp, decode_params(torch.tanh(raw) * mask))
         per_image_loss = (out - gt).abs().flatten(1).mean(1)
         per_image_loss.mean().backward()
         opt.step()
         sched.step()
     with torch.no_grad():
-        p = decode_params(torch.tanh(raw.detach()))
+        p = decode_params(torch.tanh(raw.detach()) * mask)
         final_loss = per_image_loss.detach()
     return torch.cat([p[k] for k in PARAM_ORDER], dim=1), final_loss
 

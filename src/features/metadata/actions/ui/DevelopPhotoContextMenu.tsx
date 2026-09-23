@@ -1,0 +1,45 @@
+/**
+ * Wraps the Develop viewer in the shared photo right-click menu (same actions as
+ * Library, minus "Edit in Develop", plus "Enhancement"). The Enhancement dialog
+ * itself is store-driven and mounted once per page.
+ */
+import { useEffect, useState } from "react"
+import { DESKTOP_QUERY } from "@shared/config/breakpoints"
+import type { ImageRecord } from "@engine/domain/image-record"
+import { useAppStore } from "@shared/store"
+import { ContextMenu, ContextMenuTrigger } from "@shared/ui"
+import { PhotoMenuItems } from "./PhotoMenuItems"
+
+export function DevelopPhotoContextMenu({
+  image,
+  children
+}: {
+  image: ImageRecord
+  children: React.ReactElement
+}) {
+  const openEnhanceDialog = useAppStore(s => s.ui.openEnhanceDialog)
+
+  // Develop edits one photo at a time.
+  const targetIds = () => [image.id]
+
+  // Base UI's own touch long-press (500ms) opens this menu independent of pointer
+  // events, so it can't be suppressed per-touch — it collides with the viewer's
+  // long-press "peek before" gesture on mobile. Disable the whole menu there;
+  // desktop right-click is unaffected.
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY)
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+
+  return (
+    <ContextMenu disabled={!isDesktop}>
+      <ContextMenuTrigger render={children} />
+      <PhotoMenuItems image={image} targetIds={targetIds} onEnhance={() => openEnhanceDialog([image.id])} />
+    </ContextMenu>
+  )
+}

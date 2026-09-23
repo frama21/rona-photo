@@ -1,0 +1,19 @@
+{
+  "_note": "CI gates accepted by the owner 2026-09-19 (P0 measurement pass). Goals are in the SRS, not here.",
+  "desktop": {
+    "lcpMs": 900,
+    "cls": 0.02,
+    "open10kToGridMs": 650,
+    "gridFrameP95": 20,
+    "maxItemNodes": 60,
+    "heapMB": 80
+  },
+  "low-end": {
+    "lcpMs": 2900,
+    "cls": 0.02,
+    "open10kToGridMs": 1500,
+    "gridFrameP95": 20,
+    "maxItemNodes": 60,
+    "heapMB": 80
+  }
+}

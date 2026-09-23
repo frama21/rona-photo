@@ -1,0 +1,359 @@
+{
+  "webgl2": {
+    "neutral": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "exposure-plus": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "exposure-minus": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "white-balance": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "contrast-vibrance": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "tone-zones": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "hsl": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "monochrome": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "color-grading": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "lut": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "lut-17-unaligned": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "clarity-dehaze": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "vignette": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "grain": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "sharpen": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "noise-reduction": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "lens-optics": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "geometry-rotate-flip": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "geometry-keystone": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "crop": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "retouch-clone": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-linear": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-radial": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-brush": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-ai-bitmap": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-compound": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "combo-everything": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    }
+  },
+  "webgpu": {
+    "neutral": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "exposure-plus": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "exposure-minus": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "white-balance": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "contrast-vibrance": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "tone-zones": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "hsl": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "monochrome": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "color-grading": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "lut": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "lut-17-unaligned": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "clarity-dehaze": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "vignette": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "grain": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "sharpen": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "noise-reduction": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "lens-optics": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "geometry-rotate-flip": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "geometry-keystone": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "crop": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "retouch-clone": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-linear": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-radial": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-brush": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-ai-bitmap": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "mask-compound": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    },
+    "combo-everything": {
+      "maxAbs": 0,
+      "meanAbs": 0
+    }
+  },
+  "crossBackend": {
+    "neutral": {
+      "maxAbs": 0,
+      "meanAbs": 0,
+      "over2": 0
+    },
+    "exposure-plus": {
+      "maxAbs": 1,
+      "meanAbs": 0.000013020833333333334,
+      "over2": 0
+    },
+    "exposure-minus": {
+      "maxAbs": 0,
+      "meanAbs": 0,
+      "over2": 0
+    },
+    "white-balance": {
+      "maxAbs": 1,
+      "meanAbs": 0.00007161458333333333,
+      "over2": 0
+    },
+    "contrast-vibrance": {
+      "maxAbs": 1,
+      "meanAbs": 0.00009765625,
+      "over2": 0
+    },
+    "tone-zones": {
+      "maxAbs": 1,
+      "meanAbs": 0.00010416666666666667,
+      "over2": 0
+    },
+    "hsl": {
+      "maxAbs": 0,
+      "meanAbs": 0,
+      "over2": 0
+    },
+    "monochrome": {
+      "maxAbs": 1,
+      "meanAbs": 0.00012369791666666668,
+      "over2": 0
+    },
+    "color-grading": {
+      "maxAbs": 1,
+      "meanAbs": 0.00036024305555555554,
+      "over2": 0
+    },
+    "lut": {
+      "maxAbs": 1,
+      "meanAbs": 0.000013020833333333334,
+      "over2": 0
+    },
+    "lut-17-unaligned": {
+      "maxAbs": 204,
+      "meanAbs": 97.90872829861111,
+      "over2": 0.9947916666666666
+    },
+    "clarity-dehaze": {
+      "maxAbs": 1,
+      "meanAbs": 0.00033203125,
+      "over2": 0
+    },
+    "vignette": {
+      "maxAbs": 1,
+      "meanAbs": 0.0001953125,
+      "over2": 0
+    },
+    "grain": {
+      "maxAbs": 30,
+      "meanAbs": 6.311315104166667,
+      "over2": 0.7430989583333333
+    },
+    "sharpen": {
+      "maxAbs": 1,
+      "meanAbs": 0.00028428819444444443,
+      "over2": 0
+    },
+    "noise-reduction": {
+      "maxAbs": 1,
+      "meanAbs": 0.00010416666666666667,
+      "over2": 0
+    },
+    "lens-optics": {
+      "maxAbs": 1,
+      "meanAbs": 0.00012369791666666668,
+      "over2": 0
+    },
+    "geometry-rotate-flip": {
+      "maxAbs": 255,
+      "meanAbs": 51.394214409722224,
+      "over2": 0.7930208333333333
+    },
+    "geometry-keystone": {
+      "maxAbs": 255,
+      "meanAbs": 20.802350260416667,
+      "over2": 0.5836002604166667
+    },
+    "crop": {
+      "maxAbs": 0,
+      "meanAbs": 0,
+      "over2": 0
+    },
+    "retouch-clone": {
+      "maxAbs": 0,
+      "meanAbs": 0,
+      "over2": 0
+    },
+    "mask-linear": {
+      "maxAbs": 1,
+      "meanAbs": 0.00003689236111111111,
+      "over2": 0
+    },
+    "mask-radial": {
+      "maxAbs": 1,
+      "meanAbs": 0.00001953125,
+      "over2": 0
+    },
+    "mask-brush": {
+      "maxAbs": 55,
+      "meanAbs": 3.2221940104166666,
+      "over2": 0.12682291666666667
+    },
+    "mask-ai-bitmap": {
+      "maxAbs": 1,
+      "meanAbs": 0.00001736111111111111,
+      "over2": 0
+    },
+    "mask-compound": {
+      "maxAbs": 1,
+      "meanAbs": 0.00004991319444444445,
+      "over2": 0
+    },
+    "combo-everything": {
+      "maxAbs": 15,
+      "meanAbs": 3.1581119791666667,
+      "over2": 0.58146484375
+    }
+  }
+}

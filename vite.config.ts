@@ -1,10 +1,17 @@
 import { defineConfig, type Connect, type Plugin } from "vite"
-import react from "@vitejs/plugin-react"
+import react, { reactCompilerPreset } from "@vitejs/plugin-react"
+import babel from "@rolldown/plugin-babel"
 import tailwindcss from "@tailwindcss/vite"
 import { VitePWA } from "vite-plugin-pwa"
 import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { createRequire } from "node:module"
+import { execSync } from "node:child_process"
+// Single source of truth (also imported by src/test/csp-snapshot.test.ts, SRS-NFR-010) — see that
+// file's header comment for why this lives outside vite.config.ts's own composite TS project.
+import { CONTENT_SECURITY_POLICY, securityHeaders } from "./src/shared/config/security-headers"
+
+export { CONTENT_SECURITY_POLICY, securityHeaders }
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
@@ -24,35 +31,6 @@ const workboxWindow = resolve(
 // onnxruntime-web's exports map hides ./dist/*, but the app imports the wasm
 // backend assets with ?url for same-origin serving — alias to the real files.
 const ortDist = dirname(require.resolve("onnxruntime-web"))
-
-// COOP/COEP headers are required for WASM + SharedArrayBuffer (TDD §10.3)
-const crossOriginIsolationHeaders = {
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "require-corp",
-  "Cross-Origin-Resource-Policy": "cross-origin"
-}
-
-/**
- * TDD §13.2. Injected into the built index.html and sent as a header by
- * `vite preview` — a static bundle has no server of its own, so the meta tag is
- * what actually travels to production.
- */
-const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "connect-src 'self'",
-  "font-src 'self'",
-  "worker-src 'self' blob:",
-  "manifest-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'none'"
-  // Note: `frame-ancestors` is intentionally omitted — it is ignored (with a
-  // console warning) when the CSP is delivered via <meta>, which is our primary
-  // mechanism. Clickjacking is covered by the X-Frame-Options header below.
-].join("; ")
 
 /**
  * Ships the CSP with the built app, as a <meta> tag in index.html.
@@ -76,6 +54,29 @@ function cspMetaPlugin(): Plugin {
           injectTo: "head-prepend"
         }
       ]
+    }
+  }
+}
+
+/**
+ * The English catalogue is awaited before the first render (`initApp()`), yet only `index.js` knows to `import()` it, so
+ * the browser found it a full round trip after the entry script ran. Preloading it from the HTML starts the fetch in
+ * parallel with the entry (SRS-NFR-002, Welcome LCP on the low-end profile). English is the default; Indonesian users
+ * still fetch theirs after the entry, as before.
+ */
+function preloadLocalePlugin(): Plugin {
+  return {
+    name: "lumen-preload-locale",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(_html, ctx) {
+        const file = Object.keys(ctx.bundle ?? {}).find(f => /^assets\/en-[\w-]+\.js$/.test(f))
+        if (!file) return []
+        return [
+          { tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: `/${file}` }, injectTo: "head" }
+        ]
+      }
     }
   }
 }
@@ -110,37 +111,43 @@ function previewCspHeaderPlugin(): Plugin {
   }
 }
 
-// Dev/preview security headers. These MIRROR the production "**" headers block in
-// firebase.json — keep the two in sync. (They can't share a source: this object
-// feeds the Vite dev/preview server, firebase.json feeds the production host.)
-const securityHeaders = {
-  ...crossOriginIsolationHeaders,
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  // Header-delivered clickjacking protection (the CSP <meta> cannot carry
-  // frame-ancestors); a production host should send this too.
-  "X-Frame-Options": "DENY",
-  // Deny powerful features this editor never uses, so a compromised dependency
-  // can't reach them (defense-in-depth; browsing-topics=() opts out of Topics).
-  "Permissions-Policy":
-    "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()"
+/** Short commit hash for "Copy diagnostics" (SRS-FTR-040); "unknown" outside a git checkout (e.g. a source-only build). */
+function commitHash(): string {
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim()
+  } catch {
+    return "unknown"
+  }
 }
 
 export default defineConfig({
+  define: {
+    __APP_COMMIT__: JSON.stringify(commitHash())
+  },
   plugins: [
     cspMetaPlugin(),
+    preloadLocalePlugin(),
     previewCspHeaderPlugin(),
     react(),
+    // React Compiler (ADR-0014): auto-memoises components; LUMEN_REACT_COMPILER=0 builds without it for comparison.
+    ...(process.env.LUMEN_REACT_COMPILER === "0" ? [] : [babel({ presets: [reactCompilerPreset()] })]),
     tailwindcss(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         // The UI is Latin; don't bloat the offline precache with Cyrillic/Greek/
         // Vietnamese font subsets. They stay as regular assets the browser
         // fetches on demand (via unicode-range) if a filename/keyword needs them.
-        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2"],
+        // Store screenshots are only for install UIs, never needed offline.
+        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2", "screenshots/**"],
         maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
+        // Offline navigation: every route is the SPA shell (hash routes never reach the server anyway).
+        navigateFallback: "index.html",
+        // Drop precaches left by older builds once the new worker activates.
+        cleanupOutdatedCaches: true,
         // AI models & ONNX/LibRaw wasm cached on first use → offline capable (FR-SYS-001)
         runtimeCaching: [
           {
@@ -150,28 +157,68 @@ export default defineConfig({
             handler: "CacheFirst",
             options: {
               cacheName: "lumen-ai-assets",
-              expiration: { maxEntries: 20 }
+              expiration: { maxEntries: 20, purgeOnQuotaError: true }
             }
           },
           {
             urlPattern: /\.wasm$/,
             handler: "CacheFirst",
-            options: { cacheName: "lumen-wasm" }
+            options: {
+              cacheName: "lumen-wasm",
+              expiration: { maxEntries: 10, purgeOnQuotaError: true }
+            }
           }
         ]
       },
       manifest: {
+        id: "/",
         name: "LUMEN Photo Editor",
         short_name: "LUMEN",
-        description: "Professional client-side photo editor",
-        theme_color: "#0a0a0d",
-        background_color: "#0a0a0d",
+        description:
+          "Professional photo editor that runs entirely in your browser — RAW development, masks and AI tools, " +
+          "offline. Your photos never leave your device.",
+        lang: "en",
+        dir: "ltr",
+        start_url: "/",
+        scope: "/",
+        theme_color: "#1c1c1c",
+        background_color: "#1c1c1c",
         display: "standalone",
+        display_override: ["standalone", "minimal-ui"],
         orientation: "any",
+        categories: ["photo", "graphics", "productivity"],
+        prefer_related_applications: false,
+        // One editor window: launching LUMEN again focuses the open one instead of racing it for the same project files.
+        launch_handler: { client_mode: "focus-existing" },
+        screenshots: [
+          {
+            src: "/screenshots/develop-wide.webp",
+            sizes: "1280x800",
+            type: "image/webp",
+            form_factor: "wide",
+            label: "Develop: edit a photo with Light, Color and Effects panels"
+          },
+          {
+            src: "/screenshots/develop-narrow.webp",
+            sizes: "780x1688",
+            type: "image/webp",
+            form_factor: "narrow",
+            label: "Develop on a phone"
+          },
+          {
+            src: "/screenshots/presets-narrow.webp",
+            sizes: "780x1688",
+            type: "image/webp",
+            form_factor: "narrow",
+            label: "Presets gallery on a phone"
+          }
+        ],
         icons: [
+          { src: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
-          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+          { src: "/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+          { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       }
     })
@@ -182,12 +229,9 @@ export default defineConfig({
       // Regex keeps the ?url query intact on the rewritten id
       { find: /^onnxruntime-web\/dist\//, replacement: `${ortDist}/` },
       { find: "@app", replacement: resolve(__dirname, "./src/app") },
-      { find: "@pages", replacement: resolve(__dirname, "./src/pages") },
-      { find: "@widgets", replacement: resolve(__dirname, "./src/widgets") },
       { find: "@features", replacement: resolve(__dirname, "./src/features") },
-      { find: "@entities", replacement: resolve(__dirname, "./src/entities") },
       { find: "@shared", replacement: resolve(__dirname, "./src/shared") },
-      { find: "@helpers", replacement: resolve(__dirname, "./src/helpers") },
+      { find: "@engine", replacement: resolve(__dirname, "./src/engine") },
       { find: /^@\//, replacement: `${resolve(__dirname, "./src")}/` }
     ]
   },
@@ -204,12 +248,13 @@ export default defineConfig({
       output: {
         manualChunks(id: string) {
           if (!id.includes("node_modules")) return undefined
-          if (/[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return "react-vendor"
-          if (/[\\/](framer-motion|motion-dom|motion-utils|lucide-react)[\\/]/.test(id)) {
+          // Anchored to node_modules/: `@base-ui/react/` must not land in the React chunk. Base UI itself is left to
+          // automatic splitting so dialogs, menus and selects only ship with the screens that use them.
+          if (/[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return "react-vendor"
+          if (/[\\/](lucide-react)[\\/]/.test(id)) {
             return "ui-vendor"
           }
           if (/[\\/](zustand|immer)[\\/]/.test(id)) return "state"
-          if (/[\\/]@radix-ui[\\/]/.test(id)) return "radix"
           return undefined
         }
       }

@@ -7,7 +7,12 @@ genuinely recoverable to learn, so this checks three things at once:
 
   1. the cache / dataset / train / export scripts actually run,
   2. gradients flow all the way from the L1 loss back through the renderer, and
-  3. the ONNX export matches PyTorch.
+  3. the ONNX export matches PyTorch and keeps the app's I/O contract.
+
+Round 3 additions exercised here: cache_meta.json, photometric input augmentation, the
+statistics branch + max pooling, the Auto-scope parameter mask, EMA, the train/val/test
+split.json, test-split evaluation with the heuristic/CNN/blend and EV-consistency
+sections, the sweep runner (dry run), and loading/exporting the shipped r2_big checkpoint.
 
 If the loss does not fall, something is wrong with the pipeline itself - not with
 the dataset or the hyper-parameters.
@@ -29,11 +34,12 @@ from lumen_render import apply_light_color
 
 HERE = Path(__file__).parent
 
-# A deliberately obvious edit: brighten, warm up, add punch.
+# A deliberately obvious edit inside the app's Auto scope (no white balance, which the
+# default --params light,vibsat cannot reach): brighten, add punch, lift shadows.
 TARGET_PARAMS = {
     "exposure": 0.8, "contrast": 25.0, "highlights": -30.0, "shadows": 35.0,
     "whites": 10.0, "blacks": -10.0, "vibrance": 20.0, "saturation": 5.0,
-    "temp": 7200.0, "tint": 12.0,
+    "temp": 5500.0, "tint": 0.0,
 }
 
 
@@ -55,6 +61,10 @@ def make_cache(cache: Path, n: int = 40, size: int = 128) -> None:
             arr = (t[0].permute(1, 2, 0) * 255).round().clamp(0, 255).to(torch.uint8).numpy()
             Image.fromarray(arr).save(cache / f"sample{i:03d}_{tag}.png")
 
+    from dataset import write_cache_meta
+    write_cache_meta(cache, {"input_render": "app", "experts": ["C"], "cache_long_edge": size,
+                             "note": "synthetic smoke-test cache"})
+
 
 def main() -> None:
     with tempfile.TemporaryDirectory() as td:
@@ -69,6 +79,9 @@ def main() -> None:
             "--data", str(cache), "--out", str(out),
             "--epochs", "8", "--batch-size", "8", "--workers", "0",
             "--device", "cpu", "--lr", "3e-3",
+            # ~4 steps per epoch here, so the real default (0.999, ~1000 steps) would
+            # leave the saved EMA weights at their initial values.
+            "--ema", "0.9", "--freeze-epochs", "1", "--patience", "0",
             # Self-contained: skip the ImageNet weight download so this runs offline.
             # Real training should keep the pretrained backbone.
             "--no-pretrained",
@@ -83,6 +96,10 @@ def main() -> None:
         if last >= first:
             sys.exit("FAIL: loss did not decrease - gradients are not reaching the model")
         print("PASS: loss decreased through the differentiable renderer")
+        split = json.loads((out / "split.json").read_text())
+        if set(split["test"]) & set(split["train"]) or not split["test"]:
+            sys.exit("FAIL: split.json test set missing or overlapping train")
+        print(f"PASS: split.json train/val/test = {len(split['train'])}/{len(split['val'])}/{len(split['test'])}")
 
         print("\n--- export ---")
         rc = subprocess.call([
@@ -106,6 +123,29 @@ def main() -> None:
             if not p.exists() or p.stat().st_size == 0:
                 sys.exit(f"FAIL: {f} missing or empty")
             print(f"  {f}: {p.stat().st_size/1024:.1f} KB")
+        m = json.loads((tmp / "reports" / "metrics.json").read_text())
+        for key in ("ships", "cnn_trust_recommended", "ev_consistency", "overfitting"):
+            if not m.get(key):
+                sys.exit(f"FAIL: metrics.json has no {key!r}")
+        if m["meta"]["split_evaluated"] != "test":
+            sys.exit("FAIL: headline numbers are not on the test split")
+        print(f"PASS: test-split report with blend table, trust weights "
+              f"{m['cnn_trust_recommended']} and EV consistency "
+              f"{m['ev_consistency']['exposure_error_ev']:.3f} EV")
+
+        print("\n--- sweep runner (dry run) ---")
+        rc = subprocess.call([sys.executable, str(HERE / "sweep.py"), "--data", str(cache),
+                              "--out", str(tmp / "sweep"), "--seeds", "0", "--dry-run"])
+        if rc != 0:
+            sys.exit(f"sweep.py --dry-run failed (rc={rc})")
+
+        print("\n--- shipped r2_big checkpoint still loads and exports ---")
+        r2 = HERE / "runs" / "r2_big" / "best.pt"
+        if r2.exists():
+            rc = subprocess.call([sys.executable, str(HERE / "export_onnx.py"),
+                                  "--ckpt", str(r2), "--out", str(tmp / "dist_r2")])
+            if rc != 0:
+                sys.exit(f"export of r2_big failed (rc={rc})")
 
         print("\nSMOKE TEST PASSED")
 

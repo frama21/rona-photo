@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+// ADR/doc ownership guard (SRS-ARC-018, TC-015): a change touching a structural path should carry
+// an ADR or a doc update in the same diff — inspection tooling, not a hard CI gate (the SRS type is
+// "I", not "T"): a reviewer or contributor runs `pnpm check:adr [baseRef]` before opening/merging a
+// PR that touches architecture, and decides whether a waiver is warranted.
+import { execFileSync } from "node:child_process"
+
+/** A path counts as "structural" if it changes the shape of the codebase, not just its content. */
+export const STRUCTURAL_PATTERNS = [
+  /^features\.graph\.json$/,
+  /^eslint\.config\.(js|mjs|ts)$/,
+  /^tsconfig.*\.json$/,
+  /^vite\.config\.ts$/,
+  /^playwright\.config\.ts$/,
+  /^src\/engine\//,
+  /^src\/shared\/store\//,
+  /^package\.json$/,
+  /^pnpm-lock\.yaml$/
+]
+
+/** A path that counts as the "docs were touched" half of the pair. */
+const DOC_PATTERNS = [/^docs\//, /^README\.md$/]
+
+/**
+ * Given the changed file list for one diff, decides whether it needs an ADR/doc change.
+ * Returns `[]` when clean, or one string explaining what's missing.
+ */
+export function adrProblems(changedFiles) {
+  const structural = changedFiles.filter(f => STRUCTURAL_PATTERNS.some(p => p.test(f)))
+  if (structural.length === 0) return []
+  const hasDocChange = changedFiles.some(f => DOC_PATTERNS.some(p => p.test(f)))
+  if (hasDocChange) return []
+  return [
+    `Structural path(s) changed with no docs/ or README.md change in the same diff: ${structural.join(", ")}. ` +
+      `Add an ADR under docs/adr/ (or update the relevant doc), or note why this one doesn't need one.`
+  ]
+}
+
+function changedFilesAgainst(baseRef) {
+  const merged = execFileSync("git", ["merge-base", baseRef, "HEAD"], { encoding: "utf8" }).trim()
+  return execFileSync("git", ["diff", "--name-only", `${merged}..HEAD`], { encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean)
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const baseRef = process.argv[2] ?? "main"
+  let files
+  try {
+    files = changedFilesAgainst(baseRef)
+  } catch (err) {
+    console.error(`Could not diff against "${baseRef}": ${err.message}`)
+    process.exit(2)
+  }
+  const problems = adrProblems(files)
+  if (problems.length > 0) {
+    console.log(problems.join("\n"))
+    process.exitCode = 1
+  } else {
+    console.log(`No structural changes against ${baseRef} without a matching docs change.`)
+  }
+}

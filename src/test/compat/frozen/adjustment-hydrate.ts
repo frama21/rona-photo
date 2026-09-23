@@ -1,0 +1,43 @@
+/**
+ * Forward-migration for persisted EditSettings.
+ *
+ * A project DB written by an older build predates any field added since — and
+ * a missing number reaches the GPU as `undefined`, which `gl.uniform1f` turns
+ * into NaN and NaN poisons the whole pass (a black or unchanged frame with no
+ * error anywhere). Rather than defend at every read site, every settings object
+ * loaded from disk is merged onto a fresh default here, so new fields always
+ * arrive with their default and unknown legacy fields are dropped.
+ */
+import { createDefaultEditSettings } from "./adjustment-defaults"
+import type { EditSettings } from "./adjustment-types"
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v)
+}
+
+function mergeOnto<T>(base: T, stored: unknown): T {
+  if (!isPlainObject(base) || !isPlainObject(stored)) {
+    // Arrays and scalars are taken wholesale — a stored crop rect or retouch
+    // list replaces the default; anything absent keeps it.
+    if (stored === undefined) return base
+    // A number field must stay finite: a NaN/Infinity/wrong-type value from an
+    // older DB or an imported .lumen.json/.xmp sidecar otherwise reaches
+    // gl.uniform1f and poisons the whole pass (a black/unchanged frame, no error).
+    // Coerce; fall back to the default when it isn't a finite number.
+    if (typeof base === "number") {
+      const n = Number(stored)
+      return (Number.isFinite(n) ? n : base) as T
+    }
+    return stored as T
+  }
+  const out: Record<string, unknown> = {}
+  for (const key of Object.keys(base)) {
+    out[key] = mergeOnto((base as Record<string, unknown>)[key], stored[key])
+  }
+  return out as T
+}
+
+/** Returns a complete EditSettings, filling anything the stored copy lacks. */
+export function hydrateEditSettings(stored: unknown): EditSettings {
+  return mergeOnto(createDefaultEditSettings(), stored)
+}

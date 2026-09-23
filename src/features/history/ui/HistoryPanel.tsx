@@ -1,18 +1,19 @@
 /** Edit history panel for the active develop image (PRD FR-HIS-001/002). */
 import * as React from "react"
 import { Redo2, Undo2 } from "lucide-react"
-import { useAppStore } from "@app/store"
-import { renderSettingsPreview } from "@features/image-processing"
-import type { HistoryState } from "@entities/image"
+import { useAppStore } from "@shared/store"
+import { renderSettingsPreview } from "@features/catalog"
+import type { HistoryState } from "@engine/domain/image-record"
 import { Button, IconTooltip, Separator } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
 import { SnapshotsList } from "./SnapshotsList"
+import { useLocale, useT } from "@shared/i18n"
 
 const MAX_DISPLAYED = 200
 
-function timeOf(iso: string): string {
+function timeOf(iso: string, locale: string): string {
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString()
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString(locale)
 }
 
 /**
@@ -24,6 +25,9 @@ export function HistoryPanel({
   showSnapshots = true,
   headless = false
 }: { showSnapshots?: boolean; headless?: boolean } = {}): React.JSX.Element {
+  const t = useT()
+  const locale = useLocale()
+
   const img = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId))
   const undo = useAppStore(s => s.editor.undo)
   const redo = useAppStore(s => s.editor.redo)
@@ -58,7 +62,7 @@ export function HistoryPanel({
   }, [hovered, img])
 
   if (!img) {
-    return <p className="px-2 py-2 text-xs text-muted-foreground">No image open in Develop.</p>
+    return <p className="px-2 py-2 text-xs text-muted-foreground">{t("history.history-panel.no-image-open-in")}</p>
   }
 
   const { history, historyIndex } = img
@@ -77,26 +81,26 @@ export function HistoryPanel({
         {headless ? (
           <span className="flex-1" />
         ) : (
-          <span className="flex-1 text-xs font-semibold text-foreground">History</span>
+          <span className="flex-1 text-xs font-semibold text-foreground">{t("common.history")}</span>
         )}
-        <IconTooltip label="Undo">
+        <IconTooltip label={t("common.undo")}>
           <Button
             variant="ghost"
             size="icon"
             className="h-6 w-6 [&_svg]:size-3.5"
-            aria-label="Undo"
+            aria-label={t("common.undo")}
             disabled={!canUndo}
             onClick={undo}
           >
             <Undo2 aria-hidden="true" />
           </Button>
         </IconTooltip>
-        <IconTooltip label="Redo">
+        <IconTooltip label={t("common.redo")}>
           <Button
             variant="ghost"
             size="icon"
             className="h-6 w-6 [&_svg]:size-3.5"
-            aria-label="Redo"
+            aria-label={t("common.redo")}
             disabled={!canRedo}
             onClick={redo}
           >
@@ -112,12 +116,12 @@ export function HistoryPanel({
           {previewUrl ? (
             <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
           ) : (
-            <span className="px-2 text-center text-[11px] text-muted-foreground">
-              {hovered ? "Rendering preview…" : "Hover a state to preview"}
+            <span className="px-2 text-center text-xs text-muted-foreground">
+              {hovered ? t("history.history-panel.rendering-preview") : t("history.history-panel.hover-state")}
             </span>
           )}
           {hovered && (
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-[11px] font-medium text-white">
+            <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-xs font-medium text-white">
               {hovered.label}
             </span>
           )}
@@ -137,11 +141,15 @@ export function HistoryPanel({
               onFocus={() => setHovered(entry)}
               onBlur={() => setHovered(null)}
               className={`flex min-h-11 w-full items-center gap-2 px-2 py-1 text-left md:min-h-6 ${
-                index === historyIndex ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-muted"
+                index === historyIndex
+                  ? "bg-surface-hover text-foreground"
+                  : "text-foreground hover:bg-surface-hover"
               } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
             >
               <span className="min-w-0 flex-1 truncate text-xs">{entry.label}</span>
-              <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{timeOf(entry.at)}</span>
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {timeOf(entry.at, locale)}
+              </span>
             </button>
           </li>
         ))}
@@ -150,10 +158,12 @@ export function HistoryPanel({
             type="button"
             onClick={() => jumpToHistory(-1)}
             className={`flex min-h-11 w-full items-center px-2 py-1 text-left md:min-h-6 ${
-              historyIndex === -1 ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted"
+              historyIndex === -1
+                ? "bg-surface-hover text-foreground"
+                : "text-muted-foreground hover:bg-surface-hover"
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
           >
-            <span className="truncate text-xs">Import</span>
+            <span className="truncate text-xs">{t("history.history-panel.import")}</span>
           </button>
         </li>
       </ul>

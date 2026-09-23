@@ -1,0 +1,139 @@
+{
+  "_note": "Indonesian glossary (UI/UX §8.2), machine-checked by check-i18n-glossary.mjs: an English term in a message must appear as its Indonesian term in the Indonesian message (case-insensitive substring; stems allowed). `keep` terms stay English on purpose. Owner review: A-16 / Q-16.",
+  "terms": [
+    {
+      "en": "Exposure",
+      "id": "Eksposur"
+    },
+    {
+      "en": "Contrast",
+      "id": "Kontras"
+    },
+    {
+      "en": "Saturation",
+      "id": "Saturasi"
+    },
+    {
+      "en": "Temp",
+      "id": "Suhu"
+    },
+    {
+      "en": "Vignette",
+      "id": "Vinyet"
+    },
+    {
+      "en": "Sharpening",
+      "id": "Ketajaman"
+    },
+    {
+      "en": "Noise reduction",
+      "id": "Pengurangan noise"
+    },
+    {
+      "en": "Crop",
+      "id": "Potong"
+    },
+    {
+      "en": "Straighten",
+      "id": "Luruskan"
+    },
+    {
+      "en": "Heal",
+      "id": "Perbaik"
+    },
+    {
+      "en": "Clone",
+      "id": "Klon"
+    },
+    {
+      "en": "Mask",
+      "id": "Masker"
+    },
+    {
+      "en": "Brush",
+      "id": "Kuas"
+    },
+    {
+      "en": "History",
+      "id": "Riwayat"
+    },
+    {
+      "en": "Import",
+      "id": "Impor"
+    },
+    {
+      "en": "Export",
+      "id": "Ekspor"
+    },
+    {
+      "en": "Collection",
+      "id": "Koleksi"
+    },
+    {
+      "en": "Keyword",
+      "id": "Kata kunci"
+    },
+    {
+      "en": "Pick",
+      "id": "Pilih"
+    },
+    {
+      "en": "Reject",
+      "id": "Tolak"
+    },
+    {
+      "en": "Library",
+      "id": "Pustaka"
+    },
+    {
+      "en": "Highlights",
+      "id": "Highlight",
+      "keep": true
+    },
+    {
+      "en": "Shadows",
+      "id": "Shadow",
+      "keep": true
+    },
+    {
+      "en": "Whites",
+      "id": "Whites",
+      "keep": true
+    },
+    {
+      "en": "Blacks",
+      "id": "Blacks",
+      "keep": true
+    },
+    {
+      "en": "Clarity",
+      "id": "Clarity",
+      "keep": true
+    },
+    {
+      "en": "Dehaze",
+      "id": "Dehaze",
+      "keep": true
+    },
+    {
+      "en": "Vibrance",
+      "id": "Vibrance",
+      "keep": true
+    },
+    {
+      "en": "Preset",
+      "id": "Preset",
+      "keep": true
+    },
+    {
+      "en": "Snapshot",
+      "id": "Snapshot",
+      "keep": true
+    },
+    {
+      "en": "Grain",
+      "id": "Grain",
+      "keep": true
+    }
+  ]
+}

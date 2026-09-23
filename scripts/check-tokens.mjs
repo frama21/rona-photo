@@ -1,0 +1,60 @@
+// Design-token guard (SRS-UIK-006): components must not carry colour literals (hex, rgb(), hsl(), oklch()...). Counts
+// literals per file under src/ (engine, tests, the token file itself and the brand-mark component excluded) and fails
+// when a file gains any or a new file has any. The baseline (scripts/token-literals-baseline.json) is a ratchet: it
+// shrinks as WP-2.2…2.7 rebuild the components onto tokens, and `--update` may only lower it.
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+
+const LITERAL = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/g
+
+/** Files that legitimately hold colour: tokens, the brand mark, canvas drawing code. */
+export const EXCLUDED = [
+  /^src\/engine\//,
+  /^src\/test\//,
+  /\/__tests__\//,
+  /^src\/app\/styles\/tokens\.css$/,
+  /^src\/shared\/ui\/lumen-mark\.tsx$/
+]
+
+export function countLiterals(text) {
+  return (text.match(LITERAL) ?? []).length
+}
+
+/** Files whose count grew past the baseline (or that are new with literals), as readable strings. */
+export function regressions(counts, baseline) {
+  return Object.entries(counts)
+    .filter(([file, n]) => n > (baseline[file] ?? 0))
+    .map(([file, n]) => `${file}: ${n} colour literal(s), baseline ${baseline[file] ?? 0}`)
+}
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) walk(p, out)
+    else if (/\.(tsx?|css)$/.test(name)) out.push(p)
+  }
+  return out
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const counts = {}
+  for (const file of walk("src")) {
+    if (EXCLUDED.some(re => re.test(file))) continue
+    const n = countLiterals(readFileSync(file, "utf8"))
+    if (n) counts[file] = n
+  }
+  const total = Object.values(counts).reduce((a, b) => a + b, 0)
+  const path = "scripts/token-literals-baseline.json"
+  if (process.argv.includes("--update")) {
+    writeFileSync(path, JSON.stringify(counts, null, 2) + "\n")
+    console.log(`baseline updated: ${total} literal(s) in ${Object.keys(counts).length} file(s)`)
+  } else {
+    const baseline = JSON.parse(readFileSync(path, "utf8"))
+    const bad = regressions(counts, baseline)
+    console.log(`colour literals: ${total} in ${Object.keys(counts).length} file(s), ${bad.length} over baseline`)
+    if (bad.length) {
+      console.error("FAIL use a token from src/app/styles/tokens.css instead\n  " + bad.join("\n  "))
+      process.exit(1)
+    }
+  }
+}

@@ -6,9 +6,9 @@
  */
 import { useEffect, useState } from "react"
 import { storage } from "@shared/api/storage"
-import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@entities/image"
-import { requestThumbnail, releaseThumbnail } from "@features/image-processing"
-import { useAppStore } from "@app/store"
+import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
+import { requestThumbnail, releaseThumbnail } from "../processing"
+import { useAppStore } from "@shared/store"
 
 /** Display sizes only — the 'preview' asset is the editor source, never shown here. */
 export type DisplaySize = "sm" | "md" | "lg"

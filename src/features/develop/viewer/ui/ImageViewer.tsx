@@ -1,0 +1,208 @@
+/**
+ * Interactive Develop image viewer (UID §7.2): zoom/pan/fit, gestures,
+ * crop / mask / retouch overlays, before-after badge, GPU fallback notice.
+ * Composition only: geometry lives in `use-viewer-geometry`, input in `use-viewer-input`.
+ */
+import { useRef, useState, useId } from "react"
+import { Loader2, X } from "lucide-react"
+import { useAppStore, selectIsMaskingPanelOpen } from "@shared/store"
+import type { ToolType } from "@shared/store"
+import type { ImageRecord } from "@engine/domain/image-record"
+import type { PipelineState } from "../../pipeline"
+import { cn } from "@shared/lib/cn"
+import { Badge, Button } from "@shared/ui"
+import { useViewerGeometry } from "../lib/use-viewer-geometry"
+import { useViewerInput } from "../lib/use-viewer-input"
+import { CropOverlay } from "./CropOverlay"
+import { CropToolbar } from "./CropToolbar"
+import { GuideUprightOverlay, GuideUprightToolbar } from "./GuideUprightOverlay"
+import { MaskGizmos } from "./MaskGizmos"
+import { QuickRatingMenu } from "./QuickRatingMenu"
+import { RetouchOverlay } from "./RetouchOverlay"
+import { UnsupportedCard } from "./UnsupportedCard"
+import { ZoomControls } from "./ZoomControls"
+import { PhotoControls } from "./PhotoControls"
+import { describePhoto } from "@features/metadata"
+import { useT } from "@shared/i18n"
+
+/** Tools that place a retouch spot — they share the overlay and the crosshair. */
+function isRetouchTool(tool: ToolType): boolean {
+  return tool === "heal" || tool === "clone" || tool === "redeye"
+}
+
+export interface ImageViewerProps {
+  image: ImageRecord
+  pipeline: PipelineState
+}
+
+export function ImageViewer({ image, pipeline }: ImageViewerProps) {
+  const t = useT()
+
+  const descriptionId = useId()
+  const stageRef = useRef<HTMLDivElement>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  /** Just the canvas's own transform layer — spins/mirrors for the Rotate/Flip
+   *  animation cue without touching the crop grid, which is a sibling. */
+  const canvasPulseRef = useRef<HTMLDivElement>(null)
+  const [gpuNoticeDismissed, setGpuNoticeDismissed] = useState(false)
+
+  const zoom = useAppStore(s => s.editor.zoom)
+  const pan = useAppStore(s => s.editor.pan)
+  const activeTool = useAppStore(s => s.editor.activeTool)
+  const beforeAfter = useAppStore(s => s.editor.beforeAfter)
+  const cropSettings = useAppStore(s => s.editor.editSettings.crop)
+  const activeMaskId = useAppStore(s => s.editor.activeMaskId)
+  const isMaskingPanelOpen = useAppStore(selectIsMaskingPanelOpen)
+
+  const geometry = useViewerGeometry(stageRef, wrapperRef, pipeline.outputSize)
+  const { outW, outH, hasOutput, displayScale, dispW, dispH, fullDispW, fullDispH, toImage, toDisplay } = geometry
+  const { spaceDown, viewRotation, rotateEaseBack, quickMenu, closeQuickMenu, openQuickMenu } = useViewerInput({
+    stageRef,
+    canvasPulseRef,
+    geometry,
+    imageId: image.id,
+    gesturesEnabled: !image.unsupported
+  })
+
+  // ---- Cursor ------------------------------------------------------------
+  // Default (no tool) is always the navigation grab cursor so panning/moving is
+  // the primary gesture; tools that repurpose the cursor (heal/clone crosshair)
+  // are toggles — press the tool again or Escape to return here.
+  const cursorClass = spaceDown
+    ? "cursor-grab"
+    : isRetouchTool(activeTool)
+      ? "cursor-crosshair"
+      : activeTool === "none"
+        ? "cursor-grab"
+        : ""
+
+  const showMaskGizmos =
+    isMaskingPanelOpen &&
+    (activeTool === "brush" || activeTool === "linear" || activeTool === "radial" || activeMaskId !== null)
+
+  return (
+    <div
+      ref={stageRef}
+      role="application"
+      aria-label={t("develop.image-viewer.image-viewer")}
+      aria-describedby={descriptionId}
+      className={cn(
+        "relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden bg-canvas",
+        cursorClass
+      )}
+    >
+      {/* What the canvas shows, for people who cannot see it (SRS-A11-002): the photo, its size and how many edits it has */}
+      <p id={descriptionId} className="sr-only">
+        {t("develop.image-viewer.description", {
+          photo: describePhoto(image, t),
+          width: image.dimensions.width,
+          height: image.dimensions.height,
+          edits: image.historyIndex + 1,
+          view: beforeAfter ? t("develop.image-viewer.showing-original") : t("develop.image-viewer.showing-edited")
+        })}
+      </p>
+      {/* GPU fallback notice */}
+      {!pipeline.gpuAvailable && !gpuNoticeDismissed && (
+        <div className="absolute inset-x-0 top-0 z-40 flex items-center justify-center gap-2 border-b border-panel-border bg-panel/95 px-3 py-1.5">
+          <span className="text-xs text-status-warning">
+            {t("develop.image-viewer.gpu-unavailable-reduced-quality")}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 md:h-5 md:w-5"
+            aria-label={t("develop.image-viewer.dismiss-gpu-notice")}
+            onClick={() => setGpuNoticeDismissed(true)}
+          >
+            <X className="h-3 w-3" aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+
+      {/* Before badge */}
+      {beforeAfter && !image.unsupported && (
+        <Badge variant="secondary" className="absolute left-3 top-3 z-30 font-mono text-xs tracking-widest">
+          {t("develop.image-viewer.before")}
+        </Badge>
+      )}
+
+      {image.unsupported ? (
+        <UnsupportedCard image={image} />
+      ) : (
+        <>
+          <div
+            ref={wrapperRef}
+            className="relative shrink-0"
+            style={{
+              width: dispW,
+              height: dispH,
+              transform: `translate(${pan.x}px, ${pan.y}px) rotate(${viewRotation}deg)`,
+              transition: rotateEaseBack ? "transform 200ms cubic-bezier(0.4, 0, 0.2, 1)" : undefined,
+              visibility: hasOutput ? "visible" : "hidden"
+            }}
+          >
+            {/* While cropping the pipeline renders the image unrotated; preview the
+                straighten angle by spinning the canvas under the fixed crop rect. */}
+            <div ref={canvasPulseRef} className="h-full w-full">
+              <canvas
+                ref={pipeline.canvasRef}
+                className="block h-full w-full max-w-none"
+                style={
+                  activeTool === "crop" && cropSettings.angle !== 0
+                    ? { transform: `rotate(${cropSettings.angle}deg)` }
+                    : undefined
+                }
+              />
+            </div>
+            {activeTool === "crop" && hasOutput && (
+              <CropOverlay dispW={dispW} dispH={dispH} imageAspect={outW / outH} />
+            )}
+            {showMaskGizmos && activeTool !== "crop" && hasOutput && (
+              <MaskGizmos
+                dispW={dispW}
+                dispH={dispH}
+                fullDispW={fullDispW}
+                fullDispH={fullDispH}
+                toImage={toImage}
+                toDisplay={toDisplay}
+              />
+            )}
+            {isRetouchTool(activeTool) && hasOutput && (
+              <RetouchOverlay
+                dispW={dispW}
+                dispH={dispH}
+                fullDispW={fullDispW}
+                fullDispH={fullDispH}
+                toImage={toImage}
+                toDisplay={toDisplay}
+              />
+            )}
+            {activeTool === "guided-upright" && hasOutput && <GuideUprightOverlay dispW={dispW} dispH={dispH} />}
+          </div>
+
+          {/* Space+drag pan layer sits above all overlays */}
+          {spaceDown && <div className="absolute inset-0 z-30 cursor-grab" aria-hidden="true" />}
+
+          {pipeline.loading && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-canvas/60">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+              <span className="sr-only">{t("develop.image-viewer.loading-image")}</span>
+            </div>
+          )}
+
+          {activeTool === "crop" && hasOutput && <CropToolbar imageAspect={outW / outH} />}
+          {activeTool === "guided-upright" && hasOutput && <GuideUprightToolbar />}
+
+          <div className="hidden md:contents">
+            <ZoomControls displayScale={displayScale} isFit={zoom === 0} />
+            <PhotoControls onRate={openQuickMenu} />
+          </div>
+
+          {quickMenu && activeTool === "none" && (
+            <QuickRatingMenu image={image} point={quickMenu} onClose={closeQuickMenu} />
+          )}
+        </>
+      )}
+    </div>
+  )
+}

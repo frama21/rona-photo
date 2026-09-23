@@ -1,0 +1,63 @@
+{
+  "_note": "Allowed cross-feature imports (SDD \u00a73.4, ADR-0001). A feature may import another only through its public API (`@features/<name>`) and only along these edges. `migrated` lists features already moved to the v2 layout: the generated ESLint rules apply to them only, and the list grows as P1/P2 migrate features. Must stay a DAG (pnpm check:features).",
+  "migrated": [
+    "welcome",
+    "import",
+    "library",
+    "compare",
+    "catalog",
+    "metadata",
+    "develop",
+    "masking",
+    "history",
+    "presets",
+    "ai",
+    "export",
+    "settings",
+    "shortcuts",
+    "shell",
+    "diagnostics"
+  ],
+  "graph": {
+    "welcome": ["catalog", "settings", "shortcuts", "diagnostics"],
+    "import": ["catalog"],
+    "library": [
+      "catalog",
+      "metadata",
+      "compare",
+      "ai",
+      "export",
+      "import",
+      "settings",
+      "shell",
+      "shortcuts",
+      "diagnostics"
+    ],
+    "compare": ["catalog", "metadata"],
+    "catalog": [],
+    "metadata": ["catalog"],
+    "develop": [
+      "catalog",
+      "metadata",
+      "masking",
+      "history",
+      "presets",
+      "ai",
+      "export",
+      "import",
+      "settings",
+      "shell",
+      "shortcuts",
+      "diagnostics"
+    ],
+    "masking": ["catalog", "ai"],
+    "history": ["catalog"],
+    "presets": ["catalog"],
+    "ai": ["catalog"],
+    "export": ["catalog"],
+    "settings": ["catalog", "shortcuts"],
+    "shortcuts": ["catalog"],
+    "shell": ["catalog"],
+    "diagnostics": []
+  }
+}

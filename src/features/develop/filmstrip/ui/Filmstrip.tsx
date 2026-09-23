@@ -1,0 +1,361 @@
+/**
+ * Filmstrip (UID §6.2): horizontal virtualized thumbnail strip shown at the
+ * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
+ */
+import { useEffect, useMemo, useRef, useState } from "react"
+import { DESKTOP_QUERY } from "@shared/config/breakpoints"
+import { useVirtualRange } from "@shared/lib/use-virtual-range"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
+import { useAppStore } from "@shared/store"
+import type { ColorLabel, ImageRecord } from "@engine/domain/image-record"
+import { useThumbnail, visibleImages } from "@features/catalog"
+import { EnhancedBadge, describePhoto } from "@features/metadata"
+import { useT } from "@shared/i18n"
+import { cn } from "@shared/lib/cn"
+import { Skeleton } from "@shared/ui"
+import { SyncSettingsDialog } from "@features/presets"
+
+const LABEL_BG: Record<Exclude<ColorLabel, "none">, string> = {
+  red: "bg-label-red",
+  yellow: "bg-label-yellow",
+  green: "bg-label-green",
+  blue: "bg-label-blue",
+  purple: "bg-label-purple"
+}
+
+const GAP = 8
+
+function FilmstripCell({
+  image,
+  active,
+  tabbable,
+  onClick,
+  onDoubleClick
+}: {
+  image: ImageRecord
+  active: boolean
+  /** The one cell in the tab order (roving tabindex): the active photo. */
+  tabbable: boolean
+  onClick: () => void
+  onDoubleClick: () => void
+}) {
+  const t = useT()
+  const url = useThumbnail(image, "sm")
+  return (
+    <button
+      type="button"
+      role="option"
+      data-image-id={image.id}
+      tabIndex={tabbable ? 0 : -1}
+      aria-selected={active}
+      onClick={onClick}
+      onDoubleClick={onDoubleClick}
+      aria-label={describePhoto(image, t)}
+      className={cn(
+        "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-transform duration-150",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        active && "ring-2 ring-selection scale-[1.02]"
+      )}
+    >
+      {url ? (
+        <img src={url} alt="" draggable={false} className="h-full w-full select-none rounded object-cover" />
+      ) : (
+        <Skeleton className="h-full w-full rounded" />
+      )}
+      {image.enhanced && (
+        <span className="absolute right-1 top-1 flex items-center rounded bg-black/50 p-0.5">
+          <EnhancedBadge enhanced={image.enhanced} />
+        </span>
+      )}
+      {(image.rating > 0 || image.colorLabel !== "none") && (
+        <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-linear-to-t from-black/60 to-transparent px-1 pb-0.5 pt-2">
+          {image.rating > 0 && (
+            <span className="flex" aria-label={t("metadata.describe-photo.stars", { count: image.rating })}>
+              {Array.from({ length: image.rating }, (_, i) => (
+                <Star key={i} className="h-2 w-2 text-rating-star" fill="currentColor" aria-hidden="true" />
+              ))}
+            </span>
+          )}
+          {image.colorLabel !== "none" && (
+            <span
+              className={cn("ml-auto h-2 w-2 rounded-full", LABEL_BG[image.colorLabel])}
+              aria-label={t("metadata.describe-photo.label", {
+                color: t(`metadata.color-label.${image.colorLabel}`)
+              })}
+            />
+          )}
+        </span>
+      )}
+    </button>
+  )
+}
+
+function FilmstripContent() {
+  const t = useT()
+
+  const images = useAppStore(s => s.catalog.images)
+  const filter = useAppStore(s => s.catalog.filter)
+  const sort = useAppStore(s => s.catalog.sort)
+  const collections = useAppStore(s => s.catalog.collections)
+  const smartCollections = useAppStore(s => s.catalog.smartCollections)
+  const activeImageId = useAppStore(s => s.catalog.activeImageId)
+
+  const items = useMemo(
+    () => visibleImages(images, filter, sort, collections, smartCollections),
+    [images, filter, sort, collections, smartCollections]
+  )
+
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY)
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+  const cellSize = isDesktop ? 88 : 56
+
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const {
+    items: cells,
+    totalSize,
+    scrollToIndex
+  } = useVirtualRange({
+    scrollRef,
+    count: items.length,
+    itemSize: cellSize + GAP,
+    overscan: 10,
+    horizontal: true
+  })
+
+  // Keep the active image in view
+  useEffect(() => {
+    if (!activeImageId) return
+    const index = items.findIndex(i => i.id === activeImageId)
+    if (index >= 0) scrollToIndex(index, "auto")
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeImageId, items])
+
+  const handleClick = (id: string) => {
+    const s = useAppStore.getState()
+    s.catalog.setActiveImage(id)
+    if (s.ui.view === "develop") s.editor.openInEditor(id)
+  }
+
+  const handleDoubleClick = (id: string) => {
+    const s = useAppStore.getState()
+    s.catalog.setActiveImage(id)
+    s.editor.openInEditor(id)
+    s.ui.setView("develop")
+  }
+
+  // The tab stop stays mounted even when scrolled out of the window, so Tab can always reach the strip.
+  const tabIndex = items.findIndex(
+    i => i.id === (items.some(x => x.id === activeImageId) ? activeImageId : items[0]?.id)
+  )
+  const mountedCells =
+    tabIndex < 0 || cells.some(c => c.index === tabIndex)
+      ? cells
+      : [...cells, { index: tabIndex, start: tabIndex * (cellSize + GAP) }]
+
+  // ---- Keyboard (SRS-CTL-018): one tab stop; ←/→ move to (and open) the neighbour, Home/End the ends ----------------
+  const tabId = items.some(i => i.id === activeImageId) ? activeImageId : (items[0]?.id ?? null)
+  const pendingFocus = useRef(false)
+  const onListKeyDown = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const from = Math.max(
+      0,
+      items.findIndex(i => i.id === tabId)
+    )
+    const to =
+      e.key === "ArrowLeft"
+        ? Math.max(0, from - 1)
+        : e.key === "ArrowRight"
+          ? Math.min(items.length - 1, from + 1)
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? items.length - 1
+              : -1
+    if (to < 0 || items.length === 0) return
+    e.preventDefault()
+    e.stopPropagation() // the global ←/→ "previous/next photo" must not also fire
+    pendingFocus.current = true
+    scrollToIndex(to, "auto")
+    handleClick(items[to].id)
+  }
+  useEffect(() => {
+    if (!pendingFocus.current || !tabId) return
+    const cell = scrollRef.current?.querySelector<HTMLElement>(`[data-image-id="${CSS.escape(tabId)}"]`)
+    if (cell) {
+      pendingFocus.current = false
+      cell.focus({ preventScroll: true })
+    }
+  })
+
+  const scrollByPage = (direction: -1 | 1) => {
+    const el = scrollRef.current
+    if (!el) return
+    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: "smooth" })
+  }
+
+  return (
+    <div className="flex h-full items-stretch">
+      <button
+        type="button"
+        aria-label={t("develop.filmstrip.scroll-filmstrip-left")}
+        onClick={() => scrollByPage(-1)}
+        className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-8"
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      <div
+        ref={scrollRef}
+        className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
+        role="listbox"
+        tabIndex={-1} // the options hold focus (roving tabindex)
+        aria-label={t("develop.filmstrip.filmstrip")}
+        aria-orientation="horizontal"
+        onKeyDown={onListKeyDown}
+      >
+        {items.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+            {t("develop.filmstrip.no-photos-match-the")}
+          </div>
+        ) : (
+          <div className="relative h-full" style={{ width: `${totalSize}px` }}>
+            {mountedCells.map(vi => {
+              const image = items[vi.index]
+              return (
+                <div
+                  key={image.id}
+                  role="presentation"
+                  className="absolute top-1/2"
+                  style={{
+                    width: `${cellSize}px`,
+                    height: `${cellSize}px`,
+                    transform: `translateX(${vi.start + GAP / 2}px) translateY(-50%)`
+                  }}
+                >
+                  <FilmstripCell
+                    image={image}
+                    active={image.id === activeImageId}
+                    tabbable={image.id === tabId}
+                    onClick={() => handleClick(image.id)}
+                    onDoubleClick={() => handleDoubleClick(image.id)}
+                  />
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      <button
+        type="button"
+        aria-label={t("develop.filmstrip.scroll-filmstrip-right")}
+        onClick={() => scrollByPage(1)}
+        className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-8"
+      >
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
+export interface FilmstripProps {
+  /**
+   * Pad the bottom safe-area inset (default true). Pass false when other
+   * mobile chrome (e.g. the Develop bottom toolbar) sits below the filmstrip
+   * and already handles the inset.
+   */
+  safeAreaBottom?: boolean
+}
+
+export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
+  const t = useT()
+
+  const filmstripVisible = useAppStore(s => s.ui.filmstripVisible)
+  const toggleFilmstrip = useAppStore(s => s.ui.toggleFilmstrip)
+  const view = useAppStore(s => s.ui.view)
+  const selectedCount = useAppStore(s => s.catalog.selectedImageIds.length)
+  const [syncOpen, setSyncOpen] = useState(false)
+  const autoSync = useAppStore(s => s.ui.autoSync)
+  const setAutoSync = useAppStore(s => s.ui.setAutoSync)
+
+  const showSync = view === "develop" && selectedCount > 1
+
+  if (!filmstripVisible) {
+    return (
+      <div
+        className={cn(
+          "relative border-t border-panel-border bg-panel",
+          safeAreaBottom ? "h-[calc(0.75rem+env(safe-area-inset-bottom))] md:h-3" : "h-3"
+        )}
+      >
+        <button
+          type="button"
+          aria-label={t("develop.filmstrip.show-filmstrip")}
+          onClick={toggleFilmstrip}
+          className="absolute right-2 -top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
+        >
+          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div
+      className={cn(
+        "relative border-t border-panel-border bg-panel md:h-30 md:pb-0",
+        safeAreaBottom ? "h-[calc(5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]" : "h-20"
+      )}
+    >
+      <button
+        type="button"
+        aria-label={t("develop.filmstrip.hide-filmstrip")}
+        onClick={toggleFilmstrip}
+        className="absolute right-2 -top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
+      >
+        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+
+      {showSync && (
+        <div className="absolute left-2 -top-5 z-10 flex items-center gap-1 md:-top-3">
+          <button
+            type="button"
+            onClick={() => setSyncOpen(true)}
+            className="flex h-11 items-center gap-1 rounded-full border border-panel-border bg-panel px-3 text-xs text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2"
+          >
+            <RefreshCw className="h-3 w-3" aria-hidden="true" />
+            {t("develop.filmstrip.sync")}
+          </button>
+          {/* Auto-Sync (PRD FR-PRE-003). Lit while armed, because every edit
+              you make from here lands on the whole selection. */}
+          <button
+            type="button"
+            aria-pressed={autoSync}
+            title={t("develop.filmstrip.auto-sync-apply-each")}
+            onClick={() => setAutoSync(!autoSync)}
+            className={cn(
+              "flex h-11 items-center gap-1 rounded-full border px-3 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2",
+              autoSync
+                ? "border-selection bg-selection/20 text-foreground"
+                : "border-panel-border bg-panel text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Zap className="h-3 w-3" aria-hidden="true" />
+            {t("develop.filmstrip.auto-sync")}
+          </button>
+        </div>
+      )}
+
+      <FilmstripContent />
+
+      <SyncSettingsDialog open={syncOpen} onOpenChange={setSyncOpen} />
+    </div>
+  )
+}

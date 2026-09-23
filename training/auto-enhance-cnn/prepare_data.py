@@ -17,10 +17,19 @@ Decoding 5000 DNGs every epoch would be absurd, so this runs once and writes a
 cache of downsampled sRGB pairs (~3 GB per expert instead of ~230 GB of source).
 Training then reads only the cache.
 
+Input rendering (round 3, EVALUATION_AND_IMPROVEMENTS.md): ``--input-render app`` (the
+default) decodes each DNG exactly the way the app does before Auto sees it - LibRaw with
+camera white balance, 8-bit sRGB, AHD, and auto-brightening ON (``decodeRawFull`` in
+src/engine/codec/decode/raw-decoder.ts). ``flat`` is the old ``no_auto_bright`` render
+every model up to r2_big was trained on; measured on 11 real RAWs it is up to 1.6 EV darker
+(4.6 EV on one dark scene; identical when the frame already clips) than what the app feeds the model, so a flat-trained model is answering a different
+question than the one it is asked in the app. Keep ``flat`` only to reproduce r2_big.
+The choice is recorded in ``cache/cache_meta.json`` and a cache is never mixed.
+
 Usage:
     python prepare_data.py --root ~/lumen-autoenhance/data --stage all
     python prepare_data.py --root ... --limit 200                # smaller subset
-    python prepare_data.py --root ... --experts A,C,D             # 3x the targets
+    python prepare_data.py --root ... --experts A,B,C,D,E         # 5x the targets
 """
 
 from __future__ import annotations
@@ -120,13 +129,34 @@ def _resize_long_edge(arr: np.ndarray, long_edge: int) -> Image.Image:
     return im
 
 
-def _gt_filename(stem: str, expert: str, primary: str) -> str:
-    """{stem}_gt.png for the primary (first-listed) expert, {stem}_gt_{expert}.png otherwise."""
-    return f"{stem}_gt.png" if expert == primary else f"{stem}_gt_{expert}.png"
+def _gt_filename(stem: str, expert: str) -> str:
+    """
+    {stem}_gt.png for Expert C, {stem}_gt_{expert}.png for everyone else - the same rule
+    dataset.py reads with. (Before round 3 the plain name went to the *first-listed*
+    expert, so ``--experts A,C`` would have stored Expert A's edits where the loader
+    expects Expert C's.)
+    """
+    return f"{stem}_gt.png" if expert == "C" else f"{stem}_gt_{expert}.png"
+
+
+def _decode_input(dng: Path, input_render: str):
+    import rawpy
+
+    with rawpy.imread(str(dng)) as r:
+        if input_render == "flat":
+            # The pre-round-3 render (r2_big): no auto-brightening at all.
+            return r.postprocess(use_camera_wb=True, no_auto_bright=True, output_bps=8,
+                                 output_color=rawpy.ColorSpace.sRGB)
+        # "app": LibRaw defaults the app uses (useCameraWb, outputBps 8, userQual 3 = AHD),
+        # auto-bright included - this is the image the app's Auto actually analyses.
+        return r.postprocess(use_camera_wb=True, output_bps=8,
+                             output_color=rawpy.ColorSpace.sRGB,
+                             demosaic_algorithm=rawpy.DemosaicAlgorithm.AHD)
 
 
 def _build_pair(stem: str, raw_dir: Path, tgt_dir: Path, out_dir: Path,
-                experts: tuple[str, ...] = ("C",), fetch: bool = False) -> int:
+                experts: tuple[str, ...] = ("C",), fetch: bool = False,
+                input_render: str = "app") -> int:
     """
     Build the cached input once and one target per requested expert.
 
@@ -141,10 +171,8 @@ def _build_pair(stem: str, raw_dir: Path, tgt_dir: Path, out_dir: Path,
     stem, so a multi-expert run can report partial coverage per image instead of an
     all-or-nothing pass/fail.
     """
-    import rawpy  # imported per-worker; rawpy is not fork-safe to share
-    import tifffile
+    import tifffile  # rawpy is imported inside _decode_input, per worker (not fork-safe)
 
-    primary = experts[0]
     out_in = out_dir / f"{stem}_in.png"
     dng = raw_dir / f"{stem}.dng"
     if not dng.exists():
@@ -155,7 +183,7 @@ def _build_pair(stem: str, raw_dir: Path, tgt_dir: Path, out_dir: Path,
     done = 0
 
     for expert in experts:
-        out_gt = out_dir / _gt_filename(stem, expert, primary)
+        out_gt = out_dir / _gt_filename(stem, expert)
         if out_in.exists() and out_gt.exists():
             done += 1
             continue
@@ -172,13 +200,7 @@ def _build_pair(stem: str, raw_dir: Path, tgt_dir: Path, out_dir: Path,
 
         try:
             if rgb is None:
-                with rawpy.imread(str(dng)) as r:
-                    # no_auto_bright is essential: rawpy's auto-brighten would silently
-                    # apply part of the correction we are trying to teach the model.
-                    rgb = r.postprocess(
-                        use_camera_wb=True, no_auto_bright=True, output_bps=8,
-                        output_color=rawpy.ColorSpace.sRGB,
-                    )
+                rgb = _decode_input(dng, input_render)
                 ar_in = rgb.shape[1] / rgb.shape[0]
                 if not out_in.exists():
                     _resize_long_edge(rgb, CACHE_LONG_EDGE).save(out_in, optimize=True)
@@ -213,7 +235,7 @@ def _build_pair(stem: str, raw_dir: Path, tgt_dir: Path, out_dir: Path,
 
 
 def stage_cache(root: Path, stems: list[str], workers: int, experts: tuple[str, ...] = ("C",),
-                fetch: bool = True) -> int:
+                fetch: bool = True, input_render: str = "app") -> int:
     """
     Fused fetch + decode + cache. Each worker downloads its own Expert-{X} target(s),
     builds the pair(s), and deletes the TIFF(s), so download and RAW decode overlap
@@ -223,13 +245,26 @@ def stage_cache(root: Path, stems: list[str], workers: int, experts: tuple[str, 
     tgt_dir.mkdir(parents=True, exist_ok=True)
     out_dir = root / "cache"
     out_dir.mkdir(parents=True, exist_ok=True)
+    from dataset import CACHE_META, read_cache_meta, write_cache_meta
+
+    # Existing inputs are reused, so a cache must never switch input render midway:
+    # half the pairs would silently come from a different decode.
+    has_inputs = any(out_dir.glob("*_in.png"))
+    prev = read_cache_meta(out_dir) if (has_inputs or (out_dir / CACHE_META).exists()) else None
+    if prev is not None and prev.get("input_render") != input_render:
+        sys.exit(f"{out_dir} was built with --input-render {prev.get('input_render')}; "
+                 f"refusing to add {input_render} inputs to it. Use a fresh --root.")
+    cached_experts = sorted(set(prev.get("experts", [])) | set(experts)) if prev else sorted(experts)
+    write_cache_meta(out_dir, {"input_render": input_render, "experts": cached_experts,
+                               "cache_long_edge": CACHE_LONG_EDGE})
     done_total = 0
     target_total = len(stems) * len(experts)
     # 'forkserver', not the default 'fork': rawpy warns that fork + OpenMP deadlocks,
     # and the forkserver parent stays small so workers start from a clean process.
     ctx = mp.get_context("forkserver")
     with cf.ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as ex:
-        futs = [ex.submit(_build_pair, s, raw_dir, tgt_dir, out_dir, experts, fetch) for s in stems]
+        futs = [ex.submit(_build_pair, s, raw_dir, tgt_dir, out_dir, experts, fetch, input_render)
+                for s in stems]
         for f in tqdm(cf.as_completed(futs), total=len(futs), desc="fetch+cache"):
             # One bad image must not take down the whole run.
             try:
@@ -256,12 +291,14 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--experts", default="C",
                     help="comma-separated FiveK experts to cache targets from, e.g. "
-                         "'A,C,D' (default: 'C', matching every prior run of this "
-                         "project). The first-listed expert writes the plain "
-                         "{stem}_gt.png filename; the rest are additive "
-                         "({stem}_gt_{{expert}}.png) and require re-running --stage cache "
-                         "on top of an existing cache - see "
-                         "EVALUATION_AND_IMPROVEMENTS.md 'training data scale'.")
+                         "'A,B,C,D,E' (default: 'C'). Expert C always writes the plain "
+                         "{stem}_gt.png; every other expert writes {stem}_gt_{X}.png. "
+                         "Re-running --stage cache with more experts adds to an existing "
+                         "cache.")
+    ap.add_argument("--input-render", choices=["app", "flat"], default="app",
+                    help="how DNGs become model inputs: 'app' = the app's LibRaw decode "
+                         "(auto-bright on; default), 'flat' = the no_auto_bright render "
+                         "r2_big was trained on. See the module docstring.")
     ap.add_argument("--keep-intermediates", action="store_true",
                     help="keep raw/ and expert_targets/ after building the cache")
     args = ap.parse_args()
@@ -287,7 +324,8 @@ def main() -> None:
     print(f"{len(stems)} raw images")
 
     if args.stage in ("all", "cache"):
-        stage_cache(root, stems, workers=args.workers, experts=experts)
+        stage_cache(root, stems, workers=args.workers, experts=experts,
+                    input_render=args.input_render)
         if not args.keep_intermediates:
             # The cache is all training needs; the ~230GB of source can go.
             for d in ("raw", "expert_targets"):

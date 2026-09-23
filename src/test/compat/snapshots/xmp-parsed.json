@@ -1,0 +1,14 @@
+{
+ "settings": {
+  "exposure": 0.5,
+  "contrast": 10,
+  "temp": 5500,
+  "tint": 4,
+  "vibrance": 20
+ },
+ "rating": 3,
+ "label": "Blue",
+ "unmapped": {
+  "ToneCurvePV2012Red": "0, 0"
+ }
+}

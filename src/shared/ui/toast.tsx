@@ -1,8 +1,10 @@
 import * as React from "react"
-import { AnimatePresence, motion } from "framer-motion"
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 
 import { cn } from "../lib/cn"
+import { useT } from "@shared/i18n"
+import { recordError } from "../lib/error-log"
+import { Button } from "./button"
 
 export type ToastType = "success" | "error" | "info" | "warning"
 
@@ -10,8 +12,10 @@ export interface ToastOptions {
   type?: ToastType
   title: string
   description?: string
-  /** Auto-dismiss delay in ms. Defaults to 4000 (UID §10.2). */
+  /** Auto-dismiss delay in ms. Defaults to 4000 (UID §10.2); 0 keeps it until dismissed. */
   duration?: number
+  /** One button next to the text (e.g. "Update now"); clicking it runs `onClick` and dismisses the toast. */
+  action?: { label: string; onClick: () => void }
 }
 
 interface ToastItem {
@@ -20,6 +24,7 @@ interface ToastItem {
   title: string
   description?: string
   duration: number
+  action?: ToastOptions["action"]
 }
 
 /* Module-level store (standalone, not coupled to any app store). */
@@ -47,6 +52,7 @@ function getSnapshot(): ToastItem[] {
 /** Show a toast. Returns its id for programmatic dismissal via dismissToast. */
 export function toast(opts: ToastOptions): number {
   const id = ++nextToastId
+  if (opts.type === "error") recordError(opts.description ? `${opts.title}: ${opts.description}` : opts.title)
   toastItems = [
     ...toastItems,
     {
@@ -54,7 +60,8 @@ export function toast(opts: ToastOptions): number {
       type: opts.type ?? "info",
       title: opts.title,
       description: opts.description,
-      duration: opts.duration ?? 4000
+      duration: opts.duration ?? 4000,
+      action: opts.action
     }
   ]
   emitChange()
@@ -75,7 +82,9 @@ const toastIcons: Record<ToastType, React.ReactNode> = {
   warning: <AlertTriangle className="h-4 w-4 shrink-0 text-status-warning" aria-hidden="true" />
 }
 
-function ToastCard({ item }: { item: ToastItem }) {
+function ToastCard({ item, leaving = false }: { item: ToastItem; leaving?: boolean }) {
+  const t = useT()
+
   React.useEffect(() => {
     if (item.duration <= 0) return
     const timer = window.setTimeout(() => dismissToast(item.id), item.duration)
@@ -83,50 +92,93 @@ function ToastCard({ item }: { item: ToastItem }) {
   }, [item.id, item.duration])
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: 64 }}
-      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+    <div
       role="status"
+      data-toast-id={item.id}
       aria-live={item.type === "error" ? "assertive" : "polite"}
       className={cn(
-        "pointer-events-auto flex w-80 items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg"
+        "pointer-events-auto flex w-[min(20rem,calc(100vw-2rem))] items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg",
+        leaving ? "animate-toast-out" : "animate-toast-in"
       )}
     >
       {toastIcons[item.type]}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium leading-tight">{item.title}</p>
         {item.description ? <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p> : null}
+        {item.action ? (
+          <Button
+            size="sm"
+            className="mt-2"
+            onClick={() => {
+              item.action?.onClick()
+              dismissToast(item.id)
+            }}
+          >
+            {item.action.label}
+          </Button>
+        ) : null}
       </div>
       <button
         type="button"
-        aria-label="Dismiss notification"
+        aria-label={t("ui.toast.dismiss-notification")}
         onClick={() => dismissToast(item.id)}
         className="shrink-0 rounded-sm text-muted-foreground opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <X className="h-4 w-4" />
       </button>
-    </motion.div>
+    </div>
   )
 }
 
 /** Fixed bottom-right toast stack. Mount once at the app root. */
 export function Toaster() {
+  const t = useT()
+
   const items = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+
+  // A dismissed toast stays mounted for its 200 ms exit animation, without receiving focus or a second dismissal.
+  const [ghosts, setGhosts] = React.useState<ToastItem[]>([])
+  const previous = React.useRef<ToastItem[]>(items)
+  React.useEffect(() => {
+    const gone = previous.current.filter(p => !items.some(i => i.id === p.id))
+    previous.current = items
+    if (gone.length === 0) return
+    setGhosts(g => [...g, ...gone])
+    const timer = window.setTimeout(() => setGhosts(g => g.filter(x => !gone.includes(x))), 200)
+    return () => window.clearTimeout(timer)
+  }, [items])
+  const shown = [
+    ...items.map(item => ({ item, leaving: false })),
+    ...ghosts.filter(g => !items.some(i => i.id === g.id)).map(item => ({ item, leaving: true }))
+  ]
+
+  // A toast must never be the only thing between the user and the control they just focused (SRS-A11-009, WCAG 2.4.11).
+  // Toasts are transient and already announced, so one that would cover the focused element is dismissed.
+  React.useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target
+      if (!(target instanceof HTMLElement) || target.closest("[data-toast-id]")) return
+      const f = target.getBoundingClientRect()
+      document.querySelectorAll<HTMLElement>("[data-toast-id]").forEach(el => {
+        const r = el.getBoundingClientRect()
+        const overlaps = f.left < r.right && f.right > r.left && f.top < r.bottom && f.bottom > r.top
+        if (overlaps) dismissToast(Number(el.dataset.toastId))
+      })
+    }
+    document.addEventListener("focusin", onFocusIn)
+    return () => document.removeEventListener("focusin", onFocusIn)
+  }, [])
 
   return (
     <div
       role="region"
-      aria-label="Notifications"
-      className="pointer-events-none fixed bottom-4 right-4 z-800 flex flex-col items-end gap-2"
+      aria-label={t("ui.toast.notifications")}
+      // Phones/tablets: top, under the navbar, so a toast never hides the bottom tool bar; desktop: bottom-right.
+      className="pointer-events-none fixed inset-x-4 top-[calc(3.5rem+env(safe-area-inset-top))] z-800 flex flex-col items-center gap-2 md:inset-x-auto md:top-auto md:right-4 md:bottom-4 md:items-end"
     >
-      <AnimatePresence initial={false}>
-        {items.map(item => (
-          <ToastCard key={item.id} item={item} />
-        ))}
-      </AnimatePresence>
+      {shown.map(({ item, leaving }) => (
+        <ToastCard key={item.id} item={item} leaving={leaving} />
+      ))}
     </div>
   )
 }

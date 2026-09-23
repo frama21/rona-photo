@@ -1,0 +1,175 @@
+/**
+ * Image decoding: native browser decode first, TIFF via UTIF, RAW via
+ * libraw-wasm (PRD FR-CAT-002, Phase 3). Decode failures are flagged, never
+ * fatal to an import batch (TDD §14.1).
+ */
+import type { IFD } from "utif"
+import { RAW_EXTENSIONS, fileExtension } from "./formats"
+import type { ExifData } from "@engine/domain/image-record"
+
+export interface DecodeResult {
+  bitmap: ImageBitmap
+  width: number
+  height: number
+  /** Full sensor dimensions when the bitmap is a reduced RAW preview. */
+  fullWidth?: number
+  fullHeight?: number
+  /** EXIF extracted by the RAW decoder (more reliable than exifreader for RAW). */
+  exif?: ExifData
+}
+
+export class UnsupportedFormatError extends Error {
+  constructor(
+    message: string,
+    public readonly reason: "raw" | "undecodable"
+  ) {
+    super(message)
+    this.name = "UnsupportedFormatError"
+  }
+}
+
+export function isRawFile(fileName: string): boolean {
+  return RAW_EXTENSIONS.has(fileExtension(fileName))
+}
+
+// Untrusted-TIFF guards. A crafted .tif/.tiff is decoded on the main thread
+// (import has no worker), so a malformed one must fail fast, never hang or OOM:
+//  - MAX_TIFF_IFDS bounds the IFD chain (see validateTiffChain).
+//  - MAX_TIFF_MEGAPIXELS caps the pixel budget of the page we actually decode,
+//    since UTIF allocates ~w·h·4 bytes straight from the file's declared dims.
+const MAX_TIFF_IFDS = 64
+const MAX_TIFF_MEGAPIXELS = 512
+
+/** First array value of a UTIF tag (e.g. t256 ImageWidth), or 0 if absent. */
+function tagValue(ifd: IFD, tag: string): number {
+  const v = ifd[tag]
+  return Array.isArray(v) && typeof v[0] === "number" ? v[0] : 0
+}
+
+/**
+ * Pre-scans a TIFF's IFD linked list before handing the buffer to UTIF.
+ *
+ * UTIF.decode walks the chain with an unbounded `while(true)`, reading each
+ * next-IFD offset straight from the file with no cycle detection (UTIF.js:92-96).
+ * A crafted next-offset that points back at an earlier IFD spins forever on the
+ * main thread — an unrecoverable hang the surrounding try/catch can never catch,
+ * because an infinite loop never throws. We walk the chain ourselves with a
+ * visited-offset set, a hard IFD cap, and a bounds check on every read, throwing
+ * on a bad chain so decodeImageFile falls back to the native decoder.
+ *
+ * Classic TIFF only (magic 42); BigTIFF (43) — which UTIF cannot decode either —
+ * is rejected here and left to the native fallback.
+ */
+export function validateTiffChain(buffer: ArrayBuffer): void {
+  const view = new DataView(buffer)
+  if (view.byteLength < 8) throw new Error("Truncated TIFF header")
+  const bom = view.getUint16(0, false)
+  const le = bom === 0x4949 // "II"; big-endian "MM" is 0x4d4d
+  if (!le && bom !== 0x4d4d) throw new Error("Not a TIFF (bad byte-order mark)")
+  if (view.getUint16(2, le) !== 42) throw new Error("Unsupported TIFF (not classic magic 42)")
+
+  let offset = view.getUint32(4, le)
+  const seen = new Set<number>()
+  let pages = 0
+  while (offset !== 0) {
+    if (offset < 8 || offset + 2 > view.byteLength) throw new Error("TIFF IFD offset out of bounds")
+    if (seen.has(offset)) throw new Error("Cyclic TIFF IFD chain")
+    seen.add(offset)
+    if (++pages > MAX_TIFF_IFDS) throw new Error(`TIFF has too many IFDs (> ${MAX_TIFF_IFDS})`)
+    const entryCount = view.getUint16(offset, le)
+    const nextPtr = offset + 2 + entryCount * 12
+    if (nextPtr + 4 > view.byteLength) throw new Error("TIFF IFD entries out of bounds")
+    offset = view.getUint32(nextPtr, le)
+  }
+}
+
+async function decodeTiff(file: File): Promise<ImageBitmap> {
+  const UTIF = await import("utif")
+  const buffer = await file.arrayBuffer()
+  validateTiffChain(buffer)
+  const ifds = UTIF.decode(buffer)
+  if (!ifds.length) throw new Error("No TIFF pages found")
+
+  // Pick the largest page from the *declared* dimensions (t256/t257, populated by
+  // decode()'s tag parse) WITHOUT decoding every page — decoding all IFDs is a
+  // multi-page amplification DoS. Only the winning page is pixel-decoded.
+  let page = ifds[0]
+  let bestArea = -1
+  for (const ifd of ifds) {
+    const area = tagValue(ifd, "t256") * tagValue(ifd, "t257")
+    if (area > bestArea) {
+      bestArea = area
+      page = ifd
+    }
+  }
+
+  const width = tagValue(page, "t256")
+  const height = tagValue(page, "t257")
+  if (width <= 0 || height <= 0) throw new Error("TIFF page has no usable dimensions")
+  if (width * height > MAX_TIFF_MEGAPIXELS * 1_000_000) {
+    throw new Error(`TIFF page too large (${width}×${height} exceeds ${MAX_TIFF_MEGAPIXELS} MP)`)
+  }
+
+  UTIF.decodeImage(buffer, page)
+  const rgba = UTIF.toRGBA8(page)
+  const imageData = new ImageData(new Uint8ClampedArray(rgba.buffer), width, height)
+  return createImageBitmap(imageData)
+}
+
+async function decodeRaw(file: File, quality: "import" | "full"): Promise<DecodeResult> {
+  try {
+    const { decodeRawForImport, decodeRawFull } = await import("./raw-decoder")
+    const result = quality === "full" ? await decodeRawFull(file) : await decodeRawForImport(file)
+    return {
+      bitmap: result.bitmap,
+      width: result.bitmap.width,
+      height: result.bitmap.height,
+      fullWidth: result.fullWidth || result.bitmap.width,
+      fullHeight: result.fullHeight || result.bitmap.height,
+      exif: result.exif
+    }
+  } catch (err) {
+    throw new UnsupportedFormatError(`RAW decode failed for "${file.name}": ${(err as Error).message}`, "raw")
+  }
+}
+
+/**
+ * Decodes an image file into an ImageBitmap.
+ * RAW files decode through libraw-wasm; `quality` picks the fast embedded
+ * preview ('import') or a full demosaic ('full', for Develop/Export).
+ * Throws UnsupportedFormatError for undecodable formats.
+ */
+export async function decodeImageFile(file: File, quality: "import" | "full" = "full"): Promise<DecodeResult> {
+  const ext = fileExtension(file.name)
+
+  if (RAW_EXTENSIONS.has(ext)) {
+    return decodeRaw(file, quality)
+  }
+
+  if (ext === "tif" || ext === "tiff") {
+    try {
+      const bitmap = await decodeTiff(file)
+      return { bitmap, width: bitmap.width, height: bitmap.height }
+    } catch {
+      // fall through to native attempt (some browsers decode TIFF natively)
+    }
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file)
+    return { bitmap, width: bitmap.width, height: bitmap.height }
+  } catch {
+    throw new UnsupportedFormatError(`This browser cannot decode "${file.name}" (.${ext})`, "undecodable")
+  }
+}
+
+/**
+ * Decodes a LUMEN best-effort enhanced `.DNG`. That file is a plain 16-bit RGB
+ * TIFF (see `encodeDngBestEffort`), so it must go through the TIFF path — its
+ * `.dng` extension would otherwise route to libraw, which rejects it as a
+ * non-CFA raw. Callers pass one only when `image.enhanced` is set.
+ */
+export async function decodeEnhancedDng(blob: Blob): Promise<ImageBitmap> {
+  const decoded = await decodeImageFile(new File([blob], "enhanced.tiff", { type: "image/tiff" }), "full")
+  return decoded.bitmap
+}

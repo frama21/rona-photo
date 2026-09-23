@@ -1,0 +1,581 @@
+# UI/UX Design Specification & Design System
+
+**Product:** LUMEN v2 · **Identity name:** _Calm Light_
+**Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](README.md) · [PRD](PRD.md) (`REQ-DSN-*`, `REQ-UIK-*`, `REQ-A11Y-*`, `REQ-I18-*`) · [User Journey & Flow](User-Journey-and-Flow.md) · [SRS](SRS.md)
+
+> **What is new in this document:** the visual identity of LUMEN is **replaced** (owner decision D-13). This spec defines the new brand mark, colour, typography, components, layouts and accessibility rules. It is built from the owner's brief: **Lightroom (cloud) as reference — simple, elegant, easy to use, easy to read, comfortable to look at for hours; name LUMEN stays; logo to be designed; dark and light themes with equal weight; Indonesian copy in a casual tone.**
+>
+> All visuals in this document are **generated concept renders** (SVG/PNG in `assets/`) that use the real tokens below. They are a design target, not screenshots. Text in the previews uses a fallback font; the product uses Inter.
+
+---
+
+## 1. Design direction
+
+### 1.1 Brief
+
+| Owner input                               | Design consequence                                                                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Reference: Lightroom (cloud), not Classic | A **single, uncluttered edit panel** with collapsible sections, a slim tool rail, a filmstrip, and a quiet grid.        |
+| "Simple, elegant, easy to use"            | Few controls visible by default (progressive disclosure), predictable positions, one primary action per screen.         |
+| "Easy to see, comfortable for hours"      | Soft neutral surfaces (no pure black or pure white), generous spacing, no thin low-contrast text, no decorative motion. |
+| Dark **and** light with equal weight      | Both themes are designed, tested and screenshot-verified; neither is a derivative of the other.                         |
+| Name stays **LUMEN**; logo missing        | New mark designed here (§2).                                                                                            |
+| Casual Indonesian                         | Friendly "kamu" register; short sentences; no slang (§8).                                                               |
+
+### 1.2 Principles
+
+| ID   | Principle                                   | Meaning in practice                                                                                                                                  |
+| ---- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DP-1 | **The photo is the interface**              | Chrome is quiet: neutral greys, hairline borders, no gradients on panels. The only saturated colour in the UI is the accent (and the user's photos). |
+| DP-2 | **Neutral means neutral**                   | All chrome greys are pure neutrals (R=G=B). A tinted UI biases how colour is judged while editing.                                                   |
+| DP-3 | **Show less, reveal on demand**             | Edit panel opens _Light_ only; other sections are collapsed. Advanced tools live inside their section, not beside it.                                |
+| DP-4 | **Readable for hours**                      | Body 14 px, minimum text 12 px, tabular numerals for all readouts, ≥ 6:1 contrast for secondary text.                                                |
+| DP-5 | **One accent, used sparingly**              | Accent = active, selected, primary action, live value. Never decoration.                                                                             |
+| DP-6 | **Predictable and consistent**              | Same control, same look, same position on every screen. Help and settings are always in the top bar.                                                 |
+| DP-7 | **Calm motion**                             | Short fades and 2–4% scale; no bloom, no rotation, no parallax. Everything honours reduced motion.                                                   |
+| DP-8 | **Fast by design**                          | One font family, no blur/backdrop filters, no heavy shadows, transitions on `opacity`/`transform` only — decisions that also help low-end devices.   |
+| DP-9 | **Accessible and bilingual from the start** | Every component ships with keyboard behaviour, ARIA, a focus state, and English + Indonesian copy that fits.                                         |
+
+### 1.3 What is borrowed and what is not
+
+The qualities of Lightroom that users value — restraint, clear hierarchy, and content-first layout — are **principles**, not assets. LUMEN does **not** copy Adobe's icons, artwork, colours, layout pixel-for-pixel, or naming. The mark, wordmark, palette values, component shapes and copy here are original.
+
+### 1.4 Concept renders
+
+| Develop — dark                                            | Develop — light                                             |
+| --------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Develop, dark](assets/mockups/develop-desktop-dark.png) | ![Develop, light](assets/mockups/develop-desktop-light.png) |
+
+| Library — dark                                            | Library — light                                             |
+| --------------------------------------------------------- | ----------------------------------------------------------- |
+| ![Library, dark](assets/mockups/library-desktop-dark.png) | ![Library, light](assets/mockups/library-desktop-light.png) |
+
+| Mobile Develop — dark                                   | Mobile Develop — light                                    |
+| ------------------------------------------------------- | --------------------------------------------------------- |
+| ![Mobile, dark](assets/mockups/develop-mobile-dark.png) | ![Mobile, light](assets/mockups/develop-mobile-light.png) |
+
+Source SVGs are beside each PNG. The renders were produced from the tokens in §3 by a script, so they stay consistent with the spec.
+
+## 2. Brand identity
+
+![LUMEN identity overview](assets/brand/brand-overview.png)
+
+### 2.1 Name and voice
+
+- Product name: **LUMEN** (always written in capitals in the wordmark; "LUMEN" in running text).
+- Origin: the _lumen_ is the SI unit of luminous flux — light as a measurable quantity. Voice: calm, precise, friendly.
+- Tagline (EN): _Professional photo editing. In your browser. Nothing leaves your device._
+- Tagline (ID): _Edit foto profesional, langsung di browser. Fotomu tetap di perangkatmu._
+
+### 2.2 Mark
+
+**Concept — "lens of light".** Two overlapping circles form a lens shape where they intersect. The circles are the _lens_ and the _frame_; the overlap is the _lumen_, the light that passes through. It reads at 16 px, works in one colour, and is neutral enough to sit on any photograph.
+
+| Part             | Specification                                                                                                                 |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Geometry         | 64-unit grid; two circles r = 19 centred at (24, 32) and (40, 32); ring stroke 3.2; overlap filled                            |
+| Colour (primary) | Rings in text colour (`#1D1D1D` on light, `#F4F4F5` on dark); overlap gradient **Lumen Blue** `#8DBBFF → #2E6BEA`             |
+| Monochrome       | Rings and overlap in one colour (`lumen-mark-mono.svg`, uses `currentColor`)                                                  |
+| Clear space      | At least ½ of the mark's ring diameter on every side                                                                          |
+| Minimum size     | Mark 16 px (use the favicon build below 24 px); horizontal lockup 96 px wide                                                  |
+| Never            | Rotate, recolour the overlap, add shadows or glows, stretch, outline the rings twice, put on busy photo areas without a plate |
+
+### 2.3 Wordmark and lockups
+
+The wordmark is **drawn from strokes** (five letters, uniform stroke, round caps), so it needs **no font file** and renders identically everywhere. The horizontal lockup pairs mark and wordmark with matched stroke weight. Use the horizontal lockup in the top bar (mark 22 px high) and on Welcome; the mark alone where space is tight.
+
+### 2.4 App icon, favicon, PWA
+
+| Asset            | File                                                                                    | Notes                                                           |
+| ---------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| App icon (any)   | `assets/brand/lumen-app-icon.svg`, `png/icon-192.png`, `png/icon-512.png`               | Graphite plate, rounded (22% radius), light rings, blue overlap |
+| Maskable         | `lumen-app-icon-maskable.svg`, `png/icon-maskable-192.png`, `png/icon-maskable-512.png` | Full-bleed plate; mark stays inside the 80% safe zone           |
+| Apple touch icon | `png/apple-touch-icon-180.png`                                                          | —                                                               |
+| Favicon          | `lumen-favicon.svg`, `png/favicon-16.png`, `-32.png`, `-48.png`                         | Bolder ring (stroke 4.6) for 16/32 px legibility                |
+| Logo files       | `lumen-mark*.svg`, `lumen-wordmark*.svg`, `lumen-logo-horizontal*.svg`                  | `-on-dark` variants for dark surfaces                           |
+
+Manifest and meta: `background_color` = `#1C1C1C`; `theme_color` = `#1C1C1C`; add `<meta name="theme-color">` twice with `media="(prefers-color-scheme: light)"` → `#F3F3F3` and `dark` → `#1C1C1C`. Icons are produced by the existing `pnpm icons` script, retargeted to the new SVGs (REQ-DSN-006).
+
+### 2.5 Boot and loading
+
+The boot splash shows the **mark fading in over `--bg`** (no rotation) with a thin determinate/indeterminate line beneath. Route loaders reuse the same mark. Skeletons use a static tone (`--surface-2`) with a slow 1.2 s opacity pulse, disabled under reduced motion.
+
+## 3. Design tokens
+
+Tokens are CSS variables, mapped to Tailwind 4 utilities with `@theme inline` (REQ-DSN-001, SRS-UIK-006). Components must never contain colour literals.
+
+### 3.1 Neutral surfaces and text
+
+![Neutral palette](assets/mockups/palette-neutrals.png)
+
+| Token             | Dark      | Light     | Use                                              |
+| ----------------- | --------- | --------- | ------------------------------------------------ |
+| `--bg`            | `#1C1C1C` | `#F3F3F3` | App background                                   |
+| `--surface-1`     | `#232323` | `#FAFAFA` | Panels, top bar, sidebars                        |
+| `--surface-2`     | `#2C2C2C` | `#FFFFFF` | Fields, cards, popovers                          |
+| `--surface-3`     | `#363636` | `#EDEDED` | Hover, chips, pressed                            |
+| `--canvas`        | `#141414` | `#E6E6E6` | Photo stage (behind the image)                   |
+| `--border`        | `#3B3B3B` | `#DADADA` | Decorative hairlines (not relied on for meaning) |
+| `--border-strong` | `#7A7A7A` | `#8C8C8C` | Control boundaries, slider tracks                |
+| `--fg`            | `#EDEDED` | `#1D1D1D` | Primary text and icons                           |
+| `--fg-muted`      | `#A8A8A8` | `#5A5A5A` | Secondary text, inactive icons                   |
+| `--fg-subtle`     | `#939393` | `#6B6B6B` | Placeholders, disabled hints                     |
+
+### 3.2 Accent and semantic colour
+
+| Token           | Dark                                                       | Light                                                      | Use                                                     |
+| --------------- | ---------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
+| `--accent`      | `#6EA8FF`                                                  | `#1D63E0`                                                  | Primary action, selection ring, active tool, live value |
+| `--accent-fg`   | `#0A1830`                                                  | `#FFFFFF`                                                  | Text/icons on an accent fill                            |
+| `--accent-soft` | `color-mix(in oklab, var(--accent) 20%, var(--surface-1))` | `color-mix(in oklab, var(--accent) 14%, var(--surface-1))` | Selected rows, active segment (text on it is `--fg`)    |
+| `--success`     | `#4CC38A`                                                  | `#1B7A4B`                                                  | Success text/icons                                      |
+| `--warning`     | `#E5B04A`                                                  | `#8A5A00`                                                  | Warning text/icons                                      |
+| `--danger`      | `#FF7A72`                                                  | `#C2302A`                                                  | Errors, destructive actions                             |
+| `--focus-outer` | `#FFFFFF`                                                  | `#111111`                                                  | Outer ring of the focus indicator                       |
+| `--focus-inner` | `#0B0B0B`                                                  | `#FFFFFF`                                                  | Inner ring (separates the ring from the element)        |
+
+**Accent picker** (Settings ▸ Appearance). Only `--accent` changes; neutrals never do.
+
+| Accent id (kept from v1.x) | Dark      | Light     | Contrast as text/icon on `--surface-1` (dark / light) | On-accent text contrast (dark / light) |
+| -------------------------- | --------- | --------- | ----------------------------------------------------- | -------------------------------------- |
+| `blue` (**new default**)   | `#6EA8FF` | `#1D63E0` | 6.52 / 5.14                                           | 7.34 / 5.37                            |
+| `violet`                   | `#A78BFA` | `#6A3FD6` | 5.78 / 6.11                                           | 7.04 / 6.37                            |
+| `emerald`                  | `#4CC38A` | `#16794A` | 7.10 / 5.20                                           | 8.65 / 5.43                            |
+| `rose`                     | `#FF7A9C` | `#C6285C` | 6.37 / 5.21                                           | 7.77 / 5.44                            |
+
+Migration of stored preferences (SRS-DSN-005): the four ids above load as-is; a missing or unknown id maps to `blue`.
+
+**Colour labels** (Red, Yellow, Green, Blue, Purple). Dots are ≥ 3:1 against panels in both themes and are **never the only carrier of meaning**: each label has an accessible name and appears as text in menus and the Info panel.
+
+| Label  | Dark      | Light     | Contrast on `--surface-1` (dark / light) |
+| ------ | --------- | --------- | ---------------------------------------- |
+| Red    | `#FF6B63` | `#D3302A` | 5.64 / 4.76                              |
+| Yellow | `#F2C94C` | `#A87800` | 9.90 / 3.76                              |
+| Green  | `#4CC38A` | `#1B7A4B` | 7.10 / 5.12                              |
+| Blue   | `#6EA8FF` | `#1D63E0` | 6.52 / 5.14                              |
+| Purple | `#B48CFF` | `#7A3FD0` | 6.09 / 5.83                              |
+
+### 3.3 Verified contrast (WCAG 2.2)
+
+Ratios were calculated from the hex values above. Requirement: text ≥ 4.5:1, UI components and graphics ≥ 3:1.
+
+| Pair                                                    | Dark               | Light              | Rule     |
+| ------------------------------------------------------- | ------------------ | ------------------ | -------- |
+| `--fg` on `--surface-1`                                 | 13.42              | 16.15              | ≥ 4.5 ✅ |
+| `--fg-muted` on `--surface-1` / `--surface-3`           | 6.61 / 5.08        | 6.61 / 5.89        | ≥ 4.5 ✅ |
+| `--fg-subtle` (placeholder) on `--surface-2`            | 4.55               | 5.33               | ≥ 4.5 ✅ |
+| `--accent` on `--surface-1` (text/icon)                 | 6.52               | 5.14               | ≥ 4.5 ✅ |
+| `--accent-fg` on `--accent` (button)                    | 7.34               | 5.37               | ≥ 4.5 ✅ |
+| `--border-strong` on `--surface-1` / `--surface-2`      | 3.66 / 3.25        | 3.22 / 3.36        | ≥ 3 ✅   |
+| `--accent` vs `--canvas` (selection ring)               | 7.64               | 4.30               | ≥ 3 ✅   |
+| `--success` / `--warning` / `--danger` on `--surface-1` | 7.10 / 7.96 / 6.20 | 5.12 / 5.68 / 5.37 | ≥ 4.5 ✅ |
+
+`--border` is deliberately faint (≈ 1.3–1.4:1) and **decorative only**: no control relies on it to be identifiable. Text on `--accent-soft` uses `--fg` (accent-coloured text there would fall below 4.5:1). The pipeline **shall** re-run these calculations in CI whenever tokens change (SRS-A11-004).
+
+### 3.4 Typography
+
+**One family: Inter Variable**, self-hosted, weight axis only (400–700). Numbers use `font-variant-numeric: tabular-nums`, so readouts (EV, f-stop, ISO, dimensions, zoom) stay aligned **without a monospace font**. This removes two of the three v1.3.0 font files (Space Grotesk, JetBrains Mono) — less to download, cache and render on low-end devices (DP-8).
+
+| Style      | Size / line | Weight  | Use                                                          |
+| ---------- | ----------- | ------- | ------------------------------------------------------------ |
+| `display`  | 28 / 34     | 600     | Welcome hero only                                            |
+| `title`    | 18 / 26     | 600     | Dialog titles, empty states                                  |
+| `title-sm` | 16 / 24     | 600     | Panel titles ("Edit")                                        |
+| `label`    | 13.5 / 20   | 600     | Section headers, buttons                                     |
+| `body`     | 14 / 20     | 400     | Default text, list rows                                      |
+| `control`  | 13 / 18     | 500     | Chips, tabs, menu items                                      |
+| `caption`  | 12 / 16     | 400–500 | Secondary info, slider labels, status bar (**minimum size**) |
+| `readout`  | 13 / 18     | 500     | Numeric values (tabular)                                     |
+
+Rules: no text below **12 px**; body line length ≤ 70 characters in dialogs; sentence case in both languages (no all-caps except the wordmark); Font loading uses `font-display: swap` with a metric-matched fallback stack (`Inter, system-ui, "Segoe UI", Roboto, sans-serif`) to avoid layout shift.
+
+### 3.5 Space, size, shape, elevation
+
+| Group        | Tokens                                                                                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spacing      | 4-px base: `0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48`                                                                                                                              |
+| Control size | `sm` 28 · `md` 32 (default desktop) · `lg` 40 · `touch` 44 (mobile default; primary controls 48)                                                                                    |
+| Radius       | `sm` 6 (chips, inputs) · `md` 8 (buttons, thumbnails, cards) · `lg` 12 (popovers, dialogs) · `xl` 16 (sheets) · `full` (pills, dots)                                                |
+| Borders      | 1 px `--border` for layout; 1 px `--border-strong` for controls                                                                                                                     |
+| Elevation    | Flat by default. `e1` popover/menu: `0 4px 16px rgb(0 0 0 / .28)` dark, `/ .12` light. `e2` dialog: `0 12px 32px rgb(0 0 0 / .4)` dark, `/ .18` light. No blur, no backdrop filter. |
+| Layers (z)   | canvas 0 · panels 10 · filmstrip 20 · toolbar overlays 30 · popovers 50 · dialogs 60 · toasts 70                                                                                    |
+
+### 3.6 Focus and selection
+
+- **Focus indicator (all focusable elements):** two-tone ring `box-shadow: 0 0 0 2px var(--focus-inner), 0 0 0 4px var(--focus-outer)`. The outer ring contrasts with the surrounding surface and the inner ring with the element, so focus is visible on any thumbnail or panel. Never removed; `:focus-visible` only.
+- **Selection:** 2 px accent ring (photos) or `--accent-soft` fill (rows). Focus and selection therefore look different and can coexist.
+- **Hover:** `--surface-3` fill; never accent.
+
+### 3.7 Motion
+
+| Token        | Value                       | Use                         |
+| ------------ | --------------------------- | --------------------------- |
+| `--dur-fast` | 100 ms                      | Hover, press                |
+| `--dur-base` | 160 ms                      | Menus, chevrons, tabs       |
+| `--dur-slow` | 240 ms                      | Dialogs, sheets, page enter |
+| `--ease`     | `cubic-bezier(.2, 0, 0, 1)` | All transitions             |
+
+Page enter = 160 ms opacity fade with scale 0.985 → 1 (image "settles in"). Photo change = 120 ms cross-fade. Only `opacity` and `transform` animate. Under `prefers-reduced-motion: reduce`, all durations become ~0 and View Transitions are skipped (REQ-DSN-004).
+
+### 3.8 Iconography
+
+Line icons, 1.5–1.75 px stroke, round caps, 16/20/24 px, `currentColor`. Library: `lucide-react` (already present) with custom icons only where a photo-specific glyph is missing (radial mask, brush, clone). Icon-only buttons always have an accessible name and a tooltip; essential meaning is never icon-only on first use.
+
+### 3.9 Control sizing
+
+There is one size set (the former normal/compact density modes were removed); only the input type changes it.
+
+| Input                                          | Root size | Body | Control `md` | List row | Tap / hit target |
+| ---------------------------------------------- | --------- | ---- | ------------ | -------- | ---------------- |
+| Mouse / trackpad (`pointer: fine`)             | 16 px     | 14   | 32           | 36       | ≥ 24 px          |
+| Touch — phones and tablets (`pointer: coarse`) | 16 px     | 14   | 44           | 44       | ≥ 44 px          |
+
+On touch, the shared primitives (button, toggle, tabs, select, switch, number field, menu items, slider hit area and reset) grow to the 44 px row via `pointer-coarse:` variants, so every screen gets thumb-sized targets without per-screen overrides.
+
+### 3.10 Token implementation (reference)
+
+```css
+/* tokens.css — light is the :root default; dark is opt-in via data-theme (set pre-paint) */
+:root {
+  color-scheme: light;
+  --bg: #f3f3f3;
+  --surface-1: #fafafa;
+  --surface-2: #ffffff;
+  --surface-3: #ededed;
+  --canvas: #e6e6e6;
+  --border: #dadada;
+  --border-strong: #8c8c8c;
+  --fg: #1d1d1d;
+  --fg-muted: #5a5a5a;
+  --fg-subtle: #6b6b6b;
+  --accent: #1d63e0;
+  --accent-fg: #ffffff;
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--surface-1));
+  --success: #1b7a4b;
+  --warning: #8a5a00;
+  --danger: #c2302a;
+  --focus-outer: #111111;
+  --focus-inner: #ffffff;
+  --label-red: #d3302a;
+  --label-yellow: #a87800;
+  --label-green: #1b7a4b;
+  --label-blue: #1d63e0;
+  --label-purple: #7a3fd0;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --dur-fast: 100ms;
+  --dur-base: 160ms;
+  --dur-slow: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1c1c1c;
+  --surface-1: #232323;
+  --surface-2: #2c2c2c;
+  --surface-3: #363636;
+  --canvas: #141414;
+  --border: #3b3b3b;
+  --border-strong: #7a7a7a;
+  --fg: #ededed;
+  --fg-muted: #a8a8a8;
+  --fg-subtle: #939393;
+  --accent: #6ea8ff;
+  --accent-fg: #0a1830;
+  --accent-soft: color-mix(in oklab, var(--accent) 20%, var(--surface-1));
+  --success: #4cc38a;
+  --warning: #e5b04a;
+  --danger: #ff7a72;
+  --focus-outer: #ffffff;
+  --focus-inner: #0b0b0b;
+  --label-red: #ff6b63;
+  --label-yellow: #f2c94c;
+  --label-green: #4cc38a;
+  --label-blue: #6ea8ff;
+  --label-purple: #b48cff;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}
+```
+
+```css
+/* Tailwind 4 mapping */
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface-1);
+  --color-surface-raised: var(--surface-2);
+  --color-surface-hover: var(--surface-3);
+  --color-canvas: var(--canvas);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --font-sans: "Inter Variable", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+```
+
+The pre-paint script and `normalizeTheme()` keep resolving the same theme (SRS-CON-016). First-run theme follows the operating-system preference; after that, the user's explicit choice wins. There is no third "System" option (v1.x decision retained).
+
+## 4. Component specification
+
+Every component has: **anatomy**, **states** (default, hover, focus-visible, active, disabled, loading, error where relevant), **keyboard**, **ARIA**, **i18n rules**, and a **Storybook story** in both themes and both locales (SRS-UIK-005). "Source" follows the ownership matrix (REQ-UIK-002, SRS Appendix A); the availability of each Base UI part is verified in P0.
+
+### 4.1 Ownership matrix
+
+| Component                    | Source in v2                                         | Notes                                                                         |
+| ---------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Button, IconButton, Badge    | shadcn (`shared/ui`), native `<button>`              | Variants: primary, secondary, ghost, destructive; sizes sm/md/lg/touch        |
+| Input, Textarea, Label       | shadcn + native `<input>`, `<textarea>`, `<label>`   | Error text tied with `aria-describedby`                                       |
+| NumberField                  | Custom on native input                               | Accepts `.` and `,`; unit suffix; used with sliders                           |
+| Checkbox, Switch             | Base UI                                              | `checked` strictly boolean; explicit indeterminate                            |
+| Select                       | Base UI                                              | Long lists (keywords) virtualised                                             |
+| Tabs, ToggleGroup, Segmented | Base UI                                              | Segmented = Library / Develop, combine modes, tool choice                     |
+| Accordion (panel section)    | Base UI                                              | Header = button with `aria-expanded`; reset control is a separate button      |
+| Dialog, Sheet                | Base UI Dialog (native `<dialog>` evaluated)         | Focus trap, focus return, Esc; Sheet = mobile bottom/side variant             |
+| Popover, Tooltip             | Base UI                                              | Tooltips supplementary only (WCAG 1.4.13: hoverable, dismissible, persistent) |
+| Menu, ContextMenu            | Base UI                                              | Long-press has a visible alternative                                          |
+| ScrollArea                   | Native overflow + styled scrollbar                   | Cheaper on low-end devices                                                    |
+| Separator                    | Native `<hr>` / `role="separator"`                   | —                                                                             |
+| Toast                        | Custom (live region via announcer)                   | Polite by default; errors assertive; never steals focus                       |
+| Progress                     | Custom on `role="progressbar"`                       | Determinate and indeterminate                                                 |
+| Skeleton, EmptyState, Kbd    | Custom                                               | —                                                                             |
+| **AdjustmentSlider**         | **Custom** (may wrap Base UI Slider for simple ones) | §4.2                                                                          |
+| ColorWheel, Curve            | Custom                                               | Numeric equivalents required                                                  |
+| Histogram                    | Custom canvas                                        | Text summary + keyboard zones                                                 |
+| Crop overlay, mask gizmos    | Custom                                               | Focusable handles + numeric fields                                            |
+| Rating, LabelDot, FlagIcon   | Custom                                               | Announce as text                                                              |
+| Grid, Filmstrip              | Custom on the in-repo virtualisation core            | Grid semantics + roving focus                                                 |
+
+### 4.2 AdjustmentSlider (the most-used control)
+
+```
+ Exposure                               +0.35      ← label (caption, muted) · value (readout, fg, tabular)
+ ─────────────●───────┃──────────────────           ← track 2 px (--border-strong) · fill 3 px (--accent) from the centre
+                       ↑ zero mark                     thumb 14 px (fg) · hit area ≥ 24 px (44 px on touch)
+```
+
+| Aspect       | Specification                                                                                                                                                              |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout       | Label and value on one line, track below; width fills the panel; long labels (Indonesian) wrap or ellipsize with full text available to assistive tech                     |
+| Fill         | Bipolar sliders fill from the zero mark; unipolar fill from the left. Temp/Tint show their gradient tracks; the thumb stays neutral                                        |
+| Modified cue | A small accent dot in the section header when any slider in it differs from default; a per-slider reset button appears on hover/focus **and** whenever the value ≠ default |
+| Interaction  | Drag = live update, one commit on release; double-click the value opens numeric entry; arrow keys, Shift ×10, PageUp/Down, Home/End; Esc cancels a drag (SRS-CTL-001…008)  |
+| Touch        | Track hit area 44 px; thumb 20 px; long labels wrap; value tap opens numeric entry                                                                                         |
+| Announcement | Debounced polite live region: "Exposure, plus 0.5 EV" (localised)                                                                                                          |
+| Performance  | Only the changed slider and the canvas update; store selectors are per-parameter (REQ-PRF-003)                                                                             |
+
+### 4.3 Other domain components
+
+| Component      | Behaviour and look                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tool rail      | Vertical, 48 px: Edit, Crop, Heal, Masking, Presets. Active = `--accent-soft` plate. Roving tabindex, `aria-pressed`. Each has a tooltip with its shortcut    |
+| Panel section  | Header 40 px: chevron + label + modified dot + reset. Only **Light** is open by default. State persisted per user                                             |
+| Histogram      | 84 px tall, RGB + luma at low opacity; clipping indicators; zones focusable for arrow-key adjustment; a visually hidden text summary                          |
+| Grid item      | 3:2 cell, radius 8; overlays appear on hover/focus/selection (rating, flag, label dot); selected = 2 px accent ring; focus = two-tone ring; caption on demand |
+| Filmstrip item | 3:2 thumbnail; active = accent ring; keeps active item scrolled into view; collapsible                                                                        |
+| History item   | 32 px row; current = `--accent-soft`; click to jump; hover preview thumbnail                                                                                  |
+| Preset tile    | Preview on current photo, fixed-ratio box, name below; apply / partial-apply actions                                                                          |
+| Zoom bar       | Pill over the canvas: Fit · zoom % · Before/After; every action also available from menu and keyboard                                                         |
+| Status bar     | 28 px: save state (dot + text), selection count, light-meter readout (`ƒ/2.8 · 1/250s · ISO 100 · 85mm`, tabular, locale-invariant)                           |
+
+### 4.4 Definition of done (per component)
+
+- [ ] Uses tokens only (no literals); both themes reviewed; both locales fit (pseudo-locale +40%).
+- [ ] All states designed; focus ring visible on `--surface-1/2/3` and on photos.
+- [ ] Keyboard behaviour matches the WAI-ARIA pattern; no keyboard trap; focus returns correctly.
+- [ ] Accessible name, role, value; localised strings; live announcement where values change.
+- [ ] Pointer target ≥ 24×24 CSS px (44 px on touch layouts); drag has a non-drag alternative.
+- [ ] Storybook story + axe check + screenshot baseline (theme × locale × breakpoint).
+- [ ] No `asChild`; composition via `render` or wrappers; no Radix/TanStack imports.
+
+## 5. Layout and screens
+
+### 5.1 App shell
+
+| Region       | Desktop ≥ 1280                                                                   | Tablet 768–1279           | Mobile < 768                         |
+| ------------ | -------------------------------------------------------------------------------- | ------------------------- | ------------------------------------ |
+| Top bar      | 48 px, full                                                                      | 48 px, condensed          | 52 px, back + title + export         |
+| Left panel   | 248 px (History/Snapshots/Info tabs in Develop; Collections/Keywords in Library) | Collapsible drawer 280 px | Overlay drawer                       |
+| Right side   | Tool rail 48 px + Edit panel 320 px (Library: Info panel 300 px)                 | Collapsible drawer        | Bottom sheet + bottom tool bar 72 px |
+| Filmstrip    | 104 px, collapsible                                                              | 96 px                     | 80 px (or hidden while editing)      |
+| Status bar   | 28 px                                                                            | Abbreviated               | Hidden (toasts only)                 |
+| Grid columns | Auto, cell min 160 px (S 120 / L 220)                                            | Auto, min 150 px          | 3 columns (S) / 2 (L)                |
+
+Top bar contents, in order: **mark + project name menu** · **Library | Develop** segmented control (centre) · **undo, redo, before/after, help, settings** · **Export** (the single primary action). Help and settings never move (WCAG 3.2.6).
+
+### 5.2 Information architecture of the Edit panel (progressive disclosure)
+
+The v1.3.0 panel list (Light, Color, Color Grading, Effects, Detail, Optics, Geometry) is simplified — **REQ-DSN-007**:
+
+| Section      | Contents                                                                                              | Default |
+| ------------ | ----------------------------------------------------------------------------------------------------- | ------- |
+| **Light**    | Exposure, Contrast, Highlights, Shadows, Whites, Blacks (+ Auto in the panel header)                  | Open    |
+| **Color**    | Temp, Tint, Vibrance, Saturation; sub-groups **Color Mix** (HSL), **Grading** (3-way wheels), **LUT** | Closed  |
+| **Effects**  | Clarity, Dehaze, Vignette, Grain                                                                      | Closed  |
+| **Detail**   | Sharpening, Noise reduction                                                                           | Closed  |
+| **Optics**   | Distortion, CA, Defringe, Vignetting                                                                  | Closed  |
+| **Geometry** | Rotate/flip, Upright, keystone, scale/offset                                                          | Closed  |
+
+Crop, Heal (spot, clone, red-eye), Masking and Presets live in the **tool rail**; Snapshots, History and Info live in the **left panel tabs**. Nothing is removed; features are regrouped so the first screen is calm. Sub-groups are collapsed until opened.
+
+### 5.3 Screens
+
+| Screen               | Layout and behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Welcome**          | Centred mark + wordmark, one-line promise, **New project** (primary) and **Open folder** (secondary), recent projects list, "Your photos never leave this device." Privacy line is a real sentence, not a badge.                                                                                                                                                                                                                                                                                                                          |
+| **Library**          | Sidebar (Collections, Smart, Keywords), toolbar (filter chips, search, sort, size slider), grid, right Info panel (rating, label, title, keywords, EXIF readout). Compare/Survey opens as a mode of the grid.                                                                                                                                                                                                                                                                                                                             |
+| **Develop**          | Left tabs, canvas with zoom pill, tool rail + Edit panel, filmstrip, status bar. Before/After with `\`.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Import**           | Dialog: drop zone + "Choose files / Choose folder", options (subfolders, previews, skip duplicates, read XMP), progress with counts and a summary.                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Export**           | Dialog: preset chips on top, then grouped fields (Location, Format, Size, Colour, Metadata, Watermark, Naming); live summary line; progress view with ETA and Cancel; remembers last settings.                                                                                                                                                                                                                                                                                                                                            |
+| **Sync**             | Dialog with a panel checklist (crop, retouch, geometry off by default) and target count.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Enhancement**      | Dialog: choose Denoise or Super-resolution, Duplicate or Replace, estimated effort note on slow devices; progress with Cancel.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Settings**         | **Dialog** (owner-confirmed): left nav (General, Appearance, Performance, Shortcuts, Storage, About) + content; full-height sheet on mobile. **Language** in General; theme and accent in Appearance.                                                                                                                                                                                                                                                                                                                                     |
+| **Update / offline** | While a project is open: a persistent toast "A new version of LUMEN is available" with _Update now_, plus the non-blocking banner as the fallback. With no project open the update applies at once; after any update reload a toast confirms "LUMEN updated to vX". First install: "Ready to work offline". Losing / regaining the connection: a short toast; offline is still a normal state (no banner). Toasts sit bottom-right on desktop and top-centre under the navbar on phones/tablets, so they never cover the bottom tool bar. |
+
+### 5.4 States (every screen)
+
+Empty · loading (skeleton, never spinner-only for lists) · partial (progressive thumbnails) · error (plain language + one action) · offline · read-only (banner explaining why) · permission needed · GPU-degraded (small notice in Settings ▸ Performance and status bar).
+
+## 6. Accessibility design (WCAG 2.2 AA)
+
+### 6.1 Rules baked into the design
+
+| Topic              | Design rule                                                                                                                                            | WCAG                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| Contrast           | Values in §3.3; re-verified on token change                                                                                                            | 1.4.3, 1.4.11         |
+| Colour not alone   | State = icon/shape + text (saved indicator has dot + word; labels have names; errors have icon + message)                                              | 1.4.1                 |
+| Focus              | Two-tone ring on every focusable element (§3.6); never removed                                                                                         | 2.4.7                 |
+| Focus not obscured | Filmstrip, sheets and toasts never cover the focused control; use `scroll-padding` equal to sticky heights; toasts appear top-right away from the grid | 2.4.11                |
+| Target size        | Desktop `md` controls 32 px, dense icon buttons ≥ 28; nothing below 24 px; touch 44 px                                                                 | 2.5.8                 |
+| Dragging           | Every drag has a keyboard or single-pointer alternative (User Journey §6)                                                                              | 2.5.7                 |
+| Keyboard           | Logical order: top bar → left panel → canvas → tool rail/Edit panel → filmstrip → status; skip-link at the start; single-key shortcuts can be disabled | 2.1.1, 2.1.4, 2.4.3   |
+| Consistent help    | "?" menu (Shortcuts, Copy diagnostics, About) at the same place in the top bar                                                                         | 3.2.6                 |
+| Redundant entry    | Export/metadata/sync settings persist and pre-fill                                                                                                     | 3.3.7                 |
+| Reflow and zoom    | Panels reflow to a single column at 320 px; the canvas is exempt (two-dimensional content)                                                             | 1.4.4, 1.4.10, 1.4.12 |
+| Motion             | Reduced motion honoured in CSS and JS                                                                                                                  | user need             |
+| Language           | `<html lang>` follows the UI locale                                                                                                                    | 3.1.1                 |
+
+### 6.2 Landmarks and names
+
+`banner` (top bar) · `navigation` (left panel/sidebar) · `main` (canvas or grid) · `complementary` (Edit/Info panel) · `region` labelled "Filmstrip". The canvas exposes an accessible name and a description of the current edit state; thumbnails expose file name, rating, flag and label as text.
+
+### 6.3 Keyboard map (interaction contract)
+
+| Where     | Keys                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Grid      | Arrows move by cell; PageUp/PageDown by viewport; Home/End; Enter opens; Space toggles selection; Ctrl/Cmd+A selects all |
+| Slider    | ←/↓ and →/↑ step; Shift ×10; PageUp/PageDown ×10; Home/End min/max; Enter commits typed value; Esc cancels               |
+| Tool rail | Arrows move; Enter/Space activates; shortcut letters (R crop, Q spot, K brush, M gradient) unless disabled               |
+| Dialogs   | Tab cycles inside; Esc closes; focus returns to the trigger                                                              |
+| Global    | `G` grid · `D` develop · `\` before/after · `Cmd/Ctrl+Z` undo · `Cmd/Ctrl+Shift+E` quick export (v1.3.0 map preserved)   |
+
+## 7. Responsive and touch behaviour
+
+Gestures follow v1.3.0 (pinch, pan, double-tap, swipe, long-press, edge-swipe) and **each has a visible alternative** (buttons, menus). On mobile the tool sheet opens to a half height showing ~5 sliders, drags to full height, and never covers the filmstrip's active item. Safe-area insets are respected.
+
+The mobile layout applies below 1024 px **or** on any touch-first device (`pointer: coarse`), so tablets in either orientation get it too; desktop needs ≥ 1024 px and a mouse/trackpad. Its bottom tool bar is **Edit · Masks · Presets · Crop**. Edit opens a scrollable tool row just above the bar — Light, Color, HSL, Color Grading, LUT, Effects, Detail, Optics, Healing — with Light selected; each tool shows its sliders directly (no drill-down). The panel has no header, title or close button: tapping the active Edit tool hides its sliders (the tool row stays) and tapping it again brings them back; tapping the active bottom-bar tab closes the panel. Stacked sections become a row of chips instead of a long scroll: Effects (Effects · Vignette · Grain), Detail (Sharpening · Noise Reduction), Optics (Lens · Defringe), Crop · Geometry and Presets · History. Presets shows a Lightroom-style gallery: folder chips (All + each folder) over a strip of 84 px tiles, each the current photo rendered with that preset; tap applies it (one undoable step, the applied tile is ringed), long-press a user preset to delete it. Tiles render one at a time from a 320 px downscaled source, are cached per photo and edit state, and refresh 400 ms after editing stops. On touch, a slider only starts dragging once the finger moves sideways, so vertical swipes scroll the panel; a still tap jumps to the tapped value. Each slider row reads label · reset · value. Because there is no status bar on mobile, the top bar shows the save state (Saving… / Saved / Save failed) and any running operation with its progress next to the Back button.
+
+## 8. Internationalisation design
+
+### 8.1 Voice and tone
+
+| Aspect  | English                               | Indonesian (casual)                                                           |
+| ------- | ------------------------------------- | ----------------------------------------------------------------------------- |
+| Address | "you"                                 | **"kamu"** (not "Anda")                                                       |
+| Style   | Short, calm, active voice             | Short, warm, everyday words; no slang or abbreviations like "nggak" in the UI |
+| Errors  | Say what happened and what to do next | Sama: apa yang terjadi + langkah berikutnya, tanpa menyalahkan pengguna       |
+| Success | Brief and friendly                    | Singkat, boleh hangat ("Beres!" untuk selesai)                                |
+| Terms   | Photo-editing terms as in the field   | Istilah yang sudah dipakai fotografer tetap (lihat glosarium)                 |
+
+| Situation        | English                                                                              | Indonesian                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Empty library    | "No photos yet. Drop photos here or choose a folder."                                | "Belum ada foto. Tarik foto ke sini atau pilih folder."                     |
+| Import done      | "Done! 48 photos imported, 2 skipped."                                               | "Beres! 48 foto masuk, 2 dilewati."                                         |
+| Cannot open file | "We couldn't open this file. It may be damaged or in a format we don't support yet." | "File ini tidak bisa dibuka. Mungkin rusak, atau formatnya belum didukung." |
+| Privacy line     | "Your photos never leave this device."                                               | "Fotomu tetap di perangkatmu."                                              |
+| Update ready     | "Update ready. It applies the next time you open a project."                         | "Update siap. Diterapkan saat kamu membuka proyek berikutnya."              |
+| Model missing    | "AI model unavailable. Auto still works without it."                                 | "Model AI belum tersedia. Auto tetap bisa dipakai tanpanya."                |
+
+### 8.2 Glossary (proposal — owner review required, A-16)
+
+| English                                | Indonesian                           | Note                                         |
+| -------------------------------------- | ------------------------------------ | -------------------------------------------- |
+| Library / Develop                      | Pustaka / Edit                       | Shortcuts `G`/`D` are unchanged              |
+| Exposure                               | Eksposur                             |                                              |
+| Contrast                               | Kontras                              |                                              |
+| Highlights / Shadows / Whites / Blacks | Highlight / Shadow / Whites / Blacks | Kept in English (common among photographers) |
+| Temp / Tint                            | Suhu / Tint                          |                                              |
+| Vibrance / Saturation                  | Vibrance / Saturasi                  |                                              |
+| Clarity / Dehaze                       | Clarity / Dehaze                     | Kept                                         |
+| Vignette / Grain                       | Vinyet / Grain                       |                                              |
+| Sharpening / Noise reduction           | Ketajaman / Pengurangan noise        |                                              |
+| Crop / Straighten                      | Potong / Luruskan                    |                                              |
+| Heal / Clone                           | Perbaiki / Klon                      |                                              |
+| Mask / Brush                           | Masker / Kuas                        |                                              |
+| Preset / Snapshot                      | Preset / Snapshot                    | Kept                                         |
+| History                                | Riwayat                              |                                              |
+| Import / Export                        | Impor / Ekspor                       |                                              |
+| Collection / Keyword                   | Koleksi / Kata kunci                 |                                              |
+| Pick / Reject / Flag                   | Pilih / Tolak / Tandai               |                                              |
+
+### 8.3 Layout rules for two languages
+
+Design at +40% string length (pseudo-locale); never truncate essential text without an accessible full value; button labels may wrap on mobile but not clip; slider labels may wrap to two lines; numbers use `Intl` for counts and file sizes, while **photographic notation stays fixed** (`ƒ/2.8`, `1/250s`, `ISO 100`, `85mm`). Numeric fields accept `.` and `,`; coordinates require `.` (SRS-I18-009/010).
+
+## 9. Design → code rollout (touch each component once)
+
+Order follows the "touch once" rule (PRD §9.2): tokens and fonts → primitives (Button, Input, Switch, Checkbox) → overlays (Dialog, Popover, Menu, Tooltip) → domain controls (slider, wheel, histogram) → panels (Edit sections, Library sidebar) → screens. Each component is migrated with new kit + new visuals + extracted strings (en/id) + a11y + story in one pass.
+
+| Old (v1.3.0)                                                | New                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------ |
+| Sodium amber accent, cyan focus                             | `--accent` blue (default); neutral two-tone focus ring |
+| Space Grotesk + Inter + JetBrains Mono                      | Inter Variable only, tabular numerals                  |
+| Radius 6 "machined"                                         | 6 / 8 / 12 / 16 soft scale                             |
+| Aperture mark, iris/bloom motion                            | Lens-of-light mark; fade + 0.985 scale                 |
+| Panels: Light, Color, Color Grading, …                      | Progressive IA (§5.2)                                  |
+| Accent picker: blue, violet, emerald, rose (selection only) | Same ids, now drive `--accent`; default `blue`         |
+
+Run the golden-image, axe and screenshot gates (`pnpm run ci` and the slower suites) locally before shipping the new look to production; there is no canary channel (PRD A-15).
+
+## 10. Design quality gates
+
+Screenshot baselines: 3 breakpoints × 2 themes × 2 locales × primary screens (SRS-NFR-025). axe on every screen and dialog state (SRS-NFR-024). Token-contrast check in CI (SRS-A11-004). Performance guardrails for UI: no `backdrop-filter`/blur, no animated shadows, no layout-shifting font swaps, images decoded async, long lists virtualised, `content-visibility: auto` on off-screen panels where safe.
+
+## 11. Decisions and open items
+
+| ID    | Decision / question                                                                                                               | Status                   |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| DD-01 | Identity name **Calm Light**; accent **Lumen Blue**; neutral chrome.                                                              | Proposed                 |
+| DD-02 | New mark "lens of light" and stroke-drawn wordmark (`assets/brand`).                                                              | Proposed — please review |
+| DD-03 | Single font family (Inter) with tabular numerals; drop Space Grotesk and JetBrains Mono.                                          | Proposed                 |
+| DD-04 | Merge Color Grading and Color Mix into **Color**; regroup tools into a rail (REQ-DSN-007).                                        | Proposed                 |
+| DD-05 | Two-tone neutral focus ring instead of a coloured ring.                                                                           | Proposed                 |
+| DD-06 | Settings stays a **dialog** (owner-confirmed).                                                                                    | Decided                  |
+| DD-07 | Balanced dark/light; first-run theme follows the OS; no "System" option.                                                          | Decided                  |
+| Q-15  | **Photo background option** (Auto / black / neutral grey / white) in Appearance? Useful for judging colour; not requested yet.    | Open (Could)             |
+| Q-16  | Indonesian glossary and tone review (A-16).                                                                                       | Open                     |
+| Q-17  | Are the concept renders and the mark in the right direction? Adjust before P2 starts (design is frozen at the start of P2, R-14). | Open                     |
+
+## 12. Revision history
+
+| Version | Date       | Change                                                                                                    |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| 0.1     | 2026-09-19 | First draft: identity, tokens, components, layouts, accessibility, i18n; brand assets and concept renders |

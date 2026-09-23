@@ -1,186 +1,155 @@
 /*
- * LUMEN design tokens — "Darkroom Instrument" (Design.md §2).
+ * LUMEN design tokens — identity "Calm Light" (docs/revamp/03-UIUX-Spec-and-Design-System.md §3, SRS-UIK-006).
  *
- * Values are HSL triplets consumed as hsl(var(--token)). The instrument body is
- * graphite; the photo is the readout. One warm accent — sodium amber — is the
- * single bold move: it means "active / primary / selected" everywhere. A cool
- * cyan signal owns focus, kept distinct from amber so the two never blur (and
- * so the app never signals state by hue alone). Both themes are hand-tuned for
- * WCAG AA — muted-foreground and the focus ring are the gating tokens.
+ * Neutral (R=G=B) chrome, one accent, a two-tone focus ring. Values are plain colours (no HSL triplets) so
+ * `color-mix()` and opacity modifiers work everywhere. Components never carry colour literals — they use these tokens
+ * (guard: `pnpm check:tokens`), and every text/graphic pair is re-checked in CI (`pnpm check:contrast`, SRS-A11-004).
+ *
+ * Theme is the `.dark` class on <html> (set pre-paint by public/theme-init.js); light is the :root default.
+ * Accent is `data-accent` (blue | violet | emerald | rose); only --accent changes, never the neutrals.
  */
 @layer base {
   :root {
-    /* ---- Light ("daylight bench"): the secondary theme, still instrument-cool ---- */
-    --background: 240 20% 99%;
-    --foreground: 240 12% 9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 12% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 12% 9%;
-    /* Sodium amber. In light mode the accent is deepened so WHITE text on it
-       clears AA (~4.8:1) — a bright amber would force hard-to-read dark text on
-       a white page. Dark mode keeps the bright lit-bulb amber with dark text. */
-    --primary: 26 90% 38%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 10% 95%;
-    --secondary-foreground: 240 12% 12%;
-    --muted: 240 10% 95%;
-    /* Darkened from stock 46% for margin: this token gates most secondary text. */
-    --muted-foreground: 240 5% 40%;
-    --accent: 240 10% 93%;
-    --accent-foreground: 240 12% 12%;
-    --destructive: 0 72% 48%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 240 8% 88%;
-    --input: 240 8% 88%;
-    --ring: 199 88% 40%;
-    --radius: 0.375rem;
+    color-scheme: light;
 
-    /* Lumen custom tokens */
-    --canvas-bg: 240 14% 94%;
-    --panel-bg: 0 0% 100%;
-    --panel-border: 240 8% 90%;
-    --toolbar-bg: 0 0% 100%;
-    --image-bg: 240 8% 86%;
-    --selection: 28 92% 50%;
-    --rating-star: 40 96% 46%;
-    --label-red: 0 84% 55%;
-    --label-yellow: 40 92% 45%;
-    --label-green: 152 60% 38%;
-    --label-blue: 210 90% 52%;
-    --label-purple: 270 60% 56%;
+    /* ---- Neutral surfaces and text (doc §3.1) ---- */
+    --bg: #f3f3f3;
+    --surface-1: #fafafa;
+    --surface-2: #ffffff;
+    --surface-3: #ededed;
+    --canvas: #e6e6e6;
+    --border: #dadada;
+    --border-strong: #8c8c8c;
+    --fg: #1d1d1d;
+    --fg-muted: #5a5a5a;
+    --fg-subtle: #6b6b6b;
 
-    /* Status — darkened in light mode so the small dots/labels clear contrast */
-    --status-success: 152 58% 36%;
-    --status-warning: 36 92% 42%;
-    --status-error: 0 72% 48%;
-    --status-info: 199 88% 40%;
+    /* ---- Accent and semantic colour (doc §3.2) ---- */
+    --accent: #1d63e0;
+    --accent-fg: #ffffff;
+    --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--surface-1));
+    --success: #1b7a4b;
+    --warning: #8a5a00;
+    --danger: #c2302a;
+    /* Text on a solid danger fill (not in the doc's table; both pairs ≥ 4.5:1). */
+    --danger-fg: #ffffff;
+    --focus-outer: #111111;
+    --focus-inner: #ffffff;
 
-    /* Spacing */
-    --space-1: 0.25rem;
-    --space-2: 0.5rem;
-    --space-3: 0.75rem;
-    --space-4: 1rem;
-    --space-5: 1.25rem;
-    --space-6: 1.5rem;
-    --space-8: 2rem;
-    --space-10: 2.5rem;
-    --space-12: 3rem;
+    /* Accent picker swatches (Settings ▸ Appearance reads these; [data-accent] copies one into --accent) */
+    --accent-blue: #1d63e0;
+    --accent-violet: #6a3fd6;
+    --accent-emerald: #16794a;
+    --accent-rose: #c6285c;
 
-    /* Shadows — instruments read as machined, not floaty: tight, near-black */
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.06);
-    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.12), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 12px 28px -6px rgb(0 0 0 / 0.22), 0 4px 8px -4px rgb(0 0 0 / 0.14);
-    --shadow-xl: 0 24px 48px -12px rgb(0 0 0 / 0.28), 0 8px 16px -8px rgb(0 0 0 / 0.16);
-    --shadow-inner: inset 0 1px 2px 0 rgb(0 0 0 / 0.06);
-    /* The one glow: sodium accent bloom for the boot mark & primary emphasis */
-    --glow-accent: 0 0 0 1px hsl(28 92% 50% / 0.35), 0 0 24px -4px hsl(28 100% 58% / 0.5);
+    /* Colour labels (doc §3.2) */
+    --label-red: #d3302a;
+    --label-yellow: #a87800;
+    --label-green: #1b7a4b;
+    --label-blue: #1d63e0;
+    --label-purple: #7a3fd0;
 
-    /* Z-Index Scale */
-    --z-base: 0;
-    --z-dropdown: 100;
-    --z-sticky: 200;
-    --z-fixed: 300;
-    --z-modal-backdrop: 400;
-    --z-modal: 500;
-    --z-popover: 600;
-    --z-tooltip: 700;
-    --z-toast: 800;
-    --z-max: 9999;
+    /* ---- Shape, elevation, motion (doc §3.5, §3.7) ---- */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --shadow-e1: 0 4px 16px rgb(0 0 0 / 0.12);
+    --shadow-e2: 0 12px 32px rgb(0 0 0 / 0.18);
+    --dur-fast: 100ms;
+    --dur-base: 160ms;
+    --dur-slow: 240ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
 
-    /* Typography — display grotesque, humanist body, instrument mono */
-    --font-sans:
-      "Inter Variable", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono:
-      "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "Cascadia Code", "Fira Code", monospace;
-    --font-display: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", system-ui, sans-serif;
+    /* ---- Type (doc §3.4): one family; numbers use tabular-nums, so no monospace font ---- */
+    --font-sans: "Inter Variable", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+
+    /* ---- Transitional aliases: the v1.3.0 (shadcn-style) names still used by components until they are rebuilt in
+       WP-2.2…2.7. Every one points at a token above; none may hold a literal. Removed at the end of P2. ---- */
+    --background: var(--bg);
+    --foreground: var(--fg);
+    --card: var(--surface-2);
+    --card-foreground: var(--fg);
+    --popover: var(--surface-2);
+    --popover-foreground: var(--fg);
+    --primary: var(--accent);
+    --primary-foreground: var(--accent-fg);
+    --secondary: var(--surface-3);
+    --secondary-foreground: var(--fg);
+    --muted: var(--surface-3);
+    --muted-foreground: var(--fg-muted);
+    --destructive: var(--danger);
+    --destructive-foreground: var(--danger-fg);
+    --input: var(--border-strong);
+    --ring: var(--focus-outer);
+    --canvas-bg: var(--canvas);
+    --panel-bg: var(--surface-1);
+    --panel-border: var(--border);
+    --toolbar-bg: var(--surface-1);
+    --image-bg: var(--surface-3);
+    --selection: var(--accent);
+    --rating-star: var(--warning);
+    --status-success: var(--success);
+    --status-warning: var(--warning);
+    --status-error: var(--danger);
+    --status-info: var(--accent);
   }
 
-  .dark {
-    /* ---- Dark ("darkroom"): the primary experience ---- */
-    --background: 240 9% 4%;
-    --foreground: 240 8% 93%;
-    --card: 240 9% 6%;
-    --card-foreground: 240 8% 93%;
-    --popover: 240 9% 7%;
-    --popover-foreground: 240 8% 93%;
-    --primary: 28 100% 62%;
-    --primary-foreground: 30 45% 9%;
-    --secondary: 240 6% 14%;
-    --secondary-foreground: 240 8% 93%;
-    --muted: 240 6% 13%;
-    /* Bumped a touch from stock 64.9% to hold AA on the darker panels */
-    --muted-foreground: 240 6% 66%;
-    --accent: 240 6% 16%;
-    --accent-foreground: 240 8% 95%;
-    --destructive: 0 72% 52%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 6% 15%;
-    --input: 240 6% 15%;
-    --ring: 199 90% 60%;
+  :root.dark {
+    color-scheme: dark;
 
-    --canvas-bg: 240 10% 3%;
-    --panel-bg: 240 9% 7%;
-    --panel-border: 240 6% 14%;
-    --toolbar-bg: 240 9% 6%;
-    --image-bg: 240 7% 11%;
-    --selection: 28 100% 60%;
-    --rating-star: 40 96% 58%;
-    --label-red: 0 91% 71%;
-    --label-yellow: 48 96% 53%;
-    --label-green: 152 65% 55%;
-    --label-blue: 210 94% 68%;
-    --label-purple: 270 95% 75%;
+    --bg: #1c1c1c;
+    --surface-1: #232323;
+    --surface-2: #2c2c2c;
+    --surface-3: #363636;
+    --canvas: #141414;
+    --border: #3b3b3b;
+    --border-strong: #7a7a7a;
+    --fg: #ededed;
+    --fg-muted: #a8a8a8;
+    --fg-subtle: #939393;
 
-    --status-success: 152 55% 50%;
-    --status-warning: 44 96% 56%;
-    --status-error: 0 78% 62%;
-    --status-info: 199 90% 62%;
+    --accent: #6ea8ff;
+    --accent-fg: #0a1830;
+    --accent-soft: color-mix(in oklab, var(--accent) 20%, var(--surface-1));
+    --success: #4cc38a;
+    --warning: #e5b04a;
+    --danger: #ff7a72;
+    --danger-fg: #1c1c1c;
+    --focus-outer: #ffffff;
+    --focus-inner: #0b0b0b;
 
-    --glow-accent: 0 0 0 1px hsl(28 100% 62% / 0.4), 0 0 28px -2px hsl(28 100% 60% / 0.55);
+    --accent-blue: #6ea8ff;
+    --accent-violet: #a78bfa;
+    --accent-emerald: #4cc38a;
+    --accent-rose: #ff7a9c;
+
+    --label-red: #ff6b63;
+    --label-yellow: #f2c94c;
+    --label-green: #4cc38a;
+    --label-blue: #6ea8ff;
+    --label-purple: #b48cff;
+
+    --shadow-e1: 0 4px 16px rgb(0 0 0 / 0.28);
+    --shadow-e2: 0 12px 32px rgb(0 0 0 / 0.4);
   }
 
-  /**
-   * Accent colour (UID §14.4). --selection is the accent's meaning: selection
-   * rings, the active sidebar row, the import drop target. Sodium amber is the
-   * default (it matches --primary); the others let a user retune just the
-   * selection hue. Values are chosen to clear ~3:1 over typical thumbnails.
-   */
-  /* Each hue authored ONCE (Principles ▸ DRY): the [data-accent] rules below and
-     the Settings accent swatches (SettingsDialog) both read these, so retuning a
-     hue is a one-line change and the picker can never drift from the live token. */
-  :root {
-    --selection-amber: 28 100% 60%;
-    --selection-blue: 210 100% 62%;
-    --selection-violet: 262 90% 68%;
-    --selection-emerald: 160 84% 46%;
-    --selection-rose: 346 88% 62%;
-  }
-  :root[data-accent="amber"] {
-    --selection: var(--selection-amber);
-  }
-  :root[data-accent="blue"] {
-    --selection: var(--selection-blue);
-  }
+  /* Accent choice (SRS-DSN-005): a missing or unknown id keeps the default (blue). */
   :root[data-accent="violet"] {
-    --selection: var(--selection-violet);
+    --accent: var(--accent-violet);
   }
   :root[data-accent="emerald"] {
-    --selection: var(--selection-emerald);
+    --accent: var(--accent-emerald);
   }
   :root[data-accent="rose"] {
-    --selection: var(--selection-rose);
+    --accent: var(--accent-rose);
   }
 
-  /**
-   * Interface density (UID §14.4). Every size in the app is rem-based, so
-   * moving the root font size tightens spacing, control heights and type in
-   * one step; body copy is pinned in px and shrinks alongside it.
-   */
-  :root[data-density="compact"] {
-    font-size: 15px;
-  }
-  :root[data-density="compact"] body {
-    font-size: 13px;
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-fast: 0.01ms;
+      --dur-base: 0.01ms;
+      --dur-slow: 0.01ms;
+    }
   }
 }

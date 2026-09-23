@@ -9,18 +9,29 @@ import {
   THUMBNAIL_SIZES,
   PREVIEW_SIZES,
   MAX_CATALOG_SIZE,
-  DEFAULT_PREVIEW_RESOLUTION
+  DEFAULT_PREVIEW_RESOLUTION,
+  MAX_XMP_BYTES,
+  MAX_PRESET_JSON_BYTES,
+  MAX_JSON_DEPTH
 } from "@shared/config/constants"
 import { uuid } from "@shared/lib/uuid"
-import { createDefaultEditSettings, hydrateEditSettings } from "@entities/adjustment"
-import type { ColorLabel, Flag, ImageRecord, Rating } from "@entities/image"
-import { hydrateMasks } from "@entities/mask"
-import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@helpers/image-decoders/decode-image"
-import { generateThumbnails } from "@helpers/image-decoders/thumbnail-generator"
-import { computePHash } from "@helpers/image-decoders/phash"
-import { extractExif } from "@helpers/exif-parser/extract-exif"
-import { useAppStore } from "@app/store"
+import { assertSize, isWithinJsonDepth, InputLimitError } from "@shared/lib/input-limits"
+import { createDefaultEditSettings, hydrateEditSettings } from "@engine/domain/edit-settings"
+import {
+  isColorLabel,
+  type ColorLabel,
+  type Flag,
+  type ImageRecord,
+  type Rating
+} from "@engine/domain/image-record"
+import { hydrateMasks } from "@engine/domain/masks"
+import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@engine/codec/decode/decode-image"
+import { generateThumbnails } from "@engine/codec/decode/thumbnail-generator"
+import { computePHash } from "@engine/codec/decode/phash"
+import { extractExif } from "@engine/codec/exif/extract-exif"
+import { useAppStore } from "@shared/store"
 import { refreshRecentCount } from "./project-service"
+import { errorMessage } from "@shared/lib/error-message"
 
 export interface ImportOptions {
   /** Skip files whose pHash closely matches an existing image. */
@@ -43,7 +54,6 @@ function sizesFor(previewResolution: number): Array<{ name: string; maxDimension
   return [...THUMBNAIL_SIZES, ...PREVIEW_SIZES.map(s => ({ name: s.name, maxDimension: previewResolution }))]
 }
 
-const COLOR_LABELS: ReadonlySet<string> = new Set(["red", "yellow", "green", "blue", "purple"])
 const FLAGS: ReadonlySet<string> = new Set(["pick", "reject", "none"])
 
 function clampRating(value: unknown): Rating {
@@ -54,7 +64,7 @@ function clampRating(value: unknown): Rating {
 /** Lightroom Label ("Blue"/localized) → LUMEN ColorLabel, else "none". */
 function toColorLabel(label: string | undefined): ColorLabel {
   const l = label?.trim().toLowerCase() ?? ""
-  return (COLOR_LABELS.has(l) ? l : "none") as ColorLabel
+  return (isColorLabel(l) ? l : "none") as ColorLabel
 }
 
 function markEdited(record: ImageRecord): void {
@@ -67,15 +77,18 @@ function markEdited(record: ImageRecord): void {
  * (FR-CAT-002 / §4.5). A LUMEN `.lumen.json` wins over a Lightroom `.xmp`; both
  * are best-effort — a malformed sidecar never fails the photo's import.
  */
-async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: File }): Promise<void> {
+export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: File }): Promise<void> {
   // The LUMEN parse is guarded on its own so a corrupt `.lumen.json` still lets
   // a valid sibling `.xmp` be applied (that fallback exists for exactly this).
   if (sidecar.lumen) {
     try {
+      assertSize(sidecar.lumen.size, MAX_PRESET_JSON_BYTES, ".lumen.json sidecar")
       const data = JSON.parse(await sidecar.lumen.text()) as Record<string, unknown>
+      if (!isWithinJsonDepth(data, MAX_JSON_DEPTH))
+        throw new InputLimitError(".lumen.json sidecar is too deeply nested")
       if (data && data.app === "LUMEN") {
         record.rating = clampRating(data.rating)
-        if (typeof data.colorLabel === "string" && COLOR_LABELS.has(data.colorLabel)) {
+        if (isColorLabel(data.colorLabel)) {
           record.colorLabel = data.colorLabel as ColorLabel
         }
         if (typeof data.flag === "string" && FLAGS.has(data.flag)) record.flag = data.flag as Flag
@@ -96,14 +109,29 @@ async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: 
   }
   if (sidecar.xmp) {
     try {
-      const { parseXmpString } = await import("@features/presets/api/xmp")
+      assertSize(sidecar.xmp.size, MAX_XMP_BYTES, ".xmp sidecar")
+      const { parseXmpString } = await import("@engine/domain/xmp")
       const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
+      // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
+      if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
       record.editSettings = hydrateEditSettings(settings)
       if (rating !== undefined) record.rating = clampRating(rating)
       const color = toColorLabel(label)
       if (color !== "none") record.colorLabel = color
       if (unmapped) record.xmpExtra = unmapped
       markEdited(record)
+      // One history entry (SRS-FTR-004): the develop panel shows where these settings came from, and Undo returns to the
+      // untouched photo.
+      record.history = [
+        {
+          id: uuid(),
+          label: "Imported from XMP", // i18n-ignore: history names are stored project data, English by design
+          at: new Date().toISOString(),
+          settings: structuredClone(record.editSettings),
+          masks: []
+        }
+      ]
+      record.historyIndex = 0
     } catch {
       // best-effort: ignore an unreadable/malformed sidecar
     }
@@ -224,41 +252,44 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   const existingHashes = new Set(state.catalog.images.map(img => img.phash).filter(h => h.length > 0))
   const batch: ImageRecord[] = []
 
-  for (let i = 0; i < queue.length; i++) {
-    const scanned = queue[i]
-    try {
-      const record = await processFile(projectId, scanned, copyOriginal, previewResolution)
+  try {
+    for (let i = 0; i < queue.length; i++) {
+      const scanned = queue[i]
+      try {
+        const record = await processFile(projectId, scanned, copyOriginal, previewResolution)
 
-      if (options.skipDuplicates && record.phash && existingHashes.has(record.phash)) {
-        summary.skippedDuplicates++
-        await storage.deleteAssetsFor(projectId, record.id)
-      } else {
-        batch.push(record)
-        if (record.phash) existingHashes.add(record.phash)
-        if (record.unsupported) {
-          summary.unsupported++
-          if (record.isRaw) summary.rawCataloged++
+        if (options.skipDuplicates && record.phash && existingHashes.has(record.phash)) {
+          summary.skippedDuplicates++
+          await storage.deleteAssetsFor(projectId, record.id)
         } else {
-          summary.imported++
+          batch.push(record)
+          if (record.phash) existingHashes.add(record.phash)
+          if (record.unsupported) {
+            summary.unsupported++
+            if (record.isRaw) summary.rawCataloged++
+          } else {
+            summary.imported++
+          }
         }
+      } catch (err) {
+        summary.errors.push({ file: scanned.file.name, message: errorMessage(err) })
       }
-    } catch (err) {
-      summary.errors.push({ file: scanned.file.name, message: (err as Error).message })
+
+      useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / queue.length) * 100))
+
+      // Flush records in chunks so the grid fills progressively
+      if (batch.length >= 8) {
+        useAppStore.getState().catalog.addImages(batch.splice(0, batch.length))
+      }
     }
 
-    useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / queue.length) * 100))
-
-    // Flush records in chunks so the grid fills progressively
-    if (batch.length >= 8) {
-      useAppStore.getState().catalog.addImages(batch.splice(0, batch.length))
+    if (batch.length > 0) {
+      useAppStore.getState().catalog.addImages(batch)
     }
+  } finally {
+    // however the loop ends, the status bar must not be left on "Importing…"
+    useAppStore.getState().status.completeOperation(opId)
   }
-
-  if (batch.length > 0) {
-    useAppStore.getState().catalog.addImages(batch)
-  }
-
-  useAppStore.getState().status.completeOperation(opId)
   await refreshRecentCount()
   return summary
 }

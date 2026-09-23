@@ -1,0 +1,66 @@
+import { Star } from "lucide-react"
+import type { Rating } from "@engine/domain/image-record"
+import { cn } from "@shared/lib/cn"
+import { useT } from "@shared/i18n"
+
+export interface RatingStarsProps {
+  rating: Rating
+  onChange?: (r: Rating) => void
+  size?: "sm" | "md"
+  readOnly?: boolean
+}
+
+const STARS: Rating[] = [1, 2, 3, 4, 5]
+
+/**
+ * Star rating control (PRD L2). Click star n to set rating n; clicking the
+ * current rating again clears it to 0.
+ */
+export function RatingStars({ rating, onChange, size = "md", readOnly = false }: RatingStarsProps) {
+  const t = useT()
+
+  const iconClass = size === "sm" ? "h-3 w-3" : "h-4 w-4"
+  const interactive = !readOnly && onChange != null
+
+  if (!interactive) {
+    return (
+      <span
+        className="inline-flex items-center gap-px"
+        role="img"
+        aria-label={t("metadata.rating-stars.of-five", { rating })}
+      >
+        {STARS.map(n => (
+          <Star
+            key={n}
+            aria-hidden
+            className={cn(iconClass, n <= rating ? "fill-current text-rating-star" : "text-muted-foreground/40")}
+          />
+        ))}
+      </span>
+    )
+  }
+
+  return (
+    <span className="inline-flex items-center" role="group" aria-label={t("metadata.rating-stars.set-rating")}>
+      {STARS.map(n => (
+        <button
+          key={n}
+          type="button"
+          aria-label={t("metadata.rating-stars.rate", { count: n })}
+          aria-pressed={n <= rating}
+          className={cn(
+            "inline-flex size-6 items-center justify-center rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            "hover:text-rating-star",
+            n <= rating ? "text-rating-star" : "text-muted-foreground/40"
+          )}
+          onClick={e => {
+            e.stopPropagation()
+            onChange((n === rating ? 0 : n) as Rating)
+          }}
+        >
+          <Star aria-hidden className={cn(iconClass, n <= rating && "fill-current")} />
+        </button>
+      ))}
+    </span>
+  )
+}

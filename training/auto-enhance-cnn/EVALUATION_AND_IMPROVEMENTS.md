@@ -6,6 +6,10 @@
 changed in this codebase as a result, and what the _process_ of building this on rented
 GPU hardware taught that the report alone doesn't capture.
 
+> **Round 3 (September 2026) is at the end of this file** — it found problems this analysis
+> missed (input-domain skew, scope mismatch, evaluation leakage) and changed the pipeline
+> accordingly. Sections 1-8 are kept as the August record.
+
 **Status of the fixes below:** implemented and tested (`test_render.py`, `test_dataset.py`,
 `smoke_test.py` all pass), **not yet validated by a fresh training run**. This session had
 no GPU provisioned when they were made. Section 5 says explicitly what a re-run needs to
@@ -317,3 +321,165 @@ instead of the disciplined-but-slower alternative.
 All of the above pass `test_render.py`, `test_dataset.py`, and `smoke_test.py` locally on
 CPU with synthetic data. None of it has been confirmed to actually improve real-data
 metrics — that requires the re-training run described in §5.
+
+---
+
+# Round 3 — September 2026: making the next training run accurate, app-faithful and hard to overfit
+
+**Why this round exists.** After shipping, the app's Auto was measured against real photos
+while fixing Light ▸ Auto (single undo step, Lightroom scope, per-parameter blend). That work
+showed the model's weaknesses are not only the `param_penalty` story of §2 — several are in
+how the model is _trained and judged relative to how the app uses it_. This round fixes the
+pipeline. **No model was trained**: no GPU and no FiveK cache were available, so every change is
+verified with unit/property tests and the CPU smoke test, and §R3.8 lists what a GPU run must
+show before anything ships.
+
+## R3.1 How the findings were produced
+
+- **11 real RAW files** (7 Sony ARW, 3 Canon CR2, 1 Panasonic RW2) decoded twice with rawpy:
+  the training decode (`no_auto_bright=True`) and the app's decode (LibRaw defaults, i.e.
+  `decodeRawFull` in `src/engine/codec/decode/raw-decoder.ts`: camera WB, 8-bit, AHD,
+  auto-bright on). The shipped ONNX model was run on both with onnxruntime.
+- The app's current shader (`src/engine/render/shaders.ts`) and colour code
+  (`src/engine/codec/color/conversions.ts`) were re-diffed against `lumen_render.py`.
+- The app's heuristic (`computeAutoEnhance`) was run through vitest on the same pixel data as
+  the new Python port (`heuristic.py`).
+
+## R3.2 Findings
+
+### 1. The model is shown a different kind of photo than it was trained on (the biggest one)
+
+Training inputs are `no_auto_bright` renders; the app hands the model LibRaw's auto-bright
+decode. Brightness difference (mean linear luma, app ÷ training, in EV):
+
+| file         | EV brighter in the app |     | file         | EV brighter in the app |
+| ------------ | ---------------------- | --- | ------------ | ---------------------- |
+| DSC09957.ARW | +0.53                  |     | DSC09965.ARW | +1.22                  |
+| DSC09958.ARW | +0.39                  |     | IMG_8199.CR2 | 0.00                   |
+| DSC09960.ARW | 0.00                   |     | IMG_8208.CR2 | 0.00                   |
+| DSC09961.ARW | 0.00                   |     | IMG_8234.CR2 | **+4.57**              |
+| DSC09962.ARW | 0.00                   |     | lx7.rw2      | +0.80                  |
+| DSC09964.ARW | +1.55                  |     |              |                        |
+
+Auto-bright maps the 99th percentile to white, so frames that already clip are unchanged and
+dark frames are lifted a lot. The model's answers change far more than the brightness does:
+on DSC09965, highlights +59 → +16, blacks −17 → +5, saturation −4 → −19 between the two
+decodes of the _same_ photo. JPEG/HEIC sources (camera-finished) were never in training at
+all. **Fix:** `prepare_data.py --input-render app` (default) decodes exactly like the app;
+`augment.py` adds ±1 EV / tone-curve / saturation jitter so the model also generalises to
+camera JPEGs and to the spread auto-bright produces.
+
+### 2. The model learns sliders the app never applies
+
+The model predicts temp/tint together with the rest, so its Light / Vibrance / Saturation
+outputs assume a white-balance correction happens too. The app's Auto (owner rule, Sept 2026)
+applies Light + Vibrance + Saturation only. **Fix:** `--params light,vibsat` (default) masks
+temp/tint to exactly 0 in training _and_ in the exported graph — the other eight are then
+optimal without WB. The ONNX contract (10 outputs) is unchanged; `export_onnx.py` asserts it.
+
+### 3. The renderer port missed one clamp
+
+The shader runs the HSL mixer even at defaults: `hsl2rgb(rgb2hsl(clamp(v, 0, 1)))` for every
+pixel with HSL saturation > 0.01 — i.e. chromatic pixels are clamped to [0, 1] before
+vibrance/saturation. `lumen_render.py` skipped it, so bright saturated pixels were rendered
+differently in training than in the app. **Fix:** `_hsl_pass_clamp`, with a test for both the
+chromatic and achromatic case.
+
+### 4. Every reported number so far was measured on the split that chose the model
+
+`train.py` picked `best.pt` on val and `evaluate.py` reported on the same val — optimistic
+by construction. **Fix:** `split_three` → train / val / test (grouped by base image). Val
+selects, test reports. The test split is the same seeded images r2_big was validated on, so
+new test numbers are directly comparable to the August table (r2_big itself remains
+optimistic there — it was selected on those images).
+
+### 5. The strongest anti-overfitting lever was ruled out by a wrong comment
+
+`dataset.py` said exposure / WB jitter "would corrupt the supervision signal". It would not:
+training is end-to-end through the renderer against the expert's _image_, so jittering only
+the input changes which correction is needed and the pixel loss teaches exactly that.
+`test_augment.py` proves the key property: an input made 0.7 EV darker is restored to within
+1.5e-7 by the renderer's +0.7 EV. With only flip + crop, r2_big reached train L1 0.034 vs
+val 0.059 at its best epoch (val 73 % worse), then kept training to epoch 100. WB jitter is
+still excluded — the app cannot undo a cast it never corrects.
+
+### 6. Model selection ignored colour, and the model never saw the histogram
+
+Loss and selection were sRGB L1 only; ΔE was reported as CIE76 only. Exposure and endpoints
+are questions about the tonal _distribution_, which a globally pooled 224² CNN sees only
+indirectly. **Fix:** loss = L1 + 0.5 × ΔE76/100 (comparable magnitudes at r2_big's level),
+selection on val ΔE, CIEDE2000 reported (verified against Sharma et al.'s published test
+pairs), and a statistics branch (soft luma/RGB histograms + moments, ONNX-safe ops).
+
+### 7. A latent data bug
+
+`prepare_data.py` wrote the _first-listed_ expert as the plain `{stem}_gt.png`, which
+`dataset.py` reads as Expert C — `--experts A,C` would have trained on A labelled as C. Never
+triggered (only C was ever cached). **Fix:** Expert C is always the plain name.
+
+### 8. int8 is not safe to ship
+
+Re-exporting r2_big with onnxruntime 1.30, int8 drifts up to **0.69** in tanh units
+(≈69 slider points) on random inputs, not the ~6e-05 recorded in round 1. The app ships fp16
+(drift 3e-03), so nothing is broken — `export_onnx.py` now warns loudly on int8.
+
+## R3.3 What changed
+
+| File                                   | Change                                                                                                                                                          | Finding |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `prepare_data.py`                      | `--input-render app\|flat` (default app), `cache_meta.json`, refuses to mix renders, C-always-plain naming                                                      | 1, 7    |
+| `augment.py` (new)                     | exposure / tone / saturation jitter on the input only, one draw for both resolutions                                                                            | 1, 5    |
+| `dataset.py`                           | photometric aug, `split_three`, `filter_experts`, cache meta; corrected comment                                                                                 | 4, 5    |
+| `lumen_render.py`                      | HSL-pass clamp; source paths updated to the v2 layout                                                                                                           | 3       |
+| `model.py`                             | statistics branch, avg+max pooling, parameter mask, `arch` in checkpoints (r2_big still loads)                                                                  | 2, 6    |
+| `train.py`                             | ΔE term, EMA (per step), backbone LR ×0.1, frozen-backbone warm start, warmup + cosine, selection on val ΔE, `--init` fine-tuning, `split.json` / `config.json` | 4, 5, 6 |
+| `metrics.py`                           | CIEDE2000, training-safe ΔE loss, reference fit over active params only                                                                                         | 2, 6    |
+| `heuristic.py` (new)                   | Python port of `computeAutoEnhance`, verified identical to the TypeScript                                                                                       | –       |
+| `evaluate.py`                          | test split, Expert-C scoring, heuristic / CNN / blend table, `CNN_TRUST` fitted on val, EV-consistency test, generalisation-gap row                             | 2, 4    |
+| `sweep.py` + `sweep_config.json` (new) | one-change-per-variant ablation over seeds, mean ± sd summary (§4's open recommendation)                                                                        | –       |
+| `export_onnx.py`                       | app I/O contract check (names, shape, masked outputs = 0), int8 warning                                                                                         | 2, 8    |
+| tests                                  | `test_augment.py` (new, 18 checks), HSL checks in `test_render.py`, smoke test covers all of it                                                                 | –       |
+
+**Anti-overfitting, in one place:** input augmentation (the big one), up to 5× more labels
+via pretraining on experts A–E then fine-tuning on C, EMA weights, a 10× lower backbone LR
+with a frozen warm start (keeps ImageNet features instead of re-fitting them to 4 k images),
+early stopping on val ΔE, and a held-out test split that exposes over-selection.
+
+## R3.4 What was verified here (CPU, no FiveK)
+
+- `test_render.py`, `test_dataset.py`, `test_augment.py`: all pass.
+- `smoke_test.py`: synthetic cache → train (aug, stats, mask, EMA, split) → evaluate on test
+  (blend table, fitted trust, EV consistency) → sweep dry run → export (contract OK, temp/tint
+  exactly 0) → r2_big still loads and exports.
+- A real 2-variant × 2-seed sweep on synthetic data wrote a correct mean ± sd summary.
+- Heuristic port vs the app's TypeScript on four synthetic frames: identical.
+- CIEDE2000 vs Sharma et al. reference pairs: identical to 4 decimals.
+
+None of this says the next model will be better — only that the pipeline now measures and
+trains the right thing.
+
+## R3.5 What the next GPU run must show (pass/fail)
+
+Build the cache with `--input-render app` and experts A–E, then follow the README runbook.
+**First, evaluate r2_big on that same app-render test split** — that is the baseline, since
+its August numbers came from a different input decode and a selection-contaminated split.
+
+| criterion     | pass if                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| Image quality | test PSNR and ΔE2000 (Expert C, app render) beat r2_big's on the same split                              |
+| What ships    | "blend — CNN_TRUST fitted on val" ≥ both "heuristic only" and "CNN only" on test                         |
+| Robustness    | EV-consistency error < 0.25 EV (a correct model shifts exposure by ∓1 EV)                                |
+| Overfitting   | at the selected epoch, val − train L1 well under r2_big's 0.025, and test − val ≈ 0                      |
+| Attribution   | in the sweep, keep a round-3 change only if removing it worsens test ΔE2000 by more than the seed spread |
+
+If it passes: ship the fp16 export, run `pnpm models:manifest`, and copy the recommended
+`CNN_TRUST` into `src/features/ai/lib/auto-enhance-cnn.ts` (README "Shipping a new checkpoint").
+
+## R3.6 Still open
+
+- Camera-JPEG inputs are only approximated (tone-curve jitter); a JPEG-rendered FiveK input
+  set would be the proper fix.
+- `heuristic.py` must be kept in sync with `auto-enhance.ts` by hand (a thresholds change there
+  invalidates the fitted `CNN_TRUST`).
+- The backbone is still MobileNetV3-Small at 224 px, chosen for the ~5 MB budget; revisit only
+  if the sweep shows the head, not the features, is the bottleneck.

@@ -5,16 +5,14 @@
  */
 import { toast } from "@shared/ui"
 import { deleteImagesFromDisk } from "../api/delete-images"
+import { t } from "@shared/i18n"
+import { errorMessage } from "@shared/lib/error-message"
 
 /** Runs the deletion after an explicit confirmation. Returns photos erased. */
 export async function confirmDeleteFromDisk(ids: string[], subject: string): Promise<number> {
   if (ids.length === 0) return 0
 
-  const confirmed = window.confirm(
-    `Permanently delete ${subject} from disk?\n\n` +
-      "The original file is erased from your drive along with its LUMEN " +
-      "sidecars. This cannot be undone."
-  )
+  const confirmed = window.confirm(t("catalog.confirm-delete.confirm", { subject }))
   if (!confirmed) return 0
 
   try {
@@ -22,16 +20,16 @@ export async function confirmDeleteFromDisk(ids: string[], subject: string): Pro
     if (result.deleted > 0) {
       toast({
         type: "success",
-        title: `Deleted ${result.deleted} photo${result.deleted === 1 ? "" : "s"} from disk`,
+        title: t("catalog.confirm-delete.deleted-from-disk", { count: result.deleted }),
         description:
           result.failed.length > 0
-            ? `${result.failed.length} could not be deleted and stayed in the catalog.`
+            ? t("catalog.confirm-delete.some-failed", { count: result.failed.length })
             : undefined
       })
     } else if (result.failed.length > 0) {
       toast({
         type: "error",
-        title: "Nothing was deleted",
+        title: t("catalog.confirm-delete.nothing-was-deleted"),
         description: result.failed[0].reason
       })
     }
@@ -39,8 +37,8 @@ export async function confirmDeleteFromDisk(ids: string[], subject: string): Pro
   } catch (err) {
     toast({
       type: "error",
-      title: "Delete failed",
-      description: (err as Error).message
+      title: t("catalog.confirm-delete.delete-failed"),
+      description: errorMessage(err)
     })
     return 0
   }
