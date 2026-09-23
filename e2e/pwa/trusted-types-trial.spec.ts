@@ -13,7 +13,7 @@
  * worker pool, which RAW decode routes through) and `navigator.serviceWorker.register()` (from
  * `vite-plugin-pwa`'s `registerSW()`). Both take a same-origin, build-hashed, versioned asset URL —
  * never a user-controlled string — so enforcing would need one narrowly-scoped `createScriptURL`
- * policy trusting exactly those two call sites, not a blanket allow (08-Security.md §6.3's plan).
+ * policy trusting exactly those two call sites, not a blanket allow (Security.md §6.3's plan).
  * Left report-only for now; this test pins the *known* violation shape so a genuinely new one (a
  * different sink, or a non-same-origin URL) still fails it.
  */

@@ -81,7 +81,7 @@ export const MAX_ZOOM = 16
 export const MIN_ZOOM = 0.05
 
 /**
- * Size/depth/count caps enforced *before* parsing untrusted input (SRS-NFR-018, 08-Security.md §7).
+ * Size/depth/count caps enforced *before* parsing untrusted input (SRS-NFR-018, Security.md §7).
  * Numbers marked TBC in the doc are set here to generous-but-bounded values; a genuine sidecar,
  * preset, template or LUT is orders of magnitude smaller than any of these.
  */

@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // Traceability check for the LUMEN documentation suite.
-//  - Every SRS-* requirement defined in 04-SRS.md must be cited by at least one TC-* row in 06-Test-Plan-and-QA.md.
+//  - Every SRS-* requirement defined in SRS.md must be cited by at least one TC-* row in Test-Plan-and-QA.md.
 //  - Every SRS-* cited by a TC must exist.
-//  - Every REQ-* defined in 01-PRD.md must be cited in 04-SRS.md.
+//  - Every REQ-* defined in PRD.md must be cited in SRS.md.
 // Usage: node scripts/check-trace.mjs [--matrix]   (run from the docs/ folder)
+// PRD.md/SRS.md/Test-Plan-and-QA.md are the live docs at docs/ root (P4.4 promoted them out of
+// docs/revamp/); this script stays in docs/revamp/scripts/ alongside the process archive it also
+// writes to (traceability-matrix.md), so it reaches up two levels for the live docs, one for that.
 import { readFileSync, writeFileSync } from "node:fs"
 
-const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8")
-const prd = read("01-PRD.md")
-const srs = read("04-SRS.md")
-const tp = read("06-Test-Plan-and-QA.md")
+const read = f => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8")
+const prd = read("PRD.md")
+const srs = read("SRS.md")
+const tp = read("Test-Plan-and-QA.md")
 
 const pad = n => String(n).padStart(3, "0")
 function expand(text) {

@@ -1,8 +1,8 @@
-# Development Guide
+# Contributing to LUMEN
 
-**Purpose:** a contributor guide covering project structure, adding a feature slice, adding a UI
-component, updating an AI model, and the gotchas that aren't obvious from the code alone
-(SRS-ARC-016). This file is kept in sync with the code in the same change that changes the code
+Thanks for looking at contributing. This guide covers project structure, adding a feature slice,
+adding a UI component, updating an AI model, and the gotchas that aren't obvious from the code
+alone (SRS-ARC-016). It's kept in sync with the code in the same change that changes the code
 (SRS-ARC-018) — if you find it wrong, that's a bug, fix it alongside whatever you were actually doing.
 
 ---
@@ -140,8 +140,7 @@ feature or concern touched. No attribution footers.
   diffs your branch against `main` and flags a structural change with no `docs/`/README touch in
   the same diff — run it before opening the PR, not as a CI gate (it's a reviewer aid, not a hard
   block: some structural diffs genuinely don't need a new ADR, and the script can't judge that).
-- If you touched a security-relevant control, keep `docs/SECURITY.md` and, for revamp-tracked work,
-  `docs/revamp/08-Security.md` in sync in the same PR.
+- If you touched a security-relevant control, keep `docs/Security.md` in sync in the same PR.
 
 ---
 
@@ -236,7 +235,7 @@ export const createMySlice: Creator = (set, get) => ({
 
 ## 7. Updating an AI Model
 
-Full procedure: [`public/models/README.md`](../public/models/README.md#updating-a-model). Short version:
+Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-model). Short version:
 
 1. Replace the `.onnx` file in `public/models/` (same filename).
 2. `pnpm models:manifest` — recomputes size/SHA-256 and bumps the version automatically when the

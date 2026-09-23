@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One page each: context, decision, consequences. Numbering follows [SDD §19](../revamp/05-SDD.md). All fifteen were accepted or amended in P0 (WP-0.6) using measurements from [audit-p0.md](../revamp/audit-p0.md). Superseding an ADR needs a new one; do not edit history.
+One page each: context, decision, consequences. Numbering follows [SDD §19](../SDD.md). All fifteen were accepted or amended in P0 (WP-0.6) using measurements from [audit-p0.md](../revamp/audit-p0.md). Superseding an ADR needs a new one; do not edit history.
 
 | ADR                                                              | Decision                                                                                            | Status                             |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------- |

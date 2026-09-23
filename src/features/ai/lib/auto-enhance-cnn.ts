@@ -5,7 +5,7 @@
  * always-available heuristic. This module is the ONNX model path they were
  * documented to make room for — a ~1.1M-param CNN trained on MIT-Adobe FiveK
  * through a differentiable port of this app's own Light+Color shader (see
- * docs/AUTO_ENHANCE_CNN_PROPOSAL.md and training/auto-enhance-cnn/).
+ * training/auto-enhance-cnn/README.md).
  *
  * Design follows the masking feature's precedent (features/masking/api/ai-mask.ts):
  * a fixed-size square resize into a CHW float32 tensor, run directly through
@@ -147,10 +147,11 @@ const REFINE_TWEEN_MS = 400
 
 /**
  * Morphs current Light/Color values toward `target` over ~400ms rather than
- * snapping, then commits one history entry ("AI Refine") — the progressive-
- * enhancement UX in docs/AUTO_ENHANCE_CNN_PROPOSAL.md §6. Store actions stay
- * synchronous (matching every other slice action); this orchestrates plain
- * per-frame `setAdjustment` calls instead of adding async surface to the store.
+ * snapping, then commits one history entry ("AI Refine") — a progressive-
+ * enhancement UX so the instant heuristic result is never simply replaced.
+ * Store actions stay synchronous (matching every other slice action); this
+ * orchestrates plain per-frame `setAdjustment` calls instead of adding async
+ * surface to the store.
  */
 export function applyAutoEnhanceCNNResult(target: Partial<EditSettings>): Promise<void> {
   const editSettings = useAppStore.getState().editor.editSettings

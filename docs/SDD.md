@@ -1,7 +1,7 @@
-# 05 — System & Technical Design Document (SDD/TDD)
+# System & Technical Design Document (SDD/TDD)
 
-**Product:** LUMEN v2 (revamp of v1.3.0) · **Document status:** Draft 0.1 · 2026-09-19 · Owner: _TBD_
-**Related:** [README](README.md) · [01 PRD](01-PRD.md) · [03 UI/UX](03-UIUX-Spec-and-Design-System.md) · [04 SRS](04-SRS.md) · [06 Test Plan](06-Test-Plan-and-QA.md) · [07 Principles](07-Engineering-Principles.md) · [08 Security](08-Security.md)
+**Product:** LUMEN v2 (revamp of v1.3.0) · **Document status:** Draft 0.1 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](revamp/README.md) · [PRD](PRD.md) · [UI/UX](UIUX-Spec-and-Design-System.md) · [SRS](SRS.md) · [Test Plan](Test-Plan-and-QA.md) · [Principles](Engineering-Principles.md) · [Security](Security.md)
 
 > **Reading note.** This SDD describes the **target design** and the **migration path** from the running v1.3.0 code. It was written from `PRODUCT_KNOWLEDGE.md` and a code graph, **not from the source tree**. Paths and names of existing files are therefore marked _(confirm in P0 audit)_ (risk R-10). Where the code and this document differ, the code wins for _current_ behaviour and this document wins for the _target_.
 > TypeScript snippets are **illustrative contracts**, not final code.
@@ -203,18 +203,18 @@ flowchart LR
 
 ### 3.5 Enforcement (lint and CI)
 
-| Rule                                                              | Tool                                                                   | SRS                      |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------ |
-| Layer direction (`engine ← shared ← features ← app`)              | `eslint-plugin-boundaries` (element types)                             | SRS-ARC-003/004          |
-| Feature public API only; allowed cross-feature edges              | `no-restricted-imports` patterns generated from `features.graph.json`  | SRS-ARC-002/003          |
-| No cycles                                                         | `import/no-cycle` + `madge --circular` in CI                           | SRS-ARC-005              |
-| No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`            | `no-restricted-imports`, `no-restricted-syntax`, CI script on lockfile | SRS-ARC-013, SRS-UIK-003 |
-| No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function` | ESLint rules                                                           | SRS-ARC-015              |
-| No colour literals in components                                  | Custom regex rule / stylelint on `*.tsx`, `*.css`                      | SRS-UIK-006              |
-| No string literals in JSX text / a11y attributes                  | `eslint-plugin-i18next` (`no-literal-string`) or a custom rule         | SRS-I18-001              |
-| File/function size, complexity                                    | `max-lines`, `max-lines-per-function`, `complexity`                    | SRS-ARC-009              |
-| Accessibility lint                                                | `eslint-plugin-jsx-a11y`                                               | SRS-A11-001              |
-| Duplicate code                                                    | `jscpd` report in CI (threshold TBC)                                   | SRS-ARC-008              |
+| Rule                                                              | Tool                                                                                                                              | SRS                      |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Layer direction (`engine ← shared ← features ← app`)              | `eslint-plugin-boundaries` (element types)                                                                                        | SRS-ARC-003/004          |
+| Feature public API only; allowed cross-feature edges              | `no-restricted-imports` patterns generated from `features.graph.json`                                                             | SRS-ARC-002/003          |
+| No cycles                                                         | `import/no-cycle` + `madge --circular` in CI                                                                                      | SRS-ARC-005              |
+| No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`            | `no-restricted-imports`, `no-restricted-syntax`, CI script on lockfile                                                            | SRS-ARC-013, SRS-UIK-003 |
+| No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function` | ESLint rules                                                                                                                      | SRS-ARC-015              |
+| No colour literals in components                                  | Custom regex rule / stylelint on `*.tsx`, `*.css`                                                                                 | SRS-UIK-006              |
+| No string literals in JSX text / a11y attributes                  | `eslint-plugin-i18next` (`no-literal-string`) or a custom rule                                                                    | SRS-I18-001              |
+| File/function size, complexity                                    | `max-lines`, `max-lines-per-function`, `complexity`                                                                               | SRS-ARC-009              |
+| Accessibility lint                                                | `eslint-plugin-jsx-a11y`                                                                                                          | SRS-A11-001              |
+| Duplicate code                                                    | Not adopted as a CI percentage gate (no `jscpd`); enforced by the `ponytail:` single-definition-plus-re-export pattern and review | SRS-ARC-008              |
 
 ## 4. Migration map (v1.3.0 → v2)
 
@@ -700,7 +700,7 @@ Build-time flags (`VITE_FLAG_*` → constants in `shared/config/flags.ts`) so di
 
 ### 14.4 Security design summary
 
-Same-origin only; CSP as document-scoped `<meta>`; COOP/COEP/CORP and other headers from hosting; Trusted Types trial (report-only); model integrity; bounded parsers; forbidden-dependency guard. Details and threat model: [08 Security](08-Security.md).
+Same-origin only; CSP as document-scoped `<meta>`; COOP/COEP/CORP and other headers from hosting; Trusted Types trial (report-only); model integrity; bounded parsers; forbidden-dependency guard. Details and threat model: [Security](Security.md).
 
 ## 15. Build, CI/CD and environments
 
@@ -738,7 +738,7 @@ jobs:
 
 ## 16. Testability design
 
-Seams for testing: engine without DOM framework; `InMemoryStorage`; `createAppStore()` per test; pure cores (virtual grid, migrations, mappers, formatters) with property tests; deterministic seeds (grain); software-GL reference for golden images; frozen v1.3.0 hydrate for compatibility tests; announcer with a test double. Details in [06 Test Plan](06-Test-Plan-and-QA.md).
+Seams for testing: engine without DOM framework; `InMemoryStorage`; `createAppStore()` per test; pure cores (virtual grid, migrations, mappers, formatters) with property tests; deterministic seeds (grain); software-GL reference for golden images; frozen v1.3.0 hydrate for compatibility tests; announcer with a test double. Details in [Test Plan](Test-Plan-and-QA.md).
 
 ## 17. Delivery plan (work packages)
 

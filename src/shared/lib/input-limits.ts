@@ -1,4 +1,4 @@
-/** Size/depth guards applied before parsing untrusted input (SRS-NFR-018, 08-Security.md §7). */
+/** Size/depth guards applied before parsing untrusted input (SRS-NFR-018, Security.md §7). */
 
 export class InputLimitError extends Error {}
 

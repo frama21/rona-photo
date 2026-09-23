@@ -1,6 +1,6 @@
 # P1 progress log — restructure and performance foundation
 
-Branch `refactor/revamp-p1` (from `refactor/revamp-p0`). One entry per batch; work packages refer to [SDD §17](05-SDD.md). Carry-over items from P0 are in [audit-p0.md §10](audit-p0.md).
+Branch `refactor/revamp-p1` (from `refactor/revamp-p0`). One entry per batch; work packages refer to [SDD §17](../SDD.md). Carry-over items from P0 are in [audit-p0.md §10](audit-p0.md).
 
 ## Batch 1.1 — scaffolding and architecture guardrails (WP-1.1)
 

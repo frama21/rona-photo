@@ -4,6 +4,79 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-09-23
+
+A ground-up revamp: new identity and UI kit, a feature-based architecture, English and Indonesian
+localisation, WCAG 2.2 AA accessibility, and a security hardening pass — delivered incrementally
+on the live product, with zero data loss for existing projects. See `docs/revamp/` for the full
+requirements, design and process record behind this release.
+
+### Added
+
+- **New visual identity** ("Calm Light") and a UI kit built on shadcn + Base UI, replacing the
+  previous design system and every Radix-based component.
+- **Indonesian localisation** (`id`) alongside English, with a reviewed glossary and full
+  interface coverage; the interface language can be switched at any time.
+- **XMP read-back**: Lightroom `.xmp` and `.lumen.json` sidecars are now read on import (not just
+  written), with a checkbox to opt out and one "Imported from XMP" history entry so Undo returns
+  to the untouched photo.
+- **Copy diagnostics**: a "?" menu (Shortcuts, Copy diagnostics, About) in the same place on every
+  screen. Diagnostics is an allow-listed, sanitised text bundle (version, browser, GPU backend,
+  storage estimate, non-default preferences, recent errors) shown for review before an explicit
+  copy — nothing is collected or sent automatically.
+- **Export privacy controls**: exporting with metadata now defaults to omitting GPS location, with
+  an explicit warning before including it for a batch that has it; "Copyright only" strips camera,
+  exposure and GPS.
+- **AI model integrity**: every bundled AI model's version, size and SHA-256 are tracked in a
+  manifest; a model is verified against it before use and rejected (falling back to the built-in
+  heuristic where one exists) if its bytes don't match.
+- **In-repo virtualised grid and filmstrip** — stress-tested with a 10,000-image catalog.
+- **Storybook** for the UI kit's shared components, and a screenshot-baseline suite across
+  breakpoints, themes and languages.
+- **CycloneDX SBOM** and `pnpm audit` in CI; a secret-scanning pass on every push and pull request.
+- **Trusted Types report-only trial** — a security header collects potential Trusted Types
+  violations for review without enforcing anything yet, together with a documented finding that
+  neither the RAW decoder nor the AI runtime trips it.
+- **Post-deploy verification**: after every deploy, an automated check confirms the live site's
+  security headers, cross-origin isolation, and AI model files match what was built, plus a real
+  RAW-file smoke test against the deployed URL.
+- **CONTRIBUTING.md**: a from-scratch contributor guide (structure, adding a feature, adding a UI
+  component, updating an AI model, and a "gotchas" section of real pitfalls).
+
+### Changed
+
+- **Restructured** from the previous layered architecture into a feature-based one, with an
+  engine layer that has no React or DOM dependency and lint-enforced boundaries between layers.
+  The state store was split from persistence and given an additive, backward-compatible schema.
+- **Accessibility raised to WCAG 2.2 AA**: keyboard/numeric alternatives for every drag-only tool
+  (crop, gradients, clone/heal, reordering), visible focus rings everywhere, roving-focus grid and
+  filmstrip semantics, and a cross-browser/assistive-technology pass.
+- **Performance**: hot interaction paths (slider drag, scrubbing) moved out of React's render
+  cycle; virtualisation, code-splitting and font changes reduced the initial bundle and improved
+  Largest Contentful Paint on low-end hardware; a soak test guards against long-session memory growth.
+- Removed all Radix UI and TanStack packages (16 + 1), replaced by the new UI kit and the in-repo
+  virtualisation core.
+
+### Security
+
+- Documented threat model, a control map against OWASP ASVS 5.0 and the OWASP Top 10, and a
+  supply-chain hardening pass (frozen lockfile installs, blocked lifecycle scripts, pinned CI
+  actions by commit SHA, least-privilege permissions, deploy gated to the protected branch).
+- Every untrusted-input parser (images, RAW, XMP, presets, LUTs, sidecars, masks, drag-and-drop
+  folder trees) now enforces a size/depth/count cap before parsing, with fuzz/property tests
+  proving bounded time and memory against pathological input.
+- A locked-down Content-Security-Policy is verified against a snapshot test on every build, and an
+  end-to-end test records every network request during a full import → edit → export → AI journey
+  to prove nothing leaves the device.
+
+### Fixed
+
+- A round-trip test now proves a v1.3.0 project opens, upgrades, and — if rolled back to v1.3.0 —
+  reads back identically, across a normal, a legacy/malformed, and a large sharded project.
+- Numerous small consistency fixes surfaced by the restructuring and the accessibility/i18n
+  passes; see `docs/revamp/p1-progress.md` through `p4-progress.md` for the full batch-by-batch
+  record.
+
 ## [1.3.0] - 2026-08-07
 
 ### Added

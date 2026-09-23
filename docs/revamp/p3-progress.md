@@ -1,6 +1,6 @@
 # P3 progress log — accessibility, performance, Indonesian completion
 
-Branch `refactor/revamp-p1`. One entry per batch; work packages refer to [SDD §17](05-SDD.md). P2 exit: [r2-release.md](r2-release.md).
+Branch `refactor/revamp-p1`. One entry per batch; work packages refer to [SDD §17](../SDD.md). P2 exit: [r2-release.md](r2-release.md).
 
 ## WP-3.1 plan (accessible spatial tools) — audit of what exists
 

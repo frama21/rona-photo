@@ -17,7 +17,7 @@ function activeImageId(): string | null {
 
 /**
  * Refines the just-applied heuristic with the Auto-Enhance CNN in the
- * background (docs/AUTO_ENHANCE_CNN_PROPOSAL.md §6) — non-blocking, and
+ * background (training/auto-enhance-cnn/README.md) — non-blocking, and
  * silent on any failure: `computeAutoEnhanceCNN` never throws, and a missing
  * model file is the common case until it's deployed, not an error to surface.
  */

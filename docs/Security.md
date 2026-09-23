@@ -1,7 +1,7 @@
-# 08 — Security Design & Assurance (OWASP-aligned)
+# Security Design & Assurance (OWASP-aligned)
 
-**Product:** LUMEN v2 · **Document status:** Draft 0.4 · 2026-09-23 · Owner: _TBD_
-**Related:** [README](README.md) · [01 PRD](01-PRD.md) (`REQ-SEC-*`) · [04 SRS](04-SRS.md) (`SRS-CON`, `SRS-NFR-010…019`) · [05 SDD](05-SDD.md) · [06 Test Plan](06-Test-Plan-and-QA.md) · [07 Principles](07-Engineering-Principles.md)
+**Product:** LUMEN v2 · **Document status:** Draft 0.4 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](revamp/README.md) · [PRD](PRD.md) (`REQ-SEC-*`) · [SRS](SRS.md) (`SRS-CON`, `SRS-NFR-010…019`) · [SDD](SDD.md) · [Test Plan](Test-Plan-and-QA.md) · [Principles](Engineering-Principles.md)
 
 > **Scope in one sentence.** LUMEN has **no backend, no accounts and no telemetry**: its security job is to (1) never let user content leave the device, (2) never let a hostile file, dependency or update harm the user, and (3) fail closed. Standards used: **OWASP ASVS 5.0** (17 chapters, three levels), **OWASP Top 10:2025**, and OWASP cheat sheets. Numeric limits marked **TBC** are fixed by measurement in P0.
 

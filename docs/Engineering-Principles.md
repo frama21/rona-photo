@@ -1,7 +1,7 @@
-# 07 — Engineering Principles
+# Engineering Principles
 
-**Product:** LUMEN v2 · **Document status:** Draft 0.1 · 2026-09-19 · Owner: _TBD_
-**Related:** [README](README.md) · [05 SDD](05-SDD.md) · [06 Test Plan](06-Test-Plan-and-QA.md) · [03 UI/UX](03-UIUX-Spec-and-Design-System.md) · [08 Security](08-Security.md)
+**Product:** LUMEN v2 · **Document status:** Draft 0.1 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](revamp/README.md) · [SDD](SDD.md) · [Test Plan](Test-Plan-and-QA.md) · [UI/UX](UIUX-Spec-and-Design-System.md) · [Security](Security.md)
 
 > A principle that is not enforced is a wish. Every principle below has (a) a **LUMEN-specific meaning**, (b) a **concrete rule**, and (c) an **enforcement** — a lint rule, a CI gate, a checklist item, or a review question. Because one developer maintains this project, enforcement is automated wherever possible.
 
@@ -51,7 +51,7 @@ const c2 = v < 0 ? 0 : v > 1 ? 1 : v
 const c = clamp01(v)
 ```
 
-**Enforcement.** `jscpd` threshold (TBC ≤ 3%); a named-utility test asserts one export each (SRS-ARC-008); token-literal lint; i18n literal lint; `no-restricted-imports` for banned duplicate paths.
+**Enforcement.** Not a `jscpd` percentage gate — not adopted, no such tool or config exists in the repo; a named-utility test asserts one export each (SRS-ARC-008); token-literal lint; i18n literal lint; `no-restricted-imports` for banned duplicate paths.
 
 ## 4. YAGNI — You Aren't Gonna Need It
 

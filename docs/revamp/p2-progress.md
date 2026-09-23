@@ -1,6 +1,6 @@
 # P2 progress log — redesign ("Calm Light") and component migration
 
-Branch `refactor/revamp-p1` (P2 continues on it until R1 is merged). One entry per batch; work packages refer to [SDD §17](05-SDD.md). P1 exit: [r1-release.md](r1-release.md). Design freeze: owner approved the concept renders and the mark (Q-17) on 2026-09-20.
+Branch `refactor/revamp-p1` (P2 continues on it until R1 is merged). One entry per batch; work packages refer to [SDD §17](../SDD.md). P1 exit: [r1-release.md](r1-release.md). Design freeze: owner approved the concept renders and the mark (Q-17) on 2026-09-20.
 
 ## Batch 2.1 — tokens, font, brand assets, theme script (WP-2.1)
 

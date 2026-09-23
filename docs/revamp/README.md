@@ -8,16 +8,23 @@
 
 ## 1. Document map
 
+**As of P4.4 (2026-09-23) these 8 documents live at `docs/*.md` (repo root docs), not here — the
+revamp is code-complete, so they were promoted from planning artifacts to the project's live
+source of truth (the numbering was dropped from the filename in the move). This file, and
+everything else in `docs/revamp/`, stays as the process archive: traceability model, locked
+decisions, completeness matrix (§8 below), and the batch-by-batch progress logs.**
+
 | #   | Document                                     | File                                | Status                         | Batch |
 | --- | -------------------------------------------- | ----------------------------------- | ------------------------------ | ----- |
-| 01  | Product Requirements Document (PRD)          | `01-PRD.md`                         | Draft 0.4                      | 1     |
-| 02  | User Journey & User Flow                     | `02-User-Journey-and-Flow.md`       | Draft 0.3                      | 1     |
-| 03  | UI/UX Design Specification & Design System   | `03-UIUX-Spec-and-Design-System.md` | Draft 0.1 (design review Q-17) | 2     |
-| 04  | Software Requirements Specification (SRS)    | `04-SRS.md`                         | Draft 0.3                      | 2     |
-| 05  | System / Technical Design Document (SDD/TDD) | `05-SDD.md`                         | Draft 0.1                      | 3     |
-| 06  | Test Plan & Quality Assurance                | `06-Test-Plan-and-QA.md`            | Draft 0.1                      | 3     |
-| 07  | Engineering Principles                       | `07-Engineering-Principles.md`      | Draft 0.1                      | 4     |
-| 08  | Security (OWASP)                             | `08-Security.md`                    | Draft 0.4                      | 4     |
+| 01  | Product Requirements Document (PRD)          | `../PRD.md`                         | Draft 0.4                      | 1     |
+| 02  | User Journey & User Flow                     | `../User-Journey-and-Flow.md`       | Draft 0.3                      | 1     |
+| 03  | UI/UX Design Specification & Design System   | `../UIUX-Spec-and-Design-System.md` | Draft 0.1 (design review Q-17) | 2     |
+| 04  | Software Requirements Specification (SRS)    | `../SRS.md`                         | Draft 0.3                      | 2     |
+| 05  | System / Technical Design Document (SDD/TDD) | `../SDD.md`                         | Draft 0.1                      | 3     |
+| 06  | Test Plan & Quality Assurance                | `../Test-Plan-and-QA.md`            | Draft 0.1                      | 3     |
+| 07  | Engineering Principles                       | `../Engineering-Principles.md`      | Draft 0.1                      | 4     |
+| 08  | Security (OWASP)                             | `../Security.md`                    | Draft 0.4                      | 4     |
+| —   | Contributor guide                            | `../../CONTRIBUTING.md`             | Rewritten 2026-09-23           | 4     |
 | —   | ADRs 0001–0015 (`../adr/`)                   | `../adr/README.md`                  | Accepted 2026-09-19            | P0    |
 | —   | P0 code audit (docs vs. code)                | `audit-p0.md`                       | Done 2026-09-19                | P0    |
 
@@ -105,29 +112,32 @@ Assumptions (`A-nn`) and open questions (`Q-nn`) live in **PRD §13**. Any answe
 
 ## 7. Assets
 
-| Folder              | Contents                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `assets/brand/`     | Mark, wordmark, lockups (light and dark), app icon, maskable icon, favicon (SVG) and `brand-overview.png`           |
-| `assets/brand/png/` | PWA icons (192, 512, maskable), apple-touch icon, favicons (16/32/48), mark and lockup PNGs                         |
-| `assets/mockups/`   | Concept renders (SVG + PNG): Develop and Library (desktop, dark and light), Develop (mobile), neutral palette board |
+Moved to `docs/assets/` (P4.4) alongside the promoted spec docs — referenced from
+`../UIUX-Spec-and-Design-System.md` as `assets/`.
+
+| Folder                 | Contents                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `../assets/brand/`     | Mark, wordmark, lockups (light and dark), app icon, maskable icon, favicon (SVG) and `brand-overview.png`           |
+| `../assets/brand/png/` | PWA icons (192, 512, maskable), apple-touch icon, favicons (16/32/48), mark and lockup PNGs                         |
+| `../assets/mockups/`   | Concept renders (SVG + PNG): Develop and Library (desktop, dark and light), Develop (mobile), neutral palette board |
 
 The mockups are generated from the design tokens and are a **design target**, not screenshots of a built UI.
 
 ## 8. Completeness matrix — what was requested and where it is
 
-| Requested item                                                                                                                         | File                                   | Notes                                                                                                         |
-| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| UI/UX Design Specification & Design System                                                                                             | `03-UIUX-Spec-and-Design-System.md`    | New identity "Calm Light", tokens (contrast verified), components, screens, a11y, i18n; assets in `assets/`   |
-| Product Requirement Document (PRD)                                                                                                     | `01-PRD.md`                            | Goals, personas, 75 requirements, phases (one developer), risks, assumptions                                  |
-| User Journey & User Flow                                                                                                               | `02-User-Journey-and-Flow.md`          | 10 journeys, 10 flows (Mermaid), screen inventory, drag alternatives (WCAG 2.5.7)                             |
-| Software Requirement Specification (SRS)                                                                                               | `04-SRS.md`                            | 186 testable requirements with release train and verification method                                          |
-| System Design / Technical Design Document (SDD/TDD)                                                                                    | `05-SDD.md`                            | Feature-based structure, migration map, state, engine, data, i18n, PWA, performance, work packages, ADR index |
-| Test Plan & Quality Assurance                                                                                                          | `06-Test-Plan-and-QA.md`               | Strategy, gates, 159 test cases mapped to every SRS row, checklists, defect process                           |
-| Principles (DRY, YAGNI, KISS, SOLID, Clean Code, Reusable, Semantic, Well documented, Easy to understand / use / hand over, A11y WCAG) | `07-Engineering-Principles.md`         | Each principle has a LUMEN-specific rule and an enforcement mechanism                                         |
-| Security (OWASP standard, world-class security)                                                                                        | `08-Security.md`                       | Threat model, ASVS 5.0 and Top 10:2025 mapping, hardening, input limits, privacy, supply chain, IR            |
-| Feature-based project structure                                                                                                        | `05-SDD.md` §3–§4                      | Target tree, allowed feature graph, old → new map                                                             |
-| WCAG 2.2                                                                                                                               | `03` §6, `04` §7, `06` §10.3, `07` §12 | New 2.2 criteria are explicit requirements                                                                    |
-| React 19.3, Tailwind 4, Zustand, shadcn 4.21.0 (no Radix, no TanStack)                                                                 | README §3, `05` §1.3, §5, §10          | Locked decisions and their consequences                                                                       |
+| Requested item                                                                                                                         | File                                              | Notes                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| UI/UX Design Specification & Design System                                                                                             | `../UIUX-Spec-and-Design-System.md`               | New identity "Calm Light", tokens (contrast verified), components, screens, a11y, i18n; assets in `assets/`   |
+| Product Requirement Document (PRD)                                                                                                     | `../PRD.md`                                       | Goals, personas, 75 requirements, phases (one developer), risks, assumptions                                  |
+| User Journey & User Flow                                                                                                               | `../User-Journey-and-Flow.md`                     | 10 journeys, 10 flows (Mermaid), screen inventory, drag alternatives (WCAG 2.5.7)                             |
+| Software Requirement Specification (SRS)                                                                                               | `../SRS.md`                                       | 186 testable requirements with release train and verification method                                          |
+| System Design / Technical Design Document (SDD/TDD)                                                                                    | `../SDD.md`                                       | Feature-based structure, migration map, state, engine, data, i18n, PWA, performance, work packages, ADR index |
+| Test Plan & Quality Assurance                                                                                                          | `../Test-Plan-and-QA.md`                          | Strategy, gates, 159 test cases mapped to every SRS row, checklists, defect process                           |
+| Principles (DRY, YAGNI, KISS, SOLID, Clean Code, Reusable, Semantic, Well documented, Easy to understand / use / hand over, A11y WCAG) | `../Engineering-Principles.md`                    | Each principle has a LUMEN-specific rule and an enforcement mechanism                                         |
+| Security (OWASP standard, world-class security)                                                                                        | `../Security.md`                                  | Threat model, ASVS 5.0 and Top 10:2025 mapping, hardening, input limits, privacy, supply chain, IR            |
+| Feature-based project structure                                                                                                        | `../SDD.md` §3–§4                                 | Target tree, allowed feature graph, old → new map                                                             |
+| WCAG 2.2                                                                                                                               | UI/UX §6, SRS §7, Test Plan §10.3, Principles §12 | New 2.2 criteria are explicit requirements                                                                    |
+| React 19.3, Tailwind 4, Zustand, shadcn 4.21.0 (no Radix, no TanStack)                                                                 | README §3, SDD §1.3, §5, §10                      | Locked decisions and their consequences                                                                       |
 
 ## 9. Tooling in this package
 

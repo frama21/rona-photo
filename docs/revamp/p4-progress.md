@@ -1,6 +1,6 @@
 # P4 progress log — hardening, XMP read-back, release
 
-Branch `refactor/revamp-p1`. One entry per batch; work packages refer to [SDD §17](05-SDD.md). P3 exit: [p3-progress.md](p3-progress.md) (R3 blocked only on owner/tester actions).
+Branch `refactor/revamp-p1`. One entry per batch; work packages refer to [SDD §17](../SDD.md). P3 exit: [p3-progress.md](p3-progress.md) (R3 blocked only on owner/tester actions).
 
 ## Batch 4.1 — XMP read-back (WP-4.1, SRS-FTR-001…005)
 
@@ -141,4 +141,19 @@ The P4/R4 exit gate per PRD §9.2 is: Trusted Types report-only clean (✅ NFR-0
 
 - **Tests.** 3 new upgrade-rehearsal tests (verified against an injected regression), 1 new `check-adr` guard test (25 guard tests total now). 619 unit, CI green.
 
-### P4.4 — and the whole P4 batch — closed pending the release decision above
+### Release: v2.0.0 — done
+
+The product owner chose: commit WP-4.4, cut `v2.0.0` (semver major — new identity/UI kit, full restructure, i18n, WCAG 2.2 AA, security hardening), and promote `docs/revamp/`'s 8 numbered documents to `docs/*.md` as the project's live source of truth, deleting the pre-revamp `docs/` root docs they replace.
+
+- **Content-sync pass on the 8 docs before moving them.** `Owner: _TBD_`/`Reviewers: _TBD_` resolved in all 8 (single-developer project, PRD A-03). Every numeric `TBC` resolved to its actual shipped value or an explicit "not adopted" decision, sourced from the real config/code rather than guessed: `jscpd` duplicate-code threshold — not adopted, no such tool exists in the repo; `noUncheckedIndexedAccess` — not adopted, absent from both tsconfigs; `pnpm ci` budget — measured well under a minute end to end; backup retention — corrected from a guessed "N=3" to the actual "one copy, never overwritten"; locale bundle budget — not separately budgeted, only the initial bundle is; XMP round-trip tolerance — the actual shipped values (1 K, 0.01 EV, 0.01°).
+- **Moved and renamed:** `01-PRD.md` → `docs/PRD.md` … `08-Security.md` → `docs/Security.md` (numbering dropped), `docs/DEVELOPMENT_GUIDE.md` → root `CONTRIBUTING.md`, `docs/revamp/assets/` → `docs/assets/`. `docs/revamp/README.md` kept as the process archive's own index, with its document map and completeness matrix repointed at the new locations.
+- **Deleted the nine obsolete root docs** (`Architecture.md`, `SPEC.md`, `TDD.md`, `UID.md`, `Design.md`, `Principles.md`, `SECURITY.md`, `AUTO_ENHANCE_CNN_PROPOSAL.md`, `IMPLEMENTATION_STATUS.md`) — all predated the revamp; two (`SECURITY.md`, `AUTO_ENHANCE_CNN_PROPOSAL.md`/`IMPLEMENTATION_STATUS.md`) had real content with no home in `docs/revamp/*`, and the user was told this directly before choosing deletion anyway.
+- **Fixed every reference the move touched**, including ones in **live source code**: a **user-facing error string** in `ai-image-ops.ts` that cited `docs/IMPLEMENTATION_STATUS.md §4.2` (redirected to `public/models/README.md`); JSDoc in `LightPanel.tsx`/`auto-enhance-cnn.ts` citing `docs/AUTO_ENHANCE_CNN_PROPOSAL.md §6`; `docs/adr/README.md`'s link to the moved SDD; `scripts/check-trace.mjs`'s and `scripts/build-brand-assets.mjs`'s hard-coded read paths (both would have silently broken — the first is part of `pnpm check`, the second is `pnpm icons`); every source-code comment citing `08-Security.md` by its old filename. Verified with a whole-repo grep for every old path after each round of fixes.
+- **`CHANGELOG.md`**: new `[2.0.0]` entry (Added/Changed/Security/Fixed), written from the four progress logs and the 51 commit subjects since baseline — user-visible only.
+- **`package.json`**: `"version"` `1.3.0` → `2.0.0`. Verified nothing hardcodes the old version string outside of `v1.3.0`-baseline references in the compat corpus (which correctly stay `v1.3.0` — that's the frozen baseline being tested against, not the running app's version).
+
+**Left as future work, not this batch:** `docs/IMPLEMENTATION_STATUS.md`'s per-feature status matrix and release-by-release audit trail had no equivalent anywhere in the promoted docs and is now gone (git history keeps it recoverable) — the product owner chose deletion after being told this directly.
+
+- **Tests.** `pnpm run ci` green (`LUMEN@2.0.0`), 619 unit, `pnpm check:trace` (186 SRS / 75 REQ, all covered), `pnpm icons` re-verified byte-identical against the new asset path.
+
+### P4.4 — and the whole P4 batch — closed; revamp P0–P4 complete, released as v2.0.0

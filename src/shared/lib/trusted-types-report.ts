@@ -1,7 +1,7 @@
 /**
  * Trusted Types report-only trial (SRS-NFR-012). A `securitypolicyviolation` event is the only
  * place a report-only violation surfaces client-side — there is no reporting endpoint by design
- * (08-Security.md §6.3) — so it's fed into the same diagnostics ring buffer "Copy diagnostics"
+ * (Security.md §6.3) — so it's fed into the same diagnostics ring buffer "Copy diagnostics"
  * already reads (SRS-FTR-040), where it can be triaged without adding a new UI surface.
  */
 import { recordError } from "./error-log"

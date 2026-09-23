@@ -17,7 +17,7 @@ export class ModelMissingError extends Error {
   constructor(modelName: string) {
     super(
       `AI model "${modelName}" is not installed. Place ${modelName}.onnx into ` +
-        `public/models/ to enable this feature (see docs/IMPLEMENTATION_STATUS.md §4.2).`
+        `public/models/ to enable this feature (see public/models/README.md).`
     )
     this.name = "ModelMissingError"
     this.modelName = modelName

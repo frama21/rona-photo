@@ -1,7 +1,7 @@
-# 06 — Test Plan & Quality Assurance (QA)
+# Test Plan & Quality Assurance (QA)
 
-**Product:** LUMEN v2 (revamp of v1.3.0) · **Document status:** Draft 0.1 · 2026-09-19 · Owner: _TBD_
-**Related:** [README](README.md) · [01 PRD](01-PRD.md) · [02 User Journey](02-User-Journey-and-Flow.md) · [04 SRS](04-SRS.md) · [05 SDD](05-SDD.md) · [07 Principles](07-Engineering-Principles.md) · [08 Security](08-Security.md)
+**Product:** LUMEN v2 (revamp of v1.3.0) · **Document status:** Draft 0.1 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Related:** [README](revamp/README.md) · [PRD](PRD.md) · [User Journey](User-Journey-and-Flow.md) · [SRS](SRS.md) · [SDD](SDD.md) · [Principles](Engineering-Principles.md) · [Security](Security.md)
 
 > This plan makes the SRS **verifiable**. Every `SRS-*` row is covered by at least one `TC-*` below (checked by a script, §14). Because the team is **one developer**, automation is the reviewer (A-15): most test cases are CI jobs, and manual work is limited to audits that machines cannot do.
 
@@ -449,7 +449,7 @@ Solo project: the developer acts as author, reviewer and tester; **CI is the ind
 
 ## 14. Traceability check
 
-A script (`scripts/check-trace.mjs`) parses `04-SRS.md` for `SRS-*` IDs and this file for TC citations and **fails if any SRS ID has no test case**; it also fails on a TC that cites an unknown ID. The same script emits the requirement-to-test matrix for each release.
+A script (`scripts/check-trace.mjs`) parses `SRS.md` for `SRS-*` IDs and this file for TC citations and **fails if any SRS ID has no test case**; it also fails on a TC that cites an unknown ID. The same script emits the requirement-to-test matrix for each release.
 
 ## Appendix A — Golden set (30 cases)
 

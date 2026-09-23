@@ -53,9 +53,9 @@ A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive
 - Lightroom-style keyboard shortcuts (G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q, K, M…)
 - Touch: pinch zoom, swipe navigation, two-finger rotate peek, edge-swipe drawer, long-press quick-rating, bottom-sheet tool panels
 - Storage: OPFS with IndexedDB fallback, atomic writes with backup recovery, auto-save, catalog sharding at scale
-- Security: strict Content-Security-Policy shipped with the app, cross-origin isolation + clickjacking/transport headers on the production host, no inline scripts, zero network calls for your photos — see [docs/SECURITY.md](docs/SECURITY.md)
+- Security: strict Content-Security-Policy shipped with the app, cross-origin isolation + clickjacking/transport headers on the production host, no inline scripts, zero network calls for your photos — see [docs/Security.md](docs/Security.md)
 
-> **Phase 3 status:** RAW decoding (libraw-wasm), AI Subject/Background masking (PicoDet-S + U²-Net, fully automatic), Auto Upright, XMP interop, and **AI Denoise & Super-Resolution** are all **live**, and since 1.3.0 so is **Auto ▸ AI Refine** — the on-device models (`picodet-s.onnx`, `u2netp.onnx`, `superres-x4.onnx`, `denoise.onnx`, `auto-enhance-cnn.onnx`) are bundled in `public/models/` and validated end-to-end. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the full matrix.
+> **Status:** RAW decoding (libraw-wasm), AI Subject/Background masking (PicoDet-S + U²-Net, fully automatic), Auto Upright, XMP interop, and **AI Denoise & Super-Resolution** are all **live**, and since 1.3.0 so is **Auto ▸ AI Refine** — the on-device models (`picodet-s.onnx`, `u2netp.onnx`, `superres-x4.onnx`, `denoise.onnx`, `auto-enhance-cnn.onnx`) are bundled in `public/models/` and validated end-to-end. v2.0.0 is the full P0–P4 revamp: new identity/UI kit, feature-based architecture, English + Indonesian, WCAG 2.2 AA, and the hardening work in [docs/Security.md](docs/Security.md) — see `CHANGELOG.md` for the full list.
 
 ---
 
@@ -75,24 +75,24 @@ pnpm dev           # http://localhost:5173
 
 ### Scripts
 
-| Script                                           | Description                                                                                                                                                                                 |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                       | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                                 |
-| `pnpm build`                                     | Type-check + production build + PWA assets                                                                                                                                                  |
-| `pnpm preview`                                   | Serve the production build locally                                                                                                                                                          |
-| `pnpm test`                                      | Vitest unit tests                                                                                                                                                                           |
-| `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                               |
-| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                                                                                                           |
-| `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                              |
-| `pnpm format`                                    | Prettier (with Tailwind class sorting)                                                                                                                                                      |
-| `pnpm run ci`                                    | lint + typecheck + test + guards (`check`) + build + size budget (`pnpm ci` alone is a pnpm built-in)                                                                                       |
-| `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline (revamp P0, see `docs/revamp/audit-p0.md`)                                                                                      |
-| `pnpm test:visual` / `test:stories` / `test:pwa` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story / offline journey on the production build; `pnpm storybook` runs the component docs               |
-| `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                                          |
-| `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (SRS-FTR-050/051, see `public/models/README.md`)                                                   |
-| `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (SRS-NFR-014, kept clean via `pnpm.overrides` in `package.json`) / generate a CycloneDX SBOM to `sbom.json` (CI uploads it as a build artifact)              |
-| `pnpm verify:deploy <url>`                       | Post-deploy check (SRS-NFR-019): production headers, cross-origin isolation, AI model hashes against a live URL; run automatically by `canary.yml` after every deploy                       |
-| `pnpm check:adr [baseRef]`                       | Reviewer aid (SRS-ARC-018): flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `docs/DEVELOPMENT_GUIDE.md` |
+| Script                                           | Description                                                                                                                                                                       |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                       | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                       |
+| `pnpm build`                                     | Type-check + production build + PWA assets                                                                                                                                        |
+| `pnpm preview`                                   | Serve the production build locally                                                                                                                                                |
+| `pnpm test`                                      | Vitest unit tests                                                                                                                                                                 |
+| `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                     |
+| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                                                                                                 |
+| `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                    |
+| `pnpm format`                                    | Prettier (with Tailwind class sorting)                                                                                                                                            |
+| `pnpm run ci`                                    | lint + typecheck + test + guards (`check`) + build + size budget (`pnpm ci` alone is a pnpm built-in)                                                                             |
+| `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline (revamp P0, see `docs/revamp/audit-p0.md`)                                                                            |
+| `pnpm test:visual` / `test:stories` / `test:pwa` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story / offline journey on the production build; `pnpm storybook` runs the component docs     |
+| `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                                |
+| `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (SRS-FTR-050/051, see `public/models/README.md`)                                         |
+| `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (SRS-NFR-014, kept clean via `pnpm.overrides` in `package.json`) / generate a CycloneDX SBOM to `sbom.json` (CI uploads it as a build artifact)    |
+| `pnpm verify:deploy <url>`                       | Post-deploy check (SRS-NFR-019): production headers, cross-origin isolation, AI model hashes against a live URL; run automatically by `canary.yml` after every deploy             |
+| `pnpm check:adr [baseRef]`                       | Reviewer aid (SRS-ARC-018): flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md` |
 
 First edit → export in 60 seconds: **New Project** → drop photos onto the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
 
@@ -155,8 +155,8 @@ sends the full production header set on every response — COOP/COEP/CORP (cross
 isolation), `X-Frame-Options: DENY` (clickjacking), `X-Content-Type-Options`,
 `Referrer-Policy`, `Permissions-Policy` and HSTS — so `firebase deploy` is turnkey.
 Deploying elsewhere? Mirror those headers (they match `securityHeaders` in
-`vite.config.ts`) and keep the CSP document-scoped per the note below. Full rationale
-in [docs/SECURITY.md](docs/SECURITY.md).
+`src/shared/config/security-headers.ts`, re-exported by `vite.config.ts`) and keep the CSP
+document-scoped per the note below. Full rationale in [docs/Security.md](docs/Security.md).
 
 ### Do not add a site-wide Content-Security-Policy header
 
@@ -166,23 +166,23 @@ If you add a CSP header anyway, scope it to HTML documents only. A blanket `/*` 
 
 ## Documentation
 
-| Doc                                                                    | Contents                                                                                   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [docs/SPEC.md](docs/SPEC.md)                                           | Product & functional specification (requirement IDs + status)                              |
-| [docs/Architecture.md](docs/Architecture.md)                           | System architecture: FSD layers, store, render pipeline, storage, rebrand rationale        |
-| [docs/Design.md](docs/Design.md)                                       | Design system — the "Darkroom Instrument" direction (palette, type, motion, loaders, a11y) |
-| [docs/Principles.md](docs/Principles.md)                               | Engineering principles — Clean Code, YAGNI, DRY, KISS, Semantic, A11y                      |
-| [docs/SECURITY.md](docs/SECURITY.md)                                   | Security model, threat model, headers/CSP, untrusted-input handling, vuln reporting        |
-| [docs/PRD.md](docs/PRD.md)                                             | Product requirements & roadmap                                                             |
-| [docs/TDD.md](docs/TDD.md)                                             | Technical design (architecture, pipeline, storage)                                         |
-| [docs/UID.md](docs/UID.md)                                             | Screen specs (visual system superseded by [Design.md](docs/Design.md))                     |
-| [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md)                 | Contributor quick-start, conventions                                                       |
-| [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)         | ✅/🟡/⏳ feature matrix + Phase 3/4 implementation recommendations                         |
-| [docs/AUTO_ENHANCE_CNN_PROPOSAL.md](docs/AUTO_ENHANCE_CNN_PROPOSAL.md) | Auto-Enhance CNN design, training and runtime integration (shipped in 1.3.0)               |
-| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)      | Training framework, evaluation report and known limitations of the shipped model           |
-| [public/models/README.md](public/models/README.md)                     | Bundled ONNX models, licenses/attribution, model-update procedure                          |
-| [PRODUCT_KNOWLEDGE.md](PRODUCT_KNOWLEDGE.md)                           | Complete single-file product knowledge: features, flows, architecture, AI, limits, gotchas |
-| [CHANGELOG.md](CHANGELOG.md)                                           | Release notes (Keep a Changelog / SemVer)                                                  |
+| Doc                                                                        | Contents                                                                                   |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                                         | Contributor guide: structure, adding a feature/component/store slice, testing, gotchas     |
+| [docs/PRD.md](docs/PRD.md)                                                 | Product requirements, personas, roadmap                                                    |
+| [docs/User-Journey-and-Flow.md](docs/User-Journey-and-Flow.md)             | User journeys and flow diagrams                                                            |
+| [docs/UIUX-Spec-and-Design-System.md](docs/UIUX-Spec-and-Design-System.md) | Design system, component specs, screen layouts                                             |
+| [docs/SRS.md](docs/SRS.md)                                                 | Software requirements specification (testable `SRS-*` statements)                          |
+| [docs/SDD.md](docs/SDD.md)                                                 | System/technical design: architecture, modules, data, runtime                              |
+| [docs/Test-Plan-and-QA.md](docs/Test-Plan-and-QA.md)                       | Test plan, quality gates, traceability                                                     |
+| [docs/Engineering-Principles.md](docs/Engineering-Principles.md)           | Engineering principles — Clean Code, YAGNI, DRY, KISS, a11y                                |
+| [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP, ASVS/Top-10 mapping, vuln reporting             |
+| [docs/adr/](docs/adr/README.md)                                            | Architecture decision records                                                              |
+| [docs/revamp/](docs/revamp/README.md)                                      | The revamp's process archive: traceability, locked decisions, batch-by-batch progress logs |
+| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                      |
+| [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licenses/attribution, model-update procedure                          |
+| [PRODUCT_KNOWLEDGE.md](PRODUCT_KNOWLEDGE.md)                               | Complete single-file product knowledge: features, flows, architecture, AI, limits, gotchas |
+| [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                                  |
 
 ## Privacy
 
