@@ -4,7 +4,7 @@
   "src/features/develop/edit-panel/ui/ColorWheel.tsx": 9,
   "src/features/develop/edit-panel/ui/panels/ColorPanel.tsx": 4,
   "src/features/develop/edit-panel/ui/panels/HSLPanel.tsx": 9,
-  "src/features/develop/histogram/ui/HistogramWidget.tsx": 4,
+  "src/features/develop/histogram/ui/HistogramWidget.tsx": 6,
   "src/features/develop/viewer/ui/BrushLayer.tsx": 1,
   "src/features/export/api/export-watermark.ts": 3
 }

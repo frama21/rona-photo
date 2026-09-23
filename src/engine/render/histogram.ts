@@ -1,6 +1,12 @@
 /** RGB + luminance histogram computation with clipping detection (PRD L3.1). */
 import { makeCanvas } from "@engine/util"
 
+export interface ChannelFlags {
+  r: boolean
+  g: boolean
+  b: boolean
+}
+
 export interface HistogramData {
   r: Uint32Array
   g: Uint32Array
@@ -9,6 +15,10 @@ export interface HistogramData {
   maxCount: number
   clippedShadows: boolean
   clippedHighlights: boolean
+  /** Same clipping check as `clippedShadows`, broken out per channel (e.g. a pure-red clip lights only `r`). */
+  clippedShadowsChannels: ChannelFlags
+  /** Same clipping check as `clippedHighlights`, broken out per channel. */
+  clippedHighlightsChannels: ChannelFlags
 }
 
 export function computeHistogram(imageData: ImageData): HistogramData {
@@ -45,10 +55,26 @@ export function computeHistogram(imageData: ImageData): HistogramData {
   maxCount = Math.max(maxCount, 1)
 
   const clipThreshold = Math.max(counted, 1) * 0.003
+  const clippedShadowsChannels = { r: r[0] > clipThreshold, g: g[0] > clipThreshold, b: b[0] > clipThreshold }
+  const clippedHighlightsChannels = {
+    r: r[255] > clipThreshold,
+    g: g[255] > clipThreshold,
+    b: b[255] > clipThreshold
+  }
   const clippedShadows = r[0] + g[0] + b[0] > clipThreshold * 3
   const clippedHighlights = r[255] + g[255] + b[255] > clipThreshold * 3
 
-  return { r, g, b, luma, maxCount, clippedShadows, clippedHighlights }
+  return {
+    r,
+    g,
+    b,
+    luma,
+    maxCount,
+    clippedShadows,
+    clippedHighlights,
+    clippedShadowsChannels,
+    clippedHighlightsChannels
+  }
 }
 
 /** Grabs downsampled pixels from any canvas for histogram computation. */

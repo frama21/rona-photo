@@ -6,7 +6,6 @@
  */
 import { labelOf } from "../../lib/labels"
 import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
 import { announce } from "@shared/a11y"
 import { formatSigned } from "@shared/lib/format"
 import { valueForKey } from "@shared/lib/slider-model"
@@ -24,7 +23,7 @@ export const ZONES = [
 
 const KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"])
 
-function Zone({ path, label, index }: { path: (typeof ZONES)[number]["path"]; label: string; index: number }) {
+function Zone({ path, label }: { path: (typeof ZONES)[number]["path"]; label: string }) {
   const t = useT()
   const locale = useLocale()
   const meta = LIGHT_PARAMS[path]
@@ -49,10 +48,7 @@ function Zone({ path, label, index }: { path: (typeof ZONES)[number]["path"]; la
       aria-valuemax={meta.max}
       aria-valuenow={shown}
       aria-valuetext={text}
-      className={cn(
-        "group/zone pointer-events-none relative flex flex-1 items-end justify-center outline-none focus-visible:shadow-none focus-visible:bg-foreground/10",
-        index > 0 && "border-l border-foreground/15"
-      )}
+      className="group/zone pointer-events-none relative flex flex-1 items-end justify-center outline-none focus-visible:shadow-none focus-visible:bg-foreground/10"
       onKeyDown={e => {
         if (e.key === "Escape") {
           if (gesture.gesture() === "idle") return
@@ -85,8 +81,8 @@ export function HistogramZones() {
       aria-label={t("develop.histogram-zones.tonal-zones")}
       className="pointer-events-none absolute inset-0 flex"
     >
-      {ZONES.map((z, i) => (
-        <Zone key={z.path} path={z.path} label={z.label} index={i} />
+      {ZONES.map(z => (
+        <Zone key={z.path} path={z.path} label={z.label} />
       ))}
     </div>
   )

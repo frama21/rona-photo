@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { useHistogram } from "../../pipeline"
-import { summarizeHistogram, type HistogramData } from "@engine/render/histogram"
+import { summarizeHistogram, type ChannelFlags, type HistogramData } from "@engine/render/histogram"
 import { describeHistogram } from "../lib/describe-histogram"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
@@ -14,16 +14,22 @@ import { useT } from "@shared/i18n"
 /**
  * Channel colors are canvas-only (allowed exception): the CSP-of-theme rule
  * applies to DOM styling; canvas pixels need literal colors.
+ *
+ * Lightroom-style layering: each channel is a translucent *pure primary* fill,
+ * composited additively (`lighter`), so overlaps mix like light — R+G olive/
+ * yellow, R+B magenta, G+B cyan, and all three an even neutral gray (equal
+ * R=G=B) — then a thin bright outline per channel on top.
  */
-const CHANNELS: Array<{ key: "r" | "g" | "b"; color: string }> = [
-  { key: "r", color: "#f87171" },
-  { key: "g", color: "#4ade80" },
-  { key: "b", color: "#60a5fa" }
+const CHANNELS: Array<{ key: "r" | "g" | "b"; fill: string; line: string }> = [
+  { key: "r", fill: "rgba(255, 0, 0, 0.4)", line: "rgba(255, 82, 82, 0.95)" },
+  { key: "g", fill: "rgba(0, 255, 0, 0.4)", line: "rgba(96, 230, 96, 0.95)" },
+  { key: "b", fill: "rgba(0, 0, 255, 0.4)", line: "rgba(80, 110, 255, 0.95)" }
 ]
-const LUMA_FILL = "rgba(148, 163, 184, 0.55)"
-const LINE_WIDTH = 2
+const LINE_WIDTH = 1.5
 /** Moving-average radius: enough to settle single-bin noise, not flatten peaks. */
 const SMOOTH_RADIUS = 2
+/** Peaks stop just short of the top edge, as in Lightroom. */
+const HEADROOM = 0.08
 
 interface Point {
   x: number
@@ -49,19 +55,27 @@ function smoothBins(bins: Uint32Array, radius: number): Float32Array {
 
 function curvePoints(bins: Uint32Array, max: number, w: number, h: number): Point[] {
   const smooth = smoothBins(bins, SMOOTH_RADIUS)
-  const top = LINE_WIDTH / 2 // keep the thick stroke inside the canvas
+  // Linear, like Lightroom: bar height is proportional to pixel count, so a
+  // peak reads as a peak and a sparse tail sits near the floor. `maxCount`
+  // ignores the 0/255 bins, so a clipping spike there clamps at full height
+  // instead of flattening everything else — the clipping triangles flag it.
+  const usable = h * (1 - HEADROOM)
   const points: Point[] = []
   for (let i = 0; i < 256; i++) {
-    // Log-ish scale so mid-tones stay visible next to spikes
-    const y = h - Math.sqrt(Math.min(1, smooth[i] / max)) * h
-    points.push({ x: (i / 255) * w, y: Math.min(h, Math.max(top, y)) })
+    const y = h - Math.min(1, smooth[i] / max) * usable
+    points.push({ x: (i / 255) * w, y })
   }
   return points
 }
 
-/** Rounded curve through the points (quadratic segments via midpoints). */
+/**
+ * Rounded curve through the points (quadratic segments via midpoints). Only
+ * extends the current subpath — never `moveTo` here: that would start a new
+ * subpath and `closePath()` would then close the fill along a diagonal back to
+ * the curve's first point instead of along the baseline.
+ */
 function traceCurve(ctx: CanvasRenderingContext2D, points: Point[]): void {
-  ctx.moveTo(points[0].x, points[0].y)
+  ctx.lineTo(points[0].x, points[0].y)
   for (let i = 1; i < points.length - 1; i++) {
     const mid = {
       x: (points[i].x + points[i + 1].x) / 2,
@@ -87,44 +101,70 @@ function draw(canvas: HTMLCanvasElement, data: HistogramData): void {
   const ctx = canvas.getContext("2d")
   if (!ctx) return
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.clearRect(0, 0, cssW, cssH)
+  // Draw against the *rounded* backing-store size (in CSS px), not the raw
+  // clientWidth/Height — otherwise a non-integer cssH*dpr leaves the curve
+  // and backing store disagreeing by a sub-pixel amount, lifting the curve
+  // off the bottom edge.
+  const w = pxW / dpr
+  const h = pxH / dpr
+  ctx.clearRect(0, 0, w, h)
 
   const max = Math.max(1, data.maxCount)
   ctx.lineJoin = "round"
   ctx.lineCap = "round"
 
-  // Luminance: filled muted-gray shape under the smoothed curve
-  ctx.globalCompositeOperation = "source-over"
-  const luma = curvePoints(data.luma, max, cssW, cssH)
-  ctx.beginPath()
-  ctx.moveTo(0, cssH)
-  ctx.lineTo(luma[0].x, luma[0].y)
-  traceCurve(ctx, luma)
-  ctx.lineTo(cssW, cssH)
-  ctx.closePath()
-  ctx.fillStyle = LUMA_FILL
-  ctx.fill()
+  const curves = CHANNELS.map(({ key }) => curvePoints(data[key], max, w, h))
 
-  // R/G/B: rounded strokes, screen-blended so overlaps read as combined light
-  ctx.globalCompositeOperation = "screen"
-  ctx.lineWidth = LINE_WIDTH
-  for (const { key, color } of CHANNELS) {
+  // R/G/B fills (RGB is the primary histogram, not luma), each closed along the
+  // baseline. `lighter` adds the channels like light — the browser's own color
+  // math, not a hand-made overlap table.
+  ctx.globalCompositeOperation = "lighter"
+  curves.forEach((points, i) => {
     ctx.beginPath()
-    traceCurve(ctx, curvePoints(data[key], max, cssW, cssH))
-    ctx.strokeStyle = color
+    ctx.moveTo(0, h)
+    traceCurve(ctx, points)
+    ctx.lineTo(w, h)
+    ctx.closePath()
+    ctx.fillStyle = CHANNELS[i].fill
+    ctx.fill()
+  })
+
+  // Thin bright outline per channel; where outlines coincide they add up too.
+  ctx.lineWidth = LINE_WIDTH
+  curves.forEach((points, i) => {
+    ctx.beginPath()
+    ctx.moveTo(points[0].x, points[0].y)
+    traceCurve(ctx, points)
+    ctx.strokeStyle = CHANNELS[i].line
     ctx.stroke()
-  }
+  })
   ctx.globalCompositeOperation = "source-over"
 }
 
-function ClippingIndicator(props: { lit: boolean; side: "left" | "right"; label: string }): React.JSX.Element {
-  const { lit, side, label } = props
+/** Which channel names clipped, e.g. "Red, Blue" — empty when none did. */
+function clippedChannelNames(channels: ChannelFlags, t: ReturnType<typeof useT>): string {
+  const names: string[] = []
+  if (channels.r) names.push(t("develop.histogram-widget.channel-red"))
+  if (channels.g) names.push(t("develop.histogram-widget.channel-green"))
+  if (channels.b) names.push(t("develop.histogram-widget.channel-blue"))
+  return names.join(", ")
+}
+
+function ClippingIndicator(props: {
+  channels: ChannelFlags
+  side: "left" | "right"
+  label: string
+}): React.JSX.Element {
+  const t = useT()
+  const { channels, side, label } = props
+  const lit = channels.r || channels.g || channels.b
+  const names = lit ? clippedChannelNames(channels, t) : ""
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <span
-            aria-label={label}
+            aria-label={names ? `${label}: ${names}` : label}
             role="img"
             className={cn(
               "absolute top-1 inline-flex",
@@ -137,7 +177,7 @@ function ClippingIndicator(props: { lit: boolean; side: "left" | "right"; label:
         }
       />
       <TooltipContent side="bottom" className="text-xs">
-        {label}
+        {names ? `${label}: ${names}` : label}
       </TooltipContent>
     </Tooltip>
   )
@@ -301,12 +341,12 @@ export function HistogramWidget(props: {
             )}
             <HistogramZones />
             <ClippingIndicator
-              lit={data.clippedShadows}
+              channels={data.clippedShadowsChannels}
               side="left"
               label={t("develop.histogram-widget.shadow-clipping")}
             />
             <ClippingIndicator
-              lit={data.clippedHighlights}
+              channels={data.clippedHighlightsChannels}
               side="right"
               label={t("develop.histogram-widget.highlight-clipping")}
             />
