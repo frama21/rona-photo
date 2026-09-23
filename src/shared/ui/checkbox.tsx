@@ -10,7 +10,7 @@ const Checkbox = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<ty
       ref={ref}
       // 24 px hit area (WCAG 2.5.8) around the 16 px box; the negative margin keeps the layout the box had.
       className={cn(
-        "group peer -m-1 flex size-6 shrink-0 items-center justify-center rounded-sm focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+        "group peer -m-1 flex size-6 pointer-coarse:-m-3.5 pointer-coarse:size-11 shrink-0 items-center justify-center rounded-sm focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}

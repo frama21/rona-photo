@@ -13,8 +13,8 @@ const toggleVariants = cva(
         outline: "border border-border-strong bg-transparent hover:bg-surface-hover"
       },
       size: {
-        default: "h-8 min-w-8 px-2.5",
-        sm: "h-7 min-w-7 px-2 text-xs"
+        default: "h-8 min-w-8 px-2.5 pointer-coarse:h-11 pointer-coarse:min-w-11",
+        sm: "h-7 min-w-7 px-2 text-xs pointer-coarse:h-10 pointer-coarse:min-w-10 pointer-coarse:text-sm"
       }
     },
     defaultVariants: {

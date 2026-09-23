@@ -171,6 +171,37 @@ describe("Slider pointer (SRS-CTL-001, 006, 009)", () => {
     expect(onScrub.mock.calls).toEqual([[true], [false]])
   })
 
+  it("a vertical touch swipe scrolls the panel and never edits the slider", () => {
+    const onLive = vi.fn()
+    const onCommit = vi.fn()
+    render(<Harness onLive={onLive} onCommit={onCommit} />)
+    const touch = { pointerId: 2, pointerType: "touch" }
+    fireEvent.pointerDown(slider(), { ...touch, clientX: 180, clientY: 50, button: 0 })
+    fireEvent.pointerMove(slider(), { ...touch, clientX: 182, clientY: 30 })
+    fireEvent.pointerCancel(slider(), touch) // the browser claimed the scroll
+    frame()
+    expect(onLive).not.toHaveBeenCalled()
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
+  it("a sideways touch drags; a still tap jumps and commits once", () => {
+    const onCommit = vi.fn()
+    render(<Harness onCommit={onCommit} />)
+    const touch = { pointerId: 3, pointerType: "touch", button: 0 }
+    fireEvent.pointerDown(slider(), { ...touch, clientX: 100, clientY: 10 })
+    fireEvent.pointerMove(slider(), { ...touch, clientX: 104, clientY: 10 }) // under the slop: still undecided
+    expect(slider()).toHaveAttribute("aria-valuenow", "0")
+    fireEvent.pointerMove(slider(), { ...touch, clientX: 150, clientY: 12 })
+    frame()
+    fireEvent.pointerUp(slider(), { ...touch, clientX: 150, clientY: 12 })
+    expect(onCommit).toHaveBeenLastCalledWith(50)
+
+    fireEvent.pointerDown(slider(), { ...touch, clientX: 20, clientY: 10 })
+    fireEvent.pointerUp(slider(), { ...touch, clientX: 20, clientY: 10 })
+    expect(onCommit).toHaveBeenCalledTimes(2)
+    expect(onCommit).toHaveBeenLastCalledWith(-80)
+  })
+
   it("a disabled slider ignores input", () => {
     const onLive = vi.fn()
     render(<Slider aria-label="Off" disabled value={[0]} onValueChange={onLive} />)

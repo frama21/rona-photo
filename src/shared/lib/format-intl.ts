@@ -8,7 +8,8 @@ export function formatNumber(value: number, locale: string, decimals = 0, groupi
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
     useGrouping: grouping
-  }).format(value)
+    // `|| 0` turns a rounded -0 into 0, so -0.3 at 0 decimals reads "0", not "-0".
+  }).format(Number(value.toFixed(decimals)) || 0)
 }
 
 const RELATIVE_UNITS = [

@@ -70,7 +70,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         value={shown}
         {...aria}
         className={cn(
-          "h-6 w-14 rounded-sm border border-transparent bg-transparent px-1 text-right text-xs tabular-nums hover:border-border focus-visible:border-border-strong focus-visible:outline-none disabled:opacity-50",
+          "h-6 w-14 pointer-coarse:h-9 pointer-coarse:text-sm rounded-sm border border-transparent bg-transparent px-1 text-right text-xs tabular-nums hover:border-border focus-visible:border-border-strong focus-visible:outline-none disabled:opacity-50",
           className
         )}
         onFocus={e => {

@@ -11,7 +11,7 @@ import { cn } from "../lib/cn"
 const POPUP =
   "z-600 min-w-32 overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-e1 outline-none animate-fade-in"
 const ITEM =
-  "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none data-highlighted:bg-surface-hover data-highlighted:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
+  "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none pointer-coarse:min-h-11 data-highlighted:bg-surface-hover data-highlighted:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
 
 type PopupProps = Omit<React.ComponentPropsWithoutRef<typeof MenuPrimitive.Popup>, "children"> & {
   side?: React.ComponentPropsWithoutRef<typeof MenuPrimitive.Positioner>["side"]

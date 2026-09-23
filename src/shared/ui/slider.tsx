@@ -15,6 +15,13 @@ export interface SliderProps {
   className?: string
   /** Extra classes for the track (e.g. `bg-transparent` when a gradient is painted behind it). */
   trackClassName?: string
+  /**
+   * Neutral value the fill grows from (bipolar sliders, e.g. 0 on −100…100), with a tick marking it. Omitted, the fill
+   * starts at the left edge.
+   */
+  origin?: number
+  /** Draw the accent fill (default). Off for tracks that already carry meaning, e.g. a temp/tint gradient. */
+  fill?: boolean
   id?: string
   "aria-label"?: string
   "aria-labelledby"?: string
@@ -39,6 +46,9 @@ const HANDLED_KEYS = new Set([
   "End"
 ])
 
+/** px a touch must travel sideways (and more than vertically) before it drags the slider instead of scrolling. */
+const TOUCH_SLOP = 8
+
 /**
  * LUMEN's own slider (SRS-CTL-001…009): live/commit events from one interaction model, Escape cancels a drag or key
  * edit, pointer capture keeps a drag alive outside the control, and the hit area is ≥ 24 px (44 px on touch).
@@ -55,6 +65,8 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       disabled,
       className,
       trackClassName,
+      origin,
+      fill = true,
       valueText,
       onValueChange,
       onValueCommit,
@@ -78,6 +90,12 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     })
     const shown = gesture.value
     const fraction = valueToFraction(shown, range)
+    const originFraction = origin === undefined ? 0 : valueToFraction(Math.min(max, Math.max(min, origin)), range)
+    const fillStart = Math.min(originFraction, fraction)
+    const fillEnd = Math.max(originFraction, fraction)
+    const showTick = origin !== undefined && origin > min && origin < max
+    // Position changes animate (reset, keys, typed values) except under a finger or mouse, which must track 1:1.
+    const [dragging, setDragging] = React.useState(false)
 
     const valueAt = (clientX: number) => {
       const rect = trackRef.current?.getBoundingClientRect()
@@ -85,20 +103,53 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       return fractionToValue((clientX - rect.left) / rect.width, range)
     }
 
-    const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-      if (disabled || e.button !== 0) return
+    // A touch may be the start of a vertical scroll through the panel, so it only becomes a drag once it moves
+    // sideways; a still tap jumps on release. Starting at pointerdown made every swipe over a slider edit it.
+    const touchStart = React.useRef<{ id: number; x: number; y: number } | null>(null)
+
+    const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
       const v = valueAt(e.clientX)
       if (v === null) return
       e.currentTarget.setPointerCapture?.(e.pointerId)
       e.currentTarget.focus()
+      setDragging(true)
       gesture.dispatch({ type: "drag-start", value: v })
     }
+    const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (disabled || e.button !== 0) return
+      if (e.pointerType === "touch") touchStart.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
+      else startDrag(e)
+    }
     const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+      const t = touchStart.current
+      if (t?.id === e.pointerId) {
+        const dx = Math.abs(e.clientX - t.x)
+        if (dx < TOUCH_SLOP || dx < Math.abs(e.clientY - t.y)) return
+        touchStart.current = null
+        startDrag(e)
+        return
+      }
       if (gesture.gesture() !== "drag") return
       const v = valueAt(e.clientX)
       if (v !== null) gesture.dispatch({ type: "drag-move", value: v })
     }
-    const endDrag = () => gesture.dispatch({ type: "drag-end" })
+    const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (touchStart.current?.id === e.pointerId) {
+        touchStart.current = null
+        const v = valueAt(e.clientX)
+        if (v === null) return
+        e.currentTarget.focus()
+        gesture.dispatch({ type: "drag-start", value: v })
+        gesture.dispatch({ type: "drag-end" })
+        return
+      }
+      endDrag()
+    }
+    const endDrag = () => {
+      touchStart.current = null // the browser took the touch for scrolling
+      setDragging(false)
+      gesture.dispatch({ type: "drag-end" })
+    }
 
     const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (disabled) return
@@ -133,28 +184,44 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         {...aria}
         data-disabled={disabled ? "" : undefined}
         className={cn(
-          "group relative flex h-6 w-full touch-none select-none items-center focus-visible:shadow-none pointer-coarse:h-11 data-disabled:pointer-events-none data-disabled:opacity-50",
+          "group relative flex h-6 w-full touch-pan-y select-none items-center focus-visible:shadow-none pointer-coarse:h-11 data-disabled:pointer-events-none data-disabled:opacity-50",
           className
         )}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
+        onPointerUp={onPointerUp}
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onBlur={() => gesture.dispatch({ type: "settle" })}
       >
-        <div
-          ref={trackRef}
-          className={cn("relative h-1.5 w-full rounded-full bg-border-strong/40", trackClassName)}
-        >
-          <div
-            className="absolute inset-y-0 left-0 rounded-full bg-accent"
-            style={{ width: `${fraction * 100}%` }}
-          />
+        {/* Lightroom-style (UIUX §4.2): hairline track, thicker accent fill from the neutral point, white thumb. */}
+        <div ref={trackRef} className={cn("relative h-0.5 w-full rounded-full bg-border-strong", trackClassName)}>
+          {showTick ? (
+            <div
+              aria-hidden="true"
+              className="absolute top-1/2 h-2 w-px -translate-x-1/2 -translate-y-1/2 bg-muted-foreground/70"
+              style={{ left: `${originFraction * 100}%` }}
+            />
+          ) : null}
+          {fill ? (
+            <div
+              aria-hidden="true"
+              className={cn(
+                "absolute top-1/2 h-0.75 -translate-y-1/2 rounded-full bg-accent",
+                !dragging && "transition-[left,width] duration-(--dur-base) ease-out"
+              )}
+              style={{ left: `${fillStart * 100}%`, width: `${(fillEnd - fillStart) * 100}%` }}
+            />
+          ) : null}
           <div
             aria-hidden="true"
-            className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent bg-surface-raised group-focus-visible:shadow-[0_0_0_2px_var(--focus-inner),0_0_0_4px_var(--focus-outer)]"
+            className={cn(
+              "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.45)] pointer-coarse:size-5",
+              "transition-[scale] duration-(--dur-base) ease-out group-active:scale-115",
+              !dragging && "transition-[left,scale]",
+              "group-focus-visible:shadow-[0_0_0_2px_var(--focus-inner),0_0_0_4px_var(--focus-outer)]"
+            )}
             style={{ left: `${fraction * 100}%` }}
           />
         </div>

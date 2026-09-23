@@ -12,7 +12,7 @@ const TabsList = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef
       ref={ref}
       activateOnFocus
       className={cn(
-        "inline-flex h-8 items-center justify-center rounded-lg bg-surface-hover p-0.5 text-muted-foreground",
+        "inline-flex h-8 pointer-coarse:h-11 items-center justify-center rounded-lg bg-surface-hover p-0.5 text-muted-foreground",
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ const TabsTrigger = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef
     <TabsPrimitive.Tab
       ref={ref}
       className={cn(
-        "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-(--dur-base) focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-active:bg-surface-raised data-active:text-foreground",
+        "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium pointer-coarse:h-full pointer-coarse:px-3.5 pointer-coarse:text-sm transition-colors duration-(--dur-base) focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-active:bg-surface-raised data-active:text-foreground",
         className
       )}
       {...props}

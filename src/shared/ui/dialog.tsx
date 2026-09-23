@@ -83,7 +83,7 @@ const DialogContent = React.forwardRef<
       <DialogPrimitive.Popup
         ref={setRefs}
         className={cn(
-          "fixed left-1/2 top-1/2 z-500 grid max-h-[85vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border border-border bg-background p-6 shadow-e2 animate-dialog-in",
+          "fixed left-1/2 top-1/2 z-500 grid max-h-[85vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border border-border bg-background p-6 shadow-e2 animate-dialog-in",
           className
         )}
         {...props}
@@ -91,7 +91,7 @@ const DialogContent = React.forwardRef<
         {children}
         <DialogPrimitive.Close
           aria-label={t("ui.dialog.close")}
-          className="absolute right-3 top-3 rounded-sm opacity-70 transition-opacity duration-(--dur-base) hover:opacity-100 focus-visible:outline-none disabled:pointer-events-none"
+          className="absolute right-3 top-3 flex items-center justify-center rounded-sm opacity-70 pointer-coarse:right-1 pointer-coarse:top-1 pointer-coarse:size-11 transition-opacity duration-(--dur-base) hover:opacity-100 focus-visible:outline-none disabled:pointer-events-none"
         >
           <X className="size-4" aria-hidden="true" />
         </DialogPrimitive.Close>
