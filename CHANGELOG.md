@@ -4,6 +4,38 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-09-24
+
+A mobile and tablet polish release: a full-screen, Lightroom-style Develop and RAW imports that
+work on phones.
+
+### Added
+
+- **Import button** in the mobile Library bar, next to Export.
+- **Color ▸ Grading and Color Mix** on mobile: HSL and Color Grading now live inside Color as
+  Lightroom-style sub-views with a Done button. Grading shows one large wheel per zone (Shadows,
+  Midtones, Highlights) with Hue, Saturation, Luminance, Blending and Balance sliders.
+
+### Changed
+
+- **Full-screen mobile Develop**: the photo fills the screen; the top bar is transparent (no border
+  line, outlined icons, icon-only Export) and the panel, tool row and bottom bar float over the
+  photo as one translucent glass stack. Opening a panel slides the photo up so it stays in view,
+  and closing it slides the photo back to the centre.
+- **Compact panels**: a shorter panel (26% of the screen) with ~52 px slider rows and the same
+  touch targets; every panel keeps its reset (and LUT's Import) on its chip row; Healing's tools
+  are chips; Color's top row is Grading · Color Mix · B&W · Auto WB.
+- **Edit tool order** is Light, Color, Effects, Detail, Optics, Healing, LUT.
+- **Masks on mobile**: a selected mask's options are grouped as Light · Color · Effects · Shape
+  chips instead of one long list.
+
+### Fixed
+
+- RAW import could hang forever on phones: LibRaw's WASM worker died silently (no shared memory or
+  out of memory) and nothing noticed. The decoder now detects this, times out, and falls back to
+  the camera's embedded JPEG preview, so RAW files import and open instead of stalling.
+- The mobile Library sort select sat outside its toolbar strip with a mismatched border.
+
 ## [2.0.0] - 2026-09-24
 
 A ground-up revamp: new identity and UI kit, a feature-based architecture, English and Indonesian
