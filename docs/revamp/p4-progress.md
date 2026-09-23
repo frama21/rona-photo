@@ -60,7 +60,38 @@ New coverage, all following the existing hand-rolled-seeded-RNG style (no new de
 
 New `pnpm audit` and `pnpm sbom` scripts (the latter: `pnpm dlx @cyclonedx/cdxgen` — a pnpm-lockfile-aware SBOM generator, no new installed dependency); a new `security` job in `.github/workflows/ci.yml` runs both on every push/PR (blocking on a failed audit) and uploads `sbom.json` as a build artifact. `README.md`'s scripts table updated.
 
+### CSP snapshot test (SRS-NFR-010) — done
+
+`CONTENT_SECURITY_POLICY` and `securityHeaders` used to be defined inline in `vite.config.ts`, which is its own `composite` TS project (`tsconfig.node.json`, `include: ["vite.config.ts", …]`) — a unit test living under `src/` (the only place Vitest looks) importing them directly hit `TS6307` in both directions (also, confusingly, made an _unrelated_ test's `ArrayBuffer`/`SharedArrayBuffer` typing fail, from mixing the two projects' lib graphs). Fixed at the root: moved both constants into `src/shared/config/security-headers.ts` (dependency-free — `vite.config.ts` loads before its own `import.meta.env` is necessarily ready, so it can't reach for other `@shared/*` modules that assume it), `vite.config.ts` now imports and re-exports them, and `tsconfig.node.json`'s `include` was widened by exactly that one file so its own typecheck still passes.
+
+- New `src/test/csp-snapshot.test.ts`: the CSP string equals the approved snapshot (also asserts no `'unsafe-eval'`/inline script and `object-src 'none'`), and every key in `securityHeaders` has the same value in `firebase.json`'s `"**"` block (parsed from the real file, not hand-copied) — plus a check that production sends `Strict-Transport-Security`, the one header only production needs.
+- Verified end to end: `pnpm build` then grepped the real `dist/index.html` — the `<meta>` tag's CSP matches byte-for-byte (HTML-entity-encoded quotes aside).
+- **Tests.** 4 new, 611 unit total; 69 flows, CI green (including a clean `tsc -b` on both the app and node TS projects, not just `tsconfig.app.json`).
+
+### ASVS/Top-10 control map review (SRS-NFR-015, TC-147) — done
+
+The control map itself (08-Security.md §5.1/§5.2) already existed from the planning phase, with a not-applicable list (V4/V6/V7/V9/V10/V17, Top-10 A07) — what TC-147 asks for at this point in the plan is a **review**: does the map still describe what's actually shipped? It didn't, in three places — each one named a control as present when it's still a backlog item (an easy trap in a doc written before the code):
+
+- V3 / A05 named **Trusted Types** as a shipped control; it's still planned (SRS-NFR-012, not started this batch).
+- V13 / A02 named **post-deploy checks** as shipped; still planned (SRS-NFR-019, not started).
+- A03 named **build provenance** as shipped; §5.3 already called it "proposed" — the Top-10 row just hadn't caught up.
+
+Corrected all three to say "planned (SRS-NFR-0xx)" instead, and updated V5/V13/V15/A02/A03/A05/A09 to cite the work actually finished this batch (CSP snapshot NFR-010, input caps NFR-013/018, audit+SBOM NFR-014) so the map reads as current, not aspirational. Also tightened V5's file-handling claim: TIFF/RAW/XMP/LUT/preset/sidecar/mask/drag-drop all have explicit caps now; JPEG/PNG/WebP still rely on the browser's own `createImageBitmap` limits, which the map previously implied was a LUMEN-side cap. No new not-applicable rows were needed. Bumped the doc to 0.2 with a revision-history entry recording this review.
+
+### Zero-egress e2e (SRS-NFR-011, TC-143) — done
+
+New `e2e/pwa/zero-egress.spec.ts`, alongside the existing `offline.spec.ts` (same project: production build via `pnpm preview`, not the dev server, so HMR's own websocket traffic doesn't need special-casing). Runs the full journey — new project → import → develop (a slider edit) → an AI operation (Light panel's "Auto", which fetches an ONNX model from same-origin `/models/…` and runs inference — the one step with its own network fetch, and the most likely to regress toward a CDN) → export — and asserts two independent signals stay empty:
+
+- every recorded network request resolves to the page's own origin (`data:`/`blob:` excluded, since those never hit the wire);
+- no `Content Security Policy` violation was logged to the console.
+
+Both signals turned out to matter: verified by deliberately injecting `fetch("https://example.invalid/beacon")` right after `page.goto("/")` — Chromium's CSP blocks a `connect-src` violation **before** it ever becomes a network request, so it never reaches Playwright's `request` event at all; only the console-violation listener catches it. A request-only check would have silently passed even with a real regression, as long as the CSP itself still worked — so this test is a genuine second line of defense against a CSP mistake, not a restatement of the CSP snapshot test (SRS-NFR-010).
+
+Also found while wiring this up: the existing `pwa` Playwright project (this test plus `offline.spec.ts`) was never in `.github/workflows/ci.yml` — added a `pwa` job (build + `pnpm test:pwa`), `continue-on-error: true` until proven green on GitHub once, matching the existing `golden`/`xbrowser` convention.
+
+- **Tests.** 1 new e2e (verified to both pass clean and fail on an injected cross-origin fetch), `pwa` project now 2/2. CI green.
+
 ### Not yet started
 
-NFR-010 (CSP snapshot test), NFR-011 (zero-egress e2e), NFR-012 (Trusted Types report-only trial), NFR-015 (ASVS/Top-10 control map), NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
+NFR-012 (Trusted Types report-only trial), NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
 NFR-016 is already satisfied by the P4.2 model manifest work.

@@ -7,6 +7,11 @@ import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { createRequire } from "node:module"
 import { execSync } from "node:child_process"
+// Single source of truth (also imported by src/test/csp-snapshot.test.ts, SRS-NFR-010) — see that
+// file's header comment for why this lives outside vite.config.ts's own composite TS project.
+import { CONTENT_SECURITY_POLICY, securityHeaders } from "./src/shared/config/security-headers"
+
+export { CONTENT_SECURITY_POLICY, securityHeaders }
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
@@ -26,35 +31,6 @@ const workboxWindow = resolve(
 // onnxruntime-web's exports map hides ./dist/*, but the app imports the wasm
 // backend assets with ?url for same-origin serving — alias to the real files.
 const ortDist = dirname(require.resolve("onnxruntime-web"))
-
-// COOP/COEP headers are required for WASM + SharedArrayBuffer (TDD §10.3)
-const crossOriginIsolationHeaders = {
-  "Cross-Origin-Opener-Policy": "same-origin",
-  "Cross-Origin-Embedder-Policy": "require-corp",
-  "Cross-Origin-Resource-Policy": "cross-origin"
-}
-
-/**
- * TDD §13.2. Injected into the built index.html and sent as a header by
- * `vite preview` — a static bundle has no server of its own, so the meta tag is
- * what actually travels to production.
- */
-const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "connect-src 'self'",
-  "font-src 'self'",
-  "worker-src 'self' blob:",
-  "manifest-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'none'"
-  // Note: `frame-ancestors` is intentionally omitted — it is ignored (with a
-  // console warning) when the CSP is delivered via <meta>, which is our primary
-  // mechanism. Clickjacking is covered by the X-Frame-Options header below.
-].join("; ")
 
 /**
  * Ships the CSP with the built app, as a <meta> tag in index.html.
@@ -133,22 +109,6 @@ function previewCspHeaderPlugin(): Plugin {
       server.middlewares.use(middleware)
     }
   }
-}
-
-// Dev/preview security headers. These MIRROR the production "**" headers block in
-// firebase.json — keep the two in sync. (They can't share a source: this object
-// feeds the Vite dev/preview server, firebase.json feeds the production host.)
-const securityHeaders = {
-  ...crossOriginIsolationHeaders,
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  // Header-delivered clickjacking protection (the CSP <meta> cannot carry
-  // frame-ancestors); a production host should send this too.
-  "X-Frame-Options": "DENY",
-  // Deny powerful features this editor never uses, so a compromised dependency
-  // can't reach them (defense-in-depth; browsing-topics=() opts out of Topics).
-  "Permissions-Policy":
-    "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()"
 }
 
 /** Short commit hash for "Copy diagnostics" (SRS-FTR-040); "unknown" outside a git checkout (e.g. a source-only build). */
