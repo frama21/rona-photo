@@ -51,8 +51,8 @@ export function EffectsPanel({ compact = false }: { compact?: boolean }): React.
 
   return (
     <div>
-      <PanelActions panel="effects" />
-      <PanelSections sections={sections} compact={compact} label={t("develop.panel.effects")} />
+      {!compact && <PanelActions panel="effects" />}
+      <PanelSections sections={sections} compact={compact} label={t("develop.panel.effects")} panel="effects" />
     </div>
   )
 }

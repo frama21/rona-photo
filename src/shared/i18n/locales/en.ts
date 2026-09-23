@@ -629,6 +629,7 @@ export const en = {
   "masking.mask-card.hide": "Hide mask {name}",
   "masking.mask-card.invert": "Invert mask {name}",
   "masking.mask-card.paint-with-k": "Paint with K",
+  "masking.mask-card.shape": "Shape",
   "masking.mask-card.show": "Show mask {name}",
   "masking.mask-sliders.reset": "Reset {label}",
   "masking.mask-sliders.value": "{label} value",

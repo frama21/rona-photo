@@ -53,7 +53,7 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
   // Outer scrolls only when the row can't fit; the `mx-auto w-max` inner track
   // centers the items whenever they do fit (UID §8.2 "rata tengah").
   return (
-    <div className="no-scrollbar flex h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 items-center overflow-x-auto border-t border-panel-border bg-toolbar pb-[env(safe-area-inset-bottom)] md:hidden">
+    <div className="no-scrollbar flex h-[calc(3rem+env(safe-area-inset-bottom))] shrink-0 items-center overflow-x-auto border-t border-panel-border/40 pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="mx-auto flex w-max items-center gap-1 px-2">
         {SECTIONS.map(section => {
           const Icon = section.icon

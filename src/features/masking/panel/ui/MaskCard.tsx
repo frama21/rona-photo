@@ -5,6 +5,7 @@ import type { CombineMode, Mask } from "@engine/domain/masks"
 import { formatSigned } from "@shared/lib/format"
 import {
   Button,
+  ChipTabs,
   Label,
   Select,
   SelectContent,
@@ -17,6 +18,17 @@ import {
 import { MaskGeometryFields } from "./MaskGeometryFields"
 import { MASK_PARAMS, SliderRow, BrushSlider } from "./MaskSliders"
 import { useT, type MessageKey } from "@shared/i18n"
+
+/** Lightroom's mask adjustment groups, as chips on mobile. */
+const MASK_GROUPS: Array<{ id: string; labelKey: MessageKey; keys: readonly string[] }> = [
+  {
+    id: "light",
+    labelKey: "develop.panel.light",
+    keys: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks"]
+  },
+  { id: "color", labelKey: "common.color", keys: ["temp", "tint", "saturation"] },
+  { id: "effects", labelKey: "develop.panel.effects", keys: ["clarity"] }
+]
 
 const COMBINE_OPTIONS: Array<{ value: CombineMode; labelKey: MessageKey }> = [
   { value: "new", labelKey: "masking.mask-card.combine-new" },
@@ -32,7 +44,15 @@ const COMBINE_GLYPH: Record<Exclude<CombineMode, "new">, string> = {
   intersect: "∩"
 }
 
-export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.JSX.Element {
+export function MaskCard({
+  mask,
+  index,
+  compact = false
+}: {
+  mask: Mask
+  index: number
+  compact?: boolean
+}): React.JSX.Element {
   const t = useT()
 
   const activeMaskId = useAppStore(s => s.editor.activeMaskId)
@@ -63,9 +83,176 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
     commitHistory(`Mask Combine ${mode}`)
   }
 
+  const combineRow = canCombine && (
+    <div className="flex items-center justify-between gap-2">
+      <Label className="text-xs text-muted-foreground">{t("masking.mask-card.combine")}</Label>
+      <Select value={combineMode} onValueChange={v => setCombine(v as CombineMode)}>
+        <SelectTrigger className="h-7 w-32 text-xs" aria-label={t("masking.mask-card.combine-mode")}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {COMBINE_OPTIONS.map(opt => (
+            <SelectItem key={opt.value} value={opt.value} className="text-xs">
+              {t(opt.labelKey)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+
+  /** Density, geometry / radial shape and brush controls - the mask itself, not its adjustments. */
+  const shapeControls = (
+    <>
+      <SliderRow
+        label={t("masking.mask-card.density")}
+        hint="Caps the maximum overall strength, no matter how many times you brush over an area."
+        value={mask.density}
+        min={0}
+        max={100}
+        step={1}
+        decimals={0}
+        onChange={v => updateMask(mask.id, { density: v })}
+        onCommit={v => commitHistory(`Mask Density ${v}`)}
+      />
+
+      {(mask.kind === "linear" || mask.kind === "radial") && <MaskGeometryFields mask={mask} />}
+
+      {mask.kind === "radial" && (
+        <>
+          <SliderRow
+            label={t("common.feather")}
+            value={mask.feather}
+            min={0}
+            max={100}
+            step={1}
+            decimals={0}
+            onChange={v => updateMask(mask.id, { feather: v })}
+            onCommit={v => commitHistory(`Mask Feather ${v}`)}
+          />
+          <SliderRow
+            label={t("common.angle")}
+            value={mask.angle}
+            min={-180}
+            max={180}
+            step={1}
+            decimals={0}
+            onChange={v => updateMask(mask.id, { angle: v })}
+            onCommit={v => commitHistory(`Mask Angle ${formatSigned(v, 0)}°`)}
+          />
+        </>
+      )}
+
+      {mask.kind === "brush" && (
+        <div className={compact ? "flex flex-col gap-1" : "flex flex-col gap-2 rounded bg-surface-hover/50 p-2"}>
+          <p className="text-xs text-muted-foreground">{t("masking.mask-card.paint-with-k")}</p>
+          <div className="flex items-center justify-between">
+            <Label htmlFor={`mask-erase-${mask.id}`} className="text-xs">
+              {t("masking.mask-card.erase")}
+            </Label>
+            <Switch
+              id={`mask-erase-${mask.id}`}
+              checked={brushSettings.erase}
+              onCheckedChange={on => setBrushSettings({ erase: on })}
+            />
+          </div>
+          <BrushSlider
+            label={t("common.size")}
+            hint="Brush diameter. Large for broad areas like sky, small for fine detail like eyes."
+            value={brushSettings.size}
+            min={5}
+            max={300}
+            onChange={v => setBrushSettings({ size: v })}
+          />
+          <BrushSlider
+            label={t("common.feather")}
+            hint="Edge softness. Higher blends the stroke smoothly into the surrounding area — good for skin."
+            value={brushSettings.feather}
+            min={0}
+            max={100}
+            onChange={v => setBrushSettings({ feather: v })}
+          />
+          <BrushSlider
+            label={t("masking.mask-card.flow")}
+            hint="Strength applied per stroke. Lower it to build up an effect gradually with repeated passes."
+            value={brushSettings.flow}
+            min={0}
+            max={100}
+            onChange={v => setBrushSettings({ flow: v })}
+          />
+        </div>
+      )}
+    </>
+  )
+
+  const adjustmentSliders = (keys: readonly string[]) =>
+    MASK_PARAMS.filter(param => keys.includes(param.key)).map(param => (
+      <SliderRow
+        key={param.key}
+        label={t(param.labelKey)}
+        value={mask.adjustments[param.key]}
+        min={param.min}
+        max={param.max}
+        step={param.step}
+        decimals={param.decimals}
+        defaultValue={0}
+        onChange={v => setMaskAdjustment(mask.id, param.key, v)}
+        onCommit={v => commitHistory(`Mask ${param.name} ${formatSigned(v, param.decimals)}`)}
+      />
+    ))
+
+  const componentNote = (
+    <p className="border-t border-panel-border pt-2 text-xs text-muted-foreground">
+      {t("masking.mask-card.adjustments-come-from-the")}
+    </p>
+  )
+
+  const fullBody = (
+    <div className="mt-2 flex flex-col gap-2">
+      {combineRow}
+      {shapeControls}
+      {isComponent ? (
+        componentNote
+      ) : (
+        <div className="flex flex-col gap-2 border-t border-panel-border pt-2">
+          {adjustmentSliders(MASK_PARAMS.map(p => p.key))}
+        </div>
+      )}
+    </div>
+  )
+
+  // Mobile: one group at a time behind chips (Lightroom's grouping) instead of a ~20-control scroll.
+  const compactBody = (
+    <div className="mt-1">
+      <ChipTabs
+        aria-label={mask.name}
+        tabs={[
+          ...(isComponent
+            ? []
+            : MASK_GROUPS.map(g => ({
+                value: g.id,
+                label: t(g.labelKey),
+                content: <div>{adjustmentSliders(g.keys)}</div>
+              }))),
+          {
+            value: "shape",
+            label: t("masking.mask-card.shape"),
+            content: (
+              <div className="flex flex-col gap-1">
+                {combineRow}
+                {shapeControls}
+              </div>
+            )
+          }
+        ]}
+      />
+      {isComponent && componentNote}
+    </div>
+  )
+
   return (
     <div
-      className={`rounded-md border border-panel-border bg-panel p-2 ${isActive ? "ring-1 ring-selection" : ""} ${isComponent ? "ml-3 border-l-2 border-l-selection/60" : ""}`}
+      className={`rounded-md border border-panel-border ${compact ? "bg-transparent p-1.5" : "bg-panel p-2"} ${isActive ? "ring-1 ring-selection" : ""} ${isComponent ? "ml-3 border-l-2 border-l-selection/60" : ""}`}
     >
       <div className="flex items-center gap-1">
         {isComponent && (
@@ -118,129 +305,7 @@ export function MaskCard({ mask, index }: { mask: Mask; index: number }): React.
         </Button>
       </div>
 
-      {isActive && (
-        <div className="mt-2 flex flex-col gap-2">
-          {canCombine && (
-            <div className="flex items-center justify-between gap-2">
-              <Label className="text-xs text-muted-foreground">{t("masking.mask-card.combine")}</Label>
-              <Select value={combineMode} onValueChange={v => setCombine(v as CombineMode)}>
-                <SelectTrigger className="h-7 w-32 text-xs" aria-label={t("masking.mask-card.combine-mode")}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {COMBINE_OPTIONS.map(opt => (
-                    <SelectItem key={opt.value} value={opt.value} className="text-xs">
-                      {t(opt.labelKey)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          <SliderRow
-            label={t("masking.mask-card.density")}
-            hint="Caps the maximum overall strength, no matter how many times you brush over an area."
-            value={mask.density}
-            min={0}
-            max={100}
-            step={1}
-            decimals={0}
-            onChange={v => updateMask(mask.id, { density: v })}
-            onCommit={v => commitHistory(`Mask Density ${v}`)}
-          />
-
-          {(mask.kind === "linear" || mask.kind === "radial") && <MaskGeometryFields mask={mask} />}
-
-          {mask.kind === "radial" && (
-            <>
-              <SliderRow
-                label={t("common.feather")}
-                value={mask.feather}
-                min={0}
-                max={100}
-                step={1}
-                decimals={0}
-                onChange={v => updateMask(mask.id, { feather: v })}
-                onCommit={v => commitHistory(`Mask Feather ${v}`)}
-              />
-              <SliderRow
-                label={t("common.angle")}
-                value={mask.angle}
-                min={-180}
-                max={180}
-                step={1}
-                decimals={0}
-                onChange={v => updateMask(mask.id, { angle: v })}
-                onCommit={v => commitHistory(`Mask Angle ${formatSigned(v, 0)}°`)}
-              />
-            </>
-          )}
-
-          {mask.kind === "brush" && (
-            <div className="flex flex-col gap-2 rounded bg-surface-hover/50 p-2">
-              <p className="text-xs text-muted-foreground">{t("masking.mask-card.paint-with-k")}</p>
-              <div className="flex items-center justify-between">
-                <Label htmlFor={`mask-erase-${mask.id}`} className="text-xs">
-                  {t("masking.mask-card.erase")}
-                </Label>
-                <Switch
-                  id={`mask-erase-${mask.id}`}
-                  checked={brushSettings.erase}
-                  onCheckedChange={on => setBrushSettings({ erase: on })}
-                />
-              </div>
-              <BrushSlider
-                label={t("common.size")}
-                hint="Brush diameter. Large for broad areas like sky, small for fine detail like eyes."
-                value={brushSettings.size}
-                min={5}
-                max={300}
-                onChange={v => setBrushSettings({ size: v })}
-              />
-              <BrushSlider
-                label={t("common.feather")}
-                hint="Edge softness. Higher blends the stroke smoothly into the surrounding area — good for skin."
-                value={brushSettings.feather}
-                min={0}
-                max={100}
-                onChange={v => setBrushSettings({ feather: v })}
-              />
-              <BrushSlider
-                label={t("masking.mask-card.flow")}
-                hint="Strength applied per stroke. Lower it to build up an effect gradually with repeated passes."
-                value={brushSettings.flow}
-                min={0}
-                max={100}
-                onChange={v => setBrushSettings({ flow: v })}
-              />
-            </div>
-          )}
-
-          {isComponent ? (
-            <p className="border-t border-panel-border pt-2 text-xs text-muted-foreground">
-              {t("masking.mask-card.adjustments-come-from-the")}
-            </p>
-          ) : (
-            <div className="flex flex-col gap-2 border-t border-panel-border pt-2">
-              {MASK_PARAMS.map(param => (
-                <SliderRow
-                  key={param.key}
-                  label={t(param.labelKey)}
-                  value={mask.adjustments[param.key]}
-                  min={param.min}
-                  max={param.max}
-                  step={param.step}
-                  decimals={param.decimals}
-                  defaultValue={0}
-                  onChange={v => setMaskAdjustment(mask.id, param.key, v)}
-                  onCommit={v => commitHistory(`Mask ${param.name} ${formatSigned(v, param.decimals)}`)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {isActive && (compact ? compactBody : fullBody)}
     </div>
   )
 }

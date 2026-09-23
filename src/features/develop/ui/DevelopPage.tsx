@@ -56,10 +56,27 @@ export function DevelopPage() {
     if (fallback) st.editor.openInEditor(fallback)
   }, [editingImageId])
 
+  // Mobile: while a panel is open the photo slides up to centre in the part of the screen the glass stack leaves
+  // visible (still full size), and back down when it closes. Measured, so any panel height works.
+  const [bottomStack, setBottomStack] = useState<HTMLDivElement | null>(null)
+  const [stackHeight, setStackHeight] = useState(0)
+  useEffect(() => {
+    if (!bottomStack) return
+    const ro = new ResizeObserver(() => setStackHeight(bottomStack.getBoundingClientRect().height))
+    ro.observe(bottomStack)
+    return () => ro.disconnect()
+  }, [bottomStack])
+
   const sheetOpen = mobileSheet === "tools" || mobileSheet === "masks" || mobileSheet === "presets"
   const editOpen = mobileSheet === "tools" && section === "edit"
   const sheetSection =
     mobileSheet === "masks" ? "masks" : mobileSheet === "presets" ? "presets" : editOpen ? editTool : section
+
+  const navHeight = typeof document === "undefined" ? 0 : (document.querySelector("header")?.offsetHeight ?? 0)
+  const lift =
+    sheetOpen && !panelHidden && stackHeight > 0 && !window.matchMedia(DESKTOP_QUERY).matches
+      ? Math.max(0, (stackHeight - navHeight) / 2)
+      : 0
 
   if (!image) {
     return (
@@ -81,14 +98,24 @@ export function DevelopPage() {
   }
 
   return (
-    <div className="animate-develop flex min-h-0 flex-1 flex-col">
+    // Mobile (UID §8.2): the photo fills the whole screen; the navbar and the tool chrome float over it
+    // (transparent navbar, glass bottom stack) instead of squeezing it. Desktop keeps the stacked layout.
+    <div className="animate-develop relative flex min-h-0 flex-1 flex-col">
       <TopNavbar />
-      <ProjectBanners />
+      {/* Below the floating mobile navbar; `empty:hidden` so no gap when there is no banner. */}
+      <div className="pt-[calc(3rem+env(safe-area-inset-top))] empty:hidden md:pt-0">
+        <ProjectBanners />
+      </div>
 
       <div className="flex min-h-0 flex-1">
         <DevelopLeftPanel />
         <ToolRail />
-        <main id="main-content" aria-label={t("common.develop")} className="relative flex min-w-0 flex-1 flex-col">
+        <main
+          id="main-content"
+          aria-label={t("common.develop")}
+          className="relative flex min-w-0 flex-1 flex-col transition-transform duration-(--dur-slow) ease-out motion-reduce:transition-none"
+          style={lift ? { transform: `translateY(${-lift}px)` } : undefined}
+        >
           <DevelopPhotoContextMenu image={image}>
             <div className="flex min-h-0 flex-1 flex-col">
               <ImageViewer image={image} pipeline={pipeline} />
@@ -114,40 +141,43 @@ export function DevelopPage() {
         <StatusBar />
       </div>
 
-      {/* Mobile chrome: the inline tool panel sits above the bottom toolbar and
-          pushes the viewer + filmstrip up (no overlay); DOM order is the visual
-          order now that the panel is a flex child rather than a fixed sheet. */}
-      {/* No header or close button: the bottom tabs and Edit tools toggle it (UID §8.2). */}
-      <MobileSheet
-        open={sheetOpen && !panelHidden}
-        label={t("develop.adjustment-panel.adjustments")}
-        scrollKey={sheetSection}
+      {/* Mobile chrome: one glass stack floating over the bottom of the photo - panel, Edit tool row,
+          bottom bar - with no header or close button (the tabs and tools toggle it, UID §8.2). */}
+      <div
+        ref={setBottomStack}
+        className="absolute inset-x-0 bottom-0 z-30 flex flex-col bg-panel/60 backdrop-blur-xl backdrop-saturate-150 md:hidden"
       >
-        <AdjustmentPanel compact activeSection={sheetSection} />
-      </MobileSheet>
-      {editOpen && (
-        <MobileEditTools
-          active={editTool}
-          collapsed={panelHidden}
-          onChange={tool => {
-            // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
-            useAppStore.getState().editor.setActiveTool("none")
-            if (tool === editTool) {
-              setPanelHidden(hidden => !hidden)
-              return
-            }
-            setEditTool(tool)
+        <MobileSheet
+          open={sheetOpen && !panelHidden}
+          label={t("develop.adjustment-panel.adjustments")}
+          scrollKey={sheetSection}
+        >
+          <AdjustmentPanel compact activeSection={sheetSection} />
+        </MobileSheet>
+        {editOpen && (
+          <MobileEditTools
+            active={editTool}
+            collapsed={panelHidden}
+            onChange={tool => {
+              // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
+              useAppStore.getState().editor.setActiveTool("none")
+              if (tool === editTool) {
+                setPanelHidden(hidden => !hidden)
+                return
+              }
+              setEditTool(tool)
+              setPanelHidden(false)
+            }}
+          />
+        )}
+        <MobileToolbar
+          activeSection={section}
+          onSectionChange={next => {
+            setSection(next)
             setPanelHidden(false)
           }}
         />
-      )}
-      <MobileToolbar
-        activeSection={section}
-        onSectionChange={next => {
-          setSection(next)
-          setPanelHidden(false)
-        }}
-      />
+      </div>
 
       {/* Global dialogs */}
       <ImportDialog />

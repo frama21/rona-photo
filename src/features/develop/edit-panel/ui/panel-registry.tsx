@@ -30,7 +30,7 @@ export interface PanelSection {
  */
 export const PANEL_SECTIONS: PanelSection[] = [
   { value: "light", labelKey: "develop.panel.light", render: () => <LightPanel /> },
-  { value: "color", labelKey: "common.color", render: () => <ColorPanel /> },
+  { value: "color", labelKey: "common.color", render: c => <ColorPanel compact={c} /> },
   {
     value: "colorGrading",
     labelKey: "develop.panel.colorgrading",
@@ -42,9 +42,9 @@ export const PANEL_SECTIONS: PanelSection[] = [
   { value: "optics", labelKey: "develop.panel.optics", render: c => <OpticsPanel compact={c} /> },
   { value: "geometry", labelKey: "develop.panel.geometry", render: () => <GeometryPanel /> },
   { value: "crop", labelKey: "develop.panel.crop", render: () => <CropPanel /> },
-  { value: "retouch", labelKey: "common.healing", render: () => <RetouchPanel /> },
-  { value: "lut", labelKey: "common.lut", render: () => <LutPanel /> },
-  { value: "masking", labelKey: "common.masking", render: () => <MaskingPanel /> },
+  { value: "retouch", labelKey: "common.healing", render: c => <RetouchPanel compact={c} /> },
+  { value: "lut", labelKey: "common.lut", render: c => <LutPanel compact={c} /> },
+  { value: "masking", labelKey: "common.masking", render: c => <MaskingPanel compact={c} /> },
   { value: "presets", labelKey: "common.presets", render: c => <PresetsPanel compact={c} /> },
   {
     value: "history",

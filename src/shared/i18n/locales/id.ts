@@ -632,6 +632,7 @@ export const id: Record<MessageKey, string> = {
   "masking.mask-card.hide": "Sembunyikan masker {name}",
   "masking.mask-card.invert": "Balik masker {name}",
   "masking.mask-card.paint-with-k": "Lukis dengan K",
+  "masking.mask-card.shape": "Bentuk",
   "masking.mask-card.show": "Tampilkan masker {name}",
   "masking.mask-sliders.reset": "Atur ulang {label}",
   "masking.mask-sliders.value": "Nilai {label}",

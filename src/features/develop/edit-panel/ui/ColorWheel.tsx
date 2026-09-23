@@ -22,11 +22,24 @@ export interface ColorWheelProps {
   onCommit: () => void
   label: string
   className?: string
+  /** Wheel diameter in px (default 96). */
+  size?: number
+  /**
+   * Wheel only: no title, luminance slider or number fields. The mobile Grading view names the zone in its
+   * header and shows Hue / Saturation / Luminance as full slider rows under the wheel instead.
+   */
+  bare?: boolean
 }
 
 const WHEEL_HUE_GRADIENT =
   "conic-gradient(from 0deg, hsl(0 90% 55%), hsl(60 90% 55%), hsl(120 90% 45%), hsl(180 90% 50%), hsl(240 90% 60%), hsl(300 90% 55%), hsl(0 90% 55%))"
 const WHEEL_SAT_GRADIENT = "radial-gradient(circle, hsl(0 0% 100%) 0%, hsl(0 0% 100% / 0) 72%)"
+
+/** The wheel's hue ring unrolled, for a Hue slider track (same stops, one source of truth). */
+export const HUE_TRACK_GRADIENT = WHEEL_HUE_GRADIENT.replace(
+  "conic-gradient(from 0deg,",
+  "linear-gradient(to right,"
+)
 
 /**
  * 96px hue/saturation wheel + luminance slider for color grading.
@@ -35,7 +48,7 @@ const WHEEL_SAT_GRADIENT = "radial-gradient(circle, hsl(0 0% 100%) 0%, hsl(0 0% 
 export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
   const t = useT()
 
-  const { value, onChange, onCommit, label, className } = props
+  const { value, onChange, onCommit, label, className, size, bare = false } = props
   const wheelRef = useRef<HTMLDivElement>(null)
   const draggingRef = useRef(false)
 
@@ -149,7 +162,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
 
   return (
     <div className={cn("flex flex-col items-center gap-1.5", className)}>
-      <span className="text-xs text-muted-foreground">{label}</span>
+      {!bare && <span className="text-xs text-muted-foreground">{label}</span>}
       <div
         ref={wheelRef}
         role="slider"
@@ -160,7 +173,10 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
         aria-valuenow={value.hue}
         aria-valuetext={`Hue ${value.hue} degrees, saturation ${value.sat}`}
         className="relative h-24 w-24 shrink-0 cursor-crosshair touch-none rounded-full border border-panel-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        style={{ background: `${WHEEL_SAT_GRADIENT}, ${WHEEL_HUE_GRADIENT}` }}
+        style={{
+          background: `${WHEEL_SAT_GRADIENT}, ${WHEEL_HUE_GRADIENT}`,
+          ...(size ? { width: size, height: size } : null)
+        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -176,43 +192,47 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
           style={{ left: `${dotX}%`, top: `${dotY}%` }}
         />
       </div>
-      <div className="flex w-full items-center gap-1.5">
-        <Slider
-          aria-label={t("develop.color-wheel.luminance", { label })}
-          min={-100}
-          max={100}
-          step={1}
-          value={[value.lum]}
-          origin={0}
-          onValueChange={([v]) => onChange({ ...value, lum: v })}
-          onValueCommit={() => onCommit()}
-          className="py-1"
-        />
-      </div>
-      {/* Numeric equivalents of the wheel and slider (SRS-CTL-004, WCAG 2.5.7). */}
-      <div className="grid w-full grid-cols-3 gap-0.5 text-xs text-muted-foreground">
-        {(
-          [
-            ["Hue", "hue", 0, 360],
-            ["Sat", "sat", 0, 100],
-            ["Lum", "lum", -100, 100]
-          ] as const
-        ).map(([short, key, min, max]) => (
-          <label key={key} className="flex min-w-0 flex-col items-center">
-            {short}
-            <NumberField
-              aria-label={t("develop.color-wheel.field", { label, field: t(FIELD_KEYS[key]) })}
-              value={value[key]}
-              min={min}
-              max={max}
+      {!bare && (
+        <>
+          <div className="flex w-full items-center gap-1.5">
+            <Slider
+              aria-label={t("develop.color-wheel.luminance", { label })}
+              min={-100}
+              max={100}
               step={1}
-              className="w-full min-w-0 px-0 text-center"
-              onValueChange={v => onChange({ ...latest.current, [key]: v })}
+              value={[value.lum]}
+              origin={0}
+              onValueChange={([v]) => onChange({ ...value, lum: v })}
               onValueCommit={() => onCommit()}
+              className="py-1"
             />
-          </label>
-        ))}
-      </div>
+          </div>
+          {/* Numeric equivalents of the wheel and slider (SRS-CTL-004, WCAG 2.5.7). */}
+          <div className="grid w-full grid-cols-3 gap-0.5 text-xs text-muted-foreground">
+            {(
+              [
+                ["Hue", "hue", 0, 360],
+                ["Sat", "sat", 0, 100],
+                ["Lum", "lum", -100, 100]
+              ] as const
+            ).map(([short, key, min, max]) => (
+              <label key={key} className="flex min-w-0 flex-col items-center">
+                {short}
+                <NumberField
+                  aria-label={t("develop.color-wheel.field", { label, field: t(FIELD_KEYS[key]) })}
+                  value={value[key]}
+                  min={min}
+                  max={max}
+                  step={1}
+                  className="w-full min-w-0 px-0 text-center"
+                  onValueChange={v => onChange({ ...latest.current, [key]: v })}
+                  onValueCommit={() => onCommit()}
+                />
+              </label>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }
