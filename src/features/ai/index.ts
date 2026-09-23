@@ -1,7 +1,8 @@
 export { computeAutoEnhance, estimateAutoWB, estimateChromaticAberration } from "./lib/auto-enhance"
 export {
   computeAutoEnhanceCNN,
-  applyAutoEnhanceCNNResult,
+  animateAutoEnhance,
+  blendAutoEnhance,
   decodeAutoEnhanceCNNOutput
 } from "./lib/auto-enhance-cnn"
 export {

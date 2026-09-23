@@ -2,8 +2,11 @@
 
 Trains the CNN wired into the Light panel's **Auto ▸ AI Refine** step (FR-AI-001, ✅ since v1.3.0).
 The exported model ships as `public/models/auto-enhance-cnn.onnx` (fp16, ≈2.5MB). FR-AI-003 (Auto
-White Balance) is still the gray-world heuristic — the model's temp/tint outputs only apply
-through the Light panel's Auto.
+White Balance) is still the gray-world heuristic, and the model's temp/tint outputs are not
+applied anywhere. In the app, each output is blended with the heuristic by its validation R²
+(`CNN_TRUST` in `src/features/ai/lib/auto-enhance-cnn.ts`), so update those weights after retraining.
+**Input skew:** `prepare_data.py` renders inputs with `no_auto_bright=True`, but the app decodes RAWs
+with LibRaw auto-brightening on (+0.4…+1.5 EV brighter on typical RAWs); retrain on the app's decode.
 The model currently shipped is the pre-fix `runs/r2_big` checkpoint (see "Evaluation" below).
 
 This directory is **standalone**. It sits outside `src/` on purpose: it is not part of

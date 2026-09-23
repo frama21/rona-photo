@@ -1,5 +1,5 @@
 /**
- * CNN-backed Auto-Enhance / Auto WB refinement (PRD FR-AI-001/003, Phase 3).
+ * CNN-backed Auto-Enhance refinement (PRD FR-AI-001, Phase 3).
  *
  * `computeAutoEnhance`/`estimateAutoWB` (./auto-enhance.ts) are the instant,
  * always-available heuristic. This module is the ONNX model path they were
@@ -12,10 +12,13 @@
  * `AISessionManager`'s low-level primitives — not `runTiledImageModel`, which is
  * shaped for full image-to-image output, not a small regression vector.
  *
- * Callers keep the heuristic as the instant result and treat this as a
- * background refinement: `computeAutoEnhanceCNN` never throws — a missing model
- * file, a network hiccup, or a malformed output all resolve to `null` so the
- * heuristic-only result silently stands, exactly like the existing 🟡/🧩 status.
+ * Auto blends the heuristic with this model per parameter (`blendAutoEnhance`) and applies the result once.
+ * `computeAutoEnhanceCNN` never throws — a missing model file, a network hiccup, or a malformed output all
+ * resolve to `null`, so the heuristic-only result stands.
+ *
+ * Known skew: the model was trained on LibRaw renders WITHOUT auto-brightening, while the app decodes RAWs with it
+ * on, so it sees brighter photos than it learned from (+0.4…+1.5 EV on typical test RAWs, up to +4.6 EV on a dark
+ * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
 import { useAppStore } from "@shared/store"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "@engine/domain/edit-settings"
@@ -143,41 +146,79 @@ export async function computeAutoEnhanceCNN(imageData: ImageData): Promise<Parti
   }
 }
 
-const REFINE_TWEEN_MS = 400
+/**
+ * How far the CNN may move each heuristic value: the model's validation R² per parameter (training/auto-enhance-cnn/
+ * reports/metrics.json, shipped r2_big checkpoint). Only exposure is learned well; highlights/whites/blacks/vibrance
+ * are close to noise (typical error 25–53 slider units), so trusting them fully made Auto jump (e.g. Whites -61).
+ * Weighting by R² shrinks each noisy prediction toward the heuristic in proportion to how little it explains.
+ * Refresh these from a new metrics.json whenever the model is retrained.
+ */
+export const CNN_TRUST: Partial<Record<keyof EditSettings, number>> = {
+  exposure: 0.58,
+  contrast: 0.25,
+  highlights: 0.12,
+  shadows: 0.28,
+  whites: 0.15,
+  blacks: 0.06,
+  vibrance: 0.02,
+  saturation: 0.13
+}
 
 /**
- * Morphs current Light/Color values toward `target` over ~400ms rather than
- * snapping, then commits one history entry ("AI Refine") — a progressive-
- * enhancement UX so the instant heuristic result is never simply replaced.
- * Store actions stay synchronous (matching every other slice action); this
- * orchestrates plain per-frame `setAdjustment` calls instead of adding async
- * surface to the store.
+ * Final Auto values: heuristic + CNN_TRUST × (cnn − heuristic) per field (a field the heuristic leaves out starts from
+ * its neutral 0), keeping the heuristic's recovery-only rules — Auto only ever lowers highlights and lifts shadows.
+ * Without a CNN result the heuristic stands as is.
  */
-export function applyAutoEnhanceCNNResult(target: Partial<EditSettings>): Promise<void> {
-  const editSettings = useAppStore.getState().editor.editSettings
+export function blendAutoEnhance(
+  heuristic: Partial<EditSettings>,
+  cnn: Partial<EditSettings> | null
+): Partial<EditSettings> {
+  if (!cnn) return { ...heuristic }
+  const out: Record<string, number> = { ...(heuristic as Record<string, number>) }
+  for (const [key, trust] of Object.entries(CNN_TRUST)) {
+    const c = (cnn as Record<string, unknown>)[key]
+    if (typeof c !== "number" || !Number.isFinite(c)) continue
+    const h = (heuristic as Record<string, unknown>)[key]
+    const base = typeof h === "number" ? h : 0
+    out[key] = base + (trust ?? 0) * (c - base)
+  }
+  if (typeof out.highlights === "number") out.highlights = Math.min(0, out.highlights)
+  if (typeof out.shadows === "number") out.shadows = Math.max(0, out.shadows)
+  return out as Partial<EditSettings>
+}
+
+const TWEEN_MS = 400
+
+/**
+ * Glides the sliders from their current values to `target` over ~400ms (instant under reduced motion), then applies
+ * it through `applyAutoEnhance`, so the whole Auto is ONE history entry and one undo step. The frames are live
+ * `setAdjustment` previews; only the final apply commits.
+ */
+export function animateAutoEnhance(target: Partial<EditSettings>): Promise<void> {
+  const editor = (): ReturnType<typeof useAppStore.getState>["editor"] => useAppStore.getState().editor
   const keys = Object.keys(target) as (keyof EditSettings)[]
   const from: Partial<Record<keyof EditSettings, number>> = {}
   for (const key of keys) {
-    const current = editSettings[key]
+    const current = editor().editSettings[key]
     if (typeof current === "number") from[key] = current
   }
+  const duration = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : TWEEN_MS
 
   return new Promise<void>(resolve => {
     const start = performance.now()
     const step = (now: number): void => {
-      const t = Math.min(1, (now - start) / REFINE_TWEEN_MS)
+      const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration)
+      if (t >= 1) {
+        editor().applyAutoEnhance(target)
+        resolve()
+        return
+      }
       for (const key of keys) {
         const a = from[key]
         const b = target[key]
-        if (typeof a !== "number" || typeof b !== "number") continue
-        useAppStore.getState().editor.setAdjustment(key, a + (b - a) * t)
+        if (typeof a === "number" && typeof b === "number") editor().setAdjustment(key, a + (b - a) * t)
       }
-      if (t < 1) {
-        requestAnimationFrame(step)
-      } else {
-        useAppStore.getState().editor.commitHistory("AI Refine")
-        resolve()
-      }
+      requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
   })
