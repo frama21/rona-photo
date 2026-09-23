@@ -124,20 +124,65 @@ function toImageData(
   return new ImageData(out, width, height)
 }
 
+/**
+ * LibRaw's WASM runs on pthreads, which need a shared `WebAssembly.Memory`. Browsers refuse
+ * that outside a cross-origin-isolated page (and some phones refuse it regardless), and the
+ * worker then dies silently. Probed once, so such a browser goes straight to the fallback.
+ */
+let sharedMemoryOk: boolean | null = null
+export function libRawSupported(): boolean {
+  if (sharedMemoryOk === null) {
+    try {
+      new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true })
+      sharedMemoryOk = typeof Worker !== "undefined"
+    } catch {
+      sharedMemoryOk = false
+    }
+  }
+  return sharedMemoryOk
+}
+
+/**
+ * Runs `fn` against a fresh LibRaw worker, never hanging: libraw-wasm's wrapper has no
+ * worker error handler, so a worker that crashes (out of memory on a phone, a refused
+ * shared memory) would leave its promise pending forever and freeze the import. A worker
+ * error or the timeout rejects instead, and the caller falls back.
+ */
 async function withInstance<T>(
   buffer: ArrayBuffer,
   settings: Record<string, unknown>,
+  timeoutMs: number,
   fn: (raw: LibRawInstance) => Promise<T>
 ): Promise<T> {
+  if (!libRawSupported()) throw new Error("LibRaw needs shared WebAssembly memory, which this browser refuses")
   const mod = await loadModule()
   const raw = new mod.default()
+  const worker = (raw as unknown as { worker?: Worker }).worker
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const failed = new Promise<never>((_, reject) => {
+    worker?.addEventListener("error", e =>
+      reject(new Error(`LibRaw worker crashed: ${e.message || "unknown error"}`))
+    )
+    worker?.addEventListener("messageerror", () => reject(new Error("LibRaw worker could not read a message")))
+    timer = setTimeout(() => reject(new Error(`LibRaw gave no result within ${timeoutMs / 1000}s`)), timeoutMs)
+  })
   try {
-    await raw.open(new Uint8Array(buffer), settings)
-    return await fn(raw)
+    return await Promise.race([
+      (async () => {
+        await raw.open(new Uint8Array(buffer), settings)
+        return fn(raw)
+      })(),
+      failed
+    ])
   } finally {
+    clearTimeout(timer)
     raw.dispose()
   }
 }
+
+/** Import only reads the embedded preview or a half-size demosaic; a full demosaic on a phone is slower. */
+const IMPORT_TIMEOUT_MS = 45_000
+const FULL_TIMEOUT_MS = 120_000
 
 /**
  * Fast decode for import: embedded JPEG preview when it is large enough,
@@ -146,7 +191,7 @@ async function withInstance<T>(
 export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
   return enqueue(async () => {
     const buffer = await file.arrayBuffer()
-    return withInstance(buffer, { useCameraWb: true, halfSize: true }, async raw => {
+    return withInstance(buffer, { useCameraWb: true, halfSize: true }, IMPORT_TIMEOUT_MS, async raw => {
       const meta = (await raw.metadata(false)) as Record<string, unknown> | undefined
       const exif = mapMetadata(meta)
       const fullWidth = Number(meta?.width ?? 0)
@@ -186,7 +231,7 @@ export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
 export function decodeRawFull(file: File): Promise<RawDecodeResult> {
   return enqueue(async () => {
     const buffer = await file.arrayBuffer()
-    return withInstance(buffer, { useCameraWb: true, outputBps: 8, userQual: 3 }, async raw => {
+    return withInstance(buffer, { useCameraWb: true, outputBps: 8, userQual: 3 }, FULL_TIMEOUT_MS, async raw => {
       const meta = (await raw.metadata(false)) as Record<string, unknown> | undefined
       const exif = mapMetadata(meta)
       const img = await raw.imageData()

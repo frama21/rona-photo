@@ -129,7 +129,18 @@ async function decodeRaw(file: File, quality: "import" | "full"): Promise<Decode
       exif: result.exif
     }
   } catch (err) {
-    throw new UnsupportedFormatError(`RAW decode failed for "${file.name}": ${(err as Error).message}`, "raw")
+    // LibRaw could not run or crashed (typically a phone browser): use the camera's own
+    // embedded JPEG preview so the photo still imports and opens, instead of failing.
+    try {
+      const { decodeEmbeddedPreview } = await import("./embedded-preview")
+      const { extractExif } = await import("../exif/extract-exif")
+      const orientation = (await extractExif(file).catch(() => undefined))?.orientation
+      const bitmap = await decodeEmbeddedPreview(await file.arrayBuffer(), orientation)
+      console.warn(`LUMEN: "${file.name}" uses its embedded preview - ${(err as Error).message}`)
+      return { bitmap, width: bitmap.width, height: bitmap.height }
+    } catch {
+      throw new UnsupportedFormatError(`RAW decode failed for "${file.name}": ${(err as Error).message}`, "raw")
+    }
   }
 }
 
