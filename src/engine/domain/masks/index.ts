@@ -9,7 +9,7 @@ export type {
   CombineMode
 } from "./model/types"
 export { createMask } from "./model/factory"
-export { hydrateMasks } from "./model/hydrate"
+export { hydrateMasks, MAX_MASKS_PER_IMAGE } from "./model/hydrate"
 export { groupMasks, combineModeOf, type MaskGroup } from "./model/groups"
 export {
   linearFields,

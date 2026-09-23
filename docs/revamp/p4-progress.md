@@ -42,7 +42,19 @@ Audited the 08-Security.md §7 table against the actual parsers. Already covered
 - Wired into `import-images.ts` (`applySidecar`), `preset-io.ts` (`parsePresetFile`/`parsePresetImport`), `engine/render/lut.ts` + `lut-store.ts`, and `ImportDialog.tsx`'s `walkEntry` (stops and reports rather than the doc's "ask to continue" — a deliberate simplification, since a legitimate drop is nowhere near either cap).
 - **Tests.** 5 `input-limits` unit tests, 2 new LUT-cap tests, 2 new `apply-sidecar` tests (oversized `.xmp`/`.lumen.json` ignored, safe fallback), 4 new `preset-io` tests (oversized/too-deep JSON, oversized `.xmp`/`.lrtemplate`), 3 new `walkEntry` tests (nested-folder collection still works; depth cap and entry-count cap both stop cleanly, using a fake `FileSystemEntry`/`FileSystemDirectoryReader` with an async `readEntries` — a synchronous one recurses forever, matching how the real browser API behaves). 589 unit, 69 flows, CI green.
 
+### Parser fuzz/property tests (SRS-NFR-013) — done
+
+Went looking for a real gap before writing tests, and found one: `hydrateMasks` bounded a stroke's point count and a mask's stroke count, but not the **number of masks** a sidecar could declare — an amplification path the 08-Security.md §7 table's "≤ 8 masks/image" line was meant to cover. Fixed by moving the canonical `MAX_MASKS_PER_IMAGE` into the engine (`masks/model/hydrate.ts`, alongside the function that needed it) and slicing the incoming array to it before the hydrate loop runs; `constants.ts` now re-exports it for the panel/store, the same pattern already used for `RAW_EXTENSIONS`.
+
+New coverage, all following the existing hand-rolled-seeded-RNG style (no new dependency — `fast-check` et al. weren't installed and a few lines already do the job):
+
+- `decode/__tests__/tiff-chain.test.ts` (new): a crafted self-cycle, a longer A→B→A cycle, and a >64-IFD chain all reject in well under 200 ms instead of hanging (`validateTiffChain` exported for this); plus out-of-bounds offsets and a truncated/non-classic header.
+- `masks/model/__tests__/hydrate.test.ts` (new, this function had no dedicated test before): kind allow-list, the new mask-count cap, non-finite geometry coercion, and the pre-existing stroke/point caps.
+- `test/fuzz/parsers.fuzz.test.ts` (new): 200 rounds of generated (seeded) garbage text — some plain noise, some near-valid — through `parseXmpString`, `parseLrtemplate`, `parseCubeLUT`/`parse3dlLUT` and `parsePresetFile`, each asserted to resolve (reject or return) within 200 ms; plus a hand-built pathological XMP (thousands of unterminated attribute-like fragments) as the TC-157 timing case named in 08-Security.md §7.
+- The existing WP-4.1 corpus (Lightroom fixtures, a hostile fixture, a 200-case round-trip property test) already covered XMP's correctness side; this batch only added the timing/amplification side that was missing.
+- **Tests.** 7 TIFF-chain, 6 hydrate, 5 fuzz, 607 unit total; 69 flows, 54 goldens, CI green.
+
 ### Not yet started
 
-NFR-010 (CSP snapshot test), NFR-011 (zero-egress e2e), NFR-012 (Trusted Types report-only trial), NFR-013 (parser fuzz/property tests: TIFF IFD, XMP, LUTs, preset JSON, sidecars, masks), NFR-014 (`pnpm audit` in CI + CycloneDX SBOM), NFR-015 (ASVS/Top-10 control map), NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
+NFR-010 (CSP snapshot test), NFR-011 (zero-egress e2e), NFR-012 (Trusted Types report-only trial), NFR-014 (`pnpm audit` in CI + CycloneDX SBOM), NFR-015 (ASVS/Top-10 control map), NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
 NFR-016 is already satisfied by the P4.2 model manifest work.

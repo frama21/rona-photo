@@ -60,7 +60,7 @@ function tagValue(ifd: IFD, tag: string): number {
  * Classic TIFF only (magic 42); BigTIFF (43) — which UTIF cannot decode either —
  * is rejected here and left to the native fallback.
  */
-function validateTiffChain(buffer: ArrayBuffer): void {
+export function validateTiffChain(buffer: ArrayBuffer): void {
   const view = new DataView(buffer)
   if (view.byteLength < 8) throw new Error("Truncated TIFF header")
   const bom = view.getUint16(0, false)

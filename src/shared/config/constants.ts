@@ -75,7 +75,8 @@ export const SIDECAR_EXTENSION = ".lumen.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
 export { DB_VERSION } from "@engine/domain/project-db/lib/build"
 
-export const MAX_MASKS_PER_IMAGE = 8
+// ponytail: single definition lives in the engine (hydrateMasks needs it too); re-exported so UI/store code keeps its import.
+export { MAX_MASKS_PER_IMAGE } from "@engine/domain/masks"
 export const MAX_ZOOM = 16
 export const MIN_ZOOM = 0.05
 

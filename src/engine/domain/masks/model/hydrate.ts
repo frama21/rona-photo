@@ -15,6 +15,9 @@ import type { AIMask, BrushMask, BrushStroke, CombineMode, LinearMask, Mask, Rad
 const MASK_KINDS: ReadonlySet<string> = new Set(["brush", "linear", "radial", "ai-subject", "ai-background"])
 const COMBINE_MODES: ReadonlySet<string> = new Set(["new", "add", "subtract", "intersect"])
 
+/** Masking panel capacity (08-Security.md §7: "≤ 8 masks/image"); also enforced client-side when adding one by hand. */
+export const MAX_MASKS_PER_IMAGE = 8
+
 // Bound the two attacker-controlled counts so a tiny sidecar can't declare a
 // multi-million-point brush that stalls mask rasterization.
 const MAX_STROKES = 4000
@@ -63,7 +66,9 @@ function hydrateStroke(raw: unknown): BrushStroke {
 export function hydrateMasks(stored: unknown, makeId: () => string): Mask[] {
   if (!Array.isArray(stored)) return []
   const masks: Mask[] = []
-  for (const raw of stored) {
+  // A legitimate sidecar never has more than the panel's cap; slicing before the loop stops a
+  // crafted one from declaring a huge mask array to stall rasterization (SRS-NFR-018/013).
+  for (const raw of stored.slice(0, MAX_MASKS_PER_IMAGE)) {
     if (raw === null || typeof raw !== "object") continue
     const m = raw as Record<string, unknown>
     const kind = m.kind
