@@ -12,6 +12,7 @@
     "common.lut",
     "common.metadata",
     "common.rating",
+    "common.raw",
     "common.tint",
     "common.vibrance",
     "develop.adjustment-panel.snapshot",
