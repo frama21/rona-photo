@@ -54,7 +54,13 @@ New coverage, all following the existing hand-rolled-seeded-RNG style (no new de
 - The existing WP-4.1 corpus (Lightroom fixtures, a hostile fixture, a 200-case round-trip property test) already covered XMP's correctness side; this batch only added the timing/amplification side that was missing.
 - **Tests.** 7 TIFF-chain, 6 hydrate, 5 fuzz, 607 unit total; 69 flows, 54 goldens, CI green.
 
+### Dependency audit and SBOM (SRS-NFR-014) — done
+
+`pnpm audit` started at 39 advisories (2 moderate + 11 high in production — all a single transitive `@xmldom/xmldom` via `exifreader` — plus 10 moderate + 29 high in dev-only tooling, mostly eslint's dependency tree). Every one of them had a published patched version, so all were fixed by pinning through `pnpm.overrides` (the same mechanism already used for `handlebars`) rather than waiting on upstream releases — each override bounded to `>=patched <nextMajor` after a first attempt without an upper bound silently jumped `vitest` to an incompatible major (5.0.1, breaking the `@vitest/coverage-v8` peer). `@vitest/coverage-v8`'s own exact pin was bumped alongside it. `pnpm audit` (prod + dev) is now clean; re-verified 607 unit / 69 flows / CI all still green afterward (the version bumps are all patch/minor within their existing majors).
+
+New `pnpm audit` and `pnpm sbom` scripts (the latter: `pnpm dlx @cyclonedx/cdxgen` — a pnpm-lockfile-aware SBOM generator, no new installed dependency); a new `security` job in `.github/workflows/ci.yml` runs both on every push/PR (blocking on a failed audit) and uploads `sbom.json` as a build artifact. `README.md`'s scripts table updated.
+
 ### Not yet started
 
-NFR-010 (CSP snapshot test), NFR-011 (zero-egress e2e), NFR-012 (Trusted Types report-only trial), NFR-014 (`pnpm audit` in CI + CycloneDX SBOM), NFR-015 (ASVS/Top-10 control map), NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
+NFR-010 (CSP snapshot test), NFR-011 (zero-egress e2e), NFR-012 (Trusted Types report-only trial), NFR-015 (ASVS/Top-10 control map), NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
 NFR-016 is already satisfied by the P4.2 model manifest work.
