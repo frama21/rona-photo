@@ -6,10 +6,13 @@ import { storage } from "@shared/api/storage"
 import type { EditSettings } from "@engine/domain/edit-settings"
 import { parseLUT, type ParsedLUT } from "@engine/render/lut"
 import { useAppStore } from "@shared/store"
+import { assertSize } from "@shared/lib/input-limits"
+import { MAX_LUT_BYTES } from "@shared/config/constants"
 
 const cache = new Map<string, ParsedLUT>()
 
 export async function importLutFile(file: File): Promise<string> {
+  assertSize(file.size, MAX_LUT_BYTES, "LUT file")
   const text = await file.text()
   const parsed = parseLUT(file.name, text) // throws on invalid files
   const projectId = useAppStore.getState().catalog.projectId

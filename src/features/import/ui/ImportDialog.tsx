@@ -15,7 +15,8 @@ import {
   supportsFileSystemAccess,
   type ScannedFile
 } from "@shared/api/filesystem-api"
-import { IMPORTABLE_EXTENSIONS } from "@shared/config/constants"
+import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@shared/config/constants"
+import { InputLimitError } from "@shared/lib/input-limits"
 import { cn } from "@shared/lib/cn"
 import {
   Button,
@@ -54,12 +55,17 @@ function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEn
   })
 }
 
-async function walkEntry(
+/** Depth ≤ MAX_DRAG_DROP_DEPTH, entries ≤ MAX_DRAG_DROP_ENTRIES (SRS-NFR-018): stop and report instead of hanging on a
+ *  pathological or malicious drop (e.g. a deeply-nested symlink loop faked through the drag API). */
+export async function walkEntry(
   entry: FileSystemEntry,
   prefix: string,
   recursive: boolean,
-  out: ScannedFile[]
+  out: ScannedFile[],
+  depth = 0
 ): Promise<void> {
+  if (out.length >= MAX_DRAG_DROP_ENTRIES) throw new InputLimitError("Too many files in this drop")
+  if (depth > MAX_DRAG_DROP_DEPTH) throw new InputLimitError("This folder is nested too deeply")
   if (entry.isFile) {
     const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject))
     // Keep sidecars too — attachSidecars pairs them to their image afterwards.
@@ -70,7 +76,7 @@ async function walkEntry(
     // Always enter a directly dropped folder; recurse deeper only when asked.
     const children = await readAllEntries((entry as FileSystemDirectoryEntry).createReader())
     for (const child of children) {
-      await walkEntry(child, `${prefix}${entry.name}/`, recursive, out)
+      await walkEntry(child, `${prefix}${entry.name}/`, recursive, out, depth + 1)
     }
   }
 }

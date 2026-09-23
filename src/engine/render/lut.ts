@@ -1,5 +1,8 @@
 /** .cube / .3dl LUT parsing (PRD L3.2 LUT Support). */
 
+/** Cap on LUT_3D_SIZE / mesh size (SRS-NFR-018): a real creative LUT is 17–33; 65 is generous headroom. */
+export const MAX_LUT_CUBE_SIZE = 65
+
 export interface ParsedLUT {
   size: number
   /** RGB8 data laid out [b][g][r] to match sampler3D(v.rgb) lookups. */
@@ -38,6 +41,8 @@ export function parseCubeLUT(text: string): ParsedLUT {
   }
 
   if (!size || size < 2) throw new Error("Invalid .cube file: missing LUT_3D_SIZE")
+  if (size > MAX_LUT_CUBE_SIZE)
+    throw new Error(`Invalid .cube file: LUT_3D_SIZE ${size} exceeds the ${MAX_LUT_CUBE_SIZE} limit`)
   const expected = size * size * size * 3
   if (values.length < expected) {
     throw new Error(`Invalid .cube file: expected ${expected} values, got ${values.length}`)
@@ -74,6 +79,8 @@ export function parse3dlLUT(text: string): ParsedLUT {
     if (parts.length === 3) values.push(parts)
   }
   const size = meshSize || Math.round(Math.cbrt(values.length))
+  if (size > MAX_LUT_CUBE_SIZE)
+    throw new Error(`Invalid .3dl file: mesh size ${size} exceeds the ${MAX_LUT_CUBE_SIZE} limit`)
   if (size < 2 || values.length < size * size * size) {
     throw new Error("Invalid .3dl file")
   }

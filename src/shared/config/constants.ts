@@ -79,6 +79,21 @@ export const MAX_MASKS_PER_IMAGE = 8
 export const MAX_ZOOM = 16
 export const MIN_ZOOM = 0.05
 
+/**
+ * Size/depth/count caps enforced *before* parsing untrusted input (SRS-NFR-018, 08-Security.md §7).
+ * Numbers marked TBC in the doc are set here to generous-but-bounded values; a genuine sidecar,
+ * preset, template or LUT is orders of magnitude smaller than any of these.
+ */
+export const MAX_XMP_BYTES = 1 * 1024 * 1024
+export const MAX_LRTEMPLATE_BYTES = 1 * 1024 * 1024
+export const MAX_PRESET_JSON_BYTES = 5 * 1024 * 1024
+export const MAX_JSON_DEPTH = 16
+export const MAX_LUT_BYTES = 16 * 1024 * 1024
+// ponytail: single definition lives in the engine (the LUT parser needs it); re-exported so import code keeps its import.
+export { MAX_LUT_CUBE_SIZE } from "@engine/render/lut"
+export const MAX_DRAG_DROP_ENTRIES = 50_000
+export const MAX_DRAG_DROP_DEPTH = 32
+
 export const EXPORT_DEFAULTS = {
   format: "jpeg" as const,
   bitDepth: 8 as const,

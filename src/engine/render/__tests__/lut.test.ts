@@ -41,6 +41,10 @@ describe("parseCubeLUT", () => {
   it("rejects 1D LUTs", () => {
     expect(() => parseCubeLUT("LUT_1D_SIZE 2\n0 0 0\n1 1 1")).toThrow(/1D/)
   })
+
+  it("rejects a LUT_3D_SIZE past the cap (SRS-NFR-018), before allocating any data", () => {
+    expect(() => parseCubeLUT("LUT_3D_SIZE 66")).toThrow(/exceeds/)
+  })
 })
 
 /** .3dl: mesh line then integer triples with blue fastest, 10-bit scale. */
@@ -70,6 +74,11 @@ describe("parse3dlLUT", () => {
 
   it("rejects an incomplete table", () => {
     expect(() => parse3dlLUT("0 1 2\n0 0 0\n1 1 1")).toThrow(/Invalid .3dl/)
+  })
+
+  it("rejects a mesh size past the cap (SRS-NFR-018)", () => {
+    const meshLine = Array.from({ length: 66 }, (_, i) => i).join(" ")
+    expect(() => parse3dlLUT(`${meshLine}\n0 0 0\n1 1 1\n1 1 1`)).toThrow(/exceeds/)
   })
 })
 

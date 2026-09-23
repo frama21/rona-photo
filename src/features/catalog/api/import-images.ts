@@ -9,9 +9,13 @@ import {
   THUMBNAIL_SIZES,
   PREVIEW_SIZES,
   MAX_CATALOG_SIZE,
-  DEFAULT_PREVIEW_RESOLUTION
+  DEFAULT_PREVIEW_RESOLUTION,
+  MAX_XMP_BYTES,
+  MAX_PRESET_JSON_BYTES,
+  MAX_JSON_DEPTH
 } from "@shared/config/constants"
 import { uuid } from "@shared/lib/uuid"
+import { assertSize, isWithinJsonDepth, InputLimitError } from "@shared/lib/input-limits"
 import { createDefaultEditSettings, hydrateEditSettings } from "@engine/domain/edit-settings"
 import {
   isColorLabel,
@@ -78,7 +82,10 @@ export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File;
   // a valid sibling `.xmp` be applied (that fallback exists for exactly this).
   if (sidecar.lumen) {
     try {
+      assertSize(sidecar.lumen.size, MAX_PRESET_JSON_BYTES, ".lumen.json sidecar")
       const data = JSON.parse(await sidecar.lumen.text()) as Record<string, unknown>
+      if (!isWithinJsonDepth(data, MAX_JSON_DEPTH))
+        throw new InputLimitError(".lumen.json sidecar is too deeply nested")
       if (data && data.app === "LUMEN") {
         record.rating = clampRating(data.rating)
         if (isColorLabel(data.colorLabel)) {
@@ -102,6 +109,7 @@ export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File;
   }
   if (sidecar.xmp) {
     try {
+      assertSize(sidecar.xmp.size, MAX_XMP_BYTES, ".xmp sidecar")
       const { parseXmpString } = await import("@engine/domain/xmp")
       const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
       // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited

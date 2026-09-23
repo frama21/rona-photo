@@ -8,6 +8,13 @@ import { PANEL_FIELDS } from "@engine/domain/edit-settings"
 import type { Preset } from "@engine/domain/preset"
 import { uuid } from "@shared/lib/uuid"
 import { parseXmpString, parseLrtemplate } from "@engine/domain/xmp"
+import { assertSize, isWithinJsonDepth } from "@shared/lib/input-limits"
+import {
+  MAX_XMP_BYTES,
+  MAX_LRTEMPLATE_BYTES,
+  MAX_PRESET_JSON_BYTES,
+  MAX_JSON_DEPTH
+} from "@shared/config/constants"
 
 export function serializePresets(presets: Preset[]): string {
   return JSON.stringify({ app: "LUMEN", type: "presets", version: "1.0.0", presets }, null, 2)
@@ -36,11 +43,15 @@ function isValidPanelKey(value: unknown): value is PanelKey {
  * @throws Error with a descriptive message when the file is invalid.
  */
 export function parsePresetFile(text: string): Preset[] {
+  assertSize(text.length, MAX_PRESET_JSON_BYTES, "Preset file")
   let data: unknown
   try {
     data = JSON.parse(text)
   } catch {
     throw new Error("File is not valid JSON.")
+  }
+  if (!isWithinJsonDepth(data, MAX_JSON_DEPTH)) {
+    throw new Error("Preset file is too deeply nested.")
   }
 
   let items: unknown[]
@@ -120,6 +131,7 @@ export function parsePresetImport(fileName: string, text: string): Preset[] {
   const ext = /\.([^.]+)$/.exec(fileName.toLowerCase())?.[1]
 
   if (ext === "xmp") {
+    assertSize(text.length, MAX_XMP_BYTES, "XMP file")
     const { settings } = parseXmpString(text)
     if (Object.keys(settings).length === 0) {
       throw new Error("No camera-raw develop settings found in the XMP file.")
@@ -128,6 +140,7 @@ export function parsePresetImport(fileName: string, text: string): Preset[] {
   }
 
   if (ext === "lrtemplate") {
+    assertSize(text.length, MAX_LRTEMPLATE_BYTES, "Lightroom template")
     const { name, settings } = parseLrtemplate(text)
     if (Object.keys(settings).length === 0) {
       throw new Error("No develop settings found in the Lightroom template.")

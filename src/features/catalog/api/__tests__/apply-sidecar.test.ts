@@ -70,4 +70,17 @@ describe("sidecar at import (SRS-FTR-003/004, TC-129)", () => {
     expect(r.editSettings.temp).toBe(2000)
     expect(r.rating).toBe(5)
   })
+
+  it("ignores an oversized .xmp or .lumen.json instead of parsing it (SRS-NFR-018)", async () => {
+    const hugeXmp = new File([new Uint8Array(2 * 1024 * 1024)], "big.xmp")
+    const r = record()
+    await applySidecar(r, { xmp: hugeXmp })
+    expect(r.processed).toBe(false)
+
+    const hugeLumen = new File([JSON.stringify({ app: "LUMEN" }) + " ".repeat(6 * 1024 * 1024)], "big.lumen.json")
+    const r2 = record()
+    await applySidecar(r2, { lumen: hugeLumen, xmp })
+    // falls back to the XMP, same as any other corrupt/rejected LUMEN sidecar
+    expect(r2.editSettings.exposure).toBeCloseTo(0.85)
+  })
 })
