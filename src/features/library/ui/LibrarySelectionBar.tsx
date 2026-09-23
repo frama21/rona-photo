@@ -1,0 +1,82 @@
+/** Mobile Library bottom action bar (<md; UID §8.1): Remove / Copy Edit / Paste Edit for the current multi-select. */
+import { ClipboardPaste, Copy, Trash2 } from "lucide-react"
+import { useAppStore } from "@shared/store"
+import { cn } from "@shared/lib/cn"
+import { useT, type MessageKey } from "@shared/i18n"
+
+interface ActionDef {
+  labelKey: MessageKey
+  icon: typeof Trash2
+  disabled: boolean
+  onClick: () => void
+}
+
+export function LibrarySelectionBar() {
+  const t = useT()
+  const selectedImageIds = useAppStore(s => s.catalog.selectedImageIds)
+  const images = useAppStore(s => s.catalog.images)
+  const copiedEditSettings = useAppStore(s => s.catalog.copiedEditSettings)
+
+  const selectedImages = images.filter(img => selectedImageIds.includes(img.id))
+  // Copy needs exactly one source that has actually been edited (nothing to copy from a pure photo).
+  const canCopy = selectedImages.length === 1 && selectedImages[0].processed
+  // Paste only needs something in the clipboard — it overwrites the target regardless of its own edit state.
+  const canPaste = copiedEditSettings !== null && selectedImageIds.length >= 1
+
+  const handleRemove = (): void => {
+    if (selectedImageIds.length === 0) return
+    const message =
+      selectedImageIds.length > 1
+        ? t("metadata.photo-menu-items.confirm-remove-many", { count: selectedImageIds.length })
+        : t("metadata.photo-menu-items.confirm-remove-one", { name: selectedImages[0]?.fileName ?? "" })
+    if (!window.confirm(message)) return
+    const st = useAppStore.getState()
+    st.catalog.removeImages(selectedImageIds)
+    st.catalog.clearSelection()
+    st.ui.setLibrarySelectionMode(false)
+  }
+
+  const actions: ActionDef[] = [
+    {
+      labelKey: "library.selection-bar.remove",
+      icon: Trash2,
+      disabled: selectedImageIds.length === 0,
+      onClick: handleRemove
+    },
+    {
+      labelKey: "library.selection-bar.copy-edit",
+      icon: Copy,
+      disabled: !canCopy,
+      onClick: () => useAppStore.getState().catalog.copyEditSettings(selectedImageIds[0])
+    },
+    {
+      labelKey: "library.selection-bar.paste-edit",
+      icon: ClipboardPaste,
+      disabled: !canPaste,
+      onClick: () => useAppStore.getState().catalog.pasteEditSettings(selectedImageIds)
+    }
+  ]
+
+  return (
+    <div className="animate-selectbar-up flex h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 items-center justify-center gap-1 border-t border-panel-border bg-toolbar pb-[env(safe-area-inset-bottom)] md:hidden">
+      {actions.map(action => {
+        const Icon = action.icon
+        return (
+          <button
+            key={action.labelKey}
+            type="button"
+            disabled={action.disabled}
+            onClick={action.onClick}
+            className={cn(
+              "flex h-11 min-w-16 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors disabled:pointer-events-none disabled:opacity-40",
+              !action.disabled && "hover:bg-surface-hover hover:text-foreground"
+            )}
+          >
+            <Icon className="h-4 w-4" aria-hidden="true" />
+            {t(action.labelKey)}
+          </button>
+        )
+      })}
+    </div>
+  )
+}

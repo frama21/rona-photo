@@ -1,6 +1,10 @@
-export function formatBytes(bytes: number): string {
+import { formatNumber } from "./format-intl"
+
+export { formatNumber, formatRelative } from "./format-intl"
+
+export function formatBytes(bytes: number, locale = "en"): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "—"
-  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024) return `${formatNumber(bytes, locale)} B`
   const units = ["KB", "MB", "GB", "TB"]
   let v = bytes
   let i = -1
@@ -8,14 +12,14 @@ export function formatBytes(bytes: number): string {
     v /= 1024
     i++
   } while (v >= 1024 && i < units.length - 1)
-  return `${v.toFixed(v >= 100 ? 0 : 1)} ${units[i]}`
+  return `${formatNumber(v, locale, v >= 100 ? 0 : 1)} ${units[i]}`
 }
 
-export function formatDate(iso: string | undefined): string {
+export function formatDate(iso: string | undefined, locale = "en"): string {
   if (!iso) return "—"
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return "—"
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -39,8 +43,8 @@ export function formatFocalLength(mm: number | undefined): string {
   return mm && mm > 0 ? `${Math.round(mm)}mm` : "—"
 }
 
-export function formatMegapixels(width: number, height: number): string {
-  return `${((width * height) / 1_000_000).toFixed(1)} MP`
+export function formatMegapixels(width: number, height: number, locale = "en"): string {
+  return `${formatNumber((width * height) / 1_000_000, locale, 1)} MP`
 }
 
 /** Decimal coordinates with a hemisphere suffix, e.g. "8.409518° S, 115.188919° E". */
@@ -77,8 +81,8 @@ export function parseCoordinates(text: string): { lat: number; lng: number } | n
   return { lat, lng }
 }
 
-/** Signed adjustment value for history labels, e.g. "+0.50", "-30". */
-export function formatSigned(value: number, decimals = 0): string {
-  const s = value.toFixed(decimals)
+/** Signed value, e.g. "+0.50", "-30". With `locale` it is for display; without, the ASCII form stored in history labels. */
+export function formatSigned(value: number, decimals = 0, locale?: string): string {
+  const s = locale ? formatNumber(value, locale, decimals) : value.toFixed(decimals)
   return value > 0 ? `+${s}` : s
 }

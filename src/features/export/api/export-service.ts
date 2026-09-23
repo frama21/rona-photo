@@ -14,15 +14,20 @@ import {
 import { uuid } from "@shared/lib/uuid"
 import { notifyIfHidden } from "@shared/lib/notify"
 import { registerOperationCancel, unregisterOperationCancel } from "@shared/lib/operation-cancel"
-import type { ImageRecord } from "@entities/image"
-import type { ExportSettings } from "@entities/preset"
-import type { ExifWriteSource } from "@helpers/exif-parser/exif-writer"
-import { getLutForSettings } from "@features/image-processing/api/lut-store"
-import { grainSeedFor } from "@features/image-processing/api/render-image"
-import { getOriginalBlob, getProjectDirHandle } from "@features/catalog/api/project-service"
+import type { ImageRecord } from "@engine/domain/image-record"
+import type { ExportSettings } from "@engine/domain/preset"
+import type { ExifWriteSource } from "@engine/codec/exif/exif-writer"
+import {
+  loadMaskBitmap,
+  getLutForSettings,
+  grainSeedFor,
+  getOriginalBlob,
+  getProjectDirHandle
+} from "@features/catalog"
 import type { ComposeExportInput } from "./export-render"
 import { renderExportJob, disposeExportWorker } from "./export-worker-client"
-import { useAppStore } from "@app/store"
+import { useAppStore } from "@shared/store"
+import { errorMessage } from "@shared/lib/error-message"
 
 export interface ExportResult {
   exported: number
@@ -44,6 +49,24 @@ export interface ExportDestination {
 
 const LAST_SETTINGS_KEY = "last-export-settings"
 const LAST_EXPORT_DIR_KEY = "last-export-dir"
+
+/**
+ * Whether the original file's Exif/APP1 bytes can be copied into the export verbatim, instead of synthesising a fresh
+ * block. Only true for JPEG→JPEG in "All" mode, and only with `includeLocation` on: the original's bytes carry GPS
+ * whenever the source photo has it, and there is no cheap way to strip just that from an opaque byte copy — so when
+ * location must be omitted (the default, SRS-NFR-017), the synthesised path is used instead, which already honours it.
+ */
+export function canCopyOriginalExif(
+  settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
+  sourceMimeType: string
+): boolean {
+  return (
+    settings.format === "jpeg" &&
+    settings.metadata === "all" &&
+    settings.includeLocation &&
+    sourceMimeType === "image/jpeg"
+  )
+}
 
 export async function getLastExportSettings(): Promise<ExportSettings | null> {
   return (await storage.kv.get<ExportSettings>(LAST_SETTINGS_KEY)) ?? null
@@ -178,11 +201,11 @@ async function resolveExportInputs(
       // A best-effort enhanced .DNG is a plain 16-bit RGB TIFF — decode it via
       // the TIFF path (never libraw, which rejects it), preferring the DNG's own
       // resolution and falling back to the baked demosaic preview.
-      const { decodeEnhancedDng } = await import("@helpers/image-decoders/decode-image")
+      const { decodeEnhancedDng } = await import("@engine/codec/decode/decode-image")
       source = original ? await decodeEnhancedDng(original) : await createImageBitmap(sourceBlob)
     } else if (image.isRaw && original) {
       // Full-resolution demosaic through libraw-wasm's own worker (Phase 3).
-      const { decodeImageFile } = await import("@helpers/image-decoders/decode-image")
+      const { decodeImageFile } = await import("@engine/codec/decode/decode-image")
       const decoded = await decodeImageFile(new File([original], image.fileName, { type: image.mimeType }), "full")
       source = decoded.bitmap
     } else {
@@ -197,7 +220,6 @@ async function resolveExportInputs(
   const aiMaskBitmaps: Array<{ id: string; bitmap: ImageBitmap }> = []
   for (const mask of image.masks) {
     if (mask.kind.startsWith("ai-") && "bitmapRef" in mask && mask.bitmapRef) {
-      const { loadMaskBitmap } = await import("@features/masking/api/ai-mask")
       const bmp = await loadMaskBitmap(mask.bitmapRef)
       if (bmp) aiMaskBitmaps.push({ id: mask.id, bitmap: bmp })
     }
@@ -207,20 +229,15 @@ async function resolveExportInputs(
   const watermarkBlob =
     wm.enabled && (wm.kind ?? "text") === "image" && wm.imageRef ? await loadWatermarkImage(wm.imageRef) : null
 
-  // A lossless copy of an original JPEG's Exif applies only for JPEG→JPEG in
-  // "All" mode; set the blob only then. Every other case (RAW/PNG/TIFF source or
-  // PNG/TIFF output) synthesises an Exif block from `exifSource` instead.
-  const originalForExif =
-    settings.format === "jpeg" && settings.metadata === "all" && original && image.mimeType === "image/jpeg"
-      ? original
-      : null
+  const originalForExif = canCopyOriginalExif(settings, image.mimeType) && original ? original : null
   const exifSource: ExifWriteSource | null =
     settings.metadata === "none"
       ? null
       : {
           exif: image.exif,
           metadata: image.metadata,
-          mode: settings.metadata === "copyright" ? "copyright" : "all"
+          mode: settings.metadata === "copyright" ? "copyright" : "all",
+          includeLocation: settings.includeLocation
         }
 
   const input: ComposeExportInput = {
@@ -311,7 +328,7 @@ export async function exportImages(
       await writeExport(blob, fileName, image, destination)
       result.exported++
     } catch (err) {
-      result.failed.push({ fileName: image.fileName, reason: (err as Error).message })
+      result.failed.push({ fileName: image.fileName, reason: errorMessage(err) })
     }
     const done = i + 1
     useAppStore

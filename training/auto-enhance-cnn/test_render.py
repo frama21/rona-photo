@@ -99,6 +99,15 @@ def main() -> None:
     ok &= check("all 10 params receive finite non-zero gradient",
                 not missing, f"missing={missing}" if missing else "")
 
+    # --- The default HSL-mixer pass clamps chromatic pixels before vibrance (shader) ---
+    from lumen_render import _hsl_pass_clamp
+    chroma = torch.tensor([1.3, 0.4, 0.2]).view(1, 3, 1, 1)
+    grey = torch.tensor([1.3, 1.3, 1.3]).view(1, 3, 1, 1)
+    ok &= check("HSL pass clamps a chromatic pixel > 1",
+                torch.allclose(_hsl_pass_clamp(chroma), chroma.clamp(0, 1)))
+    ok &= check("HSL pass leaves an achromatic pixel > 1 alone",
+                torch.allclose(_hsl_pass_clamp(grey), grey))
+
     # --- Kelvin fit stays in range across the whole slider span ---
     ks = torch.linspace(2000, 50000, 64).view(-1, 1, 1, 1)
     rgbs = kelvin_to_rgb(ks)

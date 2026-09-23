@@ -1,0 +1,172 @@
+/** Develop view (UID §7.2 desktop, §8.2 mobile): viewer + tools + panels. */
+import { useEffect, useState } from "react"
+import { DESKTOP_QUERY } from "@shared/config/breakpoints"
+import { useAppStore } from "@shared/store"
+import { useRenderPipeline } from "../pipeline"
+import { ShortcutsHelpDialog } from "@features/shortcuts"
+import { DiagnosticsDialog } from "@features/diagnostics"
+import { AdjustmentPanel } from "../edit-panel"
+import { MobileEditTools, MobileSheet, MobileToolbar } from "../mobile-toolbar"
+import { ExportDialog } from "@features/export"
+import { Filmstrip } from "../filmstrip"
+import { HistogramWidget } from "../histogram"
+import { ImageViewer } from "../viewer"
+import { ImportDialog } from "@features/import"
+import { DevelopLeftPanel } from "../left-panel"
+import { ToolRail } from "../tool-rail"
+import { ProjectBanners, StatusBar, TopNavbar } from "@features/shell"
+import { SettingsDialog } from "@features/settings"
+import { DevelopPhotoContextMenu, PhotoInfo } from "@features/metadata"
+import { EnhancementDialog } from "@features/ai"
+import { useEdgeSwipe } from "@shared/lib/use-edge-swipe"
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@shared/ui"
+import { useEditingImage } from "../lib/use-editing-image"
+import { useT } from "@shared/i18n"
+
+export function DevelopPage() {
+  const t = useT()
+
+  const editingImageId = useAppStore(s => s.editor.editingImageId)
+  const image = useEditingImage()
+  const panelOpen = useAppStore(s => s.ui.panelOpen)
+  const mobileSheet = useAppStore(s => s.ui.mobileBottomSheet)
+  const mobilePhotoInfoOpen = useAppStore(s => s.ui.mobilePhotoInfoOpen)
+  const setMobilePhotoInfoOpen = useAppStore(s => s.ui.setMobilePhotoInfoOpen)
+  /** Mobile bottom-nav tab (edit | masks | presets | crop) and, inside Edit, the chosen tool. */
+  const [section, setSection] = useState("edit")
+  const [editTool, setEditTool] = useState("light")
+  /** Re-tapping the active Edit tool tucks its sliders away (the tool row stays); tapping it again brings them back. */
+  const [panelHidden, setPanelHidden] = useState(false)
+
+  // Single pipeline instance for the whole Develop screen.
+  const pipeline = useRenderPipeline(image)
+
+  // Edge swipe from the left opens the sidebar drawer on mobile (UID §8.4).
+  useEdgeSwipe(() => {
+    if (window.matchMedia(DESKTOP_QUERY).matches) return
+    const { ui } = useAppStore.getState()
+    if (!ui.sidebarOpen) ui.toggleSidebar()
+  })
+
+  // Auto-open the library's active image when nothing is being edited.
+  useEffect(() => {
+    if (editingImageId) return
+    const st = useAppStore.getState()
+    const fallback = st.catalog.activeImageId ?? st.catalog.images[0]?.id
+    if (fallback) st.editor.openInEditor(fallback)
+  }, [editingImageId])
+
+  const sheetOpen = mobileSheet === "tools" || mobileSheet === "masks" || mobileSheet === "presets"
+  const editOpen = mobileSheet === "tools" && section === "edit"
+  const sheetSection =
+    mobileSheet === "masks" ? "masks" : mobileSheet === "presets" ? "presets" : editOpen ? editTool : section
+
+  if (!image) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <TopNavbar />
+        <main
+          id="main-content"
+          aria-label={t("common.develop")}
+          className="flex flex-1 flex-col items-center justify-center gap-3 bg-canvas"
+        >
+          <p className="text-sm text-muted-foreground">{t("develop.develop-page.no-image-selected-for")}</p>
+          <Button onClick={() => useAppStore.getState().ui.setView("library")}>
+            {t("develop.develop-page.back-to-library")}
+          </Button>
+        </main>
+        <StatusBar />
+      </div>
+    )
+  }
+
+  return (
+    <div className="animate-develop flex min-h-0 flex-1 flex-col">
+      <TopNavbar />
+      <ProjectBanners />
+
+      <div className="flex min-h-0 flex-1">
+        <DevelopLeftPanel />
+        <ToolRail />
+        <main id="main-content" aria-label={t("common.develop")} className="relative flex min-w-0 flex-1 flex-col">
+          <DevelopPhotoContextMenu image={image}>
+            <div className="flex min-h-0 flex-1 flex-col">
+              <ImageViewer image={image} pipeline={pipeline} />
+            </div>
+          </DevelopPhotoContextMenu>
+        </main>
+        {/* md:flex (not md:block) so the aside stretches to the row height; as a
+            block child it sized to content and its flex-1 scroll area could never
+            overflow. Width/border/background live on the aside itself. */}
+        {panelOpen && (
+          <div className="hidden min-h-0 shrink-0 md:flex">
+            <AdjustmentPanel />
+          </div>
+        )}
+      </div>
+
+      {/* Desktop only: mobile hides the filmstrip entirely (UID §8.2);
+          MobileToolbar below already pads the safe-area inset on <md. */}
+      <div className="hidden md:block">
+        <Filmstrip safeAreaBottom={false} />
+      </div>
+      <div className="hidden md:block">
+        <StatusBar />
+      </div>
+
+      {/* Mobile chrome: the inline tool panel sits above the bottom toolbar and
+          pushes the viewer + filmstrip up (no overlay); DOM order is the visual
+          order now that the panel is a flex child rather than a fixed sheet. */}
+      {/* No header or close button: the bottom tabs and Edit tools toggle it (UID §8.2). */}
+      <MobileSheet
+        open={sheetOpen && !panelHidden}
+        label={t("develop.adjustment-panel.adjustments")}
+        scrollKey={sheetSection}
+      >
+        <AdjustmentPanel compact activeSection={sheetSection} />
+      </MobileSheet>
+      {editOpen && (
+        <MobileEditTools
+          active={editTool}
+          collapsed={panelHidden}
+          onChange={tool => {
+            // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
+            useAppStore.getState().editor.setActiveTool("none")
+            if (tool === editTool) {
+              setPanelHidden(hidden => !hidden)
+              return
+            }
+            setEditTool(tool)
+            setPanelHidden(false)
+          }}
+        />
+      )}
+      <MobileToolbar
+        activeSection={section}
+        onSectionChange={next => {
+          setSection(next)
+          setPanelHidden(false)
+        }}
+      />
+
+      {/* Global dialogs */}
+      <ImportDialog />
+      <ExportDialog />
+      <SettingsDialog />
+      <ShortcutsHelpDialog />
+      <DiagnosticsDialog />
+      <EnhancementDialog />
+
+      {/* Mobile only: "i" navbar button opens photo EXIF info + histogram (UID §8.2). */}
+      <Dialog open={mobilePhotoInfoOpen} onOpenChange={setMobilePhotoInfoOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("common.info")}</DialogTitle>
+          </DialogHeader>
+          <HistogramWidget />
+          <PhotoInfo image={image} />
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

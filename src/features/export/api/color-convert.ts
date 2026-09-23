@@ -7,8 +7,9 @@
  * why Little-CMS is not needed for the offered spaces (see icc-profiles.ts for
  * the profile tags the viewer reads to interpret these pixels).
  */
-import { srgbToLinear, linearToSrgb } from "@shared/lib/color"
-import type { ExportColorSpace } from "@entities/preset"
+import { srgbToLinear, linearToSrgb } from "@engine/codec/color/conversions"
+import type { ExportColorSpace } from "@engine/domain/preset"
+import { clamp01 } from "@engine/util"
 
 // sRGB-linear → target-linear, D65 (standard primaries, Lindbloom). Every row
 // sums to 1, so neutral grays map to themselves and never pick up a tint.
@@ -26,10 +27,6 @@ const M_ADOBE_RGB = [
 
 /** Adobe RGB (1998) encoding gamma = 563/256. */
 const ADOBE_GAMMA = 2.19921875
-
-function clamp01(v: number): number {
-  return v < 0 ? 0 : v > 1 ? 1 : v
-}
 
 interface Conversion {
   m: readonly (readonly number[])[]

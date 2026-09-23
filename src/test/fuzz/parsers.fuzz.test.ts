@@ -1,0 +1,90 @@
+/**
+ * Fuzz/property coverage for parsers of untrusted input (SRS-NFR-013, TC-157): random and
+ * pathological text must never hang or blow memory — each parser either rejects cleanly
+ * (an Error) or returns something well-formed, always within a tight time bound.
+ *
+ * Complements the dedicated corpora that already exist: `xmp/__tests__/lightroom-corpus.test.ts`
+ * (Lightroom fixtures + a hostile fixture + a 200-case round-trip property test),
+ * `render/__tests__/lut.test.ts` (cap tests), `decode/__tests__/tiff-chain.test.ts` (IFD cycles/
+ * bombs), `masks/model/__tests__/hydrate.test.ts` (count/size caps). This file is the ReDoS/
+ * timing sweep across all of them with generated, not hand-picked, garbage.
+ */
+import { describe, it, expect } from "vitest"
+import { parseXmpString, parseLrtemplate } from "@engine/domain/xmp"
+import { parseCubeLUT, parse3dlLUT } from "@engine/render/lut"
+import { parsePresetFile } from "@features/presets"
+
+/** Small seeded generator so a failure reproduces (same construction as the XMP round-trip test). */
+function rng(seed: number) {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** Deliberately awkward substrings: unterminated tags/quotes, repeated separators, nesting markers. */
+const PIECES = [
+  "<", ">", '"', "'", "=", "crs:", "xmp:", "rdf:", "Description", "Seq", "li",
+  " ", "\n", "\t", "-", ".", "0", "9", "NaN", "Infinity", "{", "}", "[", "]",
+  "true", "false", "LUT_3D_SIZE", "TITLE", "#", "settings", "ZSTR", "$$$/"
+] // prettier-ignore
+
+function garbage(rand: () => number, length: number): string {
+  let out = ""
+  while (out.length < length) out += PIECES[Math.floor(rand() * PIECES.length)]
+  return out
+}
+
+/** Runs `fn` and asserts it returns or throws within `maxMs` — never hangs. */
+function timeBounded(fn: () => void, maxMs: number): void {
+  const start = performance.now()
+  try {
+    fn()
+  } catch {
+    // rejecting garbage is the correct, expected outcome
+  }
+  expect(performance.now() - start).toBeLessThan(maxMs)
+}
+
+describe("fuzz: pathological/random text stays within a tight time bound", () => {
+  const rand = rng(2026092301)
+
+  it("parseXmpString never hangs on generated garbage (200 cases)", () => {
+    for (let i = 0; i < 200; i++) {
+      const text = garbage(rand, 200 + Math.floor(rand() * 2000))
+      timeBounded(() => parseXmpString(text), 200)
+    }
+  })
+
+  it("parseLrtemplate never hangs on generated garbage (200 cases)", () => {
+    for (let i = 0; i < 200; i++) {
+      const text = garbage(rand, 200 + Math.floor(rand() * 2000))
+      timeBounded(() => parseLrtemplate(text), 200)
+    }
+  })
+
+  it("parseCubeLUT / parse3dlLUT never hang on generated garbage (200 cases each)", () => {
+    for (let i = 0; i < 200; i++) {
+      const text = garbage(rand, 200 + Math.floor(rand() * 2000))
+      timeBounded(() => parseCubeLUT(text), 200)
+      timeBounded(() => parse3dlLUT(text), 200)
+    }
+  })
+
+  it("parsePresetFile never hangs on generated garbage, incl. near-valid JSON (200 cases)", () => {
+    for (let i = 0; i < 200; i++) {
+      // Half plain garbage, half garbage wrapped to look almost like a preset file.
+      const text =
+        rand() < 0.5 ? garbage(rand, 200 + Math.floor(rand() * 2000)) : `{"presets":[${garbage(rand, 100)}]}`
+      timeBounded(() => parsePresetFile(text), 200)
+    }
+  })
+
+  it("a deliberately catastrophic-looking XMP (many unterminated tags) still resolves fast", () => {
+    const text = `<crs:${"a".repeat(5000)}="${"b".repeat(5000)}" `.repeat(50)
+    timeBounded(() => parseXmpString(text), 500)
+  })
+})

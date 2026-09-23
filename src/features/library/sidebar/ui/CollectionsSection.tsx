@@ -1,0 +1,200 @@
+import { useState } from "react"
+import { Layers, Plus } from "lucide-react"
+import { useAppStore } from "@shared/store"
+import { cn } from "@shared/lib/cn"
+import {
+  Button,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+  Input
+} from "@shared/ui"
+import { moveDirectionForKey, reorderedIds } from "../lib/reorder"
+import { moveCollection } from "../lib/move-actions"
+import { MoveMenuItems } from "./MoveMenuItems"
+import { focusOnMount, RowButton, SectionHeader } from "./parts"
+import { useT } from "@shared/i18n"
+
+/** COLLECTIONS: create, rename, drag-reorder, add the selection, delete. `onFilter` applies a catalog filter. */
+export function CollectionsSection({
+  activeCollectionId,
+  onFilter
+}: {
+  activeCollectionId: string | null
+  onFilter: (updates: { collectionId: string | null; smartCollectionId: null }) => void
+}) {
+  const t = useT()
+
+  const collections = useAppStore(s => s.catalog.collections)
+  const selectedCount = useAppStore(s => s.catalog.selectedImageIds.length)
+
+  const [creating, setCreating] = useState(false)
+  const [newName, setNewName] = useState("")
+  const [renamingId, setRenamingId] = useState<string | null>(null)
+  const [renameValue, setRenameValue] = useState("")
+  const [dragId, setDragId] = useState<string | null>(null)
+
+  const commitCreate = () => {
+    const name = newName.trim()
+    if (name) {
+      const id = useAppStore.getState().catalog.createCollection(name)
+      useAppStore.getState().catalog.setFilter({ collectionId: id, smartCollectionId: null })
+    }
+    setNewName("")
+    setCreating(false)
+  }
+
+  const commitRename = () => {
+    const name = renameValue.trim()
+    if (renamingId && name) {
+      useAppStore.getState().catalog.renameCollection(renamingId, name)
+    }
+    setRenamingId(null)
+  }
+
+  return (
+    <section>
+      <SectionHeader
+        title={t("common.collections")}
+        action={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-5 w-5"
+            aria-label={t("library.collections-section.new-collection")}
+            onClick={() => setCreating(true)}
+          >
+            <Plus aria-hidden className="size-3.5!" />
+          </Button>
+        }
+      />
+      {collections.length === 0 && !creating && (
+        <p className="px-3 py-1 text-xs text-muted-foreground">
+          {t("library.collections-section.no-collections-yet")}
+        </p>
+      )}
+      {collections.map(c =>
+        renamingId === c.id ? (
+          <div key={c.id} className="px-2 py-0.5">
+            <Input
+              ref={focusOnMount}
+              id="collection-rename-input"
+              name="collection-rename-input"
+              aria-label={t("library.collections-section.rename-collection")}
+              className="h-7 text-xs"
+              value={renameValue}
+              onChange={e => setRenameValue(e.target.value)}
+              onBlur={commitRename}
+              onKeyDown={e => {
+                if (e.key === "Enter") commitRename()
+                if (e.key === "Escape") setRenamingId(null)
+              }}
+            />
+          </div>
+        ) : (
+          <ContextMenu key={c.id}>
+            <ContextMenuTrigger
+              render={
+                <div
+                  draggable
+                  onDragStart={() => setDragId(c.id)}
+                  onDragOver={e => {
+                    if (dragId && dragId !== c.id) e.preventDefault()
+                  }}
+                  onDrop={e => {
+                    e.preventDefault()
+                    if (dragId) {
+                      useAppStore.getState().catalog.reorderCollections(
+                        reorderedIds(
+                          collections.map(x => x.id),
+                          dragId,
+                          c.id
+                        )
+                      )
+                    }
+                    setDragId(null)
+                  }}
+                  onDragEnd={() => setDragId(null)}
+                  className={cn("cursor-grab", dragId === c.id && "opacity-40")}
+                >
+                  <RowButton
+                    onKeyDown={e => {
+                      const dir = moveDirectionForKey(e)
+                      if (!dir) return
+                      e.preventDefault()
+                      moveCollection("collection", c.id, dir)
+                    }}
+                    active={activeCollectionId === c.id}
+                    count={c.imageIds.length}
+                    onClick={() => onFilter({ collectionId: c.id, smartCollectionId: null })}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Layers aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                      {c.name}
+                    </span>
+                  </RowButton>
+                </div>
+              }
+            />
+            <ContextMenuContent className="w-52">
+              <MoveMenuItems onMove={dir => moveCollection("collection", c.id, dir)} />
+              <ContextMenuItem
+                onSelect={() => {
+                  setRenameValue(c.name)
+                  setRenamingId(c.id)
+                }}
+              >
+                {t("library.collections-section.rename")}
+              </ContextMenuItem>
+              {selectedCount > 0 && (
+                <ContextMenuItem
+                  onSelect={() => {
+                    const st = useAppStore.getState().catalog
+                    st.addToCollection(st.selectedImageIds, c.id)
+                  }}
+                >
+                  {t("library.collections-section.add-selected", { count: selectedCount })}
+                </ContextMenuItem>
+              )}
+              <ContextMenuSeparator />
+              <ContextMenuItem
+                className="text-status-error"
+                onSelect={() => {
+                  if (window.confirm(t("library.collections-section.confirm-delete", { name: c.name }))) {
+                    useAppStore.getState().catalog.deleteCollection(c.id)
+                  }
+                }}
+              >
+                {t("common.delete")}
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        )
+      )}
+      {creating && (
+        <div className="px-2 py-0.5">
+          <Input
+            ref={focusOnMount}
+            id="collection-new-name"
+            name="collection-new-name"
+            aria-label={t("library.collections-section.new-collection-name")}
+            placeholder={t("library.collections-section.collection-name")}
+            className="h-7 text-xs"
+            value={newName}
+            onChange={e => setNewName(e.target.value)}
+            onBlur={commitCreate}
+            onKeyDown={e => {
+              if (e.key === "Enter") commitCreate()
+              if (e.key === "Escape") {
+                setNewName("")
+                setCreating(false)
+              }
+            }}
+          />
+        </div>
+      )}
+    </section>
+  )
+}

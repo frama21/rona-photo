@@ -4,6 +4,7 @@
  * browsers without the API fall back to <input type="file"> / drag-and-drop,
  * in which case originals are copied into OPFS by the import pipeline.
  */
+import { fileExtension } from "@engine/codec/decode/formats"
 import { idbKV } from "./idb-client"
 import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "../config/constants"
 
@@ -31,10 +32,7 @@ export function supportsFileSystemAccess(): boolean {
   return typeof window !== "undefined" && typeof window.showDirectoryPicker === "function"
 }
 
-export function fileExtension(name: string): string {
-  const i = name.lastIndexOf(".")
-  return i >= 0 ? name.slice(i + 1).toLowerCase() : ""
-}
+export { fileExtension }
 
 export interface ScannedFile {
   file: File

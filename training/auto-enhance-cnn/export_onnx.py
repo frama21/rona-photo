@@ -34,7 +34,7 @@ def export(ckpt: Path, out_dir: Path) -> Path:
     # export correctly instead of failing on a size mismatch.
     model, _ = load_checkpoint(ckpt)
     model.eval()
-    print(f"head_dim={model.head[0].out_features}  params={count_parameters(model):,}")
+    print(f"arch={model.arch}  params={count_parameters(model):,}")
 
     dummy = torch.rand(1, 3, 224, 224)
     fp32 = out_dir / "auto-enhance-cnn.onnx"
@@ -71,6 +71,28 @@ def parity(onnx_path: Path, ckpt: Path, n: int = 16) -> float:
         got = sess.run(["params"], {"image": x.numpy()})[0]
         worst = max(worst, float(np.abs(ref - got).max()))
     return worst
+
+
+def check_contract(onnx_path: Path, ckpt: Path) -> None:
+    """
+    The app decodes exactly 10 outputs in PARAM_ORDER from an input named 'image'
+    (src/features/ai/lib/auto-enhance-cnn.ts). A round-3 model may train fewer
+    parameters; the ones it does not use must come out as exactly 0 (neutral), or the
+    app would apply slider moves nobody trained. Fails the export if either breaks.
+    """
+    import onnxruntime as ort
+
+    model, _ = load_checkpoint(ckpt)
+    sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    assert [i.name for i in sess.get_inputs()] == ["image"], "input must be named 'image'"
+    out = sess.run(["params"], {"image": np.random.rand(2, 3, 224, 224).astype(np.float32)})[0]
+    assert out.shape == (2, len(PARAM_ORDER)), f"output shape {out.shape} != (2, 10)"
+    inactive = [i for i, k in enumerate(PARAM_ORDER) if k not in model.arch["active"]]
+    if inactive:
+        worst = float(np.abs(out[:, inactive]).max())
+        assert worst == 0.0, f"inactive outputs are not exactly 0 (max {worst})"
+    print(f"contract OK: input 'image', output (N, 10), inactive "
+          f"{[PARAM_ORDER[i] for i in inactive] or 'none'} == 0")
 
 
 def quantise_fp16(fp32: Path) -> Path:
@@ -129,15 +151,22 @@ def main() -> None:
 
     fp32 = export(args.ckpt, args.out)
     print(f"PyTorch vs ONNX max|delta| = {parity(fp32, args.ckpt):.2e}")
+    check_contract(fp32, args.ckpt)
 
     f16 = quantise_fp16(fp32)
+    check_contract(f16, args.ckpt)
     print(f"fp32 vs fp16  max|delta| = {drift(fp32, f16):.2e}  "
           f"(in slider units, x100 for the -100..100 params)")
 
     i8 = quantise_int8(fp32)
     if i8:
-        print(f"fp32 vs int8  max|delta| = {drift(fp32, i8):.2e}  "
+        d8 = drift(fp32, i8)
+        print(f"fp32 vs int8  max|delta| = {d8:.2e}  "
               f"(in slider units, x100 for the -100..100 params)")
+        # Measured in round 3 on r2_big with onnxruntime 1.30: 0.69 (= up to ~69 slider
+        # points), not the ~6e-05 the round-1 README reported. Ship fp16.
+        if d8 > 0.01:
+            print(f"WARNING: int8 drift {d8:.2f} is far above fp16's - DO NOT ship the int8 file.")
 
     (args.out / "param_spec.json").write_text(
         json.dumps({"order": PARAM_ORDER, "spec": PARAM_SPEC}, indent=2)

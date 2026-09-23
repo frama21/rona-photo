@@ -1,0 +1,89 @@
+/** Keyboard twin of the spot rings (SRS-CTL-013, WCAG 2.5.7): a focusable button on each ring; arrows nudge it. */
+import { useRef } from "react"
+import { announce } from "@shared/a11y"
+import { useT } from "@shared/i18n"
+import { useAppStore } from "@shared/store"
+import type { RetouchSpot } from "@engine/domain/edit-settings"
+import { nudgeSpot, type SpotRing } from "../lib/retouch-keys"
+
+interface Point {
+  x: number
+  y: number
+}
+
+const HISTORY: Record<RetouchSpot["mode"], string> = {
+  heal: "Heal spot",
+  clone: "Clone spot",
+  redeye: "Red eye removal"
+}
+
+export function RetouchKeyHandles({
+  spots,
+  toDisplay,
+  fullDispW,
+  fullDispH
+}: {
+  spots: RetouchSpot[]
+  toDisplay: (p: Point) => Point
+  fullDispW: number
+  fullDispH: number
+}) {
+  const t = useT()
+  const nudgedRef = useRef<RetouchSpot["mode"] | null>(null)
+
+  const onKeyDown = (id: string, ring: SpotRing, number: number, e: React.KeyboardEvent) => {
+    const { editor } = useAppStore.getState()
+    const spot = editor.editSettings.retouch.find(s => s.id === id)
+    if (!spot) return
+    const patch = nudgeSpot(spot, ring, e.key, e.shiftKey, { width: fullDispW, height: fullDispH })
+    if (!patch) return
+    e.preventDefault()
+    e.stopPropagation()
+    editor.setAdjustment(
+      "retouch",
+      editor.editSettings.retouch.map(s => (s.id === id ? { ...s, ...patch } : s))
+    )
+    nudgedRef.current = spot.mode
+    const x = (patch.dstX ?? patch.srcX ?? 0) * 100
+    const y = (patch.dstY ?? patch.srcY ?? 0) * 100
+    announce(
+      t(ring === "dst" ? "develop.retouch-handles.moved-destination" : "develop.retouch-handles.moved-source", {
+        number,
+        x: x.toFixed(1),
+        y: y.toFixed(1)
+      })
+    )
+  }
+
+  const onKeyUp = (e: React.KeyboardEvent) => {
+    if (nudgedRef.current && e.key.startsWith("Arrow")) {
+      useAppStore.getState().editor.commitHistory(HISTORY[nudgedRef.current])
+      nudgedRef.current = null
+    }
+  }
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20">
+      {spots.flatMap((spot, i) => {
+        const rings: Array<{ ring: SpotRing; at: Point }> = [
+          { ring: "dst", at: toDisplay({ x: spot.dstX, y: spot.dstY }) }
+        ]
+        if (spot.mode !== "redeye") rings.push({ ring: "src", at: toDisplay({ x: spot.srcX, y: spot.srcY }) })
+        return rings.map(({ ring, at }) => (
+          <button
+            key={`${spot.id}-${ring}`}
+            type="button"
+            aria-label={t(
+              ring === "dst" ? "develop.retouch-handles.destination" : "develop.retouch-handles.source",
+              { number: i + 1 }
+            )}
+            className="pointer-events-none absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            style={{ left: at.x, top: at.y }}
+            onKeyDown={e => onKeyDown(spot.id, ring, i + 1, e)}
+            onKeyUp={onKeyUp}
+          />
+        ))
+      })}
+    </div>
+  )
+}

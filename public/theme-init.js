@@ -11,20 +11,34 @@
 ;(function () {
   try {
     // Must read the SAME localStorage key the Zustand persist store writes
-    // ('lumen-store' in src/app/store/index.ts) — kept in lockstep. LUMEN ships
+    // ('lumen-store' in src/shared/store/index.ts) — kept in lockstep. LUMEN ships
     // dark-first with only light/dark themes: dark unless the user explicitly
     // chose light (legacy 'system'/absent both resolve to dark, matching the
     // store default and normalizeTheme()).
     var stored = localStorage.getItem("lumen-store")
     var ui = stored ? (JSON.parse(stored).state || {}).ui : null
+    // <html lang> before first paint (SRS-I18-004): the stored language, else the browser's first supported one.
+    var lang = ui && (ui.locale === "id" || ui.locale === "en") ? ui.locale : null
+    if (!lang) {
+      var langs = navigator.languages || []
+      for (var i = 0; i < langs.length && !lang; i++) {
+        var base = String(langs[i]).toLowerCase().split("-")[0]
+        if (base === "id" || base === "en") lang = base
+      }
+    }
+    document.documentElement.lang = lang || "en"
     var theme = ui ? ui.theme : null
     var dark = theme !== "light"
     if (dark) document.documentElement.classList.add("dark")
     // Accent and density are applied here too — ThemeProvider re-applies them
     // on mount, but only after hydration, and the panels would jump.
-    if (ui && ui.accentColor) document.documentElement.dataset.accent = ui.accentColor
+    // Only the four v2 accents are valid; a missing or retired id (e.g. v1.x "amber") keeps the default, blue
+    // (SRS-DSN-005 — mirrors normalizeAccent() in the store).
+    var accent = ui ? ui.accentColor : null
+    if (accent === "violet" || accent === "emerald" || accent === "rose")
+      document.documentElement.dataset.accent = accent
     if (ui && ui.density) document.documentElement.dataset.density = ui.density
   } catch (e) {
-    /* no stored preference — fall through to the light default */
+    /* no stored preference — fall through to the defaults */
   }
 })()

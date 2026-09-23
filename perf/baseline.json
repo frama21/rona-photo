@@ -1,0 +1,310 @@
+{
+  "meta": {
+    "date": "2026-09-20",
+    "browser": "149.0.7827.55",
+    "gpu": "SwiftShader (software)",
+    "build": "pnpm build (production, vite preview)",
+    "chunksGzipOver5KB": {
+      "ShortcutsHelpDialog-BRmieqz4.js": 7530,
+      "ShortcutsHelpEntry-CFIN7kV5.js": 20282,
+      "UTIF-CgyuN2j3.js": 29160,
+      "UTIF-Rn7Amd9y.js": 29154,
+      "catalog-DWRi-80_.js": 10370,
+      "cn-B6KiDbIe.js": 8600,
+      "composite-Cn5Uidsz.js": 21520,
+      "develop-IU_SZbeS.js": 71284,
+      "en-CU5-guJi.js": 11289,
+      "exif-reader-D5dE9gBa.js": 35688,
+      "format-intl-CQj5sFvH.js": 15804,
+      "id-CSTFNSuw.js": 11735,
+      "index-B1LL7nwV.js": 8907,
+      "library-DxxPgQmg.js": 25888,
+      "ort.bundle.min-BcC9m0FF.js": 105975,
+      "react-vendor-Ddmf7J9l.js": 59075,
+      "settings-IEHjx0NF.js": 22838,
+      "state-2xHMrs3w.js": 6141,
+      "store-CV9GM7Od.js": 7628,
+      "thumbnail-service--lOwprKQ.js": 6215,
+      "ui-vendor-DueQzXOC.js": 6005,
+      "use-edge-swipe-D9EP6RYm.js": 45208,
+      "webgl-renderer-CYa3nmyE.js": 12780,
+      "webgl-renderer-DFG0Kr4l.js": 12810,
+      "webgpu-renderer-V6JZoSaw.js": 10709,
+      "webgpu-renderer-wENq3qvx.js": 10767
+    }
+  },
+  "desktop": {
+    "cpuThrottle": 1,
+    "network": "none",
+    "coldLoad": {
+      "lcpMs": 151,
+      "fcpMs": 119,
+      "clsMax": 0,
+      "loadMs": 82,
+      "requests": 27,
+      "transferBytes": 263307,
+      "initialJs": [
+        {
+          "file": "theme-init.js",
+          "transfer": 1497
+        },
+        {
+          "file": "index-B1LL7nwV.js",
+          "transfer": 9207
+        },
+        {
+          "file": "rolldown-runtime-aKtaBQYM.js",
+          "transfer": 921
+        },
+        {
+          "file": "react-vendor-Ddmf7J9l.js",
+          "transfer": 59375
+        },
+        {
+          "file": "cn-B6KiDbIe.js",
+          "transfer": 8900
+        },
+        {
+          "file": "composite-Cn5Uidsz.js",
+          "transfer": 21820
+        },
+        {
+          "file": "format-intl-CQj5sFvH.js",
+          "transfer": 16104
+        },
+        {
+          "file": "ui-vendor-DueQzXOC.js",
+          "transfer": 6305
+        },
+        {
+          "file": "preload-helper-Czpn1I53.js",
+          "transfer": 975
+        },
+        {
+          "file": "state-2xHMrs3w.js",
+          "transfer": 6441
+        },
+        {
+          "file": "types-CO8y8rvz.js",
+          "transfer": 388
+        },
+        {
+          "file": "defaults-BItT599c.js",
+          "transfer": 1435
+        },
+        {
+          "file": "math-BaimhRDD.js",
+          "transfer": 573
+        },
+        {
+          "file": "formats-C_ylraAW.js",
+          "transfer": 504
+        },
+        {
+          "file": "store-CV9GM7Od.js",
+          "transfer": 7928
+        },
+        {
+          "file": "ShortcutsHelpEntry-CFIN7kV5.js",
+          "transfer": 20582
+        },
+        {
+          "file": "canvas-CIZpJvU4.js",
+          "transfer": 473
+        },
+        {
+          "file": "storage-w6W61ACA.js",
+          "transfer": 3986
+        },
+        {
+          "file": "conversions-E9P2ySxN.js",
+          "transfer": 1219
+        },
+        {
+          "file": "thumbnail-service--lOwprKQ.js",
+          "transfer": 6515
+        },
+        {
+          "file": "decode-image-Cp0jIE_B.js",
+          "transfer": 1665
+        },
+        {
+          "file": "catalog-DWRi-80_.js",
+          "transfer": 10670
+        },
+        {
+          "file": "en-CU5-guJi.js",
+          "transfer": 11589
+        },
+        {
+          "file": "virtual_pwa-register-Bs0EFQUA.js",
+          "transfer": 897
+        },
+        {
+          "file": "workbox-window-CVWsNF5I.js",
+          "transfer": 1703
+        }
+      ]
+    },
+    "sliderDrag": {
+      "scriptingMsPerFrame": 0.64,
+      "scriptingShareOfWall": 0.007,
+      "frames": 275,
+      "frameP50": 17,
+      "frameP95": 283,
+      "maxInteractionMs": 176,
+      "slowInteractions": 42
+    },
+    "write10kDbMs": 66,
+    "open10kToGridMs": 600,
+    "gridScroll": {
+      "images": 10000,
+      "frames": 239,
+      "frameP50": 17,
+      "frameP95": 17,
+      "frameMax": 18,
+      "maxItemNodes": 39,
+      "longTasks": 0,
+      "longTaskMs": 0
+    },
+    "incrementalSave10kMs": 3128,
+    "heapMB": 64
+  },
+  "low-end": {
+    "cpuThrottle": 4,
+    "network": "slow-4G",
+    "coldLoad": {
+      "lcpMs": 2320,
+      "fcpMs": 1868,
+      "clsMax": 0,
+      "loadMs": 1789,
+      "requests": 27,
+      "transferBytes": 263307,
+      "initialJs": [
+        {
+          "file": "theme-init.js",
+          "transfer": 1497
+        },
+        {
+          "file": "index-B1LL7nwV.js",
+          "transfer": 9207
+        },
+        {
+          "file": "rolldown-runtime-aKtaBQYM.js",
+          "transfer": 921
+        },
+        {
+          "file": "react-vendor-Ddmf7J9l.js",
+          "transfer": 59375
+        },
+        {
+          "file": "cn-B6KiDbIe.js",
+          "transfer": 8900
+        },
+        {
+          "file": "composite-Cn5Uidsz.js",
+          "transfer": 21820
+        },
+        {
+          "file": "format-intl-CQj5sFvH.js",
+          "transfer": 16104
+        },
+        {
+          "file": "ui-vendor-DueQzXOC.js",
+          "transfer": 6305
+        },
+        {
+          "file": "preload-helper-Czpn1I53.js",
+          "transfer": 975
+        },
+        {
+          "file": "state-2xHMrs3w.js",
+          "transfer": 6441
+        },
+        {
+          "file": "types-CO8y8rvz.js",
+          "transfer": 388
+        },
+        {
+          "file": "defaults-BItT599c.js",
+          "transfer": 1435
+        },
+        {
+          "file": "math-BaimhRDD.js",
+          "transfer": 573
+        },
+        {
+          "file": "formats-C_ylraAW.js",
+          "transfer": 504
+        },
+        {
+          "file": "store-CV9GM7Od.js",
+          "transfer": 7928
+        },
+        {
+          "file": "ShortcutsHelpEntry-CFIN7kV5.js",
+          "transfer": 20582
+        },
+        {
+          "file": "canvas-CIZpJvU4.js",
+          "transfer": 473
+        },
+        {
+          "file": "storage-w6W61ACA.js",
+          "transfer": 3986
+        },
+        {
+          "file": "conversions-E9P2ySxN.js",
+          "transfer": 1219
+        },
+        {
+          "file": "thumbnail-service--lOwprKQ.js",
+          "transfer": 6515
+        },
+        {
+          "file": "decode-image-Cp0jIE_B.js",
+          "transfer": 1665
+        },
+        {
+          "file": "catalog-DWRi-80_.js",
+          "transfer": 10670
+        },
+        {
+          "file": "en-CU5-guJi.js",
+          "transfer": 11589
+        },
+        {
+          "file": "virtual_pwa-register-Bs0EFQUA.js",
+          "transfer": 897
+        },
+        {
+          "file": "workbox-window-CVWsNF5I.js",
+          "transfer": 1703
+        }
+      ]
+    },
+    "sliderDrag": {
+      "scriptingMsPerFrame": 1.8,
+      "scriptingShareOfWall": 0.025,
+      "frames": 335,
+      "frameP50": 17,
+      "frameP95": 217,
+      "maxInteractionMs": 24,
+      "slowInteractions": 23
+    },
+    "write10kDbMs": 74,
+    "open10kToGridMs": 1420,
+    "gridScroll": {
+      "images": 10000,
+      "frames": 239,
+      "frameP50": 17,
+      "frameP95": 18,
+      "frameMax": 19,
+      "maxItemNodes": 39,
+      "longTasks": 0,
+      "longTaskMs": 0
+    },
+    "incrementalSave10kMs": 3410,
+    "heapMB": 57
+  }
+}

@@ -1,0 +1,57 @@
+// Coverage ratchet (SRS-NFR-022): per-area line coverage may not drop below scripts/coverage-baseline.json.
+// Areas follow the SRS floors (engine + shared-lib 90 %, stores 80 %, hooks 70 %, UI 60 %); the floors are goals,
+// the baseline is the gate. Run `pnpm test:coverage` first; `--update` rewrites the baseline (raise-only by review).
+import { readFileSync, writeFileSync } from "node:fs"
+
+/** First matching area wins, so order matters (hooks before UI, stores before everything else). */
+export const AREAS = [
+  ["hooks", /\/use-[^/]+\.tsx?$/],
+  ["stores", /^src\/(shared\/store|app\/persistence)\//],
+  ["engine", /^src\/engine\//],
+  ["shared-lib", /^src\/shared\/(lib|api|config)\//],
+  ["ui", /^src\/(shared\/ui|app\/(providers|App)|features\/([^/]+\/)+ui)\//],
+  ["feature-logic", /^src\/features\//]
+]
+export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
+
+/** Aggregates a vitest json-summary into { area: { lines, covered, total } } percentages. */
+export function byArea(summary, root = process.cwd()) {
+  const acc = {}
+  for (const [file, s] of Object.entries(summary)) {
+    if (file === "total") continue
+    const rel = file.replace(root + "/", "")
+    const area = AREAS.find(([, re]) => re.test(rel))?.[0] ?? "other"
+    const a = (acc[area] ??= { covered: 0, total: 0 })
+    a.covered += s.lines.covered
+    a.total += s.lines.total
+  }
+  return Object.fromEntries(
+    Object.entries(acc).map(([k, v]) => [k, Number(((100 * v.covered) / Math.max(1, v.total)).toFixed(1))])
+  )
+}
+
+/** Areas whose coverage fell more than `slack` points below the baseline. */
+export function regressions(current, baseline, slack = 0.3) {
+  return Object.entries(baseline)
+    .filter(([k, b]) => (current[k] ?? 0) < b - slack)
+    .map(([k, b]) => `${k}: ${current[k] ?? 0}% < baseline ${b}%`)
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const cur = byArea(JSON.parse(readFileSync("coverage/coverage-summary.json", "utf8")))
+  if (process.argv.includes("--update")) {
+    writeFileSync("scripts/coverage-baseline.json", JSON.stringify(cur, null, 2) + "\n")
+    console.log("baseline updated", cur)
+  } else {
+    const base = JSON.parse(readFileSync("scripts/coverage-baseline.json", "utf8"))
+    for (const [k, v] of Object.entries(cur))
+      console.log(
+        `coverage ${k.padEnd(14)} ${String(v).padStart(5)}%  (baseline ${base[k] ?? "-"}, floor ${FLOORS[k] ?? "-"})`
+      )
+    const bad = regressions(cur, base)
+    if (bad.length) {
+      console.error("FAIL coverage regressed:\n  " + bad.join("\n  "))
+      process.exit(1)
+    }
+  }
+}

@@ -1,0 +1,77 @@
+// Contrast guard (SRS-A11-004, doc 03 §3.3): recomputes WCAG 2.2 contrast for the token pairs the UI relies on, in both
+// themes, straight from src/app/styles/tokens.css. Text pairs need 4.5:1, UI components and graphics 3:1.
+import { readFileSync } from "node:fs"
+
+/** `--name: #rrggbb` declarations of a rule block (light: ":root {", dark: ":root.dark {"). */
+export function tokensOf(css, selector) {
+  const start = css.indexOf(`${selector} {`)
+  if (start < 0) throw new Error(`no ${selector} block in tokens.css`)
+  const block = css.slice(start, css.indexOf("\n  }", start))
+  const out = {}
+  for (const m of block.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) out[m[1]] = m[2].toLowerCase()
+  return out
+}
+
+const channel = v => {
+  const c = v / 255
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+const luminance = hex => {
+  const n = parseInt(hex.slice(1), 16)
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
+}
+export function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/** [foreground token, background token, minimum ratio] */
+export const PAIRS = [
+  ["--fg", "--surface-1", 4.5],
+  ["--fg", "--surface-2", 4.5],
+  ["--fg", "--surface-3", 4.5],
+  ["--fg-muted", "--surface-1", 4.5],
+  ["--fg-muted", "--surface-3", 4.5],
+  ["--fg-subtle", "--surface-2", 4.5],
+  ["--accent", "--surface-1", 4.5],
+  ["--accent-fg", "--accent", 4.5],
+  ["--danger-fg", "--danger", 4.5],
+  ["--success", "--surface-1", 4.5],
+  ["--warning", "--surface-1", 4.5],
+  ["--danger", "--surface-1", 4.5],
+  ["--border-strong", "--surface-1", 3],
+  ["--border-strong", "--surface-2", 3],
+  ["--accent", "--canvas", 3],
+  ["--focus-outer", "--bg", 3],
+  ...["red", "yellow", "green", "blue", "purple"].map(l => [`--label-${l}`, "--surface-1", 3]),
+  ...["blue", "violet", "emerald", "rose"].flatMap(a => [
+    [`--accent-${a}`, "--surface-1", 4.5],
+    ["--accent-fg", `--accent-${a}`, 4.5]
+  ])
+]
+
+/** Failing pairs for one theme's resolved tokens, as readable strings. */
+export function failures(tokens, theme) {
+  const bad = []
+  for (const [fg, bg, min] of PAIRS) {
+    if (!tokens[fg] || !tokens[bg]) {
+      bad.push(`${theme}: ${fg} or ${bg} is not a #rrggbb token`)
+      continue
+    }
+    const ratio = contrast(tokens[fg], tokens[bg])
+    if (ratio < min) bad.push(`${theme}: ${fg} on ${bg} = ${ratio.toFixed(2)} < ${min}`)
+  }
+  return bad
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const css = readFileSync("src/app/styles/tokens.css", "utf8")
+  const light = tokensOf(css, ":root")
+  const dark = { ...light, ...tokensOf(css, ":root.dark") }
+  const bad = [...failures(light, "light"), ...failures(dark, "dark")]
+  console.log(`contrast: ${PAIRS.length * 2} pairs checked, ${bad.length} failing`)
+  if (bad.length) {
+    console.error("FAIL\n  " + bad.join("\n  "))
+    process.exit(1)
+  }
+}

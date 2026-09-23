@@ -4,20 +4,42 @@ import react from "eslint-plugin-react"
 import reactHooks from "eslint-plugin-react-hooks"
 import jsxA11y from "eslint-plugin-jsx-a11y"
 import boundaries from "eslint-plugin-boundaries"
+import { readFileSync } from "node:fs"
+import buildFeatureRules from "./scripts/feature-rules.mjs"
+
+// Feature dependency graph (ADR-0001). Rules are generated for migrated features only.
+const featureGraph = JSON.parse(readFileSync(new URL("./features.graph.json", import.meta.url), "utf8"))
+
+const REACT_AND_UI = ["react", "react-dom", "react/*", "react-dom/*", "@shared/*", "@app/*", "@features/*"]
+
+const featureRules = buildFeatureRules(featureGraph)
 
 export default ts.config(
-  { ignores: ["dist", "dev-dist", "node_modules", "coverage", "playwright-report", "test-results"] },
+  {
+    ignores: [
+      "dist",
+      "dev-dist",
+      "node_modules",
+      "coverage",
+      "playwright-report",
+      "test-results",
+      ".kilo",
+      "graphify-out"
+    ]
+  },
   js.configs.recommended,
   ...ts.configs.recommended,
   {
     // Node.js scripts (icon generator, tooling)
-    files: ["scripts/**/*.mjs", "*.config.{js,ts}"],
+    files: ["scripts/**/*.mjs", "docs/**/*.mjs", "*.config.{js,ts}"],
     languageOptions: {
       globals: {
         Buffer: "readonly",
         console: "readonly",
         process: "readonly",
-        __dirname: "readonly"
+        URL: "readonly",
+        __dirname: "readonly",
+        fetch: "readonly" // global since Node 18; used by scripts/verify-deployment.mjs
       }
     }
   },
@@ -29,6 +51,7 @@ export default ts.config(
       globals: {
         document: "readonly",
         localStorage: "readonly",
+        navigator: "readonly",
         window: "readonly"
       }
     },
@@ -62,17 +85,14 @@ export default ts.config(
         node: { extensions: [".ts", ".tsx", ".js", ".jsx"] }
       },
       "boundaries/elements": [
-        // `store` must precede `app` — boundaries matches the first pattern, and
-        // the global Zustand store lives in app/store but is deliberately consumed
-        // app-wide (see the allow-list), unlike the rest of the app layer.
-        { type: "store", pattern: "src/app/store" },
+        // `store` must precede `shared` — boundaries matches the first pattern, and
+        // the global Zustand store lives in shared/store but is consumed app-wide
+        // (see the allow-list), while it may only reach engine and shared code.
+        { type: "engine", pattern: "src/engine" },
+        { type: "store", pattern: "src/shared/store" },
         { type: "app", pattern: "src/app" },
-        { type: "pages", pattern: "src/pages" },
-        { type: "widgets", pattern: "src/widgets" },
         { type: "features", pattern: "src/features" },
-        { type: "entities", pattern: "src/entities" },
-        { type: "shared", pattern: "src/shared" },
-        { type: "helpers", pattern: "src/helpers" }
+        { type: "shared", pattern: "src/shared" }
       ]
     },
     rules: {
@@ -85,22 +105,17 @@ export default ts.config(
         {
           default: "disallow",
           rules: [
-            // The global Zustand store (app/store) is a distinct `store` element
+            // The global Zustand store (shared/store) is a distinct `store` element
             // consumed app-wide by design; it may reach data/service layers but
             // not the UI layers above it.
-            { from: "store", allow: ["store", "features", "entities", "shared", "helpers"] },
+            { from: "engine", allow: ["engine"] },
+            { from: "store", allow: ["store", "engine", "shared"] },
             {
               from: "app",
-              allow: ["app", "store", "pages", "widgets", "features", "entities", "shared", "helpers"]
+              allow: ["app", "store", "engine", "features", "shared"]
             },
-            { from: "pages", allow: ["pages", "store", "widgets", "features", "entities", "shared", "helpers"] },
-            { from: "widgets", allow: ["widgets", "store", "features", "entities", "shared", "helpers"] },
-            { from: "features", allow: ["features", "store", "entities", "shared", "helpers"] },
-            { from: "entities", allow: ["entities", "shared"] },
-            { from: "shared", allow: ["shared"] },
-            // helpers decode files into entity-typed shapes, so they import entity
-            // *types* (ImageRecord, ExifData) in addition to shared.
-            { from: "helpers", allow: ["helpers", "shared", "entities"] }
+            { from: "features", allow: ["features", "store", "engine", "shared"] },
+            { from: "shared", allow: ["shared", "engine"] }
           ]
         }
       ],
@@ -113,5 +128,27 @@ export default ts.config(
       "react-hooks/exhaustive-deps": "warn",
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }]
     }
-  }
+  },
+  {
+    // The engine is React-free and worker-safe (SRS-ARC-004, ADR-0002): it may import only itself.
+    files: ["src/engine/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: REACT_AND_UI, message: "src/engine must not import React, UI or app layers (ADR-0002)." }
+          ]
+        }
+      ],
+      "no-restricted-globals": [
+        "error",
+        ...["document", "window", "localStorage", "sessionStorage"].map(name => ({
+          name,
+          message: "engine code must run in a Web Worker: no DOM globals."
+        }))
+      ]
+    }
+  },
+  ...featureRules
 )
