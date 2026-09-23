@@ -1,8 +1,7 @@
 /**
- * Applies the light/dark theme class, and mirrors the other two appearance
- * preferences — accent colour and interface density (UID §14.4) — onto the
- * root element, where tokens.css picks them up as `[data-accent]` /
- * `[data-density]` overrides.
+ * Applies the light/dark theme class, and mirrors the accent colour preference
+ * (UID §14.4) onto the root element, where tokens.css picks it up as a
+ * `[data-accent]` override.
  */
 import { useEffect, type ReactNode } from "react"
 import { useAppStore } from "@shared/store"
@@ -10,15 +9,10 @@ import { useAppStore } from "@shared/store"
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useAppStore(s => s.ui.theme)
   const accentColor = useAppStore(s => s.ui.accentColor)
-  const density = useAppStore(s => s.ui.density)
 
   useEffect(() => {
     document.documentElement.dataset.accent = accentColor
   }, [accentColor])
-
-  useEffect(() => {
-    document.documentElement.dataset.density = density
-  }, [density])
 
   useEffect(() => {
     const dark = theme === "dark"

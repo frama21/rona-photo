@@ -35,7 +35,6 @@ export function normalizeLocale(value: unknown): Locale {
 export const DEFAULT_PREFERENCES = {
   theme: "dark",
   accentColor: "blue",
-  density: "normal",
   defaultExportQuality: 85,
   cropGuide: "thirds",
   gpuBackend: "auto",
@@ -66,6 +65,8 @@ export const createUISlice: Creator = set => ({
   settingsSection: "general",
   shortcutsHelpOpen: false,
   diagnosticsOpen: false,
+  mobilePhotoInfoOpen: false,
+  librarySelectionMode: false,
   updateReady: false,
   updateApplyRequested: false,
   enhanceDialogOpen: false,
@@ -88,10 +89,6 @@ export const createUISlice: Creator = set => ({
   setAccentColor: color =>
     set(s => {
       s.ui.accentColor = color
-    }),
-  setDensity: density =>
-    set(s => {
-      s.ui.density = density
     }),
   setDefaultExportQuality: quality =>
     set(s => {
@@ -192,6 +189,14 @@ export const createUISlice: Creator = set => ({
   setDiagnosticsOpen: open =>
     set(s => {
       s.ui.diagnosticsOpen = open
+    }),
+  setMobilePhotoInfoOpen: open =>
+    set(s => {
+      s.ui.mobilePhotoInfoOpen = open
+    }),
+  setLibrarySelectionMode: on =>
+    set(s => {
+      s.ui.librarySelectionMode = on
     }),
   setUpdateReady: ready =>
     set(s => {

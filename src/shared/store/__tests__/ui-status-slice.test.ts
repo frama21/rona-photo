@@ -24,19 +24,13 @@ describe("ui slice", () => {
   it("preferences change and resetPreferences restores every shipped default, incl. transient modes", () => {
     ui().setTheme("light")
     ui().setAccentColor("rose")
-    ui().setDensity("compact")
     ui().setGpuBackend("webgl2")
     ui().setOpenPanels(["light", "color"])
     ui().setShortcutOverride("undo" as never, { key: "u" } as never)
     ui().toggleLightsOut()
     ui().setAutoSync(true)
     ui().resetPreferences()
-    expect([ui().theme, ui().accentColor, ui().density, ui().gpuBackend]).toEqual([
-      "dark",
-      "blue",
-      "normal",
-      "auto"
-    ])
+    expect([ui().theme, ui().accentColor, ui().gpuBackend]).toEqual(["dark", "blue", "auto"])
     expect(ui().openPanels).toEqual(["light"])
     expect(ui().shortcutOverrides).toEqual({})
     expect([ui().lightsOut, ui().autoSync]).toEqual([false, false])

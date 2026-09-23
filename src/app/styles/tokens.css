@@ -145,18 +145,6 @@
     --accent: var(--accent-rose);
   }
 
-  /**
-   * Interface density (doc §3.9): normal is 16 px root / 14 px body; compact is 15 px / 13 px. Sizes are rem-based, so
-   * moving the root tightens spacing and control heights in one step; text sizes are px tokens (see globals.css) and
-   * never drop below 12 px.
-   */
-  :root[data-density="compact"] {
-    font-size: 15px;
-  }
-  :root[data-density="compact"] body {
-    font-size: 13px;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     :root {
       --dur-fast: 0.01ms;

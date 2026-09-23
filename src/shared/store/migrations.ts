@@ -8,7 +8,7 @@
  */
 import { normalizeAccent, normalizeLocale, normalizeTheme } from "./slices/ui-slice"
 
-export const PREFS_VERSION = 2
+export const PREFS_VERSION = 3
 
 export interface PersistedPrefs {
   ui?: Record<string, unknown>
@@ -26,7 +26,13 @@ const MIGRATIONS: Record<number, (prefs: PersistedPrefs) => PersistedPrefs> = {
   0: prefs =>
     withUi(prefs, { theme: normalizeTheme(prefs.ui?.theme), accentColor: normalizeAccent(prefs.ui?.accentColor) }),
   // Language (SRS-I18-003): a missing or unsupported locale becomes the browser's.
-  1: prefs => withUi(prefs, { locale: normalizeLocale(prefs.ui?.locale) })
+  1: prefs => withUi(prefs, { locale: normalizeLocale(prefs.ui?.locale) }),
+  // The "Interface density" preference was removed; drop the stored value so it never lingers in state.
+  2: prefs => {
+    const ui = { ...(prefs.ui ?? {}) }
+    delete ui.density
+    return { ...prefs, ui }
+  }
 }
 
 export function migratePrefs(persisted: unknown, fromVersion: number): PersistedPrefs {

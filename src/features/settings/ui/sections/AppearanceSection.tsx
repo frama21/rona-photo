@@ -1,6 +1,6 @@
 import { Check, Moon, Sun } from "lucide-react"
 import { useAppStore } from "@shared/store"
-import type { AccentColor, InterfaceDensity, Theme } from "@shared/store"
+import type { AccentColor, Theme } from "@shared/store"
 import { cn } from "@shared/lib/cn"
 import { ToggleGroup, ToggleGroupItem } from "@shared/ui"
 import { useT, type MessageKey } from "@shared/i18n"
@@ -21,8 +21,6 @@ export function AppearanceSection() {
   const setTheme = useAppStore(s => s.ui.setTheme)
   const accentColor = useAppStore(s => s.ui.accentColor)
   const setAccentColor = useAppStore(s => s.ui.setAccentColor)
-  const density = useAppStore(s => s.ui.density)
-  const setDensity = useAppStore(s => s.ui.setDensity)
 
   return (
     <div className="space-y-3">
@@ -86,29 +84,6 @@ export function AppearanceSection() {
         })}
       </div>
       <p className="text-xs text-muted-foreground">{t("settings.appearance-section.tints-selection-rings-the")}</p>
-
-      <span className="block pt-1 text-sm font-medium leading-none">
-        {t("settings.appearance-section.interface-density")}
-      </span>
-      <ToggleGroup
-        type="single"
-        value={density}
-        onValueChange={v => {
-          if (v) setDensity(v as InterfaceDensity)
-        }}
-        aria-label={t("settings.appearance-section.interface-density")}
-        className="justify-start"
-      >
-        <ToggleGroupItem value="compact" className="text-xs">
-          {t("settings.appearance-section.compact")}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="normal" className="text-xs">
-          {t("settings.appearance-section.normal")}
-        </ToggleGroupItem>
-      </ToggleGroup>
-      <p className="text-xs text-muted-foreground">
-        {t("settings.appearance-section.compact-tightens-spacing-and")}
-      </p>
     </div>
   )
 }

@@ -58,6 +58,8 @@ export interface CatalogSlice {
   filter: FilterState
   sort: SortState
   view: CatalogView
+  /** Full settings snapshot from the last "Copy Edit" (mobile Library) — transient, never persisted. */
+  copiedEditSettings: EditSettings | null
   gridThumbSize: ThumbSizeSetting
 
   /**
@@ -135,6 +137,9 @@ export interface CatalogSlice {
 
   // Sync edits (PRD FR-PRE-003)
   syncSettings: (fromId: string, toIds: string[], panels?: PanelKey[]) => void
+  /** Mobile Library "Copy Edit" / "Paste Edit": snapshot one photo's full settings, apply to any number of others. */
+  copyEditSettings: (fromId: string) => void
+  pasteEditSettings: (toIds: string[]) => void
   /**
    * Offsets each target's Exposure so it matches the source's metered
    * brightness. `skipped` counts photos whose EXIF lacked shutter/aperture/ISO.
@@ -239,7 +244,6 @@ export type GpuBackend = GpuPreference
 export type MobileSheet = "none" | "tools" | "presets" | "export" | "masks"
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
 export type AccentColor = "blue" | "violet" | "emerald" | "rose"
-export type InterfaceDensity = "normal" | "compact"
 export type SettingsSection = "general" | "appearance" | "performance" | "shortcuts" | "storage" | "about"
 
 export interface UISlice {
@@ -248,7 +252,6 @@ export interface UISlice {
   accentColor: AccentColor
   /** Interface language (SRS-I18-003); persisted, defaults to the browser's first supported language. */
   locale: import("@shared/i18n").Locale
-  density: InterfaceDensity
   /** Seeds the JPEG/WebP quality slider for new exports (UID §14.4). */
   defaultExportQuality: number // 1..100
   /** Composition overlay drawn inside the crop rect (PRD §4.4.7). */
@@ -279,6 +282,10 @@ export interface UISlice {
   shortcutsHelpOpen: boolean
   /** "Copy diagnostics" dialog (SRS-FTR-040) — transient, never persisted. */
   diagnosticsOpen: boolean
+  /** Mobile Develop's "i" info dialog (photo EXIF + histogram) — transient, never persisted. */
+  mobilePhotoInfoOpen: boolean
+  /** Mobile Library multi-select mode (long-press or the "Select" button) — transient, never persisted. */
+  librarySelectionMode: boolean
   /** A new service worker is waiting (SRS-PWA-002) — transient. The update controller applies it; never during editing. */
   updateReady: boolean
   /** The user pressed "Reload" on the update notice. */
@@ -298,7 +305,6 @@ export interface UISlice {
   setTheme: (theme: Theme) => void
   setAccentColor: (color: AccentColor) => void
   setLocale: (locale: import("@shared/i18n").Locale) => void
-  setDensity: (density: InterfaceDensity) => void
   setDefaultExportQuality: (quality: number) => void
   setCropGuide: (guide: CropGuide) => void
   setGpuBackend: (backend: GpuBackend) => void
@@ -322,6 +328,8 @@ export interface UISlice {
   setSettingsSection: (section: SettingsSection) => void
   setShortcutsHelpOpen: (open: boolean) => void
   setDiagnosticsOpen: (open: boolean) => void
+  setMobilePhotoInfoOpen: (open: boolean) => void
+  setLibrarySelectionMode: (on: boolean) => void
   setUpdateReady: (ready: boolean) => void
   requestUpdateApply: () => void
   setOpenPanels: (panels: string[]) => void

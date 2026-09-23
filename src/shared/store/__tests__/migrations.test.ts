@@ -23,7 +23,10 @@ const V1_STORE = {
 describe("preference migration registry (TC-054, SRS-DAT-009)", () => {
   it("walks a v1.x store to the current version, mapping retired values and keeping the rest", () => {
     const out = migratePrefs(V1_STORE, 0)
-    expect(out.ui).toMatchObject({ ...V1_STORE.ui, theme: "dark", accentColor: "blue" })
+    const kept = Object.fromEntries(Object.entries(V1_STORE.ui).filter(([key]) => key !== "density"))
+    expect(out.ui).toMatchObject({ ...kept, theme: "dark", accentColor: "blue" })
+    // "Interface density" was removed (v2 → v3): the stored value is dropped.
+    expect(out.ui).not.toHaveProperty("density")
     expect(["en", "id"]).toContain(out.ui?.locale)
     expect(out.catalog).toEqual(V1_STORE.catalog)
   })

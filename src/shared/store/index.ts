@@ -33,7 +33,6 @@ export const useAppStore = create<AppStore>()(
             theme: state.ui.theme,
             accentColor: state.ui.accentColor,
             locale: state.ui.locale,
-            density: state.ui.density,
             defaultExportQuality: state.ui.defaultExportQuality,
             cropGuide: state.ui.cropGuide,
             gpuBackend: state.ui.gpuBackend,
@@ -58,6 +57,8 @@ export const useAppStore = create<AppStore>()(
           // The retired v1.x 'amber' accent (and anything unknown) becomes the default blue (SRS-DSN-005).
           ui.accentColor = normalizeAccent(ui.accentColor)
           ui.locale = normalizeLocale(ui.locale)
+          // The removed "Interface density" preference must not linger from any stored shape (incl. unversioned v1.3.0).
+          delete (ui as Record<string, unknown>).density
           return {
             ...current,
             ui,
