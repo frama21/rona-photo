@@ -11,6 +11,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    # SRS-NFR-019: deploy only from the protected branch. workflow_dispatch can be run from any ref
+    # picked in the UI, so branch-protection rules on `main` alone don't cover it — this guard does.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,10 +34,22 @@ jobs:
       - run: pnpm check:dist
       - run: pnpm check:size
       - name: Deploy to the canary preview channel (expires in 14 days)
+        id: deploy
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" \
-            pnpm dlx firebase-tools@14 hosting:channel:deploy canary --only sastrala-lumen --expires 14d
+            pnpm dlx firebase-tools@14 hosting:channel:deploy canary --only sastrala-lumen --expires 14d \
+            | tee "$RUNNER_TEMP/deploy.log"
           rm -f "$RUNNER_TEMP/sa.json"
+          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.web\.app[^ ]*' "$RUNNER_TEMP/deploy.log" | head -1)
+          if [ -z "$url" ]; then echo "Could not find the deployed URL in firebase-tools output" >&2; exit 1; fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      # SRS-NFR-019: post-deploy verification — headers, cross-origin isolation and model hashes served
+      # by the live channel, then a real RAW file decoded in a real browser against it.
+      - run: pnpm verify:deploy "${{ steps.deploy.outputs.url }}"
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --project=deploy
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}

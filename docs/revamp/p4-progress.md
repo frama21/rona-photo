@@ -101,7 +101,19 @@ Enforcement needs one narrowly-scoped `createScriptURL` policy trusting exactly 
 
 - **Tests.** 3 new unit (`trusted-types-report.test.ts`), 3 new/extended CSP-snapshot assertions, 1 new e2e (verified against both the real app and an injected fake violation). 616 unit, `pwa` project now 3/3, CI green.
 
-### Not yet started
+### CI/CD hardening: secret scanning, protected-branch deploy, post-deploy verification (SRS-NFR-019, TC-158) — done
 
-NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
-NFR-016 is already satisfied by the P4.2 model manifest work.
+The frozen-lockfile install, blocked lifecycle scripts, pinned-by-SHA actions and least-privilege `permissions: contents: read` were already in place from P0. What was missing:
+
+- **Secret scanning.** New `secrets` job in `.github/workflows/ci.yml` (`gitleaks/gitleaks-action`, pinned by SHA, full-history checkout) on every push/PR. Free for a personal-account repo (confirmed against the action's own docs — a licence key is only needed for organisation accounts).
+- **Deploy only from the protected branch.** `canary.yml`'s `deploy` job is `workflow_dispatch`, which can be run from any ref picked in the UI — branch-protection rules on `main` alone don't cover that. Added `if: github.ref == 'refs/heads/main'` as an explicit guard.
+- **Post-deploy verification.** New `scripts/verify-deployment.mjs` (`pnpm verify:deploy <url>`): fetches the live URL and checks every production security header (reusing `securityHeaders` — the same source of truth the CSP snapshot test already locks), cross-origin isolation (COOP+COEP), and every AI model's live bytes/hash against the committed manifest (the same guard `check:models` runs locally, now run against what's actually served). New `e2e/deploy/raw-smoke.spec.ts` (Playwright `deploy` project, skips itself unless `DEPLOY_URL` is set) imports a real RAW file and confirms it decodes on the live host, plus asserts `window.crossOriginIsolated === true` — the one check plain HTTP requests can't make. `canary.yml`'s deploy step now captures the published channel URL and runs both checks immediately after publishing, before the workflow succeeds.
+- Sanity-checked `verify-deployment.mjs` against a real local `pnpm preview`: every check passed except HSTS, which is expected — dev/preview has no HTTPS to protect, the same asymmetry the NFR-010 CSP-snapshot test already documents.
+
+**Found and flagged, not fixed this batch:** `docs/SECURITY.md` (the top-level, user-facing security doc, distinct from this `docs/revamp/08-Security.md` planning doc) still references the pre-revamp `src/helpers/image-decoders/`, `src/helpers/exif-parser/` paths — it predates P0's restructuring into `src/engine/*` and hasn't been touched since. Syncing it is a larger, separate pass (it covers the whole app, not just P4's NFR items) — better suited to WP-4.4's "docs and handover" work than folded into this batch.
+
+- **Tests.** 1 new pure-logic test block in `scripts/guards.test.mjs` (headers/isolation/model-byte checks, 24 guard tests total now), 1 new e2e spec (skips cleanly without `DEPLOY_URL`, verified end-to-end against a local preview server by hand). CI green (`fast`/`security`/`secrets`/`golden`/`pwa`/`xbrowser` all parse and pass).
+
+### P4.3 batch closed
+
+Every SRS-NFR-010…019 item is now done except NFR-016 (already satisfied by the P4.2 model manifest work) — nothing left open in this batch. Next: WP-4.4 (upgrade/rollback rehearsal, docs and handover drill, release), per `docs/revamp/05-SDD.md` §17.

@@ -47,6 +47,19 @@ jobs:
         with:
           name: sbom
           path: sbom.json
+  secrets:
+    # SRS-NFR-019: scan every push/PR for committed secrets (API keys, tokens, credentials). Needs full
+    # history (fetch-depth: 0) to scan the commits actually being pushed, not just the checked-out tip.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   golden:
     # Slow gate (REQ-TST-001). Non-blocking until the references, rendered on macOS/arm64 SwiftShader,
     # are proven to reproduce on Linux runners; then drop continue-on-error and make it required.

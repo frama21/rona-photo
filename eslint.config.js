@@ -38,7 +38,8 @@ export default ts.config(
         console: "readonly",
         process: "readonly",
         URL: "readonly",
-        __dirname: "readonly"
+        __dirname: "readonly",
+        fetch: "readonly" // global since Node 18; used by scripts/verify-deployment.mjs
       }
     }
   },

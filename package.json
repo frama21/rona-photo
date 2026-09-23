@@ -51,7 +51,8 @@
     "models:manifest": "node scripts/build-model-manifest.mjs",
     "check:models": "node scripts/check-models.mjs",
     "audit": "pnpm audit",
-    "sbom": "pnpm dlx @cyclonedx/cdxgen@12.8.4 --type npm -o sbom.json ."
+    "sbom": "pnpm dlx @cyclonedx/cdxgen@12.8.4 --type npm -o sbom.json .",
+    "verify:deploy": "node scripts/verify-deployment.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",

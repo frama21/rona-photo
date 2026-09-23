@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/**
+ * Post-deploy verification (SRS-NFR-019, TC-158): after a deploy, confirm the live site actually
+ * serves what CI built — production security headers, cross-origin isolation, and every AI model's
+ * bytes matching the committed manifest. RAW-decode smoke lives separately as a Playwright spec
+ * (`e2e/deploy/raw-smoke.spec.ts`) since it needs a real browser, not just HTTP checks.
+ *
+ * Usage: node scripts/verify-deployment.mjs <deployed-url>
+ */
+import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
+import { securityHeaders } from "../src/shared/config/security-headers.ts"
+import { MODELS } from "./build-model-manifest.mjs"
+
+/** Every production header must be present with the exact value; case-insensitive header lookup is the caller's job. */
+export function checkHeaders(got) {
+  const problems = []
+  for (const [key, value] of Object.entries(securityHeaders)) {
+    const actual = got.get(key)
+    if (actual !== value) {
+      problems.push(`header ${key}: expected "${value}", got ${actual === null ? "(missing)" : `"${actual}"`}`)
+    }
+  }
+  if (!got.get("Strict-Transport-Security")) problems.push("header Strict-Transport-Security: missing")
+  return problems
+}
+
+/** COOP + COEP together are what makes `crossOriginIsolated` true client-side (already part of checkHeaders,
+ *  this is just a named check so a report reads "cross-origin isolation: ok/failed" rather than two header diffs). */
+export function checkCrossOriginIsolation(got) {
+  const coop = got.get("Cross-Origin-Opener-Policy") === "same-origin"
+  const coep = got.get("Cross-Origin-Embedder-Policy") === "require-corp"
+  return coop && coep ? [] : ["cross-origin isolation: COOP and/or COEP not set for require-corp isolation"]
+}
+
+/** A deployed model's bytes must match the manifest exactly — same guard as `check:models`, run against the live URL. */
+export function checkModelBytes(name, bytes, manifestEntry) {
+  if (!manifestEntry) return [`model ${name}: no manifest entry`]
+  const problems = []
+  if (bytes.length !== manifestEntry.size) {
+    problems.push(`model ${name}: deployed size ${bytes.length} != manifest ${manifestEntry.size}`)
+  }
+  const hash = createHash("sha256").update(bytes).digest("hex")
+  if (hash !== manifestEntry.sha256) problems.push(`model ${name}: deployed SHA-256 differs from the manifest`)
+  return problems
+}
+
+async function main() {
+  const base = process.argv[2]
+  if (!base) {
+    console.error("Usage: node scripts/verify-deployment.mjs <deployed-url>")
+    process.exit(1)
+  }
+  const root = base.replace(/\/$/, "")
+  const manifest = JSON.parse(readFileSync("src/shared/config/model-manifest.data.json", "utf8"))
+
+  const problems = []
+  const res = await fetch(root, { redirect: "follow" })
+  problems.push(...checkHeaders(res.headers), ...checkCrossOriginIsolation(res.headers))
+
+  for (const m of MODELS) {
+    const url = `${root}/models/${m.name}.onnx`
+    const r = await fetch(url)
+    if (!r.ok) {
+      problems.push(`model ${m.name}: ${url} -> HTTP ${r.status}`)
+      continue
+    }
+    const bytes = new Uint8Array(await r.arrayBuffer())
+    problems.push(...checkModelBytes(m.name, bytes, manifest.models?.[m.name]))
+  }
+
+  if (problems.length > 0) {
+    console.error(`Post-deploy verification failed for ${root}:\n${problems.map(p => `  - ${p}`).join("\n")}`)
+    process.exit(1)
+  }
+  console.log(`Post-deploy verification passed for ${root} (headers, isolation, ${MODELS.length} model hashes).`)
+}
+
+// Only run when invoked directly (`node scripts/verify-deployment.mjs <url>`), not when imported for its exports.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(err => {
+    console.error(err)
+    process.exit(1)
+  })
+}

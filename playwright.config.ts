@@ -12,7 +12,16 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: ["golden/**", "perf/**", "flows/**", "visual/**", "pwa/**", "soak/**", "xbrowser/**"],
+      testIgnore: [
+        "golden/**",
+        "perf/**",
+        "flows/**",
+        "visual/**",
+        "pwa/**",
+        "soak/**",
+        "xbrowser/**",
+        "deploy/**"
+      ],
       use: { ...devices["Desktop Chrome"] }
     },
     // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
@@ -70,6 +79,9 @@ export default defineConfig({
       }
     },
     { name: "perf", testMatch: "perf/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    // Post-deploy smoke against a real, just-published URL (SRS-NFR-019); skips itself when DEPLOY_URL isn't set,
+    // so it's a no-op in the regular fast/golden/pwa pipeline and only does anything from canary.yml.
+    { name: "deploy", testMatch: "deploy/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     {
       // Deterministic software rendering (SwiftShader) so references never depend on a GPU (ADR-0009).
       name: "golden",

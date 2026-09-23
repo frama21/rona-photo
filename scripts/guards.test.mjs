@@ -11,6 +11,7 @@ import { findLiterals, regressions as i18nRegressions } from "./check-i18n-liter
 import { glossaryViolations, messagesOf, styleViolations, untranslated } from "./check-i18n-glossary.mjs"
 import { modelProblems } from "./check-models.mjs"
 import { MODELS, sha256 } from "./build-model-manifest.mjs"
+import { checkHeaders, checkCrossOriginIsolation, checkModelBytes } from "./verify-deployment.mjs"
 import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.mjs"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
@@ -201,4 +202,38 @@ test("model manifest guard: green on a correct manifest; flags a size/hash misma
   assert.ok(bad.some(b => b.includes(`${MODELS[0].name}: missing from the manifest`)))
   assert.ok(bad.some(b => b.includes(`${MODELS[1].name}: size`)))
   assert.ok(bad.some(b => b.includes(`${ccModel.name}: the CC-BY credit`)))
+})
+
+test("post-deploy verification (SRS-NFR-019): headers, isolation and model bytes each catch drift", () => {
+  const good = new Map([
+    ["Cross-Origin-Opener-Policy", "same-origin"],
+    ["Cross-Origin-Embedder-Policy", "require-corp"],
+    ["Cross-Origin-Resource-Policy", "cross-origin"],
+    ["X-Content-Type-Options", "nosniff"],
+    ["Referrer-Policy", "no-referrer"],
+    ["X-Frame-Options", "DENY"],
+    [
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()"
+    ],
+    ["Content-Security-Policy-Report-Only", "require-trusted-types-for 'script'"],
+    ["Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload"]
+  ])
+  assert.deepEqual(checkHeaders(good), [])
+  assert.deepEqual(checkCrossOriginIsolation(good), [])
+
+  const missingHsts = new Map(good)
+  missingHsts.delete("Strict-Transport-Security")
+  assert.ok(checkHeaders(missingHsts).some(p => p.includes("Strict-Transport-Security")))
+
+  const weakened = new Map(good)
+  weakened.set("Cross-Origin-Embedder-Policy", "unsafe-none")
+  assert.ok(checkHeaders(weakened).some(p => p.includes("Cross-Origin-Embedder-Policy")))
+  assert.ok(checkCrossOriginIsolation(weakened).length > 0)
+
+  const bytes = Buffer.from("known model bytes")
+  const entry = { size: bytes.length, sha256: sha256(bytes) }
+  assert.deepEqual(checkModelBytes("known", bytes, entry), [])
+  assert.ok(checkModelBytes("known", Buffer.from("tampered"), entry).length > 0)
+  assert.ok(checkModelBytes("missing", bytes, undefined)[0].includes("no manifest entry"))
 })

@@ -91,6 +91,7 @@ pnpm dev           # http://localhost:5173
 | `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                             |
 | `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (SRS-FTR-050/051, see `public/models/README.md`)                                      |
 | `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (SRS-NFR-014, kept clean via `pnpm.overrides` in `package.json`) / generate a CycloneDX SBOM to `sbom.json` (CI uploads it as a build artifact) |
+| `pnpm verify:deploy <url>`                       | Post-deploy check (SRS-NFR-019): production headers, cross-origin isolation, AI model hashes against a live URL; run automatically by `canary.yml` after every deploy          |
 
 First edit → export in 60 seconds: **New Project** → drop photos onto the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
 
