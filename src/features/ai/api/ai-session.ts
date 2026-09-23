@@ -10,27 +10,21 @@ import ortJsepMjsUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?
 import ortJsepWasmUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url"
 import { useAppStore } from "@shared/store"
 import { errorMessage } from "@shared/lib/error-message"
+import { modelEntry } from "@shared/config/model-manifest"
+import { ModelIntegrityError, verifyModelBytes } from "../lib/model-integrity"
 
 const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
 const MODEL_CACHE = "lumen-models"
 
 /**
- * Cache-busting versions per model. The runtime cache is CacheFirst on a static
- * filename, so replacing a `.onnx` in place would never reach users who already
- * cached it. Bump the version here (and ship the new file) to force a one-time
- * re-download: the versioned URL is a new cache key, and stale versions of the
- * same model are pruned on fetch. Default "1" for models not listed.
+ * Cache-busting version per model, from the manifest (`pnpm models:manifest` bumps it when a file's hash changes). The
+ * runtime cache is CacheFirst on a static filename, so replacing a `.onnx` in place would never reach users who already
+ * cached it: the versioned URL is a new cache key, and stale versions of the same model are pruned on fetch.
  */
-const MODEL_VERSIONS: Record<string, string> = {
-  "superres-x4": "1",
-  denoise: "1",
-  "picodet-s": "1",
-  u2netp: "1",
-  "auto-enhance-cnn": "1"
-}
+const modelVersion = (modelName: string): string => String(modelEntry(modelName)?.version ?? 1)
 
 function modelUrl(modelName: string): string {
-  return `${MODELS_BASE}${modelName}.onnx?v=${MODEL_VERSIONS[modelName] ?? "1"}`
+  return `${MODELS_BASE}${modelName}.onnx?v=${modelVersion(modelName)}`
 }
 
 type Ort = typeof ortTypes
@@ -57,13 +51,23 @@ async function loadOrt(): Promise<Ort> {
 
 async function fetchModel(modelName: string): Promise<ArrayBuffer> {
   const url = modelUrl(modelName)
-  const versionTag = `v=${MODEL_VERSIONS[modelName] ?? "1"}`
+  const versionTag = `v=${modelVersion(modelName)}`
 
   if ("caches" in self) {
     try {
       const cache = await caches.open(MODEL_CACHE)
       const hit = await cache.match(url)
-      if (hit) return hit.arrayBuffer()
+      if (hit) {
+        const bytes = await hit.arrayBuffer()
+        try {
+          await verifyOnce(modelName, bytes)
+          return bytes
+        } catch (err) {
+          // A damaged or foreign cache entry: drop it and fetch a fresh copy (verified below)
+          if (!(err instanceof ModelIntegrityError)) throw err
+          await cache.delete(url)
+        }
+      }
       // A version bump changed the URL — evict stale versions of THIS model so
       // the cache doesn't accumulate old binaries.
       for (const req of await cache.keys()) {
@@ -73,16 +77,29 @@ async function fetchModel(modelName: string): Promise<ArrayBuffer> {
       }
       const response = await fetch(url)
       if (!response.ok) throw new Error(`Model download failed (HTTP ${response.status})`)
-      await cache.put(url, response.clone())
-      return response.arrayBuffer()
+      const bytes = await response.clone().arrayBuffer()
+      await verifyOnce(modelName, bytes) // fail closed before caching or using it
+      await cache.put(url, response)
+      return bytes
     } catch (err) {
-      if (errorMessage(err).includes("HTTP")) throw err
+      if (err instanceof ModelIntegrityError || errorMessage(err).includes("HTTP")) throw err
       // Cache API unavailable — plain fetch below
     }
   }
   const response = await fetch(url)
   if (!response.ok) throw new Error(`Model download failed (HTTP ${response.status})`)
-  return response.arrayBuffer()
+  const bytes = await response.arrayBuffer()
+  await verifyOnce(modelName, bytes)
+  return bytes
+}
+
+/** Models already verified in this session (hashing a 30 MB model twice is wasted work). */
+const verified = new Set<string>()
+
+async function verifyOnce(modelName: string, bytes: ArrayBuffer): Promise<void> {
+  if (verified.has(modelName)) return
+  await verifyModelBytes(modelName, bytes)
+  verified.add(modelName)
 }
 
 export class AISessionManager {

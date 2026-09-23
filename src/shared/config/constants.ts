@@ -5,6 +5,8 @@ import { version, name } from "../../../package.json"
 
 export const APP_NAME = name
 export const APP_VERSION = version
+/** Short git commit hash this build was made from ("unknown" outside a checkout); see vite.config.ts. */
+export const APP_COMMIT = typeof __APP_COMMIT__ === "string" ? __APP_COMMIT__ : "unknown"
 export const MAX_CATALOG_SIZE = Number(import.meta.env.VITE_MAX_CATALOG_SIZE ?? 10000)
 
 /** Thumbnail variants generated at import (PRD FR-CAT-002). */

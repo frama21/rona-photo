@@ -277,6 +277,8 @@ export interface UISlice {
   settingsOpen: boolean
   settingsSection: SettingsSection
   shortcutsHelpOpen: boolean
+  /** "Copy diagnostics" dialog (SRS-FTR-040) — transient, never persisted. */
+  diagnosticsOpen: boolean
   /** A new service worker is waiting (SRS-PWA-002) — transient. The update controller applies it; never during editing. */
   updateReady: boolean
   /** The user pressed "Reload" on the update notice. */
@@ -319,6 +321,7 @@ export interface UISlice {
   setSettingsOpen: (open: boolean, section?: SettingsSection) => void
   setSettingsSection: (section: SettingsSection) => void
   setShortcutsHelpOpen: (open: boolean) => void
+  setDiagnosticsOpen: (open: boolean) => void
   setUpdateReady: (ready: boolean) => void
   requestUpdateApply: () => void
   setOpenPanels: (panels: string[]) => void

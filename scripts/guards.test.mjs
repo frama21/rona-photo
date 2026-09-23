@@ -9,6 +9,8 @@ import { countLiterals, regressions as tokenRegressions } from "./check-tokens.m
 import { contrast, failures, tokensOf } from "./check-contrast.mjs"
 import { findLiterals, regressions as i18nRegressions } from "./check-i18n-literals.mjs"
 import { glossaryViolations, messagesOf, styleViolations, untranslated } from "./check-i18n-glossary.mjs"
+import { modelProblems } from "./check-models.mjs"
+import { MODELS, sha256 } from "./build-model-manifest.mjs"
 import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.mjs"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
@@ -167,4 +169,36 @@ test("glossary guard: a term must keep its Indonesian word; untranslated message
   assert.deepEqual(untranslated({ a: "Detail" }, { a: "Detail" }, ["a"]), [])
   assert.equal(styleViolations({ a: "Suntingan Anda tersimpan", b: "Suntinganmu tersimpan" }).length, 1)
   assert.deepEqual(messagesOf('"k": "v",\n"l":\n  "w",'), { k: "v", l: "w" })
+})
+
+test("model manifest guard: green on a correct manifest; flags a size/hash mismatch, a missing entry, missing licence, and a CC-BY model without its README credit (SRS-FTR-050/052)", () => {
+  const bytesOf = Object.fromEntries(MODELS.map((m, i) => [`${m.name}.onnx`, Buffer.from(`content-${i}`)]))
+  const read = f => bytesOf[f.split("/").pop()]
+  const goodManifest = {
+    models: Object.fromEntries(
+      MODELS.map(m => [
+        m.name,
+        {
+          size: bytesOf[`${m.name}.onnx`].length,
+          sha256: sha256(bytesOf[`${m.name}.onnx`]),
+          licence: m.licence,
+          attribution: m.attribution,
+          credit: m.credit,
+          version: 1
+        }
+      ])
+    )
+  }
+  const readme = MODELS.map(m => m.credit ?? "").join(" ")
+  assert.deepEqual(modelProblems(goodManifest, read, readme), [])
+
+  const ccModel = MODELS.find(m => m.licence.startsWith("CC-BY"))
+  const badManifest = JSON.parse(JSON.stringify(goodManifest))
+  delete badManifest.models[MODELS[0].name]
+  badManifest.models[MODELS[1].name].size = 999999
+  badManifest.models[ccModel.name].credit = "Someone Else"
+  const bad = modelProblems(badManifest, read, "")
+  assert.ok(bad.some(b => b.includes(`${MODELS[0].name}: missing from the manifest`)))
+  assert.ok(bad.some(b => b.includes(`${MODELS[1].name}: size`)))
+  assert.ok(bad.some(b => b.includes(`${ccModel.name}: the CC-BY credit`)))
 })

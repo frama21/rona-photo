@@ -6,6 +6,7 @@ import { VitePWA } from "vite-plugin-pwa"
 import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { createRequire } from "node:module"
+import { execSync } from "node:child_process"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
@@ -150,7 +151,21 @@ const securityHeaders = {
     "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()"
 }
 
+/** Short commit hash for "Copy diagnostics" (SRS-FTR-040); "unknown" outside a git checkout (e.g. a source-only build). */
+function commitHash(): string {
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim()
+  } catch {
+    return "unknown"
+  }
+}
+
 export default defineConfig({
+  define: {
+    __APP_COMMIT__: JSON.stringify(commitHash())
+  },
   plugins: [
     cspMetaPlugin(),
     preloadLocalePlugin(),

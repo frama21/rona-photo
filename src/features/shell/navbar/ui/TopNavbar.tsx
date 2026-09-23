@@ -115,6 +115,7 @@ export function TopNavbar() {
   const setExportDialogOpen = useAppStore(s => s.ui.setExportDialogOpen)
   const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
   const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
+  const setDiagnosticsOpen = useAppStore(s => s.ui.setDiagnosticsOpen)
 
   const handleModeChange = (mode: string) => {
     if (mode === "develop") {
@@ -248,16 +249,27 @@ export function TopNavbar() {
       {/* Right: undo, redo, before/after (Develop) · help, settings (never move, WCAG 3.2.6) · Export */}
       <div className="flex flex-1 items-center justify-end gap-1">
         {view === "develop" && <EditActions />}
-        <IconTooltip label={t("common.keyboard-shortcuts-and")}>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("common.help")}
-            onClick={() => setShortcutsHelpOpen(true)}
-          >
-            <CircleHelp />
-          </Button>
-        </IconTooltip>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="ghost" size="icon" aria-label={t("common.help")}>
+                <CircleHelp />
+              </Button>
+            }
+          />
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => setShortcutsHelpOpen(true)}>
+              {t("common.keyboard-shortcuts")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setDiagnosticsOpen(true)}>
+              {t("common.copy-diagnostics")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setSettingsOpen(true, "about")}>
+              {t("welcome.welcome-page.about")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <IconTooltip label={t("common.settings")}>
           <Button
             variant="ghost"

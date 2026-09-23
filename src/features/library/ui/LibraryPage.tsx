@@ -8,6 +8,7 @@ import { ExportDialog } from "@features/export"
 import { ProjectBanners, TopNavbar, StatusBar } from "@features/shell"
 import { SettingsDialog } from "@features/settings"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
+import { DiagnosticsDialog } from "@features/diagnostics"
 import { EnhancementDialog } from "@features/ai"
 import { useEdgeSwipe } from "@shared/lib/use-edge-swipe"
 import { useT } from "@shared/i18n"
@@ -56,6 +57,7 @@ export function LibraryPage() {
       <ExportDialog />
       <SettingsDialog />
       <ShortcutsHelpDialog />
+      <DiagnosticsDialog />
       <EnhancementDialog />
     </div>
   )

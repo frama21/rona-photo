@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { CircleHelp, FolderOpen, ImagePlus, Info, Loader2, MoreVertical, Settings, Trash2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
+import { DiagnosticsDialog } from "@features/diagnostics"
 import {
   createOpfsProject,
   createProjectFromDirectory,
@@ -21,6 +22,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   IconTooltip,
   Input,
@@ -59,6 +61,7 @@ export function WelcomePage() {
 
   const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
   const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
+  const setDiagnosticsOpen = useAppStore(s => s.ui.setDiagnosticsOpen)
   const settingsOpen = useAppStore(s => s.ui.settingsOpen)
   const setImportDialogOpen = useAppStore(s => s.ui.setImportDialogOpen)
 
@@ -183,16 +186,27 @@ export function WelcomePage() {
       >
         {/* Help and Settings sit top-right on every screen (WCAG 3.2.6). */}
         <div className="absolute right-3 top-2 flex items-center gap-1">
-          <IconTooltip label={t("common.keyboard-shortcuts-and")}>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("common.help")}
-              onClick={() => setShortcutsHelpOpen(true)}
-            >
-              <CircleHelp />
-            </Button>
-          </IconTooltip>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" size="icon" aria-label={t("common.help")}>
+                  <CircleHelp />
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setShortcutsHelpOpen(true)}>
+                {t("common.keyboard-shortcuts")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setDiagnosticsOpen(true)}>
+                {t("common.copy-diagnostics")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setSettingsOpen(true, "about")}>
+                {t("welcome.welcome-page.about")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <IconTooltip label={t("common.settings")}>
             <Button
               variant="ghost"
@@ -333,6 +347,7 @@ export function WelcomePage() {
 
         <Suspense fallback={null}>{settingsOpen && <SettingsDialog />}</Suspense>
         <ShortcutsHelpDialog />
+        <DiagnosticsDialog />
       </main>
     </TooltipProvider>
   )

@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 
 import { cn } from "../lib/cn"
 import { useT } from "@shared/i18n"
+import { recordError } from "../lib/error-log"
 
 export type ToastType = "success" | "error" | "info" | "warning"
 
@@ -47,6 +48,7 @@ function getSnapshot(): ToastItem[] {
 /** Show a toast. Returns its id for programmatic dismissal via dismissToast. */
 export function toast(opts: ToastOptions): number {
   const id = ++nextToastId
+  if (opts.type === "error") recordError(opts.description ? `${opts.title}: ${opts.description}` : opts.title)
   toastItems = [
     ...toastItems,
     {

@@ -23,16 +23,32 @@ removed as a feature.
 [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Source:
 <https://github.com/Phhofm/models>. Used unmodified.
 
+## Manifest and integrity (SRS-FTR-050/051/052)
+
+Every model's version, size, SHA-256 and licence/attribution live in
+[`src/shared/config/model-manifest.data.json`](../../src/shared/config/model-manifest.data.json)
+(source, not a `public/` asset — the app embeds it at build time). Before an
+ONNX session is created, `ai-session.ts` fetches the `.onnx` file and verifies
+its SHA-256 against this manifest; a model that is not listed, or whose bytes
+don't match, is treated as **unavailable** (fail closed) rather than used, and
+a damaged cache entry is dropped and re-fetched once.
+
 ## Updating a model
 
 Models are lazily downloaded on first use and cached **CacheFirst** in the
 browser (Cache Storage `lumen-models` + SW `lumen-ai-assets`), so replacing a
-`.onnx` in place would **never reach** users who already cached the old one. To
-push an update:
+`.onnx` in place would **never reach** users who already cached the old one —
+and the integrity check above would now reject the *old* cached bytes against
+the *new* manifest, not silently serve them. To push an update:
 
-1. Replace the file (keep the same name, e.g. `denoise.onnx`).
-2. **Bump its version** in `MODEL_VERSIONS` in `src/features/ai-enhance/api/ai-session.ts`
-   (e.g. `denoise: "1"` → `"2"`).
-3. Deploy. The app shell auto-updates (SW `autoUpdate`); on the next use the
-   versioned URL (`denoise.onnx?v=2`) is a fresh cache key, so the new model
-   downloads once and the stale `?v=1` entry is pruned.
+1. Replace the file in this directory (keep the same name, e.g. `denoise.onnx`).
+2. Run `pnpm models:manifest` — it recomputes every model's size and SHA-256
+   and **bumps the version automatically** for any file whose hash changed.
+3. Run `pnpm check:models` to confirm the manifest matches the files on disk,
+   every entry has a licence and attribution, and a CC-BY model's credit is in
+   this README (edit the table above first if the credit changed).
+4. Commit the updated `model-manifest.data.json` and deploy. The app shell
+   auto-updates; on the next use the versioned URL (`denoise.onnx?v=2`) is a
+   fresh cache key, so the new model downloads once, is verified against the
+   new manifest entry, and the stale `?v=1` cache entry is pruned. Verify the
+   new version loads (Enhancement dialog) before considering the rollout done.

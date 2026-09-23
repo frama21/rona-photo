@@ -32,6 +32,7 @@ test("single-key shortcuts can be turned off in Settings, and a key already in u
   await expect(page.getByRole("gridcell", { name: /flow\.jpg, 4 stars/ })).toBeVisible()
 
   await page.getByRole("button", { name: "Help" }).click()
+  await page.getByRole("menuitem", { name: "Keyboard Shortcuts" }).click()
   await page.getByRole("button", { name: "Rebind Flag as Reject" }).click()
   await page.keyboard.press("p") // Pick already owns P
   await expect(page.getByRole("alert").filter({ hasText: "already belongs to" }).first()).toBeVisible()

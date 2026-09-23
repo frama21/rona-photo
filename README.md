@@ -89,6 +89,7 @@ pnpm dev           # http://localhost:5173
 | `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline (revamp P0, see `docs/revamp/audit-p0.md`)                                                                        |
 | `pnpm test:visual` / `test:stories` / `test:pwa` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story / offline journey on the production build; `pnpm storybook` runs the component docs |
 | `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                            |
+| `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (SRS-FTR-050/051, see `public/models/README.md`)                                     |
 
 First edit → export in 60 seconds: **New Project** → drop photos onto the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
 

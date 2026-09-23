@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { useAppStore } from "@shared/store"
 import { useRenderPipeline } from "../pipeline"
 import { ShortcutsHelpDialog } from "@features/shortcuts"
+import { DiagnosticsDialog } from "@features/diagnostics"
 import { AdjustmentPanel } from "../edit-panel"
 import { MobileSheet, MobileToolbar } from "../mobile-toolbar"
 import { ExportDialog } from "@features/export"
@@ -141,6 +142,7 @@ export function DevelopPage() {
       <ExportDialog />
       <SettingsDialog />
       <ShortcutsHelpDialog />
+      <DiagnosticsDialog />
       <EnhancementDialog />
     </div>
   )

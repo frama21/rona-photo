@@ -99,6 +99,8 @@ test("Welcome, Help, Settings and the language switch work without storage", asy
   await page.goto("/")
   await expect(page.getByRole("button", { name: /new project/i })).toBeVisible()
   await page.getByRole("button", { name: "Help" }).click()
+  await expect(page.getByRole("menu")).toBeVisible()
+  await page.getByRole("menuitem", { name: "Keyboard Shortcuts" }).click()
   await expect(page.getByRole("dialog")).toBeVisible()
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Settings", exact: true }).click()

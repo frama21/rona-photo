@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "models": {
+    "superres-x4": {
+      "file": "superres-x4.onnx",
+      "version": 1,
+      "size": 4868759,
+      "sha256": "e8db65652ed421c2f8c92645d8f6fc6b07fd2868a916fdaa1a99c8d28091f097",
+      "purpose": "AI Super-Resolution",
+      "licence": "BSD-3-Clause",
+      "attribution": "Real-ESRGAN realesr-general-x4v3 (xinntao); ONNX export MIT",
+      "source": "https://github.com/xinntao/Real-ESRGAN"
+    },
+    "denoise": {
+      "file": "denoise.onnx",
+      "version": 1,
+      "size": 29874321,
+      "sha256": "fa7a85412634b30e078299aafc9a9d4074358f1a5abcd8f17a8355715a258c51",
+      "purpose": "AI Denoise",
+      "licence": "CC-BY-4.0",
+      "attribution": "1xDeNoise_realplksr_otf by Philip Hofmann (Phhofm), used unmodified",
+      "credit": "Philip Hofmann",
+      "source": "https://github.com/Phhofm/models/releases/tag/1xDeNoise_realplksr_otf"
+    },
+    "picodet-s": {
+      "file": "picodet-s.onnx",
+      "version": 1,
+      "size": 4792914,
+      "sha256": "09fc88131be8ad224f13739a5cf8fc838600d76a77539af7f0400fa90506c5f3",
+      "purpose": "Person detection (Select Subject)",
+      "licence": "Apache-2.0",
+      "attribution": "PP-PicoDet-S (PaddleDetection), unmodified",
+      "source": "https://github.com/PaddlePaddle/PaddleDetection"
+    },
+    "u2netp": {
+      "file": "u2netp.onnx",
+      "version": 1,
+      "size": 4574861,
+      "sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8",
+      "purpose": "Salient-object segmentation (Select Subject)",
+      "licence": "Apache-2.0",
+      "attribution": "U²-Net small (Qin et al.); ONNX export by rembg (MIT)",
+      "source": "https://github.com/xuebinqin/U-2-Net"
+    },
+    "auto-enhance-cnn": {
+      "file": "auto-enhance-cnn.onnx",
+      "version": 1,
+      "size": 2488466,
+      "sha256": "09ae2ec436000b722b25bd759ba93f6c1591755f57a3c8de17f9a2a0fd1f8f73",
+      "purpose": "Auto-Enhance scene analysis",
+      "licence": "in-house",
+      "attribution": "Trained in-house on MIT-Adobe FiveK; original weights",
+      "source": "training/auto-enhance-cnn"
+    }
+  }
+}

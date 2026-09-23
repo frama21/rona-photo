@@ -26,7 +26,7 @@
     "check:trace": "node docs/revamp/scripts/check-trace.mjs",
     "check:size": "node scripts/check-size.mjs",
     "test:guards": "node --test scripts/guards.test.mjs scripts/arch-rules.test.mjs",
-    "check": "pnpm check:deps && pnpm check:cycles && pnpm check:features && pnpm check:tokens && pnpm check:i18n && pnpm check:contrast && pnpm check:files && pnpm check:trace && pnpm test:guards",
+    "check": "pnpm check:deps && pnpm check:cycles && pnpm check:features && pnpm check:tokens && pnpm check:i18n && pnpm check:models && pnpm check:contrast && pnpm check:files && pnpm check:trace && pnpm test:guards",
     "test:golden": "playwright test --project=golden --reporter=list",
     "test:golden:measure": "GOLDEN_MEASURE=1 playwright test --project=golden golden/measure.spec.ts --reporter=list",
     "test:perf": "playwright test --project=perf --reporter=list",
@@ -47,7 +47,9 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test:stories": "playwright test -c playwright.stories.config.ts",
-    "i18n:review": "node scripts/i18n-review-pack.mjs"
+    "i18n:review": "node scripts/i18n-review-pack.mjs",
+    "models:manifest": "node scripts/build-model-manifest.mjs",
+    "check:models": "node scripts/check-models.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",

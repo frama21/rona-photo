@@ -3,7 +3,13 @@ import { devtools, persist } from "zustand/middleware"
 import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./slices/catalog-slice"
 import { createEditorSlice } from "./slices/editor-slice"
-import { createUISlice, normalizeAccent, normalizeLocale, normalizeTheme } from "./slices/ui-slice"
+import {
+  createUISlice,
+  DEFAULT_PREFERENCES,
+  normalizeAccent,
+  normalizeLocale,
+  normalizeTheme
+} from "./slices/ui-slice"
 import { createStatusSlice } from "./slices/status-slice"
 import { migratePrefs, PREFS_VERSION } from "./migrations"
 import type { AppStore } from "./types"
@@ -74,3 +80,6 @@ export * from "./types"
  */
 export const selectIsMaskingPanelOpen = (s: AppStore): boolean =>
   s.ui.openPanels[0] === "masking" || s.ui.mobileBottomSheet === "masks"
+
+/** Shipped defaults for the persisted UI preferences (used by "Copy diagnostics", SRS-FTR-040, to list non-default ones). */
+export { DEFAULT_PREFERENCES }

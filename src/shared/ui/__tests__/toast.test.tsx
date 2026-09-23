@@ -1,11 +1,13 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
+import { clearErrorLog, recentErrors } from "../../lib/error-log"
 import { dismissToast, toast, Toaster } from "../toast"
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+  clearErrorLog()
 })
 
 describe("Toaster (CSS animations instead of framer-motion)", () => {
@@ -29,5 +31,12 @@ describe("Toaster (CSS animations instead of framer-motion)", () => {
     act(() => void vi.advanceTimersByTime(1100))
     act(() => void vi.advanceTimersByTime(250)) // its exit animation
     expect(screen.queryByText("Copied")).toBeNull()
+  })
+
+  it('records an error toast for "Copy diagnostics" (SRS-FTR-040), but not a success/info/warning one', () => {
+    act(() => void toast({ type: "error", title: "Import failed", description: "disk full", duration: 0 }))
+    expect(recentErrors()).toEqual(["Import failed: disk full"])
+    act(() => void toast({ type: "success", title: "Saved", duration: 0 }))
+    expect(recentErrors()).toEqual(["Import failed: disk full"])
   })
 })

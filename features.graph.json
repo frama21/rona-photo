@@ -15,12 +15,24 @@
     "export",
     "settings",
     "shortcuts",
-    "shell"
+    "shell",
+    "diagnostics"
   ],
   "graph": {
-    "welcome": ["catalog", "settings", "shortcuts"],
+    "welcome": ["catalog", "settings", "shortcuts", "diagnostics"],
     "import": ["catalog"],
-    "library": ["catalog", "metadata", "compare", "ai", "export", "import", "settings", "shell", "shortcuts"],
+    "library": [
+      "catalog",
+      "metadata",
+      "compare",
+      "ai",
+      "export",
+      "import",
+      "settings",
+      "shell",
+      "shortcuts",
+      "diagnostics"
+    ],
     "compare": ["catalog", "metadata"],
     "catalog": [],
     "metadata": ["catalog"],
@@ -35,7 +47,8 @@
       "import",
       "settings",
       "shell",
-      "shortcuts"
+      "shortcuts",
+      "diagnostics"
     ],
     "masking": ["catalog", "ai"],
     "history": ["catalog"],
@@ -44,6 +57,7 @@
     "export": ["catalog"],
     "settings": ["catalog", "shortcuts"],
     "shortcuts": ["catalog"],
-    "shell": ["catalog"]
+    "shell": ["catalog"],
+    "diagnostics": []
   }
 }

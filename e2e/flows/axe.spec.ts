@@ -47,6 +47,9 @@ for (const [size, viewport] of [
         await expectClean(page, "Welcome")
 
         await page.getByRole("button", { name: "Help" }).click()
+        await expect(page.getByRole("menu")).toBeVisible()
+        await expectClean(page, "Help menu")
+        await page.getByRole("menuitem", { name: "Keyboard Shortcuts" }).click()
         await expect(page.getByRole("dialog")).toBeVisible()
         await expectClean(page, "Help dialog")
         await page.keyboard.press("Escape")

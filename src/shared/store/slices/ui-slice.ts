@@ -31,7 +31,8 @@ export function normalizeLocale(value: unknown): Locale {
  * "Reset to Defaults" (UID §14.4) replays this, so a new persisted preference
  * belongs here as well as in the initial state below.
  */
-const DEFAULT_PREFERENCES = {
+/** Exported for "Copy diagnostics" (SRS-FTR-040), which lists preferences that differ from these. */
+export const DEFAULT_PREFERENCES = {
   theme: "dark",
   accentColor: "blue",
   density: "normal",
@@ -64,6 +65,7 @@ export const createUISlice: Creator = set => ({
   settingsOpen: false,
   settingsSection: "general",
   shortcutsHelpOpen: false,
+  diagnosticsOpen: false,
   updateReady: false,
   updateApplyRequested: false,
   enhanceDialogOpen: false,
@@ -186,6 +188,10 @@ export const createUISlice: Creator = set => ({
   setShortcutsHelpOpen: open =>
     set(s => {
       s.ui.shortcutsHelpOpen = open
+    }),
+  setDiagnosticsOpen: open =>
+    set(s => {
+      s.ui.diagnosticsOpen = open
     }),
   setUpdateReady: ready =>
     set(s => {
