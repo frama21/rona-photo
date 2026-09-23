@@ -55,6 +55,12 @@ requirements, design and process record behind this release.
   "Ready to work offline" on first install, and offline/online toasts.
 - **Complete web app manifest**: id, scope, language, categories, launch handling (reopening focuses
   the open window), SVG icon and install screenshots; iOS/Android home-screen meta tags.
+- **Auto-Enhance training pipeline, round 3** (`training/auto-enhance-cnn/`): inputs decoded the
+  way the app decodes RAWs, input-only exposure/tone/saturation augmentation, a histogram
+  statistics branch, training limited to Auto's scope (Light + Vibrance + Saturation), EMA and
+  other anti-overfitting measures, a held-out test split, a report comparing heuristic / CNN /
+  the app's blend with recommended blend weights, and a one-change-per-variant sweep runner.
+  The shipped model is unchanged until a new run passes the documented criteria.
 
 ### Changed
 
@@ -101,6 +107,9 @@ requirements, design and process record behind this release.
 - Values that round to zero displayed as "-0".
 - A first visit that received an update in the same session kept running the old build; _Update
   now_ always reloads into the new version.
+- Training pipeline: the renderer port now applies the clamp the shader's default HSL pass
+  performs before vibrance, and multi-expert caches no longer store the first-listed expert
+  under Expert C's filename.
 
 ### Removed
 
