@@ -199,7 +199,7 @@ export function ImageGrid() {
       {/* Toolbar strip — the thumbnail-size control (a power feature) drops off
           on the smallest screens so the essential sort/selection/view controls
           never overflow. */}
-      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-panel-border bg-toolbar px-2 sm:px-3">
+      <div className="flex h-9 shrink-0 items-center gap-2 border-b border-panel-border bg-toolbar px-2 sm:px-3 pointer-coarse:h-12 pointer-coarse:gap-1">
         <div className="hidden w-24 items-center md:flex">
           <Slider
             aria-label={t("library.image-grid.thumbnail-size")}
@@ -213,7 +213,11 @@ export function ImageGrid() {
         </div>
 
         <Select value={sort.field} onValueChange={v => setSort({ field: v as SortField })}>
-          <SelectTrigger aria-label={t("library.image-grid.sort-by")} className="h-6 w-28 text-xs sm:w-32">
+          {/* Borderless, like the other toolbar controls: a boxed field looked out of place in the strip. */}
+          <SelectTrigger
+            aria-label={t("library.image-grid.sort-by")}
+            className="h-6 w-auto gap-1 border-transparent bg-transparent px-2 text-xs hover:bg-surface-hover pointer-coarse:h-10 pointer-coarse:text-sm"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
