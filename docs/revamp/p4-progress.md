@@ -22,3 +22,18 @@ Most of the reader already existed (regex-based, non-DOM; `crs:` map shared by w
 - **Errors feed the bundle from one choke point.** `toast({ type: "error" })` — already the one place error toasts are raised — now also records the message into a small ring buffer (`shared/lib/error-log.ts`, last 5); no call site was touched.
 - **Tests.** 14 new unit tests (`model-integrity`, `diagnostics` incl. sanitisation, `error-log`, the toast→error-log wire, `DiagnosticsDialog`), 1 new guard test (model manifest guard), 2 new e2e (Copy diagnostics from Welcome and Library) plus 3 existing flows (`axe`, `shortcuts`, `xbrowser`'s smoke) updated for the new Help menu. 565 unit, 68 flows, 54 goldens, CI green; coverage improved on every tracked area, no regressions.
 - **Left open.** SRS-FTR-030/031 (tiled rendering for very large images) is a separate, larger WP not attempted here.
+
+## Batch 4.3 (in progress) — security/privacy hardening (WP-4.3, SRS-NFR-010…019)
+
+### Export privacy defaults (SRS-NFR-017/041) — done
+
+- **"Copyright only" already stripped camera/exposure/GPS** — confirmed by inspection of `buildExifBlock()` (`src/engine/codec/exif/exif-writer.ts`), no change needed there.
+- **"All" mode used to always write GPS with no opt-out**, the actual gap. Fixed: `ExportSettings.includeLocation: boolean` (default `false`, `EXPORT_DEFAULTS`) gates GPS in `buildExifBlock()`; `"none"`/`"copyright"` are unaffected (GPS was already excluded there).
+- **The JPEG "copy original EXIF bytes verbatim" fast path** (`export-service.ts`) bypasses `buildExifBlock()` entirely and would leak GPS regardless of the gate above, since it copies the whole original APP1 segment. Rather than writing a byte-level TIFF/IFD editor to strip just GPS from arbitrary bytes, the shortcut is now disabled whenever `includeLocation` is off — that falls back to the synthesised block, which already covers the same fields and already honours the setting. New pure `canCopyOriginalExif()` documents and unit-tests this precedence.
+- **Export dialog**: a new "Include location (GPS)" switch appears only in "All" metadata mode (off by default), and an explicit warning appears once it's turned on for a batch where at least one photo actually carries location (camera EXIF GPS or a manual metadata override — same precedence the writer uses). New pure `recordHasLocation()`/`anyRecordHasLocation()` helpers back both the warning and its test.
+- **Tests.** 9 unit tests in `exif-writer.test.ts` (incl. 2 new/changed for the default-off / opt-in-on cases), new `export-service`/`export-form` `export-privacy.test.ts` files (8 tests total), new e2e `export-privacy.spec.ts` (switch defaults off, warning appears only once a located photo is in the batch and the switch is on). 574 unit, 69 flows, CI green.
+
+### Not yet started
+
+NFR-010 (CSP snapshot test), NFR-011 (zero-egress e2e), NFR-012 (Trusted Types report-only trial), NFR-013 (parser fuzz/property tests: TIFF IFD, XMP, LUTs, preset JSON, sidecars, masks), NFR-014 (`pnpm audit` in CI + CycloneDX SBOM), NFR-015 (ASVS/Top-10 control map), NFR-018 (input size/depth/count caps before parsing untrusted input; linear-time regex on untrusted text), NFR-019 (CI: secret scanning, protected-branch deploy gating, post-deploy verification — frozen lockfile/`--ignore-scripts`/pinned SHAs/least-privilege permissions already in place from P0).
+NFR-016 is already satisfied by the P4.2 model manifest work.

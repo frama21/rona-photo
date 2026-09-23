@@ -10,6 +10,7 @@ import type {
 } from "@engine/domain/preset"
 import { EXPORT_DEFAULTS } from "@shared/config/constants"
 import type { MessageKey } from "@shared/i18n"
+import type { ImageRecord } from "@engine/domain/image-record"
 
 export const DEFAULT_WATERMARK: WatermarkSettings = {
   enabled: false,
@@ -22,6 +23,16 @@ export const DEFAULT_WATERMARK: WatermarkSettings = {
 }
 
 export const MAX_LOGO_BYTES = 5 * 1024 * 1024
+
+/** A metadata override wins over the camera's own reading — the same precedence the Exif writer uses. */
+export function recordHasLocation(record: Pick<ImageRecord, "metadata" | "exif">): boolean {
+  return !!(record.metadata.location ?? record.exif.gps)
+}
+
+/** Whether any photo in the batch carries location (SRS-NFR-017: the export dialog warns before including it). */
+export function anyRecordHasLocation(records: ReadonlyArray<Pick<ImageRecord, "metadata" | "exif">>): boolean {
+  return records.some(recordHasLocation)
+}
 
 /** Settings ▸ Performance ▸ Default export quality (UID §14.4) seeds `quality`; a used quality is restored over it. */
 export function defaultSettings(defaultQuality: number): ExportSettings {

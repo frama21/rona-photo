@@ -57,6 +57,8 @@ export interface ExportSettings {
   ppi: number
   sharpenFor: SharpenTarget
   metadata: MetadataMode
+  /** Location (GPS) is written only when this is explicitly true (SRS-NFR-017); it never survives in "copyright"/"none". */
+  includeLocation: boolean
   watermark: WatermarkSettings
   /** Naming template supporting {OriginalName}, {Sequence}, {Date} plus literals. */
   namingTemplate: string

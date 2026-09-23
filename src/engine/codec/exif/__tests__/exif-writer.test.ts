@@ -20,6 +20,7 @@ const FULL: ExifWriteSource = {
   },
   metadata: { title: "Sunset", caption: "A test caption", copyright: "© 2024 Me" },
   mode: "all",
+  includeLocation: true, // this fixture is the explicit opt-in case (SRS-NFR-017); see the "omits GPS by default" test below
   width: 800,
   height: 600
 }
@@ -64,7 +65,7 @@ describe("buildExifBlock", () => {
     expect(tags.Orientation).toBeUndefined()
   })
 
-  it("copyright mode strips camera/exposure/GPS but keeps rights", async () => {
+  it("copyright mode strips camera/exposure/GPS but keeps rights, even with includeLocation on", async () => {
     const tags = await roundTrip({ ...FULL, mode: "copyright" })
     expect(tags.Copyright?.description).toBe("© 2024 Me")
     expect(tags.ImageDescription?.description).toBe("A test caption")
@@ -74,9 +75,20 @@ describe("buildExifBlock", () => {
     expect(tags.GPSLatitude).toBeUndefined()
   })
 
+  it('omits GPS by default even in "all" mode, and includes it only when includeLocation is explicitly true (SRS-NFR-017)', async () => {
+    const withoutLocation = await roundTrip({ ...FULL, includeLocation: false })
+    expect(withoutLocation.GPSLatitude).toBeUndefined()
+    expect(withoutLocation.GPSLongitude).toBeUndefined()
+    // everything else in "all" mode still comes through
+    expect(withoutLocation.Model?.description).toContain("X-T5")
+
+    const withLocation = await roundTrip({ ...FULL, includeLocation: true })
+    expect(withLocation.GPSLatitude).toBeDefined()
+  })
+
   it("returns null when there is no metadata worth writing", () => {
-    expect(buildExifBlock({ exif: {}, metadata: {}, mode: "all" })).toBeNull()
-    expect(buildExifBlock({ exif: {}, metadata: {}, mode: "copyright" })).toBeNull()
+    expect(buildExifBlock({ exif: {}, metadata: {}, mode: "all", includeLocation: false })).toBeNull()
+    expect(buildExifBlock({ exif: {}, metadata: {}, mode: "copyright", includeLocation: false })).toBeNull()
   })
 })
 

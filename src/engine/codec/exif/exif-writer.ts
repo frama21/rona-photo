@@ -21,6 +21,8 @@ export interface ExifWriteSource {
   exif: ExifData
   metadata: EditableMetadata
   mode: ExifWriteMode
+  /** GPS is written only when this is true, and only in "all" mode (SRS-NFR-017: default omits location). */
+  includeLocation: boolean
   /** Final output pixel size, written as Exif PixelXDimension/PixelYDimension. */
   width?: number
   height?: number
@@ -184,8 +186,8 @@ export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
       exifIfd.push(...exifData)
     }
 
-    // GPS IFD (metadata override wins over the camera's own reading)
-    const loc = metadata.location ?? exif.gps
+    // GPS IFD (metadata override wins over the camera's own reading) — opt-in only (SRS-NFR-017)
+    const loc = src.includeLocation ? (metadata.location ?? exif.gps) : undefined
     if (loc) {
       gpsIfd.push(undefinedField(0x0000, new Uint8Array([2, 3, 0, 0]))) // GPSVersionID (BYTE type)
       gpsIfd[gpsIfd.length - 1].type = 1

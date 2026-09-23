@@ -397,7 +397,10 @@ export const en = {
   "export.image-settings-column.format": "Format",
   "export.image-settings-column.full-16-bit-from":
     "Full 16-bit from the render pipeline; falls back to 8-bit if the browser can’t read it back.",
+  "export.image-settings-column.include-location": "Include location (GPS)",
   "export.image-settings-column.jpeg-quality": "JPEG quality",
+  "export.image-settings-column.location-warning":
+    "One or more photos carry location data. It will be written into the exported files.",
   "export.image-settings-column.ppi": "PPI",
   "export.image-settings-column.quality": "Quality",
   "export.image-settings-column.resize": "Resize",

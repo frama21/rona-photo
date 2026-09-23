@@ -5,8 +5,9 @@ import type {
   ResizeMode,
   SharpenTarget
 } from "@engine/domain/preset"
-import { Input, Label, Separator, Slider } from "@shared/ui"
+import { Input, Label, Separator, Slider, Switch } from "@shared/ui"
 import {
+  anyRecordHasLocation,
   COLOR_SPACE_LABELS,
   FORMAT_LABELS,
   METADATA_LABELS,
@@ -27,9 +28,10 @@ const BIT_DEPTHS = [
 export function ImageSettingsColumn({ form }: { form: ExportForm }) {
   const t = useT()
 
-  const { settings, update } = form
+  const { settings, update, records } = form
   const resizeIsMp = settings.resizeMode === "megapixels"
   const resizeDisplayValue = resizeIsMp ? settings.resizeValue / 100 : settings.resizeValue
+  const locationInBatch = anyRecordHasLocation(records)
 
   return (
     <div className="flex flex-col gap-3">
@@ -171,6 +173,24 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
       <p className="text-right text-xs text-muted-foreground">
         {t("export.image-settings-column.all-keeps-exif-for")}
       </p>
+
+      {settings.metadata === "all" && (
+        <>
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="export-include-location" className="text-xs">
+              {t("export.image-settings-column.include-location")}
+            </Label>
+            <Switch
+              id="export-include-location"
+              checked={settings.includeLocation}
+              onCheckedChange={v => update("includeLocation", v === true)}
+            />
+          </div>
+          {settings.includeLocation && locationInBatch && (
+            <p className="text-right text-xs text-warning">{t("export.image-settings-column.location-warning")}</p>
+          )}
+        </>
+      )}
 
       <Separator />
 

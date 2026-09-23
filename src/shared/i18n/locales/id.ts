@@ -400,7 +400,10 @@ export const id: Record<MessageKey, string> = {
   "export.image-settings-column.format": "Format",
   "export.image-settings-column.full-16-bit-from":
     "16-bit penuh dari pipeline render; kembali ke 8-bit jika browser tidak bisa membacanya.",
+  "export.image-settings-column.include-location": "Sertakan lokasi (GPS)",
   "export.image-settings-column.jpeg-quality": "Kualitas JPEG",
+  "export.image-settings-column.location-warning":
+    "Satu atau lebih foto memiliki data lokasi. Data ini akan ditulis ke file hasil ekspor.",
   "export.image-settings-column.ppi": "PPI",
   "export.image-settings-column.quality": "Kualitas",
   "export.image-settings-column.resize": "Ubah ukuran",

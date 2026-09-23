@@ -89,6 +89,8 @@ export const EXPORT_DEFAULTS = {
   ppi: 240,
   sharpenFor: "screen" as const,
   metadata: "all" as const,
+  // Default omits GPS even in "All" mode (SRS-NFR-017); the export dialog offers it as an explicit, warned opt-in.
+  includeLocation: false,
   namingTemplate: "{OriginalName}"
 }
 

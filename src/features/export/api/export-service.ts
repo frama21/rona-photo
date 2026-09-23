@@ -50,6 +50,24 @@ export interface ExportDestination {
 const LAST_SETTINGS_KEY = "last-export-settings"
 const LAST_EXPORT_DIR_KEY = "last-export-dir"
 
+/**
+ * Whether the original file's Exif/APP1 bytes can be copied into the export verbatim, instead of synthesising a fresh
+ * block. Only true for JPEG→JPEG in "All" mode, and only with `includeLocation` on: the original's bytes carry GPS
+ * whenever the source photo has it, and there is no cheap way to strip just that from an opaque byte copy — so when
+ * location must be omitted (the default, SRS-NFR-017), the synthesised path is used instead, which already honours it.
+ */
+export function canCopyOriginalExif(
+  settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
+  sourceMimeType: string
+): boolean {
+  return (
+    settings.format === "jpeg" &&
+    settings.metadata === "all" &&
+    settings.includeLocation &&
+    sourceMimeType === "image/jpeg"
+  )
+}
+
 export async function getLastExportSettings(): Promise<ExportSettings | null> {
   return (await storage.kv.get<ExportSettings>(LAST_SETTINGS_KEY)) ?? null
 }
@@ -211,20 +229,15 @@ async function resolveExportInputs(
   const watermarkBlob =
     wm.enabled && (wm.kind ?? "text") === "image" && wm.imageRef ? await loadWatermarkImage(wm.imageRef) : null
 
-  // A lossless copy of an original JPEG's Exif applies only for JPEG→JPEG in
-  // "All" mode; set the blob only then. Every other case (RAW/PNG/TIFF source or
-  // PNG/TIFF output) synthesises an Exif block from `exifSource` instead.
-  const originalForExif =
-    settings.format === "jpeg" && settings.metadata === "all" && original && image.mimeType === "image/jpeg"
-      ? original
-      : null
+  const originalForExif = canCopyOriginalExif(settings, image.mimeType) && original ? original : null
   const exifSource: ExifWriteSource | null =
     settings.metadata === "none"
       ? null
       : {
           exif: image.exif,
           metadata: image.metadata,
-          mode: settings.metadata === "copyright" ? "copyright" : "all"
+          mode: settings.metadata === "copyright" ? "copyright" : "all",
+          includeLocation: settings.includeLocation
         }
 
   const input: ComposeExportInput = {
