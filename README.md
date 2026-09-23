@@ -49,7 +49,7 @@ A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive
 **Platform**
 
 - Installable PWA, offline after first load — **Lighthouse: Accessibility 100 · Best Practices 100 · LCP 0.8s · CLS 0**
-- Light / Dark theme (flash-free), four accent colours, compact/normal density, skip-link + ARIA throughout
+- Light / Dark theme (flash-free), four accent colours, skip-link + ARIA throughout
 - Lightroom-style keyboard shortcuts (G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q, K, M…)
 - Touch: pinch zoom, swipe navigation, two-finger rotate peek, edge-swipe drawer, long-press quick-rating, bottom-sheet tool panels
 - Storage: OPFS with IndexedDB fallback, atomic writes with backup recovery, auto-save, catalog sharding at scale

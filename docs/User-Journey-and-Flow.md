@@ -45,7 +45,7 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 | 2. Create | Start with zero setup   | Chooses New Project                        | Project created (folder-bound in Chrome/Edge, OPFS elsewhere); mode explained in one sentence                      | Confusion over "where do my files go?"    | DAT-001, A11Y-001 |
 | 3. Import | Get photos in           | Drops files/folder                         | Progress with counts; thumbnails appear progressively; duplicates flagged                                          | Large drops feel frozen                   | PRF-003, ARC-010  |
 | 4. Open   | See one photo large     | Double-clicks a thumbnail (or presses `D`) | Route change with "develop" motion; preview loads at project preview size                                          | Flash of empty canvas                     | DSN-004           |
-| 5. Edit   | Make it look better     | Drags Exposure; optionally Auto            | Canvas updates within a frame; Auto applies heuristic then AI Refine (separate undo step) _(baseline)_             | Slider lag on weak devices                | PRF-003, UIK-003  |
+| 5. Edit   | Make it look better     | Drags Exposure; optionally Auto            | Canvas updates within a frame; Auto blends the heuristic with the AI model into one undo step _(baseline)_         | Slider lag on weak devices                | PRF-003, UIK-003  |
 | 6. Export | Get a file out          | `Cmd/Ctrl+Shift+E`                         | Quick export with last-used settings; file lands in chosen destination; completion notice                          | Not knowing where the file went           | A11Y-005          |
 
 ### UJ-02 — Wedding cull, edit and batch export (P1)

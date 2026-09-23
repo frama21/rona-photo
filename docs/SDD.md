@@ -298,12 +298,12 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 
 One **Zustand** store composed from **four cross-feature slices** in `shared/store` (catalog, editor, prefs, status). Feature-local state stays inside the feature (local `useReducer`/vanilla store). State needed by more than one feature is shared; everything else is not (ADR-0003).
 
-| Slice     | Holds (unchanged from v1.3.0 unless noted)                                                                                                   |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `catalog` | project reference/mode, images, collections, smart collections, keyword sets, filters, sort, selection, active image, recents                |
-| `editor`  | editing image, `editSettings`, masks, history + undo/redo, snapshots, zoom/pan, `renderVersion`, before/after, active tool, brush settings   |
-| `prefs`   | theme, accent, density, **locale (new)**, GPU backend, preview size, shortcut overrides, panel state, **single-key-shortcuts enabled (new)** |
-| `status`  | `operations[]`, `dbSaveStatus`, **update-ready (new)**, **announcements are not stored here** (a11y service, §10.5)                          |
+| Slice     | Holds (unchanged from v1.3.0 unless noted)                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `catalog` | project reference/mode, images, collections, smart collections, keyword sets, filters, sort, selection, active image, recents              |
+| `editor`  | editing image, `editSettings`, masks, history + undo/redo, snapshots, zoom/pan, `renderVersion`, before/after, active tool, brush settings |
+| `prefs`   | theme, accent, **locale (new)**, GPU backend, preview size, shortcut overrides, panel state, **single-key-shortcuts enabled (new)**        |
+| `status`  | `operations[]`, `dbSaveStatus`, **update-ready (new)**, **announcements are not stored here** (a11y service, §10.5)                        |
 
 Rules: middleware order immer → persist (prefs only, `partialize` + versioned `merge` migration) → slices; `deepClone` inside actions (SRS-CON-009); actions stay synchronous; async work orchestrates plain per-frame updates.
 
@@ -441,7 +441,7 @@ GPU context loss → dispose and recreate the renderer, re-render the last commi
 
 ### 8.2 Auto and AI Refine
 
-Unchanged behaviour (SRS-BL-008, SRS-CON-006/007): heuristic first, CNN in the background, ≈ 400 ms tween through per-frame live updates, one separate "AI Refine" history entry, results dropped if the image changed. Non-finite outputs are dropped and values clamped to slider ranges.
+SRS-BL-008, SRS-CON-006/007. Scope matches Lightroom's Auto: the six Light sliders plus Vibrance and Saturation; white balance is never touched. The heuristic runs instantly, the CNN runs with a 4 s timeout (heuristic alone if it is missing, slow or fails), and each parameter is blended as `heuristic + trust × (cnn − heuristic)` with `trust` = the model's validation R² (`CNN_TRUST`: exposure 0.58 … vibrance 0.02), keeping the recovery-only rules (highlights ≤ 0, shadows ≥ 0). Values are clamped and snapped to each slider's step, glide in over ≈ 400 ms (instant under reduced motion) and commit as **one** "Auto Enhance" history entry, so one undo reverts the whole Auto. Results are dropped if the photo changed meanwhile. Known skew: the model was trained on LibRaw renders without auto-brightening while the app decodes with it on (+0.4…+1.5 EV brighter on typical RAWs); retraining on the app's own decode is the real fix.
 
 ### 8.3 Model manifest and integrity (REQ-FTR-009, REQ-SEC-004)
 
@@ -679,6 +679,8 @@ A typed route table (`welcome | library | develop | compare`) plus overlays; `hi
 
 - Workbox precache: shell, self-hosted font, locale chunks; runtime CacheFirst for `models|ort` and `*.wasm` (SRS-PWA-001).
 - **Update controller** (`app/update-controller.ts`): new SW installs and **waits**; `status.updateReady = true`; UI shows the notice; activation (`skipWaiting` + reload) happens on the next project open or explicit action, never during an active editing session (SRS-PWA-002). Old caches are cleaned only after the new SW is active and no client uses them (SRS-PWA-004).
+- **Service worker lifecycle** (`app/pwa.ts`, started after the locale loads): registers the worker, checks for a new build hourly / on `online` / on returning to the tab (≥ 5 min apart), shows the _Update now_ toast while a project is open, applies the update itself (waits for the new worker to reach `activated`, then reloads — workbox-window alone does not reload a page that had no controller at load), confirms it after the reload via a `sessionStorage` marker, and shows the offline-ready and offline/online toasts (SRS-PWA-005/006).
+- Manifest and Workbox options live in `vite.config.ts` (`VitePWA`): `navigateFallback: index.html`, `cleanupOutdatedCaches`, `purgeOnQuotaError` on the runtime caches, and `public/screenshots/*.webp` excluded from the precache.
 - Security-critical updates may use an "urgent" flag in `version.json` to prompt more prominently (still user-confirmed) — proposal in doc 08 §12.
 
 ## 12. Performance design

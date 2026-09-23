@@ -144,21 +144,21 @@ Engine and `shared/lib` ≥ 90% · stores ≥ 80% · hooks ≥ 70% · UI compone
 
 ### 5.2 Baseline regression (`BL`)
 
-| TC     | Title                                     | Level   | SRS        | Rel | Pri | Procedure → expected                                                                                                                   |
-| ------ | ----------------------------------------- | ------- | ---------- | --- | --- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| TC-033 | Projects and import                       | E2E, IT | SRS-BL-001 | All | P1  | Create folder and OPFS projects; import mixed JPEG/RAW; embedded preview first; thumbnails 3 sizes; pHash skips duplicate              |
-| TC-034 | Grid, filmstrip, sorting, selection       | E2E     | SRS-BL-002 | All | P1  | Sort modes incl. manual; click/Ctrl/Shift/Ctrl+A; thumbnails regenerate after an edit                                                  |
-| TC-035 | Collections, smart rules, compare, delete | E2E     | SRS-BL-003 | All | P1  | Seeded smart collections evaluate; compare 2–4 and overlay; delete-from-disk needs confirmation and removes sidecars                   |
-| TC-036 | Metadata                                  | E2E, UT | SRS-BL-004 | All | P1  | Ratings, labels, flags, EXIF display, editable fields, keywords/sets, search                                                           |
-| TC-037 | Develop panels and ranges                 | UT, GT  | SRS-BL-005 | All | P1  | Every slider clamps to range; golden set covers Light, Color, Grading, Effects, Detail, Optics, Geometry, Crop, Retouch, Masks (max 8) |
-| TC-038 | History and snapshots                     | UT, E2E | SRS-BL-006 | All | P1  | One entry per release; cap 200; undo/redo; snapshot restore; reset image/panel/mask                                                    |
-| TC-039 | Presets and sync                          | UT, E2E | SRS-BL-007 | All | P1  | Built-in/user/partial presets; `.lrtemplate`/`.xmp` import best-effort; selective sync; Auto-Sync; Match Exposures; sidecar write      |
-| TC-040 | AI features                               | E2E     | SRS-BL-008 | All | P1  | Select Subject/Background; Auto + separate "AI Refine" entry; denoise/super-res cancel and batch; horizon detection                    |
-| TC-041 | Export                                    | E2E, UT | SRS-BL-009 | All | P1  | JPEG/PNG/TIFF 8/16-bit, colour spaces + ICC, EXIF every format, resize, sharpen, watermark, queue ETA/cancel                           |
-| TC-042 | System features                           | E2E     | SRS-BL-010 | All | P1  | Installable PWA offline; FS Access persistence; shortcuts rebind; touch gestures; Light/Dark only                                      |
-| TC-043 | Security controls still active            | SC      | SRS-BL-011 | All | P1  | Hostile input suite (doc 08 §11) passes; caches bounded; model output clamped                                                          |
-| TC-044 | Limitations unchanged                     | IN      | SRS-BL-012 | All | P3  | Checklist compares §20 limitations with the shipped app; deviations must map to a feature                                              |
-| TC-045 | Test-before-move evidence                 | IN      | SRS-BL-013 | R1  | P1  | Each refactor PR links the pre-existing test covering the moved behaviour (PR template field)                                          |
+| TC     | Title                                     | Level   | SRS        | Rel | Pri | Procedure → expected                                                                                                                                 |
+| ------ | ----------------------------------------- | ------- | ---------- | --- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TC-033 | Projects and import                       | E2E, IT | SRS-BL-001 | All | P1  | Create folder and OPFS projects; import mixed JPEG/RAW; embedded preview first; thumbnails 3 sizes; pHash skips duplicate                            |
+| TC-034 | Grid, filmstrip, sorting, selection       | E2E     | SRS-BL-002 | All | P1  | Sort modes incl. manual; click/Ctrl/Shift/Ctrl+A; thumbnails regenerate after an edit                                                                |
+| TC-035 | Collections, smart rules, compare, delete | E2E     | SRS-BL-003 | All | P1  | Seeded smart collections evaluate; compare 2–4 and overlay; delete-from-disk needs confirmation and removes sidecars                                 |
+| TC-036 | Metadata                                  | E2E, UT | SRS-BL-004 | All | P1  | Ratings, labels, flags, EXIF display, editable fields, keywords/sets, search                                                                         |
+| TC-037 | Develop panels and ranges                 | UT, GT  | SRS-BL-005 | All | P1  | Every slider clamps to range; golden set covers Light, Color, Grading, Effects, Detail, Optics, Geometry, Crop, Retouch, Masks (max 8)               |
+| TC-038 | History and snapshots                     | UT, E2E | SRS-BL-006 | All | P1  | One entry per release; cap 200; undo/redo; snapshot restore; reset image/panel/mask                                                                  |
+| TC-039 | Presets and sync                          | UT, E2E | SRS-BL-007 | All | P1  | Built-in/user/partial presets; `.lrtemplate`/`.xmp` import best-effort; selective sync; Auto-Sync; Match Exposures; sidecar write                    |
+| TC-040 | AI features                               | E2E     | SRS-BL-008 | All | P1  | Select Subject/Background; Auto changes only Light + Vibrance/Saturation and is one undo step; denoise/super-res cancel and batch; horizon detection |
+| TC-041 | Export                                    | E2E, UT | SRS-BL-009 | All | P1  | JPEG/PNG/TIFF 8/16-bit, colour spaces + ICC, EXIF every format, resize, sharpen, watermark, queue ETA/cancel                                         |
+| TC-042 | System features                           | E2E     | SRS-BL-010 | All | P1  | Installable PWA offline; FS Access persistence; shortcuts rebind; touch gestures; Light/Dark only                                                    |
+| TC-043 | Security controls still active            | SC      | SRS-BL-011 | All | P1  | Hostile input suite (doc 08 §11) passes; caches bounded; model output clamped                                                                        |
+| TC-044 | Limitations unchanged                     | IN      | SRS-BL-012 | All | P3  | Checklist compares §20 limitations with the shipped app; deviations must map to a feature                                                            |
+| TC-045 | Test-before-move evidence                 | IN      | SRS-BL-013 | R1  | P1  | Each refactor PR links the pre-existing test covering the moved behaviour (PR template field)                                                        |
 
 ### 5.3 UI kit and design (`UIK`, `DSN`)
 
@@ -275,12 +275,14 @@ Engine and `shared/lib` ≥ 90% · stores ≥ 80% · hooks ≥ 70% · UI compone
 
 ### 5.10 PWA (`PWA`)
 
-| TC     | Title                 | Level | SRS         | Rel | Pri | Procedure → expected                                                                                     |
-| ------ | --------------------- | ----- | ----------- | --- | --- | -------------------------------------------------------------------------------------------------------- |
-| TC-124 | Caching strategy      | IT    | SRS-PWA-001 | R2  | P1  | Shell, font, locale chunks precached; `models`/`ort` assets and wasm CacheFirst in named caches          |
-| TC-125 | Update never mid-edit | E2E   | SRS-PWA-002 | R2  | P1  | Deploy new SW while editing → notice appears; no reload; applies on next project open or explicit action |
-| TC-126 | Offline journey       | E2E   | SRS-PWA-003 | R2  | P1  | After first load, offline: import → edit → export succeeds; zero failed requests                         |
-| TC-127 | Cache cleanup         | IT    | SRS-PWA-004 | R2  | P2  | Old caches removed only after new SW active and no client uses them                                      |
+| TC     | Title                        | Level | SRS         | Rel | Pri | Procedure → expected                                                                                                                                                                                                                         |
+| ------ | ---------------------------- | ----- | ----------- | --- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TC-124 | Caching strategy             | IT    | SRS-PWA-001 | R2  | P1  | Shell, font, locale chunks precached; `models`/`ort` assets and wasm CacheFirst in named caches                                                                                                                                              |
+| TC-125 | Update never mid-edit        | E2E   | SRS-PWA-002 | R2  | P1  | Deploy new SW while editing → notice appears; no reload; applies on next project open or explicit action                                                                                                                                     |
+| TC-126 | Offline journey              | E2E   | SRS-PWA-003 | R2  | P1  | After first load, offline: import → edit → export succeeds; zero failed requests                                                                                                                                                             |
+| TC-127 | Cache cleanup                | IT    | SRS-PWA-004 | R2  | P2  | Old caches removed only after new SW active and no client uses them                                                                                                                                                                          |
+| TC-160 | Update discovery and notice  | E2E   | SRS-PWA-005 | R2  | P1  | Serve build A, open a project, publish build B, `registration.update()` → _Update now_ toast (banner too); click → reload into B with "LUMEN updated" toast; repeat from a first visit (no controller at load) and on Welcome (auto-applies) |
+| TC-161 | Manifest and install notices | IT    | SRS-PWA-006 | R2  | P2  | Built `manifest.webmanifest` has id/scope/lang/categories/launch_handler/icons/screenshots; screenshots absent from `sw.js` precache; first install shows "Ready to work offline"; offline/online events toast                               |
 
 ### 5.11 Features (`FTR`)
 
@@ -403,7 +405,7 @@ A test that fails without a code change is quarantined within one day (tagged, s
 
 - [ ] Fresh profile: load app, install PWA, go offline, reload.
 - [ ] Create folder project and OPFS project; import JPEG and RAW; thumbnails appear.
-- [ ] Edit Exposure by mouse, keyboard and number; undo/redo; Auto then undo AI Refine.
+- [ ] Edit Exposure by mouse, keyboard and number; undo/redo; Auto then one undo restores everything.
 - [ ] Crop, mask (brush + subject), retouch spot; before/after.
 - [ ] Sync to 3 photos; export JPEG (sRGB) and TIFF 16-bit; open files externally.
 - [ ] Switch theme and language; reload; settings persist.

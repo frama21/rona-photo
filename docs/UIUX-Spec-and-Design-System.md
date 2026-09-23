@@ -188,7 +188,7 @@ Ratios were calculated from the hex values above. Requirement: text ≥ 4.5:1, U
 | `caption`  | 12 / 16     | 400–500 | Secondary info, slider labels, status bar (**minimum size**) |
 | `readout`  | 13 / 18     | 500     | Numeric values (tabular)                                     |
 
-Rules: no text below **12 px**; body line length ≤ 70 characters in dialogs; sentence case in both languages (no all-caps except the wordmark); compact density lowers sizes by 1 px and heights by 4 px, never below 12 px. Font loading uses `font-display: swap` with a metric-matched fallback stack (`Inter, system-ui, "Segoe UI", Roboto, sans-serif`) to avoid layout shift.
+Rules: no text below **12 px**; body line length ≤ 70 characters in dialogs; sentence case in both languages (no all-caps except the wordmark); Font loading uses `font-display: swap` with a metric-matched fallback stack (`Inter, system-ui, "Segoe UI", Roboto, sans-serif`) to avoid layout shift.
 
 ### 3.5 Space, size, shape, elevation
 
@@ -222,12 +222,16 @@ Page enter = 160 ms opacity fade with scale 0.985 → 1 (image "settles in"). Ph
 
 Line icons, 1.5–1.75 px stroke, round caps, 16/20/24 px, `currentColor`. Library: `lucide-react` (already present) with custom icons only where a photo-specific glyph is missing (radial mask, brush, clone). Icon-only buttons always have an accessible name and a tooltip; essential meaning is never icon-only on first use.
 
-### 3.9 Density
+### 3.9 Control sizing
 
-| Mode    | Root size | Body | Control `md` | List row | Notes                               |
-| ------- | --------- | ---- | ------------ | -------- | ----------------------------------- |
-| Normal  | 16 px     | 14   | 32           | 36       | Default                             |
-| Compact | 15 px     | 13   | 28           | 30       | Minimum 12 px text; targets ≥ 24 px |
+There is one size set (the former normal/compact density modes were removed); only the input type changes it.
+
+| Input                                          | Root size | Body | Control `md` | List row | Tap / hit target |
+| ---------------------------------------------- | --------- | ---- | ------------ | -------- | ---------------- |
+| Mouse / trackpad (`pointer: fine`)             | 16 px     | 14   | 32           | 36       | ≥ 24 px          |
+| Touch — phones and tablets (`pointer: coarse`) | 16 px     | 14   | 44           | 44       | ≥ 44 px          |
+
+On touch, the shared primitives (button, toggle, tabs, select, switch, number field, menu items, slider hit area and reset) grow to the 44 px row via `pointer-coarse:` variants, so every screen gets thumb-sized targets without per-screen overrides.
 
 ### 3.10 Token implementation (reference)
 
@@ -434,17 +438,17 @@ Crop, Heal (spot, clone, red-eye), Masking and Presets live in the **tool rail**
 
 ### 5.3 Screens
 
-| Screen               | Layout and behaviour                                                                                                                                                                                             |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Welcome**          | Centred mark + wordmark, one-line promise, **New project** (primary) and **Open folder** (secondary), recent projects list, "Your photos never leave this device." Privacy line is a real sentence, not a badge. |
-| **Library**          | Sidebar (Collections, Smart, Keywords), toolbar (filter chips, search, sort, size slider), grid, right Info panel (rating, label, title, keywords, EXIF readout). Compare/Survey opens as a mode of the grid.    |
-| **Develop**          | Left tabs, canvas with zoom pill, tool rail + Edit panel, filmstrip, status bar. Before/After with `\`.                                                                                                          |
-| **Import**           | Dialog: drop zone + "Choose files / Choose folder", options (subfolders, previews, skip duplicates, read XMP), progress with counts and a summary.                                                               |
-| **Export**           | Dialog: preset chips on top, then grouped fields (Location, Format, Size, Colour, Metadata, Watermark, Naming); live summary line; progress view with ETA and Cancel; remembers last settings.                   |
-| **Sync**             | Dialog with a panel checklist (crop, retouch, geometry off by default) and target count.                                                                                                                         |
-| **Enhancement**      | Dialog: choose Denoise or Super-resolution, Duplicate or Replace, estimated effort note on slow devices; progress with Cancel.                                                                                   |
-| **Settings**         | **Dialog** (owner-confirmed): left nav (General, Appearance, Performance, Shortcuts, Storage, About) + content; full-height sheet on mobile. **Language** in General; theme, accent, density in Appearance.      |
-| **Update / offline** | Non-blocking banner: "Update ready — applies next time you open a project" with _Reload now_. Offline is normal state and needs no banner.                                                                       |
+| Screen               | Layout and behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Welcome**          | Centred mark + wordmark, one-line promise, **New project** (primary) and **Open folder** (secondary), recent projects list, "Your photos never leave this device." Privacy line is a real sentence, not a badge.                                                                                                                                                                                                                                                                                                                          |
+| **Library**          | Sidebar (Collections, Smart, Keywords), toolbar (filter chips, search, sort, size slider), grid, right Info panel (rating, label, title, keywords, EXIF readout). Compare/Survey opens as a mode of the grid.                                                                                                                                                                                                                                                                                                                             |
+| **Develop**          | Left tabs, canvas with zoom pill, tool rail + Edit panel, filmstrip, status bar. Before/After with `\`.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Import**           | Dialog: drop zone + "Choose files / Choose folder", options (subfolders, previews, skip duplicates, read XMP), progress with counts and a summary.                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Export**           | Dialog: preset chips on top, then grouped fields (Location, Format, Size, Colour, Metadata, Watermark, Naming); live summary line; progress view with ETA and Cancel; remembers last settings.                                                                                                                                                                                                                                                                                                                                            |
+| **Sync**             | Dialog with a panel checklist (crop, retouch, geometry off by default) and target count.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Enhancement**      | Dialog: choose Denoise or Super-resolution, Duplicate or Replace, estimated effort note on slow devices; progress with Cancel.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Settings**         | **Dialog** (owner-confirmed): left nav (General, Appearance, Performance, Shortcuts, Storage, About) + content; full-height sheet on mobile. **Language** in General; theme and accent in Appearance.                                                                                                                                                                                                                                                                                                                                     |
+| **Update / offline** | While a project is open: a persistent toast "A new version of LUMEN is available" with _Update now_, plus the non-blocking banner as the fallback. With no project open the update applies at once; after any update reload a toast confirms "LUMEN updated to vX". First install: "Ready to work offline". Losing / regaining the connection: a short toast; offline is still a normal state (no banner). Toasts sit bottom-right on desktop and top-centre under the navbar on phones/tablets, so they never cover the bottom tool bar. |
 
 ### 5.4 States (every screen)
 
@@ -485,7 +489,9 @@ Empty · loading (skeleton, never spinner-only for lists) · partial (progressiv
 
 ## 7. Responsive and touch behaviour
 
-Gestures follow v1.3.0 (pinch, pan, double-tap, swipe, long-press, edge-swipe) and **each has a visible alternative** (buttons, menus). On mobile the tool sheet opens to a half height showing ~5 sliders, drags to full height, and never covers the filmstrip's active item. Safe-area insets are respected. Landscape phones use the tablet layout.
+Gestures follow v1.3.0 (pinch, pan, double-tap, swipe, long-press, edge-swipe) and **each has a visible alternative** (buttons, menus). On mobile the tool sheet opens to a half height showing ~5 sliders, drags to full height, and never covers the filmstrip's active item. Safe-area insets are respected.
+
+The mobile layout applies below 1024 px **or** on any touch-first device (`pointer: coarse`), so tablets in either orientation get it too; desktop needs ≥ 1024 px and a mouse/trackpad. Its bottom tool bar is **Edit · Masks · Presets · Crop**. Edit opens a scrollable tool row just above the bar — Light, Color, HSL, Color Grading, LUT, Effects, Detail, Optics, Healing — with Light selected; each tool shows its sliders directly (no drill-down). The panel has no header, title or close button: tapping the active Edit tool hides its sliders (the tool row stays) and tapping it again brings them back; tapping the active bottom-bar tab closes the panel. Stacked sections become a row of chips instead of a long scroll: Effects (Effects · Vignette · Grain), Detail (Sharpening · Noise Reduction), Optics (Lens · Defringe), Crop · Geometry and Presets · History. Presets shows a Lightroom-style gallery: folder chips (All + each folder) over a strip of 84 px tiles, each the current photo rendered with that preset; tap applies it (one undoable step, the applied tile is ringed), long-press a user preset to delete it. Tiles render one at a time from a 320 px downscaled source, are cached per photo and edit state, and refresh 400 ms after editing stops. On touch, a slider only starts dragging once the finger moves sideways, so vertical swipes scroll the panel; a still tap jumps to the tapped value. Each slider row reads label · reset · value. Because there is no status bar on mobile, the top bar shows the save state (Saving… / Saved / Save failed) and any running operation with its progress next to the Back button.
 
 ## 8. Internationalisation design
 
