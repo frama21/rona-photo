@@ -3,7 +3,7 @@ import { RotateCcw } from "lucide-react"
 
 import { cn } from "../lib/cn"
 
-export interface SliderFieldProps {
+interface SliderFieldProps {
   label: string
   /** The value readout or editable field, shown at the right of the label row. */
   value: React.ReactNode

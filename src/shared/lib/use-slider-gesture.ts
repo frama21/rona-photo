@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { initialState, reduce, type SliderEvent, type SliderRange, type SliderState } from "./slider-model"
 
-export interface GestureHandlers {
+interface GestureHandlers {
   /** A live value (drag, key step or typing); coalesced to at most one call per animation frame. */
   onLive?: (value: number) => void
   /** Exactly once per gesture that changed the value; always the last live value. */

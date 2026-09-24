@@ -1,1 +1,1 @@
-export { startPersistence, scheduleProjectSave, flushProjectSave, registerDirHandleResolver } from "./db-sync"
+export { startPersistence, flushProjectSave, registerDirHandleResolver } from "./db-sync"

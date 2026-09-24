@@ -1,6 +1,5 @@
 export type {
   Preset,
-  PresetCategory,
   ExportPreset,
   ExportFormat,
   ExportColorSpace,

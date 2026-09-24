@@ -1,3 +1,3 @@
-export { MobileToolbar, type MobileToolbarProps } from "./ui/MobileToolbar"
-export { MobileSheet, type MobileSheetProps } from "./ui/MobileSheet"
-export { MobileEditTools, type MobileEditToolsProps } from "./ui/MobileEditTools"
+export { MobileToolbar } from "./ui/MobileToolbar"
+export { MobileSheet } from "./ui/MobileSheet"
+export { MobileEditTools } from "./ui/MobileEditTools"

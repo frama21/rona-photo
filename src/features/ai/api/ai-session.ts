@@ -123,7 +123,7 @@ async function verifyOnce(modelName: string, bytes: ArrayBuffer): Promise<void> 
   verified.add(modelName)
 }
 
-export class AISessionManager {
+class AISessionManager {
   private sessions = new Map<string, ortTypes.InferenceSession>()
   private loading = new Map<string, Promise<ortTypes.InferenceSession>>()
 

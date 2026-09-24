@@ -7,7 +7,7 @@ import type { IFD } from "utif"
 import { RAW_EXTENSIONS, fileExtension } from "./formats"
 import type { ExifData } from "@engine/domain/image-record"
 
-export interface DecodeResult {
+interface DecodeResult {
   bitmap: ImageBitmap
   width: number
   height: number

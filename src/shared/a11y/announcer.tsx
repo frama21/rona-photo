@@ -6,7 +6,7 @@
  */
 import { useSyncExternalStore } from "react"
 
-export type Politeness = "polite" | "assertive"
+type Politeness = "polite" | "assertive"
 
 interface State {
   polite: string

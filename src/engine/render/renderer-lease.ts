@@ -8,7 +8,7 @@
  */
 import { createRenderer, type GpuPreference, type Renderer } from "./renderer"
 
-export interface RendererLeaseOptions {
+interface RendererLeaseOptions {
   /** Initial canvas size. */
   width: number
   height: number
@@ -18,7 +18,7 @@ export interface RendererLeaseOptions {
   resizeOnAcquire?: boolean
 }
 
-export interface RendererLease {
+interface RendererLease {
   /** The shared renderer, created on first use; null when OffscreenCanvas or every GPU backend is unavailable. */
   acquire(width?: number, height?: number): Promise<Renderer | null>
   /** The current renderer without creating one. */

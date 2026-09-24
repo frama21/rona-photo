@@ -6,7 +6,7 @@
 import type { StoreApi } from "zustand"
 import type { AppStore } from "@shared/store"
 
-export interface UpdateHost {
+interface UpdateHost {
   getState: StoreApi<AppStore>["getState"]
   subscribe: StoreApi<AppStore>["subscribe"]
 }

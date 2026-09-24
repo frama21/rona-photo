@@ -29,7 +29,7 @@ const LABEL_MENU: { value: ColorLabel; labelKey: MessageKey }[] = [
   { value: "purple", labelKey: "metadata.color-label.purple" }
 ]
 
-export interface PhotoMenuItemsProps {
+interface PhotoMenuItemsProps {
   image: ImageRecord
   /** Ids the actions apply to (selection-aware). */
   targetIds: () => string[]

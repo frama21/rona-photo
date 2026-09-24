@@ -1,7 +1,6 @@
 export type {
   EditSettings,
   ColorRange,
-  HSLAdjustment,
   ToneWheel,
   RetouchSpot,
   CropAspect,
@@ -13,7 +12,6 @@ export { COLOR_RANGES } from "./model/types"
 export {
   createDefaultEditSettings,
   createDefaultMaskAdjustments,
-  DEFAULT_EDIT_SETTINGS,
   LIGHT_PARAMS,
   COLOR_PARAMS,
   EFFECTS_PARAMS,
@@ -23,7 +21,6 @@ export {
 } from "./model/defaults"
 export { hydrateEditSettings } from "./model/hydrate"
 export {
-  cloneSettings,
   settingsEqual,
   isPanelModified,
   isSettingsModified,

@@ -48,7 +48,7 @@ function meanColor(ctx: Ctx2D, x: number, y: number, size: number): [number, num
   return [r / n, g / n, b / n]
 }
 
-export interface RedEyeRegion {
+interface RedEyeRegion {
   /** Circle center and radius in `img`'s own pixel coordinates. */
   centerX: number
   centerY: number

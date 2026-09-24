@@ -288,7 +288,7 @@ function FilmstripContent() {
   )
 }
 
-export interface FilmstripProps {
+interface FilmstripProps {
   /**
    * Pad the bottom safe-area inset (default true). Pass false when other
    * mobile chrome (e.g. the Develop bottom toolbar) sits below the filmstrip

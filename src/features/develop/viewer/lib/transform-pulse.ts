@@ -5,7 +5,7 @@
  * a jump cut. This is a transient UI cue, not app state, so it travels as a
  * DOM event rather than through the store (which would persist it).
  */
-export type TransformPulseKind = "rotateLeft" | "rotateRight" | "flipH" | "flipV"
+type TransformPulseKind = "rotateLeft" | "rotateRight" | "flipH" | "flipV"
 
 const EVENT_NAME = "lumen:transform-pulse"
 

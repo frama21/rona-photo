@@ -33,7 +33,7 @@ export async function importLutFile(file: File): Promise<string> {
  * @param fileName - The stored file name.
  * @returns The LUT, or null when missing.
  */
-export async function getLut(fileName: string): Promise<ParsedLUT | null> {
+async function getLut(fileName: string): Promise<ParsedLUT | null> {
   const cached = cache.get(fileName)
   if (cached) return cached
   const projectId = useAppStore.getState().catalog.projectId

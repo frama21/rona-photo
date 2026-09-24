@@ -24,14 +24,14 @@ export class ModelMissingError extends Error {
   }
 }
 
-export interface Tile {
+interface Tile {
   x: number
   y: number
   w: number
   h: number
 }
 
-export interface TiledModelOptions {
+interface TiledModelOptions {
   /** Square tile edge fed to the model (default 224). */
   tileSize?: number
   /** Pixels of overlap between neighboring tiles (default 16). */
@@ -155,7 +155,7 @@ async function assertModelAvailable(modelName: string): Promise<void> {
  * @param opts - Tile size, overlap, scale, progress and cancellation.
  * @returns The model's output image.
  */
-export async function runTiledImageModel(
+async function runTiledImageModel(
   modelName: string,
   source: ImageBitmap | OffscreenCanvas,
   opts: TiledModelOptions = {}

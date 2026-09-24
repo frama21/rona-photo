@@ -1,13 +1,13 @@
 import * as React from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 
-export interface ChipTab {
+interface ChipTab {
   value: string
   label: string
   content: React.ReactNode
 }
 
-export interface ChipTabsProps {
+interface ChipTabsProps {
   tabs: ChipTab[]
   "aria-label": string
   /** Controlled selection; omit (with `defaultValue`) to let the chips manage it. */

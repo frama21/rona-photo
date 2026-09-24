@@ -87,13 +87,3 @@ export function LumenWordmark({
     </svg>
   )
 }
-
-/** Horizontal lockup: mark + wordmark (top bar, Welcome). */
-export function LumenLogo({ height = 22, className }: { height?: number; className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center", className)} style={{ gap: height * 0.36 }}>
-      <LumenMark size={height} />
-      <LumenWordmark height={height * 0.66} />
-    </span>
-  )
-}

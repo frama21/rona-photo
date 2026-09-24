@@ -16,7 +16,7 @@ const MAX_CANDIDATES = 32
 /** Smaller streams are thumbnails; a usable preview is bigger than this. */
 const MIN_JPEG_BYTES = 16 * 1024
 
-export interface JpegRange {
+interface JpegRange {
   start: number
   end: number // exclusive
 }
@@ -92,7 +92,7 @@ export function findEmbeddedJpegs(b: Uint8Array): JpegRange[] {
  * @param orientation - The EXIF orientation.
  * @returns The bitmap unchanged, or an upright canvas.
  */
-export function applyExifOrientation(
+function applyExifOrientation(
   bitmap: ImageBitmap,
   orientation: number | undefined
 ): ImageBitmap | OffscreenCanvas {

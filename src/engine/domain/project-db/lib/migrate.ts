@@ -16,12 +16,12 @@ export interface Migration {
   up(db: ProjectDB): ProjectDB
 }
 
-export const MIGRATIONS: readonly Migration[] = [
+const MIGRATIONS: readonly Migration[] = [
   // v2 introduces the explicit schema version itself; no data changes.
   { from: 1, to: 2, up: db => ({ ...db, schemaVersion: 2 }) }
 ]
 
-export type MigrationResult =
+type MigrationResult =
   | { status: "ok"; db: ProjectDB; from: number; applied: number[] }
   /** Written by a newer build than this one: open read-only and never write (SRS-DAT-004). */
   | { status: "newer"; db: ProjectDB; version: number }

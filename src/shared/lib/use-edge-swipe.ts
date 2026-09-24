@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef } from "react"
 
-export interface EdgeSwipeOptions {
+interface EdgeSwipeOptions {
   /** Activation zone width from the left edge, in px (default 16). */
   edgeWidth?: number
   /** Rightward travel required to trigger, in px (default 50). */

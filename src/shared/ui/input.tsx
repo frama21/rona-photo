@@ -3,8 +3,6 @@ import { Input as InputPrimitive } from "@base-ui/react/input"
 
 import { cn } from "../lib/cn"
 
-export type InputProps = React.ComponentPropsWithoutRef<typeof InputPrimitive>
-
 const Input = React.forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<typeof InputPrimitive>>(
   ({ className, ...props }, ref) => (
     <InputPrimitive

@@ -1,2 +1,2 @@
-export { detectHorizonAngle, type HorizonResult } from "./lib/horizon-detect"
-export { solveGuidedUpright, type GuideLine, type GuidedUprightResult } from "./lib/guided-upright"
+export { detectHorizonAngle } from "./lib/horizon-detect"
+export { solveGuidedUpright, type GuideLine } from "./lib/guided-upright"

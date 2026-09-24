@@ -10,13 +10,6 @@ export type {
   SmartRuleOp,
   RecentProject
 } from "./model/types"
-export { matchesRule, evaluateSmartCollection, defaultSmartCollections } from "./lib/smart-collection"
-export { buildProjectDB, DB_VERSION, type ProjectDbSource } from "./lib/build"
-export {
-  CURRENT_SCHEMA,
-  MIGRATIONS,
-  migrateProjectDB,
-  schemaVersionOf,
-  type Migration,
-  type MigrationResult
-} from "./lib/migrate"
+export { evaluateSmartCollection, defaultSmartCollections } from "./lib/smart-collection"
+export { buildProjectDB } from "./lib/build"
+export { CURRENT_SCHEMA, migrateProjectDB } from "./lib/migrate"

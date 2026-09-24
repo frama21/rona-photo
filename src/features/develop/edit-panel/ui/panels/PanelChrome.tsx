@@ -43,7 +43,7 @@ export function ResetPanelButton(props: { panel: PanelKey; className?: string })
 }
 
 /** Small uppercase group heading inside a panel. */
-export function GroupHeading(props: { children: React.ReactNode }): React.JSX.Element {
+function GroupHeading(props: { children: React.ReactNode }): React.JSX.Element {
   return (
     <p className="mb-1 mt-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
       {props.children}
@@ -51,7 +51,7 @@ export function GroupHeading(props: { children: React.ReactNode }): React.JSX.El
   )
 }
 
-export interface PanelSection {
+interface PanelSection {
   value: string
   label: string
   content: React.ReactNode

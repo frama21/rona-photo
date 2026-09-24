@@ -28,7 +28,7 @@ export const CROP_GUIDES: Array<{ value: CropGuide; label: string }> = [
   { value: "center", label: "Center Cross" }
 ]
 
-export interface GuideLine {
+interface GuideLine {
   x1: number
   y1: number
   x2: number

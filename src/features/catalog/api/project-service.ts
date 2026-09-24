@@ -10,8 +10,7 @@ import {
   ensureHandlePermission,
   getFileFromPath,
   writeFileInDirectory,
-  readJSONFromDirectory,
-  supportsFileSystemAccess
+  readJSONFromDirectory
 } from "@shared/api/filesystem-api"
 import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@shared/config/constants"
 import { uuid } from "@shared/lib/uuid"
@@ -329,5 +328,3 @@ export async function refreshRecentCount(): Promise<void> {
     lastOpenedAt: new Date().toISOString()
   })
 }
-
-export { supportsFileSystemAccess }

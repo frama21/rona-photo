@@ -5,7 +5,7 @@
 import { clampCropRect } from "@engine/render/crop-math"
 import { applyDrag, type CropRect, type DragMode } from "./crop-drag"
 
-export interface SourceSize {
+interface SourceSize {
   width: number
   height: number
 }

@@ -18,7 +18,7 @@ import { useT } from "@shared/i18n"
 import { moveDirectionForKey } from "../../sidebar/lib/reorder"
 import { movePhotoInCollection } from "../../sidebar/lib/move-actions"
 
-export interface GridItemProps {
+interface GridItemProps {
   image: ImageRecord
   /** Ids of all images currently visible in the grid, for shift-range select. */
   visibleIds: string[]
