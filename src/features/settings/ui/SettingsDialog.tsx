@@ -1,15 +1,15 @@
 /** Settings dialog (UID §14.4): left section nav + content pane. */
-import { useAppStore } from "@shared/store"
-import type { SettingsSection } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import type { SettingsSection } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui"
 import { GeneralSection } from "./sections/GeneralSection"
 import { AppearanceSection } from "./sections/AppearanceSection"
 import { PerformanceSection } from "./sections/PerformanceSection"
 import { ShortcutsSection } from "./sections/ShortcutsSection"
 import { StorageSection } from "./sections/StorageSection"
 import { AboutSection } from "./sections/AboutSection"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 const SECTIONS: Array<{ id: SettingsSection; labelKey: MessageKey }> = [
   { id: "general", labelKey: "settings.section.general" },

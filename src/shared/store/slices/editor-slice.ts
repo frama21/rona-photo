@@ -5,15 +5,15 @@ import {
   applyPartialSettings,
   PANEL_FIELDS,
   PANEL_LABELS
-} from "@engine/domain/edit-settings"
-import type { EditSettings, PanelKey } from "@engine/domain/edit-settings"
-import { createMask } from "@engine/domain/masks"
-import type { Mask } from "@engine/domain/masks"
-import type { HistoryState, ImageRecord } from "@engine/domain/image-record"
-import { BUILT_IN_PRESETS } from "@engine/domain/preset"
-import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@shared/config/constants"
-import { clamp, deepClone } from "@engine/util"
-import { uuid } from "@shared/lib/uuid"
+} from "@/engine/domain/edit-settings"
+import type { EditSettings, PanelKey } from "@/engine/domain/edit-settings"
+import { createMask } from "@/engine/domain/masks"
+import type { Mask } from "@/engine/domain/masks"
+import type { HistoryState, ImageRecord } from "@/engine/domain/image-record"
+import { BUILT_IN_PRESETS } from "@/engine/domain/preset"
+import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@/shared/config/constants"
+import { clamp, deepClone } from "@/engine/util"
+import { uuid } from "@/shared/lib/uuid"
 import type { AppStore, EditorSlice } from "../types"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], EditorSlice>

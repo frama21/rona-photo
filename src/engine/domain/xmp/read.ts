@@ -1,6 +1,6 @@
 /** Parses XMP packets (Lightroom or LUMEN-written) into partial settings, rating, label and unmapped keys. */
-import type { EditSettings } from "@engine/domain/edit-settings"
-import { COLOR_RANGES, createDefaultEditSettings } from "@engine/domain/edit-settings"
+import type { EditSettings } from "@/engine/domain/edit-settings"
+import { COLOR_RANGES, createDefaultEditSettings } from "@/engine/domain/edit-settings"
 import {
   KNOWN_CRS_KEYS,
   TOP_LEVEL_KEYS,

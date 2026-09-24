@@ -1,5 +1,5 @@
 /** English labels that come from engine data (slider metadata, crop presets…) → catalogue keys. */
-import type { MessageKey, t as Translate } from "@shared/i18n"
+import type { MessageKey, t as Translate } from "@/shared/i18n"
 
 const LABELS: Record<string, MessageKey> = {
   Exposure: "develop.label.exposure",

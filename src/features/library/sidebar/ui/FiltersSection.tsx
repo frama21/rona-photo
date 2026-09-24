@@ -1,9 +1,9 @@
 import { X } from "lucide-react"
-import type { Flag, Rating } from "@engine/domain/image-record"
-import { COLOR_LABELS } from "@engine/domain/image-record"
-import { ColorLabelDot, RatingStars } from "@features/metadata"
-import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
+import type { Flag, Rating } from "@/engine/domain/image-record"
+import { COLOR_LABELS } from "@/engine/domain/image-record"
+import { ColorLabelDot, RatingStars } from "@/features/metadata"
+import { useAppStore } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
 import {
   Button,
   Label,
@@ -15,10 +15,10 @@ import {
   Switch,
   ToggleGroup,
   ToggleGroupItem
-} from "@shared/ui"
+} from "@/shared/ui"
 import { DeleteRejectedButton } from "./DeleteRejectedButton"
 import { SectionHeader } from "./parts"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 export function FiltersSection() {
   const t = useT()

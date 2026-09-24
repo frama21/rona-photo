@@ -183,7 +183,7 @@ feature or concern touched. No attribution footers.
    export type { MyFeatureState } from "./lib/my-feature"
    ```
 
-   Nothing outside the feature should ever import past `index.ts` (e.g. `@features/my-feature/lib/my-feature`
+   Nothing outside the feature should ever import past `index.ts` (e.g. `@/features/my-feature/lib/my-feature`
    directly) — that's what the feature-graph lint rule catches.
 
 5. **If another feature needs to import this one**, add the edge to `features.graph.json`'s
@@ -197,16 +197,16 @@ feature or concern touched. No attribution footers.
 
 ## 5. Adding a UI Component
 
-- Compose from `@shared/ui` primitives (Base UI-backed: `Button`, `Dialog`, `Select`, `Switch`, …)
+- Compose from `@/shared/ui` primitives (Base UI-backed: `Button`, `Dialog`, `Select`, `Switch`, …)
   rather than reaching for a new dependency — check `src/shared/ui/index.ts` before writing a
   primitive from scratch.
-- Every user-visible string goes through `useT()` (`@shared/i18n`), not a literal — `pnpm check:i18n`
+- Every user-visible string goes through `useT()` (`@/shared/i18n`), not a literal — `pnpm check:i18n`
   fails a build with an un-catalogued string. New keys go in `src/shared/i18n/locales/en.ts` and
   `id.ts`, alphabetically, `feature.component-name.key` style.
 - Never use `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function` — these are lint
   errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
   keywords) are rendered as text, never as markup.
-- Class names via `cn()` (`@shared/lib/cn` — `clsx` + `tailwind-merge`), not template-literal
+- Class names via `cn()` (`@/shared/lib/cn` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.
 - A component with non-trivial keyboard/focus behaviour needs a test using
   `@testing-library/react` (see `src/features/develop/edit-panel/ui/__tests__/color-wheel.test.tsx`
@@ -323,7 +323,7 @@ something like this before it reaches app state — never trust, always coerce t
 ### 9.3 Conditional class names
 
 ```tsx
-import { cn } from "@shared/lib/cn"
+import { cn } from "@/shared/lib/cn"
 
 const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text-lg" : "text-sm")
 ```
@@ -366,5 +366,5 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   rollback guarantee possible: dropping the new field recovers the old database exactly (see
   `src/test/compat/upgrade-rehearsal.test.ts`).
 - **`import.meta.env` isn't necessarily ready when `vite.config.ts` loads.** Don't reach for
-  `@shared/*` modules that assume a fully-initialised Vite runtime from inside `vite.config.ts` —
+  `@/shared/*` modules that assume a fully-initialised Vite runtime from inside `vite.config.ts` —
   keep anything it imports dependency-free.

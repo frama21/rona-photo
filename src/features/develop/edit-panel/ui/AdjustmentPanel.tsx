@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react"
 import { Camera, ChevronLeft, RotateCcw } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, toast } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, toast } from "@/shared/ui"
 import { HistogramWidget } from "../../histogram"
 import { commitCrop } from "../../viewer"
 import { MobileToolPanel } from "./MobileToolPanel"
@@ -13,7 +13,7 @@ import {
   renderDesktopSection,
   renderPanel
 } from "./panel-registry"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 function PanelFooter(): React.JSX.Element {
   const t = useT()

@@ -15,7 +15,7 @@ test("engine: React and UI layers are forbidden", async () => {
     )
   )
   assert.ok(
-    (await rules('import { cn } from "@shared/lib/cn"\nexport const a = cn\n', "src/engine/util/x.ts")).includes(
+    (await rules('import { cn } from "@/shared/lib/cn"\nexport const a = cn\n', "src/engine/util/x.ts")).includes(
       "no-restricted-imports"
     )
   )
@@ -30,7 +30,7 @@ test("engine: DOM globals are forbidden (must run in a worker)", async () => {
 test("engine: importing itself is fine", async () => {
   assert.deepEqual(
     await rules(
-      'import { clamp } from "@engine/util"\nexport const a = clamp(1, 0, 2)\n',
+      'import { clamp } from "@/engine/util"\nexport const a = clamp(1, 0, 2)\n',
       "src/engine/render/x.ts"
     ),
     []
@@ -39,7 +39,7 @@ test("engine: importing itself is fine", async () => {
 
 test("layers: shared may not import features (boundaries)", async () => {
   assert.ok(
-    (await rules('import { x } from "@features/catalog"\nexport const a = x\n', "src/shared/lib/x.ts")).includes(
+    (await rules('import { x } from "@/features/catalog"\nexport const a = x\n', "src/shared/lib/x.ts")).includes(
       "boundaries/element-types"
     )
   )
@@ -47,7 +47,7 @@ test("layers: shared may not import features (boundaries)", async () => {
 
 test("layers: nothing in engine may import shared (boundaries)", async () => {
   assert.ok(
-    (await rules('import { x } from "@shared/lib/uuid"\nexport const a = x\n', "src/engine/util/x.ts")).includes(
+    (await rules('import { x } from "@/shared/lib/uuid"\nexport const a = x\n', "src/engine/util/x.ts")).includes(
       "boundaries/element-types"
     )
   )
@@ -62,19 +62,19 @@ test("features: generated rules forbid deep imports and non-graph edges for migr
       await linter.lintText(`import { x } from "${spec}"\nexport const a = x\n`, { filePath: file })
     )[0].messages.map(m => m.ruleId)
   assert.ok(
-    !(await lint("@features/catalog", "src/features/compare/a.ts")).includes("no-restricted-imports"),
+    !(await lint("@/features/catalog", "src/features/compare/a.ts")).includes("no-restricted-imports"),
     "declared edge is allowed"
   )
   assert.ok(
-    (await lint("@features/develop", "src/features/compare/a.ts")).includes("no-restricted-imports"),
+    (await lint("@/features/develop", "src/features/compare/a.ts")).includes("no-restricted-imports"),
     "edge not in the graph is forbidden"
   )
   assert.ok(
-    (await lint("@features/catalog/lib/x", "src/features/compare/a.ts")).includes("no-restricted-imports"),
+    (await lint("@/features/catalog/lib/x", "src/features/compare/a.ts")).includes("no-restricted-imports"),
     "deep import is forbidden"
   )
   assert.ok(
-    !(await lint("@features/develop", "src/features/unlisted/a.ts")).includes("no-restricted-imports"),
+    !(await lint("@/features/develop", "src/features/unlisted/a.ts")).includes("no-restricted-imports"),
     "unmigrated features are not restricted"
   )
 })

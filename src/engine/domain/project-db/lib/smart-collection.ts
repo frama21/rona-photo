@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@engine/domain/image-record"
+import type { ImageRecord } from "@/engine/domain/image-record"
 import type { SmartCollection, SmartRule } from "../model/types"
 
 /**

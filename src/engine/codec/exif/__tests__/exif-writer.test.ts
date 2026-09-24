@@ -3,7 +3,7 @@
 // exifreader parses the round-tripped bytes; jsdom's Blob polyfill does not.
 import { describe, it, expect } from "vitest"
 import { buildExifBlock, injectPngExif, exifApp1Segment, type ExifWriteSource } from "../exif-writer"
-import { encodePng16 } from "@engine/codec/encode/png16"
+import { encodePng16 } from "@/engine/codec/encode/png16"
 
 const FULL: ExifWriteSource = {
   exif: {

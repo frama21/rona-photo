@@ -1,10 +1,10 @@
 /** Save / running-operation status next to the project name (desktop) or the Back button (mobile, UID §8.2). */
 import { useEffect, useState } from "react"
 import { Check, Loader2, TriangleAlert } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { DbSaveStatus } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import type { DbSaveStatus } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 const SAVE_STATUS: Record<DbSaveStatus, { labelKey: MessageKey; dotClass: string } | null> = {
   idle: null,

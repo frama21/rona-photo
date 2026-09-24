@@ -4,8 +4,8 @@ import type {
   MetadataMode,
   ResizeMode,
   SharpenTarget
-} from "@engine/domain/preset"
-import { Input, Label, Separator, Slider, Switch } from "@shared/ui"
+} from "@/engine/domain/preset"
+import { Input, Label, Separator, Slider, Switch } from "@/shared/ui"
 import {
   anyRecordHasLocation,
   COLOR_SPACE_LABELS,
@@ -17,7 +17,7 @@ import {
 import type { ExportForm } from "../lib/use-export-form"
 import { optionsOf, SelectField, SelectRow, translatedOptions } from "./SelectRow"
 import { WatermarkSection } from "./WatermarkSection"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 const BIT_DEPTHS = [
   { value: "8", label: "8-bit" },

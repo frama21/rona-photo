@@ -1,15 +1,15 @@
 import { labelOf } from "../../lib/labels"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 import { useHistogram } from "../../pipeline"
-import { summarizeHistogram, type ChannelFlags, type HistogramData } from "@engine/render/histogram"
+import { summarizeHistogram, type ChannelFlags, type HistogramData } from "@/engine/render/histogram"
 import { describeHistogram } from "../lib/describe-histogram"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
-import { cn } from "@shared/lib/cn"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui"
+import { cn } from "@/shared/lib/cn"
 import { ExifReadout } from "./ExifReadout"
 import { HistogramZones } from "./HistogramZones"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /**
  * Channel colors are canvas-only (allowed exception): the CSP-of-theme rule

@@ -1,12 +1,12 @@
 import { PanelRightClose, PanelRightOpen } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { ImageRecord } from "@engine/domain/image-record"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, IconTooltip } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, IconTooltip } from "@/shared/ui"
 import { ExifSection } from "./ExifSection"
 import { FileSection } from "./FileSection"
 import { InfoSection } from "./InfoSection"
 import { KeywordsSection } from "./KeywordsSection"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /** Right metadata panel for Library view (PRD FR-META-004/005). Desktop only. */
 export function MetadataPanel() {

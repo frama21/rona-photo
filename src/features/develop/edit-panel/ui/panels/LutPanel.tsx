@@ -1,12 +1,12 @@
 import { useRef } from "react"
 import { FileUp, X } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { ParamMeta } from "@engine/domain/edit-settings"
-import { importLutFile } from "@features/catalog"
-import { Button, toast } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import type { ParamMeta } from "@/engine/domain/edit-settings"
+import { importLutFile } from "@/features/catalog"
+import { Button, toast } from "@/shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 const INTENSITY_META: ParamMeta = {
   label: "Intensity", // i18n-ignore: engine meta; the field is labelled with t("common.intensity") below

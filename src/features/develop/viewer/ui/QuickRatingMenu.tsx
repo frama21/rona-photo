@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Flag as FlagPickIcon, FlagOff } from "lucide-react"
-import { COLOR_LABELS, type ImageRecord } from "@engine/domain/image-record"
-import { clamp } from "@engine/util"
-import { LABEL_DOT_CLASSES, RatingStars } from "@features/metadata"
-import { cn } from "@shared/lib/cn"
-import { Button } from "@shared/ui"
-import { useAppStore } from "@shared/store"
-import { useT } from "@shared/i18n"
+import { COLOR_LABELS, type ImageRecord } from "@/engine/domain/image-record"
+import { clamp } from "@/engine/util"
+import { LABEL_DOT_CLASSES, RatingStars } from "@/features/metadata"
+import { cn } from "@/shared/lib/cn"
+import { Button } from "@/shared/ui"
+import { useAppStore } from "@/shared/store"
+import { useT } from "@/shared/i18n"
 
 /**
  * Floating quick-rating panel opened by a touch long-press on the photo

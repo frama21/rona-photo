@@ -1,14 +1,14 @@
 /** Mobile presets gallery (UID §8.2): folder chips over a filmstrip of the current photo rendered with each preset. */
 import * as React from "react"
-import { useAppStore } from "@shared/store"
-import { applyPartialSettings, type EditSettings } from "@engine/domain/edit-settings"
-import { renderSignature, type ImageRecord } from "@engine/domain/image-record"
-import { BUILT_IN_PRESETS, type Preset } from "@engine/domain/preset"
-import { renderSettingsPreview } from "@features/catalog"
-import { cn } from "@shared/lib/cn"
-import { useImageGestures } from "@shared/lib/gestures"
-import { ChipTabs, toast } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { applyPartialSettings, type EditSettings } from "@/engine/domain/edit-settings"
+import { renderSignature, type ImageRecord } from "@/engine/domain/image-record"
+import { BUILT_IN_PRESETS, type Preset } from "@/engine/domain/preset"
+import { renderSettingsPreview } from "@/features/catalog"
+import { cn } from "@/shared/lib/cn"
+import { useImageGestures } from "@/shared/lib/gestures"
+import { ChipTabs, toast } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 
 /**
  * Groups presets by folder, in first-seen order.

@@ -3,8 +3,8 @@
  * Algorithmic fallbacks that run instantly on-device; the ONNX model path
  * (AISessionManager) plugs in during Phase 3 without changing callers.
  */
-import { clamp, roundTo } from "@engine/util"
-import type { EditSettings } from "@engine/domain/edit-settings"
+import { clamp, roundTo } from "@/engine/util"
+import type { EditSettings } from "@/engine/domain/edit-settings"
 
 interface Stats {
   mean: number

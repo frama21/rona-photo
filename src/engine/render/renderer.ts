@@ -8,8 +8,8 @@
  * it; the WebGL2 implementation wraps its synchronous readPixels in a resolved
  * promise so callers share one code path.
  */
-import type { EditSettings } from "@engine/domain/edit-settings"
-import type { Mask } from "@engine/domain/masks"
+import type { EditSettings } from "@/engine/domain/edit-settings"
+import type { Mask } from "@/engine/domain/masks"
 import type { ParsedLUT } from "./lut"
 
 /** GPU backend preference (Settings ▸ Performance): auto-detect, or forced. */

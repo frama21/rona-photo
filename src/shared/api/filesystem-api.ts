@@ -4,7 +4,7 @@
  * browsers without the API fall back to <input type="file"> / drag-and-drop,
  * in which case originals are copied into OPFS by the import pipeline.
  */
-import { fileExtension } from "@engine/codec/decode/formats"
+import { fileExtension } from "@/engine/codec/decode/formats"
 import { idbKV } from "./idb-client"
 import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "../config/constants"
 

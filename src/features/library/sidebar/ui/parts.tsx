@@ -1,4 +1,4 @@
-import { cn } from "@shared/lib/cn"
+import { cn } from "@/shared/lib/cn"
 
 /**
  * Callback ref that focuses inline-edit inputs when they appear.

@@ -1,11 +1,11 @@
 import { useRef } from "react"
 import { Image as ImageIcon, Type } from "lucide-react"
-import type { WatermarkKind, WatermarkSettings } from "@engine/domain/preset"
-import { Button, Input, Label, Slider, Switch, ToggleGroup, ToggleGroupItem } from "@shared/ui"
+import type { WatermarkKind, WatermarkSettings } from "@/engine/domain/preset"
+import { Button, Input, Label, Slider, Switch, ToggleGroup, ToggleGroupItem } from "@/shared/ui"
 import { WATERMARK_POSITIONS } from "../lib/export-form"
 import type { ExportForm } from "../lib/use-export-form"
 import { SelectRow } from "./SelectRow"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /** A labelled slider with its numeric readout, shared by opacity and scale. */
 function SliderRow({

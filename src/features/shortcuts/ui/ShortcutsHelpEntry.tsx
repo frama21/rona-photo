@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 
 // The help dialog (and the dialog primitives it needs) loads the first time it is opened, not with the first paint.
 const Dialog = lazy(() => import("./ShortcutsHelpDialog").then(m => ({ default: m.ShortcutsHelpDialog })))

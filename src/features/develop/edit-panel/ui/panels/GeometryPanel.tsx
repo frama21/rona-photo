@@ -1,12 +1,12 @@
 import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2, Loader2 } from "lucide-react"
-import { cn } from "@shared/lib/cn"
-import { useAppStore } from "@shared/store"
-import type { ParamMeta } from "@engine/domain/edit-settings"
+import { cn } from "@/shared/lib/cn"
+import { useAppStore } from "@/shared/store"
+import type { ParamMeta } from "@/engine/domain/edit-settings"
 import { detectHorizonAngle } from "../../../crop"
-import { loadEditBitmap } from "@features/catalog"
-import { samplePixels } from "@engine/render/histogram"
+import { loadEditBitmap } from "@/features/catalog"
+import { samplePixels } from "@/engine/render/histogram"
 import {
   Button,
   CHIP_CLASS,
@@ -16,10 +16,10 @@ import {
   TooltipContent,
   TooltipTrigger,
   toast
-} from "@shared/ui"
+} from "@/shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, ResetPanelButton } from "./PanelChrome"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /**
  * Slider metadata.

@@ -2,7 +2,7 @@
  * Fail-closed integrity check for a fetched model (SRS-FTR-051): the SHA-256 of the bytes must equal the manifest's before
  * an ONNX session is created. A model with no manifest entry is unavailable too — the manifest is the allow-list.
  */
-import { modelEntry } from "@shared/config/model-manifest"
+import { modelEntry } from "@/shared/config/model-manifest"
 
 export class ModelIntegrityError extends Error {
   constructor(

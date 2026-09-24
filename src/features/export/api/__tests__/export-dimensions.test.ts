@@ -1,6 +1,6 @@
 /** Output size rules of the export dialog's Resize option (PRD FR-EXP-002). */
 import { describe, it, expect } from "vitest"
-import type { ExportSettings } from "@engine/domain/preset"
+import type { ExportSettings } from "@/engine/domain/preset"
 import { targetDimensions } from "../export-dimensions"
 
 const s = (resizeMode: ExportSettings["resizeMode"], resizeValue = 0) =>

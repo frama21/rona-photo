@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest"
-import { useAppStore } from "@shared/store"
-import { clearErrorLog, recordError } from "@shared/lib/error-log"
+import { useAppStore } from "@/shared/store"
+import { clearErrorLog, recordError } from "@/shared/lib/error-log"
 import { buildDiagnostics, formatDiagnostics, sanitiseForDiagnostics } from "../diagnostics"
 
 beforeEach(() => {

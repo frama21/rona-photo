@@ -20,10 +20,10 @@
  * on, so it sees brighter photos than it learned from (up to +1.6 EV on 6 of 11 test RAWs, +4.6 EV on a dark
  * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
-import { useAppStore } from "@shared/store"
-import { COLOR_PARAMS, LIGHT_PARAMS } from "@engine/domain/edit-settings"
-import type { EditSettings, ParamMeta } from "@engine/domain/edit-settings"
-import { clamp } from "@engine/util"
+import { useAppStore } from "@/shared/store"
+import { COLOR_PARAMS, LIGHT_PARAMS } from "@/engine/domain/edit-settings"
+import type { EditSettings, ParamMeta } from "@/engine/domain/edit-settings"
+import { clamp } from "@/engine/util"
 import { aiSessions } from "../api/ai-session"
 
 const MODEL_NAME = "auto-enhance-cnn"

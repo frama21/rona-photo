@@ -1,9 +1,9 @@
 import { Check, Moon, Sun } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { AccentColor, Theme } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import { ToggleGroup, ToggleGroupItem } from "@shared/ui"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import type { AccentColor, Theme } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import { ToggleGroup, ToggleGroupItem } from "@/shared/ui"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 // Each swatch reads the single --accent-<id> token from tokens.css (no duplicated literals), so the picker can't
 // drift from the live accent. Blue is the default (doc 03 §3.2).

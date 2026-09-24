@@ -14,8 +14,8 @@ import {
   SplitSquareHorizontal,
   Undo2
 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { writeSidecar } from "@features/catalog"
+import { useAppStore } from "@/shared/store"
+import { writeSidecar } from "@/features/catalog"
 import {
   LumenMark,
   LumenWordmark,
@@ -31,9 +31,9 @@ import {
   TabsTrigger,
   Toggle,
   toast
-} from "@shared/ui"
-import { cn } from "@shared/lib/cn"
-import { useT } from "@shared/i18n"
+} from "@/shared/ui"
+import { cn } from "@/shared/lib/cn"
+import { useT } from "@/shared/i18n"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"
 
 /** Develop-only actions: undo, redo, before/after. */

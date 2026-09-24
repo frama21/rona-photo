@@ -3,7 +3,7 @@
  * Supports mouse, touch and stylus. Pure hook — imports React only.
  */
 import { useEffect, useRef } from "react"
-import { GESTURE_CONFIG } from "@shared/config/constants"
+import { GESTURE_CONFIG } from "@/shared/config/constants"
 
 type SwipeDirection = "left" | "right" | "up" | "down"
 

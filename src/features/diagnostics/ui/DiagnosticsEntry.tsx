@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 
 // Loads the first time it is opened, not with the first paint.
 const Dialog = lazy(() => import("./DiagnosticsDialog").then(m => ({ default: m.DiagnosticsDialog })))

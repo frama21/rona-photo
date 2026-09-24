@@ -1,4 +1,4 @@
-import type { MessageKey } from "@shared/i18n"
+import type { MessageKey } from "@/shared/i18n"
 /** Central configuration constants (PRD §4/§5, TDD Appendix A). */
 
 import { version, name } from "../../../package.json"
@@ -55,7 +55,7 @@ const EDITABLE_EXTENSIONS = new Set([
 ])
 
 // ponytail: single definition lives in the engine (decoders need it); re-exported so shared/import code keeps its import.
-import { RAW_EXTENSIONS } from "@engine/codec/decode/formats"
+import { RAW_EXTENSIONS } from "@/engine/codec/decode/formats"
 export { RAW_EXTENSIONS }
 
 export const IMPORTABLE_EXTENSIONS = new Set([...EDITABLE_EXTENSIONS, ...RAW_EXTENSIONS])
@@ -72,10 +72,10 @@ export const PROJECT_DB_BACKUP_FOLDER_FILENAME = ".lumen-db.v1.bak"
 export const PROJECT_DB_FOLDER_FILENAME = ".lumen-db.json"
 export const SIDECAR_EXTENSION = ".lumen.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
-export { DB_VERSION } from "@engine/domain/project-db/lib/build"
+export { DB_VERSION } from "@/engine/domain/project-db/lib/build"
 
 // ponytail: single definition lives in the engine (hydrateMasks needs it too); re-exported so UI/store code keeps its import.
-export { MAX_MASKS_PER_IMAGE } from "@engine/domain/masks"
+export { MAX_MASKS_PER_IMAGE } from "@/engine/domain/masks"
 export const MAX_ZOOM = 16
 export const MIN_ZOOM = 0.05
 

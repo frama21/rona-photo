@@ -1,10 +1,10 @@
 import { vi } from "vitest"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 import { makeImageRecord } from "../../../test/factories"
 
 /** Records what would be persisted; the real storage backend needs OPFS/IndexedDB. */
 export const writeProjectDB = vi.fn(async () => undefined)
-vi.mock("@shared/api/storage", () => ({
+vi.mock("@/shared/api/storage", () => ({
   storage: {
     get writeProjectDB() {
       return writeProjectDB

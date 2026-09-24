@@ -1,5 +1,5 @@
 /** RGB + luminance histogram computation with clipping detection (PRD L3.1). */
-import { makeCanvas } from "@engine/util"
+import { makeCanvas } from "@/engine/util"
 
 export interface ChannelFlags {
   r: boolean

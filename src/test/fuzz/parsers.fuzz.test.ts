@@ -10,9 +10,9 @@
  * timing sweep across all of them with generated, not hand-picked, garbage.
  */
 import { describe, it, expect } from "vitest"
-import { parseXmpString, parseLrtemplate } from "@engine/domain/xmp"
-import { parseCubeLUT, parse3dlLUT } from "@engine/render/lut"
-import { parsePresetFile } from "@features/presets"
+import { parseXmpString, parseLrtemplate } from "@/engine/domain/xmp"
+import { parseCubeLUT, parse3dlLUT } from "@/engine/render/lut"
+import { parsePresetFile } from "@/features/presets"
 
 /** Small seeded generator so a failure reproduces (same construction as the XMP round-trip test). */
 function rng(seed: number) {

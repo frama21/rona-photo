@@ -1,5 +1,5 @@
-import type { EditSettings } from "@engine/domain/edit-settings"
-import type { Mask } from "@engine/domain/masks"
+import type { EditSettings } from "@/engine/domain/edit-settings"
+import type { Mask } from "@/engine/domain/masks"
 
 export interface ExifData {
   camera?: string

@@ -12,7 +12,18 @@ import buildFeatureRules from "./scripts/feature-rules.mjs"
 // Feature dependency graph (ADR-0001). Rules are generated for migrated features only.
 const featureGraph = JSON.parse(readFileSync(new URL("./features.graph.json", import.meta.url), "utf8"))
 
-const REACT_AND_UI = ["react", "react-dom", "react/*", "react-dom/*", "@shared/*", "@app/*", "@features/*"]
+const REACT_AND_UI = [
+  "react",
+  "react-dom",
+  "react/*",
+  "react-dom/*",
+  "@shared/*",
+  "@app/*",
+  "@features/*",
+  "@/shared/*",
+  "@/app/*",
+  "@/features/*"
+]
 
 const featureRules = buildFeatureRules(featureGraph)
 

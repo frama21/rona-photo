@@ -5,11 +5,11 @@
  */
 import * as React from "react"
 import { Plus } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { importLutFile } from "@features/catalog"
-import { Slider, SliderField, toast } from "@shared/ui"
-import { useT } from "@shared/i18n"
-import type { ImageRecord } from "@engine/domain/image-record"
+import { useAppStore } from "@/shared/store"
+import { importLutFile } from "@/features/catalog"
+import { Slider, SliderField, toast } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
+import type { ImageRecord } from "@/engine/domain/image-record"
 import { LookTile, usePresetPreviews, type Look } from "./PresetGallery"
 
 const NONE = "\0none"

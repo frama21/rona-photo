@@ -1,11 +1,11 @@
 import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { ImageRecord } from "@engine/domain/image-record"
-import { splitKeywordPath } from "@features/catalog"
-import { Button, IconTooltip } from "@shared/ui"
-import { cn } from "@shared/lib/cn"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { splitKeywordPath } from "@/features/catalog"
+import { Button, IconTooltip } from "@/shared/ui"
+import { cn } from "@/shared/lib/cn"
+import { useT } from "@/shared/i18n"
 
 /** Reusable keyword sets (FR-META-005): one-click tagging of the selection. */
 export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; targetIds: () => string[] }) {

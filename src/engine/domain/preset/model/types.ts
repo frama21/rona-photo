@@ -1,4 +1,4 @@
-import type { EditSettings, PanelKey } from "@engine/domain/edit-settings"
+import type { EditSettings, PanelKey } from "@/engine/domain/edit-settings"
 
 export type PresetCategory = "user" | "favorites" | "built-in"
 

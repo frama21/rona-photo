@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { act, renderHook } from "@testing-library/react"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 import { useViewerInput } from "../use-viewer-input"
 
 const geometry = {

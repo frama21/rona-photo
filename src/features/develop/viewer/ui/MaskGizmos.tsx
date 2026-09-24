@@ -5,9 +5,9 @@
  * Pointer handling lives here; hit tests / pointer → parameter math in `lib/mask-geometry`, drawing in the gizmo components.
  */
 import { useId, useRef, useState } from "react"
-import { useAppStore } from "@shared/store"
-import type { BrushStroke } from "@engine/domain/masks"
-import { formatSigned } from "@shared/lib/format"
+import { useAppStore } from "@/shared/store"
+import type { BrushStroke } from "@/engine/domain/masks"
+import { formatSigned } from "@/shared/lib/format"
 import {
   hitLinear,
   hitRadial,
@@ -21,7 +21,7 @@ import { BrushLayer } from "./BrushLayer"
 import { LinearGizmo } from "./LinearGizmo"
 import { RadialGizmo } from "./RadialGizmo"
 import { MaskKeyHandles } from "./MaskKeyHandles"
-import { useLocale } from "@shared/i18n"
+import { useLocale } from "@/shared/i18n"
 
 interface MaskGizmosProps {
   dispW: number

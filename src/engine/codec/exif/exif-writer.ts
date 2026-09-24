@@ -12,8 +12,8 @@
  * The Orientation tag is deliberately never written: the export is already
  * rendered upright, so any value but 1 would make a viewer double-rotate it.
  */
-import type { ExifData, EditableMetadata } from "@engine/domain/image-record"
-import { crc32, writeU32 } from "@engine/util"
+import type { ExifData, EditableMetadata } from "@/engine/domain/image-record"
+import { crc32, writeU32 } from "@/engine/util"
 
 export type ExifWriteMode = "all" | "copyright"
 

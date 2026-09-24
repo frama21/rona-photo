@@ -1,10 +1,10 @@
 import { memo, type ReactNode } from "react"
-import { useAppStore } from "@shared/store"
-import type { ParamMeta } from "@engine/domain/edit-settings"
-import { NumberField, Slider, SliderField } from "@shared/ui"
-import { cn } from "@shared/lib/cn"
-import { formatSigned } from "@shared/lib/format"
-import { useLocale, useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import type { ParamMeta } from "@/engine/domain/edit-settings"
+import { NumberField, Slider, SliderField } from "@/shared/ui"
+import { cn } from "@/shared/lib/cn"
+import { formatSigned } from "@/shared/lib/format"
+import { useLocale, useT } from "@/shared/i18n"
 
 /**
  * Resolve a numeric value at a dot-path, e.g. "vignette.amount".

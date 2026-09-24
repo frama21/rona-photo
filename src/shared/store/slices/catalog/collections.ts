@@ -1,5 +1,5 @@
 import type { StateCreator } from "zustand"
-import { uuid } from "@shared/lib/uuid"
+import { uuid } from "@/shared/lib/uuid"
 import type { AppStore, CatalogSlice } from "../../types"
 
 /** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog-slice`. */

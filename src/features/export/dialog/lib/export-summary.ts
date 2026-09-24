@@ -1,5 +1,5 @@
-import type { ExportSettings } from "@engine/domain/preset"
-import type { MessageKey, t as Translate } from "@shared/i18n"
+import type { ExportSettings } from "@/engine/domain/preset"
+import type { MessageKey, t as Translate } from "@/shared/i18n"
 
 const RESIZE: Record<string, MessageKey> = {
   original: "export.summary.original",

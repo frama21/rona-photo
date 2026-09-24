@@ -3,31 +3,31 @@
  * pipeline as the preview, resize, watermark, encode (JPEG/PNG/TIFF),
  * template naming, queued batch processing with progress.
  */
-import { storage } from "@shared/api/storage"
+import { storage } from "@/shared/api/storage"
 import {
   downloadBlob,
   ensureHandlePermission,
   pickDirectory,
   supportsFileSystemAccess,
   writeFileInDirectory
-} from "@shared/api/filesystem-api"
-import { uuid } from "@shared/lib/uuid"
-import { notifyIfHidden } from "@shared/lib/notify"
-import { registerOperationCancel, unregisterOperationCancel } from "@shared/lib/operation-cancel"
-import type { ImageRecord } from "@engine/domain/image-record"
-import type { ExportSettings } from "@engine/domain/preset"
-import type { ExifWriteSource } from "@engine/codec/exif/exif-writer"
+} from "@/shared/api/filesystem-api"
+import { uuid } from "@/shared/lib/uuid"
+import { notifyIfHidden } from "@/shared/lib/notify"
+import { registerOperationCancel, unregisterOperationCancel } from "@/shared/lib/operation-cancel"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ExportSettings } from "@/engine/domain/preset"
+import type { ExifWriteSource } from "@/engine/codec/exif/exif-writer"
 import {
   loadMaskBitmap,
   getLutForSettings,
   grainSeedFor,
   getOriginalBlob,
   getProjectDirHandle
-} from "@features/catalog"
+} from "@/features/catalog"
 import type { ComposeExportInput } from "./export-render"
 import { renderExportJob, disposeExportWorker } from "./export-worker-client"
-import { useAppStore } from "@shared/store"
-import { errorMessage } from "@shared/lib/error-message"
+import { useAppStore } from "@/shared/store"
+import { errorMessage } from "@/shared/lib/error-message"
 
 interface ExportResult {
   exported: number
@@ -248,11 +248,11 @@ async function resolveExportInputs(
       // A best-effort enhanced .DNG is a plain 16-bit RGB TIFF — decode it via
       // the TIFF path (never libraw, which rejects it), preferring the DNG's own
       // resolution and falling back to the baked demosaic preview.
-      const { decodeEnhancedDng } = await import("@engine/codec/decode/decode-image")
+      const { decodeEnhancedDng } = await import("@/engine/codec/decode/decode-image")
       source = original ? await decodeEnhancedDng(original) : await createImageBitmap(sourceBlob)
     } else if (image.isRaw && original) {
       // Full-resolution demosaic through libraw-wasm's own worker (Phase 3).
-      const { decodeImageFile } = await import("@engine/codec/decode/decode-image")
+      const { decodeImageFile } = await import("@/engine/codec/decode/decode-image")
       const decoded = await decodeImageFile(new File([original], image.fileName, { type: image.mimeType }), "full")
       source = decoded.bitmap
     } else {

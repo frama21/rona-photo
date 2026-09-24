@@ -2,8 +2,8 @@
  * Keyboard and numeric editing of clone/heal/red-eye spots (SRS-CTL-013, WCAG 2.5.7): the same moves the rings allow
  * with a drag. Values are percentages of the image; the source is edited as an offset from the destination.
  */
-import type { RetouchSpot } from "@engine/domain/edit-settings"
-import { clamp } from "@engine/util"
+import type { RetouchSpot } from "@/engine/domain/edit-settings"
+import { clamp } from "@/engine/util"
 
 export type SpotField = "x" | "y" | "offsetX" | "offsetY"
 export type SpotRing = "dst" | "src"

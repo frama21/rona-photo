@@ -1,7 +1,7 @@
 /** Project-level states that must be explained, not hidden (UI/UX §5.4): read-only and save failure. */
-import { useAppStore } from "@shared/store"
-import { Banner, Button } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { Banner, Button } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 
 export function ProjectBanners(): React.JSX.Element | null {
   const t = useT()

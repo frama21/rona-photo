@@ -16,8 +16,8 @@
  * area in multiple low-Flow passes still builds up — Flow's documented
  * purpose (see the Flow slider's tooltip in widgets/masking-panel).
  */
-import type { BrushMask, BrushStroke } from "@engine/domain/masks"
-import { makeCanvas } from "@engine/util"
+import type { BrushMask, BrushStroke } from "@/engine/domain/masks"
+import { makeCanvas } from "@/engine/util"
 
 interface Vec2 {
   x: number

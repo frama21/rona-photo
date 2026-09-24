@@ -1,7 +1,7 @@
-import { APP_VERSION, DB_VERSION } from "@shared/config/constants"
-import { Separator } from "@shared/ui"
+import { APP_VERSION, DB_VERSION } from "@/shared/config/constants"
+import { Separator } from "@/shared/ui"
 import { Row } from "./parts"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 export function AboutSection() {
   const t = useT()

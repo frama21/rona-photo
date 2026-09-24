@@ -1,5 +1,5 @@
 /** Perceptual average-hash for duplicate detection (PRD FR-CAT-002). */
-import { makeCanvas } from "@engine/util"
+import { makeCanvas } from "@/engine/util"
 
 /**
  * Computes an 8×8 aHash (64 bits, 16 hex chars) from a bitmap.

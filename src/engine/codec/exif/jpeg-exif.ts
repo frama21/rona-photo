@@ -4,7 +4,7 @@
  * (PRD FR-EXP-002 Metadata: All).
  */
 
-import { u16 } from "@engine/util"
+import { u16 } from "@/engine/util"
 
 const SOI = 0xffd8
 const APP0 = 0xffe0

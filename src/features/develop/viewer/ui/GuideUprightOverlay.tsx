@@ -7,11 +7,11 @@
  * displayed image) are source coordinates.
  */
 import { useEffect, useRef, useState } from "react"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 import { solveGuidedUpright, type GuideLine } from "../../crop"
-import { Button, toast } from "@shared/ui"
-import { cn } from "@shared/lib/cn"
-import { useT } from "@shared/i18n"
+import { Button, toast } from "@/shared/ui"
+import { cn } from "@/shared/lib/cn"
+import { useT } from "@/shared/i18n"
 
 interface Segment {
   x1: number

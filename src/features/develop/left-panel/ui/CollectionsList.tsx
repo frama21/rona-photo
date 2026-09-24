@@ -1,8 +1,8 @@
 import type { LucideIcon } from "lucide-react"
 import { Images, Layers, Sparkles } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import { useT } from "@/shared/i18n"
 
 function RowButton(props: {
   active: boolean

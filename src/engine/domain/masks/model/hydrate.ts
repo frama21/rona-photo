@@ -9,7 +9,7 @@
  * entry with an unknown kind is dropped. This mirrors the whitelist posture
  * `hydrateEditSettings` already applies to imported EditSettings.
  */
-import { createDefaultMaskAdjustments, type MaskAdjustments } from "@engine/domain/edit-settings"
+import { createDefaultMaskAdjustments, type MaskAdjustments } from "@/engine/domain/edit-settings"
 import type { AIMask, BrushMask, BrushStroke, CombineMode, LinearMask, Mask, RadialMask } from "./types"
 
 const MASK_KINDS: ReadonlySet<string> = new Set(["brush", "linear", "radial", "ai-subject", "ai-background"])

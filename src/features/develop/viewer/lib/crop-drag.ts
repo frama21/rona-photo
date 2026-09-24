@@ -1,6 +1,6 @@
 /** Pure geometry of the crop overlay: rect types and how a drag turns into a new rect (aspect lock, clamps, min size). */
-import { clampCropRect } from "@engine/render/crop-math"
-import { clamp } from "@engine/util"
+import { clampCropRect } from "@/engine/render/crop-math"
+import { clamp } from "@/engine/util"
 
 export interface CropRect {
   x: number

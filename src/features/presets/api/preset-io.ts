@@ -3,18 +3,18 @@
  * File format: { app: 'LUMEN', type: 'presets', version, presets: Preset[] }.
  * parsePresetFile also accepts a bare array of presets or a single preset object.
  */
-import type { EditSettings, PanelKey } from "@engine/domain/edit-settings"
-import { PANEL_FIELDS } from "@engine/domain/edit-settings"
-import type { Preset } from "@engine/domain/preset"
-import { uuid } from "@shared/lib/uuid"
-import { parseXmpString, parseLrtemplate } from "@engine/domain/xmp"
-import { assertSize, isWithinJsonDepth } from "@shared/lib/input-limits"
+import type { EditSettings, PanelKey } from "@/engine/domain/edit-settings"
+import { PANEL_FIELDS } from "@/engine/domain/edit-settings"
+import type { Preset } from "@/engine/domain/preset"
+import { uuid } from "@/shared/lib/uuid"
+import { parseXmpString, parseLrtemplate } from "@/engine/domain/xmp"
+import { assertSize, isWithinJsonDepth } from "@/shared/lib/input-limits"
 import {
   MAX_XMP_BYTES,
   MAX_LRTEMPLATE_BYTES,
   MAX_PRESET_JSON_BYTES,
   MAX_JSON_DEPTH
-} from "@shared/config/constants"
+} from "@/shared/config/constants"
 
 /**
  * Serialises presets in LUMEN's preset file format.

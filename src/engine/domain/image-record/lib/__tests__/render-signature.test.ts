@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { renderSignature, isThumbStale, displayThumbName, SOURCE_SIG } from "../render-signature"
 import type { ImageRecord } from "../../model/types"
-import { createDefaultEditSettings } from "@engine/domain/edit-settings"
+import { createDefaultEditSettings } from "@/engine/domain/edit-settings"
 
 function record(over: Partial<ImageRecord> = {}): ImageRecord {
   return {

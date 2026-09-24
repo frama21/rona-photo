@@ -1,12 +1,12 @@
 /** Application bootstrap (TDD §3.1 app/init). */
-import { initStorage } from "@shared/api/storage"
-import { getProjectDirHandle } from "@features/catalog"
-import { useAppStore } from "@shared/store"
-import { setLocale } from "@shared/i18n"
+import { initStorage } from "@/shared/api/storage"
+import { getProjectDirHandle } from "@/features/catalog"
+import { useAppStore } from "@/shared/store"
+import { setLocale } from "@/shared/i18n"
 import { startPwa } from "./pwa"
 import { startHistorySync } from "./routing"
 import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./persistence"
-import { watchTrustedTypesViolations } from "@shared/lib/trusted-types-report"
+import { watchTrustedTypesViolations } from "@/shared/lib/trusted-types-report"
 
 /**
  * Resolves once the interface language is loaded, so the first render already shows real copy, not keys.

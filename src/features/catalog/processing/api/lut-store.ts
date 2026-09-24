@@ -2,12 +2,12 @@
  * Imported LUT registry: parsed LUTs are cached in-memory and persisted as
  * raw text in project storage so they survive reloads (PRD L3.2).
  */
-import { storage } from "@shared/api/storage"
-import type { EditSettings } from "@engine/domain/edit-settings"
-import { parseLUT, type ParsedLUT } from "@engine/render/lut"
-import { useAppStore } from "@shared/store"
-import { assertSize } from "@shared/lib/input-limits"
-import { MAX_LUT_BYTES } from "@shared/config/constants"
+import { storage } from "@/shared/api/storage"
+import type { EditSettings } from "@/engine/domain/edit-settings"
+import { parseLUT, type ParsedLUT } from "@/engine/render/lut"
+import { useAppStore } from "@/shared/store"
+import { assertSize } from "@/shared/lib/input-limits"
+import { MAX_LUT_BYTES } from "@/shared/config/constants"
 
 const cache = new Map<string, ParsedLUT>()
 

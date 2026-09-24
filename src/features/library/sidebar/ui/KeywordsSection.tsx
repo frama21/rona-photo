@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react"
 import { ChevronRight, Tag } from "lucide-react"
-import { buildKeywordTree, type KeywordNode } from "@features/catalog"
-import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
+import { buildKeywordTree, type KeywordNode } from "@/features/catalog"
+import { useAppStore } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
 import { SectionHeader } from "./parts"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /** One row of the hierarchical keyword tree (PRD FR-META-005), rendered recursively. */
 function KeywordTreeRow({

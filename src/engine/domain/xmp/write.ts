@@ -1,5 +1,5 @@
 /** Serialises develop settings as a Lightroom-compatible XMP sidecar. */
-import type { ImageRecord } from "@engine/domain/image-record"
+import type { ImageRecord } from "@/engine/domain/image-record"
 import {
   CRS_NS,
   XMP_NS,
@@ -13,7 +13,7 @@ import {
   capitalize
 } from "./crs-map"
 import { num, bool, escapeXml, isStructuredCrsValue } from "./xml"
-import { COLOR_RANGES } from "@engine/domain/edit-settings"
+import { COLOR_RANGES } from "@/engine/domain/edit-settings"
 
 /**
  * Serializes an image's develop settings + rating/label as an XMP packet.

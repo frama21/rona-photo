@@ -8,9 +8,9 @@ import type * as ortTypes from "onnxruntime-web"
 // a public/-dir copy would get wrapped by Vite's ?import analysis in dev).
 import ortJsepMjsUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url"
 import ortJsepWasmUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url"
-import { useAppStore } from "@shared/store"
-import { errorMessage } from "@shared/lib/error-message"
-import { modelEntry } from "@shared/config/model-manifest"
+import { useAppStore } from "@/shared/store"
+import { errorMessage } from "@/shared/lib/error-message"
+import { modelEntry } from "@/shared/config/model-manifest"
 import { ModelIntegrityError, verifyModelBytes } from "../lib/model-integrity"
 
 const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"

@@ -1,5 +1,5 @@
 /** Multi-size thumbnail/preview generation (TDD §7.3, PRD FR-CAT-002). */
-import { makeCanvas } from "@engine/util"
+import { makeCanvas } from "@/engine/util"
 
 export interface ThumbnailResult {
   name: string

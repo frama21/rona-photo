@@ -1,14 +1,14 @@
 import { labelOf } from "../../../lib/labels"
 import { Trash2 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { ToolType } from "@shared/store"
-import type { RetouchSpot } from "@engine/domain/edit-settings"
-import { Badge, Button, Label, NumberField, Slider, SliderField, ToggleGroup, ToggleGroupItem } from "@shared/ui"
-import { announce } from "@shared/a11y"
+import { useAppStore } from "@/shared/store"
+import type { ToolType } from "@/shared/store"
+import type { RetouchSpot } from "@/engine/domain/edit-settings"
+import { Badge, Button, Label, NumberField, Slider, SliderField, ToggleGroup, ToggleGroupItem } from "@/shared/ui"
+import { announce } from "@/shared/a11y"
 import { setSpotField, spotFields, type SpotField } from "../../../viewer/lib/retouch-keys"
 import { PanelActions, PanelCaption } from "./PanelChrome"
 import { MobileRetouchPanel } from "./MobileRetouchPanel"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 function BrushSettingRow(props: {
   label: string

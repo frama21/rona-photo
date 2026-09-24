@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
 import { resetStore } from "./store-test-utils"
-import { registerOperationCancel } from "@shared/lib/operation-cancel"
+import { registerOperationCancel } from "@/shared/lib/operation-cancel"
 import { normalizeAccent, normalizeLocale } from "../slices/ui-slice"
-import { getLocale, setLocale as applyLocale } from "@shared/i18n"
+import { getLocale, setLocale as applyLocale } from "@/shared/i18n"
 
 let store: ReturnType<typeof resetStore>
 const ui = () => store.getState().ui

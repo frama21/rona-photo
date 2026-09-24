@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { Search } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { Input } from "@shared/ui"
-import { debounce } from "@engine/util"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { Input } from "@/shared/ui"
+import { debounce } from "@/engine/util"
+import { useT } from "@/shared/i18n"
 
 export function SearchField() {
   const t = useT()

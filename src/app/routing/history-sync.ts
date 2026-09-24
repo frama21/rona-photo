@@ -4,7 +4,7 @@
  * open overlay first, and only then moves between screens.
  */
 import type { StoreApi } from "zustand"
-import type { AppStore } from "@shared/store"
+import type { AppStore } from "@/shared/store"
 import { pathOf, routeFromHash, routeOf, type Route } from "./route-table"
 
 type Store = Pick<StoreApi<AppStore>, "getState" | "subscribe">

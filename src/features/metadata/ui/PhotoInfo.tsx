@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@engine/domain/image-record"
+import type { ImageRecord } from "@/engine/domain/image-record"
 import {
   formatAperture,
   formatBytes,
@@ -7,8 +7,8 @@ import {
   formatFocalLength,
   formatMegapixels,
   formatShutter
-} from "@shared/lib/format"
-import { useLocale, useT } from "@shared/i18n"
+} from "@/shared/lib/format"
+import { useLocale, useT } from "@/shared/i18n"
 
 const FLAG_LABEL: Record<string, string> = { none: "—", pick: "Pick", reject: "Reject" }
 

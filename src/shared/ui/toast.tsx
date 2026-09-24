@@ -2,7 +2,7 @@ import * as React from "react"
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 
 import { cn } from "../lib/cn"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 import { recordError } from "../lib/error-log"
 import { Button } from "./button"
 

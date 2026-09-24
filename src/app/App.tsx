@@ -1,20 +1,20 @@
 import { lazy, Suspense } from "react"
-import { TooltipProvider } from "@shared/ui/tooltip"
-import { Toaster } from "@shared/ui/toast"
-import { SkipLink } from "@shared/ui/skip-link"
-import { AnnouncerRegions } from "@shared/a11y"
-import { RouteLoader } from "@shared/ui/route-loader"
-import { useAppStore } from "@shared/store"
+import { TooltipProvider } from "@/shared/ui/tooltip"
+import { Toaster } from "@/shared/ui/toast"
+import { SkipLink } from "@/shared/ui/skip-link"
+import { AnnouncerRegions } from "@/shared/a11y"
+import { RouteLoader } from "@/shared/ui/route-loader"
+import { useAppStore } from "@/shared/store"
 import { ThemeProvider } from "./providers/ThemeProvider"
 import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
-import { WelcomePage } from "@features/welcome"
-import { useGlobalShortcuts } from "@features/shortcuts"
-import { useT } from "@shared/i18n"
+import { WelcomePage } from "@/features/welcome"
+import { useGlobalShortcuts } from "@/features/shortcuts"
+import { useT } from "@/shared/i18n"
 
 // Route-level code splitting (TDD §12.5 bundle budgets): the heavy Library and
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
-const LibraryPage = lazy(() => import("@features/library").then(m => ({ default: m.LibraryPage })))
-const DevelopPage = lazy(() => import("@features/develop").then(m => ({ default: m.DevelopPage })))
+const LibraryPage = lazy(() => import("@/features/library").then(m => ({ default: m.LibraryPage })))
+const DevelopPage = lazy(() => import("@/features/develop").then(m => ({ default: m.DevelopPage })))
 
 function CurrentPage() {
   const t = useT()

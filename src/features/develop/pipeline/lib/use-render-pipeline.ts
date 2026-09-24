@@ -9,11 +9,11 @@
  * nothing (no CPU flash), then a version bump kicks the first GPU frame.
  */
 import { useEffect, useState, useCallback } from "react"
-import type { ImageRecord } from "@engine/domain/image-record"
-import { useAppStore, selectIsMaskingPanelOpen, type AppStore } from "@shared/store"
-import { RenderController } from "@engine/render/render-controller"
-import type { ResolvedBackend } from "@engine/render/renderer"
-import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from "@features/catalog"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { useAppStore, selectIsMaskingPanelOpen, type AppStore } from "@/shared/store"
+import { RenderController } from "@/engine/render/render-controller"
+import type { ResolvedBackend } from "@/engine/render/renderer"
+import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from "@/features/catalog"
 import { setHistogram } from "./histogram-signal"
 
 export interface PipelineState {

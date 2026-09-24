@@ -1,7 +1,7 @@
 /** Keyboard shortcut reference + rebinding dialog (UID §11.1, FR-SYS-003). */
 import { useEffect, useState } from "react"
 import { RotateCcw } from "lucide-react"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 import {
   Button,
   Dialog,
@@ -11,17 +11,17 @@ import {
   DialogTitle,
   Kbd,
   ScrollArea
-} from "@shared/ui"
+} from "@/shared/ui"
 import {
   SHORTCUTS,
   effectiveShortcut,
   findShortcutConflict,
   type ShortcutAction,
   type ShortcutDef
-} from "@shared/config/shortcuts"
-import { announce } from "@shared/a11y"
-import { cn } from "@shared/lib/cn"
-import { useT, type MessageKey } from "@shared/i18n"
+} from "@/shared/config/shortcuts"
+import { announce } from "@/shared/a11y"
+import { cn } from "@/shared/lib/cn"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 // Apple keyboards show ⌘/⌥. `navigator.platform` is deprecated; the user agent carries the same hint everywhere.
 const IS_MAC = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.userAgent)

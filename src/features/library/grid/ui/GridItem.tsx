@@ -1,8 +1,8 @@
 import { memo, useRef, useState } from "react"
 import { Check, ImageOff } from "lucide-react"
-import { useAppStore, type ThumbSizeSetting } from "@shared/store"
-import type { ImageRecord } from "@engine/domain/image-record"
-import { useThumbnail } from "@features/catalog"
+import { useAppStore, type ThumbSizeSetting } from "@/shared/store"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { useThumbnail } from "@/features/catalog"
 import {
   ColorLabelDot,
   EnhancedBadge,
@@ -10,11 +10,11 @@ import {
   RatingStars,
   PhotoMenuItems,
   describePhoto
-} from "@features/metadata"
-import { ContextMenu, ContextMenuTrigger, Skeleton } from "@shared/ui"
-import { cn } from "@shared/lib/cn"
-import { useImageGestures } from "@shared/lib/gestures"
-import { useT } from "@shared/i18n"
+} from "@/features/metadata"
+import { ContextMenu, ContextMenuTrigger, Skeleton } from "@/shared/ui"
+import { cn } from "@/shared/lib/cn"
+import { useImageGestures } from "@/shared/lib/gestures"
+import { useT } from "@/shared/i18n"
 import { moveDirectionForKey } from "../../sidebar/lib/reorder"
 import { movePhotoInCollection } from "../../sidebar/lib/move-actions"
 

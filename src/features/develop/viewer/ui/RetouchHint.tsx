@@ -1,7 +1,7 @@
-import { useAppStore, type ToolType } from "@shared/store"
+import { useAppStore, type ToolType } from "@/shared/store"
 
 const HEALING_TOOLS: ToolType[] = ["heal", "clone", "redeye"]
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /**
  * Mobile only: a pill on the photo saying what to tap while a Healing tool is armed and nothing has been placed yet.

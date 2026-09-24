@@ -1,5 +1,5 @@
 /** Lightroom `.lrtemplate` preset import (Lua-table text, best effort). */
-import type { EditSettings } from "@engine/domain/edit-settings"
+import type { EditSettings } from "@/engine/domain/edit-settings"
 import { crsValuesToSettings } from "./read"
 
 /**

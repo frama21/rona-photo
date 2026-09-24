@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { groupMasks, combineModeOf } from "../groups"
 import type { Mask, CombineMode } from "../types"
-import { createDefaultMaskAdjustments } from "@engine/domain/edit-settings"
+import { createDefaultMaskAdjustments } from "@/engine/domain/edit-settings"
 
 function mask(id: string, combineMode?: CombineMode): Mask {
   return {

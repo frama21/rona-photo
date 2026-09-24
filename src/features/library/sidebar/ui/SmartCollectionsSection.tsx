@@ -1,9 +1,9 @@
 import { useState } from "react"
 import { FolderPlus, Plus, Sparkles } from "lucide-react"
-import type { SmartRule, SmartRuleField, SmartRuleOp } from "@engine/domain/project-db"
-import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import { uuid } from "@shared/lib/uuid"
+import type { SmartRule, SmartRuleField, SmartRuleOp } from "@/engine/domain/project-db"
+import { useAppStore } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import { uuid } from "@/shared/lib/uuid"
 import {
   Button,
   ContextMenu,
@@ -22,13 +22,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue
-} from "@shared/ui"
+} from "@/shared/ui"
 import { moveDirectionForKey, reorderedIds } from "../lib/reorder"
 import { moveCollection } from "../lib/move-actions"
 import { MoveMenuItems } from "./MoveMenuItems"
 import { BOOLEAN_FIELDS, coerceRuleValue, RULE_FIELDS, RULE_OPS, type RuleDraft } from "../lib/smart-rules"
 import { RowButton, SectionHeader } from "./parts"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 const NEW_RULE: RuleDraft = { field: "rating", op: "gte", value: "" }
 

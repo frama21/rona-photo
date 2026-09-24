@@ -3,7 +3,7 @@
  * the page's state it re-rendered the whole Develop tree each time, so only `useHistogram` subscribers see it now.
  */
 import { useSyncExternalStore } from "react"
-import type { HistogramData } from "@engine/render/histogram"
+import type { HistogramData } from "@/engine/render/histogram"
 
 let current: HistogramData | null = null
 const listeners = new Set<() => void>()

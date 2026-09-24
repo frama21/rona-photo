@@ -3,19 +3,19 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
-import { DESKTOP_QUERY } from "@shared/config/breakpoints"
-import { useVirtualRange } from "@shared/lib/use-virtual-range"
+import { DESKTOP_QUERY } from "@/shared/config/breakpoints"
+import { useVirtualRange } from "@/shared/lib/use-virtual-range"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { ColorLabel, ImageRecord } from "@engine/domain/image-record"
-import { useThumbnail, visibleImages } from "@features/catalog"
-import { EnhancedBadge, describePhoto } from "@features/metadata"
-import { useT } from "@shared/i18n"
-import { cn } from "@shared/lib/cn"
-import { Skeleton } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import type { ColorLabel, ImageRecord } from "@/engine/domain/image-record"
+import { useThumbnail, visibleImages } from "@/features/catalog"
+import { EnhancedBadge, describePhoto } from "@/features/metadata"
+import { useT } from "@/shared/i18n"
+import { cn } from "@/shared/lib/cn"
+import { Skeleton } from "@/shared/ui"
 
 // Loads the first time it is opened, not with Develop.
-const SyncSettingsDialog = lazy(() => import("@features/presets").then(m => ({ default: m.SyncSettingsDialog })))
+const SyncSettingsDialog = lazy(() => import("@/features/presets").then(m => ({ default: m.SyncSettingsDialog })))
 
 const LABEL_BG: Record<Exclude<ColorLabel, "none">, string> = {
   red: "bg-label-red",

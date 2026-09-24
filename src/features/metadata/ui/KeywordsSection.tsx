@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react"
 import { X } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { ImageRecord } from "@engine/domain/image-record"
-import { collectKeywordSuggestions, splitKeywordPath } from "@features/catalog"
-import { Input } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { collectKeywordSuggestions, splitKeywordPath } from "@/features/catalog"
+import { Input } from "@/shared/ui"
 import { KeywordSetsBlock } from "./KeywordSetsBlock"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 export function KeywordsSection({ image }: { image: ImageRecord }) {
   const t = useT()

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { DESKTOP_QUERY } from "@shared/config/breakpoints"
+import { DESKTOP_QUERY } from "@/shared/config/breakpoints"
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
-import { useAppStore, type SortField, type ThumbSizeSetting } from "@shared/store"
-import { visibleImages } from "@features/catalog"
+import { useAppStore, type SortField, type ThumbSizeSetting } from "@/shared/store"
+import { visibleImages } from "@/features/catalog"
 import {
   Button,
   Select,
@@ -13,12 +13,12 @@ import {
   SelectValue,
   ToggleGroup,
   ToggleGroupItem
-} from "@shared/ui"
-import { computeGridLayout, gridNavigate } from "@shared/lib/virtual-grid"
-import { useVirtualRange } from "@shared/lib/use-virtual-range"
+} from "@/shared/ui"
+import { computeGridLayout, gridNavigate } from "@/shared/lib/virtual-grid"
+import { useVirtualRange } from "@/shared/lib/use-virtual-range"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 const TARGET_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
   small: 160,

@@ -1,8 +1,8 @@
 import { useCallback, useRef } from "react"
-import { NumberField, Slider } from "@shared/ui"
-import { clamp } from "@engine/util"
-import { cn } from "@shared/lib/cn"
-import { useT } from "@shared/i18n"
+import { NumberField, Slider } from "@/shared/ui"
+import { clamp } from "@/engine/util"
+import { cn } from "@/shared/lib/cn"
+import { useT } from "@/shared/i18n"
 
 const FIELD_KEYS = {
   hue: "develop.color-wheel.field-hue",

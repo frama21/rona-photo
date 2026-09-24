@@ -9,13 +9,13 @@
  * Generated masks are rasterized to grayscale PNGs in project storage and
  * referenced by AIMask.bitmapRef.
  */
-import { storage } from "@shared/api/storage"
-import { uuid } from "@shared/lib/uuid"
-import { createDefaultMaskAdjustments } from "@engine/domain/edit-settings"
-import type { AIMask } from "@engine/domain/masks"
-import { aiSessions } from "@features/ai"
-import { useAppStore } from "@shared/store"
-import { errorMessage } from "@shared/lib/error-message"
+import { storage } from "@/shared/api/storage"
+import { uuid } from "@/shared/lib/uuid"
+import { createDefaultMaskAdjustments } from "@/engine/domain/edit-settings"
+import type { AIMask } from "@/engine/domain/masks"
+import { aiSessions } from "@/features/ai"
+import { useAppStore } from "@/shared/store"
+import { errorMessage } from "@/shared/lib/error-message"
 
 const DETECTOR_MODEL = "picodet-s"
 const SEGMENTER_MODEL = "u2netp"

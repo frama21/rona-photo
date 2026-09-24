@@ -3,7 +3,7 @@
  * Security.md §6). Lives under `src/` (not inline in `vite.config.ts`) so a test can import it
  * without pulling `vite.config.ts` — a `composite` TS project outside `tsconfig.app.json`'s
  * `include` — into `src`'s type-check graph. `vite.config.ts` imports this file, not the other way
- * around: kept dependency-free (no `@shared/*` imports) since Vite loads its config before its own
+ * around: kept dependency-free (no `@/shared/*` imports) since Vite loads its config before its own
  * `import.meta.env` is necessarily ready.
  */
 

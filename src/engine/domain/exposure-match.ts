@@ -7,7 +7,7 @@
  * identical develop settings. This reads what each camera actually metered and
  * offsets the Exposure slider so every photo ends up as bright as the source.
  */
-import type { ExifData } from "@engine/domain/image-record"
+import type { ExifData } from "@/engine/domain/image-record"
 
 /** Exposure slider bounds (PRD §4.4.1 "-5.00..+5.00 EV"). */
 const EXPOSURE_MIN = -5

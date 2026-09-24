@@ -1,9 +1,9 @@
 /** Welcome / onboarding screen (UID §14.1). */
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { CircleHelp, FolderOpen, ImagePlus, Info, Loader2, MoreVertical, Settings, Trash2 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { ShortcutsHelpDialog } from "@features/shortcuts"
-import { DiagnosticsDialog } from "@features/diagnostics"
+import { useAppStore } from "@/shared/store"
+import { ShortcutsHelpDialog } from "@/features/shortcuts"
+import { DiagnosticsDialog } from "@/features/diagnostics"
 import {
   createOpfsProject,
   createProjectFromDirectory,
@@ -11,10 +11,10 @@ import {
   getRecentProjects,
   importFiles,
   openProject
-} from "@features/catalog"
-import { scanDirectory, supportsFileSystemAccess } from "@shared/api/filesystem-api"
-import { APP_VERSION } from "@shared/config/constants"
-import type { RecentProject } from "@engine/domain/project-db"
+} from "@/features/catalog"
+import { scanDirectory, supportsFileSystemAccess } from "@/shared/api/filesystem-api"
+import { APP_VERSION } from "@/shared/config/constants"
+import type { RecentProject } from "@/engine/domain/project-db"
 import {
   LumenMark,
   LumenWordmark,
@@ -32,13 +32,13 @@ import {
   TooltipProvider,
   TooltipTrigger,
   toast
-} from "@shared/ui"
-import { useLocale, useT } from "@shared/i18n"
-import { formatRelative } from "@shared/lib/format-intl"
-import { errorMessage } from "@shared/lib/error-message"
+} from "@/shared/ui"
+import { useLocale, useT } from "@/shared/i18n"
+import { formatRelative } from "@/shared/lib/format-intl"
+import { errorMessage } from "@/shared/lib/error-message"
 
 // Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
-const SettingsDialog = lazy(() => import("@features/settings").then(m => ({ default: m.SettingsDialog })))
+const SettingsDialog = lazy(() => import("@/features/settings").then(m => ({ default: m.SettingsDialog })))
 
 function ImportProgress() {
   const operations = useAppStore(s => s.status.operations)

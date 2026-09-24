@@ -1,5 +1,5 @@
-import { createDefaultEditSettings } from "@engine/domain/edit-settings"
-import type { ImageRecord } from "@engine/domain/image-record"
+import { createDefaultEditSettings } from "@/engine/domain/edit-settings"
+import type { ImageRecord } from "@/engine/domain/image-record"
 
 /** Minimal valid ImageRecord for tests; override what the test cares about. */
 export function makeImageRecord(id: string, over: Partial<ImageRecord> = {}): ImageRecord {

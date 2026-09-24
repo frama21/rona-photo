@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react"
-import { useAppStore } from "@shared/store"
-import type { GpuBackend } from "@shared/store"
-import { detectWebGPU } from "@engine/render/webgpu-support"
-import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_RESOLUTION_CHOICES } from "@shared/config/constants"
-import { cn } from "@shared/lib/cn"
-import { requestNotifyPermission } from "@shared/lib/notify"
+import { useAppStore } from "@/shared/store"
+import type { GpuBackend } from "@/shared/store"
+import { detectWebGPU } from "@/engine/render/webgpu-support"
+import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_RESOLUTION_CHOICES } from "@/shared/config/constants"
+import { cn } from "@/shared/lib/cn"
+import { requestNotifyPermission } from "@/shared/lib/notify"
 import {
   Button,
   Label,
@@ -16,9 +16,9 @@ import {
   Separator,
   Switch,
   toast
-} from "@shared/ui"
+} from "@/shared/ui"
 import { DeveloperSubsection } from "./DeveloperSubsection"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 /** Quality presets for the export dialog's starting value (UID §14.4). */
 const EXPORT_QUALITY_CHOICES: Array<{ value: number; labelKey: MessageKey }> = [

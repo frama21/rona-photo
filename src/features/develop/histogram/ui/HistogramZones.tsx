@@ -5,13 +5,13 @@
  * history entry. The zones are transparent and let pointer events through to the drag layer below.
  */
 import { labelOf } from "../../lib/labels"
-import { useAppStore } from "@shared/store"
-import { announce } from "@shared/a11y"
-import { formatSigned } from "@shared/lib/format"
-import { valueForKey } from "@shared/lib/slider-model"
-import { useSliderGesture } from "@shared/lib/use-slider-gesture"
-import { LIGHT_PARAMS } from "@engine/domain/edit-settings"
-import { useLocale, useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { announce } from "@/shared/a11y"
+import { formatSigned } from "@/shared/lib/format"
+import { valueForKey } from "@/shared/lib/slider-model"
+import { useSliderGesture } from "@/shared/lib/use-slider-gesture"
+import { LIGHT_PARAMS } from "@/engine/domain/edit-settings"
+import { useLocale, useT } from "@/shared/i18n"
 
 const ZONES = [
   { path: "blacks", label: "Blacks" },

@@ -1,14 +1,14 @@
 import { useState } from "react"
 import { Loader2, Wand2 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { ParamMeta } from "@engine/domain/edit-settings"
-import { estimateChromaticAberration } from "@features/ai"
-import { Button, Label, Switch, toast } from "@shared/ui"
-import { cn } from "@shared/lib/cn"
+import { useAppStore } from "@/shared/store"
+import type { ParamMeta } from "@/engine/domain/edit-settings"
+import { estimateChromaticAberration } from "@/features/ai"
+import { Button, Label, Switch, toast } from "@/shared/ui"
+import { cn } from "@/shared/lib/cn"
 import { sampleActiveImageData } from "../../lib/sample-image-data"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /**
  * Slider metadata with a step of 1 and no decimals.

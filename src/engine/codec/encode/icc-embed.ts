@@ -4,7 +4,7 @@
  * Our profiles are a couple of KB, well under the single-APP2 limit, so no
  * multi-segment split is needed.
  */
-import { crc32, u16, writeU32 } from "@engine/util"
+import { crc32, u16, writeU32 } from "@/engine/util"
 
 const SOI = 0xffd8
 const ICC_ID = [0x49, 0x43, 0x43, 0x5f, 0x50, 0x52, 0x4f, 0x46, 0x49, 0x4c, 0x45, 0x00] // "ICC_PROFILE\0"

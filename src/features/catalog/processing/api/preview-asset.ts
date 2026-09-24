@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@engine/domain/image-record"
+import type { ImageRecord } from "@/engine/domain/image-record"
 
 /** Marks previews rendered from a RAW demosaic (vs. the embedded JPEG). */
 const DEMOSAIC_PREVIEW_SUFFIX = "-demosaic"

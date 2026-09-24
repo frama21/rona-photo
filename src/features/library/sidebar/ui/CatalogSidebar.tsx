@@ -1,12 +1,12 @@
 import { Images, X } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { Button } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import { Button } from "@/shared/ui"
 import { CollectionsSection } from "./CollectionsSection"
 import { FiltersSection } from "./FiltersSection"
 import { KeywordsSection } from "./KeywordsSection"
 import { RowButton, SectionHeader } from "./parts"
 import { SmartCollectionsSection } from "./SmartCollectionsSection"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /** Left sidebar: catalog tree, collections, smart collections, keywords, filters (UID §7.1). */
 export function CatalogSidebar() {

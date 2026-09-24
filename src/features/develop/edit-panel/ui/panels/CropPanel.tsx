@@ -1,12 +1,12 @@
 import { labelOf } from "../../../lib/labels"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import type { CropAspect, ParamMeta } from "@engine/domain/edit-settings"
-import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@engine/render/crop-math"
+import { useAppStore } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import type { CropAspect, ParamMeta } from "@/engine/domain/edit-settings"
+import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@/engine/render/crop-math"
 import { cropInPixels, setCropField, type CropField } from "../../../viewer/lib/crop-keys"
 import { useCropSource } from "../../../lib/use-crop-source"
-import { announce } from "@shared/a11y"
+import { announce } from "@/shared/a11y"
 import { dispatchTransformPulse } from "../../../viewer/lib/transform-pulse"
 import { applyCropAspect } from "../../../viewer"
 import {
@@ -21,10 +21,10 @@ import {
   SelectTrigger,
   SelectValue,
   Switch
-} from "@shared/ui"
+} from "@/shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption, ResetPanelButton } from "./PanelChrome"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 const CROP_FIELDS: Array<{ field: CropField; labelKey: MessageKey }> = [
   { field: "x", labelKey: "develop.crop-panel.field-x" },

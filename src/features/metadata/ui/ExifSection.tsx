@@ -1,5 +1,5 @@
 import { effectiveLocation } from "./InfoSection"
-import type { ImageRecord } from "@engine/domain/image-record"
+import type { ImageRecord } from "@/engine/domain/image-record"
 import {
   formatAperture,
   formatBytes,
@@ -8,8 +8,8 @@ import {
   formatFocalLength,
   formatMegapixels,
   formatShutter
-} from "@shared/lib/format"
-import { useLocale, useT } from "@shared/i18n"
+} from "@/shared/lib/format"
+import { useLocale, useT } from "@/shared/i18n"
 
 function ExifRow({ label, value }: { label: string; value: string }) {
   return (

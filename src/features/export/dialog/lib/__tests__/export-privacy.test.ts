@@ -1,6 +1,6 @@
 /** Whether the export dialog must warn about location before including it (SRS-NFR-017). */
 import { describe, it, expect } from "vitest"
-import type { ImageRecord } from "@engine/domain/image-record"
+import type { ImageRecord } from "@/engine/domain/image-record"
 import { anyRecordHasLocation, recordHasLocation } from "../export-form"
 
 const record = (over: Partial<Pick<ImageRecord, "metadata" | "exif">> = {}) =>

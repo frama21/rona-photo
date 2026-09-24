@@ -1,10 +1,10 @@
-import { HistoryPanel, SnapshotsList } from "@features/history"
-import { PhotoInfo } from "@features/metadata"
-import { useAppStore } from "@shared/store"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui"
+import { HistoryPanel, SnapshotsList } from "@/features/history"
+import { PhotoInfo } from "@/features/metadata"
+import { useAppStore } from "@/shared/store"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui"
 import { CollectionsList } from "./CollectionsList"
 import { NavigatorMini } from "./NavigatorMini"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /** Info tab: read-only details of the photo being edited. */
 function InfoTab(): React.JSX.Element {

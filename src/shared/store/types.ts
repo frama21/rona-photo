@@ -1,16 +1,16 @@
-import type { GpuPreference } from "@engine/render/renderer"
-import type { CropGuide, EditSettings, PanelKey } from "@engine/domain/edit-settings"
-import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@shared/config/shortcuts"
-import type { ColorLabel, Flag, ImageRecord, Rating } from "@engine/domain/image-record"
-import type { Mask } from "@engine/domain/masks"
-import type { ExportPreset, Preset } from "@engine/domain/preset"
+import type { GpuPreference } from "@/engine/render/renderer"
+import type { CropGuide, EditSettings, PanelKey } from "@/engine/domain/edit-settings"
+import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/shared/config/shortcuts"
+import type { ColorLabel, Flag, ImageRecord, Rating } from "@/engine/domain/image-record"
+import type { Mask } from "@/engine/domain/masks"
+import type { ExportPreset, Preset } from "@/engine/domain/preset"
 import type {
   Collection,
   KeywordSet,
   ProjectMode,
   ProjectSettings,
   SmartCollection
-} from "@engine/domain/project-db"
+} from "@/engine/domain/project-db"
 
 // ---------------------------------------------------------------------------
 // Catalog slice (TDD §4.2)
@@ -260,7 +260,7 @@ export interface UISlice {
   theme: Theme
   accentColor: AccentColor
   /** Interface language (SRS-I18-003); persisted, defaults to the browser's first supported language. */
-  locale: import("@shared/i18n").Locale
+  locale: import("@/shared/i18n").Locale
   /** Seeds the JPEG/WebP quality slider for new exports (UID §14.4). */
   defaultExportQuality: number // 1..100
   /** Composition overlay drawn inside the crop rect (PRD §4.4.7). */
@@ -313,7 +313,7 @@ export interface UISlice {
   setView: (view: AppView) => void
   setTheme: (theme: Theme) => void
   setAccentColor: (color: AccentColor) => void
-  setLocale: (locale: import("@shared/i18n").Locale) => void
+  setLocale: (locale: import("@/shared/i18n").Locale) => void
   setDefaultExportQuality: (quality: number) => void
   setCropGuide: (guide: CropGuide) => void
   setGpuBackend: (backend: GpuBackend) => void

@@ -1,10 +1,10 @@
 import { useState } from "react"
-import { useAppStore } from "@shared/store"
-import type { EditableMetadata, ImageRecord } from "@engine/domain/image-record"
-import { Input, Label } from "@shared/ui"
-import { parseCoordinates } from "@shared/lib/format"
-import { cn } from "@shared/lib/cn"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import type { EditableMetadata, ImageRecord } from "@/engine/domain/image-record"
+import { Input, Label } from "@/shared/ui"
+import { parseCoordinates } from "@/shared/lib/format"
+import { cn } from "@/shared/lib/cn"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 /** The location actually in force: a manual override, else the camera's own. */
 type TextMetadataField = "title" | "caption" | "copyright"

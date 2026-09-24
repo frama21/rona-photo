@@ -5,12 +5,12 @@
  */
 import { useRef, useState, useId } from "react"
 import { Loader2, X } from "lucide-react"
-import { useAppStore, selectIsMaskingPanelOpen } from "@shared/store"
-import type { ToolType } from "@shared/store"
-import type { ImageRecord } from "@engine/domain/image-record"
+import { useAppStore, selectIsMaskingPanelOpen } from "@/shared/store"
+import type { ToolType } from "@/shared/store"
+import type { ImageRecord } from "@/engine/domain/image-record"
 import type { PipelineState } from "../../pipeline"
-import { cn } from "@shared/lib/cn"
-import { Badge, Button } from "@shared/ui"
+import { cn } from "@/shared/lib/cn"
+import { Badge, Button } from "@/shared/ui"
 import { useViewerGeometry } from "../lib/use-viewer-geometry"
 import { useViewerInput } from "../lib/use-viewer-input"
 import { CropOverlay } from "./CropOverlay"
@@ -22,8 +22,8 @@ import { RetouchOverlay } from "./RetouchOverlay"
 import { UnsupportedCard } from "./UnsupportedCard"
 import { ZoomControls } from "./ZoomControls"
 import { PhotoControls } from "./PhotoControls"
-import { describePhoto } from "@features/metadata"
-import { useT } from "@shared/i18n"
+import { describePhoto } from "@/features/metadata"
+import { useT } from "@/shared/i18n"
 
 /**
  * Tools that place a retouch spot — they share the overlay and the crosshair.

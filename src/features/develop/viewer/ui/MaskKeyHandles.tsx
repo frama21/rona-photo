@@ -3,11 +3,11 @@
  * Pointer events pass through to the gizmo underneath; Tab reaches a handle and the arrow keys nudge it (Shift = 10 px).
  */
 import { useRef } from "react"
-import type { LinearMask, RadialMask } from "@engine/domain/masks"
-import { nudgeMaskHandle, type MaskHandle } from "@engine/domain/masks"
-import { announce } from "@shared/a11y"
-import { useT, type MessageKey } from "@shared/i18n"
-import { useAppStore } from "@shared/store"
+import type { LinearMask, RadialMask } from "@/engine/domain/masks"
+import { nudgeMaskHandle, type MaskHandle } from "@/engine/domain/masks"
+import { announce } from "@/shared/a11y"
+import { useT, type MessageKey } from "@/shared/i18n"
+import { useAppStore } from "@/shared/store"
 import { rotateDelta, type Point } from "../lib/mask-geometry"
 
 const LABELS: Record<MaskHandle, MessageKey> = {

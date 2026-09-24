@@ -1,8 +1,8 @@
 import * as React from "react"
 import { Eye, EyeOff, FlipHorizontal2, Trash2 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { CombineMode, Mask } from "@engine/domain/masks"
-import { formatSigned } from "@shared/lib/format"
+import { useAppStore } from "@/shared/store"
+import type { CombineMode, Mask } from "@/engine/domain/masks"
+import { formatSigned } from "@/shared/lib/format"
 import {
   Button,
   ChipTabs,
@@ -14,10 +14,10 @@ import {
   SelectValue,
   Switch,
   Toggle
-} from "@shared/ui"
+} from "@/shared/ui"
 import { MaskGeometryFields } from "./MaskGeometryFields"
 import { MASK_PARAMS, SliderRow, BrushSlider } from "./MaskSliders"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 /** Lightroom's mask adjustment groups, as chips on mobile. */
 const MASK_GROUPS: Array<{ id: string; labelKey: MessageKey; keys: readonly string[] }> = [

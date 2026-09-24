@@ -1,4 +1,4 @@
-import { createDefaultMaskAdjustments } from "@engine/domain/edit-settings"
+import { createDefaultMaskAdjustments } from "@/engine/domain/edit-settings"
 import type { BrushMask, LinearMask, Mask, MaskKind, RadialMask } from "./types"
 
 let maskCounter = 0

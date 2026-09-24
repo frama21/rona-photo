@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Layers, Plus } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
+import { useAppStore } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
 import {
   Button,
   ContextMenu,
@@ -10,12 +10,12 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
   Input
-} from "@shared/ui"
+} from "@/shared/ui"
 import { moveDirectionForKey, reorderedIds } from "../lib/reorder"
 import { moveCollection } from "../lib/move-actions"
 import { MoveMenuItems } from "./MoveMenuItems"
 import { focusOnMount, RowButton, SectionHeader } from "./parts"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /** COLLECTIONS: create, rename, drag-reorder, add the selection, delete. `onFilter` applies a catalog filter. */
 export function CollectionsSection({

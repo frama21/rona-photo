@@ -11,7 +11,7 @@
  * TIFF is not handled here — UTIF takes XResolution/YResolution as IFD tags at
  * encode time (see export-service).
  */
-import { crc32, u16, writeU16, writeU32 } from "@engine/util"
+import { crc32, u16, writeU16, writeU32 } from "@/engine/util"
 
 const SOI = 0xffd8
 const APP0 = 0xffe0

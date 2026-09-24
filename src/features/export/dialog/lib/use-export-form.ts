@@ -1,6 +1,6 @@
 /** State and handlers of the export dialog: settings, presets, watermark logo and destination. */
 import { useEffect, useMemo, useState } from "react"
-import type { ExportSettings, WatermarkKind, WatermarkSettings } from "@engine/domain/preset"
+import type { ExportSettings, WatermarkKind, WatermarkSettings } from "@/engine/domain/preset"
 import {
   canPickExportFolder,
   getLastExportFolder,
@@ -10,12 +10,12 @@ import {
   watermarkImageUrl,
   type ExportDestinationKind
 } from "../../api/export-service"
-import { useAppStore } from "@shared/store"
-import { uuid } from "@shared/lib/uuid"
-import { toast } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import { uuid } from "@/shared/lib/uuid"
+import { toast } from "@/shared/ui"
 import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "./export-form"
-import { t } from "@shared/i18n"
-import { errorMessage } from "@shared/lib/error-message"
+import { t } from "@/shared/i18n"
+import { errorMessage } from "@/shared/lib/error-message"
 
 /**
  * State and actions of the export dialog: settings, presets, destination and the photos to export.

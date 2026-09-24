@@ -4,9 +4,9 @@
  */
 import { useRef, useState } from "react"
 import { FolderOpen, FolderPlus, ImagePlus, Upload, X } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { attachSidecars, createOpfsProject, importFiles, toScannedFiles } from "@features/catalog"
-import type { ImportSummary } from "@features/catalog"
+import { useAppStore } from "@/shared/store"
+import { attachSidecars, createOpfsProject, importFiles, toScannedFiles } from "@/features/catalog"
+import type { ImportSummary } from "@/features/catalog"
 import {
   fileExtension,
   pickDirectory,
@@ -14,10 +14,10 @@ import {
   sidecarInfo,
   supportsFileSystemAccess,
   type ScannedFile
-} from "@shared/api/filesystem-api"
-import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@shared/config/constants"
-import { InputLimitError } from "@shared/lib/input-limits"
-import { cn } from "@shared/lib/cn"
+} from "@/shared/api/filesystem-api"
+import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/shared/config/constants"
+import { InputLimitError } from "@/shared/lib/input-limits"
+import { cn } from "@/shared/lib/cn"
 import {
   Button,
   Checkbox,
@@ -30,9 +30,9 @@ import {
   Label,
   Progress,
   toast
-} from "@shared/ui"
-import { useT, type t as Translate } from "@shared/i18n"
-import { errorMessage } from "@shared/lib/error-message"
+} from "@/shared/ui"
+import { useT, type t as Translate } from "@/shared/i18n"
+import { errorMessage } from "@/shared/lib/error-message"
 
 const ACCEPT = "image/*,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.dng,.tif,.tiff,.heic,.heif"
 

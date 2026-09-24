@@ -1,8 +1,8 @@
 import type { StateCreator } from "zustand"
-import { extractPanels, applyPartialSettings, PANEL_FIELDS } from "@engine/domain/edit-settings"
-import type { PanelKey } from "@engine/domain/edit-settings"
-import { matchedExposure } from "@engine/domain/exposure-match"
-import { deepClone } from "@engine/util"
+import { extractPanels, applyPartialSettings, PANEL_FIELDS } from "@/engine/domain/edit-settings"
+import type { PanelKey } from "@/engine/domain/edit-settings"
+import { matchedExposure } from "@/engine/domain/exposure-match"
+import { deepClone } from "@/engine/util"
 import type { AppStore, CatalogSlice } from "../../types"
 
 /** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog-slice`. */

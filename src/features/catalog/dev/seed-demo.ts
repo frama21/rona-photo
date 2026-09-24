@@ -3,11 +3,17 @@
  * Dev-only utility (never in a production build — SRS-ARC-010, `pnpm check:dist`): generates ImageRecords with realistic randomized
  * metadata plus a handful of shared tiny thumbnails so the grid renders.
  */
-import { useAppStore } from "@shared/store"
-import { storage } from "@shared/api/storage"
-import { uuid } from "@shared/lib/uuid"
-import { createDefaultEditSettings } from "@engine/domain/edit-settings"
-import { COLOR_LABELS, type ExifData, type Flag, type ImageRecord, type Rating } from "@engine/domain/image-record"
+import { useAppStore } from "@/shared/store"
+import { storage } from "@/shared/api/storage"
+import { uuid } from "@/shared/lib/uuid"
+import { createDefaultEditSettings } from "@/engine/domain/edit-settings"
+import {
+  COLOR_LABELS,
+  type ExifData,
+  type Flag,
+  type ImageRecord,
+  type Rating
+} from "@/engine/domain/image-record"
 
 const BATCH_SIZE = 500
 /** Above this count, only the first THUMB_LIMIT records get thumbnails. */

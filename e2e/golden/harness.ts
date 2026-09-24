@@ -3,12 +3,12 @@
  * use the real engine; the Playwright spec drives it via `window.golden`.
  * Everything is deterministic: procedural source image, fixed grain seed, fixed canvas size.
  */
-import { createDefaultEditSettings } from "@engine/domain/edit-settings"
-import { createMask } from "@engine/domain/masks"
-import { createRenderer, type Renderer } from "@engine/render/renderer"
-import { croppedDimensions } from "@engine/render/crop-math"
-import { applyRetouch } from "@engine/render/retouch"
-import { parseCubeLUT } from "@engine/render/lut"
+import { createDefaultEditSettings } from "@/engine/domain/edit-settings"
+import { createMask } from "@/engine/domain/masks"
+import { createRenderer, type Renderer } from "@/engine/render/renderer"
+import { croppedDimensions } from "@/engine/render/crop-math"
+import { applyRetouch } from "@/engine/render/retouch"
+import { parseCubeLUT } from "@/engine/render/lut"
 import { CASES, type GoldenCase } from "./cases"
 
 const W = 480

@@ -1,4 +1,4 @@
-import { clamp } from "@engine/util"
+import { clamp } from "@/engine/util"
 
 /**
  * Relative luminance of linear-ish sRGB values in [0,1].

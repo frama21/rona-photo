@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { setLocale, t } from "@shared/i18n"
+import { setLocale, t } from "@/shared/i18n"
 import { describeHistogram } from "../describe-histogram"
 
 const clipped = { clippedShadows: true, clippedHighlights: false, dominant: "midtones" as const }

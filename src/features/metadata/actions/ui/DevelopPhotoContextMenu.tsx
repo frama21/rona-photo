@@ -4,10 +4,10 @@
  * itself is store-driven and mounted once per page.
  */
 import { useEffect, useState } from "react"
-import { DESKTOP_QUERY } from "@shared/config/breakpoints"
-import type { ImageRecord } from "@engine/domain/image-record"
-import { useAppStore } from "@shared/store"
-import { ContextMenu, ContextMenuTrigger } from "@shared/ui"
+import { DESKTOP_QUERY } from "@/shared/config/breakpoints"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { useAppStore } from "@/shared/store"
+import { ContextMenu, ContextMenuTrigger } from "@/shared/ui"
 import { PhotoMenuItems } from "./PhotoMenuItems"
 
 export function DevelopPhotoContextMenu({

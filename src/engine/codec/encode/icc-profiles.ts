@@ -9,7 +9,7 @@
  * no chromatic-adaptation ('chad') tag is required. Encoding is described by the
  * TRC: a gamma curve for Adobe RGB, a sampled sRGB curve for Display P3.
  */
-import { srgbToLinear } from "@engine/codec/color/conversions"
+import { srgbToLinear } from "@/engine/codec/color/conversions"
 
 type Space = "adobe-rgb" | "display-p3"
 

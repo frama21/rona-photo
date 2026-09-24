@@ -1,8 +1,8 @@
 /** Persistence scheduling of v1.3.0 (SRS-DAT-006, SRS-CON-014, SRS-NFR-020). Contract for app/persistence (WP-1.4). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { resetStore, writeProjectDB } from "@shared/store/__tests__/store-test-utils"
-import { buildProjectDB } from "@engine/domain/project-db"
-import { useAppStore } from "@shared/store"
+import { resetStore, writeProjectDB } from "@/shared/store/__tests__/store-test-utils"
+import { buildProjectDB } from "@/engine/domain/project-db"
+import { useAppStore } from "@/shared/store"
 import {
   flushProjectSave,
   persistedProjectChanged,
@@ -11,7 +11,7 @@ import {
   startPersistence
 } from "../db-sync"
 import { makeImageRecord } from "../../../test/factories"
-import { DB_VERSION } from "@shared/config/constants"
+import { DB_VERSION } from "@/shared/config/constants"
 
 let store: ReturnType<typeof resetStore>
 const status = () => store.getState().status.dbSaveStatus

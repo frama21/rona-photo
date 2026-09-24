@@ -1,7 +1,7 @@
-import { EFFECTS_PARAMS, type ParamMeta } from "@engine/domain/edit-settings"
+import { EFFECTS_PARAMS, type ParamMeta } from "@/engine/domain/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelSections } from "./PanelChrome"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 /**
  * Slider metadata with a step of 1 and no decimals.

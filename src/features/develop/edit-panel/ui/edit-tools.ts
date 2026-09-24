@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react"
 import { Aperture, Bandage, Focus, Palette, Sparkles, Sun } from "lucide-react"
-import type { MessageKey } from "@shared/i18n"
+import type { MessageKey } from "@/shared/i18n"
 
 interface EditTool {
   /** Panel id in the panel registry. */

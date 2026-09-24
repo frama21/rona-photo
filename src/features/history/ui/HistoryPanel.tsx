@@ -1,13 +1,13 @@
 /** Edit history panel for the active develop image (PRD FR-HIS-001/002). */
 import * as React from "react"
 import { Redo2, Undo2 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { renderSettingsPreview } from "@features/catalog"
-import type { HistoryState } from "@engine/domain/image-record"
-import { Button, IconTooltip, Separator } from "@shared/ui"
-import { cn } from "@shared/lib/cn"
+import { useAppStore } from "@/shared/store"
+import { renderSettingsPreview } from "@/features/catalog"
+import type { HistoryState } from "@/engine/domain/image-record"
+import { Button, IconTooltip, Separator } from "@/shared/ui"
+import { cn } from "@/shared/lib/cn"
 import { SnapshotsList } from "./SnapshotsList"
-import { useLocale, useT } from "@shared/i18n"
+import { useLocale, useT } from "@/shared/i18n"
 
 const MAX_DISPLAYED = 200
 

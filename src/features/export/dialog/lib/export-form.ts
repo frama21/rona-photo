@@ -7,10 +7,10 @@ import type {
   ResizeMode,
   SharpenTarget,
   WatermarkSettings
-} from "@engine/domain/preset"
-import { EXPORT_DEFAULTS } from "@shared/config/constants"
-import type { MessageKey } from "@shared/i18n"
-import type { ImageRecord } from "@engine/domain/image-record"
+} from "@/engine/domain/preset"
+import { EXPORT_DEFAULTS } from "@/shared/config/constants"
+import type { MessageKey } from "@/shared/i18n"
+import type { ImageRecord } from "@/engine/domain/image-record"
 
 const DEFAULT_WATERMARK: WatermarkSettings = {
   enabled: false,

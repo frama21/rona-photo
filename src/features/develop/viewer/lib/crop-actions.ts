@@ -1,6 +1,6 @@
-import type { CropAspect } from "@engine/domain/edit-settings"
-import { aspectValue, centeredCropRect } from "@engine/render/crop-math"
-import { useAppStore } from "@shared/store"
+import type { CropAspect } from "@/engine/domain/edit-settings"
+import { aspectValue, centeredCropRect } from "@/engine/render/crop-math"
+import { useAppStore } from "@/shared/store"
 
 /**
  * Applies an aspect preset: stores it, re-centers the rect on the new ratio and

@@ -1,8 +1,8 @@
 /** Pure filter/sort pipeline for grid & filmstrip (PRD FR-CAT-004, FR-META). */
-import type { ImageRecord } from "@engine/domain/image-record"
-import { evaluateSmartCollection } from "@engine/domain/project-db"
-import type { Collection, SmartCollection } from "@engine/domain/project-db"
-import type { FilterState, SortState } from "@shared/store"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { evaluateSmartCollection } from "@/engine/domain/project-db"
+import type { Collection, SmartCollection } from "@/engine/domain/project-db"
+import type { FilterState, SortState } from "@/shared/store"
 
 /**
  * Applies the Library filter: collection or smart collection, rating, label, flag, file type, keywords and search.

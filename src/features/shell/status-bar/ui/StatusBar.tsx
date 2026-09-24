@@ -1,12 +1,12 @@
 /** Bottom status bar (UID §5.2, §13.1). Hidden on mobile. */
 import { useMemo } from "react"
 import { X } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import type { DbSaveStatus } from "@shared/store"
-import { visibleImages } from "@features/catalog"
-import { storageBackend } from "@shared/api/storage"
-import { Badge, IconTooltip, Progress } from "@shared/ui"
-import { useT, type MessageKey } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import type { DbSaveStatus } from "@/shared/store"
+import { visibleImages } from "@/features/catalog"
+import { storageBackend } from "@/shared/api/storage"
+import { Badge, IconTooltip, Progress } from "@/shared/ui"
+import { useT, type MessageKey } from "@/shared/i18n"
 
 const SAVE_LABEL: Record<DbSaveStatus, MessageKey> = {
   idle: "shell.save-status.ready",

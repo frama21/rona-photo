@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
-vi.mock("@shared/api/storage", () => ({
+vi.mock("@/shared/api/storage", () => ({
   storage: {
     writeProjectDB: vi.fn(async () => undefined),
     releaseUrls: vi.fn(),

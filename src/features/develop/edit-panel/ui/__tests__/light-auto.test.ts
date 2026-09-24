@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import type { EditSettings } from "@engine/domain/edit-settings"
-import { blendAutoEnhance } from "@features/ai"
+import type { EditSettings } from "@/engine/domain/edit-settings"
+import { blendAutoEnhance } from "@/features/ai"
 import { toAutoSettings } from "../panels/LightPanel"
 
 describe("Light Auto output", () => {

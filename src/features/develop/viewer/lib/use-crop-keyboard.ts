@@ -1,7 +1,7 @@
 /** Keyboard of the crop tool (mounted only while the tool is active): Enter commits, Escape reverts, arrows nudge. */
 import { useEffect, useRef, type RefObject } from "react"
-import { clampCropRect } from "@engine/render/crop-math"
-import { useAppStore } from "@shared/store"
+import { clampCropRect } from "@/engine/render/crop-math"
+import { useAppStore } from "@/shared/store"
 import { commitCrop } from "./crop-actions"
 import type { CropRect } from "./crop-drag"
 

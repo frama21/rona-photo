@@ -3,8 +3,8 @@
  * pHash → catalog records. Runs sequentially with progress reporting so the
  * UI thread stays responsive between files.
  */
-import { storage } from "@shared/api/storage"
-import { isRawName, pathStem, sidecarInfo, sidecarOwners, type ScannedFile } from "@shared/api/filesystem-api"
+import { storage } from "@/shared/api/storage"
+import { isRawName, pathStem, sidecarInfo, sidecarOwners, type ScannedFile } from "@/shared/api/filesystem-api"
 import {
   THUMBNAIL_SIZES,
   PREVIEW_SIZES,
@@ -13,25 +13,25 @@ import {
   MAX_XMP_BYTES,
   MAX_PRESET_JSON_BYTES,
   MAX_JSON_DEPTH
-} from "@shared/config/constants"
-import { uuid } from "@shared/lib/uuid"
-import { assertSize, isWithinJsonDepth, InputLimitError } from "@shared/lib/input-limits"
-import { createDefaultEditSettings, hydrateEditSettings } from "@engine/domain/edit-settings"
+} from "@/shared/config/constants"
+import { uuid } from "@/shared/lib/uuid"
+import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/lib/input-limits"
+import { createDefaultEditSettings, hydrateEditSettings } from "@/engine/domain/edit-settings"
 import {
   isColorLabel,
   type ColorLabel,
   type Flag,
   type ImageRecord,
   type Rating
-} from "@engine/domain/image-record"
-import { hydrateMasks } from "@engine/domain/masks"
-import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@engine/codec/decode/decode-image"
-import { generateThumbnails } from "@engine/codec/decode/thumbnail-generator"
-import { computePHash } from "@engine/codec/decode/phash"
-import { extractExif } from "@engine/codec/exif/extract-exif"
-import { useAppStore } from "@shared/store"
+} from "@/engine/domain/image-record"
+import { hydrateMasks } from "@/engine/domain/masks"
+import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@/engine/codec/decode/decode-image"
+import { generateThumbnails } from "@/engine/codec/decode/thumbnail-generator"
+import { computePHash } from "@/engine/codec/decode/phash"
+import { extractExif } from "@/engine/codec/exif/extract-exif"
+import { useAppStore } from "@/shared/store"
 import { refreshRecentCount } from "./project-service"
-import { errorMessage } from "@shared/lib/error-message"
+import { errorMessage } from "@/shared/lib/error-message"
 
 interface ImportOptions {
   /** Skip files whose pHash closely matches an existing image. */
@@ -127,7 +127,7 @@ export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File;
   if (sidecar.xmp) {
     try {
       assertSize(sidecar.xmp.size, MAX_XMP_BYTES, ".xmp sidecar")
-      const { parseXmpString } = await import("@engine/domain/xmp")
+      const { parseXmpString } = await import("@/engine/domain/xmp")
       const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
       // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
       if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return

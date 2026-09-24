@@ -1,9 +1,9 @@
 /** Snapshots list for the active develop image (PRD FR-HIS-003/004). */
 import * as React from "react"
 import { Camera, RotateCcw, Trash2 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import { formatDate } from "@shared/lib/format"
+import { useAppStore } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import { formatDate } from "@/shared/lib/format"
 import {
   Button,
   Dialog,
@@ -14,8 +14,8 @@ import {
   DialogTitle,
   Input,
   Label
-} from "@shared/ui"
-import { useLocale, useT } from "@shared/i18n"
+} from "@/shared/ui"
+import { useLocale, useT } from "@/shared/i18n"
 
 export function SnapshotsList({ headless = false }: { headless?: boolean } = {}): React.JSX.Element {
   const t = useT()

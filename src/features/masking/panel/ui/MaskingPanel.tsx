@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Circle, Image as ImageIcon, MoveVertical, Paintbrush, Plus, Sparkles } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { MAX_MASKS_PER_IMAGE } from "@shared/config/constants"
+import { useAppStore } from "@/shared/store"
+import { MAX_MASKS_PER_IMAGE } from "@/shared/config/constants"
 import {
   Badge,
   Button,
@@ -15,10 +15,10 @@ import {
   Label,
   Switch,
   toast
-} from "@shared/ui"
+} from "@/shared/ui"
 import { MaskCard } from "./MaskCard"
-import { useT } from "@shared/i18n"
-import { errorMessage } from "@shared/lib/error-message"
+import { useT } from "@/shared/i18n"
+import { errorMessage } from "@/shared/lib/error-message"
 
 /** Masking panel widget (no props). */
 export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
@@ -47,7 +47,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
       setAiBusy(true)
       try {
         const [{ loadEditBitmap }, ai] = await Promise.all([
-          import("@features/catalog"),
+          import("@/features/catalog"),
           import("../../api/ai-mask")
         ])
         const bitmap = await loadEditBitmap(record)

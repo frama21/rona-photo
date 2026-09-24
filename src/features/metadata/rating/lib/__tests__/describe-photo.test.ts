@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest"
 import { describePhoto } from "../describe-photo"
-import { setLocale, t } from "@shared/i18n"
+import { setLocale, t } from "@/shared/i18n"
 
 afterEach(() => setLocale("en"))
 

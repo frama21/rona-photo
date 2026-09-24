@@ -7,8 +7,8 @@
  * three-hop shape over the whole corpus and only checks what a user would actually notice.
  */
 import { describe, it, expect } from "vitest"
-import { hydrateEditSettings as liveSettings } from "@engine/domain/edit-settings"
-import { migrateProjectDB, CURRENT_SCHEMA } from "@engine/domain/project-db"
+import { hydrateEditSettings as liveSettings } from "@/engine/domain/edit-settings"
+import { migrateProjectDB, CURRENT_SCHEMA } from "@/engine/domain/project-db"
 import { hydrateEditSettings as frozenSettings } from "./frozen"
 import * as C from "./corpus"
 

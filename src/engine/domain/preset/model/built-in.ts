@@ -1,5 +1,5 @@
 import type { Preset } from "./types"
-import type { EditSettings } from "@engine/domain/edit-settings"
+import type { EditSettings } from "@/engine/domain/edit-settings"
 
 /**
  * Builds a built-in preset.

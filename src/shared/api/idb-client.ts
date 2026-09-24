@@ -2,8 +2,8 @@
  * IndexedDB fallback backend (TDD §6.1) using idb-keyval stores.
  * Keys mirror the OPFS layout: `${projectId}/${...path}/${fileName}`.
  */
-import { t } from "@shared/i18n"
-import { errorMessage } from "@shared/lib/error-message"
+import { t } from "@/shared/i18n"
+import { errorMessage } from "@/shared/lib/error-message"
 import { createStore, get, set, del, keys, type UseStore } from "idb-keyval"
 
 const fileStore: UseStore = createStore("lumen-files", "files")

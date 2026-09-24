@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react"
 import { labelOf } from "../../../lib/labels"
-import type { ParamMeta } from "@engine/domain/edit-settings"
+import type { ParamMeta } from "@/engine/domain/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 const SHARPENING: Array<{ path: string; meta: ParamMeta }> = [
   {
@@ -48,7 +48,7 @@ const NOISE: Array<{ path: string; meta: ParamMeta }> = [
 ]
 
 // Mobile only: the AI tab loads with its first open (the enhancement pipeline is not needed to edit).
-const AiEnhanceSection = lazy(() => import("@features/ai").then(m => ({ default: m.AiEnhanceSection })))
+const AiEnhanceSection = lazy(() => import("@/features/ai").then(m => ({ default: m.AiEnhanceSection })))
 
 /** `compact` (mobile) shows Sharpening / Noise Reduction as chips instead of stacking them. */
 export function DetailPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {

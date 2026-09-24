@@ -1,6 +1,6 @@
 /** Adobe Camera Raw (`crs:`) key tables: the single mapping used by both the writer and the reader (SDD §4.1 xmp-map). */
-import type { EditSettings } from "@engine/domain/edit-settings"
-import { COLOR_RANGES } from "@engine/domain/edit-settings"
+import type { EditSettings } from "@/engine/domain/edit-settings"
+import { COLOR_RANGES } from "@/engine/domain/edit-settings"
 
 export const CRS_NS = "http://ns.adobe.com/camera-raw-settings/1.0/"
 export const XMP_NS = "http://ns.adobe.com/xap/1.0/"

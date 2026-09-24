@@ -1,6 +1,6 @@
-import { useAppStore } from "@shared/store"
-import { ChipTabs } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { ChipTabs } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 import { panelLabel, renderPanel } from "./panel-registry"
 import { isEditTool } from "./edit-tools"
 

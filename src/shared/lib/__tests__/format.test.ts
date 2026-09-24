@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { setLocale } from "@shared/i18n"
+import { setLocale } from "@/shared/i18n"
 import {
   formatAperture,
   formatBytes,

@@ -3,9 +3,9 @@
  * Implements the core Light & Color adjustments on ImageData. Masks, detail
  * and effects are skipped — graceful degradation, slower but functional.
  */
-import { whiteBalanceGains, srgbToLinear, linearToSrgb } from "@engine/codec/color/conversions"
-import { clamp } from "@engine/util"
-import type { EditSettings } from "@engine/domain/edit-settings"
+import { whiteBalanceGains, srgbToLinear, linearToSrgb } from "@/engine/codec/color/conversions"
+import { clamp } from "@/engine/util"
+import type { EditSettings } from "@/engine/domain/edit-settings"
 
 /**
  * CPU fallback for the core adjustments (white balance, exposure, tone, vibrance, saturation), in place.

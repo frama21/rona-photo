@@ -8,7 +8,7 @@ import {
   croppedDimensions,
   rotateCropRect90
 } from "../crop-math"
-import { createDefaultEditSettings } from "@engine/domain/edit-settings"
+import { createDefaultEditSettings } from "@/engine/domain/edit-settings"
 
 describe("aspectValue", () => {
   it("returns null for free", () => {

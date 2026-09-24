@@ -1,11 +1,11 @@
 /** Opening a project (SRS-DAT-001…004): what reaches the store, what is backed up, and when it opens read-only. */
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { CURRENT_SCHEMA } from "@engine/domain/project-db"
+import { CURRENT_SCHEMA } from "@/engine/domain/project-db"
 import { makeDb } from "../../../../test/compat/corpus"
 
 const readProjectDB = vi.fn()
 const backupProjectDB = vi.fn(async () => undefined)
-vi.mock("@shared/api/storage", () => ({
+vi.mock("@/shared/api/storage", () => ({
   initStorage: async () => undefined,
   storage: {
     readProjectDB: (...a: unknown[]) => readProjectDB(...a),
@@ -15,8 +15,8 @@ vi.mock("@shared/api/storage", () => ({
     kv: { get: vi.fn(async () => []), set: vi.fn(async () => undefined) }
   }
 }))
-vi.mock("@shared/api/filesystem-api", async importOriginal => ({
-  ...(await importOriginal<typeof import("@shared/api/filesystem-api")>()),
+vi.mock("@/shared/api/filesystem-api", async importOriginal => ({
+  ...(await importOriginal<typeof import("@/shared/api/filesystem-api")>()),
   loadDirectoryHandle: async () => null
 }))
 
@@ -26,7 +26,7 @@ async function open(db: unknown) {
   vi.resetModules()
   readProjectDB.mockResolvedValue(db)
   const { openProject } = await import("../project-service")
-  const { useAppStore } = await import("@shared/store")
+  const { useAppStore } = await import("@/shared/store")
   expect(await openProject("p")).toBe(true)
   return useAppStore.getState().catalog
 }

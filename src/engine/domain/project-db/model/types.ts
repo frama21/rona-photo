@@ -1,5 +1,5 @@
-import type { ImageRecord } from "@engine/domain/image-record"
-import type { ExportPreset, Preset } from "@engine/domain/preset"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ExportPreset, Preset } from "@/engine/domain/preset"
 
 export type ProjectMode = "directory" | "opfs"
 

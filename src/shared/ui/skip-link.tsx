@@ -1,4 +1,4 @@
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 /**
  * "Skip to main content" link (UID §11.3, WCAG 2.4.1): visually hidden until
  * it receives keyboard focus, then shown as a floating pill above all chrome.

@@ -3,8 +3,8 @@
  * Spots are baked into a patched copy of the source bitmap before the GPU
  * pipeline runs, mirroring how Lightroom pre-composites spot removal.
  */
-import type { RetouchSpot } from "@engine/domain/edit-settings"
-import { makeCanvas } from "@engine/util"
+import type { RetouchSpot } from "@/engine/domain/edit-settings"
+import { makeCanvas } from "@/engine/util"
 
 type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
 

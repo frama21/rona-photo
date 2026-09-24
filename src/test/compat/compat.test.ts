@@ -5,18 +5,18 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { createHash } from "node:crypto"
-import { hydrateEditSettings as liveSettings } from "@engine/domain/edit-settings"
-import { hydrateMasks as liveMasks } from "@engine/domain/masks"
-import { parsePresetFile, serializePresets } from "@features/presets"
-import { parseXmpString } from "@engine/domain/xmp"
-import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@shared/api/filesystem-api"
+import { hydrateEditSettings as liveSettings } from "@/engine/domain/edit-settings"
+import { hydrateMasks as liveMasks } from "@/engine/domain/masks"
+import { parsePresetFile, serializePresets } from "@/features/presets"
+import { parseXmpString } from "@/engine/domain/xmp"
+import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/shared/api/filesystem-api"
 import { hydrateEditSettings as frozenSettings, hydrateMasks as frozenMasks } from "./frozen"
-import { CURRENT_SCHEMA, migrateProjectDB } from "@engine/domain/project-db"
+import { CURRENT_SCHEMA, migrateProjectDB } from "@/engine/domain/project-db"
 import * as C from "./corpus"
 
 // ---- in-memory stand-ins for browser storage (no OPFS/IndexedDB in jsdom) --------------------
 const idbFiles = new Map<string, Blob | string>()
-vi.mock("@shared/api/idb-client", () => ({
+vi.mock("@/shared/api/idb-client", () => ({
   idbFiles: {
     write: async (k: string, v: Blob | string) => void idbFiles.set(k, v),
     read: async (k: string) => idbFiles.get(k),
@@ -100,7 +100,7 @@ describe("sharded database (OPFS/IndexedDB, > 1,000 images, 500 per chunk)", () 
   beforeEach(() => idbFiles.clear())
 
   async function roundTrip(count: number) {
-    const { storage } = await import("@shared/api/storage")
+    const { storage } = await import("@/shared/api/storage")
     // Fresh project id per test: storage keeps a module-level chunk cache that would
     // otherwise skip re-writing chunks this test's cleared in-memory disk no longer has.
     const db = { ...C.makeDb(count, "opfs"), id: C.uidFor(count) } as { id: string; images: unknown[] }
@@ -130,7 +130,7 @@ describe("sharded database (OPFS/IndexedDB, > 1,000 images, 500 per chunk)", () 
   })
 
   it("shrinking below the threshold removes the stale chunks", async () => {
-    const { storage } = await import("@shared/api/storage")
+    const { storage } = await import("@/shared/api/storage")
     const big = { ...C.makeDb(1200, "opfs"), id: C.uidFor(1200) } as { id: string }
     await storage.writeProjectDB(big.id, big)
     await storage.writeProjectDB(big.id, { ...C.makeDb(10, "opfs"), id: big.id })
@@ -184,7 +184,7 @@ describe("localStorage (lumen-store)", () => {
     vi.resetModules()
     localStorage.clear()
     if (value) localStorage.setItem("lumen-store", JSON.stringify(value))
-    const { useAppStore } = await import("@shared/store")
+    const { useAppStore } = await import("@/shared/store")
     return useAppStore.getState()
   }
 

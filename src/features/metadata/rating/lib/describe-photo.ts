@@ -1,5 +1,5 @@
-import type { ImageRecord } from "@engine/domain/image-record"
-import type { t as Translate } from "@shared/i18n"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import type { t as Translate } from "@/shared/i18n"
 
 /**
  * The accessible name of a photo: file name plus everything the thumbnail shows only visually — rating, colour label,

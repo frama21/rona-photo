@@ -3,10 +3,10 @@
  * image's edit settings onto the other selected photos.
  */
 import { useEffect, useState } from "react"
-import { useAppStore } from "@shared/store"
-import { PANEL_LABELS, type PanelKey } from "@engine/domain/edit-settings"
-import type { ImageRecord } from "@engine/domain/image-record"
-import { useThumbnail } from "@features/catalog"
+import { useAppStore } from "@/shared/store"
+import { PANEL_LABELS, type PanelKey } from "@/engine/domain/edit-settings"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { useThumbnail } from "@/features/catalog"
 import {
   Button,
   Checkbox,
@@ -20,8 +20,8 @@ import {
   Separator,
   Skeleton,
   toast
-} from "@shared/ui"
-import { useT } from "@shared/i18n"
+} from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 
 const ALL_PANELS = Object.keys(PANEL_LABELS) as PanelKey[]
 const DEFAULT_UNCHECKED: ReadonlySet<PanelKey> = new Set(["crop", "retouch", "geometry"])

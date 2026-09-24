@@ -5,10 +5,10 @@
  */
 import { useEffect, useState } from "react"
 import { Loader2, ScanSearch, Sparkles, Wand2 } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import { Button, CHIP_CLASS, Slider, SliderField } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import { Button, CHIP_CLASS, Slider, SliderField } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 import type { EnhanceMode, EnhanceOption } from "../api/enhance-image"
 import { executeEnhancement, probeModel } from "./enhance-run"
 

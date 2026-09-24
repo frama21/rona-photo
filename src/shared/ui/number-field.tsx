@@ -3,8 +3,8 @@ import * as React from "react"
 import { cn } from "../lib/cn"
 import { valueForKey } from "../lib/slider-model"
 import { useSliderGesture } from "../lib/use-slider-gesture"
-import { useLocale } from "@shared/i18n"
-import { formatNumber } from "@shared/lib/format-intl"
+import { useLocale } from "@/shared/i18n"
+import { formatNumber } from "@/shared/lib/format-intl"
 
 export interface NumberFieldProps {
   value: number

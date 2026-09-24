@@ -1,4 +1,4 @@
-import type { MaskAdjustments } from "@engine/domain/edit-settings"
+import type { MaskAdjustments } from "@/engine/domain/edit-settings"
 
 export type MaskKind = "brush" | "linear" | "radial" | "ai-subject" | "ai-background"
 

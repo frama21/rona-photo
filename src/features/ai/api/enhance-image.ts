@@ -9,24 +9,24 @@
  * grid read from, so editing works even where the DNG couldn't be parsed back.
  * The DNG original is kept for download/interop.
  */
-import { uuid } from "@shared/lib/uuid"
-import { deepClone } from "@engine/util"
-import { storage } from "@shared/api/storage"
-import { THUMBNAIL_SIZES, PREVIEW_SIZES, DEFAULT_PREVIEW_RESOLUTION } from "@shared/config/constants"
-import { SOURCE_SIG, displayThumbName } from "@engine/domain/image-record"
-import type { EnhancementInfo, EnhancementType, ImageRecord } from "@engine/domain/image-record"
-import { encodeDngBestEffort } from "@engine/codec/encode/dng"
-import { computePHash } from "@engine/codec/decode/phash"
-import { generateThumbnails, type ThumbnailResult } from "@engine/codec/decode/thumbnail-generator"
-import { loadEditBitmap, evictEditBitmap } from "@features/catalog"
-import { useAppStore } from "@shared/store"
+import { uuid } from "@/shared/lib/uuid"
+import { deepClone } from "@/engine/util"
+import { storage } from "@/shared/api/storage"
+import { THUMBNAIL_SIZES, PREVIEW_SIZES, DEFAULT_PREVIEW_RESOLUTION } from "@/shared/config/constants"
+import { SOURCE_SIG, displayThumbName } from "@/engine/domain/image-record"
+import type { EnhancementInfo, EnhancementType, ImageRecord } from "@/engine/domain/image-record"
+import { encodeDngBestEffort } from "@/engine/codec/encode/dng"
+import { computePHash } from "@/engine/codec/decode/phash"
+import { generateThumbnails, type ThumbnailResult } from "@/engine/codec/decode/thumbnail-generator"
+import { loadEditBitmap, evictEditBitmap } from "@/features/catalog"
+import { useAppStore } from "@/shared/store"
 import {
   applyAINoiseReduction,
   applyAISuperResolution,
   EnhancementCancelledError,
   ModelMissingError
 } from "./ai-image-ops"
-import { errorMessage } from "@shared/lib/error-message"
+import { errorMessage } from "@/shared/lib/error-message"
 
 export type EnhanceMode = "duplicate" | "replace"
 

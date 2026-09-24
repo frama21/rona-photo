@@ -1,14 +1,14 @@
 /** Presets panel: built-in + user presets with save / import / export (PRD FR-PRE-001/002). */
 import * as React from "react"
 import { Download, Plus, Trash2, Upload } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { applyPartialSettings, extractPanels, PANEL_LABELS, type PanelKey } from "@engine/domain/edit-settings"
-import { renderSignature } from "@engine/domain/image-record"
-import { BUILT_IN_PRESETS, type Preset } from "@engine/domain/preset"
-import { renderSettingsPreview } from "@features/catalog"
-import { saveBlob } from "@shared/api/filesystem-api"
-import { cn } from "@shared/lib/cn"
-import { uuid } from "@shared/lib/uuid"
+import { useAppStore } from "@/shared/store"
+import { applyPartialSettings, extractPanels, PANEL_LABELS, type PanelKey } from "@/engine/domain/edit-settings"
+import { renderSignature } from "@/engine/domain/image-record"
+import { BUILT_IN_PRESETS, type Preset } from "@/engine/domain/preset"
+import { renderSettingsPreview } from "@/features/catalog"
+import { saveBlob } from "@/shared/api/filesystem-api"
+import { cn } from "@/shared/lib/cn"
+import { uuid } from "@/shared/lib/uuid"
 import {
   Button,
   Checkbox,
@@ -21,10 +21,10 @@ import {
   Input,
   Label,
   toast
-} from "@shared/ui"
+} from "@/shared/ui"
 import { parsePresetImport, serializePresets } from "../api/preset-io"
 import { groupByFolder, PresetGallery } from "./PresetGallery"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 const DEFAULT_SAVE_PANELS: PanelKey[] = ["light", "color", "colorGrading", "hsl", "effects", "detail"]
 

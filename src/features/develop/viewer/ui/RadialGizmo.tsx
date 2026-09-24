@@ -1,5 +1,5 @@
-import type { RadialMask } from "@engine/domain/masks"
-import { useAppStore } from "@shared/store"
+import type { RadialMask } from "@/engine/domain/masks"
+import { useAppStore } from "@/shared/store"
 import { ROTATE_HANDLE_GAP, type Point } from "../lib/mask-geometry"
 
 /** Radial gradient: ellipse, radius handles and a rotate handle (double-click resets the angle to 0°). */

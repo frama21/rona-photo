@@ -1,10 +1,10 @@
 /** Floating zoom controls, bottom-right of the viewer (UID §7.2). */
 import { Maximize, Minus, Plus } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { MAX_ZOOM, MIN_ZOOM } from "@shared/config/constants"
-import { clamp } from "@engine/util"
-import { Button, IconTooltip } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { MAX_ZOOM, MIN_ZOOM } from "@/shared/config/constants"
+import { clamp } from "@/engine/util"
+import { Button, IconTooltip } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 
 interface ZoomControlsProps {
   /** Effective on-screen scale (fit-derived when zoom === 0). */

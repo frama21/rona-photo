@@ -1,5 +1,5 @@
-import type { HistogramSummary } from "@engine/render/histogram"
-import type { t as Translate } from "@shared/i18n"
+import type { HistogramSummary } from "@/engine/render/histogram"
+import type { t as Translate } from "@/shared/i18n"
 
 /**
  * The histogram as a sentence for screen readers (SRS-CTL-010), in the active language.

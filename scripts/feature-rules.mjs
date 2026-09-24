@@ -14,12 +14,12 @@ export default function featureRules({ migrated, graph }) {
           {
             patterns: [
               {
-                group: ["@features/*/*"],
+                group: ["@features/*/*", "@/features/*/*"],
                 message:
-                  "Import another feature only through its public API (@features/<name>); use relative paths inside the feature."
+                  "Import another feature only through its public API (@/features/<name>); use relative paths inside the feature."
               },
               ...forbidden.map(f => ({
-                group: [`@features/${f}`],
+                group: [`@features/${f}`, `@/features/${f}`],
                 message: `Feature "${name}" may not depend on "${f}" (features.graph.json).`
               }))
             ]

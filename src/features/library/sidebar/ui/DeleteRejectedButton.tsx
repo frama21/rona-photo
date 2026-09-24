@@ -1,9 +1,9 @@
 import { useState } from "react"
 import { Trash2 } from "lucide-react"
-import { confirmDeleteFromDisk, rejectedImageIds } from "@features/catalog"
-import { useAppStore } from "@shared/store"
-import { Button } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { confirmDeleteFromDisk, rejectedImageIds } from "@/features/catalog"
+import { useAppStore } from "@/shared/store"
+import { Button } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 
 /**
  * PRD FR-META-003: "Option to permanently delete rejected files from disk."

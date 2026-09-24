@@ -1,5 +1,5 @@
 /** EXIF metadata extraction via exifreader (PRD FR-META-004). */
-import type { ExifData } from "@engine/domain/image-record"
+import type { ExifData } from "@/engine/domain/image-record"
 
 /**
  * A finite number from an EXIF value.

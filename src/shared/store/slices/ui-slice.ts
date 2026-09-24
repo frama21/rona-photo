@@ -1,5 +1,5 @@
 import type { StateCreator } from "zustand"
-import { detectLocale, LOCALES, setLocale as applyLocale, type Locale } from "@shared/i18n"
+import { detectLocale, LOCALES, setLocale as applyLocale, type Locale } from "@/shared/i18n"
 import type { AccentColor, AppStore, Theme, UISlice } from "../types"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>

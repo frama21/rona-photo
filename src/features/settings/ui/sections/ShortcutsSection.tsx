@@ -1,6 +1,6 @@
-import { useAppStore } from "@shared/store"
-import { Button, Label, Switch } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { Button, Label, Switch } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 
 export function ShortcutsSection() {
   const t = useT()

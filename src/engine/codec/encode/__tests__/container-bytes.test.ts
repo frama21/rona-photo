@@ -1,6 +1,6 @@
 /** Byte-level container helpers (SRS-BL-009: exports carry density, ICC and EXIF). Safety net before the u16 consolidation (SRS-ARC-008). */
 import { describe, it, expect } from "vitest"
-import { crc32 } from "@engine/util"
+import { crc32 } from "@/engine/util"
 import { setJpegDensity, setPngResolution } from "../resolution"
 import { injectJpegIcc } from "../icc-embed"
 import { extractJpegExifSegment, injectJpegExifSegment } from "../../exif/jpeg-exif"

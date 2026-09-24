@@ -2,7 +2,7 @@
  * Project lifecycle: create (directory-bound or OPFS), open, recent list,
  * original-file access, sidecar writing (PRD FR-CAT-001, FR-SYS-002).
  */
-import { storage, initStorage } from "@shared/api/storage"
+import { storage, initStorage } from "@/shared/api/storage"
 import {
   pickDirectory,
   persistDirectoryHandle,
@@ -11,14 +11,14 @@ import {
   getFileFromPath,
   writeFileInDirectory,
   readJSONFromDirectory
-} from "@shared/api/filesystem-api"
-import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@shared/config/constants"
-import { uuid } from "@shared/lib/uuid"
-import { hydrateEditSettings } from "@engine/domain/edit-settings"
-import type { ImageRecord } from "@engine/domain/image-record"
-import type { ProjectDB, RecentProject } from "@engine/domain/project-db"
-import { defaultSmartCollections, migrateProjectDB } from "@engine/domain/project-db"
-import { useAppStore } from "@shared/store"
+} from "@/shared/api/filesystem-api"
+import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/shared/config/constants"
+import { uuid } from "@/shared/lib/uuid"
+import { hydrateEditSettings } from "@/engine/domain/edit-settings"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ProjectDB, RecentProject } from "@/engine/domain/project-db"
+import { defaultSmartCollections, migrateProjectDB } from "@/engine/domain/project-db"
+import { useAppStore } from "@/shared/store"
 
 const RECENTS_KEY = "recent-projects"
 
@@ -307,7 +307,7 @@ export async function writeSidecar(image: ImageRecord): Promise<boolean> {
     // affects the .lumen.json result. Lazy import keeps the XMP serializer
     // out of the catalog chunk.
     try {
-      const { editSettingsToXmpString } = await import("@engine/domain/xmp")
+      const { editSettingsToXmpString } = await import("@/engine/domain/xmp")
       const xmpPath = image.relativePath.replace(/\.[^.]+$/, "") + ".xmp"
       await writeFileInDirectory(handle, xmpPath, editSettingsToXmpString(image))
     } catch {

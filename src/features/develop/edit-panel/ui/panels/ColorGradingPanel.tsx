@@ -1,12 +1,12 @@
 import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
-import { useAppStore } from "@shared/store"
-import type { ParamMeta, ToneWheel } from "@engine/domain/edit-settings"
-import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@shared/ui"
+import { useAppStore } from "@/shared/store"
+import type { ParamMeta, ToneWheel } from "@/engine/domain/edit-settings"
+import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@/shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ColorWheel, HUE_TRACK_GRADIENT } from "../ColorWheel"
 import { PanelActions, ResetPanelButton } from "./PanelChrome"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 const BLENDING_META: ParamMeta = {
   label: "Blending",

@@ -1,7 +1,7 @@
-import { useAppStore } from "@shared/store"
-import type { ImageRecord } from "@engine/domain/image-record"
-import { useThumbnail } from "@features/catalog"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import type { ImageRecord } from "@/engine/domain/image-record"
+import { useThumbnail } from "@/features/catalog"
+import { useT } from "@/shared/i18n"
 
 const MAX_W = 216
 const MAX_H = 150

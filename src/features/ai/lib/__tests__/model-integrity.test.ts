@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest"
 
-vi.mock("@shared/config/model-manifest", () => ({
+vi.mock("@/shared/config/model-manifest", () => ({
   modelEntry: (name: string) =>
     name === "known"
       ? {

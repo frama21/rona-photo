@@ -1,5 +1,5 @@
-import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@shared/ui"
-import type { MessageKey } from "@shared/i18n"
+import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui"
+import type { MessageKey } from "@/shared/i18n"
 
 interface SelectFieldProps<T extends string> {
   id: string

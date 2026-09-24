@@ -5,7 +5,7 @@
  */
 import { describeExport } from "../lib/export-summary"
 import { buildFileName, pickExportFolder } from "../../api/export-service"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 import {
   Button,
   Dialog,
@@ -15,13 +15,13 @@ import {
   DialogHeader,
   DialogTitle,
   Separator
-} from "@shared/ui"
+} from "@/shared/ui"
 import { executeExport } from "../lib/execute-export"
 import { useExportForm } from "../lib/use-export-form"
 import { DestinationSection } from "./DestinationSection"
 import { ImageSettingsColumn } from "./ImageSettingsColumn"
 import { NamingSection, PresetChips } from "./NamingAndPresets"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 export function ExportDialog() {
   const t = useT()

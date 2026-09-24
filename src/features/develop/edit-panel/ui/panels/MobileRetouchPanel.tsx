@@ -5,10 +5,10 @@
  */
 import { useEffect } from "react"
 import { Undo2 } from "lucide-react"
-import { useAppStore, type ToolType } from "@shared/store"
-import { cn } from "@shared/lib/cn"
-import { CHIP_CLASS, Slider, SliderField } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useAppStore, type ToolType } from "@/shared/store"
+import { cn } from "@/shared/lib/cn"
+import { CHIP_CLASS, Slider, SliderField } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 import { labelOf } from "../../../lib/labels"
 import { ResetPanelButton } from "./PanelChrome"
 

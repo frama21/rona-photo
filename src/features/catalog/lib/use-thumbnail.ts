@@ -5,10 +5,10 @@
  * edit. Grid, filmstrip and compare all go through here, so they stay in sync.
  */
 import { useEffect, useState } from "react"
-import { storage } from "@shared/api/storage"
-import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
+import { storage } from "@/shared/api/storage"
+import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/engine/domain/image-record"
 import { requestThumbnail, releaseThumbnail } from "../processing"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 
 /** Display sizes only — the 'preview' asset is the editor source, never shown here. */
 type DisplaySize = "sm" | "md" | "lg"

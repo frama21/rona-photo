@@ -1,5 +1,5 @@
-import type { MessageKey } from "@shared/i18n"
-import type { SmartRuleField, SmartRuleOp } from "@engine/domain/project-db"
+import type { MessageKey } from "@/shared/i18n"
+import type { SmartRuleField, SmartRuleOp } from "@/engine/domain/project-db"
 
 export const RULE_FIELDS: { value: SmartRuleField; labelKey: MessageKey }[] = [
   { value: "rating", labelKey: "common.rating" },

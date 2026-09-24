@@ -1,7 +1,7 @@
 /** "Copy diagnostics" (SRS-FTR-040/041, TC-134): shown for review; copies to the clipboard only on the button press. */
 import { useEffect, useState } from "react"
 import { Check, Copy } from "lucide-react"
-import { useAppStore } from "@shared/store"
+import { useAppStore } from "@/shared/store"
 import {
   Button,
   Dialog,
@@ -11,9 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
   ScrollArea
-} from "@shared/ui"
-import { announce } from "@shared/a11y"
-import { useT } from "@shared/i18n"
+} from "@/shared/ui"
+import { announce } from "@/shared/a11y"
+import { useT } from "@/shared/i18n"
 import { buildDiagnostics, formatDiagnostics } from "../lib/diagnostics"
 
 export function DiagnosticsDialog() {

@@ -8,7 +8,7 @@
  * CompressionStream is unavailable the caller catches `HighBitDepthUnsupported`
  * and falls back to the 8-bit path.
  */
-import { crc32, writeU32 } from "@engine/util"
+import { crc32, writeU32 } from "@/engine/util"
 import { setPngResolution } from "./resolution"
 
 /** Thrown when this environment cannot produce 16-bit output; caller degrades. */

@@ -6,10 +6,10 @@
 import { labelOf } from "../../lib/labels"
 import type { LucideIcon } from "lucide-react"
 import { Bandage, Crop as CropIcon, Layers, SlidersHorizontal, Sparkles } from "lucide-react"
-import { useAppStore } from "@shared/store"
-import { useRovingFocus } from "@shared/a11y"
-import { Toggle, Tooltip, TooltipContent, TooltipTrigger, Kbd } from "@shared/ui"
-import { useT } from "@shared/i18n"
+import { useAppStore } from "@/shared/store"
+import { useRovingFocus } from "@/shared/a11y"
+import { Toggle, Tooltip, TooltipContent, TooltipTrigger, Kbd } from "@/shared/ui"
+import { useT } from "@/shared/i18n"
 
 interface RailTool {
   id: string

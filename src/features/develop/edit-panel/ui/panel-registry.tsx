@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react"
-import type { MessageKey, t as Translate } from "@shared/i18n"
-import { HistoryPanel } from "@features/history"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@shared/ui"
-import { MaskingPanel } from "@features/masking"
+import type { MessageKey, t as Translate } from "@/shared/i18n"
+import { HistoryPanel } from "@/features/history"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/ui"
+import { MaskingPanel } from "@/features/masking"
 import { ColorGradingPanel } from "./panels/ColorGradingPanel"
 import { ColorPanel } from "./panels/ColorPanel"
 import { CropPanel } from "./panels/CropPanel"
@@ -14,12 +14,12 @@ import { LightPanel } from "./panels/LightPanel"
 import { LutPanel } from "./panels/LutPanel"
 import { OpticsPanel } from "./panels/OpticsPanel"
 import { RetouchPanel } from "./panels/RetouchPanel"
-import { useT } from "@shared/i18n"
+import { useT } from "@/shared/i18n"
 
 // Loaded when the Presets panel first opens, not with Develop (keeps the develop chunk in budget).
-const PresetsPanel = lazy(() => import("@features/presets").then(m => ({ default: m.PresetsPanel })))
+const PresetsPanel = lazy(() => import("@/features/presets").then(m => ({ default: m.PresetsPanel })))
 // Mobile: LUTs live under Presets as a filmstrip (desktop keeps the LUT group in Color).
-const LutGallery = lazy(() => import("@features/presets").then(m => ({ default: m.LutGallery })))
+const LutGallery = lazy(() => import("@/features/presets").then(m => ({ default: m.LutGallery })))
 
 interface PanelSection {
   value: string

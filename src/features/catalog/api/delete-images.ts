@@ -7,13 +7,13 @@
  * photo, this one erases it. Callers must confirm with the user first; nothing
  * here asks.
  */
-import { storage } from "@shared/api/storage"
-import { deleteFileInDirectory } from "@shared/api/filesystem-api"
-import { SIDECAR_EXTENSION } from "@shared/config/constants"
-import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@engine/domain/image-record"
-import { useAppStore } from "@shared/store"
+import { storage } from "@/shared/api/storage"
+import { deleteFileInDirectory } from "@/shared/api/filesystem-api"
+import { SIDECAR_EXTENSION } from "@/shared/config/constants"
+import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/engine/domain/image-record"
+import { useAppStore } from "@/shared/store"
 import { getProjectDirHandle } from "./project-service"
-import { errorMessage } from "@shared/lib/error-message"
+import { errorMessage } from "@/shared/lib/error-message"
 
 interface DeleteFromDiskResult {
   deleted: number
