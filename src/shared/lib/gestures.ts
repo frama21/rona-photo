@@ -5,9 +5,9 @@
 import { useEffect, useRef } from "react"
 import { GESTURE_CONFIG } from "@shared/config/constants"
 
-export type SwipeDirection = "left" | "right" | "up" | "down"
+type SwipeDirection = "left" | "right" | "up" | "down"
 
-export interface GestureHandlers {
+interface GestureHandlers {
   onTap?: (e: PointerEvent) => void
   onDoubleTap?: (e: PointerEvent) => void
   onLongPress?: (e: PointerEvent) => void

@@ -6,7 +6,7 @@
  */
 import manifest from "./model-manifest.data.json"
 
-export interface ModelEntry {
+interface ModelEntry {
   file: string
   version: number
   size: number
@@ -18,7 +18,7 @@ export interface ModelEntry {
   source: string
 }
 
-export const MODEL_MANIFEST = manifest.models as Record<string, ModelEntry>
+const MODEL_MANIFEST = manifest.models as Record<string, ModelEntry>
 
 /**
  * The manifest entry (version, size, SHA-256) of a bundled model.

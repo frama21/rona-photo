@@ -7,7 +7,7 @@ import type { Collection, KeywordSet, ProjectDB, ProjectSettings, SmartCollectio
 export const DB_VERSION = "1.0.0"
 
 /** The catalog fields that make up the persisted project, as the store exposes them (structural, so the engine never imports the store). */
-export interface ProjectDbSource {
+interface ProjectDbSource {
   projectId: string | null
   projectName: string
   projectCreatedAt: string

@@ -8,7 +8,7 @@
  */
 import type { ExifData } from "@engine/domain/image-record"
 
-export interface RawDecodeResult {
+interface RawDecodeResult {
   bitmap: ImageBitmap
   /** Full sensor output dimensions (may exceed the bitmap for preview decodes). */
   fullWidth: number
@@ -161,7 +161,7 @@ let sharedMemoryOk: boolean | null = null
  * Whether LibRaw can run here (shared WebAssembly memory and workers). Probed once.
  * @returns True when LibRaw can run.
  */
-export function libRawSupported(): boolean {
+function libRawSupported(): boolean {
   if (sharedMemoryOk === null) {
     try {
       new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true })

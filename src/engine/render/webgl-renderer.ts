@@ -23,8 +23,6 @@ import { rasterizeBrushMask } from "./brush-raster"
 import type { ParsedLUT } from "./lut"
 import type { Renderer, RenderOptions } from "./renderer"
 
-export type { RenderOptions }
-
 interface Target {
   texture: WebGLTexture
   fbo: WebGLFramebuffer

@@ -16,8 +16,6 @@ import { getOriginalBlob } from "../../api/project-service"
 import { useAppStore } from "@shared/store"
 import { previewAssetName } from "./preview-asset"
 
-export { previewAssetName }
-
 const bitmapCache = new Map<string, ImageBitmap>()
 const MAX_CACHED = 6
 

@@ -28,7 +28,7 @@ const HANDLE_LABELS: Record<Exclude<DragMode, "move">, MessageKey> = {
 }
 
 /** Fine rotation guide spacing in display px. */
-export const FINE_GRID_PX = 24
+const FINE_GRID_PX = 24
 
 /**
  * The straighten angle for display, e.g. "+1.5°".
@@ -40,7 +40,7 @@ function formatAngle(angle: number, locale: string): string {
   return `${formatSigned(angle, 1, locale)}°`
 }
 
-export interface CropChromeProps {
+interface CropChromeProps {
   dispW: number
   dispH: number
   /** Crop rect in display px. */

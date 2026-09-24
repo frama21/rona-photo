@@ -1,21 +1,7 @@
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
 
-import {
-  MenuCheckboxItem,
-  MenuContent,
-  MenuGroup,
-  MenuItem,
-  MenuLabel,
-  MenuPortal,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuShortcut,
-  MenuSub,
-  MenuSubContent,
-  MenuSubTrigger
-} from "./menu-parts"
+import { MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from "./menu-parts"
 
 const ContextMenu = ContextMenuPrimitive.Root
 
@@ -57,15 +43,8 @@ export {
   ContextMenuTrigger,
   MenuContent as ContextMenuContent,
   MenuItem as ContextMenuItem,
-  MenuCheckboxItem as ContextMenuCheckboxItem,
-  MenuRadioItem as ContextMenuRadioItem,
-  MenuLabel as ContextMenuLabel,
   MenuSeparator as ContextMenuSeparator,
-  MenuShortcut as ContextMenuShortcut,
-  MenuGroup as ContextMenuGroup,
-  MenuPortal as ContextMenuPortal,
   MenuSub as ContextMenuSub,
   MenuSubContent as ContextMenuSubContent,
-  MenuSubTrigger as ContextMenuSubTrigger,
-  MenuRadioGroup as ContextMenuRadioGroup
+  MenuSubTrigger as ContextMenuSubTrigger
 }

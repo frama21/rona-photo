@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, type FocusEvent, type KeyboardEvent } from "react"
 
-export interface RovingOptions {
+interface RovingOptions {
   orientation?: "horizontal" | "vertical"
   /** Wrap from the last item to the first and back. */
   loop?: boolean

@@ -4,7 +4,7 @@ import { cn } from "../lib/cn"
 import { fractionToValue, valueForKey, valueToFraction } from "../lib/slider-model"
 import { useSliderGesture } from "../lib/use-slider-gesture"
 
-export interface SliderProps {
+interface SliderProps {
   /** One-element array, the v1.x shape. */
   value?: number[]
   defaultValue?: number[]

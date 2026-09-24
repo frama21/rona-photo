@@ -39,7 +39,7 @@ export interface RenderControllerDeps {
   onBackend(backend: ResolvedBackend | null, available: boolean): void
 }
 
-export const HISTOGRAM_INTERVAL_MS = 120
+const HISTOGRAM_INTERVAL_MS = 120
 
 export class RenderController {
   private canvas: HTMLCanvasElement | null = null

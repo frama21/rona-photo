@@ -96,8 +96,6 @@ export function createDefaultEditSettings(): EditSettings {
   }
 }
 
-export const DEFAULT_EDIT_SETTINGS: Readonly<EditSettings> = Object.freeze(createDefaultEditSettings())
-
 /**
  * Local adjustments for a new mask (all neutral).
  * @returns A fresh default adjustments object.

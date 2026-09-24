@@ -27,7 +27,10 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 ### 1.1 Prerequisites
 
 - **Node.js ≥ 20** (Node 24 is the pinned version; `corepack enable` picks up the pinned pnpm version)
-- **pnpm ≥ 9** (`packageManager` in `package.json` pins the exact version; `corepack enable` gets it for you)
+- **pnpm ≥ 12** (`packageManager` in `package.json` pins the exact version; `corepack enable` gets it for you). pnpm
+  settings live in `pnpm-workspace.yaml`, not in `package.json`: `overrides` for security pins, and `allowBuilds`,
+  where a dependency's build script is blocked unless it is listed `true` (only `lefthook`, which installs the git
+  hook). A new dependency that needs its script fails the install until someone decides and records it there.
 - **Chrome/Edge 120+** recommended for development (File System Access API); Firefox/Safari fall back to an OPFS-backed project instead of a real folder
 
 ### 1.2 Install and run
@@ -53,7 +56,7 @@ catalog size, feature flags) — the checked-in defaults work for normal develop
 | `pnpm test:watch`                       | Vitest in watch mode                                                                                                                           |
 | `pnpm lint` / `lint:fix`                | ESLint 9 flat config, incl. layer and feature-graph boundary rules ([§2](#2-project-structure))                                                |
 | `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                              |
-| `pnpm format`                           | Prettier, with Tailwind class sorting                                                                                                          |
+| `pnpm format`                           | Prettier                                                                                                                                       |
 | `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
 | `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate            |
 | `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                              |
@@ -346,8 +349,9 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   script takes its _own_ response headers, not the document's; a site-wide header CSP would apply
   `script-src` to `/workers/*.js` too and break LibRaw's Emscripten glue (`new Function`). The one
   exception is `Content-Security-Policy-Report-Only`, which is header-only by spec (`<meta>` can't
-  carry it) and safe to send everywhere since report-only never blocks anything.
-- **`pnpm dlx` for a one-shot tool, `pnpm.overrides` for a transitive vulnerability.** Don't add a
+  carry it); it is still sent on the HTML document only (`documentHeaders`), because on worker scripts it made
+  every worker report its own internals.
+- **`pnpm dlx` for a one-shot tool, `overrides` (in `pnpm-workspace.yaml`) for a transitive vulnerability.** Don't add a
   new direct dependency for something used once (SBOM generation uses `pnpm dlx @cyclonedx/cdxgen`,
   not an installed package). When `pnpm audit` flags a transitive dependency, override its version
   range with an explicit upper bound (`>=patched <nextMajor`) — an unbounded override can silently

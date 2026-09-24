@@ -104,7 +104,7 @@ const c = clamp01(v)
 | Types      | Strict TS; no `any` (waiver with reason); prefer `unknown` at boundaries then validate; discriminated unions for states; `readonly` by default in engine data                                             |
 | Errors     | Never swallow; convert to typed codes at boundaries; user-facing text only in the UI via i18n; no `catch {}` (OWASP A10:2025)                                                                             |
 | Comments   | Explain **why** (constraints, browser quirks, math choices) — never _what_; TSDoc on every public export; delete commented-out code                                                                       |
-| Formatting | Prettier (Tailwind class sorting); import order (React → libraries → aliases → relative → types); `cn()` for conditional classes                                                                          |
+| Formatting | Prettier; import order (React → libraries → aliases → relative → types); `cn()` for conditional classes                                                                                                   |
 | Tests      | Test behaviour, not implementation; one reason to fail; deterministic; names read as sentences                                                                                                            |
 | State      | Immutable updates (immer in store); no mutation of props; no derived state stored                                                                                                                         |
 

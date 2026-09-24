@@ -11,7 +11,7 @@ import type { ViewerGeometry } from "./use-viewer-geometry"
 const PEEK_DELAY_MS = 250
 const PEEK_SLOP_PX = 10
 
-export interface ViewerInput {
+interface ViewerInput {
   spaceDown: boolean
   /** View-only rotation from a two-finger twist (never an edit) and whether it is easing back to 0. */
   viewRotation: number

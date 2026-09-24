@@ -6,9 +6,9 @@ import { useT } from "@shared/i18n"
 import { recordError } from "../lib/error-log"
 import { Button } from "./button"
 
-export type ToastType = "success" | "error" | "info" | "warning"
+type ToastType = "success" | "error" | "info" | "warning"
 
-export interface ToastOptions {
+interface ToastOptions {
   type?: ToastType
   title: string
   description?: string

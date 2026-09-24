@@ -11,7 +11,7 @@ import { detectWebGPU } from "@engine/render/webgpu-support"
 import { getLocale } from "@shared/i18n"
 import { recentErrors } from "@shared/lib/error-log"
 
-export interface DiagnosticsBundle {
+interface DiagnosticsBundle {
   appVersion: string
   appCommit: string
   userAgent: string
@@ -71,7 +71,11 @@ export async function buildDiagnostics(): Promise<DiagnosticsBundle> {
     appVersion: APP_VERSION,
     appCommit: APP_COMMIT,
     userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "unknown",
-    platform: typeof navigator !== "undefined" ? navigator.platform : "unknown",
+    // `navigator.platform` is deprecated; User-Agent Client Hints only exist in Chromium, the user agent covers the rest.
+    platform:
+      (typeof navigator !== "undefined" &&
+        (navigator as Navigator & { userAgentData?: { platform: string } }).userAgentData?.platform) ||
+      "unknown",
     gpuBackendPreference: ui.gpuBackend,
     webgpuSupported: await detectWebGPU(),
     crossOriginIsolated: typeof crossOriginIsolated !== "undefined" && crossOriginIsolated,

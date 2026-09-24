@@ -13,7 +13,7 @@ import { useSliderGesture } from "@shared/lib/use-slider-gesture"
 import { LIGHT_PARAMS } from "@engine/domain/edit-settings"
 import { useLocale, useT } from "@shared/i18n"
 
-export const ZONES = [
+const ZONES = [
   { path: "blacks", label: "Blacks" },
   { path: "shadows", label: "Shadows" },
   { path: "exposure", label: "Exposure" },

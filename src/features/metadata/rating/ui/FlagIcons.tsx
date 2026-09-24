@@ -3,7 +3,7 @@ import type { Flag } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
 import { useT } from "@shared/i18n"
 
-export interface FlagIconProps {
+interface FlagIconProps {
   flag: Flag
   /** Icon box size class override; defaults to h-3 w-3. */
   className?: string

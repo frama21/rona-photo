@@ -1,0 +1,27 @@
+# pnpm settings (pnpm 12 reads them here, not from package.json).
+
+# Dependency build scripts are blocked unless listed true (docs/Security.md §9). Only lefthook needs its script:
+# it installs the git pre-commit hook. The others ship prebuilt binaries via optional packages.
+allowBuilds:
+  esbuild: false
+  exifreader: false
+  lefthook: true
+  protobufjs: false
+  unrs-resolver: false
+
+# Security pins for transitive dependencies (keeps `pnpm audit` clean).
+overrides:
+  "handlebars@<4.7.9": ">=4.7.9"
+  "@xmldom/xmldom@<0.9.12": ">=0.9.12"
+  "js-yaml@<4.3.2": ">=4.3.2 <5.0.0"
+  "nanoid@<3.3.18": ">=3.3.18 <4.0.0"
+  "postcss@<8.5.23": ">=8.5.23 <9.0.0"
+  "undici@<7.29.0": ">=7.29.0 <8.0.0"
+  "browserslist@<4.28.7": ">=4.28.7 <5.0.0"
+  "baseline-browser-mapping@<2.11.0": ">=2.11.0 <3.0.0"
+  "fast-uri@<3.1.6": ">=3.1.6 <4.0.0"
+  "vitest@<4.1.11": ">=4.1.11 <5.0.0"
+  "@vitest/mocker@<4.1.11": ">=4.1.11 <5.0.0"
+  "brace-expansion@1.x <1.1.18": ">=1.1.18 <2.0.0"
+  "brace-expansion@2.x <2.1.4": ">=2.1.4 <3.0.0"
+  "brace-expansion@5.x <5.0.9": ">=5.0.9 <6.0.0"

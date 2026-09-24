@@ -14,7 +14,7 @@ export const ROUTES = {
 export type Route = keyof typeof ROUTES
 
 /** The slice of store state that decides which screen is showing. */
-export interface RouteState {
+interface RouteState {
   projectId: string | null
   uiView: "welcome" | "library" | "develop"
   catalogView: "grid" | "loupe" | "compare" | "survey"

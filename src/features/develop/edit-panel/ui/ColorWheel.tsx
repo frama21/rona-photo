@@ -16,7 +16,7 @@ export interface ColorWheelValue {
   lum: number // -100..100
 }
 
-export interface ColorWheelProps {
+interface ColorWheelProps {
   value: ColorWheelValue
   onChange: (v: ColorWheelValue) => void
   onCommit: () => void

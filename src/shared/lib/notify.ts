@@ -9,7 +9,7 @@
  * Whether this browser has the Notification API.
  * @returns True when the Notification API exists.
  */
-export function notificationsSupported(): boolean {
+function notificationsSupported(): boolean {
   return typeof window !== "undefined" && "Notification" in window
 }
 

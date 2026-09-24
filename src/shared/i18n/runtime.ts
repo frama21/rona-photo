@@ -59,7 +59,7 @@ export function detectLocale(
  * Loads a locale's catalogue (cached). English is always present.
  * @param locale - The locale to load.
  */
-export async function loadLocale(locale: Locale): Promise<void> {
+async function loadLocale(locale: Locale): Promise<void> {
   if (catalogues[locale]) return
   catalogues[locale] = await loaders[locale]()
 }
@@ -95,12 +95,4 @@ export function t(key: MessageKey, params?: Params): string {
   if (active === "pseudo") return pseudo ? pseudo(formatMessage(english?.[key] ?? key, params, "en")) : key
   const template = catalogues[active]?.[key] ?? english?.[key] ?? key
   return formatMessage(template, params, active)
-}
-
-/**
- * BCP-47 tag for `Intl` formatters (dates, numbers, sizes — SRS-I18-007).
- * @returns The locale tag, English for pseudo.
- */
-export function intlLocale(): string {
-  return active === "pseudo" ? "en" : active
 }

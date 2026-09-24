@@ -12,7 +12,7 @@ import { crc32, writeU32 } from "@engine/util"
 import { setPngResolution } from "./resolution"
 
 /** Thrown when this environment cannot produce 16-bit output; caller degrades. */
-export class HighBitDepthUnsupported extends Error {
+class HighBitDepthUnsupported extends Error {
   constructor(what: string) {
     super(`High bit depth unsupported: ${what}`)
     this.name = "HighBitDepthUnsupported"

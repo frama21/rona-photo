@@ -38,10 +38,9 @@ export const PREVIEW_RESOLUTION_CHOICES: ReadonlyArray<{ value: number; labelKey
 
 export const HISTORY_LIMIT = 200 // PRD FR-HIS-001
 export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3
-export const UI_PERSIST_DEBOUNCE_MS = 500
 
 /** Formats the browser can typically decode natively or with bundled decoders. */
-export const EDITABLE_EXTENSIONS = new Set([
+const EDITABLE_EXTENSIONS = new Set([
   "jpg",
   "jpeg",
   "png",
@@ -91,7 +90,7 @@ export const MAX_PRESET_JSON_BYTES = 5 * 1024 * 1024
 export const MAX_JSON_DEPTH = 16
 export const MAX_LUT_BYTES = 16 * 1024 * 1024
 // ponytail: single definition lives in the engine (the LUT parser needs it); re-exported so import code keeps its import.
-export { MAX_LUT_CUBE_SIZE } from "@engine/render/lut"
+
 export const MAX_DRAG_DROP_ENTRIES = 50_000
 export const MAX_DRAG_DROP_DEPTH = 32
 

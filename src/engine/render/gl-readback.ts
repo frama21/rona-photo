@@ -29,7 +29,7 @@ export interface ReadbackGL {
   isContextLost(): boolean
 }
 
-export interface ReadbackOptions {
+interface ReadbackOptions {
   /** Delay between fence polls, ms. */
   pollMs?: number
   /** Give up (resolve null) after this long. */

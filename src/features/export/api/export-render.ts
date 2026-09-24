@@ -55,7 +55,6 @@ function ensureRenderer(width: number, height: number, pref: GpuPreference): Pro
 
 /** Frees the batch renderer (call after a batch, or on worker teardown). */
 export type { ComposeExportInput }
-export { targetDimensions }
 
 /** Releases the shared export renderer. */
 export function disposeComposeRenderer(): void {

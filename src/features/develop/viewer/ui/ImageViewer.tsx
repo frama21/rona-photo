@@ -34,7 +34,7 @@ function isRetouchTool(tool: ToolType): boolean {
   return tool === "heal" || tool === "clone" || tool === "redeye"
 }
 
-export interface ImageViewerProps {
+interface ImageViewerProps {
   image: ImageRecord
   pipeline: PipelineState
 }

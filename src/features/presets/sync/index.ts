@@ -1,1 +1,1 @@
-export { SyncSettingsDialog, type SyncSettingsDialogProps } from "./ui/SyncSettingsDialog"
+export { SyncSettingsDialog } from "./ui/SyncSettingsDialog"

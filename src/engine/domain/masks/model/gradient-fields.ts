@@ -15,8 +15,8 @@ import type { LinearMask, RadialMask } from "./types"
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const RAD = Math.PI / 180
 
-export type LinearField = "x" | "y" | "angle" | "length"
-export type RadialField = "x" | "y" | "rx" | "ry"
+type LinearField = "x" | "y" | "angle" | "length"
+type RadialField = "x" | "y" | "rx" | "ry"
 
 type LinearPoints = Pick<LinearMask, "x0" | "y0" | "x1" | "y1">
 
@@ -67,7 +67,7 @@ export function setLinearField(
   }
 }
 
-export const MIN_RADIUS_PCT = 0.5
+const MIN_RADIUS_PCT = 0.5
 
 /**
  * The radial mask's centre and radii as percentages of the image.
@@ -95,9 +95,7 @@ export function setRadialField(
   return field === "rx" ? { rx: r } : { ry: r }
 }
 
-export type MaskPatch = Partial<
-  Pick<LinearMask, "x0" | "y0" | "x1" | "y1"> & Pick<RadialMask, "cx" | "cy" | "rx" | "ry">
->
+type MaskPatch = Partial<Pick<LinearMask, "x0" | "y0" | "x1" | "y1"> & Pick<RadialMask, "cx" | "cy" | "rx" | "ry">>
 
 export type MaskHandle = "start" | "end" | "center" | "rx" | "ry"
 

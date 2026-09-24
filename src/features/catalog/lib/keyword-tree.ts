@@ -17,7 +17,7 @@ export interface KeywordNode {
 }
 
 /** Minimal catalog shape needed here — lets unit tests pass plain records. */
-export interface KeywordSource {
+interface KeywordSource {
   keywords: readonly string[]
 }
 

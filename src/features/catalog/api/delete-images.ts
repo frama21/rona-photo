@@ -15,7 +15,7 @@ import { useAppStore } from "@shared/store"
 import { getProjectDirHandle } from "./project-service"
 import { errorMessage } from "@shared/lib/error-message"
 
-export interface DeleteFromDiskResult {
+interface DeleteFromDiskResult {
   deleted: number
   /** Files the browser would not remove — their records stay in the catalog. */
   failed: Array<{ fileName: string; reason: string }>

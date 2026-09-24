@@ -42,4 +42,4 @@ const Button = React.forwardRef<HTMLElement, ButtonProps>(({ className, variant,
 ))
 Button.displayName = "Button"
 
-export { Button, buttonVariants }
+export { Button }

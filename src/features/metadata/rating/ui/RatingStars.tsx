@@ -3,7 +3,7 @@ import type { Rating } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
 import { useT } from "@shared/i18n"
 
-export interface RatingStarsProps {
+interface RatingStarsProps {
   rating: Rating
   onChange?: (r: Rating) => void
   size?: "sm" | "md"

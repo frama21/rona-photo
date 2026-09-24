@@ -4,7 +4,7 @@
  */
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
-import { Check, ChevronRight, Circle } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 
 import { cn } from "../lib/cn"
 
@@ -55,36 +55,6 @@ const MenuItem = React.forwardRef<HTMLDivElement, ItemProps>(
 )
 MenuItem.displayName = "MenuItem"
 
-const MenuCheckboxItem = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof MenuPrimitive.CheckboxItem>
->(({ className, children, ...props }, ref) => (
-  <MenuPrimitive.CheckboxItem ref={ref} className={cn(ITEM, "pl-8", className)} {...props}>
-    <span className="absolute left-2 flex size-3.5 items-center justify-center">
-      <MenuPrimitive.CheckboxItemIndicator>
-        <Check className="size-4" aria-hidden="true" />
-      </MenuPrimitive.CheckboxItemIndicator>
-    </span>
-    {children}
-  </MenuPrimitive.CheckboxItem>
-))
-MenuCheckboxItem.displayName = "MenuCheckboxItem"
-
-const MenuRadioItem = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof MenuPrimitive.RadioItem>
->(({ className, children, ...props }, ref) => (
-  <MenuPrimitive.RadioItem ref={ref} className={cn(ITEM, "pl-8", className)} {...props}>
-    <span className="absolute left-2 flex size-3.5 items-center justify-center">
-      <MenuPrimitive.RadioItemIndicator>
-        <Circle className="size-2 fill-current" aria-hidden="true" />
-      </MenuPrimitive.RadioItemIndicator>
-    </span>
-    {children}
-  </MenuPrimitive.RadioItem>
-))
-MenuRadioItem.displayName = "MenuRadioItem"
-
 /** A section heading. Not Base UI's GroupLabel: that one must sit inside a group, while LUMEN's menus use it standalone. */
 const MenuLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }>(
   ({ className, inset, ...props }, ref) => (
@@ -132,23 +102,6 @@ const MenuSubContent = React.forwardRef<HTMLDivElement, PopupProps>((props, ref)
 ))
 MenuSubContent.displayName = "MenuSubContent"
 
-const MenuGroup = MenuPrimitive.Group
-const MenuPortal = MenuPrimitive.Portal
 const MenuSub = MenuPrimitive.SubmenuRoot
-const MenuRadioGroup = MenuPrimitive.RadioGroup
 
-export {
-  MenuContent,
-  MenuItem,
-  MenuCheckboxItem,
-  MenuRadioItem,
-  MenuLabel,
-  MenuSeparator,
-  MenuShortcut,
-  MenuSubTrigger,
-  MenuSubContent,
-  MenuGroup,
-  MenuPortal,
-  MenuSub,
-  MenuRadioGroup
-}
+export { MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuSubTrigger, MenuSubContent, MenuSub }

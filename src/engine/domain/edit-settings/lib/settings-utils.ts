@@ -8,7 +8,7 @@ import { clampEditSettings } from "./clamp-settings"
  * @param settings - The settings to copy.
  * @returns An independent copy.
  */
-export function cloneSettings(settings: EditSettings): EditSettings {
+function cloneSettings(settings: EditSettings): EditSettings {
   return deepClone(settings)
 }
 

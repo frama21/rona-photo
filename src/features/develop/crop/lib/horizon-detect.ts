@@ -5,7 +5,7 @@
  * near-horizontal edges → dominant angle. No ML model involved.
  */
 
-export interface HorizonResult {
+interface HorizonResult {
   /** Detected horizon tilt in degrees; rotate the image by -angle to level it. */
   angle: number
   /** Share of edge energy agreeing with the peak orientation (0..1). */

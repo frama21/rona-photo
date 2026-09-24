@@ -1,4 +1,5 @@
 import js from "@eslint/js"
+import { defineConfig, globalIgnores } from "eslint/config"
 import ts from "typescript-eslint"
 import react from "eslint-plugin-react"
 import reactHooks from "eslint-plugin-react-hooks"
@@ -49,19 +50,16 @@ const jsdocRules = {
   "jsdoc/require-returns-description": "warn"
 }
 
-export default ts.config(
-  {
-    ignores: [
-      "dist",
-      "dev-dist",
-      "node_modules",
-      "coverage",
-      "playwright-report",
-      "test-results",
-      ".kilo",
-      "graphify-out"
-    ]
-  },
+export default defineConfig(
+  globalIgnores([
+    "dist",
+    "dev-dist",
+    "node_modules",
+    "coverage",
+    "playwright-report",
+    "test-results",
+    "graphify-out"
+  ]),
   js.configs.recommended,
   ...ts.configs.recommended,
   {

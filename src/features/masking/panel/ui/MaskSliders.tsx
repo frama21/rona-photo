@@ -4,7 +4,7 @@ import type { MaskAdjustments } from "@engine/domain/edit-settings"
 import { NumberField, Slider, SliderField, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
 import { useT, type MessageKey } from "@shared/i18n"
 
-export interface MaskParamMeta {
+interface MaskParamMeta {
   key: keyof MaskAdjustments
   /** English name recorded in history entries (stored project data). */
   name: string
@@ -72,7 +72,7 @@ export const MASK_PARAMS: MaskParamMeta[] = [
  * Label that reveals a short explanation on hover — the dotted underline is
  * the only hint it needs; no one has to be told to hover it first.
  */
-export function HintLabel({ text, hint }: { text: string; hint?: string }): React.JSX.Element {
+function HintLabel({ text, hint }: { text: string; hint?: string }): React.JSX.Element {
   if (!hint) return <span className="text-xs text-muted-foreground">{text}</span>
   return (
     <Tooltip>

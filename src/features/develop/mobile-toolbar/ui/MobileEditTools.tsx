@@ -4,7 +4,7 @@ import { useT } from "@shared/i18n"
 import { cn } from "@shared/lib/cn"
 import { EDIT_TOOLS } from "../../edit-panel"
 
-export interface MobileEditToolsProps {
+interface MobileEditToolsProps {
   active: string
   /** The active tool's sliders are tucked away (re-tapping the tool toggles them). */
   collapsed?: boolean

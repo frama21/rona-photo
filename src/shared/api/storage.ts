@@ -12,8 +12,8 @@ import {
 } from "../config/constants"
 import { atomicWriteJSONInDirectory, readJSONFromDirectory, writeFileInDirectory } from "./filesystem-api"
 
-export type AssetKind = "thumbnails" | "previews" | "originals" | "masks"
-export type ThumbSize = "sm" | "md" | "lg" | "preview"
+type AssetKind = "thumbnails" | "previews" | "originals" | "masks"
+type ThumbSize = "sm" | "md" | "lg" | "preview"
 
 const opfs = new OPFSClient()
 let backend: "opfs" | "idb" = "idb"

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react"
 import { computeRange, offsetOf, scrollOffsetFor, type Align } from "./virtual-list"
 
-export interface VirtualItem {
+interface VirtualItem {
   index: number
   /** Leading edge along the scroll axis, in px. */
   start: number
