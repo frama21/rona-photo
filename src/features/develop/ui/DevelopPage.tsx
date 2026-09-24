@@ -57,9 +57,8 @@ export function DevelopPage() {
     if (fallback) st.editor.openInEditor(fallback)
   }, [editingImageId])
 
-  // Mobile: while a panel is open the photo moves to centre in the part of the screen the glass stack leaves visible,
-  // shrinking only when it would not fit there (a portrait photo), and returns when the panel closes. Measured, so any
-  // panel height works; overlays read their positions from getBoundingClientRect, so they follow the transform.
+  // Mobile: while a panel is open the photo slides up to centre in the part of the screen the glass stack leaves
+  // visible (still full size — only a pinch zooms), and back down when it closes. Measured, so any panel height works.
   const [bottomStack, setBottomStack] = useState<HTMLDivElement | null>(null)
   const [stackHeight, setStackHeight] = useState(0)
   useEffect(() => {
@@ -75,15 +74,10 @@ export function DevelopPage() {
     mobileSheet === "masks" ? "masks" : mobileSheet === "presets" ? "presets" : editOpen ? editTool : section
 
   const navHeight = typeof document === "undefined" ? 0 : (document.querySelector("header")?.offsetHeight ?? 0)
-  const panelUp = sheetOpen && !panelHidden && stackHeight > 0 && !window.matchMedia(DESKTOP_QUERY).matches
-  const { width: outW, height: outH } = pipeline.outputSize
-  const viewW = typeof window === "undefined" ? 0 : window.innerWidth
-  const viewH = typeof window === "undefined" ? 0 : window.innerHeight
-  // The photo as the viewer fits it into the whole screen, and the room left between the navbar and the stack.
-  const photoH = outW > 0 && outH > 0 ? Math.min(viewH, (viewW * outH) / outW) : viewH
-  const roomH = Math.max(0, viewH - navHeight - stackHeight)
-  const photoScale = panelUp && photoH > roomH ? Math.max(0.3, (roomH * 0.98) / photoH) : 1
-  const lift = panelUp ? Math.max(0, (stackHeight - navHeight) / 2) : 0
+  const lift =
+    sheetOpen && !panelHidden && stackHeight > 0 && !window.matchMedia(DESKTOP_QUERY).matches
+      ? Math.max(0, (stackHeight - navHeight) / 2)
+      : 0
 
   if (!image) {
     return (
@@ -121,7 +115,7 @@ export function DevelopPage() {
           id="main-content"
           aria-label={t("common.develop")}
           className="relative flex min-w-0 flex-1 flex-col transition-transform duration-(--dur-slow) ease-out motion-reduce:transition-none"
-          style={lift || photoScale < 1 ? { transform: `translateY(${-lift}px) scale(${photoScale})` } : undefined}
+          style={lift ? { transform: `translateY(${-lift}px)` } : undefined}
         >
           <DevelopPhotoContextMenu image={image}>
             <div className="flex min-h-0 flex-1 flex-col">
