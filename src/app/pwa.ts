@@ -93,8 +93,10 @@ export function startPwa(store: StoreApi<AppStore>): void {
         immediate: true,
         onNeedRefresh: () => {
           // With no project open the controller applies it right away (the reload then confirms it); with one open,
-          // the user decides — here, or from the banner above the workspace.
-          if (store.getState().catalog.projectId !== null)
+          // the user decides — here, or from the banner above the workspace. workbox reports the same waiting worker
+          // again after later update checks, so only the first report of an update shows the notice.
+          const { ui, catalog } = store.getState()
+          if (catalog.projectId !== null && !ui.updateReady)
             toast({
               type: "info",
               title: t("app.pwa.update-available"),
