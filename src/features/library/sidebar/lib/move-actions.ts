@@ -4,10 +4,22 @@ import { t } from "@shared/i18n"
 import { useAppStore } from "@shared/store"
 import { moveIds, type MoveDirection } from "./reorder"
 
+/**
+ * Announces the new position to screen readers.
+ * @param name - The item's name.
+ * @param position - Its 1-based position.
+ * @param total - The number of items.
+ */
 function say(name: string, position: number, total: number): void {
   announce(t("library.reorder.moved", { name, position, total }))
 }
 
+/**
+ * Moves a collection or smart collection without dragging, and announces it.
+ * @param kind - Collection or smart collection.
+ * @param id - Its id.
+ * @param direction - Up, down, top or bottom.
+ */
 export function moveCollection(kind: "collection" | "smart", id: string, direction: MoveDirection): void {
   const { catalog } = useAppStore.getState()
   const list = kind === "collection" ? catalog.collections : catalog.smartCollections
@@ -22,7 +34,12 @@ export function moveCollection(kind: "collection" | "smart", id: string, directi
   say(list.find(c => c.id === id)?.name ?? "", moved.position, list.length)
 }
 
-/** Photo order inside a collection (manual sort). `reorderInCollection` takes the slot of another photo. */
+/**
+ * Photo order inside a collection (manual sort). `reorderInCollection` takes the slot of another photo.
+ * @param collectionId - The collection.
+ * @param imageId - The photo to move.
+ * @param direction - Up, down, top or bottom.
+ */
 export function movePhotoInCollection(collectionId: string, imageId: string, direction: MoveDirection): void {
   const { catalog } = useAppStore.getState()
   const collection = catalog.collections.find(c => c.id === collectionId)

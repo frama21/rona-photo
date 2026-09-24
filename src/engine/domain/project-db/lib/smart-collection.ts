@@ -1,6 +1,12 @@
 import type { ImageRecord } from "@engine/domain/image-record"
 import type { SmartCollection, SmartRule } from "../model/types"
 
+/**
+ * The value of a rule's field on a photo.
+ * @param image - The photo.
+ * @param field - The rule field.
+ * @returns The value to compare.
+ */
 function fieldValue(image: ImageRecord, field: SmartRule["field"]): string | number | boolean {
   switch (field) {
     case "rating":
@@ -30,6 +36,12 @@ function fieldValue(image: ImageRecord, field: SmartRule["field"]): string | num
   }
 }
 
+/**
+ * Whether a photo satisfies one smart-collection rule.
+ * @param image - The photo.
+ * @param rule - The rule.
+ * @returns True on a match.
+ */
 export function matchesRule(image: ImageRecord, rule: SmartRule): boolean {
   const actual = fieldValue(image, rule.field)
   const expected = rule.value
@@ -52,6 +64,12 @@ export function matchesRule(image: ImageRecord, rule: SmartRule): boolean {
   }
 }
 
+/**
+ * The photos in a smart collection (all or any rule must match).
+ * @param images - All photos.
+ * @param collection - The smart collection.
+ * @returns The matching photos; none for a collection without rules.
+ */
 export function evaluateSmartCollection(images: ImageRecord[], collection: SmartCollection): ImageRecord[] {
   if (collection.rules.length === 0) return []
   return images.filter(image =>
@@ -61,7 +79,11 @@ export function evaluateSmartCollection(images: ImageRecord[], collection: Smart
   )
 }
 
-/** Default smart collections seeded into new projects (PRD FR-CAT-003 examples). */
+/**
+ * Default smart collections seeded into new projects (PRD FR-CAT-003 examples).
+ * @param makeId - Creates collection ids.
+ * @returns The default smart collections.
+ */
 export function defaultSmartCollections(makeId: () => string): SmartCollection[] {
   return [
     {

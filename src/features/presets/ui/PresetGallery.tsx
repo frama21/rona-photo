@@ -10,6 +10,11 @@ import { useImageGestures } from "@shared/lib/gestures"
 import { ChipTabs, toast } from "@shared/ui"
 import { useT } from "@shared/i18n"
 
+/**
+ * Groups presets by folder, in first-seen order.
+ * @param presets - The presets.
+ * @returns Folder name and presets pairs.
+ */
 export function groupByFolder(presets: Preset[]): Array<[string, Preset[]]> {
   const groups = new Map<string, Preset[]>()
   for (const preset of presets) {
@@ -34,6 +39,9 @@ const tileCache = new Map<string, string>()
  * backlog; a new photo, folder or edit abandons the walk. Cached tiles show at once.
  * ponytail: strip order, not visibility order — prioritise visible tiles (IntersectionObserver) if folders ever hold
  * hundreds of presets.
+ * @param image - The photo.
+ * @param presets - The presets in the strip.
+ * @returns Preview URL per preset id.
  */
 function usePresetPreviews(image: ImageRecord, presets: Preset[]): Record<string, string> {
   const [urls, setUrls] = React.useState<Record<string, string>>({})
@@ -41,6 +49,11 @@ function usePresetPreviews(image: ImageRecord, presets: Preset[]): Record<string
 
   React.useEffect(() => {
     const sig = renderSignature(image)
+    /**
+     * Cache key for a preset preview of this photo and edit state.
+     * @param p - The preset.
+     * @returns The key.
+     */
     const keyOf = (p: Preset): string => `${image.id}:${p.id}:${sig}`
     const cached: Record<string, string> = {}
     for (const p of presets) {
@@ -93,6 +106,7 @@ function PresetTile({
   const longPressed = React.useRef(false)
   const deletable = preset.category === "user"
 
+  /** Deletes this user preset after a confirmation. */
   const confirmDelete = (): void => {
     if (!window.confirm(t("presets.presets-panel.confirm-delete", { name: preset.name }))) return
     useAppStore.getState().catalog.deletePreset(preset.id)
@@ -190,12 +204,21 @@ export function PresetGallery({
   const appliedId = applied && applied.sig === renderSignature(image) ? applied.id : null
   const all = React.useMemo(() => [...BUILT_IN_PRESETS, ...userPresets], [userPresets])
   const folders = React.useMemo(() => groupByFolder(all), [all])
+  /**
+   * Applies a preset to the photo and remembers it as applied.
+   * @param id - The preset id.
+   */
   const apply = (id: string): void => {
     const st = useAppStore.getState()
     st.editor.applyPresetToCurrent(id)
     const after = useAppStore.getState().catalog.images.find(i => i.id === image.id)
     setApplied(after ? { id, sig: renderSignature(after) } : null)
   }
+  /**
+   * The tile strip for a list of presets.
+   * @param presets - The presets.
+   * @returns The strip.
+   */
   const strip = (presets: Preset[]): React.ReactNode => (
     <PresetStrip image={image} presets={presets} appliedId={appliedId} onApply={apply} />
   )

@@ -29,6 +29,11 @@ type GroupProps = Omit<
 const ToggleGroup = React.forwardRef<HTMLDivElement, GroupProps>(
   ({ className, variant, size, children, type, value, defaultValue, onValueChange, ...props }, ref) => {
     const single = type === "single"
+    /**
+     * Normalises Radix-style single/multiple values to Base UI's array form.
+     * @param v - A value, a list of values, or undefined.
+     * @returns The values as an array, or undefined.
+     */
     const toArray = (v: string | string[] | undefined) =>
       v === undefined ? undefined : Array.isArray(v) ? v : v === "" ? [] : [v]
     return (

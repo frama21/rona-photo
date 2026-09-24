@@ -2,7 +2,11 @@
 import type { EditSettings } from "@engine/domain/edit-settings"
 import { crsValuesToSettings } from "./read"
 
-/** Finds the `settings = { … }` block by brace counting (regex can't balance). */
+/**
+ * Finds the `settings = { … }` block by brace counting (regex can't balance).
+ * @param text - The .lrtemplate source.
+ * @returns The block's text, or null when there is none.
+ */
 function extractSettingsBlock(text: string): string | null {
   const start = text.search(/settings\s*=\s*\{/)
   if (start === -1) return null
@@ -22,6 +26,8 @@ function extractSettingsBlock(text: string): string | null {
  * Parses a Lightroom .lrtemplate develop preset (a Lua table). Extracts the
  * title (`title = ZSTR "$$$/…=Name"`) and the numeric / boolean pairs inside
  * the `settings = { … }` block, mapped via the same crs keys (no prefix).
+ * @param text - The .lrtemplate source.
+ * @returns The preset name (if any) and its settings.
  */
 export function parseLrtemplate(text: string): {
   name?: string

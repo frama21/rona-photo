@@ -23,7 +23,14 @@ const RED_EYE_FULL = 0.6
 /** Pupils are near-black; the surviving green/blue alone would read too bright. */
 const RED_EYE_DARKEN = 0.6
 
-/** Average RGB of a canvas region (small regions only). */
+/**
+ * Average RGB of a canvas region (small regions only).
+ * @param ctx - The 2D context.
+ * @param x - Left edge in pixels.
+ * @param y - Top edge in pixels.
+ * @param size - Side length in pixels.
+ * @returns Mean red, green and blue.
+ */
 function meanColor(ctx: Ctx2D, x: number, y: number, size: number): [number, number, number] {
   const sx = Math.max(0, Math.round(x))
   const sy = Math.max(0, Math.round(y))
@@ -60,6 +67,8 @@ export interface RedEyeRegion {
  * so `red - max(green, blue)` isolates it from skin and iris. Matching pixels
  * collapse toward a darkened grey built from their own green/blue — the catch
  * light stays put, because a white specular highlight scores no redness at all.
+ * @param img - The pixels around the eye (mutated).
+ * @param region - The circle, feather and opacity.
  */
 export function correctRedEyePixels(img: ImageData, region: RedEyeRegion): void {
   const { centerX, centerY, radius, feather, opacity } = region
@@ -98,6 +107,11 @@ export function correctRedEyePixels(img: ImageData, region: RedEyeRegion): void 
   }
 }
 
+/**
+ * Clamps to the 0-255 byte range.
+ * @param v - The value.
+ * @returns The clamped value.
+ */
 function clamp255(v: number): number {
   return v < 0 ? 0 : v > 255 ? 255 : v
 }
@@ -109,6 +123,10 @@ function clamp255(v: number): number {
  * heal that straddles a tonal ramp no longer leaves the donor disc's seam that a
  * single constant mean-colour offset can't hide. Pure ImageData → unit-testable.
  * Solved with Gauss-Seidel; `iters` trades convergence for main-thread cost.
+ * @param patch - The donor pixels (mutated into the result).
+ * @param dest - The destination pixels (fixed boundary).
+ * @param radius - Radius of the circular interior.
+ * @param iters - Solver iterations.
  */
 export function poissonBlend(patch: ImageData, dest: ImageData, radius: number, iters: number): void {
   const { width, height } = patch
@@ -169,7 +187,13 @@ export function poissonBlend(patch: ImageData, dest: ImageData, radius: number, 
   }
 }
 
-/** Reads the circle's bounding box off the canvas, corrects it, writes it back. */
+/**
+ * Reads the circle's bounding box off the canvas, corrects it, writes it back.
+ * @param ctx - The 2D context.
+ * @param region - The red-eye circle.
+ * @param canvasWidth - Canvas width in pixels.
+ * @param canvasHeight - Canvas height in pixels.
+ */
 function applyRedEye(ctx: Ctx2D, region: RedEyeRegion, canvasWidth: number, canvasHeight: number): void {
   const { centerX, centerY, radius } = region
   const x0 = Math.max(0, Math.floor(centerX - radius))
@@ -187,6 +211,9 @@ function applyRedEye(ctx: Ctx2D, region: RedEyeRegion, canvasWidth: number, canv
 /**
  * Returns a canvas with all retouch spots applied, or the original source
  * when there are no spots.
+ * @param source - The photo.
+ * @param spots - Heal, clone and red-eye spots.
+ * @returns The retouched canvas, or the source.
  */
 export function applyRetouch(
   source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas,
@@ -239,6 +266,12 @@ export function applyRetouch(
       const POISSON_MAX = 320
       // Poisson needs the full donor + dest disc on-canvas; off-canvas reads come
       // back transparent-black and would pin the boundary to black (dark smear).
+      /**
+       * Whether a circle at this centre lies fully inside the canvas.
+       * @param cx - Centre x in pixels.
+       * @param cy - Centre y in pixels.
+       * @returns True when it fits.
+       */
       const onCanvas = (cx: number, cy: number): boolean =>
         cx - radius >= 0 && cy - radius >= 0 && cx + radius <= width && cy + radius <= height
       if (dsize <= POISSON_MAX && onCanvas(dstX, dstY) && onCanvas(srcX, srcY)) {

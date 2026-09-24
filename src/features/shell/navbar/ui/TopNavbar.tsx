@@ -40,6 +40,11 @@ import { SaveStatusIndicator } from "./SaveStatusIndicator"
 function EditActions() {
   const t = useT()
 
+  /**
+   * The record of the photo being edited.
+   * @param s - The store state.
+   * @returns The record, or undefined.
+   */
   const editing = (s: ReturnType<typeof useAppStore.getState>) =>
     s.catalog.images.find(i => i.id === s.editor.editingImageId)
   const canUndo = useAppStore(s => (editing(s)?.historyIndex ?? -1) >= 0)
@@ -93,6 +98,10 @@ export function TopNavbar() {
   const setDiagnosticsOpen = useAppStore(s => s.ui.setDiagnosticsOpen)
   const setMobilePhotoInfoOpen = useAppStore(s => s.ui.setMobilePhotoInfoOpen)
 
+  /**
+   * Switches between Library and Develop.
+   * @param mode - The tab's value.
+   */
   const handleModeChange = (mode: string) => {
     if (mode === "develop") {
       if (!activeImageId) return
@@ -103,6 +112,7 @@ export function TopNavbar() {
     }
   }
 
+  /** Writes sidecars for the selected (or active) photos; folder-bound projects only. */
   const handleWriteSidecars = async () => {
     if (projectMode !== "directory") {
       toast({
@@ -139,6 +149,7 @@ export function TopNavbar() {
   }
 
   // Persistence flushes a pending save itself when the open project changes (app/persistence).
+  /** Closes the project and returns to Welcome. */
   const closeProject = () => {
     useAppStore.getState().catalog.closeProject()
     setView("welcome")

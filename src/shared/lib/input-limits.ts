@@ -2,7 +2,12 @@
 
 export class InputLimitError extends Error {}
 
-/** Throws when `bytes` exceeds `max`; call before reading/parsing, not after. */
+/**
+ * Throws when `bytes` exceeds `max`; call before reading/parsing, not after.
+ * @param bytes - The input size in bytes.
+ * @param max - The allowed maximum.
+ * @param what - What the input is, for the error message.
+ */
 export function assertSize(bytes: number, max: number, what: string): void {
   if (bytes > max) throw new InputLimitError(`${what} is too large (${bytes} bytes, limit ${max}).`)
 }
@@ -12,6 +17,9 @@ export function assertSize(bytes: number, max: number, what: string): void {
  * scalars don't. Walked with an explicit stack (not recursion) so a maximally-nested input
  * can't blow the call stack before the depth check even runs; bounded because the input's
  * byte size is capped upstream by `assertSize`.
+ * @param value - The parsed JSON value.
+ * @param max - The maximum nesting depth.
+ * @returns True when the depth is within the limit.
  */
 export function isWithinJsonDepth(value: unknown, max: number): boolean {
   const stack: Array<{ v: unknown; d: number }> = [{ v: value, d: 0 }]

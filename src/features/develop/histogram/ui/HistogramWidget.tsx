@@ -36,7 +36,12 @@ interface Point {
   y: number
 }
 
-/** Moving average — single-bin noise is what made the curve look frayed. */
+/**
+ * Moving average — single-bin noise is what made the curve look frayed.
+ * @param bins - The histogram bins.
+ * @param radius - Bins on each side to average.
+ * @returns The smoothed bins.
+ */
 function smoothBins(bins: Uint32Array, radius: number): Float32Array {
   const out = new Float32Array(256)
   for (let i = 0; i < 256; i++) {
@@ -53,6 +58,14 @@ function smoothBins(bins: Uint32Array, radius: number): Float32Array {
   return out
 }
 
+/**
+ * Canvas points of a channel's curve.
+ * @param bins - The channel's bins.
+ * @param max - The count mapped to full height.
+ * @param w - Canvas width.
+ * @param h - Canvas height.
+ * @returns The points.
+ */
 function curvePoints(bins: Uint32Array, max: number, w: number, h: number): Point[] {
   const smooth = smoothBins(bins, SMOOTH_RADIUS)
   // Linear, like Lightroom: bar height is proportional to pixel count, so a
@@ -73,6 +86,8 @@ function curvePoints(bins: Uint32Array, max: number, w: number, h: number): Poin
  * extends the current subpath — never `moveTo` here: that would start a new
  * subpath and `closePath()` would then close the fill along a diagonal back to
  * the curve's first point instead of along the baseline.
+ * @param ctx - The canvas context.
+ * @param points - The curve's points.
  */
 function traceCurve(ctx: CanvasRenderingContext2D, points: Point[]): void {
   ctx.lineTo(points[0].x, points[0].y)
@@ -87,6 +102,11 @@ function traceCurve(ctx: CanvasRenderingContext2D, points: Point[]): void {
   ctx.lineTo(last.x, last.y)
 }
 
+/**
+ * Draws the histogram: additive RGB fills with outlines, on a HiDPI-aware canvas.
+ * @param canvas - The canvas.
+ * @param data - The histogram.
+ */
 function draw(canvas: HTMLCanvasElement, data: HistogramData): void {
   const dpr = window.devicePixelRatio || 1
   const cssW = canvas.clientWidth
@@ -141,7 +161,12 @@ function draw(canvas: HTMLCanvasElement, data: HistogramData): void {
   ctx.globalCompositeOperation = "source-over"
 }
 
-/** Which channel names clipped, e.g. "Red, Blue" — empty when none did. */
+/**
+ * Which channel names clipped, e.g. "Red, Blue" — empty when none did.
+ * @param channels - Which channels clipped.
+ * @param t - The translate function.
+ * @returns The channel names.
+ */
 function clippedChannelNames(channels: ChannelFlags, t: ReturnType<typeof useT>): string {
   const names: string[] = []
   if (channels.r) names.push(t("develop.histogram-widget.channel-red"))
@@ -207,6 +232,11 @@ interface HistogramDrag {
   moved: boolean
 }
 
+/**
+ * The tone zone (Blacks … Whites) under a horizontal position.
+ * @param fraction - Position across the histogram, 0-1.
+ * @returns The zone.
+ */
 function zoneAt(fraction: number): (typeof DRAG_ZONES)[number] {
   const index = Math.min(DRAG_ZONES.length - 1, Math.max(0, Math.floor(fraction * DRAG_ZONES.length)))
   return DRAG_ZONES[index]
@@ -240,6 +270,10 @@ export function HistogramWidget(props: {
     const observer = new ResizeObserver(() => draw(canvas, data))
     observer.observe(canvas)
     const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+    /**
+     * Redraws when the device pixel ratio changes.
+     * @returns Nothing.
+     */
     const onDprChange = (): void => draw(canvas, data)
     mq.addEventListener("change", onDprChange)
     return () => {
@@ -248,6 +282,11 @@ export function HistogramWidget(props: {
     }
   }, [data])
 
+  /**
+   * The zone under the pointer.
+   * @param e - The pointer event.
+   * @returns The element's rect and the zone.
+   */
   const zoneFor = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
     return {
@@ -256,6 +295,10 @@ export function HistogramWidget(props: {
     }
   }
 
+  /**
+   * Starts dragging the zone's slider from its current value.
+   * @param e - The pointer event.
+   */
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || !data) return
     const { rect, zone } = zoneFor(e)
@@ -266,6 +309,10 @@ export function HistogramWidget(props: {
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
+  /**
+   * Shows the hovered zone, or changes its slider while dragging.
+   * @param e - The pointer event.
+   */
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current
     if (!drag) {
@@ -279,6 +326,7 @@ export function HistogramWidget(props: {
     useAppStore.getState().editor.setAdjustment(drag.zone.path, next)
   }
 
+  /** Ends a drag, committing it when the value changed. */
   const onPointerUp = () => {
     const drag = dragRef.current
     dragRef.current = null

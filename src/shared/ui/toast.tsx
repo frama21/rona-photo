@@ -32,12 +32,18 @@ let toastItems: ToastItem[] = []
 let nextToastId = 0
 const listeners = new Set<() => void>()
 
+/** Notifies every subscriber that the toast list changed. */
 function emitChange(): void {
   for (const listener of listeners) {
     listener()
   }
 }
 
+/**
+ * Subscribes to toast changes (for useSyncExternalStore).
+ * @param listener - Called on every change.
+ * @returns The unsubscribe function.
+ */
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
   return () => {
@@ -45,11 +51,19 @@ function subscribe(listener: () => void): () => void {
   }
 }
 
+/**
+ * The current toasts.
+ * @returns The toast list.
+ */
 function getSnapshot(): ToastItem[] {
   return toastItems
 }
 
-/** Show a toast. Returns its id for programmatic dismissal via dismissToast. */
+/**
+ * Show a toast. Returns its id for programmatic dismissal via dismissToast.
+ * @param opts - Type, title, description, duration and optional action.
+ * @returns The toast's id.
+ */
 export function toast(opts: ToastOptions): number {
   const id = ++nextToastId
   if (opts.type === "error") recordError(opts.description ? `${opts.title}: ${opts.description}` : opts.title)
@@ -68,7 +82,10 @@ export function toast(opts: ToastOptions): number {
   return id
 }
 
-/** Dismiss a toast by the id returned from toast(). */
+/**
+ * Dismiss a toast by the id returned from toast().
+ * @param id - The toast's id.
+ */
 export function dismissToast(id: number): void {
   if (!toastItems.some(item => item.id === id)) return
   toastItems = toastItems.filter(item => item.id !== id)
@@ -155,6 +172,10 @@ export function Toaster() {
   // A toast must never be the only thing between the user and the control they just focused (SRS-A11-009, WCAG 2.4.11).
   // Toasts are transient and already announced, so one that would cover the focused element is dismissed.
   React.useEffect(() => {
+    /**
+     * Moves toasts out of the way when they would cover the element that just received focus (WCAG 2.4.11).
+     * @param e - The focus event.
+     */
     const onFocusIn = (e: FocusEvent) => {
       const target = e.target
       if (!(target instanceof HTMLElement) || target.closest("[data-toast-id]")) return

@@ -81,6 +81,7 @@ export function WelcomePage() {
     refreshRecents()
   }, [refreshRecents])
 
+  /** Creates a project bound to a picked folder and imports its photos. */
   const handleOpenFolder = async () => {
     if (busy) return
     setBusy(true)
@@ -112,6 +113,7 @@ export function WelcomePage() {
     }
   }
 
+  /** Creates a browser-storage project and opens the import dialog. */
   const handleCreateOpfsProject = async () => {
     if (busy) return
     setBusy(true)
@@ -129,6 +131,10 @@ export function WelcomePage() {
     }
   }
 
+  /**
+   * Opens a recent project.
+   * @param id - The project id.
+   */
   const handleOpenRecent = async (id: string) => {
     if (busy) return
     setBusy(true)
@@ -149,6 +155,10 @@ export function WelcomePage() {
     }
   }
 
+  /**
+   * Deletes a recent project after a confirmation.
+   * @param project - The project.
+   */
   const handleDeleteRecent = async (project: RecentProject) => {
     if (!window.confirm(t("welcome.welcome-page.confirm-delete", { name: project.name }))) return
     try {

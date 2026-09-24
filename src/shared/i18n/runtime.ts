@@ -22,16 +22,29 @@ let queue: Promise<void> = Promise.resolve()
 let pseudo: ((text: string) => string) | null = null
 const listeners = new Set<() => void>()
 
+/**
+ * The active interface language.
+ * @returns The locale (or `pseudo`).
+ */
 export function getLocale(): LocaleOrPseudo {
   return active
 }
 
+/**
+ * Subscribes to language changes.
+ * @param listener - Called after every switch.
+ * @returns The unsubscribe function.
+ */
 export function subscribeLocale(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
-/** Initial locale from `navigator.languages` (SRS-I18-003): Indonesian if the first supported language is `id`. */
+/**
+ * Initial locale from `navigator.languages` (SRS-I18-003): Indonesian if the first supported language is `id`.
+ * @param languages - The browser's preferred languages.
+ * @returns The supported locale to start with.
+ */
 export function detectLocale(
   languages: readonly string[] = typeof navigator === "undefined" ? [] : navigator.languages
 ): Locale {
@@ -42,7 +55,10 @@ export function detectLocale(
   return "en"
 }
 
-/** Loads a locale's catalogue (cached). English is always present. */
+/**
+ * Loads a locale's catalogue (cached). English is always present.
+ * @param locale - The locale to load.
+ */
 export async function loadLocale(locale: Locale): Promise<void> {
   if (catalogues[locale]) return
   catalogues[locale] = await loaders[locale]()
@@ -51,6 +67,8 @@ export async function loadLocale(locale: Locale): Promise<void> {
 /**
  * Switches the language: the catalogue is loaded first, so the UI never renders keys, then the locale flips, `<html
  * lang>` follows (SRS-I18-004) and subscribers re-render. No reload.
+ * @param locale - The language to switch to.
+ * @returns A promise that resolves once the new language is active.
  */
 export function setLocale(locale: LocaleOrPseudo): Promise<void> {
   // Serialised: two quick switches apply in call order, whichever catalogue loads first.
@@ -66,7 +84,12 @@ export function setLocale(locale: LocaleOrPseudo): Promise<void> {
   return queue
 }
 
-/** Translates `key`; falls back to English, then to the key itself, so a missing string is visible but harmless. */
+/**
+ * Translates `key`; falls back to English, then to the key itself, so a missing string is visible but harmless.
+ * @param key - The message key.
+ * @param params - Values for the message's placeholders.
+ * @returns The translated text.
+ */
 export function t(key: MessageKey, params?: Params): string {
   const english = catalogues.en
   if (active === "pseudo") return pseudo ? pseudo(formatMessage(english?.[key] ?? key, params, "en")) : key
@@ -74,7 +97,10 @@ export function t(key: MessageKey, params?: Params): string {
   return formatMessage(template, params, active)
 }
 
-/** BCP-47 tag for `Intl` formatters (dates, numbers, sizes — SRS-I18-007). */
+/**
+ * BCP-47 tag for `Intl` formatters (dates, numbers, sizes — SRS-I18-007).
+ * @returns The locale tag, English for pseudo.
+ */
 export function intlLocale(): string {
   return active === "pseudo" ? "en" : active
 }

@@ -8,6 +8,9 @@ import { errorMessage } from "@shared/lib/error-message"
 /**
  * Runs the batch export in the background (the dialog closes first). Progress
  * and a ✕ to cancel live in the status bar (registered inside `exportImages`).
+ * @param records - The photos to export.
+ * @param settings - The export settings.
+ * @param destination - Downloads, a folder, or next to the originals.
  */
 export async function executeExport(
   records: ImageRecord[],

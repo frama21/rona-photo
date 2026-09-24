@@ -6,6 +6,9 @@ import type { t as Translate } from "@shared/i18n"
  * flag, AI-enhanced (doc 03 §4.1: "Rating, LabelDot, FlagIcon — announce as text"). An aria-label replaces a
  * button's content, so without this the stars and dots are invisible to assistive tech. `t` is passed in (not
  * imported) so callers re-run it when the language changes.
+ * @param image - The photo.
+ * @param t - The translate function.
+ * @returns The accessible name.
  */
 export function describePhoto(
   image: Pick<ImageRecord, "fileName" | "rating" | "colorLabel" | "flag" | "enhanced">,

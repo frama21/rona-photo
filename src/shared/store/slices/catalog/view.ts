@@ -21,6 +21,11 @@ export const DEFAULT_FILTER: FilterState = {
   hideRejected: false
 }
 
+/**
+ * Library filter, sort, view mode and compare state.
+ * @param set - Zustand (immer) state setter.
+ * @returns The view state and actions.
+ */
 export const createViewPart: Part<
   | "filter"
   | "sort"

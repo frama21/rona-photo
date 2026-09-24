@@ -12,6 +12,10 @@ interface ZoomControlsProps {
   isFit: boolean
 }
 
+/**
+ * Zooms to a level (0 = fit), keeping the view centred.
+ * @param zoom - The zoom factor, or 0 for fit.
+ */
 function zoomTo(zoom: number): void {
   const { editor } = useAppStore.getState()
   if (zoom === 0) {

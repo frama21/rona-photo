@@ -1,6 +1,15 @@
 import type { Preset } from "./types"
 import type { EditSettings } from "@engine/domain/edit-settings"
 
+/**
+ * Builds a built-in preset.
+ * @param id - The preset id.
+ * @param name - The display name.
+ * @param folder - The folder it is listed under.
+ * @param panels - The panels it changes.
+ * @param settings - The values it applies.
+ * @returns The preset.
+ */
 function preset(
   id: string,
   name: string,

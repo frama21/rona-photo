@@ -53,9 +53,19 @@ export const MODELS = [
   }
 ]
 
+/**
+ * Hex SHA-256 of a file's bytes.
+ * @param bytes - The file contents.
+ * @returns The lowercase hex digest.
+ */
 export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex")
 
-/** The manifest as it should be, given the files on disk and the previous manifest (for version bumps). */
+/**
+ * The manifest as it should be, given the files on disk and the previous manifest (for version bumps).
+ * @param previous - The manifest currently on disk.
+ * @param read - Reads a model file (injectable for tests).
+ * @returns The manifest object to write.
+ */
 export function buildManifest(previous = { models: {} }, read = f => readFileSync(f)) {
   const models = {}
   for (const m of MODELS) {

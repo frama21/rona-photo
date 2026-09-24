@@ -7,6 +7,12 @@ import { whiteBalanceGains, srgbToLinear, linearToSrgb } from "@engine/codec/col
 import { clamp } from "@engine/util"
 import type { EditSettings } from "@engine/domain/edit-settings"
 
+/**
+ * CPU fallback for the core adjustments (white balance, exposure, tone, vibrance, saturation), in place.
+ * @param imageData - The pixels to adjust (mutated).
+ * @param settings - The develop settings.
+ * @returns The same ImageData.
+ */
 export function applyAdjustmentsCPU(imageData: ImageData, settings: EditSettings): ImageData {
   const { data } = imageData
   const gains = whiteBalanceGains(settings.temp, settings.tint)
@@ -24,6 +30,13 @@ export function applyAdjustmentsCPU(imageData: ImageData, settings: EditSettings
   const toLin = new Float32Array(256)
   for (let i = 0; i < 256; i++) toLin[i] = srgbToLinear(i / 255)
 
+  /**
+   * Hermite smoothstep.
+   * @param e0 - Where the ramp starts.
+   * @param e1 - Where the ramp ends.
+   * @param x - The input.
+   * @returns 0 before the ramp, 1 after it, smooth in between.
+   */
   const smoothstep = (e0: number, e1: number, x: number) => {
     const t = clamp((x - e0) / (e1 - e0), 0, 1)
     return t * t * (3 - 2 * t)
@@ -59,6 +72,11 @@ export function applyAdjustmentsCPU(imageData: ImageData, settings: EditSettings
 
     // S-curve contrast
     const k = contrast * 0.9
+    /**
+     * Contrast S-curve around mid-grey.
+     * @param v - The channel value.
+     * @returns The adjusted value.
+     */
     const curve = (v: number) => {
       const t = clamp(v, 0, 1)
       return t + k * (t - 0.5) * (1 - Math.abs(2 * t - 1)) * 1.3

@@ -25,6 +25,8 @@ const CNN_TIMEOUT_MS = 4000
 /**
  * Cuts an Auto result down to AUTO_PARAMS (the heuristic and the model also estimate white balance) and snaps each
  * value to its slider's range and step, so Auto never leaves a value like -0.087 that reads "0" yet shows a reset.
+ * @param settings - The Auto estimate.
+ * @returns The values Auto may set.
  */
 export function toAutoSettings(settings: Partial<EditSettings>): Partial<EditSettings> {
   const out: Record<string, number> = {}
@@ -36,11 +38,21 @@ export function toAutoSettings(settings: Partial<EditSettings>): Partial<EditSet
   return out as Partial<EditSettings>
 }
 
+/**
+ * The photo being edited (or the active one).
+ * @returns Its id, or null.
+ */
 function activeImageId(): string | null {
   const s = useAppStore.getState()
   return s.editor.editingImageId ?? s.catalog.activeImageId
 }
 
+/**
+ * Resolves null when a promise takes longer than `ms`.
+ * @param promise - The promise.
+ * @param ms - The time limit.
+ * @returns The result, or null on timeout.
+ */
 const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T | null> =>
   Promise.race([promise, new Promise<null>(resolve => window.setTimeout(() => resolve(null), ms))])
 
@@ -50,6 +62,7 @@ export function LightPanel(): React.JSX.Element {
 
   // Heuristic + model (training/auto-enhance-cnn/README.md), blended per parameter by how reliable the model is,
   // then applied once: a single "Auto Enhance" history entry, so one undo takes the whole Auto back.
+  /** Runs Auto: the histogram estimate blended with the CNN (when it answers in time), animated into one undo step. */
   const handleAuto = async (): Promise<void> => {
     setBusy(true)
     try {

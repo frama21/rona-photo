@@ -71,6 +71,7 @@ export function MaskCard({
   const canCombine = index > 0
   const isComponent = canCombine && combineMode !== "new"
 
+  /** Makes this mask active and arms its drawing tool. */
   const selectMask = (): void => {
     setActiveMask(mask.id)
     if (mask.kind === "brush" || mask.kind === "linear" || mask.kind === "radial") {
@@ -78,6 +79,10 @@ export function MaskCard({
     }
   }
 
+  /**
+   * Changes how this mask combines with the previous ones (one undo step).
+   * @param mode - The combine mode.
+   */
   const setCombine = (mode: CombineMode): void => {
     updateMask(mask.id, { combineMode: mode })
     commitHistory(`Mask Combine ${mode}`)
@@ -185,6 +190,11 @@ export function MaskCard({
     </>
   )
 
+  /**
+   * Slider rows for the mask adjustments with these keys.
+   * @param keys - The adjustment keys.
+   * @returns The slider rows.
+   */
   const adjustmentSliders = (keys: readonly string[]) =>
     MASK_PARAMS.filter(param => keys.includes(param.key)).map(param => (
       <SliderRow

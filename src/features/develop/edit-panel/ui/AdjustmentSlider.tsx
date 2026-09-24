@@ -6,7 +6,12 @@ import { cn } from "@shared/lib/cn"
 import { formatSigned } from "@shared/lib/format"
 import { useLocale, useT } from "@shared/i18n"
 
-/** Resolve a numeric value at a dot-path, e.g. "vignette.amount". */
+/**
+ * Resolve a numeric value at a dot-path, e.g. "vignette.amount".
+ * @param obj - The settings object.
+ * @param path - Dot-separated path.
+ * @returns The number, or 0 when missing.
+ */
 function getByPath(obj: unknown, path: string): number {
   let cur: unknown = obj
   for (const key of path.split(".")) {
@@ -37,14 +42,23 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
   const modified = value !== meta.defaultValue
   const commitLabel = historyLabel ?? label
 
+  /**
+   * Live-updates the setting while the slider moves.
+   * @param v - The value.
+   */
   const setAdjustment = (v: number): void => {
     useAppStore.getState().editor.setAdjustment(path, v)
   }
 
+  /**
+   * Records the change as one undo step.
+   * @param v - The committed value.
+   */
   const commit = (v: number): void => {
     useAppStore.getState().editor.commitHistory(`${commitLabel} ${formatSigned(v, meta.decimals)}`)
   }
 
+  /** Returns the setting to its default (one undo step). */
   const reset = (): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment(path, meta.defaultValue)

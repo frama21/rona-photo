@@ -9,6 +9,11 @@ import { useT, type MessageKey } from "@shared/i18n"
 /** The location actually in force: a manual override, else the camera's own. */
 type TextMetadataField = "title" | "caption" | "copyright"
 
+/**
+ * The location shown for a photo: the user's override, else the camera's GPS.
+ * @param image - The photo.
+ * @returns The coordinates, or undefined.
+ */
 export function effectiveLocation(image: ImageRecord): { lat: number; lng: number } | undefined {
   return image.metadata.location ?? image.exif.gps
 }
@@ -18,6 +23,10 @@ export function InfoSection({ image }: { image: ImageRecord }) {
 
   const [locationError, setLocationError] = useState(false)
 
+  /**
+   * Saves metadata changes to the photo.
+   * @param updates - The changed fields.
+   */
   const patch = (updates: Partial<EditableMetadata>) => {
     const catalog = useAppStore.getState().catalog
     const current = catalog.images.find(img => img.id === image.id)
@@ -25,12 +34,21 @@ export function InfoSection({ image }: { image: ImageRecord }) {
     catalog.updateImage(image.id, { metadata: { ...current.metadata, ...updates } })
   }
 
+  /**
+   * Saves a text field if it changed.
+   * @param field - The field.
+   * @param value - The new text.
+   */
   const commitText = (field: TextMetadataField, value: string) => {
     const current = useAppStore.getState().catalog.images.find(img => img.id === image.id)
     if (!current || (current.metadata[field] ?? "") === value) return
     patch({ [field]: value })
   }
 
+  /**
+   * Saves a typed location, clears it when empty, or flags invalid text.
+   * @param value - The typed text.
+   */
   const commitLocation = (value: string) => {
     if (value.trim() === "") {
       setLocationError(false)

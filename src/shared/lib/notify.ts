@@ -5,11 +5,18 @@
  * Settings; nothing here prompts without an explicit user action.
  */
 
+/**
+ * Whether this browser has the Notification API.
+ * @returns True when the Notification API exists.
+ */
 export function notificationsSupported(): boolean {
   return typeof window !== "undefined" && "Notification" in window
 }
 
-/** Requests permission (only when still undecided). Returns whether it's granted. */
+/**
+ * Requests permission (only when still undecided). Returns whether it's granted.
+ * @returns True when notifications are allowed.
+ */
 export async function requestNotifyPermission(): Promise<boolean> {
   if (!notificationsSupported()) return false
   if (Notification.permission === "granted") return true
@@ -24,6 +31,8 @@ export async function requestNotifyPermission(): Promise<boolean> {
 /**
  * Shows a notification only when the tab is hidden (a focused tab already shows
  * an in-app toast) and permission is granted. Best-effort — never throws.
+ * @param title - The notification title.
+ * @param body - The notification text.
  */
 export function notifyIfHidden(title: string, body: string): void {
   if (!notificationsSupported()) return

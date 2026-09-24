@@ -26,6 +26,10 @@ import { useT } from "@shared/i18n"
 const ALL_PANELS = Object.keys(PANEL_LABELS) as PanelKey[]
 const DEFAULT_UNCHECKED: ReadonlySet<PanelKey> = new Set(["crop", "retouch", "geometry"])
 
+/**
+ * The panels ticked by default (everything except crop, geometry and similar per-photo panels).
+ * @returns The panels.
+ */
 function defaultChecked(): PanelKey[] {
   return ALL_PANELS.filter(p => !DEFAULT_UNCHECKED.has(p))
 }
@@ -63,10 +67,16 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
     if (open) setChecked(defaultChecked())
   }, [open])
 
+  /**
+   * Ticks or unticks a panel.
+   * @param panel - The panel.
+   * @param on - Whether it is ticked.
+   */
   const togglePanel = (panel: PanelKey, on: boolean) => {
     setChecked(prev => (on ? [...prev, panel] : prev.filter(p => p !== panel)))
   }
 
+  /** Copies the ticked panels from the active photo to the other selected photos. */
   const handleApply = () => {
     if (!activeImageId || targetIds.length === 0 || checked.length === 0) return
     useAppStore.getState().catalog.syncSettings(activeImageId, targetIds, checked)
@@ -81,6 +91,7 @@ export function SyncSettingsDialog({ open, onOpenChange }: SyncSettingsDialogPro
     onOpenChange(false)
   }
 
+  /** Matches the selected photos' exposure to the active photo and reports how many were skipped. */
   const handleMatchExposures = () => {
     if (!activeImageId || targetIds.length === 0) return
     const { matched, skipped } = useAppStore.getState().catalog.matchTotalExposures(activeImageId, targetIds)

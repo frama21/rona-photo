@@ -25,7 +25,11 @@ import { PhotoControls } from "./PhotoControls"
 import { describePhoto } from "@features/metadata"
 import { useT } from "@shared/i18n"
 
-/** Tools that place a retouch spot — they share the overlay and the crosshair. */
+/**
+ * Tools that place a retouch spot — they share the overlay and the crosshair.
+ * @param tool - The active tool.
+ * @returns True for heal, clone and red eye.
+ */
 function isRetouchTool(tool: ToolType): boolean {
   return tool === "heal" || tool === "clone" || tool === "redeye"
 }
@@ -41,8 +45,10 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
   const descriptionId = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
-  /** Just the canvas's own transform layer — spins/mirrors for the Rotate/Flip
-   *  animation cue without touching the crop grid, which is a sibling. */
+  /**
+   * Just the canvas's own transform layer — spins/mirrors for the Rotate/Flip
+   * animation cue without touching the crop grid, which is a sibling.
+   */
   const canvasPulseRef = useRef<HTMLDivElement>(null)
   const [gpuNoticeDismissed, setGpuNoticeDismissed] = useState(false)
 

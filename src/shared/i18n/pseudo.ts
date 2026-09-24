@@ -19,6 +19,11 @@ const MAP: Record<string, string> = {
   s: "š"
 }
 
+/**
+ * Pseudo-localises text for testing: accents every letter and pads it ~40 %, leaving `{…}` placeholders intact.
+ * @param text - The English text.
+ * @returns The pseudo-localised text.
+ */
 export function pseudo(text: string): string {
   let out = ""
   let depth = 0

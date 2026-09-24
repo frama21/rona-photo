@@ -43,8 +43,17 @@ const KEYWORD_POOL = [
 /** Cumulative weights for ratings 0..5 — most demo photos are unrated. */
 const RATING_WEIGHTS = [45, 25, 12, 9, 5, 4]
 
+/**
+ * A random element.
+ * @param pool - The choices.
+ * @returns One of them.
+ */
 const pick = <T>(pool: readonly T[]): T => pool[Math.floor(Math.random() * pool.length)]
 
+/**
+ * A random rating, weighted toward few stars.
+ * @returns The rating.
+ */
 function pickRating(): Rating {
   const total = RATING_WEIGHTS.reduce((sum, w) => sum + w, 0)
   let roll = Math.random() * total
@@ -55,6 +64,10 @@ function pickRating(): Rating {
   return 0
 }
 
+/**
+ * A random flag (10 % picks, 5 % rejects).
+ * @returns The flag.
+ */
 function pickFlag(): Flag {
   const roll = Math.random()
   if (roll < 0.1) return "pick"
@@ -62,6 +75,10 @@ function pickFlag(): Flag {
   return "none"
 }
 
+/**
+ * Zero to three random keywords.
+ * @returns The keywords.
+ */
 function pickKeywords(): string[] {
   if (Math.random() < 0.5) return []
   const wanted = 1 + Math.floor(Math.random() * 3)
@@ -70,18 +87,30 @@ function pickKeywords(): string[] {
   return [...out]
 }
 
-/** Log-uniform ISO in [100..12800], rounded to a plausible-looking value. */
+/**
+ * Log-uniform ISO in [100..12800], rounded to a plausible-looking value.
+ * @returns The ISO value.
+ */
 function pickIso(): number {
   const iso = 100 * Math.pow(2, Math.random() * 7) // 2^7 = 128 → max 12800
   return Math.round(iso / 50) * 50
 }
 
+/**
+ * A random 64-bit hash as hex.
+ * @returns 16 hex characters.
+ */
 function randomPhash(): string {
   let hex = ""
   for (let i = 0; i < 16; i++) hex += Math.floor(Math.random() * 16).toString(16)
   return hex
 }
 
+/**
+ * Plausible random EXIF for a demo photo.
+ * @param captureDate - The capture time, ISO 8601.
+ * @returns The EXIF data.
+ */
 function makeExif(captureDate: string): ExifData {
   const body = pick(CAMERA_POOL)
   return {
@@ -95,6 +124,12 @@ function makeExif(captureDate: string): ExifData {
   }
 }
 
+/**
+ * A synthetic photo record.
+ * @param sequence - Its number, used in the file name.
+ * @param now - The current time in ms.
+ * @returns The record.
+ */
 function makeRecord(sequence: number, now: number): ImageRecord {
   const captureDate = new Date(now - Math.random() * TWO_YEARS_MS).toISOString()
   const fileName = `DEMO_${String(sequence).padStart(6, "0")}.jpg`
@@ -128,7 +163,10 @@ function makeRecord(sequence: number, now: number): ImageRecord {
   }
 }
 
-/** One tiny JPEG per hue bucket — reused across all seeded records. */
+/**
+ * One tiny JPEG per hue bucket — reused across all seeded records.
+ * @returns One JPEG blob per hue.
+ */
 async function makeHueThumbnails(): Promise<Blob[]> {
   if (typeof OffscreenCanvas === "undefined") return []
   const blobs: Blob[] = []
@@ -155,6 +193,8 @@ async function makeHueThumbnails(): Promise<Blob[]> {
  * Seeds `count` synthetic DEMO_* records into the open project in batches,
  * yielding to the event loop between batches so the UI stays responsive.
  * Requires an open project. `onProgress` receives the running record count.
+ * @param count - How many records to add.
+ * @param onProgress - Receives the running count.
  */
 export async function seedDemoCatalog(count: number, onProgress?: (done: number) => void): Promise<void> {
   const state = useAppStore.getState()

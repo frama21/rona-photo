@@ -26,12 +26,23 @@ export type MigrationResult =
   /** Written by a newer build than this one: open read-only and never write (SRS-DAT-004). */
   | { status: "newer"; db: ProjectDB; version: number }
 
-/** Version stored in a database; absent or malformed means 1. */
+/**
+ * Version stored in a database; absent or malformed means 1.
+ * @param db - The stored database.
+ * @returns The schema version.
+ */
 export function schemaVersionOf(db: { schemaVersion?: unknown }): number {
   const v = db.schemaVersion
   return typeof v === "number" && Number.isInteger(v) && v >= 1 ? v : 1
 }
 
+/**
+ * Brings a stored database up to the current schema. A database written by a newer build is returned untouched as `newer` (opened read-only).
+ * @param raw - The stored database.
+ * @param migrations - The migration steps (injectable for tests).
+ * @param current - The current schema version.
+ * @returns The migrated database with the steps applied, or the `newer` result.
+ */
 export function migrateProjectDB(
   raw: ProjectDB,
   migrations: readonly Migration[] = MIGRATIONS,

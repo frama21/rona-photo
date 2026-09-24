@@ -52,9 +52,18 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     const [text, setText] = React.useState<string | null>(null) // non-null while the user is editing
     const locale = useLocale()
     // The field is edited as plain text, so the separator is the locale's; parsing accepts both `.` and `,`.
+    /**
+     * Formats a value for the field (locale digits, no grouping).
+     * @param v - The value.
+     * @returns The display text.
+     */
     const fmt = (v: number) => formatNumber(v, locale, decimals, false)
     const shown = text ?? fmt(gesture.value)
 
+    /**
+     * Ends editing: settles or cancels the typed value and shows the formatted one again.
+     * @param type - Whether to keep (`settle`) or discard (`cancel`) the edit.
+     */
     const finish = (type: "settle" | "cancel") => {
       gesture.dispatch({ type })
       setText(null)

@@ -23,15 +23,32 @@ export const MAX_MASKS_PER_IMAGE = 8
 const MAX_STROKES = 4000
 const MAX_POINTS_PER_STROKE = 50000
 
+/**
+ * A finite number from an untrusted value.
+ * @param value - The stored value.
+ * @param fallback - Used when it is not a finite number.
+ * @returns The number.
+ */
 function fin(value: unknown, fallback: number): number {
   const n = Number(value)
   return Number.isFinite(n) ? n : fallback
 }
 
+/**
+ * A boolean from an untrusted value.
+ * @param value - The stored value.
+ * @param fallback - Used when it is not a boolean.
+ * @returns The boolean.
+ */
 function boolOr(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback
 }
 
+/**
+ * Mask adjustments from an untrusted value; missing or invalid fields stay neutral.
+ * @param stored - The stored adjustments.
+ * @returns Complete adjustments.
+ */
 function hydrateAdjustments(stored: unknown): MaskAdjustments {
   const out = createDefaultMaskAdjustments() as unknown as Record<string, number>
   if (stored !== null && typeof stored === "object") {
@@ -41,6 +58,11 @@ function hydrateAdjustments(stored: unknown): MaskAdjustments {
   return out as unknown as MaskAdjustments
 }
 
+/**
+ * A brush stroke from an untrusted value, with its point count capped.
+ * @param raw - The stored stroke.
+ * @returns A well-formed stroke.
+ */
 function hydrateStroke(raw: unknown): BrushStroke {
   const s = (raw !== null && typeof raw === "object" ? raw : {}) as Record<string, unknown>
   const points = Array.isArray(s.points)
@@ -62,6 +84,9 @@ function hydrateStroke(raw: unknown): BrushStroke {
  * Validates and coerces an untrusted `masks` array into well-formed `Mask[]`.
  * `makeId` supplies a fresh id when an entry lacks a usable one (the entity layer
  * stays pure — id generation is injected, as with `createMask`).
+ * @param stored - The stored masks (untrusted).
+ * @param makeId - Creates an id for entries without one.
+ * @returns Well-formed masks, at most the per-image cap.
  */
 export function hydrateMasks(stored: unknown, makeId: () => string): Mask[] {
   if (!Array.isArray(stored)) return []

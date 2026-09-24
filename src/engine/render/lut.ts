@@ -10,7 +10,11 @@ export interface ParsedLUT {
   title?: string
 }
 
-/** Parses an Adobe/Resolve .cube file (3D LUTs only). */
+/**
+ * Parses an Adobe/Resolve .cube file (3D LUTs only).
+ * @param text - The .cube file's text.
+ * @returns The parsed LUT.
+ */
 export function parseCubeLUT(text: string): ParsedLUT {
   let size = 0
   let title: string | undefined
@@ -60,7 +64,11 @@ export function parseCubeLUT(text: string): ParsedLUT {
   return { size, data, title }
 }
 
-/** Parses a basic .3dl LUT (integer table, size inferred from the mesh line). */
+/**
+ * Parses a basic .3dl LUT (integer table, size inferred from the mesh line).
+ * @param text - The .3dl file's text.
+ * @returns The parsed LUT.
+ */
 export function parse3dlLUT(text: string): ParsedLUT {
   const lines = text
     .split(/\r?\n/)
@@ -104,6 +112,12 @@ export function parse3dlLUT(text: string): ParsedLUT {
   return { size, data }
 }
 
+/**
+ * Parses a .cube or .3dl LUT, by file extension.
+ * @param fileName - The file name.
+ * @param text - The file's text.
+ * @returns The parsed LUT.
+ */
 export function parseLUT(fileName: string, text: string): ParsedLUT {
   return fileName.toLowerCase().endsWith(".3dl") ? parse3dlLUT(text) : parseCubeLUT(text)
 }

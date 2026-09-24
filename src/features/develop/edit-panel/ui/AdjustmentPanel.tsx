@@ -18,12 +18,14 @@ import { useT } from "@shared/i18n"
 function PanelFooter(): React.JSX.Element {
   const t = useT()
 
+  /** Resets every develop setting after a confirmation. */
   const handleResetAll = (): void => {
     if (window.confirm(t("develop.adjustment-panel.confirm-reset"))) {
       useAppStore.getState().editor.resetAllSettings()
     }
   }
 
+  /** Creates a snapshot with a prompted name. */
   const handleSnapshot = (): void => {
     const name = window.prompt(t("develop.adjustment-panel.snapshot-name"))
     if (!name || !name.trim()) return

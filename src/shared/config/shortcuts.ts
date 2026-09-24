@@ -74,6 +74,9 @@ export type ShortcutOverrides = Partial<Record<ShortcutAction, ShortcutBinding>>
  * Merges a user override over a default definition. An override replaces the
  * key + modifiers outright (and clears `altKeys`, since it is an explicit
  * combination) while keeping the action's context and description.
+ * @param def - The default shortcut.
+ * @param override - The user's binding, if any.
+ * @returns The shortcut to use.
  */
 export function effectiveShortcut(def: ShortcutDef, override?: ShortcutBinding): ShortcutDef {
   if (!override) return def
@@ -86,6 +89,12 @@ export function effectiveShortcut(def: ShortcutDef, override?: ShortcutBinding):
   }
 }
 
+/**
+ * Whether a key event triggers a shortcut (Ctrl and Cmd are treated alike).
+ * @param e - The key event.
+ * @param def - The shortcut.
+ * @returns True on a match.
+ */
 export function matchShortcut(e: KeyboardEvent, def: ShortcutDef): boolean {
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
   const cmd = e.metaKey || e.ctrlKey
@@ -95,17 +104,31 @@ export function matchShortcut(e: KeyboardEvent, def: ShortcutDef): boolean {
   return def.altKeys?.includes(key) ?? false
 }
 
-/** A printable-character shortcut (WCAG 2.1.4): one character, no Ctrl/Cmd/Alt. Arrow keys and chords are not. */
+/**
+ * A printable-character shortcut (WCAG 2.1.4): one character, no Ctrl/Cmd/Alt. Arrow keys and chords are not.
+ * @param def - The shortcut.
+ * @returns True for a single printable character.
+ */
 export function isCharacterShortcut(def: ShortcutDef): boolean {
   return def.key.length === 1 && !def.ctrlOrCmd && !def.alt
 }
 
+/**
+ * Whether two shortcuts use the same key and modifiers.
+ * @param a - One shortcut.
+ * @param b - The other shortcut.
+ * @returns True when they are the same combination.
+ */
 const sameCombo = (a: ShortcutDef, b: ShortcutDef): boolean =>
   a.key === b.key && !!a.ctrlOrCmd === !!b.ctrlOrCmd && !!a.shift === !!b.shift && !!a.alt === !!b.alt
 
 /**
  * The action that already uses `binding` in a context that overlaps `action`'s (a global shortcut overlaps every
  * context; two shortcuts in different views may share a key, as `0` does). null when the binding is free.
+ * @param action - The action being rebound.
+ * @param binding - The new key combination.
+ * @param overrides - The user's current overrides.
+ * @returns The conflicting action, or null.
  */
 export function findShortcutConflict(
   action: ShortcutAction,

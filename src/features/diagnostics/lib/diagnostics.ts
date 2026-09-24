@@ -21,8 +21,10 @@ export interface DiagnosticsBundle {
   crossOriginIsolated: boolean
   storage: { usageMB: number | null; quotaMB: number | null; persisted: boolean | null }
   locale: string
-  /** Preference names that differ from the shipped default (e.g. "singleKeyShortcuts", "gpuBackend") — no values that
-   *  could be free text (shortcut bindings, open panels) are listed, only which ones changed. */
+  /**
+   * Preference names that differ from the shipped default (e.g. "singleKeyShortcuts", "gpuBackend") — no values that
+   * could be free text (shortcut bindings, open panels) are listed, only which ones changed.
+   */
   nonDefaultPreferences: string[]
   /** Most recent first, sanitised (§ sanitiseForDiagnostics). */
   recentErrors: string[]
@@ -32,6 +34,8 @@ export interface DiagnosticsBundle {
  * Best-effort redaction of anything that could be a file name, path or other free-text value a user typed (a project
  * name in an error, a keyword). This is a heuristic, not a guarantee — order matters: paths and known photo/sidecar
  * extensions first (most specific), then any remaining quoted text (covers project/collection names, keywords, etc).
+ * @param text - The text to clean.
+ * @returns The redacted text.
  */
 export function sanitiseForDiagnostics(text: string): string {
   const PATH = /[^\s"'`]*[/\\][^\s"'`]*/g
@@ -41,13 +45,21 @@ export function sanitiseForDiagnostics(text: string): string {
   return text.replace(PATH, "[path]").replace(FILENAME, "[file]").replace(QUOTED, "[value]")
 }
 
-/** Preference keys whose current value differs from the shipped default (names only, never their value). */
+/**
+ * Preference keys whose current value differs from the shipped default (names only, never their value).
+ * @param ui - The UI preferences.
+ * @returns The changed preference names.
+ */
 function nonDefaultPreferenceNames(ui: Record<string, unknown>): string[] {
   return (Object.keys(DEFAULT_PREFERENCES) as Array<keyof typeof DEFAULT_PREFERENCES>)
     .filter(key => JSON.stringify(ui[key]) !== JSON.stringify(DEFAULT_PREFERENCES[key]))
     .map(String)
 }
 
+/**
+ * Collects the allow-listed diagnostics: version, browser, GPU backend, storage estimate, changed preferences and recent (redacted) errors.
+ * @returns The diagnostics bundle.
+ */
 export async function buildDiagnostics(): Promise<DiagnosticsBundle> {
   const ui = useAppStore.getState().ui
   const estimate =
@@ -74,7 +86,11 @@ export async function buildDiagnostics(): Promise<DiagnosticsBundle> {
   }
 }
 
-/** Plain-text rendering, the form actually copied to the clipboard. */
+/**
+ * Plain-text rendering, the form actually copied to the clipboard.
+ * @param b - The diagnostics bundle.
+ * @returns The text to copy.
+ */
 export function formatDiagnostics(b: DiagnosticsBundle): string {
   const lines = [
     `LUMEN ${b.appVersion} (${b.appCommit})`,

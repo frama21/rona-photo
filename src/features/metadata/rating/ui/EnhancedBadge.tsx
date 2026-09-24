@@ -7,6 +7,11 @@ export interface EnhancedBadgeProps {
   className?: string
 }
 
+/**
+ * The badge's tooltip text.
+ * @param enhanced - How the photo was enhanced.
+ * @returns The label.
+ */
 function labelFor(enhanced: EnhancementInfo): string {
   return enhanced.type === "denoise"
     ? "Enhanced · AI Denoise"

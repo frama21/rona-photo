@@ -80,6 +80,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
   const latest = useRef(value)
   latest.current = value
 
+  /** Ends a drag or key gesture, committing it when the value changed. */
   const finish = (): void => {
     const start = startRef.current
     startRef.current = null
@@ -88,6 +89,7 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
     if (start && (start.hue !== latest.current.hue || start.sat !== latest.current.sat)) onCommit()
   }
 
+  /** Aborts the gesture and restores the value it started from. */
   const cancel = (): void => {
     const start = startRef.current
     if (!start) return
@@ -96,6 +98,10 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
     onChange(start)
   }
 
+  /**
+   * Starts a drag and jumps to the pointer's hue and saturation.
+   * @param e - The pointer event.
+   */
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
     draggingRef.current = true
     startRef.current = { ...value }
@@ -103,17 +109,29 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
     onChange({ ...value, ...pointToHueSat(e.clientX, e.clientY) })
   }
 
+  /**
+   * Follows the pointer while dragging.
+   * @param e - The pointer event.
+   */
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>): void => {
     if (!draggingRef.current) return
     onChange({ ...value, ...pointToHueSat(e.clientX, e.clientY) })
   }
 
+  /**
+   * Ends the drag.
+   * @param e - The pointer event.
+   */
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>): void => {
     if (!draggingRef.current) return
     e.currentTarget.releasePointerCapture?.(e.pointerId)
     finish()
   }
 
+  /**
+   * Arrows move hue and saturation (Shift for bigger steps), Escape cancels.
+   * @param e - The keyboard event.
+   */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
     if (e.key === "Escape") {
       if (!startRef.current) return // nothing in progress: let dialogs and menus have it
@@ -145,10 +163,15 @@ export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
     onChange({ ...value, hue, sat })
   }
 
+  /**
+   * Releasing an arrow key commits the value.
+   * @param e - The keyboard event.
+   */
   const handleKeyUp = (e: React.KeyboardEvent<HTMLDivElement>): void => {
     if (!draggingRef.current && e.key.startsWith("Arrow")) finish()
   }
 
+  /** Resets the wheel to neutral (one undo step). */
   const handleReset = (): void => {
     onChange({ hue: 0, sat: 0, lum: 0 })
     onCommit()

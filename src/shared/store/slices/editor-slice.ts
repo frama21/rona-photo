@@ -18,7 +18,12 @@ import type { AppStore, EditorSlice } from "../types"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], EditorSlice>
 
-/** Sets a value at a dot-path inside a draft object. */
+/**
+ * Sets a value at a dot-path inside a draft object.
+ * @param target - The draft object.
+ * @param path - Dot-separated path, e.g. `vignette.amount`.
+ * @param value - The value to set.
+ */
 function setByPath(target: Record<string, unknown>, path: string, value: unknown): void {
   const keys = path.split(".")
   let obj: Record<string, unknown> = target
@@ -30,7 +35,10 @@ function setByPath(target: Record<string, unknown>, path: string, value: unknown
   obj[keys[keys.length - 1]] = value
 }
 
-/** Mirrors current editor state into the catalog record (draft-side). */
+/**
+ * Mirrors current editor state into the catalog record (draft-side).
+ * @param s - The draft store state.
+ */
 function writeBack(s: AppStore): void {
   const id = s.editor.editingImageId
   if (!id) return
@@ -42,6 +50,12 @@ function writeBack(s: AppStore): void {
   img.editedAt = new Date().toISOString()
 }
 
+/**
+ * Restores settings and masks (undo, redo, snapshots) and triggers a re-render.
+ * @param s - The draft store state.
+ * @param settings - The develop settings to restore.
+ * @param masks - The masks to restore.
+ */
 function restoreState(s: AppStore, settings: EditSettings, masks: Mask[]): void {
   s.editor.editSettings = deepClone(settings)
   s.editor.masks = deepClone(masks)
@@ -49,6 +63,11 @@ function restoreState(s: AppStore, settings: EditSettings, masks: Mask[]): void 
   writeBack(s)
 }
 
+/**
+ * The catalog record of the photo being edited.
+ * @param s - The store state.
+ * @returns The record, or undefined when nothing is being edited.
+ */
 function findRecord(s: AppStore): ImageRecord | undefined {
   const id = s.editor.editingImageId
   return id ? s.catalog.images.find(i => i.id === id) : undefined
@@ -67,7 +86,11 @@ const AUTO_SYNC_EXCLUDED: ReadonlySet<PanelKey> = new Set<PanelKey>(["crop", "re
  */
 const touchedPanels = new Set<PanelKey>()
 
-/** Which panel a `setAdjustment` dot-path belongs to, e.g. "vignette.amount" → effects. */
+/**
+ * Which panel a `setAdjustment` dot-path belongs to, e.g. "vignette.amount" → effects.
+ * @param path - The adjustment's dot-path.
+ * @returns The panel, or null for a path outside the panels.
+ */
 function panelForPath(path: string): PanelKey | null {
   const root = path.split(".")[0]
   for (const [panel, fields] of Object.entries(PANEL_FIELDS) as Array<[PanelKey, string[]]>) {
@@ -85,6 +108,7 @@ function panelForPath(path: string): PanelKey | null {
  * also stamp the source's Color Grading onto everything. An edit that arrives
  * without a path (preset, reset, auto-enhance) has nothing to narrow by and
  * syncs the full default set.
+ * @param get - Reads the current store state.
  */
 function runAutoSync(get: () => AppStore): void {
   const state = get()
@@ -102,6 +126,12 @@ function runAutoSync(get: () => AppStore): void {
   if (panels.length > 0) state.catalog.syncSettings(editingId, targets, panels)
 }
 
+/**
+ * The editor slice: the photo being edited, its settings and masks, history, tools and view state.
+ * @param set - Zustand (immer) state setter.
+ * @param get - Reads the current store state.
+ * @returns The editor slice.
+ */
 export const createEditorSlice: Creator = (set, get) => ({
   editingImageId: null,
   editSettings: createDefaultEditSettings(),

@@ -41,6 +41,11 @@ export interface ReadbackOptions {
 /**
  * Reads the RGBA8 pixels of `framebuffer` without blocking (the default framebuffer is rebound right after the read is queued). Resolves null when the
  * fence never signals in time or the context died meanwhile; the caller decides whether to fall back.
+ * @param gl - The WebGL2 context.
+ * @param width - Read width in pixels.
+ * @param height - Read height in pixels.
+ * @param framebuffer - The framebuffer to read.
+ * @returns The pixels, or null.
  */
 export async function readPixelsAsync(
   gl: ReadbackGL,

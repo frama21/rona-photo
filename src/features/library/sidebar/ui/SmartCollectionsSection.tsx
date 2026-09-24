@@ -49,10 +49,16 @@ export function SmartCollectionsSection({
   const [rules, setRules] = useState<RuleDraft[]>([NEW_RULE])
   const [dragId, setDragId] = useState<string | null>(null)
 
+  /**
+   * Changes one draft rule.
+   * @param index - The rule's index.
+   * @param updates - The changes.
+   */
   const updateRule = (index: number, updates: Partial<RuleDraft>) => {
     setRules(prev => prev.map((r, i) => (i === index ? { ...r, ...updates } : r)))
   }
 
+  /** Creates the smart collection from the valid draft rules. */
   const create = () => {
     const trimmed = name.trim()
     const validRules: SmartRule[] = rules

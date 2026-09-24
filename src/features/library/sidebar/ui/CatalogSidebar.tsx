@@ -24,8 +24,11 @@ export function CatalogSidebar() {
 
   const allPhotosActive = !collectionId && !smartCollectionId
 
-  /** Apply a catalog/collection filter and, on mobile, close the drawer so the
-   *  result is visible immediately. Filters (rating/labels) keep it open. */
+  /**
+   * Apply a catalog/collection filter and, on mobile, close the drawer so the
+   *  result is visible immediately. Filters (rating/labels) keep it open.
+   * @param updates - The filter changes.
+   */
   const navFilter = (updates: Parameters<typeof setFilter>[0]) => {
     setFilter(updates)
     if (mobileOpen) setMobileSidebarOpen(false)

@@ -21,7 +21,12 @@ export interface ProjectDbSource {
   thumbSigs: Record<string, string>
 }
 
-/** Snapshot of the catalog as a ProjectDB, or null when no project is open. `updatedAt` is passed in so the function stays pure. */
+/**
+ * Snapshot of the catalog as a ProjectDB, or null when no project is open. `updatedAt` is passed in so the function stays pure.
+ * @param catalog - The catalog state.
+ * @param updatedAt - The save time, ISO 8601.
+ * @returns The database to write, or null.
+ */
 export function buildProjectDB(catalog: ProjectDbSource, updatedAt: string): ProjectDB | null {
   if (!catalog.projectId) return null
   return {

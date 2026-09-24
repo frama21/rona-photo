@@ -31,6 +31,13 @@ export function RetouchKeyHandles({
   const t = useT()
   const nudgedRef = useRef<RetouchSpot["mode"] | null>(null)
 
+  /**
+   * Nudges a spot's ring with the arrow keys; Delete removes the spot.
+   * @param id - The spot id.
+   * @param ring - Destination or source ring.
+   * @param number - The spot's number, for the announcement.
+   * @param e - The keyboard event.
+   */
   const onKeyDown = (id: string, ring: SpotRing, number: number, e: React.KeyboardEvent) => {
     const { editor } = useAppStore.getState()
     const spot = editor.editSettings.retouch.find(s => s.id === id)
@@ -55,6 +62,10 @@ export function RetouchKeyHandles({
     )
   }
 
+  /**
+   * Commits a nudge when the arrow key is released.
+   * @param e - The keyboard event.
+   */
   const onKeyUp = (e: React.KeyboardEvent) => {
     if (nudgedRef.current && e.key.startsWith("Arrow")) {
       useAppStore.getState().editor.commitHistory(HISTORY[nudgedRef.current])

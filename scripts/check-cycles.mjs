@@ -3,7 +3,12 @@
 import { readFileSync } from "node:fs"
 import { execFileSync } from "node:child_process"
 
-/** Cycles (as "a > b" strings) that are not in the baseline. */
+/**
+ * Cycles (as "a > b" strings) that are not in the baseline.
+ * @param cycles - Import cycles found by madge.
+ * @param baseline - Known cycles, as strings.
+ * @returns The new cycles.
+ */
 export function newCycles(cycles, baseline) {
   return cycles.map(c => c.join(" > ")).filter(c => !baseline.includes(c))
 }

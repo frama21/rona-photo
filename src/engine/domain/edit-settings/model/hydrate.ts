@@ -12,10 +12,21 @@ import { createDefaultEditSettings } from "./defaults"
 import type { EditSettings } from "./types"
 import { clampEditSettings } from "../lib/clamp-settings"
 
+/**
+ * Whether a value is a plain object (not null, not an array).
+ * @param v - The value.
+ * @returns True for a plain object.
+ */
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v)
 }
 
+/**
+ * Deep-merges stored values onto defaults: objects recursively, arrays and scalars replaced, and a non-finite number never replaces a finite default.
+ * @param base - The defaults.
+ * @param stored - The stored value (untrusted shape).
+ * @returns The merged value, shaped like `base`.
+ */
 function mergeOnto<T>(base: T, stored: unknown): T {
   if (!isPlainObject(base) || !isPlainObject(stored)) {
     // Arrays and scalars are taken wholesale — a stored crop rect or retouch
@@ -38,7 +49,11 @@ function mergeOnto<T>(base: T, stored: unknown): T {
   return out as T
 }
 
-/** Returns a complete EditSettings, filling anything the stored copy lacks. */
+/**
+ * Returns a complete EditSettings, filling anything the stored copy lacks.
+ * @param stored - The stored settings (untrusted shape).
+ * @returns Complete, clamped settings.
+ */
 export function hydrateEditSettings(stored: unknown): EditSettings {
   // finite by construction (mergeOnto), then inside each slider's range
   return clampEditSettings(mergeOnto(createDefaultEditSettings(), stored))

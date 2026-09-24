@@ -12,7 +12,13 @@ const RESIZE: Record<string, MessageKey> = {
 
 const COLOR: Record<string, string> = { srgb: "sRGB", "adobe-rgb": "Adobe RGB", "display-p3": "Display P3" }
 
-/** One line that says what an export will produce ("JPEG · quality 85 · 2048 px long edge · sRGB · 12 photos"). */
+/**
+ * One line that says what an export will produce ("JPEG · quality 85 · 2048 px long edge · sRGB · 12 photos").
+ * @param settings - The export settings.
+ * @param count - Number of photos.
+ * @param t - The translate function.
+ * @returns The summary line.
+ */
 export function describeExport(settings: ExportSettings, count: number, t: typeof Translate): string {
   const lossy = settings.format === "jpeg"
   const value = settings.resizeMode === "megapixels" ? settings.resizeValue / 100 : settings.resizeValue

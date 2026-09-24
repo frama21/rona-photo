@@ -11,15 +11,21 @@ import { useLocale, useT } from "@shared/i18n"
 
 const MAX_DISPLAYED = 200
 
+/**
+ * Time of day for a history entry.
+ * @param iso - The entry time, ISO 8601.
+ * @param locale - The display locale.
+ * @returns The time, or empty when invalid.
+ */
 function timeOf(iso: string, locale: string): string {
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString(locale)
 }
 
 /**
- * @param showSnapshots append the Snapshots list below (standalone use).
- * @param headless drop the titled header bar — the caller (e.g. an accordion
- *   trigger) already labels the section; only the undo/redo controls remain.
+ * The labelled edit history with undo/redo. `showSnapshots` appends the Snapshots list below (standalone use);
+ * `headless` drops the titled header bar when the caller (e.g. an accordion trigger) already labels the section, so
+ * only the undo/redo controls remain.
  */
 export function HistoryPanel({
   showSnapshots = true,

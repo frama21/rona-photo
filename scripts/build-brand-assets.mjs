@@ -22,6 +22,11 @@ export const ASSETS = [
   ["png/favicon-48.png", "favicon-48.png"]
 ]
 
+/**
+ * Removes `<metadata>` blocks from an SVG.
+ * @param svg - The SVG source.
+ * @returns The SVG without metadata.
+ */
 export const stripMetadata = svg => svg.replace(/<metadata>[\s\S]*?<\/metadata>/g, "")
 
 if (import.meta.url === `file://${process.argv[1]}`) {

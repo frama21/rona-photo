@@ -26,11 +26,21 @@ const lease = createRendererLease({
 const sourceCache = new Map<string, ImageBitmap>()
 let queue: Promise<unknown> = Promise.resolve()
 
+/**
+ * The shared offscreen renderer for previews.
+ * @returns The renderer, or null.
+ */
 const ensureRenderer = (): Promise<Renderer | null> => lease.acquire()
 
 /** Long edge of the downscaled source used for thumbnail-sized previews (preset gallery tiles, swatches). */
 const SMALL_SOURCE = 320
 
+/**
+ * The (cached) source bitmap for a preview render.
+ * @param image - The photo.
+ * @param small - Use a downscaled source.
+ * @returns The bitmap, or null.
+ */
 async function sourceFor(image: ImageRecord, small: boolean): Promise<ImageBitmap | null> {
   const key = small ? `${image.id}:small` : image.id
   const cached = sourceCache.get(key)
@@ -66,6 +76,11 @@ async function sourceFor(image: ImageRecord, small: boolean): Promise<ImageBitma
   return bmp
 }
 
+/**
+ * Reads a blob as a data URL.
+ * @param blob - The blob.
+ * @returns The data URL.
+ */
 async function toDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const fr = new FileReader()
@@ -78,6 +93,11 @@ async function toDataUrl(blob: Blob): Promise<string> {
 /**
  * Renders `image` with the given settings + masks to a small preview and returns
  * a JPEG data URL. Null when there is no source preview or no GPU renderer.
+ * @param image - The photo.
+ * @param settings - The settings to preview.
+ * @param masks - The masks to apply.
+ * @param maxDim - Longest side of the preview.
+ * @returns The JPEG data URL, or null.
  */
 export async function renderSettingsPreview(
   image: ImageRecord,

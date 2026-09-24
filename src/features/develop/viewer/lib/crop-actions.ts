@@ -6,6 +6,9 @@ import { useAppStore } from "@shared/store"
  * Applies an aspect preset: stores it, re-centers the rect on the new ratio and
  * commits. Shared by the crop panel and the viewer's floating toolbar so both
  * behave identically.
+ * @param aspect - The aspect preset.
+ * @param imageAspect - The photo's aspect.
+ * @param customRatio - Width and height for a custom ratio.
  */
 export function applyCropAspect(aspect: CropAspect, imageAspect: number, customRatio?: [number, number]): void {
   const { editor } = useAppStore.getState()

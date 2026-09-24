@@ -59,6 +59,9 @@ export interface Renderer {
  * WebGPU init is async; WebGL2 is synchronous but wrapped so the factory has one
  * async signature. Returns null only when neither backend can initialise (the
  * caller then uses the CPU fallback).
+ * @param canvas - The canvas to draw into.
+ * @param preference - `auto`, `webgpu` or `webgl2`.
+ * @returns The renderer, or null.
  */
 export async function createRenderer(
   canvas: HTMLCanvasElement | OffscreenCanvas,
@@ -90,7 +93,10 @@ export async function createRenderer(
 
 let autoDecision: Promise<boolean> | null = null
 
-/** Cached one-time decision for `auto`: prefer WebGPU when the device supports it. */
+/**
+ * Cached one-time decision for `auto`: prefer WebGPU when the device supports it.
+ * @returns True when WebGPU should be used.
+ */
 function autoPrefersWebGPU(): Promise<boolean> {
   if (!autoDecision) {
     autoDecision = (async () => {

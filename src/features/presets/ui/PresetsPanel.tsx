@@ -120,10 +120,16 @@ function SavePresetDialog({
     }
   }, [open])
 
+  /**
+   * Ticks or unticks a panel for the new preset.
+   * @param panel - The panel.
+   * @param checked - Whether it is ticked.
+   */
   const togglePanel = (panel: PanelKey, checked: boolean): void => {
     setPanels(prev => (checked ? [...prev, panel] : prev.filter(p => p !== panel)))
   }
 
+  /** Saves the ticked panels of the current settings as a user preset. */
   const save = (): void => {
     const trimmed = name.trim()
     if (!trimmed || panels.length === 0) return
@@ -248,6 +254,10 @@ export function PresetsPanel({ compact = false }: { compact?: boolean }): React.
   const builtInGroups = React.useMemo(() => groupByFolder(BUILT_IN_PRESETS), [])
   const userGroups = React.useMemo(() => groupByFolder(userPresets), [userPresets])
 
+  /**
+   * Imports presets from a LUMEN JSON, .xmp or .lrtemplate file.
+   * @param file - The picked file.
+   */
   const handleImportFile = async (file: File): Promise<void> => {
     try {
       const presets = parsePresetImport(file.name, await file.text())
@@ -270,6 +280,7 @@ export function PresetsPanel({ compact = false }: { compact?: boolean }): React.
     }
   }
 
+  /** Saves the user presets as a JSON file. */
   const handleExport = async (): Promise<void> => {
     const json = serializePresets(userPresets)
     const result = await saveBlob(new Blob([json], { type: "application/json" }), "lumen-presets.json")

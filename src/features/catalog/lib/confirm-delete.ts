@@ -8,7 +8,12 @@ import { deleteImagesFromDisk } from "../api/delete-images"
 import { t } from "@shared/i18n"
 import { errorMessage } from "@shared/lib/error-message"
 
-/** Runs the deletion after an explicit confirmation. Returns photos erased. */
+/**
+ * Runs the deletion after an explicit confirmation. Returns photos erased.
+ * @param ids - The photos to delete.
+ * @param subject - How the confirmation names them.
+ * @returns The number of photos erased.
+ */
 export async function confirmDeleteFromDisk(ids: string[], subject: string): Promise<number> {
   if (ids.length === 0) return 0
 

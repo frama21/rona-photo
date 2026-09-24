@@ -60,9 +60,19 @@ const RANGES: Record<string, Range> = {
   "lut.intensity": PCT
 }
 
+/**
+ * Clamps a value into a [low, high] range.
+ * @param v - The value.
+ * @returns The clamped value.
+ */
 const clamp = (v: number, [lo, hi]: Range) => Math.min(hi, Math.max(lo, v))
 
-/** Applies `fn` to the number at a dotted path if there is one. */
+/**
+ * Applies `fn` to the number at a dotted path if there is one.
+ * @param root - The settings object.
+ * @param path - Dot-separated path to the number.
+ * @param fn - Maps the old number to the new one.
+ */
 function at(root: Record<string, unknown>, path: string, fn: (v: number) => number): void {
   const keys = path.split(".")
   let node: unknown = root
@@ -75,7 +85,11 @@ function at(root: Record<string, unknown>, path: string, fn: (v: number) => numb
     (node as Record<string, number>)[leaf] = fn((node as Record<string, number>)[leaf])
 }
 
-/** Clamps `settings` in place and returns it. */
+/**
+ * Clamps `settings` in place and returns it.
+ * @param settings - The settings to clamp (mutated).
+ * @returns The same object, every slider inside its range.
+ */
 export function clampEditSettings(settings: EditSettings): EditSettings {
   const root = settings as unknown as Record<string, unknown>
   for (const [path, range] of Object.entries(RANGES)) at(root, path, v => clamp(v, range))

@@ -28,6 +28,11 @@ export class UnsupportedFormatError extends Error {
   }
 }
 
+/**
+ * Whether a file name has a RAW extension.
+ * @param fileName - The file name.
+ * @returns True for a RAW file.
+ */
 export function isRawFile(fileName: string): boolean {
   return RAW_EXTENSIONS.has(fileExtension(fileName))
 }
@@ -40,7 +45,12 @@ export function isRawFile(fileName: string): boolean {
 const MAX_TIFF_IFDS = 64
 const MAX_TIFF_MEGAPIXELS = 512
 
-/** First array value of a UTIF tag (e.g. t256 ImageWidth), or 0 if absent. */
+/**
+ * First array value of a UTIF tag (e.g. t256 ImageWidth), or 0 if absent.
+ * @param ifd - The parsed IFD.
+ * @param tag - The tag key, e.g. `t256`.
+ * @returns The value, or 0.
+ */
 function tagValue(ifd: IFD, tag: string): number {
   const v = ifd[tag]
   return Array.isArray(v) && typeof v[0] === "number" ? v[0] : 0
@@ -59,6 +69,7 @@ function tagValue(ifd: IFD, tag: string): number {
  *
  * Classic TIFF only (magic 42); BigTIFF (43) — which UTIF cannot decode either —
  * is rejected here and left to the native fallback.
+ * @param buffer - The TIFF file's bytes.
  */
 export function validateTiffChain(buffer: ArrayBuffer): void {
   const view = new DataView(buffer)
@@ -83,6 +94,11 @@ export function validateTiffChain(buffer: ArrayBuffer): void {
   }
 }
 
+/**
+ * Decodes the largest page of a TIFF with UTIF, after validating its IFD chain and pixel budget.
+ * @param file - The TIFF file.
+ * @returns The decoded bitmap.
+ */
 async function decodeTiff(file: File): Promise<ImageBitmap> {
   const UTIF = await import("utif")
   const buffer = await file.arrayBuffer()
@@ -116,6 +132,12 @@ async function decodeTiff(file: File): Promise<ImageBitmap> {
   return createImageBitmap(imageData)
 }
 
+/**
+ * Decodes a RAW through LibRaw; if LibRaw cannot run or crashes, falls back to the camera's embedded JPEG preview.
+ * @param file - The RAW file.
+ * @param quality - `import` for the fast preview, `full` for a full demosaic.
+ * @returns The decoded bitmap with full sensor size and EXIF.
+ */
 async function decodeRaw(file: File, quality: "import" | "full"): Promise<DecodeResult> {
   try {
     const { decodeRawForImport, decodeRawFull } = await import("./raw-decoder")
@@ -149,6 +171,9 @@ async function decodeRaw(file: File, quality: "import" | "full"): Promise<Decode
  * RAW files decode through libraw-wasm; `quality` picks the fast embedded
  * preview ('import') or a full demosaic ('full', for Develop/Export).
  * Throws UnsupportedFormatError for undecodable formats.
+ * @param file - The image file.
+ * @param quality - `import` for a fast preview, `full` for editing and export.
+ * @returns The decoded bitmap and its dimensions.
  */
 export async function decodeImageFile(file: File, quality: "import" | "full" = "full"): Promise<DecodeResult> {
   const ext = fileExtension(file.name)
@@ -192,6 +217,8 @@ export async function decodeImageFile(file: File, quality: "import" | "full" = "
  * TIFF (see `encodeDngBestEffort`), so it must go through the TIFF path — its
  * `.dng` extension would otherwise route to libraw, which rejects it as a
  * non-CFA raw. Callers pass one only when `image.enhanced` is set.
+ * @param blob - The enhanced DNG's bytes.
+ * @returns The decoded bitmap.
  */
 export async function decodeEnhancedDng(blob: Blob): Promise<ImageBitmap> {
   const decoded = await decodeImageFile(new File([blob], "enhanced.tiff", { type: "image/tiff" }), "full")

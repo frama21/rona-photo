@@ -62,6 +62,11 @@ function SpotFields({ spot, number }: { spot: RetouchSpot; number: number }): Re
           { field: "offsetY" as const, labelKey: "develop.retouch-panel.field-offset-y" as const }
         ])
   ]
+  /**
+   * Changes a field of the selected spot (one undo step).
+   * @param field - The field.
+   * @param v - The new value.
+   */
   const apply = (field: SpotField, v: number): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment(
@@ -109,6 +114,10 @@ export function RetouchPanel({ compact = false }: { compact?: boolean } = {}): R
   const spots = useAppStore(s => s.editor.editSettings.retouch)
   const activeTool = useAppStore(s => s.editor.activeTool)
 
+  /**
+   * Deletes a spot (one undo step).
+   * @param id - The spot id.
+   */
   const deleteSpot = (id: string): void => {
     const { editor } = useAppStore.getState()
     const remaining = (editor.editSettings.retouch as RetouchSpot[]).filter(s => s.id !== id)
@@ -116,6 +125,7 @@ export function RetouchPanel({ compact = false }: { compact?: boolean } = {}): R
     editor.commitHistory("Delete Retouch Spot")
   }
 
+  /** Deletes every spot (one undo step). */
   const clearAll = (): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment("retouch", [])
@@ -123,6 +133,11 @@ export function RetouchPanel({ compact = false }: { compact?: boolean } = {}): R
   }
 
   const current = SPOT_TOOLS.some(t => t.tool === activeTool) ? activeTool : ""
+  /**
+   * Arms a retouch tool.
+   * @param v - The tool, or empty for none.
+   * @returns Nothing.
+   */
   const setTool = (v: string): void => useAppStore.getState().editor.setActiveTool((v || "none") as ToolType)
 
   return (

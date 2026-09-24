@@ -13,6 +13,9 @@ interface ItemProps {
 /**
  * Base UI only shows an item's label in the trigger when it is given `items`; with none it prints the raw value. To
  * keep the v1.x call shape (labels live in the <SelectItem> children), read them from the element tree once per render.
+ * @param children - The Select's children.
+ * @param out - Accumulator for the recursion.
+ * @returns Each item's value and label.
  */
 function collectItems(children: React.ReactNode, out: Array<{ value: string; label: React.ReactNode }> = []) {
   React.Children.forEach(children, child => {

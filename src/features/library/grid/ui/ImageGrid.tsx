@@ -84,6 +84,11 @@ export function ImageGrid() {
   )
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP_QUERY)
+    /**
+     * Tracks whether the desktop layout applies.
+     * @param e - The media-query change.
+     * @returns Nothing.
+     */
     const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)
@@ -155,6 +160,10 @@ export function ImageGrid() {
     return [...virtualRows, { index: focusRow, start: focusRow * (rowHeight + GAP) }]
   }, [virtualRows, focusRow, rowHeight, visible.length])
 
+  /**
+   * Moves focus through the grid with arrows, Page and Home/End keys.
+   * @param e - The keyboard event.
+   */
   const onGridKeyDown = (e: React.KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return
     const viewport = parentRef.current?.clientHeight ?? 0

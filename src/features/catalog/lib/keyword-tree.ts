@@ -28,7 +28,11 @@ interface MutableNode {
   children: Map<string, MutableNode>
 }
 
-/** Splits a raw keyword into trimmed, non-empty path segments. */
+/**
+ * Splits a raw keyword into trimmed, non-empty path segments.
+ * @param keyword - The keyword, e.g. `Trip/Bali`.
+ * @returns The path segments.
+ */
 export function splitKeywordPath(keyword: string): string[] {
   return keyword
     .split("/")
@@ -36,6 +40,11 @@ export function splitKeywordPath(keyword: string): string[] {
     .filter(Boolean)
 }
 
+/**
+ * Turns one tree level into sorted, immutable nodes (recursively).
+ * @param level - The level's nodes by lowercased name.
+ * @returns The nodes.
+ */
 function finalize(level: Map<string, MutableNode>): KeywordNode[] {
   return [...level.values()]
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
@@ -52,6 +61,8 @@ function finalize(level: Map<string, MutableNode>): KeywordNode[] {
  * number of distinct images tagged at that path or below — an image tagged
  * with both "Location/Indonesia" and "Location/Indonesia/Bali" is counted
  * once per node on the shared prefix.
+ * @param images - Photos with their keywords.
+ * @returns The root nodes.
  */
 export function buildKeywordTree(images: readonly KeywordSource[]): KeywordNode[] {
   const roots = new Map<string, MutableNode>()
@@ -88,6 +99,10 @@ export function buildKeywordTree(images: readonly KeywordSource[]): KeywordNode[
  * Collects unique keyword paths across the catalog whose path contains a
  * segment matching `query` (case-insensitive substring). Returns full paths,
  * alphabetically sorted, capped at `limit`. Blank queries yield no results.
+ * @param images - Photos with their keywords.
+ * @param query - The typed text.
+ * @param limit - Maximum number of suggestions.
+ * @returns The matching keyword paths.
  */
 export function collectKeywordSuggestions(images: readonly KeywordSource[], query: string, limit = 6): string[] {
   const q = query.trim().toLowerCase()

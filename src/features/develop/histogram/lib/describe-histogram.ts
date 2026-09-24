@@ -1,7 +1,12 @@
 import type { HistogramSummary } from "@engine/render/histogram"
 import type { t as Translate } from "@shared/i18n"
 
-/** The histogram as a sentence for screen readers (SRS-CTL-010), in the active language. */
+/**
+ * The histogram as a sentence for screen readers (SRS-CTL-010), in the active language.
+ * @param s - The histogram summary.
+ * @param t - The translate function.
+ * @returns The sentence.
+ */
 export function describeHistogram(s: HistogramSummary, t: typeof Translate): string {
   return [
     s.dominant ? t(`develop.histogram-summary.mostly-${s.dominant}`) : t("develop.histogram-summary.no-data"),

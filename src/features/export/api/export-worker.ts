@@ -11,7 +11,10 @@ type Incoming =
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope
 
-/** WebGL2 in a worker needs OffscreenCanvas; probe once so the client can fall back. */
+/**
+ * WebGL2 in a worker needs OffscreenCanvas; probe once so the client can fall back.
+ * @returns True when WebGL2 works in this worker.
+ */
 function workerCanRender(): boolean {
   if (typeof OffscreenCanvas === "undefined") return false
   try {

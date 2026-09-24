@@ -19,11 +19,21 @@ export class HighBitDepthUnsupported extends Error {
   }
 }
 
-/** Quantize a 0..1 float to a 16-bit sample. */
+/**
+ * Quantize a 0..1 float to a 16-bit sample.
+ * @param v - The float sample.
+ * @returns The 16-bit sample.
+ */
 function to16(v: number): number {
   return Math.round(Math.min(1, Math.max(0, v)) * 65535)
 }
 
+/**
+ * A PNG chunk with its length and CRC.
+ * @param type - The 4-letter chunk type.
+ * @param data - The chunk data.
+ * @returns The chunk's bytes.
+ */
 function pngChunk(type: string, data: Uint8Array): Uint8Array {
   const out = new Uint8Array(12 + data.length)
   writeU32(out, 0, data.length)
@@ -33,6 +43,11 @@ function pngChunk(type: string, data: Uint8Array): Uint8Array {
   return out
 }
 
+/**
+ * zlib-compresses PNG image data.
+ * @param raw - The filtered scanlines.
+ * @returns The compressed data.
+ */
 async function deflate(raw: Uint8Array): Promise<Uint8Array> {
   if (typeof CompressionStream === "undefined") {
     throw new HighBitDepthUnsupported("CompressionStream")
@@ -44,6 +59,11 @@ async function deflate(raw: Uint8Array): Promise<Uint8Array> {
 /**
  * Encodes RGBA float pixels (bottom-up, from `readFloatRGBA`) as a 16-bit RGB
  * PNG at `ppi`. Alpha is dropped (opaque RGB), matching the 8-bit export.
+ * @param rgbaFloat - RGBA float pixels, bottom row first.
+ * @param width - Width in pixels.
+ * @param height - Height in pixels.
+ * @param ppi - Resolution to record.
+ * @returns The PNG as a blob.
  */
 export async function encodePng16(
   rgbaFloat: Float32Array,

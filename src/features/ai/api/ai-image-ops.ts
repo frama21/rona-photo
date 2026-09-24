@@ -57,8 +57,18 @@ export class EnhancementCancelledError extends Error {
  * Interior tiles are tileSize×tileSize and neighbors overlap by at least
  * `overlap` px; the trailing tile in each axis is pinned to the far edge.
  * Sources smaller than tileSize yield a single full-size tile.
+ * @param width - Source width in pixels.
+ * @param height - Source height in pixels.
+ * @param tileSize - Tile side in pixels.
+ * @param overlap - Minimum overlap between neighbours.
+ * @returns The tiles.
  */
 export function computeTileGrid(width: number, height: number, tileSize: number, overlap: number): Tile[] {
+  /**
+   * Tile start offsets and lengths along one axis.
+   * @param size - The axis length in pixels.
+   * @returns One entry per tile.
+   */
   const axisStarts = (size: number): Array<{ start: number; len: number }> => {
     if (size <= tileSize) return [{ start: 0, len: size }]
     const step = Math.max(1, tileSize - overlap)
@@ -85,26 +95,44 @@ export function computeTileGrid(width: number, height: number, tileSize: number,
  * Complementary by construction: seamWeight(i) + seamWeight(overlap-1-i) === 1,
  * so two overlapping tiles always blend to unity. Never returns 0, which keeps
  * weighted stitching division-safe on image borders.
+ * @param i - Pixel index inside the band.
+ * @param overlap - The band width.
+ * @returns The weight, greater than 0 and at most 1.
  */
 export function seamWeight(i: number, overlap: number): number {
   if (overlap <= 0) return 1
   return (i + 1) / (overlap + 1)
 }
 
-/** 1D per-pixel tile weight: ramps up/down within `overlap` px of either edge. */
+/**
+ * 1D per-pixel tile weight: ramps up/down within `overlap` px of either edge.
+ * @param i - Pixel index along the axis.
+ * @param len - The tile's length along the axis.
+ * @param overlap - The band width.
+ * @returns The weight.
+ */
 function axisWeight(i: number, len: number, overlap: number): number {
   const fromStart = i < overlap ? seamWeight(i, overlap) : 1
   const fromEnd = len - 1 - i < overlap ? seamWeight(len - 1 - i, overlap) : 1
   return Math.min(fromStart, fromEnd)
 }
 
+/**
+ * The 2D context of an offscreen canvas, or throws.
+ * @param canvas - The canvas.
+ * @param willReadFrequently - Hint for frequent getImageData calls.
+ * @returns The context.
+ */
 function get2d(canvas: OffscreenCanvas, willReadFrequently = false): OffscreenCanvasRenderingContext2D {
   const ctx = canvas.getContext("2d", { willReadFrequently })
   if (!ctx) throw new Error("2D canvas context unavailable")
   return ctx
 }
 
-/** Throws ModelMissingError unless /models/<name>.onnx answers a HEAD probe. */
+/**
+ * Throws ModelMissingError unless /models/<name>.onnx answers a HEAD probe.
+ * @param modelName - The model's file name without `.onnx`.
+ */
 async function assertModelAvailable(modelName: string): Promise<void> {
   const url = `${MODELS_BASE}${modelName}.onnx`
   try {
@@ -122,6 +150,10 @@ async function assertModelAvailable(modelName: string): Promise<void> {
  * Each tile becomes a Float32 CHW [1,3,h,w] tensor normalized to 0..1; the
  * model output [1,3,h*scale,w*scale] is clamped and accumulated into the
  * output canvas with linear seam weights, then normalized by total weight.
+ * @param modelName - The model's file name without `.onnx`.
+ * @param source - The input image.
+ * @param opts - Tile size, overlap, scale, progress and cancellation.
+ * @returns The model's output image.
  */
 export async function runTiledImageModel(
   modelName: string,
@@ -214,6 +246,10 @@ export async function runTiledImageModel(
 /**
  * AI noise reduction (FR-AI-004): runs the 'denoise' model at 1:1 and blends
  * the result over the source by strength (0 = original, 100 = fully denoised).
+ * @param source - The input image.
+ * @param strength0to100 - Blend strength.
+ * @param run - Progress callback and cancellation signal.
+ * @returns The denoised image.
  */
 export async function applyAINoiseReduction(
   source: ImageBitmap | OffscreenCanvas,
@@ -236,6 +272,10 @@ export async function applyAINoiseReduction(
 /**
  * AI super-resolution (FR-AI-005): runs the 'superres-x4' model at 4x and
  * downsamples to 2x when requested (single ×4 model serves both factors).
+ * @param source - The input image.
+ * @param scale - The upscale factor.
+ * @param run - Progress callback and cancellation signal.
+ * @returns The upscaled image.
  */
 export async function applyAISuperResolution(
   source: ImageBitmap | OffscreenCanvas,

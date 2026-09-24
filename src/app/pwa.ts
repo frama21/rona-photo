@@ -17,6 +17,11 @@ const VISIBLE_CHECK_MIN_MS = 5 * 60 * 1000
 /** Set just before an update reloads the page, so the new build can confirm it. */
 const UPDATING_KEY = "lumen:updating"
 
+/**
+ * Reads a sessionStorage value, tolerating blocked storage.
+ * @param key - The storage key.
+ * @returns The stored value, or null when absent or storage is blocked.
+ */
 function sessionGet(key: string): string | null {
   try {
     return sessionStorage.getItem(key)
@@ -24,6 +29,11 @@ function sessionGet(key: string): string | null {
     return null
   }
 }
+/**
+ * Writes or removes a sessionStorage value, tolerating blocked storage.
+ * @param key - The storage key.
+ * @param value - The value to store, or null to remove it.
+ */
 function sessionSet(key: string, value: string | null): void {
   try {
     if (value === null) sessionStorage.removeItem(key)
@@ -41,6 +51,7 @@ function announceFinishedUpdate(): void {
   toast({ type: "success", title: t("app.pwa.updated", { version: APP_VERSION }), duration: 6000 })
 }
 
+/** Shows a toast whenever the device goes offline or comes back online. */
 function watchConnectivity(): void {
   window.addEventListener("offline", () =>
     toast({ type: "warning", title: t("app.pwa.offline"), description: t("app.pwa.offline-note"), duration: 6000 })
@@ -48,8 +59,13 @@ function watchConnectivity(): void {
   window.addEventListener("online", () => toast({ type: "success", title: t("app.pwa.online") }))
 }
 
+/**
+ * Asks the server for a new build hourly, on reconnect, and when the tab becomes visible again (at most every few minutes).
+ * @param registration - The registered service worker.
+ */
 function scheduleUpdateChecks(registration: ServiceWorkerRegistration): void {
   let last = Date.now()
+  /** Checks for an update now, unless offline or already installing one. */
   const check = (): void => {
     if (!navigator.onLine || registration.installing) return
     last = Date.now()
@@ -66,6 +82,7 @@ function scheduleUpdateChecks(registration: ServiceWorkerRegistration): void {
  * Activates the waiting worker and reloads into the new build. The reload is ours, not workbox-window's: it only
  * reloads a page that already had a controlling worker when it loaded, so a first visit that receives an update in the
  * same session would switch workers yet keep running the old build.
+ * @param skipWaiting - Activates the waiting worker (workbox-window's updateSW).
  */
 async function applyUpdate(skipWaiting: () => Promise<void>): Promise<void> {
   sessionSet(UPDATING_KEY, "1")
@@ -80,7 +97,10 @@ async function applyUpdate(skipWaiting: () => Promise<void>): Promise<void> {
   await skipWaiting()
 }
 
-/** Call once, after the interface language is loaded (the notices are translated). Production only. */
+/**
+ * Call once, after the interface language is loaded (the notices are translated). Production only.
+ * @param store - The app store, which decides when an update may apply.
+ */
 export function startPwa(store: StoreApi<AppStore>): void {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return
   announceFinishedUpdate()

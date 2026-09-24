@@ -44,6 +44,10 @@ export function PerformanceSection() {
   const resetPreferences = useAppStore(s => s.ui.resetPreferences)
 
   // Turning it on requests permission; keep the switch off if the user denies.
+  /**
+   * Turns export notifications on (asking for permission) or off.
+   * @param on - The switch's new state.
+   */
   const handleNotifyToggle = (on: boolean): void => {
     if (!on) {
       setNotifyOnExport(false)
@@ -68,6 +72,7 @@ export function PerformanceSection() {
 
   // Preview resolution is project-scoped while the rest are app-wide, so a
   // reset only touches it when a project is actually open to receive it.
+  /** Resets preferences and the preview resolution to their defaults. */
   const handleReset = () => {
     resetPreferences()
     if (projectId) updateProjectSettings({ previewResolution: DEFAULT_PREVIEW_RESOLUTION })

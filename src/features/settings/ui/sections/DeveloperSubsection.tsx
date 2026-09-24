@@ -7,6 +7,7 @@ export function DeveloperSubsection() {
   const [seedCount, setSeedCount] = useState("10000")
   const [seeding, setSeeding] = useState(false)
 
+  /** Seeds the typed number of demo photos into the open project. */
   const handleSeed = async () => {
     const count = Math.floor(Number(seedCount))
     if (!Number.isFinite(count) || count < 1) {
@@ -34,6 +35,7 @@ export function DeveloperSubsection() {
     }
   }
 
+  /** Removes every seeded demo photo. */
   const handleRemove = () => {
     const { catalog } = useAppStore.getState()
     const ids = catalog.images.filter(img => img.fileName.startsWith("DEMO_")).map(img => img.id)

@@ -32,7 +32,11 @@ function bumpRenderVersion(): void {
   useAppStore.setState(s => ({ editor: { ...s.editor, renderVersion: s.editor.renderVersion + 1 } }))
 }
 
-/** Store fields that change what a frame looks like; a change in any of them schedules a render. */
+/**
+ * Store fields that change what a frame looks like; a change in any of them schedules a render.
+ * @param s - The store state.
+ * @returns The values to compare.
+ */
 function renderInputs(s: AppStore): unknown[] {
   const e = s.editor
   return [
@@ -46,6 +50,12 @@ function renderInputs(s: AppStore): unknown[] {
   ]
 }
 
+/**
+ * Everything one frame needs from the store: settings, masks, crop and overlay state.
+ * @param s - The store state.
+ * @param image - The photo.
+ * @returns The frame description.
+ */
 function frameFor(s: AppStore, image: ImageRecord) {
   const { editSettings, masks, activeTool, beforeAfter, showMaskOverlay, activeMaskId, suppressMaskOverlay } =
     s.editor
@@ -64,7 +74,11 @@ function frameFor(s: AppStore, image: ImageRecord) {
   }
 }
 
-/** Thin React binding: owns state for the UI and forwards everything else to the framework-free RenderController. */
+/**
+ * Thin React binding: owns state for the UI and forwards everything else to the framework-free RenderController.
+ * @param image - The photo being edited, or null.
+ * @returns The canvas ref, output size, loading state and active GPU backend.
+ */
 export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
   const [outputSize, setOutputSize] = useState({ width: 0, height: 0 })
@@ -127,6 +141,10 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   // the viewer tree.
   useEffect(() => {
     if (!canvas || !image) return
+    /**
+     * Asks the controller for a frame of the current state.
+     * @returns Nothing.
+     */
     const request = () => controller.requestRender(() => frameFor(useAppStore.getState(), image))
     request()
     const unsubscribe = useAppStore.subscribe((state, prev) => {

@@ -12,6 +12,8 @@ import { isDraft, current, type Draft } from "immer"
  *
  * Editor/catalog state is plain JSON data — no Dates, Maps or blobs — so the
  * JSON round-trip is a faithful fallback for case 2.
+ * @param value - The value to copy (may be or contain immer drafts).
+ * @returns A deep, draft-free copy.
  */
 export function deepClone<T>(value: T): T {
   // immer 11 types current() as (draft: Draft<T>) => T; we've runtime-checked isDraft.

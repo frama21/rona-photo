@@ -17,6 +17,11 @@ import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "./export-form"
 import { t } from "@shared/i18n"
 import { errorMessage } from "@shared/lib/error-message"
 
+/**
+ * State and actions of the export dialog: settings, presets, destination and the photos to export.
+ * @param open - Whether the dialog is open (loads the last settings when it opens).
+ * @returns The form state and its handlers.
+ */
 export function useExportForm(open: boolean) {
   const images = useAppStore(s => s.catalog.images)
   const selectedImageIds = useAppStore(s => s.catalog.selectedImageIds)
@@ -66,17 +71,30 @@ export function useExportForm(open: boolean) {
     }
   }, [open])
 
+  /**
+   * Changes one export setting (the preset no longer applies).
+   * @param key - The setting.
+   * @param value - Its new value.
+   */
   const update = <K extends keyof ExportSettings>(key: K, value: ExportSettings[K]) => {
     setSettings(prev => ({ ...prev, [key]: value }))
     setPresetId("")
   }
 
+  /**
+   * Changes one watermark setting (the preset no longer applies).
+   * @param key - The watermark setting.
+   * @param value - Its new value.
+   */
   const updateWatermark = <K extends keyof WatermarkSettings>(key: K, value: WatermarkSettings[K]) => {
     setSettings(prev => ({ ...prev, watermark: { ...prev.watermark, [key]: value } }))
     setPresetId("")
   }
 
-  /** Stores the picked logo in project storage and keeps its ref (FR-EXP-002). */
+  /**
+   * Stores the picked logo in project storage and keeps its ref (FR-EXP-002).
+   * @param file - The picked logo.
+   */
   const handleLogoUpload = async (file: File) => {
     if (file.size > MAX_LOGO_BYTES) {
       toast({
@@ -120,6 +138,10 @@ export function useExportForm(open: boolean) {
     }
   }, [settings.watermark.imageRef, watermarkKind])
 
+  /**
+   * Loads an export preset into the form.
+   * @param id - The preset id.
+   */
   const applyPreset = (id: string) => {
     const preset = exportPresets.find(p => p.id === id)
     if (!preset) return
@@ -127,6 +149,7 @@ export function useExportForm(open: boolean) {
     setPresetId(id)
   }
 
+  /** Saves the current settings as a named export preset. */
   const savePreset = () => {
     const name = window.prompt(t("export.use-export-form.preset-name"))
     if (!name || !name.trim()) return
@@ -136,12 +159,14 @@ export function useExportForm(open: boolean) {
     toast({ type: "success", title: t("common.preset-name-saved", { name: preset.name }) })
   }
 
+  /** Deletes the selected export preset. */
   const deletePreset = () => {
     if (!presetId) return
     useAppStore.getState().catalog.deleteExportPreset(presetId)
     setPresetId("")
   }
 
+  /** Picks the export folder and switches the destination to it. */
   const chooseFolder = async () => {
     const handle = await pickExportFolder()
     if (handle) {

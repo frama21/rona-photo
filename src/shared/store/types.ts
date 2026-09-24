@@ -180,8 +180,10 @@ export interface EditorSlice {
   activeTool: ToolType
   brushSettings: BrushToolSettings
   showMaskOverlay: boolean
-  /** True while a slider in the Masking panel is actively being dragged, so
-   *  the red overlay steps aside to show the real effect underneath. */
+  /**
+   * True while a slider in the Masking panel is actively being dragged, so
+   * the red overlay steps aside to show the real effect underneath.
+   */
   suppressMaskOverlay: boolean
   zoom: number // 0 = fit
   pan: { x: number; y: number }

@@ -15,8 +15,14 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
   const [activeSetId, setActiveSetId] = useState<string | null>(null)
   const activeSet = keywordSets.find(s => s.id === activeSetId) ?? keywordSets[0] ?? null
 
+  /**
+   * Adds a keyword set to the target photos.
+   * @param keywords - The set's keywords.
+   * @returns Nothing.
+   */
   const apply = (keywords: string[]) => useAppStore.getState().catalog.addKeywords(targetIds(), keywords)
 
+  /** Saves this photo's keywords as a named keyword set. */
   const saveCurrent = () => {
     if (image.keywords.length === 0) return
     const name = window.prompt(

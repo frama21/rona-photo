@@ -24,6 +24,8 @@ type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
  * Grain is procedural and seeded per image; Develop and export must use the
  * SAME seed or a grainy photo shows a different pattern once exported. This is
  * that single seed.
+ * @param image - The photo.
+ * @returns The grain seed.
  */
 export function grainSeedFor(image: Pick<ImageRecord, "id">): number {
   return image.id.charCodeAt(0) + image.id.charCodeAt(3)
@@ -45,7 +47,13 @@ export interface RenderRecordOptions {
   sharpenBoost?: number
 }
 
-/** Output size for a record's render, honoring crop and an optional cap. */
+/**
+ * Output size for a record's render, honoring crop and an optional cap.
+ * @param bitmap - The source size.
+ * @param settings - The develop settings.
+ * @param opts - Crop and maximum size options.
+ * @returns The output width and height.
+ */
 export function renderOutputSize(
   bitmap: { width: number; height: number },
   settings: EditSettings,
@@ -67,6 +75,11 @@ export function renderOutputSize(
  * canvas itself. Async because a LUT and any AI mask bitmaps must be resolved
  * first. Falls back to the CPU path (core adjustments only) when WebGL2 is
  * unavailable, exactly as the viewer does.
+ * @param renderer - The GPU renderer.
+ * @param canvas - The canvas to draw into (resized).
+ * @param bitmap - The source pixels.
+ * @param image - The photo record.
+ * @param opts - Crop and maximum size options.
  */
 export async function renderRecordToCanvas(
   renderer: Renderer,

@@ -11,6 +11,16 @@ import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
+/**
+ * Slider metadata.
+ * @param label - The label.
+ * @param min - Minimum.
+ * @param max - Maximum.
+ * @param defaultValue - Default value.
+ * @param step - Step.
+ * @param decimals - Decimals shown.
+ * @returns The metadata.
+ */
 function meta(label: string, min: number, max: number, defaultValue = 0, step = 1, decimals = 0): ParamMeta {
   return { label, min, max, step, decimals, defaultValue }
 }
@@ -23,7 +33,10 @@ const UPRIGHT_MODES = [
   { value: "full", label: "Full", disabled: true }
 ] as const
 
-/** Loads the active image and returns downsampled pixels for horizon analysis. */
+/**
+ * Loads the active image and returns downsampled pixels for horizon analysis.
+ * @returns The pixels, or null.
+ */
 async function sampleForUpright(): Promise<ImageData | null> {
   const s = useAppStore.getState()
   const id = s.editor.editingImageId ?? s.catalog.activeImageId
@@ -52,6 +65,10 @@ export function GeometryPanel(): React.JSX.Element {
 
   const [uprightBusy, setUprightBusy] = useState(false)
 
+  /**
+   * Runs Auto (level and keystone) or Level upright on the photo.
+   * @param mode - `auto` or `level`.
+   */
   const runAutoUpright = async (mode: "auto" | "level"): Promise<void> => {
     setUprightBusy(true)
     try {
@@ -91,6 +108,10 @@ export function GeometryPanel(): React.JSX.Element {
     }
   }
 
+  /**
+   * Switches the Upright mode: Off resets it, Guided arms the guide tool, the rest run the analysis.
+   * @param v - The chosen mode.
+   */
   const setUpright = (v: string): void => {
     if (!v || uprightBusy) return
     if (v === "off") {
@@ -106,6 +127,11 @@ export function GeometryPanel(): React.JSX.Element {
     }
   }
 
+  /**
+   * Flips the photo (one undo step).
+   * @param axis - Horizontal or vertical flip.
+   * @param current - Its current state.
+   */
   const toggleFlip = (axis: "flipH" | "flipV", current: boolean): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment(`geometry.${axis}`, !current)

@@ -21,6 +21,11 @@ export interface HistogramData {
   clippedHighlightsChannels: ChannelFlags
 }
 
+/**
+ * Counts R, G, B and luminance values into 256 bins each, and the clipped shadow/highlight fractions.
+ * @param imageData - The pixels.
+ * @returns The histogram.
+ */
 export function computeHistogram(imageData: ImageData): HistogramData {
   const r = new Uint32Array(256)
   const g = new Uint32Array(256)
@@ -77,7 +82,12 @@ export function computeHistogram(imageData: ImageData): HistogramData {
   }
 }
 
-/** Grabs downsampled pixels from any canvas for histogram computation. */
+/**
+ * Grabs downsampled pixels from any canvas for histogram computation.
+ * @param source - The rendered canvas.
+ * @param maxDim - Longest side of the sample.
+ * @returns The sampled pixels, or null for an empty canvas.
+ */
 export function samplePixels(source: HTMLCanvasElement | OffscreenCanvas, maxDim = 256): ImageData | null {
   const scale = Math.min(1, maxDim / Math.max(source.width, source.height))
   const w = Math.max(1, Math.round(source.width * scale))
@@ -100,7 +110,11 @@ export interface HistogramSummary {
   dominant: TonalRange | null
 }
 
-/** Reduces a histogram to what a screen-reader user needs (SRS-CTL-010 text summary). */
+/**
+ * Reduces a histogram to what a screen-reader user needs (SRS-CTL-010 text summary).
+ * @param data - The histogram.
+ * @returns Where most tones sit and whether shadows or highlights clip.
+ */
 export function summarizeHistogram(data: HistogramData): HistogramSummary {
   const thirds = [0, 0, 0]
   for (let i = 0; i < 256; i++) thirds[i < 85 ? 0 : i < 171 ? 1 : 2] += data.luma[i]

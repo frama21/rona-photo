@@ -3,12 +3,20 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 
-/** Keys declared in a catalogue file (`"a.b": "…"`). */
+/**
+ * Keys declared in a catalogue file (`"a.b": "…"`).
+ * @param source - The catalogue file's text.
+ * @returns The keys, in file order.
+ */
 export function keysOf(source) {
   return [...source.matchAll(/^\s*"([^"]+)":/gm)].map(m => m[1])
 }
 
-/** Static keys and template prefixes referenced in a source text. */
+/**
+ * Static keys and template prefixes referenced in a source text.
+ * @param source - A source file's text.
+ * @returns The static keys and the prefixes of template keys.
+ */
 export function usedIn(source) {
   const keys = new Set()
   const prefixes = new Set()
@@ -20,6 +28,13 @@ export function usedIn(source) {
   return { keys, prefixes }
 }
 
+/**
+ * Keys missing from either catalogue, and keys no source uses.
+ * @param en - English keys.
+ * @param id - Indonesian keys.
+ * @param used - Keys and prefixes referenced in the sources.
+ * @returns One message per problem.
+ */
 export function problems(en, id, used) {
   const bad = []
   const idSet = new Set(id)
@@ -31,6 +46,12 @@ export function problems(en, id, used) {
   return bad
 }
 
+/**
+ * Collects every .ts/.tsx file under a directory.
+ * @param dir - The directory to walk.
+ * @param out - Accumulator for the recursion.
+ * @returns The file paths.
+ */
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)

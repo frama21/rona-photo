@@ -36,6 +36,7 @@ export function CollectionsSection({
   const [renameValue, setRenameValue] = useState("")
   const [dragId, setDragId] = useState<string | null>(null)
 
+  /** Creates the collection named in the inline input. */
   const commitCreate = () => {
     const name = newName.trim()
     if (name) {
@@ -46,6 +47,7 @@ export function CollectionsSection({
     setCreating(false)
   }
 
+  /** Saves the inline rename. */
   const commitRename = () => {
     const name = renameValue.trim()
     if (renamingId && name) {

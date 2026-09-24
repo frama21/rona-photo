@@ -11,13 +11,21 @@ export interface UpdateHost {
   subscribe: StoreApi<AppStore>["subscribe"]
 }
 
+/**
+ * Creates the controller that applies a waiting update when it is safe: no project open, or the user asked.
+ * @param store - The app store (update and project state).
+ * @param apply - Activates the new service worker and reloads.
+ * @returns The handler to call when a new build is waiting.
+ */
 export function createUpdateController(store: UpdateHost, apply: () => void): { onNeedRefresh: () => void } {
   let applied = false
+  /** Applies the update, at most once. */
   const applyOnce = () => {
     if (applied) return
     applied = true
     apply()
   }
+  /** Applies the update if one is ready and it is safe now. */
   const evaluate = () => {
     const { ui, catalog } = store.getState()
     if (!ui.updateReady) return

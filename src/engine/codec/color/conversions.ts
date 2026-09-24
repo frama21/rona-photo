@@ -1,11 +1,23 @@
 import { clamp } from "@engine/util"
 
-/** Relative luminance of linear-ish sRGB values in [0,1]. */
+/**
+ * Relative luminance of linear-ish sRGB values in [0,1].
+ * @param r - Red, 0-1.
+ * @param g - Green, 0-1.
+ * @param b - Blue, 0-1.
+ * @returns The luminance, 0-1.
+ */
 export function luminance(r: number, g: number, b: number): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** RGB [0,1] -> HSL with h in [0,360), s/l in [0,1]. */
+/**
+ * RGB [0,1] -> HSL with h in [0,360), s/l in [0,1].
+ * @param r - Red, 0-1.
+ * @param g - Green, 0-1.
+ * @param b - Blue, 0-1.
+ * @returns Hue in degrees, saturation and lightness.
+ */
 export function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
@@ -20,9 +32,22 @@ export function rgbToHsl(r: number, g: number, b: number): [number, number, numb
   return [h, s, l]
 }
 
-/** HSL (h in [0,360), s/l in [0,1]) -> RGB [0,1]. */
+/**
+ * HSL (h in [0,360), s/l in [0,1]) -> RGB [0,1].
+ * @param h - Hue in degrees.
+ * @param s - Saturation, 0-1.
+ * @param l - Lightness, 0-1.
+ * @returns Red, green and blue, 0-1.
+ */
 export function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   if (s === 0) return [l, l, l]
+  /**
+   * One RGB channel from the HSL helper values.
+   * @param p - The lower bound helper.
+   * @param q - The upper bound helper.
+   * @param t - The hue offset for this channel, 0-1.
+   * @returns The channel value, 0-1.
+   */
   const hue2rgb = (p: number, q: number, t: number) => {
     if (t < 0) t += 1
     if (t > 1) t -= 1
@@ -40,6 +65,8 @@ export function hslToRgb(h: number, s: number, l: number): [number, number, numb
 /**
  * Approximate Planckian locus: color temperature (K) -> normalized RGB of the illuminant.
  * Based on Tanner Helland's polynomial fit, valid 1000K–40000K.
+ * @param kelvin - Colour temperature in kelvin.
+ * @returns The illuminant's red, green and blue, 0-1.
  */
 export function kelvinToRgb(kelvin: number): [number, number, number] {
   const t = clamp(kelvin, 1000, 40000) / 100
@@ -60,6 +87,9 @@ export function kelvinToRgb(kelvin: number): [number, number, number] {
 /**
  * White balance gains for a target temp/tint. Reference is D55-ish (5500K).
  * Returns per-channel multipliers so that shifting temp warms/cools the image.
+ * @param temp - Target temperature in kelvin.
+ * @param tint - Green–magenta tint.
+ * @returns Red, green and blue gains.
  */
 export function whiteBalanceGains(temp: number, tint: number): [number, number, number] {
   const ref = kelvinToRgb(5500)
@@ -79,12 +109,20 @@ export function whiteBalanceGains(temp: number, tint: number): [number, number, 
   return [r / lum, g / lum, b / lum]
 }
 
-/** sRGB EOTF (decode gamma). */
+/**
+ * sRGB EOTF (decode gamma).
+ * @param c - An sRGB-encoded channel, 0-1.
+ * @returns The linear value.
+ */
 export function srgbToLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
 }
 
-/** sRGB OETF (encode gamma). */
+/**
+ * sRGB OETF (encode gamma).
+ * @param c - A linear channel, 0-1.
+ * @returns The sRGB-encoded value.
+ */
 export function linearToSrgb(c: number): number {
   return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055
 }

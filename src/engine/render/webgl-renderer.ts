@@ -34,7 +34,11 @@ interface Target {
 
 const QUAD = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])
 
-/** CombineMode → the FRAG_COVERAGE `uCombineMode` int. */
+/**
+ * CombineMode → the FRAG_COVERAGE `uCombineMode` int.
+ * @param mode - The combine mode.
+ * @returns The shader's integer code.
+ */
 function combineCode(mode: string): number {
   return mode === "add" ? 1 : mode === "subtract" ? 2 : mode === "intersect" ? 3 : 0
 }
@@ -47,7 +51,11 @@ function combineCode(mode: string): number {
  */
 const SCRATCH_UNIT = 7
 
-/** IEEE-754 half-precision (uint16 bits) → float32, for HALF_FLOAT readbacks. */
+/**
+ * IEEE-754 half-precision (uint16 bits) → float32, for HALF_FLOAT readbacks.
+ * @param h - The half-float bits.
+ * @returns The float value.
+ */
 function halfToFloat(h: number): number {
   const sign = (h & 0x8000) >> 15
   const exponent = (h & 0x7c00) >> 10
@@ -120,6 +128,10 @@ export class LumenRenderer implements Renderer {
 
   // ------------------------------------------------------------------ setup
 
+  /**
+   * Uploads the photo as the source texture.
+   * @param source - The decoded photo.
+   */
   setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas): void {
     const gl = this.gl
     if (!gl) return
@@ -143,6 +155,8 @@ export class LumenRenderer implements Renderer {
    * Registers a rasterized AI mask (Phase 3). The source is drawn into a
    * canvas before upload so UNPACK_FLIP_Y applies consistently (it is
    * ignored for ImageBitmap sources).
+   * @param maskId - The mask id.
+   * @param source - The coverage bitmap, or null to remove it.
    */
   setMaskBitmap(maskId: string, source: ImageBitmap | OffscreenCanvas | null): void {
     const gl = this.gl
@@ -170,10 +184,19 @@ export class LumenRenderer implements Renderer {
     this.aiMaskTex.set(maskId, tex)
   }
 
+  /**
+   * Whether an AI mask's bitmap is uploaded.
+   * @param maskId - The mask id.
+   * @returns True when it is.
+   */
   hasMaskBitmap(maskId: string): boolean {
     return this.aiMaskTex.has(maskId)
   }
 
+  /**
+   * Uploads a 3D LUT texture, or removes it.
+   * @param lut - The parsed LUT, or null.
+   */
   setLUT(lut: ParsedLUT | null): void {
     const gl = this.gl
     if (!gl) return
@@ -202,11 +225,23 @@ export class LumenRenderer implements Renderer {
 
   // -------------------------------------------------------------- internals
 
+  /**
+   * Compiles and links a program once, then serves it from cache.
+   * @param name - Cache key.
+   * @param fragSrc - Fragment shader source.
+   * @returns The program.
+   */
   private getProgram(name: string, fragSrc: string): WebGLProgram {
     const gl = this.gl!
     const cached = this.programs.get(name)
     if (cached) return cached
 
+    /**
+     * Compiles one shader, throwing with the info log on failure.
+     * @param type - VERTEX_SHADER or FRAGMENT_SHADER.
+     * @param src - The GLSL source.
+     * @returns The shader.
+     */
     const compile = (type: number, src: string): WebGLShader => {
       const shader = gl.createShader(type)!
       gl.shaderSource(shader, src)
@@ -231,6 +266,12 @@ export class LumenRenderer implements Renderer {
     return program
   }
 
+  /**
+   * A uniform location, cached per program.
+   * @param name - The program's cache key.
+   * @param uniform - The uniform name.
+   * @returns The location, or null when unused.
+   */
   private loc(name: string, uniform: string): WebGLUniformLocation | null {
     const cache = this.uniformCache.get(name)!
     if (!cache.has(uniform)) {
@@ -239,6 +280,13 @@ export class LumenRenderer implements Renderer {
     return cache.get(uniform)!
   }
 
+  /**
+   * Creates a render target (texture + framebuffer).
+   * @param width - Width in pixels.
+   * @param height - Height in pixels.
+   * @param float16 - Use a half-float texture.
+   * @returns The target.
+   */
   private createTarget(width: number, height: number, float16: boolean): Target {
     const gl = this.gl!
     const texture = gl.createTexture()!
@@ -265,6 +313,11 @@ export class LumenRenderer implements Renderer {
     return { texture, fbo, width, height }
   }
 
+  /**
+   * (Re)creates the ping-pong, blur and coverage targets when the size changes.
+   * @param width - Width in pixels.
+   * @param height - Height in pixels.
+   */
   private ensureTargets(width: number, height: number): void {
     const gl = this.gl!
     if (this.targets.length > 0 && this.targets[0].width === width && this.targets[0].height === height) {
@@ -284,6 +337,10 @@ export class LumenRenderer implements Renderer {
     this.coverageTargets = [0, 1].map(() => this.createTarget(width, height, true))
   }
 
+  /**
+   * Binds a target (or the canvas) as the draw destination.
+   * @param target - The target, or null for the canvas.
+   */
   private drawTo(target: Target | null): void {
     const gl = this.gl!
     if (target) {
@@ -296,12 +353,23 @@ export class LumenRenderer implements Renderer {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   }
 
+  /**
+   * Binds a texture to a texture unit.
+   * @param unit - The texture unit.
+   * @param tex - The texture.
+   * @param target - The texture target (2D by default).
+   */
   private bindTex(unit: number, tex: WebGLTexture | null, target = 0x0de1 /* TEXTURE_2D */): void {
     const gl = this.gl!
     gl.activeTexture(gl.TEXTURE0 + unit)
     gl.bindTexture(target, tex)
   }
 
+  /**
+   * A brush mask's coverage texture, re-rasterised only when its strokes change.
+   * @param mask - The brush mask.
+   * @returns The texture.
+   */
   private getBrushTexture(mask: BrushMask): WebGLTexture {
     const gl = this.gl!
     const version = `${mask.strokes.length}:${JSON.stringify(mask.strokes.at(-1)?.points.at(-1) ?? 0)}:${mask.strokes.reduce((n, s) => n + s.points.length, 0)}`
@@ -327,6 +395,12 @@ export class LumenRenderer implements Renderer {
 
   // ----------------------------------------------------------------- passes
 
+  /**
+   * Geometry pass: crop, rotation, keystone, distortion and chromatic aberration.
+   * @param settings - The develop settings.
+   * @param target - The destination.
+   * @param applyCrop - Whether to apply the crop.
+   */
   private passGeometry(settings: EditSettings, target: Target, applyCrop: boolean): void {
     const gl = this.gl!
     const name = "geometry"
@@ -364,6 +438,12 @@ export class LumenRenderer implements Renderer {
     this.drawTo(target)
   }
 
+  /**
+   * Global adjustment pass: white balance, tone, HSL, grading, dehaze, B&W and LUT.
+   * @param settings - The develop settings.
+   * @param source - The input.
+   * @param target - The destination.
+   */
   private passAdjust(settings: EditSettings, source: Target, target: Target): void {
     const gl = this.gl!
     const name = "adjust"
@@ -393,6 +473,11 @@ export class LumenRenderer implements Renderer {
     })
     gl.uniform3fv(this.loc(name, "uHSL"), hslFlat)
 
+    /**
+     * RGB offset for a colour-grading wheel.
+     * @param wheel - Hue in degrees and saturation 0-100.
+     * @returns The tint to add.
+     */
     const wheelTint = (wheel: { hue: number; sat: number }): [number, number, number] => {
       const [r, g2, b] = hslToRgb(wheel.hue, 1, 0.5)
       const s = wheel.sat / 100
@@ -415,14 +500,24 @@ export class LumenRenderer implements Renderer {
     this.drawTo(target)
   }
 
-  /** Resolves a mask's coverage texture (brush raster / AI bitmap), or null. */
+  /**
+   * Resolves a mask's coverage texture (brush raster / AI bitmap), or null.
+   * @param mask - The mask.
+   * @returns The texture, or null for shape masks.
+   */
   private maskTextureFor(mask: Mask): WebGLTexture | null {
     if (mask.kind === "brush") return this.getBrushTexture(mask)
     if (mask.kind.startsWith("ai-")) return this.aiMaskTex.get(mask.id) ?? null
     return null
   }
 
-  /** Binds the shape + refine uniforms shared by the coverage and mask programs. */
+  /**
+   * Binds the shape + refine uniforms shared by the coverage and mask programs.
+   * @param name - The program's cache key.
+   * @param mask - The mask.
+   * @param width - Target width.
+   * @param height - Target height.
+   */
   private setShapeUniforms(name: string, mask: Mask, width: number, height: number): void {
     const gl = this.gl!
     let kind = 0 // texture-driven (brush + AI masks)
@@ -452,7 +547,13 @@ export class LumenRenderer implements Renderer {
     }
   }
 
-  /** Folds one component's coverage into prevCov via combineMode → target. */
+  /**
+   * Folds one component's coverage into prevCov via combineMode → target.
+   * @param mask - The component mask.
+   * @param prevCov - Coverage so far.
+   * @param target - The destination.
+   * @param combineMode - Shader code of the combine mode.
+   */
   private passCoverage(mask: Mask, prevCov: Target, target: Target, combineMode: number): void {
     const gl = this.gl!
     const name = "coverage"
@@ -467,7 +568,11 @@ export class LumenRenderer implements Renderer {
     this.drawTo(target)
   }
 
-  /** Renders a mask group's combined coverage into a coverage target. */
+  /**
+   * Renders a mask group's combined coverage into a coverage target.
+   * @param group - The mask group.
+   * @returns The target holding the coverage.
+   */
   private buildGroupCoverage(group: MaskGroup): Target {
     let cur = this.coverageTargets[0]
     let alt = this.coverageTargets[1]
@@ -481,7 +586,14 @@ export class LumenRenderer implements Renderer {
     return cur
   }
 
-  /** Applies a group's base adjustments through its prebaked coverage texture. */
+  /**
+   * Applies a group's base adjustments through its prebaked coverage texture.
+   * @param base - The group's base mask.
+   * @param coverage - The group's coverage.
+   * @param source - The input.
+   * @param target - The destination, or null for the canvas.
+   * @param overlayOnly - Draw only the red mask overlay.
+   */
   private passMaskApply(
     base: Mask,
     coverage: Target,
@@ -516,7 +628,11 @@ export class LumenRenderer implements Renderer {
     this.drawTo(target)
   }
 
-  /** Straight blit of a target to another target (or the screen). */
+  /**
+   * Straight blit of a target to another target (or the screen).
+   * @param source - The input.
+   * @param target - The destination, or null for the canvas.
+   */
   private passCopy(source: Target, target: Target | null): void {
     const gl = this.gl!
     const name = "copy"
@@ -527,6 +643,11 @@ export class LumenRenderer implements Renderer {
     this.drawTo(target)
   }
 
+  /**
+   * Separable half-resolution Gaussian blur (for clarity and noise reduction).
+   * @param source - The input.
+   * @returns The blurred target.
+   */
   private passBlur(source: Target): Target {
     const gl = this.gl!
     const name = "blur"
@@ -544,6 +665,14 @@ export class LumenRenderer implements Renderer {
     return bB
   }
 
+  /**
+   * Finish pass: clarity, sharpening, noise reduction, vignette and grain.
+   * @param settings - The develop settings.
+   * @param source - The input.
+   * @param blur - The blurred input.
+   * @param target - The destination, or null for the canvas.
+   * @param grainSeed - Seed for the grain pattern.
+   */
   private passFinish(
     settings: EditSettings,
     source: Target,
@@ -590,7 +719,12 @@ export class LumenRenderer implements Renderer {
 
   // ------------------------------------------------------------------ render
 
-  /** Renders to the bound canvas at its current width/height. */
+  /**
+   * Renders to the bound canvas at its current width/height.
+   * @param settings - The develop settings.
+   * @param masks - The photo's masks.
+   * @param opts - Crop, overlay and before/after options.
+   */
   render(settings: EditSettings, masks: Mask[], opts: RenderOptions): void {
     const gl = this.gl
     if (!gl || !this.sourceTex) return
@@ -659,6 +793,8 @@ export class LumenRenderer implements Renderer {
   /**
    * Reads back the last rendered image without the mask overlay, downscaled,
    * for histogram computation (PRD L3.1: the histogram reflects the photo).
+   * @param maxDim - Longest side of the sample.
+   * @returns The pixels, or null before the first render.
    */
   async sampleCleanOutput(maxDim = 256): Promise<ImageData | null> {
     const gl = this.gl
@@ -695,6 +831,7 @@ export class LumenRenderer implements Renderer {
    * HALF_FLOAT (read Uint16 and expand). Neither is guaranteed, hence the
    * null-and-fall-back contract. Rows are bottom-up (readPixels origin); the
    * encoders flip them. Call before `dispose()`.
+   * @returns The float pixels, or null.
    */
   async readFloatRGBA(): Promise<{ data: Float32Array; width: number; height: number } | null> {
     const gl = this.gl
@@ -720,16 +857,23 @@ export class LumenRenderer implements Renderer {
     return { data, width, height }
   }
 
-  /** WebGL2 canvas is readable directly (context is preserveDrawingBuffer). */
+  /**
+   * WebGL2 canvas is readable directly (context is preserveDrawingBuffer).
+   * @returns A bitmap of the canvas, or null without a context.
+   */
   async snapshot(): Promise<ImageBitmap | null> {
     return this.gl ? createImageBitmap(this.canvas) : null
   }
 
-  /** Whether this renderer can produce a true high-bit-depth readback. */
+  /**
+   * Whether this renderer can produce a true high-bit-depth readback.
+   * @returns True when float render targets exist.
+   */
   supportsHighBitDepth(): boolean {
     return this.floatRenderable
   }
 
+  /** Deletes every GL resource. */
   dispose(): void {
     const gl = this.gl
     if (!gl) return

@@ -30,7 +30,11 @@ import {
   MODULE_COPY
 } from "./webgpu-shaders"
 
-/** CombineMode → the MODULE_COVERAGE `uCombineMode` int. */
+/**
+ * CombineMode → the MODULE_COVERAGE `uCombineMode` int.
+ * @param mode - The combine mode.
+ * @returns The shader's integer code.
+ */
 function combineCode(mode: string): number {
   return mode === "add" ? 1 : mode === "subtract" ? 2 : mode === "intersect" ? 3 : 0
 }
@@ -47,7 +51,11 @@ const F16: GPUTextureFormat = "rgba16float"
 const U8: GPUTextureFormat = "rgba8unorm"
 const UNIFORM_ALIGN = 256
 
-/** halfToFloat for reading back rgba16float export data. */
+/**
+ * halfToFloat for reading back rgba16float export data.
+ * @param h - The half-float bits.
+ * @returns The float value.
+ */
 function halfToFloat(h: number): number {
   const sign = (h & 0x8000) >> 15
   const exponent = (h & 0x7c00) >> 10
@@ -94,6 +102,10 @@ export class WebGPURenderer implements Renderer {
     this.readyPromise = this.init()
   }
 
+  /**
+   * Resolves once the device is set up (or failed to).
+   * @returns The init promise.
+   */
   ready(): Promise<void> {
     return this.readyPromise
   }
@@ -102,6 +114,7 @@ export class WebGPURenderer implements Renderer {
     return this.available
   }
 
+  /** Requests the adapter and device, and configures the canvas; leaves the renderer unavailable on failure. */
   private async init(): Promise<void> {
     try {
       if (typeof navigator === "undefined" || !navigator.gpu) return
@@ -144,6 +157,12 @@ export class WebGPURenderer implements Renderer {
 
   // ---------------------------------------------------------------- helpers
 
+  /**
+   * A shader module, compiled once.
+   * @param key - Cache key.
+   * @param code - The WGSL source.
+   * @returns The module.
+   */
   private module(key: string, code: string): GPUShaderModule {
     let m = this.modules.get(key)
     if (!m) {
@@ -153,6 +172,13 @@ export class WebGPURenderer implements Renderer {
     return m
   }
 
+  /**
+   * A render pipeline per shader and output format, created once.
+   * @param key - Shader cache key.
+   * @param code - The WGSL source.
+   * @param format - The target texture format.
+   * @returns The pipeline.
+   */
   private pipeline(key: string, code: string, format: GPUTextureFormat): GPURenderPipeline {
     const cacheKey = `${key}:${format}`
     let p = this.pipelines.get(cacheKey)
@@ -169,6 +195,10 @@ export class WebGPURenderer implements Renderer {
     return p
   }
 
+  /**
+   * A 1×1 texture bound when a pass has no real 2D input.
+   * @returns The texture.
+   */
   private makeDummy2D(): GPUTexture {
     const tex = this.device!.createTexture({
       size: [1, 1],
@@ -179,6 +209,10 @@ export class WebGPURenderer implements Renderer {
     return tex
   }
 
+  /**
+   * A 1×1×1 texture bound when there is no LUT.
+   * @returns The texture.
+   */
   private makeDummy3D(): GPUTexture {
     const tex = this.device!.createTexture({
       size: [1, 1, 1],
@@ -195,6 +229,13 @@ export class WebGPURenderer implements Renderer {
     return tex
   }
 
+  /**
+   * Creates a render target.
+   * @param width - Width in pixels.
+   * @param height - Height in pixels.
+   * @param format - Texture format.
+   * @returns The target.
+   */
   private makeTarget(width: number, height: number, format: GPUTextureFormat): GpuTarget {
     const texture = this.device!.createTexture({
       size: [width, height],
@@ -204,6 +245,11 @@ export class WebGPURenderer implements Renderer {
     return { texture, view: texture.createView(), width, height, format }
   }
 
+  /**
+   * (Re)creates the ping-pong, blur and coverage targets when the size changes.
+   * @param width - Width in pixels.
+   * @param height - Height in pixels.
+   */
   private ensureTargets(width: number, height: number): void {
     if (this.targets.length > 0 && this.targets[0].width === width && this.targets[0].height === height) return
     for (const t of [...this.targets, ...this.blurTargets, ...this.coverageTargets]) t.texture.destroy()
@@ -216,7 +262,11 @@ export class WebGPURenderer implements Renderer {
     this.coverageTargets = [0, 1].map(() => this.makeTarget(width, height, F16))
   }
 
-  /** Writes a uniform block into the per-frame ring; returns its binding region. */
+  /**
+   * Writes a uniform block into the per-frame ring; returns its binding region.
+   * @param data - The uniform values.
+   * @returns The buffer, offset and size to bind.
+   */
   private writeUniform(data: Float32Array): { buffer: GPUBuffer; offset: number; size: number } {
     const size = data.byteLength
     const offset = this.ringOffset
@@ -225,6 +275,17 @@ export class WebGPURenderer implements Renderer {
     return { buffer: this.uniformRing!, offset, size }
   }
 
+  /**
+   * Records one full-screen pass.
+   * @param encoder - The command encoder.
+   * @param key - Shader cache key.
+   * @param code - The WGSL source.
+   * @param targetView - Where to draw.
+   * @param targetFormat - Its format.
+   * @param uniforms - The pass's uniforms.
+   * @param tex0 - First input texture.
+   * @param tex1 - Second input texture.
+   */
   private drawPass(
     encoder: GPUCommandEncoder,
     key: string,
@@ -257,6 +318,10 @@ export class WebGPURenderer implements Renderer {
 
   // ------------------------------------------------------------------ setup
 
+  /**
+   * Uploads the photo as the source texture.
+   * @param source - The decoded photo.
+   */
   setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas): void {
     const device = this.device
     if (!device) return
@@ -272,6 +337,11 @@ export class WebGPURenderer implements Renderer {
     this.sourceH = source.height
   }
 
+  /**
+   * Registers a rasterised AI mask, or removes it.
+   * @param maskId - The mask id.
+   * @param source - The coverage bitmap, or null.
+   */
   setMaskBitmap(maskId: string, source: ImageBitmap | OffscreenCanvas | null): void {
     const device = this.device
     if (!device) return
@@ -294,10 +364,19 @@ export class WebGPURenderer implements Renderer {
     this.aiMaskTex.set(maskId, tex)
   }
 
+  /**
+   * Whether an AI mask's bitmap is uploaded.
+   * @param maskId - The mask id.
+   * @returns True when it is.
+   */
   hasMaskBitmap(maskId: string): boolean {
     return this.aiMaskTex.has(maskId)
   }
 
+  /**
+   * Uploads a 3D LUT texture, or removes it.
+   * @param lut - The parsed LUT, or null.
+   */
   setLUT(lut: ParsedLUT | null): void {
     const device = this.device
     if (!device) return
@@ -331,6 +410,11 @@ export class WebGPURenderer implements Renderer {
     this.lutEnabled = true
   }
 
+  /**
+   * A brush mask's coverage texture, re-rasterised only when its strokes change.
+   * @param mask - The brush mask.
+   * @returns The texture.
+   */
   private getBrushTexture(mask: Extract<Mask, { kind: "brush" }>): GPUTexture {
     const device = this.device!
     const version = `${mask.strokes.length}:${JSON.stringify(mask.strokes.at(-1)?.points.at(-1) ?? 0)}:${mask.strokes.reduce((n, s) => n + s.points.length, 0)}`
@@ -353,6 +437,12 @@ export class WebGPURenderer implements Renderer {
 
   // ------------------------------------------------------------- uniforms
 
+  /**
+   * Uniforms for the geometry pass.
+   * @param settings - The develop settings.
+   * @param applyCrop - Whether to apply the crop.
+   * @returns The uniform block.
+   */
   private geometryUniforms(settings: EditSettings, applyCrop: boolean): Float32Array {
     const g = settings.geometry
     const c = settings.crop
@@ -387,6 +477,11 @@ export class WebGPURenderer implements Renderer {
     return d
   }
 
+  /**
+   * Uniforms for the global adjustment pass.
+   * @param settings - The develop settings.
+   * @returns The uniform block.
+   */
   private adjustUniforms(settings: EditSettings): Float32Array {
     const d = new Float32Array(17 * 4)
     const gains = whiteBalanceGains(settings.temp, settings.tint)
@@ -401,6 +496,11 @@ export class WebGPURenderer implements Renderer {
       const a = settings.hsl[range]
       d.set([a.hue / 100, a.sat / 100, a.lum / 100, 0], (5 + i) * 4)
     })
+    /**
+     * RGB offset for a colour-grading wheel.
+     * @param wheel - Hue in degrees and saturation 0-100.
+     * @returns The tint to add.
+     */
     const wheelTint = (wheel: { hue: number; sat: number }): [number, number, number] => {
       const [r, g2, b] = hslToRgb(wheel.hue, 1, 0.5)
       const s = wheel.sat / 100
@@ -413,7 +513,13 @@ export class WebGPURenderer implements Renderer {
     return d
   }
 
-  /** Uniforms for the coverage pass: shape + refine + combineMode (d[0].w). */
+  /**
+   * Uniforms for the coverage pass: shape + refine + combineMode (d[0].w).
+   * @param mask - The mask.
+   * @param combineMode - Shader code of the combine mode.
+   * @param target - The target (for its size).
+   * @returns The uniform block.
+   */
   private coverageUniforms(mask: Mask, combineMode: number, target: GpuTarget): Float32Array {
     const d = new Float32Array(7 * 4)
     let kind = 0
@@ -436,7 +542,12 @@ export class WebGPURenderer implements Renderer {
     return d
   }
 
-  /** Uniforms for applying a group's base adjustments through prebaked coverage. */
+  /**
+   * Uniforms for applying a group's base adjustments through prebaked coverage.
+   * @param base - The group's base mask.
+   * @param overlayOnly - Draw only the red mask overlay.
+   * @returns The uniform block.
+   */
   private maskApplyUniforms(base: Mask, overlayOnly: boolean): Float32Array {
     const d = new Float32Array(7 * 4)
     d.set([3, 0, 1, overlayOnly ? 1 : 0], 0) // kind=3 (prebaked), invert=0, density=1
@@ -447,7 +558,12 @@ export class WebGPURenderer implements Renderer {
     return d
   }
 
-  /** Renders a mask group's combined coverage into a coverage target. */
+  /**
+   * Renders a mask group's combined coverage into a coverage target.
+   * @param encoder - The command encoder.
+   * @param group - The mask group.
+   * @returns The target holding the coverage.
+   */
   private buildGroupCoverage(encoder: GPUCommandEncoder, group: MaskGroup): GpuTarget {
     let cur = this.coverageTargets[0]
     let alt = this.coverageTargets[1]
@@ -480,6 +596,13 @@ export class WebGPURenderer implements Renderer {
     return cur
   }
 
+  /**
+   * Uniforms for the finish pass.
+   * @param settings - The develop settings.
+   * @param target - The target (for its size).
+   * @param grainSeed - Seed for the grain pattern.
+   * @returns The uniform block.
+   */
   private finishUniforms(settings: EditSettings, target: GpuTarget, grainSeed: number): Float32Array {
     const d = new Float32Array(6 * 4)
     d.set([1 / target.width, 1 / target.height, settings.clarity / 100, settings.sharpening.amount / 100], 0)
@@ -517,6 +640,12 @@ export class WebGPURenderer implements Renderer {
 
   // ------------------------------------------------------------------ render
 
+  /**
+   * Renders to the bound canvas at its current size.
+   * @param settings - The develop settings.
+   * @param masks - The photo's masks.
+   * @param opts - Crop, overlay and before/after options.
+   */
   render(settings: EditSettings, masks: Mask[], opts: RenderOptions): void {
     const device = this.device
     if (!device || !this.sourceTex || !this.context) return
@@ -626,6 +755,11 @@ export class WebGPURenderer implements Renderer {
     device.queue.submit([encoder.finish()])
   }
 
+  /**
+   * A mask's coverage texture view (a dummy for shape masks).
+   * @param mask - The mask.
+   * @returns The texture view.
+   */
   private maskTextureFor(mask: Mask): GPUTextureView {
     if (mask.kind === "brush") return this.getBrushTexture(mask).createView()
     if (mask.kind.startsWith("ai-")) {
@@ -635,6 +769,12 @@ export class WebGPURenderer implements Renderer {
     return this.dummy2D!.createView()
   }
 
+  /**
+   * Separable half-resolution Gaussian blur.
+   * @param encoder - The command encoder.
+   * @param source - The input.
+   * @returns The blurred target.
+   */
   private passBlur(encoder: GPUCommandEncoder, source: GpuTarget): GpuTarget {
     const [bA, bB] = this.blurTargets
     const h = new Float32Array([1 / bA.width, 0, 0, 0])
@@ -644,6 +784,11 @@ export class WebGPURenderer implements Renderer {
     return bB
   }
 
+  /**
+   * Copies a target to the canvas.
+   * @param encoder - The command encoder.
+   * @param source - The target to show.
+   */
   private present(encoder: GPUCommandEncoder, source: GpuTarget): void {
     const canvasView = this.context!.getCurrentTexture().createView()
     this.drawPass(
@@ -659,6 +804,11 @@ export class WebGPURenderer implements Renderer {
 
   // ---------------------------------------------------------------- readback
 
+  /**
+   * Reads back the last clean render, downscaled, for the histogram.
+   * @param maxDim - Longest side of the sample.
+   * @returns The pixels, or null before the first render.
+   */
   async sampleCleanOutput(maxDim = 256): Promise<ImageData | null> {
     const device = this.device
     const source = this.lastCleanTarget
@@ -699,6 +849,10 @@ export class WebGPURenderer implements Renderer {
     return new ImageData(out, w, h)
   }
 
+  /**
+   * Reads back the last clean render as full-resolution float RGBA for 16-bit export.
+   * @returns The float pixels, or null.
+   */
   async readFloatRGBA(): Promise<{ data: Float32Array; width: number; height: number } | null> {
     const device = this.device
     const source = this.lastCleanTarget
@@ -728,6 +882,10 @@ export class WebGPURenderer implements Renderer {
     return { data, width, height }
   }
 
+  /**
+   * A bitmap of the last clean render (read back through a buffer, since a WebGPU canvas can't be drawn).
+   * @returns The bitmap, or null.
+   */
   async snapshot(): Promise<ImageBitmap | null> {
     const t = this.lastCleanTarget
     if (!t) return null
@@ -737,10 +895,15 @@ export class WebGPURenderer implements Renderer {
     return img ? createImageBitmap(img) : null
   }
 
+  /**
+   * Whether this renderer can produce a high-bit-depth readback.
+   * @returns True when WebGPU is available.
+   */
   supportsHighBitDepth(): boolean {
     return this.available
   }
 
+  /** Destroys every GPU resource. */
   dispose(): void {
     for (const t of [...this.targets, ...this.blurTargets, ...this.coverageTargets]) t.texture.destroy()
     this.histTarget?.texture.destroy()

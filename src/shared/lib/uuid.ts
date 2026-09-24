@@ -1,3 +1,7 @@
+/**
+ * A random v4 UUID; uses `crypto.randomUUID` where available (it needs a secure context).
+ * @returns The UUID.
+ */
 export function uuid(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID()

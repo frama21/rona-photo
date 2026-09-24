@@ -1,4 +1,10 @@
-/** Moves `dragId` to `targetId`'s slot and returns the new id order (unchanged when either is missing or equal). */
+/**
+ * Moves `dragId` to `targetId`'s slot and returns the new id order (unchanged when either is missing or equal).
+ * @param ids - The current order.
+ * @param dragId - The dragged id.
+ * @param targetId - The id it was dropped on.
+ * @returns The new order.
+ */
 export function reorderedIds(ids: string[], dragId: string, targetId: string): string[] {
   const from = ids.indexOf(dragId)
   const to = ids.indexOf(targetId)
@@ -14,6 +20,10 @@ export type MoveDirection = "up" | "down" | "top" | "bottom"
 /**
  * Moves one id a step or to an end, without dragging (SRS-CTL-014). Returns the new order and the new 1-based position;
  * `changed` is false when the id is missing or already at that end.
+ * @param ids - The current order.
+ * @param id - The id to move.
+ * @param direction - Up, down, top or bottom.
+ * @returns The new order, the new position and whether anything changed.
  */
 export function moveIds(
   ids: string[],
@@ -31,7 +41,11 @@ export function moveIds(
   return { ids: next, position: to + 1, changed: true }
 }
 
-/** Alt+↑ / Alt+↓ (Alt+Shift for the ends) → a direction, or null. */
+/**
+ * Alt+↑ / Alt+↓ (Alt+Shift for the ends) → a direction, or null.
+ * @param e - The key event's key and modifiers.
+ * @returns The direction, or null.
+ */
 export function moveDirectionForKey(e: { key: string; altKey: boolean; shiftKey: boolean }): MoveDirection | null {
   if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return null
   if (e.key === "ArrowUp") return e.shiftKey ? "top" : "up"

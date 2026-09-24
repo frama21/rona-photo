@@ -23,7 +23,10 @@ export interface Range {
   totalSize: number
 }
 
-/** Items to render for the current scroll position. Total function: bad input yields an empty range, never NaN. */
+/**
+ * Items to render for the current scroll position. Total function: bad input yields an empty range, never NaN.
+ * @returns The first and last index to render and the total size.
+ */
 export function computeRange({ count, itemSize, scrollOffset, viewportSize, overscan }: RangeInput): Range {
   const totalSize = count > 0 && itemSize > 0 ? count * itemSize : 0
   if (totalSize === 0 || viewportSize <= 0) return { start: 0, end: -1, totalSize }
@@ -37,7 +40,12 @@ export function computeRange({ count, itemSize, scrollOffset, viewportSize, over
   }
 }
 
-/** Leading edge of an item along the scroll axis. */
+/**
+ * Leading edge of an item along the scroll axis.
+ * @param index - The item index.
+ * @param itemSize - Size of one item including its gap.
+ * @returns The offset in pixels.
+ */
 export function offsetOf(index: number, itemSize: number): number {
   return index * itemSize
 }
@@ -47,6 +55,14 @@ export type Align = "start" | "center" | "end" | "auto"
 /**
  * Scroll offset that brings `index` into view. `auto` moves as little as possible (and not at all when the item is
  * already fully visible) — what a filmstrip wants for "keep the active photo in view". Always within [0, max scroll].
+ * @param index - The item to show.
+ * @param opts - Item size, viewport size, current offset, count and alignment.
+ * @param opts.itemSize - Size of one item including its gap.
+ * @param opts.viewportSize - Visible size of the scroll container.
+ * @param opts.scrollOffset - Current scroll offset.
+ * @param opts.count - Number of items.
+ * @param opts.align - `auto` (minimal move), `start`, `center` or `end`.
+ * @returns The scroll offset.
  */
 export function scrollOffsetFor(
   index: number,

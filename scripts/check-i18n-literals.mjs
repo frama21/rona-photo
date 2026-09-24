@@ -30,8 +30,10 @@ export const COPY_PROPS = new Set([
   "tooltip"
 ])
 
-/** Files that may hold literals: tests, dev-only tools (English only, and their copy must not ship in the catalogues —
- * `check:dist`) and the i18n catalogues themselves. */
+/**
+ * Files that may hold literals: tests, dev-only tools (English only, and their copy must not ship in the catalogues —
+ * `check:dist`) and the i18n catalogues themselves.
+ */
 export const EXCLUDED = [
   /\/__tests__\//,
   /^src\/test\//,
@@ -61,6 +63,10 @@ export const UNTRANSLATED = new Set([
 
 /** English keys of `develop/lib/labels.ts`: engine data labels that a file renders through `labelOf` are translated. */
 let engineLabels = null
+/**
+ * Engine labels translated through `labelOf` (read once from labels.ts), which are not raw copy.
+ * @returns The label keys.
+ */
 function engineLabelKeys() {
   if (engineLabels) return engineLabels
   try {
@@ -72,17 +78,36 @@ function engineLabelKeys() {
   return engineLabels
 }
 
-/** A template literal is copy only if its fixed parts hold words (`${n}%` is not). */
+/**
+ * A template literal is copy only if its fixed parts hold words (`${n}%` is not).
+ * @param n - The template expression.
+ * @returns True when its fixed text contains words.
+ */
 const templateHasLetters = n => hasLetters([n.head.text, ...n.templateSpans.map(sp => sp.literal.text)].join(" "))
 
+/**
+ * Whether a text contains a word (two or more letters).
+ * @param s - The text.
+ * @returns True when it does.
+ */
 const hasLetters = s => /\p{L}{2,}/u.test(s)
 
-/** Literals in one source text: [{ line, text }]. */
+/**
+ * Literals in one source text: [{ line, text }].
+ * @param source - The source text.
+ * @param fileName - Its name, for the parser.
+ * @returns The untranslated literals found.
+ */
 export function findLiterals(source, fileName = "x.tsx") {
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const out = []
   const usesLabelOf = /\blabelOf\(/.test(source)
   const lines = source.split("\n")
+  /**
+   * Records a literal unless it is allowed or marked `i18n-ignore` on its line.
+   * @param node - The node holding the text.
+   * @param text - The literal text.
+   */
   const push = (node, text) => {
     const clean = text.trim()
     if (UNTRANSLATED.has(clean) || (usesLabelOf && engineLabelKeys().has(clean))) return
@@ -90,6 +115,10 @@ export function findLiterals(source, fileName = "x.tsx") {
     if (/i18n-ignore/.test(lines[line] ?? "")) return // an explained exception, on the same line
     out.push({ line: line + 1, text: text.trim().slice(0, 40) })
   }
+  /**
+   * Walks the tree and records user-visible literals (JSX text, text attributes, toast/label strings).
+   * @param node - The node to inspect.
+   */
   const visit = node => {
     if (ts.isJsxText(node)) {
       const text = node.getText().replace(/\s+/g, " ").trim()
@@ -131,6 +160,10 @@ export function findLiterals(source, fileName = "x.tsx") {
         !(ts.isJsxAttribute(container.parent) && !TEXT_ATTRS.has(container.parent.name.getText()))
       if (inJsx && root === node) {
         const strings = []
+        /**
+         * Collects string literals from every branch of a conditional expression.
+         * @param n - The expression to inspect.
+         */
         const collect = n => {
           if (ts.isConditionalExpression(n)) {
             collect(n.whenTrue)
@@ -150,13 +183,24 @@ export function findLiterals(source, fileName = "x.tsx") {
   return out
 }
 
-/** Files whose count grew past the baseline (or that are new with literals). */
+/**
+ * Files whose count grew past the baseline (or that are new with literals).
+ * @param counts - Literal count per file.
+ * @param baseline - Allowed count per file.
+ * @returns One message per regressed file.
+ */
 export function regressions(counts, baseline) {
   return Object.entries(counts)
     .filter(([file, n]) => n > (baseline[file] ?? 0))
     .map(([file, n]) => `${file}: ${n} literal(s), baseline ${baseline[file] ?? 0}`)
 }
 
+/**
+ * Collects every .ts/.tsx source file (not .d.ts) under a directory.
+ * @param dir - The directory to walk.
+ * @param out - Accumulator for the recursion.
+ * @returns The file paths.
+ */
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)

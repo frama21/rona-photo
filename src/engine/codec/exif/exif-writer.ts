@@ -41,6 +41,12 @@ interface RawField {
   payload: Uint8Array
 }
 
+/**
+ * An ASCII field (NUL-terminated).
+ * @param tag - The tag id.
+ * @param value - The text.
+ * @returns The field.
+ */
 function ascii(tag: number, value: string): RawField {
   const bytes = new TextEncoder().encode(value)
   const payload = new Uint8Array(bytes.length + 1) // NUL terminator (counted)
@@ -48,6 +54,12 @@ function ascii(tag: number, value: string): RawField {
   return { tag, type: 2, count: payload.length, payload }
 }
 
+/**
+ * A SHORT field.
+ * @param tag - The tag id.
+ * @param values - The values.
+ * @returns The field.
+ */
 function shortField(tag: number, values: number[]): RawField {
   const payload = new Uint8Array(values.length * 2)
   const dv = new DataView(payload.buffer)
@@ -55,6 +67,12 @@ function shortField(tag: number, values: number[]): RawField {
   return { tag, type: 3, count: values.length, payload }
 }
 
+/**
+ * A LONG field.
+ * @param tag - The tag id.
+ * @param values - The values.
+ * @returns The field.
+ */
 function longField(tag: number, values: number[]): RawField {
   const payload = new Uint8Array(values.length * 4)
   const dv = new DataView(payload.buffer)
@@ -62,6 +80,12 @@ function longField(tag: number, values: number[]): RawField {
   return { tag, type: 4, count: values.length, payload }
 }
 
+/**
+ * A RATIONAL field.
+ * @param tag - The tag id.
+ * @param values - Numerator and denominator pairs.
+ * @returns The field.
+ */
 function rationalField(tag: number, values: Array<[number, number]>): RawField {
   const payload = new Uint8Array(values.length * 8)
   const dv = new DataView(payload.buffer)
@@ -72,11 +96,21 @@ function rationalField(tag: number, values: Array<[number, number]>): RawField {
   return { tag, type: 5, count: values.length, payload }
 }
 
+/**
+ * An UNDEFINED (raw bytes) field.
+ * @param tag - The tag id.
+ * @param bytes - The bytes.
+ * @returns The field.
+ */
 function undefinedField(tag: number, bytes: Uint8Array): RawField {
   return { tag, type: 7, count: bytes.length, payload: bytes }
 }
 
-/** A positive photographic quantity as a TIFF rational with a sane denominator. */
+/**
+ * A positive photographic quantity as a TIFF rational with a sane denominator.
+ * @param value - The quantity.
+ * @returns Numerator and denominator.
+ */
 function toRational(value: number): [number, number] {
   if (!Number.isFinite(value) || value <= 0) return [0, 1]
   if (Number.isInteger(value)) return [value, 1]
@@ -84,7 +118,11 @@ function toRational(value: number): [number, number] {
   return [Math.round(value * 1000), 1000]
 }
 
-/** deg/min/sec rationals for one GPS coordinate magnitude. */
+/**
+ * deg/min/sec rationals for one GPS coordinate magnitude.
+ * @param coord - Latitude or longitude in decimal degrees.
+ * @returns Degrees, minutes and seconds as rationals.
+ */
 function gpsDms(coord: number): Array<[number, number]> {
   const abs = Math.abs(coord)
   const deg = Math.floor(abs)
@@ -98,11 +136,20 @@ function gpsDms(coord: number): Array<[number, number]> {
   ]
 }
 
-/** ISO "2024-01-02T03:04:05Z" → EXIF "2024:01:02 03:04:05" (local-agnostic). */
+/**
+ * ISO "2024-01-02T03:04:05Z" → EXIF "2024:01:02 03:04:05" (local-agnostic).
+ * @param iso - The date, ISO 8601.
+ * @returns The EXIF date, or undefined when invalid.
+ */
 function toExifDate(iso: string | undefined): string | undefined {
   if (!iso) return undefined
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return undefined
+  /**
+   * Zero-pads to two digits.
+   * @param n - The number.
+   * @returns The padded string.
+   */
   const p = (n: number): string => String(n).padStart(2, "0")
   return `${d.getFullYear()}:${p(d.getMonth() + 1)}:${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
@@ -111,6 +158,11 @@ function toExifDate(iso: string | undefined): string | undefined {
 
 const HEADER_BYTES = 8
 
+/**
+ * Bytes an IFD takes, including its out-of-line data.
+ * @param fields - The IFD's fields.
+ * @returns The size in bytes.
+ */
 function ifdByteLength(fields: RawField[]): number {
   let len = 2 + fields.length * 12 + 4
   for (const f of fields) {
@@ -119,7 +171,14 @@ function ifdByteLength(fields: RawField[]): number {
   return len
 }
 
-/** Writes one IFD (entries sorted by tag) + its external data at `base`. */
+/**
+ * Writes one IFD (entries sorted by tag) + its external data at `base`.
+ * @param dv - View over the output.
+ * @param u8 - The output bytes.
+ * @param base - Offset of the IFD.
+ * @param fields - Its fields.
+ * @param nextIfd - Offset of the next IFD, or 0.
+ */
 function writeIfd(dv: DataView, u8: Uint8Array, base: number, fields: RawField[], nextIfd: number): void {
   const sorted = [...fields].sort((a, b) => a.tag - b.tag)
   dv.setUint16(base, sorted.length, LE)
@@ -145,6 +204,8 @@ function writeIfd(dv: DataView, u8: Uint8Array, base: number, fields: RawField[]
  * Builds a complete little-endian TIFF/Exif byte stream, or null when there is
  * nothing worth writing. This is the payload a JPEG APP1 carries after
  * "Exif\0\0", and exactly what a PNG `eXIf` chunk carries verbatim.
+ * @param src - The EXIF, metadata and metadata mode to write.
+ * @returns The TIFF/Exif bytes, or null.
  */
 export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
   const { exif, metadata, mode } = src
@@ -240,6 +301,11 @@ export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
   return u8
 }
 
+/**
+ * Writes a little-endian 32-bit value at the start of `target`.
+ * @param target - The bytes to write into.
+ * @param value - The value.
+ */
 function writeU32LE(target: Uint8Array, value: number): void {
   const dv = new DataView(target.buffer, target.byteOffset, target.byteLength)
   dv.setUint32(0, value >>> 0, LE)
@@ -247,7 +313,11 @@ function writeU32LE(target: Uint8Array, value: number): void {
 
 // -- Container wrappers -------------------------------------------------------
 
-/** Wraps a TIFF/Exif stream as a JPEG APP1 segment, or null if too big to fit. */
+/**
+ * Wraps a TIFF/Exif stream as a JPEG APP1 segment, or null if too big to fit.
+ * @param tiff - The TIFF/Exif stream.
+ * @returns The APP1 segment, or null.
+ */
 export function exifApp1Segment(tiff: Uint8Array): Uint8Array | null {
   const payloadLen = 6 + tiff.length // "Exif\0\0" + tiff
   if (payloadLen + 2 > 0xffff) return null // APP1 length field is 16-bit
@@ -263,7 +333,12 @@ export function exifApp1Segment(tiff: Uint8Array): Uint8Array | null {
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
-/** Inserts an `eXIf` chunk (verbatim TIFF stream) right after IHDR. */
+/**
+ * Inserts an `eXIf` chunk (verbatim TIFF stream) right after IHDR.
+ * @param png - The PNG's bytes.
+ * @param tiff - The TIFF/Exif stream.
+ * @returns The PNG with EXIF, or unchanged.
+ */
 export function injectPngExif(png: Uint8Array, tiff: Uint8Array): Uint8Array {
   if (png.length < 8 || !PNG_SIGNATURE.every((b, i) => png[i] === b)) return png
   // IHDR is always the first chunk: 8 sig + 4 len + 4 type + 13 data + 4 crc.
@@ -288,6 +363,8 @@ export function injectPngExif(png: Uint8Array, tiff: Uint8Array): Uint8Array {
  * camera-identity metadata a TIFF can hold without an Exif sub-IFD. Exposure
  * and GPS are Exif-private and are not representable here — an acceptable limit
  * for the TIFF target (JPEG/PNG carry the full block).
+ * @param src - The EXIF, metadata and metadata mode to write.
+ * @returns UTIF tag map.
  */
 export function baselineTiffTags(src: ExifWriteSource): Record<string, Array<string | number>> {
   const { exif, metadata, mode } = src

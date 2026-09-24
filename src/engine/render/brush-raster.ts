@@ -24,8 +24,10 @@ interface Vec2 {
   y: number
 }
 
-/** A stroke's own rasterized coverage (0..1), local to its own bounding box
- *  so a small stroke costs proportionally little regardless of canvas size. */
+/**
+ * A stroke's own rasterized coverage (0..1), local to its own bounding box
+ * so a small stroke costs proportionally little regardless of canvas size.
+ */
 interface StrokePatch {
   x0: number
   y0: number
@@ -41,6 +43,10 @@ interface StrokePatch {
  * (not addition) so a densely-sampled path never over-accumulates within
  * itself. Returns null for a stroke that touches nothing (no points, or
  * fully off-canvas).
+ * @param stroke - The brush stroke (normalised points).
+ * @param width - Mask width in pixels.
+ * @param height - Mask height in pixels.
+ * @returns The stroke's coverage patch, or null.
  */
 export function rasterizeStrokeCoverage(stroke: BrushStroke, width: number, height: number): StrokePatch | null {
   const pts = stroke.points
@@ -118,6 +124,10 @@ export function rasterizeStrokeCoverage(stroke: BrushStroke, width: number, heig
  * the same per-stroke compositing the mask already relied on, just applied
  * once per stroke against the now-correctly-maxed patch instead of once per
  * dab against a partially-summed one.
+ * @param master - The mask's coverage buffer (mutated).
+ * @param masterWidth - Its width in pixels.
+ * @param patch - The stroke's coverage patch.
+ * @param erase - Whether the stroke erases.
  */
 export function compositeStrokePatch(
   master: Float32Array,
@@ -136,6 +146,13 @@ export function compositeStrokePatch(
   }
 }
 
+/**
+ * Rasterises every stroke of a brush mask into a grayscale coverage canvas.
+ * @param mask - The brush mask.
+ * @param width - Canvas width in pixels.
+ * @param height - Canvas height in pixels.
+ * @returns The coverage canvas.
+ */
 export function rasterizeBrushMask(
   mask: BrushMask,
   width: number,

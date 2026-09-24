@@ -68,8 +68,10 @@ export const MASK_PARAMS: MaskParamMeta[] = [
   { key: "clarity", name: "Clarity", labelKey: "develop.label.clarity", min: -100, max: 100, step: 1, decimals: 0 }
 ]
 
-/** Label that reveals a short explanation on hover — the dotted underline is
- *  the only hint it needs; no one has to be told to hover it first. */
+/**
+ * Label that reveals a short explanation on hover — the dotted underline is
+ * the only hint it needs; no one has to be told to hover it first.
+ */
 export function HintLabel({ text, hint }: { text: string; hint?: string }): React.JSX.Element {
   if (!hint) return <span className="text-xs text-muted-foreground">{text}</span>
   return (
@@ -114,6 +116,10 @@ export function SliderRow({
 }): React.JSX.Element {
   const setSuppressMaskOverlay = useAppStore(s => s.editor.setSuppressMaskOverlay)
   const t = useT()
+  /**
+   * Sets and commits a typed value in one go.
+   * @param v - The value.
+   */
   const commit = (v: number): void => {
     onChange(v)
     onCommit(v)

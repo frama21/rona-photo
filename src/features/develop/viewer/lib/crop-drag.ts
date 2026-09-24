@@ -13,7 +13,16 @@ export type DragMode = "move" | "nw" | "ne" | "sw" | "se" | "n" | "s" | "e" | "w
 
 export const MIN_SIZE = 0.02
 
-/** Computes the new rect for a drag, honoring an optional aspect lock. */
+/**
+ * Computes the new rect for a drag, honoring an optional aspect lock.
+ * @param mode - Which handle (or the whole rect) is dragged.
+ * @param startRect - The rect when the drag began.
+ * @param dx - Horizontal movement, normalised.
+ * @param dy - Vertical movement, normalised.
+ * @param aspect - Locked aspect, or null for free.
+ * @param imageAspect - The photo's aspect.
+ * @returns The new rect.
+ */
 export function applyDrag(
   mode: DragMode,
   startRect: CropRect,
@@ -45,7 +54,17 @@ export function applyDrag(
 
   if (aspect) {
     // In normalized space: heightNorm = widthNorm * imageAspect / aspect
+    /**
+     * Normalised height that keeps the aspect for a width.
+     * @param w - Normalised width.
+     * @returns The height.
+     */
     const heightFor = (w: number) => (w * imageAspect) / aspect
+    /**
+     * Normalised width that keeps the aspect for a height.
+     * @param h - Normalised height.
+     * @returns The width.
+     */
     const widthFor = (h: number) => (h * aspect) / imageAspect
 
     if ((hasW || hasE) && (hasN || hasS)) {

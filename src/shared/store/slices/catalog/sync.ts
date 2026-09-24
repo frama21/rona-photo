@@ -18,6 +18,12 @@ const ALL_SYNC_PANELS: PanelKey[] = (Object.keys(PANEL_FIELDS) as PanelKey[]).fi
   p => p !== "crop" && p !== "retouch"
 )
 
+/**
+ * Copy/paste and sync of develop settings between photos, and Match Total Exposures.
+ * @param set - Zustand (immer) state setter.
+ * @param get - Reads the current store state.
+ * @returns The sync state and actions.
+ */
 export const createSyncPart: Part<
   "matchTotalExposures" | "syncSettings" | "copiedEditSettings" | "copyEditSettings" | "pasteEditSettings"
 > = (set, get) => ({
