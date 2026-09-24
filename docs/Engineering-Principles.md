@@ -116,7 +116,7 @@ export function nextRetryDelayMs(attempt: number): number {
 }
 ```
 
-**Enforcement.** ESLint + `typescript-eslint` (`no-explicit-any`, `no-floating-promises`, `no-unused-vars`), Prettier check, lefthook, TSDoc lint (proposed), review checklist.
+**Enforcement.** ESLint + `typescript-eslint` (`no-explicit-any`, `no-floating-promises`, `no-unused-vars`), Prettier check, lefthook, JSDoc lint (`eslint-plugin-jsdoc`, warnings: every non-component function in `src/` and `scripts/` documents itself with `@param`/`@returns`, types stay in TypeScript), review checklist.
 
 ## 8. Reusable
 

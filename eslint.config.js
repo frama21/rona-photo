@@ -4,6 +4,7 @@ import react from "eslint-plugin-react"
 import reactHooks from "eslint-plugin-react-hooks"
 import jsxA11y from "eslint-plugin-jsx-a11y"
 import boundaries from "eslint-plugin-boundaries"
+import jsdoc from "eslint-plugin-jsdoc"
 import { readFileSync } from "node:fs"
 import buildFeatureRules from "./scripts/feature-rules.mjs"
 
@@ -13,6 +14,35 @@ const featureGraph = JSON.parse(readFileSync(new URL("./features.graph.json", im
 const REACT_AND_UI = ["react", "react-dom", "react/*", "react-dom/*", "@shared/*", "@app/*", "@features/*"]
 
 const featureRules = buildFeatureRules(featureGraph)
+
+// JSDoc (all warnings): every function needs a doc comment with @param and @returns. Types stay in TypeScript, not
+// in the tags. React components (PascalCase) are exempt, and so are inline callbacks: only named functions, functions
+// assigned to a variable, and class methods are checked.
+const JSDOC_TESTS = [
+  "**/__tests__/**",
+  "**/*.test.{ts,tsx,mjs}",
+  "**/*.spec.{ts,tsx}",
+  "**/*.stories.{ts,tsx}",
+  "src/test/**"
+]
+const jsdocRules = {
+  "jsdoc/require-jsdoc": [
+    "warn",
+    {
+      require: { FunctionDeclaration: false, ArrowFunctionExpression: false, FunctionExpression: false },
+      contexts: [
+        "FunctionDeclaration:not([id.name=/^[A-Z]/])",
+        "VariableDeclarator:not([id.name=/^[A-Z]/]) > ArrowFunctionExpression",
+        "VariableDeclarator:not([id.name=/^[A-Z]/]) > FunctionExpression",
+        "MethodDefinition:not([kind=/^(constructor|get|set)$/]) > FunctionExpression"
+      ]
+    }
+  ],
+  "jsdoc/require-param": ["warn", { checkDestructuredRoots: false }],
+  "jsdoc/require-returns": "warn",
+  "jsdoc/require-param-description": "warn",
+  "jsdoc/require-returns-description": "warn"
+}
 
 export default ts.config(
   {
@@ -150,5 +180,23 @@ export default ts.config(
       ]
     }
   },
-  ...featureRules
+  ...featureRules,
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: JSDOC_TESTS,
+    ...jsdoc.configs["flat/recommended-typescript"],
+    rules: { ...jsdoc.configs["flat/recommended-typescript"].rules, ...jsdocRules }
+  },
+  {
+    // Node scripts are plain JS: the same rules, and JSDoc {types} are welcome but not required.
+    files: ["scripts/**/*.mjs"],
+    ignores: JSDOC_TESTS,
+    ...jsdoc.configs["flat/recommended-typescript-flavor"],
+    rules: {
+      ...jsdoc.configs["flat/recommended-typescript-flavor"].rules,
+      ...jsdocRules,
+      "jsdoc/require-param-type": "off",
+      "jsdoc/require-returns-type": "off"
+    }
+  }
 )
