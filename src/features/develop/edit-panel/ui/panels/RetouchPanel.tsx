@@ -3,20 +3,11 @@ import { Trash2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
 import type { ToolType } from "@shared/store"
 import type { RetouchSpot } from "@engine/domain/edit-settings"
-import {
-  Badge,
-  Button,
-  CHIP_CLASS,
-  Label,
-  NumberField,
-  Slider,
-  SliderField,
-  ToggleGroup,
-  ToggleGroupItem
-} from "@shared/ui"
+import { Badge, Button, Label, NumberField, Slider, SliderField, ToggleGroup, ToggleGroupItem } from "@shared/ui"
 import { announce } from "@shared/a11y"
 import { setSpotField, spotFields, type SpotField } from "../../../viewer/lib/retouch-keys"
-import { PanelActions, PanelCaption, ResetPanelButton } from "./PanelChrome"
+import { PanelActions, PanelCaption } from "./PanelChrome"
+import { MobileRetouchPanel } from "./MobileRetouchPanel"
 import { useT, type MessageKey } from "@shared/i18n"
 
 function BrushSettingRow(props: {
@@ -108,6 +99,11 @@ function SpotFields({ spot, number }: { spot: RetouchSpot; number: number }): Re
 }
 
 export function RetouchPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
+  if (compact) return <MobileRetouchPanel />
+  return <DesktopRetouchPanel />
+}
+
+function DesktopRetouchPanel(): React.JSX.Element {
   const t = useT()
 
   const brushSettings = useAppStore(s => s.editor.brushSettings)
@@ -142,48 +138,20 @@ export function RetouchPanel({ compact = false }: { compact?: boolean } = {}): R
 
   return (
     <div>
-      {compact ? (
-        // Mobile: the tools are chips on one row with the reset, like the other panels' section chips.
-        // Tapping the active tool again puts it down (same as the desktop toggle group).
-        <div
-          role="group"
-          aria-label={t("develop.retouch-panel.retouch-tool")}
-          className="mb-1 flex items-center gap-1"
-        >
-          <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5">
-            {SPOT_TOOLS.map(({ tool, label }) => (
-              <button
-                key={tool}
-                type="button"
-                aria-pressed={current === tool}
-                data-active={current === tool ? "" : undefined}
-                className={CHIP_CLASS}
-                onClick={() => setTool(current === tool ? "" : tool)}
-              >
-                {labelOf(t, label)}
-              </button>
-            ))}
-          </div>
-          <ResetPanelButton panel="retouch" className="shrink-0 pointer-coarse:size-8" />
-        </div>
-      ) : (
-        <>
-          <PanelActions panel="retouch" />
-          <ToggleGroup
-            type="single"
-            value={current}
-            onValueChange={setTool}
-            aria-label={t("develop.retouch-panel.retouch-tool")}
-            className="justify-start pb-1"
-          >
-            {SPOT_TOOLS.map(({ tool, label }) => (
-              <ToggleGroupItem key={tool} value={tool} className="h-7 px-2 text-xs">
-                {labelOf(t, label)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </>
-      )}
+      <PanelActions panel="retouch" />
+      <ToggleGroup
+        type="single"
+        value={current}
+        onValueChange={setTool}
+        aria-label={t("develop.retouch-panel.retouch-tool")}
+        className="justify-start pb-1"
+      >
+        {SPOT_TOOLS.map(({ tool, label }) => (
+          <ToggleGroupItem key={tool} value={tool} className="h-7 px-2 text-xs">
+            {labelOf(t, label)}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
       <PanelCaption>
         {activeTool === "redeye"
           ? t("develop.retouch-panel.caption-redeye")
