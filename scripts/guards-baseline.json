@@ -3,9 +3,9 @@
   "forbiddenDeps": [],
   "cycles": [],
   "oversizedFiles": {
-    "src/engine/render/shaders.ts": 672,
-    "src/engine/render/webgl-renderer.ts": 761,
-    "src/engine/render/webgpu-renderer.ts": 765,
-    "src/engine/render/webgpu-shaders.ts": 668
+    "src/engine/render/shaders.ts": 482,
+    "src/engine/render/webgl-renderer.ts": 611,
+    "src/engine/render/webgpu-renderer.ts": 666,
+    "src/engine/render/webgpu-shaders.ts": 526
   }
 }

@@ -25,21 +25,26 @@ const JSDOC_TESTS = [
   "**/*.stories.{ts,tsx}",
   "src/test/**"
 ]
+// Only named, non-component functions and class methods; reused so components with a doc comment are not asked
+// for @param/@returns either.
+const JSDOC_CONTEXTS = [
+  "FunctionDeclaration:not([id.name=/^[A-Z]/])",
+  "VariableDeclarator:not([id.name=/^[A-Z]/]) > ArrowFunctionExpression",
+  "VariableDeclarator:not([id.name=/^[A-Z]/]) > FunctionExpression",
+  "MethodDefinition:not([kind=/^(constructor|get|set)$/]) > FunctionExpression"
+]
 const jsdocRules = {
   "jsdoc/require-jsdoc": [
     "warn",
     {
       require: { FunctionDeclaration: false, ArrowFunctionExpression: false, FunctionExpression: false },
-      contexts: [
-        "FunctionDeclaration:not([id.name=/^[A-Z]/])",
-        "VariableDeclarator:not([id.name=/^[A-Z]/]) > ArrowFunctionExpression",
-        "VariableDeclarator:not([id.name=/^[A-Z]/]) > FunctionExpression",
-        "MethodDefinition:not([kind=/^(constructor|get|set)$/]) > FunctionExpression"
-      ]
+      contexts: JSDOC_CONTEXTS
     }
   ],
-  "jsdoc/require-param": ["warn", { checkDestructuredRoots: false }],
-  "jsdoc/require-returns": "warn",
+  "jsdoc/require-param": ["warn", { checkDestructuredRoots: false, contexts: JSDOC_CONTEXTS }],
+  "jsdoc/require-returns": ["warn", { contexts: JSDOC_CONTEXTS }],
+  // Inline object types don't need a @param per property; wrong names are still reported.
+  "jsdoc/check-param-names": ["warn", { checkDestructured: false }],
   "jsdoc/require-param-description": "warn",
   "jsdoc/require-returns-description": "warn"
 }

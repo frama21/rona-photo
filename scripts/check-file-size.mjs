@@ -1,10 +1,29 @@
-// File-size ratchet (SRS-ARC-009, PRD P-03): no source file over 400 lines unless it is baselined, and a baselined file may not grow.
+// File-size ratchet (SRS-ARC-009, PRD P-03): no source file over 400 lines of code unless it is baselined, and a baselined file may not grow.
+// Blank and comment-only lines don't count: JSDoc is required on every function, and documenting code must not push a file over.
 // scripts/guards-baseline.json > oversizedFiles maps path -> line count at the time it was waived; splitting a file removes its entry.
 import { readFileSync, readdirSync } from "node:fs"
 
 export const MAX_LINES = 400
 
-/** Violations: a file over the limit that is not baselined, or a baselined one that grew. */
+/**
+ * Lines of code in a source text: blank lines and comment-only lines (starting with `//`, `/*` or `*`) are not counted.
+ * @param text - The file's text.
+ * @returns The number of code lines.
+ */
+export function codeLines(text) {
+  return text.split("\n").filter(line => {
+    const t = line.trim()
+    return t !== "" && !t.startsWith("//") && !t.startsWith("/*") && !t.startsWith("*")
+  }).length
+}
+
+/**
+ * Violations: a file over the limit that is not baselined, or a baselined one that grew.
+ * @param counts - Line count per file.
+ * @param baseline - Allowed line count per baselined file.
+ * @param max - The line limit.
+ * @returns One message per violation, sorted.
+ */
 export function sizeViolations(counts, baseline, max = MAX_LINES) {
   const out = []
   for (const [file, n] of Object.entries(counts)) {
@@ -15,7 +34,13 @@ export function sizeViolations(counts, baseline, max = MAX_LINES) {
   return out.sort()
 }
 
-/** Baselined files that are now within the limit (their entry can be deleted). */
+/**
+ * Baselined files that are now within the limit (their entry can be deleted).
+ * @param counts - Line count per file.
+ * @param baseline - Allowed line count per baselined file.
+ * @param max - The line limit.
+ * @returns The files whose baseline entry is no longer needed.
+ */
 export function resolved(counts, baseline, max = MAX_LINES) {
   return Object.keys(baseline).filter(f => (counts[f] ?? 0) <= max)
 }
@@ -24,7 +49,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const counts = {}
   for (const f of readdirSync("src", { recursive: true })) {
     if (!/\.(ts|tsx)$/.test(f) || /\.test\.|__tests__|\.d\.ts$|^test\/|^shared\/i18n\/locales\//.test(f)) continue // message catalogues are data, one key per line (ADR-0016)
-    counts[`src/${f}`] = readFileSync(`src/${f}`, "utf8").split("\n").length
+    counts[`src/${f}`] = codeLines(readFileSync(`src/${f}`, "utf8"))
   }
   if (process.argv.includes("--update")) {
     const cfg = JSON.parse(readFileSync("scripts/guards-baseline.json", "utf8"))
