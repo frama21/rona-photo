@@ -10,7 +10,7 @@ import { isEditTool } from "./edit-tools"
  */
 const GROUPS: Record<string, string[]> = {
   masks: ["masking"],
-  presets: ["presets", "history"],
+  presets: ["presets", "lut", "history"],
   crop: ["crop", "geometry"]
 }
 

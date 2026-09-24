@@ -25,6 +25,7 @@ export async function importLutFile(file: File): Promise<string> {
     await storage.writeAsset(projectId, "masks", `lut-${file.name}`, new Blob([text]))
   }
   cache.set(file.name, parsed)
+  useAppStore.getState().catalog.addLut(file.name)
   return file.name
 }
 

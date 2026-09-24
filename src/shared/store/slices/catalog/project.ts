@@ -28,6 +28,9 @@ export const createProjectPart: Part<
   | "presets"
   | "exportPresets"
   | "keywordSets"
+  | "luts"
+  | "addLut"
+  | "removeLut"
   | "readOnly"
   | "thumbSigs"
   | "setProject"
@@ -60,6 +63,8 @@ export const createProjectPart: Part<
 
   keywordSets: [],
 
+  luts: [],
+
   readOnly: false,
 
   thumbSigs: {},
@@ -78,6 +83,10 @@ export const createProjectPart: Part<
       s.catalog.presets = db.presets
       s.catalog.exportPresets = db.exportPresets
       s.catalog.keywordSets = db.keywordSets ?? []
+      // Projects saved before the gallery existed: list the LUTs their photos already use.
+      s.catalog.luts = db.luts ?? [
+        ...new Set(db.images.map(img => img.editSettings.lut?.fileName).filter((f): f is string => !!f))
+      ]
       s.catalog.readOnly = db.readOnly ?? false
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = db.images[0]?.id ?? null
@@ -100,6 +109,7 @@ export const createProjectPart: Part<
       s.catalog.presets = []
       s.catalog.exportPresets = []
       s.catalog.keywordSets = []
+      s.catalog.luts = []
       s.catalog.readOnly = false
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = null
@@ -149,5 +159,15 @@ export const createProjectPart: Part<
       const img = s.catalog.images.find(i => i.id === id)
       if (img) Object.assign(img, updates)
     })
-  }
+  },
+
+  addLut: fileName =>
+    set(s => {
+      if (!s.catalog.luts.includes(fileName)) s.catalog.luts.push(fileName)
+    }),
+
+  removeLut: fileName =>
+    set(s => {
+      s.catalog.luts = s.catalog.luts.filter(f => f !== fileName)
+    })
 })

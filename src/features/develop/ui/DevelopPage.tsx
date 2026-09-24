@@ -10,7 +10,7 @@ import { MobileEditTools, MobileSheet, MobileToolbar } from "../mobile-toolbar"
 import { ExportDialog } from "@features/export"
 import { Filmstrip } from "../filmstrip"
 import { HistogramWidget } from "../histogram"
-import { ImageViewer } from "../viewer"
+import { ImageViewer, RetouchHint } from "../viewer"
 import { ImportDialog } from "@features/import"
 import { DevelopLeftPanel } from "../left-panel"
 import { ToolRail } from "../tool-rail"
@@ -27,6 +27,7 @@ export function DevelopPage() {
   const t = useT()
 
   const editingImageId = useAppStore(s => s.editor.editingImageId)
+  const guiding = useAppStore(s => s.editor.activeTool === "guided-upright")
   const image = useEditingImage()
   const panelOpen = useAppStore(s => s.ui.panelOpen)
   const mobileSheet = useAppStore(s => s.ui.mobileBottomSheet)
@@ -57,7 +58,7 @@ export function DevelopPage() {
   }, [editingImageId])
 
   // Mobile: while a panel is open the photo slides up to centre in the part of the screen the glass stack leaves
-  // visible (still full size), and back down when it closes. Measured, so any panel height works.
+  // visible (still full size — only a pinch zooms), and back down when it closes. Measured, so any panel height works.
   const [bottomStack, setBottomStack] = useState<HTMLDivElement | null>(null)
   const [stackHeight, setStackHeight] = useState(0)
   useEffect(() => {
@@ -150,6 +151,8 @@ export function DevelopPage() {
       >
         <MobileSheet
           open={sheetOpen && !panelHidden}
+          // Guided Upright needs the whole photo to draw on: the sheet steps aside until Apply or Done.
+          hidden={guiding}
           label={t("develop.adjustment-panel.adjustments")}
           scrollKey={sheetSection}
         >
@@ -179,6 +182,8 @@ export function DevelopPage() {
           }}
         />
       </div>
+
+      <RetouchHint />
 
       {/* Global dialogs */}
       <ImportDialog />

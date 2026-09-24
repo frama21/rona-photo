@@ -1,6 +1,7 @@
 import { labelOf } from "../../../lib/labels"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
 import { useAppStore } from "@shared/store"
+import { cn } from "@shared/lib/cn"
 import type { CropAspect, ParamMeta } from "@engine/domain/edit-settings"
 import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@engine/render/crop-math"
 import { cropInPixels, setCropField, type CropField } from "../../../viewer/lib/crop-keys"
@@ -22,7 +23,7 @@ import {
   Switch
 } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelCaption } from "./PanelChrome"
+import { PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT, type MessageKey } from "@shared/i18n"
 
 const CROP_FIELDS: Array<{ field: CropField; labelKey: MessageKey }> = [
@@ -41,7 +42,7 @@ const ANGLE_META: ParamMeta = {
   defaultValue: 0
 }
 
-export function CropPanel(): React.JSX.Element {
+export function CropPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
 
   const crop = useAppStore(s => s.editor.editSettings.crop)
@@ -268,35 +269,42 @@ export function CropPanel(): React.JSX.Element {
           meta={ANGLE_META}
         />
       </div>
-      <div className="mt-1 flex items-center gap-2">
-        <Switch
-          id="crop-constrain"
-          checked={crop.constrainToImage}
-          onCheckedChange={v => setSwitch("crop.constrainToImage", v, "Constrain Crop")}
-        />
-        <Label htmlFor="crop-constrain" className="text-xs">
-          {t("develop.crop-panel.constrain-to-image")}
-        </Label>
+      {/* Mobile: both switches and Reset share one row; desktop keeps them stacked. */}
+      <div className={cn("mt-1 flex items-center gap-3", !compact && "flex-col items-start gap-2")}>
+        <div className="flex items-center gap-2">
+          <Switch
+            id="crop-constrain"
+            checked={crop.constrainToImage}
+            onCheckedChange={v => setSwitch("crop.constrainToImage", v, "Constrain Crop")}
+          />
+          <Label htmlFor="crop-constrain" className="text-xs">
+            {t("develop.crop-panel.constrain-to-image")}
+          </Label>
+        </div>
+        <div className={cn("flex items-center gap-2", compact ? "flex-1" : "w-full")}>
+          <Switch
+            id="crop-enabled"
+            checked={crop.enabled}
+            onCheckedChange={v => setSwitch("crop.enabled", v, "Crop")}
+          />
+          <Label htmlFor="crop-enabled" className="text-xs">
+            {t("develop.crop-panel.enable-crop")}
+          </Label>
+          {compact ? (
+            <ResetPanelButton panel="crop" className="ml-auto shrink-0 pointer-coarse:size-8" />
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ml-auto h-6 px-1.5 text-xs"
+              onClick={() => useAppStore.getState().editor.resetPanelSettings("crop")}
+            >
+              {t("develop.crop-panel.reset-crop")}
+            </Button>
+          )}
+        </div>
       </div>
-      <div className="mt-2 flex items-center gap-2">
-        <Switch
-          id="crop-enabled"
-          checked={crop.enabled}
-          onCheckedChange={v => setSwitch("crop.enabled", v, "Crop")}
-        />
-        <Label htmlFor="crop-enabled" className="text-xs">
-          {t("develop.crop-panel.enable-crop")}
-        </Label>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="ml-auto h-6 px-1.5 text-xs"
-          onClick={() => useAppStore.getState().editor.resetPanelSettings("crop")}
-        >
-          {t("develop.crop-panel.reset-crop")}
-        </Button>
-      </div>
-      <PanelCaption>{t("develop.crop-panel.crop-tool-r-drag")}</PanelCaption>
+      {!compact && <PanelCaption>{t("develop.crop-panel.crop-tool-r-drag")}</PanelCaption>}
     </div>
   )
 }

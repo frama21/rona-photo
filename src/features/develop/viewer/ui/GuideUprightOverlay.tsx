@@ -224,27 +224,30 @@ export function GuideUprightToolbar() {
   }
 
   return (
-    <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-panel-border bg-toolbar/90 px-3 py-1.5 backdrop-blur">
-      <span className="text-xs text-muted-foreground">
+    // Mobile: just above the bottom bar (toasts use the top), text over the buttons; desktop: one row, bottom centre.
+    <div className="animate-rise absolute bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg border border-panel-border bg-toolbar/90 px-3 py-2 backdrop-blur md:bottom-3 md:flex-row md:gap-2 md:py-1.5">
+      <span className="text-center text-xs text-muted-foreground">
         {segments.length === 0
           ? t("develop.guide-upright.draw")
           : t("develop.guide-upright.counts", { vertical: vCount, horizontal: hCount })}
       </span>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-7 px-2 text-xs"
-        disabled={segments.length === 0}
-        onClick={() => setSegments([])}
-      >
-        {t("common.reset")}
-      </Button>
-      <Button size="sm" className="h-7 px-2 text-xs" disabled={!canApply} onClick={apply}>
-        {t("develop.guide-upright-overlay.apply")}
-      </Button>
-      <Button variant="secondary" size="sm" className="h-7 px-2 text-xs" onClick={done}>
-        {t("common.done")}
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 px-2 text-xs"
+          disabled={segments.length === 0}
+          onClick={() => setSegments([])}
+        >
+          {t("common.reset")}
+        </Button>
+        <Button size="sm" className="h-7 px-2 text-xs" disabled={!canApply} onClick={apply}>
+          {t("develop.guide-upright-overlay.apply")}
+        </Button>
+        <Button variant="secondary" size="sm" className="h-7 px-2 text-xs" onClick={done}>
+          {t("common.done")}
+        </Button>
+      </div>
     </div>
   )
 }

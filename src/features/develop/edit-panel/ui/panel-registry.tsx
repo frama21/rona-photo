@@ -18,6 +18,8 @@ import { useT } from "@shared/i18n"
 
 // Loaded when the Presets panel first opens, not with Develop (keeps the develop chunk in budget).
 const PresetsPanel = lazy(() => import("@features/presets").then(m => ({ default: m.PresetsPanel })))
+// Mobile: LUTs live under Presets as a filmstrip (desktop keeps the LUT group in Color).
+const LutGallery = lazy(() => import("@features/presets").then(m => ({ default: m.LutGallery })))
 
 interface PanelSection {
   value: string
@@ -43,10 +45,21 @@ export const PANEL_SECTIONS: PanelSection[] = [
   { value: "effects", labelKey: "develop.panel.effects", render: c => <EffectsPanel compact={c} /> },
   { value: "detail", labelKey: "common.detail", render: c => <DetailPanel compact={c} /> },
   { value: "optics", labelKey: "develop.panel.optics", render: c => <OpticsPanel compact={c} /> },
-  { value: "geometry", labelKey: "develop.panel.geometry", render: () => <GeometryPanel /> },
-  { value: "crop", labelKey: "develop.panel.crop", render: () => <CropPanel /> },
+  { value: "geometry", labelKey: "develop.panel.geometry", render: c => <GeometryPanel compact={c} /> },
+  { value: "crop", labelKey: "develop.panel.crop", render: c => <CropPanel compact={c} /> },
   { value: "retouch", labelKey: "common.healing", render: c => <RetouchPanel compact={c} /> },
-  { value: "lut", labelKey: "common.lut", render: c => <LutPanel compact={c} /> },
+  {
+    value: "lut",
+    labelKey: "common.lut",
+    render: c =>
+      c ? (
+        <Suspense fallback={null}>
+          <LutGallery />
+        </Suspense>
+      ) : (
+        <LutPanel />
+      )
+  },
   { value: "masking", labelKey: "common.masking", render: c => <MaskingPanel compact={c} /> },
   {
     value: "presets",

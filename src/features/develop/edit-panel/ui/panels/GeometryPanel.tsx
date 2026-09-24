@@ -1,14 +1,24 @@
 import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
-import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
+import { FlipHorizontal2, FlipVertical2, Loader2 } from "lucide-react"
+import { cn } from "@shared/lib/cn"
 import { useAppStore } from "@shared/store"
 import type { ParamMeta } from "@engine/domain/edit-settings"
 import { detectHorizonAngle } from "../../../crop"
 import { loadEditBitmap } from "@features/catalog"
 import { samplePixels } from "@engine/render/histogram"
-import { Button, ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger, toast } from "@shared/ui"
+import {
+  Button,
+  CHIP_CLASS,
+  ToggleGroup,
+  ToggleGroupItem,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  toast
+} from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelActions, PanelCaption } from "./PanelChrome"
+import { PanelActions, PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
 /**
@@ -56,21 +66,21 @@ async function sampleForUpright(): Promise<ImageData | null> {
   return samplePixels(canvas, 512)
 }
 
-export function GeometryPanel(): React.JSX.Element {
+export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
 
   const upright = useAppStore(s => s.editor.editSettings.geometry.upright)
   const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
   const flipV = useAppStore(s => s.editor.editSettings.geometry.flipV)
 
-  const [uprightBusy, setUprightBusy] = useState(false)
+  const [uprightBusy, setUprightBusy] = useState<"auto" | "level" | null>(null)
 
   /**
    * Runs Auto (level and keystone) or Level upright on the photo.
    * @param mode - `auto` or `level`.
    */
   const runAutoUpright = async (mode: "auto" | "level"): Promise<void> => {
-    setUprightBusy(true)
+    setUprightBusy(mode)
     try {
       const imageData = await sampleForUpright()
       if (!imageData) {
@@ -104,7 +114,7 @@ export function GeometryPanel(): React.JSX.Element {
     } catch {
       toast({ type: "error", title: t("develop.geometry-panel.auto-upright-failed") })
     } finally {
-      setUprightBusy(false)
+      setUprightBusy(null)
     }
   }
 
@@ -138,6 +148,58 @@ export function GeometryPanel(): React.JSX.Element {
     editor.commitHistory(axis === "flipH" ? "Flip Horizontal" : "Flip Vertical")
   }
 
+  /**
+   * One geometry slider row.
+   * @param key - The geometry field.
+   * @param label - The translated label.
+   * @param m - The slider's range and step.
+   * @returns The slider.
+   */
+  const slider = (key: string, label: string, m: ParamMeta) => (
+    <AdjustmentSlider key={key} label={label} path={`geometry.${key}`} meta={m} />
+  )
+
+  // Mobile, Lightroom-style: one row of Upright chips with the reset beside them, then the sliders in Lightroom's order.
+  // No Full (not implemented yet: a disabled control would mislead) and no flips (Crop already has them).
+  if (compact) {
+    return (
+      <div>
+        <div
+          role="group"
+          aria-label={t("develop.geometry-panel.upright-mode")}
+          className="mb-1 flex items-center gap-1"
+        >
+          <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5">
+            {UPRIGHT_MODES.filter(m => !m.disabled).map(m => (
+              <button
+                key={m.value}
+                type="button"
+                aria-pressed={upright === m.value}
+                data-active={upright === m.value ? "" : undefined}
+                disabled={uprightBusy !== null}
+                className={cn(CHIP_CLASS, "inline-flex items-center gap-1 active:scale-95 disabled:opacity-60")}
+                onClick={() => setUpright(m.value)}
+              >
+                {uprightBusy === m.value && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
+                {labelOf(t, m.label)}
+              </button>
+            ))}
+          </div>
+          <ResetPanelButton panel="geometry" className="shrink-0 pointer-coarse:size-8" />
+        </div>
+        <div className="animate-sub-in">
+          {slider("vertical", t("develop.geometry-panel.vertical"), meta("Vertical", -100, 100))}
+          {slider("horizontal", t("develop.geometry-panel.horizontal"), meta("Horizontal", -100, 100))}
+          {slider("rotate", t("develop.geometry-panel.rotate"), meta("Rotate", -45, 45, 0, 0.1, 1))}
+          {slider("aspect", t("common.aspect"), meta("Aspect", -100, 100))}
+          {slider("scale", t("common.scale"), meta("Scale", 50, 150, 100))}
+          {slider("xOffset", t("develop.geometry-panel.x-offset"), meta("X Offset", -100, 100))}
+          {slider("yOffset", t("develop.geometry-panel.y-offset"), meta("Y Offset", -100, 100))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div>
       <PanelActions panel="geometry" />
@@ -165,7 +227,12 @@ export function GeometryPanel(): React.JSX.Element {
               </TooltipContent>
             </Tooltip>
           ) : (
-            <ToggleGroupItem key={m.value} value={m.value} disabled={uprightBusy} className="h-7 px-1 text-xs">
+            <ToggleGroupItem
+              key={m.value}
+              value={m.value}
+              disabled={uprightBusy !== null}
+              className="h-7 px-1 text-xs"
+            >
               {labelOf(t, m.label)}
             </ToggleGroupItem>
           )

@@ -50,6 +50,8 @@ export interface CatalogSlice {
   presets: Preset[]
   exportPresets: ExportPreset[]
   keywordSets: KeywordSet[]
+  /** File names of the LUTs imported into this project (the mobile Presets ▸ LUT gallery). */
+  luts: string[]
   /** The database was written by a newer build: edits stay in memory and are never saved (SRS-DAT-004). */
   readOnly: boolean
 
@@ -86,6 +88,7 @@ export interface CatalogSlice {
     presets: Preset[]
     exportPresets: ExportPreset[]
     keywordSets?: KeywordSet[]
+    luts?: string[]
     thumbSigs: Record<string, string>
     readOnly?: boolean
   }) => void
@@ -127,6 +130,10 @@ export interface CatalogSlice {
   /** Keyword sets (FR-META-005): create returns the new id. */
   createKeywordSet: (name: string, keywords: string[]) => string
   updateKeywordSet: (id: string, updates: Partial<Pick<KeywordSet, "name" | "keywords">>) => void
+  /** Adds an imported LUT to the project's gallery (no-op when already listed). */
+  addLut: (fileName: string) => void
+  /** Removes a LUT from the gallery; photos that use it keep rendering it. */
+  removeLut: (fileName: string) => void
   deleteKeywordSet: (id: string) => void
 
   // Presets (project-scoped per PRD §6.1)
