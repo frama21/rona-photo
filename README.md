@@ -106,7 +106,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 ### Prerequisites
 
-- **Node.js ≥ 20** and **pnpm ≥ 9** (`npm i -g pnpm`)
+- **Node.js ≥ 20** and **pnpm ≥ 12** (`corepack enable` picks up the exact pnpm version pinned in `package.json`)
 - **Chrome/Edge 120+** is recommended for development (folder binding). Firefox and Safari use browser-storage projects.
 
 ### Run
@@ -129,7 +129,7 @@ pnpm dev           # http://localhost:5173
 | `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                 |
 | `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                                                                                             |
 | `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                |
-| `pnpm format`                                    | Prettier (with Tailwind class sorting)                                                                                                                                        |
+| `pnpm format`                                    | Prettier                                                                                                                                                                      |
 | `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests                                    |
 | `pnpm run ci`                                    | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate       |
 | `pnpm check:size`                                | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                 |
@@ -138,7 +138,7 @@ pnpm dev           # http://localhost:5173
 | `pnpm test:xbrowser`                             | Firefox and WebKit end-to-end runs                                                                                                                                            |
 | `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                            |
 | `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                      |
-| `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (kept clean via `pnpm.overrides`) / generate a CycloneDX SBOM to `sbom.json`                                                                   |
+| `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                               |
 | `pnpm verify:deploy <url>`                       | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                             |
 | `pnpm check:adr [baseRef]`                       | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`           |
 

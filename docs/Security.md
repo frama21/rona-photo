@@ -258,18 +258,18 @@ OWASP Top 10:2025 ranks software supply chain failures third; this is the area w
 
 ### 9.1 Dependency policy
 
-| Rule                                                                                                                                                                                                        | Enforcement                      |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| A dependency needs an ADR: need, alternatives (incl. platform APIs), size, maintenance activity, licence, security history                                                                                  | PR checklist, ADR                |
-| **Forbidden:** `radix-ui`, `@radix-ui/*`, `@tanstack/*` (owner decision) and unmaintained packages                                                                                                          | `check:deps` in CI (SRS-ARC-013) |
-| Exact/locked versions; lockfile committed; installs use `--frozen-lockfile`                                                                                                                                 | CI                               |
-| **Lifecycle scripts blocked** by default (`--ignore-scripts` in CI; allow-list only where required). pnpm 10 blocks dependency build scripts by default — consider upgrading from pnpm 9 after verification | CI, `.npmrc`                     |
-| **Delay adoption of brand-new releases** (cool-down) using the package manager's minimum-release-age setting where available, or the update bot's delay; verify support in the pnpm version used            | Update-bot config                |
-| `pnpm audit` gate (fail on high/critical in production dependencies); weekly scheduled audit                                                                                                                | CI (SRS-NFR-014)                 |
-| SBOM (CycloneDX) generated per release and attached                                                                                                                                                         | CI (SRS-NFR-014)                 |
-| Review lockfile diffs for new packages and new install scripts                                                                                                                                              | PR checklist                     |
-| Native-like code (LibRaw WASM, ONNX Runtime): pinned versions, monthly CVE review, no unmaintained forks                                                                                                    | Calendar item + ADR              |
-| Licences checked (CC-BY-4.0 attribution for the denoise model retained)                                                                                                                                     | About screen, TC-148             |
+| Rule                                                                                                                                                                                                                             | Enforcement                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| A dependency needs an ADR: need, alternatives (incl. platform APIs), size, maintenance activity, licence, security history                                                                                                       | PR checklist, ADR                |
+| **Forbidden:** `radix-ui`, `@radix-ui/*`, `@tanstack/*` (owner decision) and unmaintained packages                                                                                                                               | `check:deps` in CI (SRS-ARC-013) |
+| Exact/locked versions; lockfile committed; installs use `--frozen-lockfile`                                                                                                                                                      | CI                               |
+| **Lifecycle scripts blocked** by default: pnpm 12 runs no dependency build script unless `allowBuilds` in `pnpm-workspace.yaml` lists it `true` (only `lefthook`, for the git hook), and an unreviewed new one fails the install | `pnpm-workspace.yaml`            |
+| **Delay adoption of brand-new releases** (cool-down) using the package manager's minimum-release-age setting where available, or the update bot's delay; verify support in the pnpm version used                                 | Update-bot config                |
+| `pnpm audit` gate (fail on high/critical in production dependencies); weekly scheduled audit                                                                                                                                     | CI (SRS-NFR-014)                 |
+| SBOM (CycloneDX) generated per release and attached                                                                                                                                                                              | CI (SRS-NFR-014)                 |
+| Review lockfile diffs for new packages and new install scripts                                                                                                                                                                   | PR checklist                     |
+| Native-like code (LibRaw WASM, ONNX Runtime): pinned versions, monthly CVE review, no unmaintained forks                                                                                                                         | Calendar item + ADR              |
+| Licences checked (CC-BY-4.0 attribution for the denoise model retained)                                                                                                                                                          | About screen, TC-148             |
 
 ### 9.2 Build hardening (solo maintainer, no CI service)
 
@@ -432,13 +432,16 @@ Preferred-Languages: en, id
 Policy: https://example.invalid/security
 ```
 
-## Appendix C — `.npmrc` / CI install hardening (illustrative)
+## Appendix C — install hardening (pnpm 12)
 
-```ini
-# Deterministic, script-free installs in CI (verify each option against the pnpm version in use)
-frozen-lockfile=true
-ignore-scripts=true
+```yaml
+# pnpm-workspace.yaml: dependency build scripts are denied unless listed true
+allowBuilds:
+  lefthook: true # installs the git pre-commit hook
+  esbuild: false # prebuilt binary comes from an optional package
 ```
+
+CI installs with `pnpm install --frozen-lockfile`.
 
 ## Appendix D — Revision history
 
