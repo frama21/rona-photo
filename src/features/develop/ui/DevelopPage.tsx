@@ -10,7 +10,7 @@ import { MobileEditTools, MobileSheet, MobileToolbar } from "../mobile-toolbar"
 import { ExportDialog } from "@features/export"
 import { Filmstrip } from "../filmstrip"
 import { HistogramWidget } from "../histogram"
-import { ImageViewer } from "../viewer"
+import { ImageViewer, RetouchHint } from "../viewer"
 import { ImportDialog } from "@features/import"
 import { DevelopLeftPanel } from "../left-panel"
 import { ToolRail } from "../tool-rail"
@@ -27,6 +27,7 @@ export function DevelopPage() {
   const t = useT()
 
   const editingImageId = useAppStore(s => s.editor.editingImageId)
+  const guiding = useAppStore(s => s.editor.activeTool === "guided-upright")
   const image = useEditingImage()
   const panelOpen = useAppStore(s => s.ui.panelOpen)
   const mobileSheet = useAppStore(s => s.ui.mobileBottomSheet)
@@ -56,8 +57,9 @@ export function DevelopPage() {
     if (fallback) st.editor.openInEditor(fallback)
   }, [editingImageId])
 
-  // Mobile: while a panel is open the photo slides up to centre in the part of the screen the glass stack leaves
-  // visible (still full size), and back down when it closes. Measured, so any panel height works.
+  // Mobile: while a panel is open the photo moves to centre in the part of the screen the glass stack leaves visible,
+  // shrinking only when it would not fit there (a portrait photo), and returns when the panel closes. Measured, so any
+  // panel height works; overlays read their positions from getBoundingClientRect, so they follow the transform.
   const [bottomStack, setBottomStack] = useState<HTMLDivElement | null>(null)
   const [stackHeight, setStackHeight] = useState(0)
   useEffect(() => {
@@ -73,10 +75,15 @@ export function DevelopPage() {
     mobileSheet === "masks" ? "masks" : mobileSheet === "presets" ? "presets" : editOpen ? editTool : section
 
   const navHeight = typeof document === "undefined" ? 0 : (document.querySelector("header")?.offsetHeight ?? 0)
-  const lift =
-    sheetOpen && !panelHidden && stackHeight > 0 && !window.matchMedia(DESKTOP_QUERY).matches
-      ? Math.max(0, (stackHeight - navHeight) / 2)
-      : 0
+  const panelUp = sheetOpen && !panelHidden && stackHeight > 0 && !window.matchMedia(DESKTOP_QUERY).matches
+  const { width: outW, height: outH } = pipeline.outputSize
+  const viewW = typeof window === "undefined" ? 0 : window.innerWidth
+  const viewH = typeof window === "undefined" ? 0 : window.innerHeight
+  // The photo as the viewer fits it into the whole screen, and the room left between the navbar and the stack.
+  const photoH = outW > 0 && outH > 0 ? Math.min(viewH, (viewW * outH) / outW) : viewH
+  const roomH = Math.max(0, viewH - navHeight - stackHeight)
+  const photoScale = panelUp && photoH > roomH ? Math.max(0.3, (roomH * 0.98) / photoH) : 1
+  const lift = panelUp ? Math.max(0, (stackHeight - navHeight) / 2) : 0
 
   if (!image) {
     return (
@@ -114,7 +121,7 @@ export function DevelopPage() {
           id="main-content"
           aria-label={t("common.develop")}
           className="relative flex min-w-0 flex-1 flex-col transition-transform duration-(--dur-slow) ease-out motion-reduce:transition-none"
-          style={lift ? { transform: `translateY(${-lift}px)` } : undefined}
+          style={lift || photoScale < 1 ? { transform: `translateY(${-lift}px) scale(${photoScale})` } : undefined}
         >
           <DevelopPhotoContextMenu image={image}>
             <div className="flex min-h-0 flex-1 flex-col">
@@ -150,6 +157,8 @@ export function DevelopPage() {
       >
         <MobileSheet
           open={sheetOpen && !panelHidden}
+          // Guided Upright needs the whole photo to draw on: the sheet steps aside until Apply or Done.
+          hidden={guiding}
           label={t("develop.adjustment-panel.adjustments")}
           scrollKey={sheetSection}
         >
@@ -179,6 +188,8 @@ export function DevelopPage() {
           }}
         />
       </div>
+
+      <RetouchHint />
 
       {/* Global dialogs */}
       <ImportDialog />

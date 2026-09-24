@@ -21,9 +21,11 @@ interface MobileSheetProps {
   children: ReactNode
   /** Changes whenever the visible panel changes, so the sheet scrolls back to the top. */
   scrollKey?: string
+  /** Steps aside without unmounting (e.g. while drawing Guided Upright lines), so it returns exactly as it was. */
+  hidden?: boolean
 }
 
-export function MobileSheet({ open, label, children, scrollKey }: MobileSheetProps) {
+export function MobileSheet({ open, label, children, scrollKey, hidden = false }: MobileSheetProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export function MobileSheet({ open, label, children, scrollKey }: MobileSheetPro
   if (!open) return null
   return (
     <section
+      hidden={hidden}
       aria-label={label}
       className="animate-sheet-up flex h-[26vh] shrink-0 flex-col overflow-hidden border-t border-panel-border/40 md:hidden"
     >

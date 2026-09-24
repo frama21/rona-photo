@@ -37,11 +37,19 @@ export function ChipTabs({
   trailing,
   "aria-label": ariaLabel
 }: ChipTabsProps): React.JSX.Element {
+  const rootRef = React.useRef<HTMLDivElement>(null)
   return (
     <TabsPrimitive.Root
+      ref={rootRef}
       value={value}
       defaultValue={defaultValue ?? tabs[0]?.value}
-      onValueChange={v => onValueChange?.(String(v))}
+      onValueChange={v => {
+        // A new section starts at its top: the panel may still be scrolled down from the previous one.
+        let el = rootRef.current?.parentElement ?? null
+        while (el && el.scrollHeight <= el.clientHeight) el = el.parentElement
+        el?.scrollTo({ top: 0 })
+        onValueChange?.(String(v))
+      }}
       className={className}
     >
       <div className="mb-1 flex items-center gap-1">
