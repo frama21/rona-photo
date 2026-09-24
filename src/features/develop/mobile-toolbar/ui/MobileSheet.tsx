@@ -8,6 +8,9 @@
  *
  * It has no header or close button: the bottom tabs and Edit tools that open it
  * also close it when tapped again, and chips replace any drill-down.
+ *
+ * It floats over the full-screen photo inside DevelopPage's glass bottom stack, so it
+ * has no background of its own and stays short (26vh) and compact.
  */
 import { useEffect, useRef, type ReactNode } from "react"
 
@@ -31,9 +34,9 @@ export function MobileSheet({ open, label, children, scrollKey }: MobileSheetPro
   return (
     <section
       aria-label={label}
-      className="animate-sheet-up flex h-[40vh] shrink-0 flex-col overflow-hidden border-t border-panel-border bg-panel md:hidden"
+      className="animate-sheet-up flex h-[26vh] shrink-0 flex-col overflow-hidden border-t border-panel-border/40 md:hidden"
     >
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-2 pb-4">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pt-0.5 pb-0.5">
         {children}
       </div>
     </section>

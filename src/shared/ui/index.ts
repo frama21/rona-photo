@@ -3,7 +3,7 @@ export { Input, type InputProps } from "./input"
 export { Label } from "./label"
 export { Slider } from "./slider"
 export { SliderField } from "./slider-field"
-export { ChipTabs, type ChipTab } from "./chip-tabs"
+export { CHIP_CLASS, ChipTabs, type ChipTab } from "./chip-tabs"
 export { Checkbox } from "./checkbox"
 export { Switch } from "./switch"
 export {

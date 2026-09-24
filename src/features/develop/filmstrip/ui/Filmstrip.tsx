@@ -2,7 +2,7 @@
  * Filmstrip (UID §6.2): horizontal virtualized thumbnail strip shown at the
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
-import { useEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@shared/config/breakpoints"
 import { useVirtualRange } from "@shared/lib/use-virtual-range"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
@@ -13,7 +13,9 @@ import { EnhancedBadge, describePhoto } from "@features/metadata"
 import { useT } from "@shared/i18n"
 import { cn } from "@shared/lib/cn"
 import { Skeleton } from "@shared/ui"
-import { SyncSettingsDialog } from "@features/presets"
+
+// Loads the first time it is opened, not with Develop.
+const SyncSettingsDialog = lazy(() => import("@features/presets").then(m => ({ default: m.SyncSettingsDialog })))
 
 const LABEL_BG: Record<Exclude<ColorLabel, "none">, string> = {
   red: "bg-label-red",
@@ -355,7 +357,11 @@ export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
 
       <FilmstripContent />
 
-      <SyncSettingsDialog open={syncOpen} onOpenChange={setSyncOpen} />
+      {syncOpen && (
+        <Suspense fallback={null}>
+          <SyncSettingsDialog open onOpenChange={setSyncOpen} />
+        </Suspense>
+      )}
     </div>
   )
 }

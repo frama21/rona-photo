@@ -9,7 +9,7 @@ import { createRequire } from "node:module"
 import { execSync } from "node:child_process"
 // Single source of truth (also imported by src/test/csp-snapshot.test.ts, SRS-NFR-010) — see that
 // file's header comment for why this lives outside vite.config.ts's own composite TS project.
-import { CONTENT_SECURITY_POLICY, securityHeaders } from "./src/shared/config/security-headers"
+import { CONTENT_SECURITY_POLICY, documentHeaders, securityHeaders } from "./src/shared/config/security-headers"
 
 export { CONTENT_SECURITY_POLICY, securityHeaders }
 
@@ -103,10 +103,20 @@ function previewCspHeaderPlugin(): Plugin {
       const middleware: Connect.NextHandleFunction = (req, res, next) => {
         if (req.headers.accept?.includes("text/html")) {
           res.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+          for (const [key, value] of Object.entries(documentHeaders)) res.setHeader(key, value)
         }
         next()
       }
       server.middlewares.use(middleware)
+    },
+    // Dev keeps its CSP-free documents (HMR), but gets the document-only Trusted Types trial header.
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.headers.accept?.includes("text/html")) {
+          for (const [key, value] of Object.entries(documentHeaders)) res.setHeader(key, value)
+        }
+        next()
+      })
     }
   }
 }

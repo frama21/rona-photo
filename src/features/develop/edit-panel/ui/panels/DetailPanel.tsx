@@ -81,8 +81,8 @@ export function DetailPanel({ compact = false }: { compact?: boolean }): React.J
 
   return (
     <div>
-      <PanelActions panel="detail" />
-      <PanelSections sections={sections} compact={compact} label={t("common.detail")} />
+      {!compact && <PanelActions panel="detail" />}
+      <PanelSections sections={sections} compact={compact} label={t("common.detail")} panel="detail" />
       {/* The AI Denoise / Super-Resolution controls moved to the Enhancement
           dialog — they now bake into a .DNG rather than run at export. */}
       <PanelCaption>{t("develop.detail-panel.ai-denoise-super-resolution")}</PanelCaption>

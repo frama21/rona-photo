@@ -51,7 +51,7 @@ const TOUCH_SLOP = 8
 
 /**
  * LUMEN's own slider (SRS-CTL-001…009): live/commit events from one interaction model, Escape cancels a drag or key
- * edit, pointer capture keeps a drag alive outside the control, and the hit area is ≥ 24 px (44 px on touch).
+ * edit, pointer capture keeps a drag alive outside the control, and the hit area is ≥ 24 px (32 px on touch).
  * Custom because Base UI's slider cannot cancel a drag and has no live/commit split.
  */
 const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
@@ -184,7 +184,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         {...aria}
         data-disabled={disabled ? "" : undefined}
         className={cn(
-          "group relative flex h-6 w-full touch-pan-y select-none items-center focus-visible:shadow-none pointer-coarse:h-11 data-disabled:pointer-events-none data-disabled:opacity-50",
+          "group relative flex h-6 w-full touch-pan-y select-none items-center focus-visible:shadow-none pointer-coarse:h-8 data-disabled:pointer-events-none data-disabled:opacity-50",
           className
         )}
         onPointerDown={onPointerDown}

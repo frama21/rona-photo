@@ -4,6 +4,56 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-09-24
+
+A mobile and tablet polish release: a full-screen, Lightroom-style Develop, and RAW, iPhone DNG
+and HEIC photos that import on phones and in every browser.
+
+### Added
+
+- **Import button** in the mobile Library bar, next to Export.
+- **Color ▸ Grading and Color Mix** on mobile: HSL and Color Grading now live inside Color as
+  Lightroom-style sub-views with a Done button. Grading shows one large wheel per zone (Shadows,
+  Midtones, Highlights) with Hue, Saturation, Luminance, Blending and Balance sliders.
+- **HEIC in every browser**: iPhone HEIC photos now import and edit in Chrome, Android and
+  Firefox too, not only in Safari. The decoder loads only when a HEIC file is imported.
+
+### Changed
+
+- **Full-screen mobile Develop**: the photo fills the screen; the top bar is transparent (no border
+  line, outlined icons, icon-only Export) and the panel, tool row and bottom bar float over the
+  photo as one frosted, matte glass stack, dark enough to stay readable over a bright photo. Opening a panel slides the photo up so it stays in view,
+  and closing it slides the photo back to the centre.
+- **Compact panels**: a shorter panel (26% of the screen) with ~52 px slider rows and the same
+  touch targets; every panel keeps its reset (and LUT's Import) on its chip row; Healing's tools
+  are chips; Color's top row is Grading · Color Mix · B&W · Auto WB.
+- **Edit tool order** is Light, Color, Effects, Detail, Optics, Healing, LUT.
+- **Masks on mobile**: a selected mask's options are grouped as Light · Color · Effects · Shape
+  chips instead of one long list.
+- Develop loads faster: the Presets panel and the Sync Settings dialog load the first time they
+  are opened.
+- The Welcome page's help menu no longer offers Keyboard Shortcuts on phones and touch tablets.
+
+### Fixed
+
+- RAW import could hang forever on phones: LibRaw's WASM worker died silently (no shared memory or
+  out of memory) and nothing noticed. The decoder now detects this, times out, and falls back to
+  the camera's embedded JPEG preview, so RAW files import and open instead of stalling.
+- The mobile Library sort select sat outside its toolbar strip with a mismatched border.
+- iPhone DNGs never finished importing (and flooded the console with "Corrupt JPEG data"): LibRaw
+  tried to decode the file's only embedded image, a small lossless semantic mask, as a preview.
+  The preview is now read only when the file declares a real JPEG preview, so these files decode
+  directly and import in under a second.
+- On an iPhone/iPad home-screen install the top bar sat under the status bar and couldn't be
+  tapped; the top bar, Welcome page and catalog drawer now start below it, with a little extra room.
+
+### Security
+
+- **Trusted Types default policy**: same-origin script URLs, XMP parsing and the WASM glue's code
+  generation are allowed by sink; anything else is still reported. Safari no longer fills the
+  console with Trusted Types reports, and the report-only header is now sent on the page only, not
+  on worker scripts.
+
 ## [2.0.0] - 2026-09-24
 
 A ground-up revamp: new identity and UI kit, a feature-based architecture, English and Indonesian

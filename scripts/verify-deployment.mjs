@@ -9,13 +9,14 @@
  */
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
-import { securityHeaders } from "../src/shared/config/security-headers.ts"
+import { documentHeaders, securityHeaders } from "../src/shared/config/security-headers.ts"
 import { MODELS } from "./build-model-manifest.mjs"
 
 /** Every production header must be present with the exact value; case-insensitive header lookup is the caller's job. */
 export function checkHeaders(got) {
   const problems = []
-  for (const [key, value] of Object.entries(securityHeaders)) {
+  // The deployed root URL is the document, so it carries the document-only headers as well.
+  for (const [key, value] of Object.entries({ ...securityHeaders, ...documentHeaders })) {
     const actual = got.get(key)
     if (actual !== value) {
       problems.push(`header ${key}: expected "${value}", got ${actual === null ? "(missing)" : `"${actual}"`}`)

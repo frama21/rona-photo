@@ -2,10 +2,10 @@ import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
 import { useAppStore } from "@shared/store"
 import type { ParamMeta, ToneWheel } from "@engine/domain/edit-settings"
-import { Tabs, TabsList, TabsTrigger } from "@shared/ui"
+import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { ColorWheel } from "../ColorWheel"
-import { PanelActions } from "./PanelChrome"
+import { ColorWheel, HUE_TRACK_GRADIENT } from "../ColorWheel"
+import { PanelActions, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
 const BLENDING_META: ParamMeta = {
@@ -25,18 +25,29 @@ const BALANCE_META: ParamMeta = {
   defaultValue: 0
 }
 
+const HUE_META: ParamMeta = { label: "Hue", min: 0, max: 360, step: 1, decimals: 0, defaultValue: 0 }
+const SAT_META: ParamMeta = { label: "Saturation", min: 0, max: 100, step: 1, decimals: 0, defaultValue: 0 }
+const LUM_META: ParamMeta = { label: "Luminance", min: -100, max: 100, step: 1, decimals: 0, defaultValue: 0 }
+
 const ZONES = [
   { key: "shadows", label: "Shadows" },
   { key: "midtones", label: "Midtones" },
   { key: "highlights", label: "Highlights" }
 ] as const
 
-function GradingWheel(props: { zone: "shadows" | "midtones" | "highlights"; label: string }): React.JSX.Element {
-  const { zone, label } = props
+function GradingWheel(props: {
+  zone: "shadows" | "midtones" | "highlights"
+  label: string
+  size?: number
+  bare?: boolean
+}): React.JSX.Element {
+  const { zone, label, size, bare } = props
   const value = useAppStore(s => s.editor.editSettings.colorGrading[zone])
   return (
     <ColorWheel
       label={label}
+      size={size}
+      bare={bare}
       value={value}
       onChange={(v: ToneWheel) => useAppStore.getState().editor.setAdjustment(`colorGrading.${zone}`, v)}
       onCommit={() => useAppStore.getState().editor.commitHistory("Color Grading")}
@@ -44,11 +55,77 @@ function GradingWheel(props: { zone: "shadows" | "midtones" | "highlights"; labe
   )
 }
 
-export function ColorGradingPanel(props: { compact?: boolean }): React.JSX.Element {
+/**
+ * Mobile Grading (Lightroom-style, opened from Color): Shadows / Midtones / Highlights chips with Done in the
+ * header, one big wheel for the chosen zone with no title (the chip names it), then that zone's Hue / Saturation /
+ * Luminance and the shared Blending / Balance as full slider rows. Wheel and sliders edit the same values.
+ */
+function MobileGrading(props: { onDone: () => void }): React.JSX.Element {
+  const t = useT()
+  // Reset + Done: the same trailing pair as Color Mix.
+  const done = (
+    <>
+      <ResetPanelButton panel="colorGrading" className="shrink-0 pointer-coarse:size-8" />
+      <Button
+        variant="ghost"
+        size="sm"
+        className="shrink-0 font-medium pointer-coarse:px-1.5"
+        onClick={props.onDone}
+      >
+        {t("common.done")}
+      </Button>
+    </>
+  )
+  return (
+    <ChipTabs
+      aria-label={t("develop.panel-registry.grading")}
+      defaultValue="midtones"
+      trailing={done}
+      tabs={ZONES.map(z => {
+        const zoneLabel = labelOf(t, z.label)
+        return {
+          value: z.key,
+          label: zoneLabel,
+          content: (
+            <div>
+              <div className="flex justify-center py-1">
+                <GradingWheel zone={z.key} label={zoneLabel} size={168} bare />
+              </div>
+              <AdjustmentSlider
+                label={labelOf(t, "Hue")}
+                historyLabel={`${z.label} Hue`}
+                path={`colorGrading.${z.key}.hue`}
+                meta={HUE_META}
+                trackGradient={HUE_TRACK_GRADIENT}
+              />
+              <AdjustmentSlider
+                label={labelOf(t, "Saturation")}
+                historyLabel={`${z.label} Saturation`}
+                path={`colorGrading.${z.key}.sat`}
+                meta={SAT_META}
+              />
+              <AdjustmentSlider
+                label={labelOf(t, "Luminance")}
+                historyLabel={`${z.label} Luminance`}
+                path={`colorGrading.${z.key}.lum`}
+                meta={LUM_META}
+              />
+              <AdjustmentSlider label={t("common.blending")} path="colorGrading.blending" meta={BLENDING_META} />
+              <AdjustmentSlider label={t("common.balance")} path="colorGrading.balance" meta={BALANCE_META} />
+            </div>
+          )
+        }
+      })}
+    />
+  )
+}
+
+export function ColorGradingPanel(props: { compact?: boolean; onDone?: () => void }): React.JSX.Element {
   const t = useT()
 
-  const { compact } = props
+  const { compact, onDone } = props
   const [zone, setZone] = useState<(typeof ZONES)[number]["key"]>("midtones")
+  if (onDone) return <MobileGrading onDone={onDone} />
 
   const sliders = (
     <div className="mt-3">

@@ -57,6 +57,15 @@ export const securityHeaders = {
   // Deny powerful features this editor never uses, so a compromised dependency can't reach them
   // (defense-in-depth; browsing-topics=() opts out of Topics).
   "Permissions-Policy":
-    "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()",
+    "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()"
+}
+
+/**
+ * Headers for the HTML document only (`/`, `/index.html`; `text/html` in dev/preview). The Trusted Types trial is
+ * about DOM sinks in the page, where the default policy (src/app/trusted-types-policy.ts) covers them. Sent on
+ * worker scripts too, it made every worker report its own internals - e.g. LibRaw's Emscripten glue calling
+ * `new Function` inside its worker, which no page policy can reach - as console noise in Safari.
+ */
+export const documentHeaders = {
   "Content-Security-Policy-Report-Only": TRUSTED_TYPES_REPORT_ONLY
 }

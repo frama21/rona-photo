@@ -24,9 +24,9 @@ export function MobileEditTools({ active, collapsed = false, onChange }: MobileE
     <div
       role="toolbar"
       aria-label={t("common.edit")}
-      className="animate-toolrow-in no-scrollbar flex h-14 shrink-0 items-center overflow-x-auto border-t border-panel-border bg-panel md:hidden"
+      className="animate-toolrow-in no-scrollbar flex h-12 shrink-0 items-center overflow-x-auto border-t border-panel-border/40 md:hidden"
     >
-      <div className="mx-auto flex w-max items-center gap-1 px-2">
+      <div className="mx-auto flex w-max items-center gap-0.5 px-1">
         {EDIT_TOOLS.map(tool => {
           const Icon = tool.icon
           const selected = tool.id === active

@@ -1,4 +1,5 @@
 import { RotateCcw } from "lucide-react"
+import { cn } from "@shared/lib/cn"
 import { useAppStore } from "@shared/store"
 import { PANEL_LABELS, type PanelKey } from "@engine/domain/edit-settings"
 import { Button, ChipTabs, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui"
@@ -8,14 +9,14 @@ import { useT } from "@shared/i18n"
 export function PanelActions(props: { children?: React.ReactNode; panel: PanelKey }): React.JSX.Element {
   const { children, panel } = props
   return (
-    <div className="mb-1.5 flex items-center justify-end gap-1">
+    <div className="mb-1.5 flex items-center justify-end gap-1 pointer-coarse:-my-1 pointer-coarse:mb-0">
       {children}
       <ResetPanelButton panel={panel} />
     </div>
   )
 }
 
-export function ResetPanelButton(props: { panel: PanelKey }): React.JSX.Element {
+export function ResetPanelButton(props: { panel: PanelKey; className?: string }): React.JSX.Element {
   const t = useT()
 
   const { panel } = props
@@ -26,7 +27,7 @@ export function ResetPanelButton(props: { panel: PanelKey }): React.JSX.Element 
           <Button
             variant="ghost"
             size="icon"
-            className="h-6 w-6"
+            className={cn("h-6 w-6", props.className)}
             aria-label={t("develop.panel-chrome.reset", { panel: PANEL_LABELS[panel] })}
             onClick={() => useAppStore.getState().editor.resetPanelSettings(panel)}
           >
@@ -66,9 +67,20 @@ export function PanelSections(props: {
   sections: PanelSection[]
   compact: boolean
   label: string
+  /** Mobile: the panel's reset sits at the end of the chip row instead of on a row of its own. */
+  panel?: PanelKey
 }): React.JSX.Element {
-  const { sections, compact, label } = props
-  if (compact) return <ChipTabs aria-label={label} tabs={sections} />
+  const { sections, compact, label, panel } = props
+  if (compact)
+    return (
+      <ChipTabs
+        aria-label={label}
+        tabs={sections}
+        trailing={
+          panel ? <ResetPanelButton panel={panel} className="shrink-0 pointer-coarse:size-8" /> : undefined
+        }
+      />
+    )
   return (
     <>
       {sections.map(section => (

@@ -15,7 +15,13 @@ export interface ChipTabsProps {
   defaultValue?: string
   onValueChange?: (value: string) => void
   className?: string
+  /** Controls at the end of the chip row (e.g. a Done button); they stay put while the chips scroll. */
+  trailing?: React.ReactNode
 }
+
+/** The pill look, for chip-style buttons that open something instead of switching a tab. */
+export const CHIP_CLASS =
+  "h-8 shrink-0 rounded-full border border-panel-border px-3 text-xs font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,scale] duration-(--dur-base) ease-out hover:text-foreground focus-visible:outline-none active:scale-95 data-active:border-transparent data-active:bg-foreground data-active:text-background pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-sm"
 
 /**
  * A row of pill "chips" that switches between sections in place — the mobile answer to stacked sections the user
@@ -28,6 +34,7 @@ export function ChipTabs({
   defaultValue,
   onValueChange,
   className,
+  trailing,
   "aria-label": ariaLabel
 }: ChipTabsProps): React.JSX.Element {
   return (
@@ -37,21 +44,20 @@ export function ChipTabs({
       onValueChange={v => onValueChange?.(String(v))}
       className={className}
     >
-      <TabsPrimitive.List
-        activateOnFocus
-        aria-label={ariaLabel}
-        className="no-scrollbar -mx-1 mb-2 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5"
-      >
-        {tabs.map(tab => (
-          <TabsPrimitive.Tab
-            key={tab.value}
-            value={tab.value}
-            className="h-8 shrink-0 rounded-full border border-panel-border px-3 text-xs font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,scale] duration-(--dur-base) ease-out hover:text-foreground focus-visible:outline-none active:scale-95 data-active:border-transparent data-active:bg-foreground data-active:text-background pointer-coarse:h-10 pointer-coarse:px-4 pointer-coarse:text-sm"
-          >
-            {tab.label}
-          </TabsPrimitive.Tab>
-        ))}
-      </TabsPrimitive.List>
+      <div className="mb-1 flex items-center gap-1">
+        <TabsPrimitive.List
+          activateOnFocus
+          aria-label={ariaLabel}
+          className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5"
+        >
+          {tabs.map(tab => (
+            <TabsPrimitive.Tab key={tab.value} value={tab.value} className={CHIP_CLASS}>
+              {tab.label}
+            </TabsPrimitive.Tab>
+          ))}
+        </TabsPrimitive.List>
+        {trailing}
+      </div>
       {tabs.map(tab => (
         <TabsPrimitive.Panel
           key={tab.value}
