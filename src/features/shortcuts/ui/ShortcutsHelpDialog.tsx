@@ -23,7 +23,8 @@ import { announce } from "@shared/a11y"
 import { cn } from "@shared/lib/cn"
 import { useT, type MessageKey } from "@shared/i18n"
 
-const IS_MAC = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.platform)
+// Apple keyboards show ⌘/⌥. `navigator.platform` is deprecated; the user agent carries the same hint everywhere.
+const IS_MAC = typeof navigator !== "undefined" && /mac|iphone|ipad/i.test(navigator.userAgent)
 
 const GROUPS: Array<{ titleKey: MessageKey; actions: ShortcutAction[] }> = [
   {
