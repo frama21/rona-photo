@@ -170,6 +170,19 @@ export async function decodeImageFile(file: File, quality: "import" | "full" = "
     const bitmap = await createImageBitmap(file)
     return { bitmap, width: bitmap.width, height: bitmap.height }
   } catch {
+    // Only Safari decodes HEIC natively; elsewhere use libheif.
+    if (ext === "heic" || ext === "heif") {
+      try {
+        const { decodeHeic } = await import("./heic-decoder")
+        const bitmap = await decodeHeic(file)
+        return { bitmap, width: bitmap.width, height: bitmap.height }
+      } catch (err) {
+        throw new UnsupportedFormatError(
+          `HEIC decode failed for "${file.name}": ${(err as Error).message}`,
+          "undecodable"
+        )
+      }
+    }
     throw new UnsupportedFormatError(`This browser cannot decode "${file.name}" (.${ext})`, "undecodable")
   }
 }

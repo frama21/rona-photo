@@ -22,3 +22,4 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0016](0016-size-waiver-for-renderers-and-shaders.md)            | Size waiver for renderers and shaders                                                               | Accepted                           |
 | [0017](0017-feature-directory-map-and-graph-amendments.md)       | Feature directory map and graph amendments                                                          | Accepted                           |
 | [0018](0018-long-tasks-already-in-workers-measure-dont-move.md)  | Long tasks already in workers: measure, do not move                                                 | Accepted                           |
+| [0019](0019-heic-decoding-via-libheif-js.md)                     | HEIC decoding via libheif-js, lazy-loaded                                                           | Accepted                           |
