@@ -1,7 +1,7 @@
 /** Mobile presets gallery (UID §8.2): folder chips over a filmstrip of the current photo rendered with each preset. */
 import * as React from "react"
 import { useAppStore } from "@shared/store"
-import { applyPartialSettings } from "@engine/domain/edit-settings"
+import { applyPartialSettings, type EditSettings } from "@engine/domain/edit-settings"
 import { renderSignature, type ImageRecord } from "@engine/domain/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@engine/domain/preset"
 import { renderSettingsPreview } from "@features/catalog"
@@ -26,6 +26,13 @@ export function groupByFolder(presets: Preset[]): Array<[string, Preset[]]> {
   return [...groups.entries()]
 }
 
+/** What a gallery tile shows: the photo rendered with `settings` laid over its current edit (a preset or a LUT). */
+export interface Look {
+  id: string
+  name: string
+  settings: Partial<EditSettings>
+}
+
 /** Gallery tile renders: 84 css px tiles at up to 3× DPR. */
 const TILE_PX = 240
 /** Settings that stop changing for this long trigger a gallery refresh (the old tiles stay up meanwhile). */
@@ -40,10 +47,10 @@ const tileCache = new Map<string, string>()
  * ponytail: strip order, not visibility order — prioritise visible tiles (IntersectionObserver) if folders ever hold
  * hundreds of presets.
  * @param image - The photo.
- * @param presets - The presets in the strip.
- * @returns Preview URL per preset id.
+ * @param presets - The looks in the strip.
+ * @returns Preview URL per look id.
  */
-function usePresetPreviews(image: ImageRecord, presets: Preset[]): Record<string, string> {
+export function usePresetPreviews(image: ImageRecord, presets: Look[]): Record<string, string> {
   const [urls, setUrls] = React.useState<Record<string, string>>({})
   const firstRun = React.useRef(true)
 
@@ -51,10 +58,10 @@ function usePresetPreviews(image: ImageRecord, presets: Preset[]): Record<string
     const sig = renderSignature(image)
     /**
      * Cache key for a preset preview of this photo and edit state.
-     * @param p - The preset.
+     * @param p - The look.
      * @returns The key.
      */
-    const keyOf = (p: Preset): string => `${image.id}:${p.id}:${sig}`
+    const keyOf = (p: Look): string => `${image.id}:${p.id}:${sig}`
     const cached: Record<string, string> = {}
     for (const p of presets) {
       const url = tileCache.get(keyOf(p))
@@ -90,38 +97,35 @@ function usePresetPreviews(image: ImageRecord, presets: Preset[]): Record<string
   return urls
 }
 
-function PresetTile({
-  preset,
+/**
+ * One gallery tile: the rendered look and its name. Tap applies; long-press runs `onLongPress` (delete) when given.
+ */
+export function LookTile({
+  name,
   url,
   applied,
-  onApply
+  onApply,
+  onLongPress
 }: {
-  preset: Preset
+  name: string
   url: string | undefined
   applied: boolean
   onApply: () => void
+  onLongPress?: () => void
 }): React.JSX.Element {
-  const t = useT()
   const ref = React.useRef<HTMLButtonElement>(null)
   const longPressed = React.useRef(false)
-  const deletable = preset.category === "user"
 
-  /** Deletes this user preset after a confirmation. */
-  const confirmDelete = (): void => {
-    if (!window.confirm(t("presets.presets-panel.confirm-delete", { name: preset.name }))) return
-    useAppStore.getState().catalog.deletePreset(preset.id)
-    toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
-  }
-  // Long-press a user preset to delete it (Lightroom mobile's gesture); the release must not also apply it.
+  // Long-press (Lightroom mobile's gesture) must not also apply the look on release.
   useImageGestures(
     ref,
     {
       onLongPress: () => {
         longPressed.current = true
-        confirmDelete()
+        onLongPress?.()
       }
     },
-    deletable
+    !!onLongPress
   )
 
   return (
@@ -157,10 +161,21 @@ function PresetTile({
           applied ? "font-medium text-foreground" : "text-muted-foreground"
         )}
       >
-        {preset.name}
+        {name}
       </span>
     </button>
   )
+}
+
+/**
+ * Deletes a user preset after a confirmation.
+ * @param preset - The preset.
+ * @param t - The translate function.
+ */
+function confirmDeletePreset(preset: Preset, t: ReturnType<typeof useT>): void {
+  if (!window.confirm(t("presets.presets-panel.confirm-delete", { name: preset.name }))) return
+  useAppStore.getState().catalog.deletePreset(preset.id)
+  toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
 }
 
 function PresetStrip({
@@ -174,16 +189,18 @@ function PresetStrip({
   appliedId: string | null
   onApply: (id: string) => void
 }): React.JSX.Element {
+  const t = useT()
   const urls = usePresetPreviews(image, presets)
   return (
     <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto p-1">
       {presets.map(p => (
-        <PresetTile
+        <LookTile
           key={p.id}
-          preset={p}
+          name={p.name}
           url={urls[p.id]}
           applied={p.id === appliedId}
           onApply={() => onApply(p.id)}
+          onLongPress={p.category === "user" ? () => confirmDeletePreset(p, t) : undefined}
         />
       ))}
     </div>

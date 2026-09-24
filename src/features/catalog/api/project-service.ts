@@ -118,6 +118,7 @@ function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
     exportPresets: db.exportPresets,
     // v1.3.0 forgot this line: keyword sets vanished on every open and the next save wrote the empty list.
     keywordSets: db.keywordSets,
+    luts: db.luts,
     thumbSigs: db.thumbSigs ?? {},
     readOnly: opts.readOnly
   })

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { Aperture, Bandage, Blend, Focus, Palette, Sparkles, Sun } from "lucide-react"
+import { Aperture, Bandage, Focus, Palette, Sparkles, Sun } from "lucide-react"
 import type { MessageKey } from "@shared/i18n"
 
 interface EditTool {
@@ -20,8 +20,7 @@ export const EDIT_TOOLS: EditTool[] = [
   { id: "effects", labelKey: "develop.panel.effects", icon: Sparkles },
   { id: "detail", labelKey: "common.detail", icon: Focus },
   { id: "optics", labelKey: "develop.panel.optics", icon: Aperture },
-  { id: "retouch", labelKey: "common.healing", icon: Bandage },
-  { id: "lut", labelKey: "common.lut", icon: Blend }
+  { id: "retouch", labelKey: "common.healing", icon: Bandage }
 ]
 
 /**

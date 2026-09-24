@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react"
 import { labelOf } from "../../../lib/labels"
 import type { ParamMeta } from "@engine/domain/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
@@ -46,6 +47,9 @@ const NOISE: Array<{ path: string; meta: ParamMeta }> = [
   }
 ]
 
+// Mobile only: the AI tab loads with its first open (the enhancement pipeline is not needed to edit).
+const AiEnhanceSection = lazy(() => import("@features/ai").then(m => ({ default: m.AiEnhanceSection })))
+
 /** `compact` (mobile) shows Sharpening / Noise Reduction as chips instead of stacking them. */
 export function DetailPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
   const t = useT()
@@ -76,7 +80,21 @@ export function DetailPanel({ compact = false }: { compact?: boolean }): React.J
           meta={meta}
         />
       ))
-    }
+    },
+    // Mobile has no right-click Enhancement menu: the AI operations live here instead.
+    ...(compact
+      ? [
+          {
+            value: "ai",
+            label: t("ai.enhance-panel.tab"),
+            content: (
+              <Suspense fallback={null}>
+                <AiEnhanceSection />
+              </Suspense>
+            )
+          }
+        ]
+      : [])
   ]
 
   return (
@@ -85,7 +103,7 @@ export function DetailPanel({ compact = false }: { compact?: boolean }): React.J
       <PanelSections sections={sections} compact={compact} label={t("common.detail")} panel="detail" />
       {/* The AI Denoise / Super-Resolution controls moved to the Enhancement
           dialog — they now bake into a .DNG rather than run at export. */}
-      <PanelCaption>{t("develop.detail-panel.ai-denoise-super-resolution")}</PanelCaption>
+      {!compact && <PanelCaption>{t("develop.detail-panel.ai-denoise-super-resolution")}</PanelCaption>}
     </div>
   )
 }

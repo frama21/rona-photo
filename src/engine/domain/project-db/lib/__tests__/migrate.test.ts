@@ -81,6 +81,7 @@ describe("buildProjectDB", () => {
         presets: [],
         exportPresets: [],
         keywordSets: [],
+        luts: [],
         thumbSigs: {}
       },
       "now"

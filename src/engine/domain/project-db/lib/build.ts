@@ -18,6 +18,7 @@ interface ProjectDbSource {
   presets: Preset[]
   exportPresets: ExportPreset[]
   keywordSets: KeywordSet[]
+  luts: string[]
   thumbSigs: Record<string, string>
 }
 
@@ -43,6 +44,7 @@ export function buildProjectDB(catalog: ProjectDbSource, updatedAt: string): Pro
     presets: catalog.presets,
     exportPresets: catalog.exportPresets,
     keywordSets: catalog.keywordSets,
+    luts: catalog.luts,
     thumbSigs: catalog.thumbSigs
   }
 }

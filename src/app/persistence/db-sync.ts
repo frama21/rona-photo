@@ -44,6 +44,7 @@ export function persistedProjectChanged(state: AppStore, prev: AppStore): boolea
     c.presets !== p.presets ||
     c.exportPresets !== p.exportPresets ||
     c.keywordSets !== p.keywordSets ||
+    c.luts !== p.luts ||
     c.thumbSigs !== p.thumbSigs ||
     c.projectSettings !== p.projectSettings ||
     c.projectName !== p.projectName

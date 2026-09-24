@@ -5,7 +5,7 @@ import type { ParamMeta } from "@engine/domain/edit-settings"
 import { importLutFile } from "@features/catalog"
 import { Button, toast } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelActions, ResetPanelButton } from "./PanelChrome"
+import { PanelActions } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
 const INTENSITY_META: ParamMeta = {
@@ -17,7 +17,8 @@ const INTENSITY_META: ParamMeta = {
   defaultValue: 100
 }
 
-export function LutPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
+/** Desktop LUT group (inside Color); mobile uses the Presets ▸ LUT gallery instead. */
+export function LutPanel(): React.JSX.Element {
   const t = useT()
 
   const lut = useAppStore(s => s.editor.editSettings.lut)
@@ -53,7 +54,7 @@ export function LutPanel({ compact = false }: { compact?: boolean } = {}): React
 
   return (
     <div>
-      {!compact && <PanelActions panel="lut" />}
+      <PanelActions panel="lut" />
       <input
         ref={fileInputRef}
         id="lut-file-input"
@@ -69,7 +70,6 @@ export function LutPanel({ compact = false }: { compact?: boolean } = {}): React
           e.target.value = ""
         }}
       />
-      {/* Mobile: Import and reset share one row. */}
       <div className="flex items-center gap-1">
         <Button
           variant="outline"
@@ -80,7 +80,6 @@ export function LutPanel({ compact = false }: { compact?: boolean } = {}): React
           <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
           {t("develop.lut-panel.import-lut-cube-3dl")}
         </Button>
-        {compact && <ResetPanelButton panel="lut" className="shrink-0 pointer-coarse:size-8" />}
       </div>
       {lut.fileName ? (
         <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-surface-hover px-2 py-1.5">
