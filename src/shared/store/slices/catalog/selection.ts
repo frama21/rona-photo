@@ -9,7 +9,11 @@ type Part<K extends keyof CatalogSlice> = StateCreator<
   Pick<CatalogSlice, K>
 >
 
-/** Selection semantics (click, toggle, range, select all). */
+/**
+ * Selection semantics (click, toggle, range, select all).
+ * @param set - Zustand (immer) state setter.
+ * @returns The selection state and actions.
+ */
 export const createSelectionPart: Part<
   | "selectedImageIds"
   | "activeImageId"

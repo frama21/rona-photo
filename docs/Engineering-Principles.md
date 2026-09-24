@@ -74,7 +74,7 @@ const c = clamp01(v)
 **Rules**
 
 1. Pick the simplest design that satisfies the requirement and passes the tests; write down why a complex option was rejected.
-2. Limits: cyclomatic complexity ≤ 10; function ≤ 50 lines; component ≤ 250 lines; file ≤ 400 lines; ≤ 4 parameters (use an options object beyond that); nesting ≤ 3; no nested ternaries.
+2. Limits: cyclomatic complexity ≤ 10; function ≤ 50 lines; component ≤ 250 lines; file ≤ 400 lines of code (blank and comment lines don't count); ≤ 4 parameters (use an options object beyond that); nesting ≤ 3; no nested ternaries.
 3. Prefer data over code (tables, registries) to long `switch` chains.
 4. Prefer composition over inheritance; prefer functions over classes unless state and lifecycle are the point (e.g. `RenderController`).
 5. No clever code: if it needs a comment to be understood, rename or restructure first.
@@ -116,7 +116,7 @@ export function nextRetryDelayMs(attempt: number): number {
 }
 ```
 
-**Enforcement.** ESLint + `typescript-eslint` (`no-explicit-any`, `no-floating-promises`, `no-unused-vars`), Prettier check, lefthook, TSDoc lint (proposed), review checklist.
+**Enforcement.** ESLint + `typescript-eslint` (`no-explicit-any`, `no-floating-promises`, `no-unused-vars`), Prettier check, lefthook, JSDoc lint (`eslint-plugin-jsdoc`, warnings: every non-component function in `src/` and `scripts/` documents itself with `@param`/`@returns`, types stay in TypeScript), review checklist.
 
 ## 8. Reusable
 

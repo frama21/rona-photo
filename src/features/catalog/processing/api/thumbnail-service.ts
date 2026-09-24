@@ -43,9 +43,17 @@ const lease = createRendererLease({
 })
 let cpuCanvas: OffscreenCanvas | null = null
 
-/** Lazily creates the shared offscreen renderer (WebGPU/WebGL2 per preference). */
+/**
+ * Lazily creates the shared offscreen renderer (WebGPU/WebGL2 per preference).
+ * @returns The renderer, or null.
+ */
 const ensureRenderer = (): Promise<Renderer | null> => lease.acquire()
 
+/**
+ * The canvas to render thumbnails into: the GPU lease's, or a 2D one for the CPU path.
+ * @param available - Whether a GPU renderer exists.
+ * @returns The canvas.
+ */
 function outputCanvas(available: boolean): OffscreenCanvas {
   if (available) return lease.canvas!
   // The GL context owns the lease canvas; the 2D fallback needs its own surface.
@@ -53,7 +61,10 @@ function outputCanvas(available: boolean): OffscreenCanvas {
   return cpuCanvas
 }
 
-/** Drops AI-mask textures a job registered, so they never bleed into the next. */
+/**
+ * Drops AI-mask textures a job registered, so they never bleed into the next.
+ * @param image - The photo just rendered.
+ */
 function clearMaskTextures(image: ImageRecord): void {
   const renderer = lease.peek()
   if (!renderer) return
@@ -68,6 +79,8 @@ function clearMaskTextures(image: ImageRecord): void {
  * Regenerates every display size for one image from its persisted preview and
  * records the new generation. Returns false (a no-op) when the preview is
  * absent — a cold RAW with no demosaic — so the caller can stop retrying it.
+ * @param image - The photo.
+ * @returns True when new thumbnails were written.
  */
 async function regenerate(image: ImageRecord): Promise<boolean> {
   const projectId = useAppStore.getState().catalog.projectId
@@ -140,18 +153,27 @@ const stack: string[] = [] // LIFO: the last row scrolled to rest drains first
 const attempted = new Set<string>()
 let draining = false
 
+/**
+ * Runs a callback when the browser is idle (or soon, without requestIdleCallback).
+ * @param cb - The callback.
+ */
 function idle(cb: () => void): void {
   const ric = (globalThis as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
   if (ric) ric(cb)
   else setTimeout(cb, 16)
 }
 
+/**
+ * Whether an import or export is running.
+ * @returns True when one is.
+ */
 function hasRunningOperation(): boolean {
   // Gate on a RUNNING op, not an empty list — completeOperation leaves finished
   // ops in the array as {state:'done'}, so "empty" never becomes true again.
   return useAppStore.getState().status.operations.some(op => op.state === "running")
 }
 
+/** Regenerates one queued thumbnail per idle slot, backing off while an import or export runs. */
 function pump(): void {
   idle(async () => {
     if (hasRunningOperation()) {
@@ -180,6 +202,7 @@ function pump(): void {
   })
 }
 
+/** Starts draining the queue unless it already is. */
 function scheduleDrain(): void {
   if (draining) return
   draining = true
@@ -190,6 +213,7 @@ function scheduleDrain(): void {
  * Marks an image's thumbnail as wanted (call on cell mount). Enqueues a
  * regeneration only if the stored generation is behind the record and this
  * exact signature has not already been attempted this session.
+ * @param image - The photo.
  */
 export function requestThumbnail(image: ImageRecord): void {
   const sig = renderSignature(image)
@@ -215,6 +239,7 @@ export function requestThumbnail(image: ImageRecord): void {
  * practice: a cold RAW whose demosaic preview was just cached by the first
  * Develop open. Without this it would stay on its camera-JPEG thumbnail until
  * edited, because the no-op attempt had blocked any retry of the same signature.
+ * @param image - The photo.
  */
 export function invalidateThumbnail(image: ImageRecord): void {
   const prefix = `${image.id}:`
@@ -224,7 +249,10 @@ export function invalidateThumbnail(image: ImageRecord): void {
   requestThumbnail(image)
 }
 
-/** Balances requestThumbnail (call on cell unmount). Drops undrained jobs. */
+/**
+ * Balances requestThumbnail (call on cell unmount). Drops undrained jobs.
+ * @param imageId - The photo id.
+ */
 export function releaseThumbnail(imageId: string): void {
   const job = jobs.get(imageId)
   if (!job) return

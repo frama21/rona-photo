@@ -1,6 +1,16 @@
 import { clamp } from "@engine/util"
 import type { ExportSettings, WatermarkSettings } from "@engine/domain/preset"
 
+/**
+ * Top-left corner of the watermark box for a position.
+ * @param position - The watermark position.
+ * @param width - Image width.
+ * @param height - Image height.
+ * @param boxW - Watermark width.
+ * @param boxH - Watermark height.
+ * @param pad - Margin from the edges.
+ * @returns The x and y of the box.
+ */
 function watermarkOrigin(
   position: WatermarkSettings["position"],
   width: number,
@@ -20,7 +30,14 @@ function watermarkOrigin(
   return { x, y }
 }
 
-/** Draws the text or image watermark. The logo blob is passed in (no storage). */
+/**
+ * Draws the text or image watermark. The logo blob is passed in (no storage).
+ * @param ctx - The 2D context of the rendered photo.
+ * @param width - Image width.
+ * @param height - Image height.
+ * @param settings - The export settings (watermark part).
+ * @param logoBlob - The logo, for an image watermark.
+ */
 export async function drawWatermark(
   ctx: OffscreenCanvasRenderingContext2D,
   width: number,
@@ -75,6 +92,9 @@ export async function drawWatermark(
  * 8-bit precision. Drawing happens on a transparent 2D canvas; its alpha decides
  * where the render shows through, so the 16-bit photo keeps its precision
  * everywhere the watermark is transparent.
+ * @param float - The float pixels (mutated).
+ * @param settings - The export settings (watermark part).
+ * @param logoBlob - The logo, for an image watermark.
  */
 export async function blendWatermarkIntoFloat(
   float: { data: Float32Array; width: number; height: number },

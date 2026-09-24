@@ -24,6 +24,8 @@ import { collectNamespaceValues, toNumber, toBoolean, unescapeXml } from "./xml"
  * Nested groups are emitted only when at least one of their keys is present,
  * with the remaining subkeys filled from defaults so partial application
  * stays safe.
+ * @param values - crs key to raw value.
+ * @returns The mapped settings.
  */
 export function crsValuesToSettings(values: Record<string, string>): Partial<EditSettings> {
   const defaults = createDefaultEditSettings()
@@ -37,6 +39,12 @@ export function crsValuesToSettings(values: Record<string, string>): Partial<Edi
   const mono = toBoolean(values["ConvertToGrayscale"])
   if (mono !== undefined) settings.monochrome = mono
 
+  /**
+   * Fills a settings group from its crs keys, only when at least one key is present.
+   * @param base - The group's defaults.
+   * @param keys - crs key and field pairs.
+   * @returns The filled group, or undefined when none of its keys is present.
+   */
   const mergeGroup = <T extends Record<string, number>>(
     base: T,
     keys: ReadonlyArray<[string, keyof T]>
@@ -138,6 +146,8 @@ export function crsValuesToSettings(values: Record<string, string>): Partial<Edi
  * Parses an XMP packet (Lightroom sidecar or LUMEN-written) back into a
  * partial EditSettings plus rating/label. Tolerates missing keys and both
  * attribute form (crs:Key="v") and element form (<crs:Key>v</crs:Key>).
+ * @param text - The XMP packet.
+ * @returns The settings, rating, label and unmapped crs keys.
  */
 export function parseXmpString(text: string): {
   settings: Partial<EditSettings>

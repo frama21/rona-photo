@@ -2,7 +2,12 @@
 // themes, straight from src/app/styles/tokens.css. Text pairs need 4.5:1, UI components and graphics 3:1.
 import { readFileSync } from "node:fs"
 
-/** `--name: #rrggbb` declarations of a rule block (light: ":root {", dark: ":root.dark {"). */
+/**
+ * `--name: #rrggbb` declarations of a rule block (light: ":root {", dark: ":root.dark {").
+ * @param css - The tokens.css source.
+ * @param selector - The rule selector, e.g. `:root`.
+ * @returns A map of token name to lowercase hex colour.
+ */
 export function tokensOf(css, selector) {
   const start = css.indexOf(`${selector} {`)
   if (start < 0) throw new Error(`no ${selector} block in tokens.css`)
@@ -12,14 +17,30 @@ export function tokensOf(css, selector) {
   return out
 }
 
+/**
+ * Linearises one sRGB channel (WCAG relative luminance).
+ * @param v - The channel value, 0-255.
+ * @returns The linear value, 0-1.
+ */
 const channel = v => {
   const c = v / 255
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
 }
+/**
+ * WCAG relative luminance of a colour.
+ * @param hex - A `#rrggbb` colour.
+ * @returns The luminance, 0-1.
+ */
 const luminance = hex => {
   const n = parseInt(hex.slice(1), 16)
   return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
 }
+/**
+ * WCAG contrast ratio between two colours.
+ * @param a - A `#rrggbb` colour.
+ * @param b - The other `#rrggbb` colour.
+ * @returns The ratio, 1-21.
+ */
 export function contrast(a, b) {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (hi + 0.05) / (lo + 0.05)
@@ -50,7 +71,12 @@ export const PAIRS = [
   ])
 ]
 
-/** Failing pairs for one theme's resolved tokens, as readable strings. */
+/**
+ * Failing pairs for one theme's resolved tokens, as readable strings.
+ * @param tokens - The theme's resolved tokens.
+ * @param theme - The theme name, used in the messages.
+ * @returns One message per failing pair.
+ */
 export function failures(tokens, theme) {
   const bad = []
   for (const [fg, bg, min] of PAIRS) {

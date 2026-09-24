@@ -29,7 +29,12 @@ interface GuideUprightOverlayProps {
 const MAX_LINES = 4
 const MIN_LEN = 0.03 // ignore accidental taps
 
-/** Classify a segment as vertical or horizontal by its screen angle (~45° split). */
+/**
+ * Classify a segment as vertical or horizontal by its screen angle (~45° split).
+ * @param dx - Horizontal extent.
+ * @param dy - Vertical extent.
+ * @returns The axis.
+ */
 function axisOf(dx: number, dy: number): "vertical" | "horizontal" {
   return Math.abs(dy) >= Math.abs(dx) ? "vertical" : "horizontal"
 }
@@ -37,6 +42,10 @@ function axisOf(dx: number, dy: number): "vertical" | "horizontal" {
 /** Shared state between the overlay and its toolbar (module-scoped, one editor). */
 const listeners = new Set<() => void>()
 let segments: Segment[] = []
+/**
+ * Replaces the drawn guides and notifies subscribers.
+ * @param next - The guides.
+ */
 function setSegments(next: Segment[]): void {
   segments = next
   for (const l of listeners) l()
@@ -50,6 +59,10 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
   // Subscribe to the shared segment store; clear drawn guides on unmount so
   // switching tools never leaves stale lines behind.
   useEffect(() => {
+    /**
+     * Re-renders when the guides change.
+     * @returns Nothing.
+     */
     const cb = () => force(n => n + 1)
     listeners.add(cb)
     return () => {
@@ -58,6 +71,11 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
     }
   }, [])
 
+  /**
+   * The pointer in normalised overlay coordinates.
+   * @param e - The pointer event.
+   * @returns The normalised point.
+   */
   const toNorm = (e: React.PointerEvent): { x: number; y: number } => {
     const r = rootRef.current?.getBoundingClientRect()
     if (!r || r.width === 0 || r.height === 0) return { x: 0, y: 0 }
@@ -67,6 +85,10 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
     }
   }
 
+  /**
+   * Starts drawing a guide, or toggles the axis of the guide under the pointer.
+   * @param e - The pointer event.
+   */
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
     // Clicking an existing line toggles its axis rather than starting a new one.
@@ -86,6 +108,10 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
     force(n => n + 1)
   }
 
+  /**
+   * Extends the guide being drawn.
+   * @param e - The pointer event.
+   */
   const onPointerMove = (e: React.PointerEvent) => {
     if (!draftRef.current) return
     const p = toNorm(e)
@@ -96,6 +122,7 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
     force(n => n + 1)
   }
 
+  /** Finishes the guide (too-short lines are dropped); at most four are kept. */
   const onPointerUp = () => {
     const d = draftRef.current
     draftRef.current = null
@@ -154,6 +181,10 @@ export function GuideUprightToolbar() {
 
   const [, force] = useState(0)
   useEffect(() => {
+    /**
+     * Re-renders when the guides change.
+     * @returns Nothing.
+     */
     const cb = () => force(n => n + 1)
     listeners.add(cb)
     return () => {
@@ -165,6 +196,7 @@ export function GuideUprightToolbar() {
   const hCount = segments.filter(s => s.axis === "horizontal").length
   const canApply = vCount >= 2 || hCount >= 2
 
+  /** Solves the keystone from the guides and applies it (one undo step). */
   const apply = () => {
     const guides: GuideLine[] = segments.map(s => ({ ...s }))
     const { vertical, horizontal, clamped } = solveGuidedUpright(guides)
@@ -186,6 +218,7 @@ export function GuideUprightToolbar() {
     )
   }
 
+  /** Leaves the guided upright tool. */
   const done = () => {
     useAppStore.getState().editor.setActiveTool("none")
   }

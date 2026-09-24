@@ -2,13 +2,22 @@
 // nodes and edges are all declared, and every migrated feature must be a node.
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 
-/** Problems in a graph file: undeclared targets, migrated-but-unknown features, cycles (as "a > b > a"). */
+/**
+ * Problems in a graph file: undeclared targets, migrated-but-unknown features, cycles (as "a > b > a").
+ * @returns One message per problem.
+ */
 export function graphProblems({ graph, migrated = [] }) {
   const problems = []
   for (const [from, tos] of Object.entries(graph))
     for (const to of tos) if (!(to in graph)) problems.push(`${from} -> ${to}: target is not a declared feature`)
   for (const m of migrated) if (!(m in graph)) problems.push(`migrated feature "${m}" is not in the graph`)
   const state = {}
+  /**
+   * Depth-first walk that records the first cycle through each node.
+   * @param n - The feature to visit.
+   * @param path - Features on the current walk.
+   * @returns The new problem count when a cycle is found, otherwise nothing.
+   */
   const visit = (n, path) => {
     if (state[n] === 2) return
     if (state[n] === 1) return problems.push(`cycle: ${[...path.slice(path.indexOf(n)), n].join(" > ")}`)
@@ -20,8 +29,11 @@ export function graphProblems({ graph, migrated = [] }) {
   return problems
 }
 
-/** Source layout (SRS-ARC-001, TC-004): the only top-level dirs are the four layers (plus `test` support code); every
- *  feature has an `index.ts`, and every directory under `features/` is a node of the graph. */
+/**
+ * Source layout (SRS-ARC-001, TC-004): the only top-level dirs are the four layers (plus `test` support code); every
+ *  feature has an `index.ts`, and every directory under `features/` is a node of the graph.
+ * @returns One message per problem.
+ */
 export function layoutProblems({ topLevel, features, graph }) {
   const problems = []
   const allowed = new Set(["app", "features", "shared", "engine", "test"])
@@ -38,6 +50,11 @@ export function layoutProblems({ topLevel, features, graph }) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const g = JSON.parse(readFileSync("features.graph.json", "utf8"))
+  /**
+   * Names of the subdirectories of a directory.
+   * @param p - The directory path.
+   * @returns The directory names.
+   */
   const dirs = p =>
     readdirSync(p, { withFileTypes: true })
       .filter(e => e.isDirectory())

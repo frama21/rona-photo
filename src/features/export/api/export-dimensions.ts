@@ -1,5 +1,12 @@
 import type { ExportSettings } from "@engine/domain/preset"
 
+/**
+ * Output size for the chosen resize mode (long edge, short edge, width, height or megapixels), never upscaling.
+ * @param cropW - Cropped width in pixels.
+ * @param cropH - Cropped height in pixels.
+ * @param settings - The export settings.
+ * @returns The output width and height.
+ */
 export function targetDimensions(
   cropW: number,
   cropH: number,

@@ -97,6 +97,11 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     // Position changes animate (reset, keys, typed values) except under a finger or mouse, which must track 1:1.
     const [dragging, setDragging] = React.useState(false)
 
+    /**
+     * Slider value under a pointer position.
+     * @param clientX - The pointer's x in client coordinates.
+     * @returns The snapped value, or null when the track has no size.
+     */
     const valueAt = (clientX: number) => {
       const rect = trackRef.current?.getBoundingClientRect()
       if (!rect || rect.width <= 0) return null
@@ -107,6 +112,10 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     // sideways; a still tap jumps on release. Starting at pointerdown made every swipe over a slider edit it.
     const touchStart = React.useRef<{ id: number; x: number; y: number } | null>(null)
 
+    /**
+     * Starts a drag: captures the pointer, focuses the slider and jumps to the pointer's value.
+     * @param e - The pointer event.
+     */
     const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
       const v = valueAt(e.clientX)
       if (v === null) return
@@ -115,11 +124,19 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       setDragging(true)
       gesture.dispatch({ type: "drag-start", value: v })
     }
+    /**
+     * Mouse and pen drag at once; touch waits to see whether the finger moves sideways (drag) or vertically (scroll).
+     * @param e - The pointer event.
+     */
     const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
       if (disabled || e.button !== 0) return
       if (e.pointerType === "touch") touchStart.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
       else startDrag(e)
     }
+    /**
+     * Turns a sideways touch into a drag, and moves the value while dragging.
+     * @param e - The pointer event.
+     */
     const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
       const t = touchStart.current
       if (t?.id === e.pointerId) {
@@ -133,6 +150,10 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       const v = valueAt(e.clientX)
       if (v !== null) gesture.dispatch({ type: "drag-move", value: v })
     }
+    /**
+     * A still tap jumps to the tapped value; otherwise ends the drag.
+     * @param e - The pointer event.
+     */
     const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
       if (touchStart.current?.id === e.pointerId) {
         touchStart.current = null
@@ -145,12 +166,18 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       }
       endDrag()
     }
+    /** Ends a drag (also when the browser takes the touch for scrolling). */
     const endDrag = () => {
       touchStart.current = null // the browser took the touch for scrolling
       setDragging(false)
       gesture.dispatch({ type: "drag-end" })
     }
 
+    /**
+     * Arrow, Page and Home/End keys change the value; Escape cancels an active gesture.
+     * @param e - The keyboard event.
+     * @returns Nothing.
+     */
     const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (disabled) return
       if (e.key === "Escape") {
@@ -166,6 +193,10 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       e.preventDefault()
       if (next !== null) gesture.dispatch({ type: "change", value: next })
     }
+    /**
+     * Releasing a slider key commits the value.
+     * @param e - The keyboard event.
+     */
     const onKeyUp = (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (HANDLED_KEYS.has(e.key)) gesture.dispatch({ type: "settle" })
     }

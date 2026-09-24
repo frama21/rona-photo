@@ -26,6 +26,13 @@ export interface ViewerGeometry {
   toggleFit100: (clientX: number, clientY: number) => void
 }
 
+/**
+ * Sizes and positions the photo in the viewer: fit and zoom scale, pan, and the mapping from screen to image coordinates; wheel zooms around the pointer.
+ * @param stageRef - The viewer stage.
+ * @param wrapperRef - The element that is panned and scaled.
+ * @param outputSize - The rendered photo's size.
+ * @returns Output and display sizes, scale, and conversion helpers.
+ */
 export function useViewerGeometry(
   stageRef: RefObject<HTMLDivElement | null>,
   wrapperRef: RefObject<HTMLDivElement | null>,
@@ -156,6 +163,10 @@ export function useViewerGeometry(
   useEffect(() => {
     const el = stageRef.current
     if (!el) return
+    /**
+     * Zooms around the pointer with the wheel or a trackpad pinch.
+     * @param e - The wheel event.
+     */
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
       const { displayScale: ds, fit: f } = viewRef.current

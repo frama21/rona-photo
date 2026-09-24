@@ -10,7 +10,12 @@ type Part<K extends keyof CatalogSlice> = StateCreator<
   Pick<CatalogSlice, K>
 >
 
-/** Project lifecycle, images and thumbnail signatures. */
+/**
+ * Project lifecycle, images and thumbnail signatures.
+ * @param set - Zustand (immer) state setter.
+ * @param get - Reads the current store state.
+ * @returns The project state and actions.
+ */
 export const createProjectPart: Part<
   | "projectId"
   | "projectName"

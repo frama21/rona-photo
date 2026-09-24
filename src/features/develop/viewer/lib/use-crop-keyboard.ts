@@ -12,10 +12,21 @@ export interface CropSnapshot {
   enabled: boolean
 }
 
+/**
+ * Keyboard for the crop tool: Enter applies, Escape reverts to the snapshot, X swaps orientation; arrows nudge (committed on key up).
+ * @param dispW - Displayed width.
+ * @param dispH - Displayed height.
+ * @param snapshotRef - The crop as it was when the tool opened.
+ */
 export function useCropKeyboard(dispW: number, dispH: number, snapshotRef: RefObject<CropSnapshot>): void {
   const nudgedRef = useRef(false)
 
   useEffect(() => {
+    /**
+     * Whether the key belongs to a text field.
+     * @param t - The event target.
+     * @returns True for inputs and editable content.
+     */
     const ignores = (t: EventTarget | null) =>
       t instanceof HTMLElement &&
       (t.tagName === "INPUT" ||
@@ -23,6 +34,10 @@ export function useCropKeyboard(dispW: number, dispH: number, snapshotRef: RefOb
         t.isContentEditable ||
         t.closest('button, [role="listbox"], [role="dialog"]') !== null)
 
+    /**
+     * Handles the crop tool's keys.
+     * @param e - The keyboard event.
+     */
     const onKeyDown = (e: KeyboardEvent) => {
       if (ignores(e.target)) return
       const { editor } = useAppStore.getState()
@@ -64,6 +79,10 @@ export function useCropKeyboard(dispW: number, dispH: number, snapshotRef: RefOb
     }
 
     // One history entry per key press/hold rather than per repeat.
+    /**
+     * Commits a keyboard nudge when the arrow key is released.
+     * @param e - The keyboard event.
+     */
     const onKeyUp = (e: KeyboardEvent) => {
       if (!nudgedRef.current) return
       if (!e.key.startsWith("Arrow")) return

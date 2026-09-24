@@ -15,6 +15,11 @@ export interface EdgeSwipeOptions {
   enabled?: boolean
 }
 
+/**
+ * Calls `onEdgeSwipe` when a touch starts at the left screen edge and moves right far enough (opens the catalog drawer).
+ * @param onEdgeSwipe - Called once per qualifying swipe.
+ * @param options - Edge width, minimum distance, and whether it is enabled.
+ */
 export function useEdgeSwipe(onEdgeSwipe: () => void, options: EdgeSwipeOptions = {}): void {
   const { edgeWidth = 16, minDistance = 50, enabled = true } = options
   const callbackRef = useRef(onEdgeSwipe)
@@ -27,6 +32,10 @@ export function useEdgeSwipe(onEdgeSwipe: () => void, options: EdgeSwipeOptions 
     let startX = 0
     let startY = 0
 
+    /**
+     * Starts tracking a single touch that begins at the edge.
+     * @param e - The touch event.
+     */
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) {
         tracking = false
@@ -38,6 +47,10 @@ export function useEdgeSwipe(onEdgeSwipe: () => void, options: EdgeSwipeOptions 
       startY = t.clientY
     }
 
+    /**
+     * Fires the callback once the touch has moved right far enough, mostly horizontally.
+     * @param e - The touch event.
+     */
     const onTouchMove = (e: TouchEvent) => {
       if (!tracking) return
       const t = e.touches[0]
@@ -49,6 +62,7 @@ export function useEdgeSwipe(onEdgeSwipe: () => void, options: EdgeSwipeOptions 
       }
     }
 
+    /** Stops tracking the touch. */
     const onTouchEnd = () => {
       tracking = false
     }

@@ -3,6 +3,13 @@
 import { existsSync, readFileSync } from "node:fs"
 import { DIR, MANIFEST, MODELS, sha256 } from "./build-model-manifest.mjs"
 
+/**
+ * Checks each bundled model against the manifest (size, SHA-256) and its README entry.
+ * @param manifest - The model manifest.
+ * @param read - Reads a model file's bytes.
+ * @param readmeText - public/models/README.md.
+ * @returns One message per problem.
+ */
 export function modelProblems(manifest, read, readmeText) {
   const bad = []
   for (const m of MODELS) {

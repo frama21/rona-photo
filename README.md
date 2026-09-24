@@ -4,67 +4,110 @@
 
 **Professional photo editing. In your browser. Nothing leaves your device.**
 
-A fully client-side Lightroom alternative — RAW-aware catalog, non-destructive Develop pipeline on WebGL2 (or WebGPU), and offline-first PWA. No uploads, no cloud, no subscription.
+A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `ONNX Runtime Web`
+`v2.1.1` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
 ---
 
-## Features
+## Welcome
 
-**Library**
+LUMEN is a photo editor that runs entirely in the browser, on desktop, tablet and phone. It imports RAW, HEIC, JPEG, PNG, WebP and TIFF photos, lets you rate and organise them, and edits them without ever touching the originals. When you're done it exports finished files, all on your own machine. The AI tools (subject masking, Auto, denoise, super-resolution) are bundled models that run on-device.
 
-- Project-based catalog: bind a real folder (File System Access API) or import into browser storage (works everywhere)
-- **RAW support in the browser** — CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG and more, decoded on-device by LibRaw compiled to WebAssembly (fast import via embedded previews, full demosaic for editing & export)
-- Import with EXIF extraction (LibRaw metadata for RAW), multi-size thumbnails, and perceptual-hash duplicate detection
-- Virtualized grid + filmstrip — **stress-tested with a 10,000-image catalog** (opens in ~0.3s, ~44 DOM nodes rendered, sharded auto-save at ~80ms)
-- Star ratings, color labels, pick/reject flags; collections and rule-based Smart Collections (`ISO ≥ 3200`, `Rating ≥ 4`, …)
-- **Hierarchical keywords** (`Trip/Bali/Ubud`) with a sidebar keyword tree and auto-suggest; full-text search
-- Compare mode: side-by-side survey elimination or **overlay** (opacity blend / split-reveal) for two photos
+### If you're here to…
 
-**Develop — 100% non-destructive**
-
-- Light: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, live RGB histogram with clipping indicators
-- Color: Temp/Tint white balance, Vibrance (skin-tone protected), Saturation, Auto WB (gray-world), and **Auto** in the Light panel: an instant histogram correction followed by an on-device **AI Refine** pass (a small CNN nudges the same sliders and commits its own undo step)
-- Color Grading: 3-way wheels (shadows/midtones/highlights), HSL mixer for 8 color ranges, B&W mode, **LUT import (.cube/.3dl)**
-- Effects & Detail: Clarity, Dehaze, Vignette (amount/midpoint/feather/roundness), Film Grain, Sharpening (amount/radius/detail/masking), Noise Reduction (luminance + colour, each with detail)
-- Geometry & Optics: crop with aspect presets, angle and six composition guides (thirds, golden ratio, diagonal, triangle, grid, center cross), rotate (free angle + hard 90°)/flip, keystone correction, manual distortion, CA & vignetting correction
-- Local adjustments: Brush (size/feather/flow) / Linear / Radial (rotatable) masks, each with its own Light & Color settings, combinable with **Add / Subtract / Intersect**
-- **AI masking, 100% on-device, fully automatic**: Select Subject & Select Background (PicoDet-S person detection + U²-Net segmentation via ONNX Runtime Web, models bundled, cached for offline)
-- **AI Enhancement** (right-click ▸ Enhancement): on-device **denoise** or **2×/4× super-resolution** for RAW photos, single or batch, saved as a best-effort `.dng`
-- **Auto & Guided Upright** — algorithmic horizon detection for one-click level, or draw 2–4 lines for perspective (keystone) correction
-- Healing, Clone and **Red Eye** spot removal
-- Full history with labeled states, unlimited undo/redo, named snapshots
-- Presets: built-in pack, save partial presets, JSON import/export **plus Lightroom `.lrtemplate`/`.xmp` import**, selective sync, Auto-Sync and Match Total Exposures across photos
-- **XMP sidecars**: writes Lightroom-compatible `.xmp` (plus `.lumen.json`) next to your originals in folder-bound projects
-
-**Export**
-
-- JPEG / PNG / TIFF, sRGB / Adobe RGB / Display P3 (ICC profile embedded), EXIF written for every format, resize modes (long edge, short edge, width, height, megapixels)
-- **8- or 16-bit** PNG/TIFF (16-bit read straight from the float render pipeline), output sharpening, text or graphic watermark, resolution (72–600 PPI, written into the file), filename templates (`{OriginalName}`, `{Sequence}`, `{Date}`)
-- Batch queue **rendered + encoded in a Web Worker** (the UI stays responsive during a large export), progress, ETA & cancel, one destination folder per batch, export presets, quick export (⌘⇧E)
-
-**Platform**
-
-- Installable PWA, offline after first load — **Lighthouse: Accessibility 100 · Best Practices 100 · LCP 0.8s · CLS 0**
-- Light / Dark theme (flash-free), four accent colours, skip-link + ARIA throughout
-- Lightroom-style keyboard shortcuts (G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q, K, M…)
-- Touch: pinch zoom, swipe navigation, two-finger rotate peek, edge-swipe drawer, long-press quick-rating, bottom-sheet tool panels
-- Storage: OPFS with IndexedDB fallback, atomic writes with backup recovery, auto-save, catalog sharding at scale
-- Security: strict Content-Security-Policy shipped with the app, cross-origin isolation + clickjacking/transport headers on the production host, no inline scripts, zero network calls for your photos — see [docs/Security.md](docs/Security.md)
-
-> **Status:** RAW decoding (libraw-wasm), AI Subject/Background masking (PicoDet-S + U²-Net, fully automatic), Auto Upright, XMP interop, and **AI Denoise & Super-Resolution** are all **live**, and since 1.3.0 so is the **AI-assisted Light ▸ Auto** (blended with the instant heuristic in one undo step since 2.0.0) — the on-device models (`picodet-s.onnx`, `u2netp.onnx`, `superres-x4.onnx`, `denoise.onnx`, `auto-enhance-cnn.onnx`) are bundled in `public/models/` and validated end-to-end. v2.0.0 is the full P0–P4 revamp: new identity/UI kit, feature-based architecture, English + Indonesian, WCAG 2.2 AA, and the hardening work in [docs/Security.md](docs/Security.md) — see `CHANGELOG.md` for the full list. v2.1.0 polishes phones and tablets: a full-screen, Lightroom-style Develop and RAW imports that work on mobile browsers.
+- **use it:** run it locally ([Getting started](#getting-started)), or install the deployed PWA from the browser's _Install_ / _Add to Home Screen_. It works offline after the first load.
+- **understand it:** read [How LUMEN works](#how-lumen-works) and [Architecture](#architecture), then the [docs](#documentation).
+- **contribute:** start with [CONTRIBUTING.md](CONTRIBUTING.md). It covers the structure, how to add a feature or UI component, testing, and the real pitfalls.
 
 ---
 
-## Getting Started
+## How LUMEN works
+
+```text
+Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop ──▶ Export
+            (folder or   (RAW/HEIC/   (rate, flag,  (non-destructive  (JPEG/PNG/TIFF,
+             browser      JPEG/…,      label, key-   edits, masks,     batch, in a
+             storage)     thumbnails,  word, search, AI, history)      worker)
+                          EXIF, XMP)   collections)
+```
+
+1. **Welcome.** Create a project in browser storage (works everywhere), or bind a real folder (Chrome/Edge, File System Access API). Recent projects reopen with one tap.
+2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The fast embedded preview is used on import, with a full demosaic for editing. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.lumen.json` sidecars are read back.
+3. **Library.** Browse a virtualised grid. Rate, flag and colour-label photos, add hierarchical keywords, build collections and Smart Collections, search, and compare.
+4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change, and each change is a labelled undo step.
+5. **Export.** A batch queue renders and encodes in a Web Worker with sizing, sharpening, colour space, watermark and metadata options.
+
+Projects save automatically with atomic writes and backup recovery. Nothing, not photos, edits or telemetry, is sent over the network.
+
+**On phones and tablets** (below 1024 px, or any touch-first device) Develop is full-screen and Lightroom-style:
+
+- The photo fills the screen under a transparent top bar.
+- A frosted glass stack floats at the bottom: the tool panel, the tool row (Light · Color · Effects · Detail · Optics · Healing · LUT) and the bottom bar (Edit · Masks · Presets · Crop).
+- Opening a panel slides the photo up so it stays in view.
+- The installed iOS/Android app respects the status-bar and home-indicator safe areas.
+
+---
+
+## Features
+
+### Library
+
+- Project-based catalog: bind a real folder (File System Access API), or import into browser storage (OPFS with IndexedDB fallback, works everywhere).
+- **RAW in the browser**: CR2/CR3, NEF/NRW, ARW, RAF, ORF, RW2, DNG (including iPhone DNG), PEF and more, decoded by LibRaw compiled to WebAssembly. Phones that can't run LibRaw fall back to the camera's embedded JPEG preview.
+- **HEIC/HEIF** in every browser: native in Safari, lazy-loaded libheif (WASM) elsewhere. Also JPEG, PNG, WebP, AVIF, GIF, BMP and TIFF.
+- Import with EXIF extraction, multi-size thumbnails, perceptual-hash duplicate detection, and **XMP read-back** (one "Imported from XMP" undo step).
+- Virtualised grid and filmstrip, **stress-tested with a 10,000-image catalog** (opens in ~0.3 s, sharded auto-save).
+- Star ratings, colour labels, pick/reject flags; collections and rule-based Smart Collections (`ISO ≥ 3200`, `Rating ≥ 4`, …).
+- **Hierarchical keywords** (`Trip/Bali/Ubud`) with a keyword tree and auto-suggest; full-text search.
+- Compare: side-by-side survey or **overlay** (opacity blend / split-reveal).
+- Mobile: sort by date or name, Select mode, long-press multi-select with Remove / Copy Edit / Paste Edit.
+
+### Develop (100% non-destructive)
+
+- **Light**: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, with a live RGB histogram and clipping indicators. **Auto** blends an instant histogram estimate with an on-device CNN in one undo step.
+- **Color**: Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto WB, B&W. **Color Mix** (HSL for 8 ranges) and **Color Grading** (shadows/midtones/highlights wheels, Blending, Balance). **LUTs** (`.cube`/`.3dl`).
+- **Effects & Detail**: Clarity, Dehaze, Vignette, Film Grain, Sharpening, Noise Reduction (luminance + colour).
+- **Geometry & Optics**: crop with aspect presets and six composition guides, free and 90° rotate, flip, keystone, distortion, CA and vignetting correction, **Auto and Guided Upright**.
+- **Local adjustments**: Brush / Linear / Radial (rotatable) masks with their own Light, Color and Effects settings, combined with **Add / Subtract / Intersect**.
+- **AI, fully on-device**: Select Subject and Select Background (PicoDet-S + U²-Net, fully automatic), and **AI Enhancement** (denoise or 2×/4× super-resolution for RAW, saved as a best-effort `.dng`).
+- Healing, Clone and Red Eye; full labelled history, unlimited undo/redo, snapshots.
+- **Presets**: built-in pack, partial presets, JSON import/export, **Lightroom `.lrtemplate`/`.xmp` import**, a thumbnail gallery on mobile, Sync / Auto-Sync / Match Total Exposures across photos.
+- **XMP sidecars**: writes Lightroom-compatible `.xmp` (plus `.lumen.json`) next to originals in folder-bound projects.
+
+### Export
+
+- JPEG / PNG / TIFF in sRGB, Adobe RGB or Display P3 (ICC embedded), EXIF for every format, and privacy controls: GPS omitted by default, or "Copyright only".
+- **8- or 16-bit** PNG/TIFF straight from the float pipeline, output sharpening, text or graphic watermark, PPI, resize modes, filename templates.
+- Batch queue **rendered and encoded in a Web Worker** with progress, ETA and cancel; export presets; quick export (⌘⇧E).
+
+### Platform
+
+- **Installable PWA**, offline after the first load, with an _Update now_ notice that never reloads mid-edit. On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
+- **English and Indonesian**, switchable at any time.
+- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with four accent colours.
+- Lightroom-style keyboard shortcuts (G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
+- **Security**:
+  - a strict CSP ships with the app
+  - cross-origin isolation and hardening headers are sent in production
+  - a Trusted Types default policy runs in report-only mode
+  - every untrusted-input parser is size- and depth-capped
+  - bundled AI models are verified by SHA-256 before use
+
+  See [docs/Security.md](docs/Security.md).
+
+- **Copy diagnostics**: an allow-listed, reviewed-before-copy text bundle for bug reports. Nothing is collected automatically.
+
+---
+
+## Getting started
 
 ### Prerequisites
 
-- **Node.js ≥ 20**, **pnpm ≥ 9** (`npm i -g pnpm`)
-- **Chrome/Edge 120+** recommended for development (File System Access API); Firefox/Safari run with the OPFS-project fallback
+- **Node.js ≥ 20** and **pnpm ≥ 9** (`npm i -g pnpm`)
+- **Chrome/Edge 120+** is recommended for development (folder binding). Firefox and Safari use browser-storage projects.
 
 ### Run
 
@@ -73,29 +116,33 @@ pnpm install
 pnpm dev           # http://localhost:5173
 ```
 
+**First edit to export in 60 seconds:** **New project** → drop photos into the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
+
 ### Scripts
 
-| Script                                           | Description                                                                                                                                                                       |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                       | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                       |
-| `pnpm build`                                     | Type-check + production build + PWA assets                                                                                                                                        |
-| `pnpm preview`                                   | Serve the production build locally                                                                                                                                                |
-| `pnpm test`                                      | Vitest unit tests                                                                                                                                                                 |
-| `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                     |
-| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                                                                                                 |
-| `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                    |
-| `pnpm format`                                    | Prettier (with Tailwind class sorting)                                                                                                                                            |
-| `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests                                        |
-| `pnpm run ci`                                    | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in) — the whole local quality gate          |
-| `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline                                                                                                                       |
-| `pnpm test:visual` / `test:stories` / `test:pwa` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story / offline journey on the production build; `pnpm storybook` runs the component docs     |
-| `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                                |
-| `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (SRS-FTR-050/051, see `public/models/README.md`)                                         |
-| `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (SRS-NFR-014, kept clean via `pnpm.overrides` in `package.json`) / generate a CycloneDX SBOM to `sbom.json`                                        |
-| `pnpm verify:deploy <url>`                       | Post-deploy check (SRS-NFR-019): production headers, cross-origin isolation, AI model hashes against a live URL; run by hand after a deploy                                       |
-| `pnpm check:adr [baseRef]`                       | Reviewer aid (SRS-ARC-018): flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md` |
+| Script                                           | Description                                                                                                                                                                   |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                       | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                   |
+| `pnpm build`                                     | Type-check + production build + PWA assets                                                                                                                                    |
+| `pnpm preview`                                   | Serve the production build locally (this is where the CSP is validated)                                                                                                       |
+| `pnpm test`                                      | Vitest unit tests                                                                                                                                                             |
+| `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                 |
+| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                                                                                             |
+| `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                |
+| `pnpm format`                                    | Prettier (with Tailwind class sorting)                                                                                                                                        |
+| `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests                                    |
+| `pnpm run ci`                                    | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate       |
+| `pnpm check:size`                                | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                 |
+| `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline                                                                                                                   |
+| `pnpm test:visual` / `test:stories` / `test:pwa` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story / offline journey on the production build; `pnpm storybook` runs the component docs |
+| `pnpm test:xbrowser`                             | Firefox and WebKit end-to-end runs                                                                                                                                            |
+| `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                            |
+| `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                      |
+| `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (kept clean via `pnpm.overrides`) / generate a CycloneDX SBOM to `sbom.json`                                                                   |
+| `pnpm verify:deploy <url>`                       | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                             |
+| `pnpm check:adr [baseRef]`                       | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`           |
 
-First edit → export in 60 seconds: **New Project** → drop photos onto the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.
+Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ---
 
@@ -103,23 +150,26 @@ First edit → export in 60 seconds: **New Project** → drop photos onto the im
 
 Four layers with enforced import boundaries (ESLint `boundaries` plugin) and a lint-enforced feature dependency graph (`features.graph.json`):
 
-```
+```text
 src/
-├── app/        # bootstrap, providers, typed route table + history, persistence, styles
-├── features/   # one dir per capability with a public index.ts: welcome, library, develop,
-│               # compare, metadata, catalog, import, export, presets, history, masking,
-│               # ai, settings, shortcuts, shell, diagnostics
-├── shared/     # UI kit, Zustand store, storage (OPFS/IDB), config, utils, virtualisation core
+├── app/        # bootstrap, providers, typed route table + history, persistence,
+│               # PWA lifecycle, Trusted Types policy, styles
+├── features/   # one dir per capability, each with a public index.ts: welcome, library,
+│               # develop, compare, metadata, catalog, import, export, presets, history,
+│               # masking, ai, settings, shortcuts, shell, diagnostics
+├── shared/     # UI kit (shadcn on Base UI), Zustand store, storage (OPFS/IDB), i18n (en/id),
+│               # config, a11y helpers, virtualisation core
 └── engine/     # React-free, worker-safe core: domain (settings, masks, schema), render
-                # (WebGL2/WebGPU/CPU), codec (decoders/encoders/EXIF/colour), util
+                # (WebGL2/WebGPU/CPU), codec (RAW/HEIC/TIFF decoders, encoders, EXIF, colour)
 
 training/       # standalone PyTorch project that trains the Auto-Enhance CNN
                 # (outside the Vite build; only the exported .onnx ships)
+e2e/            # Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy
 ```
 
-**Render pipeline** (per frame; WebGL2 or WebGPU behind one `Renderer` interface, Settings ▸ Performance ▸ GPU rendering, with CPU fallback):
+**Render pipeline**: runs per frame on WebGL2 or WebGPU behind one `Renderer` interface, with a CPU fallback.
 
-```
+```text
 source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
        ─▶ ADJUST   (WB·exposure·tone·HSL·grading·dehaze·B&W·LUT)
        ─▶ MASK×N   (per-mask local adjustments, brush/linear/radial/AI,
@@ -128,68 +178,103 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
        ─▶ FINISH   (clarity·sharpen·NR·vignette·grain) ─▶ canvas / export
 ```
 
-**Storage model:** originals stay in _your_ folder (directory mode) or in OPFS (fallback mode). Edits live in a per-project JSON database — `.lumen-db.json` at the folder root in directory mode, or OPFS in fallback mode — with debounced atomic writes and `.bak` recovery, plus optional `.lumen.json` sidecars next to your files. Thumbnails/previews are cached JPEG blobs. Nothing is ever sent over the network.
+**Decoding.** Import goes through `engine/codec/decode/`:
+
+- native `createImageBitmap` first
+- UTIF for TIFF, with the chain validated first
+- LibRaw in its own worker for RAW, with timeouts and the embedded-preview fallback
+- libheif for HEIC outside Safari
+
+The large WASM decoders load only when a file needs them.
+
+**Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.lumen-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.lumen.json` / `.xmp` sidecars sit next to your files. The schema only ever grows additively, so a v1.3.0 project still opens, and v1.3.0 can still read it back.
+
+Architecture decisions are recorded in [docs/adr/](docs/adr/README.md).
 
 ---
 
-## Browser Support
+## Browser support
 
-| Browser                | Catalog folder binding | Editing   | PWA                   |
-| ---------------------- | ---------------------- | --------- | --------------------- |
-| Chrome / Edge 120+     | ✅ File System Access  | ✅ WebGL2 | ✅                    |
-| Firefox 121+           | 🟡 import-copy mode    | ✅ WebGL2 | ✅                    |
-| Safari 17+ (macOS/iOS) | 🟡 import-copy mode    | ✅ WebGL2 | ✅ Add to Home Screen |
+| Browser                      | Folder binding        | Editing          | HEIC       | PWA                   |
+| ---------------------------- | --------------------- | ---------------- | ---------- | --------------------- |
+| Chrome / Edge 120+           | ✅ File System Access | ✅ WebGPU/WebGL2 | ✅ libheif | ✅                    |
+| Firefox 121+                 | 🟡 browser storage    | ✅ WebGL2        | ✅ libheif | 🟡 no install UI      |
+| Safari 17+ (macOS/iOS)       | 🟡 browser storage    | ✅ WebGL2        | ✅ native  | ✅ Add to Home Screen |
+| Chrome Android 120+ / iPadOS | 🟡 browser storage    | ✅ WebGL2        | ✅         | ✅                    |
 
-If neither WebGPU nor WebGL2 is available the app degrades to a CPU preview of the core adjustments.
+Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjustments. Where LibRaw can't run (for example, no shared WebAssembly memory), RAW files open from their embedded preview.
+
+---
 
 ## Deployment
 
-Static hosting is enough (Vercel/Netlify/Pages/nginx). Serve `dist/` with SPA fallback **and** cross-origin isolation headers (required for the WASM/RAW path, already used in dev):
+Static hosting is enough (Firebase/Vercel/Netlify/Pages/nginx). Serve `dist/` with an SPA fallback **and** cross-origin isolation headers. The WASM/RAW path needs them, and dev already uses them:
 
-```
+```text
 Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-**Firebase Hosting is pre-configured.** [`firebase.json`](firebase.json) already
-sends the full production header set on every response — COOP/COEP/CORP (cross-origin
-isolation), `X-Frame-Options: DENY` (clickjacking), `X-Content-Type-Options`,
-`Referrer-Policy`, `Permissions-Policy`, HSTS, and `Content-Security-Policy-Report-Only`
-(Trusted Types trial) — so `firebase deploy` is turnkey.
-Deploying elsewhere? Mirror those headers (they match `securityHeaders` in
-`src/shared/config/security-headers.ts`, re-exported by `vite.config.ts`) and keep the CSP
-document-scoped per the note below. Full rationale in [docs/Security.md](docs/Security.md).
+**Firebase Hosting is pre-configured.** [`firebase.json`](firebase.json) sends the full production header set on every response, so `firebase deploy` is turnkey:
+
+- COOP, COEP and CORP (cross-origin isolation)
+- `X-Frame-Options: DENY` (clickjacking)
+- `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS
+
+It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), but on the HTML document only (`/`, `/index.html`), never on worker scripts. `pnpm verify:deploy <url>` confirms it all against the live site.
+
+Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/shared/config/security-headers.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
 
 ### Do not add a site-wide Content-Security-Policy header
 
-The CSP is injected into `dist/index.html` at build time as a `<meta http-equiv>` tag, so it applies wherever you host it and you do not need to configure one. (It is deliberately absent in `pnpm dev`, where React Refresh's inline preamble would be blocked by it — `pnpm preview` is where you validate the CSP.)
+The CSP is injected into `dist/index.html` at build time as a `<meta http-equiv>` tag, so it applies wherever you host it and you don't need to configure one. It is deliberately absent in `pnpm dev`, where it would block React Refresh's inline preamble. `pnpm preview` is where you validate the CSP.
 
-If you add a CSP header anyway, scope it to HTML documents only. A blanket `/*` header **silently breaks RAW decoding**: a dedicated worker fetched over HTTP takes its CSP from its own response headers, not the page's, and libraw's Emscripten glue needs `new Function` — which `script-src 'self' 'wasm-unsafe-eval'` forbids. Every RAW then imports as "Format not supported" with nothing in the console. (Don't "fix" that with `'unsafe-eval'`; it weakens the whole app for one dependency's glue code, which doesn't need the page's policy at all.) A production host should also send `X-Frame-Options: DENY` — the clickjacking directive `frame-ancestors` is header-only and cannot travel in the `<meta>` tag.
+If you add a CSP header anyway, scope it to HTML documents only. A blanket `/*` header **silently breaks RAW decoding**:
+
+- A dedicated worker fetched over HTTP takes its CSP from its own response headers, not the page's.
+- libraw's Emscripten glue needs `new Function`, which `script-src 'self' 'wasm-unsafe-eval'` forbids.
+- Every RAW file then imports as "Format not supported", with nothing in the console.
+
+Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependency's glue code, which doesn't need the page's policy at all. A production host should also send `X-Frame-Options: DENY`, because the clickjacking directive `frame-ancestors` is header-only and cannot travel in the `<meta>` tag.
+
+---
 
 ## Documentation
 
-| Doc                                                                        | Contents                                                                                   |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                                         | Contributor guide: structure, adding a feature/component/store slice, testing, gotchas     |
-| [docs/README.md](docs/README.md)                                           | Documentation index: document map, traceability model, locked decisions                    |
-| [docs/PRD.md](docs/PRD.md)                                                 | Product requirements, personas, roadmap                                                    |
-| [docs/User-Journey-and-Flow.md](docs/User-Journey-and-Flow.md)             | User journeys and flow diagrams                                                            |
-| [docs/UIUX-Spec-and-Design-System.md](docs/UIUX-Spec-and-Design-System.md) | Design system, component specs, screen layouts                                             |
-| [docs/SRS.md](docs/SRS.md)                                                 | Software requirements specification (testable `SRS-*` statements)                          |
-| [docs/SDD.md](docs/SDD.md)                                                 | System/technical design: architecture, modules, data, runtime                              |
-| [docs/Test-Plan-and-QA.md](docs/Test-Plan-and-QA.md)                       | Test plan, quality gates, traceability                                                     |
-| [docs/Engineering-Principles.md](docs/Engineering-Principles.md)           | Engineering principles — Clean Code, YAGNI, DRY, KISS, a11y                                |
-| [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP, ASVS/Top-10 mapping, vuln reporting             |
-| [docs/adr/](docs/adr/README.md)                                            | Architecture decision records                                                              |
-| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                      |
-| [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licenses/attribution, model-update procedure                          |
-| [PRODUCT_KNOWLEDGE.md](PRODUCT_KNOWLEDGE.md)                               | Complete single-file product knowledge: features, flows, architecture, AI, limits, gotchas |
-| [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                                  |
+| Doc                                                                        | Contents                                                                               |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                                         | Contributor guide: structure, adding a feature/component/store slice, testing, gotchas |
+| [docs/README.md](docs/README.md)                                           | Documentation index: document map, traceability model, locked decisions                |
+| [docs/PRD.md](docs/PRD.md)                                                 | Product requirements, personas, roadmap                                                |
+| [docs/User-Journey-and-Flow.md](docs/User-Journey-and-Flow.md)             | User journeys and flow diagrams                                                        |
+| [docs/UIUX-Spec-and-Design-System.md](docs/UIUX-Spec-and-Design-System.md) | Design system, component specs, screen layouts (desktop and mobile)                    |
+| [docs/SRS.md](docs/SRS.md)                                                 | Software requirements specification (testable `SRS-*` statements)                      |
+| [docs/SDD.md](docs/SDD.md)                                                 | System/technical design: architecture, modules, data, runtime                          |
+| [docs/Test-Plan-and-QA.md](docs/Test-Plan-and-QA.md)                       | Test plan, quality gates, traceability                                                 |
+| [docs/Engineering-Principles.md](docs/Engineering-Principles.md)           | Engineering principles: Clean Code, YAGNI, DRY, KISS, a11y                             |
+| [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP/Trusted Types, ASVS/Top-10 mapping           |
+| [docs/i18n-review-id.md](docs/i18n-review-id.md)                           | Indonesian translation review and glossary                                             |
+| [docs/adr/](docs/adr/README.md)                                            | Architecture decision records                                                          |
+| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                  |
+| [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licences/attribution, model-update procedure                      |
+| [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                              |
+
+## Status
+
+**v2.1.1.** Everything above is live, including:
+
+- RAW (LibRaw) and HEIC (libheif) decoding
+- AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
+- the AI-assisted Light ▸ Auto
+
+The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
+
+The v2.0.0 revamp brought the new UI kit, the feature-based architecture, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 
-LUMEN makes **zero network requests with your image data**. Decoding, editing, AI (models are bundled and run on-device), and export all run in your browser. Close the tab and nothing has left your machine.
+LUMEN makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine.
 
 ## License
 
-Open source — license to be finalized before public release (see PRD §1 classification).
+Open source. The license will be finalised before public release (see PRD §1). Bundled third-party components keep their own licences: LibRaw (LGPL-2.1/CDDL), libheif (LGPL-3.0), and the ONNX models listed in [public/models/README.md](public/models/README.md).

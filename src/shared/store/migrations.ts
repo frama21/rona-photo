@@ -15,6 +15,12 @@ export interface PersistedPrefs {
   catalog?: Record<string, unknown>
 }
 
+/**
+ * Returns the preferences with fields merged into their `ui` part.
+ * @param prefs - The persisted preferences.
+ * @param patch - UI fields to set.
+ * @returns The updated preferences.
+ */
 const withUi = (prefs: PersistedPrefs, patch: Record<string, unknown>): PersistedPrefs => ({
   ...prefs,
   ui: { ...(prefs.ui ?? {}), ...patch }
@@ -35,6 +41,12 @@ const MIGRATIONS: Record<number, (prefs: PersistedPrefs) => PersistedPrefs> = {
   }
 }
 
+/**
+ * Upgrades persisted preferences step by step from their stored version to the current one.
+ * @param persisted - The stored preferences (untrusted shape).
+ * @param fromVersion - The version they were stored with.
+ * @returns The preferences in the current shape.
+ */
 export function migratePrefs(persisted: unknown, fromVersion: number): PersistedPrefs {
   let prefs = (persisted && typeof persisted === "object" ? persisted : {}) as PersistedPrefs
   for (let v = Math.max(0, fromVersion); v < PREFS_VERSION; v++) prefs = MIGRATIONS[v](prefs)

@@ -24,6 +24,8 @@ const DOC_PATTERNS = [/^docs\//, /^README\.md$/]
 /**
  * Given the changed file list for one diff, decides whether it needs an ADR/doc change.
  * Returns `[]` when clean, or one string explaining what's missing.
+ * @param changedFiles - Paths changed in the diff.
+ * @returns An empty array, or one message explaining what is missing.
  */
 export function adrProblems(changedFiles) {
   const structural = changedFiles.filter(f => STRUCTURAL_PATTERNS.some(p => p.test(f)))
@@ -36,6 +38,11 @@ export function adrProblems(changedFiles) {
   ]
 }
 
+/**
+ * Files changed on this branch since it forked from `baseRef`.
+ * @param baseRef - The branch or commit to diff against.
+ * @returns The changed paths.
+ */
 function changedFilesAgainst(baseRef) {
   const merged = execFileSync("git", ["merge-base", baseRef, "HEAD"], { encoding: "utf8" }).trim()
   return execFileSync("git", ["diff", "--name-only", `${merged}..HEAD`], { encoding: "utf8" })

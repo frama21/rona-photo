@@ -1,7 +1,11 @@
 /** Perceptual average-hash for duplicate detection (PRD FR-CAT-002). */
 import { makeCanvas } from "@engine/util"
 
-/** Computes an 8×8 aHash (64 bits, 16 hex chars) from a bitmap. */
+/**
+ * Computes an 8×8 aHash (64 bits, 16 hex chars) from a bitmap.
+ * @param source - The image to hash.
+ * @returns The hash as 16 hex characters.
+ */
 export function computePHash(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas): string {
   const size = 8
   const canvas = makeCanvas(size, size)

@@ -36,7 +36,7 @@ export function LibraryPage() {
   })
 
   return (
-    <div className="animate-develop flex h-dvh flex-col bg-background text-foreground">
+    <div className="animate-develop flex h-full flex-col bg-background text-foreground">
       <TopNavbar />
       <ProjectBanners />
 

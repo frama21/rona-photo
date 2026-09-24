@@ -72,13 +72,18 @@ test("dist: a bundle containing dev-only markers is reported", () => {
   assert.deepEqual(findLeaks(files), ["leak.js"])
 })
 
-import { sizeViolations, resolved } from "./check-file-size.mjs"
+import { codeLines, sizeViolations, resolved } from "./check-file-size.mjs"
 test("file size: new oversized files and growth of baselined ones fail; shrunk ones are reported", () => {
   const baseline = { "a.ts": 500 }
   assert.deepEqual(sizeViolations({ "a.ts": 500, "b.ts": 300 }, baseline), [])
   assert.equal(sizeViolations({ "a.ts": 501 }, baseline).length, 1)
   assert.equal(sizeViolations({ "c.ts": 401 }, baseline).length, 1)
   assert.deepEqual(resolved({ "a.ts": 399 }, baseline), ["a.ts"])
+})
+
+test("file size: blank lines and comments are not code", () => {
+  const text = "/**\n * Doc.\n * @param a - A.\n */\nexport function f(a) {\n\n  // why\n  return a\n}\n"
+  assert.equal(codeLines(text), 3)
 })
 
 test("features: a cyclic graph, a stray top-level dir and a feature without index.ts are flagged", () => {

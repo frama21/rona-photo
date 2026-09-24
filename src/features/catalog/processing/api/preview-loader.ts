@@ -21,11 +21,19 @@ export { previewAssetName }
 const bitmapCache = new Map<string, ImageBitmap>()
 const MAX_CACHED = 6
 
-/** Long edge for generated previews — follows Settings ▸ Preview resolution. */
+/**
+ * Long edge for generated previews — follows Settings ▸ Preview resolution.
+ * @returns The long edge in pixels.
+ */
 function previewMaxDimension(): number {
   return useAppStore.getState().catalog.projectSettings.previewResolution || DEFAULT_PREVIEW_RESOLUTION
 }
 
+/**
+ * Scales a bitmap down to the preview resolution (never up).
+ * @param bitmap - The decoded image.
+ * @returns The scaled bitmap, or the input.
+ */
 async function downscale(bitmap: ImageBitmap): Promise<ImageBitmap> {
   const scale = Math.min(1, previewMaxDimension() / Math.max(bitmap.width, bitmap.height))
   if (scale >= 1) return bitmap
@@ -38,7 +46,12 @@ async function downscale(bitmap: ImageBitmap): Promise<ImageBitmap> {
   return resized
 }
 
-/** Caches the demosaiced preview so later opens skip the multi-second decode. */
+/**
+ * Caches the demosaiced preview so later opens skip the multi-second decode.
+ * @param projectId - The project id.
+ * @param image - The photo.
+ * @param bitmap - The demosaiced preview.
+ */
 async function cachePreview(projectId: string, image: ImageRecord, bitmap: ImageBitmap): Promise<void> {
   try {
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
@@ -54,6 +67,11 @@ async function cachePreview(projectId: string, image: ImageRecord, bitmap: Image
   }
 }
 
+/**
+ * The bitmap Develop edits: the cached preview, or a full decode of the original (cached afterwards).
+ * @param image - The photo.
+ * @returns The bitmap, or null when the photo can't be loaded.
+ */
 export async function loadEditBitmap(image: ImageRecord): Promise<ImageBitmap | null> {
   const cached = bitmapCache.get(image.id)
   if (cached) return cached
@@ -110,6 +128,10 @@ export async function loadEditBitmap(image: ImageRecord): Promise<ImageBitmap | 
   return bitmap
 }
 
+/**
+ * Closes and forgets a photo's cached edit bitmap.
+ * @param imageId - The photo id.
+ */
 export function evictEditBitmap(imageId: string): void {
   bitmapCache.get(imageId)?.close()
   bitmapCache.delete(imageId)

@@ -18,12 +18,21 @@ export class ModelIntegrityError extends Error {
   }
 }
 
+/**
+ * Hex SHA-256 of some bytes.
+ * @param bytes - The data.
+ * @returns The lowercase hex digest.
+ */
 export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", bytes)
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("")
 }
 
-/** Resolves when the bytes are the listed model; rejects with a `ModelIntegrityError` otherwise. */
+/**
+ * Resolves when the bytes are the listed model; rejects with a `ModelIntegrityError` otherwise.
+ * @param name - The model name.
+ * @param bytes - The downloaded bytes.
+ */
 export async function verifyModelBytes(name: string, bytes: ArrayBuffer): Promise<void> {
   const entry = modelEntry(name)
   if (!entry) throw new ModelIntegrityError(name, "unlisted")

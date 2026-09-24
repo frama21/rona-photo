@@ -8,7 +8,10 @@ import { startHistorySync } from "./routing"
 import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./persistence"
 import { watchTrustedTypesViolations } from "@shared/lib/trusted-types-report"
 
-/** Resolves once the interface language is loaded, so the first render already shows real copy, not keys. */
+/**
+ * Resolves once the interface language is loaded, so the first render already shows real copy, not keys.
+ * @returns A promise that resolves when the interface language is ready.
+ */
 export function initApp(): Promise<void> {
   void initStorage()
   // The persisted (or detected) language, loaded together with the English fallback.

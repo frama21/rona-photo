@@ -9,6 +9,8 @@ type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>
  * still hold the retired 'system' value — resolve anything unexpected to dark,
  * deterministically, so the pre-paint theme-init.js and this agree in every
  * case (avoids a light↔dark flash on load).
+ * @param value - The stored theme.
+ * @returns `light` or `dark`.
  */
 export function normalizeTheme(value: unknown): Theme {
   return value === "light" ? "light" : "dark"
@@ -16,12 +18,20 @@ export function normalizeTheme(value: unknown): Theme {
 
 const ACCENTS: readonly AccentColor[] = ["blue", "violet", "emerald", "rose"]
 
-/** v2 has four accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, blue. */
+/**
+ * v2 has four accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, blue.
+ * @param value - The stored accent id.
+ * @returns A supported accent.
+ */
 export function normalizeAccent(value: unknown): AccentColor {
   return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
 }
 
-/** A stored locale that is not one of ours resolves to the browser's language (SRS-I18-003). */
+/**
+ * A stored locale that is not one of ours resolves to the browser's language (SRS-I18-003).
+ * @param value - The stored locale.
+ * @returns A supported locale.
+ */
 export function normalizeLocale(value: unknown): Locale {
   return (LOCALES as readonly unknown[]).includes(value) ? (value as Locale) : detectLocale()
 }
@@ -47,6 +57,11 @@ export const DEFAULT_PREFERENCES = {
   singleKeyShortcuts: true
 } as const satisfies Partial<UISlice>
 
+/**
+ * The UI slice: current view, preferences, open panels and dialogs, and other interface state.
+ * @param set - Zustand (immer) state setter.
+ * @returns The UI slice.
+ */
 export const createUISlice: Creator = set => ({
   view: "welcome",
   ...DEFAULT_PREFERENCES,

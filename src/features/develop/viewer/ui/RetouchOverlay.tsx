@@ -45,13 +45,22 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
   const rootRef = useRef<SVGSVGElement>(null)
   const dragRef = useRef<Drag | null>(null)
 
+  /**
+   * The pointer in overlay pixels.
+   * @param e - The pointer event.
+   * @returns The local point.
+   */
   const localPoint = (e: React.PointerEvent): Point => {
     const r = rootRef.current?.getBoundingClientRect()
     if (!r) return { x: 0, y: 0 }
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
 
-  /** Finds the topmost spot ring (dst first, then src) under the pointer. */
+  /**
+   * Finds the topmost spot ring (dst first, then src) under the pointer.
+   * @param local - The pointer in overlay pixels.
+   * @returns The grabbed ring, or null.
+   */
   const hitTest = (local: Point): Drag | null => {
     for (let i = retouch.length - 1; i >= 0; i--) {
       const spot = retouch[i]
@@ -69,6 +78,10 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
     return null
   }
 
+  /**
+   * Grabs a ring, or places a new spot (heal and clone pick a source automatically).
+   * @param e - The pointer event.
+   */
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
     e.preventDefault()
@@ -108,6 +121,10 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
     rootRef.current?.setPointerCapture(e.pointerId)
   }
 
+  /**
+   * Moves the grabbed ring.
+   * @param e - The pointer event.
+   */
   const onPointerMove = (e: React.PointerEvent) => {
     const drag = dragRef.current
     if (!drag) return
@@ -123,6 +140,7 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
     editor.setAdjustment("retouch", next)
   }
 
+  /** Ends the drag and records it as one undo step. */
   const onPointerUp = () => {
     const drag = dragRef.current
     dragRef.current = null

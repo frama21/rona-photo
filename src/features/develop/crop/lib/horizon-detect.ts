@@ -24,6 +24,11 @@ const TOP_FRACTION = 0.05
 
 const NO_HORIZON: HorizonResult = { angle: 0, confidence: 0 }
 
+/**
+ * Estimates the horizon's tilt from strong, long near-horizontal edges (gradient orientation histogram).
+ * @param imageData - The downsampled photo.
+ * @returns The angle to level it, and how confident the estimate is.
+ */
 export function detectHorizonAngle(imageData: ImageData): HorizonResult {
   const { width, height, data } = imageData
   if (width < 3 || height < 3) return NO_HORIZON

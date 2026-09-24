@@ -15,6 +15,13 @@ export interface GestureHandlers {
   onScrub?: (scrubbing: boolean) => void
 }
 
+/**
+ * Drives a slider from the pure slider model: live updates are batched per frame, commits and scrub state go to the handlers.
+ * @param current - The value from the store.
+ * @param range - The slider's min, max and step.
+ * @param handlers - Callbacks for change, commit and scrub.
+ * @returns The value to show, a dispatcher for slider events, and a getter for the current gesture.
+ */
 export function useSliderGesture(current: number, range: SliderRange, handlers: GestureHandlers) {
   const stateRef = useRef<SliderState>(initialState(current))
   const [shown, setShown] = useState(current)

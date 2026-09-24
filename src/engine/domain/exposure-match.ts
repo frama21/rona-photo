@@ -19,6 +19,8 @@ const EXPOSURE_MAX = 5
  * Brightness rises with shutter time and ISO, and falls with the square of the
  * f-number, so `log2(t · ISO / N²)` orders any two frames correctly. The scale
  * has no absolute zero, but only differences between frames are ever used.
+ * @param exif - The photo's EXIF.
+ * @returns log2 of the exposure, or null when shutter, aperture or ISO is missing.
  */
 export function meteredBrightness(exif: ExifData): number | null {
   const { shutter, aperture, iso } = exif
@@ -32,6 +34,9 @@ export function meteredBrightness(exif: ExifData): number | null {
  * either photo lacks the EXIF to be metered. Clamped to the slider's range —
  * a two-second frame next to a 1/8000 one cannot be matched in ten stops, and
  * silently exceeding the range would make the slider lie about the render.
+ * @param source - The reference photo's EXIF and Exposure setting.
+ * @param target - The photo to match.
+ * @returns The Exposure value for the target, or null.
  */
 export function matchedExposure(
   source: { exif: ExifData; exposure: number },

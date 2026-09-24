@@ -4,12 +4,21 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 /** Markers that only dev-only code emits (demo photo names and its UI copy). */
 export const DEV_MARKERS = ["DEMO_", "Seed demo catalog", "Seeding "]
 
-/** Files (by name) that contain any marker. */
+/**
+ * Files (by name) that contain any marker.
+ * @param files - Built files with their text.
+ * @param markers - Strings that only appear in dev code.
+ * @returns Names of the files that leak.
+ */
 export function findLeaks(files, markers = DEV_MARKERS) {
   return files.filter(({ text }) => markers.some(m => text.includes(m))).map(f => f.name)
 }
 
-/** Ways the built service worker breaks the update/cache policy (empty when it holds). */
+/**
+ * Ways the built service worker breaks the update/cache policy (empty when it holds).
+ * @param sw - The built service worker source.
+ * @returns One message per broken rule.
+ */
 export function swProblems(sw) {
   const out = []
   for (const need of ["lumen-ai-assets", "lumen-wasm", "cleanupOutdatedCaches", "SKIP_WAITING"])

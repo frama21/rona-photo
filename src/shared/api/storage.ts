@@ -46,6 +46,10 @@ function evictUrlCache(): void {
   }
 }
 
+/**
+ * Picks the storage backend (OPFS, else IndexedDB) once and asks the browser to keep the data.
+ * @returns A promise that resolves when storage is ready.
+ */
 export function initStorage(): Promise<void> {
   if (!initialized) {
     initialized = (async () => {
@@ -59,14 +63,31 @@ export function initStorage(): Promise<void> {
   return initialized
 }
 
+/**
+ * The storage backend in use.
+ * @returns `opfs` or `idb`.
+ */
 export function storageBackend(): "opfs" | "idb" {
   return backend
 }
 
+/**
+ * Directory segments for a project asset.
+ * @param projectId - The project id.
+ * @param kind - The asset kind (thumbnails, originals, …).
+ * @param size - Optional size bucket.
+ * @returns The path segments.
+ */
 function assetPath(projectId: string, kind: AssetKind, size?: string): string[] {
   return size ? [projectId, kind, size] : [projectId, kind]
 }
 
+/**
+ * IndexedDB key for a file path.
+ * @param segments - Directory segments.
+ * @param fileName - The file name.
+ * @returns The key.
+ */
 function idbKey(segments: string[], fileName: string): string {
   return [...segments, fileName].join("/")
 }
@@ -88,11 +109,23 @@ interface ShardedDBMeta {
 /** Last-written JSON per chunk key — lets saves skip unchanged shards. */
 const chunkWriteCache = new Map<string, string>()
 
+/**
+ * Writes JSON text to the active backend.
+ * @param segments - Directory segments.
+ * @param fileName - The file name.
+ * @param json - The JSON text.
+ */
 async function writeJSONFile(segments: string[], fileName: string, json: string): Promise<void> {
   if (backend === "opfs") await opfs.writeFile(segments, fileName, json)
   else await idbFiles.write(idbKey(segments, fileName), json)
 }
 
+/**
+ * Reads JSON from the active backend, falling back to the `.bak` copy.
+ * @param segments - Directory segments.
+ * @param fileName - The file name.
+ * @returns The parsed value, or null.
+ */
 async function readJSONFile<T>(segments: string[], fileName: string): Promise<T | null> {
   if (backend === "opfs") {
     const file = await opfs.readFile(segments, fileName)

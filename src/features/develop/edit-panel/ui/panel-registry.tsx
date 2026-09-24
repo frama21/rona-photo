@@ -73,6 +73,11 @@ export const EDIT_SECTIONS = ["light", "color", "effects", "detail", "optics", "
 export const TOOL_PANELS = ["crop", "retouch", "masking", "presets"] as const
 export type ToolPanelId = (typeof TOOL_PANELS)[number]
 
+/**
+ * Whether a value is a mobile tool panel id.
+ * @param value - The id.
+ * @returns True for a tool panel.
+ */
 export function isToolPanel(value: string): value is ToolPanelId {
   return (TOOL_PANELS as readonly string[]).includes(value)
 }
@@ -108,18 +113,34 @@ function ColorSection(): React.JSX.Element {
   )
 }
 
-/** What the desktop accordion renders for a section: Color is the composed one, the rest come from the flat list. */
+/**
+ * What the desktop accordion renders for a section: Color is the composed one, the rest come from the flat list.
+ * @param value - The section id.
+ * @returns The section's content.
+ */
 export function renderDesktopSection(value: string): React.ReactNode {
   return value === "color" ? <ColorSection /> : renderPanel(value, false)
 }
 
 const BY_VALUE = new Map(PANEL_SECTIONS.map(s => [s.value, s]))
 
+/**
+ * The translated label of a panel.
+ * @param t - The translate function.
+ * @param value - The panel id.
+ * @returns The label, or the id when unknown.
+ */
 export function panelLabel(t: typeof Translate, value: string): string {
   const section = BY_VALUE.get(value)
   return section ? t(section.labelKey) : value
 }
 
+/**
+ * Renders one panel from the registry.
+ * @param value - The panel id.
+ * @param compact - Use the mobile layout.
+ * @returns The panel, or null when unknown.
+ */
 export function renderPanel(value: string, compact: boolean): React.ReactNode {
   return BY_VALUE.get(value)?.render(compact) ?? null
 }

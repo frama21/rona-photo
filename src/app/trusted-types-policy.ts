@@ -20,6 +20,12 @@
 const HTML_SINKS = new Set(["DOMParser parseFromString"])
 const SCRIPT_SINKS = new Set(["Function", "eval"])
 
+/**
+ * Whether a script URL may be trusted: same-origin http(s), or a `blob:` URL minted by this origin.
+ * @param value - The URL as passed to the sink.
+ * @param origin - This page's origin.
+ * @returns True when the URL is allowed.
+ */
 export function allowScriptURL(value: string, origin: string): boolean {
   try {
     const url = new URL(value, origin)
@@ -30,7 +36,12 @@ export function allowScriptURL(value: string, origin: string): boolean {
   }
 }
 
-/** Unknown sink (a browser that does not pass one): allowed, since the header is report-only anyway. */
+/**
+ * Unknown sink (a browser that does not pass one): allowed, since the header is report-only anyway.
+ * @param sinks - The sink names this rule allows.
+ * @param sink - The sink the browser reported, if any.
+ * @returns True when the value may pass.
+ */
 const sinkAllowed = (sinks: Set<string>, sink: string | undefined): boolean => !sink || sinks.has(sink)
 
 interface PolicyFactory {

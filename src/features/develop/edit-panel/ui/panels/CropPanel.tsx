@@ -51,10 +51,20 @@ export function CropPanel(): React.JSX.Element {
   const imageAspect = source.width / source.height
 
   // Shared with the viewer's floating crop toolbar so both stay in sync.
+  /**
+   * Applies a crop aspect ratio.
+   * @param aspect - The aspect preset.
+   * @param customRatio - Width and height for a custom ratio.
+   */
   const applyAspect = (aspect: CropAspect, customRatio?: [number, number]): void => {
     applyCropAspect(aspect, imageAspect, customRatio)
   }
 
+  /**
+   * Changes one side of the custom ratio and applies it.
+   * @param index - 0 for width, 1 for height.
+   * @param raw - The typed value.
+   */
   const handleCustomRatio = (index: 0 | 1, raw: string): void => {
     const n = Number(raw)
     if (!Number.isFinite(n) || n <= 0) return
@@ -63,6 +73,11 @@ export function CropPanel(): React.JSX.Element {
     applyAspect("custom", next)
   }
 
+  /**
+   * Sets a crop field typed in pixels, keeping the aspect ratio.
+   * @param field - The field.
+   * @param px - The value in pixels.
+   */
   const setField = (field: CropField, px: number): void => {
     const { editor } = useAppStore.getState()
     const current = editor.editSettings.crop
@@ -71,6 +86,12 @@ export function CropPanel(): React.JSX.Element {
     editor.setAdjustment("crop.rect", setCropField(current.rect, field, px, source, aspect))
   }
 
+  /**
+   * Toggles a boolean setting (one undo step).
+   * @param path - The setting's dot-path.
+   * @param checked - The new state.
+   * @param label - The history label.
+   */
   const setSwitch = (path: string, checked: boolean, label: string): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment(path, checked)
@@ -80,6 +101,10 @@ export function CropPanel(): React.JSX.Element {
   // Hard 90° turn of the whole photo — distinct from the continuous Angle
   // (straighten) slider below. Carries the crop rect along with it so the
   // same visual selection stays framed, just reoriented.
+  /**
+   * Rotates the photo a quarter turn, keeping the crop on the same content.
+   * @param direction - 1 clockwise, -1 counter-clockwise.
+   */
   const rotateQuarter = (direction: 1 | -1): void => {
     const { editor } = useAppStore.getState()
     const rotate90 = editor.editSettings.geometry.rotate90
@@ -90,6 +115,11 @@ export function CropPanel(): React.JSX.Element {
     dispatchTransformPulse(direction === 1 ? "rotateRight" : "rotateLeft")
   }
 
+  /**
+   * Flips the photo (one undo step).
+   * @param axis - Horizontal or vertical flip.
+   * @param current - Its current state.
+   */
   const toggleFlip = (axis: "flipH" | "flipV", current: boolean): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment(`geometry.${axis}`, !current)

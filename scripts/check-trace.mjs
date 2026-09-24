@@ -6,12 +6,27 @@
 // Usage: node scripts/check-trace.mjs
 import { readFileSync } from "node:fs"
 
+/**
+ * Reads a file from docs/.
+ * @param f - The file name inside docs/.
+ * @returns Its text.
+ */
 const read = f => readFileSync(new URL(`../docs/${f}`, import.meta.url), "utf8")
 const prd = read("PRD.md")
 const srs = read("SRS.md")
 const tp = read("Test-Plan-and-QA.md")
 
+/**
+ * Zero-pads a number to three digits.
+ * @param n - The number.
+ * @returns The padded string.
+ */
 const pad = n => String(n).padStart(3, "0")
+/**
+ * Every SRS id a text mentions, with ranges like `SRS-ARC-001…004` expanded.
+ * @param text - The document text.
+ * @returns The set of ids.
+ */
 function expand(text) {
   const out = new Set()
   // single IDs

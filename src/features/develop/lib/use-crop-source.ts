@@ -1,12 +1,20 @@
 import { useAppStore } from "@shared/store"
 
-/** Pixel size of the photo being cropped, after any quarter-turn (the crop rect is normalised to this frame). */
+/**
+ * Pixel size of the photo being cropped, after any quarter-turn (the crop rect is normalised to this frame).
+ * @returns Width and height in pixels.
+ */
 export function useCropSource(): { width: number; height: number } {
   const width = useAppStore(s => sourceOf(s).width)
   const height = useAppStore(s => sourceOf(s).height)
   return { width, height }
 }
 
+/**
+ * The edited photo's size after quarter turns (3000×2000 while unknown).
+ * @param s - The store state.
+ * @returns Width and height in pixels.
+ */
 function sourceOf(s: ReturnType<typeof useAppStore.getState>): { width: number; height: number } {
   const id = s.editor.editingImageId ?? s.catalog.activeImageId
   const img = id ? s.catalog.images.find(i => i.id === id) : undefined

@@ -12,7 +12,11 @@ import { readFileSync } from "node:fs"
 import { documentHeaders, securityHeaders } from "../src/shared/config/security-headers.ts"
 import { MODELS } from "./build-model-manifest.mjs"
 
-/** Every production header must be present with the exact value; case-insensitive header lookup is the caller's job. */
+/**
+ * Every production header must be present with the exact value; case-insensitive header lookup is the caller's job.
+ * @param got - The response headers.
+ * @returns One message per missing or wrong header.
+ */
 export function checkHeaders(got) {
   const problems = []
   // The deployed root URL is the document, so it carries the document-only headers as well.
@@ -26,15 +30,25 @@ export function checkHeaders(got) {
   return problems
 }
 
-/** COOP + COEP together are what makes `crossOriginIsolated` true client-side (already part of checkHeaders,
- *  this is just a named check so a report reads "cross-origin isolation: ok/failed" rather than two header diffs). */
+/**
+ * COOP + COEP together are what makes `crossOriginIsolated` true client-side (already part of checkHeaders,
+ *  this is just a named check so a report reads "cross-origin isolation: ok/failed" rather than two header diffs).
+ * @param got - The response headers.
+ * @returns An empty array, or one message when isolation is not set.
+ */
 export function checkCrossOriginIsolation(got) {
   const coop = got.get("Cross-Origin-Opener-Policy") === "same-origin"
   const coep = got.get("Cross-Origin-Embedder-Policy") === "require-corp"
   return coop && coep ? [] : ["cross-origin isolation: COOP and/or COEP not set for require-corp isolation"]
 }
 
-/** A deployed model's bytes must match the manifest exactly — same guard as `check:models`, run against the live URL. */
+/**
+ * A deployed model's bytes must match the manifest exactly — same guard as `check:models`, run against the live URL.
+ * @param name - The model name.
+ * @param bytes - The deployed file's bytes.
+ * @param manifestEntry - Its manifest entry.
+ * @returns One message per mismatch.
+ */
 export function checkModelBytes(name, bytes, manifestEntry) {
   if (!manifestEntry) return [`model ${name}: no manifest entry`]
   const problems = []
@@ -46,6 +60,7 @@ export function checkModelBytes(name, bytes, manifestEntry) {
   return problems
 }
 
+/** Checks the deployed URL's headers, isolation and model files, and exits non-zero on any problem. */
 async function main() {
   const base = process.argv[2]
   if (!base) {

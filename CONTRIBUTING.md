@@ -140,6 +140,20 @@ feature or concern touched. No attribution footers.
   the same diff — run it before opening the PR, not as a CI gate (it's a reviewer aid, not a hard
   block: some structural diffs genuinely don't need a new ADR, and the script can't judge that).
 - If you touched a security-relevant control, keep `docs/Security.md` in sync in the same PR.
+- New or changed functions carry a JSDoc comment (`eslint-plugin-jsdoc`, reported as warnings):
+  a description, `@param` for each parameter and `@returns` when it returns a value. Leave types
+  to TypeScript; don't repeat them as `{type}`. React components (PascalCase) and inline callbacks
+  are exempt. Existing code is being backfilled, so don't add new warnings in files you touch.
+
+  ```ts
+  /**
+   * Scales a crop rectangle from preview to full-resolution pixels.
+   * @param rect - Crop in preview pixels.
+   * @param scale - Full-resolution width divided by preview width.
+   * @returns The same crop in full-resolution pixels.
+   */
+  export function scaleCrop(rect: Rect, scale: number): Rect {
+  ```
 
 ---
 

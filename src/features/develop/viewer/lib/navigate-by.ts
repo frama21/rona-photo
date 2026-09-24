@@ -1,7 +1,10 @@
 import { useAppStore } from "@shared/store"
 import { visibleImages } from "@features/catalog"
 
-/** Opens the previous/next image in the current filtered+sorted order. */
+/**
+ * Opens the previous/next image in the current filtered+sorted order.
+ * @param delta - -1 for previous, 1 for next.
+ */
 export function navigateBy(delta: number): void {
   const st = useAppStore.getState()
   const list = visibleImages(

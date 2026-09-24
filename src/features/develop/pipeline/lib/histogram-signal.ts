@@ -8,12 +8,20 @@ import type { HistogramData } from "@engine/render/histogram"
 let current: HistogramData | null = null
 const listeners = new Set<() => void>()
 
+/**
+ * Publishes a new histogram to subscribers (the render loop writes it outside React).
+ * @param next - The histogram, or null.
+ */
 export function setHistogram(next: HistogramData | null): void {
   if (next === current) return
   current = next
   listeners.forEach(l => l())
 }
 
+/**
+ * The latest histogram, re-rendering when it changes.
+ * @returns The histogram, or null.
+ */
 export function useHistogram(): HistogramData | null {
   return useSyncExternalStore(
     l => {

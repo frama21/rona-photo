@@ -21,7 +21,12 @@ export interface JpegRange {
   end: number // exclusive
 }
 
-/** End (exclusive) of the JPEG stream starting at `start`, or -1 if it is not a well-formed stream. */
+/**
+ * End (exclusive) of the JPEG stream starting at `start`, or -1 if it is not a well-formed stream.
+ * @param b - The file's bytes.
+ * @param start - Offset of the SOI marker.
+ * @returns The end offset, or -1.
+ */
 function jpegEnd(b: Uint8Array, start: number): number {
   let p = start + 2 // past SOI
   const n = b.length
@@ -58,7 +63,11 @@ function jpegEnd(b: Uint8Array, start: number): number {
   return -1
 }
 
-/** Every well-formed JPEG stream in the file, largest first. */
+/**
+ * Every well-formed JPEG stream in the file, largest first.
+ * @param b - The file's bytes.
+ * @returns The JPEG ranges, largest first.
+ */
 export function findEmbeddedJpegs(b: Uint8Array): JpegRange[] {
   const out: JpegRange[] = []
   let i = 0
@@ -79,6 +88,9 @@ export function findEmbeddedJpegs(b: Uint8Array): JpegRange[] {
 /**
  * Applies an EXIF orientation (1-8) to a bitmap. Camera previews are stored as the
  * sensor saw them; LibRaw rotates its output, so the fallback has to as well.
+ * @param bitmap - The bitmap as stored.
+ * @param orientation - The EXIF orientation.
+ * @returns The bitmap unchanged, or an upright canvas.
  */
 export function applyExifOrientation(
   bitmap: ImageBitmap,
@@ -109,6 +121,9 @@ export function applyExifOrientation(
 /**
  * Decodes the largest embedded JPEG that the browser accepts, turned upright with the
  * RAW file's EXIF `orientation`. Throws if there is none.
+ * @param buffer - The RAW file's bytes.
+ * @param orientation - The RAW's EXIF orientation.
+ * @returns The upright preview.
  */
 export async function decodeEmbeddedPreview(buffer: ArrayBuffer, orientation?: number): Promise<ImageBitmap> {
   const bytes = new Uint8Array(buffer)

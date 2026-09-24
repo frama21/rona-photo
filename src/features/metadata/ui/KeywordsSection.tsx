@@ -21,11 +21,16 @@ export function KeywordsSection({ image }: { image: ImageRecord }) {
       .slice(0, 6)
   }, [images, draft, image.keywords])
 
+  /**
+   * The photos keyword edits apply to: the selection, else this photo.
+   * @returns The photo ids.
+   */
   const targetIds = () => {
     const catalog = useAppStore.getState().catalog
     return catalog.selectedImageIds.length > 0 ? catalog.selectedImageIds : [image.id]
   }
 
+  /** Adds the comma-separated keywords typed in the input. */
   const addDraft = () => {
     const keywords = draft
       .split(",")
@@ -36,6 +41,10 @@ export function KeywordsSection({ image }: { image: ImageRecord }) {
     setDraft("")
   }
 
+  /**
+   * Adds a suggested keyword.
+   * @param keyword - The keyword path.
+   */
   const addSuggestion = (keyword: string) => {
     useAppStore.getState().catalog.addKeywords(targetIds(), [keyword])
     setDraft("")

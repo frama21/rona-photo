@@ -13,6 +13,12 @@ import { useAppStore } from "@shared/store"
 /** Display sizes only — the 'preview' asset is the editor source, never shown here. */
 export type DisplaySize = "sm" | "md" | "lg"
 
+/**
+ * The object URL of a photo's thumbnail at a size, reloaded when a newer generation lands; requests a regeneration while mounted.
+ * @param image - The photo.
+ * @param size - The thumbnail size.
+ * @returns The URL, or null while loading.
+ */
 export function useThumbnail(image: ImageRecord, size: DisplaySize): string | null {
   const projectId = useAppStore(s => s.catalog.projectId)
   // Primitive selector: only this image's cell re-renders when ITS generation

@@ -14,7 +14,12 @@ export const AREAS = [
 ]
 export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
 
-/** Aggregates a vitest json-summary into { area: { lines, covered, total } } percentages. */
+/**
+ * Aggregates a vitest json-summary into { area: { lines, covered, total } } percentages.
+ * @param summary - The vitest json-summary report.
+ * @param root - The repo root, stripped from file paths.
+ * @returns Line coverage per area.
+ */
 export function byArea(summary, root = process.cwd()) {
   const acc = {}
   for (const [file, s] of Object.entries(summary)) {
@@ -30,7 +35,13 @@ export function byArea(summary, root = process.cwd()) {
   )
 }
 
-/** Areas whose coverage fell more than `slack` points below the baseline. */
+/**
+ * Areas whose coverage fell more than `slack` points below the baseline.
+ * @param current - Coverage per area now.
+ * @param baseline - The recorded coverage per area.
+ * @param slack - Allowed drop in percentage points.
+ * @returns One message per regressed area.
+ */
 export function regressions(current, baseline, slack = 0.3) {
   return Object.entries(baseline)
     .filter(([k, b]) => (current[k] ?? 0) < b - slack)

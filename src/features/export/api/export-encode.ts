@@ -5,6 +5,13 @@ import { applyOutputResolution } from "@engine/codec/encode/resolution"
 
 type AnyCanvas = OffscreenCanvas
 
+/**
+ * Encodes a rendered canvas as JPEG, PNG or 8-bit TIFF.
+ * @param canvas - The rendered photo.
+ * @param settings - Format and quality.
+ * @param tiffTags - Baseline TIFF tags to write (TIFF only).
+ * @returns The encoded file.
+ */
 export async function encodeCanvas(
   canvas: AnyCanvas,
   settings: ExportSettings,
@@ -34,7 +41,13 @@ export async function encodeCanvas(
   return applyOutputResolution(blob, ppi)
 }
 
-/** Hand-encodes a float RGBA buffer as 16-bit PNG or TIFF. */
+/**
+ * Hand-encodes a float RGBA buffer as 16-bit PNG or TIFF.
+ * @param float - The float RGBA pixels.
+ * @param settings - Format and resolution.
+ * @param tiffTags - Baseline TIFF tags to write (TIFF only).
+ * @returns The encoded file.
+ */
 export async function encodeHighBitDepth(
   float: { data: Float32Array; width: number; height: number },
   settings: ExportSettings,
@@ -57,6 +70,10 @@ export async function encodeHighBitDepth(
  * source) it synthesises one. PNG always gets a synthesised `eXIf` chunk. A
  * wide-gamut JPEG/PNG then gets an APP2/iCCP ICC profile matching the pixels
  * color-convert.ts wrote.
+ * @param blob - The encoded file.
+ * @param input - The photo's metadata and export settings.
+ * @param target - The output size.
+ * @returns The file with metadata and ICC profile.
  */
 export async function embedMetadata(
   blob: Blob,

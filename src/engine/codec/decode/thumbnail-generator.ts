@@ -8,6 +8,12 @@ export interface ThumbnailResult {
   height: number
 }
 
+/**
+ * Encodes a canvas as JPEG.
+ * @param canvas - The canvas.
+ * @param quality - JPEG quality, 0-1.
+ * @returns The JPEG blob.
+ */
 async function canvasToBlob(canvas: OffscreenCanvas | HTMLCanvasElement, quality: number): Promise<Blob> {
   if ("convertToBlob" in canvas) {
     return canvas.convertToBlob({ type: "image/jpeg", quality })
@@ -21,6 +27,13 @@ async function canvasToBlob(canvas: OffscreenCanvas | HTMLCanvasElement, quality
   })
 }
 
+/**
+ * Downscales an image to each thumbnail size and encodes it as JPEG.
+ * @param source - The decoded image.
+ * @param sizes - Name and maximum dimension of each thumbnail.
+ * @param quality - JPEG quality, 0-1.
+ * @returns One blob per size.
+ */
 export async function generateThumbnails(
   source: ImageBitmap,
   sizes: ReadonlyArray<{ name: string; maxDimension: number }>,

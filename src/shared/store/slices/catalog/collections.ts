@@ -10,7 +10,11 @@ type Part<K extends keyof CatalogSlice> = StateCreator<
   Pick<CatalogSlice, K>
 >
 
-/** Collections, smart collections and keyword sets. */
+/**
+ * Collections, smart collections and keyword sets.
+ * @param set - Zustand (immer) state setter.
+ * @returns The collection actions.
+ */
 export const createCollectionsPart: Part<
   | "createCollection"
   | "renameCollection"

@@ -4,6 +4,11 @@ import type { AppStore, StatusSlice } from "../types"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], StatusSlice>
 
+/**
+ * The status slice: running operations with progress, and the project save status.
+ * @param set - Zustand (immer) state setter.
+ * @returns The status slice.
+ */
 export const createStatusSlice: Creator = set => ({
   operations: [],
   dbSaveStatus: "idle",

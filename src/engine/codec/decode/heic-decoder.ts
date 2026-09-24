@@ -19,6 +19,10 @@ interface LibHeif {
 
 let libPromise: Promise<LibHeif> | null = null
 
+/**
+ * Loads and initialises libheif once.
+ * @returns The libheif module.
+ */
 async function loadLibHeif(): Promise<LibHeif> {
   libPromise ??= import("libheif-js/libheif-wasm/libheif-bundle.mjs").then(async mod => {
     const lib = (mod.default as (opts?: object) => LibHeif & { ready?: Promise<unknown> })()
@@ -28,6 +32,11 @@ async function loadLibHeif(): Promise<LibHeif> {
   return libPromise
 }
 
+/**
+ * Decodes the primary image of a HEIC/HEIF file, after checking its declared size against the pixel budget.
+ * @param file - The HEIC file.
+ * @returns The decoded bitmap.
+ */
 export async function decodeHeic(file: File): Promise<ImageBitmap> {
   const lib = await loadLibHeif()
   const images = new lib.HeifDecoder().decode(new Uint8Array(await file.arrayBuffer()))

@@ -15,10 +15,20 @@ import {
 import { num, bool, escapeXml, isStructuredCrsValue } from "./xml"
 import { COLOR_RANGES } from "@engine/domain/edit-settings"
 
-/** Serializes an image's develop settings + rating/label as an XMP packet. */
+/**
+ * Serializes an image's develop settings + rating/label as an XMP packet.
+ * @param image - The photo record.
+ * @returns The XMP packet.
+ */
 export function editSettingsToXmpString(image: ImageRecord): string {
   const s = image.editSettings
   const attrs: string[] = []
+  /**
+   * Adds one escaped XMP attribute.
+   * @param ns - The namespace prefix.
+   * @param key - The attribute name.
+   * @param value - The unescaped value.
+   */
   const add = (ns: "crs" | "xmp", key: string, value: string): void => {
     attrs.push(`${ns}:${key}="${escapeXml(value)}"`)
   }

@@ -8,6 +8,11 @@ const id = messagesOf(readFileSync("src/shared/i18n/locales/id.ts", "utf8"))
 const { terms } = JSON.parse(readFileSync("scripts/glossary-id.json", "utf8"))
 const same = new Set(JSON.parse(readFileSync("scripts/i18n-same-as-english.json", "utf8")).keys)
 
+/**
+ * Escapes a value for a Markdown table cell.
+ * @param s - The value.
+ * @returns The cell text.
+ */
 const cell = s => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ⏎ ")
 const groups = new Map()
 for (const key of Object.keys(en).sort()) {

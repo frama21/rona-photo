@@ -4,14 +4,20 @@
  * GPUs), and caches the result so repeated renderer creation is cheap.
  */
 
-/** Cheap synchronous check — the API surface exists. Not proof of an adapter. */
+/**
+ * Cheap synchronous check — the API surface exists. Not proof of an adapter.
+ * @returns True when `navigator.gpu` exists.
+ */
 export function hasWebGPUApi(): boolean {
   return typeof navigator !== "undefined" && "gpu" in navigator && !!navigator.gpu
 }
 
 let cached: Promise<boolean> | null = null
 
-/** True when a usable WebGPU adapter can be acquired. Cached after first call. */
+/**
+ * True when a usable WebGPU adapter can be acquired. Cached after first call.
+ * @returns True when an adapter is available.
+ */
 export function detectWebGPU(): Promise<boolean> {
   if (!cached) {
     cached = (async () => {

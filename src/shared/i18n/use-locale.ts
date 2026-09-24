@@ -2,7 +2,10 @@ import { useCallback, useSyncExternalStore } from "react"
 import { getLocale, subscribeLocale, t } from "./runtime"
 import type { LocaleOrPseudo } from "./types"
 
-/** Re-renders the component when the language changes. */
+/**
+ * Re-renders the component when the language changes.
+ * @returns The active locale.
+ */
 export function useLocale(): LocaleOrPseudo {
   return useSyncExternalStore(subscribeLocale, getLocale, getLocale)
 }
@@ -11,6 +14,7 @@ export function useLocale(): LocaleOrPseudo {
  * `const t = useT()` — the translate function for the current language. Its identity changes with the locale on
  * purpose: the React Compiler memoises JSX on the identities it reads, so a stable `t` would keep serving the old
  * language's strings after a switch.
+ * @returns The translate function.
  */
 export function useT(): typeof t {
   const locale = useLocale()

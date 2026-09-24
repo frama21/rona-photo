@@ -66,6 +66,12 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
 
   const rect = crop.rect
 
+  /**
+   * Client coordinates to normalised overlay coordinates.
+   * @param clientX - Pointer x.
+   * @param clientY - Pointer y.
+   * @returns The normalised point.
+   */
   const toNorm = (clientX: number, clientY: number) => {
     const el = overlayRef.current
     if (!el) return { x: 0, y: 0 }
@@ -74,7 +80,12 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
     return { x: (clientX - r.left) / r.width, y: (clientY - r.top) / r.height }
   }
 
-  /** Client coords → overlay-local px (for the cursor-following badge). */
+  /**
+   * Client coords → overlay-local px (for the cursor-following badge).
+   * @param clientX - Pointer x.
+   * @param clientY - Pointer y.
+   * @returns The point in overlay pixels.
+   */
   const toLocalPx = (clientX: number, clientY: number) => {
     const el = overlayRef.current
     if (!el) return { x: 0, y: 0 }
@@ -82,6 +93,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
     return { x: clientX - r.left, y: clientY - r.top }
   }
 
+  /** Hides the straighten hint for the rest of the session. */
   const dismissHint = () => {
     if (straightenHintSeen) return
     straightenHintSeen = true
@@ -93,6 +105,11 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
   /** Arrow keys on a focused handle resize the crop from that handle (Shift = 10 px); the result is announced. */
   const source = useCropSource()
   const t = useT()
+  /**
+   * Moves a handle one step with an arrow key.
+   * @param mode - The handle.
+   * @param e - The keyboard event.
+   */
   const nudge = (mode: Exclude<DragMode, "move">, e: React.KeyboardEvent) => {
     const aspect = aspectValue(crop.aspectRatio, crop.customRatio, imageAspect)
     const next = nudgeCropHandle(
@@ -117,6 +134,11 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
   const nudgedHandleRef = useRef(false)
 
   // ---- Pointer ------------------------------------------------------------
+  /**
+   * A pointer-down handler that starts dragging a handle or the whole rect.
+   * @param mode - The handle, or move.
+   * @returns The handler.
+   */
   const startRectDrag = (mode: DragMode) => (e: React.PointerEvent) => {
     if (e.button !== 0) return
     e.preventDefault()
@@ -133,7 +155,10 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
     overlayRef.current?.setPointerCapture(e.pointerId)
   }
 
-  /** Pointerdown on the dimmed area (outside the rect) → straighten. */
+  /**
+   * Pointerdown on the dimmed area (outside the rect) → straighten.
+   * @param e - The pointer event.
+   */
   const startStraighten = (e: React.PointerEvent) => {
     if (e.button !== 0) return
     e.preventDefault()
@@ -148,6 +173,10 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
     setBadge({ x: p.x, y: p.y, angle: crop.angle })
   }
 
+  /**
+   * Resizes, moves or straightens while dragging.
+   * @param e - The pointer event.
+   */
   const onPointerMove = (e: React.PointerEvent) => {
     const drag = dragRef.current
     if (!drag) return
@@ -176,6 +205,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
     editor.setAdjustment("crop.rect", next)
   }
 
+  /** Ends the drag, committing it when something changed. */
   const onPointerUp = () => {
     const drag = dragRef.current
     dragRef.current = null

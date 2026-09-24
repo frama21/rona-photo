@@ -13,6 +13,10 @@ export interface RovingOptions {
 
 const ITEM = "[data-roving-item]"
 
+/**
+ * Roving focus for a toolbar or tab-like group: arrows move between the group's focusable items, Home/End jump to the ends, and Tab leaves the group.
+ * @returns A ref for the container plus its keydown and focus handlers.
+ */
 export function useRovingFocus<T extends HTMLElement = HTMLDivElement>({
   orientation = "horizontal",
   loop = true

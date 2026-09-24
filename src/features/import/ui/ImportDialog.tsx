@@ -38,9 +38,15 @@ const ACCEPT = "image/*,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.dng,.tif,.tiff,
 
 // ---- Legacy webkit entry traversal (drag & drop of folders) --------------
 
+/**
+ * Reads every entry of a dropped directory (readEntries returns them in batches).
+ * @param reader - The directory reader.
+ * @returns All entries.
+ */
 function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
   return new Promise((resolve, reject) => {
     const all: FileSystemEntry[] = []
+    /** Reads the next batch until the reader returns an empty one. */
     const readBatch = () => {
       reader.readEntries(batch => {
         if (batch.length === 0) {
@@ -55,8 +61,15 @@ function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEn
   })
 }
 
-/** Depth ≤ MAX_DRAG_DROP_DEPTH, entries ≤ MAX_DRAG_DROP_ENTRIES (SRS-NFR-018): stop and report instead of hanging on a
- *  pathological or malicious drop (e.g. a deeply-nested symlink loop faked through the drag API). */
+/**
+ * Depth ≤ MAX_DRAG_DROP_DEPTH, entries ≤ MAX_DRAG_DROP_ENTRIES (SRS-NFR-018): stop and report instead of hanging on a
+ *  pathological or malicious drop (e.g. a deeply-nested symlink loop faked through the drag API).
+ * @param entry - The dropped file or folder.
+ * @param prefix - Relative path so far.
+ * @param recursive - Whether to descend into subfolders.
+ * @param out - Collects the files found.
+ * @param depth - Current nesting depth.
+ */
 export async function walkEntry(
   entry: FileSystemEntry,
   prefix: string,
@@ -81,11 +94,23 @@ export async function walkEntry(
   }
 }
 
+/**
+ * Appends newly added files, skipping ones already listed (same path and size).
+ * @param prev - The files already listed.
+ * @param next - The files just added.
+ * @returns The merged list.
+ */
 function dedupeMerge(prev: ScannedFile[], next: ScannedFile[]): ScannedFile[] {
   const seen = new Set(prev.map(f => `${f.relativePath}:${f.file.size}`))
   return [...prev, ...next.filter(f => !seen.has(`${f.relativePath}:${f.file.size}`))]
 }
 
+/**
+ * The toast description for an import result: duplicates, unsupported files and errors.
+ * @param summary - The import summary.
+ * @param t - The translate function.
+ * @returns The description.
+ */
 function summaryDescription(summary: ImportSummary, t: typeof Translate): string {
   const parts: string[] = []
   if (summary.skippedDuplicates > 0) {
@@ -125,6 +150,10 @@ export function ImportDialog() {
   const [creatingProject, setCreatingProject] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  /**
+   * Opens or closes the dialog, clearing the file list when it closes.
+   * @param next - Whether the dialog is open.
+   */
   const handleOpenChange = (next: boolean) => {
     setOpen(next)
     if (!next) {
@@ -133,6 +162,10 @@ export function ImportDialog() {
     }
   }
 
+  /**
+   * Adds dropped files and folders (walked with depth and count limits).
+   * @param e - The drop event.
+   */
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault()
     setDragOver(false)
@@ -169,6 +202,10 @@ export function ImportDialog() {
     if (paired.length > 0) setFiles(prev => dedupeMerge(prev, paired))
   }
 
+  /**
+   * Adds the files picked in the file input.
+   * @param e - The input change event.
+   */
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const list = e.target.files
     if (list && list.length > 0) {
@@ -180,6 +217,7 @@ export function ImportDialog() {
     e.target.value = ""
   }
 
+  /** Adds every image in a picked folder. */
   const handlePickFolder = async () => {
     const handle = await pickDirectory("read")
     if (!handle) return
@@ -195,6 +233,7 @@ export function ImportDialog() {
     }
   }
 
+  /** Creates a browser-storage project so files can be imported without one open. */
   const handleCreateProject = async () => {
     setCreatingProject(true)
     try {
@@ -211,6 +250,7 @@ export function ImportDialog() {
     }
   }
 
+  /** Imports the listed files and reports the result. */
   const handleImport = async () => {
     if (files.length === 0 || !projectId) return
     setImporting(true)

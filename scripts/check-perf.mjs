@@ -1,7 +1,12 @@
 // Compares the last `pnpm test:perf` run (perf/baseline.json) with the accepted gates (perf/thresholds.json).
 import { readFileSync } from "node:fs"
 
-/** Metrics of one profile that exceed their gate. */
+/**
+ * Metrics of one profile that exceed their gate.
+ * @param result - One profile's measured results.
+ * @param gate - The limits for that profile.
+ * @returns One message per metric over its gate.
+ */
 export function overGate(result, gate) {
   const got = {
     lcpMs: result.coldLoad.lcpMs,

@@ -33,6 +33,8 @@ and HEIC photos that import on phones and in every browser.
 - Develop loads faster: the Presets panel and the Sync Settings dialog load the first time they
   are opened.
 - The Welcome page's help menu no longer offers Keyboard Shortcuts on phones and touch tablets.
+- **Desktop install**: the top bar now doubles as the window's title bar (Window Controls
+  Overlay), staying clear of the window buttons and draggable like a title bar.
 
 ### Fixed
 
@@ -46,6 +48,11 @@ and HEIC photos that import on phones and in every browser.
   directly and import in under a second.
 - On an iPhone/iPad home-screen install the top bar sat under the status bar and couldn't be
   tapped; the top bar, Welcome page and catalog drawer now start below it, with a little extra room.
+- The iPhone home-screen app left an empty strip at the bottom and pushed the whole interface up;
+  it now fills the screen.
+- An available update could show its "Update now" notice twice.
+- The web app manifest no longer lists an SVG icon that Chrome's DevTools reported as failing to
+  load; the PNG and maskable icons cover every size.
 
 ### Security
 

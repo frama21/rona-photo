@@ -5,6 +5,13 @@
  */
 import type { LinearMask, RadialMask } from "./types"
 
+/**
+ * Limits a value to a range.
+ * @param v - The value.
+ * @param lo - Lower bound.
+ * @param hi - Upper bound.
+ * @returns The clamped value.
+ */
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const RAD = Math.PI / 180
 
@@ -13,7 +20,12 @@ export type RadialField = "x" | "y" | "rx" | "ry"
 
 type LinearPoints = Pick<LinearMask, "x0" | "y0" | "x1" | "y1">
 
-/** The gradient as start point (% of the image), direction (° clockwise from →) and length (% of the image height). */
+/**
+ * The gradient as start point (% of the image), direction (° clockwise from →) and length (% of the image height).
+ * @param mask - The gradient's endpoints (normalised).
+ * @param aspect - Image width divided by height.
+ * @returns The editable fields.
+ */
 export function linearFields(mask: LinearPoints, aspect: number): Record<LinearField, number> {
   const dx = (mask.x1 - mask.x0) * aspect
   const dy = mask.y1 - mask.y0
@@ -25,7 +37,14 @@ export function linearFields(mask: LinearPoints, aspect: number): Record<LinearF
   }
 }
 
-/** Sets one field and returns the new endpoints. Moving x/y carries the whole gradient; angle/length turn or stretch it. */
+/**
+ * Sets one field and returns the new endpoints. Moving x/y carries the whole gradient; angle/length turn or stretch it.
+ * @param mask - The gradient's endpoints.
+ * @param field - The field to change.
+ * @param value - The new value.
+ * @param aspect - Image width divided by height.
+ * @returns The new endpoints.
+ */
 export function setLinearField(
   mask: LinearPoints,
   field: LinearField,
@@ -50,11 +69,21 @@ export function setLinearField(
 
 export const MIN_RADIUS_PCT = 0.5
 
+/**
+ * The radial mask's centre and radii as percentages of the image.
+ * @param mask - The radial mask.
+ * @returns The editable fields.
+ */
 export function radialFields(mask: Pick<RadialMask, "cx" | "cy" | "rx" | "ry">): Record<RadialField, number> {
   return { x: mask.cx * 100, y: mask.cy * 100, rx: mask.rx * 100, ry: mask.ry * 100 }
 }
 
-/** Sets one radial field (centre position or radius, in % of the image); returns the changed keys. */
+/**
+ * Sets one radial field (centre position or radius, in % of the image); returns the changed keys.
+ * @param field - The field to change.
+ * @param value - The new value in % (non-finite values are ignored).
+ * @returns The mask properties to update.
+ */
 export function setRadialField(
   field: RadialField,
   value: number
@@ -82,6 +111,12 @@ const ARROWS: Record<string, [number, number]> = {
 /**
  * An arrow key on a focused gizmo handle: 1 display px (10 with Shift). Points and the centre move that way; a radius
  * handle grows with → / ↓ and shrinks with ← / ↑. `disp` is the full image's display size in px. null for other keys.
+ * @param mask - The linear or radial mask.
+ * @param handle - The focused handle.
+ * @param key - The KeyboardEvent key.
+ * @param shift - Whether Shift is held.
+ * @param disp - The image's display size.
+ * @returns The mask properties to update, or null.
  */
 export function nudgeMaskHandle(
   mask: LinearMask | RadialMask,

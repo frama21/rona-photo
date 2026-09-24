@@ -3,20 +3,35 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 
-/** Chunks whose gzip size exceeds their budget. */
+/**
+ * Chunks whose gzip size exceeds their budget.
+ * @param sizes - Gzip size per chunk prefix.
+ * @param budgets - Budget per chunk prefix.
+ * @returns One message per chunk over budget.
+ */
 export function overBudget(sizes, budgets) {
   return Object.entries(budgets)
     .filter(([prefix, max]) => (sizes[prefix] ?? 0) > max)
     .map(([prefix, max]) => `${prefix}: ${sizes[prefix]} B gzip > ${max} B`)
 }
 
-/** Gzip bytes of every script/modulepreload JS file the entry HTML pulls in: what a first visit downloads (PRD §3.3). */
+/**
+ * Gzip bytes of every script/modulepreload JS file the entry HTML pulls in: what a first visit downloads (PRD §3.3).
+ * @param distDir - The build output directory.
+ * @returns The total gzip size in bytes.
+ */
 export function initialJsGzip(distDir) {
   const html = readFileSync(`${distDir}/index.html`, "utf8")
   const files = new Set([...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map(m => m[1]))
   return [...files].reduce((sum, f) => sum + gzipSync(readFileSync(`${distDir}/${f}`)).length, 0)
 }
 
+/**
+ * Gzip size of the largest built chunk for each name prefix.
+ * @param dir - The assets directory.
+ * @param prefixes - Chunk name prefixes.
+ * @returns Gzip bytes per prefix.
+ */
 export function measure(dir, prefixes) {
   const sizes = {}
   for (const f of readdirSync(dir)) {

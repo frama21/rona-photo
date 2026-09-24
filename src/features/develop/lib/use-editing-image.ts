@@ -11,7 +11,12 @@ import type { ImageRecord } from "@engine/domain/image-record"
 /** Fields `writeBack` rewrites on every edit. */
 const EDIT_FIELDS: ReadonlySet<string> = new Set(["editSettings", "masks", "editedAt", "processed"])
 
-/** True when `a` and `b` differ at most in the edit fields. */
+/**
+ * True when `a` and `b` differ at most in the edit fields.
+ * @param a - One record.
+ * @param b - The other record.
+ * @returns True when only edit fields differ.
+ */
 export function sameIgnoringEdits(a: ImageRecord, b: ImageRecord): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)])
   for (const k of keys) {
@@ -21,6 +26,10 @@ export function sameIgnoringEdits(a: ImageRecord, b: ImageRecord): boolean {
   return true
 }
 
+/**
+ * The photo being edited, without re-rendering on every edit (the record is replaced on each change).
+ * @returns The record, or null.
+ */
 export function useEditingImage(): ImageRecord | null {
   const last = useRef<ImageRecord | null>(null)
   return useAppStore(s => {

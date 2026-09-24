@@ -8,7 +8,11 @@ import { fileExtension } from "@engine/codec/decode/formats"
 import { idbKV } from "./idb-client"
 import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "../config/constants"
 
-/** Whether a filename/path is a RAW format (its .xmp sidecar owns the pair). */
+/**
+ * Whether a filename/path is a RAW format (its .xmp sidecar owns the pair).
+ * @param path - The file name or path.
+ * @returns True for a RAW extension.
+ */
 export function isRawName(path: string): boolean {
   return RAW_EXTENSIONS.has(fileExtension(path))
 }
@@ -17,6 +21,8 @@ export function isRawName(path: string): boolean {
  * Picks the one image that owns a shared-stem sidecar: the RAW if a raw+JPEG
  * pair collides (Lightroom's `.xmp` belongs to the raw), else the first. Returns
  * a set of "owner" indices into `stems`.
+ * @param stems - Each image's stem and whether it is RAW.
+ * @returns Indices of the images that own their sidecar.
  */
 export function sidecarOwners(stems: Array<{ stem: string; raw: boolean }>): Set<number> {
   const owner = new Map<string, number>()
@@ -28,6 +34,10 @@ export function sidecarOwners(stems: Array<{ stem: string; raw: boolean }>): Set
   return new Set(owner.values())
 }
 
+/**
+ * Whether folder binding (File System Access API) is available.
+ * @returns True when `showDirectoryPicker` exists.
+ */
 export function supportsFileSystemAccess(): boolean {
   return typeof window !== "undefined" && typeof window.showDirectoryPicker === "function"
 }
@@ -43,7 +53,11 @@ export interface ScannedFile {
   sidecar?: { lumen?: File; xmp?: File }
 }
 
-/** Path minus its final extension, lowercased — the join key an image shares with its sidecars. */
+/**
+ * Path minus its final extension, lowercased — the join key an image shares with its sidecars.
+ * @param path - The file path.
+ * @returns The lowercased path without its extension.
+ */
 export function pathStem(path: string): string {
   const lower = path.toLowerCase()
   const slash = lower.lastIndexOf("/")
@@ -51,7 +65,11 @@ export function pathStem(path: string): string {
   return dot > slash ? lower.slice(0, dot) : lower
 }
 
-/** Classifies a develop sidecar by name/path, returning its join stem + kind (or null). */
+/**
+ * Classifies a develop sidecar by name/path, returning its join stem + kind (or null).
+ * @param path - The file name or path.
+ * @returns The sidecar kind and stem, or null when it is not a sidecar.
+ */
 export function sidecarInfo(path: string): { kind: "lumen" | "xmp"; stem: string } | null {
   const lower = path.toLowerCase()
   if (lower.endsWith(".lumen.json")) return { kind: "lumen", stem: lower.slice(0, -".lumen.json".length) }
@@ -59,7 +77,11 @@ export function sidecarInfo(path: string): { kind: "lumen" | "xmp"; stem: string
   return null
 }
 
-/** Opens the native directory picker. Returns null if cancelled/unsupported. */
+/**
+ * Opens the native directory picker. Returns null if cancelled/unsupported.
+ * @param mode - The permission to request.
+ * @returns The chosen folder, or null.
+ */
 export async function pickDirectory(
   mode: "read" | "readwrite" = "readwrite"
 ): Promise<FileSystemDirectoryHandle | null> {
@@ -71,7 +93,13 @@ export async function pickDirectory(
   }
 }
 
-/** Recursively scans a directory handle for importable image files. */
+/**
+ * Recursively scans a directory handle for importable image files.
+ * @param dir - The folder to scan.
+ * @param recursive - Whether to descend into subfolders.
+ * @param prefix - Path prefix for the results (used by the recursion).
+ * @returns The image files with their relative paths and sidecars.
+ */
 export async function scanDirectory(
   dir: FileSystemDirectoryHandle,
   recursive: boolean,
@@ -122,7 +150,12 @@ export async function scanDirectory(
   return results
 }
 
-/** Resolves a file inside a root handle from its relative path. */
+/**
+ * Resolves a file inside a root handle from its relative path.
+ * @param root - The project folder.
+ * @param relativePath - The file's path inside it.
+ * @returns The file, or null when it cannot be read.
+ */
 export async function getFileFromPath(
   root: FileSystemDirectoryHandle,
   relativePath: string
@@ -140,7 +173,13 @@ export async function getFileFromPath(
   }
 }
 
-/** Writes a file (e.g. sidecar) next to the originals inside the project folder. */
+/**
+ * Writes a file (e.g. sidecar) next to the originals inside the project folder.
+ * @param root - The project folder.
+ * @param relativePath - Where to write, relative to the folder.
+ * @param data - The file contents.
+ * @returns True when the write succeeded.
+ */
 export async function writeFileInDirectory(
   root: FileSystemDirectoryHandle,
   relativePath: string,
@@ -166,6 +205,9 @@ export async function writeFileInDirectory(
  * Permanently removes a file inside the project folder (PRD FR-META-003).
  * A file that is already gone counts as success — the caller wants it absent,
  * and re-deleting a rejected photo should not report a failure.
+ * @param root - The project folder.
+ * @param relativePath - The file's path inside it.
+ * @returns True when the file is gone.
  */
 export async function deleteFileInDirectory(
   root: FileSystemDirectoryHandle,
@@ -184,7 +226,12 @@ export async function deleteFileInDirectory(
   }
 }
 
-/** Reads a file's text from a directory handle, or null if absent/unreadable. */
+/**
+ * Reads a file's text from a directory handle, or null if absent/unreadable.
+ * @param root - The folder.
+ * @param fileName - The file's path inside it.
+ * @returns The text, or null.
+ */
 async function readFileText(root: FileSystemDirectoryHandle, fileName: string): Promise<string | null> {
   const file = await getFileFromPath(root, fileName)
   if (!file) return null
@@ -201,6 +248,9 @@ async function readFileText(root: FileSystemDirectoryHandle, fileName: string): 
  * close (a swap-file rename), and we keep the previous contents in `.bak` first,
  * so a crash mid-write can always be recovered. Throws on a failed main write
  * so the caller can flag the save as errored.
+ * @param root - The project folder.
+ * @param fileName - The JSON file's name.
+ * @param data - The value to serialise.
  */
 export async function atomicWriteJSONInDirectory(
   root: FileSystemDirectoryHandle,
@@ -217,7 +267,12 @@ export async function atomicWriteJSONInDirectory(
   if (!ok) throw new Error("Failed to write project database to folder")
 }
 
-/** Reads the in-folder JSON, recovering from the `.bak` if the main is bad. */
+/**
+ * Reads the in-folder JSON, recovering from the `.bak` if the main is bad.
+ * @param root - The project folder.
+ * @param fileName - The JSON file's name.
+ * @returns The parsed value, or null when neither copy is readable.
+ */
 export async function readJSONFromDirectory<T>(
   root: FileSystemDirectoryHandle,
   fileName: string
@@ -238,16 +293,31 @@ export async function readJSONFromDirectory<T>(
 
 const HANDLE_KEY_PREFIX = "dir-handle:"
 
+/**
+ * Remembers a project's folder handle in IndexedDB so it can be reopened later.
+ * @param projectId - The project id.
+ * @param handle - The folder handle.
+ */
 export async function persistDirectoryHandle(projectId: string, handle: FileSystemDirectoryHandle): Promise<void> {
   await idbKV.set(HANDLE_KEY_PREFIX + projectId, handle)
 }
 
+/**
+ * The remembered folder handle of a project.
+ * @param projectId - The project id.
+ * @returns The handle, or null when none was saved.
+ */
 export async function loadDirectoryHandle(projectId: string): Promise<FileSystemDirectoryHandle | null> {
   const handle = await idbKV.get<FileSystemDirectoryHandle>(HANDLE_KEY_PREFIX + projectId)
   return handle ?? null
 }
 
-/** Re-requests permission on a restored handle. Must be called from a user gesture. */
+/**
+ * Re-requests permission on a restored handle. Must be called from a user gesture.
+ * @param handle - The restored folder handle.
+ * @param mode - The permission needed.
+ * @returns True when the permission is granted.
+ */
 export async function ensureHandlePermission(
   handle: FileSystemDirectoryHandle,
   mode: "read" | "readwrite" = "readwrite"
@@ -266,6 +336,8 @@ export async function ensureHandlePermission(
 /**
  * Downloads a blob with no dialog. Batch exports use this (or a folder handle)
  * so a 50-photo export never opens 50 save pickers.
+ * @param blob - The file contents.
+ * @param fileName - The download's file name.
  */
 export function downloadBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob)
@@ -276,7 +348,12 @@ export function downloadBlob(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-/** Saves a blob via the save-file picker when available, else <a download>. */
+/**
+ * Saves a blob via the save-file picker when available, else <a download>.
+ * @param blob - The file contents.
+ * @param suggestedName - The file name to suggest.
+ * @returns `saved`, or `cancelled` when the user closed the picker.
+ */
 export async function saveBlob(blob: Blob, suggestedName: string): Promise<"saved" | "cancelled"> {
   if (typeof window.showSaveFilePicker === "function") {
     try {

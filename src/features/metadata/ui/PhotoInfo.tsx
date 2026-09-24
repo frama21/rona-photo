@@ -12,6 +12,11 @@ import { useLocale, useT } from "@shared/i18n"
 
 const FLAG_LABEL: Record<string, string> = { none: "—", pick: "Pick", reject: "Reject" }
 
+/**
+ * Capitalises a value for display ("—" for none).
+ * @param s - The value.
+ * @returns The display text.
+ */
 function cap(s: string): string {
   return s === "none" ? "—" : s.charAt(0).toUpperCase() + s.slice(1)
 }

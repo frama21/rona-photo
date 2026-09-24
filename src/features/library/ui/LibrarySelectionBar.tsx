@@ -23,6 +23,7 @@ export function LibrarySelectionBar() {
   // Paste only needs something in the clipboard — it overwrites the target regardless of its own edit state.
   const canPaste = copiedEditSettings !== null && selectedImageIds.length >= 1
 
+  /** Removes the selected photos from the catalog after a confirmation. */
   const handleRemove = (): void => {
     if (selectedImageIds.length === 0) return
     const message =

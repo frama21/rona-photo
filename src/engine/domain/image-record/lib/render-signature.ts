@@ -27,7 +27,11 @@ export const THUMB_ENGINE_VERSION = 1
  */
 export const SOURCE_SIG = "0"
 
-/** FNV-1a over a string → 8-char base36. Fast, allocation-free, ample here. */
+/**
+ * FNV-1a over a string → 8-char base36. Fast, allocation-free, ample here.
+ * @param str - The text to hash.
+ * @returns The hash in base 36.
+ */
 function fnv1a(str: string): string {
   let hash = 0x811c9dc5
   for (let i = 0; i < str.length; i++) {
@@ -49,6 +53,8 @@ const cache = new WeakMap<ImageRecord, string>()
  *
  * `previewResolution` is deliberately excluded: it changes preview *size*, not
  * the rendered *look*, and a thumbnail is downscaled past it either way.
+ * @param image - The photo record.
+ * @returns The render signature.
  */
 export function renderSignature(image: ImageRecord): string {
   const memoized = cache.get(image)
@@ -71,7 +77,12 @@ export function renderSignature(image: ImageRecord): string {
   return sig
 }
 
-/** Whether the thumbnail on disk (its recorded sig) is behind the record. */
+/**
+ * Whether the thumbnail on disk (its recorded sig) is behind the record.
+ * @param image - The photo record.
+ * @param storedSig - The signature recorded with its thumbnail.
+ * @returns True when the thumbnail must be regenerated.
+ */
 export function isThumbStale(image: ImageRecord, storedSig: string | undefined): boolean {
   return renderSignature(image) !== (storedSig ?? SOURCE_SIG)
 }
@@ -80,6 +91,9 @@ export function isThumbStale(image: ImageRecord, storedSig: string | undefined):
  * The thumbnail filename for a generation. The SOURCE generation keeps the
  * legacy `${id}.jpg`, so a reset-to-zero photo instantly re-resolves its
  * import thumbnail with no regeneration.
+ * @param id - The photo id.
+ * @param sig - The render signature.
+ * @returns The thumbnail file name.
  */
 export function displayThumbName(id: string, sig: string): string {
   return sig === SOURCE_SIG ? `${id}.jpg` : `${id}.${sig}.jpg`

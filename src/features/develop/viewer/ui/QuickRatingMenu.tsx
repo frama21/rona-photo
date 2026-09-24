@@ -41,10 +41,18 @@ export function QuickRatingMenu({
 
   // Dismiss on outside tap or Escape.
   useEffect(() => {
+    /**
+     * Closes the menu on a press outside it.
+     * @param e - The pointer event.
+     */
     const onPointerDown = (e: PointerEvent) => {
       const panel = panelRef.current
       if (panel && e.target instanceof Node && !panel.contains(e.target)) onClose()
     }
+    /**
+     * Closes the menu on Escape.
+     * @param e - The keyboard event.
+     */
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose()
     }
@@ -56,6 +64,10 @@ export function QuickRatingMenu({
     }
   }, [onClose])
 
+  /**
+   * The catalog slice, read fresh.
+   * @returns The catalog state and actions.
+   */
   const catalog = () => useAppStore.getState().catalog
 
   return (

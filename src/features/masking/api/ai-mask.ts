@@ -31,7 +31,12 @@ const DETECTOR_STD = [58.395, 57.12, 57.375]
 // outstretched hands, hair or feet that U²-Net would otherwise pick up fine.
 const BBOX_PADDING_RATIO = 0.15
 
-/** Resizes a source straight to `size`×`size` (no letterbox) and reads back raw RGBA. */
+/**
+ * Resizes a source straight to `size`×`size` (no letterbox) and reads back raw RGBA.
+ * @param source - The image.
+ * @param size - The square's side.
+ * @returns RGBA pixels.
+ */
 function drawToSquare(source: ImageBitmap | OffscreenCanvas, size: number): Uint8ClampedArray {
   const canvas = new OffscreenCanvas(size, size)
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!
@@ -39,6 +44,11 @@ function drawToSquare(source: ImageBitmap | OffscreenCanvas, size: number): Uint
   return ctx.getImageData(0, 0, size, size).data
 }
 
+/**
+ * The PicoDet-S input tensor: the photo resized to the detector's square, CHW, 0-1.
+ * @param bitmap - The photo.
+ * @returns The tensor data.
+ */
 function preprocessForDetector(bitmap: ImageBitmap): Float32Array {
   const data = drawToSquare(bitmap, DETECTOR_INPUT_SIZE)
   const plane = DETECTOR_INPUT_SIZE * DETECTOR_INPUT_SIZE
@@ -63,6 +73,8 @@ interface Detection {
  * Runs PicoDet-S and returns the highest-confidence person (COCO class 0)
  * above the confidence threshold, in the bitmap's own pixel space — or null
  * if none was found, so the caller can fall back to the whole photo.
+ * @param bitmap - The photo.
+ * @returns The person's box, or null.
  */
 async function detectPerson(bitmap: ImageBitmap): Promise<Detection | null> {
   const pixels = preprocessForDetector(bitmap)
@@ -103,6 +115,13 @@ async function detectPerson(bitmap: ImageBitmap): Promise<Detection | null> {
   return best
 }
 
+/**
+ * Enlarges a detection box by a margin, clamped to the photo.
+ * @param box - The detected box.
+ * @param width - Photo width.
+ * @param height - Photo height.
+ * @returns The padded box.
+ */
 function padDetection(box: Detection, width: number, height: number): Detection {
   const padX = (box.x2 - box.x1) * BBOX_PADDING_RATIO
   const padY = (box.y2 - box.y1) * BBOX_PADDING_RATIO
@@ -114,7 +133,12 @@ function padDetection(box: Detection, width: number, height: number): Detection 
   }
 }
 
-/** Resize + normalize a source into a CHW tensor for U²-Net (ImageNet stats over per-image-max-scaled pixels — the rembg convention). */
+/**
+ * Resize + normalize a source into a CHW tensor for U²-Net (ImageNet stats over per-image-max-scaled pixels — the rembg convention).
+ * @param source - The image or crop.
+ * @param size - The model's input size.
+ * @returns The tensor data.
+ */
 function preprocessForSegmenter(source: ImageBitmap | OffscreenCanvas, size: number): Float32Array {
   const data = drawToSquare(source, size)
   const mean = [0.485, 0.456, 0.406]
@@ -134,7 +158,13 @@ function preprocessForSegmenter(source: ImageBitmap | OffscreenCanvas, size: num
   return out
 }
 
-/** Runs U²-Net on `source` and returns a soft, continuous coverage canvas (min-max normalized, not thresholded) at `outWidth`×`outHeight`. */
+/**
+ * Runs U²-Net on `source` and returns a soft, continuous coverage canvas (min-max normalized, not thresholded) at `outWidth`×`outHeight`.
+ * @param source - The image or crop.
+ * @param outWidth - Output width.
+ * @param outHeight - Output height.
+ * @returns The coverage canvas.
+ */
 async function segment(
   source: ImageBitmap | OffscreenCanvas,
   outWidth: number,
@@ -190,6 +220,8 @@ async function segment(
  * Detects a person via PicoDet-S, then segments just that (padded) region
  * with U²-Net; falls back to segmenting the whole photo when no person is
  * found.
+ * @param bitmap - The photo.
+ * @returns The subject coverage at the photo's size.
  */
 async function inferSubjectCanvas(bitmap: ImageBitmap): Promise<OffscreenCanvas> {
   const detection = await detectPerson(bitmap)
@@ -213,6 +245,11 @@ async function inferSubjectCanvas(bitmap: ImageBitmap): Promise<OffscreenCanvas>
   return full
 }
 
+/**
+ * Inverts a coverage canvas in place (subject → background).
+ * @param canvas - The coverage canvas.
+ * @returns The same canvas.
+ */
 function invertCanvas(canvas: OffscreenCanvas): OffscreenCanvas {
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
@@ -225,6 +262,11 @@ function invertCanvas(canvas: OffscreenCanvas): OffscreenCanvas {
   return canvas
 }
 
+/**
+ * Stores a coverage canvas as a PNG in the project.
+ * @param canvas - The coverage canvas.
+ * @returns The stored bitmap's reference.
+ */
 async function saveMaskBitmap(canvas: OffscreenCanvas): Promise<string> {
   const projectId = useAppStore.getState().catalog.projectId
   if (!projectId) throw new Error("No project open")
@@ -234,6 +276,14 @@ async function saveMaskBitmap(canvas: OffscreenCanvas): Promise<string> {
   return ref
 }
 
+/**
+ * An AI mask record with neutral adjustments.
+ * @param kind - Subject or background.
+ * @param name - The mask's label.
+ * @param bitmapRef - The stored coverage bitmap.
+ * @param existingCount - How many masks the photo already has (for the number).
+ * @returns The mask.
+ */
 function buildMask(kind: AIMask["kind"], name: string, bitmapRef: string, existingCount: number): AIMask {
   return {
     id: uuid(),
@@ -255,6 +305,13 @@ export interface GeneratedMask {
   bitmap: ImageBitmap
 }
 
+/**
+ * Creates a Select Subject (or Select Background) mask: detects and segments the subject on-device, stores the coverage and builds the mask.
+ * @param bitmap - The photo.
+ * @param existingCount - How many masks the photo already has.
+ * @param asBackground - Invert the coverage to select the background.
+ * @returns The mask and its coverage bitmap.
+ */
 export async function generateSubjectMask(
   bitmap: ImageBitmap,
   existingCount: number,

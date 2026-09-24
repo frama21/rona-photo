@@ -41,6 +41,13 @@ const lease = createRendererLease({
   resizeOnAcquire: true
 })
 
+/**
+ * The shared export renderer, sized for this photo.
+ * @param width - Output width.
+ * @param height - Output height.
+ * @param pref - The GPU backend preference.
+ * @returns The renderer, or null.
+ */
 function ensureRenderer(width: number, height: number, pref: GpuPreference): Promise<Renderer | null> {
   currentPreference = pref
   return lease.acquire(width, height)
@@ -50,11 +57,15 @@ function ensureRenderer(width: number, height: number, pref: GpuPreference): Pro
 export type { ComposeExportInput }
 export { targetDimensions }
 
+/** Releases the shared export renderer. */
 export function disposeComposeRenderer(): void {
   lease.dispose()
 }
 
-/** Drops any AI-mask textures a compose registered, so they never bleed. */
+/**
+ * Drops any AI-mask textures a compose registered, so they never bleed.
+ * @param masks - The masks of the photo just exported.
+ */
 function clearMaskTextures(masks: Mask[]): void {
   const renderer = lease.peek()
   if (!renderer) return
@@ -68,6 +79,8 @@ function clearMaskTextures(masks: Mask[]): void {
 /**
  * Renders + encodes one photo to its final export Blob. Pure compute: no store,
  * no storage, no network. Safe on the main thread or in a worker.
+ * @param input - The source, settings, masks and export options.
+ * @returns The finished file.
  */
 export async function composeExport(input: ComposeExportInput): Promise<Blob> {
   const { source, editSettings, masks, settings } = input

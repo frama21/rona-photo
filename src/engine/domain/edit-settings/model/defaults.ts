@@ -1,10 +1,18 @@
 import type { ColorRange, EditSettings, MaskAdjustments, PanelKey } from "./types"
 import { COLOR_RANGES } from "./types"
 
+/**
+ * HSL adjustments at zero for every colour range.
+ * @returns The neutral HSL table.
+ */
 function zeroHSL(): Record<ColorRange, { hue: number; sat: number; lum: number }> {
   return Object.fromEntries(COLOR_RANGES.map(c => [c, { hue: 0, sat: 0, lum: 0 }])) as EditSettings["hsl"]
 }
 
+/**
+ * Develop settings for an unedited photo.
+ * @returns A fresh default settings object.
+ */
 export function createDefaultEditSettings(): EditSettings {
   return {
     exposure: 0,
@@ -90,6 +98,10 @@ export function createDefaultEditSettings(): EditSettings {
 
 export const DEFAULT_EDIT_SETTINGS: Readonly<EditSettings> = Object.freeze(createDefaultEditSettings())
 
+/**
+ * Local adjustments for a new mask (all neutral).
+ * @returns A fresh default adjustments object.
+ */
 export function createDefaultMaskAdjustments(): MaskAdjustments {
   return {
     exposure: 0,
