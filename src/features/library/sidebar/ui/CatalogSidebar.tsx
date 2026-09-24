@@ -77,7 +77,7 @@ export function CatalogSidebar() {
             onClick={() => setMobileSidebarOpen(false)}
           />
           <aside className="animate-drawer-in fixed inset-y-0 left-0 z-300 flex w-[min(20rem,85vw)] flex-col border-r border-panel-border bg-panel shadow-xl">
-            <header className="flex h-14 shrink-0 items-center justify-between border-b border-panel-border px-4 pt-[env(safe-area-inset-top)]">
+            <header className="flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-panel-border px-4 pt-[env(safe-area-inset-top)]">
               <span className="text-sm font-semibold text-foreground">{t("common.catalog")}</span>
               <Button
                 variant="ghost"

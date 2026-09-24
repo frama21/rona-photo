@@ -129,7 +129,18 @@ async function decodeRaw(file: File, quality: "import" | "full"): Promise<Decode
       exif: result.exif
     }
   } catch (err) {
-    throw new UnsupportedFormatError(`RAW decode failed for "${file.name}": ${(err as Error).message}`, "raw")
+    // LibRaw could not run or crashed (typically a phone browser): use the camera's own
+    // embedded JPEG preview so the photo still imports and opens, instead of failing.
+    try {
+      const { decodeEmbeddedPreview } = await import("./embedded-preview")
+      const { extractExif } = await import("../exif/extract-exif")
+      const orientation = (await extractExif(file).catch(() => undefined))?.orientation
+      const bitmap = await decodeEmbeddedPreview(await file.arrayBuffer(), orientation)
+      console.warn(`LUMEN: "${file.name}" uses its embedded preview - ${(err as Error).message}`)
+      return { bitmap, width: bitmap.width, height: bitmap.height }
+    } catch {
+      throw new UnsupportedFormatError(`RAW decode failed for "${file.name}": ${(err as Error).message}`, "raw")
+    }
   }
 }
 
@@ -159,6 +170,19 @@ export async function decodeImageFile(file: File, quality: "import" | "full" = "
     const bitmap = await createImageBitmap(file)
     return { bitmap, width: bitmap.width, height: bitmap.height }
   } catch {
+    // Only Safari decodes HEIC natively; elsewhere use libheif.
+    if (ext === "heic" || ext === "heif") {
+      try {
+        const { decodeHeic } = await import("./heic-decoder")
+        const bitmap = await decodeHeic(file)
+        return { bitmap, width: bitmap.width, height: bitmap.height }
+      } catch (err) {
+        throw new UnsupportedFormatError(
+          `HEIC decode failed for "${file.name}": ${(err as Error).message}`,
+          "undecodable"
+        )
+      }
+    }
     throw new UnsupportedFormatError(`This browser cannot decode "${file.name}" (.${ext})`, "undecodable")
   }
 }

@@ -183,8 +183,8 @@ export function OpticsPanel({ compact = false }: { compact?: boolean }): React.J
 
   return (
     <div>
-      <PanelActions panel="optics" />
-      <PanelSections sections={sections} compact={compact} label={t("develop.panel.optics")} />
+      {!compact && <PanelActions panel="optics" />}
+      <PanelSections sections={sections} compact={compact} label={t("develop.panel.optics")} panel="optics" />
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useT } from "@shared/i18n"
 import { labelOf } from "../../../lib/labels"
 import { COLOR_RANGES, type ColorRange, type ParamMeta } from "@engine/domain/edit-settings"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui"
+import { Button, ChipTabs, Tabs, TabsContent, TabsList, TabsTrigger } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ResetPanelButton } from "./PanelChrome"
 
@@ -59,8 +59,40 @@ function RangeRow(props: {
   )
 }
 
-export function HSLPanel(): React.JSX.Element {
+export function HSLPanel(props: { onDone?: () => void } = {}): React.JSX.Element {
   const t = useT()
+  // Mobile Color Mix (opened from Color): the channel chips share the header row with reset and Done.
+  if (props.onDone) {
+    return (
+      <ChipTabs
+        aria-label={t("develop.panel-registry.color-mix")}
+        trailing={
+          <>
+            <ResetPanelButton panel="hsl" className="shrink-0 pointer-coarse:size-8" />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="shrink-0 font-medium pointer-coarse:px-1.5"
+              onClick={props.onDone}
+            >
+              {t("common.done")}
+            </Button>
+          </>
+        }
+        tabs={CHANNELS.map(c => ({
+          value: c.key,
+          label: labelOf(t, c.label),
+          content: (
+            <div>
+              {COLOR_RANGES.map(range => (
+                <RangeRow key={range} range={range} channel={c.key} channelLabel={labelOf(t, c.label)} />
+              ))}
+            </div>
+          )
+        }))}
+      />
+    )
+  }
   // B&W lives with the other global colour controls now (ColorPanel, beside
   // Auto WB); this panel is the HSL mixer only. When B&W is on the mixer's
   // Luminance channel drives the monochrome conversion, as before.

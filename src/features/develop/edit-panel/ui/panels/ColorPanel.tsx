@@ -1,22 +1,32 @@
 import { useState } from "react"
 import { Droplets, Loader2 } from "lucide-react"
 import { useAppStore } from "@shared/store"
+import { cn } from "@shared/lib/cn"
 import { COLOR_PARAMS } from "@engine/domain/edit-settings"
 import { estimateAutoWB } from "@features/ai"
-import { Button, Label, Switch, toast } from "@shared/ui"
+import { Button, CHIP_CLASS, Label, Switch, toast } from "@shared/ui"
 import { sampleActiveImageData } from "../../lib/sample-image-data"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelActions } from "./PanelChrome"
+import { PanelActions, ResetPanelButton } from "./PanelChrome"
+import { ColorGradingPanel } from "./ColorGradingPanel"
+import { HSLPanel } from "./HSLPanel"
 import { useT } from "@shared/i18n"
+
+const PILL_TIGHT = "px-2.5 pointer-coarse:px-2"
 
 /* Slider track gradients (inline hsl allowed for these functional color ramps). */
 const TEMP_GRADIENT = "linear-gradient(to right, hsl(220 75% 60%), hsl(45 90% 60%))"
 const TINT_GRADIENT = "linear-gradient(to right, hsl(120 60% 45%), hsl(300 65% 55%))"
 
-export function ColorPanel(): React.JSX.Element {
+/**
+ * `compact` (mobile) follows Lightroom: Color holds Grading and Color Mix (HSL) as sub-views opened from chips
+ * above the B&W / Auto WB row; each sub-view has a Done that returns here. Desktop keeps the accordion.
+ */
+export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
 
   const [busy, setBusy] = useState(false)
+  const [view, setView] = useState<"base" | "grading" | "mix">("base")
   const monochrome = useAppStore(s => s.editor.editSettings.monochrome)
 
   const toggleMonochrome = (checked: boolean): void => {
@@ -49,30 +59,80 @@ export function ColorPanel(): React.JSX.Element {
     }
   }
 
+  if (props.compact && view !== "base") {
+    const back = (): void => setView("base")
+    return (
+      <div key={view} className="animate-sub-in">
+        {view === "grading" ? <ColorGradingPanel onDone={back} /> : <HSLPanel onDone={back} />}
+      </div>
+    )
+  }
+
   return (
-    <div>
-      <PanelActions panel="color">
-        <div className="flex items-center gap-1.5">
-          <Switch id="color-bw-switch" checked={monochrome} onCheckedChange={toggleMonochrome} />
-          <Label htmlFor="color-bw-switch" className="text-xs">
-            {t("develop.color-panel.b-w")}
-          </Label>
+    <div key="base" className={props.compact ? "animate-sub-in" : undefined}>
+      {props.compact ? (
+        // Mobile: one row - the two sub-views, a divider, the B&W and Auto WB actions as matching pills (B&W fills
+        // when on), and the reset at the end like every other panel's chip row. Slightly tighter pills so all four
+        // fit a 390 px phone without scrolling.
+        <div className="mb-1 flex items-center gap-1">
+          <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5">
+            {/* sub-views */}
+            {(
+              [
+                ["grading", t("develop.panel-registry.grading")],
+                ["mix", t("develop.panel-registry.color-mix")]
+              ] as const
+            ).map(([id, label]) => (
+              <button key={id} type="button" className={cn(CHIP_CLASS, PILL_TIGHT)} onClick={() => setView(id)}>
+                {label}
+              </button>
+            ))}
+            <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-panel-border" />
+            <button
+              type="button"
+              aria-pressed={monochrome}
+              data-active={monochrome ? "" : undefined}
+              className={cn(CHIP_CLASS, PILL_TIGHT)}
+              onClick={() => toggleMonochrome(!monochrome)}
+            >
+              {t("develop.color-panel.b-w")}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              className={cn(CHIP_CLASS, PILL_TIGHT, "inline-flex items-center gap-1 disabled:opacity-60")}
+              onClick={() => void handleAutoWB()}
+            >
+              {busy && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
+              {t("develop.color-panel.auto-wb")}
+            </button>
+          </div>
+          <ResetPanelButton panel="color" className="shrink-0 pointer-coarse:size-8" />
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-6 px-1.5 text-xs"
-          disabled={busy}
-          onClick={() => void handleAutoWB()}
-        >
-          {busy ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          ) : (
-            <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          {t("develop.color-panel.auto-wb")}
-        </Button>
-      </PanelActions>
+      ) : (
+        <PanelActions panel="color">
+          <div className="flex items-center gap-1.5">
+            <Switch id="color-bw-switch" checked={monochrome} onCheckedChange={toggleMonochrome} />
+            <Label htmlFor="color-bw-switch" className="text-xs">
+              {t("develop.color-panel.b-w")}
+            </Label>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-6 px-1.5 text-xs"
+            disabled={busy}
+            onClick={() => void handleAutoWB()}
+          >
+            {busy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            {t("develop.color-panel.auto-wb")}
+          </Button>
+        </PanelActions>
+      )}
       <AdjustmentSlider
         label={t("common.temp")}
         path="temp"

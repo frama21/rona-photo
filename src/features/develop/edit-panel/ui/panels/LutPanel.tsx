@@ -5,7 +5,7 @@ import type { ParamMeta } from "@engine/domain/edit-settings"
 import { importLutFile } from "@features/catalog"
 import { Button, toast } from "@shared/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelActions } from "./PanelChrome"
+import { PanelActions, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
 const INTENSITY_META: ParamMeta = {
@@ -17,7 +17,7 @@ const INTENSITY_META: ParamMeta = {
   defaultValue: 100
 }
 
-export function LutPanel(): React.JSX.Element {
+export function LutPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
 
   const lut = useAppStore(s => s.editor.editSettings.lut)
@@ -48,7 +48,7 @@ export function LutPanel(): React.JSX.Element {
 
   return (
     <div>
-      <PanelActions panel="lut" />
+      {!compact && <PanelActions panel="lut" />}
       <input
         ref={fileInputRef}
         id="lut-file-input"
@@ -64,15 +64,19 @@ export function LutPanel(): React.JSX.Element {
           e.target.value = ""
         }}
       />
-      <Button
-        variant="outline"
-        size="sm"
-        className="h-7 w-full text-xs"
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-        {t("develop.lut-panel.import-lut-cube-3dl")}
-      </Button>
+      {/* Mobile: Import and reset share one row. */}
+      <div className="flex items-center gap-1">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7 min-w-0 flex-1 text-xs"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+          {t("develop.lut-panel.import-lut-cube-3dl")}
+        </Button>
+        {compact && <ResetPanelButton panel="lut" className="shrink-0 pointer-coarse:size-8" />}
+      </div>
       {lut.fileName ? (
         <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-surface-hover px-2 py-1.5">
           <span className="truncate text-xs text-foreground" title={lut.fileName}>

@@ -1,8 +1,8 @@
 {
   "name": "LUMEN",
   "private": true,
-  "version": "2.0.0",
-  "description": "LUMEN \u2014 Client-side photo editor & Lightroom alternative (PWA)",
+  "version": "2.1.1",
+  "description": "LUMEN — Client-side photo editor & Lightroom alternative (PWA)",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
@@ -63,6 +63,7 @@
     "exifreader": "^4.41.2",
     "idb-keyval": "^6.2.1",
     "immer": "^11.1.15",
+    "libheif-js": "1.23.2",
     "libraw-wasm": "^1.6.0",
     "lucide-react": "^1.25.0",
     "onnxruntime-web": "^1.27.0",

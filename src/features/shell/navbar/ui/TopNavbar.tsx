@@ -1,24 +1,20 @@
 /** Top navigation bar (UID §5.2): logo, mode switcher, search, status, actions. */
-import { useEffect, useState } from "react"
 import {
   ArrowLeft,
-  Check,
   ChevronDown,
   CircleHelp,
   Download,
   FileDown,
+  ImagePlus,
   Info,
-  Loader2,
   PanelLeft,
   PanelLeftClose,
   Redo2,
   Settings,
   SplitSquareHorizontal,
-  TriangleAlert,
   Undo2
 } from "lucide-react"
 import { useAppStore } from "@shared/store"
-import type { DbSaveStatus } from "@shared/store"
 import { writeSidecar } from "@features/catalog"
 import {
   LumenMark,
@@ -37,84 +33,8 @@ import {
   toast
 } from "@shared/ui"
 import { cn } from "@shared/lib/cn"
-import { useT, type MessageKey } from "@shared/i18n"
-
-const SAVE_STATUS: Record<DbSaveStatus, { labelKey: MessageKey; dotClass: string } | null> = {
-  idle: null,
-  saving: { labelKey: "shell.save-status.saving", dotClass: "text-status-warning animate-pulse" },
-  saved: { labelKey: "shell.save-status.saved", dotClass: "text-status-success" },
-  error: { labelKey: "shell.save-status.failed", dotClass: "text-status-error" }
-}
-
-/** How long "Saved" stays spelled out on mobile before shrinking to just the check. */
-const SAVED_TEXT_MS = 2000
-
-function SaveStatusIndicator() {
-  const t = useT()
-  const status = useAppStore(s => s.status.dbSaveStatus)
-  const runningOp = useAppStore(s => s.status.operations.find(op => op.state === "running"))
-  const info = SAVE_STATUS[status]
-
-  const [savedTextVisible, setSavedTextVisible] = useState(false)
-  useEffect(() => {
-    if (status !== "saved") return
-    setSavedTextVisible(true)
-    const timer = window.setTimeout(() => setSavedTextVisible(false), SAVED_TEXT_MS)
-    return () => window.clearTimeout(timer)
-  }, [status])
-
-  return (
-    <>
-      {/* Desktop: a dot + label; running operations have their own place in the status bar. */}
-      {info && (
-        <span
-          className="hidden items-center gap-1.5 text-xs text-muted-foreground md:flex"
-          role="status"
-          aria-label={t(info.labelKey)}
-        >
-          <span aria-hidden="true" className={cn("text-[8px] leading-none", info.dotClass)}>
-            ●
-          </span>
-          <span>{t(info.labelKey)}</span>
-        </span>
-      )}
-      {/* Mobile has no status bar: a running operation (export, import, AI) wins, then the save state. */}
-      <span className="flex min-w-0 items-center text-xs md:hidden" role="status" aria-live="polite">
-        {runningOp ? (
-          <span key="op" className="animate-fade-in flex min-w-0 items-center gap-1.5 text-muted-foreground">
-            <Loader2 className="size-3.5 shrink-0 animate-spin text-accent" aria-hidden="true" />
-            <span className="max-w-32 truncate">{runningOp.label}</span>
-            {runningOp.progress >= 0 && (
-              <span className="shrink-0 tabular-nums text-foreground">{Math.round(runningOp.progress)}%</span>
-            )}
-          </span>
-        ) : status === "saving" ? (
-          <span key="saving" className="animate-fade-in flex items-center gap-1.5 text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-            {t("shell.save-status.saving")}
-          </span>
-        ) : status === "saved" ? (
-          <span key="saved" className="animate-fade-in flex items-center gap-1 text-status-success">
-            <Check className="size-3.5" aria-hidden="true" />
-            <span
-              className={cn(
-                "overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-(--dur-slow) ease-out",
-                savedTextVisible ? "max-w-20 opacity-100" : "max-w-0 opacity-0"
-              )}
-            >
-              {t("shell.save-status.saved")}
-            </span>
-          </span>
-        ) : status === "error" ? (
-          <span key="error" className="animate-fade-in flex items-center gap-1 text-status-error">
-            <TriangleAlert className="size-3.5" aria-hidden="true" />
-            {t("shell.save-status.failed")}
-          </span>
-        ) : null}
-      </span>
-    </>
-  )
-}
+import { useT } from "@shared/i18n"
+import { SaveStatusIndicator } from "./SaveStatusIndicator"
 
 /** Develop-only actions: undo, redo, before/after. */
 function EditActions() {
@@ -225,7 +145,17 @@ export function TopNavbar() {
   }
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar px-3">
+    <header
+      className={cn(
+        // The iOS home-screen app draws under the status bar (black-translucent), so every navbar starts below it, plus a little breathing room.
+        "flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar px-3 pt-[calc(0.5rem+env(safe-area-inset-top))] md:h-12 md:pt-0",
+        // Mobile Develop: transparent, floating over the full-screen photo, with a soft scrim and a thin black
+        // outline around every icon so they read on any image; below the status bar in a home-screen install
+        // (UID §8.2). No border at all: a transparent border still showed the scrim repeating under it as a line.
+        view === "develop" &&
+          "absolute inset-x-0 top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-transparent bg-linear-to-b from-panel/70 to-transparent pt-[calc(0.5rem+env(safe-area-inset-top))] [&_svg]:[filter:drop-shadow(0_0_1px_var(--color-black))_drop-shadow(0_0_1px_var(--color-black))] md:static md:h-12 md:border-b md:bg-toolbar md:bg-none md:pt-0 md:[&_svg]:[filter:none]"
+      )}
+    >
       {/* Left: catalog drawer / sidebar toggle (Library) and the project menu (mark + name) */}
       <div className="flex min-w-0 flex-1 items-center gap-1">
         {/* Mobile Library has no hamburger — the catalog drawer is still reachable via edge-swipe (UID §8.4). */}
@@ -360,9 +290,32 @@ export function TopNavbar() {
             <Settings />
           </Button>
         </IconTooltip>
+        {/* Mobile Library: import sits next to Export (desktop keeps it in the project menu). */}
+        {view === "library" && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={t("common.import-photos")}
+            onClick={() => setImportDialogOpen(true)}
+          >
+            <ImagePlus />
+          </Button>
+        )}
+        {/* Mobile: an icon like the other navbar buttons; desktop keeps the labelled primary button. */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden"
+          aria-label={t("common.export")}
+          onClick={() => setExportDialogOpen(true)}
+          disabled={!hasSelection && !activeImageId}
+        >
+          <Download aria-hidden="true" />
+        </Button>
         <Button
           size="sm"
-          className="ml-1"
+          className="ml-1 hidden md:inline-flex"
           onClick={() => setExportDialogOpen(true)}
           disabled={!hasSelection && !activeImageId}
         >

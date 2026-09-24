@@ -21,7 +21,7 @@ import { useT } from "@shared/i18n"
 import { errorMessage } from "@shared/lib/error-message"
 
 /** Masking panel widget (no props). */
-export function MaskingPanel(): React.JSX.Element {
+export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
 
   const masks = useAppStore(s => s.editor.masks)
@@ -76,7 +76,7 @@ export function MaskingPanel(): React.JSX.Element {
   )
 
   return (
-    <div className="flex flex-col gap-2 p-2">
+    <div className={compact ? "flex flex-col gap-1.5 p-0.5" : "flex flex-col gap-2 p-2"}>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -134,9 +134,9 @@ export function MaskingPanel(): React.JSX.Element {
       {masks.length === 0 ? (
         <p className="px-1 py-2 text-xs text-muted-foreground">{t("masking.masking-panel.no-masks-yet-create")}</p>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className={compact ? "flex flex-col gap-1" : "flex flex-col gap-2"}>
           {masks.map((mask, index) => (
-            <MaskCard key={mask.id} mask={mask} index={index} />
+            <MaskCard key={mask.id} mask={mask} index={index} compact={compact} />
           ))}
         </div>
       )}
