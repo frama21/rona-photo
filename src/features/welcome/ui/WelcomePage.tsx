@@ -195,7 +195,8 @@ export function WelcomePage() {
               }
             />
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => setShortcutsHelpOpen(true)}>
+              {/* Keyboard shortcuts mean nothing on a phone or touch tablet: desktop only. */}
+              <DropdownMenuItem className="hidden md:flex" onSelect={() => setShortcutsHelpOpen(true)}>
                 {t("common.keyboard-shortcuts")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setDiagnosticsOpen(true)}>
