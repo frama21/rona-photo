@@ -4,7 +4,10 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.2.0] - 2026-09-25
+
+Mobile Develop that explains itself: AI Denoise and Super-Resolution on phones, a LUT gallery,
+and Healing, Crop and Geometry that work without instructions.
 
 ### Added
 
@@ -25,9 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- A portrait photo ran under the navbar and the panel when a panel was open (e.g. the crop frame
-  was cut off); it now shrinks to fit the visible area.
 - Switching between a panel's chips kept the previous scroll position.
+- Opening a panel no longer shrinks the photo; it only slides up, and zoom changes with a pinch only.
 
 ## [2.1.1] - 2026-09-24
 
