@@ -254,7 +254,12 @@ export default defineConfig({
   build: {
     target: "es2022",
     modulePreload: true,
+    // Real per-chunk budgets live in scripts/size-budget.json (pnpm check:size). The only chunk over Vite's generic
+    // 500 kB warning is libheif-bundle (~2 MB, its WASM inlined), lazy-loaded only when a HEIC is imported (ADR-0019).
+    chunkSizeWarningLimit: 2100,
     rollupOptions: {
+      // The React Compiler runs through Babel on purpose (ADR-0014); its timing note is expected, not actionable.
+      checks: { pluginTimings: false },
       output: {
         manualChunks(id: string) {
           if (!id.includes("node_modules")) return undefined
