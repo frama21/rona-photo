@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **AI Denoise and Super-Resolution on phones and tablets**: a new AI chip in Detail runs them on the
+  open RAW photo (saved as a new copy by default, or replacing the original), with progress in the
+  top bar. Other photos get a short explanation that the tools work on RAW files only.
+- **LUT gallery**: on phones and tablets LUTs moved to Presets ▸ LUT, shown as a filmstrip of the
+  photo rendered with each imported LUT. Imported LUTs are saved with the project.
+
+### Changed
+
+- **Healing on mobile** opens ready to use: Heal is armed, a hint on the photo says what to tap,
+  Red Eye hides Feather, and placed spots show as a count with Undo last and Clear all.
+- **Geometry on mobile**, Lightroom-style: Off · Auto · Level · Guided chips with the reset beside
+  them, the sliders in Lightroom's order, and Guided hides the panel while you draw.
+- **Crop on mobile**: Constrain to image, Enable crop and reset share one row.
+- Mobile panels no longer show instruction captions.
+
+### Fixed
+
+- A portrait photo ran under the navbar and the panel when a panel was open (e.g. the crop frame
+  was cut off); it now shrinks to fit the visible area.
+- Switching between a panel's chips kept the previous scroll position.
+
 ## [2.1.1] - 2026-09-24
 
 A mobile and tablet polish release: a full-screen, Lightroom-style Develop, and RAW, iPhone DNG
