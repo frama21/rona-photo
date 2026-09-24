@@ -72,6 +72,8 @@ export interface ProjectDB {
   exportPresets: ExportPreset[]
   /** Reusable keyword sets (optional; absent in older projects). */
   keywordSets?: KeywordSet[]
+  /** Imported LUT file names for the LUT gallery (optional; absent in older projects). */
+  luts?: string[]
   /** Which thumbnail generation is on disk per image id (optional; absent = import gen). */
   thumbSigs?: Record<string, string>
 }
