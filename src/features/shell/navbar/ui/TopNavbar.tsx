@@ -147,13 +147,13 @@ export function TopNavbar() {
   return (
     <header
       className={cn(
-        // The iOS home-screen app draws under the status bar (black-translucent), so every navbar starts below it.
-        "flex h-[calc(3rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar px-3 pt-[env(safe-area-inset-top)]",
+        // The iOS home-screen app draws under the status bar (black-translucent), so every navbar starts below it, plus a little breathing room.
+        "flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar px-3 pt-[calc(0.5rem+env(safe-area-inset-top))] md:h-12 md:pt-0",
         // Mobile Develop: transparent, floating over the full-screen photo, with a soft scrim and a thin black
         // outline around every icon so they read on any image; below the status bar in a home-screen install
         // (UID §8.2). No border at all: a transparent border still showed the scrim repeating under it as a line.
         view === "develop" &&
-          "absolute inset-x-0 top-0 z-30 h-[calc(3rem+env(safe-area-inset-top))] border-b-0 bg-transparent bg-linear-to-b from-panel/70 to-transparent pt-[env(safe-area-inset-top)] [&_svg]:[filter:drop-shadow(0_0_1px_var(--color-black))_drop-shadow(0_0_1px_var(--color-black))] md:static md:h-12 md:border-b md:bg-toolbar md:bg-none md:pt-0 md:[&_svg]:[filter:none]"
+          "absolute inset-x-0 top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-transparent bg-linear-to-b from-panel/70 to-transparent pt-[calc(0.5rem+env(safe-area-inset-top))] [&_svg]:[filter:drop-shadow(0_0_1px_var(--color-black))_drop-shadow(0_0_1px_var(--color-black))] md:static md:h-12 md:border-b md:bg-toolbar md:bg-none md:pt-0 md:[&_svg]:[filter:none]"
       )}
     >
       {/* Left: catalog drawer / sidebar toggle (Library) and the project menu (mark + name) */}

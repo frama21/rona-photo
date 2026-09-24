@@ -103,7 +103,7 @@ export function DevelopPage() {
     <div className="animate-develop relative flex min-h-0 flex-1 flex-col">
       <TopNavbar />
       {/* Below the floating mobile navbar; `empty:hidden` so no gap when there is no banner. */}
-      <div className="pt-[calc(3rem+env(safe-area-inset-top))] empty:hidden md:pt-0">
+      <div className="pt-[calc(3.5rem+env(safe-area-inset-top))] empty:hidden md:pt-0">
         <ProjectBanners />
       </div>
 
@@ -141,11 +141,12 @@ export function DevelopPage() {
         <StatusBar />
       </div>
 
-      {/* Mobile chrome: one glass stack floating over the bottom of the photo - panel, Edit tool row,
-          bottom bar - with no header or close button (the tabs and tools toggle it, UID §8.2). */}
+      {/* Mobile chrome: one frosted (matte) glass stack floating over the bottom of the photo - panel, Edit tool
+          row, bottom bar - with no header or close button (the tabs and tools toggle it, UID §8.2). The backdrop is
+          dimmed and heavily blurred, not saturated, so the controls stay readable over a very bright photo. */}
       <div
         ref={setBottomStack}
-        className="absolute inset-x-0 bottom-0 z-30 flex flex-col bg-panel/60 backdrop-blur-xl backdrop-saturate-150 md:hidden"
+        className="absolute inset-x-0 bottom-0 z-30 flex flex-col bg-panel/75 backdrop-blur-2xl backdrop-brightness-50 md:hidden"
       >
         <MobileSheet
           open={sheetOpen && !panelHidden}
