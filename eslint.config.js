@@ -121,6 +121,13 @@ export default defineConfig(
         // `store` must precede `shared` — boundaries matches the first pattern, and
         // the global Zustand store lives in shared/store but is consumed app-wide
         // (see the allow-list), while it may only reach engine and shared code.
+        // Target layout (restructure B0): app-stores, app-paths, module, core, shared-components. They coexist
+        // with the old FSD elements until B14 removes engine/store/features; more specific patterns come first.
+        { type: "app-stores", pattern: "src/app/(stores|config)" },
+        { type: "app-paths", pattern: "src/app/router/paths.ts", mode: "file" },
+        { type: "module", pattern: "src/modules/*", capture: ["module"] },
+        { type: "core", pattern: "src/core" },
+        { type: "shared-components", pattern: "src/shared/components" },
         { type: "engine", pattern: "src/engine" },
         { type: "store", pattern: "src/shared/store" },
         { type: "app", pattern: "src/app" },
@@ -141,14 +148,58 @@ export default defineConfig(
             // The global Zustand store (shared/store) is a distinct `store` element
             // consumed app-wide by design; it may reach data/service layers but
             // not the UI layers above it.
-            { from: "engine", allow: ["engine"] },
-            { from: "store", allow: ["store", "engine", "shared"] },
+            { from: "engine", allow: ["engine", "core"] },
+            { from: "store", allow: ["store", "engine", "shared", "core", "shared-components"] },
             {
               from: "app",
-              allow: ["app", "store", "engine", "features", "shared"]
+              allow: [
+                "app",
+                "store",
+                "engine",
+                "features",
+                "shared",
+                "app-stores",
+                "app-paths",
+                "module",
+                "core",
+                "shared-components"
+              ]
             },
-            { from: "features", allow: ["features", "store", "engine", "shared"] },
-            { from: "shared", allow: ["shared", "engine"] }
+            {
+              from: "features",
+              allow: [
+                "features",
+                "store",
+                "engine",
+                "shared",
+                "app-stores",
+                "app-paths",
+                "core",
+                "shared-components"
+              ]
+            },
+            // Target rules (restructure plan §2): stores/config never reach modules; a module reaches only itself;
+            // core and shared never reach app or modules; shared/components stay pure (no core, no store).
+            {
+              from: "app-stores",
+              allow: ["app-stores", "store", "engine", "core", "shared", "shared-components"]
+            },
+            {
+              from: "module",
+              allow: [
+                ["module", { module: "${from.module}" }],
+                "app-stores",
+                "app-paths",
+                "store",
+                "engine",
+                "core",
+                "shared",
+                "shared-components"
+              ]
+            },
+            { from: "core", allow: ["core", "engine", "shared"] },
+            { from: "shared-components", allow: ["shared", "shared-components"] },
+            { from: "shared", allow: ["shared", "engine", "core", "shared-components"] }
           ]
         }
       ],
