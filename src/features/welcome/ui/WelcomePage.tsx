@@ -182,10 +182,15 @@ export function WelcomePage() {
       <main
         id="main-content"
         aria-label={t("welcome.welcome-page.welcome")}
-        className="relative flex min-h-dvh flex-col items-center justify-center gap-8 bg-canvas px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
+        className="relative flex min-h-full flex-col items-center justify-center gap-8 bg-canvas px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
       >
         {/* Help and Settings sit top-right on every screen (WCAG 3.2.6). */}
-        <div className="absolute right-3 top-[calc(0.5rem+env(safe-area-inset-top))] flex items-center gap-1">
+        {/* Title-bar drag strip for the installed desktop app (Window Controls Overlay); zero height otherwise. */}
+        <div
+          aria-hidden="true"
+          className="titlebar-drag absolute inset-x-0 top-0 h-[env(titlebar-area-height,0px)]"
+        />
+        <div className="titlebar-right absolute top-[calc(0.5rem+env(safe-area-inset-top))] flex items-center gap-1">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={

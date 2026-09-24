@@ -148,7 +148,8 @@ export function TopNavbar() {
     <header
       className={cn(
         // The iOS home-screen app draws under the status bar (black-translucent), so every navbar starts below it, plus a little breathing room.
-        "flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar px-3 pt-[calc(0.5rem+env(safe-area-inset-top))] md:h-12 md:pt-0",
+        // Installed on desktop with Window Controls Overlay, it is also the window's title bar (globals.css).
+        "flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar pt-[calc(0.5rem+env(safe-area-inset-top))] titlebar-inset titlebar-drag md:h-12 md:pt-0",
         // Mobile Develop: transparent, floating over the full-screen photo, with a soft scrim and a thin black
         // outline around every icon so they read on any image; below the status bar in a home-screen install
         // (UID §8.2). No border at all: a transparent border still showed the scrim repeating under it as a line.

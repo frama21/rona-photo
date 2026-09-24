@@ -194,7 +194,8 @@ export default defineConfig({
         theme_color: "#1c1c1c",
         background_color: "#1c1c1c",
         display: "standalone",
-        display_override: ["standalone", "minimal-ui"],
+        // Desktop install: the top bar becomes the title bar (window-controls-overlay; see titlebar-* in globals.css).
+        display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
         orientation: "any",
         categories: ["photo", "graphics", "productivity"],
         prefer_related_applications: false,
@@ -224,7 +225,6 @@ export default defineConfig({
           }
         ],
         icons: [
-          { src: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
           { src: "/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
