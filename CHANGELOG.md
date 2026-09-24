@@ -4,6 +4,32 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-09-24
+
+iPhone photos everywhere: HEIC and iPhone DNG files import in every browser, plus a more
+readable mobile Develop.
+
+### Added
+
+- **HEIC in every browser**: iPhone HEIC photos now import and edit in Chrome, Android and
+  Firefox too, not only in Safari. The decoder loads only when a HEIC file is imported.
+
+### Changed
+
+- **Mobile Develop glass**: the panel, tool row and bottom bar are now frosted, matte glass, dark
+  enough that the controls stay readable over a very bright photo.
+- **Top bar spacing** on phones and tablets: a little more room below the status bar in a
+  home-screen install, so the icons no longer sit right under it.
+- Develop loads faster: the Presets panel and the Sync Settings dialog load the first time they
+  are opened.
+
+### Fixed
+
+- iPhone DNGs never finished importing (and flooded the console with "Corrupt JPEG data"): LibRaw
+  tried to decode the file's only embedded image, a small lossless semantic mask, as a preview.
+  The preview is now read only when the file declares a real JPEG preview, so these files decode
+  directly and import in under a second.
+
 ## [2.1.0] - 2026-09-24
 
 A mobile and tablet polish release: a full-screen, Lightroom-style Develop and RAW imports that
