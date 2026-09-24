@@ -12,15 +12,29 @@ interface State {
 export class GlobalErrorBoundary extends Component<{ children: ReactNode }, State> {
   state: State = { hasError: false, error: null }
 
+  /**
+   * Switches the boundary to its error screen after a render error.
+   * @param error - The error thrown while rendering.
+   * @returns The next boundary state.
+   */
   static getDerivedStateFromError(error: Error): State {
     return { hasError: true, error }
   }
 
+  /**
+   * Logs the error and shows it as a toast.
+   * @param error - The error thrown while rendering.
+   * @param info - React's component stack for the error.
+   */
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error("Global error:", error, info)
     toast({ type: "error", title: t("app.error-boundary.something-went-wrong"), description: error.message })
   }
 
+  /**
+   * Renders the children, or the recovery screen after an error.
+   * @returns The children, or the error screen with a Try again button.
+   */
   render() {
     if (this.state.hasError) {
       return (

@@ -29,12 +29,17 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
   const [view, setView] = useState<"base" | "grading" | "mix">("base")
   const monochrome = useAppStore(s => s.editor.editSettings.monochrome)
 
+  /**
+   * Turns black & white on or off (one undo step).
+   * @param checked - Whether B&W is on.
+   */
   const toggleMonochrome = (checked: boolean): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment("monochrome", checked)
     editor.commitHistory(checked ? "B&W On" : "B&W Off")
   }
 
+  /** Estimates and applies white balance from the photo (one undo step). */
   const handleAutoWB = async (): Promise<void> => {
     setBusy(true)
     try {
@@ -60,6 +65,10 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
   }
 
   if (props.compact && view !== "base") {
+    /**
+     * Returns from a sub-view to the base Color view.
+     * @returns Nothing.
+     */
     const back = (): void => setView("base")
     return (
       <div key={view} className="animate-sub-in">

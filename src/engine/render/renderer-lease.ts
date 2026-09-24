@@ -28,6 +28,11 @@ export interface RendererLease {
   dispose(): void
 }
 
+/**
+ * Creates a lease on one shared offscreen renderer.
+ * @param opts - Initial size, backend preference and resize behaviour.
+ * @returns The lease.
+ */
 export function createRendererLease(opts: RendererLeaseOptions): RendererLease {
   let renderer: Renderer | null = null
   let pending: Promise<Renderer | null> | null = null

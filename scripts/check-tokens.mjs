@@ -16,17 +16,33 @@ export const EXCLUDED = [
   /^src\/shared\/ui\/lumen-mark\.tsx$/
 ]
 
+/**
+ * Counts colour literals (hex, rgb, hsl, …) in a file.
+ * @param text - The file's text.
+ * @returns The number of literals.
+ */
 export function countLiterals(text) {
   return (text.match(LITERAL) ?? []).length
 }
 
-/** Files whose count grew past the baseline (or that are new with literals), as readable strings. */
+/**
+ * Files whose count grew past the baseline (or that are new with literals), as readable strings.
+ * @param counts - Literal count per file.
+ * @param baseline - Allowed count per file.
+ * @returns One message per regressed file.
+ */
 export function regressions(counts, baseline) {
   return Object.entries(counts)
     .filter(([file, n]) => n > (baseline[file] ?? 0))
     .map(([file, n]) => `${file}: ${n} colour literal(s), baseline ${baseline[file] ?? 0}`)
 }
 
+/**
+ * Collects every .ts/.tsx/.css file under a directory.
+ * @param dir - The directory to walk.
+ * @param out - Accumulator for the recursion.
+ * @returns The file paths.
+ */
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)

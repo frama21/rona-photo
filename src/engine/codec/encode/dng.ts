@@ -27,7 +27,17 @@ interface Entry {
   external?: Uint8Array
 }
 
+/**
+ * A SHORT value as a big-endian 4-byte IFD value field.
+ * @param v - The value.
+ * @returns The 4 bytes.
+ */
 const short = (v: number): [number, number, number, number] => [(v >> 8) & 0xff, v & 0xff, 0, 0]
+/**
+ * A LONG value as big-endian bytes.
+ * @param v - The value.
+ * @returns The 4 bytes.
+ */
 const long = (v: number): [number, number, number, number] => [
   (v >> 24) & 0xff,
   (v >> 16) & 0xff,
@@ -35,12 +45,23 @@ const long = (v: number): [number, number, number, number] => [
   v & 0xff
 ]
 
+/**
+ * NUL-terminated ASCII bytes.
+ * @param text - The text (non-ASCII is truncated to 8 bits).
+ * @returns The bytes.
+ */
 function asciiBytes(text: string): Uint8Array {
   const out = new Uint8Array(text.length + 1) // NUL-terminated
   for (let i = 0; i < text.length; i++) out[i] = text.charCodeAt(i) & 0xff
   return out
 }
 
+/**
+ * A big-endian TIFF RATIONAL.
+ * @param numerator - The numerator.
+ * @param denominator - The denominator.
+ * @returns The 8 bytes.
+ */
 function rationalBytes(numerator: number, denominator: number): Uint8Array {
   const buf = new Uint8Array(8)
   const view = new DataView(buf.buffer)
@@ -49,6 +70,14 @@ function rationalBytes(numerator: number, denominator: number): Uint8Array {
   return buf
 }
 
+/**
+ * Encodes an enhanced photo as a best-effort DNG: a 16-bit RGB TIFF with the DNG tags, readable by LUMEN and most editors.
+ * @param rgba - RGBA pixels.
+ * @param width - Width in pixels.
+ * @param height - Height in pixels.
+ * @param ppi - Resolution to record.
+ * @returns The DNG file's bytes.
+ */
 export function encodeDngBestEffort(
   rgba: Uint8ClampedArray | Uint8Array,
   width: number,

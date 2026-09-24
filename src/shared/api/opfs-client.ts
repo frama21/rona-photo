@@ -10,6 +10,10 @@
 export class OPFSClient {
   private root: FileSystemDirectoryHandle | null = null
 
+  /**
+   * Opens the OPFS root and checks that it is writable.
+   * @returns True when OPFS can be used.
+   */
   async initialize(): Promise<boolean> {
     try {
       if (!("storage" in navigator) || !navigator.storage.getDirectory) return false
@@ -31,6 +35,12 @@ export class OPFSClient {
     return this.root !== null
   }
 
+  /**
+   * Walks (and optionally creates) nested directories under the root.
+   * @param segments - Directory names from the root.
+   * @param create - Create missing directories.
+   * @returns The directory, or null when missing or OPFS is unavailable.
+   */
   private async getDir(segments: string[], create: boolean): Promise<FileSystemDirectoryHandle | null> {
     if (!this.root) return null
     let dir: FileSystemDirectoryHandle = this.root
@@ -44,6 +54,12 @@ export class OPFSClient {
     }
   }
 
+  /**
+   * Writes a file, creating its directories.
+   * @param pathSegments - Directory names from the root.
+   * @param fileName - The file name.
+   * @param data - The file contents.
+   */
   async writeFile(pathSegments: string[], fileName: string, data: Blob | string): Promise<void> {
     const dir = await this.getDir(pathSegments, true)
     if (!dir) throw new Error("OPFS unavailable")
@@ -53,6 +69,12 @@ export class OPFSClient {
     await writable.close()
   }
 
+  /**
+   * Reads a file.
+   * @param pathSegments - Directory names from the root.
+   * @param fileName - The file name.
+   * @returns The file, or null when it does not exist.
+   */
   async readFile(pathSegments: string[], fileName: string): Promise<File | null> {
     const dir = await this.getDir(pathSegments, false)
     if (!dir) return null
@@ -64,6 +86,11 @@ export class OPFSClient {
     }
   }
 
+  /**
+   * Deletes a file; a missing file is not an error.
+   * @param pathSegments - Directory names from the root.
+   * @param fileName - The file name.
+   */
   async deleteFile(pathSegments: string[], fileName: string): Promise<void> {
     const dir = await this.getDir(pathSegments, false)
     if (!dir) return
@@ -74,6 +101,10 @@ export class OPFSClient {
     }
   }
 
+  /**
+   * Deletes a directory and everything in it.
+   * @param pathSegments - Directory names from the root, ending with the one to delete.
+   */
   async deleteDir(pathSegments: string[]): Promise<void> {
     if (!this.root || pathSegments.length === 0) return
     const parent = await this.getDir(pathSegments.slice(0, -1), false)
@@ -85,6 +116,11 @@ export class OPFSClient {
     }
   }
 
+  /**
+   * Names of the subdirectories of a directory.
+   * @param pathSegments - Directory names from the root.
+   * @returns The directory names.
+   */
   async listDirs(pathSegments: string[]): Promise<string[]> {
     const dir = await this.getDir(pathSegments, false)
     if (!dir) return []
@@ -98,6 +134,9 @@ export class OPFSClient {
   /**
    * Atomic-ish JSON write with backup (TDD §6.2): write .tmp, back up current, replace.
    * OPFS has no rename, so replacement is a rewrite; the .bak copy guards corruption.
+   * @param pathSegments - Directory names from the root.
+   * @param fileName - The JSON file's name.
+   * @param data - The value to serialise.
    */
   async atomicWriteJSON(pathSegments: string[], fileName: string, data: unknown): Promise<void> {
     const json = JSON.stringify(data)
@@ -110,6 +149,12 @@ export class OPFSClient {
     await this.deleteFile(pathSegments, `${fileName}.tmp`)
   }
 
+  /**
+   * Reads a JSON file, falling back to its `.bak` copy when the main file is corrupt.
+   * @param pathSegments - Directory names from the root.
+   * @param fileName - The JSON file's name.
+   * @returns The parsed value, or null.
+   */
   async readJSON<T>(pathSegments: string[], fileName: string): Promise<T | null> {
     const file = await this.readFile(pathSegments, fileName)
     if (!file) return null

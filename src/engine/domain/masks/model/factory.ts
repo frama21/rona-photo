@@ -3,6 +3,12 @@ import type { BrushMask, LinearMask, Mask, MaskKind, RadialMask } from "./types"
 
 let maskCounter = 0
 
+/**
+ * A default name for a new mask, numbered after existing masks of the same kind ("Brush 2").
+ * @param kind - The mask kind.
+ * @param existing - The photo's current masks.
+ * @returns The name.
+ */
 function nextName(kind: MaskKind, existing: Mask[]): string {
   const labels: Record<MaskKind, string> = {
     brush: "Brush",
@@ -15,6 +21,13 @@ function nextName(kind: MaskKind, existing: Mask[]): string {
   return `Mask ${existing.length + 1}: ${labels[kind]}`
 }
 
+/**
+ * A new mask with default geometry and neutral adjustments.
+ * @param kind - The mask kind.
+ * @param existing - The photo's current masks (for the name).
+ * @param id - The new mask's id.
+ * @returns The mask.
+ */
 export function createMask(kind: "brush" | "linear" | "radial", existing: Mask[], id: string): Mask {
   const base = {
     id,

@@ -112,6 +112,11 @@ function FilmstripContent() {
   )
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP_QUERY)
+    /**
+     * Tracks whether the desktop layout applies.
+     * @param e - The media-query change.
+     * @returns Nothing.
+     */
     const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)
@@ -139,12 +144,20 @@ function FilmstripContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeImageId, items])
 
+  /**
+   * Makes a photo active (and opens it in Develop when there).
+   * @param id - The photo id.
+   */
   const handleClick = (id: string) => {
     const s = useAppStore.getState()
     s.catalog.setActiveImage(id)
     if (s.ui.view === "develop") s.editor.openInEditor(id)
   }
 
+  /**
+   * Opens a photo in Develop.
+   * @param id - The photo id.
+   */
   const handleDoubleClick = (id: string) => {
     const s = useAppStore.getState()
     s.catalog.setActiveImage(id)
@@ -164,6 +177,10 @@ function FilmstripContent() {
   // ---- Keyboard (SRS-CTL-018): one tab stop; ←/→ move to (and open) the neighbour, Home/End the ends ----------------
   const tabId = items.some(i => i.id === activeImageId) ? activeImageId : (items[0]?.id ?? null)
   const pendingFocus = useRef(false)
+  /**
+   * Moves through the strip with arrows, Home and End; Enter opens the focused photo.
+   * @param e - The keyboard event.
+   */
   const onListKeyDown = (e: React.KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return
     const from = Math.max(
@@ -196,6 +213,10 @@ function FilmstripContent() {
     }
   })
 
+  /**
+   * Scrolls the strip by about one screen.
+   * @param direction - -1 left, 1 right.
+   */
   const scrollByPage = (direction: -1 | 1) => {
     const el = scrollRef.current
     if (!el) return

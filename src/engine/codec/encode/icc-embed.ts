@@ -9,7 +9,12 @@ import { crc32, u16, writeU32 } from "@engine/util"
 const SOI = 0xffd8
 const ICC_ID = [0x49, 0x43, 0x43, 0x5f, 0x50, 0x52, 0x4f, 0x46, 0x49, 0x4c, 0x45, 0x00] // "ICC_PROFILE\0"
 
-/** Inserts an APP2 ICC segment after SOI and any leading APPn segments. */
+/**
+ * Inserts an APP2 ICC segment after SOI and any leading APPn segments.
+ * @param jpeg - The JPEG's bytes.
+ * @param profile - The ICC profile.
+ * @returns The JPEG with the profile, or the input when it can't be embedded.
+ */
 export function injectJpegIcc(jpeg: Uint8Array, profile: Uint8Array): Uint8Array {
   if (jpeg.length < 4 || u16(jpeg, 0) !== SOI) return jpeg
   // 2 (length) + 12 (id) + 1 (seq) + 1 (count) + profile must fit a 16-bit length.
@@ -44,6 +49,11 @@ export function injectJpegIcc(jpeg: Uint8Array, profile: Uint8Array): Uint8Array
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
+/**
+ * zlib-compresses bytes with CompressionStream.
+ * @param data - The bytes.
+ * @returns The compressed bytes, or null when CompressionStream is unavailable.
+ */
 async function zlibDeflate(data: Uint8Array): Promise<Uint8Array | null> {
   if (typeof CompressionStream === "undefined") return null
   const stream = new Blob([data as BufferSource]).stream().pipeThrough(new CompressionStream("deflate"))
@@ -54,6 +64,9 @@ async function zlibDeflate(data: Uint8Array): Promise<Uint8Array | null> {
  * Inserts an `iCCP` chunk (zlib-compressed profile) right after IHDR. Returns the
  * PNG unchanged when CompressionStream is unavailable (graceful — the pixels are
  * still converted, only the tag is missing).
+ * @param png - The PNG's bytes.
+ * @param profile - The ICC profile.
+ * @returns The PNG with the profile, or unchanged.
  */
 export async function injectPngIcc(png: Uint8Array, profile: Uint8Array): Promise<Uint8Array> {
   if (png.length < 8 || !PNG_SIGNATURE.every((b, i) => png[i] === b)) return png

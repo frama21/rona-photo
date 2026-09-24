@@ -40,7 +40,11 @@ type Drag =
   | { kind: "linear"; target: LinearTarget; maskId: string; moved: boolean }
   | { kind: "radial"; target: RadialTarget; maskId: string; moved: boolean }
 
-/** Returns the id of the active mask of `kind`, creating one if needed. */
+/**
+ * Returns the id of the active mask of `kind`, creating one if needed.
+ * @param kind - The mask kind.
+ * @returns The mask id, or null without a photo.
+ */
 function ensureMask(kind: "brush" | "linear" | "radial"): string | null {
   const { editor } = useAppStore.getState()
   const active = editor.masks.find(m => m.id === editor.activeMaskId)
@@ -69,12 +73,21 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
   const interactive = activeTool === "brush" || activeTool === "linear" || activeTool === "radial"
   const activeMask = masks.find(m => m.id === activeMaskId) ?? null
 
+  /**
+   * The pointer in overlay pixels.
+   * @param e - The pointer event.
+   * @returns The local point.
+   */
   const localPoint = (e: React.PointerEvent): Point => {
     const r = rootRef.current?.getBoundingClientRect()
     if (!r) return { x: 0, y: 0 }
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
 
+  /**
+   * Starts a brush stroke, or grabs or creates a gradient handle.
+   * @param e - The pointer event.
+   */
   const onPointerDown = (e: React.PointerEvent) => {
     if (!interactive || e.button !== 0) return
     e.preventDefault()
@@ -116,6 +129,10 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
     }
   }
 
+  /**
+   * Paints, or moves the grabbed gradient handle.
+   * @param e - The pointer event.
+   */
   const onPointerMove = (e: React.PointerEvent) => {
     const local = localPoint(e)
     setCursor(local)
@@ -155,6 +172,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
     }
   }
 
+  /** Ends the stroke or drag and records it as one undo step. */
   const onPointerUp = () => {
     const drag = dragRef.current
     dragRef.current = null

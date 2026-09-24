@@ -39,6 +39,7 @@ export function DiagnosticsDialog() {
     }
   }, [open])
 
+  /** Copies the diagnostics text to the clipboard and confirms it. */
   const copy = async () => {
     if (!text) return
     try {

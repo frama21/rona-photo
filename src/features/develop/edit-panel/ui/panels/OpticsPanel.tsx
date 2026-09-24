@@ -10,6 +10,14 @@ import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@shared/i18n"
 
+/**
+ * Slider metadata with a step of 1 and no decimals.
+ * @param label - The label.
+ * @param min - Minimum.
+ * @param max - Maximum.
+ * @param defaultValue - Default value.
+ * @returns The metadata.
+ */
 function meta(label: string, min: number, max: number, defaultValue = 0): ParamMeta {
   return { label, min, max, step: 1, decimals: 0, defaultValue }
 }
@@ -40,6 +48,12 @@ export function OpticsPanel({ compact = false }: { compact?: boolean }): React.J
   const defringeEnabled = useAppStore(s => s.editor.editSettings.defringe.enabled)
   const [caBusy, setCaBusy] = useState(false)
 
+  /**
+   * Toggles a boolean setting (one undo step).
+   * @param path - The setting's dot-path.
+   * @param checked - The new state.
+   * @param label - The history label.
+   */
   const setSwitch = (path: string, checked: boolean, label: string): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment(path, checked)

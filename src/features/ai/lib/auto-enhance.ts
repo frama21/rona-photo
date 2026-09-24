@@ -19,6 +19,11 @@ interface Stats {
   saturationMean: number
 }
 
+/**
+ * Luminance histogram, percentiles and channel means of a (sampled) photo.
+ * @param imageData - The sampled pixels.
+ * @returns The statistics.
+ */
 function computeStats(imageData: ImageData): Stats {
   const { data } = imageData
   const hist = new Uint32Array(256)
@@ -47,6 +52,11 @@ function computeStats(imageData: ImageData): Stats {
     sampled++
   }
 
+  /**
+   * Luminance at a percentile of the histogram.
+   * @param p - The percentile, 0-1.
+   * @returns The luminance, 0-1.
+   */
   const percentile = (p: number): number => {
     const target = sampled * p
     let acc = 0
@@ -71,7 +81,11 @@ function computeStats(imageData: ImageData): Stats {
   }
 }
 
-/** Gray-world auto white balance → temp/tint estimates (PRD FR-AI-003). */
+/**
+ * Gray-world auto white balance → temp/tint estimates (PRD FR-AI-003).
+ * @param imageData - The sampled pixels.
+ * @returns Temperature and tint.
+ */
 export function estimateAutoWB(imageData: ImageData): { temp: number; tint: number } {
   const stats = computeStats(imageData)
   const { meanR, meanG, meanB } = stats
@@ -104,6 +118,8 @@ export function estimateAutoWB(imageData: ImageData): { temp: number; tint: numb
  * without lens data, so `SCALE` is tuned low and the output clamped to ±60 (see
  * the sign/bounds unit test). Over-correcting would distort geometry, so we err
  * toward under-correcting and let the manual CA Red/Blue sliders refine.
+ * @param imageData - The sampled pixels.
+ * @returns Red and blue CA correction values.
  */
 export function estimateChromaticAberration(imageData: ImageData): { caRed: number; caBlue: number } {
   const { data, width: w, height: h } = imageData
@@ -113,6 +129,12 @@ export function estimateChromaticAberration(imageData: ImageData): { caRed: numb
   const maxR = Math.hypot(cx, cy)
   const EDGE = 20 // min |radial green gradient| (0..255) to treat a pixel as an edge
   const step = Math.max(1, Math.floor(Math.min(w, h) / 480))
+  /**
+   * Green value at a pixel.
+   * @param x - Column.
+   * @param y - Row.
+   * @returns The green byte.
+   */
   const gAt = (x: number, y: number): number => data[(y * w + x) * 4 + 1]
   let sxx = 0
   let sxyR = 0
@@ -148,7 +170,11 @@ export function estimateChromaticAberration(imageData: ImageData): { caRed: numb
   return { caRed, caBlue }
 }
 
-/** Histogram-driven auto enhance (PRD FR-AI-001). */
+/**
+ * Histogram-driven auto enhance (PRD FR-AI-001).
+ * @param imageData - The sampled pixels.
+ * @returns Light values plus Vibrance and Saturation.
+ */
 export function computeAutoEnhance(imageData: ImageData): Partial<EditSettings> {
   const s = computeStats(imageData)
 

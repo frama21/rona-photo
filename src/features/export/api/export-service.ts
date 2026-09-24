@@ -55,6 +55,9 @@ const LAST_EXPORT_DIR_KEY = "last-export-dir"
  * block. Only true for JPEG→JPEG in "All" mode, and only with `includeLocation` on: the original's bytes carry GPS
  * whenever the source photo has it, and there is no cheap way to strip just that from an opaque byte copy — so when
  * location must be omitted (the default, SRS-NFR-017), the synthesised path is used instead, which already honours it.
+ * @param settings - Format, metadata mode and location option.
+ * @param sourceMimeType - The original's MIME type.
+ * @returns True when the original EXIF can be copied.
  */
 export function canCopyOriginalExif(
   settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
@@ -68,27 +71,47 @@ export function canCopyOriginalExif(
   )
 }
 
+/**
+ * The settings of the last export, remembered across sessions.
+ * @returns The settings, or null.
+ */
 export async function getLastExportSettings(): Promise<ExportSettings | null> {
   return (await storage.kv.get<ExportSettings>(LAST_SETTINGS_KEY)) ?? null
 }
 
-/** Opens the folder picker and remembers the choice for next time. */
+/**
+ * Opens the folder picker and remembers the choice for next time.
+ * @returns The chosen folder, or null when cancelled.
+ */
 export async function pickExportFolder(): Promise<FileSystemDirectoryHandle | null> {
   const handle = await pickDirectory("readwrite")
   if (handle) await storage.kv.set(LAST_EXPORT_DIR_KEY, handle)
   return handle
 }
 
-/** The folder used by the previous export, if the browser still has it. */
+/**
+ * The folder used by the previous export, if the browser still has it.
+ * @returns The folder handle, or null.
+ */
 export async function getLastExportFolder(): Promise<FileSystemDirectoryHandle | null> {
   return (await storage.kv.get<FileSystemDirectoryHandle>(LAST_EXPORT_DIR_KEY)) ?? null
 }
 
+/**
+ * Whether exports can go to a chosen folder (File System Access API).
+ * @returns True when supported.
+ */
 export function canPickExportFolder(): boolean {
   return supportsFileSystemAccess()
 }
 
-/** Writes one finished file to the batch destination. */
+/**
+ * Writes one finished file to the batch destination.
+ * @param blob - The exported file.
+ * @param fileName - Its name.
+ * @param image - The photo (for next-to-original writes).
+ * @param destination - Downloads, a folder, or next to the originals.
+ */
 async function writeExport(
   blob: Blob,
   fileName: string,
@@ -116,6 +139,14 @@ async function writeExport(
   downloadBlob(blob, fileName)
 }
 
+/**
+ * The export file name from a template: `{OriginalName}`, `{Sequence}`, `{Date}`, plus the format's extension.
+ * @param template - The naming template.
+ * @param image - The photo.
+ * @param sequence - Its position in the batch.
+ * @param format - The export format.
+ * @returns The file name.
+ */
 export function buildFileName(
   template: string,
   image: ImageRecord,
@@ -142,7 +173,11 @@ const WATERMARK_ASSET_KIND = "masks" as const
 /** Session fallback when no project is open (logo can't be persisted then). */
 const sessionWatermarks = new Map<string, Blob>()
 
-/** Stores an uploaded logo and returns the ref to keep in WatermarkSettings. */
+/**
+ * Stores an uploaded logo and returns the ref to keep in WatermarkSettings.
+ * @param file - The logo image.
+ * @returns The logo's reference.
+ */
 export async function saveWatermarkImage(file: Blob): Promise<string> {
   const ref = `watermark-${uuid()}.png`
   const projectId = useAppStore.getState().catalog.projectId
@@ -154,6 +189,11 @@ export async function saveWatermarkImage(file: Blob): Promise<string> {
   return ref
 }
 
+/**
+ * Loads a watermark logo from this session or the project.
+ * @param ref - The logo's reference.
+ * @returns The logo, or null.
+ */
 export async function loadWatermarkImage(ref: string): Promise<Blob | null> {
   const session = sessionWatermarks.get(ref)
   if (session) return session
@@ -162,7 +202,11 @@ export async function loadWatermarkImage(ref: string): Promise<Blob | null> {
   return storage.readAsset(projectId, WATERMARK_ASSET_KIND, ref)
 }
 
-/** Object URL for previewing the chosen logo in the export dialog. */
+/**
+ * Object URL for previewing the chosen logo in the export dialog.
+ * @param ref - The logo's reference.
+ * @returns The URL, or null.
+ */
 export async function watermarkImageUrl(ref: string): Promise<string | null> {
   const blob = await loadWatermarkImage(ref)
   return blob ? URL.createObjectURL(blob) : null
@@ -174,6 +218,9 @@ export async function watermarkImageUrl(ref: string): Promise<string | null> {
  * a worker). Returns the transfer list: the source bitmap and any AI-mask
  * bitmaps are handed over (freshly created per photo); the LUT, watermark and
  * EXIF blobs are cloned by postMessage, never transferred.
+ * @param image - The photo.
+ * @param settings - The export settings.
+ * @returns The render input and the objects to transfer.
  */
 async function resolveExportInputs(
   image: ImageRecord,
@@ -259,10 +306,16 @@ async function resolveExportInputs(
 
 let cancelRequested = false
 
+/** Asks the running export to stop after the current photo. */
 export function cancelExport(): void {
   cancelRequested = true
 }
 
+/**
+ * A short duration, e.g. "40s" or "2m 5s".
+ * @param ms - The duration in ms.
+ * @returns The formatted duration.
+ */
 function formatDuration(ms: number): string {
   const totalSeconds = Math.max(1, Math.round(ms / 1000))
   if (totalSeconds < 60) return `${totalSeconds}s`
@@ -278,6 +331,10 @@ function formatDuration(ms: number): string {
  * The estimate is a running mean over the photos finished so far, which is
  * steadier than a per-image estimate when sizes vary. The first photo has no
  * history to average, so it reports no ETA rather than a wild one.
+ * @param done - Photos finished.
+ * @param total - Photos in the batch.
+ * @param elapsedMs - Time spent so far.
+ * @returns The status label.
  */
 export function exportProgressLabel(done: number, total: number, elapsedMs: number): string {
   const base = `Exporting ${Math.min(done + 1, total)} of ${total}`
@@ -289,6 +346,10 @@ export function exportProgressLabel(done: number, total: number, elapsedMs: numb
 /**
  * Exports the given images sequentially with progress reporting (FR-EXP-003).
  * The destination is resolved once up-front — never per file.
+ * @param images - The photos to export.
+ * @param settings - The export settings.
+ * @param destination - Downloads, a folder, or next to the originals.
+ * @returns How many exported, which failed, and whether it was cancelled.
  */
 export async function exportImages(
   images: ImageRecord[],

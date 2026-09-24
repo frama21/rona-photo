@@ -17,10 +17,18 @@ let workerUsable: boolean | null = null // null = not probed yet
 let nextId = 1
 const pending = new Map<number, Pending>()
 
+/**
+ * Whether export can run in a worker at all.
+ * @returns True when Worker and OffscreenCanvas exist.
+ */
 function supportsWorkerExport(): boolean {
   return typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined"
 }
 
+/**
+ * Starts the export worker and routes its results and errors to the waiting jobs.
+ * @returns The worker.
+ */
 function spawnWorker(): Worker {
   const w = new Worker(new URL("./export-worker.ts", import.meta.url), { type: "module" })
   w.onmessage = (e: MessageEvent) => {
@@ -52,7 +60,10 @@ function spawnWorker(): Worker {
   return w
 }
 
-/** One-time probe: does a worker exist AND can it run WebGL2? */
+/**
+ * One-time probe: does a worker exist AND can it run WebGL2?
+ * @returns True when the worker can render.
+ */
 async function ensureProbed(): Promise<boolean> {
   if (workerUsable !== null) return workerUsable
   if (!supportsWorkerExport()) {
@@ -76,6 +87,9 @@ async function ensureProbed(): Promise<boolean> {
  * Renders + encodes one photo, off-thread when possible. `transfer` lists the
  * buffers/bitmaps to hand over (source + fresh AI-mask bitmaps) — never the LUT,
  * watermark or EXIF blobs, which are shared/cached and must be cloned.
+ * @param input - The render input.
+ * @param transfer - Objects to transfer to the worker.
+ * @returns The finished file.
  */
 export async function renderExportJob(input: ComposeExportInput, transfer: Transferable[]): Promise<Blob> {
   const usable = await ensureProbed()

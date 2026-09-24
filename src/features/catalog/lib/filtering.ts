@@ -4,6 +4,14 @@ import { evaluateSmartCollection } from "@engine/domain/project-db"
 import type { Collection, SmartCollection } from "@engine/domain/project-db"
 import type { FilterState, SortState } from "@shared/store"
 
+/**
+ * Applies the Library filter: collection or smart collection, rating, label, flag, file type, keywords and search.
+ * @param images - All photos.
+ * @param filter - The filter state.
+ * @param collections - The collections.
+ * @param smartCollections - The smart collections.
+ * @returns The matching photos.
+ */
 export function filterImages(
   images: ImageRecord[],
   filter: FilterState,
@@ -58,6 +66,12 @@ export function filterImages(
   return result
 }
 
+/**
+ * Sorts photos by the chosen field and direction (returns a new array).
+ * @param images - The photos.
+ * @param sort - Field and direction.
+ * @returns The sorted photos.
+ */
 export function sortImages(images: ImageRecord[], sort: SortState): ImageRecord[] {
   const dir = sort.direction === "asc" ? 1 : -1
   return [...images].sort((a, b) => {
@@ -82,6 +96,15 @@ export function sortImages(images: ImageRecord[], sort: SortState): ImageRecord[
   })
 }
 
+/**
+ * The photos the grid and filmstrip show: filtered, then sorted.
+ * @param images - All photos.
+ * @param filter - The filter state.
+ * @param sort - Field and direction.
+ * @param collections - The collections.
+ * @param smartCollections - The smart collections.
+ * @returns The visible photos.
+ */
 export function visibleImages(
   images: ImageRecord[],
   filter: FilterState,

@@ -182,6 +182,11 @@ function CompareCell({ image }: { image: ImageRecord }) {
 const SPLIT_STEP = 2
 const SPLIT_LARGE_STEP = 10
 
+/**
+ * Limits a percentage to 0-100.
+ * @param value - The percentage.
+ * @returns The clamped percentage.
+ */
 function clampPercent(value: number): number {
   return Math.min(100, Math.max(0, value))
 }
@@ -194,6 +199,10 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
   const [split, setSplit] = useState(50)
   const frameRef = useRef<HTMLDivElement>(null)
 
+  /**
+   * Moves the split to the pointer's position.
+   * @param e - The pointer event.
+   */
   const updateSplitFromPointer = (e: React.PointerEvent) => {
     const frame = frameRef.current
     if (!frame) return
@@ -202,6 +211,10 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
     setSplit(clampPercent(((e.clientX - rect.left) / rect.width) * 100))
   }
 
+  /**
+   * Moves the split handle with arrow, Home and End keys.
+   * @param e - The keyboard event.
+   */
   const onHandleKeyDown = (e: React.KeyboardEvent) => {
     const step = e.shiftKey ? SPLIT_LARGE_STEP : SPLIT_STEP
     if (e.key === "ArrowLeft" || e.key === "ArrowDown") {

@@ -23,6 +23,10 @@ export function LutPanel({ compact = false }: { compact?: boolean } = {}): React
   const lut = useAppStore(s => s.editor.editSettings.lut)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  /**
+   * Imports a LUT file and applies it (one undo step).
+   * @param file - The .cube or .3dl file.
+   */
   const handleFile = async (file: File): Promise<void> => {
     try {
       const name = await importLutFile(file)
@@ -39,6 +43,7 @@ export function LutPanel({ compact = false }: { compact?: boolean } = {}): React
     }
   }
 
+  /** Removes the LUT (one undo step). */
   const removeLut = (): void => {
     const { editor } = useAppStore.getState()
     editor.setAdjustment("lut.enabled", false)

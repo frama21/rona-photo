@@ -20,6 +20,14 @@ const ARROWS: Record<string, [number, number]> = {
 /**
  * A handle nudged by an arrow key moves its edge (or corner) that way: ArrowRight on the east handle grows the crop,
  * on the west handle shrinks it. 1 display px per press, 10 with Shift. null for a key that is not an arrow.
+ * @param mode - The focused handle.
+ * @param rect - The crop rect.
+ * @param key - The KeyboardEvent key.
+ * @param shift - Whether Shift is held.
+ * @param disp - The photo's display size.
+ * @param aspect - Locked aspect, or null.
+ * @param imageAspect - The photo's aspect.
+ * @returns The new rect, or null.
  */
 export function nudgeCropHandle(
   mode: DragMode,
@@ -40,7 +48,12 @@ export function nudgeCropHandle(
 
 export type CropField = "x" | "y" | "width" | "height"
 
-/** The crop rect in source pixels — what the numeric fields show. */
+/**
+ * The crop rect in source pixels — what the numeric fields show.
+ * @param rect - The normalised crop rect.
+ * @param source - The photo's size in pixels.
+ * @returns x, y, width and height in pixels.
+ */
 export function cropInPixels(rect: CropRect, source: SourceSize): Record<CropField, number> {
   return {
     x: Math.round(rect.x * source.width),
@@ -53,6 +66,12 @@ export function cropInPixels(rect: CropRect, source: SourceSize): Record<CropFie
 /**
  * Sets one numeric field (source pixels). Position moves the rect; size resizes it from the top-left corner, and with
  * an aspect lock the other dimension follows. The result is clamped into the image like any other edit.
+ * @param rect - The crop rect.
+ * @param field - The field.
+ * @param px - The value in pixels.
+ * @param source - The photo's size in pixels.
+ * @param aspect - Locked aspect, or null.
+ * @returns The new rect.
  */
 export function setCropField(
   rect: CropRect,

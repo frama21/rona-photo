@@ -18,6 +18,10 @@ const listeners = new Set<() => void>()
 const timers: Partial<Record<Politeness, ReturnType<typeof setTimeout>>> = {}
 const CLEAR_AFTER_MS = 5000
 
+/**
+ * Replaces the live-region state and notifies subscribers.
+ * @param next - The new state.
+ */
 function set(next: State) {
   state = next
   listeners.forEach(l => l())
@@ -28,6 +32,12 @@ const POLITE_GAP_MS = 250
 let lastPolite = -Infinity
 let pendingPolite: ReturnType<typeof setTimeout> | undefined
 
+/**
+ * Reads a message to screen-reader users through a live region. Polite messages are spaced out so they don't cut each other off.
+ * @param message - The text to announce.
+ * @param politeness - `assertive` interrupts; `polite` waits its turn.
+ * @returns Nothing.
+ */
 export function announce(message: string, politeness: Politeness = "polite"): void {
   if (politeness === "assertive") return emit(message, politeness)
   const wait = lastPolite + POLITE_GAP_MS - Date.now()
@@ -36,6 +46,11 @@ export function announce(message: string, politeness: Politeness = "polite"): vo
   pendingPolite = setTimeout(() => emit(message, politeness), wait)
 }
 
+/**
+ * Writes the message into its live region (repeating text is made distinct so it is read again).
+ * @param message - The text to announce.
+ * @param politeness - Which live region to use.
+ */
 function emit(message: string, politeness: Politeness): void {
   if (politeness === "polite") lastPolite = Date.now()
   const current = state[politeness]
@@ -55,6 +70,11 @@ export function resetAnnouncer(): void {
   set({ polite: "", assertive: "" })
 }
 
+/**
+ * Subscribes to live-region changes (for useSyncExternalStore).
+ * @param listener - Called on every change.
+ * @returns The unsubscribe function.
+ */
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => listeners.delete(listener)

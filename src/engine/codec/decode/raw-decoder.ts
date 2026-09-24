@@ -24,6 +24,10 @@ type LibRawInstance = InstanceType<LibRawModule["default"]>
 let modulePromise: Promise<LibRawModule> | null = null
 let queue: Promise<unknown> = Promise.resolve()
 
+/**
+ * Loads libraw-wasm once, on first use.
+ * @returns The module.
+ */
 function loadModule(): Promise<LibRawModule> {
   if (!modulePromise) {
     modulePromise = import("libraw-wasm")
@@ -31,13 +35,23 @@ function loadModule(): Promise<LibRawModule> {
   return modulePromise
 }
 
-/** Serializes decode jobs so only one LibRaw worker crunches at a time. */
+/**
+ * Serializes decode jobs so only one LibRaw worker crunches at a time.
+ * @param job - The decode to run.
+ * @returns The job's result.
+ */
 function enqueue<T>(job: () => Promise<T>): Promise<T> {
   const run = queue.then(job, job)
   queue = run.catch(() => undefined)
   return run
 }
 
+/**
+ * Degrees, minutes and seconds to signed decimal degrees.
+ * @param dms - Degrees, minutes, seconds.
+ * @param ref - Hemisphere: N/S/E/W.
+ * @returns Decimal degrees, or undefined when invalid.
+ */
 function gpsToDecimal(
   dms: [number, number, number] | undefined,
   ref: string | null | undefined
@@ -49,6 +63,11 @@ function gpsToDecimal(
   return ref === "S" || ref === "W" ? -dec : dec
 }
 
+/**
+ * Maps LibRaw metadata to LUMEN's EXIF shape.
+ * @param meta - LibRaw's metadata.
+ * @returns The EXIF data.
+ */
 function mapMetadata(meta: Record<string, unknown> | undefined): ExifData {
   if (!meta) return {}
   const m = meta as {
@@ -95,7 +114,15 @@ function mapMetadata(meta: Record<string, unknown> | undefined): ExifData {
   }
 }
 
-/** Expands packed RGB (colors=3) into RGBA ImageData-compatible bytes. */
+/**
+ * Expands packed RGB (colors=3) into RGBA ImageData-compatible bytes.
+ * @param data - LibRaw's packed pixels.
+ * @param width - Width in pixels.
+ * @param height - Height in pixels.
+ * @param colors - Channels per pixel.
+ * @param bits - Bits per channel (8 or 16).
+ * @returns RGBA ImageData.
+ */
 function toImageData(
   data: Uint8Array | Uint16Array,
   width: number,
@@ -130,6 +157,10 @@ function toImageData(
  * worker then dies silently. Probed once, so such a browser goes straight to the fallback.
  */
 let sharedMemoryOk: boolean | null = null
+/**
+ * Whether LibRaw can run here (shared WebAssembly memory and workers). Probed once.
+ * @returns True when LibRaw can run.
+ */
 export function libRawSupported(): boolean {
   if (sharedMemoryOk === null) {
     try {
@@ -147,6 +178,11 @@ export function libRawSupported(): boolean {
  * worker error handler, so a worker that crashes (out of memory on a phone, a refused
  * shared memory) would leave its promise pending forever and freeze the import. A worker
  * error or the timeout rejects instead, and the caller falls back.
+ * @param buffer - The RAW file's bytes.
+ * @param settings - LibRaw open settings.
+ * @param timeoutMs - How long to wait before giving up.
+ * @param fn - The work to do with the opened file.
+ * @returns The result of `fn`.
  */
 async function withInstance<T>(
   buffer: ArrayBuffer,
@@ -187,6 +223,8 @@ const FULL_TIMEOUT_MS = 120_000
 /**
  * Fast decode for import: embedded JPEG preview when it is large enough,
  * otherwise a half-size demosaic. Returns full sensor dimensions in metadata.
+ * @param file - The RAW file.
+ * @returns The preview bitmap, full sensor size and EXIF.
  */
 export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
   return enqueue(async () => {
@@ -233,7 +271,11 @@ export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
   })
 }
 
-/** Full-resolution demosaic for Develop/Export (camera WB, AHD quality). */
+/**
+ * Full-resolution demosaic for Develop/Export (camera WB, AHD quality).
+ * @param file - The RAW file.
+ * @returns The full-resolution bitmap and EXIF.
+ */
 export function decodeRawFull(file: File): Promise<RawDecodeResult> {
   return enqueue(async () => {
     const buffer = await file.arrayBuffer()

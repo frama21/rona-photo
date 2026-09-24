@@ -6,7 +6,10 @@ import { announce } from "@shared/a11y"
 import { Label, NumberField } from "@shared/ui"
 import { useT, type MessageKey } from "@shared/i18n"
 
-/** Width / height of the photo being edited (the gradient's x and y are normalised, so they differ in length). */
+/**
+ * Width / height of the photo being edited (the gradient's x and y are normalised, so they differ in length).
+ * @returns The aspect ratio, 1 when unknown.
+ */
 function useImageAspect(): number {
   return useAppStore(s => {
     const id = s.editor.editingImageId ?? s.catalog.activeImageId
@@ -37,6 +40,11 @@ export function MaskGeometryFields({ mask }: { mask: LinearMask | RadialMask }) 
     mask.kind === "linear"
       ? (() => {
           const f = linearFields(mask, aspect)
+          /**
+           * A change handler for one linear-gradient field.
+           * @param field - The field.
+           * @returns The handler.
+           */
           const apply = (field: "x" | "y" | "angle" | "length") => (v: number) => {
             const current = useAppStore.getState().editor.masks.find(m => m.id === mask.id)
             if (current?.kind === "linear") updateMask(mask.id, setLinearField(current, field, v, aspect))
@@ -86,6 +94,11 @@ export function MaskGeometryFields({ mask }: { mask: LinearMask | RadialMask }) 
         })()
       : (() => {
           const f = radialFields(mask)
+          /**
+           * A change handler for one radial field.
+           * @param field - The field.
+           * @returns The handler.
+           */
           const apply = (field: "x" | "y" | "rx" | "ry") => (v: number) =>
             updateMask(mask.id, setRadialField(field, v))
           return [

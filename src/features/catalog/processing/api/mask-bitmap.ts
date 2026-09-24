@@ -1,7 +1,11 @@
 import { storage } from "@shared/api/storage"
 import { useAppStore } from "@shared/store"
 
-/** Reads a generated (AI) mask's grayscale bitmap from project storage; null when missing or undecodable. */
+/**
+ * Reads a generated (AI) mask's grayscale bitmap from project storage; null when missing or undecodable.
+ * @param bitmapRef - The mask bitmap's stored name.
+ * @returns The bitmap, or null.
+ */
 export async function loadMaskBitmap(bitmapRef: string): Promise<ImageBitmap | null> {
   const projectId = useAppStore.getState().catalog.projectId
   if (!projectId) return null

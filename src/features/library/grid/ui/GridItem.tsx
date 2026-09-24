@@ -37,6 +37,11 @@ export interface GridItemProps {
 /** Photo being dragged for in-collection reorder — module-scoped so a target cell reads it without prop threading. */
 let draggedPhotoId: string | null = null
 
+/**
+ * The file's extension in capitals, for the badge.
+ * @param fileName - The file name.
+ * @returns The extension, or `?`.
+ */
 function fileExtension(fileName: string): string {
   const dot = fileName.lastIndexOf(".")
   return dot >= 0 ? fileName.slice(dot + 1).toUpperCase() : "?"
@@ -64,12 +69,16 @@ export const GridItem = memo(function GridItem({
   // RAW files decode through libraw-wasm (Phase 3) — placeholder only when truly undecodable
   const noPreview = image.unsupported
 
-  /** Ids the context-menu actions apply to: selection when this image is part of it. */
+  /**
+   * Ids the context-menu actions apply to: selection when this image is part of it.
+   * @returns The photo ids.
+   */
   const targetIds = (): string[] => {
     const { selectedImageIds } = useAppStore.getState().catalog
     return selected && selectedImageIds.length > 1 ? selectedImageIds : [image.id]
   }
 
+  /** Opens this photo in Develop. */
   const openInDevelop = () => {
     const state = useAppStore.getState()
     state.editor.openInEditor(image.id)

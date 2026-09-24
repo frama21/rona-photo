@@ -40,6 +40,12 @@ export function MaskKeyHandles({
         ]
       : (() => {
           const c = toDisplay({ x: mask.cx, y: mask.cy })
+          /**
+           * A point offset from the ellipse centre, rotated with the ellipse.
+           * @param dx - Offset along the ellipse's x axis.
+           * @param dy - Offset along its y axis.
+           * @returns The point.
+           */
           const at = (dx: number, dy: number): Point => {
             const d = rotateDelta({ x: dx, y: dy }, mask.angle)
             return { x: c.x + d.x, y: c.y + d.y }
@@ -51,6 +57,11 @@ export function MaskKeyHandles({
           ]
         })()
 
+  /**
+   * Nudges a gradient handle with the arrow keys.
+   * @param handle - The focused handle.
+   * @param e - The keyboard event.
+   */
   const onKeyDown = (handle: MaskHandle, e: React.KeyboardEvent) => {
     const { editor } = useAppStore.getState()
     const current = editor.masks.find(m => m.id === mask.id)
@@ -80,6 +91,10 @@ export function MaskKeyHandles({
   }
 
   // One history entry per key press or hold, not per repeat.
+  /**
+   * Commits a nudge when the arrow key is released.
+   * @param e - The keyboard event.
+   */
   const onKeyUp = (e: React.KeyboardEvent) => {
     if (nudgedRef.current && e.key.startsWith("Arrow")) {
       nudgedRef.current = false

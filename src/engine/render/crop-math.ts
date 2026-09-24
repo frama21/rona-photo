@@ -40,12 +40,26 @@ export interface GuideLine {
  * coordinates (PRD §4.4.7 "Rule of thirds, golden ratio, diagonal, triangle,
  * grid, center cross"). Pure geometry so it can be unit-tested away from the
  * DOM; the overlay just draws whatever comes back.
+ * @param kind - The guide to draw.
+ * @param w - Crop width in pixels.
+ * @param h - Crop height in pixels.
+ * @returns The guide's line segments.
  */
 export function cropGuideLines(kind: CropGuide, w: number, h: number): GuideLine[] {
   if (w <= 0 || h <= 0) return []
 
+  /**
+   * Vertical lines at fractions of the width.
+   * @param fractions - Positions, 0-1.
+   * @returns The lines.
+   */
   const verticals = (fractions: number[]): GuideLine[] =>
     fractions.map(f => ({ x1: f * w, y1: 0, x2: f * w, y2: h }))
+  /**
+   * Horizontal lines at fractions of the height.
+   * @param fractions - Positions, 0-1.
+   * @returns The lines.
+   */
   const horizontals = (fractions: number[]): GuideLine[] =>
     fractions.map(f => ({ x1: 0, y1: f * h, x2: w, y2: f * h }))
 
@@ -89,7 +103,13 @@ export function cropGuideLines(kind: CropGuide, w: number, h: number): GuideLine
   }
 }
 
-/** Numeric aspect (w/h) for an aspect setting, or null for free. */
+/**
+ * Numeric aspect (w/h) for an aspect setting, or null for free.
+ * @param aspect - The aspect setting.
+ * @param customRatio - Width and height of a custom ratio.
+ * @param imageAspect - The photo's own aspect (for `original`).
+ * @returns Width divided by height, or null.
+ */
 export function aspectValue(
   aspect: CropAspect,
   customRatio: [number, number],
@@ -112,6 +132,11 @@ export function aspectValue(
 /**
  * Output pixel dimensions after crop for a given source size.
  * The crop rect is normalized to the (quarter-turned) source image.
+ * @param srcWidth - Source width in pixels.
+ * @param srcHeight - Source height in pixels.
+ * @param settings - The develop settings (crop, quarter turns).
+ * @param applyCrop - Whether to apply the crop.
+ * @returns The output width and height.
  */
 export function croppedDimensions(
   srcWidth: number,
@@ -138,6 +163,9 @@ export function croppedDimensions(
  * clockwise (Rotate Right), -1 for counter-clockwise (Rotate Left) — derived
  * from the point mapping (x,y) -> (1-y,x) for CW (verified against all four
  * corners of the unit square), and its inverse for CCW.
+ * @param rect - The normalised crop rect.
+ * @param direction - +1 clockwise, -1 counter-clockwise.
+ * @returns The rotated rect.
  */
 export function rotateCropRect90(
   rect: { x: number; y: number; width: number; height: number },
@@ -150,7 +178,11 @@ export function rotateCropRect90(
   return clampCropRect(rotated)
 }
 
-/** Clamps a crop rect to [0,1] bounds, preserving size where possible. */
+/**
+ * Clamps a crop rect to [0,1] bounds, preserving size where possible.
+ * @param rect - The normalised crop rect.
+ * @returns The clamped rect.
+ */
 export function clampCropRect(rect: { x: number; y: number; width: number; height: number }): {
   x: number
   y: number
@@ -167,7 +199,12 @@ export function clampCropRect(rect: { x: number; y: number; width: number; heigh
   }
 }
 
-/** Centers a rect with the given aspect (w/h) inside the unit square of image aspect. */
+/**
+ * Centers a rect with the given aspect (w/h) inside the unit square of image aspect.
+ * @param targetAspect - The crop's aspect.
+ * @param imageAspect - The photo's aspect.
+ * @returns The largest centred rect with that aspect.
+ */
 export function centeredCropRect(
   targetAspect: number,
   imageAspect: number

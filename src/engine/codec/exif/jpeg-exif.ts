@@ -10,7 +10,11 @@ const SOI = 0xffd8
 const APP0 = 0xffe0
 const APP1 = 0xffe1
 
-/** Extracts the complete APP1/Exif segment (marker + length + payload). */
+/**
+ * Extracts the complete APP1/Exif segment (marker + length + payload).
+ * @param bytes - The JPEG's bytes.
+ * @returns The segment, or null when there is none.
+ */
 export function extractJpegExifSegment(bytes: Uint8Array): Uint8Array | null {
   if (bytes.length < 4 || u16(bytes, 0) !== SOI) return null
   let offset = 2
@@ -35,7 +39,12 @@ export function extractJpegExifSegment(bytes: Uint8Array): Uint8Array | null {
   return null
 }
 
-/** Inserts an APP1 segment right after SOI (and after JFIF APP0 when present). */
+/**
+ * Inserts an APP1 segment right after SOI (and after JFIF APP0 when present).
+ * @param jpeg - The JPEG's bytes.
+ * @param app1 - The APP1 segment.
+ * @returns The JPEG with the segment, or unchanged.
+ */
 export function injectJpegExifSegment(jpeg: Uint8Array, app1: Uint8Array): Uint8Array {
   if (jpeg.length < 4 || u16(jpeg, 0) !== SOI) return jpeg
   let insertAt = 2
@@ -51,7 +60,12 @@ export function injectJpegExifSegment(jpeg: Uint8Array, app1: Uint8Array): Uint8
   return out
 }
 
-/** Copies EXIF from a source JPEG into an exported JPEG blob (best effort). */
+/**
+ * Copies EXIF from a source JPEG into an exported JPEG blob (best effort).
+ * @param sourceJpeg - The original JPEG.
+ * @param exported - The exported JPEG.
+ * @returns The exported JPEG with EXIF, or unchanged.
+ */
 export async function copyExifIntoJpeg(sourceJpeg: Blob, exported: Blob): Promise<Blob> {
   try {
     const src = new Uint8Array(await sourceJpeg.arrayBuffer())

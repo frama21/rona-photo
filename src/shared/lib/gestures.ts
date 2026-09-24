@@ -29,6 +29,9 @@ export interface GestureHandlers {
  * Attaches gesture recognition to an element. Single-pointer movement beyond
  * the tap threshold pans; two pointers pinch; quick releases become taps,
  * double-taps or swipes; a stationary hold fires a long-press.
+ * @param ref - The element to listen on.
+ * @param handlers - Callbacks for each gesture (read fresh on every event).
+ * @param enabled - Whether the gestures are active.
  */
 export function useImageGestures(
   ref: React.RefObject<HTMLElement | null>,
@@ -58,6 +61,7 @@ export function useImageGestures(
     let lastTapTime = 0
     let longPressTimer = 0
 
+    /** Cancels a pending long-press timer. */
     const clearLongPress = () => {
       if (longPressTimer) {
         window.clearTimeout(longPressTimer)
@@ -65,27 +69,44 @@ export function useImageGestures(
       }
     }
 
+    /**
+     * Distance between the first two active pointers.
+     * @returns The distance in CSS pixels.
+     */
     const twoPointerDistance = () => {
       const pts = [...pointers.values()]
       return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
     }
 
+    /**
+     * Midpoint of the first two active pointers.
+     * @returns The centre in client coordinates.
+     */
     const twoPointerCenter = () => {
       const pts = [...pointers.values()]
       return { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
     }
 
+    /**
+     * Angle of the line through the first two active pointers.
+     * @returns The angle in degrees.
+     */
     const twoPointerAngle = () => {
       const pts = [...pointers.values()]
       return (Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x) * 180) / Math.PI
     }
 
+    /** Removes the window-level move/up/cancel listeners. */
     const detachWindow = () => {
       window.removeEventListener("pointermove", onPointerMove)
       window.removeEventListener("pointerup", onPointerUp)
       window.removeEventListener("pointercancel", onPointerCancel)
     }
 
+    /**
+     * Tracks a pointer move: pinch and rotate with two pointers, pan with one once past the tap threshold.
+     * @param e - The pointer event.
+     */
     const onPointerMove = (e: PointerEvent) => {
       if (!pointers.has(e.pointerId)) return
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -132,6 +153,11 @@ export function useImageGestures(
       }
     }
 
+    /**
+     * Ends a pointer: finishes a pinch or pan, or classifies the release as a tap, double-tap or swipe.
+     * @param e - The pointer event.
+     * @param cancelled - True when the browser cancelled the pointer (no tap or swipe then).
+     */
     const endPointer = (e: PointerEvent, cancelled: boolean) => {
       if (!pointers.has(e.pointerId)) return
       pointers.delete(e.pointerId)
@@ -186,9 +212,23 @@ export function useImageGestures(
       }
     }
 
+    /**
+     * Ends a pointer that was released.
+     * @param e - The pointer event.
+     * @returns Nothing.
+     */
     const onPointerUp = (e: PointerEvent) => endPointer(e, false)
+    /**
+     * Ends a pointer the browser cancelled.
+     * @param e - The pointer event.
+     * @returns Nothing.
+     */
     const onPointerCancel = (e: PointerEvent) => endPointer(e, true)
 
+    /**
+     * Starts tracking a pointer; a second pointer starts a pinch, a lone one arms the long-press timer.
+     * @param e - The pointer event.
+     */
     const onPointerDown = (e: PointerEvent) => {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
 

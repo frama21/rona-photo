@@ -1,14 +1,28 @@
 /** XML/XMP text helpers: escaping, structured-value whitelisting, namespace attribute collection (linear-time patterns, SRS-NFR-018). */
 
-/** Compact decimal representation (avoids float noise like 0.30000000000000004). */
+/**
+ * Compact decimal representation (avoids float noise like 0.30000000000000004).
+ * @param value - The number.
+ * @returns The decimal text, at most 6 decimals.
+ */
 export function num(value: number): string {
   return String(Math.round(value * 1e6) / 1e6)
 }
 
+/**
+ * XMP boolean text.
+ * @param value - The boolean.
+ * @returns `True` or `False`.
+ */
 export function bool(value: boolean): string {
   return value ? "True" : "False"
 }
 
+/**
+ * Escapes text for an XML attribute or element.
+ * @param value - The raw text.
+ * @returns The escaped text.
+ */
 export function escapeXml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 }
@@ -24,6 +38,8 @@ const SAFE_STRUCTURED_TAG = /^\/?(rdf:(?:Seq|Bag|Alt|li)|crs:[A-Za-z0-9_]+)(\s[^
  * value (e.g. `x</crs:k></rdf:Description><rdf:Description crs:Exposure2012="9">`)
  * fails this, so it is escaped instead of re-emitted verbatim and cannot break
  * out of its element to inject XML into the .xmp LUMEN writes to the user's folder.
+ * @param value - The stored crs value.
+ * @returns True when it is a safe structured value.
  */
 export function isStructuredCrsValue(value: string): boolean {
   let depth = 0
@@ -39,7 +55,11 @@ export function isStructuredCrsValue(value: string): boolean {
   return depth === 0
 }
 
-/** Inverse of escapeXml (plus apostrophe + numeric entities); &amp; decoded last. */
+/**
+ * Inverse of escapeXml (plus apostrophe + numeric entities); &amp; decoded last.
+ * @param value - The escaped text.
+ * @returns The raw text.
+ */
 export function unescapeXml(value: string): string {
   return value
     .replace(/&lt;/g, "<")
@@ -51,7 +71,12 @@ export function unescapeXml(value: string): string {
     .replace(/&amp;/g, "&")
 }
 
-/** Extracts every crs:Key value from attribute AND element form. */
+/**
+ * Extracts every crs:Key value from attribute AND element form.
+ * @param text - The XMP packet.
+ * @param ns - The namespace prefix, e.g. `crs`.
+ * @returns Raw values by key.
+ */
 export function collectNamespaceValues(text: string, ns: string): Record<string, string> {
   const values: Record<string, string> = {}
   const attrRe = new RegExp(`${ns}:([A-Za-z0-9_]+)\\s*=\\s*"([^"]*)"`, "g")
@@ -67,12 +92,22 @@ export function collectNamespaceValues(text: string, ns: string): Record<string,
   return values
 }
 
+/**
+ * A finite number from XMP text.
+ * @param raw - The text value.
+ * @returns The number, or undefined when missing or invalid.
+ */
 export function toNumber(raw: string | undefined): number | undefined {
   if (raw === undefined || raw.trim() === "") return undefined
   const value = Number(raw)
   return Number.isFinite(value) ? value : undefined
 }
 
+/**
+ * A boolean from XMP text (`True`/`False`, any case).
+ * @param raw - The text value.
+ * @returns The boolean, or undefined when missing or invalid.
+ */
 export function toBoolean(raw: string | undefined): boolean | undefined {
   if (raw === undefined) return undefined
   if (/^true$/i.test(raw.trim())) return true

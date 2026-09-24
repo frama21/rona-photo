@@ -33,13 +33,25 @@ interface Conversion {
   encode: (linear: number) => number
 }
 
+/**
+ * The matrix and transfer function for converting sRGB into an export colour space.
+ * @param space - The export colour space.
+ * @returns The conversion, or null for sRGB.
+ */
 function conversionFor(space: ExportColorSpace): Conversion | null {
   if (space === "adobe-rgb") return { m: M_ADOBE_RGB, encode: v => Math.pow(clamp01(v), 1 / ADOBE_GAMMA) }
   if (space === "display-p3") return { m: M_DISPLAY_P3, encode: v => linearToSrgb(clamp01(v)) }
   return null // "srgb" is a no-op (the render output is already sRGB)
 }
 
-/** One sRGB-encoded triplet (0..1) → `conv`-encoded triplet (0..1). */
+/**
+ * One sRGB-encoded triplet (0..1) → `conv`-encoded triplet (0..1).
+ * @param r - Red, sRGB-encoded.
+ * @param g - Green, sRGB-encoded.
+ * @param b - Blue, sRGB-encoded.
+ * @param conv - The target space's conversion.
+ * @returns The converted red, green and blue.
+ */
 function convert(r: number, g: number, b: number, conv: Conversion): [number, number, number] {
   const lr = srgbToLinear(r)
   const lg = srgbToLinear(g)
@@ -56,6 +68,8 @@ function convert(r: number, g: number, b: number, conv: Conversion): [number, nu
  * Converts an RGBA float buffer (from `readFloatRGBA`, sRGB-encoded 0..1) into
  * `space`, in place, before 16-bit quantization. Alpha is untouched. A no-op for
  * "srgb".
+ * @param float - The float pixels (mutated).
+ * @param space - The export colour space.
  */
 export function convertFloatRGBAInPlace(
   float: { data: Float32Array; width: number; height: number },
@@ -76,6 +90,8 @@ export function convertFloatRGBAInPlace(
  * Converts an 8-bit RGBA buffer (canvas ImageData) into `space`, in place. A
  * 256-entry linearize LUT keeps it fast for full-resolution exports. No-op for
  * "srgb".
+ * @param data - The RGBA bytes (mutated).
+ * @param space - The export colour space.
  */
 export function convert8BitRGBAInPlace(data: Uint8ClampedArray, space: ExportColorSpace): void {
   const conv = conversionFor(space)

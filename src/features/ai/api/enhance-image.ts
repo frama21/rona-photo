@@ -57,17 +57,33 @@ export interface EnhanceResult {
 /** DNG output resolution stamp (cosmetic — these files carry no camera DPI). */
 const DNG_PPI = 300
 
+/**
+ * A file name without its extension.
+ * @param fileName - The file name.
+ * @returns The name without extension.
+ */
 function stripExtension(fileName: string): string {
   const dot = fileName.lastIndexOf(".")
   return dot > 0 ? fileName.slice(0, dot) : fileName
 }
 
-/** Enhanced photos are always RAW, so the demosaic-preview name applies. */
+/**
+ * Enhanced photos are always RAW, so the demosaic-preview name applies.
+ * @param id - The photo id.
+ * @returns The preview file name.
+ */
 function previewName(id: string): string {
   return `${id}-demosaic.jpg`
 }
 
-/** Writes the three display thumbnails + the editor preview + the DNG original. */
+/**
+ * Writes the three display thumbnails + the editor preview + the DNG original.
+ * @param projectId - The project id.
+ * @param id - The new photo's id.
+ * @param relativePath - Where the DNG goes.
+ * @param thumbs - The encoded thumbnails.
+ * @param dng - The enhanced DNG.
+ */
 async function writeEnhancedAssets(
   projectId: string,
   id: string,
@@ -85,7 +101,11 @@ async function writeEnhancedAssets(
   await storage.writeAsset(projectId, "originals", relativePath, dng)
 }
 
-/** Neutralises the AI edit-settings so a baked enhancement can't double-apply. */
+/**
+ * Neutralises the AI edit-settings so a baked enhancement can't double-apply.
+ * @param image - The source photo.
+ * @returns Its settings with the AI adjustments turned off.
+ */
 function bakedEditSettings(image: ImageRecord): ImageRecord["editSettings"] {
   return {
     ...deepClone(image.editSettings),
@@ -94,6 +114,14 @@ function bakedEditSettings(image: ImageRecord): ImageRecord["editSettings"] {
   }
 }
 
+/**
+ * Denoises or upscales one RAW photo with the on-device model and saves the result as a best-effort DNG, next to the original or replacing it.
+ * @param image - The RAW photo.
+ * @param option - Denoise strength or super-resolution scale.
+ * @param mode - Add a new photo or replace the original.
+ * @param run - Progress callback and cancellation signal.
+ * @returns `ok` with the new or updated record, or the reason it failed.
+ */
 export async function enhanceImage(
   image: ImageRecord,
   option: EnhanceOption,
@@ -241,6 +269,11 @@ export interface BatchRunOptions {
  * only thrash. Aborts early on a missing model (every photo would fail the same
  * way) or on cancellation. UI concerns (status op, toasts, focus) belong to the
  * caller; progress is reported as one overall fraction spanning all photos+tiles.
+ * @param images - The photos to enhance.
+ * @param option - Denoise strength or super-resolution scale.
+ * @param mode - Add new photos or replace the originals.
+ * @param run - Progress callbacks and cancellation signal.
+ * @returns The results and errors per photo.
  */
 export async function enhanceImages(
   images: ImageRecord[],

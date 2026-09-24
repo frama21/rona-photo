@@ -36,28 +36,54 @@ const ADOBE_GAMMA = 2.19921875
 /** Little byte-list writer for big-endian ICC fields. */
 class Writer {
   readonly bytes: number[] = []
+  /**
+   * Appends one byte.
+   * @param v - The byte value.
+   */
   u8(v: number): void {
     this.bytes.push(v & 0xff)
   }
+  /**
+   * Appends a big-endian 16-bit value.
+   * @param v - The value.
+   */
   u16(v: number): void {
     this.u8(v >>> 8)
     this.u8(v)
   }
+  /**
+   * Appends a big-endian 32-bit value.
+   * @param v - The value.
+   */
   u32(v: number): void {
     this.u8(v >>> 24)
     this.u8(v >>> 16)
     this.u8(v >>> 8)
     this.u8(v)
   }
-  /** s15Fixed16Number. */
+  /**
+   * s15Fixed16Number.
+   * @param v - The value.
+   */
   s15f16(v: number): void {
     this.u32(Math.round(v * 65536) >>> 0)
   }
+  /**
+   * Appends ASCII characters.
+   * @param s - The text.
+   */
   ascii(s: string): void {
     for (let i = 0; i < s.length; i++) this.u8(s.charCodeAt(i))
   }
 }
 
+/**
+ * An XYZType tag.
+ * @param x - X.
+ * @param y - Y.
+ * @param z - Z.
+ * @returns The tag bytes.
+ */
 function xyzTag(x: number, y: number, z: number): number[] {
   const w = new Writer()
   w.ascii("XYZ ")
@@ -68,7 +94,11 @@ function xyzTag(x: number, y: number, z: number): number[] {
   return w.bytes
 }
 
-/** curveType with a single u8Fixed8 gamma value. */
+/**
+ * curveType with a single u8Fixed8 gamma value.
+ * @param gamma - The gamma value.
+ * @returns The tag bytes.
+ */
 function gammaCurve(gamma: number): number[] {
   const w = new Writer()
   w.ascii("curv")
@@ -78,7 +108,12 @@ function gammaCurve(gamma: number): number[] {
   return w.bytes
 }
 
-/** curveType sampled from a transfer function (device value → linear). */
+/**
+ * curveType sampled from a transfer function (device value → linear).
+ * @param fn - The transfer function.
+ * @param n - Number of samples.
+ * @returns The tag bytes.
+ */
 function sampledCurve(fn: (x: number) => number, n: number): number[] {
   const w = new Writer()
   w.ascii("curv")
@@ -91,7 +126,11 @@ function sampledCurve(fn: (x: number) => number, n: number): number[] {
   return w.bytes
 }
 
-/** textDescriptionType (ICC v2): ASCII invariant + empty Unicode/ScriptCode. */
+/**
+ * textDescriptionType (ICC v2): ASCII invariant + empty Unicode/ScriptCode.
+ * @param name - The profile description.
+ * @returns The tag bytes.
+ */
 function descTag(name: string): number[] {
   const w = new Writer()
   w.ascii("desc")
@@ -107,6 +146,11 @@ function descTag(name: string): number[] {
   return w.bytes
 }
 
+/**
+ * A textType tag (e.g. the copyright).
+ * @param text - The text.
+ * @returns The tag bytes.
+ */
 function textTag(text: string): number[] {
   const w = new Writer()
   w.ascii("text")
@@ -116,10 +160,20 @@ function textTag(text: string): number[] {
   return w.bytes
 }
 
+/**
+ * Rounds up to a multiple of 4 (ICC tag alignment).
+ * @param n - The byte count.
+ * @returns The padded count.
+ */
 function pad4(n: number): number {
   return (n + 3) & ~3
 }
 
+/**
+ * Builds an ICC v2 matrix/TRC profile for Adobe RGB or Display P3.
+ * @param space - The colour space.
+ * @returns The profile's bytes.
+ */
 function buildProfile(space: Space): Uint8Array {
   const prim = PRIMARIES[space]
   const trc = space === "display-p3" ? sampledCurve(srgbToLinear, 1024) : gammaCurve(ADOBE_GAMMA)
@@ -200,7 +254,11 @@ function buildProfile(space: Space): Uint8Array {
 
 const cache = new Map<Space, Uint8Array>()
 
-/** The ICC profile bytes for a wide-gamut export space, or null for sRGB. */
+/**
+ * The ICC profile bytes for a wide-gamut export space, or null for sRGB.
+ * @param space - The export colour space.
+ * @returns The profile, or null for sRGB.
+ */
 export function iccProfileFor(space: string): Uint8Array | null {
   if (space !== "adobe-rgb" && space !== "display-p3") return null
   let profile = cache.get(space)

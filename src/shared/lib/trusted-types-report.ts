@@ -6,7 +6,11 @@
  */
 import { recordError } from "./error-log"
 
-/** A short, allow-listed description: never includes page content, only the directive and sink. */
+/**
+ * A short, allow-listed description: never includes page content, only the directive and sink.
+ * @param e - The violation event.
+ * @returns The diagnostics line.
+ */
 function describe(e: SecurityPolicyViolationEvent): string {
   const sink = e.blockedURI || e.sourceFile || "inline"
   return `Trusted Types (report-only): ${e.violatedDirective} blocked ${sink}`
@@ -16,6 +20,7 @@ function describe(e: SecurityPolicyViolationEvent): string {
  * Wires the listener. `disposition === "report"` scopes this to the report-only trial — the
  * enforced CSP (delivered via <meta>) has no Trusted Types directive, so an "enforce" violation
  * here would mean something else entirely and isn't this trial's concern.
+ * @param target - Where to listen (injectable for tests).
  */
 export function watchTrustedTypesViolations(target: Pick<EventTarget, "addEventListener"> = window): void {
   target.addEventListener("securitypolicyviolation", event => {

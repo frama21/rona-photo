@@ -20,6 +20,10 @@ export function DevelopPhotoContextMenu({
   const openEnhanceDialog = useAppStore(s => s.ui.openEnhanceDialog)
 
   // Develop edits one photo at a time.
+  /**
+   * The photos the menu acts on: just this one.
+   * @returns The photo ids.
+   */
   const targetIds = () => [image.id]
 
   // Base UI's own touch long-press (500ms) opens this menu independent of pointer
@@ -31,6 +35,11 @@ export function DevelopPhotoContextMenu({
   )
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP_QUERY)
+    /**
+     * Tracks whether the desktop layout applies.
+     * @param e - The media-query change.
+     * @returns Nothing.
+     */
     const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)

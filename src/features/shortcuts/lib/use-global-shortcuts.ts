@@ -17,31 +17,54 @@ import {
 } from "@shared/config/shortcuts"
 import { MAX_ZOOM, MIN_ZOOM } from "@shared/config/constants"
 
-/** A dialog or menu owns the keyboard while focus is inside it (SRS-CTL-017: no shortcuts while an overlay captures keys). */
+/**
+ * A dialog or menu owns the keyboard while focus is inside it (SRS-CTL-017: no shortcuts while an overlay captures keys).
+ * @param target - The event target.
+ * @returns True inside a dialog or menu.
+ */
 function isInsideOverlay(target: EventTarget | null): boolean {
   return (
     target instanceof Element && target.closest('[role="dialog"], [role="alertdialog"], [role="menu"]') !== null
   )
 }
 
+/**
+ * Whether focus is in a text field (shortcuts must not fire while typing).
+ * @param target - The event target.
+ * @returns True for an editable element.
+ */
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   const tag = target.tagName
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable
 }
 
-/** Ids the rating/label/flag shortcuts should apply to. */
+/**
+ * Ids the rating/label/flag shortcuts should apply to.
+ * @param state - The store state.
+ * @returns The selection, else the active photo.
+ */
 function targetIds(state: AppStore): string[] {
   const { selectedImageIds, activeImageId } = state.catalog
   if (selectedImageIds.length > 0) return selectedImageIds
   return activeImageId ? [activeImageId] : []
 }
 
+/**
+ * The photos visible in the grid, in order.
+ * @param state - The store state.
+ * @returns Their ids.
+ */
 function visibleIds(state: AppStore): string[] {
   const c = state.catalog
   return visibleImages(c.images, c.filter, c.sort, c.collections, c.smartCollections).map(img => img.id)
 }
 
+/**
+ * Moves to the next or previous visible photo.
+ * @param state - The store state.
+ * @param delta - 1 for next, -1 for previous.
+ */
 function stepImage(state: AppStore, delta: 1 | -1): void {
   const ids = visibleIds(state)
   if (ids.length === 0) return
@@ -60,6 +83,11 @@ function stepImage(state: AppStore, delta: 1 | -1): void {
   }
 }
 
+/**
+ * Toggles a colour label on the target photos.
+ * @param state - The store state.
+ * @param label - The label.
+ */
 function setLabel(state: AppStore, label: Exclude<ColorLabel, "none">): void {
   const ids = targetIds(state)
   if (ids.length === 0) return
@@ -69,6 +97,11 @@ function setLabel(state: AppStore, label: Exclude<ColorLabel, "none">): void {
   state.catalog.setColorLabel(ids, next)
 }
 
+/**
+ * Sets a flag on the target photos.
+ * @param state - The store state.
+ * @param flag - The flag.
+ */
 function setFlag(state: AppStore, flag: Flag): void {
   const ids = targetIds(state)
   if (ids.length === 0) return
@@ -80,6 +113,8 @@ function setFlag(state: AppStore, flag: Flag): void {
  * image already carries clears it. UID §11.1 hands the whole '6-0' row to the
  * colour labels, which leaves no key for "remove rating" — this is how the
  * rating still gets cleared from the keyboard.
+ * @param state - The store state.
+ * @param rating - The star count.
  */
 function setRating(state: AppStore, rating: Rating): void {
   const ids = targetIds(state)
@@ -89,6 +124,7 @@ function setRating(state: AppStore, rating: Rating): void {
   state.catalog.setRating(ids, next)
 }
 
+/** Enters or leaves browser fullscreen. */
 function toggleFullscreen(): void {
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => undefined)
@@ -97,6 +133,12 @@ function toggleFullscreen(): void {
   }
 }
 
+/**
+ * Runs a shortcut's action if it applies in the current view.
+ * @param action - The action.
+ * @param state - The store state.
+ * @returns True when the action ran (the key is then consumed).
+ */
 function runAction(action: ShortcutAction, state: AppStore): boolean {
   const inDevelop = state.ui.view === "develop"
   switch (action) {
@@ -227,6 +269,10 @@ function runAction(action: ShortcutAction, state: AppStore): boolean {
  */
 export function useGlobalShortcuts(): void {
   useEffect(() => {
+    /**
+     * Matches a key press against the effective shortcuts and runs the first action that applies.
+     * @param e - The keyboard event.
+     */
     function onKeyDown(e: KeyboardEvent): void {
       if (e.defaultPrevented || e.repeat) return
       if (isEditableTarget(e.target) || isInsideOverlay(e.target)) return

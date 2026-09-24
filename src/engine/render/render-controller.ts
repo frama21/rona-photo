@@ -63,7 +63,11 @@ export class RenderController {
 
   constructor(private readonly deps: RenderControllerDeps) {}
 
-  /** (Re)creates the renderer for `canvas` with the user's backend preference. Safe to call again on any change. */
+  /**
+   * (Re)creates the renderer for `canvas` with the user's backend preference. Safe to call again on any change.
+   * @param canvas - The on-screen canvas.
+   * @param preference - The GPU backend preference.
+   */
   attach(canvas: HTMLCanvasElement, preference: GpuPreference): void {
     this.detach()
     this.canvas = canvas
@@ -92,27 +96,39 @@ export class RenderController {
     this.canvas = null
   }
 
-  /** Swaps the working bitmap (null while loading). The retouch bake is redone on the next frame. */
+  /**
+   * Swaps the working bitmap (null while loading). The retouch bake is redone on the next frame.
+   * @param bitmap - The decoded photo, or null.
+   */
   setSource(bitmap: ImageBitmap | null): void {
     this.bitmap = bitmap
     this.retouchKey = ""
   }
 
-  /** Coalesces any number of calls in one animation frame into one render; `getFrame` runs at frame time. */
+  /**
+   * Coalesces any number of calls in one animation frame into one render; `getFrame` runs at frame time.
+   * @param getFrame - Returns the settings and options to render.
+   */
   requestRender(getFrame: () => RenderFrame): void {
     cancelAnimationFrame(this.raf)
     this.raf = requestAnimationFrame(() => void this.renderFrame(getFrame))
   }
 
+  /** Cancels a queued frame. */
   cancelPending(): void {
     cancelAnimationFrame(this.raf)
   }
 
+  /** Releases the renderer and the photo. */
   dispose(): void {
     this.detach()
     this.bitmap = null
   }
 
+  /**
+   * Renders one frame on the GPU (after baking retouch spots and uploading AI masks), or on the CPU when no GPU backend exists.
+   * @param getFrame - Returns the settings and options to render.
+   */
   private async renderFrame(getFrame: () => RenderFrame): Promise<void> {
     const canvas = this.canvas
     const bitmap = this.bitmap
@@ -159,6 +175,11 @@ export class RenderController {
     )
   }
 
+  /**
+   * Loads each AI mask's bitmap into the renderer once.
+   * @param renderer - The active renderer.
+   * @param masks - The photo's masks.
+   */
   private requestAiMasks(renderer: Renderer, masks: Mask[]): void {
     for (const mask of masks) {
       if (!mask.kind.startsWith("ai-") || !("bitmapRef" in mask) || !mask.bitmapRef) continue
@@ -174,7 +195,15 @@ export class RenderController {
     }
   }
 
-  /** CPU fallback (TDD §14.1): crop + core adjustments. */
+  /**
+   * CPU fallback (TDD §14.1): crop + core adjustments.
+   * @param canvas - The on-screen canvas.
+   * @param bitmap - The decoded photo.
+   * @param settings - The develop settings.
+   * @param applyCrop - Whether to apply the crop.
+   * @param showOriginal - Show the unedited photo.
+   * @param dims - Output width and height.
+   */
   private renderCpu(
     canvas: HTMLCanvasElement,
     bitmap: ImageBitmap,

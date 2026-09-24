@@ -75,6 +75,8 @@ const PARAM_META: Record<ParamName, ParamMeta> = {
  * is dropped rather than propagated: the model output reaches app state
  * directly, so it is treated as untrusted input at this boundary, the same
  * posture `applyPartialSettings` already takes for Auto Enhance/presets.
+ * @param raw - The model's output vector.
+ * @returns The predicted settings.
  */
 export function decodeAutoEnhanceCNNOutput(raw: ArrayLike<number>): Partial<EditSettings> {
   const out: Partial<Record<ParamName, number>> = {}
@@ -91,7 +93,12 @@ export function decodeAutoEnhanceCNNOutput(raw: ArrayLike<number>): Partial<Edit
   return out as Partial<EditSettings>
 }
 
-/** Resizes to a plain (non-letterboxed) size×size square, matching the training pipeline's PIL resize. */
+/**
+ * Resizes to a plain (non-letterboxed) size×size square, matching the training pipeline's PIL resize.
+ * @param imageData - The sampled photo.
+ * @param size - The square's side.
+ * @returns RGBA pixels.
+ */
 function drawToSquareRGBA(imageData: ImageData, size: number): Uint8ClampedArray {
   const src = new OffscreenCanvas(imageData.width, imageData.height)
   src.getContext("2d")!.putImageData(imageData, 0, 0)
@@ -101,7 +108,12 @@ function drawToSquareRGBA(imageData: ImageData, size: number): Uint8ClampedArray
   return ctx.getImageData(0, 0, size, size).data
 }
 
-/** [0,1] CHW float32 — ImageNet normalization is baked into the exported graph, so no mean/std here. */
+/**
+ * [0,1] CHW float32 — ImageNet normalization is baked into the exported graph, so no mean/std here.
+ * @param rgba - RGBA pixels.
+ * @param size - The square's side.
+ * @returns The CHW tensor data.
+ */
 function toChwTensor(rgba: Uint8ClampedArray, size: number): Float32Array {
   const plane = size * size
   const out = new Float32Array(3 * plane)
@@ -114,7 +126,10 @@ function toChwTensor(rgba: Uint8ClampedArray, size: number): Float32Array {
   return out
 }
 
-/** HEAD probe, mirroring the same not-bundled-by-default pattern as denoise/super-res (ai-image-ops.ts). */
+/**
+ * HEAD probe, mirroring the same not-bundled-by-default pattern as denoise/super-res (ai-image-ops.ts).
+ * @returns True when the model file is served.
+ */
 async function isModelAvailable(): Promise<boolean> {
   try {
     const res = await fetch(`${MODELS_BASE}${MODEL_NAME}.onnx`, { method: "HEAD" })
@@ -131,6 +146,8 @@ async function isModelAvailable(): Promise<boolean> {
  *
  * Never throws — this is a best-effort background refinement, not a required
  * step, so every failure mode degrades to "the heuristic result stands."
+ * @param imageData - The sampled photo.
+ * @returns The predicted settings, or null.
  */
 export async function computeAutoEnhanceCNN(imageData: ImageData): Promise<Partial<EditSettings> | null> {
   if (!(await isModelAvailable())) return null
@@ -169,6 +186,9 @@ export const CNN_TRUST: Partial<Record<keyof EditSettings, number>> = {
  * Final Auto values: heuristic + CNN_TRUST × (cnn − heuristic) per field (a field the heuristic leaves out starts from
  * its neutral 0), keeping the heuristic's recovery-only rules — Auto only ever lowers highlights and lifts shadows.
  * Without a CNN result the heuristic stands as is.
+ * @param heuristic - The fast histogram estimate.
+ * @param cnn - The model's prediction, or null.
+ * @returns The Auto values.
  */
 export function blendAutoEnhance(
   heuristic: Partial<EditSettings>,
@@ -194,8 +214,14 @@ const TWEEN_MS = 400
  * Glides the sliders from their current values to `target` over ~400ms (instant under reduced motion), then applies
  * it through `applyAutoEnhance`, so the whole Auto is ONE history entry and one undo step. The frames are live
  * `setAdjustment` previews; only the final apply commits.
+ * @param target - The Auto values.
+ * @returns A promise that resolves once the values are applied.
  */
 export function animateAutoEnhance(target: Partial<EditSettings>): Promise<void> {
+  /**
+   * The editor slice, read fresh each frame.
+   * @returns The editor state and actions.
+   */
   const editor = (): ReturnType<typeof useAppStore.getState>["editor"] => useAppStore.getState().editor
   const keys = Object.keys(target) as (keyof EditSettings)[]
   const from: Partial<Record<keyof EditSettings, number>> = {}
@@ -207,6 +233,10 @@ export function animateAutoEnhance(target: Partial<EditSettings>): Promise<void>
 
   return new Promise<void>(resolve => {
     const start = performance.now()
+    /**
+     * One animation frame: eases each slider toward its target, then applies the final values.
+     * @param now - The frame timestamp.
+     */
     const step = (now: number): void => {
       const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration)
       if (t >= 1) {

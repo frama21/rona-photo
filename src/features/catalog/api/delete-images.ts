@@ -21,7 +21,11 @@ export interface DeleteFromDiskResult {
   failed: Array<{ fileName: string; reason: string }>
 }
 
-/** The sidecars LUMEN wrote next to an original; both are ours to remove. */
+/**
+ * The sidecars LUMEN wrote next to an original; both are ours to remove.
+ * @param image - The photo.
+ * @returns The `.lumen.json` and `.xmp` paths.
+ */
 function sidecarPaths(image: ImageRecord): string[] {
   const stem = image.relativePath.replace(/\.[^.]+$/, "")
   return [stem + SIDECAR_EXTENSION, stem + ".xmp"]
@@ -32,6 +36,8 @@ function sidecarPaths(image: ImageRecord): string[] {
  * only removed once its file is actually gone: a photo left on disk but absent
  * from the catalog would silently reappear on the next folder scan, which
  * reads as "delete didn't work" long after the toast has gone.
+ * @param ids - The photos to delete.
+ * @returns How many were deleted, and the ones that failed.
  */
 export async function deleteImagesFromDisk(ids: string[]): Promise<DeleteFromDiskResult> {
   const result: DeleteFromDiskResult = { deleted: 0, failed: [] }
@@ -85,7 +91,10 @@ export async function deleteImagesFromDisk(ids: string[]): Promise<DeleteFromDis
   return result
 }
 
-/** Ids of every photo currently flagged as a reject. */
+/**
+ * Ids of every photo currently flagged as a reject.
+ * @returns The rejected photos' ids.
+ */
 export function rejectedImageIds(): string[] {
   return useAppStore
     .getState()

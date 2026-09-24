@@ -29,9 +29,18 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
   const t = useT()
   const sheet = useAppStore(s => s.ui.mobileBottomSheet)
 
+  /**
+   * Whether a bottom-bar section is the open one.
+   * @param section - The section.
+   * @returns True when it is.
+   */
   const isActive = (section: SectionDef) =>
     sheet !== "none" && section.sheet === sheet && (section.sheet !== "tools" || activeSection === section.id)
 
+  /**
+   * Opens a section's panel, or closes it when it is already open.
+   * @param section - The section.
+   */
   const activate = (section: SectionDef) => {
     const st = useAppStore.getState()
     // Re-tapping the active section closes the panel — and exits the crop tool

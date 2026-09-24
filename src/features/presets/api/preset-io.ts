@@ -16,11 +16,20 @@ import {
   MAX_JSON_DEPTH
 } from "@shared/config/constants"
 
+/**
+ * Serialises presets in LUMEN's preset file format.
+ * @param presets - The presets.
+ * @returns The JSON text.
+ */
 export function serializePresets(presets: Preset[]): string {
   return JSON.stringify({ app: "LUMEN", type: "presets", version: "1.0.0", presets }, null, 2)
 }
 
-/** Reverse lookup: which panels do the given setting keys belong to? */
+/**
+ * Reverse lookup: which panels do the given setting keys belong to?
+ * @param settings - The preset's settings.
+ * @returns The panels.
+ */
 function derivePanelsFromSettings(settings: Record<string, unknown>): PanelKey[] {
   const keys = new Set(Object.keys(settings))
   const panels: PanelKey[] = []
@@ -32,6 +41,11 @@ function derivePanelsFromSettings(settings: Record<string, unknown>): PanelKey[]
   return panels
 }
 
+/**
+ * Whether a value is a known panel key.
+ * @param value - The value.
+ * @returns True for a panel key.
+ */
 function isValidPanelKey(value: unknown): value is PanelKey {
   return typeof value === "string" && value in PANEL_FIELDS
 }
@@ -40,7 +54,9 @@ function isValidPanelKey(value: unknown): value is PanelKey {
  * Parses a preset file. Accepts the LUMEN wrapper format, a bare array of
  * presets, or a single preset object. Each imported preset gets a fresh id,
  * category 'user', and a folder / panels fallback.
- * @throws Error with a descriptive message when the file is invalid.
+ * @throws {Error} With a descriptive message when the file is invalid.
+ * @param text - The file's text.
+ * @returns The imported presets.
  */
 export function parsePresetFile(text: string): Preset[] {
   assertSize(text.length, MAX_PRESET_JSON_BYTES, "Preset file")
@@ -103,7 +119,12 @@ export function parsePresetFile(text: string): Preset[] {
   })
 }
 
-/** Builds a user preset from parsed settings (XMP / lrtemplate import path). */
+/**
+ * Builds a user preset from parsed settings (XMP / lrtemplate import path).
+ * @param name - The preset name.
+ * @param settings - The parsed settings.
+ * @returns The preset.
+ */
 function presetFromSettings(name: string, settings: Partial<EditSettings>): Preset {
   return {
     id: uuid(),
@@ -116,7 +137,11 @@ function presetFromSettings(name: string, settings: Partial<EditSettings>): Pres
   }
 }
 
-/** "my preset.xmp" → "my preset" (fallback preset name). */
+/**
+ * "my preset.xmp" → "my preset" (fallback preset name).
+ * @param fileName - The file name.
+ * @returns The name without extension.
+ */
 function baseName(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, "").trim() || fileName
 }
@@ -125,7 +150,10 @@ function baseName(fileName: string): string {
  * Parses a preset import file, dispatching by extension:
  * .xmp → Adobe camera-raw sidecar, .lrtemplate → Lightroom develop preset,
  * anything else → LUMEN JSON (parsePresetFile).
- * @throws Error with a descriptive message when the file is invalid.
+ * @throws {Error} With a descriptive message when the file is invalid.
+ * @param fileName - The file name.
+ * @param text - The file's text.
+ * @returns The imported presets.
  */
 export function parsePresetImport(fileName: string, text: string): Preset[] {
   const ext = /\.([^.]+)$/.exec(fileName.toLowerCase())?.[1]

@@ -78,6 +78,8 @@ export * from "./types"
  * Whether the Masking panel is open — the desktop accordion section or the
  * mobile bottom sheet. Shared by the render pipeline (red overlay) and the
  * on-canvas gizmo so both hide together when the panel closes.
+ * @param s - The store state.
+ * @returns True when the Masking panel is open.
  */
 export const selectIsMaskingPanelOpen = (s: AppStore): boolean =>
   s.ui.openPanels[0] === "masking" || s.ui.mobileBottomSheet === "masks"

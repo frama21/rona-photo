@@ -11,6 +11,11 @@ import { MAX_LUT_BYTES } from "@shared/config/constants"
 
 const cache = new Map<string, ParsedLUT>()
 
+/**
+ * Validates, parses and stores a LUT file in the project.
+ * @param file - The .cube or .3dl file.
+ * @returns The stored file name.
+ */
 export async function importLutFile(file: File): Promise<string> {
   assertSize(file.size, MAX_LUT_BYTES, "LUT file")
   const text = await file.text()
@@ -23,6 +28,11 @@ export async function importLutFile(file: File): Promise<string> {
   return file.name
 }
 
+/**
+ * A project LUT, parsed once and cached.
+ * @param fileName - The stored file name.
+ * @returns The LUT, or null when missing.
+ */
 export async function getLut(fileName: string): Promise<ParsedLUT | null> {
   const cached = cache.get(fileName)
   if (cached) return cached
@@ -39,6 +49,11 @@ export async function getLut(fileName: string): Promise<ParsedLUT | null> {
   }
 }
 
+/**
+ * The LUT the settings use, if it is enabled.
+ * @param settings - The develop settings.
+ * @returns The LUT, or null.
+ */
 export async function getLutForSettings(settings: EditSettings): Promise<ParsedLUT | null> {
   if (!settings.lut.enabled || !settings.lut.fileName) return null
   return getLut(settings.lut.fileName)

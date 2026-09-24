@@ -11,6 +11,17 @@ export interface VirtualItem {
 /** Last scroll offset per `restoreKey` — survives the component unmounting (e.g. Library → Develop → Library). */
 const savedOffsets = new Map<string, number>()
 
+/**
+ * Virtualises a scroll container: tracks its scroll position and size and returns only the items to render.
+ * @param opts - What to virtualise.
+ * @param opts.scrollRef - The scroll container.
+ * @param opts.count - Number of items.
+ * @param opts.itemSize - Item size along the scroll axis including the gap after it.
+ * @param opts.overscan - Extra items rendered on each side of the viewport.
+ * @param opts.horizontal - Scroll horizontally instead of vertically.
+ * @param opts.restoreKey - Saves and restores the scroll position under this key.
+ * @returns The visible items, the total size, and a function that scrolls an index into view.
+ */
 export function useVirtualRange(opts: {
   scrollRef: RefObject<HTMLElement | null>
   count: number
@@ -31,12 +42,21 @@ export function useVirtualRange(opts: {
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
+    /**
+     * The current scroll offset along the axis.
+     * @returns The offset in pixels.
+     */
     const read = () => (horizontal ? el.scrollLeft : el.scrollTop)
+    /**
+     * The viewport size along the axis.
+     * @returns The size in pixels.
+     */
     const size = () => (horizontal ? el.clientWidth : el.clientHeight)
     setViewport(size())
     pendingRestore.current = restoreKey ? (savedOffsets.get(restoreKey) ?? null) : null
     setOffset(read())
 
+    /** Records the user's scroll position once per frame (ignoring hidden elements). */
     const onScroll = () => {
       // A hidden element (React Suspense parks the old screen with display:none while the next one loads) reports a
       // scroll to 0; that is not the user scrolling and must neither cancel a restore nor overwrite the saved offset.

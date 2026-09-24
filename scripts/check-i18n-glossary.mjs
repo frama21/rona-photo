@@ -5,7 +5,11 @@
 //     untranslated message therefore fails the build until someone decides it is meant to be that way.
 import { readFileSync } from "node:fs"
 
-/** Messages of a catalogue file: { key: value } (values may be double- or single-quoted, on the next line). */
+/**
+ * Messages of a catalogue file: { key: value } (values may be double- or single-quoted, on the next line).
+ * @param source - The catalogue file's text.
+ * @returns The messages by key.
+ */
 export function messagesOf(source) {
   const out = {}
   for (const m of source.matchAll(/^\s*"([^"]+)":\s*(?:\n\s*)?("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gm))
@@ -15,9 +19,20 @@ export function messagesOf(source) {
   return out
 }
 
+/**
+ * Escapes a string for use inside a RegExp.
+ * @param s - The raw text.
+ * @returns The escaped text.
+ */
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
-/** Messages whose Indonesian text lacks the glossary term for an English term they contain. */
+/**
+ * Messages whose Indonesian text lacks the glossary term for an English term they contain.
+ * @param en - English messages by key.
+ * @param id - Indonesian messages by key.
+ * @param terms - Glossary pairs.
+ * @returns One message per violation.
+ */
 export function glossaryViolations(en, id, terms) {
   const bad = []
   for (const [key, text] of Object.entries(en)) {
@@ -38,6 +53,11 @@ export const FORBIDDEN = [
   [/\b(nggak|gak|udah|banget|gimana)\b/i, "no slang in the UI"]
 ]
 
+/**
+ * Indonesian messages that break the style guide (e.g. formal "Anda").
+ * @param id - Indonesian messages by key.
+ * @returns One message per violation.
+ */
 export function styleViolations(id) {
   const bad = []
   for (const [key, text] of Object.entries(id))
@@ -45,7 +65,13 @@ export function styleViolations(id) {
   return bad
 }
 
-/** Keys whose Indonesian text equals the English one (letters only) and are not allow-listed. */
+/**
+ * Keys whose Indonesian text equals the English one (letters only) and are not allow-listed.
+ * @param en - English messages by key.
+ * @param id - Indonesian messages by key.
+ * @param allowed - Keys allowed to stay identical.
+ * @returns The untranslated keys.
+ */
 export function untranslated(en, id, allowed) {
   const ok = new Set(allowed)
   return Object.keys(en).filter(k => id[k] === en[k] && /\p{L}{3,}/u.test(en[k]) && !ok.has(k))

@@ -1,8 +1,11 @@
 import { useAppStore } from "@shared/store"
 import { loadEditBitmap } from "@features/catalog"
-import { samplePixels } from "@engine/render/histogram" /**
+import { samplePixels } from "@engine/render/histogram"
+
+/**
  * Loads the active image's edit bitmap, draws it into a canvas, and returns
  * downsampled ImageData suitable for auto-enhance / auto-WB estimation.
+ * @returns The sampled pixels, or null when no photo is open or it can't be loaded.
  */
 export async function sampleActiveImageData(): Promise<ImageData | null> {
   const s = useAppStore.getState()

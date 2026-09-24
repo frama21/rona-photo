@@ -9,7 +9,11 @@ type Part<K extends keyof CatalogSlice> = StateCreator<
   Pick<CatalogSlice, K>
 >
 
-/** Project presets and export presets. */
+/**
+ * Project presets and export presets.
+ * @param set - Zustand (immer) state setter.
+ * @returns The preset actions.
+ */
 export const createPresetsPart: Part<
   "addPreset" | "deletePreset" | "addExportPreset" | "deleteExportPreset"
 > = set => ({

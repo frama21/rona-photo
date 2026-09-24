@@ -1,12 +1,22 @@
 /** EXIF metadata extraction via exifreader (PRD FR-META-004). */
 import type { ExifData } from "@engine/domain/image-record"
 
+/**
+ * A finite number from an EXIF value.
+ * @param value - The tag value.
+ * @returns The number, or undefined.
+ */
 function num(value: unknown): number | undefined {
   const n = Number(value)
   return Number.isFinite(n) ? n : undefined
 }
 
-/** Parses "1/250" or numeric exposure time into seconds. */
+/**
+ * Parses "1/250" or numeric exposure time into seconds.
+ * @param desc - The tag's text description.
+ * @param value - The tag's raw value.
+ * @returns The exposure time in seconds.
+ */
 function parseShutter(desc: string | undefined, value: unknown): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return value
   if (Array.isArray(value) && value.length === 2 && Number(value[1]) !== 0) {
@@ -19,7 +29,11 @@ function parseShutter(desc: string | undefined, value: unknown): number | undefi
   return num(desc)
 }
 
-/** EXIF DateTimeOriginal "YYYY:MM:DD HH:MM:SS" → ISO string. */
+/**
+ * EXIF DateTimeOriginal "YYYY:MM:DD HH:MM:SS" → ISO string.
+ * @param raw - The EXIF date text.
+ * @returns The ISO date, or undefined when invalid.
+ */
 function parseExifDate(raw: string | undefined): string | undefined {
   if (!raw) return undefined
   const m = raw.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/)
@@ -28,6 +42,11 @@ function parseExifDate(raw: string | undefined): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
 }
 
+/**
+ * Reads camera, lens, exposure, date, orientation, GPS and descriptive tags from an image file (exifreader, loaded lazily).
+ * @param file - The image file.
+ * @returns The EXIF data; empty when unreadable.
+ */
 export async function extractExif(file: File): Promise<ExifData> {
   try {
     // Lazy: exifreader only loads when an import actually runs (bundle budget)

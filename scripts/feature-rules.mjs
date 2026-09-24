@@ -1,4 +1,7 @@
-/** ESLint overrides for migrated features, generated from features.graph.json (ADR-0001). */
+/**
+ * ESLint overrides for migrated features, generated from features.graph.json (ADR-0001).
+ * @returns One ESLint config object per migrated feature.
+ */
 export default function featureRules({ migrated, graph }) {
   return migrated.map(name => {
     const allowed = new Set([name, ...graph[name]])

@@ -9,7 +9,11 @@ type Part<K extends keyof CatalogSlice> = StateCreator<
   Pick<CatalogSlice, K>
 >
 
-/** Ratings, colour labels, flags and keywords. */
+/**
+ * Ratings, colour labels, flags and keywords.
+ * @param set - Zustand (immer) state setter.
+ * @returns The organisation actions.
+ */
 export const createOrganisationPart: Part<
   "setRating" | "setColorLabel" | "setFlag" | "addKeywords" | "removeKeyword"
 > = set => ({

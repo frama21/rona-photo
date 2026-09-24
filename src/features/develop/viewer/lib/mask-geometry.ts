@@ -20,6 +20,9 @@ export const MIN_RADIUS = 0.005
  * angle sweeps +x toward +y (clockwise on screen). Pass -mask.angle to bring
  * a world delta into the ellipse's local, unrotated frame — mirrors the
  * shaders' own `d = rotate(d, -angleRad)`.
+ * @param d - The delta.
+ * @param angleDeg - The angle in degrees.
+ * @returns The rotated delta.
  */
 export function rotateDelta(d: Point, angleDeg: number): Point {
   const rad = degToRad(angleDeg)
@@ -31,7 +34,13 @@ export function rotateDelta(d: Point, angleDeg: number): Point {
 export type LinearTarget = "p0" | "p1" | "new"
 export type RadialTarget = "move" | "rx" | "ry" | "rotate" | "new"
 
-/** Which end of an existing linear gradient the pointer grabbed (or "new" to start another). */
+/**
+ * Which end of an existing linear gradient the pointer grabbed (or "new" to start another).
+ * @param local - The pointer in display pixels.
+ * @param mask - The active linear mask, if any.
+ * @param toDisplay - Maps normalised points to display pixels.
+ * @returns The grabbed end, or "new".
+ */
 export function hitLinear(local: Point, mask: LinearMask | null, toDisplay: (p: Point) => Point): LinearTarget {
   if (!mask) return "new"
   const p0 = toDisplay({ x: mask.x0, y: mask.y0 })
@@ -41,7 +50,15 @@ export function hitLinear(local: Point, mask: LinearMask | null, toDisplay: (p: 
   return "new"
 }
 
-/** Which part of an existing radial gradient the pointer grabbed. */
+/**
+ * Which part of an existing radial gradient the pointer grabbed.
+ * @param local - The pointer in display pixels.
+ * @param mask - The active radial mask, if any.
+ * @param toDisplay - Maps normalised points to display pixels.
+ * @param fullDispW - Full image display width.
+ * @param fullDispH - Full image display height.
+ * @returns The grabbed handle, or "new".
+ */
 export function hitRadial(
   local: Point,
   mask: RadialMask | null,
@@ -70,6 +87,9 @@ export function hitRadial(
  * isotropic (a uniform rescale of image space), unlike normalized cx/cy which are scaled independently per axis and
  * would shear a rotation on a non-square image. The handle's rest position is "up" (-90°), so +90 makes it track the
  * cursor with no jump at angle 0.
+ * @param local - The pointer in display pixels.
+ * @param center - The ellipse centre in display pixels.
+ * @returns The angle in degrees.
  */
 export function radialAngleFromPointer(local: Point, center: Point): number {
   return normalizeAngleDeg(Math.atan2(local.y - center.y, local.x - center.x) * (180 / Math.PI) + 90)
@@ -78,6 +98,12 @@ export function radialAngleFromPointer(local: Point, center: Point): number {
 /**
  * Normalized radii for a pointer position: un-rotate the DISPLAY-space delta into the ellipse's local frame, then divide
  * by the full-image display size — the shader's own order ("rotate in isotropic units, then per-axis normalized scale").
+ * @param local - The pointer in display pixels.
+ * @param center - The ellipse centre in display pixels.
+ * @param angleDeg - The ellipse's rotation.
+ * @param fullDispW - Full image display width.
+ * @param fullDispH - Full image display height.
+ * @returns The normalised radii.
  */
 export function radialRadiiFromPointer(
   local: Point,

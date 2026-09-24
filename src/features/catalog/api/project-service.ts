@@ -26,21 +26,41 @@ const RECENTS_KEY = "recent-projects"
 /** Directory handles for open directory-mode projects (module state, not serializable). */
 const dirHandles = new Map<string, FileSystemDirectoryHandle>()
 
+/**
+ * The folder handle of an open directory-mode project.
+ * @param projectId - The project id.
+ * @returns The handle, or null.
+ */
 export function getProjectDirHandle(projectId: string): FileSystemDirectoryHandle | null {
   return dirHandles.get(projectId) ?? null
 }
 
+/**
+ * Moves a project to the top of the recent list (at most 10).
+ * @param entry - The project's recent entry.
+ */
 async function updateRecents(entry: RecentProject): Promise<void> {
   const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
   const next = [entry, ...recents.filter(r => r.id !== entry.id)].slice(0, 10)
   await storage.kv.set(RECENTS_KEY, next)
 }
 
+/**
+ * The recently opened projects, newest first.
+ * @returns The recent projects.
+ */
 export async function getRecentProjects(): Promise<RecentProject[]> {
   await initStorage()
   return (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
 }
 
+/**
+ * A new, empty project database.
+ * @param id - The project id.
+ * @param name - The project name.
+ * @param mode - Folder-bound or browser storage.
+ * @returns The database.
+ */
 function emptyDB(id: string, name: string, mode: "directory" | "opfs"): ProjectDB {
   const now = new Date().toISOString()
   return {
@@ -63,10 +83,19 @@ function emptyDB(id: string, name: string, mode: "directory" | "opfs"): ProjectD
  * its renderer disposal here so the catalog never imports rendering (dependency inversion, ADR-0001).
  */
 const projectSwitchHooks: Array<() => void> = []
+/**
+ * Registers a callback run whenever a project opens or switches (to release per-project caches).
+ * @param hook - The callback.
+ */
 export function onProjectSwitch(hook: () => void): void {
   projectSwitchHooks.push(hook)
 }
 
+/**
+ * Loads a project database into the store, after releasing the previous project's resources.
+ * @param db - The project database.
+ * @param opts - Open the project read-only.
+ */
 function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
   // Opening a project (possibly switching from another) must not leak the
   // previous one's object URLs or reuse its offscreen thumbnail renderer.
@@ -99,6 +128,7 @@ function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
 /**
  * Creates a project bound to a user-picked folder (Chromium).
  * Returns the picked directory handle so the caller can start a scan.
+ * @returns The project id and folder handle, or null when cancelled.
  */
 export async function createProjectFromDirectory(): Promise<{
   projectId: string
@@ -125,7 +155,11 @@ export async function createProjectFromDirectory(): Promise<{
   return { projectId, handle }
 }
 
-/** Creates an OPFS-backed project (fallback path, all browsers). */
+/**
+ * Creates an OPFS-backed project (fallback path, all browsers).
+ * @param name - The project name.
+ * @returns The new project's id.
+ */
 export async function createOpfsProject(name: string): Promise<string> {
   const projectId = uuid()
   const db = emptyDB(projectId, name, "opfs")
@@ -141,6 +175,11 @@ export async function createOpfsProject(name: string): Promise<string> {
   return projectId
 }
 
+/**
+ * Opens a recent project, reconnecting its folder when it has one; a project written by a newer build opens read-only.
+ * @param projectId - The project id.
+ * @returns True when the project opened.
+ */
 export async function openProject(projectId: string): Promise<boolean> {
   // Reconnect the folder handle first (directory-mode; null for OPFS or when
   // permission is denied), so the DB is read from the folder when present.
@@ -198,6 +237,10 @@ export async function openProject(projectId: string): Promise<boolean> {
   return true
 }
 
+/**
+ * Deletes a project's browser storage and removes it from the recent list (a bound folder is left untouched).
+ * @param projectId - The project id.
+ */
 export async function deleteProjectById(projectId: string): Promise<void> {
   await storage.deleteProject(projectId)
   const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
@@ -208,7 +251,11 @@ export async function deleteProjectById(projectId: string): Promise<void> {
   dirHandles.delete(projectId)
 }
 
-/** Fetches the original file for an image from its source (folder or OPFS copy). */
+/**
+ * Fetches the original file for an image from its source (folder or OPFS copy).
+ * @param image - The photo.
+ * @returns The original file, or null when unreachable.
+ */
 export async function getOriginalBlob(image: ImageRecord): Promise<Blob | null> {
   const state = useAppStore.getState().catalog
   if (!state.projectId) return null
@@ -226,7 +273,11 @@ export async function getOriginalBlob(image: ImageRecord): Promise<Blob | null> 
   return storage.readAsset(state.projectId, "originals", image.relativePath)
 }
 
-/** Writes a .lumen.json sidecar next to the original (directory mode only). */
+/**
+ * Writes a .lumen.json sidecar next to the original (directory mode only).
+ * @param image - The photo.
+ * @returns True when the sidecar was written.
+ */
 export async function writeSidecar(image: ImageRecord): Promise<boolean> {
   const state = useAppStore.getState().catalog
   if (!state.projectId || state.projectMode !== "directory" || !state.projectSettings.writeSidecars) {

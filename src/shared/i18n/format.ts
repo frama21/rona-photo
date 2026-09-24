@@ -5,7 +5,12 @@
  */
 export type Params = Record<string, string | number>
 
-/** Index of the `}` closing the `{` at `open`, honouring nesting; -1 if unbalanced. */
+/**
+ * Index of the `}` closing the `{` at `open`, honouring nesting; -1 if unbalanced.
+ * @param text - The template.
+ * @param open - Index of the opening brace.
+ * @returns The index of the closing brace, or -1.
+ */
 function closing(text: string, open: number): number {
   let depth = 0
   for (let i = open; i < text.length; i++) {
@@ -15,7 +20,11 @@ function closing(text: string, open: number): number {
   return -1
 }
 
-/** `one {…} other {…}` → { one: "…", other: "…" } */
+/**
+ * `one {…} other {…}` → { one: "…", other: "…" }
+ * @param body - The plural/select branches text.
+ * @returns Branch text by selector.
+ */
 function branches(body: string): Record<string, string> {
   const out: Record<string, string> = {}
   let i = 0
@@ -31,6 +40,13 @@ function branches(body: string): Record<string, string> {
   return out
 }
 
+/**
+ * Fills an ICU-style message: `{name}` placeholders, and `plural` / `select` branches with `#` for the count.
+ * @param template - The message template.
+ * @param params - Values for the placeholders.
+ * @param locale - Locale for plural rules and number formatting.
+ * @returns The formatted message.
+ */
 export function formatMessage(template: string, params: Params = {}, locale = "en"): string {
   let out = ""
   let i = 0

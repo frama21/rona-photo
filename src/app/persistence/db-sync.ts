@@ -19,12 +19,20 @@ let pending: ReturnType<typeof setTimeout> | null = null
 /** Resolves a directory-mode project's folder handle (registered by the catalog). */
 let dirHandleResolver: ((projectId: string) => FileSystemDirectoryHandle | null) | null = null
 
-/** Lets the catalog supply the folder handle for directory-mode projects without persistence importing it back. */
+/**
+ * Lets the catalog supply the folder handle for directory-mode projects without persistence importing it back.
+ * @param fn - Maps a project id to its bound folder handle, or null when it is not reachable.
+ */
 export function registerDirHandleResolver(fn: (projectId: string) => FileSystemDirectoryHandle | null): void {
   dirHandleResolver = fn
 }
 
-/** True when a persisted part of the *same* project changed (opening/closing a project is not an edit). */
+/**
+ * True when a persisted part of the *same* project changed (opening/closing a project is not an edit).
+ * @param state - The store state after the change.
+ * @param prev - The store state before the change.
+ * @returns Whether the change needs saving.
+ */
 export function persistedProjectChanged(state: AppStore, prev: AppStore): boolean {
   const c = state.catalog
   const p = prev.catalog
@@ -42,7 +50,11 @@ export function persistedProjectChanged(state: AppStore, prev: AppStore): boolea
   )
 }
 
-/** Starts saving `api`'s open project. Returns the unsubscribe function. */
+/**
+ * Starts saving `api`'s open project. Returns the unsubscribe function.
+ * @param api - The app store to watch and save from.
+ * @returns A function that stops watching the store.
+ */
 export function startPersistence(api: PersistedStore): () => void {
   store = api
   return api.subscribe((state, prev) => {
@@ -56,6 +68,10 @@ export function startPersistence(api: PersistedStore): () => void {
   })
 }
 
+/**
+ * Writes the project database now: into the bound folder in directory mode, otherwise into OPFS. Read-only and newer-schema projects are never written.
+ * @param state - The store state to save; defaults to the current state.
+ */
 async function persistNow(state: AppStore | undefined = store?.getState()): Promise<void> {
   if (!store || !state) return
   const db = buildProjectDB(state.catalog, new Date().toISOString())
@@ -80,6 +96,10 @@ async function persistNow(state: AppStore | undefined = store?.getState()): Prom
   }
 }
 
+/**
+ * Schedules a debounced project save (longer for large catalogs) and marks the save status as saving.
+ * @param immediate - Save right away instead of debouncing.
+ */
 export function scheduleProjectSave(immediate = false): void {
   if (!store || store.getState().catalog.readOnly) return
   if (pending) {

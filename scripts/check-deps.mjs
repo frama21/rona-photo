@@ -6,7 +6,11 @@ import { readFileSync, readdirSync } from "node:fs"
 
 export const FORBIDDEN = [/^radix-ui$/, /^@radix-ui\//, /^@tanstack\//, /^reka-ui$/]
 
-/** Package name of an import specifier, or null for relative/alias paths. */
+/**
+ * Package name of an import specifier, or null for relative/alias paths.
+ * @param spec - The import specifier.
+ * @returns The package name, or null.
+ */
 export function pkgName(spec) {
   if (spec.startsWith(".") || spec.startsWith("@/") || spec.startsWith("@app") || spec.startsWith("@features"))
     return null
@@ -14,12 +18,21 @@ export function pkgName(spec) {
   return spec.startsWith("@") ? p.slice(0, 2).join("/") : p[0]
 }
 
-/** `asChild` used as a JSX prop (comments and prose mentioning it do not count). */
+/**
+ * `asChild` used as a JSX prop (comments and prose mentioning it do not count).
+ * @param source - A source file's text.
+ * @returns How many JSX elements use `asChild`.
+ */
 export function asChildUses(source) {
   return (source.match(/<[A-Za-z][\w.]*(?:\s+[\w-]+(?:=(?:"[^"]*"|\{[^}]*\}))?)*\s+asChild\b/g) ?? []).length
 }
 
-/** Forbidden names not covered by the baseline (sorted, unique). */
+/**
+ * Forbidden names not covered by the baseline (sorted, unique).
+ * @param names - Package names in use.
+ * @param baseline - Names allowed for now.
+ * @returns The violating names.
+ */
 export function findViolations(names, baseline) {
   return [...new Set(names)].filter(n => FORBIDDEN.some(r => r.test(n)) && !baseline.includes(n)).sort()
 }

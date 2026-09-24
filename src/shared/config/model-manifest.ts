@@ -20,6 +20,11 @@ export interface ModelEntry {
 
 export const MODEL_MANIFEST = manifest.models as Record<string, ModelEntry>
 
+/**
+ * The manifest entry (version, size, SHA-256) of a bundled model.
+ * @param name - The model name.
+ * @returns The entry, or undefined for an unknown model.
+ */
 export function modelEntry(name: string): ModelEntry | undefined {
   return MODEL_MANIFEST[name]
 }

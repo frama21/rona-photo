@@ -33,6 +33,7 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
     if (dialogOpen) setName("")
   }, [dialogOpen])
 
+  /** Creates a snapshot with the typed name. */
   const create = (): void => {
     const trimmed = name.trim()
     if (!trimmed) return

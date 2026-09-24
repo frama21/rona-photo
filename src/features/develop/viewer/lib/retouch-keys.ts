@@ -8,6 +8,11 @@ import { clamp } from "@engine/util"
 export type SpotField = "x" | "y" | "offsetX" | "offsetY"
 export type SpotRing = "dst" | "src"
 
+/**
+ * A spot's position, source offset and radius as percentages of the image.
+ * @param spot - The retouch spot.
+ * @returns The editable fields.
+ */
 export function spotFields(spot: RetouchSpot): Record<SpotField, number> {
   return {
     x: spot.dstX * 100,
@@ -19,7 +24,13 @@ export function spotFields(spot: RetouchSpot): Record<SpotField, number> {
 
 type SpotPatch = Partial<Pick<RetouchSpot, "dstX" | "dstY" | "srcX" | "srcY">>
 
-/** Sets one field: x/y move the destination (the source stays put, as when dragging the solid ring); offsets move the source. */
+/**
+ * Sets one field: x/y move the destination (the source stays put, as when dragging the solid ring); offsets move the source.
+ * @param spot - The retouch spot.
+ * @param field - The field.
+ * @param value - The new value in %.
+ * @returns The spot properties to update.
+ */
 export function setSpotField(spot: RetouchSpot, field: SpotField, value: number): SpotPatch {
   if (!Number.isFinite(value)) return {}
   const v = value / 100
@@ -36,7 +47,15 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1]
 }
 
-/** An arrow key on a focused ring moves it 1 display px (10 with Shift). null for other keys, or a source on a red-eye spot. */
+/**
+ * An arrow key on a focused ring moves it 1 display px (10 with Shift). null for other keys, or a source on a red-eye spot.
+ * @param spot - The retouch spot.
+ * @param ring - Destination or source ring.
+ * @param key - The KeyboardEvent key.
+ * @param shift - Whether Shift is held.
+ * @param disp - The photo's display size.
+ * @returns The spot properties to update, or null.
+ */
 export function nudgeSpot(
   spot: RetouchSpot,
   ring: SpotRing,

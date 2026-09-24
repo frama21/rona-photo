@@ -31,6 +31,7 @@ export function ExportDialog() {
   const form = useExportForm(open)
   const { settings, records, destinationKind, exportFolder, setExportFolder } = form
 
+  /** Starts the export (asking for a folder first if needed) and closes the dialog. */
   const handleExport = async () => {
     if (records.length === 0) return
 

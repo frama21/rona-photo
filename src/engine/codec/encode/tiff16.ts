@@ -16,6 +16,11 @@ import * as UTIF from "utif"
  */
 const STRIP_OFFSET = 4096
 
+/**
+ * Quantises a 0-1 float to a 16-bit sample.
+ * @param v - The float sample.
+ * @returns The 16-bit sample.
+ */
 function to16(v: number): number {
   return Math.round(Math.min(1, Math.max(0, v)) * 65535)
 }
@@ -23,6 +28,12 @@ function to16(v: number): number {
 /**
  * Encodes RGBA float pixels (bottom-up, from `readFloatRGBA`) as a 16-bit RGB
  * TIFF at `ppi`. Big-endian ('MM'), uncompressed, opaque RGB.
+ * @param rgbaFloat - RGBA float pixels, bottom row first.
+ * @param width - Width in pixels.
+ * @param height - Height in pixels.
+ * @param ppi - Resolution to record.
+ * @param extraTags - Extra tags (metadata, ICC) to write.
+ * @returns The TIFF file's bytes.
  */
 export function encodeTiff16(
   rgbaFloat: Float32Array,

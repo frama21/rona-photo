@@ -23,6 +23,11 @@ export interface ViewerInput {
   openQuickMenu: (anchor: { x: number; y: number }) => void
 }
 
+/**
+ * Viewer keyboard and touch input: Space to pan, two-finger rotate peek, and the long-press quick-rating menu.
+ * @param opts - The stage and canvas refs, and whether a tool owns the pointer.
+ * @returns Pan, rotation and quick-menu state.
+ */
 export function useViewerInput(opts: {
   stageRef: RefObject<HTMLDivElement | null>
   /** Just the canvas's own transform layer — spun/mirrored for the Rotate/Flip cue without touching the crop grid. */
@@ -44,8 +49,17 @@ export function useViewerInput(opts: {
 
   // ---- Keyboard: Space pans, Escape exits the active tool ---------------
   useEffect(() => {
+    /**
+     * Whether the key belongs to a text field.
+     * @param t - The event target.
+     * @returns True for inputs and editable content.
+     */
     const isEditable = (t: EventTarget | null) =>
       t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)
+    /**
+     * Holding Space switches to panning.
+     * @param e - The keyboard event.
+     */
     const onKeyDown = (e: KeyboardEvent) => {
       if (isEditable(e.target)) return
       if (e.code === "Space") {
@@ -60,6 +74,10 @@ export function useViewerInput(opts: {
         useAppStore.getState().editor.setActiveTool("none")
       }
     }
+    /**
+     * Releasing Space ends panning.
+     * @param e - The keyboard event.
+     */
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.code === "Space") {
         spaceRef.current = false
@@ -78,6 +96,7 @@ export function useViewerInput(opts: {
   // The twist is a peek gesture: on pointer release the wrapper eases back to
   // 0 over 200ms, then the transition is removed so pan/zoom stay immediate.
   useEffect(() => {
+    /** Eases a rotate peek back to level. */
     const settle = () => {
       if (viewRotationRef.current === 0) return
       viewRotationRef.current = 0
@@ -133,6 +152,7 @@ export function useViewerInput(opts: {
     let peeking = false
     let start = { x: 0, y: 0 }
     let touches = 0
+    /** Cancels a pending long press and ends a before/after peek. */
     const end = () => {
       window.clearTimeout(timer)
       timer = 0
@@ -141,6 +161,10 @@ export function useViewerInput(opts: {
         useAppStore.getState().editor.setBeforeAfter(false)
       }
     }
+    /**
+     * Starts the hold-to-see-original timer for a single touch.
+     * @param e - The pointer event.
+     */
     const onDown = (e: PointerEvent) => {
       if (e.pointerType !== "touch") return
       touches++
@@ -152,9 +176,17 @@ export function useViewerInput(opts: {
         useAppStore.getState().editor.setBeforeAfter(true)
       }, PEEK_DELAY_MS)
     }
+    /**
+     * Moving the finger cancels the hold.
+     * @param e - The pointer event.
+     */
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch" && Math.hypot(e.clientX - start.x, e.clientY - start.y) > PEEK_SLOP_PX) end()
     }
+    /**
+     * Lifting the finger ends the hold.
+     * @param e - The pointer event.
+     */
     const onUp = (e: PointerEvent) => {
       if (e.pointerType !== "touch") return
       touches = Math.max(0, touches - 1)

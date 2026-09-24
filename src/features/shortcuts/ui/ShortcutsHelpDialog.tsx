@@ -71,6 +71,11 @@ const GROUPS: Array<{ titleKey: MessageKey; actions: ShortcutAction[] }> = [
   }
 ]
 
+/**
+ * Display text for a key (arrows as symbols, Space spelled out).
+ * @param key - The KeyboardEvent key.
+ * @returns The label.
+ */
 function keyLabel(key: string): string {
   switch (key) {
     case "ArrowLeft":
@@ -124,6 +129,10 @@ export function ShortcutsHelpDialog() {
   // so the global dispatcher never fires the key we're binding.
   useEffect(() => {
     if (!capturing) return
+    /**
+     * Records the next key combination as the new binding (Escape cancels).
+     * @param e - The keyboard event.
+     */
     const onKey = (e: KeyboardEvent) => {
       e.preventDefault()
       e.stopPropagation()

@@ -49,6 +49,8 @@ export interface ImportSummary {
 /**
  * Thumbnail sizes plus the preview, whose long edge follows the project's
  * "Preview resolution" preference (Settings ▸ Performance).
+ * @param previewResolution - Long edge of the preview in pixels.
+ * @returns Name and maximum dimension of each size.
  */
 function sizesFor(previewResolution: number): Array<{ name: string; maxDimension: number }> {
   return [...THUMBNAIL_SIZES, ...PREVIEW_SIZES.map(s => ({ name: s.name, maxDimension: previewResolution }))]
@@ -56,17 +58,30 @@ function sizesFor(previewResolution: number): Array<{ name: string; maxDimension
 
 const FLAGS: ReadonlySet<string> = new Set(["pick", "reject", "none"])
 
+/**
+ * A 0-5 star rating from an untrusted sidecar value.
+ * @param value - The stored rating.
+ * @returns The rating.
+ */
 function clampRating(value: unknown): Rating {
   const n = typeof value === "number" ? Math.min(5, Math.max(0, Math.round(value))) : 0
   return n as Rating
 }
 
-/** Lightroom Label ("Blue"/localized) → LUMEN ColorLabel, else "none". */
+/**
+ * Lightroom Label ("Blue"/localized) → LUMEN ColorLabel, else "none".
+ * @param label - The Lightroom label text.
+ * @returns The colour label.
+ */
 function toColorLabel(label: string | undefined): ColorLabel {
   const l = label?.trim().toLowerCase() ?? ""
   return (isColorLabel(l) ? l : "none") as ColorLabel
 }
 
+/**
+ * Marks a record as edited now.
+ * @param record - The photo record (mutated).
+ */
 function markEdited(record: ImageRecord): void {
   record.processed = true
   record.editedAt = new Date().toISOString()
@@ -76,6 +91,8 @@ function markEdited(record: ImageRecord): void {
  * Hydrates a freshly-built record from a sibling develop sidecar found at import
  * (FR-CAT-002 / §4.5). A LUMEN `.lumen.json` wins over a Lightroom `.xmp`; both
  * are best-effort — a malformed sidecar never fails the photo's import.
+ * @param record - The new photo record (mutated).
+ * @param sidecar - The `.lumen.json` and/or `.xmp` found next to the photo.
  */
 export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: File }): Promise<void> {
   // The LUMEN parse is guarded on its own so a corrupt `.lumen.json` still lets
@@ -138,6 +155,14 @@ export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File;
   }
 }
 
+/**
+ * Imports one file: decodes it, extracts EXIF, writes thumbnails and the preview (and the original when copying), and builds its record.
+ * @param projectId - The open project.
+ * @param scanned - The file and its relative path and sidecars.
+ * @param copyOriginal - Store a copy of the original (browser-storage projects).
+ * @param previewResolution - Long edge of the preview in pixels.
+ * @returns The new record (throws for a file that cannot be decoded).
+ */
 async function processFile(
   projectId: string,
   scanned: ScannedFile,
@@ -226,6 +251,12 @@ async function processFile(
   return record
 }
 
+/**
+ * Imports files into the open project in parallel batches, with progress, cancellation and optional sidecar read-back.
+ * @param files - The files to import.
+ * @param options - Sidecar handling, progress and cancellation.
+ * @returns Counts of imported, duplicate, unsupported and RAW files, plus the errors.
+ */
 export async function importFiles(files: ScannedFile[], options: ImportOptions = {}): Promise<ImportSummary> {
   const state = useAppStore.getState()
   const projectId = state.catalog.projectId
@@ -299,6 +330,8 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
  * (directory-qualified, so an IMG_1.xmp in one folder can't attach to an
  * IMG_1.jpg in another) and drops the sidecar entries themselves. Shared by the
  * file-picker and drag-drop routes; `scanDirectory` does its own per-level pass.
+ * @param scanned - The scanned files, sidecars included.
+ * @returns The image files with their sidecars attached.
  */
 export function attachSidecars(scanned: ScannedFile[]): ScannedFile[] {
   const sidecars = new Map<string, { lumen?: File; xmp?: File }>()
@@ -321,7 +354,11 @@ export function attachSidecars(scanned: ScannedFile[]): ScannedFile[] {
   })
 }
 
-/** Converts a FileList / File[] (input element or drag-drop) into ScannedFiles. */
+/**
+ * Converts a FileList / File[] (input element or drag-drop) into ScannedFiles.
+ * @param files - The picked or dropped files.
+ * @returns The files with relative paths and sidecars attached.
+ */
 export function toScannedFiles(files: Iterable<File>): ScannedFile[] {
   const raw: ScannedFile[] = []
   for (const file of files) {

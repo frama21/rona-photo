@@ -36,6 +36,9 @@ type OptionType = "denoise" | "superres"
 /**
  * Runs a batch enhancement in the background (the dialog closes first, so the
  * user keeps editing). Progress + a ✕ to cancel live in the status bar.
+ * @param rawTargets - The RAW photos to enhance.
+ * @param option - Denoise strength or super-resolution scale.
+ * @param mode - Add new photos or replace the originals.
  */
 async function executeEnhancement(
   rawTargets: ImageRecord[],
@@ -101,6 +104,11 @@ async function executeEnhancement(
   }
 }
 
+/**
+ * Whether a model file is served.
+ * @param name - The model name.
+ * @returns True when it is.
+ */
 async function probeModel(name: string): Promise<boolean> {
   try {
     const res = await fetch(`/models/${name}.onnx`, { method: "HEAD" })
@@ -205,6 +213,7 @@ export function EnhancementDialog() {
 
   // Fire the batch in the background and close immediately — progress + cancel
   // move to the status bar so the user can keep editing (and denoise is slow).
+  /** Starts the chosen enhancement on the selected RAW photos and closes the dialog. */
   const run = () => {
     if (!selected || rawCount === 0) return
     const option: EnhanceOption =

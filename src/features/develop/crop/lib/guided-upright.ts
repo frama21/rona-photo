@@ -30,17 +30,32 @@ interface Pt {
   y: number
 }
 
-/** [0,1] y-down → the shader's centered, y-up frame. */
+/**
+ * [0,1] y-down → the shader's centered, y-up frame.
+ * @param nx - Normalised x.
+ * @param ny - Normalised y.
+ * @returns The centred point.
+ */
 function centered(nx: number, ny: number): Pt {
   return { x: nx - 0.5, y: 0.5 - ny }
 }
 
-/** Homogeneous line (a,b,c) through two centered points. */
+/**
+ * Homogeneous line (a,b,c) through two centered points.
+ * @param p - One point.
+ * @param q - The other point.
+ * @returns The line's coefficients.
+ */
 function lineThrough(p: Pt, q: Pt): { a: number; b: number; c: number } {
   return { a: p.y - q.y, b: q.x - p.x, c: p.x * q.y - p.y * q.x }
 }
 
-/** Intersection of two homogeneous lines, or null when (near-)parallel. */
+/**
+ * Intersection of two homogeneous lines, or null when (near-)parallel.
+ * @param l1 - One line.
+ * @param l2 - The other line.
+ * @returns The intersection, or null.
+ */
 function intersect(l1: { a: number; b: number; c: number }, l2: { a: number; b: number; c: number }): Pt | null {
   const x = l1.b * l2.c - l1.c * l2.b
   const y = l1.c * l2.a - l1.a * l2.c
@@ -49,7 +64,11 @@ function intersect(l1: { a: number; b: number; c: number }, l2: { a: number; b: 
   return { x: x / w, y: y / w }
 }
 
-/** Averaged pairwise vanishing point of a set of like-tagged lines. */
+/**
+ * Averaged pairwise vanishing point of a set of like-tagged lines.
+ * @param lines - Guides tagged with the same axis.
+ * @returns The vanishing point, or null with fewer than two usable lines.
+ */
 function vanishingPoint(lines: GuideLine[]): Pt | null {
   if (lines.length < 2) return null
   const homog = lines.map(l => lineThrough(centered(l.x1, l.y1), centered(l.x2, l.y2)))
@@ -73,7 +92,11 @@ export interface GuidedUprightResult {
   clamped: boolean
 }
 
-/** Solves keystone corrections from the drawn guides. */
+/**
+ * Solves keystone corrections from the drawn guides.
+ * @param lines - The drawn guides.
+ * @returns The vertical and horizontal keystone values.
+ */
 export function solveGuidedUpright(lines: GuideLine[]): GuidedUprightResult {
   const vVP = vanishingPoint(lines.filter(l => l.axis === "vertical"))
   const hVP = vanishingPoint(lines.filter(l => l.axis === "horizontal"))

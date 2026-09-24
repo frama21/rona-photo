@@ -20,6 +20,11 @@ const APP0 = 0xffe0
 const JFIF_SEGMENT_BYTES = 18
 const INCHES_PER_METRE = 39.3701
 
+/**
+ * A JFIF APP0 segment carrying the resolution in dots per inch.
+ * @param ppi - The resolution.
+ * @returns The segment's bytes.
+ */
 function jfifSegment(ppi: number): Uint8Array {
   const seg = new Uint8Array(JFIF_SEGMENT_BYTES)
   writeU16(seg, 0, APP0)
@@ -35,7 +40,12 @@ function jfifSegment(ppi: number): Uint8Array {
   return seg
 }
 
-/** Rewrites (or inserts) the JFIF APP0 density fields. */
+/**
+ * Rewrites (or inserts) the JFIF APP0 density fields.
+ * @param jpeg - The JPEG's bytes.
+ * @param ppi - The resolution.
+ * @returns The updated JPEG, or the input when it is not a JPEG.
+ */
 export function setJpegDensity(jpeg: Uint8Array, ppi: number): Uint8Array {
   if (jpeg.length < 4 || u16(jpeg, 0) !== SOI) return jpeg
 
@@ -58,11 +68,21 @@ export function setJpegDensity(jpeg: Uint8Array, ppi: number): Uint8Array {
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
+/**
+ * Whether bytes start with the PNG signature.
+ * @param bytes - The file's bytes.
+ * @returns True for a PNG.
+ */
 function isPng(bytes: Uint8Array): boolean {
   return bytes.length > 8 && PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)
 }
 
-/** Inserts a pHYs chunk carrying the resolution in pixels per metre. */
+/**
+ * Inserts a pHYs chunk carrying the resolution in pixels per metre.
+ * @param png - The PNG's bytes.
+ * @param ppi - The resolution.
+ * @returns The updated PNG, or the input when it is not a PNG.
+ */
 export function setPngResolution(png: Uint8Array, ppi: number): Uint8Array {
   if (!isPng(png)) return png
 
@@ -110,6 +130,9 @@ export function setPngResolution(png: Uint8Array, ppi: number): Uint8Array {
  * Returns `blob` with its resolution set to `ppi`. Unknown containers and
  * malformed bytes pass through untouched — a missing density field is a far
  * better outcome than a corrupted export.
+ * @param blob - The exported file.
+ * @param ppi - The resolution.
+ * @returns The file with its resolution set, or unchanged.
  */
 export async function applyOutputResolution(blob: Blob, ppi: number): Promise<Blob> {
   const rounded = Math.round(ppi)
