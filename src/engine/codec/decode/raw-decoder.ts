@@ -197,20 +197,26 @@ export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
       const fullWidth = Number(meta?.width ?? 0)
       const fullHeight = Number(meta?.height ?? 0)
 
-      // Preferred: embedded JPEG preview (fast, full color pipeline already applied)
-      try {
-        const thumb = await raw.thumbnailData()
-        if (thumb && thumb.format === "jpeg" && thumb.data.length > 0) {
-          const blob = new Blob([thumb.data as BufferSource], { type: "image/jpeg" })
-          const bitmap = await createImageBitmap(blob)
-          if (Math.max(bitmap.width, bitmap.height) >= 1024) {
-            return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true }
+      // Preferred: embedded JPEG preview (fast, full color pipeline already applied). Ask only when the metadata
+      // says there is a large enough JPEG: e.g. an iPhone DNG's only "thumbnail" is a 512 px lossless-JPEG
+      // semantic mask, which libjpeg chews through for minutes, logging "Corrupt JPEG data" tens of thousands of times.
+      const hasPreview =
+        meta?.thumb_format === "jpeg" &&
+        Math.max(Number(meta.thumb_width ?? 0), Number(meta.thumb_height ?? 0)) >= 1024
+      if (hasPreview)
+        try {
+          const thumb = await raw.thumbnailData()
+          if (thumb && thumb.format === "jpeg" && thumb.data.length > 0) {
+            const blob = new Blob([thumb.data as BufferSource], { type: "image/jpeg" })
+            const bitmap = await createImageBitmap(blob)
+            if (Math.max(bitmap.width, bitmap.height) >= 1024) {
+              return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true }
+            }
+            bitmap.close()
           }
-          bitmap.close()
+        } catch {
+          /* fall through to demosaic */
         }
-      } catch {
-        /* fall through to demosaic */
-      }
 
       const img = await raw.imageData()
       if (!img) throw new Error("RAW decode produced no image data")
