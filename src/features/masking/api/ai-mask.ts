@@ -300,7 +300,7 @@ function buildMask(kind: AIMask["kind"], name: string, bitmapRef: string, existi
   }
 }
 
-export interface GeneratedMask {
+interface GeneratedMask {
   mask: AIMask
   bitmap: ImageBitmap
 }

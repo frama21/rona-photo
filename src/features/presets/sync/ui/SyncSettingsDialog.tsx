@@ -46,7 +46,7 @@ function SourceThumb({ image }: { image: ImageRecord }) {
   )
 }
 
-export interface SyncSettingsDialogProps {
+interface SyncSettingsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
 }

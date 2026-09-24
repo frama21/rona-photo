@@ -85,7 +85,7 @@ function vanishingPoint(lines: GuideLine[]): Pt | null {
   return { x: sx, y: sy }
 }
 
-export interface GuidedUprightResult {
+interface GuidedUprightResult {
   vertical: number // -100..100 → geometry.vertical
   horizontal: number // -100..100 → geometry.horizontal
   /** A vanishing point fell inside the frame or a value clamped — result is approximate. */

@@ -9,7 +9,7 @@ import { AUTOSAVE_DEBOUNCE_MS } from "@shared/config/constants"
 import type { AppStore } from "@shared/store"
 
 /** The slice of a Zustand store this module needs (the app store satisfies it, tests can fake it). */
-export interface PersistedStore {
+interface PersistedStore {
   getState: () => AppStore
   subscribe: (listener: (state: AppStore, prev: AppStore) => void) => () => void
 }

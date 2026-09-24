@@ -24,7 +24,7 @@ export const RULE_OPS: { value: SmartRuleOp; labelKey: MessageKey }[] = [
   { value: "contains", labelKey: "library.smart-rules.op-contains" }
 ]
 
-export const NUMERIC_FIELDS = new Set<SmartRuleField>(["rating", "iso", "aperture", "focalLength"])
+const NUMERIC_FIELDS = new Set<SmartRuleField>(["rating", "iso", "aperture", "focalLength"])
 export const BOOLEAN_FIELDS = new Set<SmartRuleField>(["isRaw", "processed"])
 
 export interface RuleDraft {

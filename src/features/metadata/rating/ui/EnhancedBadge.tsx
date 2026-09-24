@@ -2,7 +2,7 @@ import { Sparkles } from "lucide-react"
 import type { EnhancementInfo } from "@engine/domain/image-record"
 import { cn } from "@shared/lib/cn"
 
-export interface EnhancedBadgeProps {
+interface EnhancedBadgeProps {
   enhanced?: EnhancementInfo
   className?: string
 }

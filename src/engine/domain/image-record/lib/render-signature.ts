@@ -17,7 +17,7 @@ import type { ImageRecord } from "../model/types"
  * Bump when a shader/engine change alters output for unchanged settings, to
  * force every cached thumbnail to lazily rebuild.
  */
-export const THUMB_ENGINE_VERSION = 1
+const THUMB_ENGINE_VERSION = 1
 
 /**
  * The sentinel for "the stored thumbnail already matches" — i.e. a non-RAW

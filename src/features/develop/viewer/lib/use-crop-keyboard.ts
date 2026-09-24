@@ -6,7 +6,7 @@ import { commitCrop } from "./crop-actions"
 import type { CropRect } from "./crop-drag"
 
 /** The crop as it was when the tool was entered — Escape restores it. */
-export interface CropSnapshot {
+interface CropSnapshot {
   rect: CropRect
   angle: number
   enabled: boolean

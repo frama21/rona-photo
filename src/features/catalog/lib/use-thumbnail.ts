@@ -11,7 +11,7 @@ import { requestThumbnail, releaseThumbnail } from "../processing"
 import { useAppStore } from "@shared/store"
 
 /** Display sizes only — the 'preview' asset is the editor source, never shown here. */
-export type DisplaySize = "sm" | "md" | "lg"
+type DisplaySize = "sm" | "md" | "lg"
 
 /**
  * The object URL of a photo's thumbnail at a size, reloaded when a newer generation lands; requests a regeneration while mounted.

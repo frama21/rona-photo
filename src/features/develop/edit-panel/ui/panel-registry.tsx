@@ -19,7 +19,7 @@ import { useT } from "@shared/i18n"
 // Loaded when the Presets panel first opens, not with Develop (keeps the develop chunk in budget).
 const PresetsPanel = lazy(() => import("@features/presets").then(m => ({ default: m.PresetsPanel })))
 
-export interface PanelSection {
+interface PanelSection {
   value: string
   labelKey: MessageKey
   render: (compact: boolean) => React.ReactNode
@@ -70,8 +70,8 @@ export const PANEL_SECTIONS: PanelSection[] = [
  * the tool rail. (Mobile keeps the flat list above.)
  */
 export const EDIT_SECTIONS = ["light", "color", "effects", "detail", "optics", "geometry"] as const
-export const TOOL_PANELS = ["crop", "retouch", "masking", "presets"] as const
-export type ToolPanelId = (typeof TOOL_PANELS)[number]
+const TOOL_PANELS = ["crop", "retouch", "masking", "presets"] as const
+type ToolPanelId = (typeof TOOL_PANELS)[number]
 
 /**
  * Whether a value is a mobile tool panel id.

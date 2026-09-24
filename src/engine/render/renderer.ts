@@ -14,8 +14,6 @@ import type { ParsedLUT } from "./lut"
 
 /** GPU backend preference (Settings ▸ Performance): auto-detect, or forced. */
 export type GpuPreference = "auto" | "webgl2" | "webgpu"
-/** @deprecated alias kept while callers migrate; use GpuPreference. */
-export type GpuBackend = GpuPreference
 export type ResolvedBackend = "webgl2" | "webgpu"
 
 export interface RenderOptions {
@@ -65,7 +63,7 @@ export interface Renderer {
  */
 export async function createRenderer(
   canvas: HTMLCanvasElement | OffscreenCanvas,
-  preference: GpuBackend
+  preference: GpuPreference
 ): Promise<Renderer | null> {
   const { LumenRenderer } = await import("./webgl-renderer")
   const wantWebGPU = preference === "webgpu" || (preference === "auto" && (await autoPrefersWebGPU()))

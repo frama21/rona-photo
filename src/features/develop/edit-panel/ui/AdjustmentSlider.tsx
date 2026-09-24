@@ -21,7 +21,7 @@ function getByPath(obj: unknown, path: string): number {
   return typeof cur === "number" ? cur : 0
 }
 
-export interface AdjustmentSliderProps {
+interface AdjustmentSliderProps {
   label: string
   path: string
   meta: ParamMeta

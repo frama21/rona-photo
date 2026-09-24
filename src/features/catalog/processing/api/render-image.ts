@@ -31,7 +31,7 @@ export function grainSeedFor(image: Pick<ImageRecord, "id">): number {
   return image.id.charCodeAt(0) + image.id.charCodeAt(3)
 }
 
-export interface RenderRecordOptions {
+interface RenderRecordOptions {
   /** false while the crop tool is active, so the viewer shows the uncropped frame. */
   applyCrop?: boolean
   /** Render the pre-edit image (Before/After). */
@@ -54,7 +54,7 @@ export interface RenderRecordOptions {
  * @param opts - Crop and maximum size options.
  * @returns The output width and height.
  */
-export function renderOutputSize(
+function renderOutputSize(
   bitmap: { width: number; height: number },
   settings: EditSettings,
   opts: RenderRecordOptions

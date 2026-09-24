@@ -171,7 +171,7 @@ export async function computeAutoEnhanceCNN(imageData: ImageData): Promise<Parti
  * After retraining, copy the weights the training report recommends (training/auto-enhance-cnn evaluate.py §1a,
  * fitted on the validation split to maximise the blended result) instead of re-deriving them from R².
  */
-export const CNN_TRUST: Partial<Record<keyof EditSettings, number>> = {
+const CNN_TRUST: Partial<Record<keyof EditSettings, number>> = {
   exposure: 0.58,
   contrast: 0.25,
   highlights: 0.12,

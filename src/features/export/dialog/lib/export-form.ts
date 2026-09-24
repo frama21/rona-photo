@@ -12,7 +12,7 @@ import { EXPORT_DEFAULTS } from "@shared/config/constants"
 import type { MessageKey } from "@shared/i18n"
 import type { ImageRecord } from "@engine/domain/image-record"
 
-export const DEFAULT_WATERMARK: WatermarkSettings = {
+const DEFAULT_WATERMARK: WatermarkSettings = {
   enabled: false,
   kind: "text",
   text: "",

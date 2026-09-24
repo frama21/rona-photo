@@ -29,7 +29,7 @@ import { renderExportJob, disposeExportWorker } from "./export-worker-client"
 import { useAppStore } from "@shared/store"
 import { errorMessage } from "@shared/lib/error-message"
 
-export interface ExportResult {
+interface ExportResult {
   exported: number
   failed: Array<{ fileName: string; reason: string }>
   cancelled: boolean
@@ -194,7 +194,7 @@ export async function saveWatermarkImage(file: Blob): Promise<string> {
  * @param ref - The logo's reference.
  * @returns The logo, or null.
  */
-export async function loadWatermarkImage(ref: string): Promise<Blob | null> {
+async function loadWatermarkImage(ref: string): Promise<Blob | null> {
   const session = sessionWatermarks.get(ref)
   if (session) return session
   const projectId = useAppStore.getState().catalog.projectId
@@ -307,7 +307,7 @@ async function resolveExportInputs(
 let cancelRequested = false
 
 /** Asks the running export to stop after the current photo. */
-export function cancelExport(): void {
+function cancelExport(): void {
   cancelRequested = true
 }
 
@@ -336,7 +336,7 @@ function formatDuration(ms: number): string {
  * @param elapsedMs - Time spent so far.
  * @returns The status label.
  */
-export function exportProgressLabel(done: number, total: number, elapsedMs: number): string {
+function exportProgressLabel(done: number, total: number, elapsedMs: number): string {
   const base = `Exporting ${Math.min(done + 1, total)} of ${total}`
   if (done === 0 || done >= total) return `${base}…`
   const remaining = (elapsedMs / done) * (total - done)

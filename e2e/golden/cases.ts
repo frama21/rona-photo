@@ -3,14 +3,14 @@
  * `settings` onto the engine defaults, so this file imports nothing from `src/` and
  * stays valid while the code under test is being restructured.
  */
-export interface MaskSpec {
+interface MaskSpec {
   kind: "linear" | "radial" | "brush" | "ai-subject"
   /** Fields merged onto the factory default for the kind (e.g. x0, cx, strokes). */
   props?: Record<string, unknown>
   adjustments?: Record<string, number>
 }
 
-export interface GoldenCase {
+interface GoldenCase {
   id: string
   /** Deep-partial EditSettings. */
   settings?: Record<string, unknown>

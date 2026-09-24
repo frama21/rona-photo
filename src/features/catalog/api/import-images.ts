@@ -33,7 +33,7 @@ import { useAppStore } from "@shared/store"
 import { refreshRecentCount } from "./project-service"
 import { errorMessage } from "@shared/lib/error-message"
 
-export interface ImportOptions {
+interface ImportOptions {
   /** Skip files whose pHash closely matches an existing image. */
   skipDuplicates?: boolean
 }

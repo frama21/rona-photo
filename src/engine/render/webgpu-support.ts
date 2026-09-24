@@ -8,7 +8,7 @@
  * Cheap synchronous check — the API surface exists. Not proof of an adapter.
  * @returns True when `navigator.gpu` exists.
  */
-export function hasWebGPUApi(): boolean {
+function hasWebGPUApi(): boolean {
   return typeof navigator !== "undefined" && "gpu" in navigator && !!navigator.gpu
 }
 

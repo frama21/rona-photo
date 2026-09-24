@@ -6,17 +6,16 @@ export {
   getRecentProjects,
   getOriginalBlob,
   getProjectDirHandle,
-  writeSidecar,
-  refreshRecentCount
+  writeSidecar
 } from "./api/project-service"
 export { importFiles, toScannedFiles, attachSidecars } from "./api/import-images"
-export { deleteImagesFromDisk, rejectedImageIds } from "./api/delete-images"
-export type { DeleteFromDiskResult } from "./api/delete-images"
+export { rejectedImageIds } from "./api/delete-images"
+
 export { confirmDeleteFromDisk } from "./lib/confirm-delete"
-export type { ImportOptions, ImportSummary } from "./api/import-images"
-export { filterImages, sortImages, visibleImages } from "./lib/filtering"
-export { meteredBrightness, matchedExposure } from "@engine/domain/exposure-match"
-export { useThumbnail, type DisplaySize } from "./lib/use-thumbnail"
+export type { ImportSummary } from "./api/import-images"
+export { visibleImages } from "./lib/filtering"
+
+export { useThumbnail } from "./lib/use-thumbnail"
 export { buildKeywordTree, collectKeywordSuggestions, splitKeywordPath } from "./lib/keyword-tree"
-export type { KeywordNode, KeywordSource } from "./lib/keyword-tree"
+export type { KeywordNode } from "./lib/keyword-tree"
 export * from "./processing"

@@ -31,7 +31,7 @@ import { errorMessage } from "@shared/lib/error-message"
 export type EnhanceMode = "duplicate" | "replace"
 
 /** Per-image run controls: cancel + 0..1 tile progress for this photo. */
-export interface ImageRunOptions {
+interface ImageRunOptions {
   signal?: AbortSignal
   onProgress?: (fraction: number) => void
 }
@@ -44,7 +44,7 @@ export interface EnhanceOption {
   scale?: 2 | 4
 }
 
-export interface EnhanceResult {
+interface EnhanceResult {
   ok: boolean
   imageId?: string
   error?: "not-raw" | "no-source" | "model-missing" | "failed" | "cancelled"
@@ -122,7 +122,7 @@ function bakedEditSettings(image: ImageRecord): ImageRecord["editSettings"] {
  * @param run - Progress callback and cancellation signal.
  * @returns `ok` with the new or updated record, or the reason it failed.
  */
-export async function enhanceImage(
+async function enhanceImage(
   image: ImageRecord,
   option: EnhanceOption,
   mode: EnhanceMode,
@@ -246,7 +246,7 @@ export async function enhanceImage(
   }
 }
 
-export interface BatchEnhanceResult {
+interface BatchEnhanceResult {
   /** Ids of the images produced/updated (new ids for duplicate, same for replace). */
   succeeded: string[]
   failed: number
@@ -258,7 +258,7 @@ export interface BatchEnhanceResult {
 }
 
 /** Batch run controls: cancel + overall 0..1 progress with the current photo name. */
-export interface BatchRunOptions {
+interface BatchRunOptions {
   signal?: AbortSignal
   onProgress?: (fraction: number, currentName: string) => void
 }

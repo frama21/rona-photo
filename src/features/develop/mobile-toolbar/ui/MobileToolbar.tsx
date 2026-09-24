@@ -5,7 +5,7 @@ import { useAppStore } from "@shared/store"
 import { useT, type MessageKey } from "@shared/i18n"
 import { cn } from "@shared/lib/cn"
 
-export interface MobileToolbarProps {
+interface MobileToolbarProps {
   activeSection: string
   onSectionChange: (section: string) => void
 }

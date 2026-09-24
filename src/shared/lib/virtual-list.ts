@@ -4,7 +4,7 @@
  * virtualises ROWS and the filmstrip virtualises columns with the same core; only the item size differs.
  */
 
-export interface RangeInput {
+interface RangeInput {
   /** Number of items (rows for the grid). */
   count: number
   /** Item size along the scroll axis INCLUDING the gap after it, in px. */
@@ -15,7 +15,7 @@ export interface RangeInput {
   overscan: number
 }
 
-export interface Range {
+interface Range {
   /** First and last (inclusive) item to render; start > end when there is nothing to render. */
   start: number
   end: number

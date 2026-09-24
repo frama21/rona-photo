@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import { Aperture, Bandage, Blend, Focus, Palette, Sparkles, Sun } from "lucide-react"
 import type { MessageKey } from "@shared/i18n"
 
-export interface EditTool {
+interface EditTool {
   /** Panel id in the panel registry. */
   id: string
   labelKey: MessageKey

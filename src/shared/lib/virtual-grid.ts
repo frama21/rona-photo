@@ -1,6 +1,6 @@
 /** Responsive column layout of the library grid (SRS-LIB-001): pure. Rows of this layout are virtualised by `virtual-list`. */
 
-export interface GridLayoutInput {
+interface GridLayoutInput {
   /** Width of the scroll container in px (0 before it is measured). */
   width: number
   /** Horizontal padding on each side and the gap between cells, in px. */
@@ -14,7 +14,7 @@ export interface GridLayoutInput {
   count: number
 }
 
-export interface GridLayout {
+interface GridLayout {
   columns: number
   cellWidth: number
   /** Height of one row's cells (without the gap). */

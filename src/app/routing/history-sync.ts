@@ -23,7 +23,7 @@ function currentRoute(s: AppStore): Route {
  * @param s - The store state.
  * @returns True if an overlay was open (and is now closed).
  */
-export function closeOverlays(s: AppStore): boolean {
+function closeOverlays(s: AppStore): boolean {
   const { ui } = s
   const open =
     ui.importDialogOpen ||
@@ -50,7 +50,7 @@ export function closeOverlays(s: AppStore): boolean {
  * @param route - The route to show.
  * @returns Nothing; the store is updated in place.
  */
-export function applyRoute(s: AppStore, route: Route): void {
+function applyRoute(s: AppStore, route: Route): void {
   const { ui, catalog, editor } = s
   if (route === "welcome") return ui.setView("welcome")
   if (!catalog.projectId) return ui.setView("welcome")

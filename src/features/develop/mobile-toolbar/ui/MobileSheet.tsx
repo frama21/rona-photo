@@ -14,7 +14,7 @@
  */
 import { useEffect, useRef, type ReactNode } from "react"
 
-export interface MobileSheetProps {
+interface MobileSheetProps {
   open: boolean
   /** Accessible name of the panel region. */
   label: string
