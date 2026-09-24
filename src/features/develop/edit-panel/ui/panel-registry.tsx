@@ -1,7 +1,7 @@
+import { lazy, Suspense } from "react"
 import type { MessageKey, t as Translate } from "@shared/i18n"
 import { HistoryPanel } from "@features/history"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@shared/ui"
-import { PresetsPanel } from "@features/presets"
 import { MaskingPanel } from "@features/masking"
 import { ColorGradingPanel } from "./panels/ColorGradingPanel"
 import { ColorPanel } from "./panels/ColorPanel"
@@ -15,6 +15,9 @@ import { LutPanel } from "./panels/LutPanel"
 import { OpticsPanel } from "./panels/OpticsPanel"
 import { RetouchPanel } from "./panels/RetouchPanel"
 import { useT } from "@shared/i18n"
+
+// Loaded when the Presets panel first opens, not with Develop (keeps the develop chunk in budget).
+const PresetsPanel = lazy(() => import("@features/presets").then(m => ({ default: m.PresetsPanel })))
 
 export interface PanelSection {
   value: string
@@ -45,7 +48,15 @@ export const PANEL_SECTIONS: PanelSection[] = [
   { value: "retouch", labelKey: "common.healing", render: c => <RetouchPanel compact={c} /> },
   { value: "lut", labelKey: "common.lut", render: c => <LutPanel compact={c} /> },
   { value: "masking", labelKey: "common.masking", render: c => <MaskingPanel compact={c} /> },
-  { value: "presets", labelKey: "common.presets", render: c => <PresetsPanel compact={c} /> },
+  {
+    value: "presets",
+    labelKey: "common.presets",
+    render: c => (
+      <Suspense fallback={null}>
+        <PresetsPanel compact={c} />
+      </Suspense>
+    )
+  },
   {
     value: "history",
     labelKey: "common.history",
