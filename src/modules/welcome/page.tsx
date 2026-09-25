@@ -9,7 +9,7 @@ import {
   getRecentProjects,
   importFiles,
   openProject
-} from "@/app/stores/catalog/services"
+} from "@/shared/services/catalog"
 import { scanDirectory, supportsFileSystemAccess } from "@/core/storage/filesystem-api"
 import { APP_VERSION } from "@/app/config/app.config"
 import type { RecentProject } from "@/shared/entities/project-db"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { getRecentProjects } from "@/app/stores/catalog/services"
+import { getRecentProjects } from "@/shared/services/catalog"
 import { storageBackend } from "@/core/storage/storage"
 import { Row } from "./parts"
 import { useLocale, useT } from "@/shared/i18n"

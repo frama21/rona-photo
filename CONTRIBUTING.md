@@ -80,7 +80,7 @@ src/
 ├── app/        # Orchestrator + all global config: main.tsx, init.ts, App.tsx, providers/,
 │               #   router/ (wouter: paths.ts, route-sync.ts, guards.ts, layouts/ = AppShell, screens/),
 │               #   modals/modal-host.tsx, stores/ (the one zustand store, one file per slice, persistence/,
-│               #   catalog/services/), config/, i18n/ (merges the catalogue parts), styles/, tests/
+│               #   ), config/, i18n/ (merges the catalogue parts), styles/, tests/
 ├── modules/    # One folder per page. Routes: welcome, library, develop. Modals: settings, import, export,
 │               #   diagnostics, shortcuts-help, enhance, preset-sync.
 ├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, lib.

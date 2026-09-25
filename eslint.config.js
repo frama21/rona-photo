@@ -134,6 +134,9 @@ export default defineConfig(
         { type: "shared-components", pattern: "src/shared/components/(ui|a11y|rating)" },
         { type: "shared-complex", pattern: "src/shared/components/*", capture: ["component"] },
         { type: "entities", pattern: "src/shared/entities" },
+        // Store-bound services used by several modules (catalog, processing, enhance): like complex shared components,
+        // they may use the global store (ADR-0021).
+        { type: "shared-services", pattern: "src/shared/services/*", capture: ["service"] },
         { type: "shared", pattern: "src/shared" }
       ]
     },
@@ -161,7 +164,8 @@ export default defineConfig(
                 "shared",
                 "shared-components",
                 "shared-complex",
-                "entities"
+                "entities",
+                "shared-services"
               ]
             },
             { from: "app-stores", allow: ["app-stores", "core", "shared", "shared-components", "entities"] },
@@ -176,13 +180,27 @@ export default defineConfig(
                 "shared",
                 "shared-components",
                 "shared-complex",
-                "entities"
+                "entities",
+                "shared-services"
               ]
             },
             { from: "core", allow: ["core", "shared", "entities"] },
             { from: "entities", allow: ["entities", "core"] },
             { from: "shared", allow: ["shared", "core", "shared-components", "entities"] },
             { from: "shared-components", allow: ["shared", "shared-components", "entities"] },
+            {
+              from: "shared-services",
+              allow: [
+                "shared",
+                "shared-components",
+                "shared-complex",
+                "shared-services",
+                "entities",
+                "core",
+                "app-stores",
+                "app-paths"
+              ]
+            },
             {
               from: "shared-complex",
               allow: [
@@ -192,7 +210,8 @@ export default defineConfig(
                 "entities",
                 "core",
                 "app-stores",
-                "app-paths"
+                "app-paths",
+                "shared-services"
               ]
             }
           ]

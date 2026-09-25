@@ -7,11 +7,11 @@ import { readFileSync, writeFileSync } from "node:fs"
 export const AREAS = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
   // app/stores minus the catalog services, which are feature logic that happens to live beside the store (ADR-0020).
-  ["stores", /^src\/app\/stores\/(?!catalog\/services\/)/],
+  ["stores", /^src\/app\/stores\//],
   ["engine", /^src\/(core\/(?!storage\/)|shared\/entities\/)/],
   ["shared-lib", /^src\/(shared\/(lib|hooks)|core\/storage|app\/config)\//],
   ["ui", /^src\/(shared\/components|app|modules)\/.*\.tsx$/],
-  ["feature-logic", /^src\/(modules|app\/stores\/catalog\/services)\//]
+  ["feature-logic", /^src\/(modules|shared\/services)\//]
 ]
 export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
 

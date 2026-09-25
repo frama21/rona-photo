@@ -161,7 +161,9 @@ function isLiteralish(node) {
   )
     return true
   if (ts.isArrayLiteralExpression(node) || ts.isObjectLiteralExpression(node)) return true
-  if (ts.isNewExpression(node) && /^(Set|Map)$/.test(node.expression.getText())) return true
+  // A Set/Map filled with data is a lookup table; an empty one is a container filled at runtime (state).
+  if (ts.isNewExpression(node) && /^(Set|Map)$/.test(node.expression.getText()))
+    return (node.arguments?.length ?? 0) > 0
   if (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) return true
   return false
 }

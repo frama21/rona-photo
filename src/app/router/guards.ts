@@ -3,7 +3,7 @@
  * returning to Welcome. OPFS projects restore silently. A folder project whose permission lapsed waits for a click
  * (`requestPermission()` needs a user gesture), and an unknown project goes back to Welcome.
  */
-import { openProject } from "@/app/stores/catalog/services"
+import { openProject } from "@/shared/services/catalog"
 import { loadDirectoryHandle } from "@/core/storage/filesystem-api"
 
 export type RestoreResult = "ok" | "needs-permission" | "not-found"

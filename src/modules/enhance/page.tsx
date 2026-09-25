@@ -9,7 +9,7 @@ import { isSlowDevice } from "@/shared/lib/device"
 import { useEffect, useMemo, useState } from "react"
 import { Sparkles, Wand2, ScanSearch } from "lucide-react"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useThumbnail } from "@/app/stores/catalog/services"
+import { useThumbnail } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import {
   Button,
@@ -25,8 +25,8 @@ import {
   ToggleGroupItem
 } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
-import type { EnhanceMode, EnhanceOption } from "../../app/stores/catalog/services/enhance/enhance-image"
-import { executeEnhancement, probeModel } from "../../app/stores/catalog/services/enhance/enhance-run"
+import type { EnhanceMode, EnhanceOption } from "../../shared/services/enhance/enhance-image"
+import { executeEnhancement, probeModel } from "../../shared/services/enhance/enhance-run"
 import { useT } from "@/shared/i18n"
 
 type OptionType = "denoise" | "superres"

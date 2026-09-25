@@ -1,6 +1,6 @@
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useThumbnail } from "@/app/stores/catalog/services"
+import { useThumbnail } from "@/shared/services/catalog"
 import { useT } from "@/shared/i18n"
 
 const MAX_W = 216

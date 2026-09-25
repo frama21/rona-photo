@@ -13,7 +13,7 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore, selectIsMaskingPanelOpen, type AppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/render-controller"
 import type { ResolvedBackend } from "@/core/render/renderer"
-import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from "@/app/stores/catalog/services"
+import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from "@/shared/services/catalog"
 import { setHistogram } from "./histogram-signal"
 
 export interface PipelineState {

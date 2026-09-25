@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Redirect, Route, Switch } from "wouter"
 import { useAppStore } from "@/app/stores"
-import { openProject } from "@/app/stores/catalog/services"
+import { openProject } from "@/shared/services/catalog"
 import { toast } from "@/shared/components/ui"
 import { RouteLoader } from "@/shared/components/ui/route-loader"
 import { useT } from "@/shared/i18n"

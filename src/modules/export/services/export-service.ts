@@ -23,7 +23,7 @@ import {
   grainSeedFor,
   getOriginalBlob,
   getProjectDirHandle
-} from "@/app/stores/catalog/services"
+} from "@/shared/services/catalog"
 import type { ComposeExportInput } from "@/core/export/export-render"
 import { renderExportJob, disposeExportWorker } from "./export-worker-client"
 import { useAppStore } from "@/app/stores"

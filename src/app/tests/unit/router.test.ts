@@ -8,7 +8,7 @@ vi.mock("@/core/storage/filesystem-api", async importOriginal => ({
   ...(await importOriginal<object>()),
   loadDirectoryHandle: vi.fn()
 }))
-vi.mock("@/app/stores/catalog/services", async importOriginal => ({
+vi.mock("@/shared/services/catalog", async importOriginal => ({
   ...(await importOriginal<object>()),
   openProject: vi.fn()
 }))
@@ -151,7 +151,7 @@ function s0(store: ReturnType<typeof resetStore>) {
 describe("restoreProject (guards)", () => {
   it("OPFS project opens; unknown project is not found; lapsed folder permission is reported, never requested", async () => {
     const { loadDirectoryHandle } = await import("@/core/storage/filesystem-api")
-    const { openProject } = await import("@/app/stores/catalog/services")
+    const { openProject } = await import("@/shared/services/catalog")
     const { restoreProject } = await import("@/app/router/guards")
 
     vi.mocked(loadDirectoryHandle).mockResolvedValue(null)

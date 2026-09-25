@@ -31,7 +31,7 @@ test("deps: pkgName handles scopes, subpaths and aliases", () => {
   assert.equal(pkgName("@radix-ui/react-slot/dist/x"), "@radix-ui/react-slot")
   assert.equal(pkgName("react/jsx-runtime"), "react")
   assert.equal(pkgName("./local"), null)
-  assert.equal(pkgName("@/app/stores/catalog/services"), null)
+  assert.equal(pkgName("@/shared/services/catalog"), null)
 })
 
 test("cycles: only cycles outside the baseline fail", () => {
@@ -281,4 +281,18 @@ test("separation: a file's role comes from its name, and it may only hold that r
   assert.ok(violations("src/modules/x/page.tsx", view).some(m => m.includes("hook call useState")))
   assert.deepEqual(violations("src/modules/x/page.tsx", "export function Page() { return <Foo /> }\n"), [])
   assert.deepEqual(separationRegressions({ a: 2, b: 1 }, { a: 2 }), ["b: 1 violation(s), baseline 0"])
+})
+
+test("separation: an empty Map/Set is service state; one filled with data is a constant", () => {
+  assert.deepEqual(
+    violations("src/x/services/a.service.ts", "const cache = new Map()\nexport function get() { return cache }\n"),
+    []
+  )
+  assert.equal(
+    violations(
+      "src/x/components/Avatar.tsx",
+      'const EXT = new Set(["jpg"])\nexport function Avatar() { return null }\n'
+    ).length,
+    1
+  )
 })

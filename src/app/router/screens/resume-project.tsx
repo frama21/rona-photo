@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { FolderOpen } from "lucide-react"
 import { Button, LumenMark } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { getRecentProjects } from "@/app/stores/catalog/services"
+import { getRecentProjects } from "@/shared/services/catalog"
 
 /**
  * Shown on the same URL after a refresh when a folder project's permission lapsed: the browser only grants access

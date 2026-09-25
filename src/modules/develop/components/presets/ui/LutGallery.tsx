@@ -6,7 +6,7 @@
 import * as React from "react"
 import { Plus } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { importLutFile } from "@/app/stores/catalog/services"
+import { importLutFile } from "@/shared/services/catalog"
 import { Slider, SliderField, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { ImageRecord } from "@/shared/entities/image-record"

@@ -25,7 +25,7 @@ const opfsDb = (extra: Record<string, unknown> = {}) => ({ ...makeDb(4, "opfs"),
 async function open(db: unknown) {
   vi.resetModules()
   readProjectDB.mockResolvedValue(db)
-  const { openProject } = await import("@/app/stores/catalog/services/api/project-service")
+  const { openProject } = await import("@/shared/services/catalog/api/project-service")
   const { useAppStore } = await import("@/app/stores")
   expect(await openProject("p")).toBe(true)
   return useAppStore.getState().catalog
@@ -72,7 +72,7 @@ describe("openProject", () => {
   it("returns false when there is no database", async () => {
     vi.resetModules()
     readProjectDB.mockResolvedValue(null)
-    const { openProject } = await import("@/app/stores/catalog/services/api/project-service")
+    const { openProject } = await import("@/shared/services/catalog/api/project-service")
     expect(await openProject("missing")).toBe(false)
   })
 })

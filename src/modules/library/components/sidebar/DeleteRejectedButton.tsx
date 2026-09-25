@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Trash2 } from "lucide-react"
-import { confirmDeleteFromDisk, rejectedImageIds } from "@/app/stores/catalog/services"
+import { confirmDeleteFromDisk, rejectedImageIds } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"

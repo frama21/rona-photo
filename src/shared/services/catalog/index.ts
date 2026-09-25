@@ -16,4 +16,4 @@ export type { ImportSummary } from "./api/import-images"
 export { visibleImages } from "./lib/filtering"
 
 export { useThumbnail } from "./lib/use-thumbnail"
-export * from "./processing"
+export * from "../processing"

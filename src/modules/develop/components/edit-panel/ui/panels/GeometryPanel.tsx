@@ -5,7 +5,7 @@ import { cn } from "@/shared/lib/cn"
 import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { detectHorizonAngle } from "../../../../lib/crop"
-import { loadEditBitmap } from "@/app/stores/catalog/services"
+import { loadEditBitmap } from "@/shared/services/catalog"
 import { samplePixels } from "@/core/render/histogram"
 import {
   Button,

@@ -20,7 +20,7 @@ export function DeveloperSubsection() {
     try {
       // Dynamic import: this block only renders under import.meta.env.DEV, so the seeder is absent from production bundles.
       // Deep import on purpose (not in catalog's public API): keeps the seeder out of dist (SRS-ARC-010).
-      const { seedDemoCatalog } = await import("@/app/stores/catalog/services/dev/seed-demo")
+      const { seedDemoCatalog } = await import("@/shared/services/catalog/dev/seed-demo")
       await seedDemoCatalog(count, done => {
         useAppStore.getState().status.updateOperation(opId, Math.round((done / count) * 100))
       })

@@ -12,7 +12,7 @@ import { storage } from "@/core/storage/storage"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config/app.config"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { decodeImageFile } from "@/core/codecs/decode/decode-image"
-import { getOriginalBlob } from "../../api/project-service"
+import { getOriginalBlob } from "../../catalog/api/project-service"
 import { useAppStore } from "@/app/stores"
 import { previewAssetName } from "./preview-asset"
 

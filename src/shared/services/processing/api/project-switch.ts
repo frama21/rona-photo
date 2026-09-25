@@ -1,4 +1,4 @@
-import { onProjectSwitch } from "../../api/project-service"
+import { onProjectSwitch } from "../../catalog/api/project-service"
 import { disposeThumbnailRenderer } from "./thumbnail-service"
 import { disposePreviewRenderer } from "./preview-render"
 

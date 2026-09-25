@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { applySidecar } from "@/app/stores/catalog/services/api/import-images"
+import { applySidecar } from "@/shared/services/catalog/api/import-images"
 
 const xmp = new File([readFileSync("tests/fixtures/xmp/lr-classic-basic.xmp", "utf8")], "a.xmp")
 
