@@ -48,6 +48,11 @@ export const id: Record<MessageKey, string> = {
   "app.app.lights-out-press-l": "Lampu mati — tekan L untuk keluar",
   "app.app.opening-workspace": "Membuka ruang kerja",
   "app.app.turn-the-lights-back": "Nyalakan lampu kembali",
+  "app.router.back-to-projects": "Kembali ke daftar proyek",
+  "app.router.resume-body":
+    "Proyek ini ada di folder di komputermu. Browser perlu izinmu lagi sebelum LUMEN bisa membukanya kembali.",
+  "app.router.resume-button": "Izinkan akses dan lanjutkan",
+  "app.router.resume-title": "Lanjutkan proyek",
   "app.pwa.offline": "Kamu sedang offline",
   "app.pwa.offline-note": "Pengeditan tetap berjalan; fotomu memang tidak butuh jaringan.",
   "app.pwa.offline-ready": "Siap dipakai offline",

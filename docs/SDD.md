@@ -119,7 +119,7 @@ Engine code never produces user-facing strings: it throws or returns **typed err
 src/
 ├── app/
 │   ├── main.tsx  init.ts  App.tsx  update-controller.ts
-│   ├── routing/           route-table.ts, history-sync.ts, index.ts
+│   ├── router/            index.tsx (wouter switch + restore gate), paths.ts, route-sync.ts, guards.ts, screens/
 │   ├── providers/         ThemeProvider, ErrorBoundary
 │   ├── persistence/       db-sync.ts, index.ts (wires store ⇄ core/storage)
 │   └── styles/            tokens.css, theme.css, globals.css, fonts.css
@@ -669,7 +669,13 @@ The React hook `useVirtualGrid` measures the container (`ResizeObserver`), reads
 
 ### 10.7 Routing (REQ-ARC-009)
 
-A typed route table (`welcome | library | develop | compare`) plus overlays; `history.pushState` on transitions; `popstate` closes an open overlay first, then navigates; screens are `React.lazy`. The route state lives in `prefs`-independent store state and is restored on reload only if the project can be re-opened, otherwise Welcome. No router dependency (ADR-0004).
+Path URLs via wouter (ADR-0020, superseding ADR-0004): `/` → `/welcome`, `/p/:projectId/library` (Compare is `?view=compare`), `/p/:projectId/develop/:imageId`; unknown paths → `/welcome`. `app/router/paths.ts` is the only URL builder. The store still decides which screen shows. `app/router/route-sync.ts` mirrors it into the URL (photo-to-photo in Develop replaces the entry), and `popstate` closes an open overlay first, then navigates. A refresh on a project URL restores it (`app/router/guards.ts`):
+
+- OPFS projects reopen silently.
+- A folder project whose permission lapsed shows a "Resume project" screen on the same URL; `requestPermission()` runs from that click.
+- An unknown project goes to `/welcome` with a toast.
+
+Old `#/…` URLs land on `/welcome`, as a refresh on them always did. Back into a project that is no longer open stays on Welcome. Screens are `React.lazy`. Firebase serves `index.html` for every path and sends the Trusted Types report-only header on `/`, `/index.html`, `/welcome` and `/p/**` (documents only).
 
 ### 10.8 Error boundaries and toasts
 
@@ -828,7 +834,7 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are i
 | ADR-0001 | Feature-based structure with `app / features / shared / engine`                                     |
 | ADR-0002 | React-free `engine`; errors as codes; no user strings                                               |
 | ADR-0003 | One store composed from four cross-feature slices; feature-local state stays local                  |
-| ADR-0004 | Routing by typed route table + history; no router dependency                                        |
+| ADR-0004 | Routing by typed route table + history; no router dependency (superseded by ADR-0020)               |
 | ADR-0005 | In-repo virtualisation core                                                                         |
 | ADR-0006 | UI kit: shadcn on Base UI + native + custom domain controls; no Radix                               |
 | ADR-0007 | Small typed i18n catalogue + `Intl`; revisit if rules outgrow it                                    |

@@ -27,7 +27,9 @@ export default defineConfig({
         "pwa/**",
         "soak/**",
         "xbrowser/**",
-        "deploy/**"
+        "deploy/**",
+        // Storybook specs run against the Storybook server (playwright.stories.config.ts), not the app.
+        "stories/**"
       ],
       use: { ...devices["Desktop Chrome"] }
     },

@@ -38,6 +38,18 @@
         ]
       },
       {
+        "source": "/welcome",
+        "headers": [
+          { "key": "Content-Security-Policy-Report-Only", "value": "require-trusted-types-for 'script'" }
+        ]
+      },
+      {
+        "source": "/p/**",
+        "headers": [
+          { "key": "Content-Security-Policy-Report-Only", "value": "require-trusted-types-for 'script'" }
+        ]
+      },
+      {
         "source": "/index.html",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache" },

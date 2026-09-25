@@ -206,6 +206,7 @@ feature or concern touched. No attribution footers.
 - Never use `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function` — these are lint
   errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
   keywords) are rendered as text, never as markup.
+- Never hardcode an app URL: build it with `paths` from `@/app/router/paths` (`paths.library(id)`, `paths.develop(id, imageId)`).
 - Class names via `cn()` (`@/shared/lib/cn` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.
 - A component with non-trivial keyboard/focus behaviour needs a test using

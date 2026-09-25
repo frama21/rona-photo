@@ -1,6 +1,6 @@
 # ADR-0004 — Routing by typed route table + history; no router dependency
 
-**Status:** Accepted · 2026-09-19 (P0, WP-0.6)
+**Status:** Superseded by [ADR-0020](0020-app-modules-core-shared-structure.md) (path URLs via wouter, restore on refresh) · 2026-09-25. Originally accepted 2026-09-19 (P0, WP-0.6).
 
 **Context.** Four screens, no server URLs, and TanStack Router is forbidden (D-07).
 

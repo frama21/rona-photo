@@ -7,7 +7,7 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0001](0001-feature-based-structure-with-app-features-shared.md) | Feature-based structure with app / features / shared / engine                                       | Accepted                           |
 | [0002](0002-react-free-engine-errors-as-codes-no-user-string.md) | React-free engine; errors as codes; no user strings                                                 | Accepted                           |
 | [0003](0003-one-store-from-four-cross-feature-slices-feature.md) | One store from four cross-feature slices; feature-local state stays local                           | Accepted (amended)                 |
-| [0004](0004-routing-by-typed-route-table-history-no-router-d.md) | Routing by typed route table + history; no router dependency                                        | Accepted                           |
+| [0004](0004-routing-by-typed-route-table-history-no-router-d.md) | Routing by typed route table + history; no router dependency                                        | Superseded by 0020                 |
 | [0005](0005-in-repo-virtualisation-core.md)                      | In-repo virtualisation core                                                                         | Accepted                           |
 | [0006](0006-ui-kit-shadcn-4-21-0-on-base-ui-native-custom-do.md) | UI kit: shadcn 4.21.0 on Base UI + native + custom domain controls; no Radix                        | Accepted (amended by the P0 spike) |
 | [0007](0007-small-typed-i18n-catalogue-intl.md)                  | Small typed i18n catalogue + Intl                                                                   | Accepted                           |

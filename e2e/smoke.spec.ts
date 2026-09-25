@@ -14,6 +14,6 @@ test.describe("LUMEN smoke", () => {
     await page.getByRole("textbox").first().fill("smoke")
     await page.getByRole("button", { name: "Create" }).click()
     await expect(page.getByText("Import photos to get started")).toBeVisible({ timeout: 15_000 })
-    await expect(page).toHaveURL(/#\/library$/)
+    await expect(page).toHaveURL(/\/p\/[^/]+\/library$/)
   })
 })

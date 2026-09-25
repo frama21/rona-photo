@@ -4,7 +4,7 @@ import { getProjectDirHandle } from "@/app/stores/catalog/services"
 import { useAppStore } from "@/app/stores"
 import { setLocale } from "@/shared/i18n"
 import { startPwa } from "./pwa"
-import { startHistorySync } from "./routing"
+import { startRouteSync } from "./router/route-sync"
 import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./stores/persistence"
 import { watchTrustedTypesViolations } from "@/shared/lib/trusted-types-report"
 import { errorMessage } from "@/core/lib/error-message"
@@ -35,7 +35,7 @@ export function initApp(): Promise<void> {
   // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
   registerDirHandleResolver(getProjectDirHandle)
   startPersistence(useAppStore)
-  startHistorySync(useAppStore)
+  startRouteSync(useAppStore)
 
   // Flush pending project writes when the tab closes (TDD §4.3)
   window.addEventListener("beforeunload", () => {

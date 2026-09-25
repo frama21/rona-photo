@@ -72,7 +72,10 @@ describe("Trusted Types report-only trial (SRS-NFR-012)", () => {
     const sourcesWithIt = firebaseConfig.hosting.headers
       .filter(h => h.headers.some(x => x.key === "Content-Security-Policy-Report-Only"))
       .map(h => h.source)
-    expect(sourcesWithIt.sort()).toEqual(["/", "/index.html"])
+    // The SPA's document routes (ADR-0020) — `/welcome` and `/p/**` are rewritten to index.html, never a worker script.
+    expect(sourcesWithIt.sort()).toEqual(["/", "/index.html", "/p/**", "/welcome"])
+    // No source may cover worker scripts or assets (a catch-all `**` would).
+    for (const source of sourcesWithIt) expect(source).not.toMatch(/^\/(workers|assets)\b|^\*\*$/)
     for (const source of sourcesWithIt) {
       const block = firebaseConfig.hosting.headers.find(h => h.source === source)!
       expect(block.headers.find(x => x.key === "Content-Security-Policy-Report-Only")?.value).toBe(

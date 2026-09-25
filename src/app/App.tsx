@@ -10,6 +10,7 @@ import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
 import { WelcomePage } from "@/features/welcome"
 import { useGlobalShortcuts } from "@/features/shortcuts"
 import { useT } from "@/shared/i18n"
+import { AppRouter } from "./router"
 
 // Route-level code splitting (TDD §12.5 bundle budgets): the heavy Library and
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
@@ -67,7 +68,9 @@ export function App() {
             className="flex h-full flex-col overflow-hidden bg-background text-foreground"
           >
             <SkipLink />
-            <CurrentPage />
+            <AppRouter>
+              <CurrentPage />
+            </AppRouter>
           </div>
           <LightsOutLayer />
           <AnnouncerRegions />

@@ -45,6 +45,11 @@ export const en = {
   "app.app.lights-out-press-l": "Lights out — press L to exit",
   "app.app.opening-workspace": "Opening workspace",
   "app.app.turn-the-lights-back": "Turn the lights back on",
+  "app.router.back-to-projects": "Back to projects",
+  "app.router.resume-body":
+    "This project lives in a folder on your computer. Your browser needs your permission again before LUMEN can reopen it.",
+  "app.router.resume-button": "Allow access and resume",
+  "app.router.resume-title": "Resume project",
   "app.pwa.offline": "You're offline",
   "app.pwa.offline-note": "Editing keeps working; your photos never needed the network.",
   "app.pwa.offline-ready": "Ready to work offline",

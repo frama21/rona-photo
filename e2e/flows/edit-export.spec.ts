@@ -103,11 +103,8 @@ test("an edit is saved by the store-driven persistence and survives a reload", a
   expect(Number(edited)).toBeGreaterThan(0)
   await expect(page.getByRole("status").filter({ hasText: /saved/i }).first()).toBeVisible({ timeout: 15_000 })
 
+  // A refresh reopens the same project and photo (ADR-0020) — straight back into Develop.
   await page.reload()
-  await page.getByText("persist").first().click()
-  const again = page.getByRole("gridcell").first()
-  await again.waitFor({ timeout: 60_000 })
-  await again.dblclick()
   const slider = page.getByRole("slider", { name: "Exposure", exact: true })
   await slider.waitFor({ timeout: 60_000 })
   await expect.poll(() => slider.getAttribute("aria-valuenow")).toBe(edited)

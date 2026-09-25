@@ -49,9 +49,12 @@ for (const [size, viewport] of [
         await page.getByRole("button", { name: "Help" }).click()
         await expect(page.getByRole("menu")).toBeVisible()
         await expectClean(page, "Help menu")
-        await page.getByRole("menuitem", { name: "Keyboard Shortcuts" }).click()
-        await expect(page.getByRole("dialog")).toBeVisible()
-        await expectClean(page, "Help dialog")
+        // Keyboard shortcuts are desktop-only (hidden on phones and touch tablets, Welcome's Help menu).
+        if (size === "desktop") {
+          await page.getByRole("menuitem", { name: "Keyboard Shortcuts" }).click()
+          await expect(page.getByRole("dialog")).toBeVisible()
+          await expectClean(page, "Help dialog")
+        }
         await page.keyboard.press("Escape")
 
         await page.getByRole("button", { name: "Settings", exact: true }).click()
