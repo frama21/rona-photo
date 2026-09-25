@@ -11,8 +11,8 @@ import {
   ContextMenuTrigger,
   Input
 } from "@/shared/components/ui"
-import { moveDirectionForKey, reorderedIds } from "../lib/reorder"
-import { moveCollection } from "../lib/move-actions"
+import { moveDirectionForKey, reorderedIds } from "../../lib/reorder"
+import { moveCollection } from "../../lib/move-actions"
 import { MoveMenuItems } from "./MoveMenuItems"
 import { focusOnMount, RowButton, SectionHeader } from "./parts"
 import { useT } from "@/shared/i18n"

@@ -8,7 +8,7 @@ import { DESKTOP_QUERY } from "@/app/config/breakpoints"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { ContextMenu, ContextMenuTrigger } from "@/shared/components/ui"
-import { PhotoMenuItems } from "./PhotoMenuItems"
+import { PhotoMenuItems } from "@/shared/components/photo-menu"
 
 export function DevelopPhotoContextMenu({
   image,

@@ -207,6 +207,7 @@ feature or concern touched. No attribution footers.
   errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
   keywords) are rendered as text, never as markup.
 - Open a dialog with `useAppStore(s => s.ui.openModal)("export")`; modals are modules (`src/modules/<id>`, `index.ts` exports `modal`) rendered by `app/modals/modal-host.tsx`, never imported by a page.
+- `shared/components/ui` (and `a11y`, `rating`) are pure, prop-driven primitives. A complex component used by two or more modules gets its own folder `shared/components/<name>/` (with `index.ts`), laid out like a module: its own `lib/`, `hooks/`, `services/` and store, and it may use the global store (`@/app/stores`).
 - Never hardcode an app URL: build it with `paths` from `@/app/router/paths` (`paths.library(id)`, `paths.develop(id, imageId)`).
 - Class names via `cn()` (`@/shared/lib/cn` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.

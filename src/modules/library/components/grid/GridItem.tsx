@@ -3,14 +3,14 @@ import { Check, ImageOff } from "lucide-react"
 import { useAppStore, type ThumbSizeSetting } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/app/stores/catalog/services"
-import { PhotoMenuItems } from "@/features/metadata"
+import { PhotoMenuItems } from "@/shared/components/photo-menu"
 import { ColorLabelDot, EnhancedBadge, FlagIcon, RatingStars, describePhoto } from "@/shared/components/rating"
 import { ContextMenu, ContextMenuTrigger, Skeleton } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import { useImageGestures } from "@/shared/lib/gestures"
 import { useT } from "@/shared/i18n"
-import { moveDirectionForKey } from "../../sidebar/lib/reorder"
-import { movePhotoInCollection } from "../../sidebar/lib/move-actions"
+import { moveDirectionForKey } from "../../lib/reorder"
+import { movePhotoInCollection } from "../../lib/move-actions"
 
 interface GridItemProps {
   image: ImageRecord

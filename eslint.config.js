@@ -142,7 +142,10 @@ export default defineConfig(
         { type: "app-paths", pattern: "src/app/router/paths.ts", mode: "file" },
         { type: "module", pattern: "src/modules/*", capture: ["module"] },
         { type: "core", pattern: "src/core" },
-        { type: "shared-components", pattern: "src/shared/components" },
+        // Pure primitives (props only). Any other shared/components/<name>/ is a complex component laid out like a module,
+        // which may use the global store (owner rule, ADR-0020).
+        { type: "shared-components", pattern: "src/shared/components/(ui|a11y|rating)" },
+        { type: "shared-complex", pattern: "src/shared/components/*", capture: ["component"] },
         { type: "entities", pattern: "src/shared/entities" },
         { type: "store", pattern: "src/shared/store" },
         { type: "app", pattern: "src/app" },
@@ -178,7 +181,8 @@ export default defineConfig(
                 "module",
                 "core",
                 "shared-components",
-                "entities"
+                "entities",
+                "shared-complex"
               ]
             },
             {
@@ -192,7 +196,8 @@ export default defineConfig(
                 "app-paths",
                 "core",
                 "shared-components",
-                "entities"
+                "entities",
+                "shared-complex"
               ]
             },
             // Target rules (restructure plan §2): stores/config never reach modules; a module reaches only itself;
@@ -212,11 +217,24 @@ export default defineConfig(
                 "core",
                 "shared",
                 "shared-components",
-                "entities"
+                "entities",
+                "shared-complex"
               ]
             },
             { from: "core", allow: ["core", "shared", "entities"] },
             { from: "shared-components", allow: ["shared", "shared-components", "entities"] },
+            {
+              from: "shared-complex",
+              allow: [
+                "shared",
+                "shared-components",
+                "shared-complex",
+                "entities",
+                "core",
+                "app-stores",
+                "app-paths"
+              ]
+            },
             // Entities are pure data + trust-boundary guards; core/lib (ex engine/util) is their only non-entity import.
             { from: "entities", allow: ["entities", "core"] },
             { from: "shared", allow: ["shared", "engine", "core", "shared-components", "entities"] }

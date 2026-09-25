@@ -83,6 +83,13 @@ test("modules: no module imports another; its own files, app/stores and app/rout
     )
 })
 
+test("shared/components: ui primitives stay pure; a complex component folder may use the global store", async () => {
+  const code = 'import { useAppStore } from "@/app/stores"\nexport const a = useAppStore\n'
+  for (const file of ["src/shared/components/ui/x.tsx", "src/shared/components/rating/x.tsx"])
+    assert.ok((await rules(code, file)).includes("boundaries/element-types"), file)
+  assert.ok(!(await rules(code, "src/shared/components/photo-menu/x.tsx")).includes("boundaries/element-types"))
+})
+
 test("core/storage: @/shared/i18n is the only shared import; DOM globals allowed (ADR-0020)", async () => {
   const ok =
     'import { t } from "@/shared/i18n"\nimport { errorMessage } from "@/core/lib/error-message"\n' +

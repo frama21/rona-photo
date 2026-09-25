@@ -6,7 +6,7 @@
 /** What a route module's `index.ts` exports: the pattern it answers and its page. */
 export interface RouteEntry {
   path: string
-  page: import("react").ComponentType
+  page: import("react").ComponentType | import("react").LazyExoticComponent<import("react").ComponentType>
 }
 
 /** A parsed app URL. */
@@ -27,6 +27,8 @@ export const paths = {
 /** wouter patterns for the route switch. */
 export const PATTERNS = {
   welcome: "/welcome",
+  library: "/p/:projectId/library",
+  develop: "/p/:projectId/develop/:imageId",
   project: "/p/:projectId/*"
 } as const
 
