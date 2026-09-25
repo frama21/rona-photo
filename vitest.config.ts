@@ -19,8 +19,7 @@ export default defineConfig({
       "@": resolve(__dirname, "./src"),
       "@app": resolve(__dirname, "./src/app"),
       "@features": resolve(__dirname, "./src/features"),
-      "@shared": resolve(__dirname, "./src/shared"),
-      "@engine": resolve(__dirname, "./src/engine")
+      "@shared": resolve(__dirname, "./src/shared")
     }
   },
   test: {

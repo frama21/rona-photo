@@ -9,19 +9,19 @@
  * WebGL2 context and the six shader programs compile once for a whole batch,
  * not once per photo.
  */
-import { clamp, deepClone } from "@/engine/util"
+import { clamp, deepClone } from "@/core/lib"
 import type { Mask } from "@/shared/entities/masks"
 import type { ExportSettings } from "@/shared/entities/preset"
 import { convertFloatRGBAInPlace, convert8BitRGBAInPlace } from "./color-convert"
-import type { GpuPreference, Renderer } from "@/engine/render/renderer"
+import type { GpuPreference, Renderer } from "@/core/render/renderer"
 import { targetDimensions } from "./export-dimensions"
 import { encodeCanvas, encodeHighBitDepth, embedMetadata } from "./export-encode"
 import type { ComposeExportInput } from "./export-types"
 import { blendWatermarkIntoFloat, drawWatermark } from "./export-watermark"
-import { createRendererLease } from "@/engine/render/renderer-lease"
-import { applyRetouch } from "@/engine/render/retouch"
-import { applyAdjustmentsCPU } from "@/engine/render/cpu-renderer"
-import { croppedDimensions } from "@/engine/render/crop-math"
+import { createRendererLease } from "@/core/render/renderer-lease"
+import { applyRetouch } from "@/core/render/retouch"
+import { applyAdjustmentsCPU } from "@/core/render/cpu-renderer"
+import { croppedDimensions } from "@/core/render/crop-math"
 
 /** Output sharpening offsets (PRD FR-EXP-002 Sharpen For). */
 const OUTPUT_SHARPEN: Record<ExportSettings["sharpenFor"], number> = {
@@ -135,7 +135,7 @@ export async function composeExport(input: ComposeExportInput): Promise<Blob> {
   // PNG get an Exif block spliced in afterwards (embedMetadata).
   let tiffTags: Record<string, Array<string | number>> = {}
   if (settings.format === "tiff" && input.exifSource) {
-    const { baselineTiffTags } = await import("@/engine/codec/exif/exif-writer")
+    const { baselineTiffTags } = await import("@/core/codecs/exif/exif-writer")
     tiffTags = baselineTiffTags({ ...input.exifSource, width: target.width, height: target.height })
   }
 

@@ -1,6 +1,6 @@
 import type { EditSettings, PanelKey } from "../model/types"
 import { createDefaultEditSettings, PANEL_FIELDS } from "../model/defaults"
-import { deepClone } from "@/engine/util"
+import { deepClone } from "@/core/lib"
 import { clampEditSettings } from "./clamp-settings"
 
 /**

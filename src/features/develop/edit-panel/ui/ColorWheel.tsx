@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react"
 import { NumberField, Slider } from "@/shared/components/ui"
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
 

@@ -12,7 +12,7 @@ export const STRUCTURAL_PATTERNS = [
   /^tsconfig.*\.json$/,
   /^vite\.config\.ts$/,
   /^playwright\.config\.ts$/,
-  /^src\/engine\//,
+  /^src\/core\//,
   /^src\/shared\/entities\//,
   /^src\/shared\/store\//,
   /^package\.json$/,

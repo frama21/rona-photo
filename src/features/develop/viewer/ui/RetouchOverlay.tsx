@@ -8,7 +8,7 @@
 import { useRef } from "react"
 import { useAppStore } from "@/shared/store"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 import { uuid } from "@/shared/lib/uuid"
 import { RetouchKeyHandles } from "./RetouchKeyHandles"
 

@@ -2,7 +2,7 @@
  * Keyboard and numeric editing of the crop rect (SRS-CTL-011, WCAG 2.5.7): pure geometry, shared by the focusable
  * handles and the numeric fields, so both go through the same clamps and aspect lock as dragging.
  */
-import { clampCropRect } from "@/engine/render/crop-math"
+import { clampCropRect } from "@/core/render/crop-math"
 import { applyDrag, type CropRect, type DragMode } from "./crop-drag"
 
 interface SourceSize {

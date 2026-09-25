@@ -14,7 +14,7 @@ import {
   sidecarInfo,
   supportsFileSystemAccess,
   type ScannedFile
-} from "@/shared/api/filesystem-api"
+} from "@/core/storage/filesystem-api"
 import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/shared/config/constants"
 import { InputLimitError } from "@/shared/lib/input-limits"
 import { cn } from "@/shared/lib/cn"

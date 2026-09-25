@@ -13,12 +13,12 @@
  * thumbnail and self-heals the first time it is opened.
  */
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
-import { storage } from "@/shared/api/storage"
+import { storage } from "@/core/storage/storage"
 import { useAppStore } from "@/shared/store"
-import type { Renderer } from "@/engine/render/renderer"
-import { createRendererLease } from "@/engine/render/renderer-lease"
+import type { Renderer } from "@/core/render/renderer"
+import { createRendererLease } from "@/core/render/renderer-lease"
 import { previewAssetName } from "./preview-asset"
-import { generateThumbnails } from "@/engine/codec/decode/thumbnail-generator"
+import { generateThumbnails } from "@/core/codecs/decode/thumbnail-generator"
 import { renderRecordToCanvas } from "./render-image"
 
 /** Display sizes a thumbnail is emitted at — always all three per regen, so a */

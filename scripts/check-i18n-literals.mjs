@@ -40,7 +40,7 @@ export const EXCLUDED = [
   /^src\/shared\/i18n\//,
   /\.stories\.tsx$/, // component docs, not shipped
   /^src\/features\/catalog\/dev\//,
-  /^src\/(engine|shared\/entities)\//, // data labels are English by design; the UI maps them with labelOf (develop/lib/labels.ts)
+  /^src\/(core\/(?!storage\/)|shared\/entities\/)/, // data labels are English by design; the UI maps them with labelOf (develop/lib/labels.ts)
   /^src\/shared\/store\//, // history entry names are stored project data, English by design
   /^src\/app\/main\.tsx$/,
   /DeveloperSubsection\.tsx$/

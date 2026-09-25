@@ -6,7 +6,7 @@ import { applyPartialSettings, extractPanels, PANEL_LABELS, type PanelKey } from
 import { renderSignature } from "@/shared/entities/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
 import { renderSettingsPreview } from "@/features/catalog"
-import { saveBlob } from "@/shared/api/filesystem-api"
+import { saveBlob } from "@/core/storage/filesystem-api"
 import { cn } from "@/shared/lib/cn"
 import { uuid } from "@/shared/lib/uuid"
 import {

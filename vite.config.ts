@@ -241,7 +241,6 @@ export default defineConfig({
       { find: "@app", replacement: resolve(__dirname, "./src/app") },
       { find: "@features", replacement: resolve(__dirname, "./src/features") },
       { find: "@shared", replacement: resolve(__dirname, "./src/shared") },
-      { find: "@engine", replacement: resolve(__dirname, "./src/engine") },
       { find: /^@\//, replacement: `${resolve(__dirname, "./src")}/` }
     ]
   },

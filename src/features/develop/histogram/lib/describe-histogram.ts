@@ -1,4 +1,4 @@
-import type { HistogramSummary } from "@/engine/render/histogram"
+import type { HistogramSummary } from "@/core/render/histogram"
 import type { t as Translate } from "@/shared/i18n"
 
 /**

@@ -39,37 +39,16 @@ export const PREVIEW_RESOLUTION_CHOICES: ReadonlyArray<{ value: number; labelKey
 export const HISTORY_LIMIT = 200 // PRD FR-HIS-001
 export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3
 
-/** Formats the browser can typically decode natively or with bundled decoders. */
-const EDITABLE_EXTENSIONS = new Set([
-  "jpg",
-  "jpeg",
-  "png",
-  "webp",
-  "gif",
-  "bmp",
-  "avif",
-  "tif",
-  "tiff",
-  "heic",
-  "heif"
-])
+// ponytail: single definition lives in the engine (decoders and core/storage need it); re-exported so import code keeps its import.
+export { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/formats"
 
-// ponytail: single definition lives in the engine (decoders need it); re-exported so shared/import code keeps its import.
-import { RAW_EXTENSIONS } from "@/engine/codec/decode/formats"
-export { RAW_EXTENSIONS }
-
-export const IMPORTABLE_EXTENSIONS = new Set([...EDITABLE_EXTENSIONS, ...RAW_EXTENSIONS])
-
-export const PROJECT_DB_FILENAME = "project-db.json"
-/** Pre-migration copy of the database (SRS-DAT-003); the leading dot keeps the folder one out of the photo scan. */
-export const PROJECT_DB_BACKUP_FILENAME = "project-db.v1.bak.json"
-export const PROJECT_DB_BACKUP_FOLDER_FILENAME = ".lumen-db.v1.bak"
-/**
- * The in-folder database for directory-mode projects (FR-CAT-001). The leading
- * dot is load-bearing: `scanDirectory` skips names starting with '.', so the DB
- * and its `.bak` sibling are never re-imported as photos.
- */
-export const PROJECT_DB_FOLDER_FILENAME = ".lumen-db.json"
+// ponytail: single definition lives with the storage layer (engine → core/storage in B4); re-exported for callers.
+export {
+  PROJECT_DB_BACKUP_FILENAME,
+  PROJECT_DB_BACKUP_FOLDER_FILENAME,
+  PROJECT_DB_FILENAME,
+  PROJECT_DB_FOLDER_FILENAME
+} from "@/core/storage/storage-names"
 export const SIDECAR_EXTENSION = ".lumen.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
 export { DB_VERSION } from "@/shared/entities/project-db/lib/build"

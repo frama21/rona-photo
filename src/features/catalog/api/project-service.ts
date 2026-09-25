@@ -2,7 +2,7 @@
  * Project lifecycle: create (directory-bound or OPFS), open, recent list,
  * original-file access, sidecar writing (PRD FR-CAT-001, FR-SYS-002).
  */
-import { storage, initStorage } from "@/shared/api/storage"
+import { storage, initStorage } from "@/core/storage/storage"
 import {
   pickDirectory,
   persistDirectoryHandle,
@@ -11,7 +11,7 @@ import {
   getFileFromPath,
   writeFileInDirectory,
   readJSONFromDirectory
-} from "@/shared/api/filesystem-api"
+} from "@/core/storage/filesystem-api"
 import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/shared/config/constants"
 import { uuid } from "@/shared/lib/uuid"
 import { hydrateEditSettings } from "@/shared/entities/edit-settings"

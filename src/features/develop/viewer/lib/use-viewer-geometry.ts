@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { MAX_ZOOM, MIN_ZOOM } from "@/shared/config/constants"
 import { useAppStore } from "@/shared/store"
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 
 export interface ViewerGeometry {
   outW: number

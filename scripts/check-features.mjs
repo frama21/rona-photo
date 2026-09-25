@@ -36,7 +36,7 @@ export function graphProblems({ graph, migrated = [] }) {
  */
 export function layoutProblems({ topLevel, features, graph }) {
   const problems = []
-  const allowed = new Set(["app", "features", "shared", "engine", "test"])
+  const allowed = new Set(["app", "features", "shared", "core", "modules", "test"])
   for (const d of topLevel)
     if (!allowed.has(d)) problems.push(`src/${d}: not an allowed top-level directory (SRS-ARC-001)`)
   for (const [name, hasIndex] of Object.entries(features)) {

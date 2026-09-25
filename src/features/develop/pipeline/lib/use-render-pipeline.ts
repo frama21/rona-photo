@@ -11,8 +11,8 @@
 import { useEffect, useState, useCallback } from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore, selectIsMaskingPanelOpen, type AppStore } from "@/shared/store"
-import { RenderController } from "@/engine/render/render-controller"
-import type { ResolvedBackend } from "@/engine/render/renderer"
+import { RenderController } from "@/core/render/render-controller"
+import type { ResolvedBackend } from "@/core/render/renderer"
 import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from "@/features/catalog"
 import { setHistogram } from "./histogram-signal"
 

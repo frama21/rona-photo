@@ -9,7 +9,7 @@
  * Generated masks are rasterized to grayscale PNGs in project storage and
  * referenced by AIMask.bitmapRef.
  */
-import { storage } from "@/shared/api/storage"
+import { storage } from "@/core/storage/storage"
 import { uuid } from "@/shared/lib/uuid"
 import { createDefaultMaskAdjustments } from "@/shared/entities/edit-settings"
 import type { AIMask } from "@/shared/entities/masks"

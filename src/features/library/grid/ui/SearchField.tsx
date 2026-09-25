@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Search } from "lucide-react"
 import { useAppStore } from "@/shared/store"
 import { Input } from "@/shared/components/ui"
-import { debounce } from "@/engine/util"
+import { debounce } from "@/core/lib"
 import { useT } from "@/shared/i18n"
 
 export function SearchField() {

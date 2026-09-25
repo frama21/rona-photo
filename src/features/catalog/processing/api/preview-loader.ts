@@ -8,10 +8,10 @@
  * still used for the fast import thumbnails; the first Develop open of a RAW
  * renders the demosaic once and caches a 1920px preview for later sessions.
  */
-import { storage } from "@/shared/api/storage"
+import { storage } from "@/core/storage/storage"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/shared/config/constants"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { decodeImageFile } from "@/engine/codec/decode/decode-image"
+import { decodeImageFile } from "@/core/codecs/decode/decode-image"
 import { getOriginalBlob } from "../../api/project-service"
 import { useAppStore } from "@/shared/store"
 import { previewAssetName } from "./preview-asset"
@@ -96,7 +96,7 @@ export async function loadEditBitmap(image: ImageRecord): Promise<ImageBitmap | 
         if (image.enhanced) {
           // The synthetic .DNG is a TIFF, not a real raw — decode via the TIFF
           // path, never libraw (which would reject it).
-          const { decodeEnhancedDng } = await import("@/engine/codec/decode/decode-image")
+          const { decodeEnhancedDng } = await import("@/core/codecs/decode/decode-image")
           decodedBitmap = await decodeEnhancedDng(original)
         } else {
           // 'full' forces the RAW demosaic path — matching the exporter

@@ -1,9 +1,9 @@
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import type { ExportSettings } from "@/shared/entities/preset"
-import type { ExifWriteSource } from "@/engine/codec/exif/exif-writer"
-import type { GpuPreference } from "@/engine/render/renderer"
-import type { ParsedLUT } from "@/engine/render/lut"
+import type { ExifWriteSource } from "@/core/codecs/exif/exif-writer"
+import type { GpuPreference } from "@/core/render/renderer"
+import type { ParsedLUT } from "@/core/render/lut"
 
 /**
  * Everything `composeExport` needs, all structured-cloneable or transferable.

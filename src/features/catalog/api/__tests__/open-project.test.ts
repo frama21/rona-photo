@@ -5,7 +5,7 @@ import { makeDb } from "../../../../test/compat/corpus"
 
 const readProjectDB = vi.fn()
 const backupProjectDB = vi.fn(async () => undefined)
-vi.mock("@/shared/api/storage", () => ({
+vi.mock("@/core/storage/storage", () => ({
   initStorage: async () => undefined,
   storage: {
     readProjectDB: (...a: unknown[]) => readProjectDB(...a),
@@ -15,8 +15,8 @@ vi.mock("@/shared/api/storage", () => ({
     kv: { get: vi.fn(async () => []), set: vi.fn(async () => undefined) }
   }
 }))
-vi.mock("@/shared/api/filesystem-api", async importOriginal => ({
-  ...(await importOriginal<typeof import("@/shared/api/filesystem-api")>()),
+vi.mock("@/core/storage/filesystem-api", async importOriginal => ({
+  ...(await importOriginal<typeof import("@/core/storage/filesystem-api")>()),
   loadDirectoryHandle: async () => null
 }))
 

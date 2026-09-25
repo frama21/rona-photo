@@ -7,7 +7,7 @@
  */
 import { APP_COMMIT, APP_VERSION } from "@/shared/config/constants"
 import { DEFAULT_PREFERENCES, useAppStore } from "@/shared/store"
-import { detectWebGPU } from "@/engine/render/webgpu-support"
+import { detectWebGPU } from "@/core/render/webgpu-support"
 import { getLocale } from "@/shared/i18n"
 import { recentErrors } from "@/shared/lib/error-log"
 

@@ -3,8 +3,8 @@
  * pHash → catalog records. Runs sequentially with progress reporting so the
  * UI thread stays responsive between files.
  */
-import { storage } from "@/shared/api/storage"
-import { isRawName, pathStem, sidecarInfo, sidecarOwners, type ScannedFile } from "@/shared/api/filesystem-api"
+import { storage } from "@/core/storage/storage"
+import { isRawName, pathStem, sidecarInfo, sidecarOwners, type ScannedFile } from "@/core/storage/filesystem-api"
 import {
   THUMBNAIL_SIZES,
   PREVIEW_SIZES,
@@ -25,10 +25,10 @@ import {
   type Rating
 } from "@/shared/entities/image-record"
 import { hydrateMasks } from "@/shared/entities/masks"
-import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@/engine/codec/decode/decode-image"
-import { generateThumbnails } from "@/engine/codec/decode/thumbnail-generator"
-import { computePHash } from "@/engine/codec/decode/phash"
-import { extractExif } from "@/engine/codec/exif/extract-exif"
+import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@/core/codecs/decode/decode-image"
+import { generateThumbnails } from "@/core/codecs/decode/thumbnail-generator"
+import { computePHash } from "@/core/codecs/decode/phash"
+import { extractExif } from "@/core/codecs/exif/extract-exif"
 import { useAppStore } from "@/shared/store"
 import { refreshRecentCount } from "./project-service"
 import { errorMessage } from "@/shared/lib/error-message"

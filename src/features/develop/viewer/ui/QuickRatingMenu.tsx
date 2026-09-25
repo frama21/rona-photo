@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Flag as FlagPickIcon, FlagOff } from "lucide-react"
 import { COLOR_LABELS, type ImageRecord } from "@/shared/entities/image-record"
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 import { LABEL_DOT_CLASSES, RatingStars } from "@/shared/components/rating"
 import { cn } from "@/shared/lib/cn"
 import { Button } from "@/shared/components/ui"

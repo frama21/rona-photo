@@ -178,7 +178,7 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
        ─▶ FINISH   (clarity·sharpen·NR·vignette·grain) ─▶ canvas / export
 ```
 
-**Decoding.** Import goes through `engine/codec/decode/`:
+**Decoding.** Import goes through `core/codecs/decode/`:
 
 - native `createImageBitmap` first
 - UTIF for TIFF, with the chain validated first

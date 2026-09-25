@@ -1,7 +1,7 @@
 import type { ComposeExportInput } from "./export-types"
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 import type { ExportSettings } from "@/shared/entities/preset"
-import { applyOutputResolution } from "@/engine/codec/encode/resolution"
+import { applyOutputResolution } from "@/core/codecs/encode/resolution"
 
 type AnyCanvas = OffscreenCanvas
 
@@ -56,10 +56,10 @@ export async function encodeHighBitDepth(
   const ppi = clamp(Math.round(settings.ppi), 72, 600)
   const { data, width, height } = float
   if (settings.format === "tiff") {
-    const { encodeTiff16 } = await import("@/engine/codec/encode/tiff16")
+    const { encodeTiff16 } = await import("@/core/codecs/encode/tiff16")
     return encodeTiff16(data, width, height, ppi, tiffTags)
   }
-  const { encodePng16 } = await import("@/engine/codec/encode/png16")
+  const { encodePng16 } = await import("@/core/codecs/encode/png16")
   return encodePng16(data, width, height, ppi)
 }
 
@@ -86,21 +86,21 @@ export async function embedMetadata(
   // 1) EXIF
   if (settings.format === "jpeg") {
     if (input.originalForExif) {
-      const { copyExifIntoJpeg } = await import("@/engine/codec/exif/jpeg-exif")
+      const { copyExifIntoJpeg } = await import("@/core/codecs/exif/jpeg-exif")
       out = await copyExifIntoJpeg(input.originalForExif, out)
     } else if (input.exifSource) {
-      const { buildExifBlock, exifApp1Segment } = await import("@/engine/codec/exif/exif-writer")
+      const { buildExifBlock, exifApp1Segment } = await import("@/core/codecs/exif/exif-writer")
       const tiff = buildExifBlock({ ...input.exifSource, width: target.width, height: target.height })
       const app1 = tiff && exifApp1Segment(tiff)
       if (app1) {
-        const { injectJpegExifSegment } = await import("@/engine/codec/exif/jpeg-exif")
+        const { injectJpegExifSegment } = await import("@/core/codecs/exif/jpeg-exif")
         out = new Blob([injectJpegExifSegment(new Uint8Array(await out.arrayBuffer()), app1) as BufferSource], {
           type: "image/jpeg"
         })
       }
     }
   } else if (settings.format === "png" && input.exifSource) {
-    const { buildExifBlock, injectPngExif } = await import("@/engine/codec/exif/exif-writer")
+    const { buildExifBlock, injectPngExif } = await import("@/core/codecs/exif/exif-writer")
     const tiff = buildExifBlock({ ...input.exifSource, width: target.width, height: target.height })
     if (tiff) {
       out = new Blob([injectPngExif(new Uint8Array(await out.arrayBuffer()), tiff) as BufferSource], {
@@ -111,15 +111,15 @@ export async function embedMetadata(
 
   // 2) ICC profile (wide-gamut JPEG/PNG only; the pixels were already converted)
   if (settings.colorSpace !== "srgb" && (settings.format === "jpeg" || settings.format === "png")) {
-    const { iccProfileFor } = await import("@/engine/codec/encode/icc-profiles")
+    const { iccProfileFor } = await import("@/core/codecs/encode/icc-profiles")
     const profile = iccProfileFor(settings.colorSpace)
     if (profile) {
       const bytes = new Uint8Array(await out.arrayBuffer())
       if (settings.format === "jpeg") {
-        const { injectJpegIcc } = await import("@/engine/codec/encode/icc-embed")
+        const { injectJpegIcc } = await import("@/core/codecs/encode/icc-embed")
         out = new Blob([injectJpegIcc(bytes, profile) as BufferSource], { type: "image/jpeg" })
       } else {
-        const { injectPngIcc } = await import("@/engine/codec/encode/icc-embed")
+        const { injectPngIcc } = await import("@/core/codecs/encode/icc-embed")
         out = new Blob([(await injectPngIcc(bytes, profile)) as BufferSource], { type: "image/png" })
       }
     }

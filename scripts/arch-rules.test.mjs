@@ -10,12 +10,12 @@ const rules = async (code, filePath) => (await eslint.lintText(code, { filePath 
 
 test("engine: React and UI layers are forbidden", async () => {
   assert.ok(
-    (await rules('import React from "react"\nexport const a = React\n', "src/engine/util/x.ts")).includes(
+    (await rules('import React from "react"\nexport const a = React\n', "src/core/lib/x.ts")).includes(
       "no-restricted-imports"
     )
   )
   assert.ok(
-    (await rules('import { cn } from "@/shared/lib/cn"\nexport const a = cn\n', "src/engine/util/x.ts")).includes(
+    (await rules('import { cn } from "@/shared/lib/cn"\nexport const a = cn\n', "src/core/lib/x.ts")).includes(
       "no-restricted-imports"
     )
   )
@@ -23,16 +23,13 @@ test("engine: React and UI layers are forbidden", async () => {
 
 test("engine: DOM globals are forbidden (must run in a worker)", async () => {
   assert.ok(
-    (await rules("export const a = document.title\n", "src/engine/util/x.ts")).includes("no-restricted-globals")
+    (await rules("export const a = document.title\n", "src/core/lib/x.ts")).includes("no-restricted-globals")
   )
 })
 
 test("engine: importing itself is fine", async () => {
   assert.deepEqual(
-    await rules(
-      'import { clamp } from "@/engine/util"\nexport const a = clamp(1, 0, 2)\n',
-      "src/engine/render/x.ts"
-    ),
+    await rules('import { clamp } from "@/core/lib"\nexport const a = clamp(1, 0, 2)\n', "src/core/render/x.ts"),
     []
   )
 })
@@ -45,10 +42,23 @@ test("layers: shared may not import features (boundaries)", async () => {
   )
 })
 
-test("layers: nothing in engine may import shared (boundaries)", async () => {
+test("layers: core may not import features or app (boundaries)", async () => {
   assert.ok(
-    (await rules('import { x } from "@/shared/lib/uuid"\nexport const a = x\n', "src/engine/util/x.ts")).includes(
+    (await rules('import { x } from "@/features/catalog"\nexport const a = x\n', "src/core/lib/x.ts")).includes(
       "boundaries/element-types"
+    )
+  )
+})
+
+test("core/storage: i18n and error-message are the only shared imports; DOM globals allowed (ADR-0020)", async () => {
+  const ok =
+    'import { t } from "@/shared/i18n"\nimport { errorMessage } from "@/shared/lib/error-message"\n' +
+    "export const a = [t, errorMessage, document.title]\n"
+  assert.ok(!(await rules(ok, "src/core/storage/x.ts")).includes("no-restricted-imports"))
+  assert.ok(!(await rules(ok, "src/core/storage/x.ts")).includes("no-restricted-globals"))
+  assert.ok(
+    (await rules('import { cn } from "@/shared/lib/cn"\nexport const a = cn\n', "src/core/storage/x.ts")).includes(
+      "no-restricted-imports"
     )
   )
 })

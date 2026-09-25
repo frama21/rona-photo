@@ -7,8 +7,8 @@
  * photo, this one erases it. Callers must confirm with the user first; nothing
  * here asks.
  */
-import { storage } from "@/shared/api/storage"
-import { deleteFileInDirectory } from "@/shared/api/filesystem-api"
+import { storage } from "@/core/storage/storage"
+import { deleteFileInDirectory } from "@/core/storage/filesystem-api"
 import { SIDECAR_EXTENSION } from "@/shared/config/constants"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/shared/store"

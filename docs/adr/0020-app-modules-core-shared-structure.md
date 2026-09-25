@@ -21,3 +21,4 @@ All four are enforced by `eslint-plugin-boundaries`.
 - B1: `@/` aliases.
 - B2: `shared/components`, `shared/hooks`.
 - B3: `engine/domain` → `shared/entities`.
+- B4: `engine/{render,codec,util}` → `core/{render,codecs,color,lib}`, and `shared/api` → `core/storage`. Storage file names and import formats have a single definition in core, re-exported by `shared/config/constants`. `core/storage` is main-thread I/O, so it is exempt from the DOM-globals ban and may import `@/shared/i18n` and `@/shared/lib/error-message`, and nothing else from shared.

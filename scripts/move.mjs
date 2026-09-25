@@ -101,7 +101,7 @@ for (const file of files.filter(f => f !== "scripts/move.mjs")) {
   let out = src
   if (CODE.test(file)) {
     out = out.replace(
-      /(["'`])((?:@(?:app|features|shared|engine)?\/|\.{1,2}\/)[^"'`\s]*|\.{1,2})\1/g,
+      /(["'`])((?:@(?:app|features|shared|engine)?\/|\.{1,2}\/)[^"'`\s]*|(?<=(?:\bfrom\s+|\bimport\(\s*|\bmock\(\s*)["'`])\.{1,2}(?=["'`]))\1/g,
       (whole, q, spec) => {
         const alias = Object.keys(ALIASES).find(a => spec.startsWith(a))
         if (alias) {

@@ -46,7 +46,7 @@
 ```ts
 // Don't                                   // Do
 const c1 = Math.min(1, Math.max(0, v))
-import { clamp01 } from "@engine/util"
+import { clamp01 } from "@core/lib"
 const c2 = v < 0 ? 0 : v > 1 ? 1 : v
 const c = clamp01(v)
 ```

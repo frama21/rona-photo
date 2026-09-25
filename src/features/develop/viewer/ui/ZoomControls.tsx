@@ -2,7 +2,7 @@
 import { Maximize, Minus, Plus } from "lucide-react"
 import { useAppStore } from "@/shared/store"
 import { MAX_ZOOM, MIN_ZOOM } from "@/shared/config/constants"
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 

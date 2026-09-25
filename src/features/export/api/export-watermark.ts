@@ -1,4 +1,4 @@
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset"
 
 /**

@@ -12,7 +12,7 @@ import {
   importFiles,
   openProject
 } from "@/features/catalog"
-import { scanDirectory, supportsFileSystemAccess } from "@/shared/api/filesystem-api"
+import { scanDirectory, supportsFileSystemAccess } from "@/core/storage/filesystem-api"
 import { APP_VERSION } from "@/shared/config/constants"
 import type { RecentProject } from "@/shared/entities/project-db"
 import {

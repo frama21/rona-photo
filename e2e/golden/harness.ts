@@ -5,10 +5,10 @@
  */
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import { createMask } from "@/shared/entities/masks"
-import { createRenderer, type Renderer } from "@/engine/render/renderer"
-import { croppedDimensions } from "@/engine/render/crop-math"
-import { applyRetouch } from "@/engine/render/retouch"
-import { parseCubeLUT } from "@/engine/render/lut"
+import { createRenderer, type Renderer } from "@/core/render/renderer"
+import { croppedDimensions } from "@/core/render/crop-math"
+import { applyRetouch } from "@/core/render/retouch"
+import { parseCubeLUT } from "@/core/render/lut"
 import { CASES, type GoldenCase } from "./cases"
 
 const W = 480

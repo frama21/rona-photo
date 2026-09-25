@@ -4,7 +4,7 @@
  * metadata plus a handful of shared tiny thumbnails so the grid renders.
  */
 import { useAppStore } from "@/shared/store"
-import { storage } from "@/shared/api/storage"
+import { storage } from "@/core/storage/storage"
 import { uuid } from "@/shared/lib/uuid"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import {

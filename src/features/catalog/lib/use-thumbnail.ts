@@ -5,7 +5,7 @@
  * edit. Grid, filmstrip and compare all go through here, so they stay in sync.
  */
 import { useEffect, useState } from "react"
-import { storage } from "@/shared/api/storage"
+import { storage } from "@/core/storage/storage"
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { requestThumbnail, releaseThumbnail } from "../processing"
 import { useAppStore } from "@/shared/store"

@@ -143,7 +143,6 @@ export default defineConfig(
         { type: "core", pattern: "src/core" },
         { type: "shared-components", pattern: "src/shared/components" },
         { type: "entities", pattern: "src/shared/entities" },
-        { type: "engine", pattern: "src/engine" },
         { type: "store", pattern: "src/shared/store" },
         { type: "app", pattern: "src/app" },
         { type: "features", pattern: "src/features" },
@@ -215,10 +214,10 @@ export default defineConfig(
                 "entities"
               ]
             },
-            { from: "core", allow: ["core", "engine", "shared", "entities"] },
+            { from: "core", allow: ["core", "shared", "entities"] },
             { from: "shared-components", allow: ["shared", "shared-components", "entities"] },
-            // Entities are pure data + trust-boundary guards; `engine` only for engine/util until B4 makes it core/lib.
-            { from: "entities", allow: ["entities", "engine", "core"] },
+            // Entities are pure data + trust-boundary guards; core/lib (ex engine/util) is their only non-entity import.
+            { from: "entities", allow: ["entities", "core"] },
             { from: "shared", allow: ["shared", "engine", "core", "shared-components", "entities"] }
           ]
         }
@@ -234,15 +233,15 @@ export default defineConfig(
     }
   },
   {
-    // The engine is React-free and worker-safe (SRS-ARC-004, ADR-0002): it may import only itself and the entities.
+    // core is React-free and worker-safe (SRS-ARC-004, ADR-0002): it may import only itself and the entities.
     // shared/entities (ex engine/domain) runs in the same workers, so the same ban applies to it (ADR-0020).
-    files: ["src/engine/**/*.{ts,tsx}", "src/shared/entities/**/*.{ts,tsx}"],
+    files: ["src/core/**/*.{ts,tsx}", "src/shared/entities/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            { group: REACT_AND_UI, message: "src/engine must not import React, UI or app layers (ADR-0002)." }
+            { group: REACT_AND_UI, message: "src/core must not import React, UI or app layers (ADR-0002)." }
           ]
         }
       ],
@@ -250,9 +249,35 @@ export default defineConfig(
         "error",
         ...["document", "window", "localStorage", "sessionStorage"].map(name => ({
           name,
-          message: "engine code must run in a Web Worker: no DOM globals."
+          message: "core code must run in a Web Worker: no DOM globals."
         }))
       ]
+    }
+  },
+  {
+    // core/storage (ex shared/api) is main-thread I/O by nature: File System Access pickers need `window`, the save
+    // fallback a `document` anchor, and idb-client still throws a translated message. Scoped exception (ADR-0020);
+    // still no React/UI. ponytail: error codes instead of t() here would let storage drop the i18n import.
+    files: ["src/core/storage/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                ...REACT_AND_UI,
+                "!@/shared/i18n",
+                "!@/shared/lib",
+                "@/shared/lib/*",
+                "!@/shared/lib/error-message"
+              ],
+              message: "core/storage may use i18n and error-message only (ADR-0020)."
+            }
+          ]
+        }
+      ],
+      "no-restricted-globals": "off"
     }
   },
   ...featureRules,

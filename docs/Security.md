@@ -57,7 +57,7 @@ flowchart LR
     F6["localStorage values"]
     F7["URL hash"]
   end
-  subgraph Boundary["Validation layer (shared/entities, engine/codec)"]
+  subgraph Boundary["Validation layer (shared/entities, core/codecs)"]
     V["Bounds, coercion, hydrate, whitelist"]
   end
   subgraph Trusted["Trusted, typed state"]

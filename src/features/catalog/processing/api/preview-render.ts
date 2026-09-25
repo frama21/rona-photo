@@ -6,11 +6,11 @@
  * (the renderer + its canvas are shared across calls). Returns a JPEG data URL
  * for easy <img src=> use + string caching by the caller.
  */
-import type { Renderer } from "@/engine/render/renderer"
-import { createRendererLease } from "@/engine/render/renderer-lease"
+import type { Renderer } from "@/core/render/renderer"
+import { createRendererLease } from "@/core/render/renderer-lease"
 import { renderRecordToCanvas } from "./render-image"
 import { previewAssetName } from "./preview-asset"
-import { storage } from "@/shared/api/storage"
+import { storage } from "@/core/storage/storage"
 import { useAppStore } from "@/shared/store"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { EditSettings } from "@/shared/entities/edit-settings"

@@ -6,7 +6,7 @@
  * a missing model surfaces as ModelMissingError before any work starts.
  */
 import { aiSessions } from "./ai-session"
-import { clamp01 } from "@/engine/util"
+import { clamp01 } from "@/core/lib"
 
 const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
 

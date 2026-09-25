@@ -3,7 +3,7 @@
  * with a drag. Values are percentages of the image; the source is edited as an offset from the destination.
  */
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 
 export type SpotField = "x" | "y" | "offsetX" | "offsetY"
 export type SpotRing = "dst" | "src"

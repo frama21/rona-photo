@@ -1,6 +1,6 @@
 import { useAppStore } from "@/shared/store"
 import { loadEditBitmap } from "@/features/catalog"
-import { samplePixels } from "@/engine/render/histogram"
+import { samplePixels } from "@/core/render/histogram"
 
 /**
  * Loads the active image's edit bitmap, draws it into a canvas, and returns

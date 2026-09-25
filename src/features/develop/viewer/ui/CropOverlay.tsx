@@ -12,9 +12,9 @@
  * Geometry lives in `lib/crop-drag`, keys in `lib/use-crop-keyboard`, drawing in `CropChrome`.
  */
 import { useRef, useState } from "react"
-import { aspectValue, cropGuideLines } from "@/engine/render/crop-math"
+import { aspectValue, cropGuideLines } from "@/core/render/crop-math"
 import { useAppStore } from "@/shared/store"
-import { clamp } from "@/engine/util"
+import { clamp } from "@/core/lib"
 import { applyDrag, type CropRect, type DragMode } from "../lib/crop-drag"
 import { useCropKeyboard } from "../lib/use-crop-keyboard"
 import { cropInPixels, nudgeCropHandle } from "../lib/crop-keys"

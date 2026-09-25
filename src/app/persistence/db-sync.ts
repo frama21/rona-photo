@@ -4,7 +4,7 @@
  * view state and every other transient field never reach disk.
  */
 import { buildProjectDB } from "@/shared/entities/project-db"
-import { storage } from "@/shared/api/storage"
+import { storage } from "@/core/storage/storage"
 import { AUTOSAVE_DEBOUNCE_MS } from "@/shared/config/constants"
 import type { AppStore } from "@/shared/store"
 

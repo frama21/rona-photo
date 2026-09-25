@@ -6,7 +6,7 @@ import { useAppStore } from "@/shared/store"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { detectHorizonAngle } from "../../../crop"
 import { loadEditBitmap } from "@/features/catalog"
-import { samplePixels } from "@/engine/render/histogram"
+import { samplePixels } from "@/core/render/histogram"
 import {
   Button,
   CHIP_CLASS,
