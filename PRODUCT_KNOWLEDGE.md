@@ -1,0 +1,786 @@
+# LUMEN — Product Knowledge
+
+A complete, self-contained description of the LUMEN project: what the product is, how it works, how the code is
+organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
+any other document. It reflects the code as of 2026-09-26 (version 2.2.0 plus the unreleased restructure).
+
+---
+
+## 1. The product
+
+LUMEN is a professional photo editor that runs entirely in the browser, on desktop, tablet and phone. It is a
+client-side alternative to Lightroom. It has:
+
+- a RAW-aware catalog;
+- a non-destructive Develop pipeline on the GPU;
+- on-device AI;
+- an installable, offline-first PWA.
+
+**The promise:** your photos never leave your device. There are no uploads, no cloud, no account and no telemetry.
+Decoding, editing, AI inference and export all run locally. An end-to-end test records every network request
+across a full import → edit → AI → export journey to prove it.
+
+**Who it is for:** photographers who want Lightroom-style cataloguing and editing without a subscription or a
+cloud, on any device with a modern browser.
+
+**Languages:** English and Indonesian, switchable at any time.
+
+**Accessibility floor:** WCAG 2.2 Level AA:
+
+- every drag tool has a keyboard alternative;
+- focus is always visible;
+- there is a skip link;
+- screen-reader semantics are correct;
+- target sizes are checked.
+
+### 1.1 The user journey
+
+```
+Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop ──▶ Export
+```
+
+1. **Welcome.** Create a project in browser storage (works everywhere), or bind a real folder on disk (Chrome and
+   Edge, through the File System Access API). Recent projects reopen with one tap.
+2. **Import.** Drop in photos or folders, or pick them. RAW files decode on-device with LibRaw compiled to
+   WebAssembly. The camera's embedded preview is used for speed, and the full demosaic for editing. HEIC is
+   decoded natively in Safari and by libheif elsewhere. Import also:
+   - reads EXIF;
+   - builds thumbnails in three sizes;
+   - hashes each photo for duplicate detection;
+   - reads back existing Lightroom `.xmp` and `.lumen.json` sidecars as one undo step.
+3. **Library.** Browse a virtualised grid:
+   - rate, flag and colour-label photos;
+   - add hierarchical keywords;
+   - build collections and rule-based smart collections;
+   - search, and compare two to four photos side by side or as an overlay.
+4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU re-renders the original on every
+   change, and each change is a labelled undo step.
+5. **Export.** A batch queue renders and encodes in a Web Worker, with size, sharpening, colour space, watermark,
+   metadata and filename options.
+
+Projects save automatically with atomic writes and backup recovery.
+
+**On phones and tablets** (below 1024 px, or any touch-first device), Develop is full-screen:
+
+- the photo fills the screen under a transparent top bar;
+- a frosted glass stack floats at the bottom: the tool panel, the tool row and the bottom bar (Edit · Masks ·
+  Presets · Crop);
+- opening a panel slides the photo up so it stays in view;
+- browser Back closes an open sheet before it leaves the screen.
+
+### 1.2 Features
+
+**Library**
+
+- **Two project kinds.** A real folder (originals stay where they are), or browser storage (OPFS, with an
+  IndexedDB fallback).
+- **Formats.**
+  - RAW: CR2/CR3, NEF/NRW, ARW, RAF, ORF, RW2, DNG (including iPhone DNG), PEF and more.
+  - HEIC/HEIF, JPEG, PNG, WebP, AVIF, GIF, BMP and TIFF.
+  - A device that cannot run LibRaw falls back to the camera's embedded JPEG preview.
+- **Scale.** Virtualised grid and filmstrip, stress-tested with a 10,000-photo catalog.
+- **Organising.** Star ratings (0–5), colour labels, pick/reject flags, collections and smart collections (for
+  example `ISO ≥ 3200`, `Rating ≥ 4`).
+- **Keywords.** Hierarchical keywords (`Trip/Bali/Ubud`) with a keyword tree, auto-suggest and keyword sets;
+  full-text search.
+- **Compare.** Side-by-side survey, or overlay with opacity blend or split reveal.
+- **Mobile.** Sort, Select mode, and long-press multi-select with Remove / Copy Edit / Paste Edit.
+
+**Develop** (fully non-destructive)
+
+- **Light:**
+  - Exposure, Contrast, Highlights, Shadows, Whites, Blacks;
+  - a live RGB histogram with clipping indicators and keyboard-operable tonal zones;
+  - **Auto**, which blends an instant histogram estimate with an on-device CNN in one undo step.
+- **Color:**
+  - Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto white balance, B&W;
+  - Color Mix (HSL for eight ranges);
+  - Color Grading (shadow/midtone/highlight wheels, Blending, Balance);
+  - LUTs (`.cube`/`.3dl`).
+- **Effects and Detail:** Clarity, Dehaze, Vignette, Film Grain, Sharpening, luminance and colour Noise Reduction.
+- **Geometry and Optics:**
+  - crop with aspect presets and six composition guides;
+  - free and 90° rotation, flip;
+  - keystone, distortion, chromatic aberration and vignetting correction;
+  - Auto and Guided Upright.
+- **Local adjustments:** Brush, Linear and Radial masks (up to 8 per photo), each with its own Light, Color and
+  Effects settings, combined with Add / Subtract / Intersect.
+- **AI, on-device:**
+  - Select Subject and Select Background (PicoDet-S detection + U²-Net segmentation, fully automatic);
+  - AI Enhancement for RAW photos: denoise, or 2×/4× super-resolution, saved as a best-effort DNG.
+- **Retouching:** Healing, Clone and Red Eye.
+- **History:** full labelled history (up to 200 steps per photo), unlimited undo/redo, snapshots.
+- **Presets:**
+  - a built-in pack, partial presets, and JSON import/export;
+  - Lightroom `.lrtemplate`/`.xmp` import;
+  - a thumbnail gallery on mobile;
+  - Sync, Auto-Sync and Match Total Exposures across selected photos.
+- **XMP sidecars:** in folder projects, Lightroom-compatible `.xmp` (plus `.lumen.json`) are written next to the
+  originals.
+
+**Export**
+
+- **Formats and colour.** JPEG, PNG and TIFF in sRGB, Adobe RGB or Display P3, with the ICC profile embedded. 8- or
+  16-bit PNG/TIFF straight from the float pipeline.
+- **Output options.** Output sharpening, text or graphic watermark, PPI, resize modes, filename templates, export
+  presets.
+- **Metadata privacy.** EXIF is written for every format. GPS is omitted by default, and a "copyright only" mode is
+  available.
+- **Batch.** Rendered and encoded in a Web Worker, with progress, ETA and cancel in the status bar. Quick export
+  with ⌘⇧E / Ctrl⇧E.
+
+**Platform**
+
+- **PWA.**
+  - Installable, and offline after the first load.
+  - An "Update now" notice appears but never reloads in the middle of an edit.
+  - On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
+- **Appearance.** Light and dark themes, four accent colours.
+- **Input.**
+  - Lightroom-style keyboard shortcuts, which can be rebound (for example G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q,
+    K, M).
+  - Touch gestures: pinch zoom, swipe, edge-swipe drawer, long-press, hold to see the original.
+- **Copy diagnostics.** An allow-listed, reviewed-before-copy text bundle for bug reports; nothing is collected
+  automatically.
+
+### 1.3 Browser support
+
+| Browser                      | Project storage     | Editing       | HEIC    | Install            |
+| ---------------------------- | ------------------- | ------------- | ------- | ------------------ |
+| Chrome / Edge 120+           | Real folder or OPFS | WebGPU/WebGL2 | libheif | Yes                |
+| Firefox 121+                 | Browser storage     | WebGL2        | libheif | No install UI      |
+| Safari 17+ (macOS/iOS)       | Browser storage     | WebGL2        | Native  | Add to Home Screen |
+| Chrome Android 120+ / iPadOS | Browser storage     | WebGL2        | Yes     | Yes                |
+
+Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjustments.
+
+---
+
+## 2. Technology
+
+| Area      | Choice                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------- |
+| UI        | React 19 with the React Compiler, TypeScript (strict), Tailwind CSS 4 (token-first `@theme`)      |
+| UI kit    | Components owned in-repo, generated with the shadcn CLI in its Base UI flavour (`@base-ui/react`) |
+| State     | Zustand 5 with immer, persist and devtools middleware                                             |
+| Routing   | wouter (about 2 KB) with one typed path builder                                                   |
+| Build     | Vite 8 (Rolldown), vite-plugin-pwa (Workbox)                                                      |
+| Rendering | WebGL2 and WebGPU behind one `Renderer` interface, with a CPU fallback                            |
+| Decoding  | Native `createImageBitmap`, libraw-wasm (RAW), libheif-js (HEIC), UTIF (TIFF), exifreader (EXIF)  |
+| AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                           |
+| Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                            |
+| Tests     | Vitest, Testing Library, Playwright, Storybook                                                    |
+| Tooling   | pnpm (pinned through corepack), ESLint 9 flat config, Prettier, lefthook pre-commit               |
+
+**Deliberately forbidden dependencies:** Radix (and its forks), TanStack (Router, Query, Form, Table, Store,
+Virtual), and the `asChild` prop. A guard fails the build if any of them returns. Virtualisation is an in-repo core
+of roughly 40 lines, and composition uses Base UI's `render` prop.
+
+**Bundled AI models** (in `public/models/`):
+
+| Model              | Purpose                                        |
+| ------------------ | ---------------------------------------------- |
+| `picodet-s`        | Person/subject detection for AI masks          |
+| `u2netp`           | Subject/background segmentation                |
+| `denoise`          | AI denoise for RAW                             |
+| `superres-x4`      | AI super-resolution                            |
+| `auto-enhance-cnn` | Light ▸ Auto estimate (trained in `training/`) |
+
+The model manifest (`src/core/ai/model-manifest.data.json`) records each model's name, version, size, SHA-256
+and licence. It is embedded into the build. An unlisted or tampered model is treated as unavailable, never silently
+used. The `training/` folder is a standalone PyTorch project that trains the Auto-Enhance CNN. It is outside the
+Vite build; only the exported `.onnx` ships.
+
+---
+
+## 3. Repository layout
+
+```
+lumen-photo/
+├── src/
+│   ├── app/        orchestrator and app-wide configuration
+│   ├── modules/    one folder per page (route or modal)
+│   ├── core/       React-free, worker-safe engine
+│   └── shared/     code used by two or more modules
+├── tests/          Vitest setup, factories, store test utils, compat oracle (frozen v1.3.0), fixtures, fuzz
+├── e2e/            Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy
+├── scripts/        guard scripts, codemods, generators (Node, tested with node:test)
+├── public/         static assets, icons, screenshots, ONNX models
+├── training/       standalone PyTorch project for the Auto-Enhance CNN (not part of the app build)
+└── docs/           requirements, design, test plan, security, ADRs
+```
+
+### 3.1 The four source areas
+
+- **`src/app/`**
+  - Bootstrap: `main.tsx`, `App.tsx`, and `services/` (init, PWA update controller, Trusted Types policy).
+  - Providers: theme, error boundary.
+  - Router `app/router/`:
+    - `paths.ts` is the only URL builder;
+    - `constants/routes.constant.ts` collects every module's `routes.ts`;
+    - `services/route-sync.service.ts` keeps the store and the URL in step;
+    - `helpers/guards.helper.ts` handles restore on refresh;
+    - `layouts/` holds the AppShell: top navbar, banners, status bar, global shortcuts.
+  - Modal host `app/modals/`.
+  - App-wide stores (`app/stores/`, including `persistence/`).
+  - Config: `*.config.ts`, i.e. app limits, breakpoints, the shortcut registry, security headers.
+  - `i18n/`, which merges every catalogue part into one chunk per locale.
+  - `styles/`, holding the design tokens and globals.
+- **`src/modules/`**
+  - Pages (with a route): `welcome`, `library`, `develop`.
+  - Modals: `settings`, `import`, `export`, `diagnostics`, `shortcuts-help`, `enhance`, `preset-sync`.
+- **`src/core/`** — the engine, with no React, no DOM UI and no store. It is safe to run inside a Web Worker.
+  - `render/`: the renderers and shaders, histogram, LUT, crop maths, brush raster, retouch, the render controller
+    and the renderer lease.
+  - `codecs/`: decode (RAW, HEIC, TIFF, browser formats, thumbnails, perceptual hash), encode (PNG16, TIFF16, DNG,
+    ICC), EXIF.
+  - `color/`, `ai/` (ONNX sessions, manifest and integrity, image ops, heuristic auto-enhance), `export/`
+    (render, encode, watermark, dimensions).
+  - `workers/`: `export.worker.ts`.
+  - `storage/`: the OPFS, IndexedDB and File System Access clients behind one `storage` facade.
+  - `helpers/`: small shared helpers such as clamp, deepClone, debounce, error messages.
+- **`src/shared/`**
+  - `components/`:
+    - pure primitives in `ui/`, `a11y/` and `rating/`;
+    - complex shared components such as `photo-menu/` and `modal-frame/`.
+  - `entities/`: the data model and the trust-boundary guards (edit settings, masks, image record, project database
+    and its migrations, presets, XMP).
+  - `services/`: store-bound catalog services (project, import, delete, thumbnails, preview and processing, LUT
+    store, AI enhancement).
+  - `events/`: the typed event bus.
+  - `constants/`, `types/`, `helpers/`, `hooks/`.
+  - `i18n/`: the runtime, formatting, the pseudo-locale, and the shared words.
+
+### 3.2 The shape of a module
+
+```
+modules/<name>/
+├── routes.ts        page modules: `export const routes: RouteEntry[]`
+├── index.ts         modal modules: `export const modal: ModalEntry`
+├── page.tsx         the page (or the modal's dialog) — composition only
+├── components/      the module's components; a complex one gets its own subfolder
+├── constants/ types/ helpers/ hooks/ services/ stores/
+├── i18n/en.ts, i18n/id.ts   the module's part of the message catalogue
+└── tests/unit/      unit tests (tests/integration when needed)
+```
+
+A component folder with its own logic (for example `develop/components/viewer/`) repeats the same kind folders
+inside it, and exposes itself through an `index.ts`.
+
+---
+
+## 4. Architecture rules
+
+These rules are enforced by tooling, not left to taste. A violation fails `pnpm check` or `pnpm lint`.
+
+### 4.1 Import boundaries
+
+Across areas you import only through the `@/` alias (`@/` → `src/`). Relative imports are for files inside the
+same unit.
+
+| From                                 | May import                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `app/`                               | Everything; a module only through its `routes.ts` / `index.ts` (and `i18n/*`) |
+| `app/stores`, `app/config`           | `core`, `shared` — never a module                                             |
+| `modules/<m>`                        | Itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared`      |
+| `core/`                              | `core`, `shared/entities` (`core/storage` may also use the i18n runtime)      |
+| `shared/components/{ui,a11y,rating}` | `shared` only — pure primitives: props in, UI out; no store, no core          |
+| `shared/components/<complex>`        | `shared`, `core`, `app/stores` (a complex component may use the global store) |
+| `shared/services`                    | `shared`, `core`, `app/stores`                                                |
+| `shared/` (the rest)                 | `shared`, `core`                                                              |
+
+- **Modules never import each other.** They communicate only through the app-wide store (`app/stores`), by
+  opening a modal with `ui.openModal(id)`, or through the typed event bus in `shared/events`.
+- **Code starts inside a module.** It moves to `shared/` only once a second module actually uses it.
+- **Import cycles are not allowed.** A cycle usually means two declarations belong in the same kind file, or that
+  a dependency should be passed in as a parameter.
+
+### 4.2 One kind of code per file
+
+Every unit keeps its declarations in kind folders. A unit is a module, a component folder, a core area or a shared
+area.
+
+| Kind      | File                      | Holds                                                                              |
+| --------- | ------------------------- | ---------------------------------------------------------------------------------- |
+| view      | `page.tsx`                | **Composition only:** JSX that places components. No hooks, handlers or functions. |
+| component | `components/…/Name.tsx`   | React components (the UI logic; may call hooks)                                    |
+| constants | `constants/x.constant.ts` | `const` values and tables                                                          |
+| types     | `types/x.types.ts`        | `type` and `interface` only, component props included                              |
+| helpers   | `helpers/x.helper.ts`     | Pure functions                                                                     |
+| hooks     | `hooks/use-x.hook.ts`     | React hooks                                                                        |
+| services  | `services/x.service.ts`   | Classes, facades, I/O, module-level state and its module-load setup                |
+| stores    | `stores/x.store.ts`       | Zustand stores                                                                     |
+
+The classifier behind these rules (`scripts/check-separation.mjs`) reads every top-level declaration with the
+TypeScript compiler API:
+
+- A `.tsx` file may hold only components.
+- An empty `{}`, `[]`, `new Map()` or `new Set()` filled at runtime is **state**, so it belongs in a service or a
+  store. A SCREAMING_CASE name (`const NONE = {}`) marks a real constant.
+- A lower-case object of functions (`storage = { read() {…} }`) is a service facade.
+- A view (`page.tsx`) may not call any hook.
+
+**Files that keep their own role:** `index.ts`, `routes.ts`, `i18n/{en,id}.ts`, `*.config.ts`, `*.worker.ts`,
+`*.d.ts`, `app/router/paths.ts` (a boundaries element), tests and stories.
+
+The baseline is **zero violations**, so any new mixed file fails the build. `node scripts/split.mjs <file>` moves
+misplaced declarations into their kind files and rewrites every importer.
+
+### 4.3 Composition-only pages
+
+A page decides _what_ is on the screen; components decide _how_ it behaves. For example, Develop's page places:
+
+- `DevelopEffects` — wiring with no UI: follow the active photo, keep up with catalog events, take the editor
+  shortcuts and the edge swipe;
+- `DevelopGate` — the empty state when no photo is open;
+- `DevelopViewerMain` — owns the single render pipeline;
+- the desktop panels, `DevelopMobileChrome`, and the mobile info dialog.
+
+A modal page composes the shared `ModalFrame` (its open flag comes from the global UI store) with its own header,
+body and footer components. State that several components share lives in the module's `stores/`.
+
+### 4.4 Who owns which state
+
+| Store                                                               | Holds                                                                                                                                                                    | Persisted                                               |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `app/stores` — `useAppStore` (global)                               | project, catalog (images, selection, collections, filters, presets data), status (operations, save state), ui (view, modal flags, lights out, update flags), preferences | Preferences only                                        |
+| `modules/develop/stores/editor.store`                               | The editing session: editing photo, working settings and masks, tools, zoom/pan, before/after, render version                                                            | No — every edit is written back into the catalog record |
+| `modules/develop/stores/develop-ui`                                 | Mobile sheet, photo-info dialog, mobile chrome (tab, tool, tucked panel, stack height), last spot tool                                                                   | No                                                      |
+| `modules/develop/stores/guide-upright`                              | Guided Upright lines                                                                                                                                                     | No                                                      |
+| `modules/library/stores/library-ui`                                 | Selection mode, mobile sidebar                                                                                                                                           | No                                                      |
+| Modal stores (`import`, `enhance`, `preset-sync`, `shortcuts-help`) | Each dialog's shared state                                                                                                                                               | No                                                      |
+| `modules/welcome/stores/welcome`                                    | Busy flag, recent projects                                                                                                                                               | No                                                      |
+
+- **Persisted preferences** are stored under the localStorage key `lumen-store`, currently at version 3. They are
+  theme, accent colour, locale, default export quality, crop guide, GPU backend, notify-on-export, sidebar/panel
+  visibility, filmstrip, open panels, shortcut overrides, and single-key shortcuts. The persisted shape is frozen
+  byte-for-byte by a snapshot oracle test.
+- **Everything else in the global store is session state.** Photos, edits and collections are saved per project
+  (see §6), not in localStorage.
+
+### 4.5 How modules talk: the event bus
+
+`shared/events` is a typed bus with three calls:
+
+- `on(name, listener)`: subscribe;
+- `emit(name, payload)`: notify every listener;
+- `request(name, payload)`: ask listeners in turn, stopping at the first one that returns true.
+
+| Event            | Sent by                                       | Meaning                                                                                 |
+| ---------------- | --------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `images-changed` | Catalog sync, paste settings, Match Exposures | Saved settings of these photos changed; an open editor reloads them                     |
+| `image-replaced` | AI Enhancement                                | A photo's pixels were replaced; an open editor reopens it                               |
+| `images-removed` | Remove photos, close project                  | These photos (or all) are gone; the editor closes them                                  |
+| `shortcut`       | The global keyboard handler                   | An editor key (undo, redo, zoom, tools, before/after); Develop handles it while mounted |
+| `back`           | Route sync on browser Back                    | An open sheet or drawer closes itself and reports it handled                            |
+
+**Opening a photo in Develop** never touches Develop's internals. The caller makes the photo active
+(`catalog.focusImage(id)`) and switches the view (`ui.setView("develop")`). Develop follows the active photo: it
+opens it on mount (resetting zoom and tools), and again whenever the active photo changes.
+
+---
+
+## 5. Navigation and screens
+
+### 5.1 URLs
+
+| URL                                | Screen                                |
+| ---------------------------------- | ------------------------------------- |
+| `/welcome`                         | Welcome                               |
+| `/p/<projectId>/library`           | Library (`?view=compare` for Compare) |
+| `/p/<projectId>/develop/<imageId>` | Develop on one photo                  |
+
+- **Building URLs.** Always use `paths` (`paths.library(id)`, `paths.develop(id, imageId)`); never hardcode one.
+- **Store is the source of truth.** The route-sync service mirrors the store's screen into the URL. Switching
+  photos inside Develop replaces the history entry instead of adding one.
+- **Refresh.** A browser-storage project reopens silently. A folder project whose permission has lapsed shows a
+  "Resume" screen, and one click re-asks the browser for access. An unknown project goes to Welcome with a notice.
+  Old `#/…` URLs and the bare root open Welcome.
+- **Back and Forward.** They move between screens, but an open overlay (a modal, a mobile sheet, the drawer)
+  closes first and the screen stays.
+
+### 5.2 Registering screens
+
+- **Page modules.** Each exports `routes` from its `routes.ts`: `{ path, view, page, navbarActions? }`.
+  - `app/router` collects all of them with `import.meta.glob`; nothing else needs registering.
+  - `navbarActions` is a lazy component the top navbar shows for that screen. Develop uses it for Undo, Redo,
+    Before/After and the phone info button.
+- **Modal modules.** Each exports `modal` from its `index.ts`: `{ id, page, preload?, keepMounted? }`.
+  - The modal is listed once in the modal host.
+  - It opens with `ui.openModal(id, options?)` and closes with `ui.closeModal(id)`.
+  - Modals every project screen needs (settings, import, export, enhance) stay mounted after the first open and
+    are preloaded once a project is open.
+- **Lazy loading.** Pages and modals are lazy chunks. Welcome is the only eager page, because it is the first
+  paint.
+
+---
+
+## 6. Data and persistence
+
+### 6.1 Where things live
+
+- **Originals** stay in the user's own folder (folder projects) or in OPFS (browser-storage projects). LUMEN never
+  modifies an original.
+- **The project database** holds every image record with its edit settings, masks, history, snapshots, ratings
+  and keywords, plus collections, presets and the rest:
+  - `.lumen-db.json` inside the folder (folder projects);
+  - OPFS (browser projects);
+  - IndexedDB when OPFS is unavailable.
+- **Sidecars** (optional, folder projects): `.lumen.json` and Lightroom-compatible `.xmp` next to each original.
+- **Thumbnails and previews** are cached per project, in three display sizes plus an editor preview.
+- **Preferences** live in localStorage (`lumen-store`, see §4.4).
+
+### 6.2 Saving
+
+`app/stores/persistence` subscribes to the store:
+
+- it debounces for about one second (adaptive), builds the database from the catalog, and writes it through the
+  storage facade;
+- writes are atomic, with a `.bak` backup for recovery;
+- large catalogs are sharded;
+- opening or closing a project is not an edit and does not save; selection, filters, sort and view changes never
+  save.
+
+### 6.3 Schema evolution
+
+The project database schema (`DB_VERSION` 1.0.0) only ever grows **additively**: a migration may add an optional
+field with a default, never rename or remove one. Two guarantees follow:
+
+- a v1.3.0 project still opens;
+- dropping the new fields recovers the old database exactly, so v1.3.0 can still read it back.
+
+Before the first migration write, exactly one pre-migration backup is kept. A frozen v1.3.0 hydrate and snapshot
+corpus in `tests/compat/` guards this.
+
+### 6.4 Trust boundaries
+
+Everything read from disk, a sidecar, a preset, a LUT, a URL or localStorage is **untrusted input**:
+
+- **Normalised onto safe values.** It goes through a guard before it reaches app state: `applyPartialSettings` for
+  edit settings, `hydrateMasks` for masks, and `normalizeTheme` / `normalizeAccent` / `normalizeLocale` for
+  preferences. An unknown or retired value resolves to a safe default and never throws.
+- **Parsers are capped.** Every parser has size and depth limits: TIFF, XMP, LUT, presets, masks (at most 8 per
+  photo), and drag-and-drop depth and entry counts.
+- **Rendered as text.** File names, EXIF and keywords are always rendered as text, never as markup.
+
+---
+
+## 7. The engine
+
+### 7.1 Render pipeline
+
+The pipeline runs per frame on WebGL2 or WebGPU behind one `Renderer` interface, with a CPU fallback:
+
+```
+source ─▶ GEOMETRY (crop · rotate · keystone · distortion · CA)
+       ─▶ ADJUST   (white balance · exposure · tone · HSL · grading · dehaze · B&W · LUT)
+       ─▶ MASK × N (local adjustments per mask: brush, linear, radial, AI; Add/Subtract/Intersect groups)
+       ─▶ BLUR     (half-resolution gaussian for clarity and noise reduction)
+       ─▶ FINISH   (clarity · sharpen · noise reduction · vignette · grain) ─▶ canvas or export
+```
+
+- **One pipeline per screen.** Develop owns a single render pipeline instance, whose render controller coalesces
+  requests into one frame per animation frame.
+- **Re-rendering is driven by the editor store.** A frame is requested when the render version, before/after, the
+  tool, the mask overlay, the selected mask, or the open panel changes.
+- **The histogram lives outside React state.** It updates several times a second, so only the components that
+  subscribe to it re-render.
+- **The GPU backend is chosen at startup.** It follows the user's preference (auto, WebGL2, WebGPU) plus a
+  capability check; WebGPU initialisation is asynchronous.
+- **The backends are equivalent.** All of them pass the same golden-image test suite.
+
+### 7.2 Decoding
+
+`core/codecs/decode/` tries, in order:
+
+1. native `createImageBitmap`;
+2. UTIF for TIFF (the IFD chain is validated first);
+3. LibRaw for RAW, in its own worker, with timeouts (45 s import, 120 s full) and a fallback to the largest
+   embedded JPEG;
+4. libheif for HEIC outside Safari (up to 512 MP).
+
+The large WebAssembly decoders load only when a file needs them. LibRaw needs shared WebAssembly memory, so the app
+runs cross-origin isolated (COOP/COEP).
+
+### 7.3 Export
+
+Export renders at full resolution with the same pipeline, then encodes in `core/workers/export.worker.ts`:
+
+- JPEG via the browser;
+- 8- or 16-bit PNG/TIFF with in-repo encoders;
+- an embedded ICC profile (sRGB, Adobe RGB, Display P3);
+- written EXIF.
+
+The dialog closes immediately and the batch runs in the background, with progress and cancel in the status bar.
+
+---
+
+## 8. Security and privacy
+
+- **Zero egress.** No image data or telemetry ever leaves the device. An e2e test proves it, and it pairs the
+  network check with a CSP-violation listener, because a CSP-blocked request never reaches Playwright's request
+  event.
+- **Content Security Policy.**
+  - A strict CSP is injected into `index.html` at build time as a `<meta http-equiv>` tag, so it applies on any
+    host. It is absent in `pnpm dev` (React Refresh needs an inline preamble); validate it with `pnpm preview`.
+  - **Never add a site-wide CSP header.** A dedicated worker takes its CSP from its own response headers. A
+    blanket header forbids the `new Function` in LibRaw's Emscripten glue, and every RAW file then fails to import
+    with nothing in the console. Do not "fix" that with `'unsafe-eval'`.
+- **Production headers.** COOP `same-origin`, COEP `require-corp`, CORP, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS. Firebase Hosting is pre-configured;
+  another host must mirror the header set defined in `src/app/config/security-headers.config.ts`.
+- **Trusted Types** run in report-only mode with a default policy; the report-only header is sent on HTML
+  documents only.
+- **Code-level bans** (lint errors): `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`.
+- **AI models** are verified by SHA-256 before a session is created.
+- **Copy diagnostics** collects an allow-listed bundle, shows it for review, and copies only when the user presses
+  Copy.
+- **Supply chain.** `pnpm audit` is kept clean through bounded `overrides`. Dependency build scripts are blocked
+  unless explicitly allowed. `pnpm sbom` generates a CycloneDX SBOM.
+
+---
+
+## 9. Internationalisation and accessibility
+
+**Message catalogue**
+
+- Typed TypeScript parts, not JSON:
+  - shared words in `shared/i18n/locales/`;
+  - shell, PWA, error and routing messages in `app/i18n/messages/`;
+  - one part per module in `modules/<m>/i18n/`.
+- `app/i18n/{en,id}.ts` merges them into one chunk per locale.
+- A key missing from the Indonesian part is a type error, and a key declared in two parts fails the i18n guard.
+- Keys follow `feature.component.key`.
+
+**User-visible text**
+
+- Every string goes through `useT()` (or the non-hook `t()` in services).
+- A literal string in JSX text, an accessibility attribute, or a copy property (`label`, `title`, `description`)
+  fails the i18n guard.
+- Engine data labels (slider names, crop presets) stay English in data and are translated at render with
+  `labelOf`.
+
+**Accessibility**
+
+- Every drag interaction has a keyboard alternative:
+  - crop handles, mask gizmos and healing spots move with arrow keys and number fields;
+  - histogram tonal zones are keyboard-operable.
+- The grid has one tab stop with roving focus. Screen-reader announcements go through two live regions (polite and
+  assertive).
+- axe runs in e2e on every screen and over every Storybook story. Contrast and target sizes are checked.
+
+---
+
+## 10. Quality gates
+
+### 10.1 The local gate
+
+`pnpm run ci` is the whole quality gate. There is no hosted CI, so it must be green before any change is
+considered done. It runs:
+
+```
+lint → typecheck → test:coverage → check:coverage → check → build → check:dist → check:size
+```
+
+`pnpm check` runs every guard script:
+
+| Guard              | Fails when                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `check:deps`       | A forbidden dependency (Radix, TanStack) or `asChild` appears                                |
+| `check:cycles`     | A new import cycle appears                                                                   |
+| `check:layout`     | `src/` holds anything but app/modules/core/shared, or a module has no `routes.ts`/`index.ts` |
+| `check:separation` | A file holds a declaration outside its kind, or a view calls a hook (baseline 0)             |
+| `check:tokens`     | A new colour literal appears instead of a design token                                       |
+| `check:i18n`       | User-facing text is not in the catalogue, or catalogue parts disagree                        |
+| `check:models`     | The model manifest does not match the files, licences or attributions                        |
+| `check:contrast`   | A theme colour pair falls below its contrast target                                          |
+| `check:files`      | A file grows past its size limit (renderers and shaders have a documented waiver)            |
+| `check:trace`      | Requirement traceability (SRS ↔ tests) breaks                                                |
+| `test:guards`      | A guard stops firing (each guard has self-tests)                                             |
+
+**Other gates in `pnpm run ci`:**
+
+- `check:coverage` compares per-area line coverage (engine, shared-lib, stores, hooks, ui, feature logic, other)
+  against `scripts/coverage-baseline.json`. Coverage may never regress; baselines are raised, not lowered, by
+  review.
+- `check:size` enforces per-chunk gzip budgets (`scripts/size-budget.json`) and an initial-JS budget. It also
+  fails when a budgeted chunk no longer exists, so a renamed chunk cannot slip past unchecked.
+- `check:dist` rejects development code leaking into the production build.
+
+Several ratchets are keyed by file path or chunk name: coverage areas, colour literals, i18n literals, sizes. After
+moving files, compare the totals before re-recording a baseline, and never let a guard swallow a missing input. A
+guard that silently finds nothing passes everything.
+
+### 10.2 Test suites
+
+| Suite                  | Tool                     | What                                                                                |
+| ---------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
+| Unit                   | Vitest + Testing Library | Pure helpers first, then stores, hooks and components; in each unit's `tests/unit/` |
+| Compat                 | Vitest                   | Frozen v1.3.0 oracle: hydrate, snapshots, upgrade rehearsal                         |
+| Persisted-store oracle | Vitest                   | The exact `lumen-store` shape and strings for v1.3.0, v2 and first visit            |
+| Fuzz                   | Vitest                   | TIFF, XMP, LUT, presets and masks parsers                                           |
+| Guards                 | `node:test`              | Every guard script fires on bad input                                               |
+| E2E flows              | Playwright               | User journeys on the dev server (`pnpm test:flows`, `pnpm test:e2e`)                |
+| PWA                    | Playwright               | Offline journey, zero egress, Trusted Types, on the production build                |
+| Golden                 | Playwright + SwiftShader | Deterministic render output per backend                                             |
+| Perf                   | Playwright               | Production performance baseline and main-thread long tasks                          |
+| Visual                 | Playwright               | 24 screenshots: 3 widths × 2 themes × 2 languages                                   |
+| Stories                | Storybook                | axe over every story                                                                |
+| Cross-browser          | Playwright               | Firefox and WebKit                                                                  |
+| Deploy                 | `pnpm verify:deploy`     | Live headers, isolation, model hashes                                               |
+
+**Testing conventions**
+
+- Import the unit under test with a relative path, not through the module's entry point.
+- Reset a store with `store.setState(store.getInitialState(), true)`.
+- Use `tests/factories.ts` (`makeImageRecord`) and `tests/store-test-utils.ts` (`resetStore`).
+- Use fake timers for anything driven by `requestAnimationFrame`.
+
+---
+
+## 11. Working in the repository
+
+### 11.1 Setup
+
+- **Tools.** Node.js 20 or newer (24 is pinned). Run `corepack enable` to get the pinned pnpm (12+). Chrome or Edge
+  120+ is recommended for development (folder binding).
+- **Run it.** `pnpm install`, then `pnpm dev` (http://localhost:5173, with COOP/COEP already configured).
+- **Environment.** `.env.example` lists the `VITE_*` variables (models base URL, maximum catalog size); the
+  defaults work for development.
+- **pnpm settings.** They live in `pnpm-workspace.yaml`: security `overrides` with explicit upper bounds, and
+  `allowBuilds`, which blocks dependency build scripts unless listed.
+
+### 11.2 Everyday scripts
+
+| Script                                                        | Purpose                                                              |
+| ------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev` / `build` / `preview`                              | Dev server / production build / serve the build (CSP validated here) |
+| `pnpm test` / `test:watch`                                    | Unit tests                                                           |
+| `pnpm lint` / `lint:fix` / `format`                           | ESLint / Prettier                                                    |
+| `pnpm typecheck`                                              | TypeScript                                                           |
+| `pnpm check`                                                  | All guards                                                           |
+| `pnpm run ci`                                                 | The whole gate (`pnpm ci` alone is a pnpm built-in)                  |
+| `pnpm test:flows` / `test:e2e`                                | Playwright journeys                                                  |
+| `pnpm test:golden` / `test:perf` / `test:visual` / `test:pwa` | The production-build suites                                          |
+| `pnpm models:manifest` / `check:models`                       | Recompute / verify the AI model manifest                             |
+| `pnpm audit` / `sbom`                                         | Vulnerabilities / CycloneDX SBOM                                     |
+| `pnpm check:adr`                                              | Reviewer aid: a structural change with no documentation change       |
+
+### 11.3 Commits and branches
+
+- **Branching.** Trunk-based with short-lived branches off `main`. Flags cover anything that must land before it
+  is finished.
+- **Messages.** Conventional Commits: `type(scope): subject`, with types `feat`, `fix`, `docs`, `test`, `chore`,
+  `perf` and `refactor`. No attribution footers.
+- **Pre-commit.** A lefthook hook runs format-check, lint and typecheck.
+- **Documentation.** Documents are written in English; project communication is in Indonesian.
+- **Keep docs in step.** Structural or security changes update the documentation (and an architecture decision
+  record when a decision changes) in the same change.
+- **JSDoc.** New or changed functions carry a description, `@param` for each parameter and `@returns` when they
+  return a value. Types are left to TypeScript. Components and inline callbacks are exempt.
+
+### 11.4 Adding a module
+
+1. Create `modules/<name>/` with `page.tsx`, plus `routes.ts` (a page) or `index.ts` (a modal).
+2. Keep `page.tsx` composition only: put the logic in components, pure logic in `helpers/`, I/O in `services/`,
+   React lifecycle in `hooks/`, and shared screen state in `stores/`.
+3. For a page, export `routes` with its path pattern from `app/router/paths`; the router picks it up
+   automatically. For a modal, export `modal`, add its id to `ModalId` in the global store types, and list it once
+   in the modal host.
+4. Add `i18n/en.ts` and `i18n/id.ts`, and spread them into `app/i18n/{en,id}.ts`.
+5. Put tests in `tests/unit/`.
+
+### 11.5 Adding a UI component
+
+- **Primitives first.** Compose from the existing `@/shared/components/ui` primitives (Button, Dialog, Select,
+  Switch, …) before adding a dependency.
+- **Where it lives.** A component used by one module lives in that module. One used by two or more modules moves
+  to `shared/components/`:
+  - a pure primitive in `ui/`;
+  - a complex component in its own folder, laid out like a module and allowed to use the global store.
+- **Text.** Every visible string comes from the catalogue.
+- **Styling.**
+  - Class names go through `cn()` (clsx + tailwind-merge).
+  - Colours come from design tokens, never literals.
+  - Variants use `cva`.
+- **Tests.** Non-trivial keyboard or focus behaviour gets a Testing Library test that queries by role.
+
+### 11.6 Adding app-wide state
+
+Add a slice file in `app/stores/` using `SliceCreator<MySlice>`, add its shape to the store types, and wire it
+into the root store. Only state that more than one module needs belongs here.
+
+A **persisted preference** needs three more things:
+
+- a default in `DEFAULT_PREFERENCES`, which "Reset to Defaults" and Copy diagnostics read;
+- a normaliser for its stored value;
+- an entry in `partialize`, and, if its meaning changes, a new step in the preferences migration registry with the
+  version raised.
+
+The persisted-store oracle must stay green.
+
+### 11.7 Updating an AI model
+
+1. Replace the `.onnx` file in `public/models/` (same name).
+2. Run `pnpm models:manifest`. It recomputes size and SHA-256 and bumps the version when the hash changes.
+3. Run `pnpm check:models`. It checks the file, the licence and the attribution.
+4. Commit the updated `src/core/ai/model-manifest.data.json`.
+
+---
+
+## 12. Deployment
+
+- **Hosting.** Static hosting is enough (Firebase, Vercel, Netlify, Pages, nginx). Serve `dist/` with an SPA
+  fallback **and** the cross-origin isolation headers:
+
+  ```
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  ```
+
+- **Firebase Hosting is turnkey.** Its configuration sends the full production header set on every response, and
+  the Trusted Types report-only header on HTML documents only.
+- **Other hosts** must mirror the same headers and keep the CSP in the `<meta>` tag (see §8).
+- **After a deploy,** `pnpm verify:deploy <url>` checks the live headers, cross-origin isolation, and the AI model
+  hashes.
+
+---
+
+## 13. Known pitfalls
+
+- **`core/` imports only `core/` and `shared/entities`.** A constant the engine needs is defined in `core/` and
+  re-exported from `app/config/app.config.ts`, never the other way round.
+- **`vite.config.ts` and `src/` are separate TypeScript projects.** To share a constant (such as the CSP string),
+  put it in its own file under `src/app/config/`, import it from `vite.config.ts`, and add that one file to
+  `tsconfig.node.json`. Keep anything `vite.config.ts` imports free of dependencies.
+- **A dedicated worker takes its own CSP** (see §8). A site-wide CSP header breaks RAW import silently.
+- **Schema changes are additive only** (see §6.3).
+- **Transitive vulnerabilities** are fixed with bounded `overrides` (`>=patched <nextMajor`). An unbounded override
+  can jump a major version.
+- **One-shot tools** run through `pnpm dlx`, not as new dependencies.
+- **Stores and immer.** Store state is frozen by immer, so tests cannot spy on store methods; assert on the
+  resulting state instead.
+- **i18n scanning.** The i18n scanner parses `.ts` as TypeScript and `.tsx` as TSX, because a generic arrow reads
+  as JSX in TSX mode. Engine label tables live in `modules/develop/constants/labels.constant.ts`, which the scanner
+  reads to recognise translated labels.
+
+---
+
+## 14. Glossary
+
+| Term            | Meaning                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| Catalog         | The photos of the open project and their records (settings, masks, history, ratings, keywords) |
+| Image record    | One photo's entry in the catalog                                                               |
+| Edit settings   | The numeric develop parameters of one photo; the whole edit is these numbers                   |
+| Editing session | Develop's working copy of the edited photo (editor store), written back on every change        |
+| Active photo    | The catalog's current photo; Develop follows it                                                |
+| Sidecar         | A `.xmp` or `.lumen.json` file next to an original, holding its edits                          |
+| OPFS            | Origin Private File System, the browser's private storage                                      |
+| Folder project  | A project bound to a real folder through the File System Access API                            |
+| Unit            | A module, component folder, core area or shared area, with its own kind folders                |
+| View            | A `page.tsx` (or a complex shared component's entry): composition only                         |
+| Modal module    | A dialog that is its own module, opened with `ui.openModal(id)`                                |
+| Navbar actions  | A route's lazy component shown in the top navbar for that screen                               |
+| Ratchet         | A baseline a guard may only improve, never regress                                             |
+| Golden image    | A reference render the pipeline output is compared against                                     |
