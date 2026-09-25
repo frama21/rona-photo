@@ -1,21 +1,12 @@
 import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
-
 import { cn } from "@/shared/helpers/cn.helper"
+import { Tooltip, TooltipTrigger } from "./constants/tooltip.constant"
+import type { ContentProps } from "./types/tooltip.types"
 
 /** Tooltip provider with the UID-specified 300 ms open delay by default. */
 function TooltipProvider({ delay = 300, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return <TooltipPrimitive.Provider delay={delay} {...props} />
-}
-
-const Tooltip = TooltipPrimitive.Root
-
-const TooltipTrigger = TooltipPrimitive.Trigger
-
-type ContentProps = Omit<React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Popup>, "children"> & {
-  side?: "top" | "bottom" | "left" | "right"
-  sideOffset?: number
-  children?: React.ReactNode
 }
 
 const TooltipContent = React.forwardRef<HTMLDivElement, ContentProps>(

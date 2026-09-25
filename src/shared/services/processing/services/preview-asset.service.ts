@@ -1,7 +1,5 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
-
-/** Marks previews rendered from a RAW demosaic (vs. the embedded JPEG). */
-const DEMOSAIC_PREVIEW_SUFFIX = "-demosaic"
+import { DEMOSAIC_PREVIEW_SUFFIX } from "@/shared/services/processing/constants/preview-asset.constant"
 
 /**
  * The persisted preview asset an image renders from (RAW demosaic vs embedded). Its own module so the

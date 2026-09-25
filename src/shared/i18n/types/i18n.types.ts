@@ -16,5 +16,3 @@ export type MessageKey = {
 
 /** A whole locale: every key, merged from the parts. */
 export type Catalogue = Record<MessageKey, string>
-
-export const LOCALES: readonly Locale[] = ["en", "id"]

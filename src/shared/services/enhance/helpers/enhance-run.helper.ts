@@ -5,7 +5,8 @@ import { registerOperationCancel, unregisterOperationCancel } from "@/shared/ser
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
-import { enhanceImages, type EnhanceMode, type EnhanceOption } from "./enhance-image.helper"
+import { enhanceImages } from "./enhance-image.helper"
+import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types/enhance-image.types"
 
 /**
  * Runs a batch enhancement in the background (the dialog closes first, so the

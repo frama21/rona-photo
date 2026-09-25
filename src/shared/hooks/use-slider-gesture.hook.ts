@@ -3,23 +3,11 @@
  * per animation frame, and guarantees the commit carries the last live value by flushing before it. Used by Slider and
  * NumberField so every numeric control behaves the same.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import {
-  initialState,
-  reduce,
-  type SliderEvent,
-  type SliderRange,
-  type SliderState
-} from "@/shared/helpers/slider-model.helper"
 
-interface GestureHandlers {
-  /** A live value (drag, key step or typing); coalesced to at most one call per animation frame. */
-  onLive?: (value: number) => void
-  /** Exactly once per gesture that changed the value; always the last live value. */
-  onCommit?: (value: number) => void
-  /** true when a gesture starts, false when it commits or is cancelled — a guaranteed pair. */
-  onScrub?: (scrubbing: boolean) => void
-}
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { initialState, reduce } from "@/shared/helpers/slider-model.helper"
+import type { SliderEvent, SliderRange, SliderState } from "@/shared/types/slider-model.types"
+import type { GestureHandlers } from "@/shared/types/use-slider-gesture.types"
 
 /**
  * Drives a slider from the pure slider model: live updates are batched per frame, commits and scrub state go to the handlers.

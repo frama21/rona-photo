@@ -6,7 +6,7 @@ import { renderSignature, type ImageRecord } from "@/shared/entities/image-recor
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
 import { renderSettingsPreview } from "@/shared/services/catalog"
 import { cn } from "@/shared/helpers/cn.helper"
-import { useImageGestures } from "@/shared/helpers/gestures.helper"
+import { useImageGestures } from "@/shared/hooks/use-image-gestures.hook"
 import { ChipTabs, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"

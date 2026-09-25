@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest"
 import {
   buildKeywordTree,
   collectKeywordSuggestions,
-  splitKeywordPath,
-  type KeywordNode
+  splitKeywordPath
 } from "@/shared/helpers/keyword-tree.helper"
+import type { KeywordNode } from "@/shared/types/keyword-tree.types"
 
 function img(...keywords: string[]): { keywords: string[] } {
   return { keywords }

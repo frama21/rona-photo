@@ -1,5 +1,6 @@
 export { RatingStars } from "./ui/RatingStars"
-export { ColorLabelDot, LABEL_DOT_CLASSES } from "./ui/ColorLabelDot"
+export { ColorLabelDot } from "./ui/ColorLabelDot"
+export { LABEL_DOT_CLASSES } from "./constants/color-label-dot.constant"
 export { FlagIcon } from "./ui/FlagIcons"
 export { EnhancedBadge } from "./ui/EnhancedBadge"
 export { describePhoto } from "./helpers/describe-photo.helper"

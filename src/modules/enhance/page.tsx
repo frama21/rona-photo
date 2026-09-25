@@ -25,7 +25,7 @@ import {
   ToggleGroupItem
 } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
-import type { EnhanceMode, EnhanceOption } from "../../shared/services/enhance/helpers/enhance-image.helper"
+import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types/enhance-image.types"
 import { executeEnhancement, probeModel } from "../../shared/services/enhance/helpers/enhance-run.helper"
 import { useT } from "@/shared/i18n"
 

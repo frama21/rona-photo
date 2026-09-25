@@ -1,27 +1,10 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
-
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-
-const Dialog = DialogPrimitive.Root
-
-/** The last element focused outside any dialog: where focus goes back to when a store-driven dialog (no trigger) closes. */
-let lastFocusedOutside: HTMLElement | null = null
-if (typeof document !== "undefined") {
-  document.addEventListener(
-    "focusin",
-    e => {
-      const t = e.target
-      if (t instanceof HTMLElement && !t.closest('[role="dialog"], [data-base-ui-focus-guard]'))
-        lastFocusedOutside = t
-    },
-    true
-  )
-}
-
-const DialogPortal = DialogPrimitive.Portal
+import { Dialog, DialogPortal } from "./constants/dialog.constant"
+import { lastFocusOutsideDialogs } from "./services/focus-return.service"
 
 const DialogOverlay = React.forwardRef<
   HTMLDivElement,
@@ -53,7 +36,7 @@ const DialogContent = React.forwardRef<
       if (typeof ref === "function") ref(node)
       else if (ref) ref.current = node
       if (node) {
-        openerRef.current = lastFocusedOutside
+        openerRef.current = lastFocusOutsideDialogs()
         if (!node.contains(document.activeElement)) {
           const first = node.querySelector<HTMLElement>(
             'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'

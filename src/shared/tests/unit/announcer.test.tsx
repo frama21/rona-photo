@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
-import { announce, AnnouncerRegions, resetAnnouncer } from "@/shared/components/a11y/announcer"
+import { AnnouncerRegions } from "@/shared/components/a11y/announcer"
+import { announce, resetAnnouncer } from "@/shared/components/a11y/services/announcer.service"
 
 afterEach(() => {
   cleanup()

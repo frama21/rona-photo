@@ -1,24 +1,8 @@
 import * as React from "react"
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import { ChevronDown } from "lucide-react"
-
 import { cn } from "@/shared/helpers/cn.helper"
-
-type RootProps = Omit<
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
-  "value" | "defaultValue" | "onValueChange" | "multiple"
-> &
-  (
-    | {
-        type: "single"
-        /** Accepted for v1.x call sites; Base UI single mode is always collapsible. */
-        collapsible?: boolean
-        value?: string
-        defaultValue?: string
-        onValueChange?: (value: string) => void
-      }
-    | { type: "multiple"; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void }
-  )
+import type { RootProps } from "./types/accordion.types"
 
 /**
  * Keeps the v1.x call shape (`type`, string value in single mode) on top of Base UI's array-valued accordion, so

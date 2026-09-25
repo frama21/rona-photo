@@ -4,14 +4,13 @@
  * signature and enqueue a regeneration when the stored thumbnail is behind an
  * edit. Grid, filmstrip and compare all go through here, so they stay in sync.
  */
+
 import { useEffect, useState } from "react"
 import { storage } from "@/core/storage/services/storage.service"
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { requestThumbnail, releaseThumbnail } from "../../processing"
 import { useAppStore } from "@/app/stores"
-
-/** Display sizes only — the 'preview' asset is the editor source, never shown here. */
-type DisplaySize = "sm" | "md" | "lg"
+import type { DisplaySize } from "@/shared/services/catalog/types/use-thumbnail.types"
 
 /**
  * The object URL of a photo's thumbnail at a size, reloaded when a newer generation lands; requests a regeneration while mounted.

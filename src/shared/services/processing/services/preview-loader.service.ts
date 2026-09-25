@@ -8,6 +8,7 @@
  * still used for the fast import thumbnails; the first Develop open of a RAW
  * renders the demosaic once and caches a 1920px preview for later sessions.
  */
+
 import { storage } from "@/core/storage/services/storage.service"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config/app.config"
 import type { ImageRecord } from "@/shared/entities/image-record"
@@ -15,9 +16,9 @@ import { decodeImageFile } from "@/core/codecs/decode/services/decode-image.serv
 import { getOriginalBlob } from "../../catalog/services/project.service"
 import { useAppStore } from "@/app/stores"
 import { previewAssetName } from "./preview-asset.service"
+import { MAX_CACHED } from "@/shared/services/processing/constants/preview-loader.constant"
 
 const bitmapCache = new Map<string, ImageBitmap>()
-const MAX_CACHED = 6
 
 /**
  * Long edge for generated previews — follows Settings ▸ Preview resolution.

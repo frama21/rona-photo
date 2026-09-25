@@ -12,6 +12,7 @@
  * demosaic preview yet (never opened in Develop) is left on its fast camera-JPEG
  * thumbnail and self-heals the first time it is opened.
  */
+
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { storage } from "@/core/storage/services/storage.service"
 import { useAppStore } from "@/app/stores"
@@ -20,19 +21,10 @@ import { createRendererLease } from "@/core/render/helpers/renderer-lease.helper
 import { previewAssetName } from "./preview-asset.service"
 import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helper"
 import { renderRecordToCanvas } from "./render-image.service"
+import { DISPLAY_SIZES, CAPTURE_MAX } from "@/shared/services/processing/constants/thumbnail.constant"
+import type { Job } from "@/shared/services/processing/types/thumbnail.types"
 
-/** Display sizes a thumbnail is emitted at — always all three per regen, so a */
-/** photo edited in Develop (filmstrip 'sm') is also correct in the grid ('md') */
-/** and compare ('lg') without a second render (matches the storage ThumbSize   */
-/** display subset; 'preview' is the editor source and is never written here).  */
-const DISPLAY_SIZES = [
-  { name: "sm", maxDimension: 320 },
-  { name: "md", maxDimension: 640 },
-  { name: "lg", maxDimension: 1280 }
-] as const
-
-/** Render once at the largest display size, then downscale the rest. */
-const CAPTURE_MAX = 1280
+const stack: string[] = []
 
 // -- Singleton offscreen renderer (amortizes the WebGL2 context + 6-program
 //    GLSL compile; one instance respects the live-context cap). ----------------
@@ -141,14 +133,7 @@ async function regenerate(image: ImageRecord): Promise<boolean> {
   }
 }
 
-// -- Lazy, visible-only, idle-drained queue ----------------------------------
-interface Job {
-  image: ImageRecord
-  refs: number
-}
-
-const jobs = new Map<string, Job>()
-const stack: string[] = [] // LIFO: the last row scrolled to rest drains first
+const jobs = new Map<string, Job>() // LIFO: the last row scrolled to rest drains first
 /** `${id}:${sig}` already attempted this session — stops cold-RAW re-queue storms. */
 const attempted = new Set<string>()
 let draining = false

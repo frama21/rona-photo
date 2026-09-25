@@ -3,15 +3,18 @@
  * the fallback); Indonesian is a separately loaded chunk. The active locale is module state with subscribers, so `t`
  * works from components, store subscribers and engine callbacks alike; React binds to it with `useLocale`.
  */
-import { formatMessage, type Params } from "../helpers/format.helper"
-import { LOCALES, type Locale, type LocaleOrPseudo, type MessageKey } from "../types/i18n.types"
 
-type Catalogue = Record<string, string>
+import { formatMessage } from "../helpers/format.helper"
+import type { Params } from "@/shared/i18n/types/format.types"
+import { type Locale, type LocaleOrPseudo, type MessageKey } from "../types/i18n.types"
+import { LOCALES } from "@/shared/i18n/constants/i18n.constant"
+import type { Catalogue } from "@/shared/i18n/types/runtime.types"
 
 // Every locale, English included, is its own chunk (SRS-I18-002) so the catalogue never weighs on the initial bundle;
 // `setLocale` (awaited before the first render) guarantees English is loaded as the fallback. The loaders come from
 // app/i18n, which merges the shared, app and module catalogue parts (ADR-0020); shared code never imports a module.
 const catalogues: Partial<Record<Locale, Catalogue>> = {}
+
 let loaders: Partial<Record<Locale, () => Promise<Catalogue>>> = {}
 
 /**

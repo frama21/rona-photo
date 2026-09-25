@@ -2,8 +2,6 @@
 
 export type ColorRange = "red" | "orange" | "yellow" | "green" | "aqua" | "blue" | "purple" | "magenta"
 
-export const COLOR_RANGES: ColorRange[] = ["red", "orange", "yellow", "green", "aqua", "blue", "purple", "magenta"]
-
 export interface HSLAdjustment {
   hue: number // -100..100
   sat: number // -100..100

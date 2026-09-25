@@ -1,10 +1,5 @@
 import type { CombineMode, Mask } from "../types/masks.types"
-
-/** A base mask (owns the adjustments) plus the components combined into it. */
-export interface MaskGroup {
-  base: Mask
-  components: Mask[]
-}
+import type { MaskGroup } from "@/shared/entities/masks/types/groups.types"
 
 /**
  * How a mask combines with the previous ones; masks saved before combining existed are `new`.

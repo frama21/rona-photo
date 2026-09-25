@@ -4,16 +4,9 @@
  * rightward (and mostly horizontally) fires the callback once per touch.
  * Pure React + DOM hook — no store imports; callers decide what to open.
  */
-import { useEffect, useRef } from "react"
 
-interface EdgeSwipeOptions {
-  /** Activation zone width from the left edge, in px (default 16). */
-  edgeWidth?: number
-  /** Rightward travel required to trigger, in px (default 50). */
-  minDistance?: number
-  /** Set false to detach all listeners (default true). */
-  enabled?: boolean
-}
+import { useEffect, useRef } from "react"
+import type { EdgeSwipeOptions } from "@/shared/types/use-edge-swipe.types"
 
 /**
  * Calls `onEdgeSwipe` when a touch starts at the left screen edge and moves right far enough (opens the catalog drawer).

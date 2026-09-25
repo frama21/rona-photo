@@ -1,22 +1,7 @@
 import { Sparkles } from "lucide-react"
-import type { EnhancementInfo } from "@/shared/entities/image-record"
 import { cn } from "@/shared/helpers/cn.helper"
-
-interface EnhancedBadgeProps {
-  enhanced?: EnhancementInfo
-  className?: string
-}
-
-/**
- * The badge's tooltip text.
- * @param enhanced - How the photo was enhanced.
- * @returns The label.
- */
-function labelFor(enhanced: EnhancementInfo): string {
-  return enhanced.type === "denoise"
-    ? "Enhanced · AI Denoise"
-    : `Enhanced · Super-Resolution${enhanced.scale ? ` ${enhanced.scale}×` : ""}`
-}
+import type { EnhancedBadgeProps } from "@/shared/components/rating/types/enhanced-badge.types"
+import { labelFor } from "@/shared/components/rating/helpers/enhanced-badge.helper"
 
 /** Amber sparkle marking an AI-enhanced .DNG; renders nothing when absent. */
 export function EnhancedBadge({ enhanced, className }: EnhancedBadgeProps) {

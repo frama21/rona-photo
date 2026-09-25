@@ -1,26 +1,10 @@
 import * as React from "react"
-
 import { cn } from "@/shared/helpers/cn.helper"
 import { valueForKey } from "@/shared/helpers/slider-model.helper"
 import { useSliderGesture } from "@/shared/hooks/use-slider-gesture.hook"
 import { useLocale } from "@/shared/i18n"
 import { formatNumber } from "@/shared/helpers/format-intl.helper"
-
-export interface NumberFieldProps {
-  value: number
-  min: number
-  max: number
-  step: number
-  decimals?: number
-  disabled?: boolean
-  className?: string
-  id?: string
-  "aria-label"?: string
-  onValueChange?: (value: number) => void
-  /** Once per edit that changed the value: on Enter or blur. */
-  onValueCommit?: (value: number) => void
-  onScrubChange?: (scrubbing: boolean) => void
-}
+import type { NumberFieldProps } from "./types/number-field.types"
 
 /**
  * A numeric input that mirrors a slider (SRS-CTL-004): typing emits live values (clamped, non-finite ignored), Enter or

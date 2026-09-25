@@ -9,12 +9,13 @@
  * grid read from, so editing works even where the DNG couldn't be parsed back.
  * The DNG original is kept for download/interop.
  */
+
 import { uuid } from "@/shared/helpers/uuid.helper"
 import { deepClone } from "@/core/helpers"
 import { storage } from "@/core/storage/services/storage.service"
 import { THUMBNAIL_SIZES, PREVIEW_SIZES, DEFAULT_PREVIEW_RESOLUTION } from "@/app/config/app.config"
 import { SOURCE_SIG, displayThumbName } from "@/shared/entities/image-record"
-import type { EnhancementInfo, EnhancementType, ImageRecord } from "@/shared/entities/image-record"
+import type { EnhancementInfo, ImageRecord } from "@/shared/entities/image-record"
 import { encodeDngBestEffort } from "@/core/codecs/encode/helpers/dng.helper"
 import { computePHash } from "@/core/codecs/decode/helpers/phash.helper"
 import { generateThumbnails, type ThumbnailResult } from "@/core/codecs/decode/helpers/thumbnail-generator.helper"
@@ -28,35 +29,15 @@ import {
 } from "@/core/ai/services/ai-image-ops.service"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import { emit } from "@/shared/events"
-
-export type EnhanceMode = "duplicate" | "replace"
-
-/** Per-image run controls: cancel + 0..1 tile progress for this photo. */
-interface ImageRunOptions {
-  signal?: AbortSignal
-  onProgress?: (fraction: number) => void
-}
-
-export interface EnhanceOption {
-  type: EnhancementType
-  /** Denoise strength 0–100 (type === "denoise"). */
-  strength?: number
-  /** Super-resolution factor (type === "superres"). */
-  scale?: 2 | 4
-}
-
-interface EnhanceResult {
-  ok: boolean
-  imageId?: string
-  error?: "not-raw" | "no-source" | "model-missing" | "failed" | "cancelled"
-  /** Missing model's name when error === "model-missing". */
-  modelName?: string
-  /** Failure detail when error === "failed". */
-  message?: string
-}
-
-/** DNG output resolution stamp (cosmetic — these files carry no camera DPI). */
-const DNG_PPI = 300
+import type {
+  EnhanceMode,
+  ImageRunOptions,
+  EnhanceOption,
+  EnhanceResult,
+  BatchEnhanceResult,
+  BatchRunOptions
+} from "@/shared/services/enhance/types/enhance-image.types"
+import { DNG_PPI } from "@/shared/services/enhance/constants/enhance-image.constant"
 
 /**
  * A file name without its extension.
@@ -244,23 +225,6 @@ async function enhanceImage(
     if (err instanceof ModelMissingError) return { ok: false, error: "model-missing", modelName: err.modelName }
     return { ok: false, error: "failed", message: errorMessage(err) }
   }
-}
-
-interface BatchEnhanceResult {
-  /** Ids of the images produced/updated (new ids for duplicate, same for replace). */
-  succeeded: string[]
-  failed: number
-  /** True when a model was missing — the run aborts early (all photos would fail). */
-  modelMissing: boolean
-  modelName?: string
-  /** True when the run was cancelled (partial results are still returned). */
-  cancelled: boolean
-}
-
-/** Batch run controls: cancel + overall 0..1 progress with the current photo name. */
-interface BatchRunOptions {
-  signal?: AbortSignal
-  onProgress?: (fraction: number, currentName: string) => void
 }
 
 /**

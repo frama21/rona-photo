@@ -1,9 +1,7 @@
 import * as React from "react"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
-
 import { MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from "./menu-parts"
-
-const ContextMenu = ContextMenuPrimitive.Root
+import { ContextMenu } from "./constants/context-menu.constant"
 
 /**
  * Opens on right-click / long-press (Base UI) and, added here, from the keyboard: Shift+F10 or the Menu key on the

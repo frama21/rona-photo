@@ -1,25 +1,7 @@
 import * as React from "react"
 import { RotateCcw } from "lucide-react"
-
 import { cn } from "@/shared/helpers/cn.helper"
-
-interface SliderFieldProps {
-  label: string
-  /** The value readout or editable field, shown at the right of the label row. */
-  value: React.ReactNode
-  /** The slider itself (full width, below the label row). */
-  children: React.ReactNode
-  /** Optional marker before the label (e.g. an HSL colour swatch). */
-  leading?: React.ReactNode
-  /** Whether the value differs from its default — shows the reset button. */
-  modified?: boolean
-  /** Resets to default; also runs on a double-click anywhere in the field. Omit for no reset button. */
-  onReset?: () => void
-  resetLabel?: string
-  /** Extra layout on the label, e.g. a hint tooltip wrapper. */
-  labelNode?: React.ReactNode
-  className?: string
-}
+import type { SliderFieldProps } from "./types/slider-field.types"
 
 /**
  * Lightroom-style slider row (UIUX §4.2): label, reset and value on one line, a full-width track below. The reset

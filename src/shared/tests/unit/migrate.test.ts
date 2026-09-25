@@ -1,10 +1,7 @@
 import { describe, it, expect } from "vitest"
-import {
-  CURRENT_SCHEMA,
-  migrateProjectDB,
-  schemaVersionOf,
-  type Migration
-} from "@/shared/entities/project-db/helpers/migrate.helper"
+import { migrateProjectDB, schemaVersionOf } from "@/shared/entities/project-db/helpers/migrate.helper"
+import { CURRENT_SCHEMA } from "@/shared/entities/project-db/constants/migrate.constant"
+import type { Migration } from "@/shared/entities/project-db/types/migrate.types"
 import { buildProjectDB } from "@/shared/entities/project-db/helpers/build.helper"
 import type { ProjectDB } from "@/shared/entities/project-db/types/project-db.types"
 

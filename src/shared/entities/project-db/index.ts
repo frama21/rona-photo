@@ -12,4 +12,5 @@ export type {
 } from "./types/project-db.types"
 export { evaluateSmartCollection, defaultSmartCollections } from "./helpers/smart-collection.helper"
 export { buildProjectDB } from "./helpers/build.helper"
-export { CURRENT_SCHEMA, migrateProjectDB } from "./helpers/migrate.helper"
+export { migrateProjectDB } from "./helpers/migrate.helper"
+export { CURRENT_SCHEMA } from "./constants/migrate.constant"

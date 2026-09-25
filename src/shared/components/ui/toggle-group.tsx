@@ -1,25 +1,11 @@
 import * as React from "react"
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group"
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
-import { type VariantProps } from "class-variance-authority"
-
+import type { VariantProps } from "class-variance-authority"
 import { cn } from "@/shared/helpers/cn.helper"
 import { toggleVariants } from "./toggle"
-
-const ToggleGroupContext = React.createContext<VariantProps<typeof toggleVariants>>({
-  variant: "default",
-  size: "default"
-})
-
-type GroupProps = Omit<
-  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive>,
-  "value" | "defaultValue" | "onValueChange" | "multiple"
-> &
-  VariantProps<typeof toggleVariants> &
-  (
-    | { type: "single"; value?: string; defaultValue?: string; onValueChange?: (value: string) => void }
-    | { type: "multiple"; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void }
-  )
+import { ToggleGroupContext } from "./constants/toggle-group.constant"
+import type { GroupProps } from "./types/toggle-group.types"
 
 /**
  * Keeps the v1.x call shape (`type`, string value for single mode, `onValueChange("")` when the pressed item is

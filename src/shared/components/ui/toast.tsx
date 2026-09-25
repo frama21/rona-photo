@@ -1,103 +1,11 @@
 import * as React from "react"
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
-
+import { X } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-import { recordError } from "@/shared/services/error-log.service"
 import { Button } from "./button"
-
-type ToastType = "success" | "error" | "info" | "warning"
-
-interface ToastOptions {
-  type?: ToastType
-  title: string
-  description?: string
-  /** Auto-dismiss delay in ms. Defaults to 4000 (UID §10.2); 0 keeps it until dismissed. */
-  duration?: number
-  /** One button next to the text (e.g. "Update now"); clicking it runs `onClick` and dismisses the toast. */
-  action?: { label: string; onClick: () => void }
-}
-
-interface ToastItem {
-  id: number
-  type: ToastType
-  title: string
-  description?: string
-  duration: number
-  action?: ToastOptions["action"]
-}
-
-/* Module-level store (standalone, not coupled to any app store). */
-let toastItems: ToastItem[] = []
-let nextToastId = 0
-const listeners = new Set<() => void>()
-
-/** Notifies every subscriber that the toast list changed. */
-function emitChange(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
-
-/**
- * Subscribes to toast changes (for useSyncExternalStore).
- * @param listener - Called on every change.
- * @returns The unsubscribe function.
- */
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-/**
- * The current toasts.
- * @returns The toast list.
- */
-function getSnapshot(): ToastItem[] {
-  return toastItems
-}
-
-/**
- * Show a toast. Returns its id for programmatic dismissal via dismissToast.
- * @param opts - Type, title, description, duration and optional action.
- * @returns The toast's id.
- */
-export function toast(opts: ToastOptions): number {
-  const id = ++nextToastId
-  if (opts.type === "error") recordError(opts.description ? `${opts.title}: ${opts.description}` : opts.title)
-  toastItems = [
-    ...toastItems,
-    {
-      id,
-      type: opts.type ?? "info",
-      title: opts.title,
-      description: opts.description,
-      duration: opts.duration ?? 4000,
-      action: opts.action
-    }
-  ]
-  emitChange()
-  return id
-}
-
-/**
- * Dismiss a toast by the id returned from toast().
- * @param id - The toast's id.
- */
-export function dismissToast(id: number): void {
-  if (!toastItems.some(item => item.id === id)) return
-  toastItems = toastItems.filter(item => item.id !== id)
-  emitChange()
-}
-
-const toastIcons: Record<ToastType, React.ReactNode> = {
-  success: <CheckCircle2 className="h-4 w-4 shrink-0 text-status-success" aria-hidden="true" />,
-  error: <XCircle className="h-4 w-4 shrink-0 text-status-error" aria-hidden="true" />,
-  info: <Info className="h-4 w-4 shrink-0 text-status-info" aria-hidden="true" />,
-  warning: <AlertTriangle className="h-4 w-4 shrink-0 text-status-warning" aria-hidden="true" />
-}
+import type { ToastItem } from "./types/toast.types"
+import { subscribe, getSnapshot, dismissToast } from "./services/toast.service"
+import { toastIcons } from "./constants/toast.constant"
 
 function ToastCard({ item, leaving = false }: { item: ToastItem; leaving?: boolean }) {
   const t = useT()
@@ -108,6 +16,7 @@ function ToastCard({ item, leaving = false }: { item: ToastItem; leaving?: boole
     return () => window.clearTimeout(timer)
   }, [item.id, item.duration])
 
+  const { Icon, tone } = toastIcons[item.type]
   return (
     <div
       role="status"
@@ -118,7 +27,7 @@ function ToastCard({ item, leaving = false }: { item: ToastItem; leaving?: boole
         leaving ? "animate-toast-out" : "animate-toast-in"
       )}
     >
-      {toastIcons[item.type]}
+      <Icon className={`h-4 w-4 shrink-0 ${tone}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium leading-tight">{item.title}</p>
         {item.description ? <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p> : null}

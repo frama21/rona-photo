@@ -11,21 +11,12 @@
  * path, because immer hands every touched record a fresh identity that the five
  * thumbnail consumers already hold as a prop.
  */
+
 import type { ImageRecord } from "../types/image-record.types"
-
-/**
- * Bump when a shader/engine change alters output for unchanged settings, to
- * force every cached thumbnail to lazily rebuild.
- */
-const THUMB_ENGINE_VERSION = 1
-
-/**
- * The sentinel for "the stored thumbnail already matches" — i.e. a non-RAW
- * photo with no edits, whose import thumbnail was decoded from the same pixels
- * Develop starts from. It maps to the legacy `${id}.jpg` filename, so existing
- * catalogs need no migration.
- */
-export const SOURCE_SIG = "0"
+import {
+  THUMB_ENGINE_VERSION,
+  SOURCE_SIG
+} from "@/shared/entities/image-record/constants/render-signature.constant"
 
 /**
  * FNV-1a over a string → 8-char base36. Fast, allocation-free, ample here.

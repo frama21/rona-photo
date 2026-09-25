@@ -10,4 +10,4 @@ export type {
   WatermarkSettings,
   ExportSettings
 } from "./types/preset.types"
-export { BUILT_IN_PRESETS } from "./helpers/built-in.helper"
+export { BUILT_IN_PRESETS } from "./constants/built-in.constant"

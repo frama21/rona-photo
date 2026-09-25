@@ -1,40 +1,15 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
-
 import { cn } from "@/shared/helpers/cn.helper"
-
-interface ItemProps {
-  value: string
-  children?: React.ReactNode
-  disabled?: boolean
-}
-
-/**
- * Base UI only shows an item's label in the trigger when it is given `items`; with none it prints the raw value. To
- * keep the v1.x call shape (labels live in the <SelectItem> children), read them from the element tree once per render.
- * @param children - The Select's children.
- * @param out - Accumulator for the recursion.
- * @returns Each item's value and label.
- */
-function collectItems(children: React.ReactNode, out: Array<{ value: string; label: React.ReactNode }> = []) {
-  React.Children.forEach(children, child => {
-    if (!React.isValidElement<{ children?: React.ReactNode } & Partial<ItemProps>>(child)) return
-    if (child.type === SelectItem && typeof child.props.value === "string")
-      out.push({ value: child.props.value, label: child.props.children })
-    else collectItems(child.props.children, out)
-  })
-  return out
-}
-
-type RootProps = Omit<React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root<string>>, "onValueChange"> & {
-  onValueChange?: (value: string) => void
-}
+import { collectItems } from "./helpers/select.helper"
+import type { RootProps } from "./types/select.types"
+import { SelectValue } from "./constants/select.constant"
 
 function Select({ children, onValueChange, items, ...props }: RootProps) {
   return (
     <SelectPrimitive.Root<string>
-      items={items ?? collectItems(children)}
+      items={items ?? collectItems(children, SelectItem)}
       // `null` only means "cleared"; no LUMEN select clears, so it is not forwarded.
       onValueChange={value => value != null && onValueChange?.(value)}
       {...props}
@@ -43,8 +18,6 @@ function Select({ children, onValueChange, items, ...props }: RootProps) {
     </SelectPrimitive.Root>
   )
 }
-
-const SelectValue = SelectPrimitive.Value
 
 const SelectTrigger = React.forwardRef<
   HTMLButtonElement,

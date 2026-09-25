@@ -1,6 +1,7 @@
 /** Parses XMP packets (Lightroom or LUMEN-written) into partial settings, rating, label and unmapped keys. */
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { COLOR_RANGES, createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { capitalize } from "./crs-map.helper"
 import {
   KNOWN_CRS_KEYS,
   TOP_LEVEL_KEYS,
@@ -8,9 +9,8 @@ import {
   NOISE_KEYS,
   GRAIN_KEYS,
   VIGNETTE_KEYS,
-  HSL_PREFIXES,
-  capitalize
-} from "./crs-map.helper"
+  HSL_PREFIXES
+} from "@/shared/entities/xmp/constants/crs-map.constant"
 import { collectNamespaceValues, toNumber, toBoolean, unescapeXml } from "./xml.helper"
 
 /**

@@ -9,10 +9,7 @@ import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Button, CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type {
-  EnhanceMode,
-  EnhanceOption
-} from "../../../../../shared/services/enhance/helpers/enhance-image.helper"
+import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types/enhance-image.types"
 import { executeEnhancement, probeModel } from "../../../../../shared/services/enhance/helpers/enhance-run.helper"
 import { useEditorStore } from "../../../stores/editor.store"
 

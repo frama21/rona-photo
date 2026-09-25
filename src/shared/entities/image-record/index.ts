@@ -10,5 +10,7 @@ export type {
   EnhancementType
 } from "./types/image-record.types"
 
-export { renderSignature, displayThumbName, SOURCE_SIG } from "./services/render-signature.service"
-export { COLOR_LABELS, isColorLabel } from "./helpers/labels.helper"
+export { renderSignature, displayThumbName } from "./services/render-signature.service"
+export { SOURCE_SIG } from "./constants/render-signature.constant"
+export { isColorLabel } from "./helpers/labels.helper"
+export { COLOR_LABELS } from "./constants/labels.constant"

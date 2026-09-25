@@ -3,7 +3,16 @@
  * as plain numbers. Values are percentages of the image (position, size) and degrees, so they mean the same at any
  * zoom. `aspect` is the image width / height, needed because normalised x and y are not the same length.
  */
+
 import type { LinearMask, RadialMask } from "../types/masks.types"
+import { RAD, MIN_RADIUS_PCT, ARROWS } from "@/shared/entities/masks/constants/gradient-fields.constant"
+import type {
+  LinearField,
+  RadialField,
+  LinearPoints,
+  MaskPatch,
+  MaskHandle
+} from "@/shared/entities/masks/types/gradient-fields.types"
 
 /**
  * Limits a value to a range.
@@ -13,12 +22,6 @@ import type { LinearMask, RadialMask } from "../types/masks.types"
  * @returns The clamped value.
  */
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
-const RAD = Math.PI / 180
-
-type LinearField = "x" | "y" | "angle" | "length"
-type RadialField = "x" | "y" | "rx" | "ry"
-
-type LinearPoints = Pick<LinearMask, "x0" | "y0" | "x1" | "y1">
 
 /**
  * The gradient as start point (% of the image), direction (° clockwise from →) and length (% of the image height).
@@ -67,8 +70,6 @@ export function setLinearField(
   }
 }
 
-const MIN_RADIUS_PCT = 0.5
-
 /**
  * The radial mask's centre and radii as percentages of the image.
  * @param mask - The radial mask.
@@ -93,17 +94,6 @@ export function setRadialField(
   if (field === "y") return { cy: clamp(value / 100, 0, 1) }
   const r = clamp(value, MIN_RADIUS_PCT, 100) / 100
   return field === "rx" ? { rx: r } : { ry: r }
-}
-
-type MaskPatch = Partial<Pick<LinearMask, "x0" | "y0" | "x1" | "y1"> & Pick<RadialMask, "cx" | "cy" | "rx" | "ry">>
-
-export type MaskHandle = "start" | "end" | "center" | "rx" | "ry"
-
-const ARROWS: Record<string, [number, number]> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1]
 }
 
 /**

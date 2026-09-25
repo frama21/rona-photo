@@ -2,6 +2,7 @@
  * Project lifecycle: create (directory-bound or OPFS), open, recent list,
  * original-file access, sidecar writing (PRD FR-CAT-001, FR-SYS-002).
  */
+
 import { storage, initStorage } from "@/core/storage/services/storage.service"
 import {
   pickDirectory,
@@ -19,8 +20,13 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
 import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
+import { RECENTS_KEY } from "@/shared/services/catalog/constants/project.constant"
 
-const RECENTS_KEY = "recent-projects"
+/**
+ * Callbacks run whenever a project is (re)loaded, before its state lands in the store. Rendering registers
+ * its renderer disposal here so the catalog never imports rendering (dependency inversion, ADR-0001).
+ */
+const projectSwitchHooks: Array<() => void> = []
 
 /** Directory handles for open directory-mode projects (module state, not serializable). */
 const dirHandles = new Map<string, FileSystemDirectoryHandle>()
@@ -76,12 +82,6 @@ function emptyDB(id: string, name: string, mode: "directory" | "opfs"): ProjectD
     exportPresets: []
   }
 }
-
-/**
- * Callbacks run whenever a project is (re)loaded, before its state lands in the store. Rendering registers
- * its renderer disposal here so the catalog never imports rendering (dependency inversion, ADR-0001).
- */
-const projectSwitchHooks: Array<() => void> = []
 /**
  * Registers a callback run whenever a project opens or switches (to release per-project caches).
  * @param hook - The callback.

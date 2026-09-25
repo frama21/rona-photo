@@ -8,6 +8,7 @@
  * but shares `grainSeedFor`, so the one remaining source of divergence — the
  * grain seed, which differed between Develop and export — is closed too.
  */
+
 import { loadMaskBitmap } from "./mask-bitmap.service"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { EditSettings } from "@/shared/entities/edit-settings"
@@ -17,8 +18,7 @@ import { applyRetouch } from "@/core/render/helpers/retouch.helper"
 import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
 import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
 import { getLutForSettings } from "./lut-store.service"
-
-type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
+import type { AnyCanvas, RenderRecordOptions } from "@/shared/services/processing/types/render-image.types"
 
 /**
  * Grain is procedural and seeded per image; Develop and export must use the
@@ -29,22 +29,6 @@ type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
  */
 export function grainSeedFor(image: Pick<ImageRecord, "id">): number {
   return image.id.charCodeAt(0) + image.id.charCodeAt(3)
-}
-
-interface RenderRecordOptions {
-  /** false while the crop tool is active, so the viewer shows the uncropped frame. */
-  applyCrop?: boolean
-  /** Render the pre-edit image (Before/After). */
-  showOriginal?: boolean
-  /** Mask id to tint with the red overlay, or null. */
-  maskOverlayId?: string | null
-  /**
-   * Cap the output's long edge (thumbnails render small and fast). The crop
-   * geometry is normalized, so a smaller canvas is a correct smaller render.
-   */
-  maxDim?: number
-  /** Extra sharpening added for output (export only). */
-  sharpenBoost?: number
 }
 
 /**

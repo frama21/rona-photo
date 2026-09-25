@@ -1,30 +1,6 @@
 import type { ProjectDB } from "../types/project-db.types"
-
-/**
- * Schema evolution of the project database (SRS-DAT-002…005, ADR-0008).
- *
- * `schemaVersion` is an additive field: a database without it is version 1 (everything written by v1.x). The string
- * `version` field (DB_VERSION) is untouched, so v1.3 keeps opening files written by v2. Migrations are forward-only,
- * pure and idempotent, and only ever ADD optional fields with defaults — never rename or remove (rollback guarantee).
- */
-export const CURRENT_SCHEMA = 2
-
-export interface Migration {
-  readonly from: number
-  readonly to: number
-  /** Pure: returns a new object, never mutates its input. Running it twice must equal running it once. */
-  up(db: ProjectDB): ProjectDB
-}
-
-const MIGRATIONS: readonly Migration[] = [
-  // v2 introduces the explicit schema version itself; no data changes.
-  { from: 1, to: 2, up: db => ({ ...db, schemaVersion: 2 }) }
-]
-
-type MigrationResult =
-  | { status: "ok"; db: ProjectDB; from: number; applied: number[] }
-  /** Written by a newer build than this one: open read-only and never write (SRS-DAT-004). */
-  | { status: "newer"; db: ProjectDB; version: number }
+import { CURRENT_SCHEMA, MIGRATIONS } from "@/shared/entities/project-db/constants/migrate.constant"
+import type { Migration, MigrationResult } from "@/shared/entities/project-db/types/migrate.types"
 
 /**
  * Version stored in a database; absent or malformed means 1.

@@ -10,7 +10,8 @@ export const ROLES = {
   types: ["type"],
   helper: ["helper"],
   hook: ["hook"],
-  service: ["service", "helper", "state"],
+  // A service may also run module-load setup (a document listener, a store subscription): that is its I/O.
+  service: ["service", "helper", "state", "other"],
   store: ["store", "helper", "state"]
 }
 
@@ -132,6 +133,9 @@ export function kindsOf(stmt, isTsx) {
       if (init && ts.isCallExpression(init) && /^cva$/.test(init.expression.getText()))
         return { name, kind: "constant" }
       if (mutable) return { name, kind: "state" }
+      // An empty object or array is a container filled at runtime (state), like an empty Map — unless its
+      // SCREAMING_CASE name declares it a constant (`const NONE = {}`).
+      if (init && isEmptyLiteral(init) && !isUpper(name)) return { name, kind: "state" }
       if (isUpper(name) || !init || isLiteralish(init)) return { name, kind: "constant" }
       return { name, kind: "state" }
     })
@@ -219,4 +223,18 @@ export function violations(file, source) {
       out.push(`${file}: hook call ${c}() in a view (move the logic into a component)`)
   }
   return out
+}
+
+/**
+ * Whether an initializer is an empty object or array literal (possibly `as` / `satisfies`-wrapped).
+ * @param node - The initializer.
+ * @returns True for `{}` and `[]`.
+ */
+function isEmptyLiteral(node) {
+  if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))
+    return isEmptyLiteral(node.expression)
+  return (
+    (ts.isObjectLiteralExpression(node) && node.properties.length === 0) ||
+    (ts.isArrayLiteralExpression(node) && node.elements.length === 0)
+  )
 }

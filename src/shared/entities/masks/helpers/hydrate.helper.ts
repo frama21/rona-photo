@@ -9,6 +9,7 @@
  * entry with an unknown kind is dropped. This mirrors the whitelist posture
  * `hydrateEditSettings` already applies to imported EditSettings.
  */
+
 import { createDefaultMaskAdjustments, type MaskAdjustments } from "@/shared/entities/edit-settings"
 import type {
   AIMask,
@@ -19,17 +20,13 @@ import type {
   Mask,
   RadialMask
 } from "../types/masks.types"
-
-const MASK_KINDS: ReadonlySet<string> = new Set(["brush", "linear", "radial", "ai-subject", "ai-background"])
-const COMBINE_MODES: ReadonlySet<string> = new Set(["new", "add", "subtract", "intersect"])
-
-/** Masking panel capacity (Security.md §7: "≤ 8 masks/image"); also enforced client-side when adding one by hand. */
-export const MAX_MASKS_PER_IMAGE = 8
-
-// Bound the two attacker-controlled counts so a tiny sidecar can't declare a
-// multi-million-point brush that stalls mask rasterization.
-const MAX_STROKES = 4000
-const MAX_POINTS_PER_STROKE = 50000
+import {
+  MASK_KINDS,
+  COMBINE_MODES,
+  MAX_MASKS_PER_IMAGE,
+  MAX_STROKES,
+  MAX_POINTS_PER_STROKE
+} from "@/shared/entities/masks/constants/hydrate.constant"
 
 /**
  * A finite number from an untrusted value.

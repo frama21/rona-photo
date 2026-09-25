@@ -1,20 +1,7 @@
-import type { ColorLabel } from "@/shared/entities/image-record"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-
-interface ColorLabelDotProps {
-  label: ColorLabel
-  /** Diameter in px (default 8). */
-  size?: number
-}
-
-export const LABEL_DOT_CLASSES: Record<Exclude<ColorLabel, "none">, string> = {
-  red: "bg-label-red",
-  yellow: "bg-label-yellow",
-  green: "bg-label-green",
-  blue: "bg-label-blue",
-  purple: "bg-label-purple"
-}
+import type { ColorLabelDotProps } from "@/shared/components/rating/types/color-label-dot.types"
+import { LABEL_DOT_CLASSES } from "@/shared/components/rating/constants/color-label-dot.constant"
 
 /** Small colored dot representing an image color label; 'none' renders nothing. */
 export function ColorLabelDot({ label, size = 8 }: ColorLabelDotProps) {

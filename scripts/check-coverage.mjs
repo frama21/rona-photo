@@ -9,8 +9,12 @@ export const AREAS = [
   // app/stores minus the catalog services, which are feature logic that happens to live beside the store (ADR-0020).
   ["stores", /^src\/app\/stores\//],
   ["engine", /^src\/(core\/(?!storage\/)|shared\/entities\/)/],
-  ["shared-lib", /^src\/(shared\/(helpers|hooks)\/|shared\/services\/[^/]+$|core\/storage\/|app\/config\/)/],
-  ["ui", /^src\/(shared\/components|app|modules)\/.*\.tsx$/],
+  [
+    "shared-lib",
+    /^src\/(shared\/(helpers|hooks|constants|types)\/|shared\/services\/[^/]+$|core\/storage\/|app\/config\/)/
+  ],
+  // A shared component's own constants/types/helpers/services (.ts, ADR-0021) count with it.
+  ["ui", /^src\/(shared\/components\/.*\.tsx?|(app|modules)\/.*\.tsx)$/],
   ["feature-logic", /^src\/(modules|shared\/services)\//]
 ]
 export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }

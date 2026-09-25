@@ -1,27 +1,7 @@
 import * as React from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
-
-interface ChipTab {
-  value: string
-  label: string
-  content: React.ReactNode
-}
-
-interface ChipTabsProps {
-  tabs: ChipTab[]
-  "aria-label": string
-  /** Controlled selection; omit (with `defaultValue`) to let the chips manage it. */
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-  className?: string
-  /** Controls at the end of the chip row (e.g. a Done button); they stay put while the chips scroll. */
-  trailing?: React.ReactNode
-}
-
-/** The pill look, for chip-style buttons that open something instead of switching a tab. */
-export const CHIP_CLASS =
-  "h-8 shrink-0 rounded-full border border-panel-border px-3 text-xs font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,border-color,scale] duration-(--dur-base) ease-out hover:text-foreground focus-visible:outline-none active:scale-95 data-active:border-transparent data-active:bg-foreground data-active:text-background pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:text-sm"
+import type { ChipTabsProps } from "./types/chip-tabs.types"
+import { CHIP_CLASS } from "./constants/chip-tabs.constant"
 
 /**
  * A row of pill "chips" that switches between sections in place — the mobile answer to stacked sections the user

@@ -5,12 +5,9 @@ import {
   reduce,
   snap,
   valueForKey,
-  valueToFraction,
-  type SliderEffects,
-  type SliderEvent,
-  type SliderRange,
-  type SliderState
+  valueToFraction
 } from "@/shared/helpers/slider-model.helper"
+import type { SliderEffects, SliderEvent, SliderRange, SliderState } from "@/shared/types/slider-model.types"
 
 const R: SliderRange = { min: -100, max: 100, step: 1 }
 const EV: SliderRange = { min: -5, max: 5, step: 0.01 }

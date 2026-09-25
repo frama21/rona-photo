@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest"
 import { useAppStore } from "@/app/stores"
-import { resetAnnouncer } from "@/shared/components/a11y/announcer"
+import { resetAnnouncer } from "@/shared/components/a11y/services/announcer.service"
 import { moveCollection, movePhotoInCollection } from "../../helpers/move-actions.helper"
 
 const names = () => useAppStore.getState().catalog.collections.map(c => c.name)

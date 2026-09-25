@@ -2,15 +2,8 @@ import { Star } from "lucide-react"
 import type { Rating } from "@/shared/entities/image-record"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-
-interface RatingStarsProps {
-  rating: Rating
-  onChange?: (r: Rating) => void
-  size?: "sm" | "md"
-  readOnly?: boolean
-}
-
-const STARS: Rating[] = [1, 2, 3, 4, 5]
+import type { RatingStarsProps } from "@/shared/components/rating/types/rating-stars.types"
+import { STARS } from "@/shared/components/rating/constants/rating-stars.constant"
 
 /**
  * Star rating control (PRD L2). Click star n to set rating n; clicking the

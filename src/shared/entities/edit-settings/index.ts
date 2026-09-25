@@ -8,17 +8,16 @@ export type {
   PanelKey,
   MaskAdjustments
 } from "./types/edit-settings.types"
-export { COLOR_RANGES } from "./types/edit-settings.types"
+export { COLOR_RANGES } from "./constants/edit-settings.constant"
+export { createDefaultEditSettings, createDefaultMaskAdjustments } from "./helpers/defaults.helper"
 export {
-  createDefaultEditSettings,
-  createDefaultMaskAdjustments,
   LIGHT_PARAMS,
   COLOR_PARAMS,
   EFFECTS_PARAMS,
   PANEL_FIELDS,
-  PANEL_LABELS,
-  type ParamMeta
-} from "./helpers/defaults.helper"
+  PANEL_LABELS
+} from "./constants/defaults.constant"
+export type { ParamMeta } from "./types/defaults.types"
 export { hydrateEditSettings } from "./helpers/hydrate.helper"
 export {
   settingsEqual,

@@ -3,15 +3,10 @@
  * arrow keys move focus among the rest (SRS-CTL-018, WCAG 2.1.1). DOM-based, so it works with any markup: mark items
  * with `data-roving-item` and spread the returned props on the container.
  */
+
 import { useCallback, useEffect, useRef, type FocusEvent, type KeyboardEvent } from "react"
-
-interface RovingOptions {
-  orientation?: "horizontal" | "vertical"
-  /** Wrap from the last item to the first and back. */
-  loop?: boolean
-}
-
-const ITEM = "[data-roving-item]"
+import type { RovingOptions } from "@/shared/components/a11y/types/use-roving-focus.types"
+import { ITEM } from "@/shared/components/a11y/constants/use-roving-focus.constant"
 
 /**
  * Roving focus for a toolbar or tab-like group: arrows move between the group's focusable items, Home/End jump to the ends, and Tab leaves the group.

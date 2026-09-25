@@ -1,5 +1,6 @@
 import type { EditSettings, PanelKey } from "../types/edit-settings.types"
-import { createDefaultEditSettings, PANEL_FIELDS } from "./defaults.helper"
+import { createDefaultEditSettings } from "./defaults.helper"
+import { PANEL_FIELDS } from "@/shared/entities/edit-settings/constants/defaults.constant"
 import { deepClone } from "@/core/helpers"
 import { clampEditSettings } from "./clamp-settings.helper"
 

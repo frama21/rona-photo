@@ -7,6 +7,7 @@
  * photo, this one erases it. Callers must confirm with the user first; nothing
  * here asks.
  */
+
 import { storage } from "@/core/storage/services/storage.service"
 import { deleteFileInDirectory } from "@/core/storage/helpers/filesystem-api.helper"
 import { SIDECAR_EXTENSION } from "@/app/config/app.config"
@@ -14,12 +15,7 @@ import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entitie
 import { useAppStore } from "@/app/stores"
 import { getProjectDirHandle } from "./project.service"
 import { errorMessage } from "@/core/helpers/error-message.helper"
-
-interface DeleteFromDiskResult {
-  deleted: number
-  /** Files the browser would not remove — their records stay in the catalog. */
-  failed: Array<{ fileName: string; reason: string }>
-}
+import type { DeleteFromDiskResult } from "@/shared/services/catalog/types/delete-images.types"
 
 /**
  * The sidecars LUMEN wrote next to an original; both are ours to remove.

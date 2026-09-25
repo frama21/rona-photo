@@ -2,23 +2,13 @@
  * Menu building blocks shared by DropdownMenu and ContextMenu (Base UI's context menu is the same Menu parts with a
  * different root and trigger). Kept in one place so both menus look and behave the same (WP-2.3).
  */
+
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { ChevronRight } from "lucide-react"
-
 import { cn } from "@/shared/helpers/cn.helper"
-
-const POPUP =
-  "z-600 min-w-32 overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-e1 outline-none animate-fade-in"
-const ITEM =
-  "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none pointer-coarse:min-h-11 data-highlighted:bg-surface-hover data-highlighted:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
-
-type PopupProps = Omit<React.ComponentPropsWithoutRef<typeof MenuPrimitive.Popup>, "children"> & {
-  side?: React.ComponentPropsWithoutRef<typeof MenuPrimitive.Positioner>["side"]
-  align?: React.ComponentPropsWithoutRef<typeof MenuPrimitive.Positioner>["align"]
-  sideOffset?: number
-  children?: React.ReactNode
-}
+import { POPUP, ITEM, MenuSub } from "./constants/menu-parts.constant"
+import type { PopupProps, ItemProps } from "./types/menu-parts.types"
 
 /** Portal → Positioner → Popup, with the placement props Radix menus took on their content. */
 const MenuContent = React.forwardRef<HTMLDivElement, PopupProps>(
@@ -33,12 +23,6 @@ const MenuContent = React.forwardRef<HTMLDivElement, PopupProps>(
   )
 )
 MenuContent.displayName = "MenuContent"
-
-type ItemProps = React.ComponentPropsWithoutRef<typeof MenuPrimitive.Item> & {
-  inset?: boolean
-  /** v1.x name for the activation callback; runs after `onClick`. */
-  onSelect?: (event: React.MouseEvent) => void
-}
 
 const MenuItem = React.forwardRef<HTMLDivElement, ItemProps>(
   ({ className, inset, onSelect, onClick, ...props }, ref) => (
@@ -101,7 +85,5 @@ const MenuSubContent = React.forwardRef<HTMLDivElement, PopupProps>((props, ref)
   <MenuContent ref={ref} sideOffset={0} {...props} />
 ))
 MenuSubContent.displayName = "MenuSubContent"
-
-const MenuSub = MenuPrimitive.SubmenuRoot
 
 export { MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuSubTrigger, MenuSubContent, MenuSub }

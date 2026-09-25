@@ -1,5 +1,6 @@
 /** Serialises develop settings as a Lightroom-compatible XMP sidecar. */
 import type { ImageRecord } from "@/shared/entities/image-record"
+import { capitalize } from "./crs-map.helper"
 import {
   CRS_NS,
   XMP_NS,
@@ -9,9 +10,8 @@ import {
   NOISE_KEYS,
   GRAIN_KEYS,
   VIGNETTE_KEYS,
-  HSL_PREFIXES,
-  capitalize
-} from "./crs-map.helper"
+  HSL_PREFIXES
+} from "@/shared/entities/xmp/constants/crs-map.constant"
 import { num, bool, escapeXml, isStructuredCrsValue } from "./xml.helper"
 import { COLOR_RANGES } from "@/shared/entities/edit-settings"
 

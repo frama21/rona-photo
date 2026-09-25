@@ -1,32 +1,7 @@
-import { CURRENT_SCHEMA } from "./migrate.helper"
-import type { ImageRecord } from "../../image-record"
-import type { ExportPreset, Preset } from "../../preset"
-import type {
-  Collection,
-  KeywordSet,
-  ProjectDB,
-  ProjectSettings,
-  SmartCollection
-} from "../types/project-db.types"
-
-/** Format tag of the database written by every v1.x build; kept verbatim so older builds can still open v2 files (ADR-0008). */
-export const DB_VERSION = "1.0.0"
-
-/** The catalog fields that make up the persisted project, as the store exposes them (structural, so the engine never imports the store). */
-interface ProjectDbSource {
-  projectId: string | null
-  projectName: string
-  projectCreatedAt: string
-  projectSettings: ProjectSettings
-  images: ImageRecord[]
-  collections: Collection[]
-  smartCollections: SmartCollection[]
-  presets: Preset[]
-  exportPresets: ExportPreset[]
-  keywordSets: KeywordSet[]
-  luts: string[]
-  thumbSigs: Record<string, string>
-}
+import { CURRENT_SCHEMA } from "@/shared/entities/project-db/constants/migrate.constant"
+import type { ProjectDB } from "../types/project-db.types"
+import { DB_VERSION } from "@/shared/entities/project-db/constants/build.constant"
+import type { ProjectDbSource } from "@/shared/entities/project-db/types/build.types"
 
 /**
  * Snapshot of the catalog as a ProjectDB, or null when no project is open. `updatedAt` is passed in so the function stays pure.

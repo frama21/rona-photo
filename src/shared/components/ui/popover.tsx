@@ -1,18 +1,8 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-
 import { cn } from "@/shared/helpers/cn.helper"
-
-const Popover = PopoverPrimitive.Root
-
-const PopoverTrigger = PopoverPrimitive.Trigger
-
-type ContentProps = Omit<React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Popup>, "children"> & {
-  side?: React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Positioner>["side"]
-  align?: React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Positioner>["align"]
-  sideOffset?: number
-  children?: React.ReactNode
-}
+import { Popover, PopoverTrigger } from "./constants/popover.constant"
+import type { ContentProps } from "./types/popover.types"
 
 const PopoverContent = React.forwardRef<HTMLDivElement, ContentProps>(
   ({ className, side, align = "center", sideOffset = 4, children, ...props }, ref) => (

@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest"
 import {
   renderSignature,
   isThumbStale,
-  displayThumbName,
-  SOURCE_SIG
+  displayThumbName
 } from "@/shared/entities/image-record/services/render-signature.service"
+import { SOURCE_SIG } from "@/shared/entities/image-record/constants/render-signature.constant"
 import type { ImageRecord } from "@/shared/entities/image-record/types/image-record.types"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 

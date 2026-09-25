@@ -6,6 +6,7 @@
  * (the renderer + its canvas are shared across calls). Returns a JPEG data URL
  * for easy <img src=> use + string caching by the caller.
  */
+
 import type { Renderer } from "@/core/render/services/renderer.service"
 import { createRendererLease } from "@/core/render/helpers/renderer-lease.helper"
 import { renderRecordToCanvas } from "./render-image.service"
@@ -15,8 +16,8 @@ import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
+import { CAPTURE, SMALL_SOURCE } from "@/shared/services/processing/constants/preview-render.constant"
 
-const CAPTURE = 256
 const lease = createRendererLease({
   width: CAPTURE,
   height: CAPTURE,
@@ -31,9 +32,6 @@ let queue: Promise<unknown> = Promise.resolve()
  * @returns The renderer, or null.
  */
 const ensureRenderer = (): Promise<Renderer | null> => lease.acquire()
-
-/** Long edge of the downscaled source used for thumbnail-sized previews (preset gallery tiles, swatches). */
-const SMALL_SOURCE = 320
 
 /**
  * The (cached) source bitmap for a preview render.

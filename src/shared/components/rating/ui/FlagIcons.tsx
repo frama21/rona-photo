@@ -1,13 +1,7 @@
 import { Flag as FlagIconSvg, FlagOff } from "lucide-react"
-import type { Flag } from "@/shared/entities/image-record"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-
-interface FlagIconProps {
-  flag: Flag
-  /** Icon box size class override; defaults to h-3 w-3. */
-  className?: string
-}
+import type { FlagIconProps } from "@/shared/components/rating/types/flag-icons.types"
 
 /** Pick / reject flag glyph; 'none' renders nothing. */
 export function FlagIcon({ flag, className }: FlagIconProps) {

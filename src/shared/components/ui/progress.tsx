@@ -1,11 +1,6 @@
 import * as React from "react"
-
 import { cn } from "@/shared/helpers/cn.helper"
-
-export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Progress value from 0 to 100. */
-  value?: number
-}
+import type { ProgressProps } from "./types/progress.types"
 
 const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(({ className, value = 0, ...props }, ref) => {
   const clamped = Math.min(100, Math.max(0, value))

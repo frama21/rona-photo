@@ -51,7 +51,7 @@ export {
 } from "@/core/storage/constants/storage-names.constant"
 export const SIDECAR_EXTENSION = ".lumen.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
-export { DB_VERSION } from "@/shared/entities/project-db/helpers/build.helper"
+export { DB_VERSION } from "@/shared/entities/project-db/constants/build.constant"
 
 // ponytail: single definition lives in the engine (hydrateMasks needs it too); re-exported so UI/store code keeps its import.
 export { MAX_MASKS_PER_IMAGE } from "@/shared/entities/masks"
@@ -89,4 +89,4 @@ export const EXPORT_DEFAULTS = {
 }
 
 // ponytail: single definition lives with the gesture recogniser (shared/lib); re-exported for config readers.
-export { GESTURE_CONFIG } from "@/shared/helpers/gestures.helper"
+export { GESTURE_CONFIG } from "@/shared/constants/gestures.constant"

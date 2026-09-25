@@ -3,6 +3,7 @@
  * pHash → catalog records. Runs sequentially with progress reporting so the
  * UI thread stays responsive between files.
  */
+
 import { storage } from "@/core/storage/services/storage.service"
 import {
   isRawName,
@@ -42,19 +43,8 @@ import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helper"
 import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project.service"
 import { errorMessage } from "@/core/helpers/error-message.helper"
-
-interface ImportOptions {
-  /** Skip files whose pHash closely matches an existing image. */
-  skipDuplicates?: boolean
-}
-
-export interface ImportSummary {
-  imported: number
-  skippedDuplicates: number
-  unsupported: number
-  rawCataloged: number
-  errors: Array<{ file: string; message: string }>
-}
+import type { ImportOptions, ImportSummary } from "@/shared/services/catalog/types/import-images.types"
+import { FLAGS } from "@/shared/services/catalog/constants/import-images.constant"
 
 /**
  * Thumbnail sizes plus the preview, whose long edge follows the project's
@@ -65,8 +55,6 @@ export interface ImportSummary {
 function sizesFor(previewResolution: number): Array<{ name: string; maxDimension: number }> {
   return [...THUMBNAIL_SIZES, ...PREVIEW_SIZES.map(s => ({ name: s.name, maxDimension: previewResolution }))]
 }
-
-const FLAGS: ReadonlySet<string> = new Set(["pick", "reject", "none"])
 
 /**
  * A 0-5 star rating from an untrusted sidecar value.
