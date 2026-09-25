@@ -15,7 +15,7 @@ import { uuid } from "@/shared/lib/uuid"
 import { toast } from "@/shared/components/ui"
 import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "./export-form"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/shared/lib/error-message"
+import { errorMessage } from "@/core/lib/error-message"
 
 /**
  * State and actions of the export dialog: settings, presets, destination and the photos to export.

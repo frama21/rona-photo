@@ -6,5 +6,5 @@
   "src/features/develop/edit-panel/ui/panels/HSLPanel.tsx": 9,
   "src/features/develop/histogram/ui/HistogramWidget.tsx": 6,
   "src/features/develop/viewer/ui/BrushLayer.tsx": 1,
-  "src/features/export/api/export-watermark.ts": 3
+  "src/core/export/export-watermark.ts": 3
 }

@@ -25,8 +25,8 @@ import {
   applyAISuperResolution,
   EnhancementCancelledError,
   ModelMissingError
-} from "./ai-image-ops"
-import { errorMessage } from "@/shared/lib/error-message"
+} from "@/core/ai/ai-image-ops"
+import { errorMessage } from "@/core/lib/error-message"
 
 export type EnhanceMode = "duplicate" | "replace"
 

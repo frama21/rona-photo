@@ -290,7 +290,7 @@ tokens, required checks) are not currently in place — flagged here rather than
 
 ### 9.3 Model and asset integrity
 
-The model manifest (`src/shared/config/model-manifest.ts`/`model-manifest.data.json`, embedded into the build itself, not fetched separately) lists SHA-256 for every model; the loader verifies the hash before creating a session (SRS-FTR-050/051). This defends against corruption, partial cache poisoning and version mix-ups. It does **not** defend against a fully compromised host that can also change the source before build — that risk is addressed by hosting/CI account security (§9.2) and provenance.
+The model manifest (`src/core/ai/model-manifest.ts`/`model-manifest.data.json`, embedded into the build itself, not fetched separately) lists SHA-256 for every model; the loader verifies the hash before creating a session (SRS-FTR-050/051). This defends against corruption, partial cache poisoning and version mix-ups. It does **not** defend against a fully compromised host that can also change the source before build — that risk is addressed by hosting/CI account security (§9.2) and provenance.
 
 ## 10. Secure development lifecycle
 

@@ -265,14 +265,8 @@ export default defineConfig(
         {
           patterns: [
             {
-              group: [
-                ...REACT_AND_UI,
-                "!@/shared/i18n",
-                "!@/shared/lib",
-                "@/shared/lib/*",
-                "!@/shared/lib/error-message"
-              ],
-              message: "core/storage may use i18n and error-message only (ADR-0020)."
+              group: [...REACT_AND_UI, "!@/shared/i18n"],
+              message: "core/storage may use @/shared/i18n only (ADR-0020)."
             }
           ]
         }

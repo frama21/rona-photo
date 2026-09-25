@@ -35,7 +35,7 @@ import {
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { formatRelative } from "@/shared/lib/format-intl"
-import { errorMessage } from "@/shared/lib/error-message"
+import { errorMessage } from "@/core/lib/error-message"
 
 // Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
 const SettingsDialog = lazy(() => import("@/features/settings").then(m => ({ default: m.SettingsDialog })))

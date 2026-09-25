@@ -18,7 +18,7 @@ import {
 } from "@/shared/components/ui"
 import { MaskCard } from "./MaskCard"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/shared/lib/error-message"
+import { errorMessage } from "@/core/lib/error-message"
 
 /** Masking panel widget (no props). */
 export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest"
 
-vi.mock("@/shared/config/model-manifest", () => ({
+vi.mock("@/core/ai/model-manifest", () => ({
   modelEntry: (name: string) =>
     name === "known"
       ? {
@@ -16,7 +16,7 @@ vi.mock("@/shared/config/model-manifest", () => ({
       : undefined
 }))
 
-const { verifyModelBytes, sha256Hex, ModelIntegrityError } = await import("../model-integrity")
+const { verifyModelBytes, sha256Hex, ModelIntegrityError } = await import("../../ai/model-integrity")
 
 describe("verifyModelBytes (SRS-FTR-051)", () => {
   const good = new TextEncoder().encode("test").buffer

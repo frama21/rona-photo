@@ -6,7 +6,7 @@
 import { toast } from "@/shared/components/ui"
 import { deleteImagesFromDisk } from "../api/delete-images"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/shared/lib/error-message"
+import { errorMessage } from "@/core/lib/error-message"
 
 /**
  * Runs the deletion after an explicit confirmation. Returns photos erased.

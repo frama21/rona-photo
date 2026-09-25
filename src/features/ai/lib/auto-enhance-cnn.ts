@@ -24,7 +24,7 @@ import { useAppStore } from "@/shared/store"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import type { EditSettings, ParamMeta } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/lib"
-import { aiSessions } from "../api/ai-session"
+import { aiSessions } from "@/core/ai/ai-session"
 
 const MODEL_NAME = "auto-enhance-cnn"
 const NET_SIZE = 224

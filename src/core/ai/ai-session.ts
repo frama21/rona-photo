@@ -8,10 +8,10 @@ import type * as ortTypes from "onnxruntime-web"
 // a public/-dir copy would get wrapped by Vite's ?import analysis in dev).
 import ortJsepMjsUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url"
 import ortJsepWasmUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url"
-import { useAppStore } from "@/shared/store"
-import { errorMessage } from "@/shared/lib/error-message"
-import { modelEntry } from "@/shared/config/model-manifest"
-import { ModelIntegrityError, verifyModelBytes } from "../lib/model-integrity"
+import { errorMessage } from "@/core/lib/error-message"
+import { reporter } from "./operation-reporter"
+import { modelEntry } from "@/core/ai/model-manifest"
+import { ModelIntegrityError, verifyModelBytes } from "./model-integrity"
 
 const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
 const MODEL_CACHE = "lumen-models"
@@ -139,9 +139,8 @@ class AISessionManager {
     const inFlight = this.loading.get(modelName)
     if (inFlight) return inFlight
 
-    const status = useAppStore.getState().status
     const opId = `ai-load-${modelName}`
-    status.startOperation(opId, `Loading ${label} model…`)
+    reporter.startOperation(opId, `Loading ${label} model…`)
 
     const promise = (async () => {
       try {
@@ -151,10 +150,10 @@ class AISessionManager {
           graphOptimizationLevel: "all"
         })
         this.sessions.set(modelName, session)
-        useAppStore.getState().status.completeOperation(opId)
+        reporter.completeOperation(opId)
         return session
       } catch (err) {
-        useAppStore.getState().status.failOperation(opId, errorMessage(err))
+        reporter.failOperation(opId, err)
         throw err
       } finally {
         this.loading.delete(modelName)

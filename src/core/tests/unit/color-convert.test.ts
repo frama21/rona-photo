@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { convertFloatRGBAInPlace, convert8BitRGBAInPlace } from "../color-convert"
+import { convertFloatRGBAInPlace, convert8BitRGBAInPlace } from "../../export/color-convert"
 
 describe("convertFloatRGBAInPlace", () => {
   it("is an exact no-op for sRGB", () => {

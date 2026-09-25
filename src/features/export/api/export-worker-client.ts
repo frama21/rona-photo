@@ -5,7 +5,7 @@
  * SAME `composeExport` in-process, so export never regresses — it just loses the
  * off-thread win.
  */
-import { composeExport, disposeComposeRenderer, type ComposeExportInput } from "./export-render"
+import { composeExport, disposeComposeRenderer, type ComposeExportInput } from "@/core/export/export-render"
 
 interface Pending {
   resolve: (blob: Blob) => void
@@ -30,7 +30,7 @@ function supportsWorkerExport(): boolean {
  * @returns The worker.
  */
 function spawnWorker(): Worker {
-  const w = new Worker(new URL("./export-worker.ts", import.meta.url), { type: "module" })
+  const w = new Worker(new URL("../../../core/workers/export.worker.ts", import.meta.url), { type: "module" })
   w.onmessage = (e: MessageEvent) => {
     const msg = e.data
     if (msg.type === "result") {

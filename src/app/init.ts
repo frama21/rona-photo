@@ -7,6 +7,8 @@ import { startPwa } from "./pwa"
 import { startHistorySync } from "./routing"
 import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./persistence"
 import { watchTrustedTypesViolations } from "@/shared/lib/trusted-types-report"
+import { errorMessage } from "@/core/lib/error-message"
+import { setOperationReporter } from "@/core/ai/operation-reporter"
 
 /**
  * Resolves once the interface language is loaded, so the first render already shows real copy, not keys.
@@ -22,6 +24,13 @@ export function initApp(): Promise<void> {
 
   // Trusted Types report-only trial (SRS-NFR-012): violations feed "Copy diagnostics", not a server.
   watchTrustedTypesViolations()
+
+  // AI model loads show in the status bar; core/ai only reports (ADR-0020).
+  setOperationReporter({
+    startOperation: (id, label) => useAppStore.getState().status.startOperation(id, label),
+    completeOperation: id => useAppStore.getState().status.completeOperation(id),
+    failOperation: (id, err) => useAppStore.getState().status.failOperation(id, errorMessage(err))
+  })
 
   // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
   registerDirHandleResolver(getProjectDirHandle)

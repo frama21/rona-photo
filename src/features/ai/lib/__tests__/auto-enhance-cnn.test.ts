@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
-import { aiSessions } from "../../api/ai-session"
+import { aiSessions } from "@/core/ai/ai-session"
 import { computeAutoEnhanceCNN, decodeAutoEnhanceCNNOutput } from "../auto-enhance-cnn"
 
 const PARAM_META: Record<string, ParamMeta> = { ...LIGHT_PARAMS, ...COLOR_PARAMS }

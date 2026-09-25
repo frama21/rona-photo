@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { computeTileGrid, seamWeight } from "../ai-image-ops"
+import { computeTileGrid, seamWeight } from "../../ai/ai-image-ops"
 
 describe("computeTileGrid", () => {
   it("returns a single full-size tile for sources smaller than tileSize", () => {

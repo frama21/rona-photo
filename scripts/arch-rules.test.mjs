@@ -50,9 +50,9 @@ test("layers: core may not import features or app (boundaries)", async () => {
   )
 })
 
-test("core/storage: i18n and error-message are the only shared imports; DOM globals allowed (ADR-0020)", async () => {
+test("core/storage: @/shared/i18n is the only shared import; DOM globals allowed (ADR-0020)", async () => {
   const ok =
-    'import { t } from "@/shared/i18n"\nimport { errorMessage } from "@/shared/lib/error-message"\n' +
+    'import { t } from "@/shared/i18n"\nimport { errorMessage } from "@/core/lib/error-message"\n' +
     "export const a = [t, errorMessage, document.title]\n"
   assert.ok(!(await rules(ok, "src/core/storage/x.ts")).includes("no-restricted-imports"))
   assert.ok(!(await rules(ok, "src/core/storage/x.ts")).includes("no-restricted-globals"))

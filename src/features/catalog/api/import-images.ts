@@ -31,7 +31,7 @@ import { computePHash } from "@/core/codecs/decode/phash"
 import { extractExif } from "@/core/codecs/exif/extract-exif"
 import { useAppStore } from "@/shared/store"
 import { refreshRecentCount } from "./project-service"
-import { errorMessage } from "@/shared/lib/error-message"
+import { errorMessage } from "@/core/lib/error-message"
 
 interface ImportOptions {
   /** Skip files whose pHash closely matches an existing image. */

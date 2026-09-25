@@ -68,7 +68,7 @@ async function main() {
     process.exit(1)
   }
   const root = base.replace(/\/$/, "")
-  const manifest = JSON.parse(readFileSync("src/shared/config/model-manifest.data.json", "utf8"))
+  const manifest = JSON.parse(readFileSync("src/core/ai/model-manifest.data.json", "utf8"))
 
   const problems = []
   const res = await fetch(root, { redirect: "follow" })

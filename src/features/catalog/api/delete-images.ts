@@ -13,7 +13,7 @@ import { SIDECAR_EXTENSION } from "@/shared/config/constants"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/shared/store"
 import { getProjectDirHandle } from "./project-service"
-import { errorMessage } from "@/shared/lib/error-message"
+import { errorMessage } from "@/core/lib/error-message"
 
 interface DeleteFromDiskResult {
   deleted: number

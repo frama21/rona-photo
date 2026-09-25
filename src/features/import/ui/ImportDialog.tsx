@@ -32,7 +32,7 @@ import {
   toast
 } from "@/shared/components/ui"
 import { useT, type t as Translate } from "@/shared/i18n"
-import { errorMessage } from "@/shared/lib/error-message"
+import { errorMessage } from "@/core/lib/error-message"
 
 const ACCEPT = "image/*,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.dng,.tif,.tiff,.heic,.heif"
 

@@ -3,7 +3,7 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import { exportImages, type ExportDestination } from "../../api/export-service"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/shared/lib/error-message"
+import { errorMessage } from "@/core/lib/error-message"
 
 /**
  * Runs the batch export in the background (the dialog closes first). Progress

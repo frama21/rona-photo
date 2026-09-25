@@ -4,7 +4,7 @@
  * core — all I/O is done by the client and marshaled in.
  */
 /// <reference lib="webworker" />
-import { composeExport, disposeComposeRenderer, type ComposeExportInput } from "./export-render"
+import { composeExport, disposeComposeRenderer, type ComposeExportInput } from "../export/export-render"
 
 type Incoming =
   { type: "probe"; id: number } | { type: "compose"; id: number; input: ComposeExportInput } | { type: "dispose" }
