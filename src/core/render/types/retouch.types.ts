@@ -8,3 +8,10 @@ export interface RedEyeRegion {
   feather: number // 0..100
   opacity: number // 0..100
 }
+
+/** RGBA pixels with 4 values per pixel: an ImageData, or a float block of a linear RAW. */
+export interface PixelBlock {
+  data: { [index: number]: number; readonly length: number }
+  width: number
+  height: number
+}

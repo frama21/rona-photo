@@ -1,3 +1,4 @@
+import type { LinearImage } from "@/core/color/types/raw-color.types"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import type { ExportSettings } from "@/shared/entities/preset"
@@ -14,6 +15,8 @@ import type { ParsedLUT } from "@/core/render/types/lut.types"
  */
 export interface ComposeExportInput {
   source: ImageBitmap
+  /** PV2 RAW: the linear image to render (`source` is then its display rendering, for the CPU fallback). */
+  linear?: LinearImage
   editSettings: EditSettings
   masks: Mask[]
   aiMaskBitmaps: Array<{ id: string; bitmap: ImageBitmap }>

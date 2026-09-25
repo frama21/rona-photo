@@ -11,11 +11,12 @@
  *     surprises. Each pass documents its slot map.
  */
 
+import { ADJUST_UNIFORM_VEC4, PV2_ADJUST_WGSL } from "./pv2-shaders.constant"
+
 const COMMON = /* wgsl */ `
 const EPS: f32 = 1e-6;
 
-fn fmod(x: f32, y: f32) -> f32 { return x - y * floor(x / y); }
-fn fmod3(x: vec3<f32>, y: f32) -> vec3<f32> { return x - y * floor(x / y); }
+fn fmod(x: f32, y: f32) -> f32 { return x - y * floor(x / y); } fn fmod3(x: vec3<f32>, y: f32) -> vec3<f32> { return x - y * floor(x / y); }
 
 fn lumaOf(c: vec3<f32>) -> f32 { return dot(c, vec3<f32>(0.2126, 0.7152, 0.0722)); }
 
@@ -227,13 +228,13 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
 export const MODULE_ADJUST =
   HEADER +
   /* wgsl */ `
-struct U { d: array<vec4<f32>, 17> };
+struct U { d: array<vec4<f32>, ${ADJUST_UNIFORM_VEC4}> };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var tex0: texture_2d<f32>;
 @group(0) @binding(3) var lutTex: texture_3d<f32>;
 
-const HUE_CENTERS = array<f32, 8>(0.0, 30.0, 60.0, 120.0, 180.0, 240.0, 280.0, 320.0);
+const HUE_CENTERS = array<f32, 8>(0.0, 30.0, 60.0, 120.0, 180.0, 240.0, 280.0, 320.0);${PV2_ADJUST_WGSL}
 
 fn hueWeight(hue: f32, center: f32) -> f32 {
   let dd = abs(fmod(hue - center + 180.0, 360.0) - 180.0);
@@ -261,10 +262,10 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
 
   let src = textureSampleLevel(tex0, samp, vUV, 0.0);
   if (src.a < 0.001) { return src; }
-  var lin = srgb2lin(src.rgb);
+  var lin = pv2Decode(src.rgb);
   lin = lin * uWBGains;
   lin = lin * exp2(uExposure);
-  var v = lin2srgb(lin);
+  var v = lin2srgb(pv2Output(lin));
 
   let luma = lumaOf(v);
   let hw = smoothstep(0.45, 0.95, luma);

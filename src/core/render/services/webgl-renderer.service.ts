@@ -6,9 +6,10 @@
  */
 
 import { readPixelsAsync } from "../helpers/gl-readback.helper"
+import { setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helper"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
 import { degToRad, clamp } from "@/core/helpers"
-import { COLOR_RANGES, type EditSettings } from "@/shared/entities/edit-settings"
+import { COLOR_RANGES, createDefaultEditSettings, type EditSettings } from "@/shared/entities/edit-settings"
 import { groupMasks, combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import {
   VERT_QUAD,
@@ -24,6 +25,7 @@ import { rasterizeBrushMask } from "../helpers/brush-raster.helper"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
 import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
 import type { Target } from "@/core/render/types/webgl-renderer.types"
+import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
 
 /**
@@ -75,6 +77,8 @@ export class LumenRenderer implements Renderer {
   /** AI mask bitmaps registered from outside (Phase 3), keyed by mask id. */
   private aiMaskTex = new Map<string, WebGLTexture>()
   private floatRenderable = false
+  /** Camera colour of a PV2 linear source (null: display-referred source). */
+  private linearColor: RawColor | null = null
   /**
    * Last rendered image WITHOUT the red mask-overlay tint. The histogram must
    * read this, never the canvas — the canvas may carry the overlay, which
@@ -116,7 +120,7 @@ export class LumenRenderer implements Renderer {
    * Uploads the photo as the source texture.
    * @param source - The decoded photo.
    */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas): void {
+  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | LinearImage): void {
     const gl = this.gl
     if (!gl) return
     if (this.sourceTex) gl.deleteTexture(this.sourceTex)
@@ -126,11 +130,7 @@ export class LumenRenderer implements Renderer {
     // No UNPACK_FLIP_Y here: it is ignored for ImageBitmap sources anyway, so
     // the geometry pass flips the y coordinate at sample time instead — this
     // keeps ImageBitmap and canvas (retouched) uploads consistent.
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    this.linearColor = uploadSourceTexture(gl, source, this.floatRenderable)
     this.sourceWidth = source.width
     this.sourceHeight = source.height
   }
@@ -161,10 +161,7 @@ export class LumenRenderer implements Renderer {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    setLinearClamp(gl)
     this.aiMaskTex.set(maskId, tex)
   }
 
@@ -287,10 +284,7 @@ export class LumenRenderer implements Renderer {
       float16 && this.floatRenderable ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
       null
     )
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    setLinearClamp(gl)
     const fbo = gl.createFramebuffer()!
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
@@ -369,10 +363,7 @@ export class LumenRenderer implements Renderer {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, canvas)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    setLinearClamp(gl)
     this.brushTexCache.set(mask.id, { tex, version })
     return tex
   }
@@ -437,7 +428,8 @@ export class LumenRenderer implements Renderer {
 
     const gains = whiteBalanceGains(settings.temp, settings.tint)
     gl.uniform3f(this.loc(name, "uWBGains"), gains[0], gains[1], gains[2])
-    gl.uniform1f(this.loc(name, "uExposure"), settings.exposure)
+    const baseline = setPv2AdjustUniforms(gl, u => this.loc(name, u), this.linearColor)
+    gl.uniform1f(this.loc(name, "uExposure"), settings.exposure + baseline)
     gl.uniform1f(this.loc(name, "uContrast"), settings.contrast / 100)
     gl.uniform1f(this.loc(name, "uHighlights"), settings.highlights / 100)
     gl.uniform1f(this.loc(name, "uShadows"), settings.shadows / 100)
@@ -725,8 +717,9 @@ export class LumenRenderer implements Renderer {
     this.passGeometry(settings, t0, opts.applyCrop)
 
     if (opts.showOriginal) {
-      this.lastCleanTarget = t0
-      this.passCopy(t0, null)
+      if (this.linearColor) this.passAdjust(createDefaultEditSettings(), t0, t1) // PV2: as-shot, not raw camera data
+      this.lastCleanTarget = this.linearColor ? t1 : t0
+      this.passCopy(this.lastCleanTarget, null)
       return
     }
 

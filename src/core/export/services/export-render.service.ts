@@ -20,6 +20,7 @@ import type { ComposeExportInput } from "../types/export.types"
 import { blendWatermarkIntoFloat, drawWatermark } from "../helpers/export-watermark.helper"
 import { createRendererLease } from "@/core/render/helpers/renderer-lease.helper"
 import { applyRetouch } from "@/core/render/helpers/retouch.helper"
+import { applyRetouchLinear } from "@/core/render/helpers/retouch-linear.helper"
 import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
 import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
 import { OUTPUT_SHARPEN } from "@/core/export/constants/export-render.constant"
@@ -92,7 +93,7 @@ export async function composeExport(input: ComposeExportInput): Promise<Blob> {
   const r = await ensureRenderer(target.width, target.height, input.gpuBackend)
 
   if (r && r.isAvailable) {
-    r.setImage(retouched)
+    r.setImage(input.linear ? applyRetouchLinear(input.linear, editSettings.retouch) : retouched)
     r.setLUT(input.lut)
     for (const { id, bitmap } of input.aiMaskBitmaps) r.setMaskBitmap(id, bitmap)
     r.render(exportSettings, masks, { applyCrop: true, grainSeed: input.grainSeed })

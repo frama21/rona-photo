@@ -2,6 +2,7 @@
  * GLSL ES 3.0 shader sources for the LUMEN pipeline (TDD §5).
  * Pass order: GEOMETRY → ADJUST → per-mask ADJUST → BLUR(H/V, half-res) → FINISH.
  */
+import { PV2_ADJUST_GLSL, PV2_DECODE_GLSL, PV2_OUTPUT_GLSL } from "./pv2-shaders.constant"
 
 export const VERT_QUAD = /* glsl */ `#version 300 es
 precision highp float;
@@ -9,8 +10,7 @@ layout(location = 0) in vec2 aPos;
 out vec2 vUV;
 void main() {
   vUV = aPos * 0.5 + 0.5;
-  gl_Position = vec4(aPos, 0.0, 1.0);
-}`
+  gl_Position = vec4(aPos, 0.0, 1.0); }`
 
 /** Shared GLSL helpers injected into fragment shaders. */
 const COMMON = /* glsl */ `
@@ -245,7 +245,7 @@ uniform float uGradeBlending;// 0..1
 uniform float uGradeBalance; // [-1,1]
 uniform int uLutEnabled;
 uniform float uLutIntensity; // 0..1
-uniform sampler3D uLut;
+uniform sampler3D uLut;${PV2_ADJUST_GLSL}
 
 const float HUE_CENTERS[8] = float[8](0.0, 30.0, 60.0, 120.0, 180.0, 240.0, 280.0, 320.0);
 
@@ -258,13 +258,13 @@ float hueWeight(float hue, float center) {
 void main() {
   vec4 src = texture(uSource, vUV);
   if (src.a < 0.001) { outColor = src; return; }
-  vec3 lin = srgb2lin(src.rgb);
+  vec3 lin = ${PV2_DECODE_GLSL};
 
   // --- White balance & exposure (linear domain) ---
   lin *= uWBGains;
   lin *= exp2(uExposure);
 
-  vec3 v = lin2srgb(lin);
+  vec3 v = lin2srgb(${PV2_OUTPUT_GLSL});
 
   // --- Tone: highlights / shadows / whites / blacks ---
   float luma = lumaOf(v);

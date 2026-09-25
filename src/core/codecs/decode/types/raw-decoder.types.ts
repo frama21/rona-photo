@@ -1,3 +1,4 @@
+import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import type { ExifData } from "@/shared/entities/image-record/index"
 
 export interface RawDecodeResult {
@@ -8,6 +9,10 @@ export interface RawDecodeResult {
   exif: ExifData
   /** True when the bitmap came from the embedded JPEG preview, not a demosaic. */
   fromEmbeddedPreview: boolean
+  /** PV2: the linear camera image; `bitmap` is its as-shot display rendering. */
+  linear?: LinearImage
+  /** PV2: the file's camera colour (as-shot white, matrix, baseline), also when `linear` is absent. */
+  rawColor?: RawColor
 }
 
 export type LibRawModule = typeof import("libraw-wasm")

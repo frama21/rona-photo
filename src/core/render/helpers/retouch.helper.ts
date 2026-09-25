@@ -6,7 +6,7 @@
 
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { makeCanvas } from "@/core/helpers"
-import type { Ctx2D, RedEyeRegion } from "@/core/render/types/retouch.types"
+import type { Ctx2D, PixelBlock, RedEyeRegion } from "@/core/render/types/retouch.types"
 import { RED_EYE_THRESHOLD, RED_EYE_FULL, RED_EYE_DARKEN } from "@/core/render/constants/retouch.constant"
 
 /**
@@ -47,7 +47,7 @@ function meanColor(ctx: Ctx2D, x: number, y: number, size: number): [number, num
  * @param img - The pixels around the eye (mutated).
  * @param region - The circle, feather and opacity.
  */
-export function correctRedEyePixels(img: ImageData, region: RedEyeRegion): void {
+export function correctRedEyePixels(img: PixelBlock, region: RedEyeRegion): void {
   const { centerX, centerY, radius, feather, opacity } = region
   const { data, width, height } = img
   const inner = radius * (1 - Math.max(feather / 100, 0.05))
@@ -104,8 +104,9 @@ function clamp255(v: number): number {
  * @param dest - The destination pixels (fixed boundary).
  * @param radius - Radius of the circular interior.
  * @param iters - Solver iterations.
+ * @param max - Largest value a channel may take (255 for bytes; the float headroom for linear RAW).
  */
-export function poissonBlend(patch: ImageData, dest: ImageData, radius: number, iters: number): void {
+export function poissonBlend(patch: PixelBlock, dest: PixelBlock, radius: number, iters: number, max = 255): void {
   const { width, height } = patch
   const g = patch.data // donor (its gradients drive the interior)
   const dst = dest.data // destination (fixed boundary)
@@ -151,9 +152,9 @@ export function poissonBlend(patch: ImageData, dest: ImageData, radius: number, 
 
   for (let p = 0; p < width * height; p++) {
     if (interior[p]) {
-      g[p * 4] = clamp255(f[p * 3])
-      g[p * 4 + 1] = clamp255(f[p * 3 + 1])
-      g[p * 4 + 2] = clamp255(f[p * 3 + 2])
+      g[p * 4] = Math.min(Math.max(f[p * 3], 0), max)
+      g[p * 4 + 1] = Math.min(Math.max(f[p * 3 + 1], 0), max)
+      g[p * 4 + 2] = Math.min(Math.max(f[p * 3 + 2], 0), max)
     } else {
       // Outside the interior the patch is the dest itself, so the composite is a
       // no-op there and the seam vanishes.

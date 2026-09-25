@@ -16,7 +16,7 @@
 
 import { degToRad, clamp } from "@/core/helpers"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
-import { COLOR_RANGES, type EditSettings } from "@/shared/entities/edit-settings"
+import { COLOR_RANGES, createDefaultEditSettings, type EditSettings } from "@/shared/entities/edit-settings"
 import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
@@ -31,6 +31,9 @@ import {
   MODULE_COPY
 } from "../constants/webgpu-shaders.constant"
 import type { GpuTarget } from "@/core/render/types/webgpu-renderer.types"
+import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
+import { isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helper"
+import { createSourceTexture } from "../helpers/webgpu-source.helper"
 import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constant"
 
 /**
@@ -69,6 +72,8 @@ export class WebGPURenderer implements Renderer {
   private available = false
 
   private sourceTex: GPUTexture | null = null
+  /** Camera colour of a PV2 linear source (null: display-referred source). */
+  private linearColor: RawColor | null = null
   private sourceW = 0
   private sourceH = 0
   private targets: GpuTarget[] = []
@@ -313,16 +318,12 @@ export class WebGPURenderer implements Renderer {
    * Uploads the photo as the source texture.
    * @param source - The decoded photo.
    */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas): void {
+  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | LinearImage): void {
     const device = this.device
     if (!device) return
     if (this.sourceTex) this.sourceTex.destroy()
-    const tex = device.createTexture({
-      size: [source.width, source.height],
-      format: U8,
-      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
-    })
-    device.queue.copyExternalImageToTexture({ source }, { texture: tex }, [source.width, source.height])
+    this.linearColor = isLinearImage(source) ? source.color : null
+    const tex = createSourceTexture(device, source)
     this.sourceTex = tex
     this.sourceW = source.width
     this.sourceH = source.height
@@ -474,15 +475,15 @@ export class WebGPURenderer implements Renderer {
    * @returns The uniform block.
    */
   private adjustUniforms(settings: EditSettings): Float32Array {
-    const d = new Float32Array(17 * 4)
+    const { d, exposureOffset } = newAdjustUniformBlock(this.linearColor)
     const gains = whiteBalanceGains(settings.temp, settings.tint)
-    d.set([gains[0], gains[1], gains[2], settings.exposure], 0)
+    d.set([gains[0], gains[1], gains[2], settings.exposure + exposureOffset], 0)
     d.set([settings.contrast / 100, settings.highlights / 100, settings.shadows / 100, settings.whites / 100], 4)
     d.set([settings.blacks / 100, settings.vibrance / 100, settings.saturation / 100, settings.dehaze / 100], 8)
     const cg = settings.colorGrading
     const lutOn = this.lutEnabled && settings.lut.enabled && this.lutTex !== null
     d.set([settings.monochrome ? 1 : 0, lutOn ? 1 : 0, settings.lut.intensity / 100, cg.blending / 100], 12)
-    d.set([cg.balance / 100, 0, 0, 0], 16)
+    d.set([cg.balance / 100], 16)
     COLOR_RANGES.forEach((range, i) => {
       const a = settings.hsl[range]
       d.set([a.hue / 100, a.sat / 100, a.lum / 100, 0], (5 + i) * 4)
@@ -660,25 +661,27 @@ export class WebGPURenderer implements Renderer {
       srcView
     )
 
+    // A linear RAW's "original" is its as-shot rendering (ADJUST at defaults), not the raw camera data.
+    const original = opts.showOriginal && !this.linearColor
+    if (!original)
+      this.drawPass(
+        encoder,
+        "adjust",
+        MODULE_ADJUST,
+        t1.view,
+        F16,
+        this.adjustUniforms(opts.showOriginal ? createDefaultEditSettings() : settings),
+        t0.view,
+        (this.lutEnabled && settings.lut.enabled && this.lutTex ? this.lutTex : this.dummy3D!).createView({
+          dimension: "3d"
+        })
+      )
     if (opts.showOriginal) {
-      this.lastCleanTarget = t0
-      this.present(encoder, t0)
+      this.lastCleanTarget = original ? t0 : t1
+      this.present(encoder, this.lastCleanTarget)
       device.queue.submit([encoder.finish()])
       return
     }
-
-    this.drawPass(
-      encoder,
-      "adjust",
-      MODULE_ADJUST,
-      t1.view,
-      F16,
-      this.adjustUniforms(settings),
-      t0.view,
-      (this.lutEnabled && settings.lut.enabled && this.lutTex ? this.lutTex : this.dummy3D!).createView({
-        dimension: "3d"
-      })
-    )
 
     // Per-group passes: fold each group's components' coverage, then apply the
     // group's base adjustments once through the combined coverage.

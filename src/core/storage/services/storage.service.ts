@@ -354,9 +354,9 @@ export const storage = {
         )
       }
     }
-    // RAW photos cache a second preview rendered from the demosaic (see
-    // preview-loader); missing it here leaks a multi-megabyte file per RAW.
-    for (const name of [`${imageId}.jpg`, `${imageId}-demosaic.jpg`]) {
+    // RAW photos cache a second preview rendered from the demosaic and (PV2) its linear source (see
+    // preview-loader); missing them here leaks multi-megabyte files per RAW. "-demosaic" is the pre-PV2 name.
+    for (const name of [`${imageId}.jpg`, `${imageId}-demosaic.jpg`, `${imageId}-pv2.jpg`, `${imageId}-pv2.lin`]) {
       this.revokeAsset(projectId, "previews", name, "preview")
       jobs.push(
         backend === "opfs"

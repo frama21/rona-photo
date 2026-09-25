@@ -9,10 +9,20 @@
 
 import type { ExifData } from "@/shared/entities/image-record"
 import type { RawDecodeResult, LibRawModule, LibRawInstance } from "@/core/codecs/decode/types/raw-decoder.types"
-import { IMPORT_TIMEOUT_MS, FULL_TIMEOUT_MS } from "@/core/codecs/decode/constants/raw-decoder.constant"
+import {
+  IMPORT_TIMEOUT_MS,
+  FULL_TIMEOUT_MS,
+  LINEAR_DECODE_SETTINGS
+} from "@/core/codecs/decode/constants/raw-decoder.constant"
+import type { LibRawColorData, LinearImage } from "@/core/color/types/raw-color.types"
+import { buildLibRawLinearLut } from "@/core/color/helpers/raw-transfer.helper"
+import { parseRawColor } from "@/core/color/helpers/raw-color.helper"
+import { buildLinearImage, linearToDisplayRgba, rawToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
 
 let modulePromise: Promise<LibRawModule> | null = null
 let queue: Promise<unknown> = Promise.resolve()
+/** LibRaw 16-bit code → linear, built on first use. */
+let linearLut: Float32Array | null = null
 
 /**
  * Loads libraw-wasm once, on first use.
@@ -105,40 +115,32 @@ function mapMetadata(meta: Record<string, unknown> | undefined): ExifData {
 }
 
 /**
- * Expands packed RGB (colors=3) into RGBA ImageData-compatible bytes.
- * @param data - LibRaw's packed pixels.
- * @param width - Width in pixels.
- * @param height - Height in pixels.
- * @param colors - Channels per pixel.
- * @param bits - Bits per channel (8 or 16).
- * @returns RGBA ImageData.
+ * Reads the opened file's pixels as a PV2 linear image (LibRaw opened with {@link LINEAR_DECODE_SETTINGS}).
+ * @param raw - The opened LibRaw instance.
+ * @param meta - Its full metadata (colour data is read from it).
+ * @param maxDim - Longest output side (omit for full size).
+ * @returns The linear image.
  */
-function toImageData(
-  data: Uint8Array | Uint16Array,
-  width: number,
-  height: number,
-  colors: number,
-  bits: number
-): ImageData {
-  const out = new Uint8ClampedArray(width * height * 4)
-  const pixels = width * height
-  const shift = bits === 16 ? 8 : 0
-  for (let i = 0; i < pixels; i++) {
-    const src = i * colors
-    const dst = i * 4
-    if (colors >= 3) {
-      out[dst] = data[src] >> shift
-      out[dst + 1] = data[src + 1] >> shift
-      out[dst + 2] = data[src + 2] >> shift
-    } else {
-      const g = data[src] >> shift
-      out[dst] = g
-      out[dst + 1] = g
-      out[dst + 2] = g
-    }
-    out[dst + 3] = 255
-  }
-  return new ImageData(out, width, height)
+async function readLinear(
+  raw: LibRawInstance,
+  meta: Record<string, unknown> | undefined,
+  maxDim?: number
+): Promise<LinearImage> {
+  const img = await raw.imageData()
+  if (!img || img.bits !== 16 || !(img.data instanceof Uint16Array))
+    throw new Error("RAW decode produced no 16-bit image data")
+  linearLut ??= buildLibRawLinearLut()
+  const color = parseRawColor(meta?.color_data as LibRawColorData | undefined)
+  return buildLinearImage(img.data, img.width, img.height, img.colors, linearLut, color, maxDim)
+}
+
+/**
+ * The as-shot display rendering of a linear image, as a bitmap for 8-bit consumers.
+ * @param linear - The linear image.
+ * @returns The bitmap.
+ */
+function displayBitmap(linear: LinearImage): Promise<ImageBitmap> {
+  return createImageBitmap(new ImageData(linearToDisplayRgba(linear), linear.width, linear.height))
 }
 
 /**
@@ -215,8 +217,8 @@ async function withInstance<T>(
 export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
   return enqueue(async () => {
     const buffer = await file.arrayBuffer()
-    return withInstance(buffer, { useCameraWb: true, halfSize: true }, IMPORT_TIMEOUT_MS, async raw => {
-      const meta = (await raw.metadata(false)) as Record<string, unknown> | undefined
+    return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, halfSize: true }, IMPORT_TIMEOUT_MS, async raw => {
+      const meta = (await raw.metadata(true)) as Record<string, unknown> | undefined
       const exif = mapMetadata(meta)
       const fullWidth = Number(meta?.width ?? 0)
       const fullHeight = Number(meta?.height ?? 0)
@@ -234,7 +236,8 @@ export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
             const blob = new Blob([thumb.data as BufferSource], { type: "image/jpeg" })
             const bitmap = await createImageBitmap(blob)
             if (Math.max(bitmap.width, bitmap.height) >= 1024) {
-              return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true }
+              const rawColor = parseRawColor(meta?.color_data as LibRawColorData | undefined)
+              return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true, rawColor }
             }
             bitmap.close()
           }
@@ -242,42 +245,51 @@ export function decodeRawForImport(file: File): Promise<RawDecodeResult> {
           /* fall through to demosaic */
         }
 
+      // Import only needs thumbnails: render the display pixels directly, no linear image (ADR-0022).
       const img = await raw.imageData()
-      if (!img) throw new Error("RAW decode produced no image data")
-      const imageData = toImageData(img.data, img.width, img.height, img.colors, img.bits)
-      const bitmap = await createImageBitmap(imageData)
+      if (!img || img.bits !== 16 || !(img.data instanceof Uint16Array))
+        throw new Error("RAW decode produced no 16-bit image data")
+      linearLut ??= buildLibRawLinearLut()
+      const rawColor = parseRawColor(meta?.color_data as LibRawColorData | undefined)
+      const rgba = rawToDisplayRgba(img.data, img.width, img.height, img.colors, linearLut, rawColor)
+      const bitmap = await createImageBitmap(new ImageData(rgba, img.width, img.height))
       return {
         bitmap,
-        fullWidth: fullWidth || img.width,
-        fullHeight: fullHeight || img.height,
+        fullWidth: fullWidth || img.width * 2,
+        fullHeight: fullHeight || img.height * 2,
         exif,
-        fromEmbeddedPreview: false
+        fromEmbeddedPreview: false,
+        rawColor
       }
     })
   })
 }
 
 /**
- * Full-resolution demosaic for Develop/Export (camera WB, AHD quality).
+ * Full demosaic for Develop/Export (PV2: linear camera RGB, as-shot WB, AHD quality), optionally area-averaged
+ * down to `maxDim` in linear light.
  * @param file - The RAW file.
- * @returns The full-resolution bitmap and EXIF.
+ * @param maxDim - Longest side of the result (omit for full resolution).
+ * @returns The linear image, its as-shot display bitmap, the sensor size and EXIF.
  */
-export function decodeRawFull(file: File): Promise<RawDecodeResult> {
+export function decodeRawFull(file: File, maxDim?: number): Promise<RawDecodeResult> {
   return enqueue(async () => {
     const buffer = await file.arrayBuffer()
-    return withInstance(buffer, { useCameraWb: true, outputBps: 8, userQual: 3 }, FULL_TIMEOUT_MS, async raw => {
-      const meta = (await raw.metadata(false)) as Record<string, unknown> | undefined
+    return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, userQual: 3 }, FULL_TIMEOUT_MS, async raw => {
+      const meta = (await raw.metadata(true)) as Record<string, unknown> | undefined
       const exif = mapMetadata(meta)
-      const img = await raw.imageData()
-      if (!img) throw new Error("RAW decode produced no image data")
-      const imageData = toImageData(img.data, img.width, img.height, img.colors, img.bits)
-      const bitmap = await createImageBitmap(imageData)
+      const fullWidth = Number(meta?.width ?? 0)
+      const fullHeight = Number(meta?.height ?? 0)
+      const linear = await readLinear(raw, meta, maxDim)
+      const bitmap = await displayBitmap(linear)
       return {
         bitmap,
-        fullWidth: img.width,
-        fullHeight: img.height,
+        fullWidth: fullWidth || linear.width,
+        fullHeight: fullHeight || linear.height,
         exif,
-        fromEmbeddedPreview: false
+        fromEmbeddedPreview: false,
+        linear,
+        rawColor: linear.color
       }
     })
   })

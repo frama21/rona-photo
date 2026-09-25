@@ -120,13 +120,16 @@ async function decodeTiff(file: File): Promise<ImageBitmap> {
  * Decodes a RAW through LibRaw; if LibRaw cannot run or crashes, falls back to the camera's embedded JPEG preview.
  * @param file - The RAW file.
  * @param quality - `import` for the fast preview, `full` for a full demosaic.
- * @returns The decoded bitmap with full sensor size and EXIF.
+ * @param maxDim - Longest side of the linear image for a `full` decode (omit for full size).
+ * @returns The decoded bitmap with full sensor size, EXIF and (PV2) the linear image.
  */
-async function decodeRaw(file: File, quality: "import" | "full"): Promise<DecodeResult> {
+async function decodeRaw(file: File, quality: "import" | "full", maxDim?: number): Promise<DecodeResult> {
   try {
     const { decodeRawForImport, decodeRawFull } = await import("./raw-decoder.service")
-    const result = quality === "full" ? await decodeRawFull(file) : await decodeRawForImport(file)
+    const result = quality === "full" ? await decodeRawFull(file, maxDim) : await decodeRawForImport(file)
     return {
+      linear: result.linear,
+      rawColor: result.rawColor,
       bitmap: result.bitmap,
       width: result.bitmap.width,
       height: result.bitmap.height,
@@ -157,13 +160,18 @@ async function decodeRaw(file: File, quality: "import" | "full"): Promise<Decode
  * Throws UnsupportedFormatError for undecodable formats.
  * @param file - The image file.
  * @param quality - `import` for a fast preview, `full` for editing and export.
+ * @param maxDim - RAW only: longest side of the linear image of a `full` decode (omit for full size).
  * @returns The decoded bitmap and its dimensions.
  */
-export async function decodeImageFile(file: File, quality: "import" | "full" = "full"): Promise<DecodeResult> {
+export async function decodeImageFile(
+  file: File,
+  quality: "import" | "full" = "full",
+  maxDim?: number
+): Promise<DecodeResult> {
   const ext = fileExtension(file.name)
 
   if (RAW_EXTENSIONS.has(ext)) {
-    return decodeRaw(file, quality)
+    return decodeRaw(file, quality, maxDim)
   }
 
   if (ext === "tif" || ext === "tiff") {

@@ -1,3 +1,4 @@
+import type { LinearImage } from "@/core/color/types/raw-color.types"
 import type { ParsedLUT } from "./lut.types"
 import type { EditSettings } from "@/shared/entities/edit-settings/index"
 import type { Mask } from "@/shared/entities/masks/index"
@@ -23,7 +24,8 @@ export interface Renderer {
   readonly backend: ResolvedBackend
   /** False when the GPU context could not be created — caller uses the CPU path. */
   readonly isAvailable: boolean
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas): void
+  /** A `LinearImage` is a PV2 RAW (linear camera RGB, ADR-0022); anything else is display-referred sRGB. */
+  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | LinearImage): void
   setMaskBitmap(maskId: string, source: ImageBitmap | OffscreenCanvas | null): void
   hasMaskBitmap(maskId: string): boolean
   setLUT(lut: ParsedLUT | null): void

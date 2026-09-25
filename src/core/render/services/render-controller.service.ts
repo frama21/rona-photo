@@ -15,6 +15,8 @@ import { computeHistogram, samplePixels } from "../helpers/histogram.helper"
 import { createRenderer } from "./renderer.service"
 import type { GpuPreference, Renderer } from "@/core/render/types/renderer.types"
 import { applyRetouch } from "../helpers/retouch.helper"
+import { applyRetouchLinear } from "../helpers/retouch-linear.helper"
+import type { LinearImage } from "@/core/color/types/raw-color.types"
 import type { RenderFrame, RenderControllerDeps } from "@/core/render/types/render-controller.types"
 import { HISTOGRAM_INTERVAL_MS } from "@/core/render/constants/render-controller.constant"
 
@@ -22,6 +24,8 @@ export class RenderController {
   private canvas: HTMLCanvasElement | null = null
   private renderer: Renderer | null = null
   private bitmap: ImageBitmap | null = null
+  /** PV2 RAW: the linear image the GPU renders from (`bitmap` is then its as-shot display rendering). */
+  private linear: LinearImage | null = null
   private retouchKey = ""
   private lutKey = ""
   private raf = 0
@@ -74,11 +78,13 @@ export class RenderController {
   }
 
   /**
-   * Swaps the working bitmap (null while loading). The retouch bake is redone on the next frame.
-   * @param bitmap - The decoded photo, or null.
+   * Swaps the working photo (null while loading). The retouch bake is redone on the next frame.
+   * @param bitmap - The decoded photo (for a PV2 RAW, its display rendering: CPU fallback, sizes), or null.
+   * @param linear - PV2 RAW: the linear image the GPU renders from.
    */
-  setSource(bitmap: ImageBitmap | null): void {
+  setSource(bitmap: ImageBitmap | null, linear: LinearImage | null = null): void {
     this.bitmap = bitmap
+    this.linear = linear
     this.retouchKey = ""
   }
 
@@ -100,6 +106,7 @@ export class RenderController {
   dispose(): void {
     this.detach()
     this.bitmap = null
+    this.linear = null
   }
 
   /**
@@ -127,7 +134,10 @@ export class RenderController {
       const retouchKey = JSON.stringify(settings.retouch)
       if (retouchKey !== this.retouchKey) {
         this.retouchKey = retouchKey
-        renderer.setImage(applyRetouch(bitmap, settings.retouch))
+        const linear = this.linear
+        renderer.setImage(
+          linear ? applyRetouchLinear(linear, settings.retouch) : applyRetouch(bitmap, settings.retouch)
+        )
       }
       const lutKey = settings.lut.enabled ? (settings.lut.fileName ?? "") : ""
       if (lutKey !== this.lutKey) {
