@@ -6,7 +6,7 @@
  */
 import { useId, useRef, useState } from "react"
 import { useAppStore } from "@/shared/store"
-import type { BrushStroke } from "@/engine/domain/masks"
+import type { BrushStroke } from "@/shared/entities/masks"
 import { formatSigned } from "@/shared/lib/format"
 import {
   hitLinear,

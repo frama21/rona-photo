@@ -3,7 +3,7 @@ import { useRef } from "react"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { useAppStore } from "@/shared/store"
-import type { RetouchSpot } from "@/engine/domain/edit-settings"
+import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { nudgeSpot, type SpotRing } from "../lib/retouch-keys"
 
 interface Point {

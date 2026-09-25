@@ -10,8 +10,8 @@
  * not once per photo.
  */
 import { clamp, deepClone } from "@/engine/util"
-import type { Mask } from "@/engine/domain/masks"
-import type { ExportSettings } from "@/engine/domain/preset"
+import type { Mask } from "@/shared/entities/masks"
+import type { ExportSettings } from "@/shared/entities/preset"
 import { convertFloatRGBAInPlace, convert8BitRGBAInPlace } from "./color-convert"
 import type { GpuPreference, Renderer } from "@/engine/render/renderer"
 import { targetDimensions } from "./export-dimensions"

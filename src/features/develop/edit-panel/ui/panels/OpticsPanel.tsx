@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Loader2, Wand2 } from "lucide-react"
 import { useAppStore } from "@/shared/store"
-import type { ParamMeta } from "@/engine/domain/edit-settings"
+import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { estimateChromaticAberration } from "@/features/ai"
 import { Button, Label, Switch, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"

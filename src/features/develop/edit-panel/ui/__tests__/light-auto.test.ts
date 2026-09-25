@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { EditSettings } from "@/engine/domain/edit-settings"
+import type { EditSettings } from "@/shared/entities/edit-settings"
 import { blendAutoEnhance } from "@/features/ai"
 import { toAutoSettings } from "../panels/LightPanel"
 

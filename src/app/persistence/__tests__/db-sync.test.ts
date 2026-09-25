@@ -1,7 +1,7 @@
 /** Persistence scheduling of v1.3.0 (SRS-DAT-006, SRS-CON-014, SRS-NFR-020). Contract for app/persistence (WP-1.4). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { resetStore, writeProjectDB } from "@/shared/store/__tests__/store-test-utils"
-import { buildProjectDB } from "@/engine/domain/project-db"
+import { buildProjectDB } from "@/shared/entities/project-db"
 import { useAppStore } from "@/shared/store"
 import {
   flushProjectSave,

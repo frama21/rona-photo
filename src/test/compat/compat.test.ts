@@ -5,13 +5,13 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { createHash } from "node:crypto"
-import { hydrateEditSettings as liveSettings } from "@/engine/domain/edit-settings"
-import { hydrateMasks as liveMasks } from "@/engine/domain/masks"
+import { hydrateEditSettings as liveSettings } from "@/shared/entities/edit-settings"
+import { hydrateMasks as liveMasks } from "@/shared/entities/masks"
 import { parsePresetFile, serializePresets } from "@/features/presets"
-import { parseXmpString } from "@/engine/domain/xmp"
+import { parseXmpString } from "@/shared/entities/xmp"
 import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/shared/api/filesystem-api"
 import { hydrateEditSettings as frozenSettings, hydrateMasks as frozenMasks } from "./frozen"
-import { CURRENT_SCHEMA, migrateProjectDB } from "@/engine/domain/project-db"
+import { CURRENT_SCHEMA, migrateProjectDB } from "@/shared/entities/project-db"
 import * as C from "./corpus"
 
 // ---- in-memory stand-ins for browser storage (no OPFS/IndexedDB in jsdom) --------------------

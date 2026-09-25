@@ -1,5 +1,5 @@
 import { AlertTriangle } from "lucide-react"
-import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import { Badge } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 

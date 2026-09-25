@@ -4,7 +4,7 @@ import type {
   MetadataMode,
   ResizeMode,
   SharpenTarget
-} from "@/engine/domain/preset"
+} from "@/shared/entities/preset"
 import { Input, Label, Separator, Slider, Switch } from "@/shared/components/ui"
 import {
   anyRecordHasLocation,

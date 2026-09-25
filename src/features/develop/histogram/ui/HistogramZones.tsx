@@ -10,7 +10,7 @@ import { announce } from "@/shared/components/a11y"
 import { formatSigned } from "@/shared/lib/format"
 import { valueForKey } from "@/shared/lib/slider-model"
 import { useSliderGesture } from "@/shared/hooks/use-slider-gesture"
-import { LIGHT_PARAMS } from "@/engine/domain/edit-settings"
+import { LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import { useLocale, useT } from "@/shared/i18n"
 
 const ZONES = [

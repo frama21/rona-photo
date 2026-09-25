@@ -1,6 +1,6 @@
 /** Opening a project (SRS-DAT-001…004): what reaches the store, what is backed up, and when it opens read-only. */
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { CURRENT_SCHEMA } from "@/engine/domain/project-db"
+import { CURRENT_SCHEMA } from "@/shared/entities/project-db"
 import { makeDb } from "../../../../test/compat/corpus"
 
 const readProjectDB = vi.fn()

@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react"
 import { DESKTOP_QUERY } from "@/shared/config/breakpoints"
-import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/shared/store"
 import { ContextMenu, ContextMenuTrigger } from "@/shared/components/ui"
 import { PhotoMenuItems } from "./PhotoMenuItems"

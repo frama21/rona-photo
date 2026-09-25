@@ -1,6 +1,6 @@
 import { useT } from "@/shared/i18n"
 import { labelOf } from "../../../lib/labels"
-import { COLOR_RANGES, type ColorRange, type ParamMeta } from "@/engine/domain/edit-settings"
+import { COLOR_RANGES, type ColorRange, type ParamMeta } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ResetPanelButton } from "./PanelChrome"

@@ -12,7 +12,7 @@
  * demosaic preview yet (never opened in Develop) is left on its fast camera-JPEG
  * thumbnail and self-heals the first time it is opened.
  */
-import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/engine/domain/image-record"
+import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { storage } from "@/shared/api/storage"
 import { useAppStore } from "@/shared/store"
 import type { Renderer } from "@/engine/render/renderer"

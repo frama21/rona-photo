@@ -1,6 +1,6 @@
 import type { ComposeExportInput } from "./export-types"
 import { clamp } from "@/engine/util"
-import type { ExportSettings } from "@/engine/domain/preset"
+import type { ExportSettings } from "@/shared/entities/preset"
 import { applyOutputResolution } from "@/engine/codec/encode/resolution"
 
 type AnyCanvas = OffscreenCanvas

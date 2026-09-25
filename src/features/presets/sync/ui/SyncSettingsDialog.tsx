@@ -4,8 +4,8 @@
  */
 import { useEffect, useState } from "react"
 import { useAppStore } from "@/shared/store"
-import { PANEL_LABELS, type PanelKey } from "@/engine/domain/edit-settings"
-import type { ImageRecord } from "@/engine/domain/image-record"
+import { PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/features/catalog"
 import {
   Button,

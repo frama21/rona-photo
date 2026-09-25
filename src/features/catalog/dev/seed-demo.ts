@@ -6,14 +6,14 @@
 import { useAppStore } from "@/shared/store"
 import { storage } from "@/shared/api/storage"
 import { uuid } from "@/shared/lib/uuid"
-import { createDefaultEditSettings } from "@/engine/domain/edit-settings"
+import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import {
   COLOR_LABELS,
   type ExifData,
   type Flag,
   type ImageRecord,
   type Rating
-} from "@/engine/domain/image-record"
+} from "@/shared/entities/image-record"
 
 const BATCH_SIZE = 500
 /** Above this count, only the first THUMB_LIMIT records get thumbnails. */

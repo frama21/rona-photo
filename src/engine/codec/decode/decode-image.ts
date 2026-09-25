@@ -5,7 +5,7 @@
  */
 import type { IFD } from "utif"
 import { RAW_EXTENSIONS, fileExtension } from "./formats"
-import type { ExifData } from "@/engine/domain/image-record"
+import type { ExifData } from "@/shared/entities/image-record"
 
 interface DecodeResult {
   bitmap: ImageBitmap

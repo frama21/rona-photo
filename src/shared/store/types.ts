@@ -1,16 +1,16 @@
 import type { GpuPreference } from "@/engine/render/renderer"
-import type { CropGuide, EditSettings, PanelKey } from "@/engine/domain/edit-settings"
+import type { CropGuide, EditSettings, PanelKey } from "@/shared/entities/edit-settings"
 import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/shared/config/shortcuts"
-import type { ColorLabel, Flag, ImageRecord, Rating } from "@/engine/domain/image-record"
-import type { Mask } from "@/engine/domain/masks"
-import type { ExportPreset, Preset } from "@/engine/domain/preset"
+import type { ColorLabel, Flag, ImageRecord, Rating } from "@/shared/entities/image-record"
+import type { Mask } from "@/shared/entities/masks"
+import type { ExportPreset, Preset } from "@/shared/entities/preset"
 import type {
   Collection,
   KeywordSet,
   ProjectMode,
   ProjectSettings,
   SmartCollection
-} from "@/engine/domain/project-db"
+} from "@/shared/entities/project-db"
 
 // ---------------------------------------------------------------------------
 // Catalog slice (TDD §4.2)

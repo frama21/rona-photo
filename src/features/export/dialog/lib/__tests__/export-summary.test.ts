@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { setLocale, t } from "@/shared/i18n"
 import { describeExport } from "../export-summary"
-import type { ExportSettings } from "@/engine/domain/preset"
+import type { ExportSettings } from "@/shared/entities/preset"
 
 const base = {
   format: "jpeg",

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Eye, EyeOff, FlipHorizontal2, Trash2 } from "lucide-react"
 import { useAppStore } from "@/shared/store"
-import type { CombineMode, Mask } from "@/engine/domain/masks"
+import type { CombineMode, Mask } from "@/shared/entities/masks"
 import { formatSigned } from "@/shared/lib/format"
 import {
   Button,

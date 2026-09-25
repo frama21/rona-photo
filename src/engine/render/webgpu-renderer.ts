@@ -15,8 +15,8 @@
  */
 import { degToRad, clamp } from "@/engine/util"
 import { whiteBalanceGains, hslToRgb } from "@/engine/codec/color/conversions"
-import { COLOR_RANGES, type EditSettings } from "@/engine/domain/edit-settings"
-import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/engine/domain/masks"
+import { COLOR_RANGES, type EditSettings } from "@/shared/entities/edit-settings"
+import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import type { Renderer, RenderOptions } from "./renderer"
 import type { ParsedLUT } from "./lut"
 import { rasterizeBrushMask } from "./brush-raster"

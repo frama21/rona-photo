@@ -9,7 +9,7 @@ import { useAppStore } from "@/shared/store"
 import { importLutFile } from "@/features/catalog"
 import { Slider, SliderField, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import { LookTile, usePresetPreviews, type Look } from "./PresetGallery"
 
 const NONE = "\0none"

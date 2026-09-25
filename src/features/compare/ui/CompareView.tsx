@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Columns2, ImageOff, Layers, X } from "lucide-react"
 import { useAppStore } from "@/shared/store"
-import type { ImageRecord, Rating } from "@/engine/domain/image-record"
+import type { ImageRecord, Rating } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/features/catalog"
 import { RatingStars } from "@/shared/components/rating"
 import { Button, Skeleton, Slider, Toggle, ToggleGroup, ToggleGroupItem, toast } from "@/shared/components/ui"

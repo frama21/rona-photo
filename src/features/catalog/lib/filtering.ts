@@ -1,7 +1,7 @@
 /** Pure filter/sort pipeline for grid & filmstrip (PRD FR-CAT-004, FR-META). */
-import type { ImageRecord } from "@/engine/domain/image-record"
-import { evaluateSmartCollection } from "@/engine/domain/project-db"
-import type { Collection, SmartCollection } from "@/engine/domain/project-db"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import { evaluateSmartCollection } from "@/shared/entities/project-db"
+import type { Collection, SmartCollection } from "@/shared/entities/project-db"
 import type { FilterState, SortState } from "@/shared/store"
 
 /**

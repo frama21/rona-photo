@@ -1,7 +1,7 @@
 import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
 import { useAppStore } from "@/shared/store"
-import type { ParamMeta, ToneWheel } from "@/engine/domain/edit-settings"
+import type { ParamMeta, ToneWheel } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ColorWheel, HUE_TRACK_GRADIENT } from "../ColorWheel"

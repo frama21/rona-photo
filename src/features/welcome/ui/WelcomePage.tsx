@@ -14,7 +14,7 @@ import {
 } from "@/features/catalog"
 import { scanDirectory, supportsFileSystemAccess } from "@/shared/api/filesystem-api"
 import { APP_VERSION } from "@/shared/config/constants"
-import type { RecentProject } from "@/engine/domain/project-db"
+import type { RecentProject } from "@/shared/entities/project-db"
 import {
   LumenMark,
   LumenWordmark,

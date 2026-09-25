@@ -1,0 +1,23 @@
+# ADR-0020 — app / modules / core / shared structure
+
+**Status:** Proposed · 2026-09-25 (restructure, in progress batch by batch). Will supersede ADR-0001, ADR-0003, ADR-0004 and ADR-0017 when complete.
+
+**Context.** The feature DAG (`features.graph.json`) let pages import each other's dialogs and widgets, and screens were chosen by store state (hash URLs), so a refresh always returned to Welcome.
+
+**Decision.** Four top-level folders under `src/`, imported only via `@/` (relative imports only inside one unit):
+
+- `app/`: bootstrap, providers, router (wouter, typed `paths.ts`), modal host, global stores (one zustand store split into slice files; the `lumen-store` key and persisted shape stay byte-identical), config and styles.
+- `modules/`: one folder per page (route or modal); no module imports another.
+- `core/`: the React-free, worker-safe engine (render, codecs, color, storage, ai, workers).
+- `shared/`: code used by 2+ modules: pure prop-driven `components/`, `entities/` (data model and trust-boundary guards), `hooks/`, `lib/`, `i18n/`.
+
+All four are enforced by `eslint-plugin-boundaries`.
+
+**Consequences.** `shared/entities` (ex `engine/domain`) is imported by the engine and its workers, so it keeps the engine's React/DOM ban (ADR-0002). The guards `applyPartialSettings` and `hydrateMasks` moved unchanged. Path-keyed baselines are regenerated when the restructure ends.
+
+**Implementation log.**
+
+- B0: tooling.
+- B1: `@/` aliases.
+- B2: `shared/components`, `shared/hooks`.
+- B3: `engine/domain` → `shared/entities`.

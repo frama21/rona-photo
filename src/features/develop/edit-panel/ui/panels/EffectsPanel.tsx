@@ -1,4 +1,4 @@
-import { EFFECTS_PARAMS, type ParamMeta } from "@/engine/domain/edit-settings"
+import { EFFECTS_PARAMS, type ParamMeta } from "@/shared/entities/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"

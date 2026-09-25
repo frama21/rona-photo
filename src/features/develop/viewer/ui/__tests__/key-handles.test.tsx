@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/shared/store"
-import type { RetouchSpot } from "@/engine/domain/edit-settings"
-import type { LinearMask, RadialMask } from "@/engine/domain/masks"
+import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { LinearMask, RadialMask } from "@/shared/entities/masks"
 import { MaskKeyHandles } from "../MaskKeyHandles"
 import { RetouchKeyHandles } from "../RetouchKeyHandles"
 

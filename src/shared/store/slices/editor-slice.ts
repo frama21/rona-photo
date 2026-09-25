@@ -5,12 +5,12 @@ import {
   applyPartialSettings,
   PANEL_FIELDS,
   PANEL_LABELS
-} from "@/engine/domain/edit-settings"
-import type { EditSettings, PanelKey } from "@/engine/domain/edit-settings"
-import { createMask } from "@/engine/domain/masks"
-import type { Mask } from "@/engine/domain/masks"
-import type { HistoryState, ImageRecord } from "@/engine/domain/image-record"
-import { BUILT_IN_PRESETS } from "@/engine/domain/preset"
+} from "@/shared/entities/edit-settings"
+import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
+import { createMask } from "@/shared/entities/masks"
+import type { Mask } from "@/shared/entities/masks"
+import type { HistoryState, ImageRecord } from "@/shared/entities/image-record"
+import { BUILT_IN_PRESETS } from "@/shared/entities/preset"
 import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@/shared/config/constants"
 import { clamp, deepClone } from "@/engine/util"
 import { uuid } from "@/shared/lib/uuid"

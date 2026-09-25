@@ -1,5 +1,5 @@
 import { Flag as FlagIconSvg, FlagOff } from "lucide-react"
-import type { Flag } from "@/engine/domain/image-record"
+import type { Flag } from "@/shared/entities/image-record"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
 

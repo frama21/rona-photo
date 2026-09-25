@@ -1,5 +1,5 @@
 import { useAppStore } from "@/shared/store"
-import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/features/catalog"
 import { useT } from "@/shared/i18n"
 

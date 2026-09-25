@@ -3,8 +3,8 @@
  * use the real engine; the Playwright spec drives it via `window.golden`.
  * Everything is deterministic: procedural source image, fixed grain seed, fixed canvas size.
  */
-import { createDefaultEditSettings } from "@/engine/domain/edit-settings"
-import { createMask } from "@/engine/domain/masks"
+import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createMask } from "@/shared/entities/masks"
 import { createRenderer, type Renderer } from "@/engine/render/renderer"
 import { croppedDimensions } from "@/engine/render/crop-math"
 import { applyRetouch } from "@/engine/render/retouch"

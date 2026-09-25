@@ -10,7 +10,7 @@
  */
 import { storage } from "@/shared/api/storage"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/shared/config/constants"
-import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import { decodeImageFile } from "@/engine/codec/decode/decode-image"
 import { getOriginalBlob } from "../../api/project-service"
 import { useAppStore } from "@/shared/store"

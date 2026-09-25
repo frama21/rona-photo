@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Flag as FlagPickIcon, FlagOff } from "lucide-react"
-import { COLOR_LABELS, type ImageRecord } from "@/engine/domain/image-record"
+import { COLOR_LABELS, type ImageRecord } from "@/shared/entities/image-record"
 import { clamp } from "@/engine/util"
 import { LABEL_DOT_CLASSES, RatingStars } from "@/shared/components/rating"
 import { cn } from "@/shared/lib/cn"

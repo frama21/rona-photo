@@ -249,8 +249,8 @@ test("ADR/doc ownership guard (SRS-ARC-018): a structural change needs a docs/AD
   assert.deepEqual(adrProblems(["README.md", "docs/adr/0019-new-thing.md"]), [])
   assert.deepEqual(adrProblems(["src/features/export/api/export-service.ts"]), []) // not structural, no doc needed
 
-  const bad = adrProblems(["src/engine/domain/masks/model/hydrate.ts", "eslint.config.js"])
+  const bad = adrProblems(["src/shared/entities/masks/model/hydrate.ts", "eslint.config.js"])
   assert.equal(bad.length, 1)
-  assert.match(bad[0], /src\/engine\/domain\/masks\/model\/hydrate\.ts/)
+  assert.match(bad[0], /src\/shared\/entities\/masks\/model\/hydrate\.ts/)
   assert.match(bad[0], /eslint\.config\.js/)
 })

@@ -1,4 +1,4 @@
-import type { LinearMask } from "@/engine/domain/masks"
+import type { LinearMask } from "@/shared/entities/masks"
 import type { Point } from "../lib/mask-geometry"
 
 /** Linear gradient: two dashed full-width lines (full / zero effect) joined by the gradient axis and its two handles. */

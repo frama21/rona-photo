@@ -2,7 +2,7 @@ import { labelOf } from "../../../lib/labels"
 import { Trash2 } from "lucide-react"
 import { useAppStore } from "@/shared/store"
 import type { ToolType } from "@/shared/store"
-import type { RetouchSpot } from "@/engine/domain/edit-settings"
+import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import {
   Badge,
   Button,

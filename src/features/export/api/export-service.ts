@@ -14,8 +14,8 @@ import {
 import { uuid } from "@/shared/lib/uuid"
 import { notifyIfHidden } from "@/shared/lib/notify"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/lib/operation-cancel"
-import type { ImageRecord } from "@/engine/domain/image-record"
-import type { ExportSettings } from "@/engine/domain/preset"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ExportSettings } from "@/shared/entities/preset"
 import type { ExifWriteSource } from "@/engine/codec/exif/exif-writer"
 import {
   loadMaskBitmap,

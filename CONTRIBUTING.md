@@ -361,7 +361,7 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   assertion can pass even when something is actually trying to phone home. Pair it with a
   `securitypolicyviolation`/console listener if the test's whole point is catching that regression
   (see `e2e/pwa/zero-egress.spec.ts`).
-- **Additive-only schema migrations.** `engine/domain/project-db`'s migrations only ever _add_ an
+- **Additive-only schema migrations.** `shared/entities/project-db`'s migrations only ever _add_ an
   optional field with a default — never rename or remove one. That's what makes the v1.3.0 ↔ v2
   rollback guarantee possible: dropping the new field recovers the old database exactly (see
   `src/test/compat/upgrade-rehearsal.test.ts`).

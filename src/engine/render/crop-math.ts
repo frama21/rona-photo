@@ -1,6 +1,6 @@
 /** Crop geometry helpers shared by the crop tool UI and renderers (PRD L3.7). */
 import { clamp } from "@/engine/util"
-import type { CropAspect, CropGuide, EditSettings } from "@/engine/domain/edit-settings"
+import type { CropAspect, CropGuide, EditSettings } from "@/shared/entities/edit-settings"
 
 export const ASPECT_PRESETS: Array<{ value: CropAspect; label: string }> = [
   { value: "free", label: "Free" },

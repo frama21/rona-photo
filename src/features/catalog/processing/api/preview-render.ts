@@ -12,9 +12,9 @@ import { renderRecordToCanvas } from "./render-image"
 import { previewAssetName } from "./preview-asset"
 import { storage } from "@/shared/api/storage"
 import { useAppStore } from "@/shared/store"
-import type { ImageRecord } from "@/engine/domain/image-record"
-import type { EditSettings } from "@/engine/domain/edit-settings"
-import type { Mask } from "@/engine/domain/masks"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { Mask } from "@/shared/entities/masks"
 
 const CAPTURE = 256
 const lease = createRendererLease({

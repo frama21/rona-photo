@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { FolderPlus, Plus, Sparkles } from "lucide-react"
-import type { SmartRule, SmartRuleField, SmartRuleOp } from "@/engine/domain/project-db"
+import type { SmartRule, SmartRuleField, SmartRuleOp } from "@/shared/entities/project-db"
 import { useAppStore } from "@/shared/store"
 import { cn } from "@/shared/lib/cn"
 import { uuid } from "@/shared/lib/uuid"

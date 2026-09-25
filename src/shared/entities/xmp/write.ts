@@ -1,0 +1,109 @@
+/** Serialises develop settings as a Lightroom-compatible XMP sidecar. */
+import type { ImageRecord } from "@/shared/entities/image-record"
+import {
+  CRS_NS,
+  XMP_NS,
+  KNOWN_CRS_KEYS,
+  TOP_LEVEL_KEYS,
+  SHARPEN_KEYS,
+  NOISE_KEYS,
+  GRAIN_KEYS,
+  VIGNETTE_KEYS,
+  HSL_PREFIXES,
+  capitalize
+} from "./crs-map"
+import { num, bool, escapeXml, isStructuredCrsValue } from "./xml"
+import { COLOR_RANGES } from "@/shared/entities/edit-settings"
+
+/**
+ * Serializes an image's develop settings + rating/label as an XMP packet.
+ * @param image - The photo record.
+ * @returns The XMP packet.
+ */
+export function editSettingsToXmpString(image: ImageRecord): string {
+  const s = image.editSettings
+  const attrs: string[] = []
+  /**
+   * Adds one escaped XMP attribute.
+   * @param ns - The namespace prefix.
+   * @param key - The attribute name.
+   * @param value - The unescaped value.
+   */
+  const add = (ns: "crs" | "xmp", key: string, value: string): void => {
+    attrs.push(`${ns}:${key}="${escapeXml(value)}"`)
+  }
+
+  add("xmp", "Rating", String(image.rating))
+  if (image.colorLabel !== "none") {
+    add("xmp", "Label", capitalize(image.colorLabel))
+  }
+
+  add("crs", "Exposure2012", s.exposure.toFixed(2))
+  for (const [key, field] of TOP_LEVEL_KEYS) {
+    if (key === "Exposure2012") continue
+    add("crs", key, num(s[field] as number))
+  }
+
+  for (const [key, field] of SHARPEN_KEYS) add("crs", key, num(s.sharpening[field]))
+  for (const [key, field] of NOISE_KEYS) add("crs", key, num(s.noiseReduction[field]))
+  for (const [key, field] of GRAIN_KEYS) add("crs", key, num(s.grain[field]))
+  for (const [key, field] of VIGNETTE_KEYS) add("crs", key, num(s.vignette[field]))
+
+  add("crs", "ConvertToGrayscale", bool(s.monochrome))
+
+  for (const range of COLOR_RANGES) {
+    const color = capitalize(range)
+    for (const [prefix, field] of HSL_PREFIXES) {
+      add("crs", `${prefix}${color}`, num(s.hsl[range][field]))
+    }
+  }
+
+  add("crs", "SplitToningShadowHue", num(s.colorGrading.shadows.hue))
+  add("crs", "SplitToningShadowSaturation", num(s.colorGrading.shadows.sat))
+  add("crs", "SplitToningHighlightHue", num(s.colorGrading.highlights.hue))
+  add("crs", "SplitToningHighlightSaturation", num(s.colorGrading.highlights.sat))
+  add("crs", "SplitToningBalance", num(s.colorGrading.balance))
+
+  add("crs", "HasCrop", bool(s.crop.enabled))
+  add("crs", "CropLeft", num(s.crop.rect.x))
+  add("crs", "CropTop", num(s.crop.rect.y))
+  add("crs", "CropRight", num(s.crop.rect.x + s.crop.rect.width))
+  add("crs", "CropBottom", num(s.crop.rect.y + s.crop.rect.height))
+  add("crs", "CropAngle", num(s.crop.angle))
+
+  // Re-emit any Lightroom crs keys LUMEN doesn't model, captured at import — so
+  // a Lightroom→LUMEN→Lightroom round-trip keeps them (LUMEN's own keys win).
+  // Structured Seq/Bag values (they carry child tags) round-trip verbatim as
+  // child elements; simple values as attributes.
+  const children: string[] = []
+  for (const [key, value] of Object.entries(image.xmpExtra ?? {})) {
+    if (KNOWN_CRS_KEYS.has(key)) continue
+    // Re-emit verbatim ONLY a value that validates as a safe rdf structured value;
+    // anything else (incl. a breakout payload) goes through add(), which escapes it.
+    if (value.includes("<") && isStructuredCrsValue(value)) {
+      children.push(`   <crs:${key}>${value}</crs:${key}>`)
+    } else {
+      add("crs", key, value)
+    }
+  }
+
+  const openTag = [
+    '  <rdf:Description rdf:about=""',
+    `    xmlns:xmp="${XMP_NS}"`,
+    `    xmlns:crs="${CRS_NS}"`,
+    ...attrs.map(attr => `    ${attr}`)
+  ]
+  const description =
+    children.length > 0 ? [...openTag, "  >", ...children, "  </rdf:Description>"] : [...openTag, "  />"]
+
+  return [
+    '<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>',
+    '<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="LUMEN">',
+    ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
+    ...description,
+    " </rdf:RDF>",
+    "</x:xmpmeta>",
+    '<?xpacket end="w"?>',
+    ""
+  ].join("\n")
+}

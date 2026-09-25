@@ -6,7 +6,7 @@
  *  - a fast import path using the embedded JPEG preview when available
  *  - metadata → ExifData mapping
  */
-import type { ExifData } from "@/engine/domain/image-record"
+import type { ExifData } from "@/shared/entities/image-record"
 
 interface RawDecodeResult {
   bitmap: ImageBitmap

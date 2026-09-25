@@ -1,5 +1,5 @@
 import { effectiveLocation } from "./InfoSection"
-import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import {
   formatAperture,
   formatBytes,

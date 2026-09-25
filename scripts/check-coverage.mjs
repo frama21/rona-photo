@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 export const AREAS = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
   ["stores", /^src\/(shared\/store|app\/persistence)\//],
-  ["engine", /^src\/engine\//],
+  ["engine", /^src\/(engine|shared\/entities)\//],
   ["shared-lib", /^src\/shared\/(lib|hooks|api|config)\//],
   ["ui", /^src\/(shared\/components|app\/(providers|App)|features\/([^/]+\/)+ui)\//],
   ["feature-logic", /^src\/features\//]

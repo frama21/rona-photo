@@ -102,7 +102,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  util["engine/util"] --> domain["engine/domain"]
+  util["engine/util"] --> domain["shared/entities"]
   domain --> color["engine/codec/color"]
   color --> codec["engine/codec"]
   domain --> render["engine/render"]
@@ -243,9 +243,9 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | `…/engine/{retouch,crop-math,lut,histogram,brush-raster}`                                          | `engine/render/{retouch,crop-math,lut,histogram,brush-raster}.ts`                            | Pure modules                                                                                                      |
 | `features/image-processing/lib/use-render-pipeline.ts`                                             | `engine/render/controller/` + `features/develop/hooks/use-render-controller.ts`              | Split into controller (engine) and thin hook                                                                      |
 | `…/api/{thumbnail-service,preview-render,render-image}`                                            | `engine/render/thumbnails.ts`, `engine/render/preview.ts`; UI glue in `features/catalog/api` | Single renderer-lifecycle helper (kills duplicate `ensureRenderer`)                                               |
-| `entities/adjustment/model/{types,defaults}`                                                       | `engine/domain/edit-settings/`                                                               | + param metadata (`LIGHT_PARAMS`, …) as single source of ranges                                                   |
-| `entities/mask`, `features/masking/lib` (`mask-model`)                                             | `engine/domain/masks/`                                                                       | Mask-kind registry (§5.4)                                                                                         |
-| `entities/{image,project,preset}`                                                                  | `engine/domain/{image-record,project-db,preset}/`                                            | Schema + migrations under `project-db/`                                                                           |
+| `entities/adjustment/model/{types,defaults}`                                                       | `shared/entities/edit-settings/`                                                             | + param metadata (`LIGHT_PARAMS`, …) as single source of ranges                                                   |
+| `entities/mask`, `features/masking/lib` (`mask-model`)                                             | `shared/entities/masks/`                                                                     | Mask-kind registry (§5.4)                                                                                         |
+| `entities/{image,project,preset}`                                                                  | `shared/entities/{image-record,project-db,preset}/`                                          | Schema + migrations under `project-db/`                                                                           |
 | `features/masking/api/ai-mask.ts`                                                                  | `features/masking/api/ai-mask.ts` (unchanged)                                                | `engine/ai` move deferred, not rejected — see ADR-0018                                                            |
 | `features/ai-enhance/api/{ai-session,ai-image-ops,enhance-image}`                                  | `features/ai/api/{ai-session,ai-image-ops,enhance-image}`                                    | Renamed feature; `engine/ai` move deferred (ADR-0018)                                                             |
 | `features/ai-enhance/lib/{auto-enhance,auto-enhance-cnn}`                                          | `features/ai/lib/{auto-enhance,auto-enhance-cnn}`                                            | Contract test with training `param_spec.json`                                                                     |
@@ -277,9 +277,9 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ImageViewer` (0.06)                   | `Viewer` (canvas host, zoom/pan) · `CropOverlay` · `MaskGizmos` · `RetouchOverlay` · `TransformPulse` · `use-viewer-input` (pointer/keyboard/touch) · `use-render-controller`; each tool owns its keyboard and numeric alternatives                                    |
 | `AdjustmentPanel` (0.06)               | `EditPanel` shell · `LightSection` · `ColorSection` (+ `ColorMix`, `Grading`, `Lut`) · `EffectsSection` · `DetailSection` · `OpticsSection` · `GeometrySection` · shared `ParamRow`/`AdjustmentSlider`; `sampleActiveImageData` → `features/ai/lib/auto-enhance` input |
-| `xmp.ts` cluster (0.06)                | `engine/domain/xmp/` (key mapping, both directions) · `features/presets/lib/{lrtemplate,xmp-import}` · `features/export/api` (export types) · built-in presets in `features/presets`                                                                                   |
+| `xmp.ts` cluster (0.06)                | `shared/entities/xmp/` (key mapping, both directions) · `features/presets/lib/{lrtemplate,xmp-import}` · `features/export/api` (export types) · built-in presets in `features/presets`                                                                                 |
 | AI Image Ops (0.05)                    | `features/ai/api/ai-image-ops.ts` (tiling, progress/cancel) · `features/ai/api/enhance-image.ts` (denoise, super-resolution); `clamp01`, `get2d`, `computeTileGrid` consolidated                                                                                       |
-| Store cluster (0.06)                   | `shared/store/slices/*` (state + actions) · `app/persistence/db-sync` · `engine/domain/project-db` (build/hydrate/migrate)                                                                                                                                             |
+| Store cluster (0.06)                   | `shared/store/slices/*` (state + actions) · `app/persistence/db-sync` · `shared/entities/project-db` (build/hydrate/migrate)                                                                                                                                           |
 | Brush rasterisation / renderer options | `engine/render/brush-raster.ts` and `RenderOptions` in `renderer.ts`; `combineCode` stays with the mask shader pass                                                                                                                                                    |
 
 ### 4.3 Seams used for the strangler
@@ -484,7 +484,7 @@ file → `pnpm models:manifest` (recomputes size/hash, bumps version automatical
 `ProjectDB` gains `schemaVersion: number` (absent ⇒ 1). All changes in v2.x are **additive** (new optional fields with defaults); nothing is renamed or removed (SRS-DAT-005).
 
 ```ts
-// engine/domain/project-db/migrate.ts  (illustrative)
+// shared/entities/project-db/migrate.ts  (illustrative)
 export const CURRENT_SCHEMA = 2
 
 export interface Migration {
@@ -545,7 +545,7 @@ layer was deferred, not rejected — see ADR-0018.
 
 ### 9.5 Persistence orchestration
 
-`app/persistence/db-sync.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `engine/domain/project-db`, and writes through the `shared/api/storage` facade (or `filesystem-api.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
+`app/persistence/db-sync.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `shared/entities/project-db`, and writes through the `shared/api/storage` facade (or `filesystem-api.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
 
 ### 9.6 XMP read-back (REQ-FTR-001)
 
@@ -556,7 +556,7 @@ flowchart TD
   B -- "No" --> D{"NAME.xmp exists and option enabled"}
   D -- "No" --> E["Default settings"]
   D -- "Yes" --> F["Size cap, regex-based parse (linear-time patterns)"]
-  F --> G["Map crs:* keys via engine/domain/xmp-map (inverse of writer)"]
+  F --> G["Map crs:* keys via shared/entities/xmp-map (inverse of writer)"]
   G --> H["Coerce, finite-check, clamp (applyPartialSettings)"]
   H --> I["Create history entry: Imported from XMP"]
 ```

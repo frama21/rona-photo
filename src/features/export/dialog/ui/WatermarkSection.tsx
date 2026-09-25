@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { Image as ImageIcon, Type } from "lucide-react"
-import type { WatermarkKind, WatermarkSettings } from "@/engine/domain/preset"
+import type { WatermarkKind, WatermarkSettings } from "@/shared/entities/preset"
 import { Button, Input, Label, Slider, Switch, ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
 import { WATERMARK_POSITIONS } from "../lib/export-form"
 import type { ExportForm } from "../lib/use-export-form"

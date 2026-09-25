@@ -1,5 +1,5 @@
 import { clamp } from "@/engine/util"
-import type { ExportSettings, WatermarkSettings } from "@/engine/domain/preset"
+import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset"
 
 /**
  * Top-left corner of the watermark box for a position.

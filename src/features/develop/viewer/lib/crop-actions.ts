@@ -1,4 +1,4 @@
-import type { CropAspect } from "@/engine/domain/edit-settings"
+import type { CropAspect } from "@/shared/entities/edit-settings"
 import { aspectValue, centeredCropRect } from "@/engine/render/crop-math"
 import { useAppStore } from "@/shared/store"
 

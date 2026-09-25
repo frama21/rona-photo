@@ -1,4 +1,4 @@
-import type { RadialMask } from "@/engine/domain/masks"
+import type { RadialMask } from "@/shared/entities/masks"
 import { useAppStore } from "@/shared/store"
 import { ROTATE_HANDLE_GAP, type Point } from "../lib/mask-geometry"
 

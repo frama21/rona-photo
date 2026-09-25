@@ -6,7 +6,7 @@
  */
 import { useRef } from "react"
 import { useAppStore } from "@/shared/store"
-import type { ImageRecord } from "@/engine/domain/image-record"
+import type { ImageRecord } from "@/shared/entities/image-record"
 
 /** Fields `writeBack` rewrites on every edit. */
 const EDIT_FIELDS: ReadonlySet<string> = new Set(["editSettings", "masks", "editedAt", "processed"])

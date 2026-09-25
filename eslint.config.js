@@ -22,7 +22,10 @@ const REACT_AND_UI = [
   "@features/*",
   "@/shared/*",
   "@/app/*",
-  "@/features/*"
+  "@/features/*",
+  // Entities (ex engine/domain) are React-free data + guards; the engine and workers may use them.
+  "!@/shared/entities",
+  "!@/shared/entities/**"
 ]
 
 const featureRules = buildFeatureRules(featureGraph)
@@ -139,6 +142,7 @@ export default defineConfig(
         { type: "module", pattern: "src/modules/*", capture: ["module"] },
         { type: "core", pattern: "src/core" },
         { type: "shared-components", pattern: "src/shared/components" },
+        { type: "entities", pattern: "src/shared/entities" },
         { type: "engine", pattern: "src/engine" },
         { type: "store", pattern: "src/shared/store" },
         { type: "app", pattern: "src/app" },
@@ -159,8 +163,8 @@ export default defineConfig(
             // The global Zustand store (shared/store) is a distinct `store` element
             // consumed app-wide by design; it may reach data/service layers but
             // not the UI layers above it.
-            { from: "engine", allow: ["engine", "core"] },
-            { from: "store", allow: ["store", "engine", "shared", "core", "shared-components"] },
+            { from: "engine", allow: ["engine", "core", "entities"] },
+            { from: "store", allow: ["store", "engine", "shared", "core", "shared-components", "entities"] },
             {
               from: "app",
               allow: [
@@ -173,7 +177,8 @@ export default defineConfig(
                 "app-paths",
                 "module",
                 "core",
-                "shared-components"
+                "shared-components",
+                "entities"
               ]
             },
             {
@@ -186,14 +191,15 @@ export default defineConfig(
                 "app-stores",
                 "app-paths",
                 "core",
-                "shared-components"
+                "shared-components",
+                "entities"
               ]
             },
             // Target rules (restructure plan §2): stores/config never reach modules; a module reaches only itself;
             // core and shared never reach app or modules; shared/components stay pure (no core, no store).
             {
               from: "app-stores",
-              allow: ["app-stores", "store", "engine", "core", "shared", "shared-components"]
+              allow: ["app-stores", "store", "engine", "core", "shared", "shared-components", "entities"]
             },
             {
               from: "module",
@@ -205,13 +211,15 @@ export default defineConfig(
                 "engine",
                 "core",
                 "shared",
-                "shared-components"
+                "shared-components",
+                "entities"
               ]
             },
-            { from: "core", allow: ["core", "engine", "shared"] },
-            // `engine` is transitional: rating widgets read ImageRecord types until B3 moves engine/domain to shared/entities.
-            { from: "shared-components", allow: ["shared", "shared-components", "engine"] },
-            { from: "shared", allow: ["shared", "engine", "core", "shared-components"] }
+            { from: "core", allow: ["core", "engine", "shared", "entities"] },
+            { from: "shared-components", allow: ["shared", "shared-components", "entities"] },
+            // Entities are pure data + trust-boundary guards; `engine` only for engine/util until B4 makes it core/lib.
+            { from: "entities", allow: ["entities", "engine", "core"] },
+            { from: "shared", allow: ["shared", "engine", "core", "shared-components", "entities"] }
           ]
         }
       ],
@@ -226,8 +234,9 @@ export default defineConfig(
     }
   },
   {
-    // The engine is React-free and worker-safe (SRS-ARC-004, ADR-0002): it may import only itself.
-    files: ["src/engine/**/*.{ts,tsx}"],
+    // The engine is React-free and worker-safe (SRS-ARC-004, ADR-0002): it may import only itself and the entities.
+    // shared/entities (ex engine/domain) runs in the same workers, so the same ban applies to it (ADR-0020).
+    files: ["src/engine/**/*.{ts,tsx}", "src/shared/entities/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",

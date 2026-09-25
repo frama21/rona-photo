@@ -72,10 +72,10 @@ export const PROJECT_DB_BACKUP_FOLDER_FILENAME = ".lumen-db.v1.bak"
 export const PROJECT_DB_FOLDER_FILENAME = ".lumen-db.json"
 export const SIDECAR_EXTENSION = ".lumen.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
-export { DB_VERSION } from "@/engine/domain/project-db/lib/build"
+export { DB_VERSION } from "@/shared/entities/project-db/lib/build"
 
 // ponytail: single definition lives in the engine (hydrateMasks needs it too); re-exported so UI/store code keeps its import.
-export { MAX_MASKS_PER_IMAGE } from "@/engine/domain/masks"
+export { MAX_MASKS_PER_IMAGE } from "@/shared/entities/masks"
 export const MAX_ZOOM = 16
 export const MIN_ZOOM = 0.05
 

@@ -1,4 +1,4 @@
-import type { ColorLabel } from "@/engine/domain/image-record"
+import type { ColorLabel } from "@/shared/entities/image-record"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
 

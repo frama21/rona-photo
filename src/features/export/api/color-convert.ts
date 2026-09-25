@@ -8,7 +8,7 @@
  * the profile tags the viewer reads to interpret these pixels).
  */
 import { srgbToLinear, linearToSrgb } from "@/engine/codec/color/conversions"
-import type { ExportColorSpace } from "@/engine/domain/preset"
+import type { ExportColorSpace } from "@/shared/entities/preset"
 import { clamp01 } from "@/engine/util"
 
 // sRGB-linear → target-linear, D65 (standard primaries, Lindbloom). Every row

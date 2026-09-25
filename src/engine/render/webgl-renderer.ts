@@ -7,8 +7,8 @@
 import { readPixelsAsync } from "./gl-readback"
 import { whiteBalanceGains, hslToRgb } from "@/engine/codec/color/conversions"
 import { degToRad, clamp } from "@/engine/util"
-import { COLOR_RANGES, type EditSettings } from "@/engine/domain/edit-settings"
-import { groupMasks, combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/engine/domain/masks"
+import { COLOR_RANGES, type EditSettings } from "@/shared/entities/edit-settings"
+import { groupMasks, combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import {
   VERT_QUAD,
   FRAG_GEOMETRY,

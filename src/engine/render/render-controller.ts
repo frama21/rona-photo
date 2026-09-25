@@ -5,8 +5,8 @@
  *
  * The controller never reads a store: everything it needs arrives through `requestRender(getFrame)` and `deps`.
  */
-import type { EditSettings } from "@/engine/domain/edit-settings"
-import type { Mask } from "@/engine/domain/masks"
+import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { Mask } from "@/shared/entities/masks"
 import { throttle } from "@/engine/util"
 import { applyAdjustmentsCPU } from "./cpu-renderer"
 import { croppedDimensions } from "./crop-math"

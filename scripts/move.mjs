@@ -101,7 +101,7 @@ for (const file of files.filter(f => f !== "scripts/move.mjs")) {
   let out = src
   if (CODE.test(file)) {
     out = out.replace(
-      /(["'`])((?:@(?:app|features|shared|engine)?\/|\.{1,2}\/)[^"'`\s]*)\1/g,
+      /(["'`])((?:@(?:app|features|shared|engine)?\/|\.{1,2}\/)[^"'`\s]*|\.{1,2})\1/g,
       (whole, q, spec) => {
         const alias = Object.keys(ALIASES).find(a => spec.startsWith(a))
         if (alias) {
@@ -126,6 +126,11 @@ for (const file of files.filter(f => f !== "scripts/move.mjs")) {
       `$1$2${to}`
     )
   // Regex-escaped path strings in guard scripts (`/^src\/shared\/ui\//`).
+  /**
+   * Regex-escapes a repo path the way the guard scripts write it.
+   * @param p - Repo-relative path.
+   * @returns The escaped path.
+   */
   const esc = p => p.replace(/[.]/g, "\\.").replace(/\//g, "\\/")
   for (const [from, to] of moves) out = out.split(esc(from)).join(esc(to))
   if (out !== src) edits.set(file, out)

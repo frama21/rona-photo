@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useAppStore } from "@/shared/store"
-import type { EditableMetadata, ImageRecord } from "@/engine/domain/image-record"
+import type { EditableMetadata, ImageRecord } from "@/shared/entities/image-record"
 import { Input, Label } from "@/shared/components/ui"
 import { parseCoordinates } from "@/shared/lib/format"
 import { cn } from "@/shared/lib/cn"

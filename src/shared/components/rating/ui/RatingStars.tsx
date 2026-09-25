@@ -1,5 +1,5 @@
 import { Star } from "lucide-react"
-import type { Rating } from "@/engine/domain/image-record"
+import type { Rating } from "@/shared/entities/image-record"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
 

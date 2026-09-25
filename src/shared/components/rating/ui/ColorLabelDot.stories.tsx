@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { COLOR_LABELS } from "@/engine/domain/image-record"
+import { COLOR_LABELS } from "@/shared/entities/image-record"
 import { ColorLabelDot } from "./ColorLabelDot"
 
 const meta = { title: "domain/ColorLabelDot", component: ColorLabelDot, args: { label: "green" } } satisfies Meta<

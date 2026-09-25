@@ -21,8 +21,8 @@
  * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
 import { useAppStore } from "@/shared/store"
-import { COLOR_PARAMS, LIGHT_PARAMS } from "@/engine/domain/edit-settings"
-import type { EditSettings, ParamMeta } from "@/engine/domain/edit-settings"
+import { COLOR_PARAMS, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
+import type { EditSettings, ParamMeta } from "@/shared/entities/edit-settings"
 import { clamp } from "@/engine/util"
 import { aiSessions } from "../api/ai-session"
 
