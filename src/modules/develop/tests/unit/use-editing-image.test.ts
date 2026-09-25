@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { sameIgnoringEdits } from "../../hooks/use-editing-image"
-import { makeImageRecord } from "../../../../test/factories"
+import { makeImageRecord } from "../../../../../tests/factories"
 
 describe("sameIgnoringEdits", () => {
   const a = makeImageRecord("a")

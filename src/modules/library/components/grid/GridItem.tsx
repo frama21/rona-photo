@@ -243,7 +243,7 @@ export const GridItem = memo(function GridItem({
         image={image}
         targetIds={targetIds}
         onEditInDevelop={openInDevelop}
-        onEnhance={() => useAppStore.getState().ui.openEnhanceDialog(targetIds())}
+        onEnhance={() => useAppStore.getState().ui.openModal("enhance", { imageIds: targetIds() })}
         onMove={reorderCollectionId ? dir => movePhotoInCollection(reorderCollectionId, image.id, dir) : undefined}
       />
     </ContextMenu>

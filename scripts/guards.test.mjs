@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { asChildUses, findViolations, pkgName } from "./check-deps.mjs"
 import { newCycles } from "./check-cycles.mjs"
 import { overBudget } from "./check-size.mjs"
-import { graphProblems, layoutProblems } from "./check-features.mjs"
+import { layoutProblems } from "./check-layout.mjs"
 import { countLiterals, regressions as tokenRegressions } from "./check-tokens.mjs"
 import { contrast, failures, tokensOf } from "./check-contrast.mjs"
 import { findLiterals, regressions as i18nRegressions } from "./check-i18n-literals.mjs"
@@ -86,14 +86,10 @@ test("file size: blank lines and comments are not code", () => {
   assert.equal(codeLines(text), 3)
 })
 
-test("features: a cyclic graph, a stray top-level dir and a feature without index.ts are flagged", () => {
-  assert.equal(graphProblems({ graph: { a: ["b"], b: ["a"] } }).length, 1)
-  assert.deepEqual(graphProblems({ graph: { a: ["b"], b: [] }, migrated: ["a"] }), [])
-  const graph = { a: [] }
-  assert.deepEqual(layoutProblems({ topLevel: ["app", "features"], features: { a: true }, graph }), [])
-  assert.equal(layoutProblems({ topLevel: ["app", "widgets"], features: { a: true }, graph }).length, 1)
-  assert.equal(layoutProblems({ topLevel: ["app"], features: { a: false }, graph }).length, 1)
-  assert.equal(layoutProblems({ topLevel: ["app"], features: { a: true, b: true }, graph }).length, 1)
+test("layout: only app, modules, core and shared at the top of src/, and every module has an index.ts", () => {
+  assert.deepEqual(layoutProblems({ topLevel: ["app", "modules", "core", "shared"], modules: { a: true } }), [])
+  assert.equal(layoutProblems({ topLevel: ["app", "features"], modules: {} }).length, 1)
+  assert.equal(layoutProblems({ topLevel: ["app"], modules: { a: false } }).length, 1)
 })
 
 test("tokens: colour literals are counted per file and a new one fails", () => {

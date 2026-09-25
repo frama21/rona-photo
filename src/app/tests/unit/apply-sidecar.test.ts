@@ -4,7 +4,7 @@ import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { applySidecar } from "@/app/stores/catalog/services/api/import-images"
 
-const xmp = new File([readFileSync("src/test/fixtures/xmp/lr-classic-basic.xmp", "utf8")], "a.xmp")
+const xmp = new File([readFileSync("tests/fixtures/xmp/lr-classic-basic.xmp", "utf8")], "a.xmp")
 
 function record(): ImageRecord {
   return {
@@ -63,7 +63,7 @@ describe("sidecar at import (SRS-FTR-003/004, TC-129)", () => {
   })
 
   it("clamps a hostile value from the sidecar (trust boundary)", async () => {
-    const hostile = new File([readFileSync("src/test/fixtures/xmp/hostile.xmp", "utf8")], "h.xmp")
+    const hostile = new File([readFileSync("tests/fixtures/xmp/hostile.xmp", "utf8")], "h.xmp")
     const r = record()
     await applySidecar(r, { xmp: hostile })
     expect(r.editSettings.highlights).toBe(-100)

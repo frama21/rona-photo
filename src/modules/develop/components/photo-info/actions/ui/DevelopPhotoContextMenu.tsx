@@ -17,7 +17,7 @@ export function DevelopPhotoContextMenu({
   image: ImageRecord
   children: React.ReactElement
 }) {
-  const openEnhanceDialog = useAppStore(s => s.ui.openEnhanceDialog)
+  const openModal = useAppStore(s => s.ui.openModal)
 
   // Develop edits one photo at a time.
   /**
@@ -48,7 +48,11 @@ export function DevelopPhotoContextMenu({
   return (
     <ContextMenu disabled={!isDesktop}>
       <ContextMenuTrigger render={children} />
-      <PhotoMenuItems image={image} targetIds={targetIds} onEnhance={() => openEnhanceDialog([image.id])} />
+      <PhotoMenuItems
+        image={image}
+        targetIds={targetIds}
+        onEnhance={() => openModal("enhance", { imageIds: [image.id] })}
+      />
     </ContextMenu>
   )
 }

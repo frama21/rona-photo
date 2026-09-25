@@ -10,7 +10,7 @@ const LITERAL = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\b(?:rgba?|hsla?|o
 /** Files that legitimately hold colour: tokens, the brand mark, canvas drawing code. */
 export const EXCLUDED = [
   /^src\/(core|shared\/entities)\//,
-  /^src\/test\//,
+  /^tests\//,
   /\/(__tests__|tests)\//,
   /^src\/app\/styles\/tokens\.css$/,
   /^src\/shared\/components\/ui\/lumen-mark\.tsx$/

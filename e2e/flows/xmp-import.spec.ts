@@ -3,7 +3,7 @@
 import { test, expect, type Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
 
-const XMP = readFileSync("src/test/fixtures/xmp/lr-classic-basic.xmp", "utf8")
+const XMP = readFileSync("tests/fixtures/xmp/lr-classic-basic.xmp", "utf8")
 
 async function importWithSidecar(page: Page, name: string, readSidecars: boolean) {
   await page.goto("/")

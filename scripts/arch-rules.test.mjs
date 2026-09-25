@@ -8,7 +8,7 @@ import { ESLint } from "eslint"
 const eslint = new ESLint({ cwd: process.cwd() })
 const rules = async (code, filePath) => (await eslint.lintText(code, { filePath }))[0].messages.map(m => m.ruleId)
 
-test("engine: React and UI layers are forbidden", async () => {
+test("core: React and UI layers are forbidden", async () => {
   assert.ok(
     (await rules('import React from "react"\nexport const a = React\n', "src/core/lib/x.ts")).includes(
       "no-restricted-imports"
@@ -21,13 +21,13 @@ test("engine: React and UI layers are forbidden", async () => {
   )
 })
 
-test("engine: DOM globals are forbidden (must run in a worker)", async () => {
+test("core: DOM globals are forbidden (must run in a worker)", async () => {
   assert.ok(
     (await rules("export const a = document.title\n", "src/core/lib/x.ts")).includes("no-restricted-globals")
   )
 })
 
-test("engine: importing itself is fine", async () => {
+test("core: importing itself is fine", async () => {
   assert.deepEqual(
     await rules('import { clamp } from "@/core/lib"\nexport const a = clamp(1, 0, 2)\n', "src/core/render/x.ts"),
     []
@@ -103,28 +103,11 @@ test("core/storage: @/shared/i18n is the only shared import; DOM globals allowed
   )
 })
 
-test("features: generated rules forbid deep imports and non-graph edges for migrated features only", async () => {
-  const { default: build } = await import("./feature-rules.mjs")
-  const graph = { migrated: ["compare"], graph: { compare: ["catalog"], catalog: [], develop: ["compare"] } }
-  const linter = new ESLint({ cwd: process.cwd(), overrideConfig: build(graph) })
-  const lint = async (spec, file) =>
-    (
-      await linter.lintText(`import { x } from "${spec}"\nexport const a = x\n`, { filePath: file })
-    )[0].messages.map(m => m.ruleId)
-  assert.ok(
-    !(await lint("@/features/catalog", "src/features/compare/a.ts")).includes("no-restricted-imports"),
-    "declared edge is allowed"
-  )
-  assert.ok(
-    (await lint("@/features/develop", "src/features/compare/a.ts")).includes("no-restricted-imports"),
-    "edge not in the graph is forbidden"
-  )
-  assert.ok(
-    (await lint("@/features/catalog/lib/x", "src/features/compare/a.ts")).includes("no-restricted-imports"),
-    "deep import is forbidden"
-  )
-  assert.ok(
-    !(await lint("@/features/develop", "src/features/unlisted/a.ts")).includes("no-restricted-imports"),
-    "unmigrated features are not restricted"
-  )
+test("entry point: outside a module only index.ts and i18n/* are reachable; inside it, anything", async () => {
+  const code = spec => `import * as x from "${spec}"\nexport const a = x\n`
+  const types = async (spec, file) => (await rules(code(spec), file)).filter(r => r?.startsWith("boundaries/"))
+  assert.ok((await types("@/modules/export/page", "src/app/modals/x.tsx")).includes("boundaries/entry-point"))
+  assert.deepEqual(await types("@/modules/export", "src/app/modals/x.tsx"), [])
+  assert.deepEqual(await types("@/modules/export/i18n/en", "src/app/i18n/x.ts"), [])
+  assert.deepEqual(await types("@/modules/export/page", "src/modules/export/index.ts"), [])
 })

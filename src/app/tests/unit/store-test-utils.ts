@@ -1,6 +1,6 @@
 import { vi } from "vitest"
 import { useAppStore } from "@/app/stores"
-import { makeImageRecord } from "../../../test/factories"
+import { makeImageRecord } from "../../../../tests/factories"
 
 /** Records what would be persisted; the real storage backend needs OPFS/IndexedDB. */
 export const writeProjectDB = vi.fn(async () => undefined)

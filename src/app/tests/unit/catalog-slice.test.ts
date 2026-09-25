@@ -1,7 +1,7 @@
 /** Catalog slice behaviour of v1.3.0 (SRS-BL-002/003/004/007, SRS-LIB-005). Contract for the store split (WP-1.4). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { resetStore } from "./store-test-utils"
-import { makeImageRecord } from "../../../test/factories"
+import { makeImageRecord } from "../../../../tests/factories"
 
 const ids = ["a", "b", "c", "d", "e"]
 let store: ReturnType<typeof resetStore>

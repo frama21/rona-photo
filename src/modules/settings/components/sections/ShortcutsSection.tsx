@@ -5,7 +5,7 @@ import { useT } from "@/shared/i18n"
 export function ShortcutsSection() {
   const t = useT()
 
-  const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
+  const openModal = useAppStore(s => s.ui.openModal)
   const singleKey = useAppStore(s => s.ui.singleKeyShortcuts)
   const setSingleKey = useAppStore(s => s.ui.setSingleKeyShortcuts)
   return (
@@ -22,7 +22,7 @@ export function ShortcutsSection() {
         </div>
         <Switch id="single-key-shortcuts" checked={singleKey} onCheckedChange={setSingleKey} />
       </div>
-      <Button variant="outline" size="sm" onClick={() => setShortcutsHelpOpen(true)}>
+      <Button variant="outline" size="sm" onClick={() => openModal("shortcuts-help")}>
         {t("settings.shortcuts-section.view-keyboard-shortcuts")}
       </Button>
     </div>

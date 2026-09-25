@@ -10,7 +10,7 @@ import { hydrateEditSettings } from "@/shared/entities/edit-settings"
 import { editSettingsToXmpString, parseXmpString } from "@/shared/entities/xmp"
 import type { ImageRecord } from "@/shared/entities/image-record"
 
-const fixture = (name: string) => readFileSync(`src/test/fixtures/xmp/${name}.xmp`, "utf8")
+const fixture = (name: string) => readFileSync(`tests/fixtures/xmp/${name}.xmp`, "utf8")
 
 describe("Lightroom Classic sidecar (attribute form)", () => {
   const parsed = parseXmpString(fixture("lr-classic-basic"))

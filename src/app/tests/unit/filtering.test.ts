@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest"
 import { filterImages, sortImages, visibleImages } from "@/app/stores/catalog/services/lib/filtering"
 import { DEFAULT_FILTER } from "@/app/stores/catalog.store"
-import { makeImageRecord } from "../../../test/factories"
+import { makeImageRecord } from "../../../../tests/factories"
 
 const imgs = [
   makeImageRecord("a", {

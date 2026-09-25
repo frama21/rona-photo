@@ -56,10 +56,7 @@ export function WelcomePage() {
   const t = useT()
   const locale = useLocale()
 
-  const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
-  const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
-  const setDiagnosticsOpen = useAppStore(s => s.ui.setDiagnosticsOpen)
-  const setImportDialogOpen = useAppStore(s => s.ui.setImportDialogOpen)
+  const openModal = useAppStore(s => s.ui.openModal)
 
   const [recents, setRecents] = useState<RecentProject[]>([])
   const [busy, setBusy] = useState(false)
@@ -115,7 +112,7 @@ export function WelcomePage() {
     setBusy(true)
     try {
       await createOpfsProject(projectName.trim() || "My Photos")
-      setImportDialogOpen(true)
+      openModal("import")
     } catch (err) {
       toast({
         type: "error",
@@ -207,14 +204,14 @@ export function WelcomePage() {
             />
             <DropdownMenuContent align="end">
               {/* Keyboard shortcuts mean nothing on a phone or touch tablet: desktop only. */}
-              <DropdownMenuItem className="hidden md:flex" onSelect={() => setShortcutsHelpOpen(true)}>
+              <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
                 {t("common.keyboard-shortcuts")}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setDiagnosticsOpen(true)}>
+              <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
                 {t("common.copy-diagnostics")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => setSettingsOpen(true, "about")}>
+              <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
                 {t("welcome.welcome-page.about")}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -224,7 +221,7 @@ export function WelcomePage() {
               variant="ghost"
               size="icon"
               aria-label={t("common.settings")}
-              onClick={() => setSettingsOpen(true)}
+              onClick={() => openModal("settings")}
             >
               <Settings />
             </Button>
@@ -350,7 +347,7 @@ export function WelcomePage() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setSettingsOpen(true, "about")}
+            onClick={() => openModal("settings", { section: "about" })}
             className="gap-1.5 text-xs text-muted-foreground"
           >
             <Info aria-hidden="true" /> {t("welcome.welcome-page.about")}

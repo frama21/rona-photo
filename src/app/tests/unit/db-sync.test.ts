@@ -10,7 +10,7 @@ import {
   scheduleProjectSave,
   startPersistence
 } from "@/app/stores/persistence/db-sync"
-import { makeImageRecord } from "../../../test/factories"
+import { makeImageRecord } from "../../../../tests/factories"
 import { DB_VERSION } from "@/app/config/app.config"
 
 let store: ReturnType<typeof resetStore>

@@ -91,11 +91,7 @@ export function TopNavbar() {
   const projectMode = useAppStore(s => s.catalog.projectMode)
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
   const hasSelection = useAppStore(s => s.catalog.selectedImageIds.length > 0)
-  const setImportDialogOpen = useAppStore(s => s.ui.setImportDialogOpen)
-  const setExportDialogOpen = useAppStore(s => s.ui.setExportDialogOpen)
-  const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
-  const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
-  const setDiagnosticsOpen = useAppStore(s => s.ui.setDiagnosticsOpen)
+  const openModal = useAppStore(s => s.ui.openModal)
   const setMobilePhotoInfoOpen = useAppStore(s => s.ui.setMobilePhotoInfoOpen)
 
   /**
@@ -222,7 +218,7 @@ export function TopNavbar() {
               }
             />
             <DropdownMenuContent align="start">
-              <DropdownMenuItem onSelect={() => setImportDialogOpen(true)}>
+              <DropdownMenuItem onSelect={() => openModal("import")}>
                 {t("shell.top-navbar.import-photos")}
               </DropdownMenuItem>
               <DropdownMenuItem disabled={projectMode !== "directory"} onSelect={() => void handleWriteSidecars()}>
@@ -279,14 +275,14 @@ export function TopNavbar() {
               }
             />
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => setShortcutsHelpOpen(true)}>
+              <DropdownMenuItem onSelect={() => openModal("shortcuts-help")}>
                 {t("common.keyboard-shortcuts")}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setDiagnosticsOpen(true)}>
+              <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
                 {t("common.copy-diagnostics")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => setSettingsOpen(true, "about")}>
+              <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
                 {t("welcome.welcome-page.about")}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -297,7 +293,7 @@ export function TopNavbar() {
             variant="ghost"
             size="icon"
             aria-label={t("common.settings")}
-            onClick={() => setSettingsOpen(true)}
+            onClick={() => openModal("settings")}
           >
             <Settings />
           </Button>
@@ -309,7 +305,7 @@ export function TopNavbar() {
             size="icon"
             className="md:hidden"
             aria-label={t("common.import-photos")}
-            onClick={() => setImportDialogOpen(true)}
+            onClick={() => openModal("import")}
           >
             <ImagePlus />
           </Button>
@@ -320,7 +316,7 @@ export function TopNavbar() {
           size="icon"
           className="md:hidden"
           aria-label={t("common.export")}
-          onClick={() => setExportDialogOpen(true)}
+          onClick={() => openModal("export")}
           disabled={!hasSelection && !activeImageId}
         >
           <Download aria-hidden="true" />
@@ -328,7 +324,7 @@ export function TopNavbar() {
         <Button
           size="sm"
           className="ml-1 hidden md:inline-flex"
-          onClick={() => setExportDialogOpen(true)}
+          onClick={() => openModal("export")}
           disabled={!hasSelection && !activeImageId}
         >
           <Download aria-hidden="true" />

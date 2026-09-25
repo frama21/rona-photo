@@ -6,29 +6,19 @@ import reactHooks from "eslint-plugin-react-hooks"
 import jsxA11y from "eslint-plugin-jsx-a11y"
 import boundaries from "eslint-plugin-boundaries"
 import jsdoc from "eslint-plugin-jsdoc"
-import { readFileSync } from "node:fs"
-import buildFeatureRules from "./scripts/feature-rules.mjs"
-
-// Feature dependency graph (ADR-0001). Rules are generated for migrated features only.
-const featureGraph = JSON.parse(readFileSync(new URL("./features.graph.json", import.meta.url), "utf8"))
 
 const REACT_AND_UI = [
   "react",
   "react-dom",
   "react/*",
   "react-dom/*",
-  "@shared/*",
-  "@app/*",
-  "@features/*",
   "@/shared/*",
   "@/app/*",
-  "@/features/*",
+  "@/modules/*",
   // Entities (ex engine/domain) are React-free data + guards; the engine and workers may use them.
   "!@/shared/entities",
   "!@/shared/entities/**"
 ]
-
-const featureRules = buildFeatureRules(featureGraph)
 
 // JSDoc (all warnings): every function needs a doc comment with @param and @returns. Types stay in TypeScript, not
 // in the tags. React components (PascalCase) are exempt, and so are inline callbacks: only named functions, functions
@@ -39,7 +29,7 @@ const JSDOC_TESTS = [
   "**/*.test.{ts,tsx,mjs}",
   "**/*.spec.{ts,tsx}",
   "**/*.stories.{ts,tsx}",
-  "src/test/**"
+  "tests/**"
 ]
 // Only named, non-component functions and class methods; reused so components with a doc comment are not asked
 // for @param/@returns either.
@@ -132,24 +122,18 @@ export default defineConfig(
         typescript: { project: "tsconfig.app.json" },
         node: { extensions: [".ts", ".tsx", ".js", ".jsx"] }
       },
+      // ADR-0020: app / modules / core / shared. Specific patterns come first (boundaries matches the first one).
       "boundaries/elements": [
-        // `store` must precede `shared` — boundaries matches the first pattern, and
-        // the global Zustand store lives in shared/store but is consumed app-wide
-        // (see the allow-list), while it may only reach engine and shared code.
-        // Target layout (restructure B0): app-stores, app-paths, module, core, shared-components. They coexist
-        // with the old FSD elements until B14 removes engine/store/features; more specific patterns come first.
         { type: "app-stores", pattern: "src/app/(stores|config)" },
         { type: "app-paths", pattern: "src/app/router/paths.ts", mode: "file" },
+        { type: "app", pattern: "src/app" },
         { type: "module", pattern: "src/modules/*", capture: ["module"] },
         { type: "core", pattern: "src/core" },
-        // Pure primitives (props only). Any other shared/components/<name>/ is a complex component laid out like a module,
-        // which may use the global store (owner rule, ADR-0020).
+        // Pure primitives (props only). Any other shared/components/<name>/ is a complex component laid out like a
+        // module, which may use the global store (owner rule, ADR-0020).
         { type: "shared-components", pattern: "src/shared/components/(ui|a11y|rating)" },
         { type: "shared-complex", pattern: "src/shared/components/*", capture: ["component"] },
         { type: "entities", pattern: "src/shared/entities" },
-        { type: "store", pattern: "src/shared/store" },
-        { type: "app", pattern: "src/app" },
-        { type: "features", pattern: "src/features" },
         { type: "shared", pattern: "src/shared" }
       ]
     },
@@ -158,70 +142,46 @@ export default defineConfig(
       ...reactHooks.configs.recommended.rules,
       ...jsxA11y.flatConfigs.recommended.rules,
       // FSD layer boundaries (TDD §3.2)
+      // The dependency table of ADR-0020: app → everything (modules only through their entry, see below); a module →
+      // itself, app/stores, app/config, app/router/paths, core and shared; core and shared never reach app or modules;
+      // app/stores and app/config never reach modules.
       "boundaries/element-types": [
         "error",
         {
           default: "disallow",
           rules: [
-            // The global Zustand store (shared/store) is a distinct `store` element
-            // consumed app-wide by design; it may reach data/service layers but
-            // not the UI layers above it.
-            { from: "engine", allow: ["engine", "core", "entities"] },
-            { from: "store", allow: ["store", "engine", "shared", "core", "shared-components", "entities"] },
             {
               from: "app",
               allow: [
                 "app",
-                "store",
-                "engine",
-                "features",
-                "shared",
                 "app-stores",
                 "app-paths",
                 "module",
                 "core",
-                "shared-components",
-                "entities",
-                "shared-complex"
-              ]
-            },
-            {
-              from: "features",
-              allow: [
-                "features",
-                "store",
-                "engine",
                 "shared",
-                "app-stores",
-                "app-paths",
-                "core",
                 "shared-components",
-                "entities",
-                "shared-complex"
+                "shared-complex",
+                "entities"
               ]
             },
-            // Target rules (restructure plan §2): stores/config never reach modules; a module reaches only itself;
-            // core and shared never reach app or modules; shared/components stay pure (no core, no store).
-            {
-              from: "app-stores",
-              allow: ["app-stores", "store", "engine", "core", "shared", "shared-components", "entities"]
-            },
+            { from: "app-stores", allow: ["app-stores", "core", "shared", "shared-components", "entities"] },
+            { from: "app-paths", allow: [] },
             {
               from: "module",
               allow: [
                 ["module", { module: "${from.module}" }],
                 "app-stores",
                 "app-paths",
-                "store",
-                "engine",
                 "core",
                 "shared",
                 "shared-components",
-                "entities",
-                "shared-complex"
+                "shared-complex",
+                "entities"
               ]
             },
             { from: "core", allow: ["core", "shared", "entities"] },
+            { from: "entities", allow: ["entities", "core"] },
+            { from: "shared", allow: ["shared", "core", "shared-components", "entities"] },
             { from: "shared-components", allow: ["shared", "shared-components", "entities"] },
             {
               from: "shared-complex",
@@ -234,10 +194,18 @@ export default defineConfig(
                 "app-stores",
                 "app-paths"
               ]
-            },
-            // Entities are pure data + trust-boundary guards; core/lib (ex engine/util) is their only non-entity import.
-            { from: "entities", allow: ["entities", "core"] },
-            { from: "shared", allow: ["shared", "engine", "core", "shared-components", "entities"] }
+            }
+          ]
+        }
+      ],
+      // A module is reached from outside only through its entry (route/modal) and its catalogue part (app/i18n).
+      "boundaries/entry-point": [
+        "error",
+        {
+          default: "allow",
+          rules: [
+            { target: ["module"], disallow: ["**"] },
+            { target: ["module"], allow: ["index.ts", "i18n/*.ts"] }
           ]
         }
       ],
@@ -293,7 +261,6 @@ export default defineConfig(
       "no-restricted-globals": "off"
     }
   },
-  ...featureRules,
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: JSDOC_TESTS,

@@ -7,7 +7,7 @@ import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { createRequire } from "node:module"
 import { execSync } from "node:child_process"
-// Single source of truth (also imported by src/test/csp-snapshot.test.ts, SRS-NFR-010) — see that
+// Single source of truth (also imported by tests/csp-snapshot.test.ts, SRS-NFR-010) — see that
 // file's header comment for why this lives outside vite.config.ts's own composite TS project.
 import { CONTENT_SECURITY_POLICY, documentHeaders, securityHeaders } from "./src/app/config/security-headers"
 
@@ -238,9 +238,6 @@ export default defineConfig({
       { find: "workbox-window", replacement: workboxWindow },
       // Regex keeps the ?url query intact on the rewritten id
       { find: /^onnxruntime-web\/dist\//, replacement: `${ortDist}/` },
-      { find: "@app", replacement: resolve(__dirname, "./src/app") },
-      { find: "@features", replacement: resolve(__dirname, "./src/features") },
-      { find: "@shared", replacement: resolve(__dirname, "./src/shared") },
       { find: /^@\//, replacement: `${resolve(__dirname, "./src")}/` }
     ]
   },

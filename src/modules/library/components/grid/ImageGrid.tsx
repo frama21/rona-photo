@@ -374,14 +374,14 @@ export function ImageGrid() {
 function EmptyState({ hasImages }: { hasImages: boolean }) {
   const t = useT()
 
-  const setImportDialogOpen = useAppStore(s => s.ui.setImportDialogOpen)
+  const openModal = useAppStore(s => s.ui.openModal)
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
       <ImageOff aria-hidden className="h-10 w-10" />
       <p className="text-sm">
         {hasImages ? t("library.image-grid.no-match") : t("library.image-grid.get-started")}
       </p>
-      {!hasImages && <Button onClick={() => setImportDialogOpen(true)}>{t("common.import-photos")}</Button>}
+      {!hasImages && <Button onClick={() => openModal("import")}>{t("common.import-photos")}</Button>}
     </div>
   )
 }

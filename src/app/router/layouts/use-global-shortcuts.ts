@@ -251,7 +251,7 @@ function runAction(action: ShortcutAction, state: AppStore): boolean {
       state.editor.setActiveTool("radial")
       return true
     case "quickExport":
-      state.ui.setExportDialogOpen(true)
+      state.ui.openModal("export")
       return true
     case "prevImage":
       stepImage(state, -1)
