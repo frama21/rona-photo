@@ -1,12 +1,12 @@
-import { labelOf } from "../../../../lib/labels"
+import { labelOf } from "../../../../helpers/labels.helper"
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2, Loader2 } from "lucide-react"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
-import { detectHorizonAngle } from "../../../../lib/crop"
+import { detectHorizonAngle } from "../../../../crop"
 import { loadEditBitmap } from "@/shared/services/catalog"
-import { samplePixels } from "@/core/render/histogram"
+import { samplePixels } from "@/core/render/helpers/histogram.helper"
 import {
   Button,
   CHIP_CLASS,

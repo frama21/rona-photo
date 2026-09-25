@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import type { BrushStroke } from "@/shared/entities/masks"
-import { rasterizeStrokeCoverage, compositeStrokePatch } from "@/core/render/brush-raster"
+import { rasterizeStrokeCoverage, compositeStrokePatch } from "@/core/render/helpers/brush-raster.helper"
 
 const WIDTH = 1024
 const HEIGHT = 683

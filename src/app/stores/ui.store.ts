@@ -1,5 +1,5 @@
 import type { StateCreator } from "zustand"
-import type { AppStore, ModalId, UISlice } from "./types"
+import type { AppStore, ModalId, UISlice } from "./types/stores.types"
 import { createPreferences } from "./preferences.store"
 
 export { DEFAULT_PREFERENCES, normalizeAccent, normalizeLocale, normalizeTheme } from "./preferences.store"

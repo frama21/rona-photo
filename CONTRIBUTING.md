@@ -83,9 +83,9 @@ src/
 │               #   ), config/, i18n/ (merges the catalogue parts), styles/, tests/
 ├── modules/    # One folder per page. Routes: welcome, library, develop. Modals: settings, import, export,
 │               #   diagnostics, shortcuts-help, enhance, preset-sync.
-├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, lib.
+├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, helpers.
 └── shared/     # Code used by two or more modules: components/ (ui/ primitives + complex components),
-                #   entities/ (data model + trust-boundary guards), hooks/, lib/, i18n/ (runtime + shared words).
+                #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime + shared words).
 tests/          # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
 e2e/            # cross-module Playwright suites
 ```
@@ -108,10 +108,11 @@ Every module has the same shape:
 
 ```
 modules/my-module/
-├── index.ts        # public entry: `export const route: RouteEntry` or `export const modal: ModalEntry`
+├── routes.ts       # page modules: `export const routes: RouteEntry[]` (collected by app/router)
+├── index.ts        # modal modules: `export const modal: ModalEntry`
 ├── page.tsx        # the page (or the modal's dialog)
 ├── components/     # its components; a complex one gets its own subfolder
-├── hooks/  lib/  services/
+├── constants/ types/ helpers/ hooks/ services/ stores/   # x.constant.ts, x.types.ts, x.helper.ts, use-x.hook.ts, x.service.ts, x.store.ts
 ├── i18n/en.ts, i18n/id.ts   # its catalogue part
 └── tests/unit/     # (tests/integration, tests/e2e when needed)
 ```
@@ -171,10 +172,10 @@ feature or concern touched. No attribution footers.
 ## 4. Adding a Module
 
 1. **Create the folder** with `index.ts` and `page.tsx` (`pnpm check:layout` fails for a module without `index.ts`).
-2. **Write logic in `lib/`** as pure, exported functions first; they are the cheapest to unit-test. Reach for `hooks/`
+2. **Write logic in `helpers/`** as pure, exported functions first; they are the cheapest to unit-test. Reach for `hooks/`
    or `services/` only once something needs React lifecycle or I/O.
 3. **Export the entry** from `index.ts`: a route (`{ path, page }`, `path` from `PATTERNS` in `@/app/router/paths`) or a
-   modal (`{ id, page, preload?, keepMounted? }`, with the id added to `ModalId` in `app/stores/types.ts`). Nothing
+   modal (`{ id, page, preload?, keepMounted? }`, with the id added to `ModalId` in `app/stores/types/stores.types.ts`). Nothing
    outside the module may import past `index.ts`; `boundaries/entry-point` rejects it.
 4. **Register it with one line:** a modal in `MODALS` in `src/app/modals/modal-host.tsx`; a route in `src/app/router`
    (and `App.tsx`, which picks the screen).
@@ -199,9 +200,9 @@ Code starts inside a module. It moves to `shared/` only once a second module act
   errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
   keywords) are rendered as text, never as markup.
 - Open a dialog with `useAppStore(s => s.ui.openModal)("export")`; modals are modules (`src/modules/<id>`, `index.ts` exports `modal`) rendered by `app/modals/modal-host.tsx`, never imported by a page.
-- `shared/components/ui` (and `a11y`, `rating`) are pure, prop-driven primitives. A complex component used by two or more modules gets its own folder `shared/components/<name>/` (with `index.ts`), laid out like a module: its own `lib/`, `hooks/`, `services/` and store, and it may use the global store (`@/app/stores`).
+- `shared/components/ui` (and `a11y`, `rating`) are pure, prop-driven primitives. A complex component used by two or more modules gets its own folder `shared/components/<name>/` (with `index.ts`), laid out like a module: its own `helpers/`, `hooks/`, `services/` and `stores/`, and it may use the global store (`@/app/stores`).
 - Never hardcode an app URL: build it with `paths` from `@/app/router/paths` (`paths.library(id)`, `paths.develop(id, imageId)`).
-- Class names via `cn()` (`@/shared/lib/cn` — `clsx` + `tailwind-merge`), not template-literal
+- Class names via `cn()` (`@/shared/helpers/cn.helper` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.
 - A component with non-trivial keyboard/focus behaviour needs a test using
   `@testing-library/react` (see `src/modules/develop/tests/unit/color-wheel.test.tsx`
@@ -235,7 +236,7 @@ export const createMySlice: Creator = (set, get) => ({
 })
 ```
 
-- Add the slice's shape to the relevant interface in `src/app/stores/types.ts` and wire
+- Add the slice's shape to the relevant interface in `src/app/stores/types/stores.types.ts` and wire
   `createMySlice` into the root store composition.
 - If a field is a **persisted preference**, add its shipped default to `DEFAULT_PREFERENCES` in
   `ui-slice.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
@@ -268,7 +269,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
   relative path (`../foo`), not through the feature's `index.ts` — that would test the public API
   surface, not the unit.
 - **Pure functions first.** A function with no React and no I/O is the cheapest thing to test
-  well — extract logic into `lib/` specifically so it's easy to cover (this repo's session history
+  well — extract logic into `helpers/` specifically so it's easy to cover (this repo's session history
   is full of "extracted for testability" commits; it's the house style, not a one-off).
 - **Component tests** use `@testing-library/react`: render, query by role, fire events, assert on
   the rendered output — not implementation details. Fake timers for anything driven by
@@ -288,7 +289,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
 ### 9.1 A pure function, tested, exported for reuse
 
 ```ts
-// modules/export/services/export-service.ts
+// modules/export/services/export.service.ts
 export function canCopyOriginalExif(
   settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
   sourceMimeType: string
@@ -320,7 +321,7 @@ something like this before it reaches app state — never trust, always coerce t
 ### 9.3 Conditional class names
 
 ```tsx
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text-lg" : "text-sm")
 ```

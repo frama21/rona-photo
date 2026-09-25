@@ -14,10 +14,10 @@ import {
   sidecarInfo,
   supportsFileSystemAccess,
   type ScannedFile
-} from "@/core/storage/filesystem-api"
+} from "@/core/storage/helpers/filesystem-api.helper"
 import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/app/config/app.config"
-import { InputLimitError } from "@/shared/lib/input-limits"
-import { cn } from "@/shared/lib/cn"
+import { InputLimitError } from "@/shared/services/input-limits.service"
+import { cn } from "@/shared/helpers/cn.helper"
 import {
   Button,
   Checkbox,
@@ -32,7 +32,7 @@ import {
   toast
 } from "@/shared/components/ui"
 import { useT, type t as Translate } from "@/shared/i18n"
-import { errorMessage } from "@/core/lib/error-message"
+import { errorMessage } from "@/core/helpers/error-message.helper"
 
 const ACCEPT = "image/*,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.dng,.tif,.tiff,.heic,.heif"
 

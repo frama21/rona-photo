@@ -1,7 +1,7 @@
 /** Mobile "Edit" tab's tool row (<md; UID §8.2): sits just above the bottom toolbar while the Edit sheet is open. */
 import { useEffect, useRef } from "react"
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { EDIT_TOOLS } from "../../edit-panel"
 
 interface MobileEditToolsProps {

@@ -30,7 +30,7 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       exclude: [
-        "src/app/init.ts",
+        "src/app/services/init.service.ts",
         "src/app/main.tsx",
         "src/**/*.test.{ts,tsx}",
         "src/**/__tests__/**",

@@ -1,5 +1,5 @@
 import { useT } from "@/shared/i18n"
-import { labelOf } from "../../../../lib/labels"
+import { labelOf } from "../../../../helpers/labels.helper"
 import { COLOR_RANGES, type ColorRange, type ParamMeta } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"

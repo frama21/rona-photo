@@ -1,6 +1,6 @@
 import type { StateCreator } from "zustand"
-import type { AppStore, CatalogSlice } from "./types"
-import { DEFAULT_FILTER } from "./catalog/view"
+import type { AppStore, CatalogSlice } from "./types/stores.types"
+import { DEFAULT_FILTER } from "./catalog/view.store"
 import { emit } from "@/shared/events"
 
 /** A slice part: a subset of the catalog slice's state and actions, composed by `./catalog.store`. */

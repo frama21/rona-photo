@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { allowScriptURL } from "../../trusted-types-policy"
+import { allowScriptURL } from "../../services/trusted-types-policy.service"
 
 describe("Trusted Types default policy: script URLs", () => {
   const origin = "https://lumen.example"

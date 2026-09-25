@@ -6,6 +6,6 @@
   "react-vendor": 61269,
   "shortcuts": 33100,
   "ui-vendor": 6600,
-  "use-edge-swipe": 49400,
+  "use-edge-swipe.hook": 49400,
   "__initial": 252000
 }

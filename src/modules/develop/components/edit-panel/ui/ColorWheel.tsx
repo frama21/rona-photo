@@ -1,7 +1,7 @@
 import { useCallback, useRef } from "react"
 import { NumberField, Slider } from "@/shared/components/ui"
-import { clamp } from "@/core/lib"
-import { cn } from "@/shared/lib/cn"
+import { clamp } from "@/core/helpers"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 
 const FIELD_KEYS = {

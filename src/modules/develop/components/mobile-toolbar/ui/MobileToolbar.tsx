@@ -2,7 +2,7 @@
 import type { LucideIcon } from "lucide-react"
 import { Crop as CropIcon, Layers, SlidersHorizontal, WandSparkles } from "lucide-react"
 import { useT, type MessageKey } from "@/shared/i18n"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useDevelopUiStore } from "../../../stores/develop-ui.store"
 import { useCloseSheetOnBack } from "../../../hooks/use-close-sheet-on-back.hook"
 import { useEditorStore } from "../../../stores/editor.store"

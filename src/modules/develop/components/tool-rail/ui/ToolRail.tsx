@@ -3,7 +3,7 @@
  * column (the edit sections come back with "Edit"); pressed = that panel is open. One tab stop with arrow-key
  * navigation (toolbar pattern, SRS-CTL-018).
  */
-import { labelOf } from "../../../lib/labels"
+import { labelOf } from "../../../helpers/labels.helper"
 import type { LucideIcon } from "lucide-react"
 import { Bandage, Crop as CropIcon, Layers, SlidersHorizontal, Sparkles } from "lucide-react"
 import { useAppStore } from "@/app/stores"

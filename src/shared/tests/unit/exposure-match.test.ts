@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { matchedExposure, meteredBrightness } from "@/shared/entities/exposure-match"
+import { matchedExposure, meteredBrightness } from "@/shared/entities/helpers/exposure-match.helper"
 import type { ExifData } from "@/shared/entities/image-record"
 
 /** A correctly exposed frame to vary one setting at a time against. */

@@ -246,13 +246,13 @@ test("post-deploy verification (SRS-NFR-019): headers, isolation and model bytes
 })
 
 test("ADR/doc ownership guard (SRS-ARC-018): a structural change needs a docs/ADR change alongside it", () => {
-  assert.deepEqual(adrProblems(["src/modules/export/services/export-service.ts", "docs/SDD.md"]), [])
+  assert.deepEqual(adrProblems(["src/modules/export/services/export.service.ts", "docs/SDD.md"]), [])
   assert.deepEqual(adrProblems(["README.md", "docs/adr/0019-new-thing.md"]), [])
-  assert.deepEqual(adrProblems(["src/modules/export/services/export-service.ts"]), []) // not structural, no doc needed
+  assert.deepEqual(adrProblems(["src/modules/export/services/export.service.ts"]), []) // not structural, no doc needed
 
-  const bad = adrProblems(["src/shared/entities/masks/model/hydrate.ts", "eslint.config.js"])
+  const bad = adrProblems(["src/shared/entities/masks/helpers/hydrate.helper.ts", "eslint.config.js"])
   assert.equal(bad.length, 1)
-  assert.match(bad[0], /src\/shared\/entities\/masks\/model\/hydrate\.ts/)
+  assert.match(bad[0], /src\/shared\/entities\/masks\/helpers\/hydrate\.helper\.ts/)
   assert.match(bad[0], /eslint\.config\.js/)
 })
 

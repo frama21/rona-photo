@@ -9,7 +9,7 @@ export type {
   SmartRuleField,
   SmartRuleOp,
   RecentProject
-} from "./model/types"
-export { evaluateSmartCollection, defaultSmartCollections } from "./lib/smart-collection"
-export { buildProjectDB } from "./lib/build"
-export { CURRENT_SCHEMA, migrateProjectDB } from "./lib/migrate"
+} from "./types/project-db.types"
+export { evaluateSmartCollection, defaultSmartCollections } from "./helpers/smart-collection.helper"
+export { buildProjectDB } from "./helpers/build.helper"
+export { CURRENT_SCHEMA, migrateProjectDB } from "./helpers/migrate.helper"

@@ -1,7 +1,7 @@
 /** Drag-and-drop folder traversal caps (SRS-NFR-018): stop instead of hanging on a pathological drop. */
 import { describe, it, expect } from "vitest"
 import { walkEntry } from "../../page"
-import type { ScannedFile } from "@/core/storage/filesystem-api"
+import type { ScannedFile } from "@/core/storage/helpers/filesystem-api.helper"
 
 function fileEntry(name: string): FileSystemEntry {
   return {

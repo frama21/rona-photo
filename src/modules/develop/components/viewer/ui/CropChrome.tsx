@@ -1,9 +1,9 @@
 /** Presentation of the crop overlay: dimmed surround, rect + guides, drag zones, handles, angle readout, hint. */
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react"
-import { cn } from "@/shared/lib/cn"
-import type { DragMode } from "../lib/crop-drag"
+import { cn } from "@/shared/helpers/cn.helper"
+import type { DragMode } from "../helpers/crop-drag.helper"
 import { useLocale, useT, type MessageKey } from "@/shared/i18n"
-import { formatSigned } from "@/shared/lib/format"
+import { formatSigned } from "@/shared/helpers/format.helper"
 
 const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {
   nw: "cursor-nwse-resize",

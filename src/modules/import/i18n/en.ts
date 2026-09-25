@@ -35,7 +35,7 @@ export const en = {
   "import.import-dialog.unsupported-files": "{count, plural, one {# unsupported file} other {# unsupported files}}"
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     import: typeof en
   }

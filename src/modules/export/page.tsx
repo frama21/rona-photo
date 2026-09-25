@@ -3,8 +3,8 @@
  * options, naming templates, export presets, and batch progress.
  * Composition only: state lives in `useExportForm`, the sections are their own components.
  */
-import { describeExport } from "./lib/export-summary"
-import { buildFileName, pickExportFolder } from "./services/export-service"
+import { describeExport } from "./helpers/export-summary.helper"
+import { buildFileName, pickExportFolder } from "./services/export.service"
 import { useAppStore } from "@/app/stores"
 import {
   Button,
@@ -16,8 +16,8 @@ import {
   DialogTitle,
   Separator
 } from "@/shared/components/ui"
-import { executeExport } from "./lib/execute-export"
-import { useExportForm } from "./lib/use-export-form"
+import { executeExport } from "./helpers/execute-export.helper"
+import { useExportForm } from "./hooks/use-export-form.hook"
 import { DestinationSection } from "./components/DestinationSection"
 import { ImageSettingsColumn } from "./components/ImageSettingsColumn"
 import { NamingSection, PresetChips } from "./components/NamingAndPresets"

@@ -10,7 +10,7 @@ import {
   type SliderEvent,
   type SliderRange,
   type SliderState
-} from "@/shared/lib/slider-model"
+} from "@/shared/helpers/slider-model.helper"
 
 const R: SliderRange = { min: -100, max: 100, step: 1 }
 const EV: SliderRange = { min: -5, max: 5, step: 0.01 }

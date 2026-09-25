@@ -4,7 +4,7 @@ import {
   collectKeywordSuggestions,
   splitKeywordPath,
   type KeywordNode
-} from "@/shared/lib/keyword-tree"
+} from "@/shared/helpers/keyword-tree.helper"
 
 function img(...keywords: string[]): { keywords: string[] } {
   return { keywords }

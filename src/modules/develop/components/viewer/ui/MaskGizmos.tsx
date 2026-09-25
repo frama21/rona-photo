@@ -6,7 +6,7 @@
  */
 import { useId, useRef, useState } from "react"
 import type { BrushStroke } from "@/shared/entities/masks"
-import { formatSigned } from "@/shared/lib/format"
+import { formatSigned } from "@/shared/helpers/format.helper"
 import {
   hitLinear,
   hitRadial,
@@ -15,7 +15,7 @@ import {
   type LinearTarget,
   type Point,
   type RadialTarget
-} from "../lib/mask-geometry"
+} from "../helpers/mask-geometry.helper"
 import { BrushLayer } from "./BrushLayer"
 import { LinearGizmo } from "./LinearGizmo"
 import { RadialGizmo } from "./RadialGizmo"

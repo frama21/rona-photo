@@ -1,0 +1,425 @@
+/**
+ * Storage facade: OPFS primary, IndexedDB fallback (TDD §6.1).
+ * All feature code goes through this module — never through the backends directly.
+ */
+import { OPFSClient } from "./opfs-client.service"
+import { idbFiles, idbKV } from "./idb-client.service"
+import {
+  PROJECT_DB_BACKUP_FILENAME,
+  PROJECT_DB_BACKUP_FOLDER_FILENAME,
+  PROJECT_DB_FILENAME,
+  PROJECT_DB_FOLDER_FILENAME
+} from "../constants/storage-names.constant"
+import {
+  atomicWriteJSONInDirectory,
+  readJSONFromDirectory,
+  writeFileInDirectory
+} from "../helpers/filesystem-api.helper"
+
+type AssetKind = "thumbnails" | "previews" | "originals" | "masks"
+type ThumbSize = "sm" | "md" | "lg" | "preview"
+
+const opfs = new OPFSClient()
+let backend: "opfs" | "idb" = "idb"
+let initialized: Promise<void> | null = null
+
+/** Object URL cache so repeated lookups don't leak/duplicate blobs. */
+const urlCache = new Map<string, string>()
+/** In-flight assetUrl resolutions, keyed like urlCache, to dedup concurrent reads. */
+const pendingUrls = new Map<string, Promise<string | null>>()
+
+/**
+ * Cap on live object URLs. Scrolling a large catalog resolves a URL — pinning
+ * its decoded Blob in memory — for every thumbnail; with no bound, resident
+ * memory grows until the project is switched (releaseUrls). We LRU-evict past
+ * this cap so memory stays bounded regardless of catalog size. The cap sits far
+ * above the count a virtualized grid + filmstrip ever mount at once (~100), so
+ * an evicted URL is always off-screen and re-minted on scroll-back if needed;
+ * a shared key (grid + filmstrip + compare on the same asset) is unaffected.
+ */
+const MAX_URL_CACHE = 1200
+
+/** Drops the least-recently-used URLs once the cache exceeds MAX_URL_CACHE. */
+function evictUrlCache(): void {
+  while (urlCache.size > MAX_URL_CACHE) {
+    const oldest = urlCache.keys().next().value
+    if (oldest === undefined) break
+    const stale = urlCache.get(oldest)
+    if (stale) URL.revokeObjectURL(stale)
+    urlCache.delete(oldest)
+  }
+}
+
+/**
+ * Picks the storage backend (OPFS, else IndexedDB) once and asks the browser to keep the data.
+ * @returns A promise that resolves when storage is ready.
+ */
+export function initStorage(): Promise<void> {
+  if (!initialized) {
+    initialized = (async () => {
+      backend = (await opfs.initialize()) ? "opfs" : "idb"
+      if (navigator.storage?.persist) {
+        // Best-effort: ask the browser not to evict our data (PRD §5.5)
+        navigator.storage.persist().catch(() => undefined)
+      }
+    })()
+  }
+  return initialized
+}
+
+/**
+ * The storage backend in use.
+ * @returns `opfs` or `idb`.
+ */
+export function storageBackend(): "opfs" | "idb" {
+  return backend
+}
+
+/**
+ * Directory segments for a project asset.
+ * @param projectId - The project id.
+ * @param kind - The asset kind (thumbnails, originals, …).
+ * @param size - Optional size bucket.
+ * @returns The path segments.
+ */
+function assetPath(projectId: string, kind: AssetKind, size?: string): string[] {
+  return size ? [projectId, kind, size] : [projectId, kind]
+}
+
+/**
+ * IndexedDB key for a file path.
+ * @param segments - Directory segments.
+ * @param fileName - The file name.
+ * @returns The key.
+ */
+function idbKey(segments: string[], fileName: string): string {
+  return [...segments, fileName].join("/")
+}
+
+/**
+ * Catalogs beyond this size are sharded into image chunks so a rating change
+ * on a 10k-image project doesn't rewrite one 20MB JSON file (PRD Phase 4
+ * stress target). Unchanged chunks are skipped via a content cache.
+ */
+const SHARD_THRESHOLD = 1000
+const SHARD_SIZE = 500
+const IMAGES_SHARDED_MARKER = "__lumen_sharded__"
+
+interface ShardedDBMeta {
+  images: string // IMAGES_SHARDED_MARKER
+  imageChunks: number
+}
+
+/** Last-written JSON per chunk key — lets saves skip unchanged shards. */
+const chunkWriteCache = new Map<string, string>()
+
+/**
+ * Writes JSON text to the active backend.
+ * @param segments - Directory segments.
+ * @param fileName - The file name.
+ * @param json - The JSON text.
+ */
+async function writeJSONFile(segments: string[], fileName: string, json: string): Promise<void> {
+  if (backend === "opfs") await opfs.writeFile(segments, fileName, json)
+  else await idbFiles.write(idbKey(segments, fileName), json)
+}
+
+/**
+ * Reads JSON from the active backend, falling back to the `.bak` copy.
+ * @param segments - Directory segments.
+ * @param fileName - The file name.
+ * @returns The parsed value, or null.
+ */
+async function readJSONFile<T>(segments: string[], fileName: string): Promise<T | null> {
+  if (backend === "opfs") {
+    const file = await opfs.readFile(segments, fileName)
+    if (!file) return null
+    try {
+      return JSON.parse(await file.text()) as T
+    } catch {
+      return null
+    }
+  }
+  const raw = await idbFiles.read(idbKey(segments, fileName))
+  if (typeof raw !== "string") return null
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    return null
+  }
+}
+
+export const storage = {
+  // ---- Project database -------------------------------------------------
+  async writeProjectDB(
+    projectId: string,
+    data: unknown,
+    dirHandle?: FileSystemDirectoryHandle | null
+  ): Promise<void> {
+    await initStorage()
+    const db = data as { images?: unknown[]; settings?: { mode?: string } } & Record<string, unknown>
+
+    // Directory-mode projects persist a single `.lumen-db.json` in the picked
+    // folder (FR-CAT-001), not OPFS. No in-folder sharding: one file, atomic
+    // main + `.bak`. OPFS-mode is unchanged.
+    if (dirHandle && db.settings?.mode === "directory") {
+      await atomicWriteJSONInDirectory(dirHandle, PROJECT_DB_FOLDER_FILENAME, data)
+      return
+    }
+
+    const images = Array.isArray(db.images) ? db.images : []
+
+    if (images.length <= SHARD_THRESHOLD) {
+      if (backend === "opfs") {
+        await opfs.atomicWriteJSON([projectId], PROJECT_DB_FILENAME, data)
+      } else {
+        await idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(data))
+      }
+      // Catalog shrank below the shard threshold — drop stale chunk files.
+      // Probe sequentially (not via the in-memory cache) so leftovers from
+      // previous sessions are removed too.
+      for (let i = 0; i < 1000; i++) {
+        const chunkName = `images-${String(i).padStart(3, "0")}.json`
+        chunkWriteCache.delete(`${projectId}/${chunkName}`)
+        if (backend === "opfs") {
+          const exists = await opfs.readFile([projectId], chunkName)
+          if (!exists) break
+          await opfs.deleteFile([projectId], chunkName)
+        } else {
+          const key = idbKey([projectId], chunkName)
+          const exists = await idbFiles.read(key)
+          if (exists === undefined) break
+          await idbFiles.delete(key)
+        }
+      }
+      return
+    }
+
+    // Sharded write: meta file + images-NNN.json chunks (skip unchanged ones)
+    const chunkCount = Math.ceil(images.length / SHARD_SIZE)
+    const jobs: Promise<void>[] = []
+    for (let i = 0; i < chunkCount; i++) {
+      const chunkName = `images-${String(i).padStart(3, "0")}.json`
+      const json = JSON.stringify(images.slice(i * SHARD_SIZE, (i + 1) * SHARD_SIZE))
+      const cacheKey = `${projectId}/${chunkName}`
+      if (chunkWriteCache.get(cacheKey) !== json) {
+        chunkWriteCache.set(cacheKey, json)
+        jobs.push(writeJSONFile([projectId], chunkName, json))
+      }
+    }
+    const meta: ShardedDBMeta & Record<string, unknown> = {
+      ...db,
+      images: IMAGES_SHARDED_MARKER,
+      imageChunks: chunkCount
+    }
+    if (backend === "opfs") {
+      jobs.push(opfs.atomicWriteJSON([projectId], PROJECT_DB_FILENAME, meta))
+    } else {
+      jobs.push(idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(meta)))
+    }
+    await Promise.all(jobs)
+  },
+
+  /**
+   * Keeps the pre-migration copy of a project database (SRS-DAT-003): `.lumen-db.v1.bak` in the project folder, or
+   * `project-db.v1.bak.json` beside the OPFS/IndexedDB copy. An existing backup is never overwritten — the first
+   * one is the oldest, and therefore the rollback point.
+   */
+  async backupProjectDB(
+    projectId: string,
+    raw: unknown,
+    dirHandle?: FileSystemDirectoryHandle | null
+  ): Promise<void> {
+    await initStorage()
+    const json = JSON.stringify(raw)
+    if (dirHandle) {
+      if (await readJSONFromDirectory(dirHandle, PROJECT_DB_BACKUP_FOLDER_FILENAME)) return
+      await writeFileInDirectory(dirHandle, PROJECT_DB_BACKUP_FOLDER_FILENAME, json)
+      return
+    }
+    if (await readJSONFile([projectId], PROJECT_DB_BACKUP_FILENAME)) return
+    await writeJSONFile([projectId], PROJECT_DB_BACKUP_FILENAME, json)
+  },
+
+  async readProjectDB<T>(projectId: string, dirHandle?: FileSystemDirectoryHandle | null): Promise<T | null> {
+    await initStorage()
+    // Directory-mode: the in-folder file wins. The single-file form is never
+    // sharded, so it can be returned directly. Falling through to OPFS/IDB
+    // covers legacy directory projects not yet migrated, and OPFS-mode projects.
+    if (dirHandle) {
+      const inFolder = await readJSONFromDirectory<T>(dirHandle, PROJECT_DB_FOLDER_FILENAME)
+      if (inFolder) return inFolder
+    }
+    let db: (Record<string, unknown> & Partial<ShardedDBMeta>) | null
+    if (backend === "opfs") {
+      db = await opfs.readJSON([projectId], PROJECT_DB_FILENAME)
+    } else {
+      db = await readJSONFile([projectId], PROJECT_DB_FILENAME)
+    }
+    if (!db) return null
+
+    if (db.images === IMAGES_SHARDED_MARKER && typeof db.imageChunks === "number") {
+      const chunks = await Promise.all(
+        Array.from({ length: db.imageChunks }, (_, i) =>
+          readJSONFile<unknown[]>([projectId], `images-${String(i).padStart(3, "0")}.json`)
+        )
+      )
+      ;(db as Record<string, unknown>).images = chunks.flatMap(c => c ?? [])
+    }
+    return db as T
+  },
+
+  async listProjects(): Promise<string[]> {
+    await initStorage()
+    if (backend === "opfs") return opfs.listDirs([])
+    const allKeys = await idbFiles.keysWithPrefix("")
+    const ids = new Set<string>()
+    for (const key of allKeys) {
+      if (key.endsWith(`/${PROJECT_DB_FILENAME}`)) ids.add(key.split("/")[0])
+    }
+    return [...ids]
+  },
+
+  async deleteProject(projectId: string): Promise<void> {
+    await initStorage()
+    if (backend === "opfs") await opfs.deleteDir([projectId])
+    else await idbFiles.deleteWithPrefix(`${projectId}/`)
+  },
+
+  // ---- Binary assets (thumbnails, previews, originals, mask bitmaps) ----
+  async writeAsset(
+    projectId: string,
+    kind: AssetKind,
+    fileName: string,
+    blob: Blob,
+    size?: ThumbSize
+  ): Promise<void> {
+    await initStorage()
+    const segments = assetPath(projectId, kind, size)
+    if (backend === "opfs") await opfs.writeFile(segments, fileName, blob)
+    else await idbFiles.write(idbKey(segments, fileName), blob)
+    const cacheKey = idbKey(segments, fileName)
+    const cached = urlCache.get(cacheKey)
+    if (cached) {
+      URL.revokeObjectURL(cached)
+      urlCache.delete(cacheKey)
+    }
+  },
+
+  async readAsset(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): Promise<Blob | null> {
+    await initStorage()
+    const segments = assetPath(projectId, kind, size)
+    if (backend === "opfs") return opfs.readFile(segments, fileName)
+    const raw = await idbFiles.read(idbKey(segments, fileName))
+    return raw instanceof Blob ? raw : null
+  },
+
+  /** Returns a cached object URL for an asset, or null when missing. */
+  async assetUrl(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): Promise<string | null> {
+    const cacheKey = idbKey(assetPath(projectId, kind, size), fileName)
+    const cached = urlCache.get(cacheKey)
+    if (cached) {
+      // Refresh LRU recency: re-insertion moves the key to the newest position.
+      urlCache.delete(cacheKey)
+      urlCache.set(cacheKey, cached)
+      return cached
+    }
+    // Dedup concurrent resolves of the SAME asset — the grid mounts ~44 cells
+    // at once; without this each mints and orphans its own blob URL.
+    const inFlight = pendingUrls.get(cacheKey)
+    if (inFlight) return inFlight
+    const promise = (async () => {
+      const blob = await this.readAsset(projectId, kind, fileName, size)
+      if (!blob) return null
+      // A concurrent caller may have resolved first while we awaited.
+      const existing = urlCache.get(cacheKey)
+      if (existing) return existing
+      const url = URL.createObjectURL(blob)
+      urlCache.set(cacheKey, url)
+      evictUrlCache()
+      return url
+    })().finally(() => pendingUrls.delete(cacheKey))
+    pendingUrls.set(cacheKey, promise)
+    return promise
+  },
+
+  /** Revokes and forgets a single cached object URL (for retiring a thumbnail). */
+  revokeAsset(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): void {
+    const cacheKey = idbKey(assetPath(projectId, kind, size), fileName)
+    const url = urlCache.get(cacheKey)
+    if (url) {
+      URL.revokeObjectURL(url)
+      urlCache.delete(cacheKey)
+    }
+  },
+
+  /**
+   * Deletes every asset belonging to an image. `thumbGenerations` names the
+   * content-addressed thumbnail files beyond the legacy `${id}.jpg` (the
+   * regenerator versions filenames per edit, so a stale one must be named to
+   * be found — OPFS has no cheap directory listing). urlCache is purged for
+   * each path, or a re-import at the same key would resurrect the old pixels.
+   */
+  async deleteAssetsFor(projectId: string, imageId: string, thumbGenerations: string[] = []): Promise<void> {
+    await initStorage()
+    const jobs: Promise<void>[] = []
+    const thumbFiles = [`${imageId}.jpg`, ...thumbGenerations]
+    for (const size of ["sm", "md", "lg"] as const) {
+      for (const file of thumbFiles) {
+        this.revokeAsset(projectId, "thumbnails", file, size)
+        jobs.push(
+          backend === "opfs"
+            ? opfs.deleteFile([projectId, "thumbnails", size], file)
+            : idbFiles.delete(`${projectId}/thumbnails/${size}/${file}`)
+        )
+      }
+    }
+    // RAW photos cache a second preview rendered from the demosaic (see
+    // preview-loader); missing it here leaks a multi-megabyte file per RAW.
+    for (const name of [`${imageId}.jpg`, `${imageId}-demosaic.jpg`]) {
+      this.revokeAsset(projectId, "previews", name, "preview")
+      jobs.push(
+        backend === "opfs"
+          ? opfs.deleteFile([projectId, "previews", "preview"], name)
+          : idbFiles.delete(`${projectId}/previews/preview/${name}`)
+      )
+    }
+    await Promise.all(jobs)
+  },
+
+  /** Retires one thumbnail generation (all display sizes) by name. */
+  async deleteThumbGeneration(projectId: string, fileName: string): Promise<void> {
+    await initStorage()
+    const jobs: Promise<void>[] = []
+    for (const size of ["sm", "md", "lg"] as const) {
+      this.revokeAsset(projectId, "thumbnails", fileName, size)
+      jobs.push(
+        backend === "opfs"
+          ? opfs.deleteFile([projectId, "thumbnails", size], fileName)
+          : idbFiles.delete(`${projectId}/thumbnails/${size}/${fileName}`)
+      )
+    }
+    await Promise.all(jobs)
+  },
+
+  /**
+   * Removes an OPFS-mode project's copy of an original. Originals are keyed by
+   * relative path (not image id), so they cannot be cleaned up by id alone.
+   */
+  async deleteOriginal(projectId: string, relativePath: string): Promise<void> {
+    await initStorage()
+    const segments = [projectId, "originals", ...relativePath.split("/").slice(0, -1)]
+    const fileName = relativePath.split("/").pop() ?? relativePath
+    if (backend === "opfs") await opfs.deleteFile(segments, fileName)
+    else await idbFiles.delete(`${projectId}/originals/${relativePath}`)
+  },
+
+  releaseUrls(): void {
+    for (const url of urlCache.values()) URL.revokeObjectURL(url)
+    urlCache.clear()
+    pendingUrls.clear()
+  },
+
+  // ---- Small key-value state (recent projects, directory handles) -------
+  kv: idbKV
+}

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Layers, Plus } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import {
   Button,
   ContextMenu,
@@ -11,8 +11,8 @@ import {
   ContextMenuTrigger,
   Input
 } from "@/shared/components/ui"
-import { moveDirectionForKey, reorderedIds } from "../../lib/reorder"
-import { moveCollection } from "../../lib/move-actions"
+import { moveDirectionForKey, reorderedIds } from "../../helpers/reorder.helper"
+import { moveCollection } from "../../helpers/move-actions.helper"
 import { MoveMenuItems } from "./MoveMenuItems"
 import { focusOnMount, RowButton, SectionHeader } from "./parts"
 import { useT } from "@/shared/i18n"

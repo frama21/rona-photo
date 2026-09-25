@@ -1,6 +1,6 @@
 import { Save, Trash2 } from "lucide-react"
 import { Button, Input, Label, Toggle } from "@/shared/components/ui"
-import type { ExportForm } from "../lib/use-export-form"
+import type { ExportForm } from "../hooks/use-export-form.hook"
 import { useT } from "@/shared/i18n"
 
 export function NamingSection({

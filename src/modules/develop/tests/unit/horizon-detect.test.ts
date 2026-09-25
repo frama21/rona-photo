@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { detectHorizonAngle } from "../../lib/crop/lib/horizon-detect"
+import { detectHorizonAngle } from "../../crop/helpers/horizon-detect.helper"
 
 /**
  * Builds a synthetic two-tone "horizon" image tilted by `angleDeg` (positive =

@@ -134,7 +134,7 @@ export const en = {
   "metadata.metadata-panel.show-metadata-panel": "Show metadata panel"
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     library: typeof en
   }

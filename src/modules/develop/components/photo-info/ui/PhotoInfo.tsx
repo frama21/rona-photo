@@ -7,7 +7,7 @@ import {
   formatFocalLength,
   formatMegapixels,
   formatShutter
-} from "@/shared/lib/format"
+} from "@/shared/helpers/format.helper"
 import { useLocale, useT } from "@/shared/i18n"
 
 const FLAG_LABEL: Record<string, string> = { none: "—", pick: "Pick", reject: "Reject" }

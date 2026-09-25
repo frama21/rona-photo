@@ -1,5 +1,5 @@
 import type { RadialMask } from "@/shared/entities/masks"
-import { ROTATE_HANDLE_GAP, type Point } from "../lib/mask-geometry"
+import { ROTATE_HANDLE_GAP, type Point } from "../helpers/mask-geometry.helper"
 import { useEditorStore } from "../../../stores/editor.store"
 
 /** Radial gradient: ellipse, radius handles and a rotate handle (double-click resets the angle to 0°). */

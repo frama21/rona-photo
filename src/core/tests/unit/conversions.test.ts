@@ -7,7 +7,7 @@ import {
   srgbToLinear,
   linearToSrgb,
   luminance
-} from "@/core/color/conversions"
+} from "@/core/color/helpers/conversions.helper"
 
 describe("rgbToHsl / hslToRgb", () => {
   it("round-trips pure red", () => {

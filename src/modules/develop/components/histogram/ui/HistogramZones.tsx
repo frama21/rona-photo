@@ -4,11 +4,11 @@
  * model — so arrows/Shift/Page/Home/End behave like the panel sliders, Escape cancels, and one keypress run makes one
  * history entry. The zones are transparent and let pointer events through to the drag layer below.
  */
-import { labelOf } from "../../../lib/labels"
+import { labelOf } from "../../../helpers/labels.helper"
 import { announce } from "@/shared/components/a11y"
-import { formatSigned } from "@/shared/lib/format"
-import { valueForKey } from "@/shared/lib/slider-model"
-import { useSliderGesture } from "@/shared/hooks/use-slider-gesture"
+import { formatSigned } from "@/shared/helpers/format.helper"
+import { valueForKey } from "@/shared/helpers/slider-model.helper"
+import { useSliderGesture } from "@/shared/hooks/use-slider-gesture.hook"
 import { LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"

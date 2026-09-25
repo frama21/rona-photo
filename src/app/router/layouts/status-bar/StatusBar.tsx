@@ -4,7 +4,7 @@ import { X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { DbSaveStatus } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
-import { storageBackend } from "@/core/storage/storage"
+import { storageBackend } from "@/core/storage/services/storage.service"
 import { Badge, IconTooltip, Progress } from "@/shared/components/ui"
 import { useT, type MessageKey } from "@/shared/i18n"
 

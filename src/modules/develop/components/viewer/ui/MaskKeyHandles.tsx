@@ -7,7 +7,7 @@ import type { LinearMask, RadialMask } from "@/shared/entities/masks"
 import { nudgeMaskHandle, type MaskHandle } from "@/shared/entities/masks"
 import { announce } from "@/shared/components/a11y"
 import { useT, type MessageKey } from "@/shared/i18n"
-import { rotateDelta, type Point } from "../lib/mask-geometry"
+import { rotateDelta, type Point } from "../helpers/mask-geometry.helper"
 import { useEditorStore } from "../../../stores/editor.store"
 
 const LABELS: Record<MaskHandle, MessageKey> = {

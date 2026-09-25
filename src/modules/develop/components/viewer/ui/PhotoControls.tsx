@@ -5,7 +5,7 @@
 import { ChevronLeft, ChevronRight, Star } from "lucide-react"
 import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { navigateBy } from "../lib/navigate-by"
+import { navigateBy } from "../helpers/navigate-by.helper"
 
 export function PhotoControls({ onRate }: { onRate: (anchor: { x: number; y: number }) => void }) {
   const t = useT()

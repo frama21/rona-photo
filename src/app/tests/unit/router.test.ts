@@ -3,9 +3,14 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { resetStore } from "../../../../tests/store-test-utils"
 import { on } from "@/shared/events"
 import { parseLocation, pathOf, paths } from "@/app/router/paths"
-import { locationOf, pauseRouteSync, resumeRouteSync, startRouteSync } from "@/app/router/route-sync"
+import {
+  locationOf,
+  pauseRouteSync,
+  resumeRouteSync,
+  startRouteSync
+} from "@/app/router/services/route-sync.service"
 
-vi.mock("@/core/storage/filesystem-api", async importOriginal => ({
+vi.mock("@/core/storage/helpers/filesystem-api.helper", async importOriginal => ({
   ...(await importOriginal<object>()),
   loadDirectoryHandle: vi.fn()
 }))
@@ -167,9 +172,9 @@ function s0(store: ReturnType<typeof resetStore>) {
 
 describe("restoreProject (guards)", () => {
   it("OPFS project opens; unknown project is not found; lapsed folder permission is reported, never requested", async () => {
-    const { loadDirectoryHandle } = await import("@/core/storage/filesystem-api")
+    const { loadDirectoryHandle } = await import("@/core/storage/helpers/filesystem-api.helper")
     const { openProject } = await import("@/shared/services/catalog")
-    const { restoreProject } = await import("@/app/router/guards")
+    const { restoreProject } = await import("@/app/router/helpers/guards.helper")
 
     vi.mocked(loadDirectoryHandle).mockResolvedValue(null)
     vi.mocked(openProject).mockResolvedValueOnce(true).mockResolvedValueOnce(false)

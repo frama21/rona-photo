@@ -2,7 +2,7 @@ import * as React from "react"
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva, type VariantProps } from "class-variance-authority"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 const toggleVariants = cva(
   "inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-colors duration-(--dur-base) hover:bg-surface-hover hover:text-foreground focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 data-pressed:bg-accent-soft data-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",

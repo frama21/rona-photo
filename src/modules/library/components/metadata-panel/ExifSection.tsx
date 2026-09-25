@@ -8,7 +8,7 @@ import {
   formatFocalLength,
   formatMegapixels,
   formatShutter
-} from "@/shared/lib/format"
+} from "@/shared/helpers/format.helper"
 import { useLocale, useT } from "@/shared/i18n"
 
 function ExifRow({ label, value }: { label: string; value: string }) {

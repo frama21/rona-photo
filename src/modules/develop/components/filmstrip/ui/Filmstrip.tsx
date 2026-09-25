@@ -3,15 +3,15 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 import { useEffect, useMemo, useRef, useState } from "react"
-import { DESKTOP_QUERY } from "@/app/config/breakpoints"
-import { useVirtualRange } from "@/shared/hooks/use-virtual-range"
+import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
+import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ColorLabel, ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail, visibleImages } from "@/shared/services/catalog"
 import { EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { Skeleton } from "@/shared/components/ui"
 import { useEditorStore } from "../../../stores/editor.store"
 

@@ -28,7 +28,7 @@ import {
   TabsTrigger,
   toast
 } from "@/shared/components/ui"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"
 import { routeForView } from "../../helpers/route.helper"

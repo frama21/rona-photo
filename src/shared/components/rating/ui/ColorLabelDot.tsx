@@ -1,5 +1,5 @@
 import type { ColorLabel } from "@/shared/entities/image-record"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 
 interface ColorLabelDotProps {

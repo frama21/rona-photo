@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
-import { clearErrorLog, recentErrors } from "@/shared/lib/error-log"
+import { clearErrorLog, recentErrors } from "@/shared/services/error-log.service"
 import { dismissToast, toast, Toaster } from "@/shared/components/ui/toast"
 
 beforeEach(() => vi.useFakeTimers())

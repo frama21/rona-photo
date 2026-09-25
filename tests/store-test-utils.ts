@@ -4,7 +4,7 @@ import { makeImageRecord } from "./factories"
 
 /** Records what would be persisted; the real storage backend needs OPFS/IndexedDB. */
 export const writeProjectDB = vi.fn(async () => undefined)
-vi.mock("@/core/storage/storage", () => ({
+vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
     get writeProjectDB() {
       return writeProjectDB

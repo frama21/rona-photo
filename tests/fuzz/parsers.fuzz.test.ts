@@ -11,7 +11,7 @@
  */
 import { describe, it, expect } from "vitest"
 import { parseXmpString, parseLrtemplate } from "@/shared/entities/xmp"
-import { parseCubeLUT, parse3dlLUT } from "@/core/render/lut"
+import { parseCubeLUT, parse3dlLUT } from "@/core/render/helpers/lut.helper"
 import { parsePresetFile } from "@/modules/develop/components/presets"
 
 /** Small seeded generator so a failure reproduces (same construction as the XMP round-trip test). */

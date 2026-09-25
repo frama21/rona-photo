@@ -1,9 +1,9 @@
 // @vitest-environment node
 // Node ships Blob.arrayBuffer + CompressionStream (needed by injectPngIcc).
 import { describe, it, expect } from "vitest"
-import { iccProfileFor } from "@/core/codecs/encode/icc-profiles"
-import { injectJpegIcc, injectPngIcc } from "@/core/codecs/encode/icc-embed"
-import { encodePng16 } from "@/core/codecs/encode/png16"
+import { iccProfileFor } from "@/core/codecs/encode/services/icc-profiles.service"
+import { injectJpegIcc, injectPngIcc } from "@/core/codecs/encode/helpers/icc-embed.helper"
+import { encodePng16 } from "@/core/codecs/encode/services/png16.service"
 
 function ascii(bytes: Uint8Array, off: number, len: number): string {
   return String.fromCharCode(...bytes.slice(off, off + len))

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { Check, Loader2, TriangleAlert } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { DbSaveStatus } from "@/app/stores"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT, type MessageKey } from "@/shared/i18n"
 
 const SAVE_STATUS: Record<DbSaveStatus, { labelKey: MessageKey; dotClass: string } | null> = {

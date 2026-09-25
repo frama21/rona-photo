@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { useAppStore } from "@/app/stores"
-import { deepClone } from "@/core/lib"
+import { deepClone } from "@/core/helpers"
 import { on } from "@/shared/events"
 import { useEditorStore } from "../stores/editor.store"
 

@@ -1,8 +1,8 @@
 import * as React from "react"
 
-import { cn } from "@/shared/lib/cn"
-import { fractionToValue, valueForKey, valueToFraction } from "@/shared/lib/slider-model"
-import { useSliderGesture } from "@/shared/hooks/use-slider-gesture"
+import { cn } from "@/shared/helpers/cn.helper"
+import { fractionToValue, valueForKey, valueToFraction } from "@/shared/helpers/slider-model.helper"
+import { useSliderGesture } from "@/shared/hooks/use-slider-gesture.hook"
 
 interface SliderProps {
   /** One-element array, the v1.x shape. */

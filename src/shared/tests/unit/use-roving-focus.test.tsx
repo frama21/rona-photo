@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { useRovingFocus } from "@/shared/components/a11y/use-roving-focus"
+import { useRovingFocus } from "@/shared/components/a11y/hooks/use-roving-focus.hook"
 
 afterEach(cleanup)
 

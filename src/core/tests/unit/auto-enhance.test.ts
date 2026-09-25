@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { computeAutoEnhance, estimateAutoWB, estimateChromaticAberration } from "../../ai/auto-enhance"
+import {
+  computeAutoEnhance,
+  estimateAutoWB,
+  estimateChromaticAberration
+} from "../../ai/helpers/auto-enhance.helper"
 
 /**
  * A vertical high-contrast edge on the right half (so the radial direction is

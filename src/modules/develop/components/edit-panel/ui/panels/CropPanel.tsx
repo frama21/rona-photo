@@ -1,12 +1,12 @@
-import { labelOf } from "../../../../lib/labels"
+import { labelOf } from "../../../../helpers/labels.helper"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import type { CropAspect, ParamMeta } from "@/shared/entities/edit-settings"
-import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@/core/render/crop-math"
-import { cropInPixels, setCropField, type CropField } from "../../../viewer/lib/crop-keys"
-import { useCropSource } from "../../../../hooks/use-crop-source"
+import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@/core/render/helpers/crop-math.helper"
+import { cropInPixels, setCropField, type CropField } from "../../../viewer/helpers/crop-keys.helper"
+import { useCropSource } from "../../../../hooks/use-crop-source.hook"
 import { announce } from "@/shared/components/a11y"
-import { dispatchTransformPulse } from "../../../viewer/lib/transform-pulse"
+import { dispatchTransformPulse } from "../../../viewer/helpers/transform-pulse.helper"
 import { applyCropAspect } from "../../../viewer"
 import {
   Button,

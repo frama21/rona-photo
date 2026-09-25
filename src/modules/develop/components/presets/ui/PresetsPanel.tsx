@@ -6,9 +6,9 @@ import { applyPartialSettings, extractPanels, PANEL_LABELS, type PanelKey } from
 import { renderSignature } from "@/shared/entities/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
 import { renderSettingsPreview } from "@/shared/services/catalog"
-import { saveBlob } from "@/core/storage/filesystem-api"
-import { cn } from "@/shared/lib/cn"
-import { uuid } from "@/shared/lib/uuid"
+import { saveBlob } from "@/core/storage/helpers/filesystem-api.helper"
+import { cn } from "@/shared/helpers/cn.helper"
+import { uuid } from "@/shared/helpers/uuid.helper"
 import {
   Button,
   Checkbox,
@@ -22,7 +22,7 @@ import {
   Label,
   toast
 } from "@/shared/components/ui"
-import { parsePresetImport, serializePresets } from "../api/preset-io"
+import { parsePresetImport, serializePresets } from "../services/preset-io.service"
 import { groupByFolder, PresetGallery } from "./PresetGallery"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"

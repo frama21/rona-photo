@@ -6,11 +6,14 @@
 import { useEffect, useState } from "react"
 import { Loader2, ScanSearch, Sparkles, Wand2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { Button, CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { EnhanceMode, EnhanceOption } from "../../../../../shared/services/enhance/enhance-image"
-import { executeEnhancement, probeModel } from "../../../../../shared/services/enhance/enhance-run"
+import type {
+  EnhanceMode,
+  EnhanceOption
+} from "../../../../../shared/services/enhance/helpers/enhance-image.helper"
+import { executeEnhancement, probeModel } from "../../../../../shared/services/enhance/helpers/enhance-run.helper"
 import { useEditorStore } from "../../../stores/editor.store"
 
 type Choice = "denoise" | "superres"

@@ -5,7 +5,7 @@
  * both Library (multi-select batch) and Develop (single photo). RAW-only:
  * non-RAW targets are skipped and the count reflects only the RAW photos.
  */
-import { isSlowDevice } from "@/shared/lib/device"
+import { isSlowDevice } from "@/shared/helpers/device.helper"
 import { useEffect, useMemo, useState } from "react"
 import { Sparkles, Wand2, ScanSearch } from "lucide-react"
 import type { ImageRecord } from "@/shared/entities/image-record"
@@ -24,9 +24,9 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from "@/shared/components/ui"
-import { cn } from "@/shared/lib/cn"
-import type { EnhanceMode, EnhanceOption } from "../../shared/services/enhance/enhance-image"
-import { executeEnhancement, probeModel } from "../../shared/services/enhance/enhance-run"
+import { cn } from "@/shared/helpers/cn.helper"
+import type { EnhanceMode, EnhanceOption } from "../../shared/services/enhance/helpers/enhance-image.helper"
+import { executeEnhancement, probeModel } from "../../shared/services/enhance/helpers/enhance-run.helper"
 import { useT } from "@/shared/i18n"
 
 type OptionType = "denoise" | "superres"

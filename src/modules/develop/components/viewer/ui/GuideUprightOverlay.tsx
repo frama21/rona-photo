@@ -7,9 +7,9 @@
  * displayed image) are source coordinates.
  */
 import { useEffect, useRef, useState } from "react"
-import { solveGuidedUpright, type GuideLine } from "../../../lib/crop"
+import { solveGuidedUpright, type GuideLine } from "../../../crop"
 import { Button, toast } from "@/shared/components/ui"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 

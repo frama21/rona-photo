@@ -4,9 +4,9 @@ import {
   migrateProjectDB,
   schemaVersionOf,
   type Migration
-} from "@/shared/entities/project-db/lib/migrate"
-import { buildProjectDB } from "@/shared/entities/project-db/lib/build"
-import type { ProjectDB } from "@/shared/entities/project-db/model/types"
+} from "@/shared/entities/project-db/helpers/migrate.helper"
+import { buildProjectDB } from "@/shared/entities/project-db/helpers/build.helper"
+import type { ProjectDB } from "@/shared/entities/project-db/types/project-db.types"
 
 const v1 = (extra: Record<string, unknown> = {}): ProjectDB =>
   ({

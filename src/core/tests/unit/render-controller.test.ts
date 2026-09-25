@@ -1,7 +1,7 @@
 /** RenderController (SDD §6.3): the per-frame contract that used to live inside a React hook. */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
-import type { RenderFrame, RenderControllerDeps } from "@/core/render/render-controller"
+import type { RenderFrame, RenderControllerDeps } from "@/core/render/services/render-controller.service"
 
 const created: FakeRenderer[] = []
 class FakeRenderer {
@@ -15,8 +15,8 @@ class FakeRenderer {
   sampleCleanOutput = vi.fn(async () => ({ data: new Uint8ClampedArray([10, 20, 30, 255]), width: 1, height: 1 }))
 }
 let nextRenderer: () => Promise<FakeRenderer | null>
-vi.mock("@/core/render/retouch", () => ({ applyRetouch: (source: unknown) => source }))
-vi.mock("@/core/render/renderer", () => ({
+vi.mock("@/core/render/helpers/retouch.helper", () => ({ applyRetouch: (source: unknown) => source }))
+vi.mock("@/core/render/services/renderer.service", () => ({
   createRenderer: () => nextRenderer()
 }))
 
@@ -48,7 +48,10 @@ function setup() {
     onHistogram: vi.fn(),
     onBackend: vi.fn()
   } satisfies RenderControllerDeps
-  return { deps, make: async () => new (await import("@/core/render/render-controller")).RenderController(deps) }
+  return {
+    deps,
+    make: async () => new (await import("@/core/render/services/render-controller.service")).RenderController(deps)
+  }
 }
 
 beforeEach(() => {

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react"
-import { labelOf } from "../../../../lib/labels"
+import { labelOf } from "../../../../helpers/labels.helper"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"

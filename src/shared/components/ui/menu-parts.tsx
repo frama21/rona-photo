@@ -6,7 +6,7 @@ import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { ChevronRight } from "lucide-react"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 const POPUP =
   "z-600 min-w-32 overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-e1 outline-none animate-fade-in"

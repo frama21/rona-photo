@@ -4,8 +4,8 @@ import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./catalog.store"
 import { createUISlice, DEFAULT_PREFERENCES, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 import { createStatusSlice } from "./status.store"
-import { migratePrefs, PREFS_VERSION } from "./migrations"
-import type { AppStore } from "./types"
+import { migratePrefs, PREFS_VERSION } from "./helpers/migrations.helper"
+import type { AppStore } from "./types/stores.types"
 
 export const useAppStore = create<AppStore>()(
   devtools(
@@ -63,8 +63,8 @@ export const useAppStore = create<AppStore>()(
   )
 )
 
-export type { AppStore } from "./types"
-export * from "./types"
+export type { AppStore } from "./types/stores.types"
+export * from "./types/stores.types"
 
 /** Shipped defaults for the persisted UI preferences (used by "Copy diagnostics", SRS-FTR-040, to list non-default ones). */
 export { DEFAULT_PREFERENCES }

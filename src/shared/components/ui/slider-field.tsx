@@ -1,7 +1,7 @@
 import * as React from "react"
 import { RotateCcw } from "lucide-react"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 interface SliderFieldProps {
   label: string

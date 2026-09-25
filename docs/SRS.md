@@ -354,7 +354,7 @@ _Not applicable:_ 3.3.8 Accessible Authentication (no authentication). 4.1.1 Par
 
 | ID          | Requirement                                                                                                                                                                                                                        | Verify | Status |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ |
-| SRS-FTR-050 | The model manifest (`src/core/ai/model-manifest.ts`/`model-manifest.data.json`, embedded at build time) **shall** list, per model: name, version, size, SHA-256 and licence/attribution.                                           | T, I   | CH     |
+| SRS-FTR-050 | The model manifest (`src/core/ai/helpers/model-manifest.helper.ts`/`model-manifest.data.json`, embedded at build time) **shall** list, per model: name, version, size, SHA-256 and licence/attribution.                            | T, I   | CH     |
 | SRS-FTR-051 | Before creating an ONNX session, the loader **shall** verify the SHA-256 of the fetched model; on mismatch it **shall** treat the model as unavailable (fail closed), report it, and continue with the heuristic where one exists. | T      | NEW    |
 | SRS-FTR-052 | A model-update runbook **shall** describe: replace file, update manifest, bump version, deploy, verify cache refresh; the CC-BY-4.0 attribution for the denoise model **shall** remain visible in About.                           | I      | CH     |
 

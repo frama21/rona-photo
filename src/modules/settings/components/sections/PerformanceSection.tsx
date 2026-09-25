@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react"
 import { useAppStore } from "@/app/stores"
 import type { GpuBackend } from "@/app/stores"
-import { detectWebGPU } from "@/core/render/webgpu-support"
+import { detectWebGPU } from "@/core/render/services/webgpu-support.service"
 import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_RESOLUTION_CHOICES } from "@/app/config/app.config"
-import { cn } from "@/shared/lib/cn"
-import { requestNotifyPermission } from "@/shared/lib/notify"
+import { cn } from "@/shared/helpers/cn.helper"
+import { requestNotifyPermission } from "@/shared/helpers/notify.helper"
 import {
   Button,
   Label,

@@ -116,7 +116,7 @@
   "sideEffects": [
     "*.css",
     "src/main.tsx",
-    "src/app/init.ts",
+    "src/app/services/init.service.ts",
     "src/shared/i18n/**",
     "src/features/**/index.ts",
     "src/shared/components/ui/index.ts"

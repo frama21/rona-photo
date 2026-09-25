@@ -4,8 +4,8 @@ import {
   isThumbStale,
   displayThumbName,
   SOURCE_SIG
-} from "@/shared/entities/image-record/lib/render-signature"
-import type { ImageRecord } from "@/shared/entities/image-record/model/types"
+} from "@/shared/entities/image-record/services/render-signature.service"
+import type { ImageRecord } from "@/shared/entities/image-record/types/image-record.types"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 
 function record(over: Partial<ImageRecord> = {}): ImageRecord {

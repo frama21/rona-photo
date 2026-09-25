@@ -18,7 +18,7 @@ import {
 } from "@/shared/components/ui"
 import { MaskCard } from "./MaskCard"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/core/lib/error-message"
+import { errorMessage } from "@/core/helpers/error-message.helper"
 import { useEditorStore } from "../../../../stores/editor.store"
 
 /** Masking panel widget (no props). */
@@ -49,7 +49,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
       try {
         const [{ loadEditBitmap }, ai] = await Promise.all([
           import("@/shared/services/catalog"),
-          import("../../api/ai-mask")
+          import("../../services/ai-mask.service")
         ])
         const bitmap = await loadEditBitmap(record)
         if (!bitmap) throw new Error("Could not load image preview")

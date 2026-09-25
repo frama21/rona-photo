@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 
 const dispose = vi.fn()
 const createRenderer = vi.fn(async () => ({ dispose, backend: "webgl2" }) as never)
-vi.mock("@/core/render/renderer", () => ({ createRenderer: (...a: unknown[]) => createRenderer(...(a as [])) }))
+vi.mock("@/core/render/services/renderer.service", () => ({
+  createRenderer: (...a: unknown[]) => createRenderer(...(a as []))
+}))
 
 class FakeCanvas {
   constructor(
@@ -19,7 +21,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 const make = async (over = {}) => {
-  const { createRendererLease } = await import("@/core/render/renderer-lease")
+  const { createRendererLease } = await import("@/core/render/helpers/renderer-lease.helper")
   return createRendererLease({ width: 100, height: 50, preference: () => "auto", ...over })
 }
 

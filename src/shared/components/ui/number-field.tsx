@@ -1,10 +1,10 @@
 import * as React from "react"
 
-import { cn } from "@/shared/lib/cn"
-import { valueForKey } from "@/shared/lib/slider-model"
-import { useSliderGesture } from "@/shared/hooks/use-slider-gesture"
+import { cn } from "@/shared/helpers/cn.helper"
+import { valueForKey } from "@/shared/helpers/slider-model.helper"
+import { useSliderGesture } from "@/shared/hooks/use-slider-gesture.hook"
 import { useLocale } from "@/shared/i18n"
-import { formatNumber } from "@/shared/lib/format-intl"
+import { formatNumber } from "@/shared/helpers/format-intl.helper"
 
 export interface NumberFieldProps {
   value: number

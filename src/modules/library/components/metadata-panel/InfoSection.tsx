@@ -2,8 +2,8 @@ import { useState } from "react"
 import { useAppStore } from "@/app/stores"
 import type { EditableMetadata, ImageRecord } from "@/shared/entities/image-record"
 import { Input, Label } from "@/shared/components/ui"
-import { parseCoordinates } from "@/shared/lib/format"
-import { cn } from "@/shared/lib/cn"
+import { parseCoordinates } from "@/shared/helpers/format.helper"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT, type MessageKey } from "@/shared/i18n"
 
 /** The location actually in force: a manual override, else the camera's own. */

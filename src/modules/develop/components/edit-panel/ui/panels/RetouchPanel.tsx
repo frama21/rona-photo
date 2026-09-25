@@ -1,4 +1,4 @@
-import { labelOf } from "../../../../lib/labels"
+import { labelOf } from "../../../../helpers/labels.helper"
 import { Trash2 } from "lucide-react"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import {
@@ -12,7 +12,7 @@ import {
   ToggleGroupItem
 } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
-import { setSpotField, spotFields, type SpotField } from "../../../viewer/lib/retouch-keys"
+import { setSpotField, spotFields, type SpotField } from "../../../viewer/helpers/retouch-keys.helper"
 import { PanelActions, PanelCaption } from "./PanelChrome"
 import { MobileRetouchPanel } from "./MobileRetouchPanel"
 import { useT, type MessageKey } from "@/shared/i18n"

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 const Switch = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>>(
   ({ className, ...props }, ref) => (

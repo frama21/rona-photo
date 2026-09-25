@@ -31,7 +31,7 @@ export const en = {
   "welcome.welcome-page.your-photos-never-leave": "Your photos never leave this device."
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     welcome: typeof en
   }

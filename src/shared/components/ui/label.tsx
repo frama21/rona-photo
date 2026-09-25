@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 /** A native <label>: pair it with a control through `htmlFor`/`id`. */
 const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLLabelElement>>(

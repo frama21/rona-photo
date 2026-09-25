@@ -1,9 +1,9 @@
 /** Byte-level container helpers (SRS-BL-009: exports carry density, ICC and EXIF). Safety net before the u16 consolidation (SRS-ARC-008). */
 import { describe, it, expect } from "vitest"
-import { crc32 } from "@/core/lib"
-import { setJpegDensity, setPngResolution } from "@/core/codecs/encode/resolution"
-import { injectJpegIcc } from "@/core/codecs/encode/icc-embed"
-import { extractJpegExifSegment, injectJpegExifSegment } from "@/core/codecs/exif/jpeg-exif"
+import { crc32 } from "@/core/helpers"
+import { setJpegDensity, setPngResolution } from "@/core/codecs/encode/helpers/resolution.helper"
+import { injectJpegIcc } from "@/core/codecs/encode/helpers/icc-embed.helper"
+import { extractJpegExifSegment, injectJpegExifSegment } from "@/core/codecs/exif/helpers/jpeg-exif.helper"
 
 const u16 = (b: Uint8Array, o: number) => (b[o] << 8) | b[o + 1]
 const bytes = (...n: number[]) => new Uint8Array(n)

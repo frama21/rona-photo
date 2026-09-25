@@ -104,7 +104,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  util["core/lib"] --> domain["shared/entities"]
+  util["core/helpers"] --> domain["shared/entities"]
   domain --> color["core/color"]
   color --> codec["core/codecs"]
   domain --> render["core/render"]
@@ -158,8 +158,8 @@ tests/                 setup.ts, factories.ts, compat/ (frozen v1.3.0 oracle), f
 ```
 
 The AI model manifest (size/SHA-256/version per bundled `.onnx`) lives in code at
-`src/core/ai/model-manifest.ts`, verified against the live files by
-`src/core/ai/model-integrity.ts` — there is no separate `public/models/manifest.json`
+`src/core/ai/helpers/model-manifest.helper.ts`, verified against the live files by
+`src/core/ai/services/model-integrity.service.ts` — there is no separate `public/models/manifest.json`
 artifact.
 
 ### 3.2 Module template and public API
@@ -278,7 +278,7 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | `shared/ui/*` (Radix wrappers)                                                                     | `shared/ui/*` (Base UI / native / custom)                                                          | Component-by-component (§10.1)                                                                                    |
 | `shared/lib/{cn,debounce,formatters,deepClone}`                                                    | `shared/lib` and `core/lib`                                                                        | Pure helpers → `core/lib`; UI helpers → `shared/lib`                                                              |
 | `app/store/{types,slices/*}`                                                                       | `app/stores/*.store.ts`                                                                            | Four slices retained (§5)                                                                                         |
-| `app/store/db-sync.ts`                                                                             | `app/stores/persistence/db-sync.ts`                                                                | Subscribes to the store; slices no longer import it                                                               |
+| `app/store/db-sync.ts`                                                                             | `app/stores/persistence/db-sync.service.ts`                                                        | Subscribes to the store; slices no longer import it                                                               |
 | `app/{main,init,App}.tsx`, `app/styles`                                                            | `app/…`                                                                                            | Routing by state → typed route table                                                                              |
 | `pages/{welcome,library,develop}`                                                                  | `features/{welcome,library,develop}` screens                                                       | Pages become feature entry components                                                                             |
 | `widgets/image-viewer`                                                                             | `features/develop/components/viewer/` (+ `crop/`, `masks/`, `retouch/`)                            | Decomposed per tool (§4.2)                                                                                        |
@@ -289,7 +289,7 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | `widgets/{import-dialog,export-dialog,sync-dialog,status-bar,top-navbar}`                          | `features/{import,export,presets,shell}/components/`                                               | —                                                                                                                 |
 | `features/{catalog,rating-labeling,photo-actions,history,presets,export,crop-transform,shortcuts}` | `features/{catalog,metadata,history,presets,export,develop,shortcuts}`                             | `crop-transform` → `develop/lib/crop`; `photo-actions` → `catalog/api`                                            |
 | `shared/services/catalog/dev/seed-demo` (Demo Seeding)                                             | `dev-tools/` (excluded from `dist`) or dynamic import behind `import.meta.env.DEV`                 | SRS-ARC-010                                                                                                       |
-| `public/models/*`, `MODEL_VERSIONS`                                                                | `public/models/` (files) + `core/ai/model-manifest.ts` (manifest, in code not JSON)                | §8.3                                                                                                              |
+| `public/models/*`, `MODEL_VERSIONS`                                                                | `public/models/` (files) + `core/ai/helpers/model-manifest.helper.ts` (manifest, in code not JSON) | §8.3                                                                                                              |
 
 ### 4.2 Hotspot decomposition plans
 
@@ -297,10 +297,10 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ImageViewer` (0.06)                   | `Viewer` (canvas host, zoom/pan) · `CropOverlay` · `MaskGizmos` · `RetouchOverlay` · `TransformPulse` · `use-viewer-input` (pointer/keyboard/touch) · `use-render-controller`; each tool owns its keyboard and numeric alternatives                            |
 | `AdjustmentPanel` (0.06)               | `EditPanel` shell · `LightSection` · `ColorSection` (+ `ColorMix`, `Grading`, `Lut`) · `EffectsSection` · `DetailSection` · `OpticsSection` · `GeometrySection` · shared `ParamRow`/`AdjustmentSlider`; `sampleActiveImageData` → `core/ai/auto-enhance` input |
-| `xmp.ts` cluster (0.06)                | `shared/entities/xmp/` (key mapping, both directions) · `modules/develop/components/presets` · `core/export/export-types.ts` · built-in presets in `shared/entities/preset`                                                                                    |
-| AI Image Ops (0.05)                    | `core/ai/ai-image-ops.ts` (tiling, progress/cancel) · `shared/services/enhance/enhance-image.ts` (denoise, super-resolution); `clamp01`, `get2d`, `computeTileGrid` consolidated                                                                               |
+| `xmp.ts` cluster (0.06)                | `shared/entities/xmp/` (key mapping, both directions) · `modules/develop/components/presets` · `core/export/types/export.types.ts` · built-in presets in `shared/entities/preset`                                                                              |
+| AI Image Ops (0.05)                    | `core/ai/services/ai-image-ops.service.ts` (tiling, progress/cancel) · `shared/services/enhance/helpers/enhance-image.helper.ts` (denoise, super-resolution); `clamp01`, `get2d`, `computeTileGrid` consolidated                                               |
 | Store cluster (0.06)                   | `app/stores/*.store.ts` (state + actions) · `app/stores/persistence/db-sync` · `shared/entities/project-db` (build/hydrate/migrate)                                                                                                                            |
-| Brush rasterisation / renderer options | `core/render/brush-raster.ts` and `RenderOptions` in `renderer.ts`; `combineCode` stays with the mask shader pass                                                                                                                                              |
+| Brush rasterisation / renderer options | `core/render/helpers/brush-raster.helper.ts` and `RenderOptions` in `renderer.ts`; `combineCode` stays with the mask shader pass                                                                                                                               |
 
 ### 4.3 Seams used for the strangler
 
@@ -370,7 +370,7 @@ sequenceDiagram
 ### 6.1 Contract
 
 ```ts
-// core/render/renderer.ts  (illustrative)
+// core/render/services/renderer.service.ts  (illustrative)
 export type GpuPreference = "auto" | "webgl2" | "webgpu"
 export type Backend = "webgpu" | "webgl2" | "cpu"
 
@@ -444,20 +444,20 @@ GPU context loss → dispose and recreate the renderer, re-render the last commi
 
 ## 7. Codecs, colour and workers
 
-| Concern           | Design                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Decode            | Capability-detected decoders; RAW in `core/codecs/decode/raw-decoder.ts`, which drives libraw-wasm's own internal worker (embedded preview first). LibRaw needs shared WebAssembly memory (pthreads): the decoder probes for it, rejects on a worker crash and after a timeout (45 s import / 120 s full), and `decodeImageFile` then falls back to the largest browser-decodable JPEG embedded in the RAW (`embedded-preview.ts`, bounded marker walk, EXIF orientation applied), so a phone that cannot run LibRaw still imports and edits the photo instead of hanging; HEIC/HEIF natively where the browser can (Safari), otherwise through lazy-loaded libheif-js (`heic-decoder.ts`, ADR-0019, ≤ 512 MP); TIFF through header-validated UTIF; pHash; thumbnails |
-| Untrusted headers | Declared dimensions and IFD chains are validated **before** allocation (limits in doc 08 §7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Encode            | JPEG, PNG (8/16-bit via `CompressionStream`), TIFF (8-bit UTIF, 16-bit hand-written IFD), DNG best-effort, ICC and EXIF writers; shared byte-writers (`u16`, `u32`) live once                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| Colour            | sRGB / Adobe RGB / Display P3 via primaries matrix + gamma; ICC profile builder; TIFF stays sRGB (unchanged)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Worker protocol   | Typed request/response messages, `AbortSignal` mapped to cancel messages, transferables for buffers, structured error codes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Memory            | Object-URL LRU cache (`MAX_URL_CACHE`); revoke after use; bitmap cache with eviction; texture pool bounded                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Concern           | Design                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decode            | Capability-detected decoders; RAW in `core/codecs/decode/services/raw-decoder.service.ts`, which drives libraw-wasm's own internal worker (embedded preview first). LibRaw needs shared WebAssembly memory (pthreads): the decoder probes for it, rejects on a worker crash and after a timeout (45 s import / 120 s full), and `decodeImageFile` then falls back to the largest browser-decodable JPEG embedded in the RAW (`embedded-preview.ts`, bounded marker walk, EXIF orientation applied), so a phone that cannot run LibRaw still imports and edits the photo instead of hanging; HEIC/HEIF natively where the browser can (Safari), otherwise through lazy-loaded libheif-js (`heic-decoder.ts`, ADR-0019, ≤ 512 MP); TIFF through header-validated UTIF; pHash; thumbnails |
+| Untrusted headers | Declared dimensions and IFD chains are validated **before** allocation (limits in doc 08 §7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Encode            | JPEG, PNG (8/16-bit via `CompressionStream`), TIFF (8-bit UTIF, 16-bit hand-written IFD), DNG best-effort, ICC and EXIF writers; shared byte-writers (`u16`, `u32`) live once                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Colour            | sRGB / Adobe RGB / Display P3 via primaries matrix + gamma; ICC profile builder; TIFF stays sRGB (unchanged)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Worker protocol   | Typed request/response messages, `AbortSignal` mapped to cancel messages, transferables for buffers, structured error codes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Memory            | Object-URL LRU cache (`MAX_URL_CACHE`); revoke after use; bitmap cache with eviction; texture pool bounded                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ## 8. AI subsystem
 
 ### 8.1 Session manager and runner
 
-`core/ai/ai-session.ts` owns ONNX Runtime Web (wasm EP, threads via cross-origin isolation, worker-proxied), lazy model fetch, and session reuse. `core/ai/ai-image-ops.ts` implements tiling, seam blending, progress and early `ModelMissingError`. Cancellation propagates through `AbortSignal`.
+`core/ai/services/ai-session.service.ts` owns ONNX Runtime Web (wasm EP, threads via cross-origin isolation, worker-proxied), lazy model fetch, and session reuse. `core/ai/services/ai-image-ops.service.ts` implements tiling, seam blending, progress and early `ModelMissingError`. Cancellation propagates through `AbortSignal`.
 
 ### 8.2 Auto and AI Refine
 
@@ -467,7 +467,7 @@ SRS-BL-008, SRS-CON-006/007. Scope matches Lightroom's Auto: the six Light slide
 
 The manifest is generated code, not a fetched artifact: `pnpm models:manifest` inspects every
 `.onnx` file in `public/models/` and writes `src/core/ai/model-manifest.data.json`, which
-`src/core/ai/model-manifest.ts` imports and embeds **into the build itself**:
+`src/core/ai/helpers/model-manifest.helper.ts` imports and embeds **into the build itself**:
 
 ```jsonc
 // src/core/ai/model-manifest.data.json (real excerpt, abridged)
@@ -489,7 +489,7 @@ The manifest is generated code, not a fetched artifact: `pnpm models:manifest` i
 ```
 
 Flow: load the live model bytes from `public/models/` → verify SHA-256 with `crypto.subtle.digest`
-against the entry embedded at build time (`src/core/ai/model-integrity.ts`) → create
+against the entry embedded at build time (`src/core/ai/services/model-integrity.service.ts`) → create
 session; mismatch = model unavailable (fail closed, UI message, heuristic fallback). Because the
 manifest is embedded at build time, there is no network round trip to fetch it, and no risk of a
 stale manifest disagreeing with what actually shipped. The update runbook is: replace the `.onnx`
@@ -541,21 +541,21 @@ Order of operations on open: **read → recover from `.bak` if corrupt → detec
 ### 9.4 Storage facade (`core/storage/`)
 
 Unlike the original port/adapter design below, the shipped shape is a single facade module,
-`core/storage/storage.ts` — feature code goes through it and never touches a backend directly:
+`core/storage/services/storage.service.ts` — feature code goes through it and never touches a backend directly:
 
 ```ts
-// core/storage/storage.ts (real shape, abridged)
+// core/storage/services/storage.service.ts (real shape, abridged)
 export function initStorage(): Promise<void> // picks OPFS if available, else IndexedDB
 export function storageBackend(): "opfs" | "idb"
 export const storage = {
   /* asset read/write/list by (projectId, kind, size?), project-DB read/write with atomic
-     swap + `.bak`, backed by OPFSClient (core/storage/opfs-client.ts) when the backend is
-     "opfs", or idbFiles/idbKV (core/storage/idb-client.ts) when it's "idb" */
+     swap + `.bak`, backed by OPFSClient (core/storage/services/opfs-client.service.ts) when the backend is
+     "opfs", or idbFiles/idbKV (core/storage/services/idb-client.service.ts) when it's "idb" */
 }
 ```
 
 Folder-bound projects (File System Access API) are a separate, parallel path in
-`core/storage/filesystem-api.ts` (`scanDirectory`, `writeFileInDirectory`,
+`core/storage/helpers/filesystem-api.helper.ts` (`scanDirectory`, `writeFileInDirectory`,
 `atomicWriteJSONInDirectory`, `ensureHandlePermission`, …) rather than a third `storage`
 backend — `supportsFileSystemAccess()` (also in that file) gates whether a project can bind a
 real folder at all, and `storageBackend()` above only distinguishes OPFS vs. IndexedDB for the
@@ -565,7 +565,7 @@ layer was deferred, not rejected — see ADR-0018.
 
 ### 9.5 Persistence orchestration
 
-`app/stores/persistence/db-sync.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `shared/entities/project-db`, and writes through the `core/storage/storage` facade (or `filesystem-api.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
+`app/stores/persistence/db-sync.service.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `shared/entities/project-db`, and writes through the `core/storage/storage` facade (or `filesystem-api.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
 
 ### 9.6 XMP read-back (REQ-FTR-001)
 
@@ -634,7 +634,7 @@ Implemented per SRS §6: `AdjustmentSlider` (custom, on a native range input or 
 ### 10.6 Virtualisation core (REQ-ARC-010)
 
 ```ts
-// shared/lib/virtual-grid.ts  (illustrative; pure, no React)
+// shared/helpers/virtual-grid.helper.ts  (illustrative; pure, no React)
 export interface GridInput {
   count: number
   viewportWidth: number
@@ -689,7 +689,7 @@ The React hook `useVirtualGrid` measures the container (`ResizeObserver`), reads
 
 ### 10.7 Routing (REQ-ARC-009)
 
-Path URLs via wouter (ADR-0020, superseding ADR-0004): `/` → `/welcome`, `/p/:projectId/library` (Compare is `?view=compare`), `/p/:projectId/develop/:imageId`; unknown paths → `/welcome`. `app/router/paths.ts` is the only URL builder. The store still decides which screen shows. `app/router/route-sync.ts` mirrors it into the URL (photo-to-photo in Develop replaces the entry), and `popstate` closes an open overlay first, then navigates. A refresh on a project URL restores it (`app/router/guards.ts`):
+Path URLs via wouter (ADR-0020, superseding ADR-0004): `/` → `/welcome`, `/p/:projectId/library` (Compare is `?view=compare`), `/p/:projectId/develop/:imageId`; unknown paths → `/welcome`. `app/router/paths.ts` is the only URL builder. The store still decides which screen shows. `app/router/services/route-sync.service.ts` mirrors it into the URL (photo-to-photo in Develop replaces the entry), and `popstate` closes an open overlay first, then navigates. A refresh on a project URL restores it (`app/router/helpers/guards.helper.ts`):
 
 - OPFS projects reopen silently.
 - A folder project whose permission lapsed shows a "Resume project" screen on the same URL; `requestPermission()` runs from that click.
@@ -704,8 +704,8 @@ Old `#/…` URLs land on `/welcome`, as a refresh on them always did. Back into 
 ## 11. PWA, service worker and updates
 
 - Workbox precache: shell, self-hosted font, locale chunks; runtime CacheFirst for `models|ort` and `*.wasm` (SRS-PWA-001).
-- **Update controller** (`app/update-controller.ts`): new SW installs and **waits**; `status.updateReady = true`; UI shows the notice; activation (`skipWaiting` + reload) happens on the next project open or explicit action, never during an active editing session (SRS-PWA-002). Old caches are cleaned only after the new SW is active and no client uses them (SRS-PWA-004).
-- **Service worker lifecycle** (`app/pwa.ts`, started after the locale loads): registers the worker, checks for a new build hourly / on `online` / on returning to the tab (≥ 5 min apart), shows the _Update now_ toast while a project is open, applies the update itself (waits for the new worker to reach `activated`, then reloads — workbox-window alone does not reload a page that had no controller at load), confirms it after the reload via a `sessionStorage` marker, and shows the offline-ready and offline/online toasts (SRS-PWA-005/006).
+- **Update controller** (`app/services/update-controller.service.ts`): new SW installs and **waits**; `status.updateReady = true`; UI shows the notice; activation (`skipWaiting` + reload) happens on the next project open or explicit action, never during an active editing session (SRS-PWA-002). Old caches are cleaned only after the new SW is active and no client uses them (SRS-PWA-004).
+- **Service worker lifecycle** (`app/services/pwa.service.ts`, started after the locale loads): registers the worker, checks for a new build hourly / on `online` / on returning to the tab (≥ 5 min apart), shows the _Update now_ toast while a project is open, applies the update itself (waits for the new worker to reach `activated`, then reloads — workbox-window alone does not reload a page that had no controller at load), confirms it after the reload via a `sessionStorage` marker, and shows the offline-ready and offline/online toasts (SRS-PWA-005/006).
 - Manifest and Workbox options live in `vite.config.ts` (`VitePWA`): `navigateFallback: index.html`, `cleanupOutdatedCaches`, `purgeOnQuotaError` on the runtime caches, and `public/screenshots/*.webp` excluded from the precache.
 - Security-critical updates may use an "urgent" flag in `version.json` to prompt more prominently (still user-confirmed) — proposal in doc 08 §12.
 

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react"
 import { getRecentProjects } from "@/shared/services/catalog"
-import { storageBackend } from "@/core/storage/storage"
+import { storageBackend } from "@/core/storage/services/storage.service"
 import { Row } from "./parts"
 import { useLocale, useT } from "@/shared/i18n"
-import { formatNumber } from "@/shared/lib/format"
+import { formatNumber } from "@/shared/helpers/format.helper"
 
 export function StorageSection() {
   const t = useT()

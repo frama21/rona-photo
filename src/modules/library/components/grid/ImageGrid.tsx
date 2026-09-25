@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { DESKTOP_QUERY } from "@/app/config/breakpoints"
+import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
 import { useAppStore, type SortField, type ThumbSizeSetting } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
@@ -14,8 +14,8 @@ import {
   ToggleGroup,
   ToggleGroupItem
 } from "@/shared/components/ui"
-import { computeGridLayout, gridNavigate } from "@/shared/lib/virtual-grid"
-import { useVirtualRange } from "@/shared/hooks/use-virtual-range"
+import { computeGridLayout, gridNavigate } from "@/shared/helpers/virtual-grid.helper"
+import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
 import { useT, type MessageKey } from "@/shared/i18n"

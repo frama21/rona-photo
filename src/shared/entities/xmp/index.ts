@@ -1,3 +1,3 @@
-export { editSettingsToXmpString } from "./write"
-export { parseXmpString } from "./read"
-export { parseLrtemplate } from "./lrtemplate"
+export { editSettingsToXmpString } from "./helpers/write.helper"
+export { parseXmpString } from "./helpers/read.helper"
+export { parseLrtemplate } from "./helpers/lrtemplate.helper"

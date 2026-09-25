@@ -1,7 +1,7 @@
 import { FolderOpen } from "lucide-react"
-import type { ExportDestinationKind } from "../services/export-service"
+import type { ExportDestinationKind } from "../services/export.service"
 import { Button, Label } from "@/shared/components/ui"
-import type { ExportForm } from "../lib/use-export-form"
+import type { ExportForm } from "../hooks/use-export-form.hook"
 import { SelectField } from "./SelectRow"
 import { useT } from "@/shared/i18n"
 

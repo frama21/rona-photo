@@ -3,7 +3,7 @@ import { APP_NAME, APP_VERSION } from "@/app/config/app.config"
 import { useT, LOCALES, type Locale } from "@/shared/i18n"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator } from "@/shared/components/ui"
 import { Row } from "./parts"
-import { formatNumber } from "@/shared/lib/format"
+import { formatNumber } from "@/shared/helpers/format.helper"
 
 export function GeneralSection() {
   const projectName = useAppStore(s => s.catalog.projectName)

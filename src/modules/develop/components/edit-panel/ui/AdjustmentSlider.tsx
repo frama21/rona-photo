@@ -1,8 +1,8 @@
 import { memo, type ReactNode } from "react"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { NumberField, Slider, SliderField } from "@/shared/components/ui"
-import { cn } from "@/shared/lib/cn"
-import { formatSigned } from "@/shared/lib/format"
+import { cn } from "@/shared/helpers/cn.helper"
+import { formatSigned } from "@/shared/helpers/format.helper"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 

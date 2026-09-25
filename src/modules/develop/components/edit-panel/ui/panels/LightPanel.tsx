@@ -1,19 +1,19 @@
 import { useT } from "@/shared/i18n"
-import { labelOf } from "../../../../lib/labels"
+import { labelOf } from "../../../../helpers/labels.helper"
 import { useState } from "react"
 import { Loader2, WandSparkles } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import type { EditSettings, ParamMeta } from "@/shared/entities/edit-settings"
-import { computeAutoEnhance } from "@/core/ai/auto-enhance"
+import { computeAutoEnhance } from "@/core/ai/helpers/auto-enhance.helper"
 import {
   animateAutoEnhance,
   blendAutoEnhance,
   computeAutoEnhanceCNN
 } from "@/modules/develop/components/ai-enhance"
-import { snap } from "@/shared/lib/slider-model"
+import { snap } from "@/shared/helpers/slider-model.helper"
 import { Button, toast } from "@/shared/components/ui"
-import { sampleActiveImageData } from "../../lib/sample-image-data"
+import { sampleActiveImageData } from "../../helpers/sample-image-data.helper"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
 import { useEditorStore } from "../../../../stores/editor.store"

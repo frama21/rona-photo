@@ -7,13 +7,13 @@ export {
   getOriginalBlob,
   getProjectDirHandle,
   writeSidecar
-} from "./api/project-service"
-export { importFiles, toScannedFiles, attachSidecars } from "./api/import-images"
-export { rejectedImageIds } from "./api/delete-images"
+} from "./services/project.service"
+export { importFiles, toScannedFiles, attachSidecars } from "./services/import-images.service"
+export { rejectedImageIds } from "./services/delete-images.service"
 
-export { confirmDeleteFromDisk } from "./lib/confirm-delete"
-export type { ImportSummary } from "./api/import-images"
-export { visibleImages } from "./lib/filtering"
+export { confirmDeleteFromDisk } from "./helpers/confirm-delete.helper"
+export type { ImportSummary } from "./services/import-images.service"
+export { visibleImages } from "./helpers/filtering.helper"
 
-export { useThumbnail } from "./lib/use-thumbnail"
+export { useThumbnail } from "./hooks/use-thumbnail.hook"
 export * from "../processing"

@@ -26,7 +26,7 @@ export const en = {
   "presets.sync-settings-dialog.targets": "{count, plural, one {# selected photo} other {# selected photos}}"
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     "preset-sync": typeof en
   }

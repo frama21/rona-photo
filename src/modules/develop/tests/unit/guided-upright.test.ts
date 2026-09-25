@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { solveGuidedUpright, type GuideLine } from "../../lib/crop/lib/guided-upright"
+import { solveGuidedUpright, type GuideLine } from "../../crop/helpers/guided-upright.helper"
 
 /**
  * `transformUV` is an INVERSE map: it samples the source at

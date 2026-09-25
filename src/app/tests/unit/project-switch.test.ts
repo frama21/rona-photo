@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
-vi.mock("@/core/storage/storage", () => ({
+vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
     writeProjectDB: vi.fn(async () => undefined),
     releaseUrls: vi.fn(),
@@ -12,7 +12,8 @@ describe("onProjectSwitch (renderers are disposed without catalog importing rend
   beforeEach(() => vi.resetModules())
 
   it("runs every registered hook, in order, each time a project is loaded", async () => {
-    const { onProjectSwitch, createOpfsProject } = await import("@/shared/services/catalog/api/project-service")
+    const { onProjectSwitch, createOpfsProject } =
+      await import("@/shared/services/catalog/services/project.service")
     const calls: string[] = []
     onProjectSwitch(() => calls.push("a"))
     onProjectSwitch(() => calls.push("b"))

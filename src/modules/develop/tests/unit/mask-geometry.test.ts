@@ -10,7 +10,7 @@ import {
   radialAngleFromPointer,
   radialRadiiFromPointer,
   rotateDelta
-} from "../../components/viewer/lib/mask-geometry"
+} from "../../components/viewer/helpers/mask-geometry.helper"
 
 // A 1000x500 display box: normalized (x, y) -> (x*1000, y*500)
 const toDisplay = (p: { x: number; y: number }) => ({ x: p.x * 1000, y: p.y * 500 })

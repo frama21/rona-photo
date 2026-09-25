@@ -1,5 +1,5 @@
 import { RotateCcw } from "lucide-react"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"

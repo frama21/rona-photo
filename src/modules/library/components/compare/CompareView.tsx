@@ -5,7 +5,7 @@ import type { ImageRecord, Rating } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
 import { RatingStars } from "@/shared/components/rating"
 import { Button, Skeleton, Slider, Toggle, ToggleGroup, ToggleGroupItem, toast } from "@/shared/components/ui"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 
 type CompareMode = "side-by-side" | "overlay"

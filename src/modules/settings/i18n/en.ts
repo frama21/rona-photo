@@ -83,7 +83,7 @@ export const en = {
     "Without persistent storage the browser may evict project data under storage pressure."
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     settings: typeof en
   }

@@ -1,7 +1,7 @@
 /** Mobile Library bottom action bar (<md; UID §8.1): Remove / Copy Edit / Paste Edit for the current multi-select. */
 import { ClipboardPaste, Copy, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT, type MessageKey } from "@/shared/i18n"
 import { useLibraryUiStore } from "../stores/library-ui.store"
 

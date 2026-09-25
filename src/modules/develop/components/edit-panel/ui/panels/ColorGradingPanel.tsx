@@ -1,4 +1,4 @@
-import { labelOf } from "../../../../lib/labels"
+import { labelOf } from "../../../../helpers/labels.helper"
 import { useState } from "react"
 import type { ParamMeta, ToneWheel } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@/shared/components/ui"

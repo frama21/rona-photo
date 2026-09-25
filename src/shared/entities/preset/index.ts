@@ -9,5 +9,5 @@ export type {
   WatermarkKind,
   WatermarkSettings,
   ExportSettings
-} from "./model/types"
-export { BUILT_IN_PRESETS } from "./model/built-in"
+} from "./types/preset.types"
+export { BUILT_IN_PRESETS } from "./helpers/built-in.helper"

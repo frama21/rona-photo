@@ -1,6 +1,6 @@
 import { useAppStore } from "@/app/stores"
-import { formatAperture, formatFocalLength, formatShutter } from "@/shared/lib/format"
-import { cn } from "@/shared/lib/cn"
+import { formatAperture, formatFocalLength, formatShutter } from "@/shared/helpers/format.helper"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 

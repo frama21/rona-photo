@@ -335,7 +335,7 @@ export const en = {
   "presets.presets-panel.user-presets": "User Presets"
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     develop: typeof en
   }

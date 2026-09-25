@@ -3,7 +3,7 @@ import type { Flag, Rating } from "@/shared/entities/image-record"
 import { COLOR_LABELS } from "@/shared/entities/image-record"
 import { ColorLabelDot, RatingStars } from "@/shared/components/rating"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import {
   Button,
   Label,

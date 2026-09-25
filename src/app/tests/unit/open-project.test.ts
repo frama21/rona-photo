@@ -5,7 +5,7 @@ import { makeDb } from "../../../../tests/compat/corpus"
 
 const readProjectDB = vi.fn()
 const backupProjectDB = vi.fn(async () => undefined)
-vi.mock("@/core/storage/storage", () => ({
+vi.mock("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
     readProjectDB: (...a: unknown[]) => readProjectDB(...a),
@@ -15,8 +15,8 @@ vi.mock("@/core/storage/storage", () => ({
     kv: { get: vi.fn(async () => []), set: vi.fn(async () => undefined) }
   }
 }))
-vi.mock("@/core/storage/filesystem-api", async importOriginal => ({
-  ...(await importOriginal<typeof import("@/core/storage/filesystem-api")>()),
+vi.mock("@/core/storage/helpers/filesystem-api.helper", async importOriginal => ({
+  ...(await importOriginal<typeof import("@/core/storage/helpers/filesystem-api.helper")>()),
   loadDirectoryHandle: async () => null
 }))
 
@@ -25,7 +25,7 @@ const opfsDb = (extra: Record<string, unknown> = {}) => ({ ...makeDb(4, "opfs"),
 async function open(db: unknown) {
   vi.resetModules()
   readProjectDB.mockResolvedValue(db)
-  const { openProject } = await import("@/shared/services/catalog/api/project-service")
+  const { openProject } = await import("@/shared/services/catalog/services/project.service")
   const { useAppStore } = await import("@/app/stores")
   expect(await openProject("p")).toBe(true)
   return useAppStore.getState().catalog
@@ -72,7 +72,7 @@ describe("openProject", () => {
   it("returns false when there is no database", async () => {
     vi.resetModules()
     readProjectDB.mockResolvedValue(null)
-    const { openProject } = await import("@/shared/services/catalog/api/project-service")
+    const { openProject } = await import("@/shared/services/catalog/services/project.service")
     expect(await openProject("missing")).toBe(false)
   })
 })

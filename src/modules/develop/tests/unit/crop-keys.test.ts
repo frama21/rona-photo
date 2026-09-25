@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { cropInPixels, nudgeCropHandle, setCropField } from "../../components/viewer/lib/crop-keys"
+import { cropInPixels, nudgeCropHandle, setCropField } from "../../components/viewer/helpers/crop-keys.helper"
 
 const rect = { x: 0.1, y: 0.1, width: 0.5, height: 0.5 }
 const disp = { width: 1000, height: 500 }

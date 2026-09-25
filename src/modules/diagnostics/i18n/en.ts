@@ -11,7 +11,7 @@ export const en = {
   "diagnostics.dialog.title": "Copy diagnostics"
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     diagnostics: typeof en
   }

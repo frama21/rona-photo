@@ -8,7 +8,7 @@ export type {
   EditableMetadata,
   EnhancementInfo,
   EnhancementType
-} from "./model/types"
+} from "./types/image-record.types"
 
-export { renderSignature, displayThumbName, SOURCE_SIG } from "./lib/render-signature"
-export { COLOR_LABELS, isColorLabel } from "./lib/labels"
+export { renderSignature, displayThumbName, SOURCE_SIG } from "./services/render-signature.service"
+export { COLOR_LABELS, isColorLabel } from "./helpers/labels.helper"

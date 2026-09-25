@@ -9,7 +9,7 @@ export const AREAS = [
   // app/stores minus the catalog services, which are feature logic that happens to live beside the store (ADR-0020).
   ["stores", /^src\/app\/stores\//],
   ["engine", /^src\/(core\/(?!storage\/)|shared\/entities\/)/],
-  ["shared-lib", /^src\/(shared\/(lib|hooks)|core\/storage|app\/config)\//],
+  ["shared-lib", /^src\/(shared\/(helpers|hooks)\/|shared\/services\/[^/]+$|core\/storage\/|app\/config\/)/],
   ["ui", /^src\/(shared\/components|app|modules)\/.*\.tsx$/],
   ["feature-logic", /^src\/(modules|shared\/services)\//]
 ]

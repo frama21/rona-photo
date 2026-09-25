@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storage/filesystem-api"
+import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storage/helpers/filesystem-api.helper"
 
 /**
  * Minimal in-memory stand-in for a File System Access directory handle, covering

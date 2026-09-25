@@ -24,7 +24,8 @@ export const EXEMPT = [
   /\.d\.ts$/,
   /\/tests?\//,
   /\.(test|spec|stories)\.tsx?$/,
-  /^src\/app\/main\.tsx$/
+  /^src\/app\/main\.tsx$/,
+  /^src\/app\/router\/paths\.ts$/ // the typed-paths registry (the `app-paths` boundaries element)
 ]
 
 /**

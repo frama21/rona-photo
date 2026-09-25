@@ -12,7 +12,7 @@ vi.mock("idb-keyval", () => ({
 
 describe("idbFiles.write", () => {
   it("turns a null rejection into a readable Error", async () => {
-    const { idbFiles } = await import("@/core/storage/idb-client")
+    const { idbFiles } = await import("@/core/storage/services/idb-client.service")
     await expect(idbFiles.write("k", new Blob(["x"]))).rejects.toThrow(/would not store the file/)
   })
 })

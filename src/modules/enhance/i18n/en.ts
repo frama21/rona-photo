@@ -30,7 +30,7 @@ export const en = {
     "This device may take several minutes per photo. You can keep working — progress and Cancel are in the status bar."
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     enhance: typeof en
   }

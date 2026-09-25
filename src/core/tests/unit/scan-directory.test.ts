@@ -1,6 +1,6 @@
 /** Folder scan: dot-entries (the project DB and its backup) are never imported as photos (FR-CAT-001). */
 import { describe, it, expect } from "vitest"
-import { fileExtension, scanDirectory } from "@/core/storage/filesystem-api"
+import { fileExtension, scanDirectory } from "@/core/storage/helpers/filesystem-api.helper"
 
 function fileHandle(name: string) {
   return { kind: "file", name, getFile: async () => new File(["x"], name) }

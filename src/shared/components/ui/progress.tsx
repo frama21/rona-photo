@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Progress value from 0 to 100. */

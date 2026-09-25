@@ -1,14 +1,14 @@
 import type { StateCreator } from "zustand"
-import type { AppStore, CatalogSlice } from "./types"
-import { createCollectionsPart } from "./catalog/collections"
-import { createOrganisationPart } from "./catalog/organisation"
-import { createPresetsPart } from "./catalog/presets"
+import type { AppStore, CatalogSlice } from "./types/stores.types"
+import { createCollectionsPart } from "./catalog/collections.store"
+import { createOrganisationPart } from "./catalog/organisation.store"
+import { createPresetsPart } from "./catalog/presets.store"
 import { createProjectPart } from "./project.store"
-import { createSelectionPart } from "./catalog/selection"
-import { createSyncPart } from "./catalog/sync"
-import { createViewPart } from "./catalog/view"
+import { createSelectionPart } from "./catalog/selection.store"
+import { createSyncPart } from "./catalog/sync.store"
+import { createViewPart } from "./catalog/view.store"
 
-export { DEFAULT_FILTER } from "./catalog/view"
+export { DEFAULT_FILTER } from "./catalog/view.store"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], CatalogSlice>
 

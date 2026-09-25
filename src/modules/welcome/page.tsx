@@ -10,7 +10,7 @@ import {
   importFiles,
   openProject
 } from "@/shared/services/catalog"
-import { scanDirectory, supportsFileSystemAccess } from "@/core/storage/filesystem-api"
+import { scanDirectory, supportsFileSystemAccess } from "@/core/storage/helpers/filesystem-api.helper"
 import { APP_VERSION } from "@/app/config/app.config"
 import type { RecentProject } from "@/shared/entities/project-db"
 import {
@@ -32,8 +32,8 @@ import {
   toast
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
-import { formatRelative } from "@/shared/lib/format-intl"
-import { errorMessage } from "@/core/lib/error-message"
+import { formatRelative } from "@/shared/helpers/format-intl.helper"
+import { errorMessage } from "@/core/helpers/error-message.helper"
 
 // Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
 

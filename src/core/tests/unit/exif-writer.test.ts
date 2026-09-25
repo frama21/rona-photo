@@ -7,8 +7,8 @@ import {
   injectPngExif,
   exifApp1Segment,
   type ExifWriteSource
-} from "@/core/codecs/exif/exif-writer"
-import { encodePng16 } from "@/core/codecs/encode/png16"
+} from "@/core/codecs/exif/helpers/exif-writer.helper"
+import { encodePng16 } from "@/core/codecs/encode/services/png16.service"
 
 const FULL: ExifWriteSource = {
   exif: {

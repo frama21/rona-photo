@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 type SeparatorProps = React.ComponentPropsWithoutRef<typeof SeparatorPrimitive> & {
   /** Purely visual (default): hidden from assistive tech. */

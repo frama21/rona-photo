@@ -9,14 +9,14 @@ import { hydrateEditSettings as liveSettings } from "@/shared/entities/edit-sett
 import { hydrateMasks as liveMasks } from "@/shared/entities/masks"
 import { parsePresetFile, serializePresets } from "@/modules/develop/components/presets"
 import { parseXmpString } from "@/shared/entities/xmp"
-import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storage/filesystem-api"
+import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storage/helpers/filesystem-api.helper"
 import { hydrateEditSettings as frozenSettings, hydrateMasks as frozenMasks } from "./frozen"
 import { CURRENT_SCHEMA, migrateProjectDB } from "@/shared/entities/project-db"
 import * as C from "./corpus"
 
 // ---- in-memory stand-ins for browser storage (no OPFS/IndexedDB in jsdom) --------------------
 const idbFiles = new Map<string, Blob | string>()
-vi.mock("@/core/storage/idb-client", () => ({
+vi.mock("@/core/storage/services/idb-client.service", () => ({
   idbFiles: {
     write: async (k: string, v: Blob | string) => void idbFiles.set(k, v),
     read: async (k: string) => idbFiles.get(k),
@@ -100,7 +100,7 @@ describe("sharded database (OPFS/IndexedDB, > 1,000 images, 500 per chunk)", () 
   beforeEach(() => idbFiles.clear())
 
   async function roundTrip(count: number) {
-    const { storage } = await import("@/core/storage/storage")
+    const { storage } = await import("@/core/storage/services/storage.service")
     // Fresh project id per test: storage keeps a module-level chunk cache that would
     // otherwise skip re-writing chunks this test's cleared in-memory disk no longer has.
     const db = { ...C.makeDb(count, "opfs"), id: C.uidFor(count) } as { id: string; images: unknown[] }
@@ -130,7 +130,7 @@ describe("sharded database (OPFS/IndexedDB, > 1,000 images, 500 per chunk)", () 
   })
 
   it("shrinking below the threshold removes the stale chunks", async () => {
-    const { storage } = await import("@/core/storage/storage")
+    const { storage } = await import("@/core/storage/services/storage.service")
     const big = { ...C.makeDb(1200, "opfs"), id: C.uidFor(1200) } as { id: string }
     await storage.writeProjectDB(big.id, big)
     await storage.writeProjectDB(big.id, { ...C.makeDb(10, "opfs"), id: big.id })

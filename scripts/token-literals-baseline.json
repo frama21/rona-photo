@@ -1,10 +1,10 @@
 {
   "src/app/providers/ThemeProvider.tsx": 2,
-  "src/shared/services/catalog/dev/seed-demo.ts": 2,
+  "src/shared/services/catalog/dev/seed-demo.helper.ts": 2,
   "src/modules/develop/components/edit-panel/ui/ColorWheel.tsx": 9,
   "src/modules/develop/components/edit-panel/ui/panels/ColorPanel.tsx": 4,
   "src/modules/develop/components/edit-panel/ui/panels/HSLPanel.tsx": 9,
   "src/modules/develop/components/histogram/ui/HistogramWidget.tsx": 6,
   "src/modules/develop/components/viewer/ui/BrushLayer.tsx": 1,
-  "src/core/export/export-watermark.ts": 3
+  "src/core/export/helpers/export-watermark.helper.ts": 3
 }

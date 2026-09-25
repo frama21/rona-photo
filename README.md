@@ -223,7 +223,7 @@ Cross-Origin-Embedder-Policy: require-corp
 
 It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), but on the HTML document only (`/`, `/index.html`), never on worker scripts. `pnpm verify:deploy <url>` confirms it all against the live site.
 
-Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/app/config/security-headers.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
+Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/app/config/security-headers.config.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
 
 ### Do not add a site-wide Content-Security-Policy header
 

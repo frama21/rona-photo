@@ -1,6 +1,6 @@
 /** Size/depth guards before parsing untrusted input (SRS-NFR-018). */
 import { describe, it, expect } from "vitest"
-import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/lib/input-limits"
+import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/services/input-limits.service"
 
 describe("assertSize", () => {
   it("passes when within the limit", () => {

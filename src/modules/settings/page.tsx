@@ -1,7 +1,7 @@
 /** Settings dialog (UID §14.4): left section nav + content pane. */
 import { useAppStore } from "@/app/stores"
 import type { SettingsSection } from "@/app/stores"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui"
 import { GeneralSection } from "./components/sections/GeneralSection"
 import { AppearanceSection } from "./components/sections/AppearanceSection"

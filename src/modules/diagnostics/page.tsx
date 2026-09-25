@@ -14,7 +14,7 @@ import {
 } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
-import { buildDiagnostics, formatDiagnostics } from "./lib/diagnostics"
+import { buildDiagnostics, formatDiagnostics } from "./helpers/diagnostics.helper"
 
 export function DiagnosticsDialog() {
   const t = useT()

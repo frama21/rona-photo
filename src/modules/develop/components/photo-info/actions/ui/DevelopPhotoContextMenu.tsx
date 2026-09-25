@@ -4,7 +4,7 @@
  * itself is store-driven and mounted once per page.
  */
 import { useEffect, useState } from "react"
-import { DESKTOP_QUERY } from "@/app/config/breakpoints"
+import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { ContextMenu, ContextMenuTrigger } from "@/shared/components/ui"

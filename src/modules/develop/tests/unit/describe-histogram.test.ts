@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { setLocale, t } from "@/shared/i18n"
-import { describeHistogram } from "../../components/histogram/lib/describe-histogram"
+import { describeHistogram } from "../../components/histogram/helpers/describe-histogram.helper"
 
 const clipped = { clippedShadows: true, clippedHighlights: false, dominant: "midtones" as const }
 

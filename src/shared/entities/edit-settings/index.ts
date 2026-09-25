@@ -7,8 +7,8 @@ export type {
   CropGuide,
   PanelKey,
   MaskAdjustments
-} from "./model/types"
-export { COLOR_RANGES } from "./model/types"
+} from "./types/edit-settings.types"
+export { COLOR_RANGES } from "./types/edit-settings.types"
 export {
   createDefaultEditSettings,
   createDefaultMaskAdjustments,
@@ -18,8 +18,8 @@ export {
   PANEL_FIELDS,
   PANEL_LABELS,
   type ParamMeta
-} from "./model/defaults"
-export { hydrateEditSettings } from "./model/hydrate"
+} from "./helpers/defaults.helper"
+export { hydrateEditSettings } from "./helpers/hydrate.helper"
 export {
   settingsEqual,
   countModifiedPanels,
@@ -28,5 +28,5 @@ export {
   resetPanel,
   extractPanels,
   applyPartialSettings
-} from "./lib/settings-utils"
-export { clampEditSettings } from "./lib/clamp-settings"
+} from "./helpers/settings-utils.helper"
+export { clampEditSettings } from "./helpers/clamp-settings.helper"

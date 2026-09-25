@@ -1,5 +1,5 @@
 import { useId } from "react"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 /**
  * The LUMEN brand (doc 03 §2): a "lens of light" mark — two overlapping rings whose overlap is the lumen — and a

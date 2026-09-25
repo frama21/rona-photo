@@ -13,8 +13,8 @@ import {
   METADATA_LABELS,
   RESIZE_LABELS,
   SHARPEN_LABELS
-} from "../lib/export-form"
-import type { ExportForm } from "../lib/use-export-form"
+} from "../helpers/export-form.helper"
+import type { ExportForm } from "../hooks/use-export-form.hook"
 import { optionsOf, SelectField, SelectRow, translatedOptions } from "./SelectRow"
 import { WatermarkSection } from "./WatermarkSection"
 import { useT } from "@/shared/i18n"

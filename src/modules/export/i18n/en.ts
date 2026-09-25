@@ -92,7 +92,7 @@ export const en = {
   "export.watermark-section.your-name": "© Your Name"
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     export: typeof en
   }

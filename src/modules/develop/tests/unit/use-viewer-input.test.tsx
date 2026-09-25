@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { act, renderHook } from "@testing-library/react"
 import { useEditorStore } from "../../stores/editor.store"
-import { useViewerInput } from "../../components/viewer/lib/use-viewer-input"
+import { useViewerInput } from "../../components/viewer/hooks/use-viewer-input.hook"
 
 const geometry = {
   viewRef: { current: { displayScale: 1, fit: 1 } },

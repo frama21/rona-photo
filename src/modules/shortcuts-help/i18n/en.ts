@@ -14,7 +14,7 @@ export const en = {
   "shortcuts.shortcuts-help-dialog.reset-shortcuts-to-defaults": "Reset shortcuts to defaults"
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     "shortcuts-help": typeof en
   }

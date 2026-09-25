@@ -40,7 +40,7 @@ export const HISTORY_LIMIT = 200 // PRD FR-HIS-001
 export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3
 
 // ponytail: single definition lives in the engine (decoders and core/storage need it); re-exported so import code keeps its import.
-export { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/formats"
+export { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/helpers/formats.helper"
 
 // ponytail: single definition lives with the storage layer (engine → core/storage in B4); re-exported for callers.
 export {
@@ -48,10 +48,10 @@ export {
   PROJECT_DB_BACKUP_FOLDER_FILENAME,
   PROJECT_DB_FILENAME,
   PROJECT_DB_FOLDER_FILENAME
-} from "@/core/storage/storage-names"
+} from "@/core/storage/constants/storage-names.constant"
 export const SIDECAR_EXTENSION = ".lumen.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
-export { DB_VERSION } from "@/shared/entities/project-db/lib/build"
+export { DB_VERSION } from "@/shared/entities/project-db/helpers/build.helper"
 
 // ponytail: single definition lives in the engine (hydrateMasks needs it too); re-exported so UI/store code keeps its import.
 export { MAX_MASKS_PER_IMAGE } from "@/shared/entities/masks"
@@ -89,4 +89,4 @@ export const EXPORT_DEFAULTS = {
 }
 
 // ponytail: single definition lives with the gesture recogniser (shared/lib); re-exported for config readers.
-export { GESTURE_CONFIG } from "@/shared/lib/gestures"
+export { GESTURE_CONFIG } from "@/shared/helpers/gestures.helper"

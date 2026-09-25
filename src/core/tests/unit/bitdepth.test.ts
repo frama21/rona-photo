@@ -2,8 +2,8 @@
 // Node's Blob implements arrayBuffer() and ships CompressionStream/UTIF works
 // here; jsdom's Blob polyfill does not, and these encoders are DOM-independent.
 import { describe, it, expect } from "vitest"
-import { encodePng16 } from "@/core/codecs/encode/png16"
-import { encodeTiff16 } from "@/core/codecs/encode/tiff16"
+import { encodePng16 } from "@/core/codecs/encode/services/png16.service"
+import { encodeTiff16 } from "@/core/codecs/encode/helpers/tiff16.helper"
 
 /** A 2×2 RGBA float image, bottom-up (row 0 = bottom), values 0..1. */
 function sample(): { data: Float32Array; width: number; height: number } {

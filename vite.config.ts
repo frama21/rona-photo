@@ -9,7 +9,11 @@ import { createRequire } from "node:module"
 import { execSync } from "node:child_process"
 // Single source of truth (also imported by tests/csp-snapshot.test.ts, SRS-NFR-010) — see that
 // file's header comment for why this lives outside vite.config.ts's own composite TS project.
-import { CONTENT_SECURITY_POLICY, documentHeaders, securityHeaders } from "./src/app/config/security-headers"
+import {
+  CONTENT_SECURITY_POLICY,
+  documentHeaders,
+  securityHeaders
+} from "./src/app/config/security-headers.config"
 
 export { CONTENT_SECURITY_POLICY, securityHeaders }
 

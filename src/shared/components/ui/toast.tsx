@@ -1,9 +1,9 @@
 import * as React from "react"
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-import { recordError } from "@/shared/lib/error-log"
+import { recordError } from "@/shared/services/error-log.service"
 import { Button } from "./button"
 
 type ToastType = "success" | "error" | "info" | "warning"

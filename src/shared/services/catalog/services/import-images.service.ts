@@ -1,0 +1,379 @@
+/**
+ * Import pipeline (PRD FR-CAT-002): decode → EXIF → thumbnails/previews →
+ * pHash → catalog records. Runs sequentially with progress reporting so the
+ * UI thread stays responsive between files.
+ */
+import { storage } from "@/core/storage/services/storage.service"
+import {
+  isRawName,
+  pathStem,
+  sidecarInfo,
+  sidecarOwners,
+  type ScannedFile
+} from "@/core/storage/helpers/filesystem-api.helper"
+import {
+  THUMBNAIL_SIZES,
+  PREVIEW_SIZES,
+  MAX_CATALOG_SIZE,
+  DEFAULT_PREVIEW_RESOLUTION,
+  MAX_XMP_BYTES,
+  MAX_PRESET_JSON_BYTES,
+  MAX_JSON_DEPTH
+} from "@/app/config/app.config"
+import { uuid } from "@/shared/helpers/uuid.helper"
+import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/services/input-limits.service"
+import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
+import {
+  isColorLabel,
+  type ColorLabel,
+  type Flag,
+  type ImageRecord,
+  type Rating
+} from "@/shared/entities/image-record"
+import { hydrateMasks } from "@/shared/entities/masks"
+import {
+  decodeImageFile,
+  isRawFile,
+  UnsupportedFormatError
+} from "@/core/codecs/decode/services/decode-image.service"
+import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helper"
+import { computePHash } from "@/core/codecs/decode/helpers/phash.helper"
+import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helper"
+import { useAppStore } from "@/app/stores"
+import { refreshRecentCount } from "./project.service"
+import { errorMessage } from "@/core/helpers/error-message.helper"
+
+interface ImportOptions {
+  /** Skip files whose pHash closely matches an existing image. */
+  skipDuplicates?: boolean
+}
+
+export interface ImportSummary {
+  imported: number
+  skippedDuplicates: number
+  unsupported: number
+  rawCataloged: number
+  errors: Array<{ file: string; message: string }>
+}
+
+/**
+ * Thumbnail sizes plus the preview, whose long edge follows the project's
+ * "Preview resolution" preference (Settings ▸ Performance).
+ * @param previewResolution - Long edge of the preview in pixels.
+ * @returns Name and maximum dimension of each size.
+ */
+function sizesFor(previewResolution: number): Array<{ name: string; maxDimension: number }> {
+  return [...THUMBNAIL_SIZES, ...PREVIEW_SIZES.map(s => ({ name: s.name, maxDimension: previewResolution }))]
+}
+
+const FLAGS: ReadonlySet<string> = new Set(["pick", "reject", "none"])
+
+/**
+ * A 0-5 star rating from an untrusted sidecar value.
+ * @param value - The stored rating.
+ * @returns The rating.
+ */
+function clampRating(value: unknown): Rating {
+  const n = typeof value === "number" ? Math.min(5, Math.max(0, Math.round(value))) : 0
+  return n as Rating
+}
+
+/**
+ * Lightroom Label ("Blue"/localized) → LUMEN ColorLabel, else "none".
+ * @param label - The Lightroom label text.
+ * @returns The colour label.
+ */
+function toColorLabel(label: string | undefined): ColorLabel {
+  const l = label?.trim().toLowerCase() ?? ""
+  return (isColorLabel(l) ? l : "none") as ColorLabel
+}
+
+/**
+ * Marks a record as edited now.
+ * @param record - The photo record (mutated).
+ */
+function markEdited(record: ImageRecord): void {
+  record.processed = true
+  record.editedAt = new Date().toISOString()
+}
+
+/**
+ * Hydrates a freshly-built record from a sibling develop sidecar found at import
+ * (FR-CAT-002 / §4.5). A LUMEN `.lumen.json` wins over a Lightroom `.xmp`; both
+ * are best-effort — a malformed sidecar never fails the photo's import.
+ * @param record - The new photo record (mutated).
+ * @param sidecar - The `.lumen.json` and/or `.xmp` found next to the photo.
+ */
+export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: File }): Promise<void> {
+  // The LUMEN parse is guarded on its own so a corrupt `.lumen.json` still lets
+  // a valid sibling `.xmp` be applied (that fallback exists for exactly this).
+  if (sidecar.lumen) {
+    try {
+      assertSize(sidecar.lumen.size, MAX_PRESET_JSON_BYTES, ".lumen.json sidecar")
+      const data = JSON.parse(await sidecar.lumen.text()) as Record<string, unknown>
+      if (!isWithinJsonDepth(data, MAX_JSON_DEPTH))
+        throw new InputLimitError(".lumen.json sidecar is too deeply nested")
+      if (data && data.app === "LUMEN") {
+        record.rating = clampRating(data.rating)
+        if (isColorLabel(data.colorLabel)) {
+          record.colorLabel = data.colorLabel as ColorLabel
+        }
+        if (typeof data.flag === "string" && FLAGS.has(data.flag)) record.flag = data.flag as Flag
+        if (Array.isArray(data.keywords)) record.keywords = data.keywords.filter(k => typeof k === "string")
+        if (data.metadata && typeof data.metadata === "object" && !Array.isArray(data.metadata)) {
+          record.metadata = data.metadata as ImageRecord["metadata"]
+        }
+        // Masks feed the renderer's uniforms — coerce each entry onto per-kind
+        // defaults so a crafted sidecar can't inject NaN geometry or a bad shape.
+        if (Array.isArray(data.masks)) record.masks = hydrateMasks(data.masks, uuid)
+        if (data.editSettings) record.editSettings = hydrateEditSettings(data.editSettings)
+        markEdited(record)
+        return
+      }
+    } catch {
+      // corrupt/foreign LUMEN sidecar — fall through to the XMP fallback
+    }
+  }
+  if (sidecar.xmp) {
+    try {
+      assertSize(sidecar.xmp.size, MAX_XMP_BYTES, ".xmp sidecar")
+      const { parseXmpString } = await import("@/shared/entities/xmp")
+      const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
+      // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
+      if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
+      record.editSettings = hydrateEditSettings(settings)
+      if (rating !== undefined) record.rating = clampRating(rating)
+      const color = toColorLabel(label)
+      if (color !== "none") record.colorLabel = color
+      if (unmapped) record.xmpExtra = unmapped
+      markEdited(record)
+      // One history entry (SRS-FTR-004): the develop panel shows where these settings came from, and Undo returns to the
+      // untouched photo.
+      record.history = [
+        {
+          id: uuid(),
+          label: "Imported from XMP", // i18n-ignore: history names are stored project data, English by design
+          at: new Date().toISOString(),
+          settings: structuredClone(record.editSettings),
+          masks: []
+        }
+      ]
+      record.historyIndex = 0
+    } catch {
+      // best-effort: ignore an unreadable/malformed sidecar
+    }
+  }
+}
+
+/**
+ * Imports one file: decodes it, extracts EXIF, writes thumbnails and the preview (and the original when copying), and builds its record.
+ * @param projectId - The open project.
+ * @param scanned - The file and its relative path and sidecars.
+ * @param copyOriginal - Store a copy of the original (browser-storage projects).
+ * @param previewResolution - Long edge of the preview in pixels.
+ * @returns The new record (throws for a file that cannot be decoded).
+ */
+async function processFile(
+  projectId: string,
+  scanned: ScannedFile,
+  copyOriginal: boolean,
+  previewResolution: number
+): Promise<ImageRecord> {
+  const { file, relativePath } = scanned
+  const id = uuid()
+  const exif = await extractExif(file)
+  const raw = isRawFile(file.name)
+
+  const record: ImageRecord = {
+    id,
+    fileName: file.name,
+    relativePath,
+    fileSize: file.size,
+    mimeType: file.type || "application/octet-stream",
+    dimensions: { width: 0, height: 0 },
+    captureDate: exif.dateTime ?? new Date(file.lastModified).toISOString(),
+    importDate: new Date().toISOString(),
+    exif,
+    rating: 0,
+    colorLabel: "none",
+    flag: "none",
+    keywords: [],
+    metadata: {},
+    editSettings: createDefaultEditSettings(),
+    masks: [],
+    snapshots: [],
+    history: [],
+    historyIndex: -1,
+    phash: "",
+    isRaw: raw,
+    unsupported: false,
+    missing: false,
+    processed: false
+  }
+
+  try {
+    const decoded = await decodeImageFile(file, "import")
+    const { bitmap } = decoded
+    // RAW previews may be smaller than the sensor output — record full dims
+    record.dimensions = {
+      width: decoded.fullWidth ?? decoded.width,
+      height: decoded.fullHeight ?? decoded.height
+    }
+    // LibRaw metadata is more reliable than exifreader for RAW files
+    if (decoded.exif) {
+      record.exif = { ...record.exif, ...decoded.exif }
+      if (decoded.exif.dateTime) record.captureDate = decoded.exif.dateTime
+    }
+    record.phash = computePHash(bitmap)
+
+    const thumbs = await generateThumbnails(bitmap, sizesFor(previewResolution))
+    for (const thumb of thumbs) {
+      const kind = thumb.name === "preview" ? "previews" : "thumbnails"
+      await storage.writeAsset(
+        projectId,
+        kind,
+        `${id}.jpg`,
+        thumb.blob,
+        thumb.name as "sm" | "md" | "lg" | "preview"
+      )
+    }
+    bitmap.close()
+  } catch (err) {
+    if (err instanceof UnsupportedFormatError) {
+      record.unsupported = true
+      record.decodeError = err.message
+      record.decodeErrorKind = err.reason
+    } else {
+      throw err
+    }
+  }
+
+  // Hydrate develop state from a sibling sidecar (edits/rating/label survive a
+  // Lightroom or prior-LUMEN session). Applied after decode so it wins over
+  // defaults but does not disturb dimensions/exif/phash.
+  if (scanned.sidecar) await applySidecar(record, scanned.sidecar)
+
+  // OPFS-mode projects keep a copy of the original so editing survives reloads
+  if (copyOriginal && !record.unsupported) {
+    await storage.writeAsset(projectId, "originals", relativePath, file)
+  }
+
+  return record
+}
+
+/**
+ * Imports files into the open project in parallel batches, with progress, cancellation and optional sidecar read-back.
+ * @param files - The files to import.
+ * @param options - Sidecar handling, progress and cancellation.
+ * @returns Counts of imported, duplicate, unsupported and RAW files, plus the errors.
+ */
+export async function importFiles(files: ScannedFile[], options: ImportOptions = {}): Promise<ImportSummary> {
+  const state = useAppStore.getState()
+  const projectId = state.catalog.projectId
+  if (!projectId) throw new Error("No project open")
+
+  const summary: ImportSummary = {
+    imported: 0,
+    skippedDuplicates: 0,
+    unsupported: 0,
+    rawCataloged: 0,
+    errors: []
+  }
+
+  const existingCount = state.catalog.images.length
+  const capacity = MAX_CATALOG_SIZE - existingCount
+  const queue = files.slice(0, Math.max(capacity, 0))
+  if (queue.length === 0) return summary
+
+  const opId = `import-${Date.now()}`
+  state.status.startOperation(opId, `Importing ${queue.length} photos…`)
+
+  const copyOriginal = state.catalog.projectMode === "opfs"
+  const previewResolution = state.catalog.projectSettings.previewResolution || DEFAULT_PREVIEW_RESOLUTION
+  const existingHashes = new Set(state.catalog.images.map(img => img.phash).filter(h => h.length > 0))
+  const batch: ImageRecord[] = []
+
+  try {
+    for (let i = 0; i < queue.length; i++) {
+      const scanned = queue[i]
+      try {
+        const record = await processFile(projectId, scanned, copyOriginal, previewResolution)
+
+        if (options.skipDuplicates && record.phash && existingHashes.has(record.phash)) {
+          summary.skippedDuplicates++
+          await storage.deleteAssetsFor(projectId, record.id)
+        } else {
+          batch.push(record)
+          if (record.phash) existingHashes.add(record.phash)
+          if (record.unsupported) {
+            summary.unsupported++
+            if (record.isRaw) summary.rawCataloged++
+          } else {
+            summary.imported++
+          }
+        }
+      } catch (err) {
+        summary.errors.push({ file: scanned.file.name, message: errorMessage(err) })
+      }
+
+      useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / queue.length) * 100))
+
+      // Flush records in chunks so the grid fills progressively
+      if (batch.length >= 8) {
+        useAppStore.getState().catalog.addImages(batch.splice(0, batch.length))
+      }
+    }
+
+    if (batch.length > 0) {
+      useAppStore.getState().catalog.addImages(batch)
+    }
+  } finally {
+    // however the loop ends, the status bar must not be left on "Importing…"
+    useAppStore.getState().status.completeOperation(opId)
+  }
+  await refreshRecentCount()
+  return summary
+}
+
+/**
+ * Pairs sidecar entries in a scanned list to their images by path stem
+ * (directory-qualified, so an IMG_1.xmp in one folder can't attach to an
+ * IMG_1.jpg in another) and drops the sidecar entries themselves. Shared by the
+ * file-picker and drag-drop routes; `scanDirectory` does its own per-level pass.
+ * @param scanned - The scanned files, sidecars included.
+ * @returns The image files with their sidecars attached.
+ */
+export function attachSidecars(scanned: ScannedFile[]): ScannedFile[] {
+  const sidecars = new Map<string, { lumen?: File; xmp?: File }>()
+  for (const s of scanned) {
+    const side = sidecarInfo(s.relativePath)
+    if (side) {
+      const entry = sidecars.get(side.stem) ?? {}
+      entry[side.kind] = s.file
+      sidecars.set(side.stem, entry)
+    }
+  }
+  const images = scanned.filter(s => !sidecarInfo(s.relativePath)) // a sidecar is never a photo
+  // A shared-stem sidecar (raw+JPEG pair) attaches only to its owner image.
+  const owners = sidecarOwners(
+    images.map(s => ({ stem: pathStem(s.relativePath), raw: isRawName(s.relativePath) }))
+  )
+  return images.map((s, i) => {
+    const sidecar = owners.has(i) ? sidecars.get(pathStem(s.relativePath)) : undefined
+    return sidecar ? { ...s, sidecar } : s
+  })
+}
+
+/**
+ * Converts a FileList / File[] (input element or drag-drop) into ScannedFiles.
+ * @param files - The picked or dropped files.
+ * @returns The files with relative paths and sidecars attached.
+ */
+export function toScannedFiles(files: Iterable<File>): ScannedFile[] {
+  const raw: ScannedFile[] = []
+  for (const file of files) {
+    const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath
+    raw.push({ file, relativePath: rel && rel.length > 0 ? rel : file.name })
+  }
+  return attachSidecars(raw)
+}

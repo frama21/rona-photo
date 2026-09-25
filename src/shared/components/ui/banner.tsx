@@ -1,7 +1,7 @@
 import * as React from "react"
 import { AlertTriangle, Info } from "lucide-react"
 
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 /**
  * A non-blocking strip for screen states that need explaining (read-only, save failed, update ready — UI/UX §5.4).

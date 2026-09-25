@@ -66,7 +66,7 @@ export const en = {
   "shell.top-navbar.write-sidecars-json-xmp": "Write Sidecars (JSON + XMP)"
 } as const
 
-declare module "@/shared/i18n/types" {
+declare module "@/shared/i18n/types/i18n.types" {
   interface MessageCatalog {
     app: typeof en
   }

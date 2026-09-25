@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { findEmbeddedJpegs } from "@/core/codecs/decode/embedded-preview"
+import { findEmbeddedJpegs } from "@/core/codecs/decode/helpers/embedded-preview.helper"
 
 /** A structurally valid JPEG: SOI, APP0, SOF(n), SOS, `scan` entropy bytes, EOI. */
 function jpeg(scan: number, sof = 0xc0): number[] {

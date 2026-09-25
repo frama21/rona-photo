@@ -18,9 +18,9 @@ import {
   findShortcutConflict,
   type ShortcutAction,
   type ShortcutDef
-} from "@/app/config/shortcuts"
+} from "@/app/config/shortcuts.config"
 import { announce } from "@/shared/components/a11y"
-import { cn } from "@/shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT, type MessageKey } from "@/shared/i18n"
 
 // Apple keyboards show ⌘/⌥. `navigator.platform` is deprecated; the user agent carries the same hint everywhere.

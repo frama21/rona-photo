@@ -1,4 +1,4 @@
-import type { Point } from "../lib/mask-geometry"
+import type { Point } from "../helpers/mask-geometry.helper"
 
 interface BrushSettings {
   size: number

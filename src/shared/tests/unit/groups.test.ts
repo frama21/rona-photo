@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { groupMasks, combineModeOf } from "@/shared/entities/masks/model/groups"
-import type { Mask, CombineMode } from "@/shared/entities/masks/model/types"
+import { groupMasks, combineModeOf } from "@/shared/entities/masks/helpers/groups.helper"
+import type { Mask, CombineMode } from "@/shared/entities/masks/types/masks.types"
 import { createDefaultMaskAdjustments } from "@/shared/entities/edit-settings"
 
 function mask(id: string, combineMode?: CombineMode): Mask {
