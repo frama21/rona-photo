@@ -111,4 +111,11 @@ export interface ImageRecord {
    * sidecar at import, re-emitted on write so a round-trip stays non-lossy.
    */
   xmpExtra?: Record<string, string>
+  /**
+   * RAW Process Version (ADR-0022). 2 = the linear, scene-referred RAW pipeline (Temp 5500 / Tint 0 = As Shot);
+   * absent = the display-referred path every non-RAW photo uses.
+   */
+  processVersion?: 2
+  /** PV2 RAW: the file's as-shot white, for the Temp/Tint display and XMP. Filled at import or on first decode. */
+  asShot?: { kelvin: number; tint: number }
 }

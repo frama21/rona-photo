@@ -21,6 +21,8 @@ import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/service
 import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
 import {
   isColorLabel,
+  isPv2Raw,
+  RAW_PROCESS_VERSION,
   type ColorLabel,
   type Flag,
   type ImageRecord,
@@ -120,10 +122,13 @@ export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File;
   if (sidecar.xmp) {
     try {
       assertSize(sidecar.xmp.size, MAX_XMP_BYTES, ".xmp sidecar")
-      const { parseXmpString } = await import("@/shared/entities/xmp")
+      const { parseXmpString, pv2WhiteBalanceFromCrs } = await import("@/shared/entities/xmp")
       const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
       // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
       if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
+      // PV2 RAW: Lightroom's absolute Kelvin/tint (or "As Shot") → shifts from this file's as-shot white.
+      if (isPv2Raw(record) && record.asShot)
+        Object.assign(settings, pv2WhiteBalanceFromCrs(settings, unmapped?.["WhiteBalance"], record.asShot))
       record.editSettings = hydrateEditSettings(settings)
       if (rating !== undefined) record.rating = clampRating(rating)
       const color = toColorLabel(label)
@@ -189,6 +194,7 @@ async function processFile(
     historyIndex: -1,
     phash: "",
     isRaw: raw,
+    ...(raw ? { processVersion: RAW_PROCESS_VERSION } : {}),
     unsupported: false,
     missing: false,
     processed: false
@@ -207,6 +213,8 @@ async function processFile(
       record.exif = { ...record.exif, ...decoded.exif }
       if (decoded.exif.dateTime) record.captureDate = decoded.exif.dateTime
     }
+    if (decoded.rawColor)
+      record.asShot = { kelvin: decoded.rawColor.asShotKelvin, tint: decoded.rawColor.asShotTint }
     record.phash = computePHash(bitmap)
 
     const thumbs = await generateThumbnails(bitmap, sizesFor(previewResolution))

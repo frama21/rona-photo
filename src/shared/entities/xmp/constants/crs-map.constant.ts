@@ -94,3 +94,9 @@ export const KNOWN_CRS_KEYS: ReadonlySet<string> = new Set<string>([
   "CropBottom",
   "CropAngle"
 ])
+
+/**
+ * `crs:ProcessVersion` a PV2 RAW writes: Lightroom's current process, whose *2012 slider keys LUMEN already maps.
+ * LUMEN's own RAW process version (ADR-0022) lives on the record, not in this key.
+ */
+export const PV2_CRS_PROCESS_VERSION = "11.0"

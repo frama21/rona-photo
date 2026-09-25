@@ -14,7 +14,7 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/services/render-controller.service"
 import type { ResolvedBackend } from "@/core/render/types/renderer.types"
-import { loadMaskBitmap, loadEditBitmap, getLutForSettings } from "@/shared/services/catalog"
+import { loadMaskBitmap, loadEditSource, getLutForSettings } from "@/shared/services/catalog"
 import { setHistogram } from "../services/histogram-signal.service"
 import { useDevelopUiStore } from "../../stores/develop-ui.store"
 import { useEditorStore } from "../../stores/editor.store"
@@ -69,16 +69,16 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
 
   useEffect(() => () => controller.dispose(), [controller])
 
-  // Load the working bitmap when the image changes.
+  // Load the working photo (a PV2 RAW's linear image + display bitmap) when the image changes.
   useEffect(() => {
     let disposed = false
     controller.setSource(null)
     setHistogram(null)
     if (!image) return
     setLoading(true)
-    loadEditBitmap(image).then(bitmap => {
+    loadEditSource(image).then(source => {
       if (disposed) return
-      controller.setSource(bitmap)
+      controller.setSource(source?.bitmap ?? null, source?.linear ?? null)
       setLoading(false)
       bumpRenderVersion()
     })

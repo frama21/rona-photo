@@ -16,7 +16,7 @@ import {
 import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config/app.config"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import { hydrateEditSettings } from "@/shared/entities/edit-settings"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image-record"
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
 import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
@@ -108,10 +108,12 @@ function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
     createdAt: db.createdAt,
     // Settings written by an older build can lack fields this build renders
     // with; hydrating on load keeps the engine from ever seeing `undefined`.
-    images: db.images.map(img => ({
-      ...img,
-      editSettings: hydrateEditSettings(img.editSettings)
-    })),
+    images: db.images.map(img =>
+      hydrateProcessVersion({
+        ...img,
+        editSettings: hydrateEditSettings(img.editSettings)
+      })
+    ),
     collections: db.collections,
     smartCollections: db.smartCollections,
     presets: db.presets,

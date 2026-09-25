@@ -29,6 +29,7 @@ export const en = {
   "develop.color-panel.auto-wb-unavailable": "Auto WB unavailable",
   "develop.color-panel.auto-white-balance-failed": "Auto white balance failed",
   "develop.color-panel.b-w": "B&W",
+  "develop.color-panel.as-shot": "As Shot: {kelvin} K, tint {tint}",
   "develop.color-wheel.field": "{label} {field}",
   "develop.color-wheel.field-hue": "hue",
   "develop.color-wheel.field-lum": "luminance",

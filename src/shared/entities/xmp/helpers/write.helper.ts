@@ -1,5 +1,6 @@
 /** Serialises develop settings as a Lightroom-compatible XMP sidecar. */
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
+import { pv2WhiteBalanceToCrs } from "./white-balance.helper"
 import { capitalize } from "./crs-map.helper"
 import {
   CRS_NS,
@@ -10,7 +11,8 @@ import {
   NOISE_KEYS,
   GRAIN_KEYS,
   VIGNETTE_KEYS,
-  HSL_PREFIXES
+  HSL_PREFIXES,
+  PV2_CRS_PROCESS_VERSION
 } from "@/shared/entities/xmp/constants/crs-map.constant"
 import { num, bool, escapeXml, isStructuredCrsValue } from "./xml.helper"
 import { COLOR_RANGES } from "@/shared/entities/edit-settings"
@@ -38,10 +40,17 @@ export function editSettingsToXmpString(image: ImageRecord): string {
     add("xmp", "Label", capitalize(image.colorLabel))
   }
 
+  // PV2 RAW: absolute Kelvin/tint around the file's as-shot white, plus Lightroom's WB mode and process version.
+  const wb = isPv2Raw(image) && image.asShot ? pv2WhiteBalanceToCrs(s.temp, s.tint, image.asShot) : null
   add("crs", "Exposure2012", s.exposure.toFixed(2))
   for (const [key, field] of TOP_LEVEL_KEYS) {
     if (key === "Exposure2012") continue
-    add("crs", key, num(s[field] as number))
+    const value = wb && (key === "Temperature" || key === "Tint") ? wb[key] : (s[field] as number)
+    add("crs", key, num(value))
+  }
+  if (wb) {
+    add("crs", "WhiteBalance", wb.WhiteBalance)
+    add("crs", "ProcessVersion", PV2_CRS_PROCESS_VERSION)
   }
 
   for (const [key, field] of SHARPEN_KEYS) add("crs", key, num(s.sharpening[field]))
@@ -77,7 +86,7 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   // child elements; simple values as attributes.
   const children: string[] = []
   for (const [key, value] of Object.entries(image.xmpExtra ?? {})) {
-    if (KNOWN_CRS_KEYS.has(key)) continue
+    if (KNOWN_CRS_KEYS.has(key) || (wb && (key === "WhiteBalance" || key === "ProcessVersion"))) continue
     // Re-emit verbatim ONLY a value that validates as a safe rdf structured value;
     // anything else (incl. a breakout payload) goes through add(), which escapes it.
     if (value.includes("<") && isStructuredCrsValue(value)) {

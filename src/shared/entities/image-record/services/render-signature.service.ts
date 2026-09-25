@@ -59,6 +59,8 @@ export function renderSignature(image: ImageRecord): string {
       JSON.stringify({
         v: THUMB_ENGINE_VERSION,
         raw: image.isRaw,
+        // Absent (non-RAW) keeps every existing signature; PV2 RAWs re-sign so their thumbnails rebuild.
+        pv: image.processVersion,
         edit: image.editSettings,
         masks: image.masks
       })

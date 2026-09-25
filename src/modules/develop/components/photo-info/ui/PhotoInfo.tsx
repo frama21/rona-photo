@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
 import {
   formatAperture,
   formatBytes,
@@ -63,7 +63,10 @@ export function PhotoInfo({ image }: { image: ImageRecord }): React.JSX.Element 
         <Row label={t("common.shutter")} value={formatShutter(exif.shutter)} />
         <Row label={t("common.iso")} value={exif.iso != null ? String(exif.iso) : "—"} />
         <Row label={t("common.captured")} value={formatDate(image.captureDate, locale)} />
-        <Row label={t("common.color-space")} value={exif.colorSpace ?? "—"} />
+        <Row
+          label={t("common.color-space")}
+          value={isPv2Raw(image) ? t("common.color-space-raw") : (exif.colorSpace ?? "—")}
+        />
         <Row label={t("common.gps")} value={formatCoordinates(location)} />
       </Section>
 

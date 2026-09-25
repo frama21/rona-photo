@@ -18,6 +18,7 @@ import { registerOperationCancel, unregisterOperationCancel } from "@/shared/ser
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ExportSettings } from "@/shared/entities/preset"
 import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"
+import type { LinearImage } from "@/core/color/types/raw-color.types"
 import {
   loadMaskBitmap,
   getLutForSettings,
@@ -224,6 +225,7 @@ async function resolveExportInputs(
   if (!sourceBlob) throw new Error("Original file not found")
 
   let source: ImageBitmap
+  let linear: LinearImage | undefined
   try {
     if (image.enhanced) {
       // A best-effort enhanced .DNG is a plain 16-bit RGB TIFF — decode it via
@@ -236,6 +238,8 @@ async function resolveExportInputs(
       const { decodeImageFile } = await import("@/core/codecs/decode/services/decode-image.service")
       const decoded = await decodeImageFile(new File([original], image.fileName, { type: image.mimeType }), "full")
       source = decoded.bitmap
+      // PV2: export renders the same linear image Develop does, at full resolution (ADR-0022).
+      linear = decoded.linear
     } else {
       source = await createImageBitmap(sourceBlob)
     }
@@ -270,6 +274,7 @@ async function resolveExportInputs(
 
   const input: ComposeExportInput = {
     source,
+    linear,
     editSettings: image.editSettings,
     masks: image.masks,
     aiMaskBitmaps,
@@ -282,6 +287,7 @@ async function resolveExportInputs(
     gpuBackend: useAppStore.getState().ui.gpuBackend
   }
   const transfer: Transferable[] = [source, ...aiMaskBitmaps.map(m => m.bitmap)]
+  if (linear) transfer.push(linear.data.buffer)
   return { input, transfer }
 }
 

@@ -11,8 +11,14 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
   const t = useT()
   const locale = useLocale()
 
-  const { label, path, meta, historyLabel, trackGradient, leading } = props
+  const { label, path, meta, historyLabel, trackGradient, leading, display } = props
   const value = useEditorStore(s => getByPath(s.editSettings, path))
+  /**
+   * What the row shows for a stored value.
+   * @param v - The stored value.
+   * @returns The shown value.
+   */
+  const shown = (v: number): number => (display ? display.toDisplay(v) : v)
   const modified = value !== meta.defaultValue
   const commitLabel = historyLabel ?? label
 
@@ -29,7 +35,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
    * @param v - The committed value.
    */
   const commit = (v: number): void => {
-    useEditorStore.getState().commitHistory(`${commitLabel} ${formatSigned(v, meta.decimals)}`)
+    useEditorStore.getState().commitHistory(`${commitLabel} ${formatSigned(shown(v), meta.decimals)}`)
   }
 
   /** Returns the setting to its default (one undo step). */
@@ -49,17 +55,17 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
       value={
         <NumberField
           aria-label={t("develop.adjustment-slider.value", { label })}
-          value={value}
-          min={meta.min}
-          max={meta.max}
+          value={shown(value)}
+          min={display?.min ?? meta.min}
+          max={display?.max ?? meta.max}
           step={meta.step}
           decimals={meta.decimals}
           className={cn(
             "transition-colors duration-(--dur-base)",
             modified ? "font-medium text-foreground" : "text-muted-foreground"
           )}
-          onValueChange={setAdjustment}
-          onValueCommit={commit}
+          onValueChange={d => setAdjustment(display ? display.fromDisplay(d) : d)}
+          onValueCommit={d => commit(display ? display.fromDisplay(d) : d)}
         />
       }
     >
@@ -80,7 +86,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
           // A gradient track (temp/tint) already shows direction; elsewhere the fill grows from the neutral value.
           origin={meta.defaultValue}
           fill={!trackGradient}
-          valueText={v => `${formatSigned(v, meta.decimals, locale)}${meta.unit ? ` ${meta.unit}` : ""}`}
+          valueText={v => `${formatSigned(shown(v), meta.decimals, locale)}${meta.unit ? ` ${meta.unit}` : ""}`}
           onValueChange={([v]) => setAdjustment(v)}
           onValueCommit={([v]) => commit(v)}
           trackClassName={trackGradient ? "bg-transparent" : undefined}

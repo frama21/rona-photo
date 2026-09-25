@@ -1,5 +1,8 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { DEMOSAIC_PREVIEW_SUFFIX } from "@/shared/services/processing/constants/preview-asset.constant"
+import {
+  DEMOSAIC_PREVIEW_SUFFIX,
+  LINEAR_PREVIEW_SUFFIX
+} from "@/shared/services/processing/constants/preview-asset.constant"
 
 /**
  * The persisted preview asset an image renders from (RAW demosaic vs embedded). Its own module so the
@@ -9,4 +12,13 @@ import { DEMOSAIC_PREVIEW_SUFFIX } from "@/shared/services/processing/constants/
  */
 export function previewAssetName(image: ImageRecord): string {
   return image.isRaw ? `${image.id}${DEMOSAIC_PREVIEW_SUFFIX}.jpg` : `${image.id}.jpg`
+}
+
+/**
+ * The cached PV2 linear preview of a RAW (Develop's GPU source).
+ * @param image - The photo.
+ * @returns The asset's file name.
+ */
+export function linearPreviewAssetName(image: ImageRecord): string {
+  return `${image.id}${LINEAR_PREVIEW_SUFFIX}`
 }

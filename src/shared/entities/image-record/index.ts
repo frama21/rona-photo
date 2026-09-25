@@ -14,3 +14,5 @@ export { renderSignature, displayThumbName } from "./services/render-signature.s
 export { SOURCE_SIG } from "./constants/render-signature.constant"
 export { isColorLabel } from "./helpers/labels.helper"
 export { COLOR_LABELS } from "./constants/labels.constant"
+export { isPv2Raw, hydrateProcessVersion } from "./helpers/process-version.helper"
+export { RAW_PROCESS_VERSION } from "./constants/process-version.constant"

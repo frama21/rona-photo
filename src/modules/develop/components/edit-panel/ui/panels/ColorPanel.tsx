@@ -11,6 +11,9 @@ import { ColorGradingPanel } from "./ColorGradingPanel"
 import { HSLPanel } from "./HSLPanel"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
+import { useEditingImage } from "@/modules/develop/hooks/use-editing-image.hook"
+import { isPv2Raw } from "@/shared/entities/image-record"
+import { asShotWbDisplays } from "../../helpers/color-panel.helper"
 import { PILL_TIGHT, TEMP_GRADIENT, TINT_GRADIENT } from "../../constants/color-panel.constant"
 
 /**
@@ -23,6 +26,9 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
   const [busy, setBusy] = useState(false)
   const [view, setView] = useState<"base" | "grading" | "mix">("base")
   const monochrome = useEditorStore(s => s.editSettings.monochrome)
+  const image = useEditingImage()
+  const asShot = image && isPv2Raw(image) ? image.asShot : undefined
+  const wb = asShot ? asShotWbDisplays(asShot) : null
 
   /**
    * Turns black & white on or off (one undo step).
@@ -137,17 +143,24 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
           </Button>
         </PanelActions>
       )}
+      {asShot ? (
+        <p className="text-xs text-muted-foreground">
+          {t("develop.color-panel.as-shot", { kelvin: asShot.kelvin, tint: asShot.tint })}
+        </p>
+      ) : null}
       <AdjustmentSlider
         label={t("common.temp")}
         path="temp"
         meta={COLOR_PARAMS.temp}
         trackGradient={TEMP_GRADIENT}
+        display={wb?.temp}
       />
       <AdjustmentSlider
         label={t("common.tint")}
         path="tint"
         meta={COLOR_PARAMS.tint}
         trackGradient={TINT_GRADIENT}
+        display={wb?.tint}
       />
       <AdjustmentSlider label={t("common.vibrance")} path="vibrance" meta={COLOR_PARAMS.vibrance} />
       <AdjustmentSlider label={t("common.saturation")} path="saturation" meta={COLOR_PARAMS.saturation} />

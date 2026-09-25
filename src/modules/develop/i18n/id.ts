@@ -28,6 +28,7 @@ export const id: Record<keyof typeof en, string> = {
   "develop.color-panel.auto-wb-unavailable": "Auto WB tidak tersedia",
   "develop.color-panel.auto-white-balance-failed": "Auto white balance gagal",
   "develop.color-panel.b-w": "H&P",
+  "develop.color-panel.as-shot": "Sesuai kamera: {kelvin} K, tint {tint}",
   "develop.color-wheel.field": "{field} {label}",
   "develop.color-wheel.field-hue": "rona",
   "develop.color-wheel.field-lum": "luminansi",

@@ -23,6 +23,7 @@ export const en = {
   "common.color-label": "Color Label",
   "common.color-label-2": "Color label",
   "common.color-space": "Color Space",
+  "common.color-space-raw": "Camera RAW · linear Rec. 2020",
   "common.copy-diagnostics": "Copy diagnostics",
   "common.copyright": "Copyright",
   "common.could-not-create": "Could not create project",

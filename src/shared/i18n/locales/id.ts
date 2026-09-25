@@ -22,6 +22,7 @@ export const id: Record<keyof typeof en, string> = {
   "common.color-label": "Label warna",
   "common.color-label-2": "Label warna",
   "common.color-space": "Ruang warna",
+  "common.color-space-raw": "RAW kamera · Rec. 2020 linear",
   "common.copy-diagnostics": "Salin diagnostik",
   "common.copyright": "Hak cipta",
   "common.could-not-create": "Proyek tidak bisa dibuat",

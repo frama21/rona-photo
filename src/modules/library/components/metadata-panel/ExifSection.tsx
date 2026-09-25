@@ -1,5 +1,5 @@
 import { effectiveLocation } from "./helpers/info-section.helper"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
 import {
   formatAperture,
   formatBytes,
@@ -42,7 +42,10 @@ export function ExifSection({ image }: { image: ImageRecord }) {
       />
       <ExifRow label={t("common.size")} value={formatBytes(image.fileSize, locale)} />
       <ExifRow label={t("common.captured")} value={formatDate(image.captureDate, locale)} />
-      <ExifRow label={t("common.color-space")} value={exif.colorSpace ?? "—"} />
+      <ExifRow
+        label={t("common.color-space")}
+        value={isPv2Raw(image) ? t("common.color-space-raw") : (exif.colorSpace ?? "—")}
+      />
       <ExifRow label={t("common.gps")} value={formatCoordinates(effectiveLocation(image))} />
     </dl>
   )
