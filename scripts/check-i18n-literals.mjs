@@ -70,7 +70,7 @@ let engineLabels = null
 function engineLabelKeys() {
   if (engineLabels) return engineLabels
   try {
-    const src = readFileSync("src/features/develop/lib/labels.ts", "utf8")
+    const src = readFileSync("src/modules/develop/lib/labels.ts", "utf8")
     engineLabels = new Set([...src.matchAll(/^\s*"?([A-Za-z][A-Za-z &'-]*)"?:\s*"[a-z]/gm)].map(m => m[1]))
   } catch {
     engineLabels = new Set()

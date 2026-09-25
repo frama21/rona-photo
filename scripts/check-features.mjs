@@ -59,8 +59,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     readdirSync(p, { withFileTypes: true })
       .filter(e => e.isDirectory())
       .map(e => e.name)
-  const features = Object.fromEntries(dirs("src/features").map(f => [f, existsSync(`src/features/${f}/index.ts`)]))
-  const bad = [...graphProblems(g), ...layoutProblems({ topLevel: dirs("src"), features, graph: g.graph })]
+  // src/features empties out during the restructure (ADR-0020); modules must each expose an index.ts entry.
+  const listed = p => (existsSync(p) ? dirs(p) : [])
+  const features = Object.fromEntries(
+    listed("src/features").map(f => [f, existsSync(`src/features/${f}/index.ts`)])
+  )
+  const modules = listed("src/modules")
+    .filter(m => !existsSync(`src/modules/${m}/index.ts`))
+    .map(m => `src/modules/${m}: missing index.ts (route or modal entry)`)
+  const bad = [
+    ...graphProblems(g),
+    ...layoutProblems({ topLevel: dirs("src"), features, graph: g.graph }),
+    ...modules
+  ]
   console.log(
     `feature graph: ${Object.keys(g.graph).length} features, ${g.migrated.length} migrated, ${bad.length} problems`
   )

@@ -175,7 +175,7 @@ export function rasterizeBrushMask(
   const ctx = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
   // Both GPU backends read this canvas's RED channel as the coverage value
   // (matching how AI masks bake coverage into RGB with alpha pinned to 255
-  // — see features/masking/api/ai-mask.ts's `segment`), so bake coverage
+  // — see modules/develop/components/masking/api/ai-mask.ts's `segment`), so bake coverage
   // into RGB once here. No getImageData round-trip needed — createImageData
   // allocates fresh, since `master` (not the canvas) is the source of truth.
   const img = ctx.createImageData(width, height)

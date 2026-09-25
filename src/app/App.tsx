@@ -9,6 +9,7 @@ import { ThemeProvider } from "./providers/ThemeProvider"
 import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
 import { route as welcome } from "@/modules/welcome"
 import { route as library } from "@/modules/library"
+import { route as develop } from "@/modules/develop"
 import { useGlobalShortcuts } from "./router/layouts/use-global-shortcuts"
 import { useT } from "@/shared/i18n"
 import { AppRouter } from "./router"
@@ -16,7 +17,6 @@ import { ModalHost } from "./modals/modal-host"
 
 // Route-level code splitting (TDD §12.5 bundle budgets): the heavy Library and
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
-const DevelopPage = lazy(() => import("@/features/develop").then(m => ({ default: m.DevelopPage })))
 // The project chrome (navbar, banners, status bar) ships with those screens, not with Welcome.
 const AppShell = lazy(() => import("./router/layouts/app-shell").then(m => ({ default: m.AppShell })))
 
@@ -32,7 +32,7 @@ function CurrentPage() {
     <Suspense fallback={<RouteLoader label={t("app.app.opening-workspace")} />}>
       {/* Keyed by view: switching screens remounts the chrome with the page, as before the shell was shared. */}
       <AppShell key={view} view={view === "develop" ? "develop" : "library"}>
-        {view === "develop" ? <DevelopPage /> : <library.page />}
+        {view === "develop" ? <develop.page /> : <library.page />}
       </AppShell>
     </Suspense>
   )
