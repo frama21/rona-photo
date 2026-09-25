@@ -11,9 +11,9 @@ const LITERAL = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\b(?:rgba?|hsla?|o
 export const EXCLUDED = [
   /^src\/engine\//,
   /^src\/test\//,
-  /\/__tests__\//,
+  /\/(__tests__|tests)\//,
   /^src\/app\/styles\/tokens\.css$/,
-  /^src\/shared\/ui\/lumen-mark\.tsx$/
+  /^src\/shared\/components\/ui\/lumen-mark\.tsx$/
 ]
 
 /**

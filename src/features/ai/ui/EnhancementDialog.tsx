@@ -23,7 +23,7 @@ import {
   Slider,
   ToggleGroup,
   ToggleGroupItem
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import type { EnhanceMode, EnhanceOption } from "../api/enhance-image"
 import { executeEnhancement, probeModel } from "./enhance-run"

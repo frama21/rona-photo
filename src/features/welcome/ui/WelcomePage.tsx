@@ -32,7 +32,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
   toast
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { formatRelative } from "@/shared/lib/format-intl"
 import { errorMessage } from "@/shared/lib/error-message"

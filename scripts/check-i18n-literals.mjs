@@ -35,7 +35,7 @@ export const COPY_PROPS = new Set([
  * `check:dist`) and the i18n catalogues themselves.
  */
 export const EXCLUDED = [
-  /\/__tests__\//,
+  /\/(__tests__|tests)\//,
   /^src\/test\//,
   /^src\/shared\/i18n\//,
   /\.stories\.tsx$/, // component docs, not shipped

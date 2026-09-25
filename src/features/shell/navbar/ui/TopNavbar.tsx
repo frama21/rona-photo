@@ -31,7 +31,7 @@ import {
   TabsTrigger,
   Toggle,
   toast
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"

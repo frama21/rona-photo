@@ -14,7 +14,7 @@ import {
   DialogTitle,
   Input,
   Label
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 
 export function SnapshotsList({ headless = false }: { headless?: boolean } = {}): React.JSX.Element {

@@ -2,7 +2,7 @@ import { labelOf } from "../../lib/labels"
 import type { CropAspect, CropGuide } from "@/engine/domain/edit-settings"
 import { ASPECT_PRESETS, CROP_GUIDES } from "@/engine/render/crop-math"
 import { useAppStore } from "@/shared/store"
-import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui"
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui"
 import { applyCropAspect, commitCrop } from "../lib/crop-actions"
 import { useT } from "@/shared/i18n"
 

@@ -19,7 +19,7 @@ import { applyDrag, type CropRect, type DragMode } from "../lib/crop-drag"
 import { useCropKeyboard } from "../lib/use-crop-keyboard"
 import { cropInPixels, nudgeCropHandle } from "../lib/crop-keys"
 import { useCropSource } from "../../lib/use-crop-source"
-import { announce } from "@/shared/a11y"
+import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { CropChrome } from "./CropChrome"
 

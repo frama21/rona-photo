@@ -12,7 +12,7 @@ import { SettingsDialog } from "@/features/settings"
 import { ShortcutsHelpDialog } from "@/features/shortcuts"
 import { DiagnosticsDialog } from "@/features/diagnostics"
 import { EnhancementDialog } from "@/features/ai"
-import { useEdgeSwipe } from "@/shared/lib/use-edge-swipe"
+import { useEdgeSwipe } from "@/shared/hooks/use-edge-swipe"
 import { useT } from "@/shared/i18n"
 
 /**

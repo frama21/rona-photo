@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useAppStore } from "@/shared/store"
-import { Button, Input, Label, toast } from "@/shared/ui"
+import { Button, Input, Label, toast } from "@/shared/components/ui"
 
 export function DeveloperSubsection() {
   const hasProject = useAppStore(s => s.catalog.projectId !== null)

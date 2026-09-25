@@ -30,7 +30,7 @@ import {
   Label,
   Progress,
   toast
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { useT, type t as Translate } from "@/shared/i18n"
 import { errorMessage } from "@/shared/lib/error-message"
 

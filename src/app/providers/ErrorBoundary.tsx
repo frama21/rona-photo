@@ -1,7 +1,7 @@
 /** Global error boundary (TDD §14.2). */
 import { Component, type ErrorInfo, type ReactNode } from "react"
-import { toast } from "@/shared/ui/toast"
-import { Button } from "@/shared/ui/button"
+import { toast } from "@/shared/components/ui/toast"
+import { Button } from "@/shared/components/ui/button"
 import { t } from "@/shared/i18n"
 
 interface State {

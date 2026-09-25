@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react"
 import type { MessageKey, t as Translate } from "@/shared/i18n"
 import { HistoryPanel } from "@/features/history"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/ui"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/components/ui"
 import { MaskingPanel } from "@/features/masking"
 import { ColorGradingPanel } from "./panels/ColorGradingPanel"
 import { ColorPanel } from "./panels/ColorPanel"

@@ -3,7 +3,7 @@
  * shared by the grid context menu and the sidebar's "Delete Rejected" action so
  * both ask the same unambiguous question and report results the same way.
  */
-import { toast } from "@/shared/ui"
+import { toast } from "@/shared/components/ui"
 import { deleteImagesFromDisk } from "../api/delete-images"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/shared/lib/error-message"

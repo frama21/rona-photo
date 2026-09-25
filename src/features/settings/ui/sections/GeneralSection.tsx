@@ -1,7 +1,7 @@
 import { useAppStore } from "@/shared/store"
 import { APP_NAME, APP_VERSION } from "@/shared/config/constants"
 import { useT, LOCALES, type Locale } from "@/shared/i18n"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator } from "@/shared/ui"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator } from "@/shared/components/ui"
 import { Row } from "./parts"
 import { formatNumber } from "@/shared/lib/format"
 

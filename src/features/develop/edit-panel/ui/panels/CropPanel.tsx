@@ -6,7 +6,7 @@ import type { CropAspect, ParamMeta } from "@/engine/domain/edit-settings"
 import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@/engine/render/crop-math"
 import { cropInPixels, setCropField, type CropField } from "../../../viewer/lib/crop-keys"
 import { useCropSource } from "../../../lib/use-crop-source"
-import { announce } from "@/shared/a11y"
+import { announce } from "@/shared/components/a11y"
 import { dispatchTransformPulse } from "../../../viewer/lib/transform-pulse"
 import { applyCropAspect } from "../../../viewer"
 import {
@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
   Switch
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT, type MessageKey } from "@/shared/i18n"

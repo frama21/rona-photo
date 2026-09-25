@@ -48,7 +48,8 @@ export function resolved(counts, baseline, max = MAX_LINES) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const counts = {}
   for (const f of readdirSync("src", { recursive: true })) {
-    if (!/\.(ts|tsx)$/.test(f) || /\.test\.|__tests__|\.d\.ts$|^test\/|^shared\/i18n\/locales\//.test(f)) continue // message catalogues are data, one key per line (ADR-0016)
+    if (!/\.(ts|tsx)$/.test(f) || /\.test\.|__tests__|\/tests\/|\.d\.ts$|^test\/|^shared\/i18n\/locales\//.test(f))
+      continue // message catalogues are data, one key per line (ADR-0016)
     counts[`src/${f}`] = codeLines(readFileSync(`src/${f}`, "utf8"))
   }
   if (process.argv.includes("--update")) {

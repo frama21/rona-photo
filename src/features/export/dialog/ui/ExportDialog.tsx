@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
   Separator
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { executeExport } from "../lib/execute-export"
 import { useExportForm } from "../lib/use-export-form"
 import { DestinationSection } from "./DestinationSection"

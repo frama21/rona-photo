@@ -73,6 +73,11 @@ function walk(re) {
  */
 function mapPath(p) {
   for (const [from, to] of moves) if (p === from || p.startsWith(`${from}/`)) return to + p.slice(from.length)
+  // Extension-less specifier of a moved file: `…/keyword-tree` → `…/keyword-tree.ts`.
+  for (const [from, to] of moves) {
+    const ext = from.match(/\.(ts|tsx|js|mjs)$/)?.[0]
+    if (ext && `${p}${ext}` === from) return to.slice(0, -ext.length)
+  }
   return p
 }
 
@@ -90,7 +95,7 @@ function resolveStem(base, spec) {
 const files = walk(TEXT)
 const edits = new Map()
 
-for (const file of files) {
+for (const file of files.filter(f => f !== "scripts/move.mjs")) {
   const src = readFileSync(join(ROOT, file), "utf8")
   const newFile = mapPath(file)
   let out = src
@@ -120,6 +125,9 @@ for (const file of files) {
       new RegExp(`(^|[^\\w/.-])(\\./)?${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=[/"'\`\\s)*,]|$)`, "gm"),
       `$1$2${to}`
     )
+  // Regex-escaped path strings in guard scripts (`/^src\/shared\/ui\//`).
+  const esc = p => p.replace(/[.]/g, "\\.").replace(/\//g, "\\/")
+  for (const [from, to] of moves) out = out.split(esc(from)).join(esc(to))
   if (out !== src) edits.set(file, out)
 }
 

@@ -2,7 +2,7 @@
 import { useAppStore } from "@/shared/store"
 import type { SettingsSection } from "@/shared/store"
 import { cn } from "@/shared/lib/cn"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui"
 import { GeneralSection } from "./sections/GeneralSection"
 import { AppearanceSection } from "./sections/AppearanceSection"
 import { PerformanceSection } from "./sections/PerformanceSection"

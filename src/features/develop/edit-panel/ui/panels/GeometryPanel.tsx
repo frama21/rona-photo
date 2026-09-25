@@ -16,7 +16,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   toast
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"

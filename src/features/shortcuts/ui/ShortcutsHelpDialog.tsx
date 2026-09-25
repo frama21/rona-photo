@@ -11,7 +11,7 @@ import {
   DialogTitle,
   Kbd,
   ScrollArea
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import {
   SHORTCUTS,
   effectiveShortcut,
@@ -19,7 +19,7 @@ import {
   type ShortcutAction,
   type ShortcutDef
 } from "@/shared/config/shortcuts"
-import { announce } from "@/shared/a11y"
+import { announce } from "@/shared/components/a11y"
 import { cn } from "@/shared/lib/cn"
 import { useT, type MessageKey } from "@/shared/i18n"
 

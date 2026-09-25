@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { ChevronRight, Tag } from "lucide-react"
-import { buildKeywordTree, type KeywordNode } from "@/features/catalog"
+import { buildKeywordTree, type KeywordNode } from "@/shared/lib/keyword-tree"
 import { useAppStore } from "@/shared/store"
 import { cn } from "@/shared/lib/cn"
 import { SectionHeader } from "./parts"

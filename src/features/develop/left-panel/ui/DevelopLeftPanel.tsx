@@ -1,7 +1,7 @@
 import { HistoryPanel, SnapshotsList } from "@/features/history"
 import { PhotoInfo } from "@/features/metadata"
 import { useAppStore } from "@/shared/store"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { CollectionsList } from "./CollectionsList"
 import { NavigatorMini } from "./NavigatorMini"
 import { useT } from "@/shared/i18n"

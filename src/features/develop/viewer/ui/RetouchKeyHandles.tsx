@@ -1,6 +1,6 @@
 /** Keyboard twin of the spot rings (SRS-CTL-013, WCAG 2.5.7): a focusable button on each ring; arrows nudge it. */
 import { useRef } from "react"
-import { announce } from "@/shared/a11y"
+import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { useAppStore } from "@/shared/store"
 import type { RetouchSpot } from "@/engine/domain/edit-settings"

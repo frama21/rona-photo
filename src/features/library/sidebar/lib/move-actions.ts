@@ -1,5 +1,5 @@
 /** Reorder without dragging (SRS-CTL-014): the store call plus the announcement of the new position. */
-import { announce } from "@/shared/a11y"
+import { announce } from "@/shared/components/a11y"
 import { t } from "@/shared/i18n"
 import { useAppStore } from "@/shared/store"
 import { moveIds, type MoveDirection } from "./reorder"

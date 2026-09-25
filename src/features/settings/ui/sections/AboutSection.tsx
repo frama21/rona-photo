@@ -1,5 +1,5 @@
 import { APP_VERSION, DB_VERSION } from "@/shared/config/constants"
-import { Separator } from "@/shared/ui"
+import { Separator } from "@/shared/components/ui"
 import { Row } from "./parts"
 import { useT } from "@/shared/i18n"
 

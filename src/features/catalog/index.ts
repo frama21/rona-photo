@@ -16,6 +16,4 @@ export type { ImportSummary } from "./api/import-images"
 export { visibleImages } from "./lib/filtering"
 
 export { useThumbnail } from "./lib/use-thumbnail"
-export { buildKeywordTree, collectKeywordSuggestions, splitKeywordPath } from "./lib/keyword-tree"
-export type { KeywordNode } from "./lib/keyword-tree"
 export * from "./processing"

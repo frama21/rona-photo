@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useAppStore } from "@/shared/store"
 import { solveGuidedUpright, type GuideLine } from "../../crop"
-import { Button, toast } from "@/shared/ui"
+import { Button, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
 

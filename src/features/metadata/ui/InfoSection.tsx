@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useAppStore } from "@/shared/store"
 import type { EditableMetadata, ImageRecord } from "@/engine/domain/image-record"
-import { Input, Label } from "@/shared/ui"
+import { Input, Label } from "@/shared/components/ui"
 import { parseCoordinates } from "@/shared/lib/format"
 import { cn } from "@/shared/lib/cn"
 import { useT, type MessageKey } from "@/shared/i18n"

@@ -6,10 +6,10 @@
  */
 import { labelOf } from "../../lib/labels"
 import { useAppStore } from "@/shared/store"
-import { announce } from "@/shared/a11y"
+import { announce } from "@/shared/components/a11y"
 import { formatSigned } from "@/shared/lib/format"
 import { valueForKey } from "@/shared/lib/slider-model"
-import { useSliderGesture } from "@/shared/lib/use-slider-gesture"
+import { useSliderGesture } from "@/shared/hooks/use-slider-gesture"
 import { LIGHT_PARAMS } from "@/engine/domain/edit-settings"
 import { useLocale, useT } from "@/shared/i18n"
 

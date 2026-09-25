@@ -66,7 +66,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const id = keysOf(readFileSync("src/shared/i18n/locales/id.ts", "utf8"))
   const used = { keys: new Set(), prefixes: new Set() }
   for (const f of walk("src")) {
-    if (f.includes("/i18n/locales/") || f.includes("__tests__")) continue
+    if (f.includes("/i18n/locales/") || f.includes("__tests__") || f.includes("/tests/")) continue
     const u = usedIn(readFileSync(f, "utf8"))
     u.keys.forEach(k => used.keys.add(k))
     u.prefixes.forEach(p => used.prefixes.add(p))

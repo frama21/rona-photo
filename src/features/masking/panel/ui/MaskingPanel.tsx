@@ -15,7 +15,7 @@ import {
   Label,
   Switch,
   toast
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { MaskCard } from "./MaskCard"
 import { useT } from "@/shared/i18n"
 import { errorMessage } from "@/shared/lib/error-message"

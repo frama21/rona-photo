@@ -14,7 +14,7 @@ import {
   SelectValue,
   Switch,
   Toggle
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { MaskGeometryFields } from "./MaskGeometryFields"
 import { MASK_PARAMS, SliderRow, BrushSlider } from "./MaskSliders"
 import { useT, type MessageKey } from "@/shared/i18n"

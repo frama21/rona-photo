@@ -9,7 +9,7 @@ import { Sparkles } from "lucide-react"
 import { useAppStore } from "@/shared/store"
 import type { ColorLabel, ImageRecord, Rating } from "@/engine/domain/image-record"
 import { confirmDeleteFromDisk } from "@/features/catalog"
-import { ColorLabelDot } from "../../rating"
+import { ColorLabelDot } from "@/shared/components/rating"
 import {
   ContextMenuContent,
   ContextMenuItem,
@@ -17,7 +17,7 @@ import {
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { useT, type MessageKey } from "@/shared/i18n"
 
 const LABEL_MENU: { value: ColorLabel; labelKey: MessageKey }[] = [

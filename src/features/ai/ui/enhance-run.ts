@@ -2,7 +2,7 @@
 import type { ImageRecord } from "@/engine/domain/image-record"
 import { useAppStore } from "@/shared/store"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/lib/operation-cancel"
-import { toast } from "@/shared/ui"
+import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/shared/lib/error-message"
 import { enhanceImages, type EnhanceMode, type EnhanceOption } from "../api/enhance-image"

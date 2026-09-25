@@ -21,7 +21,7 @@ import {
   Input,
   Label,
   toast
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { parsePresetImport, serializePresets } from "../api/preset-io"
 import { groupByFolder, PresetGallery } from "./PresetGallery"
 import { useT } from "@/shared/i18n"

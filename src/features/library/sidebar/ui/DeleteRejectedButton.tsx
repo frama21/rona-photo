@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Trash2 } from "lucide-react"
 import { confirmDeleteFromDisk, rejectedImageIds } from "@/features/catalog"
 import { useAppStore } from "@/shared/store"
-import { Button } from "@/shared/ui"
+import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 
 /**

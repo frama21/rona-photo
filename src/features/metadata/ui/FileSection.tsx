@@ -1,6 +1,6 @@
 import { AlertTriangle } from "lucide-react"
 import type { ImageRecord } from "@/engine/domain/image-record"
-import { Badge } from "@/shared/ui"
+import { Badge } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 
 export function FileSection({ image }: { image: ImageRecord }) {

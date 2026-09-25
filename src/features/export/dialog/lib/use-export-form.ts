@@ -12,7 +12,7 @@ import {
 } from "../../api/export-service"
 import { useAppStore } from "@/shared/store"
 import { uuid } from "@/shared/lib/uuid"
-import { toast } from "@/shared/ui"
+import { toast } from "@/shared/components/ui"
 import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "./export-form"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/shared/lib/error-message"

@@ -5,7 +5,7 @@
 import { useRef } from "react"
 import type { LinearMask, RadialMask } from "@/engine/domain/masks"
 import { nudgeMaskHandle, type MaskHandle } from "@/engine/domain/masks"
-import { announce } from "@/shared/a11y"
+import { announce } from "@/shared/components/a11y"
 import { useT, type MessageKey } from "@/shared/i18n"
 import { useAppStore } from "@/shared/store"
 import { rotateDelta, type Point } from "../lib/mask-geometry"

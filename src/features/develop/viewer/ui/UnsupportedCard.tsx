@@ -1,6 +1,6 @@
 import { FileWarning } from "lucide-react"
 import type { ImageRecord } from "@/engine/domain/image-record"
-import { Badge } from "@/shared/ui"
+import { Badge } from "@/shared/components/ui"
 
 export function UnsupportedCard({ image }: { image: ImageRecord }) {
   const ext = image.fileName.split(".").pop()?.toUpperCase() ?? "FILE"

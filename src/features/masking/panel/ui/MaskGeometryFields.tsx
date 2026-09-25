@@ -2,8 +2,8 @@
 import { useAppStore } from "@/shared/store"
 import type { LinearMask, RadialMask } from "@/engine/domain/masks"
 import { linearFields, radialFields, setLinearField, setRadialField } from "@/engine/domain/masks"
-import { announce } from "@/shared/a11y"
-import { Label, NumberField } from "@/shared/ui"
+import { announce } from "@/shared/components/a11y"
+import { Label, NumberField } from "@/shared/components/ui"
 import { useT, type MessageKey } from "@/shared/i18n"
 
 /**

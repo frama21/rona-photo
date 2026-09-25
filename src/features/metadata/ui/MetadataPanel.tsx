@@ -1,7 +1,14 @@
 import { PanelRightClose, PanelRightOpen } from "lucide-react"
 import { useAppStore } from "@/shared/store"
 import type { ImageRecord } from "@/engine/domain/image-record"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, IconTooltip } from "@/shared/ui"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Button,
+  IconTooltip
+} from "@/shared/components/ui"
 import { ExifSection } from "./ExifSection"
 import { FileSection } from "./FileSection"
 import { InfoSection } from "./InfoSection"

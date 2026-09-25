@@ -11,8 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
   ScrollArea
-} from "@/shared/ui"
-import { announce } from "@/shared/a11y"
+} from "@/shared/components/ui"
+import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { buildDiagnostics, formatDiagnostics } from "../lib/diagnostics"
 

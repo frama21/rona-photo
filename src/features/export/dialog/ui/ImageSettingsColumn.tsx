@@ -5,7 +5,7 @@ import type {
   ResizeMode,
   SharpenTarget
 } from "@/engine/domain/preset"
-import { Input, Label, Separator, Slider, Switch } from "@/shared/ui"
+import { Input, Label, Separator, Slider, Switch } from "@/shared/components/ui"
 import {
   anyRecordHasLocation,
   COLOR_SPACE_LABELS,

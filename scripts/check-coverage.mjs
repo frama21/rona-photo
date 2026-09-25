@@ -8,8 +8,8 @@ export const AREAS = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
   ["stores", /^src\/(shared\/store|app\/persistence)\//],
   ["engine", /^src\/engine\//],
-  ["shared-lib", /^src\/shared\/(lib|api|config)\//],
-  ["ui", /^src\/(shared\/ui|app\/(providers|App)|features\/([^/]+\/)+ui)\//],
+  ["shared-lib", /^src\/shared\/(lib|hooks|api|config)\//],
+  ["ui", /^src\/(shared\/components|app\/(providers|App)|features\/([^/]+\/)+ui)\//],
   ["feature-logic", /^src\/features\//]
 ]
 export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }

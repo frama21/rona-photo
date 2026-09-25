@@ -3,15 +3,9 @@ import { Check, ImageOff } from "lucide-react"
 import { useAppStore, type ThumbSizeSetting } from "@/shared/store"
 import type { ImageRecord } from "@/engine/domain/image-record"
 import { useThumbnail } from "@/features/catalog"
-import {
-  ColorLabelDot,
-  EnhancedBadge,
-  FlagIcon,
-  RatingStars,
-  PhotoMenuItems,
-  describePhoto
-} from "@/features/metadata"
-import { ContextMenu, ContextMenuTrigger, Skeleton } from "@/shared/ui"
+import { PhotoMenuItems } from "@/features/metadata"
+import { ColorLabelDot, EnhancedBadge, FlagIcon, RatingStars, describePhoto } from "@/shared/components/rating"
+import { ContextMenu, ContextMenuTrigger, Skeleton } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import { useImageGestures } from "@/shared/lib/gestures"
 import { useT } from "@/shared/i18n"

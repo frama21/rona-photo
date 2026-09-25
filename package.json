@@ -117,6 +117,6 @@
     "src/app/init.ts",
     "src/shared/i18n/**",
     "src/features/**/index.ts",
-    "src/shared/ui/index.ts"
+    "src/shared/components/ui/index.ts"
   ]
 }

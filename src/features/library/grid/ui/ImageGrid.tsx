@@ -13,9 +13,9 @@ import {
   SelectValue,
   ToggleGroup,
   ToggleGroupItem
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { computeGridLayout, gridNavigate } from "@/shared/lib/virtual-grid"
-import { useVirtualRange } from "@/shared/lib/use-virtual-range"
+import { useVirtualRange } from "@/shared/hooks/use-virtual-range"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
 import { useT, type MessageKey } from "@/shared/i18n"

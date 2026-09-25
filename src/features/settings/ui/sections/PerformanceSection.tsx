@@ -16,7 +16,7 @@ import {
   Separator,
   Switch,
   toast
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { DeveloperSubsection } from "./DeveloperSubsection"
 import { useT, type MessageKey } from "@/shared/i18n"
 

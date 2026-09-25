@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef } from "react"
 import { Camera, ChevronLeft, RotateCcw } from "lucide-react"
 import { useAppStore } from "@/shared/store"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, toast } from "@/shared/ui"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Button,
+  toast
+} from "@/shared/components/ui"
 import { HistogramWidget } from "../../histogram"
 import { commitCrop } from "../../viewer"
 import { MobileToolPanel } from "./MobileToolPanel"

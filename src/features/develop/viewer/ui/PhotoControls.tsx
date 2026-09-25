@@ -3,7 +3,7 @@
  * rating/label/flag button instead of the long-press menu. Bottom-left of the viewer, mirroring the zoom controls.
  */
 import { ChevronLeft, ChevronRight, Star } from "lucide-react"
-import { Button, IconTooltip } from "@/shared/ui"
+import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { navigateBy } from "../lib/navigate-by"
 

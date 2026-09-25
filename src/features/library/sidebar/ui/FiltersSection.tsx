@@ -1,7 +1,7 @@
 import { X } from "lucide-react"
 import type { Flag, Rating } from "@/engine/domain/image-record"
 import { COLOR_LABELS } from "@/engine/domain/image-record"
-import { ColorLabelDot, RatingStars } from "@/features/metadata"
+import { ColorLabelDot, RatingStars } from "@/shared/components/rating"
 import { useAppStore } from "@/shared/store"
 import { cn } from "@/shared/lib/cn"
 import {
@@ -15,7 +15,7 @@ import {
   Switch,
   ToggleGroup,
   ToggleGroupItem
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { DeleteRejectedButton } from "./DeleteRejectedButton"
 import { SectionHeader } from "./parts"
 import { useT } from "@/shared/i18n"

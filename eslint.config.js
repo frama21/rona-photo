@@ -209,7 +209,8 @@ export default defineConfig(
               ]
             },
             { from: "core", allow: ["core", "engine", "shared"] },
-            { from: "shared-components", allow: ["shared", "shared-components"] },
+            // `engine` is transitional: rating widgets read ImageRecord types until B3 moves engine/domain to shared/entities.
+            { from: "shared-components", allow: ["shared", "shared-components", "engine"] },
             { from: "shared", allow: ["shared", "engine", "core", "shared-components"] }
           ]
         }

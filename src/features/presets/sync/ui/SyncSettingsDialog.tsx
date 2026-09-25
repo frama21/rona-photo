@@ -20,7 +20,7 @@ import {
   Separator,
   Skeleton,
   toast
-} from "@/shared/ui"
+} from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 
 const ALL_PANELS = Object.keys(PANEL_LABELS) as PanelKey[]

@@ -7,7 +7,7 @@ import { BUILT_IN_PRESETS, type Preset } from "@/engine/domain/preset"
 import { renderSettingsPreview } from "@/features/catalog"
 import { cn } from "@/shared/lib/cn"
 import { useImageGestures } from "@/shared/lib/gestures"
-import { ChipTabs, toast } from "@/shared/ui"
+import { ChipTabs, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 
 /**

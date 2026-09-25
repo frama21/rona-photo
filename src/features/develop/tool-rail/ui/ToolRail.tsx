@@ -7,8 +7,8 @@ import { labelOf } from "../../lib/labels"
 import type { LucideIcon } from "lucide-react"
 import { Bandage, Crop as CropIcon, Layers, SlidersHorizontal, Sparkles } from "lucide-react"
 import { useAppStore } from "@/shared/store"
-import { useRovingFocus } from "@/shared/a11y"
-import { Toggle, Tooltip, TooltipContent, TooltipTrigger, Kbd } from "@/shared/ui"
+import { useRovingFocus } from "@/shared/components/a11y"
+import { Toggle, Tooltip, TooltipContent, TooltipTrigger, Kbd } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 
 interface RailTool {
