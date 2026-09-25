@@ -26,7 +26,7 @@ async function open(db: unknown) {
   vi.resetModules()
   readProjectDB.mockResolvedValue(db)
   const { openProject } = await import("../project-service")
-  const { useAppStore } = await import("@/shared/store")
+  const { useAppStore } = await import("@/app/stores")
   expect(await openProject("p")).toBe(true)
   return useAppStore.getState().catalog
 }

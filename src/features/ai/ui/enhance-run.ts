@@ -1,6 +1,6 @@
 /** Shared by the Enhancement dialog and the mobile Detail ▸ AI tab: run an enhancement in the background, probe models. */
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/lib/operation-cancel"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"

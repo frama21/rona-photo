@@ -3,8 +3,8 @@
  * One window-level keydown listener dispatching to store actions.
  */
 import { useEffect } from "react"
-import { useAppStore } from "@/shared/store"
-import type { AppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
+import type { AppStore } from "@/app/stores"
 import { visibleImages } from "@/features/catalog"
 import type { ColorLabel, Flag, Rating } from "@/shared/entities/image-record"
 import {
@@ -14,8 +14,8 @@ import {
   type ShortcutAction,
   isCharacterShortcut,
   type ShortcutDef
-} from "@/shared/config/shortcuts"
-import { MAX_ZOOM, MIN_ZOOM } from "@/shared/config/constants"
+} from "@/app/config/shortcuts"
+import { MAX_ZOOM, MIN_ZOOM } from "@/app/config/app.config"
 
 /**
  * A dialog or menu owns the keyboard while focus is inside it (SRS-CTL-017: no shortcuts while an overlay captures keys).

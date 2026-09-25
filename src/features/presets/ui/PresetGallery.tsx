@@ -1,6 +1,6 @@
 /** Mobile presets gallery (UID §8.2): folder chips over a filmstrip of the current photo rendered with each preset. */
 import * as React from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { applyPartialSettings, type EditSettings } from "@/shared/entities/edit-settings"
 import { renderSignature, type ImageRecord } from "@/shared/entities/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"

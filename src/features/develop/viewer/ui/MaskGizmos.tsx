@@ -5,7 +5,7 @@
  * Pointer handling lives here; hit tests / pointer → parameter math in `lib/mask-geometry`, drawing in the gizmo components.
  */
 import { useId, useRef, useState } from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { BrushStroke } from "@/shared/entities/masks"
 import { formatSigned } from "@/shared/lib/format"
 import {

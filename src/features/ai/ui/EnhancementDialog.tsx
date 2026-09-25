@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Sparkles, Wand2, ScanSearch } from "lucide-react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/features/catalog"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import {
   Button,
   Dialog,

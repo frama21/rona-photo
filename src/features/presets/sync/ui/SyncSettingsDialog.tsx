@@ -3,7 +3,7 @@
  * image's edit settings onto the other selected photos.
  */
 import { useEffect, useState } from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/features/catalog"

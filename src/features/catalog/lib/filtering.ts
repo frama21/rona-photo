@@ -2,7 +2,7 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { evaluateSmartCollection } from "@/shared/entities/project-db"
 import type { Collection, SmartCollection } from "@/shared/entities/project-db"
-import type { FilterState, SortState } from "@/shared/store"
+import type { FilterState, SortState } from "@/app/stores"
 
 /**
  * Applies the Library filter: collection or smart collection, rating, label, flag, file type, keywords and search.

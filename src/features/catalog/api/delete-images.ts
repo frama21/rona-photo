@@ -9,9 +9,9 @@
  */
 import { storage } from "@/core/storage/storage"
 import { deleteFileInDirectory } from "@/core/storage/filesystem-api"
-import { SIDECAR_EXTENSION } from "@/shared/config/constants"
+import { SIDECAR_EXTENSION } from "@/app/config/app.config"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { getProjectDirHandle } from "./project-service"
 import { errorMessage } from "@/core/lib/error-message"
 

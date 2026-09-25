@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react"
 import { Images, Layers, Sparkles } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
 

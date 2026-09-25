@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { createUpdateController } from "../update-controller"
 
 const setProject = (projectId: string | null) =>

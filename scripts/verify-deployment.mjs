@@ -9,7 +9,7 @@
  */
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
-import { documentHeaders, securityHeaders } from "../src/shared/config/security-headers.ts"
+import { documentHeaders, securityHeaders } from "../src/app/config/security-headers.ts"
 import { MODELS } from "./build-model-manifest.mjs"
 
 /**

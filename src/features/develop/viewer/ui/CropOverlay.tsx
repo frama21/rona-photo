@@ -13,7 +13,7 @@
  */
 import { useRef, useState } from "react"
 import { aspectValue, cropGuideLines } from "@/core/render/crop-math"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { clamp } from "@/core/lib"
 import { applyDrag, type CropRect, type DragMode } from "../lib/crop-drag"
 import { useCropKeyboard } from "../lib/use-crop-keyboard"

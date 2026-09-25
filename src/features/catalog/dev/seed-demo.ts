@@ -3,7 +3,7 @@
  * Dev-only utility (never in a production build — SRS-ARC-010, `pnpm check:dist`): generates ImageRecords with realistic randomized
  * metadata plus a handful of shared tiny thumbnails so the grid renders.
  */
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { storage } from "@/core/storage/storage"
 import { uuid } from "@/shared/lib/uuid"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"

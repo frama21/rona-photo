@@ -2,7 +2,7 @@ import { X } from "lucide-react"
 import type { Flag, Rating } from "@/shared/entities/image-record"
 import { COLOR_LABELS } from "@/shared/entities/image-record"
 import { ColorLabelDot, RatingStars } from "@/shared/components/rating"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import {
   Button,

@@ -13,7 +13,7 @@ import {
   MAX_XMP_BYTES,
   MAX_PRESET_JSON_BYTES,
   MAX_JSON_DEPTH
-} from "@/shared/config/constants"
+} from "@/app/config/app.config"
 import { uuid } from "@/shared/lib/uuid"
 import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/lib/input-limits"
 import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
@@ -29,7 +29,7 @@ import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@/core/codec
 import { generateThumbnails } from "@/core/codecs/decode/thumbnail-generator"
 import { computePHash } from "@/core/codecs/decode/phash"
 import { extractExif } from "@/core/codecs/exif/extract-exif"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project-service"
 import { errorMessage } from "@/core/lib/error-message"
 

@@ -88,12 +88,5 @@ export const EXPORT_DEFAULTS = {
   namingTemplate: "{OriginalName}"
 }
 
-export const GESTURE_CONFIG = {
-  minSwipeDistance: 50,
-  maxTapDuration: 300,
-  maxTapMovement: 10,
-  doubleTapDelay: 300,
-  longPressDelay: 500,
-  pinchThreshold: 0.1,
-  rotationThreshold: 15
-} as const
+// ponytail: single definition lives with the gesture recogniser (shared/lib); re-exported for config readers.
+export { GESTURE_CONFIG } from "@/shared/lib/gestures"

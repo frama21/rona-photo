@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import { useAppStore } from "@/shared/store"
-import type { GpuBackend } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
+import type { GpuBackend } from "@/app/stores"
 import { detectWebGPU } from "@/core/render/webgpu-support"
-import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_RESOLUTION_CHOICES } from "@/shared/config/constants"
+import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_RESOLUTION_CHOICES } from "@/app/config/app.config"
 import { cn } from "@/shared/lib/cn"
 import { requestNotifyPermission } from "@/shared/lib/notify"
 import {

@@ -1,7 +1,7 @@
 /** Input side of the Develop viewer: Space-to-pan, Escape, twist "peek" rotation, transform-pulse cue, touch gestures. */
 import { useEffect, useRef, useState, type RefObject } from "react"
-import { DESKTOP_QUERY } from "@/shared/config/breakpoints"
-import { useAppStore } from "@/shared/store"
+import { DESKTOP_QUERY } from "@/app/config/breakpoints"
+import { useAppStore } from "@/app/stores"
 import { useImageGestures } from "@/shared/lib/gestures"
 import { navigateBy } from "./navigate-by"
 import { onTransformPulse } from "./transform-pulse"

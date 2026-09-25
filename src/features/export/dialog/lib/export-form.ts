@@ -8,7 +8,7 @@ import type {
   SharpenTarget,
   WatermarkSettings
 } from "@/shared/entities/preset"
-import { EXPORT_DEFAULTS } from "@/shared/config/constants"
+import { EXPORT_DEFAULTS } from "@/app/config/app.config"
 import type { MessageKey } from "@/shared/i18n"
 import type { ImageRecord } from "@/shared/entities/image-record"
 

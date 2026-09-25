@@ -1,8 +1,8 @@
 /** Save / running-operation status next to the project name (desktop) or the Back button (mobile, UID §8.2). */
 import { useEffect, useState } from "react"
 import { Check, Loader2, TriangleAlert } from "lucide-react"
-import { useAppStore } from "@/shared/store"
-import type { DbSaveStatus } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
+import type { DbSaveStatus } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { useT, type MessageKey } from "@/shared/i18n"
 

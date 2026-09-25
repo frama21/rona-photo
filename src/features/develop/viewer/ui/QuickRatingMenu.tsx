@@ -5,7 +5,7 @@ import { clamp } from "@/core/lib"
 import { LABEL_DOT_CLASSES, RatingStars } from "@/shared/components/rating"
 import { cn } from "@/shared/lib/cn"
 import { Button } from "@/shared/components/ui"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
 
 /**

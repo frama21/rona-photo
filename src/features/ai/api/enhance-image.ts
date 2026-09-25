@@ -12,14 +12,14 @@
 import { uuid } from "@/shared/lib/uuid"
 import { deepClone } from "@/core/lib"
 import { storage } from "@/core/storage/storage"
-import { THUMBNAIL_SIZES, PREVIEW_SIZES, DEFAULT_PREVIEW_RESOLUTION } from "@/shared/config/constants"
+import { THUMBNAIL_SIZES, PREVIEW_SIZES, DEFAULT_PREVIEW_RESOLUTION } from "@/app/config/app.config"
 import { SOURCE_SIG, displayThumbName } from "@/shared/entities/image-record"
 import type { EnhancementInfo, EnhancementType, ImageRecord } from "@/shared/entities/image-record"
 import { encodeDngBestEffort } from "@/core/codecs/encode/dng"
 import { computePHash } from "@/core/codecs/decode/phash"
 import { generateThumbnails, type ThumbnailResult } from "@/core/codecs/decode/thumbnail-generator"
 import { loadEditBitmap, evictEditBitmap } from "@/features/catalog"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import {
   applyAINoiseReduction,
   applyAISuperResolution,

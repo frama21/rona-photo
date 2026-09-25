@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { clearErrorLog, recordError } from "@/shared/lib/error-log"
 import { buildDiagnostics, formatDiagnostics, sanitiseForDiagnostics } from "../diagnostics"
 

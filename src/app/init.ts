@@ -1,11 +1,11 @@
 /** Application bootstrap (TDD §3.1 app/init). */
 import { initStorage } from "@/core/storage/storage"
 import { getProjectDirHandle } from "@/features/catalog"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { setLocale } from "@/shared/i18n"
 import { startPwa } from "./pwa"
 import { startHistorySync } from "./routing"
-import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./persistence"
+import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./stores/persistence"
 import { watchTrustedTypesViolations } from "@/shared/lib/trusted-types-report"
 import { errorMessage } from "@/core/lib/error-message"
 import { setOperationReporter } from "@/core/ai/operation-reporter"

@@ -14,7 +14,7 @@ import { uuid } from "@/shared/lib/uuid"
 import { createDefaultMaskAdjustments } from "@/shared/entities/edit-settings"
 import type { AIMask } from "@/shared/entities/masks"
 import { aiSessions } from "@/core/ai/ai-session"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { errorMessage } from "@/core/lib/error-message"
 
 const DETECTOR_MODEL = "picodet-s"

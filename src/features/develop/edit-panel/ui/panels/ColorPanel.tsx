@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Droplets, Loader2 } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { COLOR_PARAMS } from "@/shared/entities/edit-settings"
 import { estimateAutoWB } from "@/core/ai/auto-enhance"

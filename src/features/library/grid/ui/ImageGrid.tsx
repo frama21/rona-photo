@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { DESKTOP_QUERY } from "@/shared/config/breakpoints"
+import { DESKTOP_QUERY } from "@/app/config/breakpoints"
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
-import { useAppStore, type SortField, type ThumbSizeSetting } from "@/shared/store"
+import { useAppStore, type SortField, type ThumbSizeSetting } from "@/app/stores"
 import { visibleImages } from "@/features/catalog"
 import {
   Button,

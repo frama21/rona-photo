@@ -1,6 +1,6 @@
 import { memo, useRef, useState } from "react"
 import { Check, ImageOff } from "lucide-react"
-import { useAppStore, type ThumbSizeSetting } from "@/shared/store"
+import { useAppStore, type ThumbSizeSetting } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/features/catalog"
 import { PhotoMenuItems } from "@/features/metadata"

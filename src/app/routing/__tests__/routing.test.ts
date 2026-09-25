@@ -1,6 +1,6 @@
 /** Typed route table and history integration (SRS-ARC-011): Back closes an overlay first, then moves between screens. */
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
-import { resetStore } from "../../../shared/store/__tests__/store-test-utils"
+import { resetStore } from "../../tests/unit/store-test-utils"
 import { pathOf, routeFromHash, routeOf, ROUTES, type Route } from "../route-table"
 import { startHistorySync } from "../history-sync"
 

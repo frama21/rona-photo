@@ -1,5 +1,5 @@
 import { storage } from "@/core/storage/storage"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 
 /**
  * Reads a generated (AI) mask's grayscale bitmap from project storage; null when missing or undecodable.

@@ -1,7 +1,7 @@
 /** Keyboard shortcut reference + rebinding dialog (UID §11.1, FR-SYS-003). */
 import { useEffect, useState } from "react"
 import { RotateCcw } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import {
   Button,
   Dialog,
@@ -18,7 +18,7 @@ import {
   findShortcutConflict,
   type ShortcutAction,
   type ShortcutDef
-} from "@/shared/config/shortcuts"
+} from "@/app/config/shortcuts"
 import { announce } from "@/shared/components/a11y"
 import { cn } from "@/shared/lib/cn"
 import { useT, type MessageKey } from "@/shared/i18n"

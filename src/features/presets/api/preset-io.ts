@@ -14,7 +14,7 @@ import {
   MAX_LRTEMPLATE_BYTES,
   MAX_PRESET_JSON_BYTES,
   MAX_JSON_DEPTH
-} from "@/shared/config/constants"
+} from "@/app/config/app.config"
 
 /**
  * Serialises presets in LUMEN's preset file format.

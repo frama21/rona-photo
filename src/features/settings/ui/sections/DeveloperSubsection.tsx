@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { Button, Input, Label, toast } from "@/shared/components/ui"
 
 export function DeveloperSubsection() {

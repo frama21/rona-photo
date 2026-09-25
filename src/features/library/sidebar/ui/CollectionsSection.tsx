@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Layers, Plus } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import {
   Button,

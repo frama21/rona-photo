@@ -3,9 +3,9 @@ import { extractPanels, applyPartialSettings, PANEL_FIELDS } from "@/shared/enti
 import type { PanelKey } from "@/shared/entities/edit-settings"
 import { matchedExposure } from "@/shared/entities/exposure-match"
 import { deepClone } from "@/core/lib"
-import type { AppStore, CatalogSlice } from "../../types"
+import type { AppStore, CatalogSlice } from "../types"
 
-/** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog-slice`. */
+/** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog.store`. */
 type Part<K extends keyof CatalogSlice> = StateCreator<
   AppStore,
   [["zustand/immer", never]],

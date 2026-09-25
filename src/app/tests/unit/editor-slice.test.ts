@@ -1,7 +1,7 @@
 /** Editor slice behaviour of v1.3.0 (SRS-BL-005/006/007, SRS-CON-007/008). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { resetStore } from "./store-test-utils"
-import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE } from "@/shared/config/constants"
+import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE } from "@/app/config/app.config"
 
 let store: ReturnType<typeof resetStore>
 const ed = () => store.getState().editor

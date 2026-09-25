@@ -1,5 +1,5 @@
-import { useAppStore } from "@/shared/store"
-import { DESKTOP_QUERY } from "@/shared/config/breakpoints"
+import { useAppStore } from "@/app/stores"
+import { DESKTOP_QUERY } from "@/app/config/breakpoints"
 import { CatalogSidebar } from "../sidebar"
 import { ImageGrid } from "../grid"
 import { LibrarySelectionBar } from "./LibrarySelectionBar"

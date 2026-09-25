@@ -1,8 +1,8 @@
 /** Bottom status bar (UID §5.2, §13.1). Hidden on mobile. */
 import { useMemo } from "react"
 import { X } from "lucide-react"
-import { useAppStore } from "@/shared/store"
-import type { DbSaveStatus } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
+import type { DbSaveStatus } from "@/app/stores"
 import { visibleImages } from "@/features/catalog"
 import { storageBackend } from "@/core/storage/storage"
 import { Badge, IconTooltip, Progress } from "@/shared/components/ui"

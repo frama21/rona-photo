@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { DiagnosticsDialog } from "../DiagnosticsDialog"
 
 beforeEach(() => {

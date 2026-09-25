@@ -14,7 +14,7 @@ import {
   SplitSquareHorizontal,
   Undo2
 } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { writeSidecar } from "@/features/catalog"
 import {
   LumenMark,

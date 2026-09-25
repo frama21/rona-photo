@@ -10,7 +10,7 @@
  */
 import { useEffect, useState, useCallback } from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useAppStore, selectIsMaskingPanelOpen, type AppStore } from "@/shared/store"
+import { useAppStore, selectIsMaskingPanelOpen, type AppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/render-controller"
 import type { ResolvedBackend } from "@/core/render/renderer"
 import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from "@/features/catalog"

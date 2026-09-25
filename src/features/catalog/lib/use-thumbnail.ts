@@ -8,7 +8,7 @@ import { useEffect, useState } from "react"
 import { storage } from "@/core/storage/storage"
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { requestThumbnail, releaseThumbnail } from "../processing"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 
 /** Display sizes only — the 'preview' asset is the editor source, never shown here. */
 type DisplaySize = "sm" | "md" | "lg"

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { resetAnnouncer } from "@/shared/components/a11y/announcer"
 import { moveCollection, movePhotoInCollection } from "../move-actions"
 

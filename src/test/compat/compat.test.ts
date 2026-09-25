@@ -184,7 +184,7 @@ describe("localStorage (lumen-store)", () => {
     vi.resetModules()
     localStorage.clear()
     if (value) localStorage.setItem("lumen-store", JSON.stringify(value))
-    const { useAppStore } = await import("@/shared/store")
+    const { useAppStore } = await import("@/app/stores")
     return useAppStore.getState()
   }
 

@@ -1,7 +1,7 @@
 /** Develop view (UID §7.2 desktop, §8.2 mobile): viewer + tools + panels. */
 import { useEffect, useState } from "react"
-import { DESKTOP_QUERY } from "@/shared/config/breakpoints"
-import { useAppStore } from "@/shared/store"
+import { DESKTOP_QUERY } from "@/app/config/breakpoints"
+import { useAppStore } from "@/app/stores"
 import { useRenderPipeline } from "../pipeline"
 import { ShortcutsHelpDialog } from "@/features/shortcuts"
 import { DiagnosticsDialog } from "@/features/diagnostics"

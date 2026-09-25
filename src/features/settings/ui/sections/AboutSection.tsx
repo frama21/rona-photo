@@ -1,4 +1,4 @@
-import { APP_VERSION, DB_VERSION } from "@/shared/config/constants"
+import { APP_VERSION, DB_VERSION } from "@/app/config/app.config"
 import { Separator } from "@/shared/components/ui"
 import { Row } from "./parts"
 import { useT } from "@/shared/i18n"

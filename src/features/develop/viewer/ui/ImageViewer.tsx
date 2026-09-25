@@ -5,8 +5,8 @@
  */
 import { useRef, useState, useId } from "react"
 import { Loader2, X } from "lucide-react"
-import { useAppStore, selectIsMaskingPanelOpen } from "@/shared/store"
-import type { ToolType } from "@/shared/store"
+import { useAppStore, selectIsMaskingPanelOpen } from "@/app/stores"
+import type { ToolType } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { PipelineState } from "../../pipeline"
 import { cn } from "@/shared/lib/cn"

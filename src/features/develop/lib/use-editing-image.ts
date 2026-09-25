@@ -5,7 +5,7 @@
  * the edit fields from the record — the live values come from `editor.*` — so they are ignored when comparing.
  */
 import { useRef } from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 
 /** Fields `writeBack` rewrites on every edit. */

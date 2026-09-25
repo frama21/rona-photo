@@ -72,11 +72,17 @@ function walk(re) {
  * @returns The new path (unchanged when not moved).
  */
 function mapPath(p) {
-  for (const [from, to] of moves) if (p === from || p.startsWith(`${from}/`)) return to + p.slice(from.length)
-  // Extension-less specifier of a moved file: `…/keyword-tree` → `…/keyword-tree.ts`.
+  // Extension-less specifier of a moved file (`…/keyword-tree` → `…/keyword-tree.ts`); checked before directory
+  // prefixes so a file moved out of a directory that also moves wins over the directory.
   for (const [from, to] of moves) {
     const ext = from.match(/\.(ts|tsx|js|mjs)$/)?.[0]
     if (ext && `${p}${ext}` === from) return to.slice(0, -ext.length)
+  }
+  for (const [from, to] of moves) if (p === from || p.startsWith(`${from}/`)) return to + p.slice(from.length)
+  // Directory specifier whose index file was moved on its own: `…/store` → `…/store/index.ts` → its new directory.
+  for (const [from, to] of moves) {
+    const m = from.match(/\/index\.(ts|tsx)$/)
+    if (m && from === `${p}${m[0]}` && /\/index\.(ts|tsx)$/.test(to)) return to.slice(0, -m[0].length)
   }
   return p
 }

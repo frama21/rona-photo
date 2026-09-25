@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react"
 import { Camera, ChevronLeft, RotateCcw } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import {
   Accordion,
   AccordionContent,

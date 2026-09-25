@@ -1,4 +1,4 @@
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { visibleImages } from "@/features/catalog"
 
 /**

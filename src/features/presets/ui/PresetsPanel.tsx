@@ -1,7 +1,7 @@
 /** Presets panel: built-in + user presets with save / import / export (PRD FR-PRE-001/002). */
 import * as React from "react"
 import { Download, Plus, Trash2, Upload } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { applyPartialSettings, extractPanels, PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
 import { renderSignature } from "@/shared/entities/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"

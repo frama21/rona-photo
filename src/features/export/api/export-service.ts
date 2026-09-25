@@ -26,7 +26,7 @@ import {
 } from "@/features/catalog"
 import type { ComposeExportInput } from "@/core/export/export-render"
 import { renderExportJob, disposeExportWorker } from "./export-worker-client"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { errorMessage } from "@/core/lib/error-message"
 
 interface ExportResult {

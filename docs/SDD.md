@@ -48,7 +48,7 @@ flowchart TB
       UI["React UI (features + shared/ui)"]
       ST["Zustand store (cross-feature slices)"]
       RC["RenderController (engine, no React)"]
-      PS["Persistence (app/persistence)"]
+      PS["Persistence (app/stores/persistence)"]
     end
     subgraph Workers["Workers"]
       W1["raw.worker: LibRaw WASM"]
@@ -254,11 +254,11 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | `helpers/exif-parser` (read + write)                                                               | `core/codecs/exif/`                                                                      | JPEG APP1 helpers single-sourced                                                                                  |
 | Colour conversion, ICC embedding, colour math                                                      | `core/color/`                                                                            | One `clamp01`                                                                                                     |
 | `core/storage/{storage, OPFS/IDB clients, filesystem-api}`                                         | `core/storage/` (unchanged)                                                              | `engine/platform` move deferred, not rejected — see ADR-0018 (§9.4)                                               |
-| `shared/config/{constants,shortcuts,breakpoints}`                                                  | `shared/config/`; shortcut registry → `features/shortcuts`                               | —                                                                                                                 |
+| `app/config/{constants,shortcuts,breakpoints}`                                                     | `app/config/`; shortcut registry → `features/shortcuts`                                  | —                                                                                                                 |
 | `shared/ui/*` (Radix wrappers)                                                                     | `shared/ui/*` (Base UI / native / custom)                                                | Component-by-component (§10.1)                                                                                    |
 | `shared/lib/{cn,debounce,formatters,deepClone}`                                                    | `shared/lib` and `core/lib`                                                              | Pure helpers → `core/lib`; UI helpers → `shared/lib`                                                              |
-| `app/store/{types,slices/*}`                                                                       | `shared/store/slices/*`                                                                  | Four slices retained (§5)                                                                                         |
-| `app/store/db-sync.ts`                                                                             | `app/persistence/db-sync.ts`                                                             | Subscribes to the store; slices no longer import it                                                               |
+| `app/store/{types,slices/*}`                                                                       | `app/stores/*.store.ts`                                                                  | Four slices retained (§5)                                                                                         |
+| `app/store/db-sync.ts`                                                                             | `app/stores/persistence/db-sync.ts`                                                      | Subscribes to the store; slices no longer import it                                                               |
 | `app/{main,init,App}.tsx`, `app/styles`                                                            | `app/…`                                                                                  | Routing by state → typed route table                                                                              |
 | `pages/{welcome,library,develop}`                                                                  | `features/{welcome,library,develop}` screens                                             | Pages become feature entry components                                                                             |
 | `widgets/image-viewer`                                                                             | `features/develop/components/viewer/` (+ `crop/`, `masks/`, `retouch/`)                  | Decomposed per tool (§4.2)                                                                                        |
@@ -279,7 +279,7 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | `AdjustmentPanel` (0.06)               | `EditPanel` shell · `LightSection` · `ColorSection` (+ `ColorMix`, `Grading`, `Lut`) · `EffectsSection` · `DetailSection` · `OpticsSection` · `GeometrySection` · shared `ParamRow`/`AdjustmentSlider`; `sampleActiveImageData` → `core/ai/auto-enhance` input |
 | `xmp.ts` cluster (0.06)                | `shared/entities/xmp/` (key mapping, both directions) · `features/presets/lib/{lrtemplate,xmp-import}` · `features/export/api` (export types) · built-in presets in `features/presets`                                                                         |
 | AI Image Ops (0.05)                    | `core/ai/ai-image-ops.ts` (tiling, progress/cancel) · `features/ai/api/enhance-image.ts` (denoise, super-resolution); `clamp01`, `get2d`, `computeTileGrid` consolidated                                                                                       |
-| Store cluster (0.06)                   | `shared/store/slices/*` (state + actions) · `app/persistence/db-sync` · `shared/entities/project-db` (build/hydrate/migrate)                                                                                                                                   |
+| Store cluster (0.06)                   | `app/stores/*.store.ts` (state + actions) · `app/stores/persistence/db-sync` · `shared/entities/project-db` (build/hydrate/migrate)                                                                                                                            |
 | Brush rasterisation / renderer options | `core/render/brush-raster.ts` and `RenderOptions` in `renderer.ts`; `combineCode` stays with the mask shader pass                                                                                                                                              |
 
 ### 4.3 Seams used for the strangler
@@ -296,7 +296,7 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 
 ### 5.1 Decision
 
-One **Zustand** store composed from **four cross-feature slices** in `shared/store` (catalog, editor, prefs, status). Feature-local state stays inside the feature (local `useReducer`/vanilla store). State needed by more than one feature is shared; everything else is not (ADR-0003).
+One **Zustand** store composed from **four cross-feature slices** in `app/stores` (catalog, editor, prefs, status). Feature-local state stays inside the feature (local `useReducer`/vanilla store). State needed by more than one feature is shared; everything else is not (ADR-0003).
 
 | Slice     | Holds (unchanged from v1.3.0 unless noted)                                                                                                 |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -333,7 +333,7 @@ sequenceDiagram
 
 ### 5.3 Selectors and typed hooks
 
-`shared/store` exports typed hooks (`useCatalog`, `useEditor`, `usePrefs`, `useStatus`) that take a selector; components never read the whole store. Cross-slice derived data uses memoised selectors in the slice module. Store creation is a function (`createAppStore()`), so tests build isolated stores.
+`app/stores` exports typed hooks (`useCatalog`, `useEditor`, `usePrefs`, `useStatus`) that take a selector; components never read the whole store. Cross-slice derived data uses memoised selectors in the slice module. Store creation is a function (`createAppStore()`), so tests build isolated stores.
 
 ### 5.4 Registries instead of switch statements (Open/Closed)
 
@@ -545,7 +545,7 @@ layer was deferred, not rejected — see ADR-0018.
 
 ### 9.5 Persistence orchestration
 
-`app/persistence/db-sync.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `shared/entities/project-db`, and writes through the `core/storage/storage` facade (or `filesystem-api.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
+`app/stores/persistence/db-sync.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `shared/entities/project-db`, and writes through the `core/storage/storage` facade (or `filesystem-api.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
 
 ### 9.6 XMP read-back (REQ-FTR-001)
 
@@ -728,7 +728,7 @@ No network telemetry (A-11). Development: console logger behind `import.meta.env
 
 ### 14.3 Feature flags
 
-Build-time flags (`VITE_FLAG_*` → constants in `shared/config/flags.ts`) so disabled code is removed from the bundle; runtime user-facing options live in `prefs`.
+Build-time flags (`VITE_FLAG_*` → constants in `app/config/flags.ts`) so disabled code is removed from the bundle; runtime user-facing options live in `prefs`.
 
 ### 14.4 Security design summary
 
@@ -769,7 +769,7 @@ Effort in person-days (5 days/week). Totals match PRD §9.2: P0 ≈ 15, P1 ≈ 5
 | WP-1.1      | Scaffolding: folders, aliases, lint boundaries, `features.graph.json`                                 | 3    | WP-0.4     | SRS-ARC-001…004                  |
 | WP-1.2      | Backfill tests for BL behaviours before moving (test-before-move)                                     | 5    | WP-0.1/0.2 | SRS-BL-013                       |
 | WP-1.3      | Engine extraction (render, codec, color, platform), `RenderController`, `RendererLease`               | 12   | WP-1.1/1.2 | SRS-ARC-004/006/008, SRS-ENG-*   |
-| WP-1.4      | Store split into `shared/store` + `app/persistence`; schema version + migrations                      | 8    | WP-1.2     | SRS-ARC-007, SRS-DAT-001…006     |
+| WP-1.4      | Store split into `app/stores` + `app/stores/persistence`; schema version + migrations                 | 8    | WP-1.2     | SRS-ARC-007, SRS-DAT-001…006     |
 | WP-1.5      | Deduplicate utilities; demo seeding out of prod                                                       | 3    | WP-1.3     | SRS-ARC-008/010                  |
 | WP-1.6      | Decompose ImageViewer, AdjustmentPanel, xmp cluster, AI ops                                           | 10   | WP-1.3/1.4 | SRS-ARC-009                      |
 | WP-1.7      | In-repo virtual grid + filmstrip; scroll restore                                                      | 5    | WP-1.1     | SRS-ARC-012, SRS-LIB-001…003/006 |

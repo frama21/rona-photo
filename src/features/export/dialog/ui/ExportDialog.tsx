@@ -5,7 +5,7 @@
  */
 import { describeExport } from "../lib/export-summary"
 import { buildFileName, pickExportFolder } from "../../api/export-service"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import {
   Button,
   Dialog,

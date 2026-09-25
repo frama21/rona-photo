@@ -5,8 +5,8 @@
  */
 import { buildProjectDB } from "@/shared/entities/project-db"
 import { storage } from "@/core/storage/storage"
-import { AUTOSAVE_DEBOUNCE_MS } from "@/shared/config/constants"
-import type { AppStore } from "@/shared/store"
+import { AUTOSAVE_DEBOUNCE_MS } from "@/app/config/app.config"
+import type { AppStore } from "@/app/stores"
 
 /** The slice of a Zustand store this module needs (the app store satisfies it, tests can fake it). */
 interface PersistedStore {

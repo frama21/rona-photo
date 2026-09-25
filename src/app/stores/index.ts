@@ -1,16 +1,10 @@
 import { create } from "zustand"
 import { devtools, persist } from "zustand/middleware"
 import { immer } from "zustand/middleware/immer"
-import { createCatalogSlice } from "./slices/catalog-slice"
-import { createEditorSlice } from "./slices/editor-slice"
-import {
-  createUISlice,
-  DEFAULT_PREFERENCES,
-  normalizeAccent,
-  normalizeLocale,
-  normalizeTheme
-} from "./slices/ui-slice"
-import { createStatusSlice } from "./slices/status-slice"
+import { createCatalogSlice } from "./catalog.store"
+import { createEditorSlice } from "./editor.store"
+import { createUISlice, DEFAULT_PREFERENCES, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
+import { createStatusSlice } from "./status.store"
 import { migratePrefs, PREFS_VERSION } from "./migrations"
 import type { AppStore } from "./types"
 

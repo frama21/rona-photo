@@ -1,6 +1,6 @@
 import { labelOf } from "../../../lib/labels"
 import { useState } from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { ParamMeta, ToneWheel } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"

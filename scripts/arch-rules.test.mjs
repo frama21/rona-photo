@@ -50,6 +50,21 @@ test("layers: core may not import features or app (boundaries)", async () => {
   )
 })
 
+test("layers: app/stores and app/config never import features or modules (boundaries)", async () => {
+  for (const file of ["src/app/stores/x.ts", "src/app/config/x.ts"]) {
+    assert.ok(
+      (await rules('import { x } from "@/features/catalog"\nexport const a = x\n', file)).includes(
+        "boundaries/element-types"
+      ),
+      file
+    )
+  }
+  assert.deepEqual(
+    await rules('import { clamp } from "@/core/lib"\nexport const a = clamp(1, 0, 2)\n', "src/app/stores/x.ts"),
+    []
+  )
+})
+
 test("core/storage: @/shared/i18n is the only shared import; DOM globals allowed (ADR-0020)", async () => {
   const ok =
     'import { t } from "@/shared/i18n"\nimport { errorMessage } from "@/core/lib/error-message"\n' +

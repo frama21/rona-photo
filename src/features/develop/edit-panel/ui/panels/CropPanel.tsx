@@ -1,6 +1,6 @@
 import { labelOf } from "../../../lib/labels"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import type { CropAspect, ParamMeta } from "@/shared/entities/edit-settings"
 import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@/core/render/crop-math"

@@ -1,4 +1,4 @@
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { loadEditBitmap } from "@/features/catalog"
 import { samplePixels } from "@/core/render/histogram"
 

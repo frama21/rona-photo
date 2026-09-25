@@ -6,7 +6,7 @@
  * v0 is what v1.3.0 wrote (no version at all). Add a step here, and raise `PREFS_VERSION`, whenever a persisted
  * preference changes meaning; never edit an existing step.
  */
-import { normalizeAccent, normalizeLocale, normalizeTheme } from "./slices/ui-slice"
+import { normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 
 export const PREFS_VERSION = 3
 

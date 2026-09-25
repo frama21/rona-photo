@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { MaskAdjustments } from "@/shared/entities/edit-settings"
 import { NumberField, Slider, SliderField, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT, type MessageKey } from "@/shared/i18n"

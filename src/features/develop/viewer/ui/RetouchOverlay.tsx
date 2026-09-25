@@ -6,7 +6,7 @@
  * Spots live in editSettings.retouch in full-image normalized coordinates.
  */
 import { useRef } from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/lib"
 import { uuid } from "@/shared/lib/uuid"

@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { FileUp, X } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { importLutFile } from "@/features/catalog"
 import { Button, toast } from "@/shared/components/ui"

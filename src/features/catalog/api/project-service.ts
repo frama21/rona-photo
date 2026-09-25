@@ -12,13 +12,13 @@ import {
   writeFileInDirectory,
   readJSONFromDirectory
 } from "@/core/storage/filesystem-api"
-import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/shared/config/constants"
+import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config/app.config"
 import { uuid } from "@/shared/lib/uuid"
 import { hydrateEditSettings } from "@/shared/entities/edit-settings"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
 import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 
 const RECENTS_KEY = "recent-projects"
 

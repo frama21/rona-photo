@@ -35,6 +35,7 @@ const featureRules = buildFeatureRules(featureGraph)
 // assigned to a variable, and class methods are checked.
 const JSDOC_TESTS = [
   "**/__tests__/**",
+  "**/tests/**",
   "**/*.test.{ts,tsx,mjs}",
   "**/*.spec.{ts,tsx}",
   "**/*.stories.{ts,tsx}",

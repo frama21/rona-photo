@@ -1,7 +1,7 @@
 /** "Copy diagnostics" (SRS-FTR-040/041, TC-134): shown for review; copies to the clipboard only on the button press. */
 import { useEffect, useState } from "react"
 import { Check, Copy } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import {
   Button,
   Dialog,

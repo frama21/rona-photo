@@ -10,7 +10,7 @@ import {
   documentHeaders,
   securityHeaders,
   TRUSTED_TYPES_REPORT_ONLY
-} from "@/shared/config/security-headers"
+} from "@/app/config/security-headers"
 
 const APPROVED_CSP = [
   "default-src 'self'",

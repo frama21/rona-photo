@@ -1,8 +1,8 @@
 import type { StateCreator } from "zustand"
-import type { AppStore, CatalogSlice } from "../../types"
-import { DEFAULT_FILTER } from "./view"
+import type { AppStore, CatalogSlice } from "./types"
+import { DEFAULT_FILTER } from "./catalog/view"
 
-/** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog-slice`. */
+/** A slice part: a subset of the catalog slice's state and actions, composed by `./catalog.store`. */
 type Part<K extends keyof CatalogSlice> = StateCreator<
   AppStore,
   [["zustand/immer", never]],

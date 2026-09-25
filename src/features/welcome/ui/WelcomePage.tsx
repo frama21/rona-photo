@@ -1,7 +1,7 @@
 /** Welcome / onboarding screen (UID §14.1). */
 import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { CircleHelp, FolderOpen, ImagePlus, Info, Loader2, MoreVertical, Settings, Trash2 } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { ShortcutsHelpDialog } from "@/features/shortcuts"
 import { DiagnosticsDialog } from "@/features/diagnostics"
 import {
@@ -13,7 +13,7 @@ import {
   openProject
 } from "@/features/catalog"
 import { scanDirectory, supportsFileSystemAccess } from "@/core/storage/filesystem-api"
-import { APP_VERSION } from "@/shared/config/constants"
+import { APP_VERSION } from "@/app/config/app.config"
 import type { RecentProject } from "@/shared/entities/project-db"
 import {
   LumenMark,

@@ -4,7 +4,7 @@
  * an update can never reload the page mid-edit. `apply` is the registered service worker's `updateSW(true)`.
  */
 import type { StoreApi } from "zustand"
-import type { AppStore } from "@/shared/store"
+import type { AppStore } from "@/app/stores"
 
 interface UpdateHost {
   getState: StoreApi<AppStore>["getState"]

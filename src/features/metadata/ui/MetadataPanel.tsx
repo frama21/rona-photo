@@ -1,5 +1,5 @@
 import { PanelRightClose, PanelRightOpen } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import {
   Accordion,

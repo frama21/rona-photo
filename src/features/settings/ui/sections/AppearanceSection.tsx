@@ -1,6 +1,6 @@
 import { Check, Moon, Sun } from "lucide-react"
-import { useAppStore } from "@/shared/store"
-import type { AccentColor, Theme } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
+import type { AccentColor, Theme } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
 import { useT, type MessageKey } from "@/shared/i18n"

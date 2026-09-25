@@ -5,8 +5,8 @@
  * preferences that differ from default, and the last few *sanitised* error messages); nothing here is a file name,
  * path, photo or metadata value.
  */
-import { APP_COMMIT, APP_VERSION } from "@/shared/config/constants"
-import { DEFAULT_PREFERENCES, useAppStore } from "@/shared/store"
+import { APP_COMMIT, APP_VERSION } from "@/app/config/app.config"
+import { DEFAULT_PREFERENCES, useAppStore } from "@/app/stores"
 import { detectWebGPU } from "@/core/render/webgpu-support"
 import { getLocale } from "@/shared/i18n"
 import { recentErrors } from "@/shared/lib/error-log"

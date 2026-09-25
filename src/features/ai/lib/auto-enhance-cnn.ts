@@ -20,7 +20,7 @@
  * on, so it sees brighter photos than it learned from (up to +1.6 EV on 6 of 11 test RAWs, +4.6 EV on a dark
  * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import type { EditSettings, ParamMeta } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/lib"

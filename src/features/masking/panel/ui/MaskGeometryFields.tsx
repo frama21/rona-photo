@@ -1,5 +1,5 @@
 /** Numeric position, size and direction of the gradient masks (SRS-CTL-012): the keyboard/number twin of the gizmo. */
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { LinearMask, RadialMask } from "@/shared/entities/masks"
 import { linearFields, radialFields, setLinearField, setRadialField } from "@/shared/entities/masks"
 import { announce } from "@/shared/components/a11y"

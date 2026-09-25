@@ -1,4 +1,4 @@
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { Button, Label, Switch } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 

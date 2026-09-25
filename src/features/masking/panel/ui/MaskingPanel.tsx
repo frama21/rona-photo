@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Circle, Image as ImageIcon, MoveVertical, Paintbrush, Plus, Sparkles } from "lucide-react"
-import { useAppStore } from "@/shared/store"
-import { MAX_MASKS_PER_IMAGE } from "@/shared/config/constants"
+import { useAppStore } from "@/app/stores"
+import { MAX_MASKS_PER_IMAGE } from "@/app/config/app.config"
 import {
   Badge,
   Button,

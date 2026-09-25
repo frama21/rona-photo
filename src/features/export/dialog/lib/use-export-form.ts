@@ -10,7 +10,7 @@ import {
   watermarkImageUrl,
   type ExportDestinationKind
 } from "../../api/export-service"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { uuid } from "@/shared/lib/uuid"
 import { toast } from "@/shared/components/ui"
 import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "./export-form"

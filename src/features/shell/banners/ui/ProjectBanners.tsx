@@ -1,5 +1,5 @@
 /** Project-level states that must be explained, not hidden (UI/UX §5.4): read-only and save failure. */
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { Banner, Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 

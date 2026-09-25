@@ -25,6 +25,6 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "scripts",
-    "src/shared/config/security-headers.ts"
+    "src/app/config/security-headers.ts"
   ]
 }

@@ -1,5 +1,5 @@
 import { Images, X } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { Button } from "@/shared/components/ui"
 import { CollectionsSection } from "./CollectionsSection"
 import { FiltersSection } from "./FiltersSection"

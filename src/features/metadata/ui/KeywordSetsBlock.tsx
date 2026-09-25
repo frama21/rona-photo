@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { splitKeywordPath } from "@/shared/lib/keyword-tree"
 import { Button, IconTooltip } from "@/shared/components/ui"

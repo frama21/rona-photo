@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Loader2, Wand2 } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { estimateChromaticAberration } from "@/core/ai/auto-enhance"
 import { Button, Label, Switch, toast } from "@/shared/components/ui"

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { EditableMetadata, ImageRecord } from "@/shared/entities/image-record"
 import { Input, Label } from "@/shared/components/ui"
 import { parseCoordinates } from "@/shared/lib/format"

@@ -8,7 +8,7 @@ test("settings sections render and preferences apply", async ({ page }) => {
   const section = (name: string) =>
     dialog.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name })
 
-  // Appearance: theme + accent + density reach the document
+  // Appearance: theme + accent reach the document ("Interface density" was removed in v2)
   await section("Appearance").click()
   await dialog.getByRole("button", { name: "Light theme" }).click()
   await expect(page.locator("html")).not.toHaveClass(/dark/)
@@ -16,8 +16,6 @@ test("settings sections render and preferences apply", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/)
   await dialog.getByRole("radio", { name: "Rose" }).click()
   await expect(page.locator("html")).toHaveAttribute("data-accent", "rose")
-  await dialog.getByRole("button", { name: "Compact" }).click()
-  await expect(dialog.getByRole("button", { name: "Compact" })).toHaveAttribute("aria-pressed", "true")
 
   // Performance: dev block exists only in dev builds; GPU backend choice is offered
   await section("Performance").click()

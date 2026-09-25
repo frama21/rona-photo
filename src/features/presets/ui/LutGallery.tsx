@@ -5,7 +5,7 @@
  */
 import * as React from "react"
 import { Plus } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { importLutFile } from "@/features/catalog"
 import { Slider, SliderField, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"

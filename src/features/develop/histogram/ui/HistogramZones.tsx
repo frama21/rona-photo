@@ -5,7 +5,7 @@
  * history entry. The zones are transparent and let pointer events through to the drag layer below.
  */
 import { labelOf } from "../../lib/labels"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { announce } from "@/shared/components/a11y"
 import { formatSigned } from "@/shared/lib/format"
 import { valueForKey } from "@/shared/lib/slider-model"

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Columns2, ImageOff, Layers, X } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { ImageRecord, Rating } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/features/catalog"
 import { RatingStars } from "@/shared/components/rating"

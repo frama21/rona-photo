@@ -4,7 +4,7 @@
  */
 import { useRef, useState } from "react"
 import { FolderOpen, FolderPlus, ImagePlus, Upload, X } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { attachSidecars, createOpfsProject, importFiles, toScannedFiles } from "@/features/catalog"
 import type { ImportSummary } from "@/features/catalog"
 import {
@@ -15,7 +15,7 @@ import {
   supportsFileSystemAccess,
   type ScannedFile
 } from "@/core/storage/filesystem-api"
-import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/shared/config/constants"
+import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/app/config/app.config"
 import { InputLimitError } from "@/shared/lib/input-limits"
 import { cn } from "@/shared/lib/cn"
 import {

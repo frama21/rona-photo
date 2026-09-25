@@ -1,7 +1,7 @@
 import { labelOf } from "../../lib/labels"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { useHistogram } from "../../pipeline"
 import { summarizeHistogram, type ChannelFlags, type HistogramData } from "@/core/render/histogram"
 import { describeHistogram } from "../lib/describe-histogram"

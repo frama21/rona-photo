@@ -1,4 +1,4 @@
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { ChipTabs } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { panelLabel, renderPanel } from "./panel-registry"

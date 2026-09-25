@@ -1,4 +1,4 @@
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 
 /**
  * Pixel size of the photo being cropped, after any quarter-turn (the crop rect is normalised to this frame).

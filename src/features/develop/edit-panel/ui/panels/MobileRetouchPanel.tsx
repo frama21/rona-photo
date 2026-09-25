@@ -5,7 +5,7 @@
  */
 import { useEffect } from "react"
 import { Undo2 } from "lucide-react"
-import { useAppStore, type ToolType } from "@/shared/store"
+import { useAppStore, type ToolType } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"

@@ -1,5 +1,5 @@
 import { memo, type ReactNode } from "react"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { NumberField, Slider, SliderField } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"

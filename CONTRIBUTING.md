@@ -217,13 +217,13 @@ feature or concern touched. No attribution footers.
 
 ## 6. Adding a Store Slice
 
-The whole app has **one Zustand store** (`useAppStore`, `src/shared/store/`), composed from typed
-slices (`src/shared/store/slices/*.ts`) — there is no per-feature store. Persistence, migration and
-save-to-disk are handled centrally in `src/app/persistence/`; a slice itself knows nothing about
+The whole app has **one Zustand store** (`useAppStore`, `src/app/stores/`), composed from typed
+slices (`src/app/stores/*.store.ts.ts`) — there is no per-feature store. Persistence, migration and
+save-to-disk are handled centrally in `src/app/stores/persistence/`; a slice itself knows nothing about
 saving (SRS-ARC-007).
 
 ```ts
-// src/shared/store/slices/my-slice.ts
+// src/app/stores/slices/my-slice.ts
 import type { StateCreator } from "zustand"
 import type { AppStore, MySlice } from "../types"
 
@@ -238,7 +238,7 @@ export const createMySlice: Creator = (set, get) => ({
 })
 ```
 
-- Add the slice's shape to the relevant interface in `src/shared/store/types.ts` and wire
+- Add the slice's shape to the relevant interface in `src/app/stores/types.ts` and wire
   `createMySlice` into the root store composition.
 - If a field is a **persisted preference**, add its shipped default to `DEFAULT_PREFERENCES` in
   `ui-slice.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
@@ -311,7 +311,7 @@ conditional inline inside an I/O-heavy function that's hard to unit-test directl
 ### 9.2 Normalising untrusted input onto a safe default
 
 ```ts
-// shared/store/slices/ui-slice.ts
+// app/stores/ui.store.ts + preferences.store.ts
 export function normalizeAccent(value: unknown): AccentColor {
   return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
 }
@@ -336,13 +336,13 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
 
 - **`engine/` may only import itself.** Not a style guideline — an ESLint boundary rule
   (ADR-0002). A shared constant the engine needs (e.g. `RAW_EXTENSIONS`, `MAX_LUT_CUBE_SIZE`) is
-  defined in the engine and _re-exported_ from `shared/config/constants.ts` for everyone else —
+  defined in the engine and _re-exported_ from `app/config/app.config.ts` for everyone else —
   never the other way around.
 - **`vite.config.ts` and `src/` are different TypeScript projects.** `vite.config.ts` is covered by
   `tsconfig.node.json` (a separate `composite` project); a `src/` test importing something from
   `vite.config.ts` directly fails with `TS6307` in both directions, and can produce confusing,
   unrelated type errors elsewhere by mixing the two projects' lib graphs. If a constant needs to be
-  shared between them (e.g. the CSP string), put it in its own file under `src/shared/config/` and
+  shared between them (e.g. the CSP string), put it in its own file under `src/app/config/` and
   have `vite.config.ts` import _from_ `src/`, then add that one file to `tsconfig.node.json`'s
   `include`.
 - **The CSP is delivered via `<meta>`, not a header — and that's deliberate.** A dedicated worker

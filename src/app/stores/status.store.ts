@@ -1,6 +1,6 @@
 import type { StateCreator } from "zustand"
 import { requestOperationCancel } from "@/shared/lib/operation-cancel"
-import type { AppStore, StatusSlice } from "../types"
+import type { AppStore, StatusSlice } from "./types"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], StatusSlice>
 

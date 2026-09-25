@@ -5,9 +5,9 @@
 import { storage } from "@/core/storage/storage"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { parseLUT, type ParsedLUT } from "@/core/render/lut"
-import { useAppStore } from "@/shared/store"
+import { useAppStore } from "@/app/stores"
 import { assertSize } from "@/shared/lib/input-limits"
-import { MAX_LUT_BYTES } from "@/shared/config/constants"
+import { MAX_LUT_BYTES } from "@/app/config/app.config"
 
 const cache = new Map<string, ParsedLUT>()
 

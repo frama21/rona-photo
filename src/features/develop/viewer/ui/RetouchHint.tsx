@@ -1,4 +1,4 @@
-import { useAppStore, type ToolType } from "@/shared/store"
+import { useAppStore, type ToolType } from "@/app/stores"
 
 const HEALING_TOOLS: ToolType[] = ["heal", "clone", "redeye"]
 import { useT } from "@/shared/i18n"
