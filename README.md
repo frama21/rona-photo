@@ -6,7 +6,7 @@
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.1.1` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.2.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -127,10 +127,10 @@ pnpm dev           # http://localhost:5173
 | `pnpm preview`                                   | Serve the production build locally (this is where the CSP is validated)                                                                                                       |
 | `pnpm test`                                      | Vitest unit tests                                                                                                                                                             |
 | `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                 |
-| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                                                                                             |
+| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. the layer and module boundary rules (ADR-0020)                                                                                                     |
 | `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                |
 | `pnpm format`                                    | Prettier                                                                                                                                                                      |
-| `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests                                    |
+| `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests                 |
 | `pnpm run ci`                                    | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate       |
 | `pnpm check:size`                                | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                 |
 | `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline                                                                                                                   |
@@ -148,18 +148,20 @@ Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ## Architecture
 
-Four top-level folders with import rules enforced by ESLint `boundaries` (ADR-0020):
+Four top-level folders with import rules enforced by ESLint `boundaries` (ADR-0020), one kind of code per file and
+composition-only pages (ADR-0021):
 
 ```text
 src/
-├── app/        # bootstrap, providers, router (wouter path URLs, restore on refresh), AppShell, modal host,
-│               # global stores (+ persistence, catalog services), config, i18n merge, styles
+├── app/        # bootstrap, providers, router (wouter path URLs, collects each module's routes.ts, restore on
+│               # refresh), AppShell, modal host, app-wide stores (+ persistence), config, i18n merge, styles
 ├── modules/    # one folder per page: welcome, library, develop (routes); settings, import, export,
-│               # diagnostics, shortcuts-help, enhance, preset-sync (modals)
+│               # diagnostics, shortcuts-help, enhance, preset-sync (modals); each owns its screen state
 ├── core/       # React-free, worker-safe engine: render (WebGL2/WebGPU/CPU), codecs (RAW/HEIC/TIFF,
 │               # encoders, EXIF), color, ai (ONNX), export, workers, storage (OPFS/IDB/File System Access)
 └── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
-                # trust-boundary guards), hooks, lib, i18n runtime
+                # trust-boundary guards), services (catalog, processing, enhance), events (typed bus),
+                # constants, types, helpers, hooks, i18n runtime
 
 tests/          # Vitest setup, factories, compat oracle, fixtures, fuzz
 training/       # standalone PyTorch project that trains the Auto-Enhance CNN
@@ -261,7 +263,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.1.1.** Everything above is live, including:
+**v2.2.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -269,7 +271,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
 
-The v2.0.0 revamp brought the new UI kit, the feature-based architecture, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. See [CHANGELOG.md](CHANGELOG.md).
+The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout; the unreleased work adds real page addresses (a refresh keeps your place) and the `app / modules / core / shared` codebase. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 

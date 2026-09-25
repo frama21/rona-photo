@@ -47,23 +47,23 @@ catalog size, feature flags) — the checked-in defaults work for normal develop
 
 ### 1.3 Scripts you'll actually run day to day
 
-| Script                                  | What it does                                                                                                                                   |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                              | Vite dev server                                                                                                                                |
-| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets                                                                                          |
-| `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                |
-| `pnpm test`                             | Vitest unit tests                                                                                                                              |
-| `pnpm test:watch`                       | Vitest in watch mode                                                                                                                           |
-| `pnpm lint` / `lint:fix`                | ESLint 9 flat config, incl. layer and feature-graph boundary rules ([§2](#2-project-structure))                                                |
-| `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                              |
-| `pnpm format`                           | Prettier                                                                                                                                       |
-| `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
-| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate            |
-| `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                              |
-| `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                |
-| `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                           |
-| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                     |
-| `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                        |
+| Script                                  | What it does                                                                                                                                                      |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                              | Vite dev server                                                                                                                                                   |
+| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets                                                                                                             |
+| `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                                   |
+| `pnpm test`                             | Vitest unit tests                                                                                                                                                 |
+| `pnpm test:watch`                       | Vitest in watch mode                                                                                                                                              |
+| `pnpm lint` / `lint:fix`                | ESLint 9 flat config, incl. the layer and module boundary rules ([§2](#2-project-structure))                                                                      |
+| `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                                                 |
+| `pnpm format`                           | Prettier                                                                                                                                                          |
+| `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
+| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                               |
+| `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                                                 |
+| `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                                   |
+| `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                              |
+| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                        |
+| `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                                           |
 
 Run `pnpm run ci` before you consider anything done — it's the whole quality gate, and it only
 runs locally (there is no CI service configured for this repo; see `docs/PRD.md` A-15).
@@ -245,13 +245,11 @@ save-to-disk are handled centrally in `src/app/stores/persistence/`; a slice its
 saving (SRS-ARC-007).
 
 ```ts
-// src/app/stores/slices/my-slice.ts
-import type { StateCreator } from "zustand"
-import type { AppStore, MySlice } from "../types"
+// src/app/stores/my.store.ts
+import type { SliceCreator } from "./types/slice.types"
+import type { MySlice } from "./types/stores.types"
 
-type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], MySlice>
-
-export const createMySlice: Creator = (set, get) => ({
+export const createMySlice: SliceCreator<MySlice> = (set, get) => ({
   myValue: 0,
   setMyValue: value =>
     set(state => {
@@ -263,10 +261,10 @@ export const createMySlice: Creator = (set, get) => ({
 - Add the slice's shape to the relevant interface in `src/app/stores/types/stores.types.ts` and wire
   `createMySlice` into the root store composition.
 - If a field is a **persisted preference**, add its shipped default to `DEFAULT_PREFERENCES` in
-  `ui-slice.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
+  `src/app/stores/constants/preferences.constant.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
   preferences by name) both read from there.
 - A value loaded from `localStorage`/a project file is **untrusted input**: normalise it (see
-  `normalizeTheme`/`normalizeAccent`/`normalizeLocale` in `ui-slice.ts` for the pattern — an
+  `normalizeTheme`/`normalizeAccent`/`normalizeLocale` in `src/app/stores/preferences.store.ts` for the pattern — an
   unrecognised or retired value resolves to a safe default, deterministically, never throws).
 
 ---
@@ -280,7 +278,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
    hash changed.
 3. `pnpm check:models` — confirms the manifest matches the file, has a licence and attribution, and
    a CC-BY model's credit is in that README.
-4. Commit `model-manifest.data.json` and deploy. `ai-session.ts` verifies a model's SHA-256 against
+4. Commit `src/core/ai/model-manifest.data.json` and deploy. `core/ai/services/ai-session.service.ts` verifies a model's SHA-256 against
    the manifest before creating a session (SRS-FTR-051) — an unlisted or tampered file is treated as
    unavailable, never silently used.
 
@@ -288,10 +286,10 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
 
 ## 8. Testing
 
-- **Unit tests** (Vitest) live in a colocated `__tests__/` next to the code they test:
-  `lib/__tests__/foo.test.ts`, `ui/__tests__/Foo.test.tsx`. Import from the sibling file with a
-  relative path (`../foo`), not through the feature's `index.ts` — that would test the public API
-  surface, not the unit.
+- **Unit tests** (Vitest) live in the `tests/unit/` folder of their module or layer
+  (`src/modules/develop/tests/unit/editor-store.test.ts`, `src/core/tests/unit/…`). Import the unit
+  with a relative path (`../../stores/editor.store`), not through the module's entry — that would test the public
+  API surface, not the unit. Shared helpers: `tests/factories.ts`, `tests/store-test-utils.ts` (`resetStore`).
 - **Pure functions first.** A function with no React and no I/O is the cheapest thing to test
   well — extract logic into `helpers/` specifically so it's easy to cover (this repo's session history
   is full of "extracted for testability" commits; it's the house style, not a one-off).
@@ -356,10 +354,10 @@ const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text
 
 Real pitfalls hit during this codebase's own development — not hypothetical ones.
 
-- **`engine/` may only import itself.** Not a style guideline — an ESLint boundary rule
-  (ADR-0002). A shared constant the engine needs (e.g. `RAW_EXTENSIONS`, `MAX_LUT_CUBE_SIZE`) is
-  defined in the engine and _re-exported_ from `app/config/app.config.ts` for everyone else —
-  never the other way around.
+- **`core/` may only import `core/` and `shared/entities`.** Not a style guideline — an ESLint boundary rule
+  (ADR-0002, ADR-0020): no React, no DOM, no store. A constant the engine needs (e.g. `RAW_EXTENSIONS`,
+  `MAX_LUT_CUBE_SIZE`) is defined in `core/` and _re-exported_ from `app/config/app.config.ts` for everyone else —
+  never the other way around. Model-load progress reaches the status bar through an injected reporter.
 - **`vite.config.ts` and `src/` are different TypeScript projects.** `vite.config.ts` is covered by
   `tsconfig.node.json` (a separate `composite` project); a `src/` test importing something from
   `vite.config.ts` directly fails with `TS6307` in both directions, and can produce confusing,
@@ -386,7 +384,10 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
 - **Additive-only schema migrations.** `shared/entities/project-db`'s migrations only ever _add_ an
   optional field with a default — never rename or remove one. That's what makes the v1.3.0 ↔ v2
   rollback guarantee possible: dropping the new field recovers the old database exactly (see
-  `src/test/compat/upgrade-rehearsal.test.ts`).
+  `tests/compat/upgrade-rehearsal.test.ts`).
+- **A moved file breaks path-keyed guards quietly.** Baselines for coverage areas, colour literals, i18n literals and
+  chunk sizes are keyed by path or name. After a move, compare totals before re-recording (`--update`), and never
+  swallow a missing input file in a guard: a guard that silently finds nothing passes everything.
 - **`import.meta.env` isn't necessarily ready when `vite.config.ts` loads.** Don't reach for
   `@/shared/*` modules that assume a fully-initialised Vite runtime from inside `vite.config.ts` —
   keep anything it imports dependency-free.

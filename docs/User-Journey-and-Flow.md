@@ -367,7 +367,7 @@ stateDiagram-v2
   Develop --> Overlays
 ```
 
-Routing is implemented as a typed route table with history integration and no router dependency (REQ-ARC-009). Back/Forward must move between Welcome, Library and Develop; overlays close on Back before navigation changes.
+Routing uses typed path URLs (`/welcome`, `/p/<project>/library`, `/p/<project>/develop/<photo>`) on the wouter router (REQ-ARC-009 as amended by ADR-0020); a refresh reopens the same project and photo. Back/Forward must move between Welcome, Library and Develop; overlays close on Back before navigation changes.
 
 ### 5.3 Screen states to specify in the UI/UX document
 
