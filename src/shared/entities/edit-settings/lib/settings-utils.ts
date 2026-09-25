@@ -34,6 +34,16 @@ export function isPanelModified(settings: EditSettings, panel: PanelKey): boolea
 }
 
 /**
+ * How many panels differ from their defaults (the same test as each panel's modified indicator). Derived from the saved
+ * settings, so it holds after a reload, unlike the in-session history.
+ * @param settings - The current settings.
+ * @returns The number of modified panels.
+ */
+export function countModifiedPanels(settings: EditSettings): number {
+  return (Object.keys(PANEL_FIELDS) as PanelKey[]).filter(panel => isPanelModified(settings, panel)).length
+}
+
+/**
  * Whether any setting differs from the defaults.
  * @param settings - The settings.
  * @returns True when the photo has been edited.

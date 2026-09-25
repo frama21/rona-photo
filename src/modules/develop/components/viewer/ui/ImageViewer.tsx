@@ -4,6 +4,7 @@
  * Composition only: geometry lives in `use-viewer-geometry`, input in `use-viewer-input`.
  */
 import { useRef, useState, useId } from "react"
+import { countModifiedPanels } from "@/shared/entities/edit-settings"
 import { Loader2, X } from "lucide-react"
 import { useAppStore, selectIsMaskingPanelOpen } from "@/app/stores"
 import type { ToolType } from "@/app/stores"
@@ -103,7 +104,9 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
           photo: describePhoto(image, t),
           width: image.dimensions.width,
           height: image.dimensions.height,
-          edits: image.historyIndex + 1,
+          // Adjusted panels plus masks, from the saved settings: the history is per session, so it read "No edits"
+          // for an edited photo after a reload.
+          edits: countModifiedPanels(image.editSettings) + image.masks.length,
           view: beforeAfter ? t("develop.image-viewer.showing-original") : t("develop.image-viewer.showing-edited")
         })}
       </p>

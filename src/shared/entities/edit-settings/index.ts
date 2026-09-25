@@ -22,6 +22,7 @@ export {
 export { hydrateEditSettings } from "./model/hydrate"
 export {
   settingsEqual,
+  countModifiedPanels,
   isPanelModified,
   isSettingsModified,
   resetPanel,

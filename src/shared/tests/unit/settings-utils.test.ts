@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest"
 import {
+  countModifiedPanels,
   createDefaultEditSettings,
   isPanelModified,
   isSettingsModified,
@@ -57,5 +58,18 @@ describe("settings utils", () => {
     expect(settingsEqual(a, b)).toBe(true)
     b.hsl.red.sat = 5
     expect(settingsEqual(a, b)).toBe(false)
+  })
+})
+
+describe("countModifiedPanels", () => {
+  it("counts panels that differ from their defaults, from the saved settings alone", () => {
+    const s = createDefaultEditSettings()
+    expect(countModifiedPanels(s)).toBe(0)
+    s.exposure = 0.06
+    expect(countModifiedPanels(s)).toBe(1)
+    s.contrast = 10 // same panel (Light)
+    expect(countModifiedPanels(s)).toBe(1)
+    s.saturation = 5 // Color
+    expect(countModifiedPanels(s)).toBe(2)
   })
 })

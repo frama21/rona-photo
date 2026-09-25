@@ -108,4 +108,6 @@ test("an edit is saved by the store-driven persistence and survives a reload", a
   const slider = page.getByRole("slider", { name: "Exposure", exact: true })
   await slider.waitFor({ timeout: 60_000 })
   await expect.poll(() => slider.getAttribute("aria-valuenow")).toBe(edited)
+  // The viewer's description counts edits from the saved settings, not the per-session history (B15 finding).
+  await expect(page.getByText(/1 edit applied\./)).toBeAttached()
 })
