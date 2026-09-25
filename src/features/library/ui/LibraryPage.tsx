@@ -5,7 +5,6 @@ import { ImageGrid } from "../grid"
 import { LibrarySelectionBar } from "./LibrarySelectionBar"
 import { CompareView } from "@/features/compare"
 import { MetadataPanel } from "@/features/metadata"
-import { ProjectBanners, TopNavbar, StatusBar } from "@/features/shell"
 import { useEdgeSwipe } from "@/shared/hooks/use-edge-swipe"
 import { useT } from "@/shared/i18n"
 
@@ -30,10 +29,7 @@ export function LibraryPage() {
   })
 
   return (
-    <div className="animate-develop flex h-full flex-col bg-background text-foreground">
-      <TopNavbar />
-      <ProjectBanners />
-
+    <>
       <div className="relative flex min-h-0 flex-1">
         <CatalogSidebar />
 
@@ -49,7 +45,6 @@ export function LibraryPage() {
       </div>
 
       {librarySelectionMode && <LibrarySelectionBar />}
-      <StatusBar />
-    </div>
+    </>
   )
 }

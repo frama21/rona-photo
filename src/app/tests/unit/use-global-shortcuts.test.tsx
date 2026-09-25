@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { cleanup, render } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
-import { useGlobalShortcuts } from "../use-global-shortcuts"
+import { useGlobalShortcuts } from "../../router/layouts/use-global-shortcuts"
 
 function Host() {
   useGlobalShortcuts()

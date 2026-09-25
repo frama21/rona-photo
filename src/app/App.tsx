@@ -8,7 +8,7 @@ import { useAppStore } from "@/app/stores"
 import { ThemeProvider } from "./providers/ThemeProvider"
 import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
 import { WelcomePage } from "@/features/welcome"
-import { useGlobalShortcuts } from "@/features/shortcuts"
+import { useGlobalShortcuts } from "./router/layouts/use-global-shortcuts"
 import { useT } from "@/shared/i18n"
 import { AppRouter } from "./router"
 import { ModalHost } from "./modals/modal-host"
@@ -17,6 +17,8 @@ import { ModalHost } from "./modals/modal-host"
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
 const LibraryPage = lazy(() => import("@/features/library").then(m => ({ default: m.LibraryPage })))
 const DevelopPage = lazy(() => import("@/features/develop").then(m => ({ default: m.DevelopPage })))
+// The project chrome (navbar, banners, status bar) ships with those screens, not with Welcome.
+const AppShell = lazy(() => import("./router/layouts/app-shell").then(m => ({ default: m.AppShell })))
 
 function CurrentPage() {
   const t = useT()
@@ -28,7 +30,10 @@ function CurrentPage() {
   if (!projectId || view === "welcome") return <WelcomePage />
   return (
     <Suspense fallback={<RouteLoader label={t("app.app.opening-workspace")} />}>
-      {view === "develop" ? <DevelopPage /> : <LibraryPage />}
+      {/* Keyed by view: switching screens remounts the chrome with the page, as before the shell was shared. */}
+      <AppShell key={view} view={view === "develop" ? "develop" : "library"}>
+        {view === "develop" ? <DevelopPage /> : <LibraryPage />}
+      </AppShell>
     </Suspense>
   )
 }

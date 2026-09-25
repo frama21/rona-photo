@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
-import { ProjectBanners } from "../ProjectBanners"
+import { ProjectBanners } from "../../router/layouts/banners/ProjectBanners"
 
 afterEach(() => {
   cleanup()

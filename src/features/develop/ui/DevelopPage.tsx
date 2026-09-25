@@ -10,7 +10,6 @@ import { HistogramWidget } from "../histogram"
 import { ImageViewer, RetouchHint } from "../viewer"
 import { DevelopLeftPanel } from "../left-panel"
 import { ToolRail } from "../tool-rail"
-import { ProjectBanners, StatusBar, TopNavbar } from "@/features/shell"
 import { DevelopPhotoContextMenu, PhotoInfo } from "@/features/metadata"
 import { useEdgeSwipe } from "@/shared/hooks/use-edge-swipe"
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui"
@@ -75,33 +74,22 @@ export function DevelopPage() {
 
   if (!image) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <TopNavbar />
-        <main
-          id="main-content"
-          aria-label={t("common.develop")}
-          className="flex flex-1 flex-col items-center justify-center gap-3 bg-canvas"
-        >
-          <p className="text-sm text-muted-foreground">{t("develop.develop-page.no-image-selected-for")}</p>
-          <Button onClick={() => useAppStore.getState().ui.setView("library")}>
-            {t("develop.develop-page.back-to-library")}
-          </Button>
-        </main>
-        <StatusBar />
-      </div>
+      <main
+        id="main-content"
+        aria-label={t("common.develop")}
+        className="flex flex-1 flex-col items-center justify-center gap-3 bg-canvas"
+      >
+        <p className="text-sm text-muted-foreground">{t("develop.develop-page.no-image-selected-for")}</p>
+        <Button onClick={() => useAppStore.getState().ui.setView("library")}>
+          {t("develop.develop-page.back-to-library")}
+        </Button>
+      </main>
     )
   }
 
   return (
-    // Mobile (UID §8.2): the photo fills the whole screen; the navbar and the tool chrome float over it
-    // (transparent navbar, glass bottom stack) instead of squeezing it. Desktop keeps the stacked layout.
-    <div className="animate-develop relative flex min-h-0 flex-1 flex-col">
-      <TopNavbar />
-      {/* Below the floating mobile navbar; `empty:hidden` so no gap when there is no banner. */}
-      <div className="pt-[calc(3.5rem+env(safe-area-inset-top))] empty:hidden md:pt-0">
-        <ProjectBanners />
-      </div>
-
+    // The navbar, banners and status bar come from AppShell (app/router/layouts); this is the page between them.
+    <>
       <div className="flex min-h-0 flex-1">
         <DevelopLeftPanel />
         <ToolRail />
@@ -131,9 +119,6 @@ export function DevelopPage() {
           MobileToolbar below already pads the safe-area inset on <md. */}
       <div className="hidden md:block">
         <Filmstrip safeAreaBottom={false} />
-      </div>
-      <div className="hidden md:block">
-        <StatusBar />
       </div>
 
       {/* Mobile chrome: one frosted (matte) glass stack floating over the bottom of the photo - panel, Edit tool
@@ -179,8 +164,6 @@ export function DevelopPage() {
 
       <RetouchHint />
 
-      {/* Global dialogs */}
-
       {/* Mobile only: "i" navbar button opens photo EXIF info + histogram (UID §8.2). */}
       <Dialog open={mobilePhotoInfoOpen} onOpenChange={setMobilePhotoInfoOpen}>
         <DialogContent>
@@ -191,6 +174,6 @@ export function DevelopPage() {
           <PhotoInfo image={image} />
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   )
 }
