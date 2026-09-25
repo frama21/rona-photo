@@ -1,18 +1,14 @@
 /** Mobile Library bottom action bar (<md; UID §8.1): Remove / Copy Edit / Paste Edit for the current multi-select. */
+
 import { ClipboardPaste, Copy, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
-import { useT, type MessageKey } from "@/shared/i18n"
+import { useT } from "@/shared/i18n"
 import { useLibraryUiStore } from "../stores/library-ui.store"
-
-interface ActionDef {
-  labelKey: MessageKey
-  icon: typeof Trash2
-  disabled: boolean
-  onClick: () => void
-}
+import type { ActionDef } from "@/modules/library/types/library-selection-bar.types"
 
 export function LibrarySelectionBar() {
+  const selectionMode = useLibraryUiStore(s => s.selectionMode)
   const t = useT()
   const selectedImageIds = useAppStore(s => s.catalog.selectedImageIds)
   const images = useAppStore(s => s.catalog.images)
@@ -59,6 +55,7 @@ export function LibrarySelectionBar() {
     }
   ]
 
+  if (!selectionMode) return null
   return (
     <div className="animate-selectbar-up flex h-[calc(3.5rem+env(safe-area-inset-bottom))] shrink-0 items-center justify-center gap-1 border-t border-panel-border bg-toolbar pb-[env(safe-area-inset-bottom)] md:hidden">
       {actions.map(action => {

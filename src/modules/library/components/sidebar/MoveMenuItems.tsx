@@ -1,14 +1,9 @@
 /** "Move up / down / to top / to bottom" for a list item, for people who cannot or would rather not drag (SRS-CTL-014). */
+
 import { ContextMenuItem, ContextMenuSeparator } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { MoveDirection } from "../../helpers/reorder.helper"
-
-const ITEMS: Array<{ direction: MoveDirection; key: "up" | "down" | "top" | "bottom" }> = [
-  { direction: "up", key: "up" },
-  { direction: "down", key: "down" },
-  { direction: "top", key: "top" },
-  { direction: "bottom", key: "bottom" }
-]
+import type { MoveDirection } from "@/modules/library/types/reorder.types"
+import { ITEMS } from "./constants/move-menu-items.constant"
 
 export function MoveMenuItems({ onMove }: { onMove: (direction: MoveDirection) => void }) {
   const t = useT()

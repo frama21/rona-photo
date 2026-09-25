@@ -1,37 +1,5 @@
-import type { MessageKey } from "@/shared/i18n"
-import type { SmartRuleField, SmartRuleOp } from "@/shared/entities/project-db"
-
-export const RULE_FIELDS: { value: SmartRuleField; labelKey: MessageKey }[] = [
-  { value: "rating", labelKey: "common.rating" },
-  { value: "colorLabel", labelKey: "common.color-label" },
-  { value: "flag", labelKey: "common.flag" },
-  { value: "iso", labelKey: "common.iso" },
-  { value: "camera", labelKey: "common.camera" },
-  { value: "lens", labelKey: "common.lens" },
-  { value: "keyword", labelKey: "library.smart-rules.field-keyword" },
-  { value: "fileName", labelKey: "common.file-name" },
-  { value: "isRaw", labelKey: "library.smart-rules.field-israw" },
-  { value: "processed", labelKey: "library.smart-rules.field-processed" }
-]
-
-export const RULE_OPS: { value: SmartRuleOp; labelKey: MessageKey }[] = [
-  { value: "eq", labelKey: "library.smart-rules.op-eq" },
-  { value: "neq", labelKey: "library.smart-rules.op-neq" },
-  { value: "gt", labelKey: "library.smart-rules.op-gt" },
-  { value: "gte", labelKey: "library.smart-rules.op-gte" },
-  { value: "lt", labelKey: "library.smart-rules.op-lt" },
-  { value: "lte", labelKey: "library.smart-rules.op-lte" },
-  { value: "contains", labelKey: "library.smart-rules.op-contains" }
-]
-
-const NUMERIC_FIELDS = new Set<SmartRuleField>(["rating", "iso", "aperture", "focalLength"])
-export const BOOLEAN_FIELDS = new Set<SmartRuleField>(["isRaw", "processed"])
-
-export interface RuleDraft {
-  field: SmartRuleField
-  op: SmartRuleOp
-  value: string
-}
+import type { SmartRuleField } from "@/shared/entities/project-db"
+import { NUMERIC_FIELDS, BOOLEAN_FIELDS } from "@/modules/library/constants/smart-rules.constant"
 
 /**
  * Converts a typed rule value to the field's type (boolean, number or text).

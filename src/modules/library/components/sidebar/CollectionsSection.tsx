@@ -14,7 +14,8 @@ import {
 import { moveDirectionForKey, reorderedIds } from "../../helpers/reorder.helper"
 import { moveCollection } from "../../helpers/move-actions.helper"
 import { MoveMenuItems } from "./MoveMenuItems"
-import { focusOnMount, RowButton, SectionHeader } from "./parts"
+import { RowButton, SectionHeader } from "./parts"
+import { focusOnMount } from "./helpers/parts.helper"
 import { useT } from "@/shared/i18n"
 
 /** COLLECTIONS: create, rename, drag-reorder, add the selection, delete. `onFilter` applies a catalog filter. */

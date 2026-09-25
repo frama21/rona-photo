@@ -1,7 +1,6 @@
 import { memo, useRef, useState } from "react"
 import { Check, ImageOff } from "lucide-react"
-import { useAppStore, type ThumbSizeSetting } from "@/app/stores"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { useAppStore } from "@/app/stores"
 import { useThumbnail } from "@/shared/services/catalog"
 import { PhotoMenuItems } from "@/shared/components/photo-menu"
 import { ColorLabelDot, EnhancedBadge, FlagIcon, RatingStars, describePhoto } from "@/shared/components/rating"
@@ -12,35 +11,9 @@ import { useT } from "@/shared/i18n"
 import { moveDirectionForKey } from "../../helpers/reorder.helper"
 import { movePhotoInCollection } from "../../helpers/move-actions.helper"
 import { useLibraryUiStore } from "../../stores/library-ui.store"
-
-interface GridItemProps {
-  image: ImageRecord
-  /** Ids of all images currently visible in the grid, for shift-range select. */
-  visibleIds: string[]
-  thumbSize: ThumbSizeSetting
-  /** When set, cells are draggable to reorder photos within this collection. */
-  reorderCollectionId?: string | null
-  /** 1-based column within the row, for grid semantics (SRS-LIB-004). */
-  colIndex: number
-  /** The one cell in the tab order (roving tabindex); the arrow keys move it. */
-  tabbable: boolean
-  onFocusCell: (id: string) => void
-  /** App-wide mobile breakpoint, threaded from `ImageGrid` (avoids one `matchMedia` listener per cell). */
-  isDesktop: boolean
-}
-
-/** Photo being dragged for in-collection reorder — module-scoped so a target cell reads it without prop threading. */
-let draggedPhotoId: string | null = null
-
-/**
- * The file's extension in capitals, for the badge.
- * @param fileName - The file name.
- * @returns The extension, or `?`.
- */
-function fileExtension(fileName: string): string {
-  const dot = fileName.lastIndexOf(".")
-  return dot >= 0 ? fileName.slice(dot + 1).toUpperCase() : "?"
-}
+import { getDraggedPhoto, setDraggedPhoto } from "../../services/photo-drag.service"
+import type { GridItemProps } from "./types/grid-item.types"
+import { fileExtension } from "./helpers/grid-item.helper"
 
 /** One grid cell: square thumbnail + 28px meta strip (UID §6.2). */
 export const GridItem = memo(function GridItem({
@@ -112,7 +85,7 @@ export const GridItem = memo(function GridItem({
             onDragStart={
               reorderCollectionId
                 ? () => {
-                    draggedPhotoId = image.id
+                    setDraggedPhoto(image.id)
                     setIsDragging(true)
                   }
                 : undefined
@@ -120,7 +93,7 @@ export const GridItem = memo(function GridItem({
             onDragEnd={
               reorderCollectionId
                 ? () => {
-                    draggedPhotoId = null
+                    setDraggedPhoto(null)
                     setIsDragging(false)
                   }
                 : undefined
@@ -128,7 +101,7 @@ export const GridItem = memo(function GridItem({
             onDragOver={
               reorderCollectionId
                 ? e => {
-                    if (draggedPhotoId && draggedPhotoId !== image.id) e.preventDefault()
+                    if (getDraggedPhoto() && getDraggedPhoto() !== image.id) e.preventDefault()
                   }
                 : undefined
             }
@@ -136,12 +109,11 @@ export const GridItem = memo(function GridItem({
               reorderCollectionId
                 ? e => {
                     e.preventDefault()
-                    if (draggedPhotoId && draggedPhotoId !== image.id) {
-                      useAppStore
-                        .getState()
-                        .catalog.reorderInCollection(reorderCollectionId, draggedPhotoId, image.id)
+                    const dragged = getDraggedPhoto()
+                    if (dragged && dragged !== image.id) {
+                      useAppStore.getState().catalog.reorderInCollection(reorderCollectionId, dragged, image.id)
                     }
-                    draggedPhotoId = null
+                    setDraggedPhoto(null)
                   }
                 : undefined
             }

@@ -58,6 +58,8 @@ function allFiles() {
     }
   }
   for (const d of SCAN) if (existsSync(join(ROOT, d))) visit(d)
+  // Kind files an earlier input of this run created are importers too (they are not on disk yet).
+  for (const f of writes.keys()) if (!out.includes(f)) out.push(f)
   return out
 }
 

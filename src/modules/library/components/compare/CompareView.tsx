@@ -7,8 +7,9 @@ import { RatingStars } from "@/shared/components/rating"
 import { Button, Skeleton, Slider, Toggle, ToggleGroup, ToggleGroupItem, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-
-type CompareMode = "side-by-side" | "overlay"
+import type { CompareMode } from "./types/compare-view.types"
+import { SPLIT_STEP, SPLIT_LARGE_STEP } from "./constants/compare-view.constant"
+import { clampPercent } from "./helpers/compare-view.helper"
 
 /**
  * Compare view (PRD FR-CAT-005).
@@ -173,22 +174,6 @@ function CompareCell({ image }: { image: ImageRecord }) {
       </div>
     </div>
   )
-}
-
-// ---------------------------------------------------------------------------
-// Overlay mode
-// ---------------------------------------------------------------------------
-
-const SPLIT_STEP = 2
-const SPLIT_LARGE_STEP = 10
-
-/**
- * Limits a percentage to 0-100.
- * @param value - The percentage.
- * @returns The clamped percentage.
- */
-function clampPercent(value: number): number {
-  return Math.min(100, Math.max(0, value))
 }
 
 function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) {

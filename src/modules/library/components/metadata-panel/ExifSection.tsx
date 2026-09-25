@@ -1,4 +1,4 @@
-import { effectiveLocation } from "./InfoSection"
+import { effectiveLocation } from "./helpers/info-section.helper"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import {
   formatAperture,

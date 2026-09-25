@@ -1,3 +1,4 @@
+import type { MoveDirection } from "@/modules/library/types/reorder.types"
 /**
  * Moves `dragId` to `targetId`'s slot and returns the new id order (unchanged when either is missing or equal).
  * @param ids - The current order.
@@ -14,8 +15,6 @@ export function reorderedIds(ids: string[], dragId: string, targetId: string): s
   next.splice(to, 0, dragId)
   return next
 }
-
-export type MoveDirection = "up" | "down" | "top" | "bottom"
 
 /**
  * Moves one id a step or to an end, without dragging (SRS-CTL-014). Returns the new order and the new 1-based position;

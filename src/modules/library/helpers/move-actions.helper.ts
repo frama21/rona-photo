@@ -2,7 +2,8 @@
 import { announce } from "@/shared/components/a11y"
 import { t } from "@/shared/i18n"
 import { useAppStore } from "@/app/stores"
-import { moveIds, type MoveDirection } from "./reorder.helper"
+import { moveIds } from "./reorder.helper"
+import type { MoveDirection } from "@/modules/library/types/reorder.types"
 
 /**
  * Announces the new position to screen readers.

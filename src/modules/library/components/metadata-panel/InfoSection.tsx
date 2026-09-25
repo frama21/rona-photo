@@ -5,18 +5,8 @@ import { Input, Label } from "@/shared/components/ui"
 import { parseCoordinates } from "@/shared/helpers/format.helper"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT, type MessageKey } from "@/shared/i18n"
-
-/** The location actually in force: a manual override, else the camera's own. */
-type TextMetadataField = "title" | "caption" | "copyright"
-
-/**
- * The location shown for a photo: the user's override, else the camera's GPS.
- * @param image - The photo.
- * @returns The coordinates, or undefined.
- */
-export function effectiveLocation(image: ImageRecord): { lat: number; lng: number } | undefined {
-  return image.metadata.location ?? image.exif.gps
-}
+import type { TextMetadataField } from "./types/info-section.types"
+import { effectiveLocation } from "./helpers/info-section.helper"
 
 export function InfoSection({ image }: { image: ImageRecord }) {
   const t = useT()

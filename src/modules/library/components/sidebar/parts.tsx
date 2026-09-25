@@ -1,13 +1,5 @@
 import { cn } from "@/shared/helpers/cn.helper"
 
-/**
- * Callback ref that focuses inline-edit inputs when they appear.
- * @param el - The input, or null on unmount.
- */
-export function focusOnMount(el: HTMLInputElement | null): void {
-  el?.focus()
-}
-
 export function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="flex h-7 items-center justify-between px-3">

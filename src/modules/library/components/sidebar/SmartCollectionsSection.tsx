@@ -26,17 +26,12 @@ import {
 import { moveDirectionForKey, reorderedIds } from "../../helpers/reorder.helper"
 import { moveCollection } from "../../helpers/move-actions.helper"
 import { MoveMenuItems } from "./MoveMenuItems"
-import {
-  BOOLEAN_FIELDS,
-  coerceRuleValue,
-  RULE_FIELDS,
-  RULE_OPS,
-  type RuleDraft
-} from "../../helpers/smart-rules.helper"
+import { coerceRuleValue } from "../../helpers/smart-rules.helper"
+import { BOOLEAN_FIELDS, RULE_FIELDS, RULE_OPS } from "@/modules/library/constants/smart-rules.constant"
+import type { RuleDraft } from "@/modules/library/types/smart-rules.types"
 import { RowButton, SectionHeader } from "./parts"
 import { useT } from "@/shared/i18n"
-
-const NEW_RULE: RuleDraft = { field: "rating", op: "gte", value: "" }
+import { NEW_RULE } from "./constants/smart-collections-section.constant"
 
 /** SMART COLLECTIONS: rule-based collections, with the "New Smart Collection" dialog. */
 export function SmartCollectionsSection({

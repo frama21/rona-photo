@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
-import { useAppStore, type SortField, type ThumbSizeSetting } from "@/app/stores"
+import { useAppStore, type SortField } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
 import {
   Button,
@@ -18,47 +18,19 @@ import { computeGridLayout, gridNavigate } from "@/shared/helpers/virtual-grid.h
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
-import { useT, type MessageKey } from "@/shared/i18n"
+import { useT } from "@/shared/i18n"
 import { useLibraryUiStore } from "../../stores/library-ui.store"
-
-const TARGET_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
-  small: 160,
-  medium: 220,
-  large: 300
-}
-
-/**
- * On phones the desktop target widths would leave one giant cell; scale them
- * down so a narrow screen still shows a real 2–3 column grid.
- */
-const MOBILE_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
-  small: 100,
-  medium: 130,
-  large: 175
-}
-const MOBILE_BREAKPOINT = 640
-
-const THUMB_SIZES: ThumbSizeSetting[] = ["small", "medium", "large"]
-
-const GAP = 8
-const PADDING = 8
-const META_STRIP = 28
-
-const SORT_OPTIONS: { value: SortField; labelKey: MessageKey }[] = [
-  { value: "captureDate", labelKey: "library.image-grid.sort-capturedate" },
-  { value: "importDate", labelKey: "library.image-grid.sort-importdate" },
-  { value: "fileName", labelKey: "common.file-name" },
-  { value: "rating", labelKey: "common.rating" },
-  { value: "editTime", labelKey: "library.image-grid.sort-edittime" }
-]
-
-/** Mobile's shorter sort list (UID §8.1): drops Rating/Custom, relabels a couple of fields. */
-const MOBILE_SORT_OPTIONS: { value: SortField; labelKey: MessageKey }[] = [
-  { value: "captureDate", labelKey: "library.image-grid.sort-creationdate" },
-  { value: "editTime", labelKey: "library.image-grid.sort-lastmodified" },
-  { value: "importDate", labelKey: "library.image-grid.sort-importdate" },
-  { value: "fileName", labelKey: "common.file-name" }
-]
+import {
+  TARGET_CELL_WIDTH,
+  MOBILE_CELL_WIDTH,
+  MOBILE_BREAKPOINT,
+  THUMB_SIZES,
+  GAP,
+  PADDING,
+  META_STRIP,
+  SORT_OPTIONS,
+  MOBILE_SORT_OPTIONS
+} from "./constants/image-grid.constant"
 
 /** Virtualized library grid with toolbar (UID §6.2, PRD FR-CAT-004). */
 export function ImageGrid() {
