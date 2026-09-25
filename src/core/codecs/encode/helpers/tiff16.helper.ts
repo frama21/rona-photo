@@ -7,14 +7,9 @@
  * integer), which is exactly what we write, so no patch to UTIF's tag-type
  * table is needed.
  */
-import * as UTIF from "utif"
 
-/**
- * UTIF lays the pixel strip at a fixed offset; the header+IFD must fit under it.
- * Roomy enough for the baseline metadata tags (ImageDescription/Copyright can be
- * long) — a few spare KB is nothing against a multi-MB 16-bit image.
- */
-const STRIP_OFFSET = 4096
+import * as UTIF from "utif"
+import { STRIP_OFFSET } from "@/core/codecs/encode/constants/tiff16.constant"
 
 /**
  * Quantises a 0-1 float to a 16-bit sample.

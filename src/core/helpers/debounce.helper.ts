@@ -1,8 +1,4 @@
-interface Debounced<Args extends unknown[]> {
-  (...args: Args): void
-  cancel: () => void
-  flush: () => void
-}
+import type { Debounced } from "@/core/types/debounce.types"
 
 /**
  * Delays calls until `delay` ms have passed without another call; only the last arguments are used.

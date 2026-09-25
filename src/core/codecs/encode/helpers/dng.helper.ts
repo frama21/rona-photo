@@ -1,31 +1,5 @@
-/**
- * Best-effort DNG encoder (Enhancement feature, FR-AI-004/005).
- *
- * A real Adobe DNG needs a full raw tag stack — color matrices, CFA layout,
- * per-channel calibration — that cannot be synthesised from an already
- * demosaiced RGB buffer. So this writes the pragmatic file the product settled
- * on: a valid, openable 16-bit RGB TIFF that ALSO carries DNG identity tags
- * (DNGVersion / DNGBackwardVersion / UniqueCameraModel) and is given a `.dng`
- * extension by the caller. It opens as an ordinary 16-bit image in most
- * viewers and announces itself as DNG 1.4; it is deliberately NOT a
- * camera-accurate raw and may not round-trip through raw-only pipelines.
- *
- * Input is top-down RGBA8 (canvas `getImageData` order). Each 8-bit sample is
- * promoted to 16-bit as `v << 8 | v` — filling the container without inventing
- * precision the AI op never produced. Big-endian ('MM'), uncompressed RGB.
- */
-
-const TYPE = { BYTE: 1, ASCII: 2, SHORT: 3, LONG: 4, RATIONAL: 5 } as const
-
-interface Entry {
-  tag: number
-  type: number
-  count: number
-  /** 4-byte, already big-endian value/offset field; filled for inline entries. */
-  inline?: [number, number, number, number]
-  /** Big-endian payload placed in the external region; offset patched into `inline`. */
-  external?: Uint8Array
-}
+import { TYPE } from "@/core/codecs/encode/constants/dng.constant"
+import type { Entry } from "@/core/codecs/encode/types/dng.types"
 
 /**
  * A SHORT value as a big-endian 4-byte IFD value field.

@@ -11,14 +11,15 @@
  * TIFF is not handled here — UTIF takes XResolution/YResolution as IFD tags at
  * encode time (see export-service).
  */
+
 import { crc32, u16, writeU16, writeU32 } from "@/core/helpers"
-
-const SOI = 0xffd8
-const APP0 = 0xffe0
-
-/** JFIF APP0: marker(2) len(2) 'JFIF\0'(5) version(2) units(1) Xdens(2) Ydens(2) thumb(2) */
-const JFIF_SEGMENT_BYTES = 18
-const INCHES_PER_METRE = 39.3701
+import {
+  SOI,
+  APP0,
+  JFIF_SEGMENT_BYTES,
+  INCHES_PER_METRE,
+  PNG_SIGNATURE
+} from "@/core/codecs/encode/constants/resolution.constant"
 
 /**
  * A JFIF APP0 segment carrying the resolution in dots per inch.
@@ -65,8 +66,6 @@ export function setJpegDensity(jpeg: Uint8Array, ppi: number): Uint8Array {
   out.set(jpeg.subarray(2), 2 + seg.length)
   return out
 }
-
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
 /**
  * Whether bytes start with the PNG signature.

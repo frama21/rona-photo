@@ -7,31 +7,12 @@
  * why Little-CMS is not needed for the offered spaces (see icc-profiles.ts for
  * the profile tags the viewer reads to interpret these pixels).
  */
+
 import { srgbToLinear, linearToSrgb } from "@/core/color/helpers/conversions.helper"
 import type { ExportColorSpace } from "@/shared/entities/preset"
 import { clamp01 } from "@/core/helpers"
-
-// sRGB-linear → target-linear, D65 (standard primaries, Lindbloom). Every row
-// sums to 1, so neutral grays map to themselves and never pick up a tint.
-const M_DISPLAY_P3 = [
-  [0.8224621, 0.177538, 0.0],
-  [0.0331941, 0.9668058, 0.0],
-  [0.0170827, 0.0723974, 0.9105199]
-] as const
-
-const M_ADOBE_RGB = [
-  [0.715165, 0.284835, 0.0],
-  [0.0, 1.0, 0.0],
-  [0.0, 0.041176, 0.958824]
-] as const
-
-/** Adobe RGB (1998) encoding gamma = 563/256. */
-const ADOBE_GAMMA = 2.19921875
-
-interface Conversion {
-  m: readonly (readonly number[])[]
-  encode: (linear: number) => number
-}
+import { M_DISPLAY_P3, M_ADOBE_RGB, ADOBE_GAMMA } from "@/core/export/constants/color-convert.constant"
+import type { Conversion } from "@/core/export/types/color-convert.types"
 
 /**
  * The matrix and transfer function for converting sRGB into an export colour space.

@@ -2,8 +2,7 @@ import type { ComposeExportInput } from "../types/export.types"
 import { clamp } from "@/core/helpers"
 import type { ExportSettings } from "@/shared/entities/preset"
 import { applyOutputResolution } from "@/core/codecs/encode/helpers/resolution.helper"
-
-type AnyCanvas = OffscreenCanvas
+import type { AnyCanvas } from "@/core/export/types/export-encode.types"
 
 /**
  * Encodes a rendered canvas as JPEG, PNG or 8-bit TIFF.

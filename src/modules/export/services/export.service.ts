@@ -16,7 +16,7 @@ import { notifyIfHidden } from "@/shared/helpers/notify.helper"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ExportSettings } from "@/shared/entities/preset"
-import type { ExifWriteSource } from "@/core/codecs/exif/helpers/exif-writer.helper"
+import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"
 import {
   loadMaskBitmap,
   getLutForSettings,

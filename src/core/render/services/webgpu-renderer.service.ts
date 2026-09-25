@@ -13,12 +13,13 @@
  *     texture stands in when LUT/mask textures are absent.
  *   - Readbacks map a GPU buffer (async), matching the interface's promises.
  */
+
 import { degToRad, clamp } from "@/core/helpers"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
 import { COLOR_RANGES, type EditSettings } from "@/shared/entities/edit-settings"
 import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
-import type { Renderer, RenderOptions } from "./renderer.service"
-import type { ParsedLUT } from "../helpers/lut.helper"
+import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
+import type { ParsedLUT } from "@/core/render/types/lut.types"
 import { rasterizeBrushMask } from "../helpers/brush-raster.helper"
 import {
   MODULE_GEOMETRY,
@@ -29,6 +30,8 @@ import {
   MODULE_FINISH,
   MODULE_COPY
 } from "../constants/webgpu-shaders.constant"
+import type { GpuTarget } from "@/core/render/types/webgpu-renderer.types"
+import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constant"
 
 /**
  * CombineMode → the MODULE_COVERAGE `uCombineMode` int.
@@ -38,18 +41,6 @@ import {
 function combineCode(mode: string): number {
   return mode === "add" ? 1 : mode === "subtract" ? 2 : mode === "intersect" ? 3 : 0
 }
-
-interface GpuTarget {
-  texture: GPUTexture
-  view: GPUTextureView
-  width: number
-  height: number
-  format: GPUTextureFormat
-}
-
-const F16: GPUTextureFormat = "rgba16float"
-const U8: GPUTextureFormat = "rgba8unorm"
-const UNIFORM_ALIGN = 256
 
 /**
  * halfToFloat for reading back rgba16float export data.

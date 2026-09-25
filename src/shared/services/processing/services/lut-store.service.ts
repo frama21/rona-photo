@@ -4,7 +4,8 @@
  */
 import { storage } from "@/core/storage/services/storage.service"
 import type { EditSettings } from "@/shared/entities/edit-settings"
-import { parseLUT, type ParsedLUT } from "@/core/render/helpers/lut.helper"
+import { parseLUT } from "@/core/render/helpers/lut.helper"
+import type { ParsedLUT } from "@/core/render/types/lut.types"
 import { useAppStore } from "@/app/stores"
 import { assertSize } from "@/shared/services/input-limits.service"
 import { MAX_LUT_BYTES } from "@/app/config/app.config"

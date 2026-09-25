@@ -16,26 +16,10 @@
  * area in multiple low-Flow passes still builds up — Flow's documented
  * purpose (see the Flow slider's tooltip in widgets/masking-panel).
  */
+
 import type { BrushMask, BrushStroke } from "@/shared/entities/masks"
 import { makeCanvas } from "@/core/helpers"
-
-interface Vec2 {
-  x: number
-  y: number
-}
-
-/**
- * A stroke's own rasterized coverage (0..1), local to its own bounding box
- * so a small stroke costs proportionally little regardless of canvas size.
- */
-interface StrokePatch {
-  x0: number
-  y0: number
-  w: number
-  h: number
-  /** Row-major, length w*h, one coverage value (0..1) per pixel. */
-  data: Float32Array
-}
+import type { Vec2, StrokePatch } from "@/core/render/types/brush-raster.types"
 
 /**
  * Rasterizes one stroke's dabs into a small coverage buffer covering just

@@ -1,14 +1,5 @@
-/** .cube / .3dl LUT parsing (PRD L3.2 LUT Support). */
-
-/** Cap on LUT_3D_SIZE / mesh size (SRS-NFR-018): a real creative LUT is 17–33; 65 is generous headroom. */
-const MAX_LUT_CUBE_SIZE = 65
-
-export interface ParsedLUT {
-  size: number
-  /** RGB8 data laid out [b][g][r] to match sampler3D(v.rgb) lookups. */
-  data: Uint8Array
-  title?: string
-}
+import { MAX_LUT_CUBE_SIZE } from "@/core/render/constants/lut.constant"
+import type { ParsedLUT } from "@/core/render/types/lut.types"
 
 /**
  * Parses an Adobe/Resolve .cube file (3D LUTs only).

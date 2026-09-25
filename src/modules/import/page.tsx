@@ -12,9 +12,9 @@ import {
   pickDirectory,
   scanDirectory,
   sidecarInfo,
-  supportsFileSystemAccess,
-  type ScannedFile
+  supportsFileSystemAccess
 } from "@/core/storage/helpers/filesystem-api.helper"
+import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
 import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/app/config/app.config"
 import { InputLimitError } from "@/shared/services/input-limits.service"
 import { cn } from "@/shared/helpers/cn.helper"

@@ -5,10 +5,11 @@
  * results back together with linear seam blending. Models are NOT bundled;
  * a missing model surfaces as ModelMissingError before any work starts.
  */
+
 import { aiSessions } from "./ai-session.service"
 import { clamp01 } from "@/core/helpers"
-
-const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
+import { MODELS_BASE } from "@/core/ai/constants/ai-image-ops.constant"
+import type { Tile, TiledModelOptions } from "@/core/ai/types/ai-image-ops.types"
 
 /** Thrown when the requested .onnx file is not deployed under /models/. */
 export class ModelMissingError extends Error {
@@ -22,26 +23,6 @@ export class ModelMissingError extends Error {
     this.name = "ModelMissingError"
     this.modelName = modelName
   }
-}
-
-interface Tile {
-  x: number
-  y: number
-  w: number
-  h: number
-}
-
-interface TiledModelOptions {
-  /** Square tile edge fed to the model (default 224). */
-  tileSize?: number
-  /** Pixels of overlap between neighboring tiles (default 16). */
-  overlap?: number
-  /** Output-size multiplier the model produces (default 1). */
-  scale?: number
-  /** Aborts the run at the next tile boundary (inference itself can't be interrupted). */
-  signal?: AbortSignal
-  /** Reports 0..1 progress after each tile. */
-  onProgress?: (fraction: number) => void
 }
 
 /** Thrown when a run is cancelled via its AbortSignal. */

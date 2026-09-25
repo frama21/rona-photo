@@ -3,20 +3,12 @@
  * libraw-wasm (PRD FR-CAT-002, Phase 3). Decode failures are flagged, never
  * fatal to an import batch (TDD §14.1).
  */
-import type { IFD } from "utif"
-import { RAW_EXTENSIONS, fileExtension } from "../helpers/formats.helper"
-import type { ExifData } from "@/shared/entities/image-record"
 
-interface DecodeResult {
-  bitmap: ImageBitmap
-  width: number
-  height: number
-  /** Full sensor dimensions when the bitmap is a reduced RAW preview. */
-  fullWidth?: number
-  fullHeight?: number
-  /** EXIF extracted by the RAW decoder (more reliable than exifreader for RAW). */
-  exif?: ExifData
-}
+import type { IFD } from "utif"
+import { fileExtension } from "../helpers/formats.helper"
+import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
+import type { DecodeResult } from "@/core/codecs/decode/types/decode-image.types"
+import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS } from "@/core/codecs/decode/constants/decode-image.constant"
 
 export class UnsupportedFormatError extends Error {
   constructor(
@@ -36,14 +28,6 @@ export class UnsupportedFormatError extends Error {
 export function isRawFile(fileName: string): boolean {
   return RAW_EXTENSIONS.has(fileExtension(fileName))
 }
-
-// Untrusted-TIFF guards. A crafted .tif/.tiff is decoded on the main thread
-// (import has no worker), so a malformed one must fail fast, never hang or OOM:
-//  - MAX_TIFF_IFDS bounds the IFD chain (see validateTiffChain).
-//  - MAX_TIFF_MEGAPIXELS caps the pixel budget of the page we actually decode,
-//    since UTIF allocates ~w·h·4 bytes straight from the file's declared dims.
-const MAX_TIFF_IFDS = 64
-const MAX_TIFF_MEGAPIXELS = 512
 
 /**
  * First array value of a UTIF tag (e.g. t256 ImageWidth), or 0 if absent.

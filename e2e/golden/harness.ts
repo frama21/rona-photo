@@ -5,7 +5,8 @@
  */
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import { createMask } from "@/shared/entities/masks"
-import { createRenderer, type Renderer } from "@/core/render/services/renderer.service"
+import { createRenderer } from "@/core/render/services/renderer.service"
+import type { Renderer } from "@/core/render/types/renderer.types"
 import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
 import { applyRetouch } from "@/core/render/helpers/retouch.helper"
 import { parseCubeLUT } from "@/core/render/helpers/lut.helper"

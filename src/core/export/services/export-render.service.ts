@@ -9,11 +9,11 @@
  * WebGL2 context and the six shader programs compile once for a whole batch,
  * not once per photo.
  */
+
 import { clamp, deepClone } from "@/core/helpers"
 import type { Mask } from "@/shared/entities/masks"
-import type { ExportSettings } from "@/shared/entities/preset"
 import { convertFloatRGBAInPlace, convert8BitRGBAInPlace } from "../helpers/color-convert.helper"
-import type { GpuPreference, Renderer } from "@/core/render/services/renderer.service"
+import type { GpuPreference, Renderer } from "@/core/render/types/renderer.types"
 import { targetDimensions } from "../helpers/export-dimensions.helper"
 import { encodeCanvas, encodeHighBitDepth, embedMetadata } from "../helpers/export-encode.helper"
 import type { ComposeExportInput } from "../types/export.types"
@@ -22,14 +22,7 @@ import { createRendererLease } from "@/core/render/helpers/renderer-lease.helper
 import { applyRetouch } from "@/core/render/helpers/retouch.helper"
 import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
 import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
-
-/** Output sharpening offsets (PRD FR-EXP-002 Sharpen For). */
-const OUTPUT_SHARPEN: Record<ExportSettings["sharpenFor"], number> = {
-  none: 0,
-  screen: 25,
-  matte: 40,
-  glossy: 50
-}
+import { OUTPUT_SHARPEN } from "@/core/export/constants/export-render.constant"
 
 // -- Batch-amortized renderer -------------------------------------------------
 // The preference is read when the renderer is first created, so keep the latest one the caller passed.

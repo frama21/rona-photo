@@ -40,7 +40,7 @@ export const HISTORY_LIMIT = 200 // PRD FR-HIS-001
 export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3
 
 // ponytail: single definition lives in the engine (decoders and core/storage need it); re-exported so import code keeps its import.
-export { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/helpers/formats.helper"
+export { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
 
 // ponytail: single definition lives with the storage layer (engine → core/storage in B4); re-exported for callers.
 export {

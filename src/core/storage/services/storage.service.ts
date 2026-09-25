@@ -2,6 +2,7 @@
  * Storage facade: OPFS primary, IndexedDB fallback (TDD §6.1).
  * All feature code goes through this module — never through the backends directly.
  */
+
 import { OPFSClient } from "./opfs-client.service"
 import { idbFiles, idbKV } from "./idb-client.service"
 import {
@@ -15,9 +16,13 @@ import {
   readJSONFromDirectory,
   writeFileInDirectory
 } from "../helpers/filesystem-api.helper"
-
-type AssetKind = "thumbnails" | "previews" | "originals" | "masks"
-type ThumbSize = "sm" | "md" | "lg" | "preview"
+import type { AssetKind, ThumbSize, ShardedDBMeta } from "@/core/storage/types/storage.types"
+import {
+  MAX_URL_CACHE,
+  SHARD_THRESHOLD,
+  SHARD_SIZE,
+  IMAGES_SHARDED_MARKER
+} from "@/core/storage/constants/storage.constant"
 
 const opfs = new OPFSClient()
 let backend: "opfs" | "idb" = "idb"
@@ -27,17 +32,6 @@ let initialized: Promise<void> | null = null
 const urlCache = new Map<string, string>()
 /** In-flight assetUrl resolutions, keyed like urlCache, to dedup concurrent reads. */
 const pendingUrls = new Map<string, Promise<string | null>>()
-
-/**
- * Cap on live object URLs. Scrolling a large catalog resolves a URL — pinning
- * its decoded Blob in memory — for every thumbnail; with no bound, resident
- * memory grows until the project is switched (releaseUrls). We LRU-evict past
- * this cap so memory stays bounded regardless of catalog size. The cap sits far
- * above the count a virtualized grid + filmstrip ever mount at once (~100), so
- * an evicted URL is always off-screen and re-minted on scroll-back if needed;
- * a shared key (grid + filmstrip + compare on the same asset) is unaffected.
- */
-const MAX_URL_CACHE = 1200
 
 /** Drops the least-recently-used URLs once the cache exceeds MAX_URL_CACHE. */
 function evictUrlCache(): void {
@@ -94,20 +88,6 @@ function assetPath(projectId: string, kind: AssetKind, size?: string): string[] 
  */
 function idbKey(segments: string[], fileName: string): string {
   return [...segments, fileName].join("/")
-}
-
-/**
- * Catalogs beyond this size are sharded into image chunks so a rating change
- * on a 10k-image project doesn't rewrite one 20MB JSON file (PRD Phase 4
- * stress target). Unchanged chunks are skipped via a content cache.
- */
-const SHARD_THRESHOLD = 1000
-const SHARD_SIZE = 500
-const IMAGES_SHARDED_MARKER = "__lumen_sharded__"
-
-interface ShardedDBMeta {
-  images: string // IMAGES_SHARDED_MARKER
-  imageChunks: number
 }
 
 /** Last-written JSON per chunk key — lets saves skip unchanged shards. */

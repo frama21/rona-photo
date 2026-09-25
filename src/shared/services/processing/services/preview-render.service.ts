@@ -7,7 +7,7 @@
  * for easy <img src=> use + string caching by the caller.
  */
 
-import type { Renderer } from "@/core/render/services/renderer.service"
+import type { Renderer } from "@/core/render/types/renderer.types"
 import { createRendererLease } from "@/core/render/helpers/renderer-lease.helper"
 import { renderRecordToCanvas } from "./render-image.service"
 import { previewAssetName } from "./preview-asset.service"

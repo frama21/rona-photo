@@ -3,18 +3,16 @@
  * Models load lazily from same-origin /models/, are cached in Cache Storage
  * for offline use (FR-SYS-001), and sessions are reused across inferences.
  */
-import type * as ortTypes from "onnxruntime-web"
-// Vite-managed same-origin URLs for the ORT wasm backend (works in dev & build;
-// a public/-dir copy would get wrapped by Vite's ?import analysis in dev).
+
+import * as ortTypes from "onnxruntime-web"
 import ortJsepMjsUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url"
 import ortJsepWasmUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import { reporter } from "./operation-reporter.service"
 import { modelEntry } from "@/core/ai/helpers/model-manifest.helper"
 import { ModelIntegrityError, verifyModelBytes } from "./model-integrity.service"
-
-const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
-const MODEL_CACHE = "lumen-models"
+import { MODELS_BASE, MODEL_CACHE } from "@/core/ai/constants/ai-session.constant"
+import type { Ort } from "@/core/ai/types/ai-session.types"
 
 /**
  * Cache-busting version per model, from the manifest (`pnpm models:manifest` bumps it when a file's hash changes). The
@@ -33,8 +31,6 @@ const modelVersion = (modelName: string): string => String(modelEntry(modelName)
 function modelUrl(modelName: string): string {
   return `${MODELS_BASE}${modelName}.onnx?v=${modelVersion(modelName)}`
 }
-
-type Ort = typeof ortTypes
 
 let ortPromise: Promise<Ort> | null = null
 

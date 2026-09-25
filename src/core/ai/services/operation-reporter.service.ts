@@ -1,14 +1,4 @@
-/**
- * Model-load progress sink, kept dependency-free so `app/init` can wire it without pulling ONNX Runtime or the model
- * manifest into the initial bundle (the session manager itself stays lazy).
- */
-
-/** Where model-load progress goes (the status bar); core cannot reach the store, so `app/init` injects it. */
-export interface OperationReporter {
-  startOperation: (id: string, label: string) => void
-  completeOperation: (id: string) => void
-  failOperation: (id: string, error: unknown) => void
-}
+import type { OperationReporter } from "@/core/ai/types/operation-reporter.types"
 
 export let reporter: OperationReporter = { startOperation() {}, completeOperation() {}, failOperation() {} }
 

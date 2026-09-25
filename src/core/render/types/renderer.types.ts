@@ -1,0 +1,44 @@
+import type { ParsedLUT } from "./lut.types"
+import type { EditSettings } from "@/shared/entities/edit-settings/index"
+import type { Mask } from "@/shared/entities/masks/index"
+
+/** GPU backend preference (Settings ▸ Performance): auto-detect, or forced. */
+export type GpuPreference = "auto" | "webgl2" | "webgpu"
+
+export type ResolvedBackend = "webgl2" | "webgpu"
+
+export interface RenderOptions {
+  /** Apply the crop window (false while the crop tool is active). */
+  applyCrop: boolean
+  /** Show the unedited original (before/after). */
+  showOriginal?: boolean
+  /** Render a red overlay for this mask id on top of the result. */
+  maskOverlayId?: string | null
+  /** Stable grain seed (e.g. derived from image id). */
+  grainSeed?: number
+}
+
+export interface Renderer {
+  /** The concrete backend this instance runs on. */
+  readonly backend: ResolvedBackend
+  /** False when the GPU context could not be created — caller uses the CPU path. */
+  readonly isAvailable: boolean
+  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas): void
+  setMaskBitmap(maskId: string, source: ImageBitmap | OffscreenCanvas | null): void
+  hasMaskBitmap(maskId: string): boolean
+  setLUT(lut: ParsedLUT | null): void
+  render(settings: EditSettings, masks: Mask[], opts: RenderOptions): void
+  /** Downscaled RGBA8 readback of the clean (overlay-free) output, for the histogram. */
+  sampleCleanOutput(maxDim?: number): Promise<ImageData | null>
+  /**
+   * Full-resolution snapshot of the rendered output as an ImageBitmap, for the
+   * offscreen thumbnail + export paths. WebGL2 reads its canvas directly; WebGPU
+   * must use a GPU-buffer readback (a WebGPU canvas can't be drawImage'd).
+   */
+  snapshot(): Promise<ImageBitmap | null>
+  /** Full-resolution RGBA float readback for 16-bit export (bottom-up rows). */
+  readFloatRGBA(): Promise<{ data: Float32Array; width: number; height: number } | null>
+  /** Whether this backend can produce a true high-bit-depth readback. */
+  supportsHighBitDepth(): boolean
+  dispose(): void
+}

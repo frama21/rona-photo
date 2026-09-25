@@ -5,10 +5,7 @@
  */
 
 import { u16 } from "@/core/helpers"
-
-const SOI = 0xffd8
-const APP0 = 0xffe0
-const APP1 = 0xffe1
+import { SOI, APP0, APP1 } from "@/core/codecs/exif/constants/jpeg-exif.constant"
 
 /**
  * Extracts the complete APP1/Exif segment (marker + length + payload).

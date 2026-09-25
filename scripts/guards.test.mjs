@@ -302,6 +302,15 @@ test("separation: an empty Map/Set is service state; one filled with data is a c
   assert.deepEqual(violations("src/x/services/b.service.ts", "const timers: Record<string, number> = {}\n"), [])
   assert.equal(violations("src/x/constants/b.constant.ts", "export const items = []\n").length, 1)
   assert.deepEqual(violations("src/x/constants/b.constant.ts", "export const NONE = {}\n"), [])
+  // A lower-case object of functions is a service facade; a SCREAMING_CASE table of formatters stays a constant.
+  assert.deepEqual(
+    violations("src/x/services/d.service.ts", "export const storage = { read() { return 1 } }\n"),
+    []
+  )
+  assert.deepEqual(
+    violations("src/x/constants/d.constant.ts", "export const FORMAT = { pct: (v: number) => v }\n"),
+    []
+  )
   // A service may run module-load setup; a helper may not.
   assert.deepEqual(violations("src/x/services/c.service.ts", "onSwitch(() => undefined)\n"), [])
   assert.equal(violations("src/x/helpers/c.helper.ts", "onSwitch(() => undefined)\n").length, 1)

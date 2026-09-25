@@ -3,25 +3,11 @@
  * Spots are baked into a patched copy of the source bitmap before the GPU
  * pipeline runs, mirroring how Lightroom pre-composites spot removal.
  */
+
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { makeCanvas } from "@/core/helpers"
-
-type Ctx2D = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D
-
-/**
- * Redness — `(red - max(green, blue)) / 255` — at which correction starts and
- * at which it is total.
- *
- * Skin is already reddish: a fair tone like (235, 190, 170) scores 0.18, and a
- * ruddy one around the eye can reach 0.3. A flash pupil scores 0.6–0.7. The
- * floor sits above skin so the correction cannot bleach the face inside the
- * circle, and the ramp between the two keeps the pupil's edge from becoming a
- * hard disc against the iris.
- */
-const RED_EYE_THRESHOLD = 0.32
-const RED_EYE_FULL = 0.6
-/** Pupils are near-black; the surviving green/blue alone would read too bright. */
-const RED_EYE_DARKEN = 0.6
+import type { Ctx2D, RedEyeRegion } from "@/core/render/types/retouch.types"
+import { RED_EYE_THRESHOLD, RED_EYE_FULL, RED_EYE_DARKEN } from "@/core/render/constants/retouch.constant"
 
 /**
  * Average RGB of a canvas region (small regions only).
@@ -46,15 +32,6 @@ function meanColor(ctx: Ctx2D, x: number, y: number, size: number): [number, num
     b += img.data[i + 2]
   }
   return [r / n, g / n, b / n]
-}
-
-interface RedEyeRegion {
-  /** Circle center and radius in `img`'s own pixel coordinates. */
-  centerX: number
-  centerY: number
-  radius: number
-  feather: number // 0..100
-  opacity: number // 0..100
 }
 
 /**

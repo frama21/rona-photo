@@ -4,9 +4,12 @@
  * browsers without the API fall back to <input type="file"> / drag-and-drop,
  * in which case originals are copied into OPFS by the import pipeline.
  */
+
 import { fileExtension } from "@/core/codecs/decode/helpers/formats.helper"
 import { idbKV } from "../services/idb-client.service"
-import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/helpers/formats.helper"
+import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
+import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import { HANDLE_KEY_PREFIX } from "@/core/storage/constants/filesystem-api.constant"
 
 /**
  * Whether a filename/path is a RAW format (its .xmp sidecar owns the pair).
@@ -43,15 +46,6 @@ export function supportsFileSystemAccess(): boolean {
 }
 
 export { fileExtension }
-
-export interface ScannedFile {
-  file: File
-  /** Path relative to the picked root, e.g. "2024/wedding/IMG_0001.CR3". */
-  relativePath: string
-  handle?: FileSystemFileHandle
-  /** Sibling develop sidecars found next to the original, for import hydration. */
-  sidecar?: { lumen?: File; xmp?: File }
-}
 
 /**
  * Path minus its final extension, lowercased — the join key an image shares with its sidecars.
@@ -288,10 +282,6 @@ export async function readJSONFromDirectory<T>(
   }
   return null
 }
-
-// ---- Handle persistence (reconnect project folders across sessions) -----
-
-const HANDLE_KEY_PREFIX = "dir-handle:"
 
 /**
  * Remembers a project's folder handle in IndexedDB so it can be reopened later.

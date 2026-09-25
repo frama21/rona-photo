@@ -1,25 +1,7 @@
 /** RGB + luminance histogram computation with clipping detection (PRD L3.1). */
+
 import { makeCanvas } from "@/core/helpers"
-
-export interface ChannelFlags {
-  r: boolean
-  g: boolean
-  b: boolean
-}
-
-export interface HistogramData {
-  r: Uint32Array
-  g: Uint32Array
-  b: Uint32Array
-  luma: Uint32Array
-  maxCount: number
-  clippedShadows: boolean
-  clippedHighlights: boolean
-  /** Same clipping check as `clippedShadows`, broken out per channel (e.g. a pure-red clip lights only `r`). */
-  clippedShadowsChannels: ChannelFlags
-  /** Same clipping check as `clippedHighlights`, broken out per channel. */
-  clippedHighlightsChannels: ChannelFlags
-}
+import type { HistogramData, TonalRange, HistogramSummary } from "@/core/render/types/histogram.types"
 
 /**
  * Counts R, G, B and luminance values into 256 bins each, and the clipped shadow/highlight fractions.
@@ -99,15 +81,6 @@ export function samplePixels(source: HTMLCanvasElement | OffscreenCanvas, maxDim
   if (!ctx) return null
   ctx.drawImage(source, 0, 0, w, h)
   return ctx.getImageData(0, 0, w, h)
-}
-
-export type TonalRange = "shadows" | "midtones" | "highlights"
-
-export interface HistogramSummary {
-  clippedShadows: boolean
-  clippedHighlights: boolean
-  /** Where most of the luminance falls (thirds of 0…255); null for an empty histogram. */
-  dominant: TonalRange | null
 }
 
 /**

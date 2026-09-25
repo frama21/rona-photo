@@ -4,21 +4,9 @@
  * (in `public/models/`); the app embeds this copy at build time so the loader verifies exactly what was shipped with
  * this build, without a network round trip to fetch a manifest.
  */
-import manifest from "../model-manifest.data.json"
 
-interface ModelEntry {
-  file: string
-  version: number
-  size: number
-  sha256: string
-  purpose: string
-  licence: string
-  attribution: string
-  credit?: string
-  source: string
-}
-
-const MODEL_MANIFEST = manifest.models as Record<string, ModelEntry>
+import type { ModelEntry } from "@/core/ai/types/model-manifest.types"
+import { MODEL_MANIFEST } from "@/core/ai/constants/model-manifest.constant"
 
 /**
  * The manifest entry (version, size, SHA-256) of a bundled model.

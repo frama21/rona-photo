@@ -4,6 +4,7 @@
  * Falls back gracefully: callers should check `isAvailable` and use the CPU
  * renderer when WebGL2 is missing (TDD §14.1 GPU error strategy).
  */
+
 import { readPixelsAsync } from "../helpers/gl-readback.helper"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
 import { degToRad, clamp } from "@/core/helpers"
@@ -20,17 +21,10 @@ import {
   FRAG_COPY
 } from "../constants/shaders.constant"
 import { rasterizeBrushMask } from "../helpers/brush-raster.helper"
-import type { ParsedLUT } from "../helpers/lut.helper"
-import type { Renderer, RenderOptions } from "./renderer.service"
-
-interface Target {
-  texture: WebGLTexture
-  fbo: WebGLFramebuffer
-  width: number
-  height: number
-}
-
-const QUAD = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])
+import type { ParsedLUT } from "@/core/render/types/lut.types"
+import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
+import type { Target } from "@/core/render/types/webgl-renderer.types"
+import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
 
 /**
  * CombineMode → the FRAG_COVERAGE `uCombineMode` int.
@@ -40,14 +34,6 @@ const QUAD = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])
 function combineCode(mode: string): number {
   return mode === "add" ? 1 : mode === "subtract" ? 2 : mode === "intersect" ? 3 : 0
 }
-
-/**
- * Texture unit reserved for uploads. Uploading binds a texture to the ACTIVE
- * unit — doing that on unit 0/1 mid-pass would silently kick out the source
- * texture (this exact bug once turned the whole viewer black when the brush
- * mask texture uploaded during passMask).
- */
-const SCRATCH_UNIT = 7
 
 /**
  * IEEE-754 half-precision (uint16 bits) → float32, for HALF_FLOAT readbacks.

@@ -6,20 +6,10 @@
  *  - a fast import path using the embedded JPEG preview when available
  *  - metadata → ExifData mapping
  */
+
 import type { ExifData } from "@/shared/entities/image-record"
-
-interface RawDecodeResult {
-  bitmap: ImageBitmap
-  /** Full sensor output dimensions (may exceed the bitmap for preview decodes). */
-  fullWidth: number
-  fullHeight: number
-  exif: ExifData
-  /** True when the bitmap came from the embedded JPEG preview, not a demosaic. */
-  fromEmbeddedPreview: boolean
-}
-
-type LibRawModule = typeof import("libraw-wasm")
-type LibRawInstance = InstanceType<LibRawModule["default"]>
+import type { RawDecodeResult, LibRawModule, LibRawInstance } from "@/core/codecs/decode/types/raw-decoder.types"
+import { IMPORT_TIMEOUT_MS, FULL_TIMEOUT_MS } from "@/core/codecs/decode/constants/raw-decoder.constant"
 
 let modulePromise: Promise<LibRawModule> | null = null
 let queue: Promise<unknown> = Promise.resolve()
@@ -215,10 +205,6 @@ async function withInstance<T>(
     raw.dispose()
   }
 }
-
-/** Import only reads the embedded preview or a half-size demosaic; a full demosaic on a phone is slower. */
-const IMPORT_TIMEOUT_MS = 45_000
-const FULL_TIMEOUT_MS = 120_000
 
 /**
  * Fast decode for import: embedded JPEG preview when it is large enough,

@@ -12,34 +12,10 @@
  * The Orientation tag is deliberately never written: the export is already
  * rendered upright, so any value but 1 would make a viewer double-rotate it.
  */
-import type { ExifData, EditableMetadata } from "@/shared/entities/image-record"
+
 import { crc32, writeU32 } from "@/core/helpers"
-
-export type ExifWriteMode = "all" | "copyright"
-
-export interface ExifWriteSource {
-  exif: ExifData
-  metadata: EditableMetadata
-  mode: ExifWriteMode
-  /** GPS is written only when this is true, and only in "all" mode (SRS-NFR-017: default omits location). */
-  includeLocation: boolean
-  /** Final output pixel size, written as Exif PixelXDimension/PixelYDimension. */
-  width?: number
-  height?: number
-}
-
-const LE = true
-const SOFTWARE = "LUMEN"
-
-// -- TIFF field encoders ------------------------------------------------------
-// TIFF value types: 1 BYTE, 2 ASCII, 3 SHORT, 4 LONG, 5 RATIONAL, 7 UNDEFINED.
-
-interface RawField {
-  tag: number
-  type: 1 | 2 | 3 | 4 | 5 | 7
-  count: number
-  payload: Uint8Array
-}
+import type { ExifWriteSource, RawField } from "@/core/codecs/exif/types/exif-writer.types"
+import { LE, SOFTWARE, HEADER_BYTES, PNG_SIGNATURE } from "@/core/codecs/exif/constants/exif-writer.constant"
 
 /**
  * An ASCII field (NUL-terminated).
@@ -153,10 +129,6 @@ function toExifDate(iso: string | undefined): string | undefined {
   const p = (n: number): string => String(n).padStart(2, "0")
   return `${d.getFullYear()}:${p(d.getMonth() + 1)}:${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
-
-// -- IFD layout ---------------------------------------------------------------
-
-const HEADER_BYTES = 8
 
 /**
  * Bytes an IFD takes, including its out-of-line data.
@@ -330,8 +302,6 @@ export function exifApp1Segment(tiff: Uint8Array): Uint8Array | null {
   seg.set(tiff, 10)
   return seg
 }
-
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
 /**
  * Inserts an `eXIf` chunk (verbatim TIFF stream) right after IHDR.

@@ -3,21 +3,10 @@
  * Algorithmic fallbacks that run instantly on-device; the ONNX model path
  * (AISessionManager) plugs in during Phase 3 without changing callers.
  */
+
 import { clamp, roundTo } from "@/core/helpers"
 import type { EditSettings } from "@/shared/entities/edit-settings"
-
-interface Stats {
-  mean: number
-  p1: number
-  p50: number
-  p99: number
-  shadowClip: number
-  highlightClip: number
-  meanR: number
-  meanG: number
-  meanB: number
-  saturationMean: number
-}
+import type { Stats } from "@/core/ai/types/auto-enhance.types"
 
 /**
  * Luminance histogram, percentiles and channel means of a (sampled) photo.

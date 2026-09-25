@@ -5,41 +5,18 @@
  *
  * The controller never reads a store: everything it needs arrives through `requestRender(getFrame)` and `deps`.
  */
+
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import { throttle } from "@/core/helpers"
 import { applyAdjustmentsCPU } from "../helpers/cpu-renderer.helper"
 import { croppedDimensions } from "../helpers/crop-math.helper"
-import { computeHistogram, samplePixels, type HistogramData } from "../helpers/histogram.helper"
-import type { ParsedLUT } from "../helpers/lut.helper"
-import { createRenderer, type GpuPreference, type Renderer, type ResolvedBackend } from "./renderer.service"
+import { computeHistogram, samplePixels } from "../helpers/histogram.helper"
+import { createRenderer } from "./renderer.service"
+import type { GpuPreference, Renderer } from "@/core/render/types/renderer.types"
 import { applyRetouch } from "../helpers/retouch.helper"
-
-/** Everything one frame needs, read at animation-frame time. */
-export interface RenderFrame {
-  settings: EditSettings
-  masks: Mask[]
-  /** false while the crop / guided-upright tool shows the uncropped frame. */
-  applyCrop: boolean
-  showOriginal: boolean
-  maskOverlayId: string | null
-  grainSeed: number
-}
-
-export interface RenderControllerDeps {
-  /** Resolves the 3D LUT for the current settings (null = none). */
-  loadLut(settings: EditSettings): Promise<ParsedLUT | null>
-  /** Loads a rasterised AI-mask bitmap by reference. */
-  loadMaskBitmap(ref: string): Promise<ImageBitmap | null>
-  /** Something changed asynchronously (renderer ready, mask bitmap uploaded): a new frame is due. */
-  invalidate(): void
-  onOutputSize(size: { width: number; height: number }): void
-  onHistogram(data: HistogramData): void
-  /** Renderer creation finished: `available` false means no GPU backend (CPU path). */
-  onBackend(backend: ResolvedBackend | null, available: boolean): void
-}
-
-const HISTOGRAM_INTERVAL_MS = 120
+import type { RenderFrame, RenderControllerDeps } from "@/core/render/types/render-controller.types"
+import { HISTOGRAM_INTERVAL_MS } from "@/core/render/constants/render-controller.constant"
 
 export class RenderController {
   private canvas: HTMLCanvasElement | null = null

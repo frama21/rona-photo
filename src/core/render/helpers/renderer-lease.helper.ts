@@ -6,27 +6,10 @@
  * Semantics kept from v1.3.0: creation is memoised (a failed creation is cached as `null`, callers then use the CPU
  * path), the backend preference is read once, at creation time.
  */
-import { createRenderer, type GpuPreference, type Renderer } from "../services/renderer.service"
 
-interface RendererLeaseOptions {
-  /** Initial canvas size. */
-  width: number
-  height: number
-  /** Backend preference, read when the renderer is first created. */
-  preference: () => GpuPreference
-  /** Resize the canvas to the dimensions given to each `acquire` call (export renders at output size). */
-  resizeOnAcquire?: boolean
-}
-
-interface RendererLease {
-  /** The shared renderer, created on first use; null when OffscreenCanvas or every GPU backend is unavailable. */
-  acquire(width?: number, height?: number): Promise<Renderer | null>
-  /** The current renderer without creating one. */
-  peek(): Renderer | null
-  /** The canvas the renderer draws into (null before the first acquire). */
-  readonly canvas: OffscreenCanvas | null
-  dispose(): void
-}
+import { createRenderer } from "../services/renderer.service"
+import type { Renderer } from "@/core/render/types/renderer.types"
+import type { RendererLeaseOptions, RendererLease } from "@/core/render/types/renderer-lease.types"
 
 /**
  * Creates a lease on one shared offscreen renderer.

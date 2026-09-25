@@ -5,13 +5,8 @@
  */
 
 import { storage } from "@/core/storage/services/storage.service"
-import {
-  isRawName,
-  pathStem,
-  sidecarInfo,
-  sidecarOwners,
-  type ScannedFile
-} from "@/core/storage/helpers/filesystem-api.helper"
+import { isRawName, pathStem, sidecarInfo, sidecarOwners } from "@/core/storage/helpers/filesystem-api.helper"
+import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
 import {
   THUMBNAIL_SIZES,
   PREVIEW_SIZES,

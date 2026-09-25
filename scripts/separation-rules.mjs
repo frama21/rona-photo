@@ -136,6 +136,8 @@ export function kindsOf(stmt, isTsx) {
       // An empty object or array is a container filled at runtime (state), like an empty Map — unless its
       // SCREAMING_CASE name declares it a constant (`const NONE = {}`).
       if (init && isEmptyLiteral(init) && !isUpper(name)) return { name, kind: "state" }
+      // A lower-case object of functions (`storage = { read() {…} }`) is a facade over I/O: a service.
+      if (init && !isUpper(name) && isFacade(init)) return { name, kind: "service" }
       if (isUpper(name) || !init || isLiteralish(init)) return { name, kind: "constant" }
       return { name, kind: "state" }
     })
@@ -236,5 +238,24 @@ function isEmptyLiteral(node) {
   return (
     (ts.isObjectLiteralExpression(node) && node.properties.length === 0) ||
     (ts.isArrayLiteralExpression(node) && node.elements.length === 0)
+  )
+}
+
+/**
+ * Whether an initializer is an object literal with at least one function member (a method table / facade).
+ * @param node - The initializer.
+ * @returns True for `{ read() {…} }`, `{ read: () => … }`.
+ */
+function isFacade(node) {
+  if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))
+    return isFacade(node.expression)
+  return (
+    ts.isObjectLiteralExpression(node) &&
+    node.properties.some(
+      p =>
+        ts.isMethodDeclaration(p) ||
+        ts.isGetAccessorDeclaration(p) ||
+        (ts.isPropertyAssignment(p) && isFunctionLike(p.initializer))
+    )
   )
 }

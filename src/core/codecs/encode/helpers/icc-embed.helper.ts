@@ -4,10 +4,10 @@
  * Our profiles are a couple of KB, well under the single-APP2 limit, so no
  * multi-segment split is needed.
  */
-import { crc32, u16, writeU32 } from "@/core/helpers"
 
-const SOI = 0xffd8
-const ICC_ID = [0x49, 0x43, 0x43, 0x5f, 0x50, 0x52, 0x4f, 0x46, 0x49, 0x4c, 0x45, 0x00] // "ICC_PROFILE\0"
+import { crc32, u16, writeU32 } from "@/core/helpers"
+import { SOI, ICC_ID, PNG_SIGNATURE } from "@/core/codecs/encode/constants/icc-embed.constant"
+// "ICC_PROFILE\0"
 
 /**
  * Inserts an APP2 ICC segment after SOI and any leading APPn segments.
@@ -46,8 +46,6 @@ export function injectJpegIcc(jpeg: Uint8Array, profile: Uint8Array): Uint8Array
   out.set(jpeg.subarray(insertAt), insertAt + seg.length)
   return out
 }
-
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
 /**
  * zlib-compresses bytes with CompressionStream.
