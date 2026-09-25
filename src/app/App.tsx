@@ -7,7 +7,7 @@ import { RouteLoader } from "@/shared/components/ui/route-loader"
 import { useAppStore } from "@/app/stores"
 import { ThemeProvider } from "./providers/ThemeProvider"
 import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
-import { WelcomePage } from "@/features/welcome"
+import { route as welcome } from "@/modules/welcome"
 import { useGlobalShortcuts } from "./router/layouts/use-global-shortcuts"
 import { useT } from "@/shared/i18n"
 import { AppRouter } from "./router"
@@ -27,7 +27,7 @@ function CurrentPage() {
   const projectId = useAppStore(s => s.catalog.projectId)
   useGlobalShortcuts()
 
-  if (!projectId || view === "welcome") return <WelcomePage />
+  if (!projectId || view === "welcome") return <welcome.page />
   return (
     <Suspense fallback={<RouteLoader label={t("app.app.opening-workspace")} />}>
       {/* Keyed by view: switching screens remounts the chrome with the page, as before the shell was shared. */}

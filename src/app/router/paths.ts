@@ -3,6 +3,12 @@
  * route. Pure — no React, no DOM — so it is unit-tested directly.
  */
 
+/** What a route module's `index.ts` exports: the pattern it answers and its page. */
+export interface RouteEntry {
+  path: string
+  page: import("react").ComponentType
+}
+
 /** A parsed app URL. */
 export type AppLocation =
   | { kind: "welcome" }
