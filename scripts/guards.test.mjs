@@ -5,6 +5,8 @@ import { asChildUses, findViolations, pkgName } from "./check-deps.mjs"
 import { newCycles } from "./check-cycles.mjs"
 import { overBudget } from "./check-size.mjs"
 import { layoutProblems } from "./check-layout.mjs"
+import { roleOf, violations } from "./separation-rules.mjs"
+import { regressions as separationRegressions } from "./check-separation.mjs"
 import { countLiterals, regressions as tokenRegressions } from "./check-tokens.mjs"
 import { contrast, failures, tokensOf } from "./check-contrast.mjs"
 import { findLiterals, regressions as i18nRegressions } from "./check-i18n-literals.mjs"
@@ -249,4 +251,34 @@ test("ADR/doc ownership guard (SRS-ARC-018): a structural change needs a docs/AD
   assert.equal(bad.length, 1)
   assert.match(bad[0], /src\/shared\/entities\/masks\/model\/hydrate\.ts/)
   assert.match(bad[0], /eslint\.config\.js/)
+})
+
+test("separation: a file's role comes from its name, and it may only hold that role's kinds (ADR-0021)", () => {
+  assert.equal(roleOf("src/modules/x/page.tsx"), "view")
+  assert.equal(roleOf("src/modules/x/components/Foo.tsx"), "component")
+  assert.equal(roleOf("src/modules/x/helpers/a.helper.ts"), "helper")
+  assert.equal(roleOf("src/modules/x/index.ts"), null)
+  assert.equal(roleOf("src/modules/x/lib/a.ts"), "unclassified")
+  const mixed =
+    "const LIMIT = 3\ninterface P { a: number }\nfunction fmt(n: number) { return n }\nexport function Foo(p: P) { return <b>{fmt(LIMIT)}</b> }\n"
+  const v = violations("src/modules/x/components/Foo.tsx", mixed)
+  assert.equal(v.length, 3)
+  assert.deepEqual(
+    violations(
+      "src/modules/x/components/Foo.tsx",
+      'export function Foo() { return <b /> }\nFoo.displayName = "Foo"\n'
+    ),
+    []
+  )
+  assert.deepEqual(
+    violations(
+      "src/modules/x/constants/a.constant.ts",
+      "export const A = 1\nexport const B = { a: [1] } as const\n"
+    ),
+    []
+  )
+  const view = "export function Page() { const [a] = useState(0); return <Foo a={a} /> }\n"
+  assert.ok(violations("src/modules/x/page.tsx", view).some(m => m.includes("hook call useState")))
+  assert.deepEqual(violations("src/modules/x/page.tsx", "export function Page() { return <Foo /> }\n"), [])
+  assert.deepEqual(separationRegressions({ a: 2, b: 1 }, { a: 2 }), ["b: 1 violation(s), baseline 0"])
 })
