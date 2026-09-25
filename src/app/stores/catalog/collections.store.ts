@@ -1,21 +1,12 @@
-import type { StateCreator } from "zustand"
 import { uuid } from "@/shared/helpers/uuid.helper"
-import type { AppStore, CatalogSlice } from "../types/stores.types"
-
-/** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog.store`. */
-type Part<K extends keyof CatalogSlice> = StateCreator<
-  AppStore,
-  [["zustand/immer", never]],
-  [],
-  Pick<CatalogSlice, K>
->
+import type { CatalogPart } from "../types/slice.types"
 
 /**
  * Collections, smart collections and keyword sets.
  * @param set - Zustand (immer) state setter.
  * @returns The collection actions.
  */
-export const createCollectionsPart: Part<
+export const createCollectionsPart: CatalogPart<
   | "createCollection"
   | "renameCollection"
   | "deleteCollection"

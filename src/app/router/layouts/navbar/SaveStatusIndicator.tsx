@@ -1,20 +1,11 @@
 /** Save / running-operation status next to the project name (desktop) or the Back button (mobile, UID §8.2). */
+
 import { useEffect, useState } from "react"
 import { Check, Loader2, TriangleAlert } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import type { DbSaveStatus } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
-import { useT, type MessageKey } from "@/shared/i18n"
-
-const SAVE_STATUS: Record<DbSaveStatus, { labelKey: MessageKey; dotClass: string } | null> = {
-  idle: null,
-  saving: { labelKey: "shell.save-status.saving", dotClass: "text-status-warning animate-pulse" },
-  saved: { labelKey: "shell.save-status.saved", dotClass: "text-status-success" },
-  error: { labelKey: "shell.save-status.failed", dotClass: "text-status-error" }
-}
-
-/** How long "Saved" stays spelled out on mobile before shrinking to just the check. */
-const SAVED_TEXT_MS = 2000
+import { useT } from "@/shared/i18n"
+import { SAVE_STATUS, SAVED_TEXT_MS } from "./constants/save-status-indicator.constant"
 
 export function SaveStatusIndicator() {
   const t = useT()

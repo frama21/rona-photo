@@ -2,26 +2,11 @@
  * Renders modal modules (ADR-0020): each is opened with `ui.openModal(id)` and lives in `src/modules/<id>`. Adding or
  * removing a modal is its folder plus one line in MODALS.
  */
+
 import { Suspense, useEffect, useState } from "react"
 import { useAppStore, type ModalEntry } from "@/app/stores"
 import { isModalOpen } from "@/app/stores/ui.store"
-import { modal as settings } from "@/modules/settings"
-import { modal as importPhotos } from "@/modules/import"
-import { modal as exportPhotos } from "@/modules/export"
-import { modal as diagnostics } from "@/modules/diagnostics"
-import { modal as shortcutsHelp } from "@/modules/shortcuts-help"
-import { modal as enhance } from "@/modules/enhance"
-import { modal as presetSync } from "@/modules/preset-sync"
-
-const MODALS: ModalEntry[] = [
-  settings,
-  importPhotos,
-  exportPhotos,
-  diagnostics,
-  shortcutsHelp,
-  enhance,
-  presetSync
-]
+import { MODALS } from "./constants/modal-host.constant"
 
 /**
  * One modal: mounted while open; `keepMounted` ones stay mounted after the first open so they animate closed.

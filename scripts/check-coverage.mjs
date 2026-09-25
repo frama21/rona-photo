@@ -14,7 +14,10 @@ export const AREAS = [
     /^src\/(shared\/(helpers|hooks|constants|types)\/|shared\/services\/[^/]+$|core\/storage\/|app\/config\/)/
   ],
   // A shared component's own constants/types/helpers/services (.ts, ADR-0021) count with it.
-  ["ui", /^src\/(shared\/components\/.*\.tsx?|(app|modules)\/.*\.tsx)$/],
+  [
+    "ui",
+    /^src\/(shared\/components\/.*\.tsx?|app\/(modals|providers|router\/layouts)\/.*\.ts|(app|modules)\/.*\.tsx)$/
+  ],
   ["feature-logic", /^src\/(modules|shared\/services)\//]
 ]
 export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }

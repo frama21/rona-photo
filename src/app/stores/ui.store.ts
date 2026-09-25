@@ -1,21 +1,10 @@
-import type { StateCreator } from "zustand"
-import type { AppStore, ModalId, UISlice } from "./types/stores.types"
+import type { ModalId, UISlice } from "./types/stores.types"
 import { createPreferences } from "./preferences.store"
+import type { SliceCreator } from "./types/slice.types"
+import { MODAL_FLAG } from "./constants/ui.constant"
 
-export { DEFAULT_PREFERENCES, normalizeAccent, normalizeLocale, normalizeTheme } from "./preferences.store"
-
-type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>
-
-/** Each modal's open flag (the flags every dialog, and Back-closes-overlay, already read). */
-const MODAL_FLAG = {
-  settings: "settingsOpen",
-  import: "importDialogOpen",
-  export: "exportDialogOpen",
-  diagnostics: "diagnosticsOpen",
-  "shortcuts-help": "shortcutsHelpOpen",
-  enhance: "enhanceDialogOpen",
-  "preset-sync": "presetSyncOpen"
-} as const satisfies Record<ModalId, keyof UISlice>
+export { normalizeAccent, normalizeLocale, normalizeTheme } from "./preferences.store"
+export { DEFAULT_PREFERENCES } from "./constants/preferences.constant"
 
 /**
  * Whether a modal is open.
@@ -33,7 +22,7 @@ export function isModalOpen(ui: UISlice, id: ModalId): boolean {
  * @param set - Zustand (immer) state setter.
  * @returns The UI slice.
  */
-export const createUISlice: Creator = set => ({
+export const createUISlice: SliceCreator<UISlice> = set => ({
   view: "welcome",
   ...createPreferences(set),
   lightsOut: false,

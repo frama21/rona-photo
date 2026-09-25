@@ -3,16 +3,12 @@
  * subscribes to it and schedules a save whenever a persisted part of the open project changes. Selection, filters,
  * view state and every other transient field never reach disk.
  */
+
 import { buildProjectDB } from "@/shared/entities/project-db"
 import { storage } from "@/core/storage/services/storage.service"
 import { AUTOSAVE_DEBOUNCE_MS } from "@/app/config/app.config"
 import type { AppStore } from "@/app/stores"
-
-/** The slice of a Zustand store this module needs (the app store satisfies it, tests can fake it). */
-interface PersistedStore {
-  getState: () => AppStore
-  subscribe: (listener: (state: AppStore, prev: AppStore) => void) => () => void
-}
+import type { PersistedStore } from "./types/db-sync.types"
 
 let store: PersistedStore | null = null
 let pending: ReturnType<typeof setTimeout> | null = null

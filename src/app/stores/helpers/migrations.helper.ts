@@ -6,40 +6,9 @@
  * v0 is what v1.3.0 wrote (no version at all). Add a step here, and raise `PREFS_VERSION`, whenever a persisted
  * preference changes meaning; never edit an existing step.
  */
-import { normalizeAccent, normalizeLocale, normalizeTheme } from "../ui.store"
 
-export const PREFS_VERSION = 3
-
-export interface PersistedPrefs {
-  ui?: Record<string, unknown>
-  catalog?: Record<string, unknown>
-}
-
-/**
- * Returns the preferences with fields merged into their `ui` part.
- * @param prefs - The persisted preferences.
- * @param patch - UI fields to set.
- * @returns The updated preferences.
- */
-const withUi = (prefs: PersistedPrefs, patch: Record<string, unknown>): PersistedPrefs => ({
-  ...prefs,
-  ui: { ...(prefs.ui ?? {}), ...patch }
-})
-
-const MIGRATIONS: Record<number, (prefs: PersistedPrefs) => PersistedPrefs> = {
-  // v1.x → new identity (SRS-DSN-005): the retired "system" theme becomes dark; the retired "amber" accent (and
-  // anything unknown) becomes the default blue.
-  0: prefs =>
-    withUi(prefs, { theme: normalizeTheme(prefs.ui?.theme), accentColor: normalizeAccent(prefs.ui?.accentColor) }),
-  // Language (SRS-I18-003): a missing or unsupported locale becomes the browser's.
-  1: prefs => withUi(prefs, { locale: normalizeLocale(prefs.ui?.locale) }),
-  // The "Interface density" preference was removed; drop the stored value so it never lingers in state.
-  2: prefs => {
-    const ui = { ...(prefs.ui ?? {}) }
-    delete ui.density
-    return { ...prefs, ui }
-  }
-}
+import { PREFS_VERSION, MIGRATIONS } from "@/app/stores/constants/migrations.constant"
+import type { PersistedPrefs } from "@/app/stores/types/migrations.types"
 
 /**
  * Upgrades persisted preferences step by step from their stored version to the current one.

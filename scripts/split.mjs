@@ -79,10 +79,7 @@ const kebab = s =>
 const stem = f => f.replace(/\.(tsx?)$/, "")
 
 /**
- * The unit folder and base name of a source file (legacy `ui/` and `  if (/\/(ui|lib|api)$/.test(dir) && posix.basename(posix.dirname(dir)) !== "components") dir = posix.dirname(dir)
-  // A file already in a kind folder (helpers/x.helper.ts) splits into its unit's sibling kind folders.
-  else if (/\/(constants|types|helpers|hooks|services|stores)$/.test(dir)) dir = posix.dirname(dir)
-/` folders belong to their parent unit).
+ * The unit folder and base name of a source file (legacy `ui/` and `lib/` folders belong to their parent unit).
  * @param file - Repo-relative path.
  * @returns `{ unit, base }`.
  */
@@ -91,7 +88,9 @@ function unitOf(file) {
   // A component's legacy ui/ lib/ api/ folders belong to it; shared/components/ui is itself a unit (the primitives).
   if (/\/(ui|lib|api)$/.test(dir) && posix.basename(posix.dirname(dir)) !== "components") dir = posix.dirname(dir)
   // A file already in a kind folder (helpers/x.helper.ts) splits into its unit's sibling kind folders.
-  else if (/\/(constants|types|helpers|hooks|services|stores)$/.test(dir)) dir = posix.dirname(dir)
+  // app/stores is the global store's own unit, not a kind folder of app/.
+  else if (/\/(constants|types|helpers|hooks|services|stores)$/.test(dir) && dir !== "src/app/stores")
+    dir = posix.dirname(dir)
   const name = posix.basename(stem(file)).replace(/\.(constant|types|helper|hook|service|store)$/, "")
   return { unit: dir, base: name === "page" ? posix.basename(dir) + "-page" : kebab(name) }
 }

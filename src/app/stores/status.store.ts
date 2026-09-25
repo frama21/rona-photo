@@ -1,15 +1,13 @@
-import type { StateCreator } from "zustand"
 import { requestOperationCancel } from "@/shared/services/operation-cancel.service"
-import type { AppStore, StatusSlice } from "./types/stores.types"
-
-type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], StatusSlice>
+import type { SliceCreator } from "./types/slice.types"
+import type { StatusSlice } from "./types/stores.types"
 
 /**
  * The status slice: running operations with progress, and the project save status.
  * @param set - Zustand (immer) state setter.
  * @returns The status slice.
  */
-export const createStatusSlice: Creator = set => ({
+export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
   operations: [],
   dbSaveStatus: "idle",
 

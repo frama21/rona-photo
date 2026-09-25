@@ -1,20 +1,11 @@
-import type { StateCreator } from "zustand"
-import type { AppStore, CatalogSlice } from "../types/stores.types"
-
-/** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog.store`. */
-type Part<K extends keyof CatalogSlice> = StateCreator<
-  AppStore,
-  [["zustand/immer", never]],
-  [],
-  Pick<CatalogSlice, K>
->
+import type { CatalogPart } from "../types/slice.types"
 
 /**
  * Ratings, colour labels, flags and keywords.
  * @param set - Zustand (immer) state setter.
  * @returns The organisation actions.
  */
-export const createOrganisationPart: Part<
+export const createOrganisationPart: CatalogPart<
   "setRating" | "setColorLabel" | "setFlag" | "addKeywords" | "removeKeyword"
 > = set => ({
   setRating: (ids, rating) => {

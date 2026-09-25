@@ -4,7 +4,8 @@ import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./catalog.store"
 import { createUISlice, DEFAULT_PREFERENCES, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 import { createStatusSlice } from "./status.store"
-import { migratePrefs, PREFS_VERSION } from "./helpers/migrations.helper"
+import { migratePrefs } from "./helpers/migrations.helper"
+import { PREFS_VERSION } from "./constants/migrations.constant"
 import type { AppStore } from "./types/stores.types"
 
 export const useAppStore = create<AppStore>()(

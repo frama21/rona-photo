@@ -2,42 +2,11 @@
  * User preferences (ADR-0020): they live in the `ui` slice so the persisted `lumen-store` shape (`ui.theme`, …) stays
  * byte-identical; this file owns them, ui.store.ts spreads them in.
  */
-import type { StateCreator } from "zustand"
+
 import { detectLocale, LOCALES, setLocale as applyLocale, type Locale } from "@/shared/i18n"
-import type { AccentColor, AppStore, Theme, UISlice } from "./types/stores.types"
-
-type Set = Parameters<StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>>[0]
-
-/** The persisted preferences part of the `ui` slice (theme, language, layout, shortcuts) and their setters. */
-export type PreferenceKey =
-  | "theme"
-  | "accentColor"
-  | "locale"
-  | "defaultExportQuality"
-  | "cropGuide"
-  | "gpuBackend"
-  | "notifyOnExport"
-  | "sidebarOpen"
-  | "panelOpen"
-  | "filmstripVisible"
-  | "openPanels"
-  | "shortcutOverrides"
-  | "singleKeyShortcuts"
-  | "resetPreferences"
-  | "resetShortcutOverrides"
-  | "setAccentColor"
-  | "setCropGuide"
-  | "setDefaultExportQuality"
-  | "setGpuBackend"
-  | "setLocale"
-  | "setNotifyOnExport"
-  | "setOpenPanels"
-  | "setShortcutOverride"
-  | "setSingleKeyShortcuts"
-  | "setTheme"
-  | "toggleFilmstrip"
-  | "togglePanel"
-  | "toggleSidebar"
+import type { AccentColor, Theme, UISlice } from "./types/stores.types"
+import type { Set, PreferenceKey } from "./types/preferences.types"
+import { ACCENTS, DEFAULT_PREFERENCES } from "./constants/preferences.constant"
 
 /**
  * LUMEN offers only light/dark and ships dark-first. Older persisted stores may
@@ -50,8 +19,6 @@ export type PreferenceKey =
 export function normalizeTheme(value: unknown): Theme {
   return value === "light" ? "light" : "dark"
 }
-
-const ACCENTS: readonly AccentColor[] = ["blue", "violet", "emerald", "rose"]
 
 /**
  * v2 has four accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, blue.
@@ -70,27 +37,6 @@ export function normalizeAccent(value: unknown): AccentColor {
 export function normalizeLocale(value: unknown): Locale {
   return (LOCALES as readonly unknown[]).includes(value) ? (value as Locale) : detectLocale()
 }
-
-/**
- * Shipped defaults for every preference the persist middleware writes.
- * "Reset to Defaults" (UID §14.4) replays this, so a new persisted preference
- * belongs here as well as in the initial state below.
- */
-/** Exported for "Copy diagnostics" (SRS-FTR-040), which lists preferences that differ from these. */
-export const DEFAULT_PREFERENCES = {
-  theme: "dark",
-  accentColor: "blue",
-  defaultExportQuality: 85,
-  cropGuide: "thirds",
-  gpuBackend: "auto",
-  notifyOnExport: false,
-  sidebarOpen: true,
-  panelOpen: true,
-  filmstripVisible: true,
-  openPanels: ["light"],
-  shortcutOverrides: {},
-  singleKeyShortcuts: true
-} as const satisfies Partial<UISlice>
 
 /**
  * The preferences part of the UI slice.

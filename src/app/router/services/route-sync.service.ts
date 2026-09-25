@@ -5,12 +5,11 @@
  * inside Develop replaces the entry (it never did add history). A deep link is restored only at boot (guards.ts);
  * Back into a project that is no longer open stays on Welcome, as before.
  */
-import type { StoreApi } from "zustand"
+
 import type { AppStore } from "@/app/stores"
 import { parseLocation, pathOf, paths, type AppLocation } from "../paths"
 import { request } from "@/shared/events"
-
-type Store = Pick<StoreApi<AppStore>, "getState" | "subscribe">
+import type { Store } from "@/app/router/types/route-sync.types"
 
 /**
  * The location the store currently shows.

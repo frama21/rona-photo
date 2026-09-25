@@ -1,15 +1,6 @@
-import type { StateCreator } from "zustand"
-import type { AppStore, CatalogSlice } from "./types/stores.types"
-import { DEFAULT_FILTER } from "./catalog/view.store"
+import { DEFAULT_FILTER } from "./catalog/constants/view.constant"
 import { emit } from "@/shared/events"
-
-/** A slice part: a subset of the catalog slice's state and actions, composed by `./catalog.store`. */
-type Part<K extends keyof CatalogSlice> = StateCreator<
-  AppStore,
-  [["zustand/immer", never]],
-  [],
-  Pick<CatalogSlice, K>
->
+import type { CatalogPart } from "./types/slice.types"
 
 /**
  * Project lifecycle, images and thumbnail signatures.
@@ -17,7 +8,7 @@ type Part<K extends keyof CatalogSlice> = StateCreator<
  * @param get - Reads the current store state.
  * @returns The project state and actions.
  */
-export const createProjectPart: Part<
+export const createProjectPart: CatalogPart<
   | "projectId"
   | "projectName"
   | "projectMode"

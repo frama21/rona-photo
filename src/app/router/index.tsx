@@ -14,7 +14,8 @@ import { errorMessage } from "@/core/helpers/error-message.helper"
 import { ROUTES } from "./constants/routes.constant"
 import { parseLocation, paths, PATTERNS } from "./paths"
 import { applyLocation, resumeRouteSync } from "./services/route-sync.service"
-import { restoreProject, type RestoreResult } from "./helpers/guards.helper"
+import { restoreProject } from "./helpers/guards.helper"
+import type { RestoreResult } from "./types/guards.types"
 import { ResumeProject } from "./screens/resume-project"
 
 // One restore per page load (for the boot URL's project), shared by StrictMode's double-mounted effects.

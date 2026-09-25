@@ -1,23 +1,9 @@
-import type { StateCreator } from "zustand"
-import { extractPanels, applyPartialSettings, PANEL_FIELDS } from "@/shared/entities/edit-settings"
-import type { PanelKey } from "@/shared/entities/edit-settings"
+import { extractPanels, applyPartialSettings } from "@/shared/entities/edit-settings"
 import { matchedExposure } from "@/shared/entities/helpers/exposure-match.helper"
 import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
-import type { AppStore, CatalogSlice } from "../types/stores.types"
-
-/** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog.store`. */
-type Part<K extends keyof CatalogSlice> = StateCreator<
-  AppStore,
-  [["zustand/immer", never]],
-  [],
-  Pick<CatalogSlice, K>
->
-
-/** Sync edits between photos (FR-PRE-003): selective sync and Match Total Exposures. */
-const ALL_SYNC_PANELS: PanelKey[] = (Object.keys(PANEL_FIELDS) as PanelKey[]).filter(
-  p => p !== "crop" && p !== "retouch"
-)
+import type { CatalogPart } from "../types/slice.types"
+import { ALL_SYNC_PANELS } from "./constants/sync.constant"
 
 /**
  * Copy/paste and sync of develop settings between photos, and Match Total Exposures.
@@ -25,7 +11,7 @@ const ALL_SYNC_PANELS: PanelKey[] = (Object.keys(PANEL_FIELDS) as PanelKey[]).fi
  * @param get - Reads the current store state.
  * @returns The sync state and actions.
  */
-export const createSyncPart: Part<
+export const createSyncPart: CatalogPart<
   "matchTotalExposures" | "syncSettings" | "copiedEditSettings" | "copyEditSettings" | "pasteEditSettings"
 > = (set, get) => ({
   copiedEditSettings: null,

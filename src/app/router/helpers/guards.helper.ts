@@ -3,10 +3,10 @@
  * returning to Welcome. OPFS projects restore silently. A folder project whose permission lapsed waits for a click
  * (`requestPermission()` needs a user gesture), and an unknown project goes back to Welcome.
  */
+
 import { openProject } from "@/shared/services/catalog"
 import { loadDirectoryHandle } from "@/core/storage/helpers/filesystem-api.helper"
-
-export type RestoreResult = "ok" | "needs-permission" | "not-found"
+import type { RestoreResult } from "@/app/router/types/guards.types"
 
 /**
  * Reopens a project from its URL without prompting: a folder handle that needs a fresh grant is reported, not requested.

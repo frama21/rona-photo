@@ -1,32 +1,12 @@
-import type { StateCreator } from "zustand"
-import type { AppStore, CatalogSlice, FilterState } from "../types/stores.types"
-
-/** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog.store`. */
-type Part<K extends keyof CatalogSlice> = StateCreator<
-  AppStore,
-  [["zustand/immer", never]],
-  [],
-  Pick<CatalogSlice, K>
->
-
-/** Filter, sort, view mode and grid size (transient UI state, never persisted with the project). */
-export const DEFAULT_FILTER: FilterState = {
-  minRating: 0,
-  labels: [],
-  flags: [],
-  search: "",
-  fileType: "all",
-  collectionId: null,
-  smartCollectionId: null,
-  hideRejected: false
-}
+import type { CatalogPart } from "../types/slice.types"
+import { DEFAULT_FILTER } from "./constants/view.constant"
 
 /**
  * Library filter, sort, view mode and compare state.
  * @param set - Zustand (immer) state setter.
  * @returns The view state and actions.
  */
-export const createViewPart: Part<
+export const createViewPart: CatalogPart<
   | "filter"
   | "sort"
   | "view"
