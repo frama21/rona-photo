@@ -201,8 +201,10 @@ feature or concern touched. No attribution footers.
   rather than reaching for a new dependency — check `src/shared/ui/index.ts` before writing a
   primitive from scratch.
 - Every user-visible string goes through `useT()` (`@/shared/i18n`), not a literal — `pnpm check:i18n`
-  fails a build with an un-catalogued string. New keys go in `src/shared/i18n/locales/en.ts` and
-  `id.ts`, alphabetically, `feature.component-name.key` style.
+  fails a build with an un-catalogued string. New keys go in the owning part's `i18n/en.ts` and
+  `i18n/id.ts` (a module's `src/modules/<m>/i18n/`, `src/app/i18n/messages/` for the shell, or
+  `src/shared/i18n/locales/` for shared words), alphabetically, `feature.component-name.key` style. A new module's part
+  is added to `src/app/i18n/{en,id}.ts`; a key missing from `id.ts` is a type error.
 - Never use `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function` — these are lint
   errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
   keywords) are rendered as text, never as markup.

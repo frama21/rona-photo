@@ -2,8 +2,8 @@ import { describe, it, expect, afterEach } from "vitest"
 import { formatMessage } from "@/shared/i18n/format"
 import { pseudo } from "@/shared/i18n/pseudo"
 import { detectLocale, getLocale, setLocale, t } from "@/shared/i18n/runtime"
-import { en } from "@/shared/i18n/locales/en"
-import { id } from "@/shared/i18n/locales/id"
+import { en } from "@/app/i18n/en"
+import { id } from "@/app/i18n/id"
 
 afterEach(() => setLocale("en"))
 

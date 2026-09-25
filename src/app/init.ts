@@ -2,7 +2,8 @@
 import { initStorage } from "@/core/storage/storage"
 import { getProjectDirHandle } from "@/app/stores/catalog/services"
 import { useAppStore } from "@/app/stores"
-import { setLocale } from "@/shared/i18n"
+import { registerCatalogues, setLocale } from "@/shared/i18n"
+import { catalogues } from "./i18n"
 import { startPwa } from "./pwa"
 import { startRouteSync } from "./router/route-sync"
 import { flushProjectSave, registerDirHandleResolver, startPersistence } from "./stores/persistence"
@@ -16,6 +17,7 @@ import { setOperationReporter } from "@/core/ai/operation-reporter"
  */
 export function initApp(): Promise<void> {
   void initStorage()
+  registerCatalogues(catalogues)
   // The persisted (or detected) language, loaded together with the English fallback.
   const ready = setLocale(useAppStore.getState().ui.locale)
   // Development only: `?locale=pseudo` shows accented, +40 % copy to expose clipping (SRS-I18-006).

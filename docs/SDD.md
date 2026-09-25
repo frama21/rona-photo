@@ -131,7 +131,7 @@ src/
 ├── shared/
 │   ├── ui/          shadcn (Base UI) components + custom primitives (Slider, NumberField, …)
 │   ├── store/       slices/ (catalog, editor, prefs, status, …), index.ts, migrations.ts, types.ts
-│   ├── i18n/        runtime, locales/en.ts, locales/id.ts, pseudo-locale
+│   ├── i18n/        runtime, locales/{en,id}.ts (shared part), pseudo-locale; module parts in modules/*/i18n, merged by app/i18n
 │   ├── a11y/        announcer, roving-focus, focus-return, skip-link
 │   ├── api/          filesystem-api.ts, opfs-client.ts, idb-client.ts, storage.ts
 │   ├── types/        cross-cutting shared TS types

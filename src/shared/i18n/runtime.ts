@@ -9,11 +9,17 @@ import { LOCALES, type Locale, type LocaleOrPseudo, type MessageKey } from "./ty
 type Catalogue = Record<string, string>
 
 // Every locale, English included, is its own chunk (SRS-I18-002) so the catalogue never weighs on the initial bundle;
-// `setLocale` (awaited before the first render) guarantees English is loaded as the fallback.
+// `setLocale` (awaited before the first render) guarantees English is loaded as the fallback. The loaders come from
+// app/i18n, which merges the shared, app and module catalogue parts (ADR-0020); shared code never imports a module.
 const catalogues: Partial<Record<Locale, Catalogue>> = {}
-const loaders: Record<Locale, () => Promise<Catalogue>> = {
-  en: () => import("./locales/en").then(m => m.en),
-  id: () => import("./locales/id").then(m => m.id)
+let loaders: Partial<Record<Locale, () => Promise<Catalogue>>> = {}
+
+/**
+ * Registers how each locale's merged catalogue loads (app/init, and the test setup).
+ * @param l - One loader per locale.
+ */
+export function registerCatalogues(l: Record<Locale, () => Promise<Catalogue>>): void {
+  loaders = l
 }
 
 let active: LocaleOrPseudo = "en"
@@ -61,7 +67,9 @@ export function detectLocale(
  */
 async function loadLocale(locale: Locale): Promise<void> {
   if (catalogues[locale]) return
-  catalogues[locale] = await loaders[locale]()
+  const load = loaders[locale]
+  if (!load) throw new Error(`i18n: no catalogue registered for "${locale}" (call registerCatalogues first)`)
+  catalogues[locale] = await load()
 }
 
 /**

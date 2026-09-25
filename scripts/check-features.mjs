@@ -60,6 +60,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       .filter(e => e.isDirectory())
       .map(e => e.name)
   // src/features empties out during the restructure (ADR-0020); modules must each expose an index.ts entry.
+  /**
+   * Subdirectories of a directory that may not exist.
+   * @param p - The directory path.
+   * @returns The directory names (none when it is missing).
+   */
   const listed = p => (existsSync(p) ? dirs(p) : [])
   const features = Object.fromEntries(
     listed("src/features").map(f => [f, existsSync(`src/features/${f}/index.ts`)])

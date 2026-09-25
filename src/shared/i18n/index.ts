@@ -1,4 +1,4 @@
-export { t, setLocale, getLocale, detectLocale } from "./runtime"
+export { t, setLocale, getLocale, detectLocale, registerCatalogues } from "./runtime"
 export { useT, useLocale } from "./use-locale"
 
-export { LOCALES, type Locale, type MessageKey } from "./types"
+export { LOCALES, type Catalogue, type Locale, type MessageKey } from "./types"

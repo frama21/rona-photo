@@ -4,6 +4,7 @@
 //     (scripts/i18n-same-as-english.json): proper names, units and terms photographers keep in English. A new
 //     untranslated message therefore fails the build until someone decides it is meant to be that way.
 import { readFileSync } from "node:fs"
+import { catalogueSource } from "./i18n-catalogue.mjs"
 
 /**
  * Messages of a catalogue file: { key: value } (values may be double- or single-quoted, on the next line).
@@ -78,8 +79,8 @@ export function untranslated(en, id, allowed) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const en = messagesOf(readFileSync("src/shared/i18n/locales/en.ts", "utf8"))
-  const id = messagesOf(readFileSync("src/shared/i18n/locales/id.ts", "utf8"))
+  const en = messagesOf(catalogueSource("en"))
+  const id = messagesOf(catalogueSource("id"))
   const { terms } = JSON.parse(readFileSync("scripts/glossary-id.json", "utf8"))
   const allowed = JSON.parse(readFileSync("scripts/i18n-same-as-english.json", "utf8")).keys
   const problems = [
