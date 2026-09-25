@@ -250,7 +250,6 @@ export type AppView = "welcome" | "library" | "develop"
 export type Theme = "light" | "dark"
 /** GPU rendering backend preference (Settings ▸ Performance). */
 export type GpuBackend = GpuPreference
-export type MobileSheet = "none" | "tools" | "presets" | "export" | "masks"
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
 export type AccentColor = "blue" | "violet" | "emerald" | "rose"
 export type SettingsSection = "general" | "appearance" | "performance" | "shortcuts" | "storage" | "about"
@@ -293,11 +292,8 @@ export interface UISlice {
   lightsOut: boolean
   /** Desktop catalog sidebar expanded (persisted preference). */
   sidebarOpen: boolean
-  /** Mobile catalog drawer open — transient, never persisted, starts closed. */
-  mobileSidebarOpen: boolean
   panelOpen: boolean
   filmstripVisible: boolean
-  mobileBottomSheet: MobileSheet
   importDialogOpen: boolean
   exportDialogOpen: boolean
   settingsOpen: boolean
@@ -308,8 +304,6 @@ export interface UISlice {
   presetSyncOpen: boolean
   /** Mobile Develop's "i" info dialog (photo EXIF + histogram) — transient, never persisted. */
   mobilePhotoInfoOpen: boolean
-  /** Mobile Library multi-select mode (long-press or the "Select" button) — transient, never persisted. */
-  librarySelectionMode: boolean
   /** A new service worker is waiting (SRS-PWA-002) — transient. The update controller applies it; never during editing. */
   updateReady: boolean
   /** The user pressed "Reload" on the update notice. */
@@ -338,10 +332,8 @@ export interface UISlice {
   resetPreferences: () => void
   toggleLightsOut: () => void
   toggleSidebar: () => void
-  setMobileSidebarOpen: (open: boolean) => void
   togglePanel: () => void
   toggleFilmstrip: () => void
-  setMobileBottomSheet: (sheet: MobileSheet) => void
   setImportDialogOpen: (open: boolean) => void
   setExportDialogOpen: (open: boolean) => void
   /** Opens the Enhancement dialog targeting the given image ids. */
@@ -358,7 +350,6 @@ export interface UISlice {
   openModal: (id: ModalId, opts?: { section?: SettingsSection; imageIds?: string[] }) => void
   closeModal: (id: ModalId) => void
   setMobilePhotoInfoOpen: (open: boolean) => void
-  setLibrarySelectionMode: (on: boolean) => void
   setUpdateReady: (ready: boolean) => void
   requestUpdateApply: () => void
   setOpenPanels: (panels: string[]) => void

@@ -73,15 +73,7 @@ describe("ui slice", () => {
     ui().setImportDialogOpen(true)
     ui().setExportDialogOpen(true)
     ui().setShortcutsHelpOpen(true)
-    ui().setMobileBottomSheet("tools")
-    ui().setMobileSidebarOpen(true)
-    expect([
-      ui().importDialogOpen,
-      ui().exportDialogOpen,
-      ui().shortcutsHelpOpen,
-      ui().mobileBottomSheet,
-      ui().mobileSidebarOpen
-    ]).toEqual([true, true, true, "tools", true])
+    expect([ui().importDialogOpen, ui().exportDialogOpen, ui().shortcutsHelpOpen]).toEqual([true, true, true])
   })
 
   it("settings opens straight to a section; the enhance dialog carries its targets", () => {

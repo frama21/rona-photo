@@ -66,3 +66,23 @@ test("an old hash deep link and the bare root open Welcome", async ({ page }) =>
   await page.goto("/")
   await expect(page).toHaveURL(/\/welcome$/)
 })
+
+test.describe("phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test("Back closes Develop's bottom sheet first and stays on the photo", async ({ page }) => {
+    test.setTimeout(120_000)
+    await createProjectWithPhoto(page, "sheet")
+    await page.getByRole("gridcell").first().click()
+    await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+    await expect(page).toHaveURL(DEVELOP)
+
+    await page.getByRole("button", { name: "Edit", exact: true }).click()
+    const sheet = page.getByRole("region", { name: "Adjustments" })
+    await expect(sheet).toBeVisible()
+    await page.goBack()
+    await expect(sheet).toBeHidden()
+    await expect(page).toHaveURL(DEVELOP)
+    await expect(page.getByRole("application", { name: "Image viewer" })).toBeVisible()
+  })
+})

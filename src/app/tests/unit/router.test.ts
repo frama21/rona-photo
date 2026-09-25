@@ -1,6 +1,7 @@
 /** Path routing (SRS-ARC-011, ADR-0020): typed paths, store ⇄ URL sync, Back closes an overlay first, boot restore. */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { resetStore } from "./store-test-utils"
+import { on } from "@/shared/events"
 import { parseLocation, pathOf, paths } from "@/app/router/paths"
 import { locationOf, pauseRouteSync, resumeRouteSync, startRouteSync } from "@/app/router/route-sync"
 
@@ -92,6 +93,22 @@ describe("route sync", () => {
     expect(s().ui.settingsOpen).toBe(false)
     expect(s().ui.view).toBe("develop")
     expect(url()).toBe("/p/p1/develop/a")
+  })
+
+  it("Back closes an open module overlay (drawer or sheet) through the back event, and keeps the screen", () => {
+    let open = true
+    const off = on("back", () => {
+      if (!open) return false
+      open = false
+      return true
+    })
+    s().editor.openInEditor("a")
+    s().ui.setView("develop")
+    pop("/p/p1/library")
+    expect(open).toBe(false)
+    expect(s().ui.view).toBe("develop")
+    expect(url()).toBe("/p/p1/develop/a")
+    off()
   })
 
   it("a target that cannot be honoured falls back and rewrites the entry", () => {

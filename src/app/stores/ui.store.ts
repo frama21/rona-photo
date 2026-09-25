@@ -38,10 +38,6 @@ export const createUISlice: Creator = set => ({
   ...createPreferences(set),
   lightsOut: false,
   autoSync: false,
-  // Transient (never persisted): the mobile catalog drawer always starts closed
-  // so a small screen opens on the photos, not the menu.
-  mobileSidebarOpen: false,
-  mobileBottomSheet: "none",
   importDialogOpen: false,
   exportDialogOpen: false,
   settingsOpen: false,
@@ -50,7 +46,6 @@ export const createUISlice: Creator = set => ({
   diagnosticsOpen: false,
   presetSyncOpen: false,
   mobilePhotoInfoOpen: false,
-  librarySelectionMode: false,
   updateReady: false,
   updateApplyRequested: false,
   enhanceDialogOpen: false,
@@ -67,14 +62,6 @@ export const createUISlice: Creator = set => ({
   toggleLightsOut: () =>
     set(s => {
       s.ui.lightsOut = !s.ui.lightsOut
-    }),
-  setMobileSidebarOpen: open =>
-    set(s => {
-      s.ui.mobileSidebarOpen = open
-    }),
-  setMobileBottomSheet: sheet =>
-    set(s => {
-      s.ui.mobileBottomSheet = sheet
     }),
   setImportDialogOpen: open =>
     set(s => {
@@ -127,10 +114,6 @@ export const createUISlice: Creator = set => ({
   setMobilePhotoInfoOpen: open =>
     set(s => {
       s.ui.mobilePhotoInfoOpen = open
-    }),
-  setLibrarySelectionMode: on =>
-    set(s => {
-      s.ui.librarySelectionMode = on
     }),
   setUpdateReady: ready =>
     set(s => {

@@ -7,6 +7,7 @@ import { CompareView } from "./components/compare/CompareView"
 import { MetadataPanel } from "./components/metadata-panel/MetadataPanel"
 import { useEdgeSwipe } from "@/shared/hooks/use-edge-swipe"
 import { useT } from "@/shared/i18n"
+import { useLibraryUiStore } from "./stores/library-ui.store"
 
 /**
  * Library screen: sidebar + grid/compare + metadata panel (UID §7.1).
@@ -20,12 +21,12 @@ export function LibraryPage() {
   const t = useT()
 
   const catalogView = useAppStore(s => s.catalog.view)
-  const librarySelectionMode = useAppStore(s => s.ui.librarySelectionMode)
+  const librarySelectionMode = useLibraryUiStore(s => s.selectionMode)
 
   // Edge swipe from the left opens the catalog drawer on mobile (UID §8.4).
   useEdgeSwipe(() => {
     if (window.matchMedia(DESKTOP_QUERY).matches) return
-    useAppStore.getState().ui.setMobileSidebarOpen(true)
+    useLibraryUiStore.getState().setMobileSidebarOpen(true)
   })
 
   return (

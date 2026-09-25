@@ -19,6 +19,7 @@ import { useVirtualRange } from "@/shared/hooks/use-virtual-range"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
 import { useT, type MessageKey } from "@/shared/i18n"
+import { useLibraryUiStore } from "../../stores/library-ui.store"
 
 const TARGET_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
   small: 160,
@@ -74,8 +75,8 @@ export function ImageGrid() {
   const setSort = useAppStore(s => s.catalog.setSort)
   const setView = useAppStore(s => s.catalog.setView)
   const setGridThumbSize = useAppStore(s => s.catalog.setGridThumbSize)
-  const librarySelectionMode = useAppStore(s => s.ui.librarySelectionMode)
-  const setLibrarySelectionMode = useAppStore(s => s.ui.setLibrarySelectionMode)
+  const librarySelectionMode = useLibraryUiStore(s => s.selectionMode)
+  const setLibrarySelectionMode = useLibraryUiStore(s => s.setSelectionMode)
 
   // App-wide mobile breakpoint (UID §8.1) — distinct from the grid's own
   // container-width check below, which only sizes thumbnail cells.

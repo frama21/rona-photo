@@ -7,14 +7,17 @@ import { KeywordsSection } from "./KeywordsSection"
 import { RowButton, SectionHeader } from "./parts"
 import { SmartCollectionsSection } from "./SmartCollectionsSection"
 import { useT } from "@/shared/i18n"
+import { useLibraryUiStore } from "../../stores/library-ui.store"
+import { useCloseDrawerOnBack } from "../../hooks/use-close-drawer-on-back.hook"
 
 /** Left sidebar: catalog tree, collections, smart collections, keywords, filters (UID §7.1). */
 export function CatalogSidebar() {
   const t = useT()
 
   const sidebarOpen = useAppStore(s => s.ui.sidebarOpen)
-  const mobileOpen = useAppStore(s => s.ui.mobileSidebarOpen)
-  const setMobileSidebarOpen = useAppStore(s => s.ui.setMobileSidebarOpen)
+  const mobileOpen = useLibraryUiStore(s => s.mobileSidebarOpen)
+  const setMobileSidebarOpen = useLibraryUiStore(s => s.setMobileSidebarOpen)
+  useCloseDrawerOnBack()
   const imageCount = useAppStore(s => s.catalog.images.length)
   const collectionId = useAppStore(s => s.catalog.filter.collectionId)
   const smartCollectionId = useAppStore(s => s.catalog.filter.smartCollectionId)

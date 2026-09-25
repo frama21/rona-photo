@@ -3,6 +3,7 @@ import { ClipboardPaste, Copy, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { useT, type MessageKey } from "@/shared/i18n"
+import { useLibraryUiStore } from "../stores/library-ui.store"
 
 interface ActionDef {
   labelKey: MessageKey
@@ -34,7 +35,7 @@ export function LibrarySelectionBar() {
     const st = useAppStore.getState()
     st.catalog.removeImages(selectedImageIds)
     st.catalog.clearSelection()
-    st.ui.setLibrarySelectionMode(false)
+    useLibraryUiStore.getState().setSelectionMode(false)
   }
 
   const actions: ActionDef[] = [

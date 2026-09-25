@@ -15,6 +15,7 @@ import { useEdgeSwipe } from "@/shared/hooks/use-edge-swipe"
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui"
 import { useEditingImage } from "./hooks/use-editing-image"
 import { useT } from "@/shared/i18n"
+import { useDevelopUiStore } from "./stores/develop-ui.store"
 
 export function DevelopPage() {
   const t = useT()
@@ -23,7 +24,7 @@ export function DevelopPage() {
   const guiding = useAppStore(s => s.editor.activeTool === "guided-upright")
   const image = useEditingImage()
   const panelOpen = useAppStore(s => s.ui.panelOpen)
-  const mobileSheet = useAppStore(s => s.ui.mobileBottomSheet)
+  const mobileSheet = useDevelopUiStore(s => s.mobileBottomSheet)
   const mobilePhotoInfoOpen = useAppStore(s => s.ui.mobilePhotoInfoOpen)
   const setMobilePhotoInfoOpen = useAppStore(s => s.ui.setMobilePhotoInfoOpen)
   /** Mobile bottom-nav tab (edit | masks | presets | crop) and, inside Edit, the chosen tool. */

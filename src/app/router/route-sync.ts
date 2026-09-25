@@ -8,6 +8,7 @@
 import type { StoreApi } from "zustand"
 import type { AppStore } from "@/app/stores"
 import { parseLocation, pathOf, paths, type AppLocation } from "./paths"
+import { request } from "@/shared/events"
 
 type Store = Pick<StoreApi<AppStore>, "getState" | "subscribe">
 
@@ -32,21 +33,14 @@ export function locationOf(s: AppStore): AppLocation {
 function closeOverlays(s: AppStore): boolean {
   const { ui } = s
   const open =
-    ui.importDialogOpen ||
-    ui.exportDialogOpen ||
-    ui.settingsOpen ||
-    ui.shortcutsHelpOpen ||
-    ui.enhanceDialogOpen ||
-    ui.mobileSidebarOpen ||
-    ui.mobileBottomSheet !== "none"
-  if (!open) return false
+    ui.importDialogOpen || ui.exportDialogOpen || ui.settingsOpen || ui.shortcutsHelpOpen || ui.enhanceDialogOpen
+  // Module overlays (the mobile catalog drawer, Develop's bottom sheet) close themselves on the `back` request.
+  if (!open) return request("back", undefined)
   ui.setImportDialogOpen(false)
   ui.setExportDialogOpen(false)
   ui.setSettingsOpen(false)
   ui.setShortcutsHelpOpen(false)
   ui.closeEnhanceDialog()
-  ui.setMobileSidebarOpen(false)
-  ui.setMobileBottomSheet("none")
   return true
 }
 

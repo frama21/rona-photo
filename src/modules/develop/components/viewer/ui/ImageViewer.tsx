@@ -6,7 +6,7 @@
 import { useRef, useState, useId } from "react"
 import { countModifiedPanels } from "@/shared/entities/edit-settings"
 import { Loader2, X } from "lucide-react"
-import { useAppStore, selectIsMaskingPanelOpen } from "@/app/stores"
+import { useAppStore } from "@/app/stores"
 import type { ToolType } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { PipelineState } from "../../../lib/pipeline"
@@ -25,6 +25,7 @@ import { ZoomControls } from "./ZoomControls"
 import { PhotoControls } from "./PhotoControls"
 import { describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
+import { useMaskingPanelOpen } from "../../../hooks/use-masking-panel-open.hook"
 
 /**
  * Tools that place a retouch spot — they share the overlay and the crosshair.
@@ -59,7 +60,7 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
   const beforeAfter = useAppStore(s => s.editor.beforeAfter)
   const cropSettings = useAppStore(s => s.editor.editSettings.crop)
   const activeMaskId = useAppStore(s => s.editor.activeMaskId)
-  const isMaskingPanelOpen = useAppStore(selectIsMaskingPanelOpen)
+  const isMaskingPanelOpen = useMaskingPanelOpen()
 
   const geometry = useViewerGeometry(stageRef, wrapperRef, pipeline.outputSize)
   const { outW, outH, hasOutput, displayScale, dispW, dispH, fullDispW, fullDispH, toImage, toDisplay } = geometry

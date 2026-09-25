@@ -11,6 +11,7 @@ import { useImageGestures } from "@/shared/lib/gestures"
 import { useT } from "@/shared/i18n"
 import { moveDirectionForKey } from "../../lib/reorder"
 import { movePhotoInCollection } from "../../lib/move-actions"
+import { useLibraryUiStore } from "../../stores/library-ui.store"
 
 interface GridItemProps {
   image: ImageRecord
@@ -86,9 +87,9 @@ export const GridItem = memo(function GridItem({
     cellRef,
     {
       onLongPress: () => {
-        const { catalog, ui } = useAppStore.getState()
+        const { catalog } = useAppStore.getState()
         catalog.selectImage(image.id)
-        ui.setLibrarySelectionMode(true)
+        useLibraryUiStore.getState().setSelectionMode(true)
       }
     },
     !isDesktop
@@ -152,10 +153,10 @@ export const GridItem = memo(function GridItem({
               !isDesktop && "active:scale-[0.97]"
             )}
             onClick={e => {
-              const { catalog, ui } = useAppStore.getState()
+              const { catalog } = useAppStore.getState()
               if (e.shiftKey) catalog.rangeSelectTo(image.id, visibleIds)
               else if (e.metaKey || e.ctrlKey) catalog.toggleSelection(image.id)
-              else if (ui.librarySelectionMode) catalog.toggleSelection(image.id)
+              else if (useLibraryUiStore.getState().selectionMode) catalog.toggleSelection(image.id)
               else if (!isDesktop) openInDevelop()
               else catalog.selectImage(image.id)
             }}

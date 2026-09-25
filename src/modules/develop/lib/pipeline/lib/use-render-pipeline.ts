@@ -10,11 +10,13 @@
  */
 import { useEffect, useState, useCallback } from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useAppStore, selectIsMaskingPanelOpen, type AppStore } from "@/app/stores"
+import { useAppStore, type AppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/render-controller"
 import type { ResolvedBackend } from "@/core/render/renderer"
 import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from "@/shared/services/catalog"
 import { setHistogram } from "./histogram-signal"
+import { isMaskingPanelOpen } from "../../../helpers/masking-panel.helper"
+import { useDevelopUiStore } from "../../../stores/develop-ui.store"
 
 export interface PipelineState {
   /** Attach to the <canvas> that displays the image. */
@@ -46,7 +48,7 @@ function renderInputs(s: AppStore): unknown[] {
     e.showMaskOverlay,
     e.activeMaskId,
     e.suppressMaskOverlay,
-    selectIsMaskingPanelOpen(s)
+    s.ui.openPanels[0]
   ]
 }
 
@@ -69,7 +71,12 @@ function frameFor(s: AppStore, image: ImageRecord) {
     // Overlay follows the selected mask, whatever its kind — AI masks have no tool, so gating on the tool used to
     // hide them entirely. Three gates: the "Show overlay" switch, the Masking panel being open (auto, like the Crop
     // grid), and not mid-drag on a slider (so the live effect is visible while tuning).
-    maskOverlayId: showMaskOverlay && selectIsMaskingPanelOpen(s) && !suppressMaskOverlay ? activeMaskId : null,
+    maskOverlayId:
+      showMaskOverlay &&
+      isMaskingPanelOpen(s.ui.openPanels, useDevelopUiStore.getState().mobileBottomSheet) &&
+      !suppressMaskOverlay
+        ? activeMaskId
+        : null,
     grainSeed: grainSeedFor(image)
   }
 }
@@ -151,8 +158,13 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       const before = renderInputs(prev)
       if (renderInputs(state).some((v, i) => v !== before[i])) request()
     })
+    // The mobile Masks sheet lives in Develop's own store: opening or closing it shows or hides the red overlay too.
+    const unsubscribeSheet = useDevelopUiStore.subscribe((state, prev) => {
+      if ((state.mobileBottomSheet === "masks") !== (prev.mobileBottomSheet === "masks")) request()
+    })
     return () => {
       unsubscribe()
+      unsubscribeSheet()
       controller.cancelPending()
     }
   }, [controller, canvas, image, loading])
