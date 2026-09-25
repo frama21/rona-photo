@@ -10,6 +10,11 @@ Refresh keeps your place: real page addresses for Library and Develop, and a cod
 
 ### Added
 
+- **RAW photos open close to the camera's own look** (RAW Process Version 2, ADR-0022). They are no longer dark and
+  bluish: RAWs are decoded to linear 16-bit data and rendered with the camera's colour matrix and a baseline exposure,
+  and Develop keeps full float precision and highlight headroom. The White Balance panel shows the photo's real
+  as-shot temperature and tint, and Info shows the RAW working colour space instead of "Uncalibrated". Existing RAWs
+  re-render once on their next open.
 - **Refreshing the page reopens the same project and photo** instead of going back to Welcome. A project
   kept in a folder on your computer asks you to click **Allow access and resume** when the browser needs your
   permission again. An address for a project that no longer exists goes to Welcome with a notice.

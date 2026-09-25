@@ -25,3 +25,4 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0019](0019-heic-decoding-via-libheif-js.md)                     | HEIC decoding via libheif-js, lazy-loaded                                                           | Accepted                           |
 | [0020](0020-app-modules-core-shared-structure.md)                | app / modules / core / shared structure                                                             | Accepted (amended by 0021)         |
 | [0021](0021-one-kind-per-file-module-routes-and-stores.md)       | One kind per file, module routes, module stores                                                     | Accepted                           |
+| [0022](0022-raw-process-version-2-linear-pipeline.md)            | RAW Process Version 2: a linear, scene-referred RAW pipeline                                        | Accepted                           |

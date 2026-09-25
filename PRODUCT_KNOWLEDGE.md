@@ -496,7 +496,9 @@ source ─▶ GEOMETRY (crop · rotate · keystone · distortion · CA)
 1. native `createImageBitmap`;
 2. UTIF for TIFF (the IFD chain is validated first);
 3. LibRaw for RAW, in its own worker, with timeouts (45 s import, 120 s full) and a fallback to the largest
-   embedded JPEG;
+   embedded JPEG. RAWs use Process Version 2 (ADR-0022): LibRaw returns 16-bit camera RGB, which `core/color/` turns
+   into a linear half-float `LinearImage` with its camera matrix, as-shot white and baseline exposure; the renderer
+   applies the matrix, white balance and exposure in linear light;
 4. libheif for HEIC outside Safari (up to 512 MP).
 
 The large WebAssembly decoders load only when a file needs them. LibRaw needs shared WebAssembly memory, so the app
