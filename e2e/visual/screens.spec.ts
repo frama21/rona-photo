@@ -53,6 +53,9 @@ async function settle(page: Page): Promise<void> {
 }
 
 async function shot(page: Page, name: string): Promise<void> {
+  // A mouse double-click (how the spec opens Develop) selects text; on a touch viewport the selection lands on the
+  // toolbar labels. It is a test artefact, not UI, so it must not end up in a baseline.
+  await page.evaluate(() => window.getSelection()?.removeAllRanges())
   await settle(page)
   // A toast may or may not be on screen depending on timing, so a mask could not cover it reliably: hide it.
   await page.addStyleTag({ content: '[role="status"][aria-live] { visibility: hidden !important; }' })
