@@ -1,6 +1,6 @@
 /** Application bootstrap (TDD §3.1 app/init). */
 import { initStorage } from "@/core/storage/storage"
-import { getProjectDirHandle } from "@/features/catalog"
+import { getProjectDirHandle } from "@/app/stores/catalog/services"
 import { useAppStore } from "@/app/stores"
 import { setLocale } from "@/shared/i18n"
 import { startPwa } from "./pwa"

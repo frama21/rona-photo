@@ -5,7 +5,6 @@
     "import",
     "library",
     "compare",
-    "catalog",
     "metadata",
     "develop",
     "masking",
@@ -19,25 +18,12 @@
     "diagnostics"
   ],
   "graph": {
-    "welcome": ["catalog", "settings", "shortcuts", "diagnostics"],
-    "import": ["catalog"],
-    "library": [
-      "catalog",
-      "metadata",
-      "compare",
-      "ai",
-      "export",
-      "import",
-      "settings",
-      "shell",
-      "shortcuts",
-      "diagnostics"
-    ],
-    "compare": ["catalog", "metadata"],
-    "catalog": [],
-    "metadata": ["catalog"],
+    "welcome": ["settings", "shortcuts", "diagnostics"],
+    "import": [],
+    "library": ["metadata", "compare", "ai", "export", "import", "settings", "shell", "shortcuts", "diagnostics"],
+    "compare": ["metadata"],
+    "metadata": [],
     "develop": [
-      "catalog",
       "metadata",
       "masking",
       "history",
@@ -50,14 +36,14 @@
       "shortcuts",
       "diagnostics"
     ],
-    "masking": ["catalog", "ai"],
-    "history": ["catalog"],
-    "presets": ["catalog"],
-    "ai": ["catalog"],
-    "export": ["catalog"],
-    "settings": ["catalog", "shortcuts"],
-    "shortcuts": ["catalog"],
-    "shell": ["catalog"],
+    "masking": ["ai"],
+    "history": [],
+    "presets": [],
+    "ai": [],
+    "export": [],
+    "settings": ["shortcuts"],
+    "shortcuts": [],
+    "shell": [],
     "diagnostics": []
   }
 }

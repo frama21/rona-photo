@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import { loadEditBitmap } from "@/features/catalog"
+import { loadEditBitmap } from "@/app/stores/catalog/services"
 import { samplePixels } from "@/core/render/histogram"
 
 /**

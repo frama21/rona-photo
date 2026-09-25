@@ -1,6 +1,6 @@
 {
   "src/app/providers/ThemeProvider.tsx": 2,
-  "src/features/catalog/dev/seed-demo.ts": 2,
+  "src/app/stores/catalog/services/dev/seed-demo.ts": 2,
   "src/features/develop/edit-panel/ui/ColorWheel.tsx": 9,
   "src/features/develop/edit-panel/ui/panels/ColorPanel.tsx": 4,
   "src/features/develop/edit-panel/ui/panels/HSLPanel.tsx": 9,

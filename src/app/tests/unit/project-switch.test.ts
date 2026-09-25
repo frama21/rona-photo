@@ -12,7 +12,8 @@ describe("onProjectSwitch (renderers are disposed without catalog importing rend
   beforeEach(() => vi.resetModules())
 
   it("runs every registered hook, in order, each time a project is loaded", async () => {
-    const { onProjectSwitch, createOpfsProject } = await import("../project-service")
+    const { onProjectSwitch, createOpfsProject } =
+      await import("@/app/stores/catalog/services/api/project-service")
     const calls: string[] = []
     onProjectSwitch(() => calls.push("a"))
     onProjectSwitch(() => calls.push("b"))

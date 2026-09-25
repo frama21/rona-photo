@@ -29,7 +29,7 @@ test("deps: pkgName handles scopes, subpaths and aliases", () => {
   assert.equal(pkgName("@radix-ui/react-slot/dist/x"), "@radix-ui/react-slot")
   assert.equal(pkgName("react/jsx-runtime"), "react")
   assert.equal(pkgName("./local"), null)
-  assert.equal(pkgName("@features/catalog"), null)
+  assert.equal(pkgName("@/app/stores/catalog/services"), null)
 })
 
 test("cycles: only cycles outside the baseline fail", () => {

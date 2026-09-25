@@ -5,7 +5,7 @@
 import { useEffect } from "react"
 import { useAppStore } from "@/app/stores"
 import type { AppStore } from "@/app/stores"
-import { visibleImages } from "@/features/catalog"
+import { visibleImages } from "@/app/stores/catalog/services"
 import type { ColorLabel, Flag, Rating } from "@/shared/entities/image-record"
 import {
   SHORTCUTS,

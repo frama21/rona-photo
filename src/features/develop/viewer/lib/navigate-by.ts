@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import { visibleImages } from "@/features/catalog"
+import { visibleImages } from "@/app/stores/catalog/services"
 
 /**
  * Opens the previous/next image in the current filtered+sorted order.

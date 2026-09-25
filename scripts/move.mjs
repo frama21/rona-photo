@@ -101,7 +101,7 @@ function resolveStem(base, spec) {
 const files = walk(TEXT)
 const edits = new Map()
 
-for (const file of files.filter(f => f !== "scripts/move.mjs")) {
+for (const file of files.filter(f => !["scripts/move.mjs", "scripts/arch-rules.test.mjs"].includes(f))) {
   const src = readFileSync(join(ROOT, file), "utf8")
   const newFile = mapPath(file)
   let out = src

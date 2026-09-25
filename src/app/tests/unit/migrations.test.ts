@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { migratePrefs, PREFS_VERSION } from "../../stores/migrations"
+import { migratePrefs, PREFS_VERSION } from "@/app/stores/migrations"
 
 /** What v1.3.0 wrote: every UI key, no version. */
 const V1_STORE = {

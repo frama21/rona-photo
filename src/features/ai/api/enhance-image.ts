@@ -18,7 +18,7 @@ import type { EnhancementInfo, EnhancementType, ImageRecord } from "@/shared/ent
 import { encodeDngBestEffort } from "@/core/codecs/encode/dng"
 import { computePHash } from "@/core/codecs/decode/phash"
 import { generateThumbnails, type ThumbnailResult } from "@/core/codecs/decode/thumbnail-generator"
-import { loadEditBitmap, evictEditBitmap } from "@/features/catalog"
+import { loadEditBitmap, evictEditBitmap } from "@/app/stores/catalog/services"
 import { useAppStore } from "@/app/stores"
 import {
   applyAINoiseReduction,

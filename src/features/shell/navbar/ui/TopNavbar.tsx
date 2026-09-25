@@ -15,7 +15,7 @@ import {
   Undo2
 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { writeSidecar } from "@/features/catalog"
+import { writeSidecar } from "@/app/stores/catalog/services"
 import {
   LumenMark,
   LumenWordmark,

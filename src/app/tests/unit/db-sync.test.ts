@@ -9,7 +9,7 @@ import {
   registerDirHandleResolver,
   scheduleProjectSave,
   startPersistence
-} from "../../stores/persistence/db-sync"
+} from "@/app/stores/persistence/db-sync"
 import { makeImageRecord } from "../../../test/factories"
 import { DB_VERSION } from "@/app/config/app.config"
 

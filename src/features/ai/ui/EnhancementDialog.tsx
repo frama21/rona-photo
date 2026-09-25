@@ -9,7 +9,7 @@ import { isSlowDevice } from "@/shared/lib/device"
 import { useEffect, useMemo, useState } from "react"
 import { Sparkles, Wand2, ScanSearch } from "lucide-react"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useThumbnail } from "@/features/catalog"
+import { useThumbnail } from "@/app/stores/catalog/services"
 import { useAppStore } from "@/app/stores"
 import {
   Button,

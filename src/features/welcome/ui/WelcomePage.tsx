@@ -11,7 +11,7 @@ import {
   getRecentProjects,
   importFiles,
   openProject
-} from "@/features/catalog"
+} from "@/app/stores/catalog/services"
 import { scanDirectory, supportsFileSystemAccess } from "@/core/storage/filesystem-api"
 import { APP_VERSION } from "@/app/config/app.config"
 import type { RecentProject } from "@/shared/entities/project-db"

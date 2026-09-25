@@ -1,7 +1,7 @@
 /** Opening a project (SRS-DAT-001…004): what reaches the store, what is backed up, and when it opens read-only. */
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { CURRENT_SCHEMA } from "@/shared/entities/project-db"
-import { makeDb } from "../../../../test/compat/corpus"
+import { makeDb } from "../../../test/compat/corpus"
 
 const readProjectDB = vi.fn()
 const backupProjectDB = vi.fn(async () => undefined)
@@ -25,7 +25,7 @@ const opfsDb = (extra: Record<string, unknown> = {}) => ({ ...makeDb(4, "opfs"),
 async function open(db: unknown) {
   vi.resetModules()
   readProjectDB.mockResolvedValue(db)
-  const { openProject } = await import("../project-service")
+  const { openProject } = await import("@/app/stores/catalog/services/api/project-service")
   const { useAppStore } = await import("@/app/stores")
   expect(await openProject("p")).toBe(true)
   return useAppStore.getState().catalog
@@ -72,7 +72,7 @@ describe("openProject", () => {
   it("returns false when there is no database", async () => {
     vi.resetModules()
     readProjectDB.mockResolvedValue(null)
-    const { openProject } = await import("../project-service")
+    const { openProject } = await import("@/app/stores/catalog/services/api/project-service")
     expect(await openProject("missing")).toBe(false)
   })
 })

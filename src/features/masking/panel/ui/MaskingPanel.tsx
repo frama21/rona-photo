@@ -47,7 +47,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
       setAiBusy(true)
       try {
         const [{ loadEditBitmap }, ai] = await Promise.all([
-          import("@/features/catalog"),
+          import("@/app/stores/catalog/services"),
           import("../../api/ai-mask")
         ])
         const bitmap = await loadEditBitmap(record)
