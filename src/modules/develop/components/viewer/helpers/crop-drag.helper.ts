@@ -1,17 +1,9 @@
 /** Pure geometry of the crop overlay: rect types and how a drag turns into a new rect (aspect lock, clamps, min size). */
+
 import { clampCropRect } from "@/core/render/helpers/crop-math.helper"
 import { clamp } from "@/core/helpers"
-
-export interface CropRect {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-export type DragMode = "move" | "nw" | "ne" | "sw" | "se" | "n" | "s" | "e" | "w"
-
-export const MIN_SIZE = 0.02
+import type { CropRect, DragMode } from "@/modules/develop/components/viewer/types/crop-drag.types"
+import { MIN_SIZE } from "@/modules/develop/components/viewer/constants/crop-drag.constant"
 
 /**
  * Computes the new rect for a drag, honoring an optional aspect lock.

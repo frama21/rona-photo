@@ -1,39 +1,21 @@
 import { labelOf } from "../../../../helpers/labels.helper"
 import { useState } from "react"
-import type { ParamMeta, ToneWheel } from "@/shared/entities/edit-settings"
+import type { ToneWheel } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { ColorWheel, HUE_TRACK_GRADIENT } from "../ColorWheel"
+import { ColorWheel } from "../ColorWheel"
+import { HUE_TRACK_GRADIENT } from "@/modules/develop/components/edit-panel/constants/color-wheel.constant"
 import { PanelActions, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
-
-const BLENDING_META: ParamMeta = {
-  label: "Blending",
-  min: 0,
-  max: 100,
-  step: 1,
-  decimals: 0,
-  defaultValue: 50
-}
-const BALANCE_META: ParamMeta = {
-  label: "Balance",
-  min: -100,
-  max: 100,
-  step: 1,
-  decimals: 0,
-  defaultValue: 0
-}
-
-const HUE_META: ParamMeta = { label: "Hue", min: 0, max: 360, step: 1, decimals: 0, defaultValue: 0 }
-const SAT_META: ParamMeta = { label: "Saturation", min: 0, max: 100, step: 1, decimals: 0, defaultValue: 0 }
-const LUM_META: ParamMeta = { label: "Luminance", min: -100, max: 100, step: 1, decimals: 0, defaultValue: 0 }
-
-const ZONES = [
-  { key: "shadows", label: "Shadows" },
-  { key: "midtones", label: "Midtones" },
-  { key: "highlights", label: "Highlights" }
-] as const
+import {
+  BLENDING_META,
+  BALANCE_META,
+  HUE_META,
+  SAT_META,
+  LUM_META,
+  ZONES
+} from "../../constants/color-grading-panel.constant"
 
 function GradingWheel(props: {
   zone: "shadows" | "midtones" | "highlights"

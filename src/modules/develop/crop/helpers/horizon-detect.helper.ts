@@ -1,28 +1,13 @@
-/**
- * Algorithmic horizon detection for Auto Upright (PRD FR-AI-006).
- *
- * Grayscale → Sobel gradients → orientation histogram of strong,
- * near-horizontal edges → dominant angle. No ML model involved.
- */
-
-interface HorizonResult {
-  /** Detected horizon tilt in degrees; rotate the image by -angle to level it. */
-  angle: number
-  /** Share of edge energy agreeing with the peak orientation (0..1). */
-  confidence: number
-}
-
-/** Only edges within this many degrees of horizontal are considered. */
-const MAX_TILT_DEG = 20
-const BIN_SIZE_DEG = 0.25
-const BIN_COUNT = Math.round((2 * MAX_TILT_DEG) / BIN_SIZE_DEG) + 1
-const SMOOTH_RADIUS = 2
-/** Floor for the adaptive gradient-magnitude threshold. */
-const MIN_MAGNITUDE = 60
-/** Fraction of strongest-gradient pixels kept by the adaptive threshold. */
-const TOP_FRACTION = 0.05
-
-const NO_HORIZON: HorizonResult = { angle: 0, confidence: 0 }
+import type { HorizonResult } from "@/modules/develop/crop/types/horizon-detect.types"
+import {
+  MAX_TILT_DEG,
+  BIN_SIZE_DEG,
+  BIN_COUNT,
+  SMOOTH_RADIUS,
+  MIN_MAGNITUDE,
+  TOP_FRACTION,
+  NO_HORIZON
+} from "@/modules/develop/crop/constants/horizon-detect.constant"
 
 /**
  * Estimates the horizon's tilt from strong, long near-horizontal edges (gradient orientation histogram).

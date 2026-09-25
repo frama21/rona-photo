@@ -1,37 +1,11 @@
-import { memo, type ReactNode } from "react"
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import { memo } from "react"
 import { NumberField, Slider, SliderField } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { formatSigned } from "@/shared/helpers/format.helper"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-
-/**
- * Resolve a numeric value at a dot-path, e.g. "vignette.amount".
- * @param obj - The settings object.
- * @param path - Dot-separated path.
- * @returns The number, or 0 when missing.
- */
-function getByPath(obj: unknown, path: string): number {
-  let cur: unknown = obj
-  for (const key of path.split(".")) {
-    if (cur == null || typeof cur !== "object") return 0
-    cur = (cur as Record<string, unknown>)[key]
-  }
-  return typeof cur === "number" ? cur : 0
-}
-
-interface AdjustmentSliderProps {
-  label: string
-  path: string
-  meta: ParamMeta
-  /** Label used in history entries when it should differ from the row label. */
-  historyLabel?: string
-  /** Optional gradient painted behind the track (e.g. temp/tint). */
-  trackGradient?: string
-  /** Optional marker before the label (e.g. the HSL colour swatch). */
-  leading?: ReactNode
-}
+import { getByPath } from "@/modules/develop/components/edit-panel/helpers/adjustment-slider.helper"
+import type { AdjustmentSliderProps } from "@/modules/develop/components/edit-panel/types/adjustment-slider.types"
 
 export const AdjustmentSlider = memo(function AdjustmentSlider(props: AdjustmentSliderProps): React.JSX.Element {
   const t = useT()

@@ -5,6 +5,17 @@ import type { DevelopUiState } from "../types/develop-ui.types"
 export const useDevelopUiStore = create<DevelopUiState>()(set => ({
   mobileBottomSheet: "none",
   mobilePhotoInfoOpen: false,
+  lastSpotTool: "heal",
+  straightenHintSeen: false,
+  mobileSection: "edit",
+  mobileEditTool: "light",
+  mobilePanelHidden: false,
+  mobileStackHeight: 0,
   setMobileBottomSheet: sheet => set({ mobileBottomSheet: sheet }),
-  setMobilePhotoInfoOpen: open => set({ mobilePhotoInfoOpen: open })
+  setMobilePhotoInfoOpen: open => set({ mobilePhotoInfoOpen: open }),
+  setLastSpotTool: tool => set({ lastSpotTool: tool }),
+  markStraightenHintSeen: () => set({ straightenHintSeen: true }),
+  setMobileChrome: patch => set(patch),
+  resetMobileChrome: () =>
+    set({ mobileSection: "edit", mobileEditTool: "light", mobilePanelHidden: false, mobileStackHeight: 0 })
 }))

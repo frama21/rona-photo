@@ -15,34 +15,15 @@ import {
   Toggle
 } from "@/shared/components/ui"
 import { MaskGeometryFields } from "./MaskGeometryFields"
-import { MASK_PARAMS, SliderRow, BrushSlider } from "./MaskSliders"
-import { useT, type MessageKey } from "@/shared/i18n"
+import { SliderRow, BrushSlider } from "./MaskSliders"
+import { MASK_PARAMS } from "@/modules/develop/components/masking/panel/constants/mask-sliders.constant"
+import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
-
-/** Lightroom's mask adjustment groups, as chips on mobile. */
-const MASK_GROUPS: Array<{ id: string; labelKey: MessageKey; keys: readonly string[] }> = [
-  {
-    id: "light",
-    labelKey: "develop.panel.light",
-    keys: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks"]
-  },
-  { id: "color", labelKey: "common.color", keys: ["temp", "tint", "saturation"] },
-  { id: "effects", labelKey: "develop.panel.effects", keys: ["clarity"] }
-]
-
-const COMBINE_OPTIONS: Array<{ value: CombineMode; labelKey: MessageKey }> = [
-  { value: "new", labelKey: "masking.mask-card.combine-new" },
-  { value: "add", labelKey: "masking.mask-card.combine-add" },
-  { value: "subtract", labelKey: "masking.mask-card.combine-subtract" },
-  { value: "intersect", labelKey: "masking.mask-card.combine-intersect" }
-]
-
-/** Short glyph shown on a component card to signal how it folds into its group. */
-const COMBINE_GLYPH: Record<Exclude<CombineMode, "new">, string> = {
-  add: "+",
-  subtract: "−",
-  intersect: "∩"
-}
+import {
+  MASK_GROUPS,
+  COMBINE_OPTIONS,
+  COMBINE_GLYPH
+} from "@/modules/develop/components/masking/panel/constants/mask-card.constant"
 
 export function MaskCard({
   mask,

@@ -3,9 +3,7 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-
-const MAX_W = 216
-const MAX_H = 150
+import { MAX_W, MAX_H } from "@/modules/develop/components/left-panel/constants/navigator-mini.constant"
 
 function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
   const t = useT()

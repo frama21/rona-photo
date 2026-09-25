@@ -1,45 +1,11 @@
 import { useT } from "@/shared/i18n"
 import { labelOf } from "../../../../helpers/labels.helper"
-import { COLOR_RANGES, type ColorRange, type ParamMeta } from "@/shared/entities/edit-settings"
+import { COLOR_RANGES, type ColorRange } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ResetPanelButton } from "./PanelChrome"
-
-/* Inline hsl() allowed for these 8 color-range swatches (see slice rules). */
-const SWATCH_COLORS: Record<ColorRange, string> = {
-  red: "hsl(0 72% 51%)",
-  orange: "hsl(28 85% 52%)",
-  yellow: "hsl(52 90% 50%)",
-  green: "hsl(120 55% 42%)",
-  aqua: "hsl(180 60% 45%)",
-  blue: "hsl(220 75% 55%)",
-  purple: "hsl(275 65% 55%)",
-  magenta: "hsl(315 70% 52%)"
-}
-
-const CHANNELS = [
-  { key: "hue", label: "Hue" },
-  { key: "sat", label: "Saturation" },
-  { key: "lum", label: "Luminance" }
-] as const
-
-/**
- * Upper-cases the first letter.
- * @param s - The text.
- * @returns The capitalised text.
- */
-function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1)
-}
-
-const RANGE_META: ParamMeta = {
-  label: "Range",
-  min: -100,
-  max: 100,
-  step: 1,
-  decimals: 0,
-  defaultValue: 0
-}
+import { SWATCH_COLORS, CHANNELS, RANGE_META } from "../../constants/hsl-panel.constant"
+import { capitalize } from "../../helpers/hsl-panel.helper"
 
 function RangeRow(props: {
   range: ColorRange

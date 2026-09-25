@@ -4,28 +4,12 @@
  * object identity; selecting it plainly re-rendered the whole Develop tree once per tick. Nothing in that tree reads
  * the edit fields from the record — the live values come from `editor.*` — so they are ignored when comparing.
  */
+
 import { useRef } from "react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useEditorStore } from "../stores/editor.store"
-
-/** Fields `writeBack` rewrites on every edit. */
-const EDIT_FIELDS: ReadonlySet<string> = new Set(["editSettings", "masks", "editedAt", "processed"])
-
-/**
- * True when `a` and `b` differ at most in the edit fields.
- * @param a - One record.
- * @param b - The other record.
- * @returns True when only edit fields differ.
- */
-export function sameIgnoringEdits(a: ImageRecord, b: ImageRecord): boolean {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
-  for (const k of keys) {
-    if (EDIT_FIELDS.has(k)) continue
-    if ((a as unknown as Record<string, unknown>)[k] !== (b as unknown as Record<string, unknown>)[k]) return false
-  }
-  return true
-}
+import { sameIgnoringEdits } from "@/modules/develop/helpers/use-editing-image.helper"
 
 /**
  * The photo being edited, without re-rendering on every edit (the record is replaced on each change).

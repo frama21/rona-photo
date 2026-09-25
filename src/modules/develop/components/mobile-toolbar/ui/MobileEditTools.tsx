@@ -1,15 +1,10 @@
 /** Mobile "Edit" tab's tool row (<md; UID §8.2): sits just above the bottom toolbar while the Edit sheet is open. */
+
 import { useEffect, useRef } from "react"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
 import { EDIT_TOOLS } from "../../edit-panel"
-
-interface MobileEditToolsProps {
-  active: string
-  /** The active tool's sliders are tucked away (re-tapping the tool toggles them). */
-  collapsed?: boolean
-  onChange: (toolId: string) => void
-}
+import type { MobileEditToolsProps } from "@/modules/develop/components/mobile-toolbar/types/mobile-edit-tools.types"
 
 export function MobileEditTools({ active, collapsed = false, onChange }: MobileEditToolsProps) {
   const t = useT()

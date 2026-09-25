@@ -12,18 +12,9 @@
  * It floats over the full-screen photo inside DevelopPage's glass bottom stack, so it
  * has no background of its own and stays short (26vh) and compact.
  */
-import { useEffect, useRef, type ReactNode } from "react"
 
-interface MobileSheetProps {
-  open: boolean
-  /** Accessible name of the panel region. */
-  label: string
-  children: ReactNode
-  /** Changes whenever the visible panel changes, so the sheet scrolls back to the top. */
-  scrollKey?: string
-  /** Steps aside without unmounting (e.g. while drawing Guided Upright lines), so it returns exactly as it was. */
-  hidden?: boolean
-}
+import { useEffect, useRef } from "react"
+import type { MobileSheetProps } from "@/modules/develop/components/mobile-toolbar/types/mobile-sheet.types"
 
 export function MobileSheet({ open, label, children, scrollKey, hidden = false }: MobileSheetProps) {
   const scrollRef = useRef<HTMLDivElement>(null)

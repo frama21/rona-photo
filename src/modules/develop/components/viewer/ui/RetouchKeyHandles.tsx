@@ -1,21 +1,14 @@
 /** Keyboard twin of the spot rings (SRS-CTL-013, WCAG 2.5.7): a focusable button on each ring; arrows nudge it. */
+
 import { useRef } from "react"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import { nudgeSpot, type SpotRing } from "../helpers/retouch-keys.helper"
+import { nudgeSpot } from "../helpers/retouch-keys.helper"
+import type { SpotRing } from "@/modules/develop/components/viewer/types/retouch-keys.types"
 import { useEditorStore } from "../../../stores/editor.store"
-
-interface Point {
-  x: number
-  y: number
-}
-
-const HISTORY: Record<RetouchSpot["mode"], string> = {
-  heal: "Heal spot",
-  clone: "Clone spot",
-  redeye: "Red eye removal"
-}
+import type { Point } from "@/modules/develop/components/viewer/types/retouch-key-handles.types"
+import { HISTORY } from "@/modules/develop/components/viewer/constants/retouch-key-handles.constant"
 
 export function RetouchKeyHandles({
   spots,

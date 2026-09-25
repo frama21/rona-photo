@@ -12,14 +12,10 @@ import {
 import { HistogramWidget } from "../../histogram"
 import { commitCrop } from "../../viewer"
 import { MobileToolPanel } from "./MobileToolPanel"
-import {
-  EDIT_SECTIONS,
-  isToolPanel,
-  panelLabel,
-  PANEL_SECTIONS,
-  renderDesktopSection,
-  renderPanel
-} from "./panel-registry"
+import { EDIT_SECTIONS, PANEL_SECTIONS } from "../constants/panel-registry.constant"
+import { isToolPanel, panelLabel } from "../helpers/panel-registry.helper"
+import { DesktopSection } from "./DesktopSection"
+import { RegistryPanel } from "./RegistryPanel"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 
@@ -169,7 +165,9 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
               </Button>
               <h2 className="text-xs font-medium uppercase tracking-wide">{panelLabel(t, toolPanel)}</h2>
             </div>
-            <div className="px-3 py-2">{renderPanel(toolPanel, false)}</div>
+            <div className="px-3 py-2">
+              <RegistryPanel value={toolPanel} compact={false} />
+            </div>
           </section>
         ) : (
           <Accordion
@@ -189,7 +187,9 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
                   }}
                 >
                   <AccordionTrigger>{t(section.labelKey)}</AccordionTrigger>
-                  <AccordionContent>{renderDesktopSection(section.value)}</AccordionContent>
+                  <AccordionContent>
+                    <DesktopSection value={section.value} />
+                  </AccordionContent>
                 </AccordionItem>
               )
             )}

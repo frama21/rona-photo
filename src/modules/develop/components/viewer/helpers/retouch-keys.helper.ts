@@ -2,11 +2,11 @@
  * Keyboard and numeric editing of clone/heal/red-eye spots (SRS-CTL-013, WCAG 2.5.7): the same moves the rings allow
  * with a drag. Values are percentages of the image; the source is edited as an offset from the destination.
  */
+
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/helpers"
-
-export type SpotField = "x" | "y" | "offsetX" | "offsetY"
-export type SpotRing = "dst" | "src"
+import type { SpotField, SpotRing, SpotPatch } from "@/modules/develop/components/viewer/types/retouch-keys.types"
+import { ARROWS } from "@/modules/develop/components/viewer/constants/retouch-keys.constant"
 
 /**
  * A spot's position, source offset and radius as percentages of the image.
@@ -22,8 +22,6 @@ export function spotFields(spot: RetouchSpot): Record<SpotField, number> {
   }
 }
 
-type SpotPatch = Partial<Pick<RetouchSpot, "dstX" | "dstY" | "srcX" | "srcY">>
-
 /**
  * Sets one field: x/y move the destination (the source stays put, as when dragging the solid ring); offsets move the source.
  * @param spot - The retouch spot.
@@ -38,13 +36,6 @@ export function setSpotField(spot: RetouchSpot, field: SpotField, value: number)
   if (field === "y") return { dstY: clamp(v, 0, 1) }
   if (field === "offsetX") return { srcX: clamp(spot.dstX + v, 0, 1) }
   return { srcY: clamp(spot.dstY + v, 0, 1) }
-}
-
-const ARROWS: Record<string, [number, number]> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1]
 }
 
 /**

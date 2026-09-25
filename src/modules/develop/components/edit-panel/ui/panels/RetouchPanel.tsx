@@ -12,12 +12,14 @@ import {
   ToggleGroupItem
 } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
-import { setSpotField, spotFields, type SpotField } from "../../../viewer/helpers/retouch-keys.helper"
+import { setSpotField, spotFields } from "../../../viewer/helpers/retouch-keys.helper"
+import type { SpotField } from "@/modules/develop/components/viewer/types/retouch-keys.types"
 import { PanelActions, PanelCaption } from "./PanelChrome"
 import { MobileRetouchPanel } from "./MobileRetouchPanel"
 import { useT, type MessageKey } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import type { ToolType } from "../../../../types/editor.types"
+import { SPOT_TOOLS } from "../../constants/retouch-panel.constant"
 
 function BrushSettingRow(props: {
   label: string
@@ -40,13 +42,6 @@ function BrushSettingRow(props: {
     </SliderField>
   )
 }
-
-/** The three spot tools, in the order the PRD's L3.6 table lists them. */
-const SPOT_TOOLS: Array<{ tool: ToolType; label: string }> = [
-  { tool: "heal", label: "Heal" },
-  { tool: "clone", label: "Clone" },
-  { tool: "redeye", label: "Red Eye" }
-]
 
 /** Numeric position of a spot's destination and its source offset (SRS-CTL-013). */
 function SpotFields({ spot, number }: { spot: RetouchSpot; number: number }): React.JSX.Element {

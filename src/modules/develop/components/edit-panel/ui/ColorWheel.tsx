@@ -3,43 +3,15 @@ import { NumberField, Slider } from "@/shared/components/ui"
 import { clamp } from "@/core/helpers"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-
-const FIELD_KEYS = {
-  hue: "develop.color-wheel.field-hue",
-  sat: "develop.color-wheel.field-sat",
-  lum: "develop.color-wheel.field-lum"
-} as const
-
-export interface ColorWheelValue {
-  hue: number // 0..360
-  sat: number // 0..100
-  lum: number // -100..100
-}
-
-interface ColorWheelProps {
-  value: ColorWheelValue
-  onChange: (v: ColorWheelValue) => void
-  onCommit: () => void
-  label: string
-  className?: string
-  /** Wheel diameter in px (default 96). */
-  size?: number
-  /**
-   * Wheel only: no title, luminance slider or number fields. The mobile Grading view names the zone in its
-   * header and shows Hue / Saturation / Luminance as full slider rows under the wheel instead.
-   */
-  bare?: boolean
-}
-
-const WHEEL_HUE_GRADIENT =
-  "conic-gradient(from 0deg, hsl(0 90% 55%), hsl(60 90% 55%), hsl(120 90% 45%), hsl(180 90% 50%), hsl(240 90% 60%), hsl(300 90% 55%), hsl(0 90% 55%))"
-const WHEEL_SAT_GRADIENT = "radial-gradient(circle, hsl(0 0% 100%) 0%, hsl(0 0% 100% / 0) 72%)"
-
-/** The wheel's hue ring unrolled, for a Hue slider track (same stops, one source of truth). */
-export const HUE_TRACK_GRADIENT = WHEEL_HUE_GRADIENT.replace(
-  "conic-gradient(from 0deg,",
-  "linear-gradient(to right,"
-)
+import {
+  FIELD_KEYS,
+  WHEEL_HUE_GRADIENT,
+  WHEEL_SAT_GRADIENT
+} from "@/modules/develop/components/edit-panel/constants/color-wheel.constant"
+import type {
+  ColorWheelValue,
+  ColorWheelProps
+} from "@/modules/develop/components/edit-panel/types/color-wheel.types"
 
 /**
  * 96px hue/saturation wheel + luminance slider for color grading.

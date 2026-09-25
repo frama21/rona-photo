@@ -4,6 +4,7 @@
  * model — so arrows/Shift/Page/Home/End behave like the panel sliders, Escape cancels, and one keypress run makes one
  * history entry. The zones are transparent and let pointer events through to the drag layer below.
  */
+
 import { labelOf } from "../../../helpers/labels.helper"
 import { announce } from "@/shared/components/a11y"
 import { formatSigned } from "@/shared/helpers/format.helper"
@@ -12,16 +13,7 @@ import { useSliderGesture } from "@/shared/hooks/use-slider-gesture.hook"
 import { LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-
-const ZONES = [
-  { path: "blacks", label: "Blacks" },
-  { path: "shadows", label: "Shadows" },
-  { path: "exposure", label: "Exposure" },
-  { path: "highlights", label: "Highlights" },
-  { path: "whites", label: "Whites" }
-] as const
-
-const KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"])
+import { ZONES, KEYS } from "@/modules/develop/components/histogram/constants/histogram-zones.constant"
 
 function Zone({ path, label }: { path: (typeof ZONES)[number]["path"]; label: string }) {
   const t = useT()

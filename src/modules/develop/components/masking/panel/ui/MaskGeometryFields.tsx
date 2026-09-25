@@ -1,38 +1,13 @@
 /** Numeric position, size and direction of the gradient masks (SRS-CTL-012): the keyboard/number twin of the gizmo. */
-import { useAppStore } from "@/app/stores"
+
 import type { LinearMask, RadialMask } from "@/shared/entities/masks"
 import { linearFields, radialFields, setLinearField, setRadialField } from "@/shared/entities/masks"
 import { announce } from "@/shared/components/a11y"
 import { Label, NumberField } from "@/shared/components/ui"
-import { useT, type MessageKey } from "@/shared/i18n"
+import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
-
-/**
- * Width / height of the photo being edited (the gradient's x and y are normalised, so they differ in length).
- * @returns The aspect ratio, 1 when unknown.
- */
-function useImageAspect(): number {
-  const editingId = useEditorStore(s => s.editingImageId)
-  const rotate90 = useEditorStore(s => s.editSettings.geometry.rotate90)
-  return useAppStore(s => {
-    const id = editingId ?? s.catalog.activeImageId
-    const img = id ? s.catalog.images.find(i => i.id === id) : undefined
-    if (!img || img.dimensions.width === 0 || img.dimensions.height === 0) return 1.5
-    const turned = rotate90 % 180 !== 0
-    return turned ? img.dimensions.height / img.dimensions.width : img.dimensions.width / img.dimensions.height
-  })
-}
-
-interface FieldSpec {
-  key: string
-  labelKey: MessageKey
-  value: number
-  min: number
-  max: number
-  decimals: number
-  unit: string
-  set: (v: number) => void
-}
+import { useImageAspect } from "@/modules/develop/components/masking/panel/hooks/use-image-aspect.hook"
+import type { FieldSpec } from "@/modules/develop/components/masking/panel/types/mask-geometry-fields.types"
 
 export function MaskGeometryFields({ mask }: { mask: LinearMask | RadialMask }) {
   const t = useT()

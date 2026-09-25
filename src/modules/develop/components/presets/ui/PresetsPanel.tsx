@@ -1,4 +1,5 @@
 /** Presets panel: built-in + user presets with save / import / export (PRD FR-PRE-001/002). */
+
 import * as React from "react"
 import { Download, Plus, Trash2, Upload } from "lucide-react"
 import { useAppStore } from "@/app/stores"
@@ -23,19 +24,15 @@ import {
   toast
 } from "@/shared/components/ui"
 import { parsePresetImport, serializePresets } from "../services/preset-io.service"
-import { groupByFolder, PresetGallery } from "./PresetGallery"
+import { PresetGallery } from "./PresetGallery"
+import { groupByFolder } from "@/modules/develop/components/presets/helpers/preset-gallery.helper"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-
-const DEFAULT_SAVE_PANELS: PanelKey[] = ["light", "color", "colorGrading", "hsl", "effects", "detail"]
-
-/** Lets a hovered/focused PresetRow ask the panel to render its live preview. */
-const PreviewHoverContext = React.createContext<(preset: Preset | null) => void>(() => {})
-
-interface PresetRowProps {
-  preset: Preset
-  deletable: boolean
-}
+import {
+  DEFAULT_SAVE_PANELS,
+  PreviewHoverContext
+} from "@/modules/develop/components/presets/constants/presets-panel.constant"
+import type { PresetRowProps } from "@/modules/develop/components/presets/types/presets-panel.types"
 
 function PresetRow({ preset, deletable }: PresetRowProps): React.JSX.Element {
   const t = useT()

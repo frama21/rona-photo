@@ -8,71 +8,22 @@
  * init is async, so creation is a promise; until it resolves the effect renders
  * nothing (no CPU flash), then a version bump kicks the first GPU frame.
  */
+
 import { useEffect, useState, useCallback } from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useAppStore, type AppStore } from "@/app/stores"
+import { useAppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/services/render-controller.service"
 import type { ResolvedBackend } from "@/core/render/types/renderer.types"
-import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from "@/shared/services/catalog"
+import { loadMaskBitmap, loadEditBitmap, getLutForSettings } from "@/shared/services/catalog"
 import { setHistogram } from "../services/histogram-signal.service"
-import { isMaskingPanelOpen } from "../../helpers/masking-panel.helper"
 import { useDevelopUiStore } from "../../stores/develop-ui.store"
 import { useEditorStore } from "../../stores/editor.store"
-import type { EditorState } from "../../types/editor.types"
-
-export interface PipelineState {
-  /** Attach to the <canvas> that displays the image. */
-  canvasRef: (canvas: HTMLCanvasElement | null) => void
-  /** Natural (pre-zoom) pixel size of the rendered output. */
-  outputSize: { width: number; height: number }
-  loading: boolean
-  gpuAvailable: boolean
-  /** Backend actually in use for the live preview (null while initialising / CPU). */
-  activeBackend: ResolvedBackend | null
-}
-
-/** Tells the render effect a new frame is due (renderer ready, mask bitmap uploaded, source loaded). */
-function bumpRenderVersion(): void {
-  useEditorStore.setState(s => ({ renderVersion: s.renderVersion + 1 }))
-}
-
-/**
- * Editor fields that change what a frame looks like; a change in any of them schedules a render.
- * @param e - The editor state.
- * @returns The values to compare.
- */
-function renderInputs(e: EditorState): unknown[] {
-  return [e.renderVersion, e.beforeAfter, e.activeTool, e.showMaskOverlay, e.activeMaskId, e.suppressMaskOverlay]
-}
-
-/**
- * Everything one frame needs from the store: settings, masks, crop and overlay state.
- * @param s - The store state.
- * @param image - The photo.
- * @returns The frame description.
- */
-function frameFor(s: AppStore, image: ImageRecord) {
-  const { editSettings, masks, activeTool, beforeAfter, showMaskOverlay, activeMaskId, suppressMaskOverlay } =
-    useEditorStore.getState()
-  return {
-    settings: editSettings,
-    masks,
-    // Guided Upright draws over the uncropped frame (like the crop tool), so its normalized guide coordinates map
-    // straight to source coordinates.
-    applyCrop: activeTool !== "crop" && activeTool !== "guided-upright",
-    showOriginal: beforeAfter,
-    // Overlay follows the selected mask, whatever its kind — AI masks have no tool, so gating on the tool used to
-    // hide them entirely. Three gates: the "Show overlay" switch, the Masking panel being open (auto, like the Crop
-    // grid), and not mid-drag on a slider (so the live effect is visible while tuning).
-    maskOverlayId:
-      showMaskOverlay &&
-      isMaskingPanelOpen(s.ui.openPanels, useDevelopUiStore.getState().mobileBottomSheet) &&
-      !suppressMaskOverlay
-        ? activeMaskId
-        : null,
-    grainSeed: grainSeedFor(image)
-  }
-}
+import type { PipelineState } from "@/modules/develop/pipeline/types/use-render-pipeline.types"
+import {
+  bumpRenderVersion,
+  renderInputs,
+  frameFor
+} from "@/modules/develop/pipeline/helpers/use-render-pipeline.helper"
 
 /**
  * Thin React binding: owns state for the UI and forwards everything else to the framework-free RenderController.

@@ -2,7 +2,8 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
-import { ColorWheel, type ColorWheelValue } from "../../components/edit-panel/ui/ColorWheel"
+import { ColorWheel } from "../../components/edit-panel/ui/ColorWheel"
+import type { ColorWheelValue } from "@/modules/develop/components/edit-panel/types/color-wheel.types"
 
 beforeEach(() => {
   vi.useFakeTimers()

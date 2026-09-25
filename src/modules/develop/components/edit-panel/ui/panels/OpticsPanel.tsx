@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { Loader2, Wand2 } from "lucide-react"
-import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { estimateChromaticAberration } from "@/core/ai/helpers/auto-enhance.helper"
 import { Button, Label, Switch, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -9,18 +8,7 @@ import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
-
-/**
- * Slider metadata with a step of 1 and no decimals.
- * @param label - The label.
- * @param min - Minimum.
- * @param max - Maximum.
- * @param defaultValue - Default value.
- * @returns The metadata.
- */
-function meta(label: string, min: number, max: number, defaultValue = 0): ParamMeta {
-  return { label, min, max, step: 1, decimals: 0, defaultValue }
-}
+import { meta } from "../../helpers/optics-panel.helper"
 
 /**
  * Greys out and fully deactivates a slider group when its switch is off.

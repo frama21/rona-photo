@@ -1,0 +1,73 @@
+import { describe, it, expect, beforeEach, vi } from "vitest"
+
+const catalog = vi.hoisted(() => ({
+  createOpfsProject: vi.fn(async () => undefined),
+  createProjectFromDirectory: vi.fn(async () => null as null | { handle: unknown }),
+  deleteProjectById: vi.fn(async () => undefined),
+  importFiles: vi.fn(async () => ({ imported: 2, errors: [] as unknown[] })),
+  openProject: vi.fn(async () => true),
+  getRecentProjects: vi.fn(async () => [] as unknown[])
+}))
+const toast = vi.hoisted(() => vi.fn())
+vi.mock("@/shared/services/catalog", () => catalog)
+vi.mock("@/core/storage/helpers/filesystem-api.helper", () => ({ scanDirectory: vi.fn(async () => ["a.jpg"]) }))
+vi.mock("@/shared/components/ui", () => ({ toast }))
+
+import { useAppStore } from "@/app/stores"
+import { useWelcomeStore } from "../../stores/welcome.store"
+import {
+  createBrowserProject,
+  deleteRecentProject,
+  openFolderProject,
+  openRecentProject
+} from "../../services/welcome-actions.service"
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  useAppStore.setState(useAppStore.getInitialState(), true)
+  useWelcomeStore.setState(useWelcomeStore.getInitialState(), true)
+})
+
+describe("Welcome project actions", () => {
+  it("New project creates a browser project (blank name → My Photos) and opens Import", async () => {
+    await createBrowserProject("  ")
+    expect(catalog.createOpfsProject).toHaveBeenCalledWith("My Photos")
+    expect(useAppStore.getState().ui.importDialogOpen).toBe(true)
+    expect(useWelcomeStore.getState().busy).toBe(false)
+  })
+
+  it("an action is ignored while another runs", async () => {
+    useWelcomeStore.getState().setBusy(true)
+    await createBrowserProject("X")
+    await openRecentProject("p1")
+    expect(catalog.createOpfsProject).not.toHaveBeenCalled()
+    expect(catalog.openProject).not.toHaveBeenCalled()
+  })
+
+  it("Open folder imports what it finds; a cancelled picker does nothing", async () => {
+    await openFolderProject()
+    expect(catalog.importFiles).not.toHaveBeenCalled()
+    catalog.createProjectFromDirectory.mockResolvedValueOnce({ handle: {} })
+    await openFolderProject()
+    expect(catalog.importFiles).toHaveBeenCalledTimes(1)
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "success" }))
+  })
+
+  it("a recent project that cannot open says so and refreshes the list", async () => {
+    catalog.openProject.mockResolvedValueOnce(false)
+    await openRecentProject("gone")
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "error" }))
+    expect(catalog.getRecentProjects).toHaveBeenCalled()
+  })
+
+  it("delete asks first, then deletes and refreshes", async () => {
+    const project = { id: "p1", name: "Trip", imageCount: 1, lastOpenedAt: "" } as never
+    vi.spyOn(window, "confirm").mockReturnValueOnce(false)
+    await deleteRecentProject(project)
+    expect(catalog.deleteProjectById).not.toHaveBeenCalled()
+    vi.spyOn(window, "confirm").mockReturnValueOnce(true)
+    await deleteRecentProject(project)
+    expect(catalog.deleteProjectById).toHaveBeenCalledWith("p1")
+    expect(catalog.getRecentProjects).toHaveBeenCalled()
+  })
+})

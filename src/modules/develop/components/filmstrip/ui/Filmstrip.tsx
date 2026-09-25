@@ -2,30 +2,21 @@
  * Filmstrip (UID §6.2): horizontal virtualized thumbnail strip shown at the
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
+
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import type { ColorLabel, ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail, visibleImages } from "@/shared/services/catalog"
 import { EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Skeleton } from "@/shared/components/ui"
 import { useEditorStore } from "../../../stores/editor.store"
-
-// Loads the first time it is opened, not with Develop.
-
-const LABEL_BG: Record<Exclude<ColorLabel, "none">, string> = {
-  red: "bg-label-red",
-  yellow: "bg-label-yellow",
-  green: "bg-label-green",
-  blue: "bg-label-blue",
-  purple: "bg-label-purple"
-}
-
-const GAP = 8
+import { LABEL_BG, GAP } from "@/modules/develop/components/filmstrip/constants/filmstrip.constant"
+import type { FilmstripProps } from "@/modules/develop/components/filmstrip/types/filmstrip.types"
 
 function FilmstripCell({
   image,
@@ -285,15 +276,6 @@ function FilmstripContent() {
       </button>
     </div>
   )
-}
-
-interface FilmstripProps {
-  /**
-   * Pad the bottom safe-area inset (default true). Pass false when other
-   * mobile chrome (e.g. the Develop bottom toolbar) sits below the filmstrip
-   * and already handles the inset.
-   */
-  safeAreaBottom?: boolean
 }
 
 export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {

@@ -11,12 +11,7 @@ import { ColorGradingPanel } from "./ColorGradingPanel"
 import { HSLPanel } from "./HSLPanel"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
-
-const PILL_TIGHT = "px-2.5 pointer-coarse:px-2"
-
-/* Slider track gradients (inline hsl allowed for these functional color ramps). */
-const TEMP_GRADIENT = "linear-gradient(to right, hsl(220 75% 60%), hsl(45 90% 60%))"
-const TINT_GRADIENT = "linear-gradient(to right, hsl(120 60% 45%), hsl(300 65% 55%))"
+import { PILL_TIGHT, TEMP_GRADIENT, TINT_GRADIENT } from "../../constants/color-panel.constant"
 
 /**
  * `compact` (mobile) follows Lightroom: Color holds Grading and Color Mix (HSL) as sub-views opened from chips

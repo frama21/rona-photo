@@ -1,7 +1,6 @@
-const HEALING_TOOLS: ToolType[] = ["heal", "clone", "redeye"]
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-import type { ToolType } from "../../../types/editor.types"
+import { HEALING_TOOLS } from "@/modules/develop/components/viewer/constants/retouch-hint.constant"
 
 /**
  * Mobile only: a pill on the photo saying what to tap while a Healing tool is armed and nothing has been placed yet.

@@ -2,20 +2,12 @@
  * Keyboard and numeric editing of the crop rect (SRS-CTL-011, WCAG 2.5.7): pure geometry, shared by the focusable
  * handles and the numeric fields, so both go through the same clamps and aspect lock as dragging.
  */
+
 import { clampCropRect } from "@/core/render/helpers/crop-math.helper"
-import { applyDrag, type CropRect, type DragMode } from "./crop-drag.helper"
-
-interface SourceSize {
-  width: number
-  height: number
-}
-
-const ARROWS: Record<string, [number, number]> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1]
-}
+import { applyDrag } from "./crop-drag.helper"
+import type { CropRect, DragMode } from "@/modules/develop/components/viewer/types/crop-drag.types"
+import type { SourceSize, CropField } from "@/modules/develop/components/viewer/types/crop-keys.types"
+import { ARROWS } from "@/modules/develop/components/viewer/constants/crop-keys.constant"
 
 /**
  * A handle nudged by an arrow key moves its edge (or corner) that way: ArrowRight on the east handle grows the crop,
@@ -45,8 +37,6 @@ export function nudgeCropHandle(
   const dy = disp.height > 0 ? (dir[1] * step) / disp.height : 0
   return applyDrag(mode, rect, dx, dy, aspect, imageAspect)
 }
-
-export type CropField = "x" | "y" | "width" | "height"
 
 /**
  * The crop rect in source pixels — what the numeric fields show.

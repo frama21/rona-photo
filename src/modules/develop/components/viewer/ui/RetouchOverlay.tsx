@@ -5,36 +5,19 @@
  * show a single ring and nothing to drag it to.
  * Spots live in editSettings.retouch in full-image normalized coordinates.
  */
+
 import { useRef } from "react"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/helpers"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import { RetouchKeyHandles } from "./RetouchKeyHandles"
 import { useEditorStore } from "../../../stores/editor.store"
-
-interface Point {
-  x: number
-  y: number
-}
-
-interface RetouchOverlayProps {
-  dispW: number
-  dispH: number
-  /** Display px width of the FULL image (uncropped). */
-  fullDispW: number
-  /** Display px height of the FULL image (uncropped). */
-  fullDispH: number
-  toImage: (clientX: number, clientY: number) => Point
-  toDisplay: (p: Point) => Point
-}
-
-type Drag = { spotId: string; which: "dst" | "src"; mode: RetouchSpot["mode"] }
-
-const SPOT_HISTORY_LABEL: Record<RetouchSpot["mode"], string> = {
-  heal: "Heal spot",
-  clone: "Clone spot",
-  redeye: "Red eye removal"
-}
+import type {
+  Point,
+  RetouchOverlayProps,
+  Drag
+} from "@/modules/develop/components/viewer/types/retouch-overlay.types"
+import { SPOT_HISTORY_LABEL } from "@/modules/develop/components/viewer/constants/retouch-overlay.constant"
 
 export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: RetouchOverlayProps) {
   const activeTool = useEditorStore(s => s.activeTool)

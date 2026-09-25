@@ -3,28 +3,13 @@
  * column (the edit sections come back with "Edit"); pressed = that panel is open. One tab stop with arrow-key
  * navigation (toolbar pattern, SRS-CTL-018).
  */
+
 import { labelOf } from "../../../helpers/labels.helper"
-import type { LucideIcon } from "lucide-react"
-import { Bandage, Crop as CropIcon, Layers, SlidersHorizontal, Sparkles } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { useRovingFocus } from "@/shared/components/a11y"
 import { Toggle, Tooltip, TooltipContent, TooltipTrigger, Kbd } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-
-interface RailTool {
-  id: string
-  label: string
-  icon: LucideIcon
-  kbd?: string
-}
-
-const TOOLS: RailTool[] = [
-  { id: "edit", label: "Edit", icon: SlidersHorizontal },
-  { id: "crop", label: "Crop & Straighten", icon: CropIcon, kbd: "R" },
-  { id: "retouch", label: "Healing", icon: Bandage, kbd: "Q" },
-  { id: "masking", label: "Masking", icon: Layers, kbd: "K" },
-  { id: "presets", label: "Presets", icon: Sparkles }
-]
+import { TOOLS } from "@/modules/develop/components/tool-rail/constants/tool-rail.constant"
 
 export function ToolRail(): React.JSX.Element {
   const t = useT()

@@ -1,102 +1,19 @@
 /** Mobile presets gallery (UID §8.2): folder chips over a filmstrip of the current photo rendered with each preset. */
+
 import * as React from "react"
 import { useAppStore } from "@/app/stores"
-import { applyPartialSettings, type EditSettings } from "@/shared/entities/edit-settings"
 import { renderSignature, type ImageRecord } from "@/shared/entities/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
-import { renderSettingsPreview } from "@/shared/services/catalog"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useImageGestures } from "@/shared/hooks/use-image-gestures.hook"
-import { ChipTabs, toast } from "@/shared/components/ui"
+import { ChipTabs } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-
-/**
- * Groups presets by folder, in first-seen order.
- * @param presets - The presets.
- * @returns Folder name and presets pairs.
- */
-export function groupByFolder(presets: Preset[]): Array<[string, Preset[]]> {
-  const groups = new Map<string, Preset[]>()
-  for (const preset of presets) {
-    const folder = preset.folder || "Uncategorized"
-    const list = groups.get(folder)
-    if (list) list.push(preset)
-    else groups.set(folder, [preset])
-  }
-  return [...groups.entries()]
-}
-
-/** What a gallery tile shows: the photo rendered with `settings` laid over its current edit (a preset or a LUT). */
-export interface Look {
-  id: string
-  name: string
-  settings: Partial<EditSettings>
-}
-
-/** Gallery tile renders: 84 css px tiles at up to 3× DPR. */
-const TILE_PX = 240
-/** Settings that stop changing for this long trigger a gallery refresh (the old tiles stay up meanwhile). */
-const REFRESH_DEBOUNCE_MS = 400
-const TILE_CACHE_MAX = 80
-/** `${imageId}:${presetId}:${renderSignature}` → JPEG data URL; survives reopening the Presets tab. */
-const tileCache = new Map<string, string>()
-
-/**
- * Renders the photo with each preset, one at a time in strip order, so the shared preview renderer never builds a
- * backlog; a new photo, folder or edit abandons the walk. Cached tiles show at once.
- * ponytail: strip order, not visibility order — prioritise visible tiles (IntersectionObserver) if folders ever hold
- * hundreds of presets.
- * @param image - The photo.
- * @param presets - The looks in the strip.
- * @returns Preview URL per look id.
- */
-export function usePresetPreviews(image: ImageRecord, presets: Look[]): Record<string, string> {
-  const [urls, setUrls] = React.useState<Record<string, string>>({})
-  const firstRun = React.useRef(true)
-
-  React.useEffect(() => {
-    const sig = renderSignature(image)
-    /**
-     * Cache key for a preset preview of this photo and edit state.
-     * @param p - The look.
-     * @returns The key.
-     */
-    const keyOf = (p: Look): string => `${image.id}:${p.id}:${sig}`
-    const cached: Record<string, string> = {}
-    for (const p of presets) {
-      const url = tileCache.get(keyOf(p))
-      if (url) cached[p.id] = url
-    }
-    setUrls(prev => ({ ...prev, ...cached }))
-
-    let cancelled = false
-    const timer = window.setTimeout(
-      async () => {
-        for (const p of presets) {
-          if (cancelled) return
-          const key = keyOf(p)
-          if (tileCache.has(key)) continue
-          const merged = applyPartialSettings(image.editSettings, p.settings)
-          const url = await renderSettingsPreview(image, merged, image.masks, TILE_PX)
-          if (cancelled) return
-          if (!url) continue
-          tileCache.set(key, url)
-          if (tileCache.size > TILE_CACHE_MAX) tileCache.delete(tileCache.keys().next().value as string)
-          setUrls(prev => ({ ...prev, [p.id]: url }))
-        }
-      },
-      firstRun.current ? 0 : REFRESH_DEBOUNCE_MS
-    )
-    firstRun.current = false
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
-    }
-  }, [image, presets])
-
-  return urls
-}
+import {
+  groupByFolder,
+  confirmDeletePreset
+} from "@/modules/develop/components/presets/helpers/preset-gallery.helper"
+import { usePresetPreviews } from "@/modules/develop/components/presets/hooks/use-preset-previews.hook"
 
 /**
  * One gallery tile: the rendered look and its name. Tap applies; long-press runs `onLongPress` (delete) when given.
@@ -166,17 +83,6 @@ export function LookTile({
       </span>
     </button>
   )
-}
-
-/**
- * Deletes a user preset after a confirmation.
- * @param preset - The preset.
- * @param t - The translate function.
- */
-function confirmDeletePreset(preset: Preset, t: ReturnType<typeof useT>): void {
-  if (!window.confirm(t("presets.presets-panel.confirm-delete", { name: preset.name }))) return
-  useAppStore.getState().catalog.deletePreset(preset.id)
-  toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
 }
 
 function PresetStrip({

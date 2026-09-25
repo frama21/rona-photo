@@ -1,16 +1,10 @@
 /** Keyboard of the crop tool (mounted only while the tool is active): Enter commits, Escape reverts, arrows nudge. */
+
 import { useEffect, useRef, type RefObject } from "react"
 import { clampCropRect } from "@/core/render/helpers/crop-math.helper"
 import { commitCrop } from "../helpers/crop-actions.helper"
-import type { CropRect } from "../helpers/crop-drag.helper"
 import { useEditorStore } from "../../../stores/editor.store"
-
-/** The crop as it was when the tool was entered — Escape restores it. */
-interface CropSnapshot {
-  rect: CropRect
-  angle: number
-  enabled: boolean
-}
+import type { CropSnapshot } from "@/modules/develop/components/viewer/types/use-crop-keyboard.types"
 
 /**
  * Keyboard for the crop tool: Enter applies, Escape reverts to the snapshot, X swaps orientation; arrows nudge (committed on key up).

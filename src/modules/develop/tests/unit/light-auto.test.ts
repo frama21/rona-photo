@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { blendAutoEnhance } from "@/modules/develop/components/ai-enhance"
-import { toAutoSettings } from "../../components/edit-panel/ui/panels/LightPanel"
+import { toAutoSettings } from "@/modules/develop/components/edit-panel/helpers/light-panel.helper"
 
 describe("Light Auto output", () => {
   it("keeps Light + Vibrance + Saturation only, snapped to each slider's step and range", () => {

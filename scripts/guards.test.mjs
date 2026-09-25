@@ -159,6 +159,10 @@ test("swProblems: a worker that claims clients or lacks the caches is rejected; 
 test("i18n literal scanner sees object copy, nested conditionals and templates, and honours the escape hatches", () => {
   assert.equal(findLiterals('const item = { label: "Rotate left" }', "x.ts").length, 1)
   assert.equal(findLiterals('const toast = { title: "Saved", description: "Done" }', "x.ts").length, 2)
+  // A .ts generic arrow is not JSX text.
+  assert.equal(findLiterals("export const f = <T>(p: Promise<T>): Promise<T | null> => p", "x.ts").length, 0)
+  // An engine label in a split-out label table (*.constant.ts) is rendered through labelOf.
+  assert.equal(findLiterals(`export const TOOLS = [{ label: "Exposure" }]`, "x.constant.ts").length, 0)
   assert.equal(findLiterals('<p>{a ? "One" : b ? "Two" : "Three"}</p>').length, 3)
   assert.equal(findLiterals("<p>{`Import ${n} photos`}</p>").length, 1)
   assert.equal(findLiterals("<p>{`${n}%`}</p>").length, 0) // no words

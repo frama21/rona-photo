@@ -1,27 +1,17 @@
 /** Input side of the Develop viewer: Space-to-pan, Escape, twist "peek" rotation, transform-pulse cue, touch gestures. */
+
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useImageGestures } from "@/shared/hooks/use-image-gestures.hook"
 import { navigateBy } from "../helpers/navigate-by.helper"
 import { onTransformPulse } from "../helpers/transform-pulse.helper"
-import type { ViewerGeometry } from "./use-viewer-geometry.hook"
+import type { ViewerGeometry } from "@/modules/develop/components/viewer/types/use-viewer-geometry.types"
 import { useEditorStore } from "../../../stores/editor.store"
-
-/** A finger held still this long on the photo shows the original; moving past the slop is a pan/pinch instead. */
-const PEEK_DELAY_MS = 250
-const PEEK_SLOP_PX = 10
-
-interface ViewerInput {
-  spaceDown: boolean
-  /** View-only rotation from a two-finger twist (never an edit) and whether it is easing back to 0. */
-  viewRotation: number
-  rotateEaseBack: boolean
-  /** Touch long-press quick-rating menu anchor, or null when closed. */
-  quickMenu: { x: number; y: number } | null
-  closeQuickMenu: () => void
-  /** The visible alternative to the long-press: open the same menu from a button. */
-  openQuickMenu: (anchor: { x: number; y: number }) => void
-}
+import {
+  PEEK_DELAY_MS,
+  PEEK_SLOP_PX
+} from "@/modules/develop/components/viewer/constants/use-viewer-input.constant"
+import type { ViewerInput } from "@/modules/develop/components/viewer/types/use-viewer-input.types"
 
 /**
  * Viewer keyboard and touch input: Space to pan, two-finger rotate peek, and the long-press quick-rating menu.

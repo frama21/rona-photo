@@ -2,15 +2,17 @@
 import { describe, it, expect } from "vitest"
 import type { LinearMask, RadialMask } from "@/shared/entities/masks"
 import {
-  HANDLE_HIT_PX,
-  MIN_RADIUS,
-  ROTATE_HANDLE_GAP,
   hitLinear,
   hitRadial,
   radialAngleFromPointer,
   radialRadiiFromPointer,
   rotateDelta
 } from "../../components/viewer/helpers/mask-geometry.helper"
+import {
+  HANDLE_HIT_PX,
+  MIN_RADIUS,
+  ROTATE_HANDLE_GAP
+} from "@/modules/develop/components/viewer/constants/mask-geometry.constant"
 
 // A 1000x500 display box: normalized (x, y) -> (x*1000, y*500)
 const toDisplay = (p: { x: number; y: number }) => ({ x: p.x * 1000, y: p.y * 500 })

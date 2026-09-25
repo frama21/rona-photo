@@ -1,6 +1,8 @@
 /** Crop drag geometry (PRD L3.7): move, free resize, aspect-locked resize, clamps, minimum size. */
 import { describe, it, expect } from "vitest"
-import { applyDrag, MIN_SIZE, type CropRect } from "../../components/viewer/helpers/crop-drag.helper"
+import { applyDrag } from "../../components/viewer/helpers/crop-drag.helper"
+import { MIN_SIZE } from "@/modules/develop/components/viewer/constants/crop-drag.constant"
+import type { CropRect } from "@/modules/develop/components/viewer/types/crop-drag.types"
 
 const full: CropRect = { x: 0, y: 0, width: 1, height: 1 }
 const mid: CropRect = { x: 0.2, y: 0.2, width: 0.5, height: 0.5 }

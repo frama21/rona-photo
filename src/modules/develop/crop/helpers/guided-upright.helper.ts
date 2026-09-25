@@ -13,22 +13,9 @@
  * by the horizontal guides' *x*, matching the shader's `p.x /= 1 + kv·1.2·p.y`
  * and `p.y /= 1 + kh·1.2·p.x`.
  */
+
 import { clamp } from "@/core/helpers"
-
-export interface GuideLine {
-  /** Endpoints in normalized image space [0,1], y DOWN (screen convention). */
-  x1: number
-  y1: number
-  x2: number
-  y2: number
-  /** Which real-world axis the user intends this line to lie on. */
-  axis: "vertical" | "horizontal"
-}
-
-interface Pt {
-  x: number
-  y: number
-}
+import type { GuideLine, Pt, GuidedUprightResult } from "@/modules/develop/crop/types/guided-upright.types"
 
 /**
  * [0,1] y-down → the shader's centered, y-up frame.
@@ -83,13 +70,6 @@ function vanishingPoint(lines: GuideLine[]): Pt | null {
   const sx = pts.reduce((s, p) => s + p.x, 0) / pts.length
   const sy = pts.reduce((s, p) => s + p.y, 0) / pts.length
   return { x: sx, y: sy }
-}
-
-interface GuidedUprightResult {
-  vertical: number // -100..100 → geometry.vertical
-  horizontal: number // -100..100 → geometry.horizontal
-  /** A vanishing point fell inside the frame or a value clamped — result is approximate. */
-  clamped: boolean
 }
 
 /**

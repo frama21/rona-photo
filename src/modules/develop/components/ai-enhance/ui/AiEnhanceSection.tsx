@@ -3,6 +3,7 @@
  * need no explanation — pick a card, set its one option, choose where the result goes, tap the button that says what
  * will happen. RAW-only: any other photo gets a plain explanation instead of controls that could not work.
  */
+
 import { useEffect, useState } from "react"
 import { Loader2, ScanSearch, Sparkles, Wand2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
@@ -12,8 +13,7 @@ import { useT } from "@/shared/i18n"
 import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types/enhance-image.types"
 import { executeEnhancement, probeModel } from "../../../../../shared/services/enhance/helpers/enhance-run.helper"
 import { useEditorStore } from "../../../stores/editor.store"
-
-type Choice = "denoise" | "superres"
+import type { Choice } from "@/modules/develop/components/ai-enhance/types/ai-enhance-section.types"
 
 function ChoiceCard(props: {
   selected: boolean

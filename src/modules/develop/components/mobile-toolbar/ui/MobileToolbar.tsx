@@ -1,31 +1,15 @@
 /** Mobile Develop bottom toolbar (<md; UID §8.2): horizontal tool sections. */
-import type { LucideIcon } from "lucide-react"
-import { Crop as CropIcon, Layers, SlidersHorizontal, WandSparkles } from "lucide-react"
-import { useT, type MessageKey } from "@/shared/i18n"
+
+import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useDevelopUiStore } from "../../../stores/develop-ui.store"
 import { useCloseSheetOnBack } from "../../../hooks/use-close-sheet-on-back.hook"
 import { useEditorStore } from "../../../stores/editor.store"
-
-interface MobileToolbarProps {
-  activeSection: string
-  onSectionChange: (section: string) => void
-}
-
-interface SectionDef {
-  id: string
-  labelKey: MessageKey
-  icon: LucideIcon
-  sheet: "tools" | "masks" | "presets"
-}
-
-/** "Edit" gathers every adjustment panel into one tab; its tools live in the row above (MobileEditTools). */
-const SECTIONS: SectionDef[] = [
-  { id: "edit", labelKey: "common.edit", icon: SlidersHorizontal, sheet: "tools" },
-  { id: "masks", labelKey: "develop.panel.masks", icon: Layers, sheet: "masks" },
-  { id: "presets", labelKey: "common.presets", icon: WandSparkles, sheet: "presets" },
-  { id: "crop", labelKey: "develop.panel.crop", icon: CropIcon, sheet: "tools" }
-]
+import type {
+  MobileToolbarProps,
+  SectionDef
+} from "@/modules/develop/components/mobile-toolbar/types/mobile-toolbar.types"
+import { SECTIONS } from "@/modules/develop/components/mobile-toolbar/constants/mobile-toolbar.constant"
 
 export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarProps) {
   const t = useT()

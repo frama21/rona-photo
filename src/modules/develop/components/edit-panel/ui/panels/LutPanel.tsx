@@ -1,21 +1,12 @@
 import { useRef } from "react"
 import { FileUp, X } from "lucide-react"
-import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { importLutFile } from "@/shared/services/catalog"
 import { Button, toast } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
-
-const INTENSITY_META: ParamMeta = {
-  label: "Intensity", // i18n-ignore: engine meta; the field is labelled with t("common.intensity") below
-  min: 0,
-  max: 100,
-  step: 1,
-  decimals: 0,
-  defaultValue: 100
-}
+import { INTENSITY_META } from "../../constants/lut-panel.constant"
 
 /** Desktop LUT group (inside Color); mobile uses the Presets ▸ LUT gallery instead. */
 export function LutPanel(): React.JSX.Element {

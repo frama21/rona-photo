@@ -3,11 +3,10 @@
  * crop / mask / retouch overlays, before-after badge, GPU fallback notice.
  * Composition only: geometry lives in `use-viewer-geometry`, input in `use-viewer-input`.
  */
+
 import { useRef, useState, useId } from "react"
 import { countModifiedPanels } from "@/shared/entities/edit-settings"
 import { Loader2, X } from "lucide-react"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { PipelineState } from "../../../pipeline"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Badge, Button } from "@/shared/components/ui"
 import { useViewerGeometry } from "../hooks/use-viewer-geometry.hook"
@@ -25,21 +24,8 @@ import { describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { useMaskingPanelOpen } from "../../../hooks/use-masking-panel-open.hook"
 import { useEditorStore } from "../../../stores/editor.store"
-import type { ToolType } from "../../../types/editor.types"
-
-/**
- * Tools that place a retouch spot — they share the overlay and the crosshair.
- * @param tool - The active tool.
- * @returns True for heal, clone and red eye.
- */
-function isRetouchTool(tool: ToolType): boolean {
-  return tool === "heal" || tool === "clone" || tool === "redeye"
-}
-
-interface ImageViewerProps {
-  image: ImageRecord
-  pipeline: PipelineState
-}
+import { isRetouchTool } from "@/modules/develop/components/viewer/helpers/image-viewer.helper"
+import type { ImageViewerProps } from "@/modules/develop/components/viewer/types/image-viewer.types"
 
 export function ImageViewer({ image, pipeline }: ImageViewerProps) {
   const t = useT()

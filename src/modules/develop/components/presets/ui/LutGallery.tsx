@@ -3,6 +3,7 @@
  * one, like the presets gallery. "None" clears the LUT, the last tile imports a new one (applied straight away),
  * long-press removes one from the list, and Intensity appears under the strip while a LUT is applied.
  */
+
 import * as React from "react"
 import { Plus } from "lucide-react"
 import { useAppStore } from "@/app/stores"
@@ -10,21 +11,12 @@ import { importLutFile } from "@/shared/services/catalog"
 import { Slider, SliderField, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { LookTile, usePresetPreviews, type Look } from "./PresetGallery"
+import { LookTile } from "./PresetGallery"
+import { usePresetPreviews } from "@/modules/develop/components/presets/hooks/use-preset-previews.hook"
+import type { Look } from "@/modules/develop/components/presets/types/preset-gallery.types"
 import { useEditorStore } from "../../../stores/editor.store"
-
-const NONE = "\0none"
-
-/**
- * Applies a LUT (or none) as one undo step.
- * @param fileName - The LUT to apply, or null to remove it.
- */
-function applyLut(fileName: string | null): void {
-  const editor = useEditorStore.getState()
-  editor.setAdjustment("lut.fileName", fileName)
-  editor.setAdjustment("lut.enabled", fileName !== null)
-  editor.commitHistory(fileName ? `LUT ${fileName}` : "Removed LUT")
-}
+import { NONE } from "@/modules/develop/components/presets/constants/lut-gallery.constant"
+import { applyLut } from "@/modules/develop/components/presets/helpers/lut-gallery.helper"
 
 export function LutGallery(): React.JSX.Element | null {
   const id = useEditorStore(s => s.editingImageId)

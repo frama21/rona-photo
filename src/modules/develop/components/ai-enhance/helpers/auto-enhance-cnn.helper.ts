@@ -20,54 +20,23 @@
  * on, so it sees brighter photos than it learned from (up to +1.6 EV on 6 of 11 test RAWs, +4.6 EV on a dark
  * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
-import { COLOR_PARAMS, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
-import type { EditSettings, ParamMeta } from "@/shared/entities/edit-settings"
+
+import type { EditSettings } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/helpers"
 import { aiSessions } from "@/core/ai/services/ai-session.service"
 import { useEditorStore } from "../../../stores/editor.store"
 import type { EditorState } from "../../../types/editor.types"
-
-const MODEL_NAME = "auto-enhance-cnn"
-const NET_SIZE = 224
-const MODELS_BASE = (import.meta.env.VITE_MODELS_BASE_URL as string | undefined) ?? "/models/"
-
-/** Output order the ONNX graph was exported with — must match `PARAM_ORDER` in training/auto-enhance-cnn/model.py. */
-const PARAM_ORDER = [
-  "exposure",
-  "contrast",
-  "highlights",
-  "shadows",
-  "whites",
-  "blacks",
-  "vibrance",
-  "saturation",
-  "temp",
-  "tint"
-] as const
-
-type ParamName = (typeof PARAM_ORDER)[number]
-
-type ParamSpec =
-  { kind: "symmetric"; scale: number } | { kind: "piecewise"; neutral: number; down: number; up: number }
-
-/** Mirrors `PARAM_SPEC` in training/auto-enhance-cnn/model.py — how each [-1,1] tanh output maps to app units. */
-const PARAM_SPEC: Record<ParamName, ParamSpec> = {
-  exposure: { kind: "symmetric", scale: 3.0 },
-  contrast: { kind: "symmetric", scale: 100.0 },
-  highlights: { kind: "symmetric", scale: 100.0 },
-  shadows: { kind: "symmetric", scale: 100.0 },
-  whites: { kind: "symmetric", scale: 100.0 },
-  blacks: { kind: "symmetric", scale: 100.0 },
-  vibrance: { kind: "symmetric", scale: 100.0 },
-  saturation: { kind: "symmetric", scale: 100.0 },
-  temp: { kind: "piecewise", neutral: 5500, down: 3000, up: 14500 },
-  tint: { kind: "symmetric", scale: 100.0 }
-}
-
-const PARAM_META: Record<ParamName, ParamMeta> = {
-  ...(LIGHT_PARAMS as Record<ParamName, ParamMeta>),
-  ...(COLOR_PARAMS as Record<ParamName, ParamMeta>)
-}
+import {
+  MODEL_NAME,
+  NET_SIZE,
+  MODELS_BASE,
+  PARAM_ORDER,
+  PARAM_SPEC,
+  PARAM_META,
+  CNN_TRUST,
+  TWEEN_MS
+} from "@/modules/develop/components/ai-enhance/constants/auto-enhance-cnn.constant"
+import type { ParamName } from "@/modules/develop/components/ai-enhance/types/auto-enhance-cnn.types"
 
 /**
  * Decodes the model's raw [-1,1] output vector into app units, clamped to each
@@ -165,25 +134,6 @@ export async function computeAutoEnhanceCNN(imageData: ImageData): Promise<Parti
 }
 
 /**
- * How far the CNN may move each heuristic value: the model's validation R² per parameter (training/auto-enhance-cnn/
- * reports/metrics.json, shipped r2_big checkpoint). Only exposure is learned well; highlights/whites/blacks/vibrance
- * are close to noise (typical error 25–53 slider units), so trusting them fully made Auto jump (e.g. Whites -61).
- * Weighting by R² shrinks each noisy prediction toward the heuristic in proportion to how little it explains.
- * After retraining, copy the weights the training report recommends (training/auto-enhance-cnn evaluate.py §1a,
- * fitted on the validation split to maximise the blended result) instead of re-deriving them from R².
- */
-const CNN_TRUST: Partial<Record<keyof EditSettings, number>> = {
-  exposure: 0.58,
-  contrast: 0.25,
-  highlights: 0.12,
-  shadows: 0.28,
-  whites: 0.15,
-  blacks: 0.06,
-  vibrance: 0.02,
-  saturation: 0.13
-}
-
-/**
  * Final Auto values: heuristic + CNN_TRUST × (cnn − heuristic) per field (a field the heuristic leaves out starts from
  * its neutral 0), keeping the heuristic's recovery-only rules — Auto only ever lowers highlights and lifts shadows.
  * Without a CNN result the heuristic stands as is.
@@ -208,8 +158,6 @@ export function blendAutoEnhance(
   if (typeof out.shadows === "number") out.shadows = Math.max(0, out.shadows)
   return out as Partial<EditSettings>
 }
-
-const TWEEN_MS = 400
 
 /**
  * Glides the sliders from their current values to `target` over ~400ms (instant under reduced motion), then applies

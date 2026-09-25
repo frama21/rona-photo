@@ -6,70 +6,28 @@
  * image while this tool is active, so segment coordinates (normalized to the
  * displayed image) are source coordinates.
  */
+
 import { useEffect, useRef, useState } from "react"
 import { solveGuidedUpright, type GuideLine } from "../../../crop"
 import { Button, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-
-interface Segment {
-  x1: number
-  y1: number
-  x2: number
-  y2: number
-  axis: "vertical" | "horizontal"
-}
-
-interface GuideUprightOverlayProps {
-  dispW: number
-  dispH: number
-}
-
-const MAX_LINES = 4
-const MIN_LEN = 0.03 // ignore accidental taps
-
-/**
- * Classify a segment as vertical or horizontal by its screen angle (~45° split).
- * @param dx - Horizontal extent.
- * @param dy - Vertical extent.
- * @returns The axis.
- */
-function axisOf(dx: number, dy: number): "vertical" | "horizontal" {
-  return Math.abs(dy) >= Math.abs(dx) ? "vertical" : "horizontal"
-}
-
-/** Shared state between the overlay and its toolbar (module-scoped, one editor). */
-const listeners = new Set<() => void>()
-let segments: Segment[] = []
-/**
- * Replaces the drawn guides and notifies subscribers.
- * @param next - The guides.
- */
-function setSegments(next: Segment[]): void {
-  segments = next
-  for (const l of listeners) l()
-}
+import { useGuideUprightStore } from "../../../stores/guide-upright.store"
+import type { Segment } from "../../../types/guide-upright.types"
+import type { GuideUprightOverlayProps } from "@/modules/develop/components/viewer/types/guide-upright-overlay.types"
+import { MAX_LINES, MIN_LEN } from "@/modules/develop/components/viewer/constants/guide-upright-overlay.constant"
+import { axisOf } from "@/modules/develop/components/viewer/helpers/guide-upright-overlay.helper"
 
 export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) {
+  const segments = useGuideUprightStore(s => s.segments)
+  const { setSegments } = useGuideUprightStore.getState()
   const rootRef = useRef<SVGSVGElement>(null)
   const draftRef = useRef<Segment | null>(null)
   const [, force] = useState(0)
 
-  // Subscribe to the shared segment store; clear drawn guides on unmount so
-  // switching tools never leaves stale lines behind.
-  useEffect(() => {
-    /**
-     * Re-renders when the guides change.
-     * @returns Nothing.
-     */
-    const cb = () => force(n => n + 1)
-    listeners.add(cb)
-    return () => {
-      listeners.delete(cb)
-      setSegments([])
-    }
-  }, [])
+  // Clear drawn guides on unmount so switching tools never leaves stale lines behind.
+  useEffect(() => () => useGuideUprightStore.getState().setSegments([]), [])
 
   /**
    * The pointer in normalised overlay coordinates.
@@ -179,18 +137,8 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
 export function GuideUprightToolbar() {
   const t = useT()
 
-  const [, force] = useState(0)
-  useEffect(() => {
-    /**
-     * Re-renders when the guides change.
-     * @returns Nothing.
-     */
-    const cb = () => force(n => n + 1)
-    listeners.add(cb)
-    return () => {
-      listeners.delete(cb)
-    }
-  }, [])
+  const segments = useGuideUprightStore(s => s.segments)
+  const { setSegments } = useGuideUprightStore.getState()
 
   const vCount = segments.filter(s => s.axis === "vertical").length
   const hCount = segments.filter(s => s.axis === "horizontal").length

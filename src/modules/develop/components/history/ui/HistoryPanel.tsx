@@ -1,4 +1,5 @@
 /** Edit history panel for the active develop image (PRD FR-HIS-001/002). */
+
 import * as React from "react"
 import { Redo2, Undo2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
@@ -9,19 +10,8 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { SnapshotsList } from "./SnapshotsList"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-
-const MAX_DISPLAYED = 200
-
-/**
- * Time of day for a history entry.
- * @param iso - The entry time, ISO 8601.
- * @param locale - The display locale.
- * @returns The time, or empty when invalid.
- */
-function timeOf(iso: string, locale: string): string {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString(locale)
-}
+import { MAX_DISPLAYED } from "@/modules/develop/components/history/constants/history-panel.constant"
+import { timeOf } from "@/modules/develop/components/history/helpers/history-panel.helper"
 
 /**
  * The labelled edit history with undo/redo. `showSnapshots` appends the Snapshots list below (standalone use);

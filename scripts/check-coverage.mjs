@@ -13,10 +13,10 @@ export const AREAS = [
     "shared-lib",
     /^src\/(shared\/(helpers|hooks|constants|types)\/|shared\/services\/[^/]+$|core\/storage\/|app\/config\/)/
   ],
-  // A shared component's own constants/types/helpers/services (.ts, ADR-0021) count with it.
+  // A component's own constants/types/helpers/services (.ts, ADR-0021) count with it.
   [
     "ui",
-    /^src\/(shared\/components\/.*\.tsx?|app\/(modals|providers|router\/layouts)\/.*\.ts|(app|modules)\/.*\.tsx)$/
+    /^src\/(shared\/components\/.*\.tsx?|modules\/[^/]+\/components\/.*\.ts|app\/(modals|providers|router\/layouts)\/.*\.ts|(app|modules)\/.*\.tsx)$/
   ],
   ["feature-logic", /^src\/(modules|shared\/services)\//]
 ]

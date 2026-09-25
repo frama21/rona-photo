@@ -1,5 +1,5 @@
 import type { LinearMask } from "@/shared/entities/masks"
-import type { Point } from "../helpers/mask-geometry.helper"
+import type { Point } from "@/modules/develop/components/viewer/types/mask-geometry.types"
 
 /** Linear gradient: two dashed full-width lines (full / zero effect) joined by the gradient axis and its two handles. */
 export function LinearGizmo({ mask, toDisplay }: { mask: LinearMask; toDisplay: (p: Point) => Point }) {

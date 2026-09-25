@@ -1,18 +1,17 @@
 /** Pure geometry of the mask gizmos: hit tests and pointer → mask parameters (display px in, normalized values out). */
+
 import type { LinearMask, RadialMask } from "@/shared/entities/masks"
 import { degToRad, normalizeAngleDeg } from "@/core/helpers"
-
-export interface Point {
-  x: number
-  y: number
-}
-
-/** Display-px gap between the radial ellipse's top and its rotate handle. */
-export const ROTATE_HANDLE_GAP = 22
-/** Hit radius (display px) of the gradient handles. */
-export const HANDLE_HIT_PX = 12
-/** Smallest allowed normalized radius, so a radial mask never collapses to nothing. */
-export const MIN_RADIUS = 0.005
+import type {
+  Point,
+  LinearTarget,
+  RadialTarget
+} from "@/modules/develop/components/viewer/types/mask-geometry.types"
+import {
+  ROTATE_HANDLE_GAP,
+  HANDLE_HIT_PX,
+  MIN_RADIUS
+} from "@/modules/develop/components/viewer/constants/mask-geometry.constant"
 
 /**
  * Rotates a screen-space delta (e.g. pointer − pivot) by angleDeg, using the
@@ -30,9 +29,6 @@ export function rotateDelta(d: Point, angleDeg: number): Point {
   const sin = Math.sin(rad)
   return { x: d.x * cos - d.y * sin, y: d.x * sin + d.y * cos }
 }
-
-export type LinearTarget = "p0" | "p1" | "new"
-export type RadialTarget = "move" | "rx" | "ry" | "rotate" | "new"
 
 /**
  * Which end of an existing linear gradient the pointer grabbed (or "new" to start another).

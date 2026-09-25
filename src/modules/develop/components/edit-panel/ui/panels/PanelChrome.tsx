@@ -4,6 +4,7 @@ import { PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
+import type { PanelSection } from "../../types/panel-chrome.types"
 
 /** Right-aligned action row shown at the top of each panel's content. */
 export function PanelActions(props: { children?: React.ReactNode; panel: PanelKey }): React.JSX.Element {
@@ -49,14 +50,6 @@ function GroupHeading(props: { children: React.ReactNode }): React.JSX.Element {
       {props.children}
     </p>
   )
-}
-
-interface PanelSection {
-  value: string
-  label: string
-  content: React.ReactNode
-  /** Desktop only: set false for a leading section that has no heading of its own. */
-  heading?: boolean
 }
 
 /**

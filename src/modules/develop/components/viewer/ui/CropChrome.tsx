@@ -1,61 +1,15 @@
 /** Presentation of the crop overlay: dimmed surround, rect + guides, drag zones, handles, angle readout, hint. */
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react"
+
 import { cn } from "@/shared/helpers/cn.helper"
-import type { DragMode } from "../helpers/crop-drag.helper"
-import { useLocale, useT, type MessageKey } from "@/shared/i18n"
-import { formatSigned } from "@/shared/helpers/format.helper"
-
-const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {
-  nw: "cursor-nwse-resize",
-  se: "cursor-nwse-resize",
-  ne: "cursor-nesw-resize",
-  sw: "cursor-nesw-resize",
-  n: "cursor-ns-resize",
-  s: "cursor-ns-resize",
-  e: "cursor-ew-resize",
-  w: "cursor-ew-resize"
-}
-
-const HANDLE_LABELS: Record<Exclude<DragMode, "move">, MessageKey> = {
-  nw: "develop.crop-chrome.handle-nw",
-  n: "develop.crop-chrome.handle-n",
-  ne: "develop.crop-chrome.handle-ne",
-  e: "develop.crop-chrome.handle-e",
-  se: "develop.crop-chrome.handle-se",
-  s: "develop.crop-chrome.handle-s",
-  sw: "develop.crop-chrome.handle-sw",
-  w: "develop.crop-chrome.handle-w"
-}
-
-/** Fine rotation guide spacing in display px. */
-const FINE_GRID_PX = 24
-
-/**
- * The straighten angle for display, e.g. "+1.5°".
- * @param angle - The angle in degrees.
- * @param locale - The display locale.
- * @returns The formatted angle.
- */
-function formatAngle(angle: number, locale: string): string {
-  return `${formatSigned(angle, 1, locale)}°`
-}
-
-interface CropChromeProps {
-  dispW: number
-  dispH: number
-  /** Crop rect in display px. */
-  rx: number
-  ry: number
-  rw: number
-  rh: number
-  guideLines: Array<{ x1: number; y1: number; x2: number; y2: number }>
-  straightening: boolean
-  badge: { x: number; y: number; angle: number } | null
-  hintVisible: boolean
-  onStartDrag: (mode: DragMode) => (e: ReactPointerEvent) => void
-  /** Arrow key on a focused handle (Shift = larger step). */
-  onNudge: (mode: Exclude<DragMode, "move">, e: ReactKeyboardEvent) => void
-}
+import type { DragMode } from "@/modules/develop/components/viewer/types/crop-drag.types"
+import { useLocale, useT } from "@/shared/i18n"
+import {
+  HANDLE_CURSORS,
+  HANDLE_LABELS,
+  FINE_GRID_PX
+} from "@/modules/develop/components/viewer/constants/crop-chrome.constant"
+import { formatAngle } from "@/modules/develop/components/viewer/helpers/crop-chrome.helper"
+import type { CropChromeProps } from "@/modules/develop/components/viewer/types/crop-chrome.types"
 
 export function CropChrome({
   dispW,

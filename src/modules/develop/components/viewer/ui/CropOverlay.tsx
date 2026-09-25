@@ -11,11 +11,13 @@
  *  - Enter                      → commit, Escape → revert to the tool-entry snapshot
  * Geometry lives in `lib/crop-drag`, keys in `lib/use-crop-keyboard`, drawing in `CropChrome`.
  */
+
 import { useRef, useState } from "react"
 import { aspectValue, cropGuideLines } from "@/core/render/helpers/crop-math.helper"
 import { useAppStore } from "@/app/stores"
 import { clamp } from "@/core/helpers"
-import { applyDrag, type CropRect, type DragMode } from "../helpers/crop-drag.helper"
+import { applyDrag } from "../helpers/crop-drag.helper"
+import type { DragMode } from "@/modules/develop/components/viewer/types/crop-drag.types"
 import { useCropKeyboard } from "../hooks/use-crop-keyboard.hook"
 import { cropInPixels, nudgeCropHandle } from "../helpers/crop-keys.helper"
 import { useCropSource } from "../../../hooks/use-crop-source.hook"
@@ -23,31 +25,9 @@ import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { CropChrome } from "./CropChrome"
 import { useEditorStore } from "../../../stores/editor.store"
-
-type Drag =
-  | {
-      kind: "rect"
-      mode: DragMode
-      startRect: CropRect
-      startX: number
-      startY: number
-      moved: boolean
-    }
-  | { kind: "straighten"; startAngle: number; startClientX: number; moved: boolean }
-
-interface CropOverlayProps {
-  dispW: number
-  dispH: number
-  /** Full (uncropped) image aspect ratio w/h. */
-  imageAspect: number
-}
-
-const MAX_ANGLE = 45
-/** Straighten sensitivity: degrees per horizontal pixel dragged. */
-const DEG_PER_PX = 0.15
-
-/** Session-scoped: the straighten hint only teaches once. */
-let straightenHintSeen = false
+import { useDevelopUiStore } from "../../../stores/develop-ui.store"
+import type { Drag, CropOverlayProps } from "@/modules/develop/components/viewer/types/crop-overlay.types"
+import { MAX_ANGLE, DEG_PER_PX } from "@/modules/develop/components/viewer/constants/crop-overlay.constant"
 
 export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
   const crop = useEditorStore(s => s.editSettings.crop)
@@ -56,7 +36,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
   const dragRef = useRef<Drag | null>(null)
   /** Angle readout shown next to the cursor while straightening (overlay px). */
   const [badge, setBadge] = useState<{ x: number; y: number; angle: number } | null>(null)
-  const [hintVisible, setHintVisible] = useState(!straightenHintSeen)
+  const [hintVisible, setHintVisible] = useState(!useDevelopUiStore.getState().straightenHintSeen)
 
   // Snapshot of the crop as it was when the tool was entered — Escape restores it.
   const snapshotRef = useRef({
@@ -96,8 +76,8 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
 
   /** Hides the straighten hint for the rest of the session. */
   const dismissHint = () => {
-    if (straightenHintSeen) return
-    straightenHintSeen = true
+    if (useDevelopUiStore.getState().straightenHintSeen) return
+    useDevelopUiStore.getState().markStraightenHintSeen()
     setHintVisible(false)
   }
 

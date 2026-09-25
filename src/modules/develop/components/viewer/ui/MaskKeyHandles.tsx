@@ -2,21 +2,16 @@
  * Keyboard twin of the gradient gizmo (SRS-CTL-012, WCAG 2.5.7): one focusable button per handle, laid over it.
  * Pointer events pass through to the gizmo underneath; Tab reaches a handle and the arrow keys nudge it (Shift = 10 px).
  */
+
 import { useRef } from "react"
 import type { LinearMask, RadialMask } from "@/shared/entities/masks"
 import { nudgeMaskHandle, type MaskHandle } from "@/shared/entities/masks"
 import { announce } from "@/shared/components/a11y"
-import { useT, type MessageKey } from "@/shared/i18n"
-import { rotateDelta, type Point } from "../helpers/mask-geometry.helper"
+import { useT } from "@/shared/i18n"
+import { rotateDelta } from "../helpers/mask-geometry.helper"
+import type { Point } from "@/modules/develop/components/viewer/types/mask-geometry.types"
 import { useEditorStore } from "../../../stores/editor.store"
-
-const LABELS: Record<MaskHandle, MessageKey> = {
-  start: "develop.mask-handles.start",
-  end: "develop.mask-handles.end",
-  center: "develop.mask-handles.center",
-  rx: "develop.mask-handles.radius-x",
-  ry: "develop.mask-handles.radius-y"
-}
+import { LABELS } from "@/modules/develop/components/viewer/constants/mask-key-handles.constant"
 
 export function MaskKeyHandles({
   mask,

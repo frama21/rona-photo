@@ -1,11 +1,5 @@
-import type { Point } from "../helpers/mask-geometry.helper"
-
-interface BrushSettings {
-  size: number
-  feather: number
-  flow: number
-  erase: boolean
-}
+import type { Point } from "@/modules/develop/components/viewer/types/mask-geometry.types"
+import type { BrushSettings } from "@/modules/develop/components/viewer/types/brush-layer.types"
 
 /** Brush tool: the live (not yet committed) stroke trail and the two-ring cursor. */
 export function BrushLayer({

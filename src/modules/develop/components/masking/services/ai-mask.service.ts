@@ -9,6 +9,7 @@
  * Generated masks are rasterized to grayscale PNGs in project storage and
  * referenced by AIMask.bitmapRef.
  */
+
 import { storage } from "@/core/storage/services/storage.service"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import { createDefaultMaskAdjustments } from "@/shared/entities/edit-settings"
@@ -16,20 +17,18 @@ import type { AIMask } from "@/shared/entities/masks"
 import { aiSessions } from "@/core/ai/services/ai-session.service"
 import { useAppStore } from "@/app/stores"
 import { errorMessage } from "@/core/helpers/error-message.helper"
-
-const DETECTOR_MODEL = "picodet-s"
-const SEGMENTER_MODEL = "u2netp"
-const DETECTOR_INPUT_SIZE = 320
-const SEGMENTER_INPUT_SIZE = 320
-const PERSON_CLASS_ID = 0
-const DETECTOR_CONF_THRESHOLD = 0.5
-// PicoDet-S's own preprocessing convention: plain resize (no letterbox) +
-// ImageNet mean/std in 0-255 space, RGB order.
-const DETECTOR_MEAN = [123.675, 116.28, 103.53]
-const DETECTOR_STD = [58.395, 57.12, 57.375]
-// Widen a detected box before segmenting it: a tight person bbox often clips
-// outstretched hands, hair or feet that U²-Net would otherwise pick up fine.
-const BBOX_PADDING_RATIO = 0.15
+import {
+  DETECTOR_MODEL,
+  SEGMENTER_MODEL,
+  DETECTOR_INPUT_SIZE,
+  SEGMENTER_INPUT_SIZE,
+  PERSON_CLASS_ID,
+  DETECTOR_CONF_THRESHOLD,
+  DETECTOR_MEAN,
+  DETECTOR_STD,
+  BBOX_PADDING_RATIO
+} from "@/modules/develop/components/masking/constants/ai-mask.constant"
+import type { Detection, GeneratedMask } from "@/modules/develop/components/masking/types/ai-mask.types"
 
 /**
  * Resizes a source straight to `size`×`size` (no letterbox) and reads back raw RGBA.
@@ -60,13 +59,6 @@ function preprocessForDetector(bitmap: ImageBitmap): Float32Array {
     out[2 * plane + i] = (data[src + 2] - DETECTOR_MEAN[2]) / DETECTOR_STD[2]
   }
   return out
-}
-
-interface Detection {
-  x1: number
-  y1: number
-  x2: number
-  y2: number
 }
 
 /**
@@ -298,11 +290,6 @@ function buildMask(kind: AIMask["kind"], name: string, bitmapRef: string, existi
     adjustments: createDefaultMaskAdjustments(),
     bitmapRef
   }
-}
-
-interface GeneratedMask {
-  mask: AIMask
-  bitmap: ImageBitmap
 }
 
 /**

@@ -1,10 +1,11 @@
 import { labelOf } from "../../../../helpers/labels.helper"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
-import type { CropAspect, ParamMeta } from "@/shared/entities/edit-settings"
+import type { CropAspect } from "@/shared/entities/edit-settings"
 import { aspectValue, rotateCropRect90 } from "@/core/render/helpers/crop-math.helper"
 import { ASPECT_PRESETS } from "@/core/render/constants/crop-math.constant"
-import { cropInPixels, setCropField, type CropField } from "../../../viewer/helpers/crop-keys.helper"
+import { cropInPixels, setCropField } from "../../../viewer/helpers/crop-keys.helper"
+import type { CropField } from "@/modules/develop/components/viewer/types/crop-keys.types"
 import { useCropSource } from "../../../../hooks/use-crop-source.hook"
 import { announce } from "@/shared/components/a11y"
 import { dispatchTransformPulse } from "../../../viewer/helpers/transform-pulse.helper"
@@ -24,24 +25,9 @@ import {
 } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption, ResetPanelButton } from "./PanelChrome"
-import { useT, type MessageKey } from "@/shared/i18n"
+import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
-
-const CROP_FIELDS: Array<{ field: CropField; labelKey: MessageKey }> = [
-  { field: "x", labelKey: "develop.crop-panel.field-x" },
-  { field: "y", labelKey: "develop.crop-panel.field-y" },
-  { field: "width", labelKey: "develop.crop-panel.field-width" },
-  { field: "height", labelKey: "develop.crop-panel.field-height" }
-]
-
-const ANGLE_META: ParamMeta = {
-  label: "Angle",
-  min: -45,
-  max: 45,
-  step: 0.1,
-  decimals: 1,
-  defaultValue: 0
-}
+import { CROP_FIELDS, ANGLE_META } from "../../constants/crop-panel.constant"
 
 export function CropPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()

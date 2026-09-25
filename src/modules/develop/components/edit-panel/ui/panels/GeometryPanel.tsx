@@ -2,11 +2,8 @@ import { labelOf } from "../../../../helpers/labels.helper"
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2, Loader2 } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
-import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { detectHorizonAngle } from "../../../../crop"
-import { loadEditBitmap } from "@/shared/services/catalog"
-import { samplePixels } from "@/core/render/helpers/histogram.helper"
 import {
   Button,
   CHIP_CLASS,
@@ -21,51 +18,8 @@ import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
-
-/**
- * Slider metadata.
- * @param label - The label.
- * @param min - Minimum.
- * @param max - Maximum.
- * @param defaultValue - Default value.
- * @param step - Step.
- * @param decimals - Decimals shown.
- * @returns The metadata.
- */
-function meta(label: string, min: number, max: number, defaultValue = 0, step = 1, decimals = 0): ParamMeta {
-  return { label, min, max, step, decimals, defaultValue }
-}
-
-const UPRIGHT_MODES = [
-  { value: "off", label: "Off", disabled: false },
-  { value: "auto", label: "Auto", disabled: false },
-  { value: "level", label: "Level", disabled: false },
-  { value: "guided", label: "Guided", disabled: false },
-  { value: "full", label: "Full", disabled: true }
-] as const
-
-/**
- * Loads the active image and returns downsampled pixels for horizon analysis.
- * @returns The pixels, or null.
- */
-async function sampleForUpright(): Promise<ImageData | null> {
-  const s = useAppStore.getState()
-  const id = useEditorStore.getState().editingImageId ?? s.catalog.activeImageId
-  if (!id) return null
-  const image = s.catalog.images.find(img => img.id === id)
-  if (!image) return null
-
-  const bitmap = await loadEditBitmap(image)
-  if (!bitmap) return null
-
-  const canvas = document.createElement("canvas")
-  canvas.width = bitmap.width
-  canvas.height = bitmap.height
-  const ctx = canvas.getContext("2d")
-  if (!ctx) return null
-  ctx.drawImage(bitmap, 0, 0)
-  return samplePixels(canvas, 512)
-}
+import { meta, sampleForUpright } from "../../helpers/geometry-panel.helper"
+import { UPRIGHT_MODES } from "../../constants/geometry-panel.constant"
 
 export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()

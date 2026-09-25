@@ -9,17 +9,8 @@ import {
   formatShutter
 } from "@/shared/helpers/format.helper"
 import { useLocale, useT } from "@/shared/i18n"
-
-const FLAG_LABEL: Record<string, string> = { none: "—", pick: "Pick", reject: "Reject" }
-
-/**
- * Capitalises a value for display ("—" for none).
- * @param s - The value.
- * @returns The display text.
- */
-function cap(s: string): string {
-  return s === "none" ? "—" : s.charAt(0).toUpperCase() + s.slice(1)
-}
+import { FLAG_LABEL } from "@/modules/develop/components/photo-info/constants/photo-info.constant"
+import { cap } from "@/modules/develop/components/photo-info/helpers/photo-info.helper"
 
 function Row({ label, value }: { label: string; value: string }): React.JSX.Element {
   return (

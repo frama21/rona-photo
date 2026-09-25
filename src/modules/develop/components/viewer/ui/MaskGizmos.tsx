@@ -4,6 +4,7 @@
  * converters that account for zoom, pan and an applied crop.
  * Pointer handling lives here; hit tests / pointer → parameter math in `lib/mask-geometry`, drawing in the gizmo components.
  */
+
 import { useId, useRef, useState } from "react"
 import type { BrushStroke } from "@/shared/entities/masks"
 import { formatSigned } from "@/shared/helpers/format.helper"
@@ -11,49 +12,17 @@ import {
   hitLinear,
   hitRadial,
   radialAngleFromPointer,
-  radialRadiiFromPointer,
-  type LinearTarget,
-  type Point,
-  type RadialTarget
+  radialRadiiFromPointer
 } from "../helpers/mask-geometry.helper"
+import type { Point } from "@/modules/develop/components/viewer/types/mask-geometry.types"
 import { BrushLayer } from "./BrushLayer"
 import { LinearGizmo } from "./LinearGizmo"
 import { RadialGizmo } from "./RadialGizmo"
 import { MaskKeyHandles } from "./MaskKeyHandles"
 import { useLocale } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
-
-interface MaskGizmosProps {
-  dispW: number
-  dispH: number
-  /** Display px width/height of the FULL image (uncropped). */
-  fullDispW: number
-  fullDispH: number
-  /** Pointer client coords → full-image normalized coords. */
-  toImage: (clientX: number, clientY: number) => Point
-  /** Full-image normalized coords → display px inside the canvas box. */
-  toDisplay: (p: Point) => Point
-}
-
-type Drag =
-  | { kind: "brush" }
-  | { kind: "linear"; target: LinearTarget; maskId: string; moved: boolean }
-  | { kind: "radial"; target: RadialTarget; maskId: string; moved: boolean }
-
-/**
- * Returns the id of the active mask of `kind`, creating one if needed.
- * @param kind - The mask kind.
- * @returns The mask id, or null without a photo.
- */
-function ensureMask(kind: "brush" | "linear" | "radial"): string | null {
-  const editor = useEditorStore.getState()
-  const active = editor.masks.find(m => m.id === editor.activeMaskId)
-  if (active?.kind === kind) return active.id
-  editor.addMask(kind)
-  const after = useEditorStore.getState()
-  const created = after.masks.find(m => m.id === after.activeMaskId)
-  return created?.kind === kind ? created.id : null
-}
+import type { MaskGizmosProps, Drag } from "@/modules/develop/components/viewer/types/mask-gizmos.types"
+import { ensureMask } from "@/modules/develop/components/viewer/helpers/mask-gizmos.helper"
 
 export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: MaskGizmosProps) {
   const locale = useLocale()
