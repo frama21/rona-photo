@@ -1,9 +1,9 @@
 /** Keyboard of the crop tool (mounted only while the tool is active): Enter commits, Escape reverts, arrows nudge. */
 import { useEffect, useRef, type RefObject } from "react"
 import { clampCropRect } from "@/core/render/crop-math"
-import { useAppStore } from "@/app/stores"
 import { commitCrop } from "./crop-actions"
 import type { CropRect } from "./crop-drag"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /** The crop as it was when the tool was entered — Escape restores it. */
 interface CropSnapshot {
@@ -40,7 +40,7 @@ export function useCropKeyboard(dispW: number, dispH: number, snapshotRef: RefOb
      */
     const onKeyDown = (e: KeyboardEvent) => {
       if (ignores(e.target)) return
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
 
       if (e.key === "Enter") {
         e.preventDefault()
@@ -87,7 +87,7 @@ export function useCropKeyboard(dispW: number, dispH: number, snapshotRef: RefOb
       if (!nudgedRef.current) return
       if (!e.key.startsWith("Arrow")) return
       nudgedRef.current = false
-      useAppStore.getState().editor.commitHistory("Crop")
+      useEditorStore.getState().commitHistory("Crop")
     }
 
     window.addEventListener("keydown", onKeyDown)

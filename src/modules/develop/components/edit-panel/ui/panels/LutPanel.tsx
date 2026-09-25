@@ -1,12 +1,12 @@
 import { useRef } from "react"
 import { FileUp, X } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { importLutFile } from "@/shared/services/catalog"
 import { Button, toast } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 const INTENSITY_META: ParamMeta = {
   label: "Intensity", // i18n-ignore: engine meta; the field is labelled with t("common.intensity") below
@@ -21,7 +21,7 @@ const INTENSITY_META: ParamMeta = {
 export function LutPanel(): React.JSX.Element {
   const t = useT()
 
-  const lut = useAppStore(s => s.editor.editSettings.lut)
+  const lut = useEditorStore(s => s.editSettings.lut)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   /**
@@ -31,7 +31,7 @@ export function LutPanel(): React.JSX.Element {
   const handleFile = async (file: File): Promise<void> => {
     try {
       const name = await importLutFile(file)
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
       editor.setAdjustment("lut.fileName", name)
       editor.setAdjustment("lut.enabled", true)
       editor.commitHistory(`LUT ${name}`)
@@ -46,7 +46,7 @@ export function LutPanel(): React.JSX.Element {
 
   /** Removes the LUT (one undo step). */
   const removeLut = (): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment("lut.enabled", false)
     editor.setAdjustment("lut.fileName", null)
     editor.commitHistory("Removed LUT")

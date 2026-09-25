@@ -1,4 +1,5 @@
 /** Top navigation bar (UID §5.2): logo, mode switcher, search, status, actions. */
+import { Suspense } from "react"
 import {
   ArrowLeft,
   ChevronDown,
@@ -6,13 +7,9 @@ import {
   Download,
   FileDown,
   ImagePlus,
-  Info,
   PanelLeft,
   PanelLeftClose,
-  Redo2,
-  Settings,
-  SplitSquareHorizontal,
-  Undo2
+  Settings
 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { writeSidecar } from "@/shared/services/catalog"
@@ -29,56 +26,12 @@ import {
   Tabs,
   TabsList,
   TabsTrigger,
-  Toggle,
   toast
 } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"
-
-/** Develop-only actions: undo, redo, before/after. */
-function EditActions() {
-  const t = useT()
-
-  /**
-   * The record of the photo being edited.
-   * @param s - The store state.
-   * @returns The record, or undefined.
-   */
-  const editing = (s: ReturnType<typeof useAppStore.getState>) =>
-    s.catalog.images.find(i => i.id === s.editor.editingImageId)
-  const canUndo = useAppStore(s => (editing(s)?.historyIndex ?? -1) >= 0)
-  const canRedo = useAppStore(s => {
-    const img = editing(s)
-    return !!img && img.historyIndex < img.history.length - 1
-  })
-  const beforeAfter = useAppStore(s => s.editor.beforeAfter)
-  const { undo, redo, setBeforeAfter } = useAppStore.getState().editor
-  return (
-    <>
-      <IconTooltip label={t("common.undo")}>
-        <Button variant="ghost" size="icon" aria-label={t("common.undo")} disabled={!canUndo} onClick={undo}>
-          <Undo2 />
-        </Button>
-      </IconTooltip>
-      <IconTooltip label={t("common.redo")}>
-        <Button variant="ghost" size="icon" aria-label={t("common.redo")} disabled={!canRedo} onClick={redo}>
-          <Redo2 />
-        </Button>
-      </IconTooltip>
-      {/* Mobile has no separate toggle: holding the canvas already previews the original (UID §8.2). */}
-      <Toggle
-        aria-label={t("shell.top-navbar.before-after")}
-        title={t("shell.top-navbar.before-after-2")}
-        pressed={beforeAfter}
-        onPressedChange={setBeforeAfter}
-        className="hidden size-8 p-0 md:inline-flex"
-      >
-        <SplitSquareHorizontal aria-hidden="true" />
-      </Toggle>
-    </>
-  )
-}
+import { routeForView } from "../../helpers/route.helper"
 
 export function TopNavbar() {
   const t = useT()
@@ -92,7 +45,7 @@ export function TopNavbar() {
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
   const hasSelection = useAppStore(s => s.catalog.selectedImageIds.length > 0)
   const openModal = useAppStore(s => s.ui.openModal)
-  const setMobilePhotoInfoOpen = useAppStore(s => s.ui.setMobilePhotoInfoOpen)
+  const NavbarActions = routeForView(view).navbarActions
 
   /**
    * Switches between Library and Develop.
@@ -101,7 +54,6 @@ export function TopNavbar() {
   const handleModeChange = (mode: string) => {
     if (mode === "develop") {
       if (!activeImageId) return
-      useAppStore.getState().editor.openInEditor(activeImageId)
       setView("develop")
     } else if (mode === "library") {
       setView("library")
@@ -255,17 +207,10 @@ export function TopNavbar() {
 
       {/* Right: undo, redo, before/after (Develop) · help, settings (never move, WCAG 3.2.6) · Export */}
       <div className="flex flex-1 items-center justify-end gap-1">
-        {view === "develop" && <EditActions />}
-        {view === "develop" && (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("common.info")}
-            className="md:hidden"
-            onClick={() => setMobilePhotoInfoOpen(true)}
-          >
-            <Info />
-          </Button>
+        {NavbarActions && (
+          <Suspense fallback={null}>
+            <NavbarActions />
+          </Suspense>
         )}
         <span className="hidden md:inline-flex">
           <DropdownMenu>

@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/cn"
 import { useImageGestures } from "@/shared/lib/gestures"
 import { ChipTabs, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Groups presets by folder, in first-seen order.
@@ -226,8 +227,7 @@ export function PresetGallery({
    * @param id - The preset id.
    */
   const apply = (id: string): void => {
-    const st = useAppStore.getState()
-    st.editor.applyPresetToCurrent(id)
+    useEditorStore.getState().applyPresetToCurrent(id)
     const after = useAppStore.getState().catalog.images.find(i => i.id === image.id)
     setApplied(after ? { id, sig: renderSignature(after) } : null)
   }

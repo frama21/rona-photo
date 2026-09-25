@@ -22,6 +22,7 @@ import { useCropSource } from "../../../hooks/use-crop-source"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { CropChrome } from "./CropChrome"
+import { useEditorStore } from "../../../stores/editor.store"
 
 type Drag =
   | {
@@ -49,7 +50,7 @@ const DEG_PER_PX = 0.15
 let straightenHintSeen = false
 
 export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
-  const crop = useAppStore(s => s.editor.editSettings.crop)
+  const crop = useEditorStore(s => s.editSettings.crop)
   const cropGuide = useAppStore(s => s.ui.cropGuide)
   const overlayRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<Drag | null>(null)
@@ -124,7 +125,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
     if (!next) return
     e.preventDefault()
     e.stopPropagation()
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment("crop.enabled", true)
     editor.setAdjustment("crop.rect", next)
     const px = cropInPixels(next, source)
@@ -180,7 +181,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
   const onPointerMove = (e: React.PointerEvent) => {
     const drag = dragRef.current
     if (!drag) return
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
 
     if (drag.kind === "straighten") {
       const angle = clamp(drag.startAngle + (e.clientX - drag.startClientX) * DEG_PER_PX, -MAX_ANGLE, MAX_ANGLE)
@@ -211,7 +212,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
     dragRef.current = null
     setBadge(null)
     if (!drag?.moved) return
-    useAppStore.getState().editor.commitHistory(drag.kind === "straighten" ? "Straighten" : "Crop")
+    useEditorStore.getState().commitHistory(drag.kind === "straighten" ? "Straighten" : "Crop")
   }
 
   // ---- Geometry (display px) ---------------------------------------------
@@ -231,7 +232,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
         // One history entry per key press or hold, not per repeat.
         if (nudgedHandleRef.current && e.key.startsWith("Arrow")) {
           nudgedHandleRef.current = false
-          useAppStore.getState().editor.commitHistory("Crop")
+          useEditorStore.getState().commitHistory("Crop")
         }
       }}
     >

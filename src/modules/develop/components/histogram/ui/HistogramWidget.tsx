@@ -1,7 +1,6 @@
 import { labelOf } from "../../../lib/labels"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import { useHistogram } from "../../../lib/pipeline"
 import { summarizeHistogram, type ChannelFlags, type HistogramData } from "@/core/render/histogram"
 import { describeHistogram } from "../lib/describe-histogram"
@@ -10,6 +9,7 @@ import { cn } from "@/shared/lib/cn"
 import { ExifReadout } from "./ExifReadout"
 import { HistogramZones } from "./HistogramZones"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Channel colors are canvas-only (allowed exception): the CSP-of-theme rule
@@ -302,7 +302,7 @@ export function HistogramWidget(props: {
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || !data) return
     const { rect, zone } = zoneFor(e)
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     if (!editor.editingImageId) return
     const startValue = editor.editSettings[zone.path as "exposure"]
     dragRef.current = { zone, startX: e.clientX, startValue, width: rect.width, moved: false }
@@ -323,7 +323,7 @@ export function HistogramWidget(props: {
     const next = Math.min(drag.zone.max, Math.max(drag.zone.min, drag.startValue + delta))
     if (next === drag.startValue && !drag.moved) return
     drag.moved = true
-    useAppStore.getState().editor.setAdjustment(drag.zone.path, next)
+    useEditorStore.getState().setAdjustment(drag.zone.path, next)
   }
 
   /** Ends a drag, committing it when the value changed. */
@@ -331,7 +331,7 @@ export function HistogramWidget(props: {
     const drag = dragRef.current
     dragRef.current = null
     // A click with no movement changed nothing — don't litter the history.
-    if (drag?.moved) useAppStore.getState().editor.commitHistory(drag.zone.label)
+    if (drag?.moved) useEditorStore.getState().commitHistory(drag.zone.label)
   }
 
   return (

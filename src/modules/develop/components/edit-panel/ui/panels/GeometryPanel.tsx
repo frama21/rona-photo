@@ -20,6 +20,7 @@ import {
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 /**
  * Slider metadata.
@@ -49,7 +50,7 @@ const UPRIGHT_MODES = [
  */
 async function sampleForUpright(): Promise<ImageData | null> {
   const s = useAppStore.getState()
-  const id = s.editor.editingImageId ?? s.catalog.activeImageId
+  const id = useEditorStore.getState().editingImageId ?? s.catalog.activeImageId
   if (!id) return null
   const image = s.catalog.images.find(img => img.id === id)
   if (!image) return null
@@ -69,9 +70,9 @@ async function sampleForUpright(): Promise<ImageData | null> {
 export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
 
-  const upright = useAppStore(s => s.editor.editSettings.geometry.upright)
-  const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
-  const flipV = useAppStore(s => s.editor.editSettings.geometry.flipV)
+  const upright = useEditorStore(s => s.editSettings.geometry.upright)
+  const flipH = useEditorStore(s => s.editSettings.geometry.flipH)
+  const flipV = useEditorStore(s => s.editSettings.geometry.flipV)
 
   const [uprightBusy, setUprightBusy] = useState<"auto" | "level" | null>(null)
 
@@ -92,7 +93,7 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
         return
       }
       const { angle, confidence } = detectHorizonAngle(imageData)
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
       const rotate = editor.editSettings.geometry.rotate
       const next = Math.max(-45, Math.min(45, Math.round((rotate - angle) * 10) / 10))
       editor.setAdjustment("geometry.rotate", next)
@@ -125,7 +126,7 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
   const setUpright = (v: string): void => {
     if (!v || uprightBusy) return
     if (v === "off") {
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
       editor.setAdjustment("geometry.upright", "off")
       editor.commitHistory("Upright off")
       return
@@ -133,7 +134,7 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
     if (v === "auto" || v === "level") void runAutoUpright(v)
     if (v === "guided") {
       // Arm the on-canvas guide-drawing tool; the overlay solves and commits.
-      useAppStore.getState().editor.setActiveTool("guided-upright")
+      useEditorStore.getState().setActiveTool("guided-upright")
     }
   }
 
@@ -143,7 +144,7 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
    * @param current - Its current state.
    */
   const toggleFlip = (axis: "flipH" | "flipV", current: boolean): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment(`geometry.${axis}`, !current)
     editor.commitHistory(axis === "flipH" ? "Flip Horizontal" : "Flip Vertical")
   }

@@ -1,7 +1,7 @@
-import { useAppStore, type ToolType } from "@/app/stores"
-
 const HEALING_TOOLS: ToolType[] = ["heal", "clone", "redeye"]
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
+import type { ToolType } from "../../../types/editor.types"
 
 /**
  * Mobile only: a pill on the photo saying what to tap while a Healing tool is armed and nothing has been placed yet.
@@ -9,8 +9,8 @@ import { useT } from "@/shared/i18n"
  */
 export function RetouchHint(): React.JSX.Element | null {
   const t = useT()
-  const tool = useAppStore(s => s.editor.activeTool)
-  const hasSpots = useAppStore(s => s.editor.editSettings.retouch.length > 0)
+  const tool = useEditorStore(s => s.activeTool)
+  const hasSpots = useEditorStore(s => s.editSettings.retouch.length > 0)
   if (hasSpots || !HEALING_TOOLS.includes(tool)) return null
   return (
     <div

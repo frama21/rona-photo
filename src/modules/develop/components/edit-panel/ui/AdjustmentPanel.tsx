@@ -21,6 +21,7 @@ import {
   renderPanel
 } from "./panel-registry"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 function PanelFooter(): React.JSX.Element {
   const t = useT()
@@ -28,7 +29,7 @@ function PanelFooter(): React.JSX.Element {
   /** Resets every develop setting after a confirmation. */
   const handleResetAll = (): void => {
     if (window.confirm(t("develop.adjustment-panel.confirm-reset"))) {
-      useAppStore.getState().editor.resetAllSettings()
+      useEditorStore.getState().resetAllSettings()
     }
   }
 
@@ -36,7 +37,7 @@ function PanelFooter(): React.JSX.Element {
   const handleSnapshot = (): void => {
     const name = window.prompt(t("develop.adjustment-panel.snapshot-name"))
     if (!name || !name.trim()) return
-    useAppStore.getState().editor.createSnapshot(name.trim())
+    useEditorStore.getState().createSnapshot(name.trim())
     toast({ type: "success", title: t("develop.adjustment-panel.snapshot-created", { name: name.trim() }) })
   }
 
@@ -86,10 +87,10 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
   // switch panel) should commit + disarm — like clicking "Done" used to.
   useEffect(() => {
     if (openValue === "crop") {
-      if (useAppStore.getState().editor.activeTool !== "crop") {
-        useAppStore.getState().editor.setActiveTool("crop")
+      if (useEditorStore.getState().activeTool !== "crop") {
+        useEditorStore.getState().setActiveTool("crop")
       }
-    } else if (useAppStore.getState().editor.activeTool === "crop") {
+    } else if (useEditorStore.getState().activeTool === "crop") {
       commitCrop()
     }
   }, [openValue])
@@ -102,10 +103,10 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
   // since on mount (or right after the effect above just fired in the same
   // commit) that closure can still be one tick stale and race the two
   // effects into a spurious open→close→reopen commit loop.
-  const activeTool = useAppStore(s => s.editor.activeTool)
+  const activeTool = useEditorStore(s => s.activeTool)
   useEffect(() => {
     const state = useAppStore.getState()
-    const tool = state.editor.activeTool
+    const tool = useEditorStore.getState().activeTool
     const currentOpen = state.ui.openPanels[0] ?? ""
     if (tool === "crop" && currentOpen !== "crop") {
       setOpenPanels(["crop"])

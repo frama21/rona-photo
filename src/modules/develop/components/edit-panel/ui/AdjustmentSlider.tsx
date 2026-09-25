@@ -1,10 +1,10 @@
 import { memo, type ReactNode } from "react"
-import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { NumberField, Slider, SliderField } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import { formatSigned } from "@/shared/lib/format"
 import { useLocale, useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Resolve a numeric value at a dot-path, e.g. "vignette.amount".
@@ -38,7 +38,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
   const locale = useLocale()
 
   const { label, path, meta, historyLabel, trackGradient, leading } = props
-  const value = useAppStore(s => getByPath(s.editor.editSettings, path))
+  const value = useEditorStore(s => getByPath(s.editSettings, path))
   const modified = value !== meta.defaultValue
   const commitLabel = historyLabel ?? label
 
@@ -47,7 +47,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
    * @param v - The value.
    */
   const setAdjustment = (v: number): void => {
-    useAppStore.getState().editor.setAdjustment(path, v)
+    useEditorStore.getState().setAdjustment(path, v)
   }
 
   /**
@@ -55,12 +55,12 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
    * @param v - The committed value.
    */
   const commit = (v: number): void => {
-    useAppStore.getState().editor.commitHistory(`${commitLabel} ${formatSigned(v, meta.decimals)}`)
+    useEditorStore.getState().commitHistory(`${commitLabel} ${formatSigned(v, meta.decimals)}`)
   }
 
   /** Returns the setting to its default (one undo step). */
   const reset = (): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment(path, meta.defaultValue)
     editor.commitHistory(`Reset ${commitLabel}`)
   }

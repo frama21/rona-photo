@@ -45,7 +45,6 @@ export const createUISlice: Creator = set => ({
   shortcutsHelpOpen: false,
   diagnosticsOpen: false,
   presetSyncOpen: false,
-  mobilePhotoInfoOpen: false,
   updateReady: false,
   updateApplyRequested: false,
   enhanceDialogOpen: false,
@@ -110,10 +109,6 @@ export const createUISlice: Creator = set => ({
   setDiagnosticsOpen: open =>
     set(s => {
       s.ui.diagnosticsOpen = open
-    }),
-  setMobilePhotoInfoOpen: open =>
-    set(s => {
-      s.ui.mobilePhotoInfoOpen = open
     }),
   setUpdateReady: ready =>
     set(s => {

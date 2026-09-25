@@ -1,6 +1,7 @@
 /** Catalog slice behaviour of v1.3.0 (SRS-BL-002/003/004/007, SRS-LIB-005). Contract for the store split (WP-1.4). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { resetStore } from "./store-test-utils"
+import { resetStore } from "../../../../tests/store-test-utils"
+import { on } from "@/shared/events"
 import { makeImageRecord } from "../../../../tests/factories"
 
 const ids = ["a", "b", "c", "d", "e"]
@@ -19,12 +20,14 @@ describe("project lifecycle", () => {
     expect(cat().filter.minRating).toBe(0)
   })
 
-  it("closeProject empties the catalog and closes the editor", () => {
-    store.getState().editor.openInEditor("b")
+  it("closeProject empties the catalog and tells Develop every photo is gone", () => {
+    const seen: unknown[] = []
+    const off = on("images-removed", p => void seen.push(p))
     cat().closeProject()
+    off()
     expect(cat().projectId).toBeNull()
     expect(cat().images).toEqual([])
-    expect(store.getState().editor.editingImageId).toBeNull()
+    expect(seen).toEqual([{ ids: [], all: true }])
   })
 
   it("addImages appends and only activates when nothing was active", () => {
@@ -33,18 +36,20 @@ describe("project lifecycle", () => {
     expect(cat().activeImageId).toBe("a")
   })
 
-  it("removeImages cleans selection, collections, active/editing image and thumb signatures", () => {
+  it("removeImages cleans selection, collections, active image and thumb signatures, and reports the removal", () => {
     const c = cat().createCollection("Best")
     cat().addToCollection(["a", "b"], c)
     cat().setThumbSig("a", "sig")
     cat().selectAll(["a", "b"])
-    store.getState().editor.openInEditor("a")
+    const seen: unknown[] = []
+    const off = on("images-removed", p => void seen.push(p))
     cat().removeImages(["a"])
+    off()
     expect(cat().images.map(i => i.id)).toEqual(["b", "c", "d", "e"])
     expect(cat().selectedImageIds).toEqual(["b"])
     expect(cat().collections[0].imageIds).toEqual(["b"])
     expect(cat().activeImageId).toBe("b")
-    expect(store.getState().editor.editingImageId).toBeNull()
+    expect(seen).toEqual([{ ids: ["a"] }])
     expect(cat().thumbSigs).not.toHaveProperty("a")
   })
 })
@@ -192,12 +197,12 @@ describe("sync edits (FR-PRE-003)", () => {
     expect(cat().images.find(i => i.id === "b")!.editSettings.crop.enabled).toBe(false)
   })
 
-  it("refreshes the open editor when it was a target", () => {
-    store.getState().editor.openInEditor("b")
-    const v = store.getState().editor.renderVersion
+  it("reports the targets so an open editor can reload them", () => {
+    const seen: unknown[] = []
+    const off = on("images-changed", p => void seen.push(p))
     cat().syncSettings("a", ["b"], ["light"])
-    expect(store.getState().editor.editSettings.exposure).toBe(1.5)
-    expect(store.getState().editor.renderVersion).toBe(v + 1)
+    off()
+    expect(seen).toEqual([{ ids: ["b"] }])
   })
 
   it("matchTotalExposures skips photos without metering EXIF and matches the rest", () => {

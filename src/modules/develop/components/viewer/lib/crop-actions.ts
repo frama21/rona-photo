@@ -1,6 +1,6 @@
 import type { CropAspect } from "@/shared/entities/edit-settings"
 import { aspectValue, centeredCropRect } from "@/core/render/crop-math"
-import { useAppStore } from "@/app/stores"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Applies an aspect preset: stores it, re-centers the rect on the new ratio and
@@ -11,7 +11,7 @@ import { useAppStore } from "@/app/stores"
  * @param customRatio - Width and height for a custom ratio.
  */
 export function applyCropAspect(aspect: CropAspect, imageAspect: number, customRatio?: [number, number]): void {
-  const { editor } = useAppStore.getState()
+  const editor = useEditorStore.getState()
   const ratio = customRatio ?? editor.editSettings.crop.customRatio
   editor.setAdjustment("crop.aspectRatio", aspect)
   if (customRatio) editor.setAdjustment("crop.customRatio", customRatio)
@@ -25,7 +25,7 @@ export function applyCropAspect(aspect: CropAspect, imageAspect: number, customR
 
 /** Commits the current crop and leaves the tool. */
 export function commitCrop(): void {
-  const { editor } = useAppStore.getState()
+  const editor = useEditorStore.getState()
   editor.setAdjustment("crop.enabled", true)
   editor.commitHistory("Crop")
   editor.setActiveTool("none")

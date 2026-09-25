@@ -16,6 +16,7 @@ import { Button, toast } from "@/shared/components/ui"
 import { sampleActiveImageData } from "../../lib/sample-image-data"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 /** Lightroom's Auto scope: every Light slider plus Vibrance and Saturation — never white balance or other panels. */
 const AUTO_PARAMS: Record<string, ParamMeta> = {
@@ -49,7 +50,7 @@ export function toAutoSettings(settings: Partial<EditSettings>): Partial<EditSet
  */
 function activeImageId(): string | null {
   const s = useAppStore.getState()
-  return s.editor.editingImageId ?? s.catalog.activeImageId
+  return useEditorStore.getState().editingImageId ?? s.catalog.activeImageId
 }
 
 /**

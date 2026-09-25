@@ -16,17 +16,20 @@ import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shar
 import { useEditingImage } from "./hooks/use-editing-image"
 import { useT } from "@/shared/i18n"
 import { useDevelopUiStore } from "./stores/develop-ui.store"
+import { useEditorStore } from "./stores/editor.store"
+import { useFollowActiveImage } from "./hooks/use-follow-active-image.hook"
+import { useEditorEvents } from "./hooks/use-editor-events.hook"
+import { useDevelopShortcuts } from "./hooks/use-develop-shortcuts.hook"
 
 export function DevelopPage() {
   const t = useT()
 
-  const editingImageId = useAppStore(s => s.editor.editingImageId)
-  const guiding = useAppStore(s => s.editor.activeTool === "guided-upright")
+  const guiding = useEditorStore(s => s.activeTool === "guided-upright")
   const image = useEditingImage()
   const panelOpen = useAppStore(s => s.ui.panelOpen)
   const mobileSheet = useDevelopUiStore(s => s.mobileBottomSheet)
-  const mobilePhotoInfoOpen = useAppStore(s => s.ui.mobilePhotoInfoOpen)
-  const setMobilePhotoInfoOpen = useAppStore(s => s.ui.setMobilePhotoInfoOpen)
+  const mobilePhotoInfoOpen = useDevelopUiStore(s => s.mobilePhotoInfoOpen)
+  const setMobilePhotoInfoOpen = useDevelopUiStore(s => s.setMobilePhotoInfoOpen)
   /** Mobile bottom-nav tab (edit | masks | presets | crop) and, inside Edit, the chosen tool. */
   const [section, setSection] = useState("edit")
   const [editTool, setEditTool] = useState("light")
@@ -43,13 +46,10 @@ export function DevelopPage() {
     if (!ui.sidebarOpen) ui.toggleSidebar()
   })
 
-  // Auto-open the library's active image when nothing is being edited.
-  useEffect(() => {
-    if (editingImageId) return
-    const st = useAppStore.getState()
-    const fallback = st.catalog.activeImageId ?? st.catalog.images[0]?.id
-    if (fallback) st.editor.openInEditor(fallback)
-  }, [editingImageId])
+  // Open the active photo, keep up with catalog changes, and take the editor shortcuts.
+  useFollowActiveImage()
+  useEditorEvents()
+  useDevelopShortcuts()
 
   // Mobile: while a panel is open the photo slides up to centre in the part of the screen the glass stack leaves
   // visible (still full size — only a pinch zooms), and back down when it closes. Measured, so any panel height works.
@@ -144,7 +144,7 @@ export function DevelopPage() {
             collapsed={panelHidden}
             onChange={tool => {
               // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
-              useAppStore.getState().editor.setActiveTool("none")
+              useEditorStore.getState().setActiveTool("none")
               if (tool === editTool) {
                 setPanelHidden(hidden => !hidden)
                 return

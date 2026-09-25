@@ -7,6 +7,7 @@
 import { useRef } from "react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
+import { useEditorStore } from "../stores/editor.store"
 
 /** Fields `writeBack` rewrites on every edit. */
 const EDIT_FIELDS: ReadonlySet<string> = new Set(["editSettings", "masks", "editedAt", "processed"])
@@ -32,8 +33,9 @@ export function sameIgnoringEdits(a: ImageRecord, b: ImageRecord): boolean {
  */
 export function useEditingImage(): ImageRecord | null {
   const last = useRef<ImageRecord | null>(null)
+  const editingId = useEditorStore(s => s.editingImageId)
   return useAppStore(s => {
-    const next = s.catalog.images.find(i => i.id === s.editor.editingImageId) ?? null
+    const next = s.catalog.images.find(i => i.id === editingId) ?? null
     // ponytail: the ref is written during the selector; harmless because it only ever holds an equivalent record.
     if (last.current && next && sameIgnoringEdits(last.current, next)) return last.current
     last.current = next

@@ -1,11 +1,11 @@
 /** Mobile Develop bottom toolbar (<md; UID §8.2): horizontal tool sections. */
 import type { LucideIcon } from "lucide-react"
 import { Crop as CropIcon, Layers, SlidersHorizontal, WandSparkles } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import { useT, type MessageKey } from "@/shared/i18n"
 import { cn } from "@/shared/lib/cn"
 import { useDevelopUiStore } from "../../../stores/develop-ui.store"
 import { useCloseSheetOnBack } from "../../../hooks/use-close-sheet-on-back.hook"
+import { useEditorStore } from "../../../stores/editor.store"
 
 interface MobileToolbarProps {
   activeSection: string
@@ -45,12 +45,11 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
    * @param section - The section.
    */
   const activate = (section: SectionDef) => {
-    const st = useAppStore.getState()
     // Re-tapping the active section closes the panel — and exits the crop tool
     // so its viewer overlay doesn't linger after the sheet is gone.
     if (isActive(section)) {
       useDevelopUiStore.getState().setMobileBottomSheet("none")
-      st.editor.setActiveTool("none")
+      useEditorStore.getState().setActiveTool("none")
       // Still report it, so the page resets per-open state (e.g. tucked-away Edit sliders) for the next open.
       onSectionChange(section.id)
       return
@@ -58,7 +57,7 @@ export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarP
     onSectionChange(section.id)
     // Only Crop drives a viewer tool; switching to any other section clears it,
     // so the crop overlay never survives a section change.
-    st.editor.setActiveTool(section.id === "crop" ? "crop" : "none")
+    useEditorStore.getState().setActiveTool(section.id === "crop" ? "crop" : "none")
     useDevelopUiStore.getState().setMobileBottomSheet(section.sheet)
   }
 

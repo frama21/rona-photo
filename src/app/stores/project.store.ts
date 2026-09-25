@@ -1,6 +1,7 @@
 import type { StateCreator } from "zustand"
 import type { AppStore, CatalogSlice } from "./types"
 import { DEFAULT_FILTER } from "./catalog/view"
+import { emit } from "@/shared/events"
 
 /** A slice part: a subset of the catalog slice's state and actions, composed by `./catalog.store`. */
 type Part<K extends keyof CatalogSlice> = StateCreator<
@@ -99,7 +100,7 @@ export const createProjectPart: Part<
     })
   },
 
-  closeProject: () =>
+  closeProject: () => {
     set(s => {
       s.catalog.projectId = null
       s.catalog.projectName = ""
@@ -114,8 +115,9 @@ export const createProjectPart: Part<
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = null
       s.catalog.thumbSigs = {}
-      s.editor.editingImageId = null
-    }),
+    })
+    emit("images-removed", { ids: [], all: true })
+  },
 
   addImages: records => {
     set(s => {
@@ -137,11 +139,9 @@ export const createProjectPart: Part<
       if (s.catalog.activeImageId && idSet.has(s.catalog.activeImageId)) {
         s.catalog.activeImageId = s.catalog.images[0]?.id ?? null
       }
-      if (s.editor.editingImageId && idSet.has(s.editor.editingImageId)) {
-        s.editor.editingImageId = null
-      }
       for (const id of ids) delete s.catalog.thumbSigs[id]
     })
+    emit("images-removed", { ids })
   },
 
   setThumbSig: (imageId, sig) => {

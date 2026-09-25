@@ -2,6 +2,7 @@ import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 const MAX_W = 216
 const MAX_H = 150
@@ -10,8 +11,8 @@ function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
   const t = useT()
 
   const thumb = useThumbnail(image, "md")
-  const zoom = useAppStore(s => s.editor.zoom)
-  const viewport = useAppStore(s => s.editor.viewport)
+  const zoom = useEditorStore(s => s.zoom)
+  const viewport = useEditorStore(s => s.viewport)
 
   const aspect = image.dimensions.height > 0 ? image.dimensions.width / image.dimensions.height : 3 / 2
   // Fit the photo's aspect into the box so the thumbnail fills it exactly —
@@ -60,7 +61,9 @@ function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
 export function NavigatorMini(): React.JSX.Element {
   const t = useT()
 
-  const image = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId) ?? null)
+  const editingId = useEditorStore(s => s.editingImageId)
+
+  const image = useAppStore(s => s.catalog.images.find(i => i.id === editingId) ?? null)
   if (!image) {
     return <p className="px-2 py-2 text-xs text-muted-foreground">{t("develop.navigator-mini.no-image-open")}</p>
   }

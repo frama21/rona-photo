@@ -5,13 +5,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui
 import { CollectionsList } from "./CollectionsList"
 import { NavigatorMini } from "./NavigatorMini"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /** Info tab: read-only details of the photo being edited. */
 function InfoTab(): React.JSX.Element {
   const t = useT()
 
+  const id = useEditorStore(s => s.editingImageId)
+
   const image = useAppStore(s => {
-    const id = s.editor.editingImageId
     return id ? (s.catalog.images.find(i => i.id === id) ?? null) : null
   })
   return image ? (

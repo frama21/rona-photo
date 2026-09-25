@@ -17,6 +17,8 @@ import { loadMaskBitmap, loadEditBitmap, getLutForSettings, grainSeedFor } from 
 import { setHistogram } from "./histogram-signal"
 import { isMaskingPanelOpen } from "../../../helpers/masking-panel.helper"
 import { useDevelopUiStore } from "../../../stores/develop-ui.store"
+import { useEditorStore } from "../../../stores/editor.store"
+import type { EditorState } from "../../../types/editor.types"
 
 export interface PipelineState {
   /** Attach to the <canvas> that displays the image. */
@@ -31,25 +33,16 @@ export interface PipelineState {
 
 /** Tells the render effect a new frame is due (renderer ready, mask bitmap uploaded, source loaded). */
 function bumpRenderVersion(): void {
-  useAppStore.setState(s => ({ editor: { ...s.editor, renderVersion: s.editor.renderVersion + 1 } }))
+  useEditorStore.setState(s => ({ renderVersion: s.renderVersion + 1 }))
 }
 
 /**
- * Store fields that change what a frame looks like; a change in any of them schedules a render.
- * @param s - The store state.
+ * Editor fields that change what a frame looks like; a change in any of them schedules a render.
+ * @param e - The editor state.
  * @returns The values to compare.
  */
-function renderInputs(s: AppStore): unknown[] {
-  const e = s.editor
-  return [
-    e.renderVersion,
-    e.beforeAfter,
-    e.activeTool,
-    e.showMaskOverlay,
-    e.activeMaskId,
-    e.suppressMaskOverlay,
-    s.ui.openPanels[0]
-  ]
+function renderInputs(e: EditorState): unknown[] {
+  return [e.renderVersion, e.beforeAfter, e.activeTool, e.showMaskOverlay, e.activeMaskId, e.suppressMaskOverlay]
 }
 
 /**
@@ -60,7 +53,7 @@ function renderInputs(s: AppStore): unknown[] {
  */
 function frameFor(s: AppStore, image: ImageRecord) {
   const { editSettings, masks, activeTool, beforeAfter, showMaskOverlay, activeMaskId, suppressMaskOverlay } =
-    s.editor
+    useEditorStore.getState()
   return {
     settings: editSettings,
     masks,
@@ -154,9 +147,13 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
      */
     const request = () => controller.requestRender(() => frameFor(useAppStore.getState(), image))
     request()
-    const unsubscribe = useAppStore.subscribe((state, prev) => {
+    const unsubscribe = useEditorStore.subscribe((state, prev) => {
       const before = renderInputs(prev)
       if (renderInputs(state).some((v, i) => v !== before[i])) request()
+    })
+    // The open panel gates the mask overlay (and the crop grid): it lives in the global preferences.
+    const unsubscribePanels = useAppStore.subscribe((state, prev) => {
+      if (state.ui.openPanels[0] !== prev.ui.openPanels[0]) request()
     })
     // The mobile Masks sheet lives in Develop's own store: opening or closing it shows or hides the red overlay too.
     const unsubscribeSheet = useDevelopUiStore.subscribe((state, prev) => {
@@ -164,6 +161,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     })
     return () => {
       unsubscribe()
+      unsubscribePanels()
       unsubscribeSheet()
       controller.cancelPending()
     }

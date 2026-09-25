@@ -5,17 +5,20 @@ import { linearFields, radialFields, setLinearField, setRadialField } from "@/sh
 import { announce } from "@/shared/components/a11y"
 import { Label, NumberField } from "@/shared/components/ui"
 import { useT, type MessageKey } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 /**
  * Width / height of the photo being edited (the gradient's x and y are normalised, so they differ in length).
  * @returns The aspect ratio, 1 when unknown.
  */
 function useImageAspect(): number {
+  const editingId = useEditorStore(s => s.editingImageId)
+  const rotate90 = useEditorStore(s => s.editSettings.geometry.rotate90)
   return useAppStore(s => {
-    const id = s.editor.editingImageId ?? s.catalog.activeImageId
+    const id = editingId ?? s.catalog.activeImageId
     const img = id ? s.catalog.images.find(i => i.id === id) : undefined
     if (!img || img.dimensions.width === 0 || img.dimensions.height === 0) return 1.5
-    const turned = s.editor.editSettings.geometry.rotate90 % 180 !== 0
+    const turned = rotate90 % 180 !== 0
     return turned ? img.dimensions.height / img.dimensions.width : img.dimensions.width / img.dimensions.height
   })
 }
@@ -34,7 +37,7 @@ interface FieldSpec {
 export function MaskGeometryFields({ mask }: { mask: LinearMask | RadialMask }) {
   const t = useT()
   const aspect = useImageAspect()
-  const { updateMask, commitHistory } = useAppStore.getState().editor
+  const { updateMask, commitHistory } = useEditorStore.getState()
 
   const fields: FieldSpec[] =
     mask.kind === "linear"
@@ -46,7 +49,7 @@ export function MaskGeometryFields({ mask }: { mask: LinearMask | RadialMask }) 
            * @returns The handler.
            */
           const apply = (field: "x" | "y" | "angle" | "length") => (v: number) => {
-            const current = useAppStore.getState().editor.masks.find(m => m.id === mask.id)
+            const current = useEditorStore.getState().masks.find(m => m.id === mask.id)
             if (current?.kind === "linear") updateMask(mask.id, setLinearField(current, field, v, aspect))
           }
           return [

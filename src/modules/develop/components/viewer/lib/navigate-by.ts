@@ -1,5 +1,6 @@
 import { useAppStore } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Opens the previous/next image in the current filtered+sorted order.
@@ -14,8 +15,8 @@ export function navigateBy(delta: number): void {
     st.catalog.collections,
     st.catalog.smartCollections
   )
-  const idx = list.findIndex(i => i.id === st.editor.editingImageId)
+  const idx = list.findIndex(i => i.id === useEditorStore.getState().editingImageId)
   if (idx < 0) return
   const next = list[idx + delta]
-  if (next) st.editor.openInEditor(next.id)
+  if (next) useEditorStore.getState().openInEditor(next.id)
 }

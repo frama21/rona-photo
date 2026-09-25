@@ -1,8 +1,8 @@
 import * as React from "react"
-import { useAppStore } from "@/app/stores"
 import type { MaskAdjustments } from "@/shared/entities/edit-settings"
 import { NumberField, Slider, SliderField, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT, type MessageKey } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 interface MaskParamMeta {
   key: keyof MaskAdjustments
@@ -114,7 +114,7 @@ export function SliderRow({
   onChange: (v: number) => void
   onCommit: (v: number) => void
 }): React.JSX.Element {
-  const setSuppressMaskOverlay = useAppStore(s => s.editor.setSuppressMaskOverlay)
+  const setSuppressMaskOverlay = useEditorStore(s => s.setSuppressMaskOverlay)
   const t = useT()
   /**
    * Sets and commits a typed value in one go.

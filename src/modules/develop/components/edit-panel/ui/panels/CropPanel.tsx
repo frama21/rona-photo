@@ -1,6 +1,5 @@
 import { labelOf } from "../../../../lib/labels"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import type { CropAspect, ParamMeta } from "@/shared/entities/edit-settings"
 import { ASPECT_PRESETS, aspectValue, rotateCropRect90 } from "@/core/render/crop-math"
@@ -25,6 +24,7 @@ import {
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT, type MessageKey } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 const CROP_FIELDS: Array<{ field: CropField; labelKey: MessageKey }> = [
   { field: "x", labelKey: "develop.crop-panel.field-x" },
@@ -45,9 +45,9 @@ const ANGLE_META: ParamMeta = {
 export function CropPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
 
-  const crop = useAppStore(s => s.editor.editSettings.crop)
-  const flipH = useAppStore(s => s.editor.editSettings.geometry.flipH)
-  const flipV = useAppStore(s => s.editor.editSettings.geometry.flipV)
+  const crop = useEditorStore(s => s.editSettings.crop)
+  const flipH = useEditorStore(s => s.editSettings.geometry.flipH)
+  const flipV = useEditorStore(s => s.editSettings.geometry.flipV)
   const source = useCropSource()
   const imageAspect = source.width / source.height
 
@@ -80,7 +80,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
    * @param px - The value in pixels.
    */
   const setField = (field: CropField, px: number): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     const current = editor.editSettings.crop
     const aspect = aspectValue(current.aspectRatio, current.customRatio, imageAspect)
     editor.setAdjustment("crop.enabled", true)
@@ -94,7 +94,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
    * @param label - The history label.
    */
   const setSwitch = (path: string, checked: boolean, label: string): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment(path, checked)
     editor.commitHistory(`${label} ${checked ? "On" : "Off"}`)
   }
@@ -107,7 +107,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
    * @param direction - 1 clockwise, -1 counter-clockwise.
    */
   const rotateQuarter = (direction: 1 | -1): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     const rotate90 = editor.editSettings.geometry.rotate90
     const next = (((rotate90 + direction * 90) % 360) + 360) % 360
     editor.setAdjustment("geometry.rotate90", next)
@@ -122,7 +122,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
    * @param current - Its current state.
    */
   const toggleFlip = (axis: "flipH" | "flipV", current: boolean): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment(`geometry.${axis}`, !current)
     editor.commitHistory(axis === "flipH" ? "Flip Horizontal" : "Flip Vertical")
     dispatchTransformPulse(axis)
@@ -249,11 +249,11 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
               onValueChange={px => setField(field, px)}
               onValueCommit={px => {
                 setField(field, px)
-                useAppStore.getState().editor.commitHistory("Crop")
+                useEditorStore.getState().commitHistory("Crop")
                 announce(
                   t(
                     "develop.crop.announce",
-                    cropInPixels(useAppStore.getState().editor.editSettings.crop.rect, source)
+                    cropInPixels(useEditorStore.getState().editSettings.crop.rect, source)
                   )
                 )
               }}
@@ -297,7 +297,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
               variant="ghost"
               size="sm"
               className="ml-auto h-6 px-1.5 text-xs"
-              onClick={() => useAppStore.getState().editor.resetPanelSettings("crop")}
+              onClick={() => useEditorStore.getState().resetPanelSettings("crop")}
             >
               {t("develop.crop-panel.reset-crop")}
             </Button>

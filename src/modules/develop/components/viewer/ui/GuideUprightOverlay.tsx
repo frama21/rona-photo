@@ -7,11 +7,11 @@
  * displayed image) are source coordinates.
  */
 import { useEffect, useRef, useState } from "react"
-import { useAppStore } from "@/app/stores"
 import { solveGuidedUpright, type GuideLine } from "../../../lib/crop"
 import { Button, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 interface Segment {
   x1: number
@@ -200,7 +200,7 @@ export function GuideUprightToolbar() {
   const apply = () => {
     const guides: GuideLine[] = segments.map(s => ({ ...s }))
     const { vertical, horizontal, clamped } = solveGuidedUpright(guides)
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment("geometry.vertical", vertical)
     editor.setAdjustment("geometry.horizontal", horizontal)
     editor.setAdjustment("geometry.upright", "guided")
@@ -220,7 +220,7 @@ export function GuideUprightToolbar() {
 
   /** Leaves the guided upright tool. */
   const done = () => {
-    useAppStore.getState().editor.setActiveTool("none")
+    useEditorStore.getState().setActiveTool("none")
   }
 
   return (

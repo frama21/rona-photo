@@ -1,8 +1,8 @@
 /** View geometry of the Develop viewer: container fit, display size, zoom-around-point, wheel, coordinate mapping. */
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { MAX_ZOOM, MIN_ZOOM } from "@/app/config/app.config"
-import { useAppStore } from "@/app/stores"
 import { clamp } from "@/core/lib"
+import { useEditorStore } from "../../../stores/editor.store"
 
 export interface ViewerGeometry {
   outW: number
@@ -39,10 +39,10 @@ export function useViewerGeometry(
   outputSize: { width: number; height: number }
 ): ViewerGeometry {
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
-  const zoom = useAppStore(s => s.editor.zoom)
-  const pan = useAppStore(s => s.editor.pan)
-  const activeTool = useAppStore(s => s.editor.activeTool)
-  const cropSettings = useAppStore(s => s.editor.editSettings.crop)
+  const zoom = useEditorStore(s => s.zoom)
+  const pan = useEditorStore(s => s.pan)
+  const activeTool = useEditorStore(s => s.activeTool)
+  const cropSettings = useEditorStore(s => s.editSettings.crop)
 
   const { width: outW, height: outH } = outputSize
   const hasOutput = outW > 0 && outH > 0
@@ -74,7 +74,7 @@ export function useViewerGeometry(
     const h = Math.min(1, containerSize.height / dispH)
     const cx = Math.min(1 - w / 2, Math.max(w / 2, 0.5 - pan.x / dispW))
     const cy = Math.min(1 - h / 2, Math.max(h / 2, 0.5 - pan.y / dispH))
-    useAppStore.getState().editor.setViewport({ cx, cy, w, h })
+    useEditorStore.getState().setViewport({ cx, cy, w, h })
   }, [pan.x, pan.y, dispW, dispH, containerSize.width, containerSize.height, hasOutput])
 
   // ---- Container size tracking ----------------------------------------
@@ -98,7 +98,7 @@ export function useViewerGeometry(
       if (r.width === 0 || r.height === 0) return { x: 0, y: 0 }
       let x = (clientX - r.left) / r.width
       let y = (clientY - r.top) / r.height
-      const ed = useAppStore.getState().editor
+      const ed = useEditorStore.getState()
       const c = ed.editSettings.crop
       if (ed.activeTool !== "crop" && c.enabled) {
         x = c.rect.x + x * c.rect.width
@@ -136,7 +136,7 @@ export function useViewerGeometry(
       const sr = stage.getBoundingClientRect()
       const cx = clientX - (sr.left + sr.width / 2)
       const cy = clientY - (sr.top + sr.height / 2)
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
       editor.setZoom(clamped)
       editor.setPan({
         x: cx - (u - 0.5) * outW * clamped,
@@ -148,7 +148,7 @@ export function useViewerGeometry(
 
   const toggleFit100 = useCallback(
     (clientX: number, clientY: number) => {
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
       if (editor.zoom === 0) {
         zoomAround(1, clientX, clientY)
       } else {
@@ -170,7 +170,7 @@ export function useViewerGeometry(
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
       const { displayScale: ds, fit: f } = viewRef.current
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
       if (e.ctrlKey || e.metaKey) {
         const factor = Math.exp(-e.deltaY * 0.01)
         zoomAround(ds * factor, e.clientX, e.clientY)

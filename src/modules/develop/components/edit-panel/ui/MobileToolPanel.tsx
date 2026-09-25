@@ -1,8 +1,8 @@
-import { useAppStore } from "@/app/stores"
 import { ChipTabs } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { panelLabel, renderPanel } from "./panel-registry"
 import { isEditTool } from "./edit-tools"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Panels behind each non-Edit bottom-nav tab (UID §8.2). A tab with more than one panel shows them as chips, so
@@ -38,7 +38,7 @@ export function MobileToolPanel({ activeSection }: { activeSection: string }): R
       aria-label={panelLabel(t, panels[0])}
       tabs={panels.map(id => ({ value: id, label: panelLabel(t, id), content: renderPanel(id, true) }))}
       // Crop is the one panel that drives a viewer tool; leaving it (e.g. to Geometry) must not leave its overlay up.
-      onValueChange={id => useAppStore.getState().editor.setActiveTool(id === "crop" ? "crop" : "none")}
+      onValueChange={id => useEditorStore.getState().setActiveTool(id === "crop" ? "crop" : "none")}
     />
   )
 }

@@ -1,7 +1,5 @@
 import { labelOf } from "../../../../lib/labels"
 import { Trash2 } from "lucide-react"
-import { useAppStore } from "@/app/stores"
-import type { ToolType } from "@/app/stores"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import {
   Badge,
@@ -18,6 +16,8 @@ import { setSpotField, spotFields, type SpotField } from "../../../viewer/lib/re
 import { PanelActions, PanelCaption } from "./PanelChrome"
 import { MobileRetouchPanel } from "./MobileRetouchPanel"
 import { useT, type MessageKey } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
+import type { ToolType } from "../../../../types/editor.types"
 
 function BrushSettingRow(props: {
   label: string
@@ -68,7 +68,7 @@ function SpotFields({ spot, number }: { spot: RetouchSpot; number: number }): Re
    * @param v - The new value.
    */
   const apply = (field: SpotField, v: number): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment(
       "retouch",
       editor.editSettings.retouch.map(s => (s.id === spot.id ? { ...s, ...setSpotField(s, field, v) } : s))
@@ -97,7 +97,7 @@ function SpotFields({ spot, number }: { spot: RetouchSpot; number: number }): Re
             onValueChange={v => apply(field, v)}
             onValueCommit={v => {
               apply(field, v)
-              useAppStore.getState().editor.commitHistory(`Spot ${number} ${field}`)
+              useEditorStore.getState().commitHistory(`Spot ${number} ${field}`)
               announce(`${t("develop.retouch-panel.spot", { number })} ${t(labelKey)} ${v}%`)
             }}
           />
@@ -115,16 +115,16 @@ export function RetouchPanel({ compact = false }: { compact?: boolean } = {}): R
 function DesktopRetouchPanel(): React.JSX.Element {
   const t = useT()
 
-  const brushSettings = useAppStore(s => s.editor.brushSettings)
-  const spots = useAppStore(s => s.editor.editSettings.retouch)
-  const activeTool = useAppStore(s => s.editor.activeTool)
+  const brushSettings = useEditorStore(s => s.brushSettings)
+  const spots = useEditorStore(s => s.editSettings.retouch)
+  const activeTool = useEditorStore(s => s.activeTool)
 
   /**
    * Deletes a spot (one undo step).
    * @param id - The spot id.
    */
   const deleteSpot = (id: string): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     const remaining = (editor.editSettings.retouch as RetouchSpot[]).filter(s => s.id !== id)
     editor.setAdjustment("retouch", remaining)
     editor.commitHistory("Delete Retouch Spot")
@@ -132,7 +132,7 @@ function DesktopRetouchPanel(): React.JSX.Element {
 
   /** Deletes every spot (one undo step). */
   const clearAll = (): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment("retouch", [])
     editor.commitHistory("Clear Retouch Spots")
   }
@@ -143,7 +143,7 @@ function DesktopRetouchPanel(): React.JSX.Element {
    * @param v - The tool, or empty for none.
    * @returns Nothing.
    */
-  const setTool = (v: string): void => useAppStore.getState().editor.setActiveTool((v || "none") as ToolType)
+  const setTool = (v: string): void => useEditorStore.getState().setActiveTool((v || "none") as ToolType)
 
   return (
     <div>
@@ -171,14 +171,14 @@ function DesktopRetouchPanel(): React.JSX.Element {
         min={5}
         max={300}
         value={brushSettings.size}
-        onChange={v => useAppStore.getState().editor.setBrushSettings({ size: v })}
+        onChange={v => useEditorStore.getState().setBrushSettings({ size: v })}
       />
       <BrushSettingRow
         label={t("common.feather")}
         min={0}
         max={100}
         value={brushSettings.feather}
-        onChange={v => useAppStore.getState().editor.setBrushSettings({ feather: v })}
+        onChange={v => useEditorStore.getState().setBrushSettings({ feather: v })}
       />
       <PanelCaption>{t("develop.retouch-panel.spot-opacity-is-fixed")}</PanelCaption>
       <div className="mt-2 space-y-1">

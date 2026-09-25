@@ -5,13 +5,13 @@
  * history entry. The zones are transparent and let pointer events through to the drag layer below.
  */
 import { labelOf } from "../../../lib/labels"
-import { useAppStore } from "@/app/stores"
 import { announce } from "@/shared/components/a11y"
 import { formatSigned } from "@/shared/lib/format"
 import { valueForKey } from "@/shared/lib/slider-model"
 import { useSliderGesture } from "@/shared/hooks/use-slider-gesture"
 import { LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import { useLocale, useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 const ZONES = [
   { path: "blacks", label: "Blacks" },
@@ -27,12 +27,12 @@ function Zone({ path, label }: { path: (typeof ZONES)[number]["path"]; label: st
   const t = useT()
   const locale = useLocale()
   const meta = LIGHT_PARAMS[path]
-  const value = useAppStore(s => s.editor.editSettings[path])
+  const value = useEditorStore(s => s.editSettings[path])
   const range = { min: meta.min, max: meta.max, step: meta.step }
   const gesture = useSliderGesture(value, range, {
-    onLive: v => useAppStore.getState().editor.setAdjustment(path, v),
+    onLive: v => useEditorStore.getState().setAdjustment(path, v),
     onCommit: v => {
-      useAppStore.getState().editor.commitHistory(label)
+      useEditorStore.getState().commitHistory(label)
       announce(`${labelOf(t, label)} ${formatSigned(v, meta.decimals, locale)}${meta.unit ? ` ${meta.unit}` : ""}`)
     }
   })

@@ -1,6 +1,6 @@
 /** Path routing (SRS-ARC-011, ADR-0020): typed paths, store ⇄ URL sync, Back closes an overlay first, boot restore. */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { resetStore } from "./store-test-utils"
+import { resetStore } from "../../../../tests/store-test-utils"
 import { on } from "@/shared/events"
 import { parseLocation, pathOf, paths } from "@/app/router/paths"
 import { locationOf, pauseRouteSync, resumeRouteSync, startRouteSync } from "@/app/router/route-sync"
@@ -57,7 +57,7 @@ describe("route sync", () => {
   afterEach(() => stop())
 
   it("mirrors screen changes into the URL", () => {
-    s().editor.openInEditor("a")
+    s().catalog.focusImage("a")
     s().ui.setView("develop")
     expect(url()).toBe("/p/p1/develop/a")
     s().ui.setView("library")
@@ -65,16 +65,16 @@ describe("route sync", () => {
   })
 
   it("switching photos in Develop replaces the entry instead of adding one", () => {
-    s().editor.openInEditor("a")
+    s().catalog.focusImage("a")
     s().ui.setView("develop")
     const length = window.history.length
-    s().editor.openInEditor("b")
+    s().catalog.focusImage("b")
     expect(url()).toBe("/p/p1/develop/b")
     expect(window.history.length).toBe(length)
   })
 
   it("Back and Forward move between screens, and a photo URL opens that photo", () => {
-    s().editor.openInEditor("a")
+    s().catalog.focusImage("a")
     s().ui.setView("develop")
     pop("/p/p1/library")
     expect(s().ui.view).toBe("library")
@@ -84,7 +84,7 @@ describe("route sync", () => {
   })
 
   it("Back closes an open overlay first and keeps the screen", () => {
-    s().editor.openInEditor("a")
+    s().catalog.focusImage("a")
     s().ui.setView("develop")
     s().ui.setExportDialogOpen(true)
     s().ui.setSettingsOpen(true)
@@ -102,7 +102,7 @@ describe("route sync", () => {
       open = false
       return true
     })
-    s().editor.openInEditor("a")
+    s().catalog.focusImage("a")
     s().ui.setView("develop")
     pop("/p/p1/library")
     expect(open).toBe(false)
@@ -134,7 +134,7 @@ describe("route sync", () => {
 
   it("while paused (boot restore) nothing is mirrored; resuming rewrites the entry to what the store shows", () => {
     pauseRouteSync()
-    s().editor.openInEditor("b")
+    s().catalog.focusImage("b")
     s().ui.setView("develop")
     expect(url()).toBe("/p/p1/library")
     resumeRouteSync()

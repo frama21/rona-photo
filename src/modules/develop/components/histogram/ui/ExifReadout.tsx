@@ -2,6 +2,7 @@ import { useAppStore } from "@/app/stores"
 import { formatAperture, formatFocalLength, formatShutter } from "@/shared/lib/format"
 import { cn } from "@/shared/lib/cn"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Exposure readout under the histogram (Design.md §3): the active photo's
@@ -13,8 +14,10 @@ import { useT } from "@/shared/i18n"
 export function ExifReadout({ className }: { className?: string }): React.JSX.Element | null {
   const t = useT()
 
+  const editingId = useEditorStore(s => s.editingImageId)
+
   const exif = useAppStore(s => {
-    const id = s.editor.editingImageId ?? s.catalog.activeImageId
+    const id = editingId ?? s.catalog.activeImageId
     return s.catalog.images.find(i => i.id === id)?.exif ?? null
   })
 

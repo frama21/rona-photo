@@ -5,12 +5,13 @@
  */
 import { useEffect } from "react"
 import { Undo2 } from "lucide-react"
-import { useAppStore, type ToolType } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { labelOf } from "../../../../lib/labels"
 import { ResetPanelButton } from "./PanelChrome"
+import { useEditorStore } from "../../../../stores/editor.store"
+import type { EditorState, ToolType } from "../../../../types/editor.types"
 
 const SPOT_TOOLS: Array<{ tool: ToolType; label: string }> = [
   { tool: "heal", label: "Heal" },
@@ -32,24 +33,21 @@ let lastTool: ToolType = "heal"
  * @param next - The spots to keep.
  * @param label - The history label.
  */
-function commitSpots(
-  next: ReturnType<typeof useAppStore.getState>["editor"]["editSettings"]["retouch"],
-  label: string
-) {
-  const { editor } = useAppStore.getState()
+function commitSpots(next: EditorState["editSettings"]["retouch"], label: string) {
+  const editor = useEditorStore.getState()
   editor.setAdjustment("retouch", next)
   editor.commitHistory(label)
 }
 
 export function MobileRetouchPanel(): React.JSX.Element {
   const t = useT()
-  const activeTool = useAppStore(s => s.editor.activeTool)
-  const brush = useAppStore(s => s.editor.brushSettings)
-  const spots = useAppStore(s => s.editor.editSettings.retouch)
+  const activeTool = useEditorStore(s => s.activeTool)
+  const brush = useEditorStore(s => s.brushSettings)
+  const spots = useEditorStore(s => s.editSettings.retouch)
 
   // Arm a tool whenever the panel shows without one, so tapping the photo always does something.
   useEffect(() => {
-    if (!isSpotTool(activeTool)) useAppStore.getState().editor.setActiveTool(lastTool)
+    if (!isSpotTool(activeTool)) useEditorStore.getState().setActiveTool(lastTool)
   }, [activeTool])
 
   const current = isSpotTool(activeTool) ? activeTool : lastTool
@@ -71,7 +69,7 @@ export function MobileRetouchPanel(): React.JSX.Element {
               className={cn(CHIP_CLASS, "active:scale-95")}
               onClick={() => {
                 lastTool = tool
-                useAppStore.getState().editor.setActiveTool(tool)
+                useEditorStore.getState().setActiveTool(tool)
               }}
             >
               {labelOf(t, label)}
@@ -91,7 +89,7 @@ export function MobileRetouchPanel(): React.JSX.Element {
           max={300}
           step={1}
           value={[brush.size]}
-          onValueChange={([v]) => useAppStore.getState().editor.setBrushSettings({ size: v })}
+          onValueChange={([v]) => useEditorStore.getState().setBrushSettings({ size: v })}
         />
       </SliderField>
       {/* Red Eye finds the pupil itself: feathering has nothing to do there. */}
@@ -107,7 +105,7 @@ export function MobileRetouchPanel(): React.JSX.Element {
               max={100}
               step={1}
               value={[brush.feather]}
-              onValueChange={([v]) => useAppStore.getState().editor.setBrushSettings({ feather: v })}
+              onValueChange={([v]) => useEditorStore.getState().setBrushSettings({ feather: v })}
             />
           </SliderField>
         </div>

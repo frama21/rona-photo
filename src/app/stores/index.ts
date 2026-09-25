@@ -2,7 +2,6 @@ import { create } from "zustand"
 import { devtools, persist } from "zustand/middleware"
 import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./catalog.store"
-import { createEditorSlice } from "./editor.store"
 import { createUISlice, DEFAULT_PREFERENCES, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 import { createStatusSlice } from "./status.store"
 import { migratePrefs, PREFS_VERSION } from "./migrations"
@@ -13,7 +12,6 @@ export const useAppStore = create<AppStore>()(
     persist(
       immer((set, get, api) => ({
         catalog: createCatalogSlice(set, get, api),
-        editor: createEditorSlice(set, get, api),
         ui: createUISlice(set, get, api),
         status: createStatusSlice(set, get, api)
       })),

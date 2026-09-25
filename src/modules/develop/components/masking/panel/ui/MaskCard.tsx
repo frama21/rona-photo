@@ -1,6 +1,5 @@
 import * as React from "react"
 import { Eye, EyeOff, FlipHorizontal2, Trash2 } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import type { CombineMode, Mask } from "@/shared/entities/masks"
 import { formatSigned } from "@/shared/lib/format"
 import {
@@ -18,6 +17,7 @@ import {
 import { MaskGeometryFields } from "./MaskGeometryFields"
 import { MASK_PARAMS, SliderRow, BrushSlider } from "./MaskSliders"
 import { useT, type MessageKey } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 /** Lightroom's mask adjustment groups, as chips on mobile. */
 const MASK_GROUPS: Array<{ id: string; labelKey: MessageKey; keys: readonly string[] }> = [
@@ -55,15 +55,15 @@ export function MaskCard({
 }): React.JSX.Element {
   const t = useT()
 
-  const activeMaskId = useAppStore(s => s.editor.activeMaskId)
-  const brushSettings = useAppStore(s => s.editor.brushSettings)
-  const updateMask = useAppStore(s => s.editor.updateMask)
-  const deleteMask = useAppStore(s => s.editor.deleteMask)
-  const setActiveMask = useAppStore(s => s.editor.setActiveMask)
-  const setActiveTool = useAppStore(s => s.editor.setActiveTool)
-  const setMaskAdjustment = useAppStore(s => s.editor.setMaskAdjustment)
-  const setBrushSettings = useAppStore(s => s.editor.setBrushSettings)
-  const commitHistory = useAppStore(s => s.editor.commitHistory)
+  const activeMaskId = useEditorStore(s => s.activeMaskId)
+  const brushSettings = useEditorStore(s => s.brushSettings)
+  const updateMask = useEditorStore(s => s.updateMask)
+  const deleteMask = useEditorStore(s => s.deleteMask)
+  const setActiveMask = useEditorStore(s => s.setActiveMask)
+  const setActiveTool = useEditorStore(s => s.setActiveTool)
+  const setMaskAdjustment = useEditorStore(s => s.setMaskAdjustment)
+  const setBrushSettings = useEditorStore(s => s.setBrushSettings)
+  const commitHistory = useEditorStore(s => s.commitHistory)
 
   const isActive = mask.id === activeMaskId
   const combineMode: CombineMode = mask.combineMode ?? "new"

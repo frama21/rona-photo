@@ -3,7 +3,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { asChildUses, findViolations, pkgName } from "./check-deps.mjs"
 import { newCycles } from "./check-cycles.mjs"
-import { overBudget } from "./check-size.mjs"
+import { missingChunks, overBudget } from "./check-size.mjs"
 import { layoutProblems } from "./check-layout.mjs"
 import { roleOf, violations } from "./separation-rules.mjs"
 import { regressions as separationRegressions } from "./check-separation.mjs"
@@ -51,6 +51,9 @@ test("cycles: only cycles outside the baseline fail", () => {
 test("size: chunk over budget is reported", () => {
   assert.deepEqual(overBudget({ index: 100 }, { index: 100 }), [])
   assert.equal(overBudget({ index: 101 }, { index: 100 }).length, 1)
+  // A budgeted chunk that disappeared (renamed) fails instead of going unchecked.
+  assert.deepEqual(missingChunks({ index: 1 }, { index: 100 }), [])
+  assert.equal(missingChunks({}, { develop: 100 }).length, 1)
 })
 
 import { overGate } from "./check-perf.mjs"

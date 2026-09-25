@@ -11,6 +11,7 @@ import { Slider, SliderField, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { LookTile, usePresetPreviews, type Look } from "./PresetGallery"
+import { useEditorStore } from "../../../stores/editor.store"
 
 const NONE = "\0none"
 
@@ -19,15 +20,15 @@ const NONE = "\0none"
  * @param fileName - The LUT to apply, or null to remove it.
  */
 function applyLut(fileName: string | null): void {
-  const { editor } = useAppStore.getState()
+  const editor = useEditorStore.getState()
   editor.setAdjustment("lut.fileName", fileName)
   editor.setAdjustment("lut.enabled", fileName !== null)
   editor.commitHistory(fileName ? `LUT ${fileName}` : "Removed LUT")
 }
 
 export function LutGallery(): React.JSX.Element | null {
+  const id = useEditorStore(s => s.editingImageId)
   const image = useAppStore(s => {
-    const id = s.editor.editingImageId
     return id ? s.catalog.images.find(i => i.id === id) : undefined
   })
   return image ? <LutStrip image={image} /> : null
@@ -36,7 +37,7 @@ export function LutGallery(): React.JSX.Element | null {
 function LutStrip({ image }: { image: ImageRecord }): React.JSX.Element {
   const t = useT()
   const luts = useAppStore(s => s.catalog.luts)
-  const lut = useAppStore(s => s.editor.editSettings.lut)
+  const lut = useEditorStore(s => s.editSettings.lut)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   const looks = React.useMemo<Look[]>(
@@ -139,8 +140,8 @@ function LutStrip({ image }: { image: ImageRecord }): React.JSX.Element {
               max={100}
               step={1}
               value={[lut.intensity]}
-              onValueChange={([v]) => useAppStore.getState().editor.setAdjustment("lut.intensity", v)}
-              onValueCommit={() => useAppStore.getState().editor.commitHistory("LUT Intensity")}
+              onValueChange={([v]) => useEditorStore.getState().setAdjustment("lut.intensity", v)}
+              onValueCommit={() => useEditorStore.getState().commitHistory("LUT Intensity")}
             />
           </SliderField>
         </div>

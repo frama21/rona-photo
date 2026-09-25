@@ -5,7 +5,6 @@
  * Pointer handling lives here; hit tests / pointer → parameter math in `lib/mask-geometry`, drawing in the gizmo components.
  */
 import { useId, useRef, useState } from "react"
-import { useAppStore } from "@/app/stores"
 import type { BrushStroke } from "@/shared/entities/masks"
 import { formatSigned } from "@/shared/lib/format"
 import {
@@ -22,6 +21,7 @@ import { LinearGizmo } from "./LinearGizmo"
 import { RadialGizmo } from "./RadialGizmo"
 import { MaskKeyHandles } from "./MaskKeyHandles"
 import { useLocale } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 interface MaskGizmosProps {
   dispW: number
@@ -46,21 +46,21 @@ type Drag =
  * @returns The mask id, or null without a photo.
  */
 function ensureMask(kind: "brush" | "linear" | "radial"): string | null {
-  const { editor } = useAppStore.getState()
+  const editor = useEditorStore.getState()
   const active = editor.masks.find(m => m.id === editor.activeMaskId)
   if (active?.kind === kind) return active.id
   editor.addMask(kind)
-  const after = useAppStore.getState().editor
+  const after = useEditorStore.getState()
   const created = after.masks.find(m => m.id === after.activeMaskId)
   return created?.kind === kind ? created.id : null
 }
 
 export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: MaskGizmosProps) {
   const locale = useLocale()
-  const activeTool = useAppStore(s => s.editor.activeTool)
-  const activeMaskId = useAppStore(s => s.editor.activeMaskId)
-  const masks = useAppStore(s => s.editor.masks)
-  const brushSettings = useAppStore(s => s.editor.brushSettings)
+  const activeTool = useEditorStore(s => s.activeTool)
+  const activeMaskId = useEditorStore(s => s.activeMaskId)
+  const masks = useEditorStore(s => s.masks)
+  const brushSettings = useEditorStore(s => s.brushSettings)
 
   const featherFilterId = useId()
   const rootRef = useRef<SVGSVGElement>(null)
@@ -106,7 +106,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
       if (target === "new") {
         maskId = ensureMask("linear")
         if (!maskId) return
-        useAppStore.getState().editor.updateMask(maskId, { x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y })
+        useEditorStore.getState().updateMask(maskId, { x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y })
       }
       if (!maskId) return
       dragRef.current = { kind: "linear", target, maskId, moved: target === "new" }
@@ -117,7 +117,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
       if (target === "new") {
         maskId = ensureMask("radial")
         if (!maskId) return
-        useAppStore.getState().editor.updateMask(maskId, { cx: pt.x, cy: pt.y, rx: 0.01, ry: 0.01 })
+        useEditorStore.getState().updateMask(maskId, { cx: pt.x, cy: pt.y, rx: 0.01, ry: 0.01 })
       }
       if (!maskId) return
       dragRef.current = { kind: "radial", target, maskId, moved: target === "new" }
@@ -139,7 +139,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
     const drag = dragRef.current
     if (!drag) return
     const pt = toImage(e.clientX, e.clientY)
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
 
     if (drag.kind === "brush") {
       const last = lastScreenRef.current
@@ -178,7 +178,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
     dragRef.current = null
     setAngleBadge(null)
     if (!drag) return
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
 
     if (drag.kind === "brush") {
       const points = livePoints

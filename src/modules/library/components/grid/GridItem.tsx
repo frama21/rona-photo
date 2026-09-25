@@ -76,7 +76,7 @@ export const GridItem = memo(function GridItem({
   /** Opens this photo in Develop. */
   const openInDevelop = () => {
     const state = useAppStore.getState()
-    state.editor.openInEditor(image.id)
+    state.catalog.focusImage(image.id)
     state.ui.setView("develop")
   }
 

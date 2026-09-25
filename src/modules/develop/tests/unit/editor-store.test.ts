@@ -1,10 +1,11 @@
-/** Editor slice behaviour of v1.3.0 (SRS-BL-005/006/007, SRS-CON-007/008). */
+/** Editor store behaviour of v1.3.0 (SRS-BL-005/006/007, SRS-CON-007/008). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { resetStore } from "./store-test-utils"
+import { resetStore } from "../../../../../tests/store-test-utils"
+import { useEditorStore } from "../../stores/editor.store"
 import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE } from "@/app/config/app.config"
 
 let store: ReturnType<typeof resetStore>
-const ed = () => store.getState().editor
+const ed = () => useEditorStore.getState()
 const rec = (id = "a") => store.getState().catalog.images.find(i => i.id === id)!
 /** One slider gesture: live edit(s) then a single commit, as the UI does on release. */
 const edit = (path: string, value: unknown, label = "Edit") => {
@@ -15,6 +16,7 @@ const edit = (path: string, value: unknown, label = "Edit") => {
 beforeEach(() => {
   vi.useFakeTimers()
   store = resetStore(["a", "b", "c"])
+  useEditorStore.setState(useEditorStore.getInitialState(), true)
   ed().openInEditor("a")
 })
 afterEach(() => vi.useRealTimers())

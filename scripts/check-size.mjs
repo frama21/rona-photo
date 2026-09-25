@@ -41,6 +41,18 @@ export function measure(dir, prefixes) {
   return sizes
 }
 
+/**
+ * Budgeted chunks the build no longer produces (a renamed chunk would otherwise go unchecked).
+ * @param sizes - Measured sizes per prefix.
+ * @param budgets - Budget per chunk prefix.
+ * @returns One message per missing chunk.
+ */
+export function missingChunks(sizes, budgets) {
+  return Object.keys(budgets)
+    .filter(k => !(k in sizes))
+    .map(k => `${k}: no chunk named ${k}-*.js (renamed? update scripts/size-budget.json)`)
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const budgets = JSON.parse(readFileSync("scripts/size-budget.json", "utf8"))
   const { __initial, ...chunkBudgets } = budgets
@@ -48,9 +60,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   sizes.__initial = initialJsGzip("dist")
   for (const [k, v] of Object.entries(sizes))
     console.log(`${k === "__initial" ? "initial JS (Welcome)" : k}: ${v} B gzip (budget ${budgets[k]})`)
-  const bad = overBudget(sizes, { ...chunkBudgets, __initial })
+  const bad = [...missingChunks(sizes, chunkBudgets), ...overBudget(sizes, { ...chunkBudgets, __initial })]
   if (bad.length) {
-    console.error("FAIL over budget:\n  " + bad.join("\n  "))
+    console.error("FAIL size budgets:\n  " + bad.join("\n  "))
     process.exit(1)
   }
 }

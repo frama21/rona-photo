@@ -20,11 +20,12 @@
  * on, so it sees brighter photos than it learned from (up to +1.6 EV on 6 of 11 test RAWs, +4.6 EV on a dark
  * scene). The trust weights keep that from dominating; the real fix is retraining on the app's own decode.
  */
-import { useAppStore } from "@/app/stores"
 import { COLOR_PARAMS, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import type { EditSettings, ParamMeta } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/lib"
 import { aiSessions } from "@/core/ai/ai-session"
+import { useEditorStore } from "../../../stores/editor.store"
+import type { EditorState } from "../../../types/editor.types"
 
 const MODEL_NAME = "auto-enhance-cnn"
 const NET_SIZE = 224
@@ -222,7 +223,7 @@ export function animateAutoEnhance(target: Partial<EditSettings>): Promise<void>
    * The editor slice, read fresh each frame.
    * @returns The editor state and actions.
    */
-  const editor = (): ReturnType<typeof useAppStore.getState>["editor"] => useAppStore.getState().editor
+  const editor = (): EditorState => useEditorStore.getState()
   const keys = Object.keys(target) as (keyof EditSettings)[]
   const from: Partial<Record<keyof EditSettings, number>> = {}
   for (const key of keys) {

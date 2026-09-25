@@ -19,6 +19,7 @@ export const createSelectionPart: Part<
   | "activeImageId"
   | "selectImage"
   | "setActiveImage"
+  | "focusImage"
   | "toggleSelection"
   | "rangeSelectTo"
   | "selectAll"
@@ -31,6 +32,11 @@ export const createSelectionPart: Part<
   selectImage: id =>
     set(s => {
       s.catalog.selectedImageIds = [id]
+      s.catalog.activeImageId = id
+    }),
+
+  focusImage: id =>
+    set(s => {
       s.catalog.activeImageId = id
     }),
 

@@ -1,3 +1,18 @@
+/** Shortcut actions the global keydown hands to Develop (see app/config/shortcuts). */
+export type EditorShortcut =
+  | "beforeAfter"
+  | "undo"
+  | "redo"
+  | "zoomIn"
+  | "zoomOut"
+  | "zoomFit"
+  | "cropTool"
+  | "spotTool"
+  | "redEyeTool"
+  | "brushTool"
+  | "linearTool"
+  | "radialTool"
+
 /**
  * Every app event and its payload (ADR-0021). Modules never import each other: they talk through the global stores,
  * modals, or these events.
@@ -7,6 +22,10 @@ export interface AppEvents {
   "images-changed": { ids: string[] }
   /** A photo whose pixels were replaced (an AI enhancement written over the original). */
   "image-replaced": { id: string }
+  /** Photos removed from the catalog (deleted, or the whole project closed: `ids` is then empty and `all` true). */
+  "images-removed": { ids: string[]; all?: boolean }
+  /** A global shortcut aimed at the editor; Develop handles it while mounted. */
+  shortcut: { action: EditorShortcut }
   /** Browser Back: an open module overlay (a mobile sheet or drawer) closes itself and reports it handled. */
   back: undefined
 }

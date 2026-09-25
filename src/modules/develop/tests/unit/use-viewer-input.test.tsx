@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { act, renderHook } from "@testing-library/react"
-import { useAppStore } from "@/app/stores"
+import { useEditorStore } from "../../stores/editor.store"
 import { useViewerInput } from "../../components/viewer/lib/use-viewer-input"
 
 const geometry = {
@@ -22,7 +22,7 @@ describe("touch peek (phone stand-in for Compare)", () => {
     vi.useFakeTimers()
     stage = document.createElement("div")
     document.body.append(stage)
-    useAppStore.getState().editor.setBeforeAfter(false)
+    useEditorStore.getState().setBeforeAfter(false)
     renderHook(() =>
       useViewerInput({
         stageRef: { current: stage },
@@ -41,27 +41,27 @@ describe("touch peek (phone stand-in for Compare)", () => {
   it("shows the original while a finger is held still and hides it on release", () => {
     touch(stage, "pointerdown", 10, 10)
     act(() => void vi.advanceTimersByTime(300))
-    expect(useAppStore.getState().editor.beforeAfter).toBe(true)
+    expect(useEditorStore.getState().beforeAfter).toBe(true)
     act(() => touch(window as never, "pointerup"))
-    expect(useAppStore.getState().editor.beforeAfter).toBe(false)
+    expect(useEditorStore.getState().beforeAfter).toBe(false)
   })
 
   it("does not peek when the finger moves (pan) or a second finger lands (pinch)", () => {
     touch(stage, "pointerdown", 10, 10)
     touch(stage, "pointermove", 40, 10)
     act(() => void vi.advanceTimersByTime(300))
-    expect(useAppStore.getState().editor.beforeAfter).toBe(false)
+    expect(useEditorStore.getState().beforeAfter).toBe(false)
     touch(window as never, "pointerup")
 
     touch(stage, "pointerdown", 10, 10)
     touch(stage, "pointerdown", 50, 50)
     act(() => void vi.advanceTimersByTime(300))
-    expect(useAppStore.getState().editor.beforeAfter).toBe(false)
+    expect(useEditorStore.getState().beforeAfter).toBe(false)
   })
 
   it("ignores a mouse press", () => {
     stage.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "mouse", bubbles: true }))
     act(() => void vi.advanceTimersByTime(300))
-    expect(useAppStore.getState().editor.beforeAfter).toBe(false)
+    expect(useEditorStore.getState().beforeAfter).toBe(false)
   })
 })

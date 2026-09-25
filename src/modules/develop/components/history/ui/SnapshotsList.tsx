@@ -16,15 +16,18 @@ import {
   Label
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 export function SnapshotsList({ headless = false }: { headless?: boolean } = {}): React.JSX.Element {
   const t = useT()
   const locale = useLocale()
 
-  const snapshots = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId)?.snapshots)
-  const restoreSnapshot = useAppStore(s => s.editor.restoreSnapshot)
-  const deleteSnapshot = useAppStore(s => s.editor.deleteSnapshot)
-  const createSnapshot = useAppStore(s => s.editor.createSnapshot)
+  const editingId = useEditorStore(s => s.editingImageId)
+
+  const snapshots = useAppStore(s => s.catalog.images.find(i => i.id === editingId)?.snapshots)
+  const restoreSnapshot = useEditorStore(s => s.restoreSnapshot)
+  const deleteSnapshot = useEditorStore(s => s.deleteSnapshot)
+  const createSnapshot = useEditorStore(s => s.createSnapshot)
 
   const [dialogOpen, setDialogOpen] = React.useState(false)
   const [name, setName] = React.useState("")

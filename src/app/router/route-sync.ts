@@ -51,13 +51,13 @@ function closeOverlays(s: AppStore): boolean {
  * @returns Nothing; the store is updated in place.
  */
 export function applyLocation(s: AppStore, loc: AppLocation): void {
-  const { ui, catalog, editor } = s
+  const { ui, catalog } = s
   if (loc.kind === "welcome") return ui.setView("welcome")
   // Only the open project can be shown; any other one means Welcome (restoring happens at boot, in guards.ts).
   if (!catalog.projectId || catalog.projectId !== loc.projectId) return ui.setView("welcome")
   if (loc.kind === "develop") {
     if (catalog.images.some(i => i.id === loc.imageId)) {
-      editor.openInEditor(loc.imageId)
+      catalog.focusImage(loc.imageId)
       return ui.setView("develop")
     }
   }

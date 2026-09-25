@@ -1,10 +1,10 @@
 /** Floating zoom controls, bottom-right of the viewer (UID §7.2). */
 import { Maximize, Minus, Plus } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import { MAX_ZOOM, MIN_ZOOM } from "@/app/config/app.config"
 import { clamp } from "@/core/lib"
 import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 interface ZoomControlsProps {
   /** Effective on-screen scale (fit-derived when zoom === 0). */
@@ -17,7 +17,7 @@ interface ZoomControlsProps {
  * @param zoom - The zoom factor, or 0 for fit.
  */
 function zoomTo(zoom: number): void {
-  const { editor } = useAppStore.getState()
+  const editor = useEditorStore.getState()
   if (zoom === 0) {
     editor.setZoom(0)
     editor.setPan({ x: 0, y: 0 })

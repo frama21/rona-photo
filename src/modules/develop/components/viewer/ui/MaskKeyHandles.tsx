@@ -7,8 +7,8 @@ import type { LinearMask, RadialMask } from "@/shared/entities/masks"
 import { nudgeMaskHandle, type MaskHandle } from "@/shared/entities/masks"
 import { announce } from "@/shared/components/a11y"
 import { useT, type MessageKey } from "@/shared/i18n"
-import { useAppStore } from "@/app/stores"
 import { rotateDelta, type Point } from "../lib/mask-geometry"
+import { useEditorStore } from "../../../stores/editor.store"
 
 const LABELS: Record<MaskHandle, MessageKey> = {
   start: "develop.mask-handles.start",
@@ -63,7 +63,7 @@ export function MaskKeyHandles({
    * @param e - The keyboard event.
    */
   const onKeyDown = (handle: MaskHandle, e: React.KeyboardEvent) => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     const current = editor.masks.find(m => m.id === mask.id)
     if (!current || (current.kind !== "linear" && current.kind !== "radial")) return
     const patch = nudgeMaskHandle(current, handle, e.key, e.shiftKey, { width: fullDispW, height: fullDispH })
@@ -72,7 +72,7 @@ export function MaskKeyHandles({
     e.stopPropagation()
     editor.updateMask(mask.id, patch)
     nudgedRef.current = true
-    const after = useAppStore.getState().editor.masks.find(m => m.id === mask.id)
+    const after = useEditorStore.getState().masks.find(m => m.id === mask.id)
     if (after?.kind === "linear" || after?.kind === "radial") {
       const value =
         handle === "rx" && after.kind === "radial"
@@ -98,7 +98,7 @@ export function MaskKeyHandles({
   const onKeyUp = (e: React.KeyboardEvent) => {
     if (nudgedRef.current && e.key.startsWith("Arrow")) {
       nudgedRef.current = false
-      useAppStore.getState().editor.commitHistory(mask.kind === "linear" ? "Linear gradient" : "Radial gradient")
+      useEditorStore.getState().commitHistory(mask.kind === "linear" ? "Linear gradient" : "Radial gradient")
     }
   }
 

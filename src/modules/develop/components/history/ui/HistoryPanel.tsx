@@ -8,6 +8,7 @@ import { Button, IconTooltip, Separator } from "@/shared/components/ui"
 import { cn } from "@/shared/lib/cn"
 import { SnapshotsList } from "./SnapshotsList"
 import { useLocale, useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 const MAX_DISPLAYED = 200
 
@@ -34,10 +35,12 @@ export function HistoryPanel({
   const t = useT()
   const locale = useLocale()
 
-  const img = useAppStore(s => s.catalog.images.find(i => i.id === s.editor.editingImageId))
-  const undo = useAppStore(s => s.editor.undo)
-  const redo = useAppStore(s => s.editor.redo)
-  const jumpToHistory = useAppStore(s => s.editor.jumpToHistory)
+  const editingId = useEditorStore(s => s.editingImageId)
+
+  const img = useAppStore(s => s.catalog.images.find(i => i.id === editingId))
+  const undo = useEditorStore(s => s.undo)
+  const redo = useEditorStore(s => s.redo)
+  const jumpToHistory = useEditorStore(s => s.jumpToHistory)
 
   // Hover-preview of any past state, rendered from that state's settings + masks.
   const [hovered, setHovered] = React.useState<HistoryState | null>(null)

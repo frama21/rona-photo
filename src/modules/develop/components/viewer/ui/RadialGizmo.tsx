@@ -1,6 +1,6 @@
 import type { RadialMask } from "@/shared/entities/masks"
-import { useAppStore } from "@/app/stores"
 import { ROTATE_HANDLE_GAP, type Point } from "../lib/mask-geometry"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /** Radial gradient: ellipse, radius handles and a rotate handle (double-click resets the angle to 0°). */
 export function RadialGizmo({
@@ -46,7 +46,7 @@ export function RadialGizmo({
         className="cursor-grab"
         onDoubleClick={e => {
           e.stopPropagation()
-          const { editor } = useAppStore.getState()
+          const editor = useEditorStore.getState()
           editor.updateMask(mask.id, { angle: 0 })
           editor.commitHistory("Mask Angle 0°")
         }}

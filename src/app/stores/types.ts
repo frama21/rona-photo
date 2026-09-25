@@ -2,7 +2,6 @@ import type { GpuPreference } from "@/core/render/renderer"
 import type { CropGuide, EditSettings, PanelKey } from "@/shared/entities/edit-settings"
 import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/app/config/shortcuts"
 import type { ColorLabel, Flag, ImageRecord, Rating } from "@/shared/entities/image-record"
-import type { Mask } from "@/shared/entities/masks"
 import type { ExportPreset, Preset } from "@/shared/entities/preset"
 import type {
   Collection,
@@ -101,6 +100,8 @@ export interface CatalogSlice {
 
   // Selection
   selectImage: (id: string) => void
+  /** Makes a photo active without touching the selection (opening it in Develop, deep links). */
+  focusImage: (id: string) => void
   setActiveImage: (id: string | null) => void
   toggleSelection: (id: string) => void
   rangeSelectTo: (id: string, visibleIds: string[]) => void
@@ -165,84 +166,6 @@ export interface CatalogSlice {
 }
 
 // ---------------------------------------------------------------------------
-// Editor slice (TDD §4.2)
-// ---------------------------------------------------------------------------
-
-export type ToolType =
-  "none" | "crop" | "brush" | "linear" | "radial" | "heal" | "clone" | "redeye" | "guided-upright"
-
-export interface BrushToolSettings {
-  size: number // px in screen space
-  feather: number // 0..100
-  flow: number // 0..100
-  erase: boolean
-}
-
-export interface EditorSlice {
-  /** Image currently open in Develop. */
-  editingImageId: string | null
-  editSettings: EditSettings
-  masks: Mask[]
-  activeMaskId: string | null
-  activeTool: ToolType
-  brushSettings: BrushToolSettings
-  showMaskOverlay: boolean
-  /**
-   * True while a slider in the Masking panel is actively being dragged, so
-   * the red overlay steps aside to show the real effect underneath.
-   */
-  suppressMaskOverlay: boolean
-  zoom: number // 0 = fit
-  pan: { x: number; y: number }
-  /**
-   * Normalized visible region of the image (0..1), published by the viewer for
-   * the left-panel Navigator. `w`/`h` = 1 means the whole image is in view.
-   */
-  viewport: { cx: number; cy: number; w: number; h: number }
-  beforeAfter: boolean
-  /** Bumped whenever settings change so render hooks can subscribe cheaply. */
-  renderVersion: number
-
-  openInEditor: (imageId: string) => void
-  closeEditor: () => void
-
-  /** Set a value at a dot-path inside EditSettings, e.g. "vignette.amount". */
-  setAdjustment: (path: string, value: unknown) => void
-  /** Push the current state onto the image's history stack with a label. */
-  commitHistory: (label: string) => void
-  undo: () => void
-  redo: () => void
-  jumpToHistory: (index: number) => void
-  createSnapshot: (name: string) => void
-  restoreSnapshot: (snapshotId: string) => void
-  deleteSnapshot: (snapshotId: string) => void
-  resetAllSettings: () => void
-  resetPanelSettings: (panel: PanelKey) => void
-  applyPresetToCurrent: (presetId: string) => void
-  applyAutoEnhance: (settings: Partial<EditSettings>) => void
-
-  // Masks
-  addMask: (kind: "brush" | "linear" | "radial") => void
-  /** Adds a pre-built mask (AI-generated masks arrive fully formed, Phase 3). */
-  addMaskObject: (mask: Mask) => void
-  updateMask: (id: string, updates: Partial<Mask>) => void
-  deleteMask: (id: string) => void
-  setActiveMask: (id: string | null) => void
-  setMaskAdjustment: (maskId: string, param: string, value: number) => void
-  clearMasks: () => void
-
-  // Tools & view
-  setActiveTool: (tool: ToolType) => void
-  setBrushSettings: (updates: Partial<BrushToolSettings>) => void
-  setShowMaskOverlay: (show: boolean) => void
-  setSuppressMaskOverlay: (suppress: boolean) => void
-  setZoom: (zoom: number) => void
-  setPan: (pan: { x: number; y: number }) => void
-  setViewport: (viewport: { cx: number; cy: number; w: number; h: number }) => void
-  setBeforeAfter: (on: boolean) => void
-}
-
-// ---------------------------------------------------------------------------
 // UI slice (TDD §4.2)
 // ---------------------------------------------------------------------------
 
@@ -303,7 +226,6 @@ export interface UISlice {
   diagnosticsOpen: boolean
   presetSyncOpen: boolean
   /** Mobile Develop's "i" info dialog (photo EXIF + histogram) — transient, never persisted. */
-  mobilePhotoInfoOpen: boolean
   /** A new service worker is waiting (SRS-PWA-002) — transient. The update controller applies it; never during editing. */
   updateReady: boolean
   /** The user pressed "Reload" on the update notice. */
@@ -349,7 +271,6 @@ export interface UISlice {
   /** Opens a modal module; `section` picks the Settings page, `imageIds` the photos to enhance. */
   openModal: (id: ModalId, opts?: { section?: SettingsSection; imageIds?: string[] }) => void
   closeModal: (id: ModalId) => void
-  setMobilePhotoInfoOpen: (open: boolean) => void
   setUpdateReady: (ready: boolean) => void
   requestUpdateApply: () => void
   setOpenPanels: (panels: string[]) => void
@@ -395,7 +316,6 @@ export interface StatusSlice {
 
 export interface AppStore {
   catalog: CatalogSlice
-  editor: EditorSlice
   ui: UISlice
   status: StatusSlice
 }

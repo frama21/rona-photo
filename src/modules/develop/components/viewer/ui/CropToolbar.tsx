@@ -5,6 +5,7 @@ import { useAppStore } from "@/app/stores"
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui"
 import { applyCropAspect, commitCrop } from "../lib/crop-actions"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Floating crop toolbar rendered over the viewer stage (not inside the image
@@ -13,7 +14,7 @@ import { useT } from "@/shared/i18n"
 export function CropToolbar({ imageAspect }: { imageAspect: number }) {
   const t = useT()
 
-  const aspectRatio = useAppStore(s => s.editor.editSettings.crop.aspectRatio)
+  const aspectRatio = useEditorStore(s => s.editSettings.crop.aspectRatio)
   const cropGuide = useAppStore(s => s.ui.cropGuide)
   const setCropGuide = useAppStore(s => s.ui.setCropGuide)
 
@@ -55,7 +56,7 @@ export function CropToolbar({ imageAspect }: { imageAspect: number }) {
         variant="ghost"
         size="sm"
         className="h-7 px-2 text-xs"
-        onClick={() => useAppStore.getState().editor.resetPanelSettings("crop")}
+        onClick={() => useEditorStore.getState().resetPanelSettings("crop")}
       >
         {t("common.reset")}
       </Button>

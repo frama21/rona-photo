@@ -257,6 +257,11 @@ export default defineConfig({
       // The React Compiler runs through Babel on purpose (ADR-0014); its timing note is expected, not actionable.
       checks: { pluginTimings: false },
       output: {
+        // A module page chunk carries its module name (`develop-…`, not `page-…`): the size budgets match by name.
+        chunkFileNames(chunk) {
+          const page = /[\\/]src[\\/]modules[\\/]([^\\/]+)[\\/]page\.tsx$/.exec(chunk.facadeModuleId ?? "")
+          return `assets/${page ? page[1] : "[name]"}-[hash].js`
+        },
         manualChunks(id: string) {
           if (!id.includes("node_modules")) return undefined
           // Anchored to node_modules/: `@base-ui/react/` must not land in the React chunk. Base UI itself is left to

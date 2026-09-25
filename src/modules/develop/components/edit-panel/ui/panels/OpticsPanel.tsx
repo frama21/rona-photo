@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { Loader2, Wand2 } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { estimateChromaticAberration } from "@/core/ai/auto-enhance"
 import { Button, Label, Switch, toast } from "@/shared/components/ui"
@@ -9,6 +8,7 @@ import { sampleActiveImageData } from "../../lib/sample-image-data"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 /**
  * Slider metadata with a step of 1 and no decimals.
@@ -44,8 +44,8 @@ function SliderGroup(props: {
 export function OpticsPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
   const t = useT()
 
-  const lensEnabled = useAppStore(s => s.editor.editSettings.lensProfile.enabled)
-  const defringeEnabled = useAppStore(s => s.editor.editSettings.defringe.enabled)
+  const lensEnabled = useEditorStore(s => s.editSettings.lensProfile.enabled)
+  const defringeEnabled = useEditorStore(s => s.editSettings.defringe.enabled)
   const [caBusy, setCaBusy] = useState(false)
 
   /**
@@ -55,7 +55,7 @@ export function OpticsPanel({ compact = false }: { compact?: boolean }): React.J
    * @param label - The history label.
    */
   const setSwitch = (path: string, checked: boolean, label: string): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment(path, checked)
     editor.commitHistory(`${label} ${checked ? "On" : "Off"}`)
   }
@@ -78,7 +78,7 @@ export function OpticsPanel({ compact = false }: { compact?: boolean }): React.J
         return
       }
       const { caRed, caBlue } = estimateChromaticAberration(imageData)
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
       const hadDefringe = editor.editSettings.defringe.amount
       editor.setAdjustment("lensProfile.enabled", true)
       editor.setAdjustment("lensProfile.caRed", caRed)

@@ -1,11 +1,11 @@
 /** Input side of the Develop viewer: Space-to-pan, Escape, twist "peek" rotation, transform-pulse cue, touch gestures. */
 import { useEffect, useRef, useState, type RefObject } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints"
-import { useAppStore } from "@/app/stores"
 import { useImageGestures } from "@/shared/lib/gestures"
 import { navigateBy } from "./navigate-by"
 import { onTransformPulse } from "./transform-pulse"
 import type { ViewerGeometry } from "./use-viewer-geometry"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /** A finger held still this long on the photo shows the original; moving past the slop is a pan/pinch instead. */
 const PEEK_DELAY_MS = 250
@@ -70,8 +70,8 @@ export function useViewerInput(opts: {
         }
       } else if (e.key === "Escape") {
         // The crop overlay owns Escape (it reverts to its entry snapshot first).
-        if (useAppStore.getState().editor.activeTool === "crop") return
-        useAppStore.getState().editor.setActiveTool("none")
+        if (useEditorStore.getState().activeTool === "crop") return
+        useEditorStore.getState().setActiveTool("none")
       }
     }
     /**
@@ -158,7 +158,7 @@ export function useViewerInput(opts: {
       timer = 0
       if (peeking) {
         peeking = false
-        useAppStore.getState().editor.setBeforeAfter(false)
+        useEditorStore.getState().setBeforeAfter(false)
       }
     }
     /**
@@ -169,11 +169,11 @@ export function useViewerInput(opts: {
       if (e.pointerType !== "touch") return
       touches++
       end()
-      if (touches > 1 || useAppStore.getState().editor.activeTool !== "none") return
+      if (touches > 1 || useEditorStore.getState().activeTool !== "none") return
       start = { x: e.clientX, y: e.clientY }
       timer = window.setTimeout(() => {
         peeking = true
-        useAppStore.getState().editor.setBeforeAfter(true)
+        useEditorStore.getState().setBeforeAfter(true)
       }, PEEK_DELAY_MS)
     }
     /**
@@ -210,20 +210,20 @@ export function useViewerInput(opts: {
     stageRef,
     {
       onDoubleTap: e => {
-        const { activeTool: tool } = useAppStore.getState().editor
+        const { activeTool: tool } = useEditorStore.getState()
         if (tool === "none") toggleFit100(e.clientX, e.clientY)
       },
       onPinch: (scale, center) => {
         zoomAround(viewRef.current.displayScale * scale, center.x, center.y)
       },
       onRotate: angleDeg => {
-        if (useAppStore.getState().editor.activeTool !== "none") return
+        if (useEditorStore.getState().activeTool !== "none") return
         setRotateEaseBack(false)
         viewRotationRef.current += angleDeg
         setViewRotation(viewRotationRef.current)
       },
       onPan: (dx, dy) => {
-        const { editor } = useAppStore.getState()
+        const editor = useEditorStore.getState()
         const { displayScale: ds, fit: f } = viewRef.current
         const panAllowed = spaceRef.current || (editor.activeTool === "none" && ds > f * 1.001)
         if (panAllowed) {
@@ -234,7 +234,7 @@ export function useViewerInput(opts: {
         // Mobile Develop opens a single photo picked in Library; a swipe there
         // shouldn't jump to a different one (UID §8.2).
         if (!window.matchMedia(DESKTOP_QUERY).matches) return
-        const { editor } = useAppStore.getState()
+        const editor = useEditorStore.getState()
         if (editor.zoom !== 0 || editor.activeTool !== "none") return
         if (dir === "left") navigateBy(1)
         else if (dir === "right") navigateBy(-1)

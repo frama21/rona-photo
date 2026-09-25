@@ -8,6 +8,8 @@ export interface RouteEntry {
   path: string
   view: "welcome" | "library" | "develop"
   page: import("react").ComponentType | import("react").LazyExoticComponent<import("react").ComponentType>
+  /** Screen-specific buttons the top navbar shows on the right (before help and settings). */
+  navbarActions?: import("react").LazyExoticComponent<import("react").ComponentType>
 }
 
 /** A parsed app URL. */

@@ -2,9 +2,9 @@
 import { useRef } from "react"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
-import { useAppStore } from "@/app/stores"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { nudgeSpot, type SpotRing } from "../lib/retouch-keys"
+import { useEditorStore } from "../../../stores/editor.store"
 
 interface Point {
   x: number
@@ -39,7 +39,7 @@ export function RetouchKeyHandles({
    * @param e - The keyboard event.
    */
   const onKeyDown = (id: string, ring: SpotRing, number: number, e: React.KeyboardEvent) => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     const spot = editor.editSettings.retouch.find(s => s.id === id)
     if (!spot) return
     const patch = nudgeSpot(spot, ring, e.key, e.shiftKey, { width: fullDispW, height: fullDispH })
@@ -68,7 +68,7 @@ export function RetouchKeyHandles({
    */
   const onKeyUp = (e: React.KeyboardEvent) => {
     if (nudgedRef.current && e.key.startsWith("Arrow")) {
-      useAppStore.getState().editor.commitHistory(HISTORY[nudgedRef.current])
+      useEditorStore.getState().commitHistory(HISTORY[nudgedRef.current])
       nudgedRef.current = null
     }
   }

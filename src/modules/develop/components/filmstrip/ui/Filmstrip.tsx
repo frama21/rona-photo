@@ -13,6 +13,7 @@ import { EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/lib/cn"
 import { Skeleton } from "@/shared/components/ui"
+import { useEditorStore } from "../../../stores/editor.store"
 
 // Loads the first time it is opened, not with Develop.
 
@@ -150,7 +151,7 @@ function FilmstripContent() {
   const handleClick = (id: string) => {
     const s = useAppStore.getState()
     s.catalog.setActiveImage(id)
-    if (s.ui.view === "develop") s.editor.openInEditor(id)
+    if (s.ui.view === "develop") useEditorStore.getState().openInEditor(id)
   }
 
   /**
@@ -160,7 +161,6 @@ function FilmstripContent() {
   const handleDoubleClick = (id: string) => {
     const s = useAppStore.getState()
     s.catalog.setActiveImage(id)
-    s.editor.openInEditor(id)
     s.ui.setView("develop")
   }
 

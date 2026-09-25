@@ -1,6 +1,7 @@
 import { useAppStore } from "@/app/stores"
 import { loadEditBitmap } from "@/shared/services/catalog"
 import { samplePixels } from "@/core/render/histogram"
+import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Loads the active image's edit bitmap, draws it into a canvas, and returns
@@ -9,7 +10,7 @@ import { samplePixels } from "@/core/render/histogram"
  */
 export async function sampleActiveImageData(): Promise<ImageData | null> {
   const s = useAppStore.getState()
-  const id = s.editor.editingImageId ?? s.catalog.activeImageId
+  const id = useEditorStore.getState().editingImageId ?? s.catalog.activeImageId
   if (!id) return null
   const image = s.catalog.images.find(img => img.id === id)
   if (!image) return null

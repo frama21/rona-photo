@@ -102,7 +102,8 @@ Import rules (ESLint `boundaries`, `eslint.config.js`; `pnpm test:guards` proves
 | `shared/components/<complex>` | `shared`, `core`, `app/stores` (a complex component may use the global store) |
 | `shared/` (rest)              | `shared`, `core`                                                              |
 
-Modules never import each other. They talk through `app/stores`, or by opening a modal with `ui.openModal(id)`.
+Modules never import each other. They talk through `app/stores`, by opening a modal with `ui.openModal(id)`, or
+through the typed events in `shared/events` (`images-changed`, `image-replaced`, `images-removed`, `shortcut`, `back`).
 Every module has the same shape:
 
 ```
@@ -211,8 +212,10 @@ Code starts inside a module. It moves to `shared/` only once a second module act
 
 ## 6. Adding a Store Slice
 
-The whole app has **one Zustand store** (`useAppStore`, `src/app/stores/`), composed from typed
-slices (`src/app/stores/*.store.ts.ts`) — there is no per-feature store. Persistence, migration and
+App-wide state lives in **one Zustand store** (`useAppStore`, `src/app/stores/`), composed from typed
+slices (`src/app/stores/*.store.ts`). State only one module reads lives in that module's `stores/` (never persisted):
+Develop's editing session (`modules/develop/stores/editor.store.ts`, which writes every edit back into the catalog
+record) and its UI state, and Library's UI state. Persistence, migration and
 save-to-disk are handled centrally in `src/app/stores/persistence/`; a slice itself knows nothing about
 saving (SRS-ARC-007).
 

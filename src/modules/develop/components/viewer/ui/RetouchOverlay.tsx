@@ -6,11 +6,11 @@
  * Spots live in editSettings.retouch in full-image normalized coordinates.
  */
 import { useRef } from "react"
-import { useAppStore } from "@/app/stores"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/lib"
 import { uuid } from "@/shared/lib/uuid"
 import { RetouchKeyHandles } from "./RetouchKeyHandles"
+import { useEditorStore } from "../../../stores/editor.store"
 
 interface Point {
   x: number
@@ -37,10 +37,10 @@ const SPOT_HISTORY_LABEL: Record<RetouchSpot["mode"], string> = {
 }
 
 export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: RetouchOverlayProps) {
-  const activeTool = useAppStore(s => s.editor.activeTool)
-  const retouch = useAppStore(s => s.editor.editSettings.retouch)
-  const brushSize = useAppStore(s => s.editor.brushSettings.size)
-  const brushFeather = useAppStore(s => s.editor.brushSettings.feather)
+  const activeTool = useEditorStore(s => s.activeTool)
+  const retouch = useEditorStore(s => s.editSettings.retouch)
+  const brushSize = useEditorStore(s => s.brushSettings.size)
+  const brushFeather = useEditorStore(s => s.brushSettings.feather)
 
   const rootRef = useRef<SVGSVGElement>(null)
   const dragRef = useRef<Drag | null>(null)
@@ -85,7 +85,7 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return
     e.preventDefault()
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     const local = localPoint(e)
     const hit = hitTest(local)
 
@@ -129,7 +129,7 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
     const drag = dragRef.current
     if (!drag) return
     const pt = toImage(e.clientX, e.clientY)
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     const current = editor.editSettings.retouch
     const next = current.map(s => {
       if (s.id !== drag.spotId) return s
@@ -145,7 +145,7 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
     const drag = dragRef.current
     dragRef.current = null
     if (!drag) return
-    useAppStore.getState().editor.commitHistory(SPOT_HISTORY_LABEL[drag.mode])
+    useEditorStore.getState().commitHistory(SPOT_HISTORY_LABEL[drag.mode])
   }
 
   return (

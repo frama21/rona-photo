@@ -27,6 +27,7 @@ import {
   ModelMissingError
 } from "@/core/ai/ai-image-ops"
 import { errorMessage } from "@/core/lib/error-message"
+import { emit } from "@/shared/events"
 
 export type EnhanceMode = "duplicate" | "replace"
 
@@ -234,9 +235,8 @@ async function enhanceImage(
     if (prevSig && prevSig !== SOURCE_SIG) {
       await storage.deleteThumbGeneration(projectId, displayThumbName(image.id, prevSig))
     }
-    // Refresh the open editor if it was the photo we just replaced.
-    const editor = useAppStore.getState().editor
-    if (editor.editingImageId === image.id) editor.openInEditor(image.id)
+    // Develop reloads it if it is the photo being edited.
+    emit("image-replaced", { id: image.id })
 
     return { ok: true, imageId: image.id }
   } catch (err) {

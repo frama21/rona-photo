@@ -19,16 +19,17 @@ import {
 import { MaskCard } from "./MaskCard"
 import { useT } from "@/shared/i18n"
 import { errorMessage } from "@/core/lib/error-message"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 /** Masking panel widget (no props). */
 export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
 
-  const masks = useAppStore(s => s.editor.masks)
-  const showMaskOverlay = useAppStore(s => s.editor.showMaskOverlay)
-  const addMask = useAppStore(s => s.editor.addMask)
-  const clearMasks = useAppStore(s => s.editor.clearMasks)
-  const setShowMaskOverlay = useAppStore(s => s.editor.setShowMaskOverlay)
+  const masks = useEditorStore(s => s.masks)
+  const showMaskOverlay = useEditorStore(s => s.showMaskOverlay)
+  const addMask = useEditorStore(s => s.addMask)
+  const clearMasks = useEditorStore(s => s.clearMasks)
+  const setShowMaskOverlay = useEditorStore(s => s.setShowMaskOverlay)
 
   const atCapacity = masks.length >= MAX_MASKS_PER_IMAGE
   const [aiBusy, setAiBusy] = React.useState(false)
@@ -42,7 +43,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
   const runAIMask = React.useCallback(
     async (kind: "subject" | "background") => {
       const state = useAppStore.getState()
-      const record = state.catalog.images.find(i => i.id === state.editor.editingImageId)
+      const record = state.catalog.images.find(i => i.id === useEditorStore.getState().editingImageId)
       if (!record) return
       setAiBusy(true)
       try {
@@ -52,9 +53,9 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
         ])
         const bitmap = await loadEditBitmap(record)
         if (!bitmap) throw new Error("Could not load image preview")
-        const count = useAppStore.getState().editor.masks.length
+        const count = useEditorStore.getState().masks.length
         const generated = await ai.generateSubjectMask(bitmap, count, kind === "background")
-        useAppStore.getState().editor.addMaskObject(generated.mask)
+        useEditorStore.getState().addMaskObject(generated.mask)
         toast({
           type: "success",
           title: t("masking.masking-panel.mask-created", {

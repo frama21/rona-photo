@@ -11,6 +11,7 @@ import { Button, CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { EnhanceMode, EnhanceOption } from "../../../../../shared/services/enhance/enhance-image"
 import { executeEnhancement, probeModel } from "../../../../../shared/services/enhance/enhance-run"
+import { useEditorStore } from "../../../stores/editor.store"
 
 type Choice = "denoise" | "superres"
 
@@ -44,8 +45,8 @@ function ChoiceCard(props: {
 
 export function AiEnhanceSection(): React.JSX.Element | null {
   const t = useT()
+  const id = useEditorStore(s => s.editingImageId)
   const image = useAppStore(s => {
-    const id = s.editor.editingImageId
     return id ? s.catalog.images.find(i => i.id === id) : undefined
   })
   const running = useAppStore(s =>

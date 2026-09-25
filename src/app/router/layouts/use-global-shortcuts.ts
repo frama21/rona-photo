@@ -15,7 +15,7 @@ import {
   isCharacterShortcut,
   type ShortcutDef
 } from "@/app/config/shortcuts"
-import { MAX_ZOOM, MIN_ZOOM } from "@/app/config/app.config"
+import { request } from "@/shared/events"
 
 /**
  * A dialog or menu owns the keyboard while focus is inside it (SRS-CTL-017: no shortcuts while an overlay captures keys).
@@ -77,10 +77,8 @@ function stepImage(state: AppStore, delta: 1 | -1): void {
         : ids[ids.length - 1]
       : ids[Math.min(ids.length - 1, Math.max(0, index + delta))]
   if (!next || next === current) return
+  // Develop follows the active photo.
   state.catalog.selectImage(next)
-  if (state.ui.view === "develop") {
-    state.editor.openInEditor(next)
-  }
 }
 
 /**
@@ -149,7 +147,6 @@ function runAction(action: ShortcutAction, state: AppStore): boolean {
     case "developView": {
       const id = state.catalog.activeImageId
       if (!id) return false
-      state.editor.openInEditor(id)
       state.ui.setView("develop")
       return true
     }
@@ -164,7 +161,7 @@ function runAction(action: ShortcutAction, state: AppStore): boolean {
       state.ui.toggleLightsOut()
       return true
     case "beforeAfter":
-      state.editor.setBeforeAfter(!state.editor.beforeAfter)
+      request("shortcut", { action })
       return true
     case "rate1":
       setRating(state, 1)
@@ -207,11 +204,11 @@ function runAction(action: ShortcutAction, state: AppStore): boolean {
       return true
     case "undo":
       if (!inDevelop) return false
-      state.editor.undo()
+      request("shortcut", { action })
       return true
     case "redo":
       if (!inDevelop) return false
-      state.editor.redo()
+      request("shortcut", { action })
       return true
     case "selectAll":
       state.catalog.selectAll(visibleIds(state))
@@ -219,36 +216,17 @@ function runAction(action: ShortcutAction, state: AppStore): boolean {
     case "deselect":
       state.catalog.clearSelection()
       return true
-    case "zoomIn": {
-      const z = state.editor.zoom
-      state.editor.setZoom(Math.min(MAX_ZOOM, z === 0 ? 1.25 : z * 1.25))
-      return true
-    }
-    case "zoomOut": {
-      const z = state.editor.zoom
-      state.editor.setZoom(Math.max(MIN_ZOOM, z === 0 ? 1 / 1.25 : z / 1.25))
-      return true
-    }
+    // Editor keys: Develop handles them while mounted; they are consumed in every view, as before.
+    case "zoomIn":
+    case "zoomOut":
     case "zoomFit":
-      state.editor.setZoom(0)
-      return true
     case "cropTool":
-      state.editor.setActiveTool("crop")
-      return true
     case "spotTool":
-      state.editor.setActiveTool("heal")
-      return true
     case "redEyeTool":
-      state.editor.setActiveTool("redeye")
-      return true
     case "brushTool":
-      state.editor.setActiveTool("brush")
-      return true
     case "linearTool":
-      state.editor.setActiveTool("linear")
-      return true
     case "radialTool":
-      state.editor.setActiveTool("radial")
+      request("shortcut", { action })
       return true
     case "quickExport":
       state.ui.openModal("export")

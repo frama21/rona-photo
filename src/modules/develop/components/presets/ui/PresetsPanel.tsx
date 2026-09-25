@@ -25,6 +25,7 @@ import {
 import { parsePresetImport, serializePresets } from "../api/preset-io"
 import { groupByFolder, PresetGallery } from "./PresetGallery"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores/editor.store"
 
 const DEFAULT_SAVE_PANELS: PanelKey[] = ["light", "color", "colorGrading", "hsl", "effects", "detail"]
 
@@ -39,7 +40,7 @@ interface PresetRowProps {
 function PresetRow({ preset, deletable }: PresetRowProps): React.JSX.Element {
   const t = useT()
 
-  const applyPreset = useAppStore(s => s.editor.applyPresetToCurrent)
+  const applyPreset = useEditorStore(s => s.applyPresetToCurrent)
   const deletePreset = useAppStore(s => s.catalog.deletePreset)
   const onHover = React.useContext(PreviewHoverContext)
 
@@ -133,7 +134,7 @@ function SavePresetDialog({
   const save = (): void => {
     const trimmed = name.trim()
     if (!trimmed || panels.length === 0) return
-    const settings = extractPanels(useAppStore.getState().editor.editSettings, panels)
+    const settings = extractPanels(useEditorStore.getState().editSettings, panels)
     addPreset({
       id: uuid(),
       name: trimmed,
@@ -219,8 +220,8 @@ export function PresetsPanel({ compact = false }: { compact?: boolean }): React.
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   // Live-preview of a preset applied to the image currently open in Develop.
+  const id = useEditorStore(s => s.editingImageId)
   const editingImage = useAppStore(s => {
-    const id = s.editor.editingImageId
     return id ? s.catalog.images.find(i => i.id === id) : undefined
   })
   const [hovered, setHovered] = React.useState<Preset | null>(null)

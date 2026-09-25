@@ -1,6 +1,6 @@
 /** Persistence scheduling of v1.3.0 (SRS-DAT-006, SRS-CON-014, SRS-NFR-020). Contract for app/persistence (WP-1.4). */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { resetStore, writeProjectDB } from "@/app/tests/unit/store-test-utils"
+import { resetStore, writeProjectDB } from "../../../../tests/store-test-utils"
 import { buildProjectDB } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
 import {
@@ -140,12 +140,11 @@ describe("the store drives saving (SRS-ARC-007)", () => {
     expect(writeProjectDB).toHaveBeenCalledTimes(1)
   })
 
-  it("transient state never persists: selection, filter, sort, view, editor view state", async () => {
+  it("transient state never persists: selection, filter, sort, view", async () => {
     cat().selectImage("a")
     cat().setFilter({ minRating: 2 })
     cat().setSort({ direction: "asc" })
     cat().setView("survey")
-    store.getState().editor.setZoom(2)
     await vi.advanceTimersByTimeAsync(5000)
     expect(writeProjectDB).not.toHaveBeenCalled()
   })
@@ -178,10 +177,10 @@ describe("the store drives saving (SRS-ARC-007)", () => {
     expect(writeProjectDB).toHaveBeenCalledTimes(1)
   })
 
-  it("editor edits reach disk through the catalog mirror", async () => {
-    store.getState().editor.openInEditor("a")
-    writeProjectDB.mockClear()
-    store.getState().editor.setAdjustment("exposure", 0.5)
+  it("edits written into a catalog record reach disk (Develop mirrors its edits there)", async () => {
+    store.setState(s => {
+      s.catalog.images[0].editSettings.exposure = 0.5
+    })
     await vi.advanceTimersByTimeAsync(1000)
     expect(writeProjectDB).toHaveBeenCalledTimes(1)
   })

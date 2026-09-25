@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { Droplets, Loader2 } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { COLOR_PARAMS } from "@/shared/entities/edit-settings"
 import { estimateAutoWB } from "@/core/ai/auto-enhance"
@@ -11,6 +10,7 @@ import { PanelActions, ResetPanelButton } from "./PanelChrome"
 import { ColorGradingPanel } from "./ColorGradingPanel"
 import { HSLPanel } from "./HSLPanel"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 const PILL_TIGHT = "px-2.5 pointer-coarse:px-2"
 
@@ -27,14 +27,14 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
 
   const [busy, setBusy] = useState(false)
   const [view, setView] = useState<"base" | "grading" | "mix">("base")
-  const monochrome = useAppStore(s => s.editor.editSettings.monochrome)
+  const monochrome = useEditorStore(s => s.editSettings.monochrome)
 
   /**
    * Turns black & white on or off (one undo step).
    * @param checked - Whether B&W is on.
    */
   const toggleMonochrome = (checked: boolean): void => {
-    const { editor } = useAppStore.getState()
+    const editor = useEditorStore.getState()
     editor.setAdjustment("monochrome", checked)
     editor.commitHistory(checked ? "B&W On" : "B&W Off")
   }
@@ -53,7 +53,7 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
         return
       }
       const { temp, tint } = estimateAutoWB(imageData)
-      const { editor } = useAppStore.getState()
+      const editor = useEditorStore.getState()
       editor.setAdjustment("temp", temp)
       editor.setAdjustment("tint", tint)
       editor.commitHistory("Auto White Balance")

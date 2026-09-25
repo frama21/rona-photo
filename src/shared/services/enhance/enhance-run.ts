@@ -49,9 +49,6 @@ export async function executeEnhancement(
     if (done > 0) {
       const catalog = useAppStore.getState().catalog
       catalog.selectImage(result.succeeded[0])
-      if (done === 1 && useAppStore.getState().ui.view === "develop") {
-        useAppStore.getState().editor.openInEditor(result.succeeded[0])
-      }
     }
     if (result.cancelled) {
       toast({

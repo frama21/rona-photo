@@ -6,6 +6,9 @@ export const routes: RouteEntry[] = [
   {
     path: PATTERNS.develop,
     view: "develop",
-    page: lazy(() => import("./page").then(m => ({ default: m.DevelopPage })))
+    page: lazy(() => import("./page").then(m => ({ default: m.DevelopPage }))),
+    navbarActions: lazy(() =>
+      import("./components/navbar-actions").then(m => ({ default: m.DevelopNavbarActions }))
+    )
   }
 ]

@@ -3,6 +3,7 @@ import { extractPanels, applyPartialSettings, PANEL_FIELDS } from "@/shared/enti
 import type { PanelKey } from "@/shared/entities/edit-settings"
 import { matchedExposure } from "@/shared/entities/exposure-match"
 import { deepClone } from "@/core/lib"
+import { emit } from "@/shared/events"
 import type { AppStore, CatalogSlice } from "../types"
 
 /** A slice part: a subset of the catalog slice's state and actions, composed by `../catalog.store`. */
@@ -48,15 +49,8 @@ export const createSyncPart: Part<
         img.processed = true
         img.editedAt = now
       }
-      // If the currently edited image was a paste target, refresh the editor copy
-      if (s.editor.editingImageId && toIds.includes(s.editor.editingImageId)) {
-        const img = s.catalog.images.find(i => i.id === s.editor.editingImageId)
-        if (img) {
-          s.editor.editSettings = deepClone(img.editSettings)
-          s.editor.renderVersion++
-        }
-      }
     })
+    emit("images-changed", { ids: toIds })
   },
 
   matchTotalExposures: (fromId, toIds) => {
@@ -81,15 +75,9 @@ export const createSyncPart: Part<
         img.editedAt = now
         matched++
       }
-      // Keep the open editor honest if it was one of the targets.
-      if (s.editor.editingImageId && toIds.includes(s.editor.editingImageId)) {
-        const img = s.catalog.images.find(i => i.id === s.editor.editingImageId)
-        if (img) {
-          s.editor.editSettings.exposure = img.editSettings.exposure
-          s.editor.renderVersion++
-        }
-      }
     })
+    // Keep the open editor honest if it was one of the targets.
+    emit("images-changed", { ids: toIds })
     return { matched, skipped }
   },
 
@@ -105,14 +93,7 @@ export const createSyncPart: Part<
         img.processed = true
         img.editedAt = now
       }
-      // If the currently edited image was a sync target, refresh the editor copy
-      if (s.editor.editingImageId && toIds.includes(s.editor.editingImageId)) {
-        const img = s.catalog.images.find(i => i.id === s.editor.editingImageId)
-        if (img) {
-          s.editor.editSettings = deepClone(img.editSettings)
-          s.editor.renderVersion++
-        }
-      }
     })
+    emit("images-changed", { ids: toIds })
   }
 })

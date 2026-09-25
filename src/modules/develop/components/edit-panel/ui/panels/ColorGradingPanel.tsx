@@ -1,12 +1,12 @@
 import { labelOf } from "../../../../lib/labels"
 import { useState } from "react"
-import { useAppStore } from "@/app/stores"
 import type { ParamMeta, ToneWheel } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ColorWheel, HUE_TRACK_GRADIENT } from "../ColorWheel"
 import { PanelActions, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores/editor.store"
 
 const BLENDING_META: ParamMeta = {
   label: "Blending",
@@ -42,15 +42,15 @@ function GradingWheel(props: {
   bare?: boolean
 }): React.JSX.Element {
   const { zone, label, size, bare } = props
-  const value = useAppStore(s => s.editor.editSettings.colorGrading[zone])
+  const value = useEditorStore(s => s.editSettings.colorGrading[zone])
   return (
     <ColorWheel
       label={label}
       size={size}
       bare={bare}
       value={value}
-      onChange={(v: ToneWheel) => useAppStore.getState().editor.setAdjustment(`colorGrading.${zone}`, v)}
-      onCommit={() => useAppStore.getState().editor.commitHistory("Color Grading")}
+      onChange={(v: ToneWheel) => useEditorStore.getState().setAdjustment(`colorGrading.${zone}`, v)}
+      onCommit={() => useEditorStore.getState().commitHistory("Color Grading")}
     />
   )
 }
