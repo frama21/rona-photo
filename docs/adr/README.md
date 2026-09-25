@@ -1,12 +1,12 @@
 # Architecture decision records
 
-One page each: context, decision, consequences. Numbering follows [SDD §19](../SDD.md). ADRs 0001–0015 were accepted or amended in P0 (WP-0.6) using measurements taken during the P0 audit (its log has since been deleted; see git history); 0016–0019 were added later (P1/P4) as the corresponding work landed; 0020 records the 2026-09 restructure. Superseding an ADR needs a new one; do not edit history.
+One page each: context, decision, consequences. Numbering follows [SDD §19](../SDD.md). ADRs 0001–0015 were accepted or amended in P0 (WP-0.6) using measurements taken during the P0 audit (its log has since been deleted; see git history); 0016–0019 were added later (P1/P4) as the corresponding work landed; 0020 records the 2026-09 restructure and 0021 its follow-up (one kind per file, module routes and stores). Superseding an ADR needs a new one; do not edit history.
 
 | ADR                                                              | Decision                                                                                            | Status                             |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | [0001](0001-feature-based-structure-with-app-features-shared.md) | Feature-based structure with app / features / shared / engine                                       | Superseded by 0020                 |
 | [0002](0002-react-free-engine-errors-as-codes-no-user-string.md) | React-free engine; errors as codes; no user strings                                                 | Accepted                           |
-| [0003](0003-one-store-from-four-cross-feature-slices-feature.md) | One store from four cross-feature slices; feature-local state stays local                           | Accepted (amended by 0020)         |
+| [0003](0003-one-store-from-four-cross-feature-slices-feature.md) | One store from four cross-feature slices; feature-local state stays local                           | Accepted (amended by 0020, 0021)   |
 | [0004](0004-routing-by-typed-route-table-history-no-router-d.md) | Routing by typed route table + history; no router dependency                                        | Superseded by 0020                 |
 | [0005](0005-in-repo-virtualisation-core.md)                      | In-repo virtualisation core                                                                         | Accepted                           |
 | [0006](0006-ui-kit-shadcn-4-21-0-on-base-ui-native-custom-do.md) | UI kit: shadcn 4.21.0 on Base UI + native + custom domain controls; no Radix                        | Accepted (amended by the P0 spike) |
@@ -23,4 +23,5 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0017](0017-feature-directory-map-and-graph-amendments.md)       | Feature directory map and graph amendments                                                          | Superseded by 0020                 |
 | [0018](0018-long-tasks-already-in-workers-measure-dont-move.md)  | Long tasks already in workers: measure, do not move                                                 | Accepted                           |
 | [0019](0019-heic-decoding-via-libheif-js.md)                     | HEIC decoding via libheif-js, lazy-loaded                                                           | Accepted                           |
-| [0020](0020-app-modules-core-shared-structure.md)                | app / modules / core / shared structure                                                             | Accepted                           |
+| [0020](0020-app-modules-core-shared-structure.md)                | app / modules / core / shared structure                                                             | Accepted (amended by 0021)         |
+| [0021](0021-one-kind-per-file-module-routes-and-stores.md)       | One kind per file, module routes, module stores                                                     | Accepted                           |

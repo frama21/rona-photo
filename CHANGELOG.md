@@ -20,6 +20,9 @@ Refresh keeps your place: real page addresses for Library and Develop, and a cod
   bookmarks still open Welcome.
 - Internal: the source is reorganised into `app`, `modules` (one per page), `core` and `shared`, with import
   rules enforced by lint (ADR-0020). Saved preferences, projects and sidecars are unchanged.
+- Internal: one kind of code per file (constants, types, helpers, hooks, services, stores) and pages that only
+  compose components; each page module registers its own routes, and state only one screen uses lives in that
+  screen (ADR-0021). No change to what you see or to saved data.
 
 ### Fixed
 

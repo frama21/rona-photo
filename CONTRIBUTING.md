@@ -77,10 +77,10 @@ imports are for files inside the same module or folder.
 
 ```
 src/
-├── app/        # Orchestrator + all global config: main.tsx, init.ts, App.tsx, providers/,
-│               #   router/ (wouter: paths.ts, route-sync.ts, guards.ts, layouts/ = AppShell, screens/),
-│               #   modals/modal-host.tsx, stores/ (the one zustand store, one file per slice, persistence/,
-│               #   ), config/, i18n/ (merges the catalogue parts), styles/, tests/
+├── app/        # Orchestrator + all global config: main.tsx, App.tsx, services/ (init, pwa, …), providers/,
+│               #   router/ (wouter: paths.ts, collects modules/*/routes.ts, route-sync, guards, layouts/ = AppShell),
+│               #   modals/modal-host.tsx, stores/ (app-wide state only: one zustand store, one file per slice,
+│               #   persistence/), config/, i18n/ (merges the catalogue parts), styles/, tests/
 ├── modules/    # One folder per page. Routes: welcome, library, develop. Modals: settings, import, export,
 │               #   diagnostics, shortcuts-help, enhance, preset-sync.
 ├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, helpers.
@@ -118,6 +118,28 @@ modules/my-module/
 ```
 
 `src/modules/diagnostics/` is a good small reference.
+
+**One kind per file** (ADR-0021, `pnpm check:separation`, baseline 0). Every unit (a module, a component folder, a
+core area, a shared area) keeps its declarations in kind folders:
+
+| Kind      | File                      | Holds                                                                        |
+| --------- | ------------------------- | ---------------------------------------------------------------------------- |
+| view      | `page.tsx`                | **Composition only:** JSX placing components. No hooks, handlers, functions. |
+| component | `components/…/Name.tsx`   | Components (the UI logic; may call hooks)                                    |
+| constants | `constants/x.constant.ts` | `const` values and tables                                                    |
+| types     | `types/x.types.ts`        | `type` / `interface` only, component props included                          |
+| helpers   | `helpers/x.helper.ts`     | Pure functions                                                               |
+| hooks     | `hooks/use-x.hook.ts`     | React hooks                                                                  |
+| services  | `services/x.service.ts`   | Classes, facades, I/O, module-level state and its setup                      |
+| stores    | `stores/x.store.ts`       | zustand stores                                                               |
+
+`index.ts`, `routes.ts`, `i18n/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts`, tests and
+stories keep their own role. `node scripts/split.mjs <file>` moves misplaced declarations and rewrites their importers.
+
+**Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
+preferences in `lumen-store`). State only one module reads lives in that module's `stores/` and is never persisted —
+Develop's editing session (`editor.store.ts`), each screen's UI state, each modal's dialog state. A modal page
+composes `shared/components/modal-frame` with its own header and body.
 
 ---
 
@@ -171,14 +193,16 @@ feature or concern touched. No attribution footers.
 
 ## 4. Adding a Module
 
-1. **Create the folder** with `index.ts` and `page.tsx` (`pnpm check:layout` fails for a module without `index.ts`).
+1. **Create the folder** with `page.tsx` and `routes.ts` (a page) or `index.ts` (a modal); `pnpm check:layout` fails
+   without one. Keep `page.tsx` composition only.
 2. **Write logic in `helpers/`** as pure, exported functions first; they are the cheapest to unit-test. Reach for `hooks/`
    or `services/` only once something needs React lifecycle or I/O.
-3. **Export the entry** from `index.ts`: a route (`{ path, page }`, `path` from `PATTERNS` in `@/app/router/paths`) or a
+3. **Export the entry**: `routes.ts` exports `routes` (`{ path, view, page, navbarActions? }`, `path` from `PATTERNS` in
+   `@/app/router/paths`); `index.ts` exports a
    modal (`{ id, page, preload?, keepMounted? }`, with the id added to `ModalId` in `app/stores/types/stores.types.ts`). Nothing
    outside the module may import past `index.ts`; `boundaries/entry-point` rejects it.
-4. **Register it with one line:** a modal in `MODALS` in `src/app/modals/modal-host.tsx`; a route in `src/app/router`
-   (and `App.tsx`, which picks the screen).
+4. **Register it:** a modal with one line in `MODALS` (`src/app/modals/constants/modal-host.constant.ts`); a route
+   needs nothing — `app/router` collects every `modules/*/routes.ts`.
 5. **Add its catalogue part** (`i18n/en.ts` + `i18n/id.ts`) and spread it into `src/app/i18n/{en,id}.ts`.
 6. **Put tests** in `tests/unit/` (see [§8](#8-testing)).
 

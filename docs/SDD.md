@@ -117,44 +117,40 @@ Engine code never produces user-facing strings: it throws or returns **typed err
 
 ### 3.1 Target tree
 
-Restructured in 2026-09 (ADR-0020). The previous feature-based tree is in ADR-0001/0017.
+Restructured in 2026-09 (ADR-0020, ADR-0021). The previous feature-based tree is in ADR-0001/0017.
 
 ```
 src/
 ├── app/
-│   ├── main.tsx  init.ts  App.tsx  pwa.ts  update-controller.ts  trusted-types-policy.ts
+│   ├── main.tsx  App.tsx   services/ (init, pwa, update-controller, trusted-types-policy)
 │   ├── router/        index.tsx (wouter switch + boot restore gate), paths.ts (the only URL builder),
-│   │                  route-sync.ts (store ⇄ URL), guards.ts, screens/resume-project.tsx,
-│   │                  layouts/ (app-shell.tsx, navbar/, banners/, status-bar/, use-global-shortcuts.ts)
+│   │                  constants/routes.constant.ts (collects every modules/*/routes.ts), services/route-sync,
+│   │                  helpers/guards, screens/resume-project.tsx,
+│   │                  layouts/ (app-shell.tsx, navbar/ — renders the route's navbarActions, banners/, status-bar/,
+│   │                  hooks/use-global-shortcuts.hook.ts)
 │   ├── modals/        modal-host.tsx (renders modal modules from ui flags)
-│   ├── stores/        index.ts (one zustand store, `lumen-store`), project/catalog/editor/status/ui/preferences
-│   │                  .store.ts, catalog/,
-│   │                  persistence/ (db-sync), migrations.ts, types.ts
-│   ├── config/        app.config.ts, breakpoints.ts, shortcuts.ts, security-headers.ts
+│   ├── stores/        index.ts (one zustand store, `lumen-store`): project/catalog/status/ui/preferences .store.ts,
+│   │                  catalog/*.store.ts, persistence/, constants/ helpers/ types/ — app-wide state only
+│   ├── config/        *.config.ts (app, breakpoints, shortcuts, security-headers)
 │   ├── i18n/          en.ts / id.ts (merge every catalogue part), messages/ (shell, PWA, errors, router)
 │   ├── providers/     ThemeProvider, ErrorBoundary
 │   ├── styles/        tokens.css, globals.css
 │   └── tests/unit/
 ├── modules/
-│   ├── welcome/  library/  develop/                          (routes: index.ts exports `route`)
-│   ├── settings/  import/  export/  diagnostics/  shortcuts-help/  enhance/  preset-sync/   (modals: `modal`)
-│   └── <module>/  index.ts  page.tsx  components/  hooks/  lib/  services/  i18n/{en,id}.ts  tests/unit/
-├── core/
-│   ├── render/        renderer.ts, webgl-renderer.ts, webgpu-renderer.ts, cpu-renderer.ts, shaders, histogram, lut,
-│   │                  crop-math, brush-raster, retouch, render-controller, renderer-lease
-│   ├── codecs/        decode/ (raw, heic, tiff/browser formats, thumbnails, phash), encode/ (png16, tiff16, dng,
-│   │                  icc), exif/
-│   ├── color/  ai/ (ONNX sessions, model manifest + integrity, auto-enhance)  export/ (render, encode, watermark)
-│   ├── workers/       export.worker.ts
-│   ├── storage/       storage.ts, opfs-client.ts, idb-client.ts, filesystem-api.ts, storage-names.ts
-│   └── lib/           clamp, deepClone, debounce, error-message, …
+│   ├── welcome/  library/  develop/                          (pages: routes.ts exports `routes`)
+│   ├── settings/  import/  export/  diagnostics/  shortcuts-help/  enhance/  preset-sync/   (modals: index.ts `modal`)
+│   └── <module>/  routes.ts|index.ts  page.tsx  components/  constants/ types/ helpers/ hooks/ services/ stores/
+│                  i18n/{en,id}.ts  tests/unit/
+├── core/              render/  codecs/{decode,encode,exif}/  color/  ai/  export/  workers/  storage/  helpers/
+│                      — each area with its own constants/ types/ helpers/ services/
 └── shared/
-    ├── components/    ui/ (shadcn on Base UI + custom primitives), a11y/, rating/ (pure); photo-menu/ (complex)
+    ├── components/    ui/ a11y/ rating/ (pure primitives); photo-menu/ modal-frame/ (complex, may use the store)
     ├── entities/      edit-settings, masks, image-record, project-db (schema/migrations), preset, xmp
-    ├── hooks/  lib/   pure helpers and React hooks
-    ├── i18n/          runtime, format, pseudo-locale, locales/{en,id}.ts (shared words)
-    └── types/         ambient declarations
-tests/                 setup.ts, factories.ts, compat/ (frozen v1.3.0 oracle), fixtures/, fuzz/
+    ├── services/      catalog/ processing/ enhance/ (store-bound catalog services) + app-wide services
+    ├── events/        typed bus: on / emit / request (ADR-0021)
+    ├── constants/ types/ helpers/ hooks/
+    └── i18n/          runtime, format, pseudo-locale, locales/{en,id}.ts (shared words)
+tests/                 setup.ts, factories.ts, store-test-utils.ts, compat/ (frozen v1.3.0 oracle), fixtures/, fuzz/
 ```
 
 The AI model manifest (size/SHA-256/version per bundled `.onnx`) lives in code at
@@ -164,89 +160,49 @@ artifact.
 
 ### 3.2 Module template and public API
 
-Each module contains `components/ hooks/ lib/ services/ i18n/ tests/` as needed, and **exports only from `index.ts`**
-(`boundaries/entry-point`; `app/i18n` may also read `i18n/*`). Rules:
+A module **exports only from its entry** (`boundaries/entry-point`; `app/i18n` may also read `i18n/*`):
 
-- `index.ts` exports the module's `route` (`RouteEntry`, from `@/app/router/paths`) or `modal` (`ModalEntry`, from
-  `@/app/stores`). Nothing else.
-- Modules never import each other. They share state through `app/stores` and open modals with `ui.openModal(id)`.
-- `lib/` is pure, `services/` does I/O, and `hooks/` binds them to React.
+- A page module's `routes.ts` exports `routes: RouteEntry[]` (from `@/app/router/paths`), optionally with a lazy
+  `navbarActions`. A modal module's `index.ts` exports `modal: ModalEntry` (from `@/app/stores`). Nothing else.
+- Modules never import each other. They share app-wide state through `app/stores`, open modals with
+  `ui.openModal(id)`, and talk through `shared/events`.
+- **One kind per file** (ADR-0021): `constants/x.constant.ts`, `types/x.types.ts` (props included),
+  `helpers/x.helper.ts` (pure), `hooks/use-x.hook.ts`, `services/x.service.ts` (classes, facades, I/O, module
+  state), `stores/x.store.ts`; a `.tsx` holds components only. `page.tsx` is **composition only**: no hooks, no
+  functions.
+- State only this module reads lives in its `stores/` (never persisted).
 - Code used by a second module moves to `shared/`. A complex shared component gets its own `shared/components/<name>/`
-  folder, which may use the global store (ADR-0020).
+  folder, laid out like a module, which may use the global store (ADR-0020).
 - Tests live in `tests/unit` (or `tests/integration`) of their module or layer; stories live next to their component.
 - One path alias: `@/` → `src/`.
 
 ### 3.3 Naming and conventions
 
-Files `kebab-case`; components `PascalCase` function declarations; hooks `useX`; engine classes `PascalCase`, functions `camelCase`; constants `SCREAMING_SNAKE`; types `PascalCase`; error codes `E_AREA_REASON`. i18n keys `feature.area.name` (e.g. `develop.light.exposure`). Comments explain **why** (v1.3.0 rule retained).
+Files `kebab-case` with a kind suffix (`x.helper.ts`, …); components `PascalCase` function declarations in `.tsx`;
+hooks `useX`; engine classes `PascalCase`, functions `camelCase`; constants `SCREAMING_SNAKE`; types `PascalCase`;
+error codes `E_AREA_REASON`. i18n keys `feature.area.name` (e.g. `develop.light.exposure`). Comments explain **why**
+(v1.3.0 rule retained).
 
-### 3.4 Allowed feature dependency graph
+### 3.4 Dependency rules
 
-Cross-feature imports are **public-API only** and follow this DAG (any other edge fails lint; SRS-ARC-003):
-
-```mermaid
-flowchart LR
-  welcome --> catalog
-  welcome --> settings
-  welcome --> shortcuts
-  welcome --> diagnostics
-  importer["import"] --> catalog
-  library --> catalog
-  library --> metadata
-  library --> compare
-  library --> ai
-  library --> exporter["export"]
-  library --> importer
-  library --> settings
-  library --> shell
-  library --> shortcuts
-  library --> diagnostics
-  compare --> catalog
-  compare --> metadata
-  metadata --> catalog
-  develop --> catalog
-  develop --> metadata
-  develop --> masking
-  develop --> history
-  develop --> presets
-  develop --> ai
-  develop --> exporter
-  develop --> importer
-  develop --> settings
-  develop --> shell
-  develop --> shortcuts
-  develop --> diagnostics
-  masking --> catalog
-  masking --> ai
-  history --> catalog
-  presets --> catalog
-  ai --> catalog
-  exporter --> catalog
-  settings --> catalog
-  settings --> shortcuts
-  shortcuts --> catalog
-  shell --> catalog
-```
-
-`catalog` and `diagnostics` are leaves (no outgoing edges). The graph is the source of truth at
-`features.graph.json` (this diagram is illustrative — regenerate it by hand if the graph
-changes); a script generates the ESLint restriction and `pnpm check:features` fails if the JSON
-contains a cycle.
+The feature graph (`features.graph.json`) was removed with ADR-0020: there are no module-to-module edges at all.
+Direction is `modules → app/stores, app/config, app/router/paths, shared, core`; `shared → core`;
+`core → shared/entities`. The full table is in CONTRIBUTING §2.
 
 ### 3.5 Enforcement (lint and CI)
 
-| Rule                                                              | Tool                                                                                                                              | SRS                      |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| Layer direction (`engine ← shared ← features ← app`)              | `eslint-plugin-boundaries` (element types)                                                                                        | SRS-ARC-003/004          |
-| Feature public API only; allowed cross-feature edges              | `no-restricted-imports` patterns generated from `features.graph.json`                                                             | SRS-ARC-002/003          |
-| No cycles                                                         | `import/no-cycle` + `madge --circular` in CI                                                                                      | SRS-ARC-005              |
-| No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`            | `no-restricted-imports`, `no-restricted-syntax`, CI script on lockfile                                                            | SRS-ARC-013, SRS-UIK-003 |
-| No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function` | ESLint rules                                                                                                                      | SRS-ARC-015              |
-| No colour literals in components                                  | Custom regex rule / stylelint on `*.tsx`, `*.css`                                                                                 | SRS-UIK-006              |
-| No string literals in JSX text / a11y attributes                  | `eslint-plugin-i18next` (`no-literal-string`) or a custom rule                                                                    | SRS-I18-001              |
-| File/function size, complexity                                    | `max-lines`, `max-lines-per-function`, `complexity`                                                                               | SRS-ARC-009              |
-| Accessibility lint                                                | `eslint-plugin-jsx-a11y`                                                                                                          | SRS-A11-001              |
-| Duplicate code                                                    | Not adopted as a CI percentage gate (no `jscpd`); enforced by the `ponytail:` single-definition-plus-re-export pattern and review | SRS-ARC-008              |
+| Rule                                                                        | Tool                                                                                                                              | SRS                      |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Layer direction (`core ← shared ← modules ← app`), module entry points only | `eslint-plugin-boundaries` (element types, `entry-point`)                                                                         | SRS-ARC-003/004          |
+| One kind per file; composition-only views (ADR-0021)                        | `scripts/check-separation.mjs` (TypeScript API, baseline 0)                                                                       | SRS-ARC-002              |
+| No cycles                                                                   | `import/no-cycle` + `madge --circular` in CI                                                                                      | SRS-ARC-005              |
+| No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`                      | `no-restricted-imports`, `no-restricted-syntax`, CI script on lockfile                                                            | SRS-ARC-013, SRS-UIK-003 |
+| No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`           | ESLint rules                                                                                                                      | SRS-ARC-015              |
+| No colour literals in components                                            | Custom regex rule / stylelint on `*.tsx`, `*.css`                                                                                 | SRS-UIK-006              |
+| No string literals in JSX text / a11y attributes                            | `eslint-plugin-i18next` (`no-literal-string`) or a custom rule                                                                    | SRS-I18-001              |
+| File/function size, complexity                                              | `max-lines`, `max-lines-per-function`, `complexity`                                                                               | SRS-ARC-009              |
+| Accessibility lint                                                          | `eslint-plugin-jsx-a11y`                                                                                                          | SRS-A11-001              |
+| Duplicate code                                                              | Not adopted as a CI percentage gate (no `jscpd`); enforced by the `ponytail:` single-definition-plus-re-export pattern and review | SRS-ARC-008              |
 
 ## 4. Migration map (v1.3.0 → v2)
 
@@ -869,6 +825,9 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are i
 | ADR-0016 | Size waiver for renderers and shaders                                                               |
 | ADR-0017 | Feature directory map and graph amendments                                                          |
 | ADR-0018 | Long tasks already in workers: measure, do not move                                                 |
+| ADR-0019 | HEIC decoding via libheif-js, lazy-loaded                                                           |
+| ADR-0020 | `app / modules / core / shared` structure (supersedes 0001, 0004, 0017)                             |
+| ADR-0021 | One kind per file, module routes, module stores (amends 0020)                                       |
 
 ## 20. Risks and open items
 
