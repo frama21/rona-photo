@@ -88,7 +88,7 @@ test("file size: blank lines and comments are not code", () => {
   assert.equal(codeLines(text), 3)
 })
 
-test("layout: only app, modules, core and shared at the top of src/, and every module has an index.ts", () => {
+test("layout: only app, modules, core and shared at the top of src/, and every module has an entry", () => {
   assert.deepEqual(layoutProblems({ topLevel: ["app", "modules", "core", "shared"], modules: { a: true } }), [])
   assert.equal(layoutProblems({ topLevel: ["app", "features"], modules: {} }).length, 1)
   assert.equal(layoutProblems({ topLevel: ["app"], modules: { a: false } }).length, 1)

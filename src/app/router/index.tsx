@@ -11,7 +11,7 @@ import { toast } from "@/shared/components/ui"
 import { RouteLoader } from "@/shared/components/ui/route-loader"
 import { useT } from "@/shared/i18n"
 import { errorMessage } from "@/core/lib/error-message"
-import { route as welcome } from "@/modules/welcome"
+import { ROUTES } from "./constants/routes.constant"
 import { parseLocation, paths, PATTERNS } from "./paths"
 import { applyLocation, resumeRouteSync } from "./route-sync"
 import { restoreProject, type RestoreResult } from "./guards"
@@ -107,7 +107,12 @@ function ProjectGate({ children }: { children: ReactNode }) {
 export function AppRouter({ children }: { children: ReactNode }) {
   return (
     <Switch>
-      <Route path={welcome.path}>{children}</Route>
+      {/* Routes outside a project (Welcome) come straight from the modules' routes.ts; project routes share the gate. */}
+      {ROUTES.filter(r => !r.path.startsWith("/p/")).map(r => (
+        <Route key={r.path} path={r.path}>
+          {children}
+        </Route>
+      ))}
       <Route path={PATTERNS.project}>
         <ProjectGate>{children}</ProjectGate>
       </Route>

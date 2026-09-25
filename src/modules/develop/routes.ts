@@ -2,7 +2,10 @@
 import { lazy } from "react"
 import { PATTERNS, type RouteEntry } from "@/app/router/paths"
 
-export const route: RouteEntry = {
-  path: PATTERNS.develop,
-  page: lazy(() => import("./page").then(m => ({ default: m.DevelopPage })))
-}
+export const routes: RouteEntry[] = [
+  {
+    path: PATTERNS.develop,
+    view: "develop",
+    page: lazy(() => import("./page").then(m => ({ default: m.DevelopPage })))
+  }
+]

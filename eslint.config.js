@@ -198,14 +198,15 @@ export default defineConfig(
           ]
         }
       ],
-      // A module is reached from outside only through its entry (route/modal) and its catalogue part (app/i18n).
+      // A module is reached from outside only through its entry (routes.ts for a page, index.ts for a modal) and its
+      // catalogue part (app/i18n).
       "boundaries/entry-point": [
         "error",
         {
           default: "allow",
           rules: [
             { target: ["module"], disallow: ["**"] },
-            { target: ["module"], allow: ["index.ts", "i18n/*.ts"] }
+            { target: ["module"], allow: ["index.ts", "routes.ts", "i18n/*.ts"] }
           ]
         }
       ],

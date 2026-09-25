@@ -1,5 +1,5 @@
-// Source layout guard (SRS-ARC-001, ADR-0020): src/ holds only app, modules, core and shared, and every module has an
-// index.ts entry (its route or modal). Dependency rules between them live in eslint.config.js (boundaries).
+// Source layout guard (SRS-ARC-001, ADR-0020/0021): src/ holds only app, modules, core and shared, and every module
+// has an entry: routes.ts (a page) or index.ts (a modal). Dependency rules between them live in eslint.config.js (boundaries).
 import { existsSync, readdirSync } from "node:fs"
 
 export const TOP_LEVEL = ["app", "modules", "core", "shared"]
@@ -13,8 +13,8 @@ export function layoutProblems({ topLevel, modules }) {
   const problems = []
   for (const d of topLevel)
     if (!TOP_LEVEL.includes(d)) problems.push(`src/${d}: not an allowed top-level directory (ADR-0020)`)
-  for (const [name, hasIndex] of Object.entries(modules))
-    if (!hasIndex) problems.push(`src/modules/${name}: missing index.ts (route or modal entry)`)
+  for (const [name, hasEntry] of Object.entries(modules))
+    if (!hasEntry) problems.push(`src/modules/${name}: missing routes.ts (page) or index.ts (modal)`)
   return problems
 }
 
@@ -28,7 +28,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     readdirSync(p, { withFileTypes: true })
       .filter(e => e.isDirectory())
       .map(e => e.name)
-  const modules = Object.fromEntries(dirs("src/modules").map(m => [m, existsSync(`src/modules/${m}/index.ts`)]))
+  const modules = Object.fromEntries(
+    dirs("src/modules").map(m => [
+      m,
+      existsSync(`src/modules/${m}/routes.ts`) || existsSync(`src/modules/${m}/index.ts`)
+    ])
+  )
   // A folder holding only dotfiles (Finder's .DS_Store) is an OS artefact, not source.
   const topLevel = dirs("src").filter(d => readdirSync(`src/${d}`).some(n => !n.startsWith(".")))
   const bad = layoutProblems({ topLevel, modules })

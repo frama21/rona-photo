@@ -3,9 +3,10 @@
  * route. Pure — no React, no DOM — so it is unit-tested directly.
  */
 
-/** What a route module's `index.ts` exports: the pattern it answers and its page. */
+/** One entry of a page module's `routes.ts`: the URL pattern, the screen (store view) it shows and its page. */
 export interface RouteEntry {
   path: string
+  view: "welcome" | "library" | "develop"
   page: import("react").ComponentType | import("react").LazyExoticComponent<import("react").ComponentType>
 }
 

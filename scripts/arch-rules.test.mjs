@@ -36,7 +36,7 @@ test("core: importing itself is fine", async () => {
 
 test("layers: shared may not import modules (boundaries)", async () => {
   assert.ok(
-    (await rules('import { x } from "@/modules/library"\nexport const a = x\n', "src/shared/lib/x.ts")).includes(
+    (await rules('import { x } from "@/modules/export"\nexport const a = x\n', "src/shared/lib/x.ts")).includes(
       "boundaries/element-types"
     )
   )
@@ -44,7 +44,7 @@ test("layers: shared may not import modules (boundaries)", async () => {
 
 test("layers: core may not import modules or app (boundaries)", async () => {
   assert.ok(
-    (await rules('import { x } from "@/modules/library"\nexport const a = x\n', "src/core/lib/x.ts")).includes(
+    (await rules('import { x } from "@/modules/export"\nexport const a = x\n', "src/core/lib/x.ts")).includes(
       "boundaries/element-types"
     )
   )
@@ -53,7 +53,7 @@ test("layers: core may not import modules or app (boundaries)", async () => {
 test("layers: app/stores and app/config never import modules (boundaries)", async () => {
   for (const file of ["src/app/stores/x.ts", "src/app/config/x.ts"]) {
     assert.ok(
-      (await rules('import { x } from "@/modules/library"\nexport const a = x\n', file)).includes(
+      (await rules('import { x } from "@/modules/export"\nexport const a = x\n', file)).includes(
         "boundaries/element-types"
       ),
       file
@@ -103,11 +103,12 @@ test("core/storage: @/shared/i18n is the only shared import; DOM globals allowed
   )
 })
 
-test("entry point: outside a module only index.ts and i18n/* are reachable; inside it, anything", async () => {
+test("entry point: outside a module only index.ts, routes.ts and i18n/* are reachable; inside it, anything", async () => {
   const code = spec => `import * as x from "${spec}"\nexport const a = x\n`
   const types = async (spec, file) => (await rules(code(spec), file)).filter(r => r?.startsWith("boundaries/"))
   assert.ok((await types("@/modules/export/page", "src/app/modals/x.tsx")).includes("boundaries/entry-point"))
   assert.deepEqual(await types("@/modules/export", "src/app/modals/x.tsx"), [])
   assert.deepEqual(await types("@/modules/export/i18n/en", "src/app/i18n/x.ts"), [])
+  assert.deepEqual(await types("@/modules/library/routes", "src/app/router/x.ts"), [])
   assert.deepEqual(await types("@/modules/export/page", "src/modules/export/index.ts"), [])
 })

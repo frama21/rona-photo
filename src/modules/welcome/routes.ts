@@ -2,4 +2,4 @@
 import { PATTERNS, type RouteEntry } from "@/app/router/paths"
 import { WelcomePage } from "./page"
 
-export const route: RouteEntry = { path: PATTERNS.welcome, page: WelcomePage }
+export const routes: RouteEntry[] = [{ path: PATTERNS.welcome, view: "welcome", page: WelcomePage }]
