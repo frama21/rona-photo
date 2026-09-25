@@ -123,7 +123,7 @@ export function nextRetryDelayMs(attempt: number): number {
 **Rules**
 
 1. **Rule of three:** duplicate once; extract on the third use.
-2. Reusable UI lives in `shared/ui`; it is generic (no feature imports), token-driven, accessible, documented in Storybook, and tested in both themes/locales.
+2. Reusable UI lives in `shared/components/ui`; it is generic (no module imports), token-driven, accessible, documented in Storybook, and tested in both themes/locales.
 3. Reusable logic is a **pure function** or a small hook with a typed contract; no hidden global state.
 4. A component is reusable only if its props are few, its defaults are good, and its behaviour is documented.
 5. Promotion path: feature-local → `shared/` only after a second feature needs it; engine code never depends on shared UI.

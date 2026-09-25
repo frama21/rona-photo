@@ -29,7 +29,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       .filter(e => e.isDirectory())
       .map(e => e.name)
   const modules = Object.fromEntries(dirs("src/modules").map(m => [m, existsSync(`src/modules/${m}/index.ts`)]))
-  const bad = layoutProblems({ topLevel: dirs("src"), modules })
+  // A folder holding only dotfiles (Finder's .DS_Store) is an OS artefact, not source.
+  const topLevel = dirs("src").filter(d => readdirSync(`src/${d}`).some(n => !n.startsWith(".")))
+  const bad = layoutProblems({ topLevel, modules })
   console.log(`layout: ${Object.keys(modules).length} modules, ${bad.length} problems`)
   if (bad.length) {
     console.error("FAIL\n  " + bad.join("\n  "))

@@ -6,11 +6,12 @@ import { readFileSync, writeFileSync } from "node:fs"
 /** First matching area wins, so order matters (hooks before UI, stores before everything else). */
 export const AREAS = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
-  ["stores", /^src\/app\/stores\//],
+  // app/stores minus the catalog services, which are feature logic that happens to live beside the store (ADR-0020).
+  ["stores", /^src\/app\/stores\/(?!catalog\/services\/)/],
   ["engine", /^src\/(core\/(?!storage\/)|shared\/entities\/)/],
-  ["shared-lib", /^src\/(shared\/(lib|hooks|config)|core\/storage)\//],
-  ["ui", /^src\/(shared\/components|app\/(providers|App)|features\/([^/]+\/)+ui)\//],
-  ["feature-logic", /^src\/features\//]
+  ["shared-lib", /^src\/(shared\/(lib|hooks)|core\/storage|app\/config)\//],
+  ["ui", /^src\/(shared\/components|app|modules)\/.*\.tsx$/],
+  ["feature-logic", /^src\/(modules|app\/stores\/catalog\/services)\//]
 ]
 export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
 

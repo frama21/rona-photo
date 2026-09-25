@@ -4,6 +4,28 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Refresh keeps your place: real page addresses for Library and Develop, and a codebase reorganised around pages.
+
+### Added
+
+- **Refreshing the page reopens the same project and photo** instead of going back to Welcome. A project
+  kept in a folder on your computer asks you to click **Allow access and resume** when the browser needs your
+  permission again. An address for a project that no longer exists goes to Welcome with a notice.
+
+### Changed
+
+- Page addresses are now `/welcome`, `/p/<project>/library` and `/p/<project>/develop/<photo>`. Old `#/…`
+  bookmarks still open Welcome.
+- Internal: the source is reorganised into `app`, `modules` (one per page), `core` and `shared`, with import
+  rules enforced by lint (ADR-0020). Saved preferences, projects and sidecars are unchanged.
+
+### Fixed
+
+- Dev tooling: stale end-to-end checks (the removed density setting, the phone Help menu) and a coverage
+  baseline that no longer matched the code.
+
 ## [2.2.0] - 2026-09-25
 
 Mobile Develop that explains itself: AI Denoise and Super-Resolution on phones, a LUT gallery,

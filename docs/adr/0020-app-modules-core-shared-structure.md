@@ -1,6 +1,6 @@
 # ADR-0020 — app / modules / core / shared structure
 
-**Status:** Proposed · 2026-09-25 (restructure, in progress batch by batch). Will supersede ADR-0001, ADR-0003, ADR-0004 and ADR-0017 when complete.
+**Status:** Accepted · 2026-09-25 (restructure B0–B14). Supersedes ADR-0001, ADR-0004 and ADR-0017; amends ADR-0003 and SRS-ARC-001/002/011.
 
 **Context.** The feature DAG (`features.graph.json`) let pages import each other's dialogs and widgets, and screens were chosen by store state (hash URLs), so a refresh always returned to Welcome.
 
@@ -39,3 +39,6 @@ All four are enforced by `eslint-plugin-boundaries`.
   - **Layout check.** `check-features` became `check-layout`: src/ holds only app, modules, core and shared, and every module has an index.ts.
   - **Modals.** Pages and the shell open other modules' modals with `ui.openModal(id)`; the boolean setters stay internal to each modal and to route-sync.
   - **Tests.** `src/test` → `tests/` (setup, factories, compat oracle, fixtures, fuzz, CSP snapshot), which is now type-checked. `.prettierignore` follows it, and the compat snapshots are byte-identical.
+- B14b:
+  - **Coverage.** The ratchet's areas are re-mapped to the new layout (stores = `app/stores` minus `catalog/services`; ui = `.tsx` in app, modules and `shared/components`; feature-logic = modules + catalog services) and the baseline is regenerated. The same tests run under a new grouping: stores (90.8) and engine (50.2) sit below the old numbers because `stores` was already below its baseline on `main`, and `core/ai`/`core/export` joined `engine`.
+  - **Docs.** The structure sections of SDD (§2.2, §3.1, §3.2), CONTRIBUTING (§2, §4 "Adding a Module"), README, SRS-ARC-001/002/004, SRS-UIK and the PRD are rewritten. SDD's v1 → v2 revamp map is kept and marked historical.

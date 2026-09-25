@@ -12,7 +12,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 1. [Getting Started](#1-getting-started)
 2. [Project Structure](#2-project-structure)
 3. [Development Workflow](#3-development-workflow)
-4. [Adding a Feature Slice](#4-adding-a-feature-slice)
+4. [Adding a Module](#4-adding-a-module)
 5. [Adding a UI Component](#5-adding-a-ui-component)
 6. [Adding a Store Slice](#6-adding-a-store-slice)
 7. [Updating an AI Model](#7-updating-an-ai-model)
@@ -72,43 +72,50 @@ runs locally (there is no CI service configured for this repo; see `docs/PRD.md`
 
 ## 2. Project Structure
 
-LUMEN is **feature-based**, not the older "entities/widgets/pages" style you may have seen
-elsewhere in this repo's history — that was the pre-revamp layout and no longer exists.
+LUMEN has four top-level folders under `src/` (ADR-0020). You import across them only with the `@/` alias; relative
+imports are for files inside the same module or folder.
 
 ```
 src/
-├── app/         # Bootstrap, routing, persistence wiring — the only place that "owns" the store's lifecycle
-├── engine/      # React-free: render (WebGL2/WebGPU), codec (decode/encode/EXIF), domain (edit-settings,
-│                #   masks, presets, xmp, project-db). Runs in a Web Worker; no DOM, no React (ADR-0002).
-│                #   May only import itself — enforced by ESLint boundaries, not just convention.
-├── features/    # One directory per feature (welcome, library, develop, export, ai, …). Cross-feature
-│                #   imports go through another feature's `index.ts` only, and only along the edges
-│                #   listed in `features.graph.json` (a DAG, checked by `pnpm check:features`).
-└── shared/      # UI primitives, i18n, config, small utilities. May import engine, not features.
+├── app/        # Orchestrator + all global config: main.tsx, init.ts, App.tsx, providers/,
+│               #   router/ (wouter: paths.ts, route-sync.ts, guards.ts, layouts/ = AppShell, screens/),
+│               #   modals/modal-host.tsx, stores/ (the one zustand store, one file per slice, persistence/,
+│               #   catalog/services/), config/, i18n/ (merges the catalogue parts), styles/, tests/
+├── modules/    # One folder per page. Routes: welcome, library, develop. Modals: settings, import, export,
+│               #   diagnostics, shortcuts-help, enhance, preset-sync.
+├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, lib.
+└── shared/     # Code used by two or more modules: components/ (ui/ primitives + complex components),
+                #   entities/ (data model + trust-boundary guards), hooks/, lib/, i18n/ (runtime + shared words).
+tests/          # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
+e2e/            # cross-module Playwright suites
 ```
 
-Layer import rules (ESLint boundaries, `eslint.config.js`):
+Import rules (ESLint `boundaries`, `eslint.config.js`; `pnpm test:guards` proves each one fires):
 
-| From       | May import                              |
-| ---------- | --------------------------------------- |
-| `engine`   | `engine` only                           |
-| `shared`   | `shared`, `engine`                      |
-| `features` | `features`, `store`, `engine`, `shared` |
-| `app`      | everything                              |
+| From                          | May import                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `app/`                        | everything; a module only through its `index.ts` (and `i18n/*`)               |
+| `app/stores`, `app/config`    | `core`, `shared` (never a module)                                             |
+| `modules/<m>`                 | itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared`      |
+| `core/`                       | `core`, `shared/entities` (`core/storage` may also use `@/shared/i18n`)       |
+| `shared/components/ui` (etc.) | `shared` only (pure primitives: props, no store, no core)                     |
+| `shared/components/<complex>` | `shared`, `core`, `app/stores` (a complex component may use the global store) |
+| `shared/` (rest)              | `shared`, `core`                                                              |
 
-A feature's own internals follow one shape:
+Modules never import each other. They talk through `app/stores`, or by opening a modal with `ui.openModal(id)`.
+Every module has the same shape:
 
 ```
-features/my-feature/
-├── model/     # types, constants (optional — small features skip this)
-├── api/       # services, store-adjacent logic, hooks
-├── lib/       # pure functions (the easiest place to unit test)
-├── ui/        # React components
-└── index.ts   # the feature's PUBLIC API — everything another feature imports goes through here
+modules/my-module/
+├── index.ts        # public entry: `export const route: RouteEntry` or `export const modal: ModalEntry`
+├── page.tsx        # the page (or the modal's dialog)
+├── components/     # its components; a complex one gets its own subfolder
+├── hooks/  lib/  services/
+├── i18n/en.ts, i18n/id.ts   # its catalogue part
+└── tests/unit/     # (tests/integration, tests/e2e when needed)
 ```
 
-Not every feature has all four subdirectories — `diagnostics` (`src/features/diagnostics/`) is a
-good small reference: just `lib/` and `ui/`, each with a colocated `__tests__/`.
+`src/modules/diagnostics/` is a good small reference.
 
 ---
 
@@ -160,45 +167,27 @@ feature or concern touched. No attribution footers.
 
 ---
 
-## 4. Adding a Feature Slice
+## 4. Adding a Module
 
-1. **Create the directory** and its public API file:
+1. **Create the folder** with `index.ts` and `page.tsx` (`pnpm check:layout` fails for a module without `index.ts`).
+2. **Write logic in `lib/`** as pure, exported functions first; they are the cheapest to unit-test. Reach for `hooks/`
+   or `services/` only once something needs React lifecycle or I/O.
+3. **Export the entry** from `index.ts`: a route (`{ path, page }`, `path` from `PATTERNS` in `@/app/router/paths`) or a
+   modal (`{ id, page, preload?, keepMounted? }`, with the id added to `ModalId` in `app/stores/types.ts`). Nothing
+   outside the module may import past `index.ts`; `boundaries/entry-point` rejects it.
+4. **Register it with one line:** a modal in `MODALS` in `src/app/modals/modal-host.tsx`; a route in `src/app/router`
+   (and `App.tsx`, which picks the screen).
+5. **Add its catalogue part** (`i18n/en.ts` + `i18n/id.ts`) and spread it into `src/app/i18n/{en,id}.ts`.
+6. **Put tests** in `tests/unit/` (see [§8](#8-testing)).
 
-   ```bash
-   mkdir -p src/features/my-feature/{lib,ui}
-   touch src/features/my-feature/index.ts
-   ```
-
-2. **Write the logic in `lib/`** as plain, pure, exported functions first — they're the cheapest
-   thing to unit-test and the least likely to need a rewrite later. Only reach for `api/` (a hook,
-   a service with side effects) once something genuinely needs React lifecycle or I/O.
-
-3. **Write the UI in `ui/`** — see [§5](#5-adding-a-ui-component).
-
-4. **Export the public API** in `index.ts` — only what other features or `app/` actually need:
-
-   ```ts
-   export { MyFeatureDialog } from "./ui/MyFeatureDialog"
-   export { computeMyFeatureThing } from "./lib/my-feature"
-   export type { MyFeatureState } from "./lib/my-feature"
-   ```
-
-   Nothing outside the feature should ever import past `index.ts` (e.g. `@/features/my-feature/lib/my-feature`
-   directly) — that's what the feature-graph lint rule catches.
-
-5. **If another feature needs to import this one**, add the edge to `features.graph.json`'s
-   `graph` object and add the feature's name to `migrated` if it isn't there yet (only `migrated`
-   features get the generated boundary rules — see the file's own `_note`). Run
-   `pnpm check:features` to confirm the graph is still a DAG.
-
-6. **Colocate tests** under `lib/__tests__/` and `ui/__tests__/` — see [§8](#8-testing).
+Code starts inside a module. It moves to `shared/` only once a second module actually uses it.
 
 ---
 
 ## 5. Adding a UI Component
 
-- Compose from `@/shared/ui` primitives (Base UI-backed: `Button`, `Dialog`, `Select`, `Switch`, …)
-  rather than reaching for a new dependency — check `src/shared/ui/index.ts` before writing a
+- Compose from `@/shared/components/ui` primitives (Base UI-backed: `Button`, `Dialog`, `Select`, `Switch`, …)
+  rather than reaching for a new dependency — check `src/shared/components/ui/index.ts` before writing a
   primitive from scratch.
 - Every user-visible string goes through `useT()` (`@/shared/i18n`), not a literal — `pnpm check:i18n`
   fails a build with an un-catalogued string. New keys go in the owning part's `i18n/en.ts` and
@@ -214,7 +203,7 @@ feature or concern touched. No attribution footers.
 - Class names via `cn()` (`@/shared/lib/cn` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.
 - A component with non-trivial keyboard/focus behaviour needs a test using
-  `@testing-library/react` (see `src/features/develop/edit-panel/ui/__tests__/color-wheel.test.tsx`
+  `@testing-library/react` (see `src/modules/develop/tests/unit/color-wheel.test.tsx`
   for a real example: fake timers for `requestAnimationFrame`-driven state, a small harness
   component to hold controlled state, `screen.getByRole` queries).
 
@@ -296,7 +285,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
 ### 9.1 A pure function, tested, exported for reuse
 
 ```ts
-// features/export/api/export-service.ts
+// modules/export/services/export-service.ts
 export function canCopyOriginalExif(
   settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
   sourceMimeType: string

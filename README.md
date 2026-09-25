@@ -148,20 +148,20 @@ Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ## Architecture
 
-Four layers with enforced import boundaries (ESLint `boundaries` plugin) and a lint-enforced feature dependency graph (`features.graph.json`):
+Four top-level folders with import rules enforced by ESLint `boundaries` (ADR-0020):
 
 ```text
 src/
-├── app/        # bootstrap, providers, typed route table + history, persistence,
-│               # PWA lifecycle, Trusted Types policy, styles
-├── features/   # one dir per capability, each with a public index.ts: welcome, library,
-│               # develop, compare, metadata, catalog, import, export, presets, history,
-│               # masking, ai, settings, shortcuts, shell, diagnostics
-├── shared/     # UI kit (shadcn on Base UI), Zustand store, storage (OPFS/IDB), i18n (en/id),
-│               # config, a11y helpers, virtualisation core
-└── engine/     # React-free, worker-safe core: domain (settings, masks, schema), render
-                # (WebGL2/WebGPU/CPU), codec (RAW/HEIC/TIFF decoders, encoders, EXIF, colour)
+├── app/        # bootstrap, providers, router (wouter path URLs, restore on refresh), AppShell, modal host,
+│               # global stores (+ persistence, catalog services), config, i18n merge, styles
+├── modules/    # one folder per page: welcome, library, develop (routes); settings, import, export,
+│               # diagnostics, shortcuts-help, enhance, preset-sync (modals)
+├── core/       # React-free, worker-safe engine: render (WebGL2/WebGPU/CPU), codecs (RAW/HEIC/TIFF,
+│               # encoders, EXIF), color, ai (ONNX), export, workers, storage (OPFS/IDB/File System Access)
+└── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
+                # trust-boundary guards), hooks, lib, i18n runtime
 
+tests/          # Vitest setup, factories, compat oracle, fixtures, fuzz
 training/       # standalone PyTorch project that trains the Auto-Enhance CNN
                 # (outside the Vite build; only the exported .onnx ships)
 e2e/            # Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy

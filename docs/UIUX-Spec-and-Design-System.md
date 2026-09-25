@@ -342,7 +342,7 @@ Every component has: **anatomy**, **states** (default, hover, focus-visible, act
 
 | Component                    | Source in v2                                         | Notes                                                                         |
 | ---------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Button, IconButton, Badge    | shadcn (`shared/ui`), native `<button>`              | Variants: primary, secondary, ghost, destructive; sizes sm/md/lg/touch        |
+| Button, IconButton, Badge    | shadcn (`shared/components/ui`), native `<button>`   | Variants: primary, secondary, ghost, destructive; sizes sm/md/lg/touch        |
 | Input, Textarea, Label       | shadcn + native `<input>`, `<textarea>`, `<label>`   | Error text tied with `aria-describedby`                                       |
 | NumberField                  | Custom on native input                               | Accepts `.` and `,`; unit suffix; used with sliders                           |
 | Checkbox, Switch             | Base UI                                              | `checked` strictly boolean; explicit indeterminate                            |

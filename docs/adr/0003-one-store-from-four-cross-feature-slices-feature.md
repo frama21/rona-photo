@@ -1,6 +1,6 @@
 # ADR-0003 — One store from four cross-feature slices; feature-local state stays local
 
-**Status:** Accepted (amended) · 2026-09-19 (P0, WP-0.6)
+**Status:** Accepted (amended; amended again by [ADR-0020](0020-app-modules-core-shared-structure.md): still one store, now in `app/stores` with one file per slice) · 2026-09-19 (P0, WP-0.6).
 
 **Context.** v1.3.0 has four slices `catalog / editor / ui / status`, persisted under localStorage key `lumen-store` with no `version` field.
 
