@@ -1,15 +1,10 @@
 import { FolderOpen } from "lucide-react"
-import type { ExportDestinationKind } from "../services/export.service"
+import type { ExportDestinationKind } from "@/modules/export/types/export.types"
 import { Button, Label } from "@/shared/components/ui"
-import type { ExportForm } from "../hooks/use-export-form.hook"
+import type { ExportForm } from "@/modules/export/types/use-export-form.types"
 import { SelectField } from "./SelectRow"
 import { useT } from "@/shared/i18n"
-
-const HELP: Record<ExportDestinationKind, string> = {
-  folder: "All photos are written here — you are asked once, not per photo.",
-  source: "Each photo is written next to its original file.",
-  downloads: "Files go to your browser's download folder."
-}
+import { HELP } from "@/modules/export/constants/destination-section.constant"
 
 /** Location (UID §14.3): one destination for the whole batch. */
 export function DestinationSection({

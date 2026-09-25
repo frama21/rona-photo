@@ -5,30 +5,13 @@
  * preferences that differ from default, and the last few *sanitised* error messages); nothing here is a file name,
  * path, photo or metadata value.
  */
+
 import { APP_COMMIT, APP_VERSION } from "@/app/config/app.config"
 import { DEFAULT_PREFERENCES, useAppStore } from "@/app/stores"
 import { detectWebGPU } from "@/core/render/services/webgpu-support.service"
 import { getLocale } from "@/shared/i18n"
 import { recentErrors } from "@/shared/services/error-log.service"
-
-interface DiagnosticsBundle {
-  appVersion: string
-  appCommit: string
-  userAgent: string
-  platform: string
-  gpuBackendPreference: string
-  webgpuSupported: boolean
-  crossOriginIsolated: boolean
-  storage: { usageMB: number | null; quotaMB: number | null; persisted: boolean | null }
-  locale: string
-  /**
-   * Preference names that differ from the shipped default (e.g. "singleKeyShortcuts", "gpuBackend") — no values that
-   * could be free text (shortcut bindings, open panels) are listed, only which ones changed.
-   */
-  nonDefaultPreferences: string[]
-  /** Most recent first, sanitised (§ sanitiseForDiagnostics). */
-  recentErrors: string[]
-}
+import type { DiagnosticsBundle } from "@/modules/diagnostics/types/diagnostics.types"
 
 /**
  * Best-effort redaction of anything that could be a file name, path or other free-text value a user typed (a project

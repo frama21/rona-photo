@@ -1,6 +1,7 @@
 import type { ExportSettings } from "@/shared/entities/preset"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { exportImages, type ExportDestination } from "../services/export.service"
+import { exportImages } from "../services/export.service"
+import type { ExportDestination } from "@/modules/export/types/export.types"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"

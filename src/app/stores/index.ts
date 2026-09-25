@@ -69,3 +69,4 @@ export * from "./types/stores.types"
 
 /** Shipped defaults for the persisted UI preferences (used by "Copy diagnostics", SRS-FTR-040, to list non-default ones). */
 export { DEFAULT_PREFERENCES }
+export { isModalOpen } from "./ui.store"

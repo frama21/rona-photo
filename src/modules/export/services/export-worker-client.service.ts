@@ -5,16 +5,13 @@
  * SAME `composeExport` in-process, so export never regresses — it just loses the
  * off-thread win.
  */
+
 import {
   composeExport,
   disposeComposeRenderer,
   type ComposeExportInput
 } from "@/core/export/services/export-render.service"
-
-interface Pending {
-  resolve: (blob: Blob) => void
-  reject: (err: Error) => void
-}
+import type { Pending } from "@/modules/export/types/export-worker-client.types"
 
 let worker: Worker | null = null
 let workerUsable: boolean | null = null // null = not probed yet

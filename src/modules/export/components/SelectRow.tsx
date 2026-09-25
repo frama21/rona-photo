@@ -1,14 +1,5 @@
 import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui"
-import type { MessageKey } from "@/shared/i18n"
-
-interface SelectFieldProps<T extends string> {
-  id: string
-  value: T
-  options: Array<{ value: T; label: string }>
-  onChange: (value: T) => void
-  triggerClass?: string
-  itemClass?: string
-}
+import type { SelectFieldProps } from "@/modules/export/types/select-row.types"
 
 /** Just the Select (no label), for rows that pair it with other controls. */
 export function SelectField<T extends string>({
@@ -45,26 +36,4 @@ export function SelectRow<T extends string>({ label, ...field }: SelectFieldProp
       <SelectField {...field} />
     </div>
   )
-}
-
-/**
- * `{ jpeg: "export.key" }` + `t` → options in the active language.
- * @param labels - Message key per value.
- * @param t - The translate function.
- * @returns The select options.
- */
-export function translatedOptions<T extends string>(
-  labels: Record<T, MessageKey>,
-  t: (key: MessageKey) => string
-): Array<{ value: T; label: string }> {
-  return (Object.keys(labels) as T[]).map(value => ({ value, label: t(labels[value]) }))
-}
-
-/**
- * `{ jpeg: "JPEG" }` → `[{ value: "jpeg", label: "JPEG" }]`
- * @param labels - Label per value.
- * @returns The select options.
- */
-export function optionsOf<T extends string>(labels: Record<T, string>): Array<{ value: T; label: string }> {
-  return (Object.keys(labels) as T[]).map(value => ({ value, label: labels[value] }))
 }

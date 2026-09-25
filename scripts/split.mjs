@@ -88,6 +88,8 @@ function unitOf(file) {
   // A component's legacy ui/ lib/ api/ folders belong to it; shared/components/ui is itself a unit (the primitives).
   if (/\/(ui|lib|api)$/.test(dir) && posix.basename(posix.dirname(dir)) !== "components") dir = posix.dirname(dir)
   // A file already in a kind folder (helpers/x.helper.ts) splits into its unit's sibling kind folders.
+  // A component directly in a module's components/ splits into the module's kind folders.
+  else if (/^src\/modules\/[^/]+\/components$/.test(dir)) dir = posix.dirname(dir)
   // app/stores is the global store's own unit, not a kind folder of app/.
   else if (/\/(constants|types|helpers|hooks|services|stores)$/.test(dir) && dir !== "src/app/stores")
     dir = posix.dirname(dir)

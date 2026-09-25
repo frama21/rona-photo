@@ -1,16 +1,6 @@
 import type { ExportSettings } from "@/shared/entities/preset"
-import type { MessageKey, t as Translate } from "@/shared/i18n"
-
-const RESIZE: Record<string, MessageKey> = {
-  original: "export.summary.original",
-  "long-edge": "export.summary.long-edge",
-  "short-edge": "export.summary.short-edge",
-  width: "export.summary.width",
-  height: "export.summary.height",
-  megapixels: "export.summary.megapixels"
-}
-
-const COLOR: Record<string, string> = { srgb: "sRGB", "adobe-rgb": "Adobe RGB", "display-p3": "Display P3" }
+import type { t as Translate } from "@/shared/i18n"
+import { RESIZE, COLOR } from "@/modules/export/constants/export-summary.constant"
 
 /**
  * One line that says what an export will produce ("JPEG · quality 85 · 2048 px long edge · sRGB · 12 photos").

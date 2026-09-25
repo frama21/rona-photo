@@ -6,23 +6,20 @@ import type {
   SharpenTarget
 } from "@/shared/entities/preset"
 import { Input, Label, Separator, Slider, Switch } from "@/shared/components/ui"
+import { anyRecordHasLocation } from "../helpers/export-form.helper"
 import {
-  anyRecordHasLocation,
   COLOR_SPACE_LABELS,
   FORMAT_LABELS,
   METADATA_LABELS,
   RESIZE_LABELS,
   SHARPEN_LABELS
-} from "../helpers/export-form.helper"
-import type { ExportForm } from "../hooks/use-export-form.hook"
-import { optionsOf, SelectField, SelectRow, translatedOptions } from "./SelectRow"
+} from "@/modules/export/constants/export-form.constant"
+import type { ExportForm } from "@/modules/export/types/use-export-form.types"
+import { SelectField, SelectRow } from "./SelectRow"
+import { optionsOf, translatedOptions } from "@/modules/export/helpers/select-row.helper"
 import { WatermarkSection } from "./WatermarkSection"
 import { useT } from "@/shared/i18n"
-
-const BIT_DEPTHS = [
-  { value: "8", label: "8-bit" },
-  { value: "16", label: "16-bit" }
-]
+import { BIT_DEPTHS } from "@/modules/export/constants/image-settings-column.constant"
 
 /** Left column of the export dialog: format, quality, size, colour, sharpening, metadata and watermark. */
 export function ImageSettingsColumn({ form }: { form: ExportForm }) {

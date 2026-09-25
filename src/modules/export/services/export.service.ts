@@ -3,6 +3,7 @@
  * pipeline as the preview, resize, watermark, encode (JPEG/PNG/TIFF),
  * template naming, queued batch processing with progress.
  */
+
 import { storage } from "@/core/storage/services/storage.service"
 import {
   downloadBlob,
@@ -28,27 +29,12 @@ import type { ComposeExportInput } from "@/core/export/services/export-render.se
 import { renderExportJob, disposeExportWorker } from "./export-worker-client.service"
 import { useAppStore } from "@/app/stores"
 import { errorMessage } from "@/core/helpers/error-message.helper"
-
-interface ExportResult {
-  exported: number
-  failed: Array<{ fileName: string; reason: string }>
-  cancelled: boolean
-}
-
-/**
- * Where a batch lands (UID §14.3 "Location"). Chosen ONCE per export — a
- * per-file save picker would mean one dialog per photo.
- */
-export type ExportDestinationKind = "folder" | "downloads" | "source"
-
-export interface ExportDestination {
-  kind: ExportDestinationKind
-  /** Required for 'folder'; picked by the user via pickExportFolder(). */
-  directory?: FileSystemDirectoryHandle | null
-}
-
-const LAST_SETTINGS_KEY = "last-export-settings"
-const LAST_EXPORT_DIR_KEY = "last-export-dir"
+import type { ExportResult, ExportDestination } from "@/modules/export/types/export.types"
+import {
+  LAST_SETTINGS_KEY,
+  LAST_EXPORT_DIR_KEY,
+  WATERMARK_ASSET_KIND
+} from "@/modules/export/constants/export.constant"
 
 /**
  * Whether the original file's Exif/APP1 bytes can be copied into the export verbatim, instead of synthesising a fresh
@@ -164,11 +150,6 @@ export function buildFileName(
   const ext = format === "jpeg" ? "jpg" : format === "tiff" ? "tif" : "png"
   return `${name}.${ext}`
 }
-
-// ---- Watermark assets (logo/graphic) -----------------------------------
-
-/** Logos live in the project's generic asset bucket so they survive reloads. */
-const WATERMARK_ASSET_KIND = "masks" as const
 
 /** Session fallback when no project is open (logo can't be persisted then). */
 const sessionWatermarks = new Map<string, Blob>()

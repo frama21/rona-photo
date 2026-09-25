@@ -1,4 +1,5 @@
 /** State and handlers of the export dialog: settings, presets, watermark logo and destination. */
+
 import { useEffect, useMemo, useState } from "react"
 import type { ExportSettings, WatermarkKind, WatermarkSettings } from "@/shared/entities/preset"
 import {
@@ -7,13 +8,14 @@ import {
   getLastExportSettings,
   pickExportFolder,
   saveWatermarkImage,
-  watermarkImageUrl,
-  type ExportDestinationKind
+  watermarkImageUrl
 } from "../services/export.service"
+import type { ExportDestinationKind } from "@/modules/export/types/export.types"
 import { useAppStore } from "@/app/stores"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import { toast } from "@/shared/components/ui"
-import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "../helpers/export-form.helper"
+import { defaultSettings, mergeSettings } from "../helpers/export-form.helper"
+import { MAX_LOGO_BYTES } from "@/modules/export/constants/export-form.constant"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 
@@ -197,5 +199,3 @@ export function useExportForm(open: boolean) {
     chooseFolder
   }
 }
-
-export type ExportForm = ReturnType<typeof useExportForm>
