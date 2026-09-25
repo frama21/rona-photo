@@ -2,7 +2,6 @@
   "_note": "Allowed cross-feature imports (SDD \u00a73.4, ADR-0001). A feature may import another only through its public API (`@features/<name>`) and only along these edges. `migrated` lists features already moved to the v2 layout: the generated ESLint rules apply to them only, and the list grows as P1/P2 migrate features. Must stay a DAG (pnpm check:features).",
   "migrated": [
     "welcome",
-    "import",
     "library",
     "compare",
     "metadata",
@@ -11,39 +10,20 @@
     "history",
     "presets",
     "ai",
-    "export",
-    "settings",
     "shortcuts",
-    "shell",
-    "diagnostics"
+    "shell"
   ],
   "graph": {
-    "welcome": ["settings", "shortcuts", "diagnostics"],
-    "import": [],
-    "library": ["metadata", "compare", "ai", "export", "import", "settings", "shell", "shortcuts", "diagnostics"],
+    "welcome": ["shortcuts"],
+    "library": ["metadata", "compare", "ai", "shell", "shortcuts"],
     "compare": ["metadata"],
     "metadata": [],
-    "develop": [
-      "metadata",
-      "masking",
-      "history",
-      "presets",
-      "ai",
-      "export",
-      "import",
-      "settings",
-      "shell",
-      "shortcuts",
-      "diagnostics"
-    ],
+    "develop": ["metadata", "masking", "history", "presets", "ai", "shell", "shortcuts"],
     "masking": ["ai"],
     "history": [],
     "presets": [],
     "ai": [],
-    "export": [],
-    "settings": ["shortcuts"],
     "shortcuts": [],
-    "shell": [],
-    "diagnostics": []
+    "shell": []
   }
 }

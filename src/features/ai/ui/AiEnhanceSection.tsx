@@ -9,8 +9,8 @@ import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/lib/cn"
 import { Button, CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { EnhanceMode, EnhanceOption } from "../api/enhance-image"
-import { executeEnhancement, probeModel } from "./enhance-run"
+import type { EnhanceMode, EnhanceOption } from "../../../app/stores/catalog/services/enhance/enhance-image"
+import { executeEnhancement, probeModel } from "../../../app/stores/catalog/services/enhance/enhance-run"
 
 type Choice = "denoise" | "superres"
 

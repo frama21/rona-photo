@@ -2,7 +2,7 @@
  * Filmstrip (UID §6.2): horizontal virtualized thumbnail strip shown at the
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
@@ -15,7 +15,6 @@ import { cn } from "@/shared/lib/cn"
 import { Skeleton } from "@/shared/components/ui"
 
 // Loads the first time it is opened, not with Develop.
-const SyncSettingsDialog = lazy(() => import("@/features/presets").then(m => ({ default: m.SyncSettingsDialog })))
 
 const LABEL_BG: Record<Exclude<ColorLabel, "none">, string> = {
   red: "bg-label-red",
@@ -304,7 +303,7 @@ export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
   const toggleFilmstrip = useAppStore(s => s.ui.toggleFilmstrip)
   const view = useAppStore(s => s.ui.view)
   const selectedCount = useAppStore(s => s.catalog.selectedImageIds.length)
-  const [syncOpen, setSyncOpen] = useState(false)
+  const openModal = useAppStore(s => s.ui.openModal)
   const autoSync = useAppStore(s => s.ui.autoSync)
   const setAutoSync = useAppStore(s => s.ui.setAutoSync)
 
@@ -350,7 +349,7 @@ export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
         <div className="absolute left-2 -top-5 z-10 flex items-center gap-1 md:-top-3">
           <button
             type="button"
-            onClick={() => setSyncOpen(true)}
+            onClick={() => openModal("preset-sync")}
             className="flex h-11 items-center gap-1 rounded-full border border-panel-border bg-panel px-3 text-xs text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2"
           >
             <RefreshCw className="h-3 w-3" aria-hidden="true" />
@@ -377,12 +376,6 @@ export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
       )}
 
       <FilmstripContent />
-
-      {syncOpen && (
-        <Suspense fallback={null}>
-          <SyncSettingsDialog open onOpenChange={setSyncOpen} />
-        </Suspense>
-      )}
     </div>
   )
 }

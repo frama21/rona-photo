@@ -255,6 +255,20 @@ export type MobileSheet = "none" | "tools" | "presets" | "export" | "masks"
 export type AccentColor = "blue" | "violet" | "emerald" | "rose"
 export type SettingsSection = "general" | "appearance" | "performance" | "shortcuts" | "storage" | "about"
 
+/** Modal modules (ADR-0020): opened through `ui.openModal(id)`, rendered by app/modals/modal-host.tsx. */
+export type ModalId =
+  "settings" | "import" | "export" | "diagnostics" | "shortcuts-help" | "enhance" | "preset-sync"
+
+/** What a modal module's `index.ts` exports. */
+export interface ModalEntry {
+  id: ModalId
+  page: import("react").LazyExoticComponent<import("react").ComponentType>
+  /** Loads the page chunk ahead of the first open (the modals a project screen used to bundle). */
+  preload?: () => Promise<unknown>
+  /** Stay mounted after the first open, so closing animates (as when every screen mounted it). */
+  keepMounted?: boolean
+}
+
 export interface UISlice {
   view: AppView
   theme: Theme
@@ -291,6 +305,7 @@ export interface UISlice {
   shortcutsHelpOpen: boolean
   /** "Copy diagnostics" dialog (SRS-FTR-040) — transient, never persisted. */
   diagnosticsOpen: boolean
+  presetSyncOpen: boolean
   /** Mobile Develop's "i" info dialog (photo EXIF + histogram) — transient, never persisted. */
   mobilePhotoInfoOpen: boolean
   /** Mobile Library multi-select mode (long-press or the "Select" button) — transient, never persisted. */
@@ -337,6 +352,11 @@ export interface UISlice {
   setSettingsSection: (section: SettingsSection) => void
   setShortcutsHelpOpen: (open: boolean) => void
   setDiagnosticsOpen: (open: boolean) => void
+  /** Preset Sync dialog (Develop filmstrip) — transient, never persisted. */
+  setPresetSyncOpen: (open: boolean) => void
+  /** Opens a modal module; `section` picks the Settings page, `imageIds` the photos to enhance. */
+  openModal: (id: ModalId, opts?: { section?: SettingsSection; imageIds?: string[] }) => void
+  closeModal: (id: ModalId) => void
   setMobilePhotoInfoOpen: (open: boolean) => void
   setLibrarySelectionMode: (on: boolean) => void
   setUpdateReady: (ready: boolean) => void

@@ -65,6 +65,24 @@ test("layers: app/stores and app/config never import features or modules (bounda
   )
 })
 
+test("modules: no module imports another; its own files, app/stores and app/router/paths are fine (boundaries)", async () => {
+  assert.ok(
+    (
+      await rules(
+        'import { modal } from "@/modules/export"\nexport const a = modal\n',
+        "src/modules/import/page.tsx"
+      )
+    ).includes("boundaries/element-types")
+  )
+  for (const spec of ["@/modules/import/page", "@/app/stores", "@/app/router/paths"])
+    assert.ok(
+      !(await rules(`import * as x from "${spec}"\nexport const a = x\n`, "src/modules/import/index.ts")).includes(
+        "boundaries/element-types"
+      ),
+      spec
+    )
+})
+
 test("core/storage: @/shared/i18n is the only shared import; DOM globals allowed (ADR-0020)", async () => {
   const ok =
     'import { t } from "@/shared/i18n"\nimport { errorMessage } from "@/core/lib/error-message"\n' +

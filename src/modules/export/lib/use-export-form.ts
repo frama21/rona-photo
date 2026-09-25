@@ -1,0 +1,201 @@
+/** State and handlers of the export dialog: settings, presets, watermark logo and destination. */
+import { useEffect, useMemo, useState } from "react"
+import type { ExportSettings, WatermarkKind, WatermarkSettings } from "@/shared/entities/preset"
+import {
+  canPickExportFolder,
+  getLastExportFolder,
+  getLastExportSettings,
+  pickExportFolder,
+  saveWatermarkImage,
+  watermarkImageUrl,
+  type ExportDestinationKind
+} from "../services/export-service"
+import { useAppStore } from "@/app/stores"
+import { uuid } from "@/shared/lib/uuid"
+import { toast } from "@/shared/components/ui"
+import { defaultSettings, MAX_LOGO_BYTES, mergeSettings } from "./export-form"
+import { t } from "@/shared/i18n"
+import { errorMessage } from "@/core/lib/error-message"
+
+/**
+ * State and actions of the export dialog: settings, presets, destination and the photos to export.
+ * @param open - Whether the dialog is open (loads the last settings when it opens).
+ * @returns The form state and its handlers.
+ */
+export function useExportForm(open: boolean) {
+  const images = useAppStore(s => s.catalog.images)
+  const selectedImageIds = useAppStore(s => s.catalog.selectedImageIds)
+  const activeImageId = useAppStore(s => s.catalog.activeImageId)
+  const exportPresets = useAppStore(s => s.catalog.exportPresets)
+  const projectMode = useAppStore(s => s.catalog.projectMode)
+
+  const [settings, setSettings] = useState<ExportSettings>(() =>
+    defaultSettings(useAppStore.getState().ui.defaultExportQuality)
+  )
+  const [presetId, setPresetId] = useState<string>("")
+  const [logoUrl, setLogoUrl] = useState<string | null>(null)
+
+  // Destination is chosen once per export (UID §14.3 "Location"), so a batch
+  // never opens one save dialog per photo.
+  const canPickFolder = canPickExportFolder()
+  const [destinationKind, setDestinationKind] = useState<ExportDestinationKind>(
+    canPickFolder ? "folder" : "downloads"
+  )
+  const [exportFolder, setExportFolder] = useState<FileSystemDirectoryHandle | null>(null)
+
+  // Older saved settings predate `kind` — they were text watermarks
+  const watermarkKind: WatermarkKind = settings.watermark.kind ?? "text"
+
+  const records = useMemo(() => {
+    if (selectedImageIds.length > 0) {
+      const set = new Set(selectedImageIds)
+      return images.filter(i => set.has(i.id))
+    }
+    const active = images.find(i => i.id === activeImageId)
+    return active ? [active] : []
+  }, [images, selectedImageIds, activeImageId])
+
+  // Restore the last used settings + destination folder when the dialog opens
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    getLastExportSettings().then(last => {
+      if (cancelled || !last) return
+      setSettings(mergeSettings(useAppStore.getState().ui.defaultExportQuality, last))
+    })
+    getLastExportFolder().then(handle => {
+      if (!cancelled && handle) setExportFolder(handle)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open])
+
+  /**
+   * Changes one export setting (the preset no longer applies).
+   * @param key - The setting.
+   * @param value - Its new value.
+   */
+  const update = <K extends keyof ExportSettings>(key: K, value: ExportSettings[K]) => {
+    setSettings(prev => ({ ...prev, [key]: value }))
+    setPresetId("")
+  }
+
+  /**
+   * Changes one watermark setting (the preset no longer applies).
+   * @param key - The watermark setting.
+   * @param value - Its new value.
+   */
+  const updateWatermark = <K extends keyof WatermarkSettings>(key: K, value: WatermarkSettings[K]) => {
+    setSettings(prev => ({ ...prev, watermark: { ...prev.watermark, [key]: value } }))
+    setPresetId("")
+  }
+
+  /**
+   * Stores the picked logo in project storage and keeps its ref (FR-EXP-002).
+   * @param file - The picked logo.
+   */
+  const handleLogoUpload = async (file: File) => {
+    if (file.size > MAX_LOGO_BYTES) {
+      toast({
+        type: "error",
+        title: t("export.use-export-form.logo-too-large"),
+        description: t("export.use-export-form.choose-an-image-under")
+      })
+      return
+    }
+    try {
+      updateWatermark("imageRef", await saveWatermarkImage(file))
+    } catch (err) {
+      toast({
+        type: "error",
+        title: t("export.use-export-form.could-not-load-logo"),
+        description: errorMessage(err)
+      })
+    }
+  }
+
+  // Preview thumbnail for the chosen logo; revoked when it changes
+  useEffect(() => {
+    const ref = settings.watermark.imageRef
+    if (!ref || watermarkKind !== "image") {
+      setLogoUrl(null)
+      return
+    }
+    let url: string | null = null
+    let cancelled = false
+    watermarkImageUrl(ref).then(resolved => {
+      if (cancelled) {
+        if (resolved) URL.revokeObjectURL(resolved)
+        return
+      }
+      url = resolved
+      setLogoUrl(resolved)
+    })
+    return () => {
+      cancelled = true
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [settings.watermark.imageRef, watermarkKind])
+
+  /**
+   * Loads an export preset into the form.
+   * @param id - The preset id.
+   */
+  const applyPreset = (id: string) => {
+    const preset = exportPresets.find(p => p.id === id)
+    if (!preset) return
+    setSettings(mergeSettings(useAppStore.getState().ui.defaultExportQuality, preset.settings))
+    setPresetId(id)
+  }
+
+  /** Saves the current settings as a named export preset. */
+  const savePreset = () => {
+    const name = window.prompt(t("export.use-export-form.preset-name"))
+    if (!name || !name.trim()) return
+    const preset = { id: uuid(), name: name.trim(), settings }
+    useAppStore.getState().catalog.addExportPreset(preset)
+    setPresetId(preset.id)
+    toast({ type: "success", title: t("common.preset-name-saved", { name: preset.name }) })
+  }
+
+  /** Deletes the selected export preset. */
+  const deletePreset = () => {
+    if (!presetId) return
+    useAppStore.getState().catalog.deleteExportPreset(presetId)
+    setPresetId("")
+  }
+
+  /** Picks the export folder and switches the destination to it. */
+  const chooseFolder = async () => {
+    const handle = await pickExportFolder()
+    if (handle) {
+      setExportFolder(handle)
+      setDestinationKind("folder")
+    }
+  }
+
+  return {
+    settings,
+    update,
+    updateWatermark,
+    watermarkKind,
+    logoUrl,
+    handleLogoUpload,
+    records,
+    exportPresets,
+    presetId,
+    applyPreset,
+    savePreset,
+    deletePreset,
+    projectMode,
+    canPickFolder,
+    destinationKind,
+    setDestinationKind,
+    exportFolder,
+    setExportFolder,
+    chooseFolder
+  }
+}
+
+export type ExportForm = ReturnType<typeof useExportForm>

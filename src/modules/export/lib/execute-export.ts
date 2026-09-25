@@ -1,0 +1,50 @@
+import type { ExportSettings } from "@/shared/entities/preset"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import { exportImages, type ExportDestination } from "../services/export-service"
+import { toast } from "@/shared/components/ui"
+import { t } from "@/shared/i18n"
+import { errorMessage } from "@/core/lib/error-message"
+
+/**
+ * Runs the batch export in the background (the dialog closes first). Progress
+ * and a ✕ to cancel live in the status bar (registered inside `exportImages`).
+ * @param records - The photos to export.
+ * @param settings - The export settings.
+ * @param destination - Downloads, a folder, or next to the originals.
+ */
+export async function executeExport(
+  records: ImageRecord[],
+  settings: ExportSettings,
+  destination: ExportDestination
+): Promise<void> {
+  try {
+    const result = await exportImages(records, settings, destination)
+    if (result.cancelled) {
+      toast({
+        type: "info",
+        title: t("export.execute-export.export-cancelled"),
+        description: result.exported > 0 ? `${result.exported} exported before cancelling.` : undefined
+      })
+    } else if (result.failed.length > 0) {
+      toast({
+        type: "warning",
+        title: t("export.execute-export.exported-with-failures", {
+          exported: result.exported,
+          failed: result.failed.length
+        }),
+        description: result.failed[0]?.reason
+      })
+    } else {
+      toast({
+        type: "success",
+        title: t("export.execute-export.exported", { count: result.exported })
+      })
+    }
+  } catch (err) {
+    toast({
+      type: "error",
+      title: t("export.execute-export.export-failed"),
+      description: errorMessage(err)
+    })
+  }
+}

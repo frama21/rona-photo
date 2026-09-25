@@ -11,6 +11,7 @@ import { WelcomePage } from "@/features/welcome"
 import { useGlobalShortcuts } from "@/features/shortcuts"
 import { useT } from "@/shared/i18n"
 import { AppRouter } from "./router"
+import { ModalHost } from "./modals/modal-host"
 
 // Route-level code splitting (TDD §12.5 bundle budgets): the heavy Library and
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
@@ -72,6 +73,7 @@ export function App() {
               <CurrentPage />
             </AppRouter>
           </div>
+          <ModalHost />
           <LightsOutLayer />
           <AnnouncerRegions />
           <Toaster />

@@ -5,13 +5,7 @@ import { ImageGrid } from "../grid"
 import { LibrarySelectionBar } from "./LibrarySelectionBar"
 import { CompareView } from "@/features/compare"
 import { MetadataPanel } from "@/features/metadata"
-import { ImportDialog } from "@/features/import"
-import { ExportDialog } from "@/features/export"
 import { ProjectBanners, TopNavbar, StatusBar } from "@/features/shell"
-import { SettingsDialog } from "@/features/settings"
-import { ShortcutsHelpDialog } from "@/features/shortcuts"
-import { DiagnosticsDialog } from "@/features/diagnostics"
-import { EnhancementDialog } from "@/features/ai"
 import { useEdgeSwipe } from "@/shared/hooks/use-edge-swipe"
 import { useT } from "@/shared/i18n"
 
@@ -56,13 +50,6 @@ export function LibraryPage() {
 
       {librarySelectionMode && <LibrarySelectionBar />}
       <StatusBar />
-
-      <ImportDialog />
-      <ExportDialog />
-      <SettingsDialog />
-      <ShortcutsHelpDialog />
-      <DiagnosticsDialog />
-      <EnhancementDialog />
     </div>
   )
 }

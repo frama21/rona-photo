@@ -3,21 +3,15 @@ import { useEffect, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints"
 import { useAppStore } from "@/app/stores"
 import { useRenderPipeline } from "../pipeline"
-import { ShortcutsHelpDialog } from "@/features/shortcuts"
-import { DiagnosticsDialog } from "@/features/diagnostics"
 import { AdjustmentPanel } from "../edit-panel"
 import { MobileEditTools, MobileSheet, MobileToolbar } from "../mobile-toolbar"
-import { ExportDialog } from "@/features/export"
 import { Filmstrip } from "../filmstrip"
 import { HistogramWidget } from "../histogram"
 import { ImageViewer, RetouchHint } from "../viewer"
-import { ImportDialog } from "@/features/import"
 import { DevelopLeftPanel } from "../left-panel"
 import { ToolRail } from "../tool-rail"
 import { ProjectBanners, StatusBar, TopNavbar } from "@/features/shell"
-import { SettingsDialog } from "@/features/settings"
 import { DevelopPhotoContextMenu, PhotoInfo } from "@/features/metadata"
-import { EnhancementDialog } from "@/features/ai"
 import { useEdgeSwipe } from "@/shared/hooks/use-edge-swipe"
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui"
 import { useEditingImage } from "../lib/use-editing-image"
@@ -186,12 +180,6 @@ export function DevelopPage() {
       <RetouchHint />
 
       {/* Global dialogs */}
-      <ImportDialog />
-      <ExportDialog />
-      <SettingsDialog />
-      <ShortcutsHelpDialog />
-      <DiagnosticsDialog />
-      <EnhancementDialog />
 
       {/* Mobile only: "i" navbar button opens photo EXIF info + histogram (UID §8.2). */}
       <Dialog open={mobilePhotoInfoOpen} onOpenChange={setMobilePhotoInfoOpen}>

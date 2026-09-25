@@ -1,9 +1,7 @@
 /** Welcome / onboarding screen (UID §14.1). */
-import { lazy, Suspense, useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { CircleHelp, FolderOpen, ImagePlus, Info, Loader2, MoreVertical, Settings, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { ShortcutsHelpDialog } from "@/features/shortcuts"
-import { DiagnosticsDialog } from "@/features/diagnostics"
 import {
   createOpfsProject,
   createProjectFromDirectory,
@@ -38,7 +36,6 @@ import { formatRelative } from "@/shared/lib/format-intl"
 import { errorMessage } from "@/core/lib/error-message"
 
 // Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
-const SettingsDialog = lazy(() => import("@/features/settings").then(m => ({ default: m.SettingsDialog })))
 
 function ImportProgress() {
   const operations = useAppStore(s => s.status.operations)
@@ -62,7 +59,6 @@ export function WelcomePage() {
   const setSettingsOpen = useAppStore(s => s.ui.setSettingsOpen)
   const setShortcutsHelpOpen = useAppStore(s => s.ui.setShortcutsHelpOpen)
   const setDiagnosticsOpen = useAppStore(s => s.ui.setDiagnosticsOpen)
-  const settingsOpen = useAppStore(s => s.ui.settingsOpen)
   const setImportDialogOpen = useAppStore(s => s.ui.setImportDialogOpen)
 
   const [recents, setRecents] = useState<RecentProject[]>([])
@@ -361,10 +357,6 @@ export function WelcomePage() {
           </Button>
           <span>v{APP_VERSION}</span>
         </footer>
-
-        <Suspense fallback={null}>{settingsOpen && <SettingsDialog />}</Suspense>
-        <ShortcutsHelpDialog />
-        <DiagnosticsDialog />
       </main>
     </TooltipProvider>
   )

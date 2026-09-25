@@ -1,10 +1,31 @@
 import type { StateCreator } from "zustand"
-import type { AppStore, UISlice } from "./types"
+import type { AppStore, ModalId, UISlice } from "./types"
 import { createPreferences } from "./preferences.store"
 
 export { DEFAULT_PREFERENCES, normalizeAccent, normalizeLocale, normalizeTheme } from "./preferences.store"
 
 type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], UISlice>
+
+/** Each modal's open flag (the flags every dialog, and Back-closes-overlay, already read). */
+const MODAL_FLAG = {
+  settings: "settingsOpen",
+  import: "importDialogOpen",
+  export: "exportDialogOpen",
+  diagnostics: "diagnosticsOpen",
+  "shortcuts-help": "shortcutsHelpOpen",
+  enhance: "enhanceDialogOpen",
+  "preset-sync": "presetSyncOpen"
+} as const satisfies Record<ModalId, keyof UISlice>
+
+/**
+ * Whether a modal is open.
+ * @param ui - The UI slice.
+ * @param id - The modal.
+ * @returns True while it is open.
+ */
+export function isModalOpen(ui: UISlice, id: ModalId): boolean {
+  return ui[MODAL_FLAG[id]]
+}
 
 /**
  * The UI slice: current view, open panels and dialogs, and other interface state; preferences come from
@@ -27,6 +48,7 @@ export const createUISlice: Creator = set => ({
   settingsSection: "general",
   shortcutsHelpOpen: false,
   diagnosticsOpen: false,
+  presetSyncOpen: false,
   mobilePhotoInfoOpen: false,
   librarySelectionMode: false,
   updateReady: false,
@@ -83,6 +105,20 @@ export const createUISlice: Creator = set => ({
   setShortcutsHelpOpen: open =>
     set(s => {
       s.ui.shortcutsHelpOpen = open
+    }),
+  setPresetSyncOpen: open =>
+    set(s => {
+      s.ui.presetSyncOpen = open
+    }),
+  openModal: (id, opts) =>
+    set(s => {
+      if (id === "settings" && opts?.section) s.ui.settingsSection = opts.section
+      if (id === "enhance" && opts?.imageIds) s.ui.enhanceTargetIds = opts.imageIds
+      s.ui[MODAL_FLAG[id]] = true
+    }),
+  closeModal: id =>
+    set(s => {
+      s.ui[MODAL_FLAG[id]] = false
     }),
   setDiagnosticsOpen: open =>
     set(s => {
