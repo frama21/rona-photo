@@ -23,7 +23,12 @@ Refresh keeps your place: real page addresses for Library and Develop, and a cod
 
 ### Fixed
 
-- Dev tooling: stale end-to-end checks (the removed density setting, the phone Help menu) and a coverage
+- **Light theme on phones**: the icons of the floating Develop navbar are crisp again. Their legibility outline is now
+  white around the dark icons (a black one made them look thick and blurred); the dark theme is unchanged.
+- The Develop viewer's screen-reader description no longer says "No edits" for an edited photo after a reload: it
+  counts the adjusted panels and masks from the saved settings instead of this session's history.
+- Dev tooling: screenshot baselines re-recorded for the 2.2.0 mobile layout (they no longer ignore a stray text
+  selection); stale end-to-end checks (the removed density setting, the phone Help menu) and a coverage
   baseline that no longer matched the code.
 
 ## [2.2.0] - 2026-09-25

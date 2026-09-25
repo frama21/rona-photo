@@ -157,11 +157,13 @@ export function TopNavbar() {
         // The iOS home-screen app draws under the status bar (black-translucent), so every navbar starts below it, plus a little breathing room.
         // Installed on desktop with Window Controls Overlay, it is also the window's title bar (globals.css).
         "flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar pt-[calc(0.5rem+env(safe-area-inset-top))] titlebar-inset titlebar-drag md:h-12 md:pt-0",
-        // Mobile Develop: transparent, floating over the full-screen photo, with a soft scrim and a thin black
-        // outline around every icon so they read on any image; below the status bar in a home-screen install
-        // (UID §8.2). No border at all: a transparent border still showed the scrim repeating under it as a line.
+        // Mobile Develop: transparent, floating over the full-screen photo, with a soft scrim and a thin outline around
+        // every icon so they read on any image; below the status bar in a home-screen install (UID §8.2). The outline is
+        // the icon's opposite: white around the dark icons of the light theme (a black one thickened and blurred them),
+        // black around the light icons of the dark theme. No border at all: a transparent border still showed the scrim
+        // repeating under it as a line.
         view === "develop" &&
-          "absolute inset-x-0 top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-transparent bg-linear-to-b from-panel/70 to-transparent pt-[calc(0.5rem+env(safe-area-inset-top))] [&_svg]:[filter:drop-shadow(0_0_1px_var(--color-black))_drop-shadow(0_0_1px_var(--color-black))] md:static md:h-12 md:border-b md:bg-toolbar md:bg-none md:pt-0 md:[&_svg]:[filter:none]"
+          "absolute inset-x-0 top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-transparent bg-linear-to-b from-panel/70 to-transparent pt-[calc(0.5rem+env(safe-area-inset-top))] [&_svg]:[filter:drop-shadow(0_0_1px_var(--color-white))_drop-shadow(0_0_1px_var(--color-white))] dark:[&_svg]:[filter:drop-shadow(0_0_1px_var(--color-black))_drop-shadow(0_0_1px_var(--color-black))] md:static md:h-12 md:border-b md:bg-toolbar md:bg-none md:pt-0 md:[&_svg]:[filter:none] md:dark:[&_svg]:[filter:none]"
       )}
     >
       {/* Left: catalog drawer / sidebar toggle (Library) and the project menu (mark + name) */}
