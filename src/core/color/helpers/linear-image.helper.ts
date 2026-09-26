@@ -11,8 +11,10 @@ import {
   MAX_LINEAR_PIXELS,
   MAX_LINEAR_SIDE
 } from "@/core/color/constants/raw-color.constant"
-import { buildHalfToFloatTable, createHalfEncoder, linearToSrgb } from "@/core/color/helpers/raw-transfer.helper"
-import { readMat3 } from "@/core/color/helpers/raw-color.helper"
+import { buildHalfToFloatTable, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helper"
+import { cameraToWorking, readMat3 } from "@/core/color/helpers/raw-color.helper"
+import { finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helper"
+import { LUMEN_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
 
 /**
  * Whether a size is acceptable for a linear image.
@@ -33,34 +35,17 @@ export function linearSizeOk(width: number, height: number): boolean {
 }
 
 /**
- * Writes one display pixel: soft gamut mapping (as `compressGamut`, allocation-free for hot loops), clamp, sRGB
- * encode through a 4097-entry table.
+ * Writes one display pixel through the default camera profile (ADR-0023): the same `finishPv2` the GPU runs, at
+ * Amount 100, so 8-bit consumers see what Develop shows before any edit.
  * @param out - RGBA8 output.
  * @param o - Offset of the pixel in `out`.
- * @param r - Linear red.
- * @param g - Linear green.
- * @param b - Linear blue.
- * @param encode - Linear 0-1 (in 1/4096 steps) → sRGB byte.
+ * @param work - Linear Rec.2020 (baseline applied).
  */
-function writeDisplayPixel(
-  out: Uint8ClampedArray,
-  o: number,
-  r: number,
-  g: number,
-  b: number,
-  encode: Uint8Array
-): void {
-  const mn = Math.min(r, g, b)
-  if (mn < 0) {
-    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b
-    const t = l > 0 ? l / (l - mn) : 0
-    r = l + (r - l) * t
-    g = l + (g - l) * t
-    b = l + (b - l) * t
-  }
-  out[o] = encode[Math.round((r <= 0 ? 0 : r >= 1 ? 1 : r) * 4096)]
-  out[o + 1] = encode[Math.round((g <= 0 ? 0 : g >= 1 ? 1 : g) * 4096)]
-  out[o + 2] = encode[Math.round((b <= 0 ? 0 : b >= 1 ? 1 : b) * 4096)]
+function writeDisplayPixel(out: Uint8ClampedArray, o: number, work: [number, number, number]): void {
+  const v = finishPv2(work, LUMEN_COLOR, 1)
+  out[o] = Math.round(v[0] * 255)
+  out[o + 1] = Math.round(v[1] * 255)
+  out[o + 2] = Math.round(v[2] * 255)
   out[o + 3] = 255
 }
 
@@ -144,7 +129,7 @@ export function buildLinearImage(
 }
 
 /**
- * The as-shot, display-referred sRGB rendering of a linear image (baseline exposure, soft gamut mapping, one
+ * The as-shot, display-referred sRGB rendering of a linear image (baseline exposure, default camera profile, one
  * sRGB encode). This is what 8-bit consumers (AI masks, Auto, thumbnails, the CPU fallback) start from.
  * @param img - The linear image.
  * @returns RGBA8 pixels.
@@ -154,21 +139,16 @@ export function linearToDisplayRgba(img: LinearImage): Uint8ClampedArray<ArrayBu
   const out = new Uint8ClampedArray(width * height * 4)
   const gain = 2 ** color.baselineExposure
   const half = buildHalfToFloatTable()
-  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = color.camToSrgb
-  const encode = new Uint8Array(4097)
-  for (let i = 0; i <= 4096; i++) encode[i] = Math.round(linearToSrgb(i / 4096) * 255)
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
   for (let p = 0; p < width * height; p++) {
     const cr = half[data[p * 4]] * gain
     const cg = half[data[p * 4 + 1]] * gain
     const cb = half[data[p * 4 + 2]] * gain
-    writeDisplayPixel(
-      out,
-      p * 4,
+    writeDisplayPixel(out, p * 4, [
       m0 * cr + m1 * cg + m2 * cb,
       m3 * cr + m4 * cg + m5 * cb,
-      m6 * cr + m7 * cg + m8 * cb,
-      encode
-    )
+      m6 * cr + m7 * cg + m8 * cb
+    ])
   }
   return out
 }
@@ -196,9 +176,7 @@ export function rawToDisplayRgba(
     throw new Error("RAW decode produced an unusable image")
   const out = new Uint8ClampedArray(width * height * 4)
   const gain = 2 ** color.baselineExposure
-  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = color.camToSrgb
-  const encode = new Uint8Array(4097)
-  for (let i = 0; i <= 4096; i++) encode[i] = Math.round(linearToSrgb(i / 4096) * 255)
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
   const g1 = colors === 3 ? 1 : 0
   const g2 = colors === 3 ? 2 : 0
   for (let p = 0; p < width * height; p++) {
@@ -206,14 +184,11 @@ export function rawToDisplayRgba(
     const cr = lut[src[s]] * gain
     const cg = lut[src[s + g1]] * gain
     const cb = lut[src[s + g2]] * gain
-    writeDisplayPixel(
-      out,
-      p * 4,
+    writeDisplayPixel(out, p * 4, [
       m0 * cr + m1 * cg + m2 * cb,
       m3 * cr + m4 * cg + m5 * cb,
-      m6 * cr + m7 * cg + m8 * cb,
-      encode
-    )
+      m6 * cr + m7 * cg + m8 * cb
+    ])
   }
   return out
 }

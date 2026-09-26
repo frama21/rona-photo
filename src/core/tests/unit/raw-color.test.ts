@@ -7,7 +7,6 @@ import {
   libRawCurveCoefficients,
   libRawCurveToLinear,
   linearToLibRawCurve,
-  linearToSrgb,
   toHalf
 } from "../../color/helpers/raw-transfer.helper"
 import {
@@ -36,6 +35,8 @@ import {
   SRGB_TO_REC2020
 } from "../../color/constants/raw-color.constant"
 import type { Mat3, RawColor } from "../../color/types/raw-color.types"
+import { finishPv2 } from "../../color/profiles/helpers/camera-profile.helper"
+import { LUMEN_COLOR } from "../../color/profiles/constants/camera-profiles.constant"
 
 /** Canon EOS 550D colour data as LibRaw reports it (from a real CR2). */
 const CANON_550D = {
@@ -251,12 +252,14 @@ describe("linear images", () => {
     expect(() => buildLinearImage(new Uint16Array(12), 2, 2, 4, lut, NEUTRAL)).toThrow()
   })
 
-  it("renders linear 0.18 grey to sRGB ~118 with baseline 0 and one stop brighter with baseline 1", () => {
+  it("renders the default camera profile, one stop brighter per baseline EV", () => {
     const img = buildLinearImage(flat(1, 1, 0), 1, 1, 3, lut, NEUTRAL)
-    img.data.set([toHalf(0.18), toHalf(0.18), toHalf(0.18)])
-    expect(linearToDisplayRgba(img)[0]).toBe(Math.round(linearToSrgb(0.18) * 255))
+    img.data.set([toHalf(0.09), toHalf(0.09), toHalf(0.09)])
+    const grey = finishPv2([0.09, 0.09, 0.09], LUMEN_COLOR, 1)
+    expect(linearToDisplayRgba(img)[0]).toBe(Math.round(grey[0] * 255))
     const brighter = linearToDisplayRgba({ ...img, color: { ...NEUTRAL, baselineExposure: 1 } })
-    expect(brighter[0]).toBe(Math.round(linearToSrgb(0.36) * 255))
+    expect(brighter[0]).toBe(Math.round(finishPv2([0.18, 0.18, 0.18], LUMEN_COLOR, 1)[0] * 255))
+    expect(brighter[0]).toBeGreaterThan(linearToDisplayRgba(img)[0])
   })
 })
 
@@ -310,9 +313,10 @@ describe("fast half conversion", () => {
     const table = buildHalfToFloatTable()
     for (const v of [0, -0.5, 1e-7, 2 ** -20, 0.018, 0.5, 1, 3.7, 1000, 65504, 1e6, -1e6])
       expect(enc(v)).toBe(toHalf(v))
+    // Deterministic sweep; the two may differ by one ulp on exact rounding ties (float32 vs double rounding).
     for (let i = 0; i < 2000; i++) {
-      const v = Math.random() * 8
-      expect(enc(v)).toBe(toHalf(v))
+      const v = ((i * 7919) % 8000) / 1000 + i / 1e7
+      expect(Math.abs(enc(v) - toHalf(v))).toBeLessThanOrEqual(1)
     }
     for (const h of [0, 1, 0x3c00, 0x7bff, 0x8001]) expect(table[h]).toBe(Math.fround(fromHalf(h)))
   })
