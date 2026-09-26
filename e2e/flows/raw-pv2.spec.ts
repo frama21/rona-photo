@@ -29,10 +29,11 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
   await photo.waitFor({ timeout: 90_000 })
   await photo.dblclick()
 
-  // PV2: the profile row exists only for RAW and starts on LUMEN Color.
-  const profile = page.getByRole("combobox", { name: "Profile" })
-  await profile.waitFor({ timeout: 90_000 })
-  await expect(profile).toHaveText(/LUMEN Color/)
+  // PV2: Edit ▸ Profile lists the profiles only for RAW and starts on LUMEN Color.
+  await page.getByRole("button", { name: "Profile", exact: true }).first().click()
+  const profile = (name: string) => page.getByRole("button", { name, exact: true })
+  await profile("LUMEN Color").waitFor({ timeout: 90_000 })
+  await expect(profile("LUMEN Color")).toHaveAttribute("aria-pressed", "true")
 
   const canvasShot = () => page.locator('[aria-label="Image viewer"] canvas').first().screenshot()
   const untouched = await expect
@@ -40,17 +41,18 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
     .toBeGreaterThan(2000)
     .then(canvasShot)
 
-  await profile.click()
-  await page.getByRole("option", { name: "LUMEN Neutral" }).click()
-  await expect(profile).toHaveText(/LUMEN Neutral/)
+  await profile("LUMEN Neutral").click()
+  await expect(profile("LUMEN Neutral")).toHaveAttribute("aria-pressed", "true")
   await expect
     .poll(async () => !(await canvasShot()).equals(untouched), {
       timeout: 15_000,
       message: "profile changes the render"
     })
     .toBe(true)
+  await page.getByRole("tab", { name: "History" }).click() // Info is the default left tab
   await expect(page.getByRole("button", { name: /^Profile LUMEN Neutral/ })).toBeVisible()
 
+  await page.getByRole("button", { name: "Light", exact: true }).first().click()
   const exposure = page.getByRole("slider", { name: "Exposure", exact: true })
   await exposure.focus()
   for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight")

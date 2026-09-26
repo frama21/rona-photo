@@ -203,9 +203,13 @@ describe("Slider pointer (SRS-CTL-001, 006, 009)", () => {
     fireEvent.pointerDown(slider(), { ...touch, clientX: 100, clientY: 10 })
     fireEvent.pointerMove(slider(), { ...touch, clientX: 104, clientY: 10 }) // under the slop: still undecided
     expect(slider()).toHaveAttribute("aria-valuenow", "0")
-    fireEvent.pointerMove(slider(), { ...touch, clientX: 150, clientY: 12 })
+    fireEvent.pointerMove(slider(), { ...touch, clientX: 150, clientY: 12 }) // recognised here: no jump
+    expect(slider()).toHaveAttribute("aria-valuenow", "0")
+    // The touched child losing its implicit capture must not end the drag (it bubbles to the slider).
+    fireEvent(slider().firstElementChild!, new Event("lostpointercapture", { bubbles: true }))
+    fireEvent.pointerMove(slider(), { ...touch, clientX: 200, clientY: 12 }) // relative: +50 px = +50
     frame()
-    fireEvent.pointerUp(slider(), { ...touch, clientX: 150, clientY: 12 })
+    fireEvent.pointerUp(slider(), { ...touch, clientX: 200, clientY: 12 })
     expect(onCommit).toHaveBeenLastCalledWith(50)
 
     fireEvent.pointerDown(slider(), { ...touch, clientX: 20, clientY: 10 })

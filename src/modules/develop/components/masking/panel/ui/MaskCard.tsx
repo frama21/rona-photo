@@ -198,22 +198,8 @@ export function MaskCard({
     </p>
   )
 
-  const fullBody = (
-    <div className="mt-2 flex flex-col gap-2">
-      {combineRow}
-      {shapeControls}
-      {isComponent ? (
-        componentNote
-      ) : (
-        <div className="flex flex-col gap-2 border-t border-panel-border pt-2">
-          {adjustmentSliders(MASK_PARAMS.map(p => p.key))}
-        </div>
-      )}
-    </div>
-  )
-
-  // Mobile: one group at a time behind chips (Lightroom's grouping) instead of a ~20-control scroll.
-  const compactBody = (
+  // One group at a time behind chips (Lightroom's grouping) instead of a ~20-control scroll, on desktop and mobile.
+  const body = (
     <div className="mt-1">
       <ChipTabs
         aria-label={mask.name}
@@ -296,7 +282,7 @@ export function MaskCard({
         </Button>
       </div>
 
-      {isActive && (compact ? compactBody : fullBody)}
+      {isActive && body}
     </div>
   )
 }

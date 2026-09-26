@@ -1,0 +1,84 @@
+/**
+ * Desktop Edit ▸ Profile (ADR-0023): the camera profiles as a list with a hover preview of the photo in each, like the
+ * desktop presets list, and the profile Amount below. Only PV2 RAWs have a profile.
+ */
+
+import * as React from "react"
+import { useAppStore } from "@/app/stores"
+import { CAMERA_PROFILE_IDS, type CameraProfileId } from "@/shared/entities/edit-settings"
+import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
+import { cn } from "@/shared/helpers/cn.helper"
+import { useT } from "@/shared/i18n"
+import type { Look } from "@/modules/develop/components/presets/types/preset-gallery.types"
+import { useEditorStore } from "../../../stores/editor.store"
+import { AdjustmentSlider } from "../../edit-panel/ui/AdjustmentSlider"
+import { PROFILE_AMOUNT_META, PROFILE_LABEL_KEYS } from "../../edit-panel/constants/profile-selector.constant"
+import { HoverPreview } from "./HoverPreview"
+
+export function ProfilePanel(): React.JSX.Element | null {
+  const t = useT()
+  const id = useEditorStore(s => s.editingImageId)
+  const image = useAppStore(s => (id ? s.catalog.images.find(i => i.id === id) : undefined))
+  if (!image) return null
+  if (!isPv2Raw(image)) return <p className="text-xs text-muted-foreground">{t("develop.profile.raw-only")}</p>
+  return <ProfileList image={image} />
+}
+
+function ProfileList({ image }: { image: ImageRecord }): React.JSX.Element {
+  const t = useT()
+  const current = useEditorStore(s => s.editSettings.cameraProfile)
+  const [hovered, setHovered] = React.useState<Look | null>(null)
+  // The preview shows each profile at full Amount, like the mobile strip.
+  const looks = React.useMemo<Look[]>(
+    () =>
+      CAMERA_PROFILE_IDS.map(p => ({
+        id: p,
+        name: t(PROFILE_LABEL_KEYS[p]),
+        settings: { cameraProfile: { ...image.editSettings.cameraProfile, id: p, amount: 100 } }
+      })),
+    [image.editSettings.cameraProfile, t]
+  )
+
+  /**
+   * Switches profile (one labelled undo step).
+   * @param next - The chosen profile id.
+   */
+  const choose = (next: CameraProfileId): void => {
+    if (next === current.id) return
+    const editor = useEditorStore.getState()
+    editor.setAdjustment("cameraProfile.id", next)
+    editor.commitHistory(`Profile ${t(PROFILE_LABEL_KEYS[next])}`)
+  }
+
+  return (
+    <div>
+      <div className="-mx-2">
+        <HoverPreview image={image} hovered={hovered} idleText={t("develop.profile.hover")} />
+      </div>
+      <div className="flex flex-col py-1" onMouseLeave={() => setHovered(null)}>
+        {looks.map(look => (
+          <button
+            key={look.id}
+            type="button"
+            aria-pressed={look.id === current.id}
+            onClick={() => choose(look.id as CameraProfileId)}
+            onMouseEnter={() => setHovered(look)}
+            onFocus={() => setHovered(look)}
+            className={cn(
+              "min-h-7 truncate rounded px-2 py-1 text-left text-xs hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              look.id === current.id ? "bg-surface-hover font-medium text-foreground" : "text-foreground"
+            )}
+          >
+            {look.name}
+          </button>
+        ))}
+      </div>
+      <AdjustmentSlider
+        label={t("develop.profile.amount")}
+        historyLabel="Profile Amount"
+        path="cameraProfile.amount"
+        meta={PROFILE_AMOUNT_META}
+      />
+    </div>
+  )
+}

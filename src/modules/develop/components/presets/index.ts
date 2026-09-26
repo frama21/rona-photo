@@ -1,3 +1,5 @@
 export { PresetsPanel } from "./ui/PresetsPanel"
 export { LutGallery } from "./ui/LutGallery"
+export { ProfileGallery } from "./ui/ProfileGallery"
+export { ProfilePanel } from "./ui/ProfilePanel"
 export { serializePresets, parsePresetFile } from "./services/preset-io.service"

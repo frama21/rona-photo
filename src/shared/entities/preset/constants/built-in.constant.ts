@@ -1,9 +1,13 @@
 import type { Preset } from "@/shared/entities/preset/types/preset.types"
 import { preset } from "@/shared/entities/preset/helpers/built-in.helper"
 
-/** Lumen default preset pack (PRD FR-PRE-001 "Built-in"). */
+/**
+ * Lumen default preset pack (PRD FR-PRE-001 "Built-in"). Presets overlay only the values they list, so every color
+ * look sets `monochrome: false` (Lightroom's Treatment: Color); otherwise a look picked after B&W Punch stays gray.
+ */
 export const BUILT_IN_PRESETS: Preset[] = [
   preset("warm-sunset", "Warm Sunset", "Lumen Color", ["light", "color", "colorGrading"], {
+    monochrome: false,
     exposure: 0.1,
     contrast: 12,
     highlights: -25,
@@ -21,6 +25,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
     }
   }),
   preset("cool-fade", "Cool Fade", "Lumen Color", ["light", "color", "effects"], {
+    monochrome: false,
     contrast: -14,
     blacks: 22,
     whites: -10,
@@ -33,6 +38,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
     grain: { amount: 18, size: 30, roughness: 55 }
   }),
   preset("vivid-pop", "Vivid Pop", "Lumen Color", ["light", "color", "effects"], {
+    monochrome: false,
     exposure: 0.05,
     contrast: 24,
     highlights: -18,
@@ -59,6 +65,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
     grain: { amount: 25, size: 35, roughness: 60 }
   }),
   preset("matte-film", "Matte Film", "Lumen Film", ["light", "color", "colorGrading", "effects"], {
+    monochrome: false,
     contrast: -8,
     blacks: 28,
     shadows: 14,

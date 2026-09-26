@@ -132,7 +132,7 @@ test("clone/heal spots by keyboard and numbers: rings nudge with arrows, the pan
 }) => {
   test.setTimeout(120_000)
   await openDevelop(page)
-  await page.getByRole("toolbar", { name: "Tools" }).getByRole("button", { name: "Healing" }).click()
+  await page.getByRole("button", { name: "Healing", exact: true }).first().click()
   await page.getByRole("button", { name: "Heal", exact: true }).click()
   const box = (await canvas(page).boundingBox())!
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5) // place a spot

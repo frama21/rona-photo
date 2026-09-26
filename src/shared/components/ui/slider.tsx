@@ -3,7 +3,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { fractionToValue, valueForKey, valueToFraction } from "@/shared/helpers/slider-model.helper"
 import { useSliderGesture } from "@/shared/hooks/use-slider-gesture.hook"
 import type { SliderProps } from "./types/slider.types"
-import { HANDLED_KEYS, TOUCH_SLOP } from "./constants/slider.constant"
+import { HANDLED_KEYS, TOUCH_SLOP, WHEEL_SETTLE_MS, WHEEL_STEP_PX } from "./constants/slider.constant"
 
 /**
  * LUMEN's own slider (SRS-CTL-001…009): live/commit events from one interaction model, Escape cancels a drag or key
@@ -61,8 +61,12 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     const valueAt = (clientX: number) => {
       const rect = trackRef.current?.getBoundingClientRect()
       if (!rect || rect.width <= 0) return null
+      const rel = touchDrag.current
+      // Touch drags move relative to where the finger started, so the thumb never jumps under the finger.
+      if (rel) return fractionToValue(rel.f0 + (clientX - rel.x0) / rect.width, range)
       return fractionToValue((clientX - rect.left) / rect.width, range)
     }
+    const touchDrag = React.useRef<{ x0: number; f0: number } | null>(null)
 
     // A touch may be the start of a vertical scroll through the panel, so it only becomes a drag once it moves
     // sideways; a still tap jumps on release. Starting at pointerdown made every swipe over a slider edit it.
@@ -71,8 +75,10 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     /**
      * Starts a drag: captures the pointer, focuses the slider and jumps to the pointer's value.
      * @param e - The pointer event.
+     * @param from - Where a touch began; touch drags move relative to it.
      */
-    const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const startDrag = (e: React.PointerEvent<HTMLDivElement>, from?: { x: number }) => {
+      if (from) touchDrag.current = { x0: from.x, f0: fraction }
       const v = valueAt(e.clientX)
       if (v === null) return
       e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -99,7 +105,8 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         const dx = Math.abs(e.clientX - t.x)
         if (dx < TOUCH_SLOP || dx < Math.abs(e.clientY - t.y)) return
         touchStart.current = null
-        startDrag(e)
+        // Anchor at the point the drag was recognised, so the slop distance isn't applied as a jump.
+        startDrag(e, { x: e.clientX })
         return
       }
       if (gesture.gesture() !== "drag") return
@@ -127,9 +134,53 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     /** Ends a drag (also when the browser takes the touch for scrolling). */
     const endDrag = () => {
       touchStart.current = null // the browser took the touch for scrolling
+      touchDrag.current = null
       setDragging(false)
       gesture.dispatch({ type: "drag-end" })
     }
+
+    // Native listeners: React's wheel/touchmove are passive, so they cannot stop the panel from scrolling.
+    const live = React.useRef({ shown, disabled, gesture })
+    live.current = { shown, disabled, gesture }
+    React.useEffect(() => {
+      const el = trackRef.current?.parentElement
+      if (!el) return
+      let acc = 0
+      let settle = 0
+      /**
+       * A focused slider (clicked or tabbed to) takes the wheel; an unfocused one lets the panel scroll past it.
+       * @param e - The wheel event.
+       */
+      const onWheel = (e: WheelEvent) => {
+        if (live.current.disabled || document.activeElement !== el) return
+        e.preventDefault()
+        const px = e.deltaMode === 0 ? e.deltaY || e.deltaX : (e.deltaY || e.deltaX) * WHEEL_STEP_PX
+        acc += px
+        const steps = Math.trunc(acc / WHEEL_STEP_PX)
+        if (!steps) return
+        acc -= steps * WHEEL_STEP_PX
+        const step = (e.shiftKey ? range.step * 10 : range.step) * -steps // wheel up / swipe left = increase
+        const next = Math.min(max, Math.max(min, live.current.shown + step))
+        live.current.gesture.dispatch({ type: "change", value: next })
+        clearTimeout(settle)
+        settle = window.setTimeout(() => live.current.gesture.dispatch({ type: "settle" }), WHEEL_SETTLE_MS)
+      }
+      /**
+       * Once a touch is a slider drag, the panel must not scroll too: under touch-pan-y the browser would otherwise
+       * take the vertical wobble of the finger, scroll, and cancel the drag mid-gesture.
+       * @param e - The touch event.
+       */
+      const onTouchMove = (e: TouchEvent) => {
+        if (live.current.gesture.gesture() === "drag") e.preventDefault()
+      }
+      el.addEventListener("wheel", onWheel, { passive: false })
+      el.addEventListener("touchmove", onTouchMove, { passive: false })
+      return () => {
+        clearTimeout(settle)
+        el.removeEventListener("wheel", onWheel)
+        el.removeEventListener("touchmove", onTouchMove)
+      }
+    }, [min, max, range.step])
 
     /**
      * Arrow, Page and Home/End keys change the value; Escape cancels an active gesture.
@@ -180,8 +231,10 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={endDrag}
-        onLostPointerCapture={() => {
-          if (gesture.gesture() === "drag") endDrag()
+        onLostPointerCapture={e => {
+          // Touch pointers are implicitly captured by the touched child (thumb/track); taking capture onto the root
+          // makes that child fire lostpointercapture, which bubbles here and used to end every touch drag at once.
+          if (e.target === e.currentTarget && gesture.gesture() === "drag") endDrag()
         }}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}

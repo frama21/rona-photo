@@ -12,6 +12,7 @@ import { RetouchPanel } from "../ui/panels/RetouchPanel"
 import { HistorySection } from "../ui/HistorySection"
 import { LutSection } from "../ui/LutSection"
 import { PresetsSection } from "../ui/PresetsSection"
+import { ProfileSection } from "../ui/ProfileSection"
 import type { PanelSection } from "../types/panel-registry.types"
 
 /**
@@ -35,15 +36,16 @@ export const PANEL_SECTIONS: PanelSection[] = [
   { value: "lut", labelKey: "common.lut", Panel: LutSection },
   { value: "masking", labelKey: "common.masking", Panel: MaskingPanel },
   { value: "presets", labelKey: "common.presets", Panel: PresetsSection },
+  { value: "profile", labelKey: "develop.profile.label", Panel: ProfileSection },
   { value: "history", labelKey: "common.history", Panel: HistorySection }
 ]
 
 /**
- * Desktop information architecture (UI/UX §5.2, SRS-DSN-008): the accordion holds only the six edit sections; Color
- * carries Color Mix, Grading and LUT as sub-groups. Crop, Healing, Masking and Presets are tool panels opened from
- * the tool rail. (Mobile keeps the flat list above.)
+ * Desktop information architecture (UI/UX §5.2, SRS-DSN-008), mirroring mobile's Edit tool row: the accordion holds
+ * Light · Color · Effects · Detail · Optics · Healing · Profile (render order follows PANEL_SECTIONS); Color carries
+ * Color Mix and Grading. Crop (with Geometry), Masking and Presets (with LUT) are tool panels opened from the rail.
  */
-export const EDIT_SECTIONS = ["light", "color", "effects", "detail", "optics", "geometry"] as const
-export const TOOL_PANELS = ["crop", "retouch", "masking", "presets"] as const
+export const EDIT_SECTIONS = ["light", "color", "effects", "detail", "optics", "retouch", "profile"] as const
+export const TOOL_PANELS = ["crop", "masking", "presets"] as const
 
 export const BY_VALUE = new Map(PANEL_SECTIONS.map(s => [s.value, s]))

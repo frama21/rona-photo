@@ -3,10 +3,8 @@
 import * as React from "react"
 import { Download, Plus, Trash2, Upload } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { applyPartialSettings, extractPanels, PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
-import { renderSignature } from "@/shared/entities/image-record"
+import { extractPanels, PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
-import { renderSettingsPreview } from "@/shared/services/catalog"
 import { saveBlob } from "@/core/storage/helpers/filesystem-api.helper"
 import { cn } from "@/shared/helpers/cn.helper"
 import { uuid } from "@/shared/helpers/uuid.helper"
@@ -25,6 +23,8 @@ import {
 } from "@/shared/components/ui"
 import { parsePresetImport, serializePresets } from "../services/preset-io.service"
 import { PresetGallery } from "./PresetGallery"
+import { HoverPreview } from "./HoverPreview"
+import { LutPanel } from "../../edit-panel/ui/panels/LutPanel"
 import { groupByFolder } from "@/modules/develop/components/presets/helpers/preset-gallery.helper"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
@@ -222,32 +222,6 @@ export function PresetsPanel({ compact = false }: { compact?: boolean }): React.
     return id ? s.catalog.images.find(i => i.id === id) : undefined
   })
   const [hovered, setHovered] = React.useState<Preset | null>(null)
-  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null)
-  const previewCache = React.useRef(new Map<string, string>())
-
-  React.useEffect(() => {
-    if (!hovered || !editingImage) {
-      setPreviewUrl(null)
-      return
-    }
-    const key = `${editingImage.id}:${hovered.id}:${renderSignature(editingImage)}`
-    const cached = previewCache.current.get(key)
-    if (cached) {
-      setPreviewUrl(cached)
-      return
-    }
-    let cancelled = false
-    setPreviewUrl(null)
-    const merged = applyPartialSettings(editingImage.editSettings, hovered.settings)
-    void renderSettingsPreview(editingImage, merged, editingImage.masks).then(url => {
-      if (cancelled || !url) return
-      previewCache.current.set(key, url)
-      setPreviewUrl(url)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [hovered, editingImage])
 
   const builtInGroups = React.useMemo(() => groupByFolder(BUILT_IN_PRESETS), [])
   const userGroups = React.useMemo(() => groupByFolder(userPresets), [userPresets])
@@ -344,24 +318,7 @@ export function PresetsPanel({ compact = false }: { compact?: boolean }): React.
       )}
 
       {!compact && editingImage && (
-        <div className="border-b border-panel-border px-2 py-2">
-          {/* Fixed-ratio box + overlaid caption: nothing here changes height on
-              hover, so the preset list never shifts under the cursor. */}
-          <div className="relative flex aspect-3/2 w-full items-center justify-center overflow-hidden rounded bg-black/40">
-            {previewUrl ? (
-              <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
-            ) : (
-              <span className="px-2 text-center text-xs text-muted-foreground">
-                {hovered ? t("history.history-panel.rendering-preview") : t("presets.presets-panel.hover-preset")}
-              </span>
-            )}
-            {hovered && (
-              <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-xs font-medium text-white">
-                {hovered.name}
-              </span>
-            )}
-          </div>
-        </div>
+        <HoverPreview image={editingImage} hovered={hovered} idleText={t("presets.presets-panel.hover-preset")} />
       )}
 
       {!compact && (
@@ -388,6 +345,16 @@ export function PresetsPanel({ compact = false }: { compact?: boolean }): React.
             )}
           </div>
         </PreviewHoverContext.Provider>
+      )}
+
+      {/* Desktop: LUTs live under Presets, like mobile's Presets ▸ LUT. */}
+      {!compact && (
+        <section className="border-t border-panel-border px-2 py-2" aria-label={t("common.lut")}>
+          <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {t("common.lut")}
+          </p>
+          <LutPanel />
+        </section>
       )}
 
       <SavePresetDialog open={saveOpen} onOpenChange={setSaveOpen} />
