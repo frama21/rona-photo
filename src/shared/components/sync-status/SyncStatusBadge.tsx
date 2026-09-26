@@ -1,9 +1,7 @@
-import { AlertTriangle, Check, Clock, Loader2 } from "lucide-react"
 import { useSyncRefreshStore } from "@/shared/services/processing"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
-
-const ICONS = { pending: Clock, working: Loader2, done: Check, failed: AlertTriangle } as const
+import { ICONS } from "./constants/sync-status-badge.constant"
 
 /**
  * A photo's post-sync refresh state, overlaid bottom-right on its thumbnail (grid and filmstrip): waiting, applying,
