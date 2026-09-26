@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the streaming JPEG encoder (libjpeg-turbo → WASM) used by the export worker (ADR-0026) and vendors it into
+# Builds the streaming JPEG encoder and scanline decoder (libjpeg-turbo → WASM) used by the export worker (ADR-0026) and vendors it into
 # src/core/codecs/encode/vendor/jpeg-turbo/. Reproducible: pinned Emscripten image and libjpeg-turbo release,
 # verified by SHA-256. Needs Docker. Output is committed, so a normal build never runs this.
 set -euo pipefail
@@ -28,7 +28,7 @@ docker run --rm --platform linux/amd64 -v "$WORK:/src" -w /src "$EMSDK_IMAGE" ba
     -sMODULARIZE=1 -sEXPORT_ES6=1 -sEXPORT_NAME=createLumenJpeg -sENVIRONMENT=web,worker \
     -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=4MB -sFILESYSTEM=0 -sDYNAMIC_EXECUTION=0 -sASSERTIONS=0 \
     -sEXPORTED_RUNTIME_METHODS=HEAPU8 -sINCOMING_MODULE_JS_API=locateFile,wasmBinary \
-    -sEXPORTED_FUNCTIONS=_enc_alloc,_enc_free,_enc_begin,_enc_marker,_enc_icc,_enc_rows,_enc_finish,_enc_abort,_enc_out_ptr,_enc_out_len,_enc_out_reset
+    -sEXPORTED_FUNCTIONS=_enc_alloc,_enc_free,_enc_begin,_enc_marker,_enc_icc,_enc_rows,_enc_finish,_enc_abort,_enc_out_ptr,_enc_out_len,_enc_out_reset,_dec_begin,_dec_width,_dec_height,_dec_icc_size,_dec_rows,_dec_end
 "
 mkdir -p "$OUT"
 cp "$WORK/lumen-jpeg.mjs" "$WORK/lumen-jpeg.wasm" "$OUT/"

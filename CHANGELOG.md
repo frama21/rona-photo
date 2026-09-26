@@ -4,6 +4,34 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Exports no longer crash phones and tablets: every photo is rendered in tiles and written by streaming encoders, at
+full resolution, on every device.
+
+### Fixed
+
+- **Export on Android and iOS.** Large photos (e.g. a 48 MP DNG) crashed the tab while exporting, because the whole
+  image was held in memory several times over. Export now renders tile by tile and band by band in the background
+  worker and streams the file to storage; memory no longer grows with the photo's size. WebGPU also asks the device
+  for its real limits instead of the defaults.
+
+### Added
+
+- **Share / Save on phones and tablets.** A batch exports one photo after another; each finished photo waits in the
+  export sheet with its own **Share** button (Save Image to Photos on iPhone), and **Share next** walks through them.
+  Photos that fail are listed with the reason, and the rest of the batch carries on. The screen stays awake while
+  exporting, and an export interrupted by a reload can be resumed.
+- **Copy diagnostics** now includes what each recent export did (steps, time, memory estimate, graphics backend), and a
+  reload during an export says so once.
+
+### Changed
+
+- On phones and tablets, exports are 8-bit and PNG isn't offered; a saved preset asking for PNG or 16-bit exports as
+  JPEG at quality 100 (8-bit) with a note, and the preset itself is unchanged.
+- JPEG files are written by libjpeg-turbo in the app (same quality scale as before; files may be up to ~20 % larger at
+  the same visual quality). 8-bit TIFF is written as RGB without the always-opaque alpha channel.
+
 ## [2.4.0] - 2026-09-26
 
 A desktop sidebar in the same order as the phone, a Profile tool with previews, and touch sliders that follow your

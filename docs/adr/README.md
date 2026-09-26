@@ -29,3 +29,4 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0023](0023-camera-profiles-lumen-color.md)                      | Camera profiles: LUMEN Color, LUMEN Neutral, Linear                                                 | Accepted (amended by 0025)         |
 | [0024](0024-pv2-tone-sliders-highlights-open-and-thumbnails.md)  | PV2 tone sliders, highlights, open transition and thumbnails                                        | Accepted                           |
 | [0025](0025-per-make-baseline-and-slider-calibration.md)         | Camera-neutral global standard: per-maker baselines, global profile, sliders                        | Accepted                           |
+| [0026](0026-tiled-export-pipeline-and-streaming-encoders.md)     | Tiled export pipeline and streaming encoders                                                        | Accepted                           |

@@ -160,3 +160,65 @@ EMSCRIPTEN_KEEPALIVE void enc_out_reset(void) {
     dest.free_in_buffer = out_cap;
   }
 }
+
+/* ---- Streaming decode (export source cache): scanlines out, one strip at a time ---------------------------------- */
+
+static struct jpeg_decompress_struct dinfo;
+static struct err_mgr derr;
+static int dactive = 0;
+static int dicc = 0;
+
+/*
+ * Opens a JPEG held in the heap and reads its header. Returns 0 when it can be streamed as RGBA, 1 when the caller
+ * must use the browser instead (progressive: libjpeg would buffer every coefficient of the image; CMYK), <0 on error.
+ */
+EMSCRIPTEN_KEEPALIVE int dec_begin(const unsigned char *data, int len) {
+  if (dactive) jpeg_destroy_decompress(&dinfo);
+  dactive = 0;
+  dicc = 0;
+  dinfo.err = jpeg_std_error(&derr.pub);
+  derr.pub.error_exit = on_error;
+  derr.pub.output_message = on_message;
+  if (setjmp(derr.jump)) {
+    jpeg_destroy_decompress(&dinfo);
+    return -2;
+  }
+  jpeg_create_decompress(&dinfo);
+  dactive = 1;
+  jpeg_mem_src(&dinfo, data, (unsigned long)len);
+  jpeg_save_markers(&dinfo, JPEG_APP0 + 2, 0xFFFF);
+  jpeg_read_header(&dinfo, TRUE);
+  JOCTET *icc = NULL;
+  unsigned int icc_len = 0;
+  if (jpeg_read_icc_profile(&dinfo, &icc, &icc_len)) {
+    dicc = (int)icc_len;
+    free(icc);
+  }
+  if (dinfo.progressive_mode || dinfo.jpeg_color_space == JCS_CMYK || dinfo.jpeg_color_space == JCS_YCCK) return 1;
+  dinfo.out_color_space = JCS_EXT_RGBX;
+  jpeg_start_decompress(&dinfo);
+  return 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int dec_width(void) { return dactive ? (int)dinfo.output_width : 0; }
+EMSCRIPTEN_KEEPALIVE int dec_height(void) { return dactive ? (int)dinfo.output_height : 0; }
+/* Size of an embedded ICC profile (0 = none): only untagged or sRGB-tagged files are streamed. */
+EMSCRIPTEN_KEEPALIVE int dec_icc_size(void) { return dicc; }
+
+/* Decodes up to `rows` RGBA rows into `out`. Returns rows decoded, or -2 on error. */
+EMSCRIPTEN_KEEPALIVE int dec_rows(unsigned char *out, int rows) {
+  if (!dactive) return -1;
+  if (setjmp(derr.jump)) return -2;
+  int done = 0;
+  size_t stride = (size_t)dinfo.output_width * 4;
+  while (done < rows && dinfo.output_scanline < dinfo.output_height) {
+    JSAMPROW row = out + (size_t)done * stride;
+    done += (int)jpeg_read_scanlines(&dinfo, &row, 1);
+  }
+  return done;
+}
+
+EMSCRIPTEN_KEEPALIVE void dec_end(void) {
+  if (dactive) jpeg_destroy_decompress(&dinfo);
+  dactive = 0;
+}

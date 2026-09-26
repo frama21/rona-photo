@@ -84,7 +84,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 - JPEG / PNG / TIFF in sRGB, Adobe RGB or Display P3 (ICC embedded), EXIF for every format, and privacy controls: GPS omitted by default, or "Copyright only".
 - **8- or 16-bit** PNG/TIFF straight from the float pipeline, output sharpening, text or graphic watermark, PPI, resize modes, filename templates.
-- Batch queue **rendered and encoded in a Web Worker** with progress, ETA and cancel; export presets; quick export (⌘⇧E).
+- Batch queue **rendered and encoded in a Web Worker**, tile by tile at full resolution with streaming JPEG/TIFF/PNG encoders, so memory doesn't grow with the photo (ADR-0026); progress, ETA and cancel; export presets; quick export (⌘⇧E). On phones and tablets finished photos go out one by one through **Share / Save**, and an interrupted batch can be resumed.
 
 ### Platform
 

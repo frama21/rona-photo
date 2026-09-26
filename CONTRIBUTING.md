@@ -354,6 +354,14 @@ const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text
 
 Real pitfalls hit during this codebase's own development — not hypothetical ones.
 
+- **Export is tiled; never add a whole-frame export path** (ADR-0026). A new render pass needs an entry in
+  `core/export/constants/halo.constant.ts` (a test fails otherwise), and anything position-dependent in a shader must
+  use the full-frame uv built from `gl_FragCoord` + `uTile`, not the target's own `vUV`, or tiles will show seams.
+  `pnpm test:golden` compares every case tiled vs whole-frame.
+- **The JPEG encoder/decoder is vendored WASM.** `src/core/codecs/encode/vendor/jpeg-turbo/` is the output of
+  `scripts/build-jpeg-wasm.sh` (Docker, pinned emsdk image, SHA-256-checked libjpeg-turbo source) plus
+  `scripts/jpeg-wasm/lumen_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the
+  vendor folder.
 - **`core/` may only import `core/` and `shared/entities`.** Not a style guideline — an ESLint boundary rule
   (ADR-0002, ADR-0020): no React, no DOM, no store. A constant the engine needs (e.g. `RAW_EXTENSIONS`,
   `MAX_LUT_CUBE_SIZE`) is defined in `core/` and _re-exported_ from `app/config/app.config.ts` for everyone else —

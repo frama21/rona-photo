@@ -91,6 +91,16 @@ export async function decodeIntoCache(job: PhotoExportJob, memoryBudgetBytes: nu
     const bitmap = await decodeEmbeddedPreview(await job.source.arrayBuffer(), orientation)
     return { cache: await bitmapIntoCache(bitmap, init), kind: "rgba8", fromEmbeddedPreview: true }
   }
+  if (job.source.type === "image/jpeg" || /\.jpe?g$/i.test(job.sourceName)) {
+    // Streamed straight into the cache when libjpeg decodes it to the same pixels as the browser would.
+    const { streamJpegIntoCache } = await import("./jpeg-source.service")
+    const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helper")
+    const orientation = (await extractExif(file).catch(() => undefined))?.orientation ?? 1
+    const cache = await streamJpegIntoCache(job.source, orientation, (width, height) =>
+      openSourceTileCache({ ...init, width, height, bytesPerPixel: 4 })
+    ).catch(() => null)
+    if (cache) return { cache, kind: "rgba8", fromEmbeddedPreview: false }
+  }
   const { decodeImageFile } = await import("@/core/codecs/decode/services/decode-image.service")
   const { bitmap } = await decodeImageFile(file, "full")
   return { cache: await bitmapIntoCache(bitmap, init), kind: "rgba8", fromEmbeddedPreview: false }

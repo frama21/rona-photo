@@ -12,6 +12,12 @@ export interface LumenJpegModule {
   _enc_out_ptr(): number
   _enc_out_len(): number
   _enc_out_reset(): void
+  _dec_begin(ptr: number, len: number): number
+  _dec_width(): number
+  _dec_height(): number
+  _dec_icc_size(): number
+  _dec_rows(ptr: number, rows: number): number
+  _dec_end(): void
 }
 
 declare function createLumenJpeg(options?: {
