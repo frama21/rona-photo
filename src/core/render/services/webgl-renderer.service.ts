@@ -27,6 +27,7 @@ import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types
 import type { Target } from "@/core/render/types/webgl-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
+import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
 
 /**
  * CombineMode → the FRAG_COVERAGE `uCombineMode` int.
@@ -67,6 +68,8 @@ export class LumenRenderer implements Renderer {
   private sourceTex: WebGLTexture | null = null
   private sourceWidth = 0
   private sourceHeight = 0
+  /** Full-frame placement of the current render's target (`RenderOptions.tile`; identity for a normal render). */
+  private tu = tileUniforms(null, 1, 1, true)
   private targets: Target[] = []
   private blurTargets: Target[] = []
   /** Two ping-pong targets that accumulate a mask group's combined coverage. */
@@ -120,7 +123,7 @@ export class LumenRenderer implements Renderer {
    * Uploads the photo as the source texture.
    * @param source - The decoded photo.
    */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | LinearImage): void {
+  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage): void {
     const gl = this.gl
     if (!gl) return
     if (this.sourceTex) gl.deleteTexture(this.sourceTex)
@@ -355,7 +358,7 @@ export class LumenRenderer implements Renderer {
     if (cached && cached.version === version) return cached.tex
 
     const w = 1024
-    const h = Math.max(1, Math.round((this.sourceHeight / Math.max(this.sourceWidth, 1)) * 1024))
+    const h = Math.max(1, Math.round((this.tu.srcSize[1] / Math.max(this.tu.srcSize[0], 1)) * 1024))
     const canvas = rasterizeBrushMask(mask, w, h)
     const tex = cached?.tex ?? gl.createTexture()!
     gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT)
@@ -409,7 +412,11 @@ export class LumenRenderer implements Renderer {
     )
     const defringe = settings.defringe
     gl.uniform1f(this.loc(name, "uDefringeAmount"), defringe.enabled ? clamp(defringe.amount / 100, 0, 1) : 0)
-    gl.uniform1f(this.loc(name, "uSrcAspect"), this.sourceWidth / Math.max(this.sourceHeight, 1))
+    const tu = this.tu
+    gl.uniform1f(this.loc(name, "uSrcAspect"), tu.srcSize[0] / Math.max(tu.srcSize[1], 1))
+    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
+    gl.uniform4f(this.loc(name, "uSrcRegion"), ...tu.srcRegion)
+    gl.uniform2f(this.loc(name, "uSrcSize"), ...tu.srcSize)
     this.drawTo(target)
   }
 
@@ -491,10 +498,8 @@ export class LumenRenderer implements Renderer {
    * Binds the shape + refine uniforms shared by the coverage and mask programs.
    * @param name - The program's cache key.
    * @param mask - The mask.
-   * @param width - Target width.
-   * @param height - Target height.
    */
-  private setShapeUniforms(name: string, mask: Mask, width: number, height: number): void {
+  private setShapeUniforms(name: string, mask: Mask): void {
     const gl = this.gl!
     let kind = 0 // texture-driven (brush + AI masks)
     if (mask.kind === "linear") kind = 1
@@ -504,7 +509,10 @@ export class LumenRenderer implements Renderer {
     gl.uniform1f(this.loc(name, "uDensity"), mask.density / 100)
     gl.uniform1f(this.loc(name, "uRefineExpand"), (mask.refineExpand ?? 0) / 100)
     gl.uniform1f(this.loc(name, "uRefineSmooth"), (mask.refineSmooth ?? 0) / 100)
-    gl.uniform2f(this.loc(name, "uMaskTexel"), 1 / width, 1 / height)
+    // Shapes, refine radius and aspect are in full-frame units, even when the target is one tile.
+    const tu = this.tu
+    gl.uniform2f(this.loc(name, "uMaskTexel"), 1 / tu.outputWidth, 1 / tu.outputHeight)
+    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
     if (mask.kind === "linear") {
       gl.uniform4f(this.loc(name, "uLinear"), mask.x0, 1 - mask.y0, mask.x1, 1 - mask.y1)
     } else {
@@ -540,7 +548,7 @@ export class LumenRenderer implements Renderer {
     this.bindTex(1, maskTexture)
     gl.uniform1i(this.loc(name, "uMaskTex"), 1)
     gl.uniform1i(this.loc(name, "uCombineMode"), combineMode)
-    this.setShapeUniforms(name, mask, target.width, target.height)
+    this.setShapeUniforms(name, mask)
     this.drawTo(target)
   }
 
@@ -688,7 +696,9 @@ export class LumenRenderer implements Renderer {
       settings.grain.roughness / 100
     )
     gl.uniform1f(this.loc(name, "uGrainSeed"), grainSeed)
-    gl.uniform1f(this.loc(name, "uAspect"), source.width / Math.max(source.height, 1))
+    const tu = this.tu
+    gl.uniform1f(this.loc(name, "uAspect"), tu.outputWidth / Math.max(tu.outputHeight, 1))
+    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
     gl.uniform1i(this.loc(name, "uFlipY"), 0)
     this.drawTo(target)
   }
@@ -707,6 +717,7 @@ export class LumenRenderer implements Renderer {
     const width = this.canvas.width
     const height = this.canvas.height
     if (width === 0 || height === 0) return
+    this.tu = tileUniforms(opts.tile ?? null, width, height, true, this.sourceWidth, this.sourceHeight)
     this.ensureTargets(width, height)
     gl.bindVertexArray(this.vao)
     gl.disable(gl.BLEND)

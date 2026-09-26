@@ -15,3 +15,11 @@ export interface PixelBlock {
   width: number
   height: number
 }
+
+/** Where a retouched region sits in the full image: its offset, and the full image size spots are relative to. */
+export interface RetouchFrame {
+  x: number
+  y: number
+  width: number
+  height: number
+}

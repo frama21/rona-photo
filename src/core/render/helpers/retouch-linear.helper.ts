@@ -5,6 +5,7 @@
 
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
+import type { RetouchFrame } from "@/core/render/types/retouch.types"
 import { fromHalf, linearToSrgb, toHalf } from "@/core/color/helpers/raw-transfer.helper"
 import { applyMat3, invertMat3 } from "@/core/color/helpers/raw-color.helper"
 import { correctRedEyePixels, poissonBlend } from "./retouch.helper"
@@ -57,12 +58,13 @@ function meanOf(block: Float32Array): [number, number, number] {
  * display sRGB); only pixels the correction changes are written back, converted to linear camera RGB.
  * @param out - The image being retouched (mutated).
  * @param spot - The red-eye spot.
+ * @param frame - Where `out` sits in the full image.
  */
-function redEyeLinear(out: LinearImage, spot: RetouchSpot): void {
+function redEyeLinear(out: LinearImage, spot: RetouchSpot, frame: RetouchFrame): void {
   const { width, height, data, color } = out
-  const radius = Math.max(spot.radius * width, 2)
-  const cx = spot.dstX * width
-  const cy = spot.dstY * height
+  const radius = Math.max(spot.radius * frame.width, 2)
+  const cx = spot.dstX * frame.width - frame.x
+  const cy = spot.dstY * frame.height - frame.y
   const x0 = Math.max(0, Math.floor(cx - radius))
   const y0 = Math.max(0, Math.floor(cy - radius))
   const w = Math.min(width, Math.ceil(cx + radius)) - x0
@@ -113,25 +115,32 @@ function redEyeLinear(out: LinearImage, spot: RetouchSpot): void {
 
 /**
  * Bakes retouch spots into a copy of a linear image (the input is left untouched).
- * @param img - The linear RAW.
+ * Spot geometry is always relative to the full image; `frame` says where `img` sits in it, so the export can bake
+ * spots into a region holding everything the spot reads (see `spotRegion`) with the exact full-image result.
+ * @param img - The linear RAW, or a region of it.
  * @param spots - Heal, clone and red-eye spots.
+ * @param frame - The region's offset and the full image size (defaults to the whole image).
  * @returns The retouched copy, or the input when there are no spots.
  */
-export function applyRetouchLinear(img: LinearImage, spots: RetouchSpot[]): LinearImage {
+export function applyRetouchLinear(
+  img: LinearImage,
+  spots: RetouchSpot[],
+  frame: RetouchFrame = { x: 0, y: 0, width: img.width, height: img.height }
+): LinearImage {
   if (spots.length === 0) return img
   const out: LinearImage = { ...img, data: new Uint16Array(img.data) }
   const { width, height } = out
   for (const spot of spots) {
     if (spot.mode === "redeye") {
-      redEyeLinear(out, spot)
+      redEyeLinear(out, spot, frame)
       continue
     }
-    const radius = Math.max(spot.radius * width, 2)
+    const radius = Math.max(spot.radius * frame.width, 2)
     const size = Math.ceil(radius * 2)
-    const dx0 = Math.round(spot.dstX * width - radius)
-    const dy0 = Math.round(spot.dstY * height - radius)
-    const sx0 = Math.round(spot.srcX * width - radius)
-    const sy0 = Math.round(spot.srcY * height - radius)
+    const dx0 = Math.round(spot.dstX * frame.width - radius) - frame.x
+    const dy0 = Math.round(spot.dstY * frame.height - radius) - frame.y
+    const sx0 = Math.round(spot.srcX * frame.width - radius) - frame.x
+    const sy0 = Math.round(spot.srcY * frame.height - radius) - frame.y
     const patch = readBlock(out, sx0, sy0, size)
     if (spot.mode === "heal") {
       const dest = readBlock(out, dx0, dy0, size)
@@ -141,7 +150,11 @@ export function applyRetouchLinear(img: LinearImage, spots: RetouchSpot[]): Line
        * @param y - Top edge.
        * @returns True when it fits.
        */
-      const inside = (x: number, y: number): boolean => x >= 0 && y >= 0 && x + size <= width && y + size <= height
+      const inside = (x: number, y: number): boolean =>
+        x + frame.x >= 0 &&
+        y + frame.y >= 0 &&
+        x + frame.x + size <= frame.width &&
+        y + frame.y + size <= frame.height
       if (size <= 320 && inside(dx0, dy0) && inside(sx0, sy0)) {
         let max = 1
         for (let i = 0; i < patch.length; i++) max = Math.max(max, patch[i], dest[i])

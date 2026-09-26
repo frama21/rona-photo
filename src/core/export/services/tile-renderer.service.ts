@@ -1,0 +1,209 @@
+import { createRenderer } from "@/core/render/services/renderer.service"
+import { readTilePixels } from "@/core/export/helpers/tile-readback.helper"
+import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
+import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
+import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { Mask } from "@/shared/entities/masks"
+import type { Renderer } from "@/core/render/types/renderer.types"
+import type { TileRect, TileSpec } from "@/core/render/types/tile.types"
+import type { ExportBackend } from "@/core/export/types/export-profile.types"
+import type { TileRenderer, TileRendererSetup } from "@/core/export/types/tiled-render.types"
+
+/** A GPU renderer (WebGPU or WebGL2) on its own OffscreenCanvas, rendering one tile at a time. */
+class GpuTileRenderer implements TileRenderer {
+  readonly backend: ExportBackend
+  readonly highBitDepth: boolean
+
+  /**
+   * @param renderer - The renderer, already given the LUT and AI masks.
+   * @param canvas - Its canvas (resized per tile).
+   * @param setup - Source format.
+   */
+  constructor(
+    private readonly renderer: Renderer,
+    private readonly canvas: OffscreenCanvas,
+    private readonly setup: TileRendererSetup
+  ) {
+    this.backend = renderer.backend
+    this.highBitDepth = renderer.supportsHighBitDepth()
+  }
+
+  /**
+   * Uploads a source region: half-floats to a float texture, 8-bit as ImageData (no canvas round trip).
+   * @param pixels - The region's bytes.
+   * @param rect - Its size.
+   */
+  setSource(pixels: Uint8Array, rect: TileRect): void {
+    if (this.setup.sourceKind === "linear") {
+      const data = new Uint16Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 2)
+      this.renderer.setImage({
+        kind: "linear",
+        width: rect.width,
+        height: rect.height,
+        data,
+        color: this.setup.color!
+      })
+      return
+    }
+    const clamped = new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
+    this.renderer.setImage(new ImageData(clamped, rect.width, rect.height))
+  }
+
+  /**
+   * Resizes the target canvas.
+   * @param width - Tile width with halo.
+   * @param height - Tile height with halo.
+   */
+  resize(width: number, height: number): void {
+    if (this.canvas.width !== width) this.canvas.width = width
+    if (this.canvas.height !== height) this.canvas.height = height
+  }
+
+  /**
+   * Renders one tile.
+   * @param settings - Develop settings (output sharpening included).
+   * @param masks - The masks.
+   * @param grainSeed - Grain seed.
+   * @param spec - Tile placement.
+   */
+  renderTile(settings: EditSettings, masks: Mask[], grainSeed: number, spec: TileSpec): void {
+    this.renderer.render(settings, masks, { applyCrop: true, grainSeed, tile: spec })
+  }
+
+  /**
+   * Reads the tile back.
+   * @param bitDepth - 8 or 16.
+   * @returns Top-down RGBA, or null.
+   */
+  readTile(bitDepth: 8 | 16): Promise<Uint8Array | Uint16Array | null> {
+    return readTilePixels(this.renderer, bitDepth)
+  }
+
+  /** Frees the GPU resources and the canvases. */
+  dispose(): void {
+    this.renderer.dispose()
+    this.canvas.width = this.canvas.height = 0
+  }
+}
+
+/**
+ * The CPU fallback on tiles: the same crop + core adjustments as the whole-frame CPU path (TDD §14.1: no geometry,
+ * masks or detail), on a 2D OffscreenCanvas.
+ */
+class CpuTileRenderer implements TileRenderer {
+  readonly backend: ExportBackend = "cpu"
+  readonly highBitDepth = false
+  private region = new OffscreenCanvas(1, 1)
+  private region2d = this.region.getContext("2d")!
+  private rect: TileRect = { x: 0, y: 0, width: 1, height: 1 }
+  private target = new OffscreenCanvas(1, 1)
+  private out: Uint8Array | null = null
+
+  /**
+   * @param setup - Source format.
+   */
+  constructor(private readonly setup: TileRendererSetup) {}
+
+  /**
+   * Stores the region as display-referred RGBA8 (linear sources get the as-shot display rendering, as before).
+   * @param pixels - The region's bytes.
+   * @param rect - Its placement in the source.
+   */
+  setSource(pixels: Uint8Array, rect: TileRect): void {
+    this.rect = rect
+    const rgba =
+      this.setup.sourceKind === "linear"
+        ? linearToDisplayRgba({
+            kind: "linear",
+            width: rect.width,
+            height: rect.height,
+            data: new Uint16Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 2),
+            color: this.setup.color!
+          })
+        : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
+    this.region.width = rect.width
+    this.region.height = rect.height
+    this.region2d.putImageData(new ImageData(rgba, rect.width, rect.height), 0, 0)
+  }
+
+  /**
+   * Resizes the output canvas.
+   * @param width - Tile width.
+   * @param height - Tile height.
+   */
+  resize(width: number, height: number): void {
+    this.target.width = width
+    this.target.height = height
+  }
+
+  /**
+   * Scales the crop window's part under this tile, then applies the core adjustments.
+   * @param settings - Develop settings.
+   * @param _masks - Unused on the CPU path.
+   * @param _grainSeed - Unused on the CPU path.
+   * @param spec - Tile placement.
+   */
+  renderTile(settings: EditSettings, _masks: Mask[], _grainSeed: number, spec: TileSpec): void {
+    const crop = settings.crop.enabled ? settings.crop.rect : { x: 0, y: 0, width: 1, height: 1 }
+    const kx = (crop.width * spec.sourceWidth) / spec.outputWidth
+    const ky = (crop.height * spec.sourceHeight) / spec.outputHeight
+    const sx = crop.x * spec.sourceWidth + spec.rect.x * kx - this.rect.x
+    const sy = crop.y * spec.sourceHeight + spec.rect.y * ky - this.rect.y
+    const ctx = this.target.getContext("2d")!
+    ctx.drawImage(
+      this.region,
+      sx,
+      sy,
+      spec.rect.width * kx,
+      spec.rect.height * ky,
+      0,
+      0,
+      spec.rect.width,
+      spec.rect.height
+    )
+    const img = ctx.getImageData(0, 0, spec.rect.width, spec.rect.height)
+    applyAdjustmentsCPU(img, settings)
+    this.out = new Uint8Array(img.data.buffer)
+  }
+
+  /**
+   * The last tile (8-bit only; 16-bit requests get 8-bit pixels scaled to 16 bits).
+   * @param bitDepth - 8 or 16.
+   * @returns Top-down RGBA.
+   */
+  async readTile(bitDepth: 8 | 16): Promise<Uint8Array | Uint16Array | null> {
+    if (!this.out || bitDepth === 8) return this.out
+    const wide = new Uint16Array(this.out.length)
+    for (let i = 0; i < wide.length; i++) wide[i] = this.out[i] * 257
+    return wide
+  }
+
+  /** Frees the canvases. */
+  dispose(): void {
+    this.region.width = this.region.height = 0
+    this.target.width = this.target.height = 0
+    this.out = null
+  }
+}
+
+/**
+ * Creates a tile renderer on one backend and uploads the per-photo state (LUT, AI masks) once.
+ * @param backend - WebGPU, WebGL2 or CPU.
+ * @param setup - Source format, LUT and AI mask bitmaps.
+ * @returns The renderer, or null when that backend cannot start here.
+ */
+export async function createTileRenderer(
+  backend: ExportBackend,
+  setup: TileRendererSetup
+): Promise<TileRenderer | null> {
+  if (backend === "cpu") return new CpuTileRenderer(setup)
+  const canvas = new OffscreenCanvas(1, 1)
+  const renderer = await createRenderer(canvas, backend)
+  if (!renderer || !renderer.isAvailable || renderer.backend !== backend) {
+    renderer?.dispose()
+    return null
+  }
+  renderer.setLUT(setup.lut)
+  for (const { id, bitmap } of setup.aiMaskBitmaps) renderer.setMaskBitmap(id, bitmap)
+  return new GpuTileRenderer(renderer, canvas, setup)
+}

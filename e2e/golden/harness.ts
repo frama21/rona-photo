@@ -15,6 +15,11 @@ import type { LinearImage } from "@/core/color/types/raw-color.types"
 import { invertMat3, applyMat3 } from "@/core/color/helpers/raw-color.helper"
 import { toHalf } from "@/core/color/helpers/raw-transfer.helper"
 import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
+import { SourceTileCache, memoryTileBacking } from "@/core/export/services/source-tile-cache.service"
+import { bakeRetouchIntoCache } from "@/core/export/services/retouch-bake.service"
+import { createTileRenderer } from "@/core/export/services/tile-renderer.service"
+import { renderTiled } from "@/core/export/services/tiled-render.service"
+import { computeHaloPx } from "@/core/export/helpers/halo.helper"
 
 const W = 480
 const H = 320
@@ -236,6 +241,161 @@ async function render(caseId: string, backend: "webgl2" | "webgpu") {
 }
 
 /**
+ * The same case through the tiled export pipeline (ADR-0026): source into a tile cache, retouch baked into the cache,
+ * then band-by-band tiles of `tileSize` px with the job's halo, assembled back into one image. Compared against the
+ * whole-frame `render` of the same case, which is the reference and exists only here, in tests.
+ * @param caseId - The golden case.
+ * @param backend - The GPU backend.
+ * @param tileSize - Tile edge (deliberately odd sizes cut through masks, spots and gradients).
+ * @param bandHeight - Rows per band.
+ * @returns The PNG and size, or unavailable.
+ */
+async function renderTiledCase(caseId: string, backend: "webgl2" | "webgpu", tileSize: number, bandHeight = 48) {
+  const spec = CASES.find(c => c.id === caseId)
+  if (!spec) throw new Error(`unknown case ${caseId}`)
+  const settings = merge(createDefaultEditSettings(), spec.settings ?? {})
+  const masks = buildMasks(spec)
+  const dims = croppedDimensions(W, H, settings, true)
+  const linear = spec.linear ? makeLinearSource() : null
+  const bpp = linear ? 8 : 4
+  const cache = new SourceTileCache(W, H, bpp, memoryTileBacking())
+  await cache.writeImage(
+    linear
+      ? new Uint8Array(linear.data.buffer)
+      : new Uint8Array(makeSource().getContext("2d")!.getImageData(0, 0, W, H).data.buffer)
+  )
+  await bakeRetouchIntoCache(cache, settings.retouch, linear?.color)
+  const aiMaskBitmaps = []
+  for (const m of masks)
+    if (m.kind.startsWith("ai-"))
+      aiMaskBitmaps.push({
+        id: m.id,
+        bitmap: await createImageBitmap(await makeAiMaskBitmap().convertToBlob({ type: "image/png" }))
+      })
+  const setup = {
+    sourceKind: linear ? ("linear" as const) : ("rgba8" as const),
+    color: linear?.color,
+    lut: spec.lut ? parseCubeLUT(makeCube(typeof spec.lut === "number" ? spec.lut : 16)) : null,
+    aiMaskBitmaps
+  }
+  const renderer = await createTileRenderer(backend, setup)
+  if (!renderer) return { unavailable: true as const, got: null }
+  const out = new OffscreenCanvas(dims.width, dims.height)
+  const ctx = out.getContext("2d")!
+  const done = await renderTiled(
+    {
+      cache,
+      settings,
+      masks,
+      grainSeed: GRAIN_SEED,
+      outputWidth: dims.width,
+      outputHeight: dims.height,
+      tileSize,
+      bandHeight,
+      haloPx: computeHaloPx(settings),
+      bitDepth: 8,
+      maxTextureSize: 4096,
+      onBand: async (rows, y, count) => {
+        const px = new Uint8ClampedArray(rows.length)
+        px.set(rows)
+        ctx.putImageData(new ImageData(px, dims.width, count), 0, y)
+      },
+      recover: async () => null
+    },
+    renderer
+  )
+  done.dispose()
+  await cache.dispose()
+  return { unavailable: false as const, png: await png(out), width: dims.width, height: dims.height }
+}
+
+/**
+ * CIEDE2000 colour difference between two PNGs (sRGB, D65): max and mean over all pixels.
+ * @param a - First PNG, base64.
+ * @param b - Second PNG, base64.
+ * @returns Max and mean ΔE2000, or a size mismatch.
+ */
+async function deltaE(a: string, b: string) {
+  const [A, B] = await Promise.all([pixels(a), pixels(b)])
+  if (A.width !== B.width || A.height !== B.height)
+    return { sizeMismatch: true as const, max: 100, mean: 100, maxBeyondLsb: 100, maxAbs: 255, worst: null }
+  const lin = (v: number) => {
+    const c = v / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const lab = (r: number, g: number, bl: number): [number, number, number] => {
+    const [R, G, Bl] = [lin(r), lin(g), lin(bl)]
+    const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116)
+    const x = f((0.4124564 * R + 0.3575761 * G + 0.1804375 * Bl) / 0.95047)
+    const y = f(0.2126729 * R + 0.7151522 * G + 0.072175 * Bl)
+    const z = f((0.0193339 * R + 0.119192 * G + 0.9503041 * Bl) / 1.08883)
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
+  }
+  const rad = Math.PI / 180
+  const de2000 = ([L1, a1, b1]: number[], [L2, a2, b2]: number[]) => {
+    const C1 = Math.hypot(a1, b1)
+    const C2 = Math.hypot(a2, b2)
+    const Cb = (C1 + C2) / 2
+    const G = 0.5 * (1 - Math.sqrt(Cb ** 7 / (Cb ** 7 + 25 ** 7)))
+    const a1p = (1 + G) * a1
+    const a2p = (1 + G) * a2
+    const C1p = Math.hypot(a1p, b1)
+    const C2p = Math.hypot(a2p, b2)
+    const h = (bb: number, ap: number) => (bb === 0 && ap === 0 ? 0 : (Math.atan2(bb, ap) / rad + 360) % 360)
+    const h1 = h(b1, a1p)
+    const h2 = h(b2, a2p)
+    const dL = L2 - L1
+    const dC = C2p - C1p
+    let dh = 0
+    if (C1p * C2p !== 0) dh = Math.abs(h2 - h1) <= 180 ? h2 - h1 : h2 - h1 > 180 ? h2 - h1 - 360 : h2 - h1 + 360
+    const dH = 2 * Math.sqrt(C1p * C2p) * Math.sin((dh / 2) * rad)
+    const Lb = (L1 + L2) / 2
+    const Cbp = (C1p + C2p) / 2
+    let hb = h1 + h2
+    if (C1p * C2p !== 0)
+      hb = Math.abs(h1 - h2) <= 180 ? (h1 + h2) / 2 : h1 + h2 < 360 ? (h1 + h2 + 360) / 2 : (h1 + h2 - 360) / 2
+    const T =
+      1 -
+      0.17 * Math.cos((hb - 30) * rad) +
+      0.24 * Math.cos(2 * hb * rad) +
+      0.32 * Math.cos((3 * hb + 6) * rad) -
+      0.2 * Math.cos((4 * hb - 63) * rad)
+    const SL = 1 + (0.015 * (Lb - 50) ** 2) / Math.sqrt(20 + (Lb - 50) ** 2)
+    const SC = 1 + 0.045 * Cbp
+    const SH = 1 + 0.015 * Cbp * T
+    const RT =
+      -2 * Math.sqrt(Cbp ** 7 / (Cbp ** 7 + 25 ** 7)) * Math.sin(60 * Math.exp(-(((hb - 275) / 25) ** 2)) * rad)
+    return Math.sqrt((dL / SL) ** 2 + (dC / SC) ** 2 + (dH / SH) ** 2 + RT * (dC / SC) * (dH / SH))
+  }
+  let max = 0
+  let sum = 0
+  let at = 0
+  // ΔE of pixels that differ by more than one 8-bit step in some channel: a lone ±1 LSB rounding flip is
+  // quantisation, not a seam, yet in dark greys it alone is worth ΔE ≈ 1.2.
+  let maxBeyondLsb = 0
+  let maxAbs = 0
+  const n = A.data.length / 4
+  for (let i = 0; i < A.data.length; i += 4) {
+    const d = de2000(lab(A.data[i], A.data[i + 1], A.data[i + 2]), lab(B.data[i], B.data[i + 1], B.data[i + 2]))
+    if (d > max) [max, at] = [d, i / 4]
+    sum += d
+    const abs = Math.max(...[0, 1, 2].map(k => Math.abs(A.data[i + k] - B.data[i + k])))
+    maxAbs = Math.max(maxAbs, abs)
+    if (abs > 1) maxBeyondLsb = Math.max(maxBeyondLsb, d)
+  }
+  const rgb = (P: ImageData) => Array.from(P.data.subarray(at * 4, at * 4 + 3))
+  return {
+    sizeMismatch: false as const,
+    max,
+    mean: sum / n,
+    maxBeyondLsb,
+    maxAbs,
+    /** Where the worst pixel is and its two values, for diagnosing seams. */
+    worst: { x: at % A.width, y: Math.floor(at / A.width), a: rgb(A), b: rgb(B) }
+  }
+}
+
+/**
  * The CPU display path (`linearToDisplayRgba`: default settings, LUMEN Color) of the synthetic PV2 source, for
  * backend parity (ADR-0024).
  * @returns The PNG as base64.
@@ -271,8 +431,15 @@ async function diff(a: string, b: string) {
 
 declare global {
   interface Window {
-    golden: { render: typeof render; diff: typeof diff; cpuPv2: typeof cpuPv2; ids: string[] }
+    golden: {
+      render: typeof render
+      renderTiled: typeof renderTiledCase
+      diff: typeof diff
+      deltaE: typeof deltaE
+      cpuPv2: typeof cpuPv2
+      ids: string[]
+    }
   }
 }
-window.golden = { render, diff, cpuPv2, ids: CASES.map(c => c.id) }
+window.golden = { render, renderTiled: renderTiledCase, diff, deltaE, cpuPv2, ids: CASES.map(c => c.id) }
 document.title = "ready"

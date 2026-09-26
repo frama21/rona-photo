@@ -214,6 +214,37 @@ export class SourceTileCache {
     return out
   }
 
+  /**
+   * Overwrites a rectangle inside the image (read-modify-write of the blocks it touches). Used to bake retouch spots
+   * into the cache one spot at a time.
+   * @param rect - The rectangle; must lie inside the image.
+   * @param pixels - Its pixels, `rect.width × bytesPerPixel` bytes per row.
+   */
+  async writeRegion(rect: PixelRect, pixels: Uint8Array): Promise<void> {
+    const bpp = this.bytesPerPixel
+    const rowBytes = rect.width * bpp
+    const x1 = rect.x + rect.width
+    const y1 = rect.y + rect.height
+    for (let by = Math.floor(rect.y / SOURCE_TILE); by * SOURCE_TILE < y1; by++) {
+      for (let bx = Math.floor(rect.x / SOURCE_TILE); bx * SOURCE_TILE < x1; bx++) {
+        const index = by * this.cols + bx
+        await this.backing.read(index, this.block)
+        const sx0 = Math.max(rect.x, bx * SOURCE_TILE)
+        const sx1 = Math.min(x1, (bx + 1) * SOURCE_TILE)
+        const sy0 = Math.max(rect.y, by * SOURCE_TILE)
+        const sy1 = Math.min(y1, (by + 1) * SOURCE_TILE)
+        for (let sy = sy0; sy < sy1; sy++) {
+          const src = (sy - rect.y) * rowBytes + (sx0 - rect.x) * bpp
+          this.block.set(
+            pixels.subarray(src, src + (sx1 - sx0) * bpp),
+            ((sy - by * SOURCE_TILE) * SOURCE_TILE + (sx0 - bx * SOURCE_TILE)) * bpp
+          )
+        }
+        await this.backing.write(index, this.block)
+      }
+    }
+  }
+
   /** Closes the backing and deletes the photo's cache. Safe to call twice. */
   async dispose(): Promise<void> {
     await this.backing.dispose().catch(() => undefined)

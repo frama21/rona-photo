@@ -56,6 +56,43 @@ for (const backend of BACKENDS) {
   })
 }
 
+/**
+ * Tiled export parity (ADR-0026): every case rendered through the tiled pipeline with small, deliberately odd tile
+ * sizes must match its whole-frame render within ΔE2000 max < 1.0 (beyond single-LSB rounding) and mean < 0.3.
+ */
+const TILES = [64, 257] as const
+for (const backend of BACKENDS) {
+  test.describe(`tiled ${backend}`, () => {
+    for (const c of CASES) {
+      for (const tile of TILES) {
+        test(`${c.id} @${tile}`, async ({ page }) => {
+          test.skip(!!c.knownDefect?.[backend], `known defect: ${c.knownDefect?.[backend]}`)
+          test.skip(!!process.env.GOLDEN_UPDATE, "parity check, nothing to update")
+          await open(page)
+          const full = await page.evaluate(([id, b]) => window.golden.render(id, b as Backend), [c.id, backend])
+          test.skip(full.unavailable, `${backend} not available`)
+          if (full.unavailable) return
+          const tiled = await page.evaluate(
+            ([id, b, t]) => window.golden.renderTiled(id as string, b as Backend, t as number),
+            [c.id, backend, tile] as const
+          )
+          if (tiled.unavailable) return
+          const d = await page.evaluate(([a, b]) => window.golden.deltaE(a, b), [full.png, tiled.png])
+          console.log(
+            `[tiled] ${backend} ${c.id} @${tile}: ΔE max ${d.max.toFixed(3)} mean ${d.mean.toFixed(4)} beyond-1LSB ${d.maxBeyondLsb.toFixed(3)} maxAbs ${d.maxAbs} worst ${JSON.stringify(d.worst)}`
+          )
+          expect(d.sizeMismatch, "tiled output size differs").toBe(false)
+          // ΔE2000 max < 1.0 over every pixel that differs by more than one 8-bit step; lone ±1 LSB rounding flips
+          // (ΔE up to ~1.25 in dark greys) are quantisation, bounded separately by maxAbs.
+          expect(d.maxBeyondLsb, `ΔE2000 max beyond 1 LSB (${backend}/${c.id}@${tile})`).toBeLessThan(1.0)
+          expect(d.maxAbs, `max channel difference (${backend}/${c.id}@${tile})`).toBeLessThanOrEqual(2)
+          expect(d.mean, `ΔE2000 mean (${backend}/${c.id}@${tile})`).toBeLessThan(0.3)
+        })
+      }
+    }
+  })
+}
+
 test("references exist for every case (no silent gaps)", () => {
   test.skip(!!process.env.GOLDEN_UPDATE)
   for (const c of CASES)

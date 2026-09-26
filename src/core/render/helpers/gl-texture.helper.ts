@@ -24,7 +24,7 @@ export function setLinearClamp(gl: WebGL2RenderingContext): void {
  */
 export function uploadSourceTexture(
   gl: WebGL2RenderingContext,
-  source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | LinearImage,
+  source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage,
   floatOk: boolean
 ): RawColor | null {
   const { RGBA, RGBA8, UNSIGNED_BYTE, TEXTURE_2D } = gl

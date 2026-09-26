@@ -6,7 +6,7 @@
 
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { makeCanvas } from "@/core/helpers"
-import type { Ctx2D, PixelBlock, RedEyeRegion } from "@/core/render/types/retouch.types"
+import type { Ctx2D, PixelBlock, RedEyeRegion, RetouchFrame } from "@/core/render/types/retouch.types"
 import { RED_EYE_THRESHOLD, RED_EYE_FULL, RED_EYE_DARKEN } from "@/core/render/constants/retouch.constant"
 
 /**
@@ -189,29 +189,33 @@ function applyRedEye(ctx: Ctx2D, region: RedEyeRegion, canvasWidth: number, canv
 /**
  * Returns a canvas with all retouch spots applied, or the original source
  * when there are no spots.
- * @param source - The photo.
+ * Spot geometry is relative to the full image; `frame` says where `source` sits in it, so the export can bake spots
+ * into a region holding everything the spot reads (see `spotRegion`) with the exact full-image result.
+ * @param source - The photo, or a region of it.
  * @param spots - Heal, clone and red-eye spots.
+ * @param frame - The region's offset and the full image size (defaults to the whole image).
  * @returns The retouched canvas, or the source.
  */
 export function applyRetouch(
   source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas,
-  spots: RetouchSpot[]
+  spots: RetouchSpot[],
+  frame: RetouchFrame = { x: 0, y: 0, width: source.width, height: source.height }
 ): ImageBitmap | HTMLCanvasElement | OffscreenCanvas {
   if (spots.length === 0) return source
 
-  const width = source.width
-  const height = source.height
-  const out = makeCanvas(width, height)
+  const out = makeCanvas(source.width, source.height)
   const ctx = out.getContext("2d") as Ctx2D
   ctx.drawImage(source, 0, 0)
+  const { width, height } = frame
 
   for (const spot of spots) {
     const radius = Math.max(spot.radius * width, 2)
     const d = radius * 2
-    const srcX = spot.srcX * width
-    const srcY = spot.srcY * height
-    const dstX = spot.dstX * width
-    const dstY = spot.dstY * height
+    // Positions in the region's own pixels.
+    const srcX = spot.srcX * width - frame.x
+    const srcY = spot.srcY * height - frame.y
+    const dstX = spot.dstX * width - frame.x
+    const dstY = spot.dstY * height - frame.y
 
     // Red-eye works in place on the destination circle — there is no donor
     // region to copy from, so it never builds a patch.
@@ -225,8 +229,8 @@ export function applyRetouch(
           feather: spot.feather,
           opacity: spot.opacity
         },
-        width,
-        height
+        out.width,
+        out.height
       )
       continue
     }
@@ -251,7 +255,10 @@ export function applyRetouch(
        * @returns True when it fits.
        */
       const onCanvas = (cx: number, cy: number): boolean =>
-        cx - radius >= 0 && cy - radius >= 0 && cx + radius <= width && cy + radius <= height
+        cx + frame.x - radius >= 0 &&
+        cy + frame.y - radius >= 0 &&
+        cx + frame.x + radius <= width &&
+        cy + frame.y + radius <= height
       if (dsize <= POISSON_MAX && onCanvas(dstX, dstY) && onCanvas(srcX, srcY)) {
         const destCanvas = makeCanvas(dsize, dsize)
         const dctx = destCanvas.getContext("2d") as Ctx2D
