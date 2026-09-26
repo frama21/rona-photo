@@ -15,7 +15,9 @@ export const RAW_EXTENSIONS = new Set([
   "rwl",
   "3fr",
   "fff",
-  "iiq"
+  "iiq",
+  "srw",
+  "raw"
 ])
 
 /** Formats the browser can typically decode natively or with bundled decoders. */
