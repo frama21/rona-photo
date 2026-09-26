@@ -25,8 +25,7 @@ import {
   buildLinearImage,
   decodeLinearCache,
   encodeLinearCache,
-  linearToDisplayRgba,
-  rawToDisplayRgba
+  linearToDisplayRgba
 } from "../../color/helpers/linear-image.helper"
 import {
   DEFAULT_BASELINE_EV,
@@ -319,17 +318,5 @@ describe("fast half conversion", () => {
       expect(Math.abs(enc(v) - toHalf(v))).toBeLessThanOrEqual(1)
     }
     for (const h of [0, 1, 0x3c00, 0x7bff, 0x8001]) expect(table[h]).toBe(Math.fround(fromHalf(h)))
-  })
-})
-
-describe("rawToDisplayRgba", () => {
-  it("matches linearToDisplayRgba of the same pixels", () => {
-    const lut = buildLibRawLinearLut()
-    const src = new Uint16Array([0, 1000, 5000, 20000, 30000, 40000, 65535, 65535, 65535, 12000, 12000, 12000])
-    const color = parseRawColor(CANON_550D)
-    const direct = rawToDisplayRgba(src, 2, 2, 3, lut, color)
-    const via = linearToDisplayRgba(buildLinearImage(src, 2, 2, 3, lut, color))
-    for (let i = 0; i < direct.length; i++) expect(Math.abs(direct[i] - via[i])).toBeLessThanOrEqual(1)
-    expect(() => rawToDisplayRgba(src, 3, 3, 3, lut, color)).toThrow()
   })
 })

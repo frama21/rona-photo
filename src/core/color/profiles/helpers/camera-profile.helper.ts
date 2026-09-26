@@ -154,3 +154,126 @@ export function profileUniforms(p: CameraProfile, amount: number): Float32Array 
   })
   return d
 }
+
+/**
+ * A fast, allocation-free `finishPv2` at Amount 100 for 8-bit display rendering of whole images: the curve and the
+ * sRGB encode come from lookup tables and the look's hue weights from a per-degree table, leaving one `atan2` per
+ * pixel. Matches `finishPv2` to within one 8-bit code value.
+ * @param p - The profile.
+ * @returns Writes the RGBA8 pixel for a linear Rec.2020 colour at `o`.
+ */
+export function createDisplayFinisher(
+  p: CameraProfile
+): (out: Uint8ClampedArray, o: number, r: number, g: number, b: number) => void {
+  const EV_MIN = -20
+  const EV_STEPS = 64 // per EV
+  const EV_N = 28 * EV_STEPS
+  const curve = new Float32Array(EV_N + 1)
+  for (let i = 0; i <= EV_N; i++) curve[i] = p.curve ? profileCurve(2 ** (EV_MIN + i / EV_STEPS), p.curve) : 0
+  const encode = new Uint8Array(8193)
+  for (let i = 0; i <= 8192; i++) encode[i] = Math.round(encodeUnclamped(i / 8192) * 255)
+  // Per-degree look: [cos, sin, satMul] for ungated sectors, and the gated sectors' weights separately.
+  const lookCos = new Float32Array(360)
+  const lookSin = new Float32Array(360)
+  const lookSat = new Float32Array(360)
+  const gated = p.sectors.filter(s => s.minChroma > 0)
+  const gatedW = gated.map(() => new Float32Array(360))
+  for (let h = 0; h < 360; h++) {
+    const free = 1 - hueWeight(h, p.protect.center, p.protect.width)
+    let shift = 0
+    let sat = p.saturation
+    for (const s of p.sectors) {
+      if (s.minChroma > 0) continue
+      const w = hueWeight(h, s.center, s.width) * free
+      shift += s.hueShift * w
+      sat *= 1 + (s.saturation - 1) * w
+    }
+    lookCos[h] = Math.cos((shift * Math.PI) / 180)
+    lookSin[h] = Math.sin((shift * Math.PI) / 180)
+    lookSat[h] = sat
+    gated.forEach((s, i) => (gatedW[i][h] = hueWeight(h, s.center, s.width) * free))
+  }
+  const [a0, a1, a2, a3, a4, a5, a6, a7, a8] = REC2020_TO_SRGB
+  const S6 = Math.sqrt(6)
+  /**
+   * The curve at a linear value, interpolated from the log2 table.
+   * @param v - Linear value.
+   * @returns Display-linear value.
+   */
+  const curveOf = (v: number): number => {
+    if (!(v > 0)) return 0
+    const t = (Math.log2(v) - EV_MIN) * EV_STEPS
+    if (t <= 0) return curve[0]
+    if (t >= EV_N) return curve[EV_N]
+    const i = t | 0
+    return curve[i] + (curve[i + 1] - curve[i]) * (t - i)
+  }
+  /**
+   * sRGB byte for a display-linear value.
+   * @param v - Display-linear value.
+   * @returns The byte.
+   */
+  const enc = (v: number): number => encode[v <= 0 ? 0 : v >= 1 ? 8192 : Math.round(v * 8192)]
+  return (out, o, wr, wg, wb) => {
+    const cr = p.curve ? curveOf(wr) : wr
+    const cg = p.curve ? curveOf(wg) : wg
+    const cb = p.curve ? curveOf(wb) : wb
+    let r = a0 * cr + a1 * cg + a2 * cb
+    let g = a3 * cr + a4 * cg + a5 * cb
+    let b = a6 * cr + a7 * cg + a8 * cb
+    let mn = Math.min(r, g, b)
+    if (mn < 0) {
+      const l = 0.2126 * r + 0.7152 * g + 0.0722 * b
+      const t = l > 0 ? l / (l - mn) : 0
+      r = Math.max(l + (r - l) * t, 0)
+      g = Math.max(l + (g - l) * t, 0)
+      b = Math.max(l + (b - l) * t, 0)
+    }
+    r = Math.min(r, 1)
+    g = Math.min(g, 1)
+    b = Math.min(b, 1)
+    const m = (r + g + b) / 3
+    const x = (2 * r - g - b) / S6
+    const y = (g - b) / Math.SQRT2
+    let hf = (Math.atan2(y, x) * 180) / Math.PI
+    if (hf < 0) hf += 360
+    const h0 = Math.floor(hf) % 360
+    const h1 = (h0 + 1) % 360
+    const f = hf - Math.floor(hf)
+    let cs = lookCos[h0] + (lookCos[h1] - lookCos[h0]) * f
+    let sn = lookSin[h0] + (lookSin[h1] - lookSin[h0]) * f
+    let sat = lookSat[h0] + (lookSat[h1] - lookSat[h0]) * f
+    const h = f < 0.5 ? h0 : h1
+    if (gated.length) {
+      const rel = Math.hypot(x, y) / (m + 1e-4)
+      let shift = 0
+      gated.forEach((s, i) => {
+        const w = gatedW[i][h] * smoothstep(s.minChroma, s.minChroma + 0.3, rel)
+        shift += s.hueShift * w
+        sat *= 1 + (s.saturation - 1) * w
+      })
+      if (shift !== 0) {
+        const a = Math.atan2(sn, cs) + (shift * Math.PI) / 180
+        cs = Math.cos(a)
+        sn = Math.sin(a)
+      }
+    }
+    const x2 = (x * cs - y * sn) * sat
+    const y2 = (x * sn + y * cs) * sat
+    r = m + (2 * x2) / S6
+    g = m - x2 / S6 + y2 / Math.SQRT2
+    b = m - x2 / S6 - y2 / Math.SQRT2
+    mn = Math.min(r, g, b)
+    if (mn < 0) {
+      const l = 0.2126 * r + 0.7152 * g + 0.0722 * b
+      const t = l > 0 ? l / (l - mn) : 0
+      r = l + (r - l) * t
+      g = l + (g - l) * t
+      b = l + (b - l) * t
+    }
+    out[o] = enc(r)
+    out[o + 1] = enc(g)
+    out[o + 2] = enc(b)
+    out[o + 3] = 255
+  }
+}

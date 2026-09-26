@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   cameraProfileFor,
+  createDisplayFinisher,
   finishPv2,
   profileCurve,
   profileLook,
@@ -123,5 +124,26 @@ describe("profile data and packing", () => {
     expect(d[5]).toBe(1.5)
     expect(d[17]).toBeCloseTo(0.5, 6)
     expect(Array.from(profileUniforms(LINEAR_PROFILE, 1).slice(0, 4))).toEqual([0, 0, 0, 0])
+  })
+})
+
+describe("createDisplayFinisher", () => {
+  it("matches finishPv2 within one 8-bit code for every profile", () => {
+    for (const p of Object.values(CAMERA_PROFILES)) {
+      const finish = createDisplayFinisher(p)
+      const out = new Uint8ClampedArray(4)
+      let worst = 0
+      for (let i = 0; i < 3000; i++) {
+        const work: [number, number, number] = [
+          ((i * 37) % 997) / 400,
+          ((i * 53) % 991) / 500,
+          ((i * 71) % 983) / 450
+        ]
+        finish(out, 0, ...work)
+        const ref = finishPv2(work, p, 1).map(v => Math.round(Math.min(Math.max(v, 0), 1) * 255))
+        for (let c = 0; c < 3; c++) worst = Math.max(worst, Math.abs(out[c] - ref[c]))
+      }
+      expect(worst).toBeLessThanOrEqual(1)
+    }
   })
 })

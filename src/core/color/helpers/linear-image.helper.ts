@@ -13,7 +13,7 @@ import {
 } from "@/core/color/constants/raw-color.constant"
 import { buildHalfToFloatTable, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helper"
 import { cameraToWorking, readMat3 } from "@/core/color/helpers/raw-color.helper"
-import { finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helper"
+import { createDisplayFinisher } from "@/core/color/profiles/helpers/camera-profile.helper"
 import { LUMEN_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
 
 /**
@@ -32,21 +32,6 @@ export function linearSizeOk(width: number, height: number): boolean {
     height <= MAX_LINEAR_SIDE &&
     width * height <= MAX_LINEAR_PIXELS
   )
-}
-
-/**
- * Writes one display pixel through the default camera profile (ADR-0023): the same `finishPv2` the GPU runs, at
- * Amount 100, so 8-bit consumers see what Develop shows before any edit.
- * @param out - RGBA8 output.
- * @param o - Offset of the pixel in `out`.
- * @param work - Linear Rec.2020 (baseline applied).
- */
-function writeDisplayPixel(out: Uint8ClampedArray, o: number, work: [number, number, number]): void {
-  const v = finishPv2(work, LUMEN_COLOR, 1)
-  out[o] = Math.round(v[0] * 255)
-  out[o + 1] = Math.round(v[1] * 255)
-  out[o + 2] = Math.round(v[2] * 255)
-  out[o + 3] = 255
 }
 
 /**
@@ -140,55 +125,12 @@ export function linearToDisplayRgba(img: LinearImage): Uint8ClampedArray<ArrayBu
   const gain = 2 ** color.baselineExposure
   const half = buildHalfToFloatTable()
   const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
+  const finish = createDisplayFinisher(LUMEN_COLOR)
   for (let p = 0; p < width * height; p++) {
     const cr = half[data[p * 4]] * gain
     const cg = half[data[p * 4 + 1]] * gain
     const cb = half[data[p * 4 + 2]] * gain
-    writeDisplayPixel(out, p * 4, [
-      m0 * cr + m1 * cg + m2 * cb,
-      m3 * cr + m4 * cg + m5 * cb,
-      m6 * cr + m7 * cg + m8 * cb
-    ])
-  }
-  return out
-}
-
-/**
- * The as-shot display rendering straight from LibRaw's 16-bit camera RGB, without building a linear image (import
- * only needs thumbnails). Same math as {@link linearToDisplayRgba}.
- * @param src - LibRaw's packed pixels (`colors` per pixel).
- * @param width - Width.
- * @param height - Height.
- * @param colors - Channels per source pixel (3, or 1 for monochrome).
- * @param lut - 16-bit code → linear value.
- * @param color - The camera colour.
- * @returns RGBA8 pixels.
- */
-export function rawToDisplayRgba(
-  src: Uint16Array,
-  width: number,
-  height: number,
-  colors: number,
-  lut: Float32Array,
-  color: RawColor
-): Uint8ClampedArray<ArrayBuffer> {
-  if (!linearSizeOk(width, height) || (colors !== 3 && colors !== 1) || src.length < width * height * colors)
-    throw new Error("RAW decode produced an unusable image")
-  const out = new Uint8ClampedArray(width * height * 4)
-  const gain = 2 ** color.baselineExposure
-  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
-  const g1 = colors === 3 ? 1 : 0
-  const g2 = colors === 3 ? 2 : 0
-  for (let p = 0; p < width * height; p++) {
-    const s = p * colors
-    const cr = lut[src[s]] * gain
-    const cg = lut[src[s + g1]] * gain
-    const cb = lut[src[s + g2]] * gain
-    writeDisplayPixel(out, p * 4, [
-      m0 * cr + m1 * cg + m2 * cb,
-      m3 * cr + m4 * cg + m5 * cb,
-      m6 * cr + m7 * cg + m8 * cb
-    ])
+    finish(out, p * 4, m0 * cr + m1 * cg + m2 * cb, m3 * cr + m4 * cg + m5 * cb, m6 * cr + m7 * cg + m8 * cb)
   }
   return out
 }
