@@ -4,7 +4,42 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.4.0] - 2026-09-26
+
+A desktop sidebar in the same order as the phone, a Profile tool with previews, and touch sliders that follow your
+finger.
+
+### Added
+
+- **Profile tool.** The camera profile (LUMEN Color, LUMEN Neutral, Linear) and its Amount moved out of Light into
+  their own place. On phones and tablets it is **Edit ▸ Profile**, next to Healing: a filmstrip of your photo rendered
+  with each profile, tap to apply. On desktop it is the **Profile** section: hover a profile to preview it on your photo,
+  click to apply. Each change is still one undo step. Photos that are not RAW get a short note instead.
+- **Scroll wheel on sliders**: click or Tab to a slider, then scroll to change it (Shift for bigger steps). Sliders you
+  haven't clicked let the panel scroll as before.
+- `pnpm dev` and `pnpm preview` can be opened from a phone on the same network (the address is printed as "Network").
+
+### Changed
+
+- **Desktop sidebar follows the phone's order.** The edit sections are Light · Color · Effects · Detail · Optics ·
+  Healing · Profile, and the tool row is Edit · Crop & Straighten · Masking · Presets.
+  - Healing is now a section instead of a tool button.
+  - Geometry moved into Crop, as a section you can open.
+  - LUTs moved from Color to a section under the Presets list.
+  - Crop, Masking and Presets no longer have a Back button (the Edit button in the tool row goes back), and Crop's
+    reset sits in its header.
+  - A mask's sliders on desktop are grouped as Light · Color · Effects · Shape chips, like on phones.
+- **Touch sliders** move relative to where your finger started, so the handle no longer jumps under your finger, and
+  the panel no longer scrolls while you drag a slider.
+
+### Fixed
+
+- **Touch sliders stopped after the first move.** Dragging a slider on a phone changed the value once and then
+  froze until you lifted your finger. Tapping to reach a value no longer feels jumpy.
+- **Mask overlay on phones**: the red mask overlay now hides while you drag a mask slider, so you can see the
+  adjustment, and comes back when you let go (desktop already did this).
+- **A color preset after B&W Punch stayed black and white.** Warm Sunset, Cool Fade, Vivid Pop and Matte Film now
+  turn B&W off.
 
 ## [2.3.0] - 2026-09-26
 
