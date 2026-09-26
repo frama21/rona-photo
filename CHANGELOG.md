@@ -20,6 +20,11 @@ Refresh keeps your place: real page addresses for Library and Develop, and a cod
   flatter start or **Linear** for untouched data, and set how strong the profile is with **Amount** (0–200). The
   selector sits at the top of the Light panel; every change is one undo step and is saved to XMP as
   `crs:CameraProfile`.
+- **RAW editing in linear light** (ADR-0024). On RAWs, Highlights, Shadows, Whites, Blacks and Contrast now work on
+  the full-range data before the profile, so Highlights −100 brings back skies and bright walls instead of greying
+  them. At 0 the photo looks exactly as it opened.
+- **RAWs open instantly**: Develop shows the photo's thumbnail right away and fades to the full-quality render when it
+  is ready. Library thumbnails of edited RAWs now match Develop exactly.
 - **Refreshing the page reopens the same project and photo** instead of going back to Welcome. A project
   kept in a folder on your computer asks you to click **Allow access and resume** when the browser needs your
   permission again. An address for a project that no longer exists goes to Welcome with a notice.

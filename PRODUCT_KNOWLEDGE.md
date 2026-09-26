@@ -499,7 +499,8 @@ source ─▶ GEOMETRY (crop · rotate · keystone · distortion · CA)
    embedded JPEG. RAWs use Process Version 2 (ADR-0022): LibRaw returns 16-bit camera RGB, which `core/color/` turns
    into a linear half-float `LinearImage` with its camera matrix, as-shot white and baseline exposure; the renderer
    applies the matrix, white balance and exposure in linear light, then the photo's camera profile (ADR-0023:
-   LUMEN Color by default; the data and math live in `core/color/profiles/`);
+   LUMEN Color by default; the data and math live in `core/color/profiles/`). For RAW, Highlights, Shadows, Whites,
+   Blacks and Contrast are exposure gains in linear light before the profile (ADR-0024);
 4. libheif for HEIC outside Safari (up to 512 MP).
 
 The large WebAssembly decoders load only when a file needs them. LibRaw needs shared WebAssembly memory, so the app
