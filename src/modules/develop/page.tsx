@@ -7,7 +7,6 @@ import { DevelopViewerMain } from "./components/DevelopViewerMain"
 import { MobileInfoDialog } from "./components/MobileInfoDialog"
 import { Filmstrip } from "./components/filmstrip"
 import { DevelopLeftPanel } from "./components/left-panel"
-import { ToolRail } from "./components/tool-rail"
 import { RetouchHint } from "./components/viewer"
 
 export function DevelopPage() {
@@ -18,7 +17,6 @@ export function DevelopPage() {
       <DevelopGate>
         <div className="flex min-h-0 flex-1">
           <DevelopLeftPanel />
-          <ToolRail />
           <DevelopViewerMain />
           <DesktopAdjustmentPanel />
         </div>

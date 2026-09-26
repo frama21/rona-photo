@@ -434,7 +434,7 @@ The v1.3.0 panel list (Light, Color, Color Grading, Effects, Detail, Optics, Geo
 | **Optics**   | Distortion, CA, Defringe, Vignetting                                                                  | Closed  |
 | **Geometry** | Rotate/flip, Upright, keystone, scale/offset                                                          | Closed  |
 
-Crop, Heal (spot, clone, red-eye), Masking and Presets live in the **tool rail**; Snapshots, History and Info live in the **left panel tabs**. Nothing is removed; features are regrouped so the first screen is calm. Sub-groups are collapsed until opened.
+Crop, Heal (spot, clone, red-eye), Masking and Presets live in the **tool rail** (a centered row in the right panel, between the histogram and the edit sections); Info (default), History, Sets and Snapshots live in the **left panel tabs**. Nothing is removed; features are regrouped so the first screen is calm. Sub-groups are collapsed until opened.
 
 ### 5.3 Screens
 

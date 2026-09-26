@@ -103,6 +103,8 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         return
       }
       if (gesture.gesture() !== "drag") return
+      // A missed pointerup (released over another window, capture lost) must not leave the thumb glued to the cursor.
+      if (e.pointerType !== "touch" && e.buttons === 0) return endDrag()
       const v = valueAt(e.clientX)
       if (v !== null) gesture.dispatch({ type: "drag-move", value: v })
     }
@@ -171,13 +173,16 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         {...aria}
         data-disabled={disabled ? "" : undefined}
         className={cn(
-          "group relative flex h-6 w-full touch-pan-y select-none items-center focus-visible:shadow-none pointer-coarse:h-8 data-disabled:pointer-events-none data-disabled:opacity-50",
+          "group relative flex h-6 w-full touch-pan-y px-3 pointer-coarse:px-3.5 select-none items-center focus-visible:shadow-none pointer-coarse:h-8 data-disabled:pointer-events-none data-disabled:opacity-50",
           className
         )}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={endDrag}
+        onLostPointerCapture={() => {
+          if (gesture.gesture() === "drag") endDrag()
+        }}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onBlur={() => gesture.dispatch({ type: "settle" })}

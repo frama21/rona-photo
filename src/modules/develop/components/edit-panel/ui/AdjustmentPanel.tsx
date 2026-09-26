@@ -10,6 +10,7 @@ import {
   toast
 } from "@/shared/components/ui"
 import { HistogramWidget } from "../../histogram"
+import { ToolRail } from "../../tool-rail"
 import { commitCrop } from "../../viewer"
 import { MobileToolPanel } from "./MobileToolPanel"
 import { EDIT_SECTIONS, PANEL_SECTIONS } from "../constants/panel-registry.constant"
@@ -149,6 +150,7 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
       <div className="shrink-0 border-b border-panel-border p-3">
         <HistogramWidget />
       </div>
+      <ToolRail />
       <div className="min-h-0 flex-1 overflow-y-auto">
         {toolPanel ? (
           // A tool opened from the rail replaces the edit sections; "Edit" returns to them.

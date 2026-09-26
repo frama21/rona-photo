@@ -127,10 +127,10 @@ describe("Slider pointer (SRS-CTL-001, 006, 009)", () => {
     const onScrub = vi.fn()
     render(<Harness onLive={onLive} onCommit={onCommit} onScrub={onScrub} />)
     fireEvent.pointerDown(slider(), { clientX: 100, pointerId: 1, button: 0 }) // centre → 0
-    fireEvent.pointerMove(slider(), { clientX: 150, pointerId: 1 })
-    fireEvent.pointerMove(slider(), { clientX: 180, pointerId: 1 })
+    fireEvent.pointerMove(slider(), { clientX: 150, pointerId: 1, buttons: 1 })
+    fireEvent.pointerMove(slider(), { clientX: 180, pointerId: 1, buttons: 1 })
     frame()
-    fireEvent.pointerUp(slider(), { clientX: 180, pointerId: 1 })
+    fireEvent.pointerUp(slider(), { clientX: 180, pointerId: 1, buttons: 1 })
     expect(onCommit).toHaveBeenCalledTimes(1)
     expect(onCommit).toHaveBeenCalledWith(onLive.mock.calls.at(-1)?.[0])
     expect(onCommit).toHaveBeenCalledWith(80)
@@ -141,11 +141,23 @@ describe("Slider pointer (SRS-CTL-001, 006, 009)", () => {
     const onLive = vi.fn()
     render(<Harness onLive={onLive} />)
     fireEvent.pointerDown(slider(), { clientX: 100, pointerId: 1, button: 0 })
-    for (let x = 101; x <= 140; x++) fireEvent.pointerMove(slider(), { clientX: x, pointerId: 1 })
+    for (let x = 101; x <= 140; x++) fireEvent.pointerMove(slider(), { clientX: x, pointerId: 1, buttons: 1 })
     expect(onLive.mock.calls.length).toBe(0) // nothing before the frame
     frame()
     expect(onLive).toHaveBeenCalledTimes(1)
     expect(onLive).toHaveBeenLastCalledWith(40)
+  })
+
+  it("a mouse move with no button held ends the drag (missed pointerup)", () => {
+    const onCommit = vi.fn()
+    render(<Harness onCommit={onCommit} />)
+    fireEvent.pointerDown(slider(), { clientX: 100, pointerId: 1, button: 0 })
+    fireEvent.pointerMove(slider(), { clientX: 150, pointerId: 1, buttons: 1 })
+    frame()
+    fireEvent.pointerMove(slider(), { clientX: 190, pointerId: 1, buttons: 0 })
+    frame()
+    expect(slider()).toHaveAttribute("aria-valuenow", "50")
+    expect(onCommit).toHaveBeenCalledTimes(1)
   })
 
   it("Escape mid-drag restores the pre-drag value, commits nothing, and ends the scrub", () => {
@@ -153,7 +165,7 @@ describe("Slider pointer (SRS-CTL-001, 006, 009)", () => {
     const onScrub = vi.fn()
     render(<Harness onCommit={onCommit} onScrub={onScrub} />)
     fireEvent.pointerDown(slider(), { clientX: 100, pointerId: 1, button: 0 })
-    fireEvent.pointerMove(slider(), { clientX: 190, pointerId: 1 })
+    fireEvent.pointerMove(slider(), { clientX: 190, pointerId: 1, buttons: 1 })
     frame()
     expect(slider()).toHaveAttribute("aria-valuenow", "90")
     fireEvent.keyDown(slider(), { key: "Escape" })

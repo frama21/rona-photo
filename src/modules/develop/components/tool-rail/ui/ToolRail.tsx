@@ -1,5 +1,5 @@
 /**
- * Develop tool rail (UI/UX §5.2) — desktop only. Crop, Healing, Masking and Presets open their panel in the right
+ * Develop tool rail (UI/UX §5.2) — desktop only, a centered row between the histogram and the edit sections. Crop, Healing, Masking and Presets open their panel in the right
  * column (the edit sections come back with "Edit"); pressed = that panel is open. One tab stop with arrow-key
  * navigation (toolbar pattern, SRS-CTL-018).
  */
@@ -16,16 +16,16 @@ export function ToolRail(): React.JSX.Element {
 
   const open = useAppStore(s => s.ui.openPanels[0] ?? "")
   const setOpenPanels = useAppStore(s => s.ui.setOpenPanels)
-  const roving = useRovingFocus<HTMLDivElement>({ orientation: "vertical" })
+  const roving = useRovingFocus<HTMLDivElement>({ orientation: "horizontal" })
   const isEdit = !TOOLS.some(t => t.id !== "edit" && t.id === open)
 
   return (
     <div
       role="toolbar"
       aria-label={t("develop.tool-rail.tools")}
-      aria-orientation="vertical"
+      aria-orientation="horizontal"
       {...roving}
-      className="hidden w-12 shrink-0 flex-col items-center gap-1 border-r border-panel-border bg-toolbar py-2 md:flex"
+      className="flex shrink-0 items-center justify-center gap-1 border-b border-panel-border px-3 py-2"
     >
       {TOOLS.map(({ id, label, icon: Icon, kbd }) => {
         const pressed = id === "edit" ? isEdit : open === id
@@ -48,7 +48,7 @@ export function ToolRail(): React.JSX.Element {
                 </Toggle>
               }
             />
-            <TooltipContent side="right" className="flex items-center gap-1.5">
+            <TooltipContent side="bottom" className="flex items-center gap-1.5">
               {labelOf(t, label)}
               {kbd ? <Kbd>{kbd}</Kbd> : null}
             </TooltipContent>
