@@ -9,11 +9,32 @@ import type { Mat3 } from "@/core/color/types/raw-color.types"
 export const LIBRAW_GAMMA: readonly [number, number] = [0.45, 4.5]
 
 /**
- * Exposure (EV) added to every PV2 RAW before the user's Exposure. Camera JPEGs sit ~1 EV above LibRaw's
- * unscaled linear output (Batch 1: mean gap 1.13 EV over 101 CR2). ponytail: one global value; per-camera
- * DNG BaselineExposure overrides it when the file has one.
+ * The global baseline exposure (EV) of a PV2 RAW: neutral. Nothing camera-specific lives here; every camera's own
+ * baseline comes from {@link MAKE_BASELINE_EV} (or the file's DNG BaselineExposure).
  */
-export const DEFAULT_BASELINE_EV = 1.0
+export const DEFAULT_BASELINE_EV = 0
+
+/**
+ * Baseline exposure (EV) per camera maker (keys: lower-case LibRaw `normalized_make`), added to
+ * {@link DEFAULT_BASELINE_EV}. It places each maker's scene middle grey at the global standard (0.18, which every
+ * bundled profile renders to L* 50); fitted jointly with the global LUMEN Color curve against each file's embedded
+ * camera JPEG: Canon 17 CR2 (EOS 550D), Nikon 3 NEF (D3100), Sony 7 ARW (ILCE-6600), Panasonic 1 RW2 (DMC-LX7);
+ * then the median best baseline over rawsamples.ch files: Fujifilm 26 RAF, Olympus 27 ORF, Pentax 21 PEF/DNG,
+ * Samsung 6 SRW, Ricoh 1 DNG (GR). Fujifilm and Olympus spread in two clusters (older bodies ~0.4, X-series and
+ * OM-D/PEN ~1.3), so their median is a compromise. A maker not listed gets 0. ponytail: per maker from few files; per-model or DNG BaselineExposure tables when
+ * more cameras are measured.
+ */
+export const MAKE_BASELINE_EV: Readonly<Record<string, number>> = {
+  canon: 1.36,
+  nikon: 0.67,
+  sony: 0.19,
+  panasonic: 0.6,
+  fujifilm: 0.65,
+  olympus: 0.7,
+  pentax: 0.5,
+  samsung: 0.82,
+  ricoh: 0.66
+}
 
 /** Neutral reference of the Temp slider: 5500 K is "As Shot" for PV2 RAW (and the non-RAW identity). */
 export const AS_SHOT_REFERENCE_K = 5500

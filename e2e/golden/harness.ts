@@ -14,6 +14,7 @@ import { CASES, type GoldenCase } from "./cases"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
 import { invertMat3, applyMat3 } from "@/core/color/helpers/raw-color.helper"
 import { toHalf } from "@/core/color/helpers/raw-transfer.helper"
+import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
 
 const W = 480
 const H = 320
@@ -234,6 +235,18 @@ async function render(caseId: string, backend: "webgl2" | "webgpu") {
   return { unavailable: false as const, png: await png(out), width: snap.width, height: snap.height, mean }
 }
 
+/**
+ * The CPU display path (`linearToDisplayRgba`: default settings, LUMEN Color) of the synthetic PV2 source, for
+ * backend parity (ADR-0024).
+ * @returns The PNG as base64.
+ */
+async function cpuPv2() {
+  const lin = makeLinearSource()
+  const c = new OffscreenCanvas(W, H)
+  c.getContext("2d")!.putImageData(new ImageData(linearToDisplayRgba(lin), W, H), 0, 0)
+  return png(c)
+}
+
 /** Per-channel max and mean absolute difference (0..255) between two PNGs. */
 async function diff(a: string, b: string) {
   const [A, B] = await Promise.all([pixels(a), pixels(b)])
@@ -258,8 +271,8 @@ async function diff(a: string, b: string) {
 
 declare global {
   interface Window {
-    golden: { render: typeof render; diff: typeof diff; ids: string[] }
+    golden: { render: typeof render; diff: typeof diff; cpuPv2: typeof cpuPv2; ids: string[] }
   }
 }
-window.golden = { render, diff, ids: CASES.map(c => c.id) }
+window.golden = { render, diff, cpuPv2, ids: CASES.map(c => c.id) }
 document.title = "ready"

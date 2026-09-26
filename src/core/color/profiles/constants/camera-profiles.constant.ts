@@ -1,35 +1,37 @@
-/**
- * The bundled camera profiles (ADR-0023). Same data for every camera; per-camera colour comes from the file's matrix.
- * Tuned on 101 Canon EOS 550D CR2 against their embedded JPEGs (Batch 3): the curve is a least-squares fit of the
- * camera's median tone response (RMS 3.3/255 in sRGB), pivot doubled because PV2's +1 EV baseline precedes it.
- */
-
 import type { CameraProfile } from "@/core/color/profiles/types/camera-profile.types"
 import type { CameraProfileId } from "@/shared/entities/edit-settings"
 
-/** "LUMEN Color": the default, close to the camera's own rendering. */
+/**
+ * The bundled camera profiles (ADR-0023, made camera-neutral in ADR-0025). One global standard for every camera:
+ *  - anchored photometrically, not on a camera: scene middle grey (0.18, after the camera's baseline exposure) renders
+ *    to display middle grey (L* 50), so every pivot follows from its contrast and white;
+ *  - shaped on pooled data from four makers with equal weight each (Canon 17, Nikon 3, Sony 7, Panasonic 1 files
+ *    against their embedded JPEGs), so no single camera sets the look;
+ *  - no hue sectors: the Canon-fitted green/blue corrections did not help the pooled set (mean ΔE2000 3.84 without,
+ *    3.87 with). Camera-specific colour belongs to per-camera matching, not to the global profile.
+ */
+
+/** Display-linear middle grey (L* 50) every bundled curve maps scene 0.18 to. */
+export const DISPLAY_MID_GREY = 0.1842
+
+/** "LUMEN Color": the default global look. */
 export const LUMEN_COLOR: CameraProfile = {
   id: "lumen-color",
-  version: 1,
-  curve: { contrast: 1.45, pivot: 0.3896, white: 1.051 },
-  saturation: 0.85,
-  sectors: [
-    // Foliage: the matrix leaves greens duller and slightly cyan vs the camera (chroma 0.82×, +8° hue).
-    { center: 95, width: 30, hueShift: -10, saturation: 1.3, minChroma: 0 },
-    // Guard against the blue→purple drift of saturated blues (skies); low-chroma blue shadows are left alone.
-    { center: 235, width: 20, hueShift: -5, saturation: 1, minChroma: 0.5 }
-  ],
-  protect: { center: 35, width: 15 }
+  version: 2,
+  curve: { contrast: 1.426, pivot: 0.5576, white: 1.108 },
+  saturation: 0.962,
+  sectors: [],
+  protect: { center: 0, width: 0 }
 }
 
-/** "LUMEN Neutral": the same midtone level with a flatter curve and softer colour, for grading. */
+/** "LUMEN Neutral": the same middle grey with a flatter curve and softer colour, for grading. */
 export const LUMEN_NEUTRAL: CameraProfile = {
   id: "lumen-neutral",
-  version: 1,
-  curve: { contrast: 1.2, pivot: 0.5164, white: 1.1 },
-  saturation: 0.8,
-  sectors: [{ center: 235, width: 20, hueShift: -5, saturation: 1, minChroma: 0.5 }],
-  protect: { center: 35, width: 15 }
+  version: 2,
+  curve: { contrast: 1.2, pivot: 0.685, white: 1.1 },
+  saturation: 0.9,
+  sectors: [],
+  protect: { center: 0, width: 0 }
 }
 
 /** "Linear": no curve and no look — the scene-linear rendering (expert/debug). */

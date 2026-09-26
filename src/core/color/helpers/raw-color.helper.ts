@@ -11,6 +11,7 @@ import {
   DEFAULT_BASELINE_EV,
   IDENTITY_MAT3,
   KELVIN_RANGE,
+  MAKE_BASELINE_EV,
   MAX_MATRIX_COEFF,
   SRGB_TO_REC2020,
   TINT_PER_DUV
@@ -116,11 +117,13 @@ export function cctAndDuv(X: number, Y: number, Z: number): { kelvin: number; du
 
 /**
  * Sanitises LibRaw's colour data into what the PV2 pipeline needs. Never throws: a missing or broken matrix
- * falls back to identity, a missing white to daylight, a missing baseline to {@link DEFAULT_BASELINE_EV}.
+ * falls back to identity, a missing white to daylight; the baseline is the neutral {@link DEFAULT_BASELINE_EV} plus
+ * the maker's {@link MAKE_BASELINE_EV} and the file's DNG BaselineExposure.
  * @param color - LibRaw's `color_data` (untrusted).
+ * @param make - The camera maker (LibRaw's `normalized_make`, untrusted), for its baseline exposure.
  * @returns The camera colour.
  */
-export function parseRawColor(color: LibRawColorData | null | undefined): RawColor {
+export function parseRawColor(color: LibRawColorData | null | undefined, make?: unknown): RawColor {
   const camToSrgb = readMat3(color?.rgb_cam) ?? IDENTITY_MAT3
   let asShotKelvin = DAYLIGHT_K
   let asShotTint = 0
@@ -139,9 +142,9 @@ export function parseRawColor(color: LibRawColorData | null | undefined): RawCol
   }
   const be = color?.dng_levels?.baseline_exposure
   const baselineExposure =
-    typeof be === "number" && Number.isFinite(be) && Math.abs(be) <= 4
+    (typeof be === "number" && Number.isFinite(be) && Math.abs(be) <= 4
       ? DEFAULT_BASELINE_EV + be
-      : DEFAULT_BASELINE_EV
+      : DEFAULT_BASELINE_EV) + makeBaselineEv(make)
   return { camToSrgb, asShotKelvin, asShotTint, baselineExposure }
 }
 
@@ -194,4 +197,16 @@ export function compressGamut(r: number, g: number, b: number): [number, number,
   if (l <= 0) return [0, 0, 0]
   const t = l / (l - mn)
   return [Math.max(l + (r - l) * t, 0), Math.max(l + (g - l) * t, 0), Math.max(l + (b - l) * t, 0)]
+}
+
+/**
+ * The baseline exposure of a camera maker (their raw white levels sit at different distances from middle grey).
+ * Unknown or untrusted makers get 0 (the neutral global default).
+ * @param make - The camera maker (untrusted).
+ * @returns The EV.
+ */
+export function makeBaselineEv(make: unknown): number {
+  if (typeof make !== "string") return 0
+  const key = make.trim().toLowerCase()
+  return Object.hasOwn(MAKE_BASELINE_EV, key) ? MAKE_BASELINE_EV[key] : 0
 }

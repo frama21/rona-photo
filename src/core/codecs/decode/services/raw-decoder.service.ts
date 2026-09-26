@@ -142,7 +142,7 @@ async function readPixels(raw: LibRawInstance): Promise<RawPixels> {
  */
 function toLinear(px: RawPixels, meta: Record<string, unknown> | undefined, maxDim?: number): LinearImage {
   linearLut ??= buildLibRawLinearLut()
-  const color = parseRawColor(meta?.color_data as LibRawColorData | undefined)
+  const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
   return buildLinearImage(px.data, px.width, px.height, px.colors, linearLut, color, maxDim)
 }
 
@@ -243,7 +243,7 @@ export async function decodeRawForImport(file: File, maxDim?: number): Promise<R
   const exif = mapMetadata(meta)
   const fullWidth = Number(meta?.width ?? 0)
   const fullHeight = Number(meta?.height ?? 0)
-  const rawColor = parseRawColor(meta?.color_data as LibRawColorData | undefined)
+  const rawColor = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
   if ("jpeg" in got && got.jpeg) {
     const bitmap = await createImageBitmap(new Blob([got.jpeg as BufferSource], { type: "image/jpeg" }))
     if (Math.max(bitmap.width, bitmap.height) >= 1024)

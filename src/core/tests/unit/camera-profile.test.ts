@@ -13,7 +13,8 @@ import {
   LINEAR_PROFILE,
   LUMEN_COLOR,
   LUMEN_NEUTRAL,
-  PROFILE_UNIFORM_FLOATS
+  PROFILE_UNIFORM_FLOATS,
+  DISPLAY_MID_GREY
 } from "../../color/profiles/constants/camera-profiles.constant"
 import { linearToSrgb } from "../../color/helpers/raw-transfer.helper"
 
@@ -35,17 +36,19 @@ describe("base curve", () => {
     }
   })
 
-  it("lifts midtones by about the camera's +0.6 EV over PV2 linear and rolls highlights off softly", () => {
-    // Scene grey 0.09 (+1 EV baseline → 0.18): the fitted camera curve puts it well above linear.
-    expect(profileCurve(0.18, LUMEN_COLOR.curve!)).toBeGreaterThan(0.18 * 1.4)
-    // Shoulder: +1 EV above the pivot gains far less than 2x.
-    const a = profileCurve(0.5, LUMEN_COLOR.curve!)
-    expect(profileCurve(1, LUMEN_COLOR.curve!) / a).toBeLessThan(1.4)
+  it("is anchored globally: scene middle grey renders to display middle grey (L* 50) for every bundled curve", () => {
+    for (const p of [LUMEN_COLOR, LUMEN_NEUTRAL])
+      expect(profileCurve(0.18, p.curve!)).toBeCloseTo(DISPLAY_MID_GREY, 3)
+  })
+
+  it("rolls highlights off softly", () => {
+    const a = profileCurve(1, LUMEN_COLOR.curve!)
+    expect(profileCurve(2, LUMEN_COLOR.curve!) / a).toBeLessThan(1.4)
   })
 
   it("keeps Neutral's midtone level and makes it flatter than Color", () => {
-    const mid = (p: typeof LUMEN_COLOR) => profileCurve(0.125, p.curve!)
-    expect(mid(LUMEN_NEUTRAL)).toBeCloseTo(mid(LUMEN_COLOR), 2)
+    const mid = (p: typeof LUMEN_COLOR) => profileCurve(0.18, p.curve!)
+    expect(mid(LUMEN_NEUTRAL)).toBeCloseTo(mid(LUMEN_COLOR), 3)
     const slope = (p: typeof LUMEN_COLOR) => profileCurve(0.25, p.curve!) / profileCurve(0.0625, p.curve!)
     expect(slope(LUMEN_NEUTRAL)).toBeLessThan(slope(LUMEN_COLOR))
   })
@@ -61,20 +64,33 @@ describe("look", () => {
     }
   })
 
-  it("boosts foliage greens but not skin", () => {
-    const foliage: [number, number, number] = [0.2, 0.3, 0.08]
-    expect(chroma(profileLook(foliage, LUMEN_COLOR)) / chroma(foliage)).toBeGreaterThan(LUMEN_COLOR.saturation)
-    const skin: [number, number, number] = [0.6, 0.4, 0.3]
-    const out = profileLook(skin, LUMEN_COLOR)
-    expect(chroma(out) / chroma(skin)).toBeCloseTo(LUMEN_COLOR.saturation, 2)
+  it("has no camera-specific hue corrections in the global profiles", () => {
+    for (const p of Object.values(CAMERA_PROFILES)) expect(p.sectors).toEqual([])
   })
 
-  it("rotates only saturated blues away from purple", () => {
+  // Sector machinery (kept for future per-camera profiles), exercised with a synthetic profile.
+  const SECTORED = {
+    ...LUMEN_COLOR,
+    sectors: [
+      { center: 95, width: 30, hueShift: -10, saturation: 1.3, minChroma: 0 },
+      { center: 235, width: 20, hueShift: -5, saturation: 1, minChroma: 0.5 }
+    ],
+    protect: { center: 35, width: 15 }
+  }
+
+  it("a sector boosts its hues but not protected skin", () => {
+    const foliage: [number, number, number] = [0.2, 0.3, 0.08]
+    expect(chroma(profileLook(foliage, SECTORED)) / chroma(foliage)).toBeGreaterThan(SECTORED.saturation)
+    const skin: [number, number, number] = [0.6, 0.4, 0.3]
+    expect(Math.abs(chroma(profileLook(skin, SECTORED)) / chroma(skin) - SECTORED.saturation)).toBeLessThan(0.02)
+  })
+
+  it("a chroma-gated sector rotates only saturated colours", () => {
     const hue = ([r, g, b]: number[]) =>
       (Math.atan2((g - b) / Math.SQRT2, (2 * r - g - b) / Math.sqrt(6)) * 180) / Math.PI
     const vivid: [number, number, number] = [0.05, 0.12, 0.6]
     const dull: [number, number, number] = [0.3, 0.32, 0.36]
-    const shift = (c: [number, number, number]) => hue(profileLook(c, LUMEN_COLOR)) - hue(c)
+    const shift = (c: [number, number, number]) => hue(profileLook(c, SECTORED)) - hue(c)
     expect(Math.abs(shift(vivid))).toBeGreaterThan(1)
     expect(Math.abs(shift(dull))).toBeLessThan(0.5)
   })
@@ -120,9 +136,10 @@ describe("profile data and packing", () => {
   it("packs curve, look, two sectors and gates", () => {
     const d = profileUniforms(LUMEN_COLOR, 1.5)
     expect(d.length).toBe(PROFILE_UNIFORM_FLOATS)
-    expect(Array.from(d.slice(0, 4))).toEqual(Array.from(new Float32Array([1.45, 0.3896, 1.051, 1])))
+    const c = LUMEN_COLOR.curve!
+    expect(Array.from(d.slice(0, 4))).toEqual(Array.from(new Float32Array([c.contrast, c.pivot, c.white, 1])))
     expect(d[5]).toBe(1.5)
-    expect(d[17]).toBeCloseTo(0.5, 6)
+    expect(Array.from(d.slice(8, 20))).toEqual(new Array(12).fill(0)) // no sectors, no gates
     expect(Array.from(profileUniforms(LINEAR_PROFILE, 1).slice(0, 4))).toEqual([0, 0, 0, 0])
   })
 })

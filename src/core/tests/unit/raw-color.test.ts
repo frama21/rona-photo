@@ -16,6 +16,7 @@ import {
   compressGamut,
   displayKelvin,
   invertMat3,
+  makeBaselineEv,
   mulMat3,
   parseRawColor,
   readMat3,
@@ -29,6 +30,7 @@ import {
 } from "../../color/helpers/linear-image.helper"
 import {
   DEFAULT_BASELINE_EV,
+  MAKE_BASELINE_EV,
   IDENTITY_MAT3,
   REC2020_TO_SRGB,
   SRGB_TO_REC2020
@@ -318,5 +320,19 @@ describe("fast half conversion", () => {
       expect(Math.abs(enc(v) - toHalf(v))).toBeLessThanOrEqual(1)
     }
     for (const h of [0, 1, 0x3c00, 0x7bff, 0x8001]) expect(table[h]).toBe(Math.fround(fromHalf(h)))
+  })
+})
+
+describe("baseline exposure: neutral global default + per-maker table", () => {
+  it("the global default is neutral and every camera value comes from the table", () => {
+    expect(DEFAULT_BASELINE_EV).toBe(0)
+    expect(makeBaselineEv("Canon")).toBe(MAKE_BASELINE_EV.canon)
+    expect(makeBaselineEv(" SONY ")).toBe(MAKE_BASELINE_EV.sony)
+    expect(makeBaselineEv("Nikon")).toBe(MAKE_BASELINE_EV.nikon)
+    for (const bad of ["Leica", "", "__proto__", "constructor", 42, null, undefined, {}])
+      expect(makeBaselineEv(bad)).toBe(0)
+    expect(parseRawColor(CANON_550D, "Canon").baselineExposure).toBe(MAKE_BASELINE_EV.canon)
+    expect(parseRawColor(CANON_550D, "Sony").baselineExposure).toBe(MAKE_BASELINE_EV.sony)
+    expect(parseRawColor(CANON_550D).baselineExposure).toBe(0)
   })
 })

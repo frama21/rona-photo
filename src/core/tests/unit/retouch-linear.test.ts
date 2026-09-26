@@ -4,6 +4,7 @@ import { isLinearImage, newAdjustUniformBlock, pv2AdjustInputs } from "../../ren
 import { fromHalf, toHalf } from "../../color/helpers/raw-transfer.helper"
 import { IDENTITY_MAT3, REC2020_TO_SRGB } from "../../color/constants/raw-color.constant"
 import type { LinearImage } from "../../color/types/raw-color.types"
+import { LUMEN_COLOR } from "../../color/profiles/constants/camera-profiles.constant"
 import { createDefaultEditSettings, type RetouchSpot } from "@/shared/entities/edit-settings"
 
 /** A 40×40 linear image: left half 0.1, right half 2.0 (above display white). */
@@ -85,7 +86,7 @@ describe("PV2 renderer inputs", () => {
     const color = { camToSrgb: IDENTITY_MAT3, asShotKelvin: 4000, asShotTint: 0, baselineExposure: 1 }
     const { d, exposureOffset } = newAdjustUniformBlock(color, createDefaultEditSettings())
     expect(d.length).toBe(30 * 4)
-    expect(d[23 * 4]).toBeCloseTo(1.45, 5) // LUMEN Color contrast
+    expect(d[23 * 4]).toBeCloseTo(LUMEN_COLOR.curve!.contrast, 5)
     expect(d[17]).toBe(1)
     expect(exposureOffset).toBe(1)
     expect(Array.from(d.slice(80, 83))).toEqual(Array.from(new Float32Array(REC2020_TO_SRGB.slice(0, 3))))

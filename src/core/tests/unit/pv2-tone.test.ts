@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { applyPv2Tone, pv2ToneEv } from "../../color/helpers/pv2-tone.helper"
 import type { Pv2Tone } from "../../color/types/pv2-tone.types"
+import { PV2_BLACKS, PV2_HIGHLIGHTS, PV2_SHADOWS, PV2_WHITES } from "../../color/constants/pv2-tone.constant"
 
 const zero: Pv2Tone = { contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0 }
 const at = (ev: number) => 0.18 * 2 ** ev
@@ -20,21 +21,21 @@ describe("PV2 tone sliders", () => {
 
   it("Highlights -100 pulls bright tones down (recovers headroom) and leaves shadows", () => {
     const t = { ...zero, highlights: -1 }
-    expect(pv2ToneEv(at(3), t)).toBeCloseTo(-1.5, 3)
+    expect(pv2ToneEv(at(3), t)).toBeCloseTo(-PV2_HIGHLIGHTS.ev, 3)
     expect(pv2ToneEv(at(-4), t)).toBe(0)
   })
 
   it("Shadows +100 lifts darks, not brights", () => {
     const t = { ...zero, shadows: 1 }
-    expect(pv2ToneEv(at(-5), t)).toBeCloseTo(1.5, 3)
+    expect(pv2ToneEv(at(-6), t)).toBeCloseTo(PV2_SHADOWS.ev, 3)
     expect(pv2ToneEv(at(1), t)).toBe(0)
   })
 
   it("Whites and Blacks act on the extremes only", () => {
-    expect(pv2ToneEv(at(0), { ...zero, whites: 1 })).toBe(0)
-    expect(pv2ToneEv(at(4), { ...zero, whites: 1 })).toBeCloseTo(1, 3)
+    expect(pv2ToneEv(at(-1), { ...zero, whites: 1 })).toBe(0)
+    expect(pv2ToneEv(at(3), { ...zero, whites: 1 })).toBeCloseTo(PV2_WHITES.ev, 3)
     expect(pv2ToneEv(at(0), { ...zero, blacks: -1 })).toBe(0)
-    expect(pv2ToneEv(at(-8), { ...zero, blacks: -1 })).toBeCloseTo(-1, 3)
+    expect(pv2ToneEv(at(-8), { ...zero, blacks: -1 })).toBeCloseTo(-PV2_BLACKS.ev, 3)
   })
 
   it("Contrast pivots around middle grey", () => {
