@@ -180,12 +180,7 @@ export async function writeFileInDirectory(
   data: Blob | string
 ): Promise<boolean> {
   try {
-    const segments = relativePath.split("/")
-    let dir = root
-    for (const segment of segments.slice(0, -1)) {
-      dir = await dir.getDirectoryHandle(segment, { create: true })
-    }
-    const handle = await dir.getFileHandle(segments[segments.length - 1], { create: true })
+    const handle = await fileHandleInDirectory(root, relativePath)
     const writable = await handle.createWritable()
     await writable.write(data)
     await writable.close()
@@ -193,6 +188,23 @@ export async function writeFileInDirectory(
   } catch {
     return false
   }
+}
+
+/**
+ * A file handle at a relative path inside a folder, creating the file and any missing subfolders. The export
+ * worker writes to it directly (streaming), so no whole file ever crosses threads.
+ * @param root - The folder.
+ * @param relativePath - Path inside it, `/`-separated.
+ * @returns The file handle.
+ */
+export async function fileHandleInDirectory(
+  root: FileSystemDirectoryHandle,
+  relativePath: string
+): Promise<FileSystemFileHandle> {
+  const segments = relativePath.split("/")
+  let dir = root
+  for (const segment of segments.slice(0, -1)) dir = await dir.getDirectoryHandle(segment, { create: true })
+  return dir.getFileHandle(segments[segments.length - 1], { create: true })
 }
 
 /**

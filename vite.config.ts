@@ -151,7 +151,8 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        // The streaming JPEG encoder's wasm (≈300 KB) is precached so export works offline on first use (ADR-0026).
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}", "assets/lumen-jpeg-*.wasm"],
         // The UI is Latin; don't bloat the offline precache with Cyrillic/Greek/
         // Vietnamese font subsets. They stay as regular assets the browser
         // fetches on demand (via unicode-range) if a filename/keyword needs them.

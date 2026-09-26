@@ -89,7 +89,27 @@ export const en = {
   "export.watermark-section.watermark-preview": "Watermark preview",
   "export.watermark-section.watermark-text": "Watermark text",
   "export.watermark-section.watermark-type": "Watermark type",
-  "export.watermark-section.your-name": "© Your Name"
+  "export.watermark-section.your-name": "© Your Name",
+  "export.failure.memory": "Not enough memory on this device for this photo, even with the smallest tiles",
+  "export.failure.storage": "Not enough storage space for the temporary export files",
+  "export.failure.texture": "This device’s graphics limits are too small for this photo’s edits",
+  "export.failure.decode": "The original could not be decoded",
+  "export.failure.render": "Rendering failed on every available graphics backend",
+  "export.failure.encode": "The file could not be encoded",
+  "export.failure.write": "The file could not be written to the destination",
+  "export.failure.cancelled": "Cancelled",
+  "export.failure.crashed": "The export stopped unexpectedly (the browser may have run out of memory)",
+  "export.failure.unavailable": "This browser cannot run exports in the background",
+  "export.failure.missing-original": "Original file not found",
+  "export.progress.photo": "Exporting {current} of {total}…",
+  "export.progress.photo-eta": "Exporting {current} of {total} — about {eta} left",
+  "export.execute-export.exported-before-cancel":
+    "{count, plural, one {# photo} other {# photos}} exported before cancelling.",
+  "export.execute-export.embedded-preview":
+    "{count, plural, one {# RAW photo was} other {# RAW photos were}} exported at the embedded preview’s resolution: this device cannot decode the full RAW.",
+  "export.notify.title": "Export complete",
+  "export.notify.body":
+    "{count, plural, one {# photo} other {# photos}} exported{failed, plural, =0 {} other {, # failed}}."
 } as const
 
 declare module "@/shared/i18n/types/i18n.types" {

@@ -87,5 +87,24 @@ export const id: Record<keyof typeof en, string> = {
   "export.watermark-section.watermark-preview": "Pratinjau watermark",
   "export.watermark-section.watermark-text": "Teks watermark",
   "export.watermark-section.watermark-type": "Jenis watermark",
-  "export.watermark-section.your-name": "© Namamu"
+  "export.watermark-section.your-name": "© Namamu",
+  "export.failure.memory": "Memori perangkat ini tidak cukup untuk foto ini, bahkan dengan tile terkecil",
+  "export.failure.storage": "Ruang penyimpanan tidak cukup untuk file sementara ekspor",
+  "export.failure.texture": "Batas grafis perangkat ini terlalu kecil untuk edit foto ini",
+  "export.failure.decode": "File asli tidak bisa dibaca",
+  "export.failure.render": "Render gagal di semua backend grafis yang tersedia",
+  "export.failure.encode": "File tidak bisa di-encode",
+  "export.failure.write": "File tidak bisa ditulis ke tujuan",
+  "export.failure.cancelled": "Dibatalkan",
+  "export.failure.crashed": "Ekspor berhenti tiba-tiba (browser mungkin kehabisan memori)",
+  "export.failure.unavailable": "Browser ini tidak bisa menjalankan ekspor di latar belakang",
+  "export.failure.missing-original": "File asli tidak ditemukan",
+  "export.progress.photo": "Mengekspor {current} dari {total}…",
+  "export.progress.photo-eta": "Mengekspor {current} dari {total} — sekitar {eta} lagi",
+  "export.execute-export.exported-before-cancel":
+    "{count, plural, other {# foto}} sudah diekspor sebelum dibatalkan.",
+  "export.execute-export.embedded-preview":
+    "{count, plural, other {# foto RAW}} diekspor dengan resolusi pratinjau bawaan: perangkat ini tidak bisa membaca RAW penuh.",
+  "export.notify.title": "Ekspor selesai",
+  "export.notify.body": "{count, plural, other {# foto}} diekspor{failed, plural, =0 {} other {, # gagal}}."
 }

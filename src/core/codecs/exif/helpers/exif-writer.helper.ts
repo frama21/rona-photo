@@ -13,9 +13,8 @@
  * rendered upright, so any value but 1 would make a viewer double-rotate it.
  */
 
-import { crc32, writeU32 } from "@/core/helpers"
 import type { ExifWriteSource, RawField } from "@/core/codecs/exif/types/exif-writer.types"
-import { LE, SOFTWARE, HEADER_BYTES, PNG_SIGNATURE } from "@/core/codecs/exif/constants/exif-writer.constant"
+import { LE, SOFTWARE, HEADER_BYTES } from "@/core/codecs/exif/constants/exif-writer.constant"
 
 /**
  * An ASCII field (NUL-terminated).
@@ -284,49 +283,6 @@ function writeU32LE(target: Uint8Array, value: number): void {
 }
 
 // -- Container wrappers -------------------------------------------------------
-
-/**
- * Wraps a TIFF/Exif stream as a JPEG APP1 segment, or null if too big to fit.
- * @param tiff - The TIFF/Exif stream.
- * @returns The APP1 segment, or null.
- */
-export function exifApp1Segment(tiff: Uint8Array): Uint8Array | null {
-  const payloadLen = 6 + tiff.length // "Exif\0\0" + tiff
-  if (payloadLen + 2 > 0xffff) return null // APP1 length field is 16-bit
-  const seg = new Uint8Array(2 + 2 + payloadLen)
-  seg[0] = 0xff
-  seg[1] = 0xe1 // APP1
-  seg[2] = ((payloadLen + 2) >> 8) & 0xff
-  seg[3] = (payloadLen + 2) & 0xff
-  seg.set([0x45, 0x78, 0x69, 0x66, 0x00, 0x00], 4) // "Exif\0\0"
-  seg.set(tiff, 10)
-  return seg
-}
-
-/**
- * Inserts an `eXIf` chunk (verbatim TIFF stream) right after IHDR.
- * @param png - The PNG's bytes.
- * @param tiff - The TIFF/Exif stream.
- * @returns The PNG with EXIF, or unchanged.
- */
-export function injectPngExif(png: Uint8Array, tiff: Uint8Array): Uint8Array {
-  if (png.length < 8 || !PNG_SIGNATURE.every((b, i) => png[i] === b)) return png
-  // IHDR is always the first chunk: 8 sig + 4 len + 4 type + 13 data + 4 crc.
-  const insertAt = 8 + 12 + 13
-  if (insertAt > png.length) return png
-
-  const chunk = new Uint8Array(12 + tiff.length)
-  writeU32(chunk, 0, tiff.length)
-  chunk.set([0x65, 0x58, 0x49, 0x66], 4) // 'eXIf'
-  chunk.set(tiff, 8)
-  writeU32(chunk, 8 + tiff.length, crc32(chunk.subarray(4, 8 + tiff.length)))
-
-  const out = new Uint8Array(png.length + chunk.length)
-  out.set(png.subarray(0, insertAt), 0)
-  out.set(chunk, insertAt)
-  out.set(png.subarray(insertAt), insertAt + chunk.length)
-  return out
-}
 
 /**
  * Baseline TIFF6 tags (UTIF `t<tag>` map) carrying the descriptive + rights +

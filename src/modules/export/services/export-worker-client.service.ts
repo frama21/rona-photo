@@ -1,16 +1,12 @@
 /**
- * Main-thread client for the export worker — a tiny hand-rolled RPC (no Comlink
- * dependency). Export always renders in the worker (WebGPU, WebGL2 or the CPU path
- * on a 2D OffscreenCanvas); there is no main-thread fallback, because a whole-frame
- * render on the main thread is exactly what crashes mobile tabs.
+ * Main-thread client for the export worker — a tiny hand-rolled RPC (no Comlink dependency). Export always runs in
+ * the worker (tiled pipeline, ADR-0026); there is no main-thread fallback, because a whole-frame render on the main
+ * thread is exactly what crashes mobile tabs.
  */
 
-import type { ComposeExportInput } from "@/core/export/services/export-render.service"
-import {
-  EXPORT_WORKER_CRASHED,
-  EXPORT_WORKER_UNAVAILABLE
-} from "@/modules/export/constants/export-worker.constant"
-import type { Pending } from "@/modules/export/types/export-worker-client.types"
+import type { PhotoExportJob, PhotoExportResult } from "@/core/export/types/export-job.types"
+import { ExportPhotoError } from "@/modules/export/services/export-photo-error.service"
+import type { Pending, PhotoCallbacks } from "@/modules/export/types/export-worker-client.types"
 
 let worker: Worker | null = null
 let workerUsable: boolean | null = null // null = not probed yet
@@ -26,32 +22,30 @@ function supportsWorkerExport(): boolean {
 }
 
 /**
- * Starts the export worker and routes its results and errors to the waiting jobs.
+ * Starts the export worker and routes its messages to the waiting photo.
  * @returns The worker.
  */
 function spawnWorker(): Worker {
   const w = new Worker(new URL("../../../core/workers/export.worker.ts", import.meta.url), { type: "module" })
   w.onmessage = (e: MessageEvent) => {
     const msg = e.data
-    if (msg.type === "result") {
-      const p = pending.get(msg.id)
-      if (!p) return
-      pending.delete(msg.id)
-      if (msg.error) p.reject(new Error(msg.error))
-      else p.resolve(msg.blob as Blob)
-    } else if (msg.type === "probe") {
-      const p = pending.get(msg.id)
-      if (!p) return
+    const p = pending.get(msg.id)
+    if (!p) return
+    if (msg.type === "progress") p.onProgress?.({ band: msg.band, bands: msg.bands })
+    else if (msg.type === "phase") p.onPhase?.(msg.event)
+    else if (msg.type === "probe") {
       pending.delete(msg.id)
       workerUsable = msg.canRender === true
-      // Resolve the probe with a sentinel; callers ignore its value.
-      p.resolve(new Blob())
+      p.resolve(null as unknown as PhotoExportResult)
+    } else if (msg.type === "result") {
+      pending.delete(msg.id)
+      if (msg.error) p.reject(new ExportPhotoError(msg.error))
+      else p.resolve(msg.result as PhotoExportResult)
     }
   }
-  // A worker crash (often an OOM kill) rejects everything in flight so the batch
-  // marks that photo failed rather than hanging; the next job re-spawns and re-probes.
+  // A worker crash (often an OOM kill) fails the photo in flight; the next photo respawns the worker.
   w.onerror = () => {
-    for (const p of pending.values()) p.reject(new Error(EXPORT_WORKER_CRASHED))
+    for (const p of pending.values()) p.reject(new ExportPhotoError("crashed"))
     pending.clear()
     worker?.terminate()
     worker = null
@@ -65,16 +59,13 @@ function spawnWorker(): Worker {
  * @returns True when the worker can render.
  */
 async function ensureProbed(): Promise<boolean> {
-  if (workerUsable !== null) return workerUsable
-  if (!supportsWorkerExport()) {
-    workerUsable = false
-    return false
-  }
+  if (workerUsable !== null && worker) return workerUsable
+  if (!supportsWorkerExport()) return (workerUsable = false)
   try {
     worker = spawnWorker()
     const id = nextId++
-    await new Promise<void>((resolve, reject) => {
-      pending.set(id, { resolve: () => resolve(), reject })
+    await new Promise<unknown>((resolve, reject) => {
+      pending.set(id, { resolve, reject })
       worker!.postMessage({ type: "probe", id })
     })
   } catch {
@@ -84,27 +75,32 @@ async function ensureProbed(): Promise<boolean> {
 }
 
 /**
- * Renders + encodes one photo, off-thread when possible. `transfer` lists the
- * buffers/bitmaps to hand over (source + fresh AI-mask bitmaps) — never the LUT,
- * watermark or EXIF blobs, which are shared/cached and must be cloned.
- * @param input - The render input.
- * @param transfer - Objects to transfer to the worker.
- * @returns The finished file.
+ * Exports one photo in the worker. `transfer` hands over the AI-mask bitmaps; the source, LUT, watermark and EXIF
+ * blobs are cloned (a Blob clone shares the underlying data).
+ * @param job - The photo.
+ * @param transfer - Objects to transfer.
+ * @param callbacks - Band progress and phase traces.
+ * @returns The finished file, and a cancel function.
  */
-export async function renderExportJob(input: ComposeExportInput, transfer: Transferable[]): Promise<Blob> {
-  const usable = await ensureProbed()
-  if (!usable || !worker) throw new Error(EXPORT_WORKER_UNAVAILABLE)
+export function exportPhotoInWorker(
+  job: PhotoExportJob,
+  transfer: Transferable[],
+  callbacks: PhotoCallbacks
+): { done: Promise<PhotoExportResult>; cancel: () => void } {
   const id = nextId++
-  return new Promise<Blob>((resolve, reject) => {
-    pending.set(id, { resolve, reject })
-    worker!.postMessage({ type: "compose", id, input }, transfer)
-  })
+  const done = (async () => {
+    if (!(await ensureProbed()) || !worker) throw new ExportPhotoError("unavailable")
+    return new Promise<PhotoExportResult>((resolve, reject) => {
+      pending.set(id, { resolve, reject, ...callbacks })
+      worker!.postMessage({ type: "photo", id, job }, transfer)
+    })
+  })()
+  return { done, cancel: () => worker?.postMessage({ type: "cancel", id }) }
 }
 
 /** Releases the worker after a batch. */
 export function disposeExportWorker(): void {
   if (!worker) return
-  worker.postMessage({ type: "dispose" })
   worker.terminate()
   worker = null
   workerUsable = null

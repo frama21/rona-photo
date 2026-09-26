@@ -1,7 +1,12 @@
+import type { ExportFailureCode } from "@/core/export/types/export-job.types"
+
 export interface ExportResult {
   exported: number
-  failed: Array<{ fileName: string; reason: string }>
+  /** Translated reason plus its stable code (for diagnostics and the failure list). */
+  failed: Array<{ fileName: string; reason: string; code?: ExportFailureCode | "missing-original" }>
   cancelled: boolean
+  /** RAW photos exported at their embedded preview's resolution (LibRaw could not run). */
+  embeddedPreview?: number
 }
 
 /**

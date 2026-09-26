@@ -24,7 +24,10 @@ export async function executeExport(
       toast({
         type: "info",
         title: t("export.execute-export.export-cancelled"),
-        description: result.exported > 0 ? `${result.exported} exported before cancelling.` : undefined
+        description:
+          result.exported > 0
+            ? t("export.execute-export.exported-before-cancel", { count: result.exported })
+            : undefined
       })
     } else if (result.failed.length > 0) {
       toast({
@@ -41,6 +44,11 @@ export async function executeExport(
         title: t("export.execute-export.exported", { count: result.exported })
       })
     }
+    if (result.embeddedPreview)
+      toast({
+        type: "info",
+        title: t("export.execute-export.embedded-preview", { count: result.embeddedPreview })
+      })
   } catch (err) {
     toast({
       type: "error",

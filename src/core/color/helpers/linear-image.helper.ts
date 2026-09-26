@@ -209,3 +209,34 @@ export function decodeLinearCache(buffer: ArrayBuffer): LinearImage | null {
     return null
   }
 }
+
+/**
+ * Converts rows of LibRaw's packed 16-bit pixels to half-float RGBA (alpha 1) — the same values
+ * {@link buildLinearImage} produces at full size, one strip at a time, so a 48 MP RAW never exists as a whole
+ * linear image.
+ * @param src - LibRaw's packed pixels (`colors` per pixel).
+ * @param width - Image width.
+ * @param colors - Channels per source pixel (3, or 1 for monochrome).
+ * @param lut - 16-bit code → linear value.
+ * @param y0 - First row.
+ * @param rows - Row count.
+ * @param out - Destination, at least `width × rows × 4` halves.
+ * @param toHalf - Half-float encoder (reused across strips).
+ */
+export function linearRowsToHalf(
+  src: Uint16Array,
+  width: number,
+  colors: number,
+  lut: Float32Array,
+  y0: number,
+  rows: number,
+  out: Uint16Array,
+  toHalf: (v: number) => number
+): void {
+  const base = y0 * width
+  for (let p = 0; p < width * rows; p++) {
+    const s = (base + p) * colors
+    for (let ch = 0; ch < 3; ch++) out[p * 4 + ch] = toHalf(lut[src[s + (colors === 3 ? ch : 0)]])
+    out[p * 4 + 3] = HALF_ONE
+  }
+}

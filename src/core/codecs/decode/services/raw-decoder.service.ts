@@ -19,7 +19,7 @@ import {
   FULL_TIMEOUT_MS,
   LINEAR_DECODE_SETTINGS
 } from "@/core/codecs/decode/constants/raw-decoder.constant"
-import type { LibRawColorData, LinearImage } from "@/core/color/types/raw-color.types"
+import type { LibRawColorData, LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { buildLibRawLinearLut } from "@/core/color/helpers/raw-transfer.helper"
 import { parseRawColor } from "@/core/color/helpers/raw-color.helper"
 import { buildLinearImage } from "@/core/color/helpers/linear-image.helper"
@@ -290,4 +290,33 @@ export async function decodeRawFull(file: File, maxDim?: number): Promise<RawDec
     linear,
     rawColor: linear.color
   }
+}
+
+/**
+ * Full demosaic for the tiled export (ADR-0026): LibRaw's packed 16-bit camera RGB and colour data only — no linear
+ * image and no display bitmap, so the caller can stream rows into its tile cache and drop the buffer. The LibRaw
+ * worker is terminated before this resolves (its WASM heap never shrinks).
+ * @param file - The RAW file.
+ * @returns The pixels, the camera colour and the EXIF.
+ */
+export async function decodeRawPixels(
+  file: File
+): Promise<{ pixels: RawPixels; color: RawColor; exif: ExifData }> {
+  const { meta, pixels } = await enqueue(async () => {
+    const buffer = await file.arrayBuffer()
+    return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, userQual: 3 }, FULL_TIMEOUT_MS, async raw => ({
+      meta: (await raw.metadata(true)) as Record<string, unknown> | undefined,
+      pixels: await readPixels(raw)
+    }))
+  })
+  const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
+  return { pixels, color, exif: mapMetadata(meta) }
+}
+
+/**
+ * Whether LibRaw can run in this context (shared WebAssembly memory and workers).
+ * @returns True when a full RAW decode is possible here.
+ */
+export function canDecodeRaw(): boolean {
+  return libRawSupported()
 }

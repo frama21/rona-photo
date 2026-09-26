@@ -46,28 +46,6 @@ function convert(r: number, g: number, b: number, conv: Conversion): [number, nu
 }
 
 /**
- * Converts an RGBA float buffer (from `readFloatRGBA`, sRGB-encoded 0..1) into
- * `space`, in place, before 16-bit quantization. Alpha is untouched. A no-op for
- * "srgb".
- * @param float - The float pixels (mutated).
- * @param space - The export colour space.
- */
-export function convertFloatRGBAInPlace(
-  float: { data: Float32Array; width: number; height: number },
-  space: ExportColorSpace
-): void {
-  const conv = conversionFor(space)
-  if (!conv) return
-  const d = float.data
-  for (let i = 0; i < d.length; i += 4) {
-    const [r, g, b] = convert(d[i], d[i + 1], d[i + 2], conv)
-    d[i] = r
-    d[i + 1] = g
-    d[i + 2] = b
-  }
-}
-
-/**
  * Converts an 8-bit RGBA buffer (canvas ImageData) into `space`, in place. A
  * 256-entry linearize LUT keeps it fast for full-resolution exports. No-op for
  * "srgb".
@@ -87,5 +65,21 @@ export function convert8BitRGBAInPlace(data: Uint8ClampedArray, space: ExportCol
     data[i] = Math.round(encode(m[0][0] * lr + m[0][1] * lg + m[0][2] * lb) * 255)
     data[i + 1] = Math.round(encode(m[1][0] * lr + m[1][1] * lg + m[1][2] * lb) * 255)
     data[i + 2] = Math.round(encode(m[2][0] * lr + m[2][1] * lg + m[2][2] * lb) * 255)
+  }
+}
+
+/**
+ * Converts 16-bit RGBA samples (sRGB-encoded, 0–65535) into `space`, in place. No-op for "srgb".
+ * @param data - The samples (mutated).
+ * @param space - The export colour space.
+ */
+export function convert16BitRGBAInPlace(data: Uint16Array, space: ExportColorSpace): void {
+  const conv = conversionFor(space)
+  if (!conv) return
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b] = convert(data[i] / 65535, data[i + 1] / 65535, data[i + 2] / 65535, conv)
+    data[i] = Math.round(r * 65535)
+    data[i + 1] = Math.round(g * 65535)
+    data[i + 2] = Math.round(b * 65535)
   }
 }

@@ -1,24 +1,23 @@
 /**
- * Export worker entry (TDD §9.3). Runs `composeExport` off the main thread so a
- * large batch export never freezes the UI. It owns nothing but the compute
- * core — all I/O is done by the client and marshaled in.
+ * Export worker entry (TDD §9.3, ADR-0026). Runs the tiled export pipeline for one photo at a time; the main thread
+ * only sends the job and receives progress, phase traces and the finished file (an OPFS- or folder-backed File,
+ * never a pixel buffer).
  */
 /// <reference lib="webworker" />
-import {
-  composeExport,
-  disposeComposeRenderer,
-  type ComposeExportInput
-} from "../export/services/export-render.service"
+import { exportPhoto, ExportJobError } from "../export/services/export-photo.service"
+import type { PhotoExportJob } from "../export/types/export-job.types"
 
 type Incoming =
-  { type: "probe"; id: number } | { type: "compose"; id: number; input: ComposeExportInput } | { type: "dispose" }
+  | { type: "probe"; id: number }
+  | { type: "photo"; id: number; job: PhotoExportJob }
+  | { type: "cancel"; id: number }
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope
+const running = new Map<number, AbortController>()
 
 /**
- * Probes whether this worker can render at all: WebGPU, WebGL2 on an OffscreenCanvas,
- * or (last resort) the CPU path, which only needs a 2D OffscreenCanvas.
- * @returns True when some backend works in this worker.
+ * Whether some backend works in this worker: WebGPU, WebGL2 on an OffscreenCanvas, or the CPU path (2D canvas).
+ * @returns True when the worker can render.
  */
 function workerCanRender(): boolean {
   if (typeof OffscreenCanvas === "undefined") return false
@@ -39,23 +38,22 @@ ctx.onmessage = async (e: MessageEvent<Incoming>) => {
     ctx.postMessage({ type: "probe", id: msg.id, canRender: workerCanRender() })
     return
   }
-  if (msg.type === "dispose") {
-    disposeComposeRenderer()
+  if (msg.type === "cancel") {
+    running.get(msg.id)?.abort()
     return
   }
-  if (msg.type === "compose") {
-    try {
-      const blob = await composeExport(msg.input)
-      ctx.postMessage({ type: "result", id: msg.id, blob })
-    } catch (err) {
-      ctx.postMessage({
-        type: "result",
-        id: msg.id,
-        error: err instanceof Error ? err.message : String(err)
-      })
-    } finally {
-      // Release GPU targets and textures between photos: peak memory must not carry over (ADR-0026).
-      disposeComposeRenderer()
-    }
+  const abort = new AbortController()
+  running.set(msg.id, abort)
+  try {
+    const result = await exportPhoto(msg.job, {
+      signal: abort.signal,
+      onProgress: p => ctx.postMessage({ type: "progress", id: msg.id, ...p }),
+      onPhase: event => ctx.postMessage({ type: "phase", id: msg.id, event })
+    })
+    ctx.postMessage({ type: "result", id: msg.id, result })
+  } catch (err) {
+    ctx.postMessage({ type: "result", id: msg.id, error: err instanceof ExportJobError ? err.code : "render" })
+  } finally {
+    running.delete(msg.id)
   }
 }

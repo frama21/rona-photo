@@ -86,39 +86,3 @@ export async function drawWatermark(
   ctx.globalAlpha = 1
   ctx.shadowBlur = 0
 }
-
-/**
- * Blends the watermark into a float RGBA buffer (bottom-up, 0..1) at its own
- * 8-bit precision. Drawing happens on a transparent 2D canvas; its alpha decides
- * where the render shows through, so the 16-bit photo keeps its precision
- * everywhere the watermark is transparent.
- * @param float - The float pixels (mutated).
- * @param settings - The export settings (watermark part).
- * @param logoBlob - The logo, for an image watermark.
- */
-export async function blendWatermarkIntoFloat(
-  float: { data: Float32Array; width: number; height: number },
-  settings: ExportSettings,
-  logoBlob: Blob | null
-): Promise<void> {
-  if (!settings.watermark.enabled) return
-  const { data, width, height } = float
-  const layer = new OffscreenCanvas(width, height)
-  const ctx = layer.getContext("2d", { alpha: true })
-  if (!ctx) return
-  await drawWatermark(ctx, width, height, settings, logoBlob)
-  const wm = ctx.getImageData(0, 0, width, height).data // top-down, 8-bit
-
-  for (let y = 0; y < height; y++) {
-    const srcRow = height - 1 - y // float is bottom-up; watermark is top-down
-    for (let x = 0; x < width; x++) {
-      const wi = (y * width + x) * 4
-      const a = wm[wi + 3] / 255
-      if (a === 0) continue
-      const fi = (srcRow * width + x) * 4
-      data[fi] = data[fi] * (1 - a) + (wm[wi] / 255) * a
-      data[fi + 1] = data[fi + 1] * (1 - a) + (wm[wi + 1] / 255) * a
-      data[fi + 2] = data[fi + 2] * (1 - a) + (wm[wi + 2] / 255) * a
-    }
-  }
-}
