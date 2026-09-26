@@ -42,8 +42,11 @@ export function pv2WhiteBalanceFromCrs(
 ): Partial<Pick<EditSettings, "temp" | "tint">> {
   if (whiteBalance === "As Shot") return { temp: AS_SHOT_REFERENCE_K, tint: 0 }
   const out: Partial<Pick<EditSettings, "temp" | "tint">> = {}
-  if (settings.temp !== undefined) out.temp = storedTempForKelvin(settings.temp, asShot.kelvin)
-  if (settings.tint !== undefined) out.tint = Math.min(Math.max(settings.tint - asShot.tint, -150), 150)
+  // Untrusted sidecar values: only finite, positive Kelvin and finite tints are converted.
+  if (typeof settings.temp === "number" && Number.isFinite(settings.temp) && settings.temp > 0)
+    out.temp = storedTempForKelvin(settings.temp, asShot.kelvin)
+  if (typeof settings.tint === "number" && Number.isFinite(settings.tint))
+    out.tint = Math.min(Math.max(settings.tint - asShot.tint, -150), 150)
   return out
 }
 
