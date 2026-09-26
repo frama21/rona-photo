@@ -11,6 +11,7 @@ import { DEFAULT_PREFERENCES, useAppStore } from "@/app/stores"
 import { detectWebGPU } from "@/core/render/services/webgpu-support.service"
 import { getLocale } from "@/shared/i18n"
 import { recentErrors } from "@/shared/services/error-log.service"
+import { formatExportTraces, recentExportTraces } from "@/shared/services/export-trace.service"
 import type { DiagnosticsBundle } from "@/modules/diagnostics/types/diagnostics.types"
 
 /**
@@ -69,7 +70,8 @@ export async function buildDiagnostics(): Promise<DiagnosticsBundle> {
     },
     locale: getLocale(),
     nonDefaultPreferences: nonDefaultPreferenceNames(ui as unknown as Record<string, unknown>),
-    recentErrors: recentErrors().map(sanitiseForDiagnostics)
+    recentErrors: recentErrors().map(sanitiseForDiagnostics),
+    exportTraces: formatExportTraces(recentExportTraces()).map(sanitiseForDiagnostics)
   }
 }
 
@@ -93,5 +95,6 @@ export function formatDiagnostics(b: DiagnosticsBundle): string {
     lines.push("Recent errors:")
     for (const e of b.recentErrors) lines.push(`  - ${e}`)
   }
+  if (b.exportTraces.length > 0) lines.push("Export traces:", ...b.exportTraces)
   return lines.join("\n")
 }

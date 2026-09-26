@@ -94,8 +94,18 @@ export async function composeExport(input: ComposeExportInput): Promise<Blob> {
 
   if (r && r.isAvailable) {
     r.setImage(input.linear ? applyRetouchLinear(input.linear, editSettings.retouch) : retouched)
+    // The GPU holds its own copy now: drop the decoded source before the full-size targets are allocated.
+    if (retouched !== source) {
+      // A retouched copy is a canvas: shrinking it frees its backing store.
+      if ("close" in retouched) retouched.close()
+      else retouched.width = retouched.height = 0
+    }
+    source.close()
     r.setLUT(input.lut)
-    for (const { id, bitmap } of input.aiMaskBitmaps) r.setMaskBitmap(id, bitmap)
+    for (const { id, bitmap } of input.aiMaskBitmaps) {
+      r.setMaskBitmap(id, bitmap)
+      bitmap.close()
+    }
     r.render(exportSettings, masks, { applyCrop: true, grainSeed: input.grainSeed })
     const ctx = composited.getContext("2d", { alpha: settings.format === "png" })!
     // Snapshot via the renderer (a WebGPU canvas can't be drawImage'd directly).

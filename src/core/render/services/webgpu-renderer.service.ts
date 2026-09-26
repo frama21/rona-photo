@@ -34,6 +34,7 @@ import type { GpuTarget } from "@/core/render/types/webgpu-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { clearDisplayTone, isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helper"
 import { createSourceTexture } from "../helpers/webgpu-source.helper"
+import { webgpuRequiredLimits } from "../helpers/webgpu-limits.helper"
 import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constant"
 
 /**
@@ -116,7 +117,7 @@ export class WebGPURenderer implements Renderer {
       if (typeof navigator === "undefined" || !navigator.gpu) return
       const adapter = await navigator.gpu.requestAdapter()
       if (!adapter) return
-      const device = await adapter.requestDevice()
+      const device = await adapter.requestDevice({ requiredLimits: webgpuRequiredLimits(adapter.limits) })
       this.device = device
       this.canvasFormat = navigator.gpu.getPreferredCanvasFormat()
       const ctx = this.canvas.getContext("webgpu") as GPUCanvasContext | null

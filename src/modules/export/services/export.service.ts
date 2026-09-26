@@ -14,6 +14,13 @@ import {
 } from "@/core/storage/helpers/filesystem-api.helper"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import { notifyIfHidden } from "@/shared/helpers/notify.helper"
+import {
+  clearExportRunning,
+  finishExportTrace,
+  markExportRunning,
+  recordExportPhase,
+  startExportTrace
+} from "@/shared/services/export-trace.service"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ExportSettings } from "@/shared/entities/preset"
@@ -363,19 +370,47 @@ export async function exportImages(
   await storage.kv.set(LAST_SETTINGS_KEY, settings)
 
   const startedAt = performance.now()
+  const jobId = uuid()
+  markExportRunning(jobId, images.length)
   for (let i = 0; i < images.length; i++) {
     if (cancelRequested) {
       result.cancelled = true
       break
     }
     const image = images[i]
+    const trace = startExportTrace({
+      jobId,
+      index: i + 1,
+      megapixels: (image.dimensions.width * image.dimensions.height) / 1e6,
+      format: `${settings.format}${settings.bitDepth === 16 ? "16" : ""}`
+    })
+    const photoStart = performance.now()
+    let phase: "decode" | "encode" | "write" = "decode"
+    let phaseStart = photoStart
+    /**
+     * Records the phase that just ended and starts the next one.
+     * @param next - The phase that starts now.
+     * @param error - Error code when the phase failed.
+     */
+    const endPhase = (next: typeof phase, error?: string): void => {
+      const now = performance.now()
+      recordExportPhase(trace, { phase, at: phaseStart - photoStart, durationMs: now - phaseStart, error })
+      phase = next
+      phaseStart = now
+    }
     try {
       const { input, transfer } = await resolveExportInputs(image, settings)
+      endPhase("encode")
       const blob = await renderExportJob(input, transfer)
+      endPhase("write")
       const fileName = buildFileName(settings.namingTemplate, image, i + 1, settings.format)
       await writeExport(blob, fileName, image, destination)
+      endPhase("write")
+      finishExportTrace(trace, "ok")
       result.exported++
     } catch (err) {
+      endPhase(phase, err instanceof Error ? err.name : "error")
+      finishExportTrace(trace, "failed")
       result.failed.push({ fileName: image.fileName, reason: errorMessage(err) })
     }
     const done = i + 1
@@ -391,6 +426,7 @@ export async function exportImages(
   useAppStore.getState().status.completeOperation(opId)
   unregisterOperationCancel(opId)
   disposeExportWorker()
+  clearExportRunning()
 
   // Opt-in system notification for a batch that finished while the tab was hidden.
   if (useAppStore.getState().ui.notifyOnExport && result.exported > 0) {

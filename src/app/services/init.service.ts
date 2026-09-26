@@ -10,6 +10,10 @@ import { flushProjectSave, registerDirHandleResolver, startPersistence } from ".
 import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helper"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import { setOperationReporter } from "@/core/ai/services/operation-reporter.service"
+import { t } from "@/shared/i18n"
+import { toast } from "@/shared/components/ui"
+import { clearExportRunning, readUnfinishedExport } from "@/shared/services/export-trace.service"
+import { cleanupExportScratch } from "@/core/storage/services/export-scratch.service"
 
 /**
  * Resolves once the interface language is loaded, so the first render already shows real copy, not keys.
@@ -46,5 +50,21 @@ export function initApp(): Promise<void> {
 
   // Service worker, update and offline notices (SRS-PWA-001/002) — translated, so after the language loads.
   void ready.then(() => startPwa(useAppStore))
+  void ready.then(announceUnfinishedExport)
+  // Temporary export files left by a crashed or closed tab (source tile caches, unshared outputs).
+  void cleanupExportScratch()
   return ready
+}
+
+/** After a reload that interrupted an export: say so once, pointing at Copy diagnostics. */
+function announceUnfinishedExport(): void {
+  const marker = readUnfinishedExport()
+  if (!marker) return
+  clearExportRunning()
+  toast({
+    type: "warning",
+    title: t("app.export-crash.title"),
+    description: t("app.export-crash.note", { phase: marker.lastPhase ?? "start" }),
+    duration: 12000
+  })
 }

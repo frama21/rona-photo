@@ -11,6 +11,9 @@ export const en = {
     "This project lives in a folder on your computer. Your browser needs your permission again before LUMEN can reopen it.",
   "app.router.resume-button": "Allow access and resume",
   "app.router.resume-title": "Resume project",
+  "app.export-crash.title": "The last export did not finish",
+  "app.export-crash.note":
+    "LUMEN reloaded during an export (last step: {phase}). Settings → Copy diagnostics includes what happened, if you want to report it.",
   "app.pwa.offline": "You're offline",
   "app.pwa.offline-note": "Editing keeps working; your photos never needed the network.",
   "app.pwa.offline-ready": "Ready to work offline",

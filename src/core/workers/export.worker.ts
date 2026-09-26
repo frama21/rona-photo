@@ -16,14 +16,18 @@ type Incoming =
 const ctx = self as unknown as DedicatedWorkerGlobalScope
 
 /**
- * WebGL2 in a worker needs OffscreenCanvas; probe once so the client can fall back.
- * @returns True when WebGL2 works in this worker.
+ * Probes whether this worker can render at all: WebGPU, WebGL2 on an OffscreenCanvas,
+ * or (last resort) the CPU path, which only needs a 2D OffscreenCanvas.
+ * @returns True when some backend works in this worker.
  */
 function workerCanRender(): boolean {
   if (typeof OffscreenCanvas === "undefined") return false
+  if ("gpu" in navigator && navigator.gpu) return true
   try {
-    const gl = new OffscreenCanvas(1, 1).getContext("webgl2")
-    return gl !== null
+    return (
+      new OffscreenCanvas(1, 1).getContext("webgl2") !== null ||
+      new OffscreenCanvas(1, 1).getContext("2d") !== null
+    )
   } catch {
     return false
   }
@@ -49,6 +53,9 @@ ctx.onmessage = async (e: MessageEvent<Incoming>) => {
         id: msg.id,
         error: err instanceof Error ? err.message : String(err)
       })
+    } finally {
+      // Release GPU targets and textures between photos: peak memory must not carry over (ADR-0026).
+      disposeComposeRenderer()
     }
   }
 }

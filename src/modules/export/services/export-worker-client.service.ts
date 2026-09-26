@@ -1,16 +1,15 @@
 /**
  * Main-thread client for the export worker — a tiny hand-rolled RPC (no Comlink
- * dependency). Feature-detects worker + worker-side WebGL2 up front; if either
- * is missing (older browsers, Safari without OffscreenCanvas-WebGL2) it runs the
- * SAME `composeExport` in-process, so export never regresses — it just loses the
- * off-thread win.
+ * dependency). Export always renders in the worker (WebGPU, WebGL2 or the CPU path
+ * on a 2D OffscreenCanvas); there is no main-thread fallback, because a whole-frame
+ * render on the main thread is exactly what crashes mobile tabs.
  */
 
+import type { ComposeExportInput } from "@/core/export/services/export-render.service"
 import {
-  composeExport,
-  disposeComposeRenderer,
-  type ComposeExportInput
-} from "@/core/export/services/export-render.service"
+  EXPORT_WORKER_CRASHED,
+  EXPORT_WORKER_UNAVAILABLE
+} from "@/modules/export/constants/export-worker.constant"
 import type { Pending } from "@/modules/export/types/export-worker-client.types"
 
 let worker: Worker | null = null
@@ -49,20 +48,20 @@ function spawnWorker(): Worker {
       p.resolve(new Blob())
     }
   }
-  // A worker crash rejects everything in flight so the batch surfaces the error
-  // rather than hanging; the next job re-spawns.
+  // A worker crash (often an OOM kill) rejects everything in flight so the batch
+  // marks that photo failed rather than hanging; the next job re-spawns and re-probes.
   w.onerror = () => {
-    for (const p of pending.values()) p.reject(new Error("Export worker crashed"))
+    for (const p of pending.values()) p.reject(new Error(EXPORT_WORKER_CRASHED))
     pending.clear()
     worker?.terminate()
     worker = null
-    workerUsable = false
+    workerUsable = null
   }
   return w
 }
 
 /**
- * One-time probe: does a worker exist AND can it run WebGL2?
+ * One-time probe: does a worker exist AND can it render (GPU or 2D canvas)?
  * @returns True when the worker can render.
  */
 async function ensureProbed(): Promise<boolean> {
@@ -94,10 +93,7 @@ async function ensureProbed(): Promise<boolean> {
  */
 export async function renderExportJob(input: ComposeExportInput, transfer: Transferable[]): Promise<Blob> {
   const usable = await ensureProbed()
-  if (!usable || !worker) {
-    // In-process fallback: identical output, on the main thread.
-    return composeExport(input)
-  }
+  if (!usable || !worker) throw new Error(EXPORT_WORKER_UNAVAILABLE)
   const id = nextId++
   return new Promise<Blob>((resolve, reject) => {
     pending.set(id, { resolve, reject })
@@ -105,15 +101,12 @@ export async function renderExportJob(input: ComposeExportInput, transfer: Trans
   })
 }
 
-/** Releases the worker (or the in-process renderer) after a batch. */
+/** Releases the worker after a batch. */
 export function disposeExportWorker(): void {
-  if (worker) {
-    worker.postMessage({ type: "dispose" })
-    worker.terminate()
-    worker = null
-    workerUsable = null
-    pending.clear()
-  } else {
-    disposeComposeRenderer()
-  }
+  if (!worker) return
+  worker.postMessage({ type: "dispose" })
+  worker.terminate()
+  worker = null
+  workerUsable = null
+  pending.clear()
 }

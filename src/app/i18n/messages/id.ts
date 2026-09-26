@@ -10,6 +10,9 @@ export const id: Record<keyof typeof en, string> = {
     "Proyek ini ada di folder di komputermu. Browser perlu izinmu lagi sebelum LUMEN bisa membukanya kembali.",
   "app.router.resume-button": "Izinkan akses dan lanjutkan",
   "app.router.resume-title": "Lanjutkan proyek",
+  "app.export-crash.title": "Ekspor terakhir tidak selesai",
+  "app.export-crash.note":
+    "LUMEN dimuat ulang saat ekspor berjalan (langkah terakhir: {phase}). Pengaturan → Salin diagnostik memuat detailnya jika kamu ingin melaporkannya.",
   "app.pwa.offline": "Kamu sedang offline",
   "app.pwa.offline-note": "Pengeditan tetap berjalan; fotomu memang tidak butuh jaringan.",
   "app.pwa.offline-ready": "Siap dipakai offline",
