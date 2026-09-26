@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef } from "react"
-import { Camera, ChevronLeft, RotateCcw } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Camera, RotateCcw } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import {
   Accordion,
@@ -17,6 +17,7 @@ import { EDIT_SECTIONS, PANEL_SECTIONS } from "../constants/panel-registry.const
 import { isToolPanel, panelLabel } from "../helpers/panel-registry.helper"
 import { DesktopSection } from "./DesktopSection"
 import { RegistryPanel } from "./RegistryPanel"
+import { ResetPanelButton } from "./panels/PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 
@@ -83,6 +84,8 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
   // should immediately arm the on-canvas grid, and leaving it (collapse,
   // switch panel) should commit + disarm — like clicking "Done" used to.
   useEffect(() => {
+    geometryOpenRef.current = false
+    setGeometryOpen(false)
     if (openValue === "crop") {
       if (useEditorStore.getState().activeTool !== "crop") {
         useEditorStore.getState().setActiveTool("crop")
@@ -101,13 +104,33 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
   // commit) that closure can still be one tick stale and race the two
   // effects into a spurious open→close→reopen commit loop.
   const activeTool = useEditorStore(s => s.activeTool)
+  const prevToolRef = useRef(activeTool)
+  // Geometry sits in the Crop panel on desktop. Opening it commits the crop (as switching sections did before);
+  // closing it re-arms the crop grid, since the open Crop panel means "crop tool on".
+  const [geometryOpen, setGeometryOpen] = useState(false)
+  const geometryOpenRef = useRef(false)
+  /**
+   * Opens or closes the Geometry section inside the Crop panel.
+   * @param value - The accordion value ("geometry" or "").
+   */
+  const toggleGeometry = (value: string): void => {
+    const open = value === "geometry"
+    geometryOpenRef.current = open
+    setGeometryOpen(open)
+    const editor = useEditorStore.getState()
+    if (open && editor.activeTool === "crop") commitCrop()
+    else if (!open && editor.activeTool !== "crop") editor.setActiveTool("crop")
+  }
   useEffect(() => {
     const state = useAppStore.getState()
     const tool = useEditorStore.getState().activeTool
+    const leftCrop = prevToolRef.current === "crop"
+    prevToolRef.current = tool
     const currentOpen = state.ui.openPanels[0] ?? ""
     if (tool === "crop" && currentOpen !== "crop") {
       setOpenPanels(["crop"])
-    } else if (tool !== "crop" && currentOpen === "crop") {
+      // Only leaving the crop tool closes the panel, and not when Geometry (inside the Crop panel) took over.
+    } else if (tool !== "crop" && leftCrop && !geometryOpenRef.current && currentOpen === "crop") {
       setOpenPanels([])
     }
   }, [activeTool, setOpenPanels])
@@ -153,22 +176,29 @@ export function AdjustmentPanel(props: { compact?: boolean; activeSection?: stri
       <ToolRail />
       <div className="min-h-0 flex-1 overflow-y-auto">
         {toolPanel ? (
-          // A tool opened from the rail replaces the edit sections; "Edit" returns to them.
+          // A tool opened from the rail replaces the edit sections; the rail's Edit button returns to them.
           <section aria-label={panelLabel(t, toolPanel)}>
-            <div className="flex items-center gap-1 border-b border-panel-border px-2 py-1.5">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 gap-1 px-1.5 text-xs"
-                onClick={() => handleValueChange("light")}
-              >
-                <ChevronLeft aria-hidden="true" />
-                {t("common.edit")}
-              </Button>
-              <h2 className="text-xs font-medium uppercase tracking-wide">{panelLabel(t, toolPanel)}</h2>
+            <div className="flex h-10 items-center gap-1 border-b border-panel-border px-3">
+              <h2 className="flex-1 text-xs font-medium uppercase tracking-wide">{panelLabel(t, toolPanel)}</h2>
+              {toolPanel === "crop" ? <ResetPanelButton panel="crop" /> : null}
             </div>
             <div className="px-3 py-2">
               <RegistryPanel value={toolPanel} compact={false} />
+              {toolPanel === "crop" ? (
+                <Accordion
+                  type="single"
+                  collapsible
+                  value={geometryOpen ? "geometry" : ""}
+                  onValueChange={toggleGeometry}
+                >
+                  <AccordionItem value="geometry" className="border-b-0">
+                    <AccordionTrigger>{panelLabel(t, "geometry")}</AccordionTrigger>
+                    <AccordionContent>
+                      <RegistryPanel value="geometry" compact={false} />
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              ) : null}
             </div>
           </section>
         ) : (

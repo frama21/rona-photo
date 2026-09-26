@@ -3,9 +3,8 @@ import { useT } from "@/shared/i18n"
 import { ColorGradingPanel } from "./panels/ColorGradingPanel"
 import { ColorPanel } from "./panels/ColorPanel"
 import { HSLPanel } from "./panels/HSLPanel"
-import { LutPanel } from "./panels/LutPanel"
 
-/** Color section on desktop: the basics plus its collapsed sub-groups. */
+/** Color section on desktop: the basics plus its collapsed sub-groups (LUT lives under Presets). */
 export function ColorSection(): React.JSX.Element {
   const t = useT()
 
@@ -19,16 +18,10 @@ export function ColorSection(): React.JSX.Element {
             <HSLPanel />
           </AccordionContent>
         </AccordionItem>
-        <AccordionItem value="grading">
+        <AccordionItem value="grading" className="border-b-0">
           <AccordionTrigger className="normal-case">{t("develop.panel-registry.grading")}</AccordionTrigger>
           <AccordionContent>
             <ColorGradingPanel compact={false} />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="lut" className="border-b-0">
-          <AccordionTrigger className="normal-case">{t("common.lut")}</AccordionTrigger>
-          <AccordionContent>
-            <LutPanel />
           </AccordionContent>
         </AccordionItem>
       </Accordion>

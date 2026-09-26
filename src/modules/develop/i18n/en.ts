@@ -177,6 +177,8 @@ export const en = {
   "develop.profile.lumen-color": "LUMEN Color",
   "develop.profile.lumen-neutral": "LUMEN Neutral",
   "develop.profile.linear": "Linear",
+  "develop.profile.hover": "Hover a profile to preview it",
+  "develop.profile.raw-only": "Profiles apply to RAW photos only.",
   "develop.lut-panel.could-not-parse": "{file} could not be parsed as .cube or .3dl.",
   "develop.lut-panel.import-lut-cube-3dl": "Import LUT… (.cube, .3dl)",
   "develop.lut-panel.invalid-lut-file": "Invalid LUT file",

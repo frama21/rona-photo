@@ -8,7 +8,7 @@ import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import { INTENSITY_META } from "../../constants/lut-panel.constant"
 
-/** Desktop LUT group (inside Color); mobile uses the Presets ▸ LUT gallery instead. */
+/** Desktop LUT section (under the Presets list); mobile uses the Presets ▸ LUT gallery instead. */
 export function LutPanel(): React.JSX.Element {
   const t = useT()
 

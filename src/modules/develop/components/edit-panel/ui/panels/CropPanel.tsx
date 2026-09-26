@@ -277,18 +277,8 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
           <Label htmlFor="crop-enabled" className="text-xs">
             {t("develop.crop-panel.enable-crop")}
           </Label>
-          {compact ? (
-            <ResetPanelButton panel="crop" className="ml-auto shrink-0 pointer-coarse:size-8" />
-          ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="ml-auto h-6 px-1.5 text-xs"
-              onClick={() => useEditorStore.getState().resetPanelSettings("crop")}
-            >
-              {t("develop.crop-panel.reset-crop")}
-            </Button>
-          )}
+          {/* Desktop: the reset sits in the Crop panel header. */}
+          {compact ? <ResetPanelButton panel="crop" className="ml-auto shrink-0 pointer-coarse:size-8" /> : null}
         </div>
       </div>
       {!compact && <PanelCaption>{t("develop.crop-panel.crop-tool-r-drag")}</PanelCaption>}

@@ -1,5 +1,5 @@
 import type { EditTool } from "@/modules/develop/components/edit-panel/types/edit-tools.types"
-import { Sun, Palette, Sparkles, Focus, Aperture, Bandage } from "lucide-react"
+import { Sun, Palette, Sparkles, Focus, Aperture, Bandage, SwatchBook } from "lucide-react"
 
 /**
  * The mobile "Edit" tab's tool row (UID §8.2, Lightroom-style): the former Light/Color/Effects/Detail tabs and their
@@ -12,5 +12,7 @@ export const EDIT_TOOLS: EditTool[] = [
   { id: "effects", labelKey: "develop.panel.effects", icon: Sparkles },
   { id: "detail", labelKey: "common.detail", icon: Focus },
   { id: "optics", labelKey: "develop.panel.optics", icon: Aperture },
-  { id: "retouch", labelKey: "common.healing", icon: Bandage }
+  { id: "retouch", labelKey: "common.healing", icon: Bandage },
+  // Mobile only: the Light panel's profile row as a filmstrip (desktop keeps it in Light).
+  { id: "profile", labelKey: "develop.profile.label", icon: SwatchBook }
 ]

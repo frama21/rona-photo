@@ -177,6 +177,8 @@ export const id: Record<keyof typeof en, string> = {
   "develop.profile.amount": "Kekuatan",
   "develop.profile.lumen-color": "LUMEN Color",
   "develop.profile.lumen-neutral": "LUMEN Neutral",
+  "develop.profile.hover": "Arahkan kursor ke profil untuk pratinjau",
+  "develop.profile.raw-only": "Profil hanya berlaku untuk foto RAW.",
   "develop.profile.linear": "Linier",
   "develop.lut-panel.could-not-parse": "{file} tidak bisa dibaca sebagai .cube atau .3dl.",
   "develop.lut-panel.import-lut-cube-3dl": "Impor LUT… (.cube, .3dl)",

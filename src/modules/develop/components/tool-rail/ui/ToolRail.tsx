@@ -1,5 +1,5 @@
 /**
- * Develop tool rail (UI/UX §5.2) — desktop only, a centered row between the histogram and the edit sections. Crop, Healing, Masking and Presets open their panel in the right
+ * Develop tool rail (UI/UX §5.2) — desktop only, a centered row between the histogram and the edit sections. Crop, Masking and Presets open their panel in the right
  * column (the edit sections come back with "Edit"); pressed = that panel is open. One tab stop with arrow-key
  * navigation (toolbar pattern, SRS-CTL-018).
  */
