@@ -1,6 +1,7 @@
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
-import { isLinearImage, pv2AdjustInputs } from "./pv2-input.helper"
+import { isLinearImage, packProfile, pv2AdjustInputs } from "./pv2-input.helper"
+import type { EditSettings } from "@/shared/entities/edit-settings"
 
 /**
  * Sets the bound 2D texture to bilinear filtering with edge clamping (every WebGL2 texture LUMEN samples).
@@ -43,16 +44,23 @@ export function uploadSourceTexture(
  * @param gl - The WebGL2 context.
  * @param loc - Uniform location lookup for the adjust program.
  * @param color - The linear source's camera colour, or null.
+ * @param profile - The photo's camera profile setting.
  * @returns The EV to add to the user's Exposure (the baseline exposure).
  */
 export function setPv2AdjustUniforms(
   gl: WebGL2RenderingContext,
   loc: (uniform: string) => WebGLUniformLocation | null,
-  color: RawColor | null
+  color: RawColor | null,
+  profile: EditSettings["cameraProfile"]
 ): number {
   const pv2 = pv2AdjustInputs(color)
   gl.uniform1i(loc("uInputLinear"), pv2.linear)
   gl.uniformMatrix3fv(loc("uCamToWork"), true, [...pv2.camToWork])
   gl.uniformMatrix3fv(loc("uWorkToOut"), true, [...pv2.workToOut])
+  const p = packProfile(profile)
+  gl.uniform4fv(loc("uProfCurve"), p.subarray(0, 4))
+  gl.uniform4fv(loc("uProfLook"), p.subarray(4, 8))
+  gl.uniform4fv(loc("uProfSector"), p.subarray(8, 16))
+  gl.uniform4fv(loc("uProfGate"), p.subarray(16, 20))
   return pv2.exposureOffset
 }

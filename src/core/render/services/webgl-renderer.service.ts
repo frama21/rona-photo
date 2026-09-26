@@ -428,7 +428,7 @@ export class LumenRenderer implements Renderer {
 
     const gains = whiteBalanceGains(settings.temp, settings.tint)
     gl.uniform3f(this.loc(name, "uWBGains"), gains[0], gains[1], gains[2])
-    const baseline = setPv2AdjustUniforms(gl, u => this.loc(name, u), this.linearColor)
+    const baseline = setPv2AdjustUniforms(gl, u => this.loc(name, u), this.linearColor, settings.cameraProfile)
     gl.uniform1f(this.loc(name, "uExposure"), settings.exposure + baseline)
     gl.uniform1f(this.loc(name, "uContrast"), settings.contrast / 100)
     gl.uniform1f(this.loc(name, "uHighlights"), settings.highlights / 100)

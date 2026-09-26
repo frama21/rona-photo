@@ -83,11 +83,12 @@ describe("PV2 renderer inputs", () => {
 
   it("packs the WGSL block: mode at d[4].y, matrix rows at d[17..22]", () => {
     const color = { camToSrgb: IDENTITY_MAT3, asShotKelvin: 4000, asShotTint: 0, baselineExposure: 1 }
-    const { d, exposureOffset } = newAdjustUniformBlock(color)
-    expect(d.length).toBe(23 * 4)
+    const { d, exposureOffset } = newAdjustUniformBlock(color, { id: "lumen-color", amount: 100 })
+    expect(d.length).toBe(28 * 4)
+    expect(d[23 * 4]).toBeCloseTo(1.45, 5) // LUMEN Color contrast
     expect(d[17]).toBe(1)
     expect(exposureOffset).toBe(1)
     expect(Array.from(d.slice(80, 83))).toEqual(Array.from(new Float32Array(REC2020_TO_SRGB.slice(0, 3))))
-    expect(newAdjustUniformBlock(null).d[17]).toBe(0)
+    expect(newAdjustUniformBlock(null, { id: "linear", amount: 100 }).d[17]).toBe(0)
   })
 })

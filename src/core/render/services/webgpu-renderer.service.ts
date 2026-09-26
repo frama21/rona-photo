@@ -475,7 +475,7 @@ export class WebGPURenderer implements Renderer {
    * @returns The uniform block.
    */
   private adjustUniforms(settings: EditSettings): Float32Array {
-    const { d, exposureOffset } = newAdjustUniformBlock(this.linearColor)
+    const { d, exposureOffset } = newAdjustUniformBlock(this.linearColor, settings.cameraProfile)
     const gains = whiteBalanceGains(settings.temp, settings.tint)
     d.set([gains[0], gains[1], gains[2], settings.exposure + exposureOffset], 0)
     d.set([settings.contrast / 100, settings.highlights / 100, settings.shadows / 100, settings.whites / 100], 4)

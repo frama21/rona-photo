@@ -2,7 +2,7 @@
  * GLSL ES 3.0 shader sources for the LUMEN pipeline (TDD §5).
  * Pass order: GEOMETRY → ADJUST → per-mask ADJUST → BLUR(H/V, half-res) → FINISH.
  */
-import { PV2_ADJUST_GLSL, PV2_DECODE_GLSL, PV2_OUTPUT_GLSL } from "./pv2-shaders.constant"
+import { PV2_ADJUST_GLSL, PV2_DECODE_GLSL, PV2_ENCODE_GLSL } from "./pv2-shaders.constant"
 
 export const VERT_QUAD = /* glsl */ `#version 300 es
 precision highp float;
@@ -264,7 +264,7 @@ void main() {
   lin *= uWBGains;
   lin *= exp2(uExposure);
 
-  vec3 v = lin2srgb(${PV2_OUTPUT_GLSL});
+  vec3 v = ${PV2_ENCODE_GLSL};
 
   // --- Tone: highlights / shadows / whites / blacks ---
   float luma = lumaOf(v);

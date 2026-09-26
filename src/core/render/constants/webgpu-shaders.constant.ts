@@ -265,7 +265,7 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   var lin = pv2Decode(src.rgb);
   lin = lin * uWBGains;
   lin = lin * exp2(uExposure);
-  var v = lin2srgb(pv2Output(lin));
+  var v = pv2Output(lin);
 
   let luma = lumaOf(v);
   let hw = smoothstep(0.45, 0.95, luma);
