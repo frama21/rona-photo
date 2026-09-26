@@ -15,6 +15,11 @@ Refresh keeps your place: real page addresses for Library and Develop, and a cod
   and Develop keeps full float precision and highlight headroom. The White Balance panel shows the photo's real
   as-shot temperature and tint, and Info shows the RAW working colour space instead of "Uncalibrated". Existing RAWs
   re-render once on their next open.
+- **Camera profiles for RAW** (ADR-0023). RAWs now open with **LUMEN Color**, a tone curve and look fitted to the
+  camera's own JPEG rendering, so they look vivid and bright with soft highlights. Choose **LUMEN Neutral** for a
+  flatter start or **Linear** for untouched data, and set how strong the profile is with **Amount** (0–200). The
+  selector sits at the top of the Light panel; every change is one undo step and is saved to XMP as
+  `crs:CameraProfile`.
 - **Refreshing the page reopens the same project and photo** instead of going back to Welcome. A project
   kept in a folder on your computer asks you to click **Allow access and resume** when the browser needs your
   permission again. An address for a project that no longer exists goes to Welcome with a notice.
