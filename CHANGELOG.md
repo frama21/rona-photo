@@ -25,6 +25,13 @@ Refresh keeps your place: real page addresses for Library and Develop, and a cod
   them. At 0 the photo looks exactly as it opened.
 - **RAWs open instantly**: Develop shows the photo's thumbnail right away and fades to the full-quality render when it
   is ready. Library thumbnails of edited RAWs now match Develop exactly.
+- **One global RAW standard for every camera** (ADR-0025): LUMEN Color is anchored on middle grey and tuned on
+  Canon, Nikon, Sony and Panasonic files alike, and each camera maker has its own baseline exposure, so RAWs from
+  those makers open at the brightness of the camera's own JPEG. The Light sliders and **Auto** move a RAW the same
+  way they move a JPEG. Fujifilm, Olympus, Pentax, Samsung and Ricoh now have measured baselines too.
+- **Samsung `.srw` and Leica `.raw` files** can be imported.
+- **Tests for RAW rendering**: an end-to-end RAW journey (import → profile → edit → export), a WebGL2/WebGPU/CPU
+  parity check on the RAW golden cases, and fuzz tests for every reader of RAW colour data and RAW sidecar values.
 - **Refreshing the page reopens the same project and photo** instead of going back to Welcome. A project
   kept in a folder on your computer asks you to click **Allow access and resume** when the browser needs your
   permission again. An address for a project that no longer exists goes to Welcome with a notice.

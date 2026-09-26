@@ -88,8 +88,11 @@ Projects save automatically with atomic writes and backup recovery.
 
 **Develop** (fully non-destructive)
 
+- **RAW rendering (Process Version 2):** RAWs open close to the camera's own look — linear 16-bit decode, camera
+  matrix, as-shot white balance and a camera **Profile** (LUMEN Color, LUMEN Neutral, Linear; Amount 0–200) at the
+  top of the Light panel. Develop shows the photo's thumbnail instantly and crossfades to the full render.
 - **Light:**
-  - Exposure, Contrast, Highlights, Shadows, Whites, Blacks;
+  - Exposure, Contrast, Highlights, Shadows, Whites, Blacks (on RAW they act in linear light, before the profile);
   - a live RGB histogram with clipping indicators and keyboard-operable tonal zones;
   - **Auto**, which blends an instant histogram estimate with an on-device CNN in one undo step.
 - **Color:**
@@ -473,7 +476,8 @@ The pipeline runs per frame on WebGL2 or WebGPU behind one `Renderer` interface,
 
 ```
 source ─▶ GEOMETRY (crop · rotate · keystone · distortion · CA)
-       ─▶ ADJUST   (white balance · exposure · tone · HSL · grading · dehaze · B&W · LUT)
+       ─▶ ADJUST   (RAW prologue: matrix · WB · exposure · linear tone · camera profile ─▶ then
+                    white balance · exposure · tone · HSL · grading · dehaze · B&W · LUT)
        ─▶ MASK × N (local adjustments per mask: brush, linear, radial, AI; Add/Subtract/Intersect groups)
        ─▶ BLUR     (half-resolution gaussian for clarity and noise reduction)
        ─▶ FINISH   (clarity · sharpen · noise reduction · vignette · grain) ─▶ canvas or export
@@ -487,7 +491,8 @@ source ─▶ GEOMETRY (crop · rotate · keystone · distortion · CA)
   subscribe to it re-render.
 - **The GPU backend is chosen at startup.** It follows the user's preference (auto, WebGL2, WebGPU) plus a
   capability check; WebGPU initialisation is asynchronous.
-- **The backends are equivalent.** All of them pass the same golden-image test suite.
+- **The backends are equivalent.** All of them pass the same golden-image test suite, including the PV2 RAW cases
+  and a WebGL2 = WebGPU = CPU parity check.
 
 ### 7.2 Decoding
 
@@ -499,8 +504,10 @@ source ─▶ GEOMETRY (crop · rotate · keystone · distortion · CA)
    embedded JPEG. RAWs use Process Version 2 (ADR-0022): LibRaw returns 16-bit camera RGB, which `core/color/` turns
    into a linear half-float `LinearImage` with its camera matrix, as-shot white and baseline exposure; the renderer
    applies the matrix, white balance and exposure in linear light, then the photo's camera profile (ADR-0023:
-   LUMEN Color by default; the data and math live in `core/color/profiles/`). For RAW, Highlights, Shadows, Whites,
-   Blacks and Contrast are exposure gains in linear light before the profile (ADR-0024);
+   LUMEN Color by default: one camera-neutral global profile anchored on middle grey, per-maker baseline exposure;
+   the data and math live in `core/color/profiles/`). For RAW, Highlights, Shadows, Whites,
+   Blacks and Contrast are exposure gains in linear light before the profile, calibrated to behave like on a JPEG,
+   with a per-maker baseline exposure (ADR-0024, ADR-0025);
 4. libheif for HEIC outside Safari (up to 512 MP).
 
 The large WebAssembly decoders load only when a file needs them. LibRaw needs shared WebAssembly memory, so the app

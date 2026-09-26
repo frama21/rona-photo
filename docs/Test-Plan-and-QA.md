@@ -286,16 +286,21 @@ Engine and `shared/lib` ≥ 90% · stores ≥ 80% · hooks ≥ 70% · UI compone
 
 ### 5.11 Features (`FTR`)
 
-| TC     | Title                        | Level   | SRS                                   | Rel      | Pri | Procedure → expected                                                                                                   |
-| ------ | ---------------------------- | ------- | ------------------------------------- | -------- | --- | ---------------------------------------------------------------------------------------------------------------------- |
-| TC-128 | XMP read-back mapping        | UT      | SRS-FTR-001, SRS-FTR-002              | R4       | P1  | Sample Lightroom-authored `.xmp` map to `EditSettings`; unknown keys ignored/preserved; values clamped/finite          |
-| TC-129 | XMP precedence and option    | IT      | SRS-FTR-003, SRS-FTR-004              | R4       | P1  | LUMEN sidecar wins over XMP; checkbox off skips; one history entry "Imported from XMP"                                 |
-| TC-130 | XMP round trip               | PT      | SRS-FTR-005                           | R4       | P1  | LUMEN → XMP → LUMEN equal within tolerance for all mapped fields                                                       |
-| TC-131 | Range masks                  | GT, UT  | SRS-FTR-010, SRS-FTR-011, SRS-FTR-012 | After R4 | P2  | Colour/luminance masks combine with all modes, count toward 8, hydrate safely, render in goldens on both backends      |
-| TC-132 | Lens profiles                | UT, IN  | SRS-FTR-020, SRS-FTR-021              | After R4 | P3  | EXIF match applies profile; no match shows notice; licence recorded before data is bundled                             |
-| TC-133 | Tiled rendering              | GT, PF  | SRS-FTR-030, SRS-FTR-031              | After R4 | P2  | 24 MP forced through tiles equals untiled within tolerance; 100 MP export completes without OOM                        |
-| TC-134 | Diagnostics                  | UT, E2E | SRS-FTR-040, SRS-FTR-041              | R4       | P1  | Bundle lists allowed fields only (no file names/paths/photos/metadata); shown before copy; no network request          |
-| TC-135 | Model manifest and integrity | UT, IT  | SRS-FTR-050, SRS-FTR-051, SRS-FTR-052 | R4       | P1  | Manifest lists name/version/size/SHA-256/licence; mismatch → unavailable; attribution visible in About; runbook exists |
+| TC     | Title                        | Level   | SRS                                   | Rel      | Pri | Procedure → expected                                                                                                                      |
+| ------ | ---------------------------- | ------- | ------------------------------------- | -------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| TC-128 | XMP read-back mapping        | UT      | SRS-FTR-001, SRS-FTR-002              | R4       | P1  | Sample Lightroom-authored `.xmp` map to `EditSettings`; unknown keys ignored/preserved; values clamped/finite                             |
+| TC-129 | XMP precedence and option    | IT      | SRS-FTR-003, SRS-FTR-004              | R4       | P1  | LUMEN sidecar wins over XMP; checkbox off skips; one history entry "Imported from XMP"                                                    |
+| TC-130 | XMP round trip               | PT      | SRS-FTR-005                           | R4       | P1  | LUMEN → XMP → LUMEN equal within tolerance for all mapped fields                                                                          |
+| TC-131 | Range masks                  | GT, UT  | SRS-FTR-010, SRS-FTR-011, SRS-FTR-012 | After R4 | P2  | Colour/luminance masks combine with all modes, count toward 8, hydrate safely, render in goldens on both backends                         |
+| TC-132 | Lens profiles                | UT, IN  | SRS-FTR-020, SRS-FTR-021              | After R4 | P3  | EXIF match applies profile; no match shows notice; licence recorded before data is bundled                                                |
+| TC-133 | Tiled rendering              | GT, PF  | SRS-FTR-030, SRS-FTR-031              | After R4 | P2  | 24 MP forced through tiles equals untiled within tolerance; 100 MP export completes without OOM                                           |
+| TC-134 | Diagnostics                  | UT, E2E | SRS-FTR-040, SRS-FTR-041              | R4       | P1  | Bundle lists allowed fields only (no file names/paths/photos/metadata); shown before copy; no network request                             |
+| TC-135 | Model manifest and integrity | UT, IT  | SRS-FTR-050, SRS-FTR-051, SRS-FTR-052 | R4       | P1  | Manifest lists name/version/size/SHA-256/licence; mismatch → unavailable; attribution visible in About; runbook exists                    |
+| TC-162 | RAW PV2 decode and render    | UT, GT  | SRS-FTR-060                           | R5       | P1  | LibRaw curve round-trips; linear build area-averages in linear light; PV2 goldens on a synthetic camera-space source match per backend    |
+| TC-163 | RAW colour data fuzz         | UT      | SRS-FTR-061                           | R5       | P1  | Random/hostile `color_data`, cache bytes and sidecar values never throw and fall back to identity/daylight (`pv2-fuzz.test.ts`)           |
+| TC-164 | As-shot white balance        | UT      | SRS-FTR-062                           | R5       | P1  | 5500/0 shows the file's as-shot K/tint; Kelvin mapping inverts; XMP writes As Shot/Custom and reads back                                  |
+| TC-165 | Camera profiles and tone     | UT, E2E | SRS-FTR-063, SRS-FTR-064, SRS-FTR-067 | R5       | P1  | Profile math and packing; tone sliders identity at 0; E2E import RAW → profile change (one undo step) → edit → export (`raw-pv2.spec.ts`) |
+| TC-166 | PV2 parity and thumbnails    | GT, E2E | SRS-FTR-065, SRS-FTR-066              | R5       | P1  | WebGL2 = WebGPU = CPU on `pv2-lumen-color`; Library thumbnail of an opened RAW within ΔE 2 of Develop                                     |
 
 ### 5.12 Non-functional (`NFR`)
 

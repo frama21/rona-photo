@@ -360,6 +360,23 @@ The three backends implement `Renderer` and share pass definitions, `RenderOptio
 
 `GEOMETRY → ADJUST → MASK×N → BLUR → FINISH → screen/export` (SRS-ENG-001). Targets are `RGBA16F` when `EXT_color_buffer_float` exists (else `RGBA8`), pooled as 3 full-resolution and 2 half-resolution textures; programs and uniform locations cached; scratch unit 7 reserved for uploads; Y flip inside the geometry pass (SRS-CON-011, SRS-ENG-006). Adding a pass requires an ADR and golden updates.
 
+### 6.2.1 RAW Process Version 2 (ADR-0022…0024)
+
+A RAW source is a `LinearImage` (linear camera RGB, as-shot WB, half floats) uploaded as `RGBA16F`/`rgba16float`.
+ADJUST starts with a prologue that runs only for it:
+
+```
+camera RGB ─▶ camToWork (camera → linear Rec.2020) ─▶ × WB delta ─▶ × 2^(exposure + baseline)
+          ─▶ tone gains (Highlights/Shadows/Whites/Blacks/Contrast as EV masks, linear)
+          ─▶ camera profile (per-channel Hill curve in Rec.2020 → sRGB, gamut compress, look, Amount)
+          ─▶ sRGB encode (once) ─▶ rest of ADJUST, MASK×N, BLUR, FINISH (display-referred, unchanged)
+```
+
+The prologue is spliced into `FRAG_ADJUST`/`MODULE_ADJUST` from `core/render/constants/pv2-shaders.constant.ts`; its
+constants come from `core/color/` and the CPU references (`finishPv2`, `pv2ToneEv`) are the unit-tested truth. Any
+other source keeps the bit-identical display-referred path. A shared offscreen `renderDisplayBitmap` produces the
+as-shot 8-bit rendering used by import thumbnails, AI and Auto; without float targets the source falls back to it.
+
 ### 6.3 RenderController (framework-free)
 
 ```ts
@@ -376,7 +393,7 @@ Responsibilities moved out of `use-render-pipeline`: renderer lifecycle, bitmap 
 
 ### 6.4 Thumbnails and preview
 
-A single `RendererLease` helper owns the shared thumbnail/preview renderer (create once, dispose on idle) and replaces the two duplicated `ensureRenderer` implementations (SRS-ARC-008). Thumbnail file name = `${id}.${sig}.jpg` with `sig` = FNV-1a of settings + masks + isRaw + **engine version** (SRS-ENG-007). Regeneration is lazy and queued off the interaction path.
+A single `RendererLease` helper owns the shared thumbnail/preview renderer (create once, dispose on idle) and replaces the two duplicated `ensureRenderer` implementations (SRS-ARC-008). Thumbnail file name = `${id}.${sig}.jpg` with `sig` = FNV-1a of settings + masks + isRaw + **engine version** (SRS-ENG-007). Regeneration is lazy and queued off the interaction path. A PV2 RAW regenerates from its cached linear preview (`<id>-pv2.lin`), so Library matches Develop.
 
 ### 6.5 Export worker
 

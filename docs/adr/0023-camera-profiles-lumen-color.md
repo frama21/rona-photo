@@ -1,6 +1,7 @@
 # ADR-0023 — Camera profiles: "LUMEN Color", "LUMEN Neutral", "Linear"
 
-**Status:** Accepted · 2026-09-26 (Batch 3 of the RAW rendering revamp; builds on ADR-0022)
+**Status:** Accepted, amended by ADR-0025 · 2026-09-26 (Batch 3 of the RAW rendering revamp; builds on ADR-0022). The Canon-fitted
+values below were replaced by a camera-neutral global standard in ADR-0025.
 
 **Context.** After ADR-0022, RAWs had correct colour and level, but no tone curve: mean ΔE2000 5.6 against the camera
 JPEG, and highlights clipped hard (up to 27% of blue pixels). Lightroom solves this with a camera profile (base curve

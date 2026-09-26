@@ -20,7 +20,7 @@ matrix were already correct. libraw-wasm 1.6 ignores `gamm`, so LibRaw cannot be
   rendering.
 - **Render.** The source is uploaded as RGBA16F / `rgba16float`. The ADJUST pass gains a prologue:
   1. camera RGB → linear Rec.2020, using the matrix;
-  2. the white-balance delta and exposure plus the baseline (+1 EV by default), both in linear light;
+  2. the white-balance delta and exposure plus the baseline (per camera maker; neutral 0 EV globally, ADR-0025), both in linear light;
   3. Rec.2020 → linear sRGB with soft gamut compression (negatives are pulled toward luminance, not clipped);
   4. the pass's single sRGB encode.
      Without float render targets on WebGL2, the source falls back to its display rendering. Retouch spots are baked in
