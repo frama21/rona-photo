@@ -9,6 +9,7 @@ import { IDENTITY_MAT3, REC2020_TO_SRGB } from "@/core/color/constants/raw-color
 import { ADJUST_UNIFORM_VEC4 } from "@/core/render/constants/pv2-shaders.constant"
 import type { Pv2AdjustInputs } from "@/core/render/types/pv2-input.types"
 import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { Pv2Tone } from "@/core/color/types/pv2-tone.types"
 import { cameraProfileFor, profileUniforms } from "@/core/color/profiles/helpers/camera-profile.helper"
 
 /**
@@ -39,17 +40,19 @@ export function pv2AdjustInputs(color: RawColor | null): Pv2AdjustInputs {
  * Allocates MODULE_ADJUST's uniform block and fills its PV2 slots (d[4].y mode, d[17..22] matrix rows, d[23..27]
  * camera profile).
  * @param color - The linear source's camera colour, or null.
- * @param profile - The photo's camera profile setting.
+ * @param settings - The develop settings (camera profile and, for PV2, the tone sliders).
  * @returns The block, with the base slots left for the caller.
  */
 export function newAdjustUniformBlock(
   color: RawColor | null,
-  profile: EditSettings["cameraProfile"]
+  settings: EditSettings
 ): { d: Float32Array; exposureOffset: number } {
   const inputs = pv2AdjustInputs(color)
   const d = new Float32Array(ADJUST_UNIFORM_VEC4 * 4)
   d[17] = inputs.linear
-  d.set(packProfile(profile), 23 * 4)
+  d.set(packProfile(settings.cameraProfile), 23 * 4)
+  const t = pv2Tone(settings)
+  d.set([t.highlights, t.shadows, t.whites, t.blacks, t.contrast], 28 * 4)
   for (let r = 0; r < 3; r++) {
     d.set([...inputs.camToWork.slice(r * 3, r * 3 + 3), 0], (17 + r) * 4)
     d.set([...inputs.workToOut.slice(r * 3, r * 3 + 3), 0], (20 + r) * 4)
@@ -64,4 +67,28 @@ export function newAdjustUniformBlock(
  */
 export function packProfile(profile: EditSettings["cameraProfile"]): Float32Array {
   return profileUniforms(cameraProfileFor(profile.id), profile.amount / 100)
+}
+
+/**
+ * The tone sliders the PV2 prologue applies in linear light (ADR-0024).
+ * @param settings - The develop settings.
+ * @returns Contrast, Highlights, Shadows, Whites and Blacks as -1..1.
+ */
+export function pv2Tone(settings: EditSettings): Pv2Tone {
+  return {
+    contrast: settings.contrast / 100,
+    highlights: settings.highlights / 100,
+    shadows: settings.shadows / 100,
+    whites: settings.whites / 100,
+    blacks: settings.blacks / 100
+  }
+}
+
+/**
+ * Zeroes MODULE_ADJUST's display-referred Contrast/Highlights/Shadows/Whites/Blacks (d[4].x..d[5].x): a PV2 source
+ * gets them in the linear prologue instead, so applying them twice would double the effect.
+ * @param d - The adjust uniform block (mutated).
+ */
+export function clearDisplayTone(d: Float32Array): void {
+  d.fill(0, 4, 9)
 }

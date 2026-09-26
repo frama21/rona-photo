@@ -1,6 +1,6 @@
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
-import { isLinearImage, packProfile, pv2AdjustInputs } from "./pv2-input.helper"
+import { isLinearImage, packProfile, pv2AdjustInputs, pv2Tone } from "./pv2-input.helper"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 
 /**
@@ -44,20 +44,23 @@ export function uploadSourceTexture(
  * @param gl - The WebGL2 context.
  * @param loc - Uniform location lookup for the adjust program.
  * @param color - The linear source's camera colour, or null.
- * @param profile - The photo's camera profile setting.
+ * @param settings - The develop settings (camera profile and, for PV2, the tone sliders).
  * @returns The EV to add to the user's Exposure (the baseline exposure).
  */
 export function setPv2AdjustUniforms(
   gl: WebGL2RenderingContext,
   loc: (uniform: string) => WebGLUniformLocation | null,
   color: RawColor | null,
-  profile: EditSettings["cameraProfile"]
+  settings: EditSettings
 ): number {
   const pv2 = pv2AdjustInputs(color)
   gl.uniform1i(loc("uInputLinear"), pv2.linear)
   gl.uniformMatrix3fv(loc("uCamToWork"), true, [...pv2.camToWork])
   gl.uniformMatrix3fv(loc("uWorkToOut"), true, [...pv2.workToOut])
-  const p = packProfile(profile)
+  const p = packProfile(settings.cameraProfile)
+  const t = pv2Tone(settings)
+  gl.uniform4f(loc("uPv2Tone"), t.highlights, t.shadows, t.whites, t.blacks)
+  gl.uniform1f(loc("uPv2Contrast"), t.contrast)
   gl.uniform4fv(loc("uProfCurve"), p.subarray(0, 4))
   gl.uniform4fv(loc("uProfLook"), p.subarray(4, 8))
   gl.uniform4fv(loc("uProfSector"), p.subarray(8, 16))

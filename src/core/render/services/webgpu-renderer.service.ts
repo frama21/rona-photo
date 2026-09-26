@@ -32,7 +32,7 @@ import {
 } from "../constants/webgpu-shaders.constant"
 import type { GpuTarget } from "@/core/render/types/webgpu-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helper"
+import { clearDisplayTone, isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helper"
 import { createSourceTexture } from "../helpers/webgpu-source.helper"
 import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constant"
 
@@ -475,11 +475,12 @@ export class WebGPURenderer implements Renderer {
    * @returns The uniform block.
    */
   private adjustUniforms(settings: EditSettings): Float32Array {
-    const { d, exposureOffset } = newAdjustUniformBlock(this.linearColor, settings.cameraProfile)
+    const { d, exposureOffset } = newAdjustUniformBlock(this.linearColor, settings)
     const gains = whiteBalanceGains(settings.temp, settings.tint)
     d.set([gains[0], gains[1], gains[2], settings.exposure + exposureOffset], 0)
     d.set([settings.contrast / 100, settings.highlights / 100, settings.shadows / 100, settings.whites / 100], 4)
     d.set([settings.blacks / 100, settings.vibrance / 100, settings.saturation / 100, settings.dehaze / 100], 8)
+    if (this.linearColor) clearDisplayTone(d) // PV2 applies these in the linear prologue (d[28..29])
     const cg = settings.colorGrading
     const lutOn = this.lutEnabled && settings.lut.enabled && this.lutTex !== null
     d.set([settings.monochrome ? 1 : 0, lutOn ? 1 : 0, settings.lut.intensity / 100, cg.blending / 100], 12)

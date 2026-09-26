@@ -18,3 +18,11 @@ export interface RawDecodeResult {
 export type LibRawModule = typeof import("libraw-wasm")
 
 export type LibRawInstance = InstanceType<LibRawModule["default"]>
+
+/** LibRaw's packed 16-bit output, copied out of the decoder. */
+export interface RawPixels {
+  data: Uint16Array
+  width: number
+  height: number
+  colors: number
+}

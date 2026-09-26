@@ -1,9 +1,31 @@
+import {
+  PV2_BLACKS,
+  PV2_CONTRAST,
+  PV2_HIGHLIGHTS,
+  PV2_MID_GREY,
+  PV2_SHADOWS,
+  PV2_WHITES,
+  REC2020_LUMA
+} from "@/core/color/constants/pv2-tone.constant"
+
 /**
  * The RAW Process Version 2 input/output transform of the ADJUST pass (ADR-0022), spliced into FRAG_ADJUST and
  * MODULE_ADJUST. With a linear RAW source: camera RGB → linear Rec.2020 (matrix), white-balance delta and exposure
  * in linear light, Rec.2020 → linear sRGB with soft gamut mapping, then the pass's single sRGB encode. Any other
  * source keeps the display-referred path (sRGB decode → gains → encode) bit for bit.
  */
+
+/** EV mask expression shared by GLSL and WGSL (PV2 tone sliders, ADR-0024); `ev` and `u*` are defined by the caller. */
+const TONE_EV = `
+    hi * ${PV2_HIGHLIGHTS.ev} * smoothstep(${PV2_HIGHLIGHTS.from.toFixed(4)}, ${PV2_HIGHLIGHTS.to.toFixed(4)}, ev)
+  + sh * ${PV2_SHADOWS.ev.toFixed(4)} * (1.0 - smoothstep(${PV2_SHADOWS.from.toFixed(4)}, ${PV2_SHADOWS.to.toFixed(4)}, ev))
+  + wh * ${PV2_WHITES.ev.toFixed(4)} * smoothstep(${PV2_WHITES.from.toFixed(4)}, ${PV2_WHITES.to.toFixed(4)}, ev)
+  + bl * ${PV2_BLACKS.ev.toFixed(4)} * (1.0 - smoothstep(${PV2_BLACKS.from.toFixed(4)}, ${PV2_BLACKS.to.toFixed(4)}, ev))
+  + co * ${PV2_CONTRAST.slope.toFixed(4)} * clamp(ev, ${PV2_CONTRAST.min.toFixed(4)}, ${PV2_CONTRAST.max.toFixed(4)})`
+
+/** Rec.2020 luma weights and middle grey as shader literals. */
+const LUMA_2020 = REC2020_LUMA.map(v => v.toFixed(4)).join(", ")
+const MID_GREY = PV2_MID_GREY.toFixed(4)
 
 /** GLSL uniforms and helper for FRAG_ADJUST (declared after COMMON, so `lumaOf` exists). */
 export const PV2_ADJUST_GLSL = /* glsl */ `
@@ -14,6 +36,17 @@ uniform vec4 uProfCurve;    // contrast, pivot, white, enabled
 uniform vec4 uProfLook;     // saturation, amount, protect centre, protect width
 uniform vec4 uProfSector[2];// centre, width, hue shift, saturation
 uniform vec4 uProfGate;     // min relative chroma of sector 0, 1
+uniform vec4 uPv2Tone;      // highlights, shadows, whites, blacks (-1..1)
+uniform float uPv2Contrast; // -1..1
+
+// PV2 tone sliders: one exposure gain from the pixel's luminance, in EV around middle grey (ADR-0024).
+vec3 pv2Tone(vec3 w) {
+  float y = dot(w, vec3(${LUMA_2020}));
+  if (y <= 0.0) return w;
+  float ev = log2(y / ${MID_GREY});
+  float hi = uPv2Tone.x; float sh = uPv2Tone.y; float wh = uPv2Tone.z; float bl = uPv2Tone.w; float co = uPv2Contrast;
+  return w * exp2(${TONE_EV});
+}
 
 vec3 gamutCompress(vec3 c) {
   float mn = min(c.r, min(c.g, c.b));
@@ -58,6 +91,7 @@ vec3 profCurve(vec3 x) {
 // Linear Rec.2020 -> sRGB-encoded display colour through the camera profile, blended with the profile-less
 // rendering by Amount (ADR-0023). Mirrors finishPv2 in core/color/profiles.
 vec3 pv2Finish(vec3 work) {
+  work = pv2Tone(work);
   vec3 plain = gamutCompress(uWorkToOut * work);
   vec3 curved = uProfCurve.w > 0.5 ? gamutCompress(uWorkToOut * profCurve(work)) : plain;
   vec3 looked = profLook(min(curved, vec3(1.0)));
@@ -125,9 +159,18 @@ fn profCurve(x: vec3<f32>) -> vec3<f32> {
   let xa = pow(max(x, vec3<f32>(0.0)), vec3<f32>(c.x));
   return min(c.z * xa / (xa + pow(c.y, c.x)), vec3<f32>(1.0));
 }
+// PV2 tone sliders (ADR-0024): d[28] = highlights, shadows, whites, blacks; d[29].x = contrast.
+fn pv2Tone(w: vec3<f32>) -> vec3<f32> {
+  let y = dot(w, vec3<f32>(${LUMA_2020}));
+  if (y <= 0.0) { return w; }
+  let ev = log2(y / ${MID_GREY});
+  let hi = u.d[28].x; let sh = u.d[28].y; let wh = u.d[28].z; let bl = u.d[28].w; let co = u.d[29].x;
+  return w * exp2(${TONE_EV});
+}
 // Returns the sRGB-encoded colour; mirrors finishPv2 in core/color/profiles (ADR-0023).
-fn pv2Output(work: vec3<f32>) -> vec3<f32> {
-  if (u.d[4].y < 0.5) { return lin2srgb(work); }
+fn pv2Output(workIn: vec3<f32>) -> vec3<f32> {
+  if (u.d[4].y < 0.5) { return lin2srgb(workIn); }
+  let work = pv2Tone(workIn);
   let plain = gamutCompress(pv2ToOut(work));
   var curved = plain;
   if (u.d[23].w > 0.5) { curved = gamutCompress(pv2ToOut(profCurve(work))); }
@@ -137,5 +180,5 @@ fn pv2Output(work: vec3<f32>) -> vec3<f32> {
 }
 `
 
-/** Number of vec4 in MODULE_ADJUST's uniform block (17 base + 6 matrix rows + 5 profile: d[23..27]). */
-export const ADJUST_UNIFORM_VEC4 = 28
+/** Number of vec4 in MODULE_ADJUST's uniform block (17 base + 6 matrix rows + 5 profile + 2 PV2 tone: d[28..29]). */
+export const ADJUST_UNIFORM_VEC4 = 30
