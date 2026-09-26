@@ -13,7 +13,14 @@
  * thumbnail and self-heals the first time it is opened.
  */
 
-import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
+import {
+  displayThumbName,
+  isPv2Raw,
+  renderSignature,
+  SOURCE_SIG,
+  type ImageRecord
+} from "@/shared/entities/image-record"
+import { loadCachedLinear } from "./linear-cache.service"
 import { storage } from "@/core/storage/services/storage.service"
 import { useAppStore } from "@/app/stores"
 import type { Renderer } from "@/core/render/types/renderer.types"
@@ -98,9 +105,12 @@ async function regenerate(image: ImageRecord): Promise<boolean> {
     const available = r?.isAvailable ?? false
     const canvas = outputCanvas(available)
     if (r) {
+      // PV2 RAW: render from the same linear source as Develop, so Library matches it (ADR-0024).
+      const linear = isPv2Raw(image) && available ? await loadCachedLinear(projectId, image) : null
       await renderRecordToCanvas(r, canvas, source, image, {
         applyCrop: true,
-        maxDim: CAPTURE_MAX
+        maxDim: CAPTURE_MAX,
+        linear
       })
     } else {
       return false

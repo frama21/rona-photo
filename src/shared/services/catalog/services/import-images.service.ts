@@ -204,7 +204,7 @@ async function processFile(
   }
 
   try {
-    const decoded = await decodeImageFile(file, "import")
+    const decoded = await decodeImageFile(file, "import", previewResolution)
     const { bitmap } = decoded
     // RAW previews may be smaller than the sensor output — record full dims
     record.dimensions = {

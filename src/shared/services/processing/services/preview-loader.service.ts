@@ -16,11 +16,8 @@ import { decodeImageFile } from "@/core/codecs/decode/services/decode-image.serv
 import { getOriginalBlob } from "../../catalog/services/project.service"
 import { useAppStore } from "@/app/stores"
 import { linearPreviewAssetName, previewAssetName } from "./preview-asset.service"
-import {
-  decodeLinearCache,
-  encodeLinearCache,
-  linearToDisplayRgba
-} from "@/core/color/helpers/linear-image.helper"
+import { loadCachedLinear } from "./linear-cache.service"
+import { encodeLinearCache, linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
 import type { EditSource } from "@/shared/services/processing/types/preview-loader.types"
 import { MAX_CACHED } from "@/shared/services/processing/constants/preview-loader.constant"
 
@@ -89,8 +86,7 @@ async function cachePreview(projectId: string, image: ImageRecord, source: EditS
  * @returns The edit source, or null.
  */
 async function readCachedLinear(projectId: string, image: ImageRecord): Promise<EditSource | null> {
-  const blob = await storage.readAsset(projectId, "previews", linearPreviewAssetName(image), "preview")
-  const linear = blob ? decodeLinearCache(await blob.arrayBuffer()) : null
+  const linear = await loadCachedLinear(projectId, image)
   if (!linear) return null
   const bitmap = await createImageBitmap(new ImageData(linearToDisplayRgba(linear), linear.width, linear.height))
   return { bitmap, linear }

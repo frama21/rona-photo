@@ -15,6 +15,7 @@ import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import type { Renderer } from "@/core/render/types/renderer.types"
 import { applyRetouch } from "@/core/render/helpers/retouch.helper"
+import { applyRetouchLinear } from "@/core/render/helpers/retouch-linear.helper"
 import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
 import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
 import { getLutForSettings } from "./lut-store.service"
@@ -101,7 +102,9 @@ export async function renderRecordToCanvas(
         if (bmp) renderer.setMaskBitmap(mask.id, bmp)
       }
     }
-    renderer.setImage(applyRetouch(bitmap, settings.retouch))
+    renderer.setImage(
+      opts.linear ? applyRetouchLinear(opts.linear, settings.retouch) : applyRetouch(bitmap, settings.retouch)
+    )
     renderer.setLUT(await getLutForSettings(settings))
     renderer.render(settings, masks, {
       applyCrop,

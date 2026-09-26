@@ -1,3 +1,5 @@
+import type { LinearImage } from "@/core/color/types/raw-color.types"
+
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 
 export interface RenderRecordOptions {
@@ -14,4 +16,6 @@ export interface RenderRecordOptions {
   maxDim?: number
   /** Extra sharpening added for output (export only). */
   sharpenBoost?: number
+  /** PV2 RAW: the linear image to render on the GPU (the bitmap is then only its size and CPU fallback). */
+  linear?: LinearImage | null
 }
