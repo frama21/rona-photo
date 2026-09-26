@@ -1,0 +1,336 @@
+/**
+ * Project lifecycle: create (directory-bound or OPFS), open, recent list,
+ * original-file access, sidecar writing (PRD FR-CAT-001, FR-SYS-002).
+ */
+
+import { storage, initStorage } from "@/core/storage/services/storage.service"
+import {
+  pickDirectory,
+  persistDirectoryHandle,
+  loadDirectoryHandle,
+  ensureHandlePermission,
+  getFileFromPath,
+  writeFileInDirectory,
+  readJSONFromDirectory
+} from "@/core/storage/helpers/filesystem-api.helper"
+import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config/app.config"
+import { uuid } from "@/shared/helpers/uuid.helper"
+import { hydrateEditSettings } from "@/shared/entities/edit-settings"
+import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image-record"
+import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
+import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
+import { useAppStore } from "@/app/stores"
+import { RECENTS_KEY } from "@/shared/services/catalog/constants/project.constant"
+
+/**
+ * Callbacks run whenever a project is (re)loaded, before its state lands in the store. Rendering registers
+ * its renderer disposal here so the catalog never imports rendering (dependency inversion, ADR-0001).
+ */
+const projectSwitchHooks: Array<() => void> = []
+
+/** Directory handles for open directory-mode projects (module state, not serializable). */
+const dirHandles = new Map<string, FileSystemDirectoryHandle>()
+
+/**
+ * The folder handle of an open directory-mode project.
+ * @param projectId - The project id.
+ * @returns The handle, or null.
+ */
+export function getProjectDirHandle(projectId: string): FileSystemDirectoryHandle | null {
+  return dirHandles.get(projectId) ?? null
+}
+
+/**
+ * Moves a project to the top of the recent list (at most 10).
+ * @param entry - The project's recent entry.
+ */
+async function updateRecents(entry: RecentProject): Promise<void> {
+  const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
+  const next = [entry, ...recents.filter(r => r.id !== entry.id)].slice(0, 10)
+  await storage.kv.set(RECENTS_KEY, next)
+}
+
+/**
+ * The recently opened projects, newest first.
+ * @returns The recent projects.
+ */
+export async function getRecentProjects(): Promise<RecentProject[]> {
+  await initStorage()
+  return (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
+}
+
+/**
+ * A new, empty project database.
+ * @param id - The project id.
+ * @param name - The project name.
+ * @param mode - Folder-bound or browser storage.
+ * @returns The database.
+ */
+function emptyDB(id: string, name: string, mode: "directory" | "opfs"): ProjectDB {
+  const now = new Date().toISOString()
+  return {
+    version: DB_VERSION,
+    id,
+    name,
+    createdAt: now,
+    updatedAt: now,
+    settings: { mode, previewResolution: 1920, writeSidecars: mode === "directory" },
+    images: [],
+    collections: [],
+    smartCollections: defaultSmartCollections(uuid),
+    presets: [],
+    exportPresets: []
+  }
+}
+/**
+ * Registers a callback run whenever a project opens or switches (to release per-project caches).
+ * @param hook - The callback.
+ */
+export function onProjectSwitch(hook: () => void): void {
+  projectSwitchHooks.push(hook)
+}
+
+/**
+ * Loads a project database into the store, after releasing the previous project's resources.
+ * @param db - The project database.
+ * @param opts - Open the project read-only.
+ */
+function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
+  // Opening a project (possibly switching from another) must not leak the
+  // previous one's object URLs or reuse its offscreen thumbnail renderer.
+  storage.releaseUrls()
+  for (const hook of projectSwitchHooks) hook()
+  useAppStore.getState().catalog.setProject({
+    id: db.id,
+    name: db.name,
+    mode: db.settings.mode,
+    settings: db.settings,
+    createdAt: db.createdAt,
+    // Settings written by an older build can lack fields this build renders
+    // with; hydrating on load keeps the engine from ever seeing `undefined`.
+    images: db.images.map(img =>
+      hydrateProcessVersion({
+        ...img,
+        editSettings: hydrateEditSettings(img.editSettings),
+        // Undo and snapshots restore these verbatim, so they need the same fill-in as the live settings.
+        history: (img.history ?? []).map(h => ({ ...h, settings: hydrateEditSettings(h.settings) })),
+        snapshots: (img.snapshots ?? []).map(s => ({ ...s, settings: hydrateEditSettings(s.settings) }))
+      })
+    ),
+    collections: db.collections,
+    smartCollections: db.smartCollections,
+    presets: db.presets,
+    exportPresets: db.exportPresets,
+    // v1.3.0 forgot this line: keyword sets vanished on every open and the next save wrote the empty list.
+    keywordSets: db.keywordSets,
+    luts: db.luts,
+    thumbSigs: db.thumbSigs ?? {},
+    readOnly: opts.readOnly
+  })
+  useAppStore.getState().ui.setView("library")
+}
+
+/**
+ * Creates a project bound to a user-picked folder (Chromium).
+ * Returns the picked directory handle so the caller can start a scan.
+ * @returns The project id and folder handle, or null when cancelled.
+ */
+export async function createProjectFromDirectory(): Promise<{
+  projectId: string
+  handle: FileSystemDirectoryHandle
+} | null> {
+  const handle = await pickDirectory("readwrite")
+  if (!handle) return null
+
+  const projectId = uuid()
+  const db = emptyDB(projectId, handle.name, "directory")
+  // Register the handle first so the DB is created as `.lumen-db.json` in the
+  // picked folder (FR-CAT-001), not in OPFS.
+  dirHandles.set(projectId, handle)
+  await persistDirectoryHandle(projectId, handle)
+  await storage.writeProjectDB(projectId, db, handle)
+  loadIntoStore(db)
+  await updateRecents({
+    id: projectId,
+    name: db.name,
+    mode: "directory",
+    imageCount: 0,
+    lastOpenedAt: new Date().toISOString()
+  })
+  return { projectId, handle }
+}
+
+/**
+ * Creates an OPFS-backed project (fallback path, all browsers).
+ * @param name - The project name.
+ * @returns The new project's id.
+ */
+export async function createOpfsProject(name: string): Promise<string> {
+  const projectId = uuid()
+  const db = emptyDB(projectId, name, "opfs")
+  await storage.writeProjectDB(projectId, db)
+  loadIntoStore(db)
+  await updateRecents({
+    id: projectId,
+    name,
+    mode: "opfs",
+    imageCount: 0,
+    lastOpenedAt: new Date().toISOString()
+  })
+  return projectId
+}
+
+/**
+ * Opens a recent project, reconnecting its folder when it has one; a project written by a newer build opens read-only.
+ * @param projectId - The project id.
+ * @returns True when the project opened.
+ */
+export async function openProject(projectId: string): Promise<boolean> {
+  // Reconnect the folder handle first (directory-mode; null for OPFS or when
+  // permission is denied), so the DB is read from the folder when present.
+  let handle = await loadDirectoryHandle(projectId)
+  if (handle && !(await ensureHandlePermission(handle, "readwrite"))) {
+    handle = null // folder unreachable → read-only
+  }
+
+  const raw = await storage.readProjectDB<ProjectDB>(projectId, handle)
+  if (!raw) return false
+
+  // Schema evolution (SRS-DAT-002…004): a newer database opens read-only and untouched; an older one is backed up
+  // before anything can write the migrated form back.
+  const migration = migrateProjectDB(raw)
+  const readOnly = migration.status === "newer"
+  const db = migration.db
+  if (migration.status === "ok" && migration.applied.length > 0) {
+    await storage.backupProjectDB(projectId, raw, handle)
+  }
+
+  if (db.settings.mode === "directory") {
+    if (handle) {
+      dirHandles.set(projectId, handle)
+      // Migrate-on-open: a legacy directory project's DB lived only in OPFS.
+      // If the folder has no `.lumen-db.json` yet, seed it (keeping the OPFS
+      // copy as a safety net until the next save overwrites it in-folder).
+      const inFolder = await readJSONFromDirectory(handle, PROJECT_DB_FOLDER_FILENAME)
+      if (!inFolder && !readOnly) {
+        await storage.writeProjectDB(projectId, db, handle).catch(() => undefined)
+      }
+      // Mark files missing if they disappeared externally (FR-SYS-002).
+      // Enhanced .DNGs are synthesised into OPFS, not the picked folder, so a
+      // folder-absence check would wrongly flag every one of them missing.
+      await Promise.all(
+        db.images.map(async img => {
+          if (img.enhanced) return
+          const file = await getFileFromPath(handle!, img.relativePath)
+          img.missing = file === null
+        })
+      )
+    } else {
+      // Folder unreachable — open read-only from previews
+      for (const img of db.images) img.missing = true
+    }
+  }
+
+  loadIntoStore(db, { readOnly })
+  await updateRecents({
+    id: db.id,
+    name: db.name,
+    mode: db.settings.mode,
+    imageCount: db.images.length,
+    lastOpenedAt: new Date().toISOString()
+  })
+  return true
+}
+
+/**
+ * Deletes a project's browser storage and removes it from the recent list (a bound folder is left untouched).
+ * @param projectId - The project id.
+ */
+export async function deleteProjectById(projectId: string): Promise<void> {
+  await storage.deleteProject(projectId)
+  const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
+  await storage.kv.set(
+    RECENTS_KEY,
+    recents.filter(r => r.id !== projectId)
+  )
+  dirHandles.delete(projectId)
+}
+
+/**
+ * Fetches the original file for an image from its source (folder or OPFS copy).
+ * @param image - The photo.
+ * @returns The original file, or null when unreachable.
+ */
+export async function getOriginalBlob(image: ImageRecord): Promise<Blob | null> {
+  const state = useAppStore.getState().catalog
+  if (!state.projectId) return null
+
+  // Enhanced .DNGs are synthesised into the OPFS `originals` bucket (never the
+  // picked folder), so read them from OPFS regardless of project mode —
+  // otherwise directory mode would hand back the untouched pre-enhancement RAW.
+  if (image.enhanced) return storage.readAsset(state.projectId, "originals", image.relativePath)
+
+  if (state.projectMode === "directory") {
+    const handle = dirHandles.get(state.projectId)
+    if (!handle) return null
+    return getFileFromPath(handle, image.relativePath)
+  }
+  return storage.readAsset(state.projectId, "originals", image.relativePath)
+}
+
+/**
+ * Writes a .lumen.json sidecar next to the original (directory mode only).
+ * @param image - The photo.
+ * @returns True when the sidecar was written.
+ */
+export async function writeSidecar(image: ImageRecord): Promise<boolean> {
+  const state = useAppStore.getState().catalog
+  if (!state.projectId || state.projectMode !== "directory" || !state.projectSettings.writeSidecars) {
+    return false
+  }
+  const handle = dirHandles.get(state.projectId)
+  if (!handle) return false
+
+  const sidecar = {
+    app: "LUMEN",
+    version: DB_VERSION,
+    fileName: image.fileName,
+    updatedAt: new Date().toISOString(),
+    rating: image.rating,
+    colorLabel: image.colorLabel,
+    flag: image.flag,
+    keywords: image.keywords,
+    metadata: image.metadata,
+    editSettings: image.editSettings,
+    masks: image.masks
+  }
+  const sidecarPath = image.relativePath.replace(/\.[^.]+$/, "") + SIDECAR_EXTENSION
+  const written = await writeFileInDirectory(handle, sidecarPath, JSON.stringify(sidecar, null, 2))
+
+  if (written) {
+    // Also write a Lightroom-compatible .xmp sidecar; its failure never
+    // affects the .lumen.json result. Lazy import keeps the XMP serializer
+    // out of the catalog chunk.
+    try {
+      const { editSettingsToXmpString } = await import("@/shared/entities/xmp")
+      const xmpPath = image.relativePath.replace(/\.[^.]+$/, "") + ".xmp"
+      await writeFileInDirectory(handle, xmpPath, editSettingsToXmpString(image))
+    } catch {
+      // ignore — XMP sidecar is best-effort
+    }
+  }
+  return written
+}
+
+/** Keeps recent-project image counts fresh after imports. */
+export async function refreshRecentCount(): Promise<void> {
+  const c = useAppStore.getState().catalog
+  if (!c.projectId) return
+  await updateRecents({
+    id: c.projectId,
+    name: c.projectName,
+    mode: c.projectMode,
+    imageCount: c.images.length,
+    lastOpenedAt: new Date().toISOString()
+  })
+}

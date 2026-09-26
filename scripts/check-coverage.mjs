@@ -6,11 +6,19 @@ import { readFileSync, writeFileSync } from "node:fs"
 /** First matching area wins, so order matters (hooks before UI, stores before everything else). */
 export const AREAS = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
-  ["stores", /^src\/(shared\/store|app\/persistence)\//],
-  ["engine", /^src\/engine\//],
-  ["shared-lib", /^src\/shared\/(lib|api|config)\//],
-  ["ui", /^src\/(shared\/ui|app\/(providers|App)|features\/([^/]+\/)+ui)\//],
-  ["feature-logic", /^src\/features\//]
+  // app/stores minus the catalog services, which are feature logic that happens to live beside the store (ADR-0020).
+  ["stores", /^src\/app\/stores\//],
+  ["engine", /^src\/(core\/(?!storage\/)|shared\/entities\/)/],
+  [
+    "shared-lib",
+    /^src\/(shared\/(helpers|hooks|constants|types)\/|shared\/services\/[^/]+$|core\/storage\/|app\/config\/)/
+  ],
+  // A component's own constants/types/helpers/services (.ts, ADR-0021) count with it.
+  [
+    "ui",
+    /^src\/(shared\/components\/.*\.tsx?|modules\/[^/]+\/components\/.*\.ts|app\/(modals|providers|router\/layouts)\/.*\.ts|(app|modules)\/.*\.tsx)$/
+  ],
+  ["feature-logic", /^src\/(modules|shared\/services)\//]
 ]
 export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
 

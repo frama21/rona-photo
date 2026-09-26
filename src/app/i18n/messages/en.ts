@@ -1,0 +1,75 @@
+/**
+ * English app-level messages: shell (navbar, banners, status bar), PWA notices, errors, routing, catalog services. Keys are `area.part.name`, never renamed (ADR-0007);
+ * the catalogue is merged in app/i18n and typed through `MessageCatalog` (ADR-0020).
+ */
+export const en = {
+  "app.app.lights-out-press-l": "Lights out — press L to exit",
+  "app.app.opening-workspace": "Opening workspace",
+  "app.app.turn-the-lights-back": "Turn the lights back on",
+  "app.router.back-to-projects": "Back to projects",
+  "app.router.resume-body":
+    "This project lives in a folder on your computer. Your browser needs your permission again before LUMEN can reopen it.",
+  "app.router.resume-button": "Allow access and resume",
+  "app.router.resume-title": "Resume project",
+  "app.pwa.offline": "You're offline",
+  "app.pwa.offline-note": "Editing keeps working; your photos never needed the network.",
+  "app.pwa.offline-ready": "Ready to work offline",
+  "app.pwa.offline-ready-note": "LUMEN is installed on this device and opens without a connection.",
+  "app.pwa.online": "Back online",
+  "app.pwa.update-available": "A new version of LUMEN is available",
+  "app.pwa.update-note": "Your work is saved. Update now, or it installs when you close this project.",
+  "app.pwa.update-now": "Update now",
+  "app.pwa.updated": "LUMEN updated to v{version}",
+  "app.error-boundary.edits-saved": "Your edits are saved locally and will be restored.",
+  "app.error-boundary.reload-app": "Reload app",
+  "app.error-boundary.something-went-wrong": "Something went wrong",
+  "app.error-boundary.try-again": "Try again",
+  "app.error-boundary.unexpected": "An unexpected error occurred.",
+  "catalog.confirm-delete.confirm":
+    "Permanently delete {subject} from disk?\n\nThe original file is erased from your drive along with its LUMEN sidecars. This cannot be undone.",
+  "catalog.batch-undo.synced": "Synced {count, plural, one {# photo} other {# photos}} from {name}",
+  "catalog.batch-undo.undone": "Undone · {count, plural, one {# photo} other {# photos}} restored",
+  "catalog.confirm-delete.delete-failed": "Delete failed",
+  "catalog.confirm-delete.deleted-from-disk": "Deleted {count, plural, one {# photo} other {# photos}} from disk",
+  "catalog.confirm-delete.nothing-was-deleted": "Nothing was deleted",
+  "catalog.confirm-delete.some-failed":
+    "{count, plural, one {# could not be deleted and stayed in the catalog.} other {# could not be deleted and stayed in the catalog.}}",
+  "shell.project-banners.changes-could-not-be": "Changes could not be saved.",
+  "shell.project-banners.read-only-project": "Read-only project.",
+  "shell.project-banners.reload": "Reload",
+  "shell.project-banners.this-project-was-saved":
+    "This project was saved by a newer version of LUMEN, so it opens read-only and nothing you change will be saved. Update LUMEN to edit it.",
+  "shell.project-banners.update-note":
+    "Your work is saved. It installs when you close this project, or reload now.",
+  "shell.project-banners.update-ready": "A new version is ready",
+  "shell.project-banners.your-edits-are-still":
+    "Your edits are still on screen. Keep this tab open and check that the project folder is reachable.",
+  "shell.save-status.failed": "Save failed",
+  "shell.save-status.ready": "Ready",
+  "shell.save-status.saved": "Saved",
+  "shell.save-status.saving": "Saving…",
+  "shell.status-bar.cancel-operation": "Cancel {operation}",
+  "shell.status-bar.selected-count": "{count} selected",
+  "shell.status-bar.status-bar": "Status bar",
+  "shell.top-navbar.application-mode": "Application mode",
+  "shell.top-navbar.available-for-folder-bound": "Available for folder-bound projects",
+  "shell.top-navbar.before-after": "Before / After",
+  "shell.top-navbar.before-after-2": "Before / After (\\)",
+  "shell.top-navbar.close-project": "Close Project",
+  "shell.top-navbar.collapse-sidebar": "Collapse sidebar",
+  "shell.top-navbar.expand-sidebar": "Expand sidebar",
+  "shell.top-navbar.import-photos": "Import Photos…",
+  "shell.top-navbar.library": "Library",
+  "shell.top-navbar.no-photos-selected": "No photos selected",
+  "shell.top-navbar.no-sidecars-written": "No sidecars written",
+  "shell.top-navbar.project-menu": "Project menu",
+  "shell.top-navbar.sidecars-unavailable": "Sidecars unavailable",
+  "shell.top-navbar.sidecars-written": "Sidecars written for {count, plural, one {# photo} other {# photos}}",
+  "shell.top-navbar.write-sidecars-json-xmp": "Write Sidecars (JSON + XMP)"
+} as const
+
+declare module "@/shared/i18n/types/i18n.types" {
+  interface MessageCatalog {
+    app: typeof en
+  }
+}

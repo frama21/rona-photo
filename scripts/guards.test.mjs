@@ -3,8 +3,10 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { asChildUses, findViolations, pkgName } from "./check-deps.mjs"
 import { newCycles } from "./check-cycles.mjs"
-import { overBudget } from "./check-size.mjs"
-import { graphProblems, layoutProblems } from "./check-features.mjs"
+import { missingChunks, overBudget } from "./check-size.mjs"
+import { layoutProblems } from "./check-layout.mjs"
+import { roleOf, violations } from "./separation-rules.mjs"
+import { regressions as separationRegressions } from "./check-separation.mjs"
 import { countLiterals, regressions as tokenRegressions } from "./check-tokens.mjs"
 import { contrast, failures, tokensOf } from "./check-contrast.mjs"
 import { findLiterals, regressions as i18nRegressions } from "./check-i18n-literals.mjs"
@@ -29,7 +31,7 @@ test("deps: pkgName handles scopes, subpaths and aliases", () => {
   assert.equal(pkgName("@radix-ui/react-slot/dist/x"), "@radix-ui/react-slot")
   assert.equal(pkgName("react/jsx-runtime"), "react")
   assert.equal(pkgName("./local"), null)
-  assert.equal(pkgName("@features/catalog"), null)
+  assert.equal(pkgName("@/shared/services/catalog"), null)
 })
 
 test("cycles: only cycles outside the baseline fail", () => {
@@ -49,6 +51,9 @@ test("cycles: only cycles outside the baseline fail", () => {
 test("size: chunk over budget is reported", () => {
   assert.deepEqual(overBudget({ index: 100 }, { index: 100 }), [])
   assert.equal(overBudget({ index: 101 }, { index: 100 }).length, 1)
+  // A budgeted chunk that disappeared (renamed) fails instead of going unchecked.
+  assert.deepEqual(missingChunks({ index: 1 }, { index: 100 }), [])
+  assert.equal(missingChunks({}, { develop: 100 }).length, 1)
 })
 
 import { overGate } from "./check-perf.mjs"
@@ -86,14 +91,10 @@ test("file size: blank lines and comments are not code", () => {
   assert.equal(codeLines(text), 3)
 })
 
-test("features: a cyclic graph, a stray top-level dir and a feature without index.ts are flagged", () => {
-  assert.equal(graphProblems({ graph: { a: ["b"], b: ["a"] } }).length, 1)
-  assert.deepEqual(graphProblems({ graph: { a: ["b"], b: [] }, migrated: ["a"] }), [])
-  const graph = { a: [] }
-  assert.deepEqual(layoutProblems({ topLevel: ["app", "features"], features: { a: true }, graph }), [])
-  assert.equal(layoutProblems({ topLevel: ["app", "widgets"], features: { a: true }, graph }).length, 1)
-  assert.equal(layoutProblems({ topLevel: ["app"], features: { a: false }, graph }).length, 1)
-  assert.equal(layoutProblems({ topLevel: ["app"], features: { a: true, b: true }, graph }).length, 1)
+test("layout: only app, modules, core and shared at the top of src/, and every module has an entry", () => {
+  assert.deepEqual(layoutProblems({ topLevel: ["app", "modules", "core", "shared"], modules: { a: true } }), [])
+  assert.equal(layoutProblems({ topLevel: ["app", "features"], modules: {} }).length, 1)
+  assert.equal(layoutProblems({ topLevel: ["app"], modules: { a: false } }).length, 1)
 })
 
 test("tokens: colour literals are counted per file and a new one fails", () => {
@@ -158,6 +159,10 @@ test("swProblems: a worker that claims clients or lacks the caches is rejected; 
 test("i18n literal scanner sees object copy, nested conditionals and templates, and honours the escape hatches", () => {
   assert.equal(findLiterals('const item = { label: "Rotate left" }', "x.ts").length, 1)
   assert.equal(findLiterals('const toast = { title: "Saved", description: "Done" }', "x.ts").length, 2)
+  // A .ts generic arrow is not JSX text.
+  assert.equal(findLiterals("export const f = <T>(p: Promise<T>): Promise<T | null> => p", "x.ts").length, 0)
+  // An engine label in a split-out label table (*.constant.ts) is rendered through labelOf.
+  assert.equal(findLiterals(`export const TOOLS = [{ label: "Exposure" }]`, "x.constant.ts").length, 0)
   assert.equal(findLiterals('<p>{a ? "One" : b ? "Two" : "Three"}</p>').length, 3)
   assert.equal(findLiterals("<p>{`Import ${n} photos`}</p>").length, 1)
   assert.equal(findLiterals("<p>{`${n}%`}</p>").length, 0) // no words
@@ -245,12 +250,72 @@ test("post-deploy verification (SRS-NFR-019): headers, isolation and model bytes
 })
 
 test("ADR/doc ownership guard (SRS-ARC-018): a structural change needs a docs/ADR change alongside it", () => {
-  assert.deepEqual(adrProblems(["src/features/export/api/export-service.ts", "docs/SDD.md"]), [])
+  assert.deepEqual(adrProblems(["src/modules/export/services/export.service.ts", "docs/SDD.md"]), [])
   assert.deepEqual(adrProblems(["README.md", "docs/adr/0019-new-thing.md"]), [])
-  assert.deepEqual(adrProblems(["src/features/export/api/export-service.ts"]), []) // not structural, no doc needed
+  assert.deepEqual(adrProblems(["src/modules/export/services/export.service.ts"]), []) // not structural, no doc needed
 
-  const bad = adrProblems(["src/engine/domain/masks/model/hydrate.ts", "eslint.config.js"])
+  const bad = adrProblems(["src/shared/entities/masks/helpers/hydrate.helper.ts", "eslint.config.js"])
   assert.equal(bad.length, 1)
-  assert.match(bad[0], /src\/engine\/domain\/masks\/model\/hydrate\.ts/)
+  assert.match(bad[0], /src\/shared\/entities\/masks\/helpers\/hydrate\.helper\.ts/)
   assert.match(bad[0], /eslint\.config\.js/)
+})
+
+test("separation: a file's role comes from its name, and it may only hold that role's kinds (ADR-0021)", () => {
+  assert.equal(roleOf("src/modules/x/page.tsx"), "view")
+  assert.equal(roleOf("src/modules/x/components/Foo.tsx"), "component")
+  assert.equal(roleOf("src/modules/x/helpers/a.helper.ts"), "helper")
+  assert.equal(roleOf("src/modules/x/index.ts"), null)
+  assert.equal(roleOf("src/modules/x/lib/a.ts"), "unclassified")
+  const mixed =
+    "const LIMIT = 3\ninterface P { a: number }\nfunction fmt(n: number) { return n }\nexport function Foo(p: P) { return <b>{fmt(LIMIT)}</b> }\n"
+  const v = violations("src/modules/x/components/Foo.tsx", mixed)
+  assert.equal(v.length, 3)
+  assert.deepEqual(
+    violations(
+      "src/modules/x/components/Foo.tsx",
+      'export function Foo() { return <b /> }\nFoo.displayName = "Foo"\n'
+    ),
+    []
+  )
+  assert.deepEqual(
+    violations(
+      "src/modules/x/constants/a.constant.ts",
+      "export const A = 1\nexport const B = { a: [1] } as const\n"
+    ),
+    []
+  )
+  const view = "export function Page() { const [a] = useState(0); return <Foo a={a} /> }\n"
+  assert.ok(violations("src/modules/x/page.tsx", view).some(m => m.includes("hook call useState")))
+  assert.deepEqual(violations("src/modules/x/page.tsx", "export function Page() { return <Foo /> }\n"), [])
+  assert.deepEqual(separationRegressions({ a: 2, b: 1 }, { a: 2 }), ["b: 1 violation(s), baseline 0"])
+})
+
+test("separation: an empty Map/Set is service state; one filled with data is a constant", () => {
+  assert.deepEqual(
+    violations("src/x/services/a.service.ts", "const cache = new Map()\nexport function get() { return cache }\n"),
+    []
+  )
+  assert.equal(
+    violations(
+      "src/x/components/Avatar.tsx",
+      'const EXT = new Set(["jpg"])\nexport function Avatar() { return null }\n'
+    ).length,
+    1
+  )
+  // An empty `{}` / `[]` filled at runtime is state too, not a constant.
+  assert.deepEqual(violations("src/x/services/b.service.ts", "const timers: Record<string, number> = {}\n"), [])
+  assert.equal(violations("src/x/constants/b.constant.ts", "export const items = []\n").length, 1)
+  assert.deepEqual(violations("src/x/constants/b.constant.ts", "export const NONE = {}\n"), [])
+  // A lower-case object of functions is a service facade; a SCREAMING_CASE table of formatters stays a constant.
+  assert.deepEqual(
+    violations("src/x/services/d.service.ts", "export const storage = { read() { return 1 } }\n"),
+    []
+  )
+  assert.deepEqual(
+    violations("src/x/constants/d.constant.ts", "export const FORMAT = { pct: (v: number) => v }\n"),
+    []
+  )
+  // A service may run module-load setup; a helper may not.
+  assert.deepEqual(violations("src/x/services/c.service.ts", "onSwitch(() => undefined)\n"), [])
+  assert.equal(violations("src/x/helpers/c.helper.ts", "onSwitch(() => undefined)\n").length, 1)
 })

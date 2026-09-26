@@ -10,6 +10,13 @@ export default defineConfig({
     trace: "on-first-retry"
   },
   projects: [
+    // Module-local E2E specs (src/modules/<name>/tests/e2e); cross-module journeys stay in e2e/.
+    {
+      name: "modules",
+      testDir: "./src/modules",
+      testMatch: "**/tests/e2e/**/*.spec.ts",
+      use: { ...devices["Desktop Chrome"] }
+    },
     {
       name: "chromium",
       testIgnore: [
@@ -20,7 +27,9 @@ export default defineConfig({
         "pwa/**",
         "soak/**",
         "xbrowser/**",
-        "deploy/**"
+        "deploy/**",
+        // Storybook specs run against the Storybook server (playwright.stories.config.ts), not the app.
+        "stories/**"
       ],
       use: { ...devices["Desktop Chrome"] }
     },

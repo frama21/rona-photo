@@ -7,9 +7,13 @@ import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { createRequire } from "node:module"
 import { execSync } from "node:child_process"
-// Single source of truth (also imported by src/test/csp-snapshot.test.ts, SRS-NFR-010) — see that
+// Single source of truth (also imported by tests/csp-snapshot.test.ts, SRS-NFR-010) — see that
 // file's header comment for why this lives outside vite.config.ts's own composite TS project.
-import { CONTENT_SECURITY_POLICY, documentHeaders, securityHeaders } from "./src/shared/config/security-headers"
+import {
+  CONTENT_SECURITY_POLICY,
+  documentHeaders,
+  securityHeaders
+} from "./src/app/config/security-headers.config"
 
 export { CONTENT_SECURITY_POLICY, securityHeaders }
 
@@ -238,10 +242,6 @@ export default defineConfig({
       { find: "workbox-window", replacement: workboxWindow },
       // Regex keeps the ?url query intact on the rewritten id
       { find: /^onnxruntime-web\/dist\//, replacement: `${ortDist}/` },
-      { find: "@app", replacement: resolve(__dirname, "./src/app") },
-      { find: "@features", replacement: resolve(__dirname, "./src/features") },
-      { find: "@shared", replacement: resolve(__dirname, "./src/shared") },
-      { find: "@engine", replacement: resolve(__dirname, "./src/engine") },
       { find: /^@\//, replacement: `${resolve(__dirname, "./src")}/` }
     ]
   },
@@ -261,6 +261,11 @@ export default defineConfig({
       // The React Compiler runs through Babel on purpose (ADR-0014); its timing note is expected, not actionable.
       checks: { pluginTimings: false },
       output: {
+        // A module page chunk carries its module name (`develop-…`, not `page-…`): the size budgets match by name.
+        chunkFileNames(chunk) {
+          const page = /[\\/]src[\\/]modules[\\/]([^\\/]+)[\\/]page\.tsx$/.exec(chunk.facadeModuleId ?? "")
+          return `assets/${page ? page[1] : "[name]"}-[hash].js`
+        },
         manualChunks(id: string) {
           if (!id.includes("node_modules")) return undefined
           // Anchored to node_modules/: `@base-ui/react/` must not land in the React chunk. Base UI itself is left to

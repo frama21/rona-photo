@@ -1,0 +1,76 @@
+import { useEffect, useState } from "react"
+import { useT } from "@/shared/i18n"
+import { isEditOpen, isSheetOpen, sheetSectionOf } from "../helpers/mobile-chrome.helper"
+import { useDevelopUiStore } from "../stores/develop-ui.store"
+import { useEditorStore } from "../stores/editor.store"
+import { AdjustmentPanel } from "./edit-panel"
+import { MobileEditTools, MobileSheet, MobileToolbar } from "./mobile-toolbar"
+
+/**
+ * Mobile chrome: one frosted (matte) glass stack floating over the bottom of the photo - panel, Edit tool row, bottom
+ * bar - with no header or close button (the tabs and tools toggle it, UID §8.2). The backdrop is dimmed and heavily
+ * blurred, not saturated, so the controls stay readable over a very bright photo.
+ */
+export function DevelopMobileChrome() {
+  const t = useT()
+  const guiding = useEditorStore(s => s.activeTool === "guided-upright")
+  const sheetOpen = useDevelopUiStore(isSheetOpen)
+  const editOpen = useDevelopUiStore(isEditOpen)
+  const sheetSection = useDevelopUiStore(sheetSectionOf)
+  const section = useDevelopUiStore(s => s.mobileSection)
+  const editTool = useDevelopUiStore(s => s.mobileEditTool)
+  const panelHidden = useDevelopUiStore(s => s.mobilePanelHidden)
+  const setMobileChrome = useDevelopUiStore(s => s.setMobileChrome)
+  const [bottomStack, setBottomStack] = useState<HTMLDivElement | null>(null)
+
+  // The stack's height lifts the photo above it (see photoLift); measured, so any panel height works.
+  useEffect(() => {
+    if (!bottomStack) return
+    const ro = new ResizeObserver(() =>
+      useDevelopUiStore
+        .getState()
+        .setMobileChrome({ mobileStackHeight: bottomStack.getBoundingClientRect().height })
+    )
+    ro.observe(bottomStack)
+    return () => ro.disconnect()
+  }, [bottomStack])
+
+  // Fresh each time Develop opens, as when this lived in the page's state.
+  useEffect(() => () => useDevelopUiStore.getState().resetMobileChrome(), [])
+
+  return (
+    <div
+      ref={setBottomStack}
+      className="absolute inset-x-0 bottom-0 z-30 flex flex-col bg-panel/75 backdrop-blur-2xl backdrop-brightness-50 md:hidden"
+    >
+      <MobileSheet
+        open={sheetOpen && !panelHidden}
+        // Guided Upright needs the whole photo to draw on: the sheet steps aside until Apply or Done.
+        hidden={guiding}
+        label={t("develop.adjustment-panel.adjustments")}
+        scrollKey={sheetSection}
+      >
+        <AdjustmentPanel compact activeSection={sheetSection} />
+      </MobileSheet>
+      {editOpen && (
+        <MobileEditTools
+          active={editTool}
+          collapsed={panelHidden}
+          onChange={tool => {
+            // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
+            useEditorStore.getState().setActiveTool("none")
+            if (tool === editTool) {
+              setMobileChrome({ mobilePanelHidden: !panelHidden })
+              return
+            }
+            setMobileChrome({ mobileEditTool: tool, mobilePanelHidden: false })
+          }}
+        />
+      )}
+      <MobileToolbar
+        activeSection={section}
+        onSectionChange={next => setMobileChrome({ mobileSection: next, mobilePanelHidden: false })}
+      />
+    </div>
+  )
+}

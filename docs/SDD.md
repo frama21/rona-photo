@@ -45,10 +45,10 @@ React 19.3 · TypeScript strict · Tailwind 4 · Zustand · shadcn 4.21.0 on Bas
 flowchart TB
   subgraph Tab["Browser tab (cross-origin isolated)"]
     subgraph Main["Main thread"]
-      UI["React UI (features + shared/ui)"]
-      ST["Zustand store (cross-feature slices)"]
+      UI["React UI (modules + shared/components)"]
+      ST["Zustand store (app/stores slices)"]
       RC["RenderController (engine, no React)"]
-      PS["Persistence (app/persistence)"]
+      PS["Persistence (app/stores/persistence)"]
     end
     subgraph Workers["Workers"]
       W1["raw.worker: LibRaw WASM"]
@@ -79,156 +79,130 @@ flowchart TB
 
 ### 2.2 Layering
 
-Four top-level source areas with a strict, lint-enforced direction (SRS-ARC-001…004):
+Four top-level source areas with a strict, lint-enforced direction (SRS-ARC-001…004, ADR-0020):
 
 ```mermaid
 flowchart LR
-  app["app"] --> features["features/*"]
+  app["app"] --> modules["modules/* (index.ts only)"]
+  app --> core["core"]
   app --> shared["shared"]
-  app --> engine["engine"]
-  features --> shared
-  features --> engine
-  shared --> engine
+  modules --> stores["app/stores · app/config · app/router/paths"]
+  modules --> core
+  modules --> shared
+  shared --> core
+  core --> entities["shared/entities"]
 ```
 
-| Area         | Responsibility                                                                                      | May import                                                                                                   | Must not import                                   |
-| ------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `engine`     | Pure, React-free core: domain model, rendering, codecs                                              | `engine` only                                                                                                | `react`, `react-dom`, `shared`, `features`, `app` |
-| `shared`     | Cross-feature UI kit, store slices, i18n runtime, a11y helpers, config, storage/filesystem adapters | `engine`, `react`, libraries                                                                                 | `features`, `app`                                 |
-| `features/*` | One folder per user-facing capability (AI session management included — `ai`)                       | `shared`, `engine`, and other features **only via their public API and only along the allowed graph (§3.4)** | `app`, another feature's internals                |
-| `app`        | Bootstrap, providers, routing, persistence wiring, update controller, styles                        | everything                                                                                                   | —                                                 |
+| Area        | Responsibility                                                                        | May import                                                               | Must not import                           |
+| ----------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
+| `core`      | React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage   | `core`, `shared/entities` (`core/storage`: also `@/shared/i18n`)         | `react`, `app`, `modules`, other `shared` |
+| `shared`    | Code used by 2+ modules: components, entities, hooks, lib, i18n runtime               | `shared`, `core`; a complex `shared/components/<name>` also `app/stores` | `app` (else), `modules`                   |
+| `modules/*` | One folder per page (route or modal)                                                  | itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared` | another module, the rest of `app`         |
+| `app`       | Bootstrap, providers, router, AppShell, modal host, global stores, config, i18n merge | everything; a module only through `index.ts` (and `i18n/*`)              | a module's internals                      |
 
 ### 2.3 Engine sub-layering
 
 ```mermaid
 flowchart LR
-  util["engine/util"] --> domain["engine/domain"]
-  domain --> color["engine/codec/color"]
-  color --> codec["engine/codec"]
-  domain --> render["engine/render"]
+  util["core/helpers"] --> domain["shared/entities"]
+  domain --> color["core/color"]
+  color --> codec["core/codecs"]
+  domain --> render["core/render"]
   color --> render
 ```
 
-Engine code never produces user-facing strings: it throws or returns **typed error codes** (§14.1) and the UI translates them (REQ-I18-001). As shipped, AI session/inference (`ai-session.ts`, `ai-image-ops.ts`) lives in `features/ai/api/` rather than an `engine/ai` layer, and storage adapters (OPFS/IDB/File System Access) live in `shared/api/` rather than an `engine/platform` layer. This wasn't a rejection of the original plan: ADR-0018 found RAW decode and AI inference already run off the main thread (libraw-wasm's own internal Web Worker; ONNX Runtime Web's `wasm.proxy` worker) without either move, so the `engine/ai`/`engine/platform` layers were deferred rather than built — they stay a possible future refactor for structural clarity, not something correctness or performance currently requires. The only worker file LUMEN itself authors is `features/export/api/export-worker.ts`.
+Engine code never produces user-facing strings: it throws or returns **typed error codes** (§14.1) and the UI translates them (REQ-I18-001). Since ADR-0020, AI session/inference lives in `core/ai/` and the storage adapters (OPFS/IDB/File System Access) in `core/storage/`. ADR-0018 still holds: RAW decode and AI inference already run off the main thread (libraw-wasm's own internal Web Worker; ONNX Runtime Web's `wasm.proxy` worker). The only worker file LUMEN itself authors is `core/workers/export.worker.ts`.
 
 ## 3. Code structure
 
 ### 3.1 Target tree
 
+Restructured in 2026-09 (ADR-0020, ADR-0021). The previous feature-based tree is in ADR-0001/0017.
+
 ```
 src/
 ├── app/
-│   ├── main.tsx  init.ts  App.tsx  update-controller.ts
-│   ├── routing/           route-table.ts, history-sync.ts, index.ts
-│   ├── providers/         ThemeProvider, ErrorBoundary
-│   ├── persistence/       db-sync.ts, index.ts (wires store ⇄ shared/api)
-│   └── styles/            tokens.css, theme.css, globals.css, fonts.css
-├── features/
-│   ├── welcome/   import/     library/  compare/   catalog/   metadata/
-│   ├── develop/   masking/    history/  presets/   ai/        export/
-│   ├── settings/  shortcuts/  shell/    diagnostics/
-│   └── <feature>/  ui/  api/  lib/  model/  index.ts   (tests colocated in __tests__/)
-├── shared/
-│   ├── ui/          shadcn (Base UI) components + custom primitives (Slider, NumberField, …)
-│   ├── store/       slices/ (catalog, editor, prefs, status, …), index.ts, migrations.ts, types.ts
-│   ├── i18n/        runtime, locales/en.ts, locales/id.ts, pseudo-locale
-│   ├── a11y/        announcer, roving-focus, focus-return, skip-link
-│   ├── api/          filesystem-api.ts, opfs-client.ts, idb-client.ts, storage.ts
-│   ├── types/        cross-cutting shared TS types
-│   ├── lib/          cn, Intl formatters, UI-adjacent helpers
-│   └── config/        constants, breakpoints, shortcuts, security-headers, model-manifest
-└── engine/
-    ├── util/        clamp, deepClone, fnv1a, lru, debounce, result
-    ├── domain/      edit-settings, masks, image-record, project-db (incl. schema/migrations), preset, xmp
-    ├── render/      renderer.ts, webgl-renderer.ts, webgpu-renderer.ts, cpu-renderer.ts, shaders.ts, webgpu-shaders.ts, histogram, lut, crop-math, brush-raster, retouch, render-controller, renderer-lease
-    └── codec/       decode/ (raw, tiff/browser formats, thumbnails, phash), encode/ (png16, tiff16, dng, icc), color/, exif/
+│   ├── main.tsx  App.tsx   services/ (init, pwa, update-controller, trusted-types-policy)
+│   ├── router/        index.tsx (wouter switch + boot restore gate), paths.ts (the only URL builder),
+│   │                  constants/routes.constant.ts (collects every modules/*/routes.ts), services/route-sync,
+│   │                  helpers/guards, screens/resume-project.tsx,
+│   │                  layouts/ (app-shell.tsx, navbar/ — renders the route's navbarActions, banners/, status-bar/,
+│   │                  hooks/use-global-shortcuts.hook.ts)
+│   ├── modals/        modal-host.tsx (renders modal modules from ui flags)
+│   ├── stores/        index.ts (one zustand store, `lumen-store`): project/catalog/status/ui/preferences .store.ts,
+│   │                  catalog/*.store.ts, persistence/, constants/ helpers/ types/ — app-wide state only
+│   ├── config/        *.config.ts (app, breakpoints, shortcuts, security-headers)
+│   ├── i18n/          en.ts / id.ts (merge every catalogue part), messages/ (shell, PWA, errors, router)
+│   ├── providers/     ThemeProvider, ErrorBoundary
+│   ├── styles/        tokens.css, globals.css
+│   └── tests/unit/
+├── modules/
+│   ├── welcome/  library/  develop/                          (pages: routes.ts exports `routes`)
+│   ├── settings/  import/  export/  diagnostics/  shortcuts-help/  enhance/  preset-sync/   (modals: index.ts `modal`)
+│   └── <module>/  routes.ts|index.ts  page.tsx  components/  constants/ types/ helpers/ hooks/ services/ stores/
+│                  i18n/{en,id}.ts  tests/unit/
+├── core/              render/  codecs/{decode,encode,exif}/  color/  ai/  export/  workers/  storage/  helpers/
+│                      — each area with its own constants/ types/ helpers/ services/
+└── shared/
+    ├── components/    ui/ a11y/ rating/ (pure primitives); photo-menu/ modal-frame/ (complex, may use the store)
+    ├── entities/      edit-settings, masks, image-record, project-db (schema/migrations), preset, xmp
+    ├── services/      catalog/ processing/ enhance/ (store-bound catalog services) + app-wide services
+    ├── events/        typed bus: on / emit / request (ADR-0021)
+    ├── constants/ types/ helpers/ hooks/
+    └── i18n/          runtime, format, pseudo-locale, locales/{en,id}.ts (shared words)
+tests/                 setup.ts, factories.ts, store-test-utils.ts, compat/ (frozen v1.3.0 oracle), fixtures/, fuzz/
 ```
 
 The AI model manifest (size/SHA-256/version per bundled `.onnx`) lives in code at
-`src/shared/config/model-manifest.ts`, verified against the live files by
-`src/features/ai/lib/model-integrity.ts` — there is no separate `public/models/manifest.json`
+`src/core/ai/helpers/model-manifest.helper.ts`, verified against the live files by
+`src/core/ai/services/model-integrity.service.ts` — there is no separate `public/models/manifest.json`
 artifact.
 
 ### 3.2 Module template and public API
 
-Every feature contains `components/ hooks/ api/ lib/ model/` as needed and **exports only from `index.ts`**. Rules:
+A module **exports only from its entry** (`boundaries/entry-point`; `app/i18n` may also read `i18n/*`):
 
-- `index.ts` exports components, hooks and types intended for other modules; nothing else.
-- `lib/` is pure; `api/` performs I/O or orchestrates engine calls; `model/` holds types/constants; `hooks/` binds them to React.
-- Tests (`*.test.ts(x)`) and stories (`*.stories.tsx`) live next to the file they cover.
-- Path aliases: `@app/*`, `@features/*`, `@shared/*`, `@engine/*` (replace `@pages`, `@widgets`, `@entities`, `@helpers`).
+- A page module's `routes.ts` exports `routes: RouteEntry[]` (from `@/app/router/paths`), optionally with a lazy
+  `navbarActions`. A modal module's `index.ts` exports `modal: ModalEntry` (from `@/app/stores`). Nothing else.
+- Modules never import each other. They share app-wide state through `app/stores`, open modals with
+  `ui.openModal(id)`, and talk through `shared/events`.
+- **One kind per file** (ADR-0021): `constants/x.constant.ts`, `types/x.types.ts` (props included),
+  `helpers/x.helper.ts` (pure), `hooks/use-x.hook.ts`, `services/x.service.ts` (classes, facades, I/O, module
+  state), `stores/x.store.ts`; a `.tsx` holds components only. `page.tsx` is **composition only**: no hooks, no
+  functions.
+- State only this module reads lives in its `stores/` (never persisted).
+- Code used by a second module moves to `shared/`. A complex shared component gets its own `shared/components/<name>/`
+  folder, laid out like a module, which may use the global store (ADR-0020).
+- Tests live in `tests/unit` (or `tests/integration`) of their module or layer; stories live next to their component.
+- One path alias: `@/` → `src/`.
 
 ### 3.3 Naming and conventions
 
-Files `kebab-case`; components `PascalCase` function declarations; hooks `useX`; engine classes `PascalCase`, functions `camelCase`; constants `SCREAMING_SNAKE`; types `PascalCase`; error codes `E_AREA_REASON`. i18n keys `feature.area.name` (e.g. `develop.light.exposure`). Comments explain **why** (v1.3.0 rule retained).
+Files `kebab-case` with a kind suffix (`x.helper.ts`, …); components `PascalCase` function declarations in `.tsx`;
+hooks `useX`; engine classes `PascalCase`, functions `camelCase`; constants `SCREAMING_SNAKE`; types `PascalCase`;
+error codes `E_AREA_REASON`. i18n keys `feature.area.name` (e.g. `develop.light.exposure`). Comments explain **why**
+(v1.3.0 rule retained).
 
-### 3.4 Allowed feature dependency graph
+### 3.4 Dependency rules
 
-Cross-feature imports are **public-API only** and follow this DAG (any other edge fails lint; SRS-ARC-003):
-
-```mermaid
-flowchart LR
-  welcome --> catalog
-  welcome --> settings
-  welcome --> shortcuts
-  welcome --> diagnostics
-  importer["import"] --> catalog
-  library --> catalog
-  library --> metadata
-  library --> compare
-  library --> ai
-  library --> exporter["export"]
-  library --> importer
-  library --> settings
-  library --> shell
-  library --> shortcuts
-  library --> diagnostics
-  compare --> catalog
-  compare --> metadata
-  metadata --> catalog
-  develop --> catalog
-  develop --> metadata
-  develop --> masking
-  develop --> history
-  develop --> presets
-  develop --> ai
-  develop --> exporter
-  develop --> importer
-  develop --> settings
-  develop --> shell
-  develop --> shortcuts
-  develop --> diagnostics
-  masking --> catalog
-  masking --> ai
-  history --> catalog
-  presets --> catalog
-  ai --> catalog
-  exporter --> catalog
-  settings --> catalog
-  settings --> shortcuts
-  shortcuts --> catalog
-  shell --> catalog
-```
-
-`catalog` and `diagnostics` are leaves (no outgoing edges). The graph is the source of truth at
-`features.graph.json` (this diagram is illustrative — regenerate it by hand if the graph
-changes); a script generates the ESLint restriction and `pnpm check:features` fails if the JSON
-contains a cycle.
+The feature graph (`features.graph.json`) was removed with ADR-0020: there are no module-to-module edges at all.
+Direction is `modules → app/stores, app/config, app/router/paths, shared, core`; `shared → core`;
+`core → shared/entities`. The full table is in CONTRIBUTING §2.
 
 ### 3.5 Enforcement (lint and CI)
 
-| Rule                                                              | Tool                                                                                                                              | SRS                      |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| Layer direction (`engine ← shared ← features ← app`)              | `eslint-plugin-boundaries` (element types)                                                                                        | SRS-ARC-003/004          |
-| Feature public API only; allowed cross-feature edges              | `no-restricted-imports` patterns generated from `features.graph.json`                                                             | SRS-ARC-002/003          |
-| No cycles                                                         | `import/no-cycle` + `madge --circular` in CI                                                                                      | SRS-ARC-005              |
-| No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`            | `no-restricted-imports`, `no-restricted-syntax`, CI script on lockfile                                                            | SRS-ARC-013, SRS-UIK-003 |
-| No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function` | ESLint rules                                                                                                                      | SRS-ARC-015              |
-| No colour literals in components                                  | Custom regex rule / stylelint on `*.tsx`, `*.css`                                                                                 | SRS-UIK-006              |
-| No string literals in JSX text / a11y attributes                  | `eslint-plugin-i18next` (`no-literal-string`) or a custom rule                                                                    | SRS-I18-001              |
-| File/function size, complexity                                    | `max-lines`, `max-lines-per-function`, `complexity`                                                                               | SRS-ARC-009              |
-| Accessibility lint                                                | `eslint-plugin-jsx-a11y`                                                                                                          | SRS-A11-001              |
-| Duplicate code                                                    | Not adopted as a CI percentage gate (no `jscpd`); enforced by the `ponytail:` single-definition-plus-re-export pattern and review | SRS-ARC-008              |
+| Rule                                                                        | Tool                                                                                                                              | SRS                      |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Layer direction (`core ← shared ← modules ← app`), module entry points only | `eslint-plugin-boundaries` (element types, `entry-point`)                                                                         | SRS-ARC-003/004          |
+| One kind per file; composition-only views (ADR-0021)                        | `scripts/check-separation.mjs` (TypeScript API, baseline 0)                                                                       | SRS-ARC-002              |
+| No cycles                                                                   | `import/no-cycle` + `madge --circular` in CI                                                                                      | SRS-ARC-005              |
+| No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`                      | `no-restricted-imports`, `no-restricted-syntax`, CI script on lockfile                                                            | SRS-ARC-013, SRS-UIK-003 |
+| No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`           | ESLint rules                                                                                                                      | SRS-ARC-015              |
+| No colour literals in components                                            | Custom regex rule / stylelint on `*.tsx`, `*.css`                                                                                 | SRS-UIK-006              |
+| No string literals in JSX text / a11y attributes                            | `eslint-plugin-i18next` (`no-literal-string`) or a custom rule                                                                    | SRS-I18-001              |
+| File/function size, complexity                                              | `max-lines`, `max-lines-per-function`, `complexity`                                                                               | SRS-ARC-009              |
+| Accessibility lint                                                          | `eslint-plugin-jsx-a11y`                                                                                                          | SRS-A11-001              |
+| Duplicate code                                                              | Not adopted as a CI percentage gate (no `jscpd`); enforced by the `ponytail:` single-definition-plus-re-export pattern and review | SRS-ARC-008              |
 
 ## 4. Migration map (v1.3.0 → v2)
 
@@ -236,67 +210,69 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 
 ### 4.1 File and module map
 
-| v1.3.0 location (confirm)                                                                          | v2 location                                                                                  | Notes                                                                                                             |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `features/image-processing/lib/engine/{renderer,webgl-renderer,webgpu-renderer,cpu-renderer}`      | `engine/render/{renderer.ts, webgl2/, webgpu/, cpu/}`                                        | Interface first; backends move unchanged                                                                          |
-| `…/engine/{shaders,webgpu-shaders}`                                                                | `engine/render/shaders/` (+ `passes/`)                                                       | One file per pass; shared coverage GLSL kept single-sourced                                                       |
-| `…/engine/{retouch,crop-math,lut,histogram,brush-raster}`                                          | `engine/render/{retouch,crop-math,lut,histogram,brush-raster}.ts`                            | Pure modules                                                                                                      |
-| `features/image-processing/lib/use-render-pipeline.ts`                                             | `engine/render/controller/` + `features/develop/hooks/use-render-controller.ts`              | Split into controller (engine) and thin hook                                                                      |
-| `…/api/{thumbnail-service,preview-render,render-image}`                                            | `engine/render/thumbnails.ts`, `engine/render/preview.ts`; UI glue in `features/catalog/api` | Single renderer-lifecycle helper (kills duplicate `ensureRenderer`)                                               |
-| `entities/adjustment/model/{types,defaults}`                                                       | `engine/domain/edit-settings/`                                                               | + param metadata (`LIGHT_PARAMS`, …) as single source of ranges                                                   |
-| `entities/mask`, `features/masking/lib` (`mask-model`)                                             | `engine/domain/masks/`                                                                       | Mask-kind registry (§5.4)                                                                                         |
-| `entities/{image,project,preset}`                                                                  | `engine/domain/{image-record,project-db,preset}/`                                            | Schema + migrations under `project-db/`                                                                           |
-| `features/masking/api/ai-mask.ts`                                                                  | `features/masking/api/ai-mask.ts` (unchanged)                                                | `engine/ai` move deferred, not rejected — see ADR-0018                                                            |
-| `features/ai-enhance/api/{ai-session,ai-image-ops,enhance-image}`                                  | `features/ai/api/{ai-session,ai-image-ops,enhance-image}`                                    | Renamed feature; `engine/ai` move deferred (ADR-0018)                                                             |
-| `features/ai-enhance/lib/{auto-enhance,auto-enhance-cnn}`                                          | `features/ai/lib/{auto-enhance,auto-enhance-cnn}`                                            | Contract test with training `param_spec.json`                                                                     |
-| `helpers/image-decoders`                                                                           | `engine/codec/decode/`                                                                       | RAW decode runs inside libraw-wasm's own internal Web Worker, not a LUMEN-authored `engine/workers/raw.worker.ts` |
-| `helpers/image-encoders` (16-bit PNG/TIFF, ICC, DNG)                                               | `engine/codec/encode/`                                                                       | `u16` writers consolidated                                                                                        |
-| `helpers/exif-parser` (read + write)                                                               | `engine/codec/exif/`                                                                         | JPEG APP1 helpers single-sourced                                                                                  |
-| Colour conversion, ICC embedding, colour math                                                      | `engine/codec/color/`                                                                        | One `clamp01`                                                                                                     |
-| `shared/api/{storage, OPFS/IDB clients, filesystem-api}`                                           | `shared/api/` (unchanged)                                                                    | `engine/platform` move deferred, not rejected — see ADR-0018 (§9.4)                                               |
-| `shared/config/{constants,shortcuts,breakpoints}`                                                  | `shared/config/`; shortcut registry → `features/shortcuts`                                   | —                                                                                                                 |
-| `shared/ui/*` (Radix wrappers)                                                                     | `shared/ui/*` (Base UI / native / custom)                                                    | Component-by-component (§10.1)                                                                                    |
-| `shared/lib/{cn,debounce,formatters,deepClone}`                                                    | `shared/lib` and `engine/util`                                                               | Pure helpers → `engine/util`; UI helpers → `shared/lib`                                                           |
-| `app/store/{types,slices/*}`                                                                       | `shared/store/slices/*`                                                                      | Four slices retained (§5)                                                                                         |
-| `app/store/db-sync.ts`                                                                             | `app/persistence/db-sync.ts`                                                                 | Subscribes to the store; slices no longer import it                                                               |
-| `app/{main,init,App}.tsx`, `app/styles`                                                            | `app/…`                                                                                      | Routing by state → typed route table                                                                              |
-| `pages/{welcome,library,develop}`                                                                  | `features/{welcome,library,develop}` screens                                                 | Pages become feature entry components                                                                             |
-| `widgets/image-viewer`                                                                             | `features/develop/components/viewer/` (+ `crop/`, `masks/`, `retouch/`)                      | Decomposed per tool (§4.2)                                                                                        |
-| `widgets/adjustment-panel`                                                                         | `features/develop/components/edit-panel/` (one file per section)                             | §4.2                                                                                                              |
-| `widgets/{masking-panel}`                                                                          | `features/masking/components/`                                                               | —                                                                                                                 |
-| `widgets/{histogram,filmstrip,side-toolbar,develop-left-panel,develop-toolbar-mobile}`             | `features/develop/components/…`                                                              | Tool rail replaces side toolbar                                                                                   |
-| `widgets/{image-grid,catalog-sidebar,metadata-panel,compare-view}`                                 | `features/{library,metadata,compare}/components/`                                            | Grid on the in-repo virtual core                                                                                  |
-| `widgets/{import-dialog,export-dialog,sync-dialog,status-bar,top-navbar}`                          | `features/{import,export,presets,shell}/components/`                                         | —                                                                                                                 |
-| `features/{catalog,rating-labeling,photo-actions,history,presets,export,crop-transform,shortcuts}` | `features/{catalog,metadata,history,presets,export,develop,shortcuts}`                       | `crop-transform` → `develop/lib/crop`; `photo-actions` → `catalog/api`                                            |
-| `features/catalog/api/demo-seed*` (Demo Seeding)                                                   | `dev-tools/` (excluded from `dist`) or dynamic import behind `import.meta.env.DEV`           | SRS-ARC-010                                                                                                       |
-| `public/models/*`, `MODEL_VERSIONS`                                                                | `public/models/` (files) + `shared/config/model-manifest.ts` (manifest, in code not JSON)    | §8.3                                                                                                              |
+> Historical: the v1 → v2 revamp map (P0–P1). The current layout is §3.1 (ADR-0020); the `features/…` targets below were later moved to `modules/`, `core/` and `app/stores`.
+
+| v1.3.0 location (confirm)                                                                          | v2 location                                                                                        | Notes                                                                                                             |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `features/image-processing/lib/engine/{renderer,webgl-renderer,webgpu-renderer,cpu-renderer}`      | `core/render/{renderer.ts, webgl2/, webgpu/, cpu/}`                                                | Interface first; backends move unchanged                                                                          |
+| `…/engine/{shaders,webgpu-shaders}`                                                                | `core/render/shaders/` (+ `passes/`)                                                               | One file per pass; shared coverage GLSL kept single-sourced                                                       |
+| `…/engine/{retouch,crop-math,lut,histogram,brush-raster}`                                          | `core/render/{retouch,crop-math,lut,histogram,brush-raster}.ts`                                    | Pure modules                                                                                                      |
+| `features/image-processing/lib/use-render-pipeline.ts`                                             | `core/render/controller/` + `features/develop/hooks/use-render-controller.ts`                      | Split into controller (engine) and thin hook                                                                      |
+| `…/api/{thumbnail-service,preview-render,render-image}`                                            | `core/render/thumbnails.ts`, `core/render/preview.ts`; UI glue in `shared/services/processing/api` | Single renderer-lifecycle helper (kills duplicate `ensureRenderer`)                                               |
+| `entities/adjustment/model/{types,defaults}`                                                       | `shared/entities/edit-settings/`                                                                   | + param metadata (`LIGHT_PARAMS`, …) as single source of ranges                                                   |
+| `entities/mask`, `features/masking/lib` (`mask-model`)                                             | `shared/entities/masks/`                                                                           | Mask-kind registry (§5.4)                                                                                         |
+| `entities/{image,project,preset}`                                                                  | `shared/entities/{image-record,project-db,preset}/`                                                | Schema + migrations under `project-db/`                                                                           |
+| `features/masking/api/ai-mask.ts`                                                                  | `features/masking/api/ai-mask.ts` (unchanged)                                                      | `engine/ai` move deferred, not rejected — see ADR-0018                                                            |
+| `features/ai-enhance/api/{ai-session,ai-image-ops,enhance-image}`                                  | `features/ai/api/{ai-session,ai-image-ops,enhance-image}`                                          | Renamed feature; `engine/ai` move deferred (ADR-0018)                                                             |
+| `features/ai-enhance/lib/{auto-enhance,auto-enhance-cnn}`                                          | `features/ai/lib/{auto-enhance,auto-enhance-cnn}`                                                  | Contract test with training `param_spec.json`                                                                     |
+| `helpers/image-decoders`                                                                           | `core/codecs/decode/`                                                                              | RAW decode runs inside libraw-wasm's own internal Web Worker, not a LUMEN-authored `engine/workers/raw.worker.ts` |
+| `helpers/image-encoders` (16-bit PNG/TIFF, ICC, DNG)                                               | `core/codecs/encode/`                                                                              | `u16` writers consolidated                                                                                        |
+| `helpers/exif-parser` (read + write)                                                               | `core/codecs/exif/`                                                                                | JPEG APP1 helpers single-sourced                                                                                  |
+| Colour conversion, ICC embedding, colour math                                                      | `core/color/`                                                                                      | One `clamp01`                                                                                                     |
+| `core/storage/{storage, OPFS/IDB clients, filesystem-api}`                                         | `core/storage/` (unchanged)                                                                        | `engine/platform` move deferred, not rejected — see ADR-0018 (§9.4)                                               |
+| `app/config/{constants,shortcuts,breakpoints}`                                                     | `app/config/`; shortcut registry → `features/shortcuts`                                            | —                                                                                                                 |
+| `shared/ui/*` (Radix wrappers)                                                                     | `shared/ui/*` (Base UI / native / custom)                                                          | Component-by-component (§10.1)                                                                                    |
+| `shared/lib/{cn,debounce,formatters,deepClone}`                                                    | `shared/lib` and `core/lib`                                                                        | Pure helpers → `core/lib`; UI helpers → `shared/lib`                                                              |
+| `app/store/{types,slices/*}`                                                                       | `app/stores/*.store.ts`                                                                            | Four slices retained (§5)                                                                                         |
+| `app/store/db-sync.ts`                                                                             | `app/stores/persistence/db-sync.service.ts`                                                        | Subscribes to the store; slices no longer import it                                                               |
+| `app/{main,init,App}.tsx`, `app/styles`                                                            | `app/…`                                                                                            | Routing by state → typed route table                                                                              |
+| `pages/{welcome,library,develop}`                                                                  | `features/{welcome,library,develop}` screens                                                       | Pages become feature entry components                                                                             |
+| `widgets/image-viewer`                                                                             | `features/develop/components/viewer/` (+ `crop/`, `masks/`, `retouch/`)                            | Decomposed per tool (§4.2)                                                                                        |
+| `widgets/adjustment-panel`                                                                         | `features/develop/components/edit-panel/` (one file per section)                                   | §4.2                                                                                                              |
+| `widgets/{masking-panel}`                                                                          | `features/masking/components/`                                                                     | —                                                                                                                 |
+| `widgets/{histogram,filmstrip,side-toolbar,develop-left-panel,develop-toolbar-mobile}`             | `features/develop/components/…`                                                                    | Tool rail replaces side toolbar                                                                                   |
+| `widgets/{image-grid,catalog-sidebar,metadata-panel,compare-view}`                                 | `features/{library,metadata,compare}/components/`                                                  | Grid on the in-repo virtual core                                                                                  |
+| `widgets/{import-dialog,export-dialog,sync-dialog,status-bar,top-navbar}`                          | `features/{import,export,presets,shell}/components/`                                               | —                                                                                                                 |
+| `features/{catalog,rating-labeling,photo-actions,history,presets,export,crop-transform,shortcuts}` | `features/{catalog,metadata,history,presets,export,develop,shortcuts}`                             | `crop-transform` → `develop/lib/crop`; `photo-actions` → `catalog/api`                                            |
+| `shared/services/catalog/dev/seed-demo` (Demo Seeding)                                             | `dev-tools/` (excluded from `dist`) or dynamic import behind `import.meta.env.DEV`                 | SRS-ARC-010                                                                                                       |
+| `public/models/*`, `MODEL_VERSIONS`                                                                | `public/models/` (files) + `core/ai/helpers/model-manifest.helper.ts` (manifest, in code not JSON) | §8.3                                                                                                              |
 
 ### 4.2 Hotspot decomposition plans
 
-| Hotspot (cohesion)                     | Split into                                                                                                                                                                                                                                                             |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ImageViewer` (0.06)                   | `Viewer` (canvas host, zoom/pan) · `CropOverlay` · `MaskGizmos` · `RetouchOverlay` · `TransformPulse` · `use-viewer-input` (pointer/keyboard/touch) · `use-render-controller`; each tool owns its keyboard and numeric alternatives                                    |
-| `AdjustmentPanel` (0.06)               | `EditPanel` shell · `LightSection` · `ColorSection` (+ `ColorMix`, `Grading`, `Lut`) · `EffectsSection` · `DetailSection` · `OpticsSection` · `GeometrySection` · shared `ParamRow`/`AdjustmentSlider`; `sampleActiveImageData` → `features/ai/lib/auto-enhance` input |
-| `xmp.ts` cluster (0.06)                | `engine/domain/xmp/` (key mapping, both directions) · `features/presets/lib/{lrtemplate,xmp-import}` · `features/export/api` (export types) · built-in presets in `features/presets`                                                                                   |
-| AI Image Ops (0.05)                    | `features/ai/api/ai-image-ops.ts` (tiling, progress/cancel) · `features/ai/api/enhance-image.ts` (denoise, super-resolution); `clamp01`, `get2d`, `computeTileGrid` consolidated                                                                                       |
-| Store cluster (0.06)                   | `shared/store/slices/*` (state + actions) · `app/persistence/db-sync` · `engine/domain/project-db` (build/hydrate/migrate)                                                                                                                                             |
-| Brush rasterisation / renderer options | `engine/render/brush-raster.ts` and `RenderOptions` in `renderer.ts`; `combineCode` stays with the mask shader pass                                                                                                                                                    |
+| Hotspot (cohesion)                     | Split into                                                                                                                                                                                                                                                     |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ImageViewer` (0.06)                   | `Viewer` (canvas host, zoom/pan) · `CropOverlay` · `MaskGizmos` · `RetouchOverlay` · `TransformPulse` · `use-viewer-input` (pointer/keyboard/touch) · `use-render-controller`; each tool owns its keyboard and numeric alternatives                            |
+| `AdjustmentPanel` (0.06)               | `EditPanel` shell · `LightSection` · `ColorSection` (+ `ColorMix`, `Grading`, `Lut`) · `EffectsSection` · `DetailSection` · `OpticsSection` · `GeometrySection` · shared `ParamRow`/`AdjustmentSlider`; `sampleActiveImageData` → `core/ai/auto-enhance` input |
+| `xmp.ts` cluster (0.06)                | `shared/entities/xmp/` (key mapping, both directions) · `modules/develop/components/presets` · `core/export/types/export.types.ts` · built-in presets in `shared/entities/preset`                                                                              |
+| AI Image Ops (0.05)                    | `core/ai/services/ai-image-ops.service.ts` (tiling, progress/cancel) · `shared/services/enhance/helpers/enhance-image.helper.ts` (denoise, super-resolution); `clamp01`, `get2d`, `computeTileGrid` consolidated                                               |
+| Store cluster (0.06)                   | `app/stores/*.store.ts` (state + actions) · `app/stores/persistence/db-sync` · `shared/entities/project-db` (build/hydrate/migrate)                                                                                                                            |
+| Brush rasterisation / renderer options | `core/render/helpers/brush-raster.helper.ts` and `RenderOptions` in `renderer.ts`; `combineCode` stays with the mask shader pass                                                                                                                               |
 
 ### 4.3 Seams used for the strangler
 
-| Seam                          | Stable contract kept while internals change                        | Guard                         |
-| ----------------------------- | ------------------------------------------------------------------ | ----------------------------- |
-| `Renderer` / `createRenderer` | Same method set; golden images identical                           | Golden suite (TC-097, TC-098) |
-| Store selectors/actions       | Existing action names kept until each caller migrates              | Store unit tests              |
-| `ProjectDB` JSON              | Additive schema; frozen v1.3.0 hydrate                             | Compat corpus (TC-105…113)    |
-| Feature public APIs           | New `index.ts` re-exports old internals first, then internals move | Lint boundaries               |
-| UI primitives (`shared/ui`)   | Same component names/props; implementation swapped Radix → Base UI | Storybook + axe               |
+| Seam                                   | Stable contract kept while internals change                        | Guard                         |
+| -------------------------------------- | ------------------------------------------------------------------ | ----------------------------- |
+| `Renderer` / `createRenderer`          | Same method set; golden images identical                           | Golden suite (TC-097, TC-098) |
+| Store selectors/actions                | Existing action names kept until each caller migrates              | Store unit tests              |
+| `ProjectDB` JSON                       | Additive schema; frozen v1.3.0 hydrate                             | Compat corpus (TC-105…113)    |
+| Feature public APIs                    | New `index.ts` re-exports old internals first, then internals move | Lint boundaries               |
+| UI primitives (`shared/components/ui`) | Same component names/props; implementation swapped Radix → Base UI | Storybook + axe               |
 
 ## 5. State management
 
 ### 5.1 Decision
 
-One **Zustand** store composed from **four cross-feature slices** in `shared/store` (catalog, editor, prefs, status). Feature-local state stays inside the feature (local `useReducer`/vanilla store). State needed by more than one feature is shared; everything else is not (ADR-0003).
+One **Zustand** store composed from **four cross-feature slices** in `app/stores` (catalog, editor, prefs, status). Feature-local state stays inside the feature (local `useReducer`/vanilla store). State needed by more than one feature is shared; everything else is not (ADR-0003).
 
 | Slice     | Holds (unchanged from v1.3.0 unless noted)                                                                                                 |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -333,7 +309,7 @@ sequenceDiagram
 
 ### 5.3 Selectors and typed hooks
 
-`shared/store` exports typed hooks (`useCatalog`, `useEditor`, `usePrefs`, `useStatus`) that take a selector; components never read the whole store. Cross-slice derived data uses memoised selectors in the slice module. Store creation is a function (`createAppStore()`), so tests build isolated stores.
+`app/stores` exports typed hooks (`useCatalog`, `useEditor`, `usePrefs`, `useStatus`) that take a selector; components never read the whole store. Cross-slice derived data uses memoised selectors in the slice module. Store creation is a function (`createAppStore()`), so tests build isolated stores.
 
 ### 5.4 Registries instead of switch statements (Open/Closed)
 
@@ -350,7 +326,7 @@ sequenceDiagram
 ### 6.1 Contract
 
 ```ts
-// engine/render/renderer.ts  (illustrative)
+// core/render/services/renderer.service.ts  (illustrative)
 export type GpuPreference = "auto" | "webgl2" | "webgpu"
 export type Backend = "webgpu" | "webgl2" | "cpu"
 
@@ -384,6 +360,23 @@ The three backends implement `Renderer` and share pass definitions, `RenderOptio
 
 `GEOMETRY → ADJUST → MASK×N → BLUR → FINISH → screen/export` (SRS-ENG-001). Targets are `RGBA16F` when `EXT_color_buffer_float` exists (else `RGBA8`), pooled as 3 full-resolution and 2 half-resolution textures; programs and uniform locations cached; scratch unit 7 reserved for uploads; Y flip inside the geometry pass (SRS-CON-011, SRS-ENG-006). Adding a pass requires an ADR and golden updates.
 
+### 6.2.1 RAW Process Version 2 (ADR-0022…0024)
+
+A RAW source is a `LinearImage` (linear camera RGB, as-shot WB, half floats) uploaded as `RGBA16F`/`rgba16float`.
+ADJUST starts with a prologue that runs only for it:
+
+```
+camera RGB ─▶ camToWork (camera → linear Rec.2020) ─▶ × WB delta ─▶ × 2^(exposure + baseline)
+          ─▶ tone gains (Highlights/Shadows/Whites/Blacks/Contrast as EV masks, linear)
+          ─▶ camera profile (per-channel Hill curve in Rec.2020 → sRGB, gamut compress, look, Amount)
+          ─▶ sRGB encode (once) ─▶ rest of ADJUST, MASK×N, BLUR, FINISH (display-referred, unchanged)
+```
+
+The prologue is spliced into `FRAG_ADJUST`/`MODULE_ADJUST` from `core/render/constants/pv2-shaders.constant.ts`; its
+constants come from `core/color/` and the CPU references (`finishPv2`, `pv2ToneEv`) are the unit-tested truth. Any
+other source keeps the bit-identical display-referred path. A shared offscreen `renderDisplayBitmap` produces the
+as-shot 8-bit rendering used by import thumbnails, AI and Auto; without float targets the source falls back to it.
+
 ### 6.3 RenderController (framework-free)
 
 ```ts
@@ -400,11 +393,11 @@ Responsibilities moved out of `use-render-pipeline`: renderer lifecycle, bitmap 
 
 ### 6.4 Thumbnails and preview
 
-A single `RendererLease` helper owns the shared thumbnail/preview renderer (create once, dispose on idle) and replaces the two duplicated `ensureRenderer` implementations (SRS-ARC-008). Thumbnail file name = `${id}.${sig}.jpg` with `sig` = FNV-1a of settings + masks + isRaw + **engine version** (SRS-ENG-007). Regeneration is lazy and queued off the interaction path.
+A single `RendererLease` helper owns the shared thumbnail/preview renderer (create once, dispose on idle) and replaces the two duplicated `ensureRenderer` implementations (SRS-ARC-008). Thumbnail file name = `${id}.${sig}.jpg` with `sig` = FNV-1a of settings + masks + isRaw + **engine version** (SRS-ENG-007). Regeneration is lazy and queued off the interaction path. A PV2 RAW regenerates from its cached linear preview (`<id>-pv2.lin`), so Library matches Develop. After a batch edit (`images-changed`), `sync-refresh.service.ts` renders every target at once, off-screen ones included: it decodes a never-opened RAW's preview first, then calls `renderThumbnailNow` (serialised with the idle queue on the one renderer), and publishes a per-photo status (`useSyncRefreshStore`) that the grid and filmstrip show as a badge.
 
 ### 6.5 Export worker
 
-`features/export/api/export-worker.ts` builds a renderer over an `OffscreenCanvas`, renders each queued item with the same passes and grain seed, converts colour space, encodes and posts back the blob. Protocol (typed messages):
+`core/workers/export.worker.ts` builds a renderer over an `OffscreenCanvas`, renders each queued item with the same passes and grain seed, converts colour space, encodes and posts back the blob. Protocol (typed messages):
 
 | Message (main → worker)           | Reply (worker → main)                                                |
 | --------------------------------- | -------------------------------------------------------------------- |
@@ -424,20 +417,20 @@ GPU context loss → dispose and recreate the renderer, re-render the last commi
 
 ## 7. Codecs, colour and workers
 
-| Concern           | Design                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Decode            | Capability-detected decoders; RAW in `engine/codec/decode/raw-decoder.ts`, which drives libraw-wasm's own internal worker (embedded preview first). LibRaw needs shared WebAssembly memory (pthreads): the decoder probes for it, rejects on a worker crash and after a timeout (45 s import / 120 s full), and `decodeImageFile` then falls back to the largest browser-decodable JPEG embedded in the RAW (`embedded-preview.ts`, bounded marker walk, EXIF orientation applied), so a phone that cannot run LibRaw still imports and edits the photo instead of hanging; HEIC/HEIF natively where the browser can (Safari), otherwise through lazy-loaded libheif-js (`heic-decoder.ts`, ADR-0019, ≤ 512 MP); TIFF through header-validated UTIF; pHash; thumbnails |
-| Untrusted headers | Declared dimensions and IFD chains are validated **before** allocation (limits in doc 08 §7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Encode            | JPEG, PNG (8/16-bit via `CompressionStream`), TIFF (8-bit UTIF, 16-bit hand-written IFD), DNG best-effort, ICC and EXIF writers; shared byte-writers (`u16`, `u32`) live once                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Colour            | sRGB / Adobe RGB / Display P3 via primaries matrix + gamma; ICC profile builder; TIFF stays sRGB (unchanged)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Worker protocol   | Typed request/response messages, `AbortSignal` mapped to cancel messages, transferables for buffers, structured error codes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Memory            | Object-URL LRU cache (`MAX_URL_CACHE`); revoke after use; bitmap cache with eviction; texture pool bounded                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Concern           | Design                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decode            | Capability-detected decoders; RAW in `core/codecs/decode/services/raw-decoder.service.ts`, which drives libraw-wasm's own internal worker (embedded preview first). LibRaw needs shared WebAssembly memory (pthreads): the decoder probes for it, rejects on a worker crash and after a timeout (45 s import / 120 s full), and `decodeImageFile` then falls back to the largest browser-decodable JPEG embedded in the RAW (`embedded-preview.helper.ts`, bounded marker walk, EXIF orientation applied), so a phone that cannot run LibRaw still imports and edits the photo instead of hanging; HEIC/HEIF natively where the browser can (Safari), otherwise through lazy-loaded libheif-js (`heic-decoder.service.ts`, ADR-0019, ≤ 512 MP); TIFF through header-validated UTIF; pHash; thumbnails |
+| Untrusted headers | Declared dimensions and IFD chains are validated **before** allocation (limits in doc 08 §7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Encode            | JPEG, PNG (8/16-bit via `CompressionStream`), TIFF (8-bit UTIF, 16-bit hand-written IFD), DNG best-effort, ICC and EXIF writers; shared byte-writers (`u16`, `u32`) live once                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Colour            | sRGB / Adobe RGB / Display P3 via primaries matrix + gamma; ICC profile builder; TIFF stays sRGB (unchanged)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Worker protocol   | Typed request/response messages, `AbortSignal` mapped to cancel messages, transferables for buffers, structured error codes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Memory            | Object-URL LRU cache (`MAX_URL_CACHE`); revoke after use; bitmap cache with eviction; texture pool bounded                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## 8. AI subsystem
 
 ### 8.1 Session manager and runner
 
-`features/ai/api/ai-session.ts` owns ONNX Runtime Web (wasm EP, threads via cross-origin isolation, worker-proxied), lazy model fetch, and session reuse. `features/ai/api/ai-image-ops.ts` implements tiling, seam blending, progress and early `ModelMissingError`. Cancellation propagates through `AbortSignal`.
+`core/ai/services/ai-session.service.ts` owns ONNX Runtime Web (wasm EP, threads via cross-origin isolation, worker-proxied), lazy model fetch, and session reuse. `core/ai/services/ai-image-ops.service.ts` implements tiling, seam blending, progress and early `ModelMissingError`. Cancellation propagates through `AbortSignal`.
 
 ### 8.2 Auto and AI Refine
 
@@ -446,11 +439,11 @@ SRS-BL-008, SRS-CON-006/007. Scope matches Lightroom's Auto: the six Light slide
 ### 8.3 Model manifest and integrity (REQ-FTR-009, REQ-SEC-004)
 
 The manifest is generated code, not a fetched artifact: `pnpm models:manifest` inspects every
-`.onnx` file in `public/models/` and writes `src/shared/config/model-manifest.data.json`, which
-`src/shared/config/model-manifest.ts` imports and embeds **into the build itself**:
+`.onnx` file in `public/models/` and writes `src/core/ai/model-manifest.data.json`, which
+`src/core/ai/helpers/model-manifest.helper.ts` imports and embeds **into the build itself**:
 
 ```jsonc
-// src/shared/config/model-manifest.data.json (real excerpt, abridged)
+// src/core/ai/model-manifest.data.json (real excerpt, abridged)
 {
   "schema": 1,
   "models": {
@@ -469,7 +462,7 @@ The manifest is generated code, not a fetched artifact: `pnpm models:manifest` i
 ```
 
 Flow: load the live model bytes from `public/models/` → verify SHA-256 with `crypto.subtle.digest`
-against the entry embedded at build time (`src/features/ai/lib/model-integrity.ts`) → create
+against the entry embedded at build time (`src/core/ai/services/model-integrity.service.ts`) → create
 session; mismatch = model unavailable (fail closed, UI message, heuristic fallback). Because the
 manifest is embedded at build time, there is no network round trip to fetch it, and no risk of a
 stale manifest disagreeing with what actually shipped. The update runbook is: replace the `.onnx`
@@ -484,7 +477,7 @@ file → `pnpm models:manifest` (recomputes size/hash, bumps version automatical
 `ProjectDB` gains `schemaVersion: number` (absent ⇒ 1). All changes in v2.x are **additive** (new optional fields with defaults); nothing is renamed or removed (SRS-DAT-005).
 
 ```ts
-// engine/domain/project-db/migrate.ts  (illustrative)
+// shared/entities/project-db/migrate.ts  (illustrative)
 export const CURRENT_SCHEMA = 2
 
 export interface Migration {
@@ -518,24 +511,24 @@ Order of operations on open: **read → recover from `.bak` if corrupt → detec
 | Preferences                          | `localStorage` (`lumen.*`)              | Only UI prefs; versioned migrations (SRS-DAT-009)                  |
 | Models, WASM, shell                  | Cache Storage / SW caches               | `lumen-models`, `lumen-ai-assets`, `lumen-wasm` (names unchanged)  |
 
-### 9.4 Storage facade (`shared/api/`)
+### 9.4 Storage facade (`core/storage/`)
 
 Unlike the original port/adapter design below, the shipped shape is a single facade module,
-`shared/api/storage.ts` — feature code goes through it and never touches a backend directly:
+`core/storage/services/storage.service.ts` — feature code goes through it and never touches a backend directly:
 
 ```ts
-// shared/api/storage.ts (real shape, abridged)
+// core/storage/services/storage.service.ts (real shape, abridged)
 export function initStorage(): Promise<void> // picks OPFS if available, else IndexedDB
 export function storageBackend(): "opfs" | "idb"
 export const storage = {
   /* asset read/write/list by (projectId, kind, size?), project-DB read/write with atomic
-     swap + `.bak`, backed by OPFSClient (shared/api/opfs-client.ts) when the backend is
-     "opfs", or idbFiles/idbKV (shared/api/idb-client.ts) when it's "idb" */
+     swap + `.bak`, backed by OPFSClient (core/storage/services/opfs-client.service.ts) when the backend is
+     "opfs", or idbFiles/idbKV (core/storage/services/idb-client.service.ts) when it's "idb" */
 }
 ```
 
 Folder-bound projects (File System Access API) are a separate, parallel path in
-`shared/api/filesystem-api.ts` (`scanDirectory`, `writeFileInDirectory`,
+`core/storage/helpers/filesystem-api.helper.ts` (`scanDirectory`, `writeFileInDirectory`,
 `atomicWriteJSONInDirectory`, `ensureHandlePermission`, …) rather than a third `storage`
 backend — `supportsFileSystemAccess()` (also in that file) gates whether a project can bind a
 real folder at all, and `storageBackend()` above only distinguishes OPFS vs. IndexedDB for the
@@ -545,7 +538,7 @@ layer was deferred, not rejected — see ADR-0018.
 
 ### 9.5 Persistence orchestration
 
-`app/persistence/db-sync.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `engine/domain/project-db`, and writes through the `shared/api/storage` facade (or `filesystem-api.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
+`app/stores/persistence/db-sync.service.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `shared/entities/project-db`, and writes through the `core/storage/storage` facade (or `filesystem-api.helper.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
 
 ### 9.6 XMP read-back (REQ-FTR-001)
 
@@ -556,7 +549,7 @@ flowchart TD
   B -- "No" --> D{"NAME.xmp exists and option enabled"}
   D -- "No" --> E["Default settings"]
   D -- "Yes" --> F["Size cap, regex-based parse (linear-time patterns)"]
-  F --> G["Map crs:* keys via engine/domain/xmp-map (inverse of writer)"]
+  F --> G["Map crs:* keys via shared/entities/xmp-map (inverse of writer)"]
   G --> H["Coerce, finite-check, clamp (applyPartialSettings)"]
   H --> I["Create history entry: Imported from XMP"]
 ```
@@ -567,7 +560,7 @@ The reader is the existing regex-based parser (no DOM/XML parser, so no XXE) wit
 
 ### 10.1 Component layers
 
-`shared/ui` (primitives: shadcn on Base UI, native, custom) → feature components (compose primitives, own behaviour) → screens (compose feature components; lazy routes). Composition uses Base UI's `render` prop or wrapper components; `asChild` is banned. The ownership matrix (SRS Appendix A, doc 03 §4.1) is implemented one component at a time, leaf components first.
+`shared/components/ui` (primitives: shadcn on Base UI, native, custom) → module components (compose primitives, own behaviour) → pages (compose module components; lazy routes). Composition uses Base UI's `render` prop or wrapper components; `asChild` is banned. The ownership matrix (SRS Appendix A, doc 03 §4.1) is implemented one component at a time, leaf components first.
 
 ### 10.2 Theming and styling
 
@@ -614,7 +607,7 @@ Implemented per SRS §6: `AdjustmentSlider` (custom, on a native range input or 
 ### 10.6 Virtualisation core (REQ-ARC-010)
 
 ```ts
-// shared/lib/virtual-grid.ts  (illustrative; pure, no React)
+// shared/helpers/virtual-grid.helper.ts  (illustrative; pure, no React)
 export interface GridInput {
   count: number
   viewportWidth: number
@@ -669,7 +662,13 @@ The React hook `useVirtualGrid` measures the container (`ResizeObserver`), reads
 
 ### 10.7 Routing (REQ-ARC-009)
 
-A typed route table (`welcome | library | develop | compare`) plus overlays; `history.pushState` on transitions; `popstate` closes an open overlay first, then navigates; screens are `React.lazy`. The route state lives in `prefs`-independent store state and is restored on reload only if the project can be re-opened, otherwise Welcome. No router dependency (ADR-0004).
+Path URLs via wouter (ADR-0020, superseding ADR-0004): `/` → `/welcome`, `/p/:projectId/library` (Compare is `?view=compare`), `/p/:projectId/develop/:imageId`; unknown paths → `/welcome`. `app/router/paths.ts` is the only URL builder. The store still decides which screen shows. `app/router/services/route-sync.service.ts` mirrors it into the URL (photo-to-photo in Develop replaces the entry), and `popstate` closes an open overlay first, then navigates. A refresh on a project URL restores it (`app/router/helpers/guards.helper.ts`):
+
+- OPFS projects reopen silently.
+- A folder project whose permission lapsed shows a "Resume project" screen on the same URL; `requestPermission()` runs from that click.
+- An unknown project goes to `/welcome` with a toast.
+
+Old `#/…` URLs land on `/welcome`, as a refresh on them always did. Back into a project that is no longer open stays on Welcome. Screens are `React.lazy`. Firebase serves `index.html` for every path and sends the Trusted Types report-only header on `/`, `/index.html`, `/welcome` and `/p/**` (documents only).
 
 ### 10.8 Error boundaries and toasts
 
@@ -678,8 +677,8 @@ A typed route table (`welcome | library | develop | compare`) plus overlays; `hi
 ## 11. PWA, service worker and updates
 
 - Workbox precache: shell, self-hosted font, locale chunks; runtime CacheFirst for `models|ort` and `*.wasm` (SRS-PWA-001).
-- **Update controller** (`app/update-controller.ts`): new SW installs and **waits**; `status.updateReady = true`; UI shows the notice; activation (`skipWaiting` + reload) happens on the next project open or explicit action, never during an active editing session (SRS-PWA-002). Old caches are cleaned only after the new SW is active and no client uses them (SRS-PWA-004).
-- **Service worker lifecycle** (`app/pwa.ts`, started after the locale loads): registers the worker, checks for a new build hourly / on `online` / on returning to the tab (≥ 5 min apart), shows the _Update now_ toast while a project is open, applies the update itself (waits for the new worker to reach `activated`, then reloads — workbox-window alone does not reload a page that had no controller at load), confirms it after the reload via a `sessionStorage` marker, and shows the offline-ready and offline/online toasts (SRS-PWA-005/006).
+- **Update controller** (`app/services/update-controller.service.ts`): new SW installs and **waits**; `status.updateReady = true`; UI shows the notice; activation (`skipWaiting` + reload) happens on the next project open or explicit action, never during an active editing session (SRS-PWA-002). Old caches are cleaned only after the new SW is active and no client uses them (SRS-PWA-004).
+- **Service worker lifecycle** (`app/services/pwa.service.ts`, started after the locale loads): registers the worker, checks for a new build hourly / on `online` / on returning to the tab (≥ 5 min apart), shows the _Update now_ toast while a project is open, applies the update itself (waits for the new worker to reach `activated`, then reloads — workbox-window alone does not reload a page that had no controller at load), confirms it after the reload via a `sessionStorage` marker, and shows the offline-ready and offline/online toasts (SRS-PWA-005/006).
 - Manifest and Workbox options live in `vite.config.ts` (`VitePWA`): `navigateFallback: index.html`, `cleanupOutdatedCaches`, `purgeOnQuotaError` on the runtime caches, and `public/screenshots/*.webp` excluded from the precache.
 - Security-critical updates may use an "urgent" flag in `version.json` to prompt more prominently (still user-confirmed) — proposal in doc 08 §12.
 
@@ -707,14 +706,14 @@ Budgets are those in SRS §14.1 (values fixed in P0). Measurement harness (Playw
 
 ## 13. Feature designs (new)
 
-| Feature                     | Design summary                                                                                                                                                                   | SRS             |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| XMP read-back               | §9.6; reuses the writer's mapping table inverted; option checkbox on Import; precedence LUMEN sidecar > XMP                                                                      | SRS-FTR-001…005 |
-| Range masks (after R4)      | New mask kinds in the registry; GPU evaluation from source colour/luminance with tolerance/feather; picker by canvas click or numeric input; golden tests                        | SRS-FTR-010…012 |
-| Lens profiles (conditional) | Compact JSON profile database built at build time from an open-licensed source; lazy chunk; EXIF match; manual override                                                          | SRS-FTR-020/021 |
-| Tiled rendering (after R4)  | §6.6                                                                                                                                                                             | SRS-FTR-030/031 |
-| Diagnostics                 | `features/diagnostics` builds a text bundle from `caps`, build info and a bounded in-memory error ring buffer (no file names); review dialog then clipboard write on user action | SRS-FTR-040/041 |
-| Model manifest              | §8.3                                                                                                                                                                             | SRS-FTR-050…052 |
+| Feature                     | Design summary                                                                                                                                                                  | SRS             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| XMP read-back               | §9.6; reuses the writer's mapping table inverted; option checkbox on Import; precedence LUMEN sidecar > XMP                                                                     | SRS-FTR-001…005 |
+| Range masks (after R4)      | New mask kinds in the registry; GPU evaluation from source colour/luminance with tolerance/feather; picker by canvas click or numeric input; golden tests                       | SRS-FTR-010…012 |
+| Lens profiles (conditional) | Compact JSON profile database built at build time from an open-licensed source; lazy chunk; EXIF match; manual override                                                         | SRS-FTR-020/021 |
+| Tiled rendering (after R4)  | §6.6                                                                                                                                                                            | SRS-FTR-030/031 |
+| Diagnostics                 | `modules/diagnostics` builds a text bundle from `caps`, build info and a bounded in-memory error ring buffer (no file names); review dialog then clipboard write on user action | SRS-FTR-040/041 |
+| Model manifest              | §8.3                                                                                                                                                                            | SRS-FTR-050…052 |
 
 ## 14. Cross-cutting concerns
 
@@ -728,7 +727,7 @@ No network telemetry (A-11). Development: console logger behind `import.meta.env
 
 ### 14.3 Feature flags
 
-Build-time flags (`VITE_FLAG_*` → constants in `shared/config/flags.ts`) so disabled code is removed from the bundle; runtime user-facing options live in `prefs`.
+Build-time configuration comes from `VITE_*` variables (`.env.example`: models base URL, max catalog size), read where used (`app/config/app.config.ts`, `core/ai/constants/`). There is no separate flag module; runtime user-facing options live in the persisted preferences.
 
 ### 14.4 Security design summary
 
@@ -769,7 +768,7 @@ Effort in person-days (5 days/week). Totals match PRD §9.2: P0 ≈ 15, P1 ≈ 5
 | WP-1.1      | Scaffolding: folders, aliases, lint boundaries, `features.graph.json`                                 | 3    | WP-0.4     | SRS-ARC-001…004                  |
 | WP-1.2      | Backfill tests for BL behaviours before moving (test-before-move)                                     | 5    | WP-0.1/0.2 | SRS-BL-013                       |
 | WP-1.3      | Engine extraction (render, codec, color, platform), `RenderController`, `RendererLease`               | 12   | WP-1.1/1.2 | SRS-ARC-004/006/008, SRS-ENG-*   |
-| WP-1.4      | Store split into `shared/store` + `app/persistence`; schema version + migrations                      | 8    | WP-1.2     | SRS-ARC-007, SRS-DAT-001…006     |
+| WP-1.4      | Store split into `app/stores` + `app/stores/persistence`; schema version + migrations                 | 8    | WP-1.2     | SRS-ARC-007, SRS-DAT-001…006     |
 | WP-1.5      | Deduplicate utilities; demo seeding out of prod                                                       | 3    | WP-1.3     | SRS-ARC-008/010                  |
 | WP-1.6      | Decompose ImageViewer, AdjustmentPanel, xmp cluster, AI ops                                           | 10   | WP-1.3/1.4 | SRS-ARC-009                      |
 | WP-1.7      | In-repo virtual grid + filmstrip; scroll restore                                                      | 5    | WP-1.1     | SRS-ARC-012, SRS-LIB-001…003/006 |
@@ -828,7 +827,7 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are i
 | ADR-0001 | Feature-based structure with `app / features / shared / engine`                                     |
 | ADR-0002 | React-free `engine`; errors as codes; no user strings                                               |
 | ADR-0003 | One store composed from four cross-feature slices; feature-local state stays local                  |
-| ADR-0004 | Routing by typed route table + history; no router dependency                                        |
+| ADR-0004 | Routing by typed route table + history; no router dependency (superseded by ADR-0020)               |
 | ADR-0005 | In-repo virtualisation core                                                                         |
 | ADR-0006 | UI kit: shadcn on Base UI + native + custom domain controls; no Radix                               |
 | ADR-0007 | Small typed i18n catalogue + `Intl`; revisit if rules outgrow it                                    |
@@ -843,6 +842,9 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are i
 | ADR-0016 | Size waiver for renderers and shaders                                                               |
 | ADR-0017 | Feature directory map and graph amendments                                                          |
 | ADR-0018 | Long tasks already in workers: measure, do not move                                                 |
+| ADR-0019 | HEIC decoding via libheif-js, lazy-loaded                                                           |
+| ADR-0020 | `app / modules / core / shared` structure (supersedes 0001, 0004, 0017)                             |
+| ADR-0021 | One kind per file, module routes, module stores (amends 0020)                                       |
 
 ## 20. Risks and open items
 

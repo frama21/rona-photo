@@ -1,13 +1,10 @@
 /** Global error boundary (TDD §14.2). */
-import { Component, type ErrorInfo, type ReactNode } from "react"
-import { toast } from "@shared/ui/toast"
-import { Button } from "@shared/ui/button"
-import { t } from "@shared/i18n"
 
-interface State {
-  hasError: boolean
-  error: Error | null
-}
+import { Component, type ErrorInfo, type ReactNode } from "react"
+import { toast } from "@/shared/components/ui/services/toast.service"
+import { Button } from "@/shared/components/ui/button"
+import { t } from "@/shared/i18n"
+import type { State } from "./types/error-boundary.types"
 
 export class GlobalErrorBoundary extends Component<{ children: ReactNode }, State> {
   state: State = { hasError: false, error: null }

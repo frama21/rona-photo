@@ -17,6 +17,8 @@ interface GoldenCase {
   masks?: MaskSpec[]
   /** Load the synthetic warm-shift 3D LUT with this many samples per axis. Default 16. */
   lut?: boolean | number
+  /** Render from a synthetic PV2 linear RAW source instead of the sRGB bitmap (ADR-0022/0023). */
+  linear?: boolean
   /** Backends on which the v1.3.0 output is a known defect: recorded, not blessed (found during the P0 audit). */
   knownDefect?: Partial<Record<"webgl2" | "webgpu", string>>
 }
@@ -182,5 +184,20 @@ export const CASES: GoldenCase[] = [
         adjustments: { exposure: 0.5 }
       }
     ]
+  },
+  // PV2 RAW path (synthetic linear source, see harness makeLinearSource)
+  { id: "pv2-lumen-color", linear: true },
+  { id: "pv2-lumen-neutral", linear: true, settings: { cameraProfile: { id: "lumen-neutral", amount: 100 } } },
+  { id: "pv2-linear", linear: true, settings: { cameraProfile: { id: "linear", amount: 100 } } },
+  {
+    id: "pv2-edit-amount",
+    linear: true,
+    settings: {
+      exposure: 0.5,
+      temp: 6500,
+      tint: 10,
+      contrast: 15,
+      cameraProfile: { id: "lumen-color", amount: 150 }
+    }
   }
 ]

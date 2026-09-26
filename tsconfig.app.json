@@ -21,16 +21,11 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
 
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@app/*": ["./src/app/*"],
-      "@features/*": ["./src/features/*"],
-      "@shared/*": ["./src/shared/*"],
-      "@engine/*": ["./src/engine/*"]
+      "@/*": ["./src/*"]
     },
 
     "types": ["vite/client", "vite-plugin-pwa/client", "@webgpu/types"]
   },
-  "include": ["src"]
+  "include": ["src", "tests"]
 }

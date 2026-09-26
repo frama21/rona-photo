@@ -1,0 +1,99 @@
+/**
+ * Permanent deletion of source files (PRD FR-META-003: "Option to permanently
+ * delete rejected files from disk").
+ *
+ * This is the only code in LUMEN that destroys a user's original, so it is
+ * deliberately separate from `catalog.removeImages` — that one only forgets a
+ * photo, this one erases it. Callers must confirm with the user first; nothing
+ * here asks.
+ */
+
+import { storage } from "@/core/storage/services/storage.service"
+import { deleteFileInDirectory } from "@/core/storage/helpers/filesystem-api.helper"
+import { SIDECAR_EXTENSION } from "@/app/config/app.config"
+import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
+import { useAppStore } from "@/app/stores"
+import { getProjectDirHandle } from "./project.service"
+import { errorMessage } from "@/core/helpers/error-message.helper"
+import type { DeleteFromDiskResult } from "@/shared/services/catalog/types/delete-images.types"
+
+/**
+ * The sidecars LUMEN wrote next to an original; both are ours to remove.
+ * @param image - The photo.
+ * @returns The `.lumen.json` and `.xmp` paths.
+ */
+function sidecarPaths(image: ImageRecord): string[] {
+  const stem = image.relativePath.replace(/\.[^.]+$/, "")
+  return [stem + SIDECAR_EXTENSION, stem + ".xmp"]
+}
+
+/**
+ * Erases each image's source file, then drops it from the catalog. A record is
+ * only removed once its file is actually gone: a photo left on disk but absent
+ * from the catalog would silently reappear on the next folder scan, which
+ * reads as "delete didn't work" long after the toast has gone.
+ * @param ids - The photos to delete.
+ * @returns How many were deleted, and the ones that failed.
+ */
+export async function deleteImagesFromDisk(ids: string[]): Promise<DeleteFromDiskResult> {
+  const result: DeleteFromDiskResult = { deleted: 0, failed: [] }
+  if (ids.length === 0) return result
+
+  const state = useAppStore.getState()
+  const { projectId, projectMode } = state.catalog
+  if (!projectId) throw new Error("No project open")
+
+  const targets = state.catalog.images.filter(img => ids.includes(img.id))
+  if (targets.length === 0) return result
+
+  const handle = projectMode === "directory" ? getProjectDirHandle(projectId) : null
+  if (projectMode === "directory" && !handle) {
+    throw new Error("The project folder is not connected — reopen the project first")
+  }
+
+  const opId = `delete-${Date.now()}`
+  const status = useAppStore.getState().status
+  status.startOperation(opId, `Deleting ${targets.length} photo${targets.length > 1 ? "s" : ""}…`)
+
+  const removedIds: string[] = []
+  for (let i = 0; i < targets.length; i++) {
+    const image = targets[i]
+    try {
+      if (handle) {
+        const ok = await deleteFileInDirectory(handle, image.relativePath)
+        if (!ok) throw new Error("The browser refused to delete this file")
+        // Sidecars are best-effort: an orphaned .xmp is untidy, not a failure.
+        for (const path of sidecarPaths(image)) {
+          await deleteFileInDirectory(handle, path)
+        }
+      } else {
+        await storage.deleteOriginal(projectId, image.relativePath)
+      }
+      // Include the current content-addressed thumbnail generation so a later
+      // re-import cannot resurrect this photo's pixels.
+      const sig = state.catalog.thumbSigs[image.id]
+      const gens = sig && sig !== SOURCE_SIG ? [displayThumbName(image.id, sig)] : []
+      await storage.deleteAssetsFor(projectId, image.id, gens)
+      removedIds.push(image.id)
+      result.deleted++
+    } catch (err) {
+      result.failed.push({ fileName: image.fileName, reason: errorMessage(err) })
+    }
+    useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / targets.length) * 100))
+  }
+
+  if (removedIds.length > 0) useAppStore.getState().catalog.removeImages(removedIds)
+  useAppStore.getState().status.completeOperation(opId)
+  return result
+}
+
+/**
+ * Ids of every photo currently flagged as a reject.
+ * @returns The rejected photos' ids.
+ */
+export function rejectedImageIds(): string[] {
+  return useAppStore
+    .getState()
+    .catalog.images.filter(img => img.flag === "reject")
+    .map(img => img.id)
+}

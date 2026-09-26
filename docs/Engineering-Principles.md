@@ -46,7 +46,7 @@
 ```ts
 // Don't                                   // Do
 const c1 = Math.min(1, Math.max(0, v))
-import { clamp01 } from "@engine/util"
+import { clamp01 } from "@core/lib"
 const c2 = v < 0 ? 0 : v > 1 ? 1 : v
 const c = clamp01(v)
 ```
@@ -69,7 +69,7 @@ const c = clamp01(v)
 
 ## 5. KISS — Keep It Simple
 
-**Meaning here.** Routing is a typed route table because there are four screens and no server URLs. The virtual grid is ~40 lines of pure maths. i18n is a typed catalogue because there are two locales.
+**Meaning here.** Routing uses wouter (a ~2 KB router) with one typed `paths` builder, because real URLs had to survive a refresh (ADR-0020); each page module registers its own `routes.ts`. The virtual grid is ~40 lines of pure maths. i18n is a typed catalogue because there are two locales.
 
 **Rules**
 
@@ -83,15 +83,15 @@ const c = clamp01(v)
 
 ## 6. SOLID (applied to TypeScript and React)
 
-| Letter                      | Meaning in LUMEN                                        | Example                                                                                               | Anti-pattern to avoid                              |
-| --------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| **S** Single responsibility | A module has one reason to change                       | `ImageViewer` split into viewer, crop overlay, mask gizmos, retouch overlay, input hook               | 700-line component mixing input, drawing and state |
-| **O** Open/closed           | Extend by registering, not by editing callers           | Mask-kind registry; migration registry; panel-section registry; shortcut registry                     | `switch (mask.kind)` repeated in five files        |
-| **L** Liskov substitution   | Implementations are interchangeable behind an interface | WebGL2, WebGPU and CPU backends all satisfy `Renderer` and pass the _same_ golden suite               | A backend that throws where another returns        |
-| **I** Interface segregation | Consumers depend on the small part they need            | Thumbnails need `render` + `readPixels`; export needs the same plus `setSource` — expose narrow types | One 30-method "god" interface                      |
-| **D** Dependency inversion  | High-level code depends on abstractions                 | Persistence depends on `StoragePort`; UI depends on feature public APIs; engine depends on nothing    | Feature reading `localStorage` or OPFS directly    |
+| Letter                      | Meaning in LUMEN                                        | Example                                                                                                                                              | Anti-pattern to avoid                              |
+| --------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **S** Single responsibility | A module has one reason to change                       | `ImageViewer` split into viewer, crop overlay, mask gizmos, retouch overlay, input hook                                                              | 700-line component mixing input, drawing and state |
+| **O** Open/closed           | Extend by registering, not by editing callers           | Mask-kind registry; migration registry; panel-section registry; shortcut registry                                                                    | `switch (mask.kind)` repeated in five files        |
+| **L** Liskov substitution   | Implementations are interchangeable behind an interface | WebGL2, WebGPU and CPU backends all satisfy `Renderer` and pass the _same_ golden suite                                                              | A backend that throws where another returns        |
+| **I** Interface segregation | Consumers depend on the small part they need            | Thumbnails need `render` + `readPixels`; export needs the same plus `setSource` — expose narrow types                                                | One 30-method "god" interface                      |
+| **D** Dependency inversion  | High-level code depends on abstractions                 | Persistence depends on the `core/storage` facade; modules depend on `app/stores`, `shared/events` and entry points; core depends on nothing above it | Feature reading `localStorage` or OPFS directly    |
 
-**React-specific:** components render, hooks orchestrate, `lib/` computes, `api/` performs I/O. Props are minimal and typed; state lives at the lowest level that needs it; effects are for synchronising with the outside world, not for deriving state.
+**React-specific:** pages compose, components render, hooks orchestrate, `helpers/` compute, `services/` perform I/O, `stores/` hold state (one kind per file, ADR-0021). Props are minimal and typed; state lives at the lowest level that needs it; effects are for synchronising with the outside world, not for deriving state.
 
 **Enforcement.** Layer/feature boundaries (SRS-ARC-003), registry tests, ports with in-memory doubles, review question "what is the single reason this file changes?".
 
@@ -123,7 +123,7 @@ export function nextRetryDelayMs(attempt: number): number {
 **Rules**
 
 1. **Rule of three:** duplicate once; extract on the third use.
-2. Reusable UI lives in `shared/ui`; it is generic (no feature imports), token-driven, accessible, documented in Storybook, and tested in both themes/locales.
+2. Reusable UI lives in `shared/components/ui`; it is generic (no module imports), token-driven, accessible, documented in Storybook, and tested in both themes/locales.
 3. Reusable logic is a **pure function** or a small hook with a typed contract; no hidden global state.
 4. A component is reusable only if its props are few, its defaults are good, and its behaviour is documented.
 5. Promotion path: feature-local → `shared/` only after a second feature needs it; engine code never depends on shared UI.

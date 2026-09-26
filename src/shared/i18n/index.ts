@@ -1,4 +1,5 @@
-export { t, setLocale, getLocale, detectLocale } from "./runtime"
-export { useT, useLocale } from "./use-locale"
+export { t, setLocale, getLocale, detectLocale, registerCatalogues } from "./services/runtime.service"
+export { useT, useLocale } from "./hooks/use-locale.hook"
 
-export { LOCALES, type Locale, type MessageKey } from "./types"
+export { type Catalogue, type Locale, type MessageKey } from "./types/i18n.types"
+export { LOCALES } from "./constants/i18n.constant"

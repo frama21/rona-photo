@@ -1,0 +1,19 @@
+import * as React from "react"
+
+export interface ChipTab {
+  value: string
+  label: string
+  content: React.ReactNode
+}
+
+export interface ChipTabsProps {
+  tabs: ChipTab[]
+  "aria-label": string
+  /** Controlled selection; omit (with `defaultValue`) to let the chips manage it. */
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  className?: string
+  /** Controls at the end of the chip row (e.g. a Done button); they stay put while the chips scroll. */
+  trailing?: React.ReactNode
+}

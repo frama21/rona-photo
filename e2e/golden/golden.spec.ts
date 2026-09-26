@@ -63,3 +63,19 @@ test("references exist for every case (no silent gaps)", () => {
       if (!c.knownDefect?.[b] && b === "webgl2")
         expect(existsSync(`${REF_DIR}/${b}/${c.id}.png`), `${b}/${c.id}`).toBe(true)
 })
+
+test("PV2 backend parity: WebGL2, WebGPU and the CPU display path agree (ADR-0024)", async ({ page }) => {
+  await open(page)
+  const gl = await page.evaluate(() => window.golden.render("pv2-lumen-color", "webgl2"))
+  const cpu = await page.evaluate(() => window.golden.cpuPv2())
+  expect(gl.unavailable).toBe(false)
+  if (gl.unavailable) return
+  const glCpu = await page.evaluate(([a, b]) => window.golden.diff(a, b), [gl.png, cpu])
+  expect(glCpu.meanAbs, "WebGL2 vs CPU mean").toBeLessThanOrEqual(0.5)
+  expect(glCpu.maxAbs, "WebGL2 vs CPU max").toBeLessThanOrEqual(4)
+  const gpu = await page.evaluate(() => window.golden.render("pv2-lumen-color", "webgpu"))
+  if (gpu.unavailable) return
+  const glGpu = await page.evaluate(([a, b]) => window.golden.diff(a, b), [gl.png, gpu.png])
+  expect(glGpu.meanAbs, "WebGL2 vs WebGPU mean").toBeLessThanOrEqual(0.5)
+  expect(glGpu.maxAbs, "WebGL2 vs WebGPU max").toBeLessThanOrEqual(4)
+})

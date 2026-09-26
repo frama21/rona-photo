@@ -11,7 +11,7 @@
 ;(function () {
   try {
     // Must read the SAME localStorage key the Zustand persist store writes
-    // ('lumen-store' in src/shared/store/index.ts) — kept in lockstep. LUMEN ships
+    // ('lumen-store' in src/app/stores/index.ts) — kept in lockstep. LUMEN ships
     // dark-first with only light/dark themes: dark unless the user explicitly
     // chose light (legacy 'system'/absent both resolve to dark, matching the
     // store default and normalizeTheme()).

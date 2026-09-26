@@ -4,6 +4,75 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [2.3.0] - 2026-09-26
+
+RAWs that look like the camera's own JPEG, a refresh that keeps your place, and batch sync you can see and undo.
+
+### Added
+
+- **Sync shows its result right away.** After Sync Settings, Paste Settings or Match Total Exposures, every target
+  photo's Library and filmstrip thumbnail updates at once, including photos scrolled out of view and RAWs never opened
+  in Develop. Each thumbnail shows a status badge (waiting, applying, synced, or failed) and the status bar shows
+  overall progress.
+- **Undo a sync.** A toast after syncing has an **Undo** button, and Ctrl/Cmd+Z in Library does the same: every target
+  photo goes back to its settings and history from before the sync. Each synced photo also gets its own history entry
+  ("Sync Settings from …"), so undo in Develop steps back over exactly the sync.
+- **RAW photos open close to the camera's own look** (RAW Process Version 2, ADR-0022). They are no longer dark and
+  bluish: RAWs are decoded to linear 16-bit data and rendered with the camera's colour matrix and a baseline exposure,
+  and Develop keeps full float precision and highlight headroom. The White Balance panel shows the photo's real
+  as-shot temperature and tint, and Info shows the RAW working colour space instead of "Uncalibrated". Existing RAWs
+  re-render once on their next open.
+- **Camera profiles for RAW** (ADR-0023). RAWs now open with **LUMEN Color**, a tone curve and look fitted to the
+  camera's own JPEG rendering, so they look vivid and bright with soft highlights. Choose **LUMEN Neutral** for a
+  flatter start or **Linear** for untouched data, and set how strong the profile is with **Amount** (0–200). The
+  selector sits at the top of the Light panel; every change is one undo step and is saved to XMP as
+  `crs:CameraProfile`.
+- **RAW editing in linear light** (ADR-0024). On RAWs, Highlights, Shadows, Whites, Blacks and Contrast now work on
+  the full-range data before the profile, so Highlights −100 brings back skies and bright walls instead of greying
+  them. At 0 the photo looks exactly as it opened.
+- **RAWs open instantly**: Develop shows the photo's thumbnail right away and fades to the full-quality render when it
+  is ready. Library thumbnails of edited RAWs now match Develop exactly.
+- **One global RAW standard for every camera** (ADR-0025): LUMEN Color is anchored on middle grey and tuned on
+  Canon, Nikon, Sony and Panasonic files alike, and each camera maker has its own baseline exposure, so RAWs from
+  those makers open at the brightness of the camera's own JPEG. The Light sliders and **Auto** move a RAW the same
+  way they move a JPEG. Fujifilm, Olympus, Pentax, Samsung and Ricoh now have measured baselines too.
+- **Samsung `.srw` and Leica `.raw` files** can be imported.
+- **Tests for RAW rendering**: an end-to-end RAW journey (import → profile → edit → export), a WebGL2/WebGPU/CPU
+  parity check on the RAW golden cases, and fuzz tests for every reader of RAW colour data and RAW sidecar values.
+- **Refreshing the page reopens the same project and photo** instead of going back to Welcome. A project
+  kept in a folder on your computer asks you to click **Allow access and resume** when the browser needs your
+  permission again. An address for a project that no longer exists goes to Welcome with a notice.
+
+### Changed
+
+- **Develop on desktop**: the tool buttons (Edit, Crop & Straighten, Healing, Masking, Presets) moved from the left rail
+  to a centred row in the right panel, between the histogram and the edit sections. The left panel's tabs are now
+  Info, History, Sets, Snapshots, and Info opens by default.
+- The top bar shows the LUMEN logo and the project name, without the "Lumen" wordmark.
+- Page addresses are now `/welcome`, `/p/<project>/library` and `/p/<project>/develop/<photo>`. Old `#/…`
+  bookmarks still open Welcome.
+- Internal: the source is reorganised into `app`, `modules` (one per page), `core` and `shared`, with import
+  rules enforced by lint (ADR-0020). Saved preferences, projects and sidecars are unchanged.
+- Internal: one kind of code per file (constants, types, helpers, hooks, services, stores) and pages that only
+  compose components; each page module registers its own routes, and state only one screen uses lives in that
+  screen (ADR-0021). No change to what you see or to saved data.
+
+### Fixed
+
+- Library thumbnails did not change after a sync until each photo was opened in Develop.
+- Undo in Develop on a synced photo also removed the edit made before the sync.
+- Sliders in the right panel: the handle was cut off at either end, and a slider could keep following the mouse
+  after the button was released.
+- **Light theme on phones**: the icons of the floating Develop navbar are crisp again. Their legibility outline is now
+  white around the dark icons (a black one made them look thick and blurred); the dark theme is unchanged.
+- The Develop viewer's screen-reader description no longer says "No edits" for an edited photo after a reload: it
+  counts the adjusted panels and masks from the saved settings instead of this session's history.
+- Dev tooling: screenshot baselines re-recorded for the 2.2.0 mobile layout (they no longer ignore a stray text
+  selection); stale end-to-end checks (the removed density setting, the phone Help menu) and a coverage
+  baseline that no longer matched the code.
+
 ## [2.2.0] - 2026-09-25
 
 Mobile Develop that explains itself: AI Denoise and Super-Resolution on phones, a LUT gallery,

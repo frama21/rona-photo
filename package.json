@@ -1,7 +1,7 @@
 {
   "name": "LUMEN",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "LUMEN — Client-side photo editor & Lightroom alternative (PWA)",
   "type": "module",
   "engines": {
@@ -27,7 +27,7 @@
     "check:trace": "node scripts/check-trace.mjs",
     "check:size": "node scripts/check-size.mjs",
     "test:guards": "node --test scripts/guards.test.mjs scripts/arch-rules.test.mjs",
-    "check": "pnpm check:deps && pnpm check:cycles && pnpm check:features && pnpm check:tokens && pnpm check:i18n && pnpm check:models && pnpm check:contrast && pnpm check:files && pnpm check:trace && pnpm test:guards",
+    "check": "pnpm check:deps && pnpm check:cycles && pnpm check:layout && pnpm check:separation && pnpm check:tokens && pnpm check:i18n && pnpm check:models && pnpm check:contrast && pnpm check:files && pnpm check:trace && pnpm test:guards",
     "test:golden": "playwright test --project=golden --reporter=list",
     "test:golden:measure": "GOLDEN_MEASURE=1 playwright test --project=golden golden/measure.spec.ts --reporter=list",
     "test:perf": "playwright test --project=perf --reporter=list",
@@ -35,7 +35,8 @@
     "check:i18n": "node scripts/check-i18n-literals.mjs && node scripts/check-i18n-keys.mjs && node scripts/check-i18n-glossary.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "check:features": "node scripts/check-features.mjs",
+    "check:layout": "node scripts/check-layout.mjs",
+    "check:separation": "node scripts/check-separation.mjs",
     "test:coverage": "vitest run --coverage",
     "check:coverage": "node scripts/check-coverage.mjs",
     "test:flows": "playwright test --project=flows --reporter=list",
@@ -72,6 +73,7 @@
     "react-dom": "^19.1.0",
     "tailwind-merge": "^3.6.0",
     "utif": "^3.1.0",
+    "wouter": "^3.11.0",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
@@ -114,9 +116,9 @@
   "sideEffects": [
     "*.css",
     "src/main.tsx",
-    "src/app/init.ts",
+    "src/app/services/init.service.ts",
     "src/shared/i18n/**",
     "src/features/**/index.ts",
-    "src/shared/ui/index.ts"
+    "src/shared/components/ui/index.ts"
   ]
 }

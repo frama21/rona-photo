@@ -7,13 +7,13 @@ import { execFileSync } from "node:child_process"
 
 /** A path counts as "structural" if it changes the shape of the codebase, not just its content. */
 export const STRUCTURAL_PATTERNS = [
-  /^features\.graph\.json$/,
   /^eslint\.config\.(js|mjs|ts)$/,
   /^tsconfig.*\.json$/,
   /^vite\.config\.ts$/,
   /^playwright\.config\.ts$/,
-  /^src\/engine\//,
-  /^src\/shared\/store\//,
+  /^src\/core\//,
+  /^src\/shared\/entities\//,
+  /^src\/app\/stores\//,
   /^package\.json$/,
   /^pnpm-lock\.yaml$/
 ]

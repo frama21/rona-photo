@@ -1,0 +1,83 @@
+import type { en } from "./en"
+
+/** Indonesian for the same keys: a missing or extra key fails typecheck (SRS-I18-005). Style: UI/UX §8. */
+export const id: Record<keyof typeof en, string> = {
+  "settings.about-section.database-format": "Format database",
+  "settings.about-section.lumen-is-a-fully": "LUMEN adalah editor foto yang sepenuhnya berjalan di sisi klien.",
+  "settings.about-section.your-photos-never-leave":
+    "Fotomu tetap di perangkatmu — semua proses dekode, edit, dan penyimpanan terjadi lokal di browser.",
+  "settings.accent.blue": "Biru",
+  "settings.accent.emerald": "Zamrud",
+  "settings.accent.rose": "Mawar",
+  "settings.accent.violet": "Ungu",
+  "settings.appearance-section.accent-color": "Warna aksen",
+  "settings.appearance-section.dark": "Gelap",
+  "settings.appearance-section.dark-theme": "Tema gelap",
+  "settings.appearance-section.light": "Terang",
+  "settings.appearance-section.light-theme": "Tema terang",
+  "settings.appearance-section.theme": "Tema",
+  "settings.appearance-section.tints-selection-rings-the":
+    "Mewarnai lingkaran pilihan, baris sidebar aktif, dan area tujuan seret.",
+  "settings.general-section.application": "Aplikasi",
+  "settings.general-section.no-project-open": "Belum ada proyek yang dibuka.",
+  "settings.general-section.photos": "Foto",
+  "settings.general-section.project": "Proyek",
+  "settings.general-section.storage-mode": "Mode penyimpanan",
+  "settings.performance-section.a-system-notification-for":
+    "Notifikasi sistem untuk ekspor/enhance di latar belakang, saat tab ini tidak sedang dilihat.",
+  "settings.performance-section.auto-recommended": "Otomatis (disarankan)",
+  "settings.performance-section.auto-webgl2": "Otomatis memakai WebGL2 di sini.",
+  "settings.performance-section.auto-webgpu": "Otomatis memakai WebGPU, dan beralih ke WebGL2 jika gagal.",
+  "settings.performance-section.default-export-quality": "Kualitas ekspor bawaan",
+  "settings.performance-section.forced-webgl2": "WebGL2 dipaksa.",
+  "settings.performance-section.forced-webgpu": "WebGPU dipaksa — beralih ke WebGL2 jika tidak bisa dimulai.",
+  "settings.performance-section.gpu-rendering": "Render GPU",
+  "settings.performance-section.gpu-rendering-backend": "Backend render GPU",
+  "settings.performance-section.notifications-are-blocked-in": "Notifikasi diblokir di browser kamu",
+  "settings.performance-section.notify-when-export-finishes": "Beri tahu saat ekspor selesai",
+  "settings.performance-section.preview-open-project": "Buka proyek untuk mengubah resolusi pratinjaunya.",
+  "settings.performance-section.preview-resolution": "Resolusi pratinjau",
+  "settings.performance-section.preview-saved":
+    "Disimpan bersama proyek ini. Berlaku untuk pratinjau yang dibuat mulai sekarang — foto yang sudah diimpor tetap memakai pratinjau lamanya sampai diimpor ulang.",
+  "settings.performance-section.reset-note": "Memulihkan tema, aksen, kualitas ekspor, dan tata letak panel.",
+  "settings.performance-section.reset-note-project":
+    "Memulihkan tema, aksen, kualitas ekspor, dan tata letak panel, serta resolusi pratinjau proyek ini.",
+  "settings.performance-section.reset-to-defaults": "Kembalikan ke bawaan",
+  "settings.performance-section.settings-reset-to-defaults": "Pengaturan dikembalikan ke bawaan",
+  "settings.performance-section.takes-effect-the-next": "Berlaku saat gambar berikutnya dibuka di Edit.",
+  "settings.performance-section.webgl2": "WebGL2",
+  "settings.performance-section.webgpu": "WebGPU",
+  "settings.performance-section.webgpu-checking": "Memeriksa dukungan WebGPU…",
+  "settings.performance-section.webgpu-no": "WebGPU tidak tersedia di perangkat ini.",
+  "settings.performance-section.webgpu-yes": "WebGPU didukung di perangkat ini.",
+  "settings.performance-section.where-the-quality-slider":
+    "Posisi awal penggeser kualitas untuk ekspor JPEG dan WebP baru.",
+  "settings.quality.high": "92% — tinggi",
+  "settings.quality.maximum": "100% — maksimum",
+  "settings.quality.recommended": "85% — disarankan",
+  "settings.quality.smaller": "75% — file lebih kecil",
+  "settings.quality.web": "60% — pratinjau web",
+  "settings.resolution.1280": "1280 px — tercepat",
+  "settings.resolution.1920": "1920 px — seimbang",
+  "settings.resolution.2560": "2560 px — lebih tajam",
+  "settings.resolution.3840": "3840 px — layar 4K",
+  "settings.section.about": "Tentang",
+  "settings.section.appearance": "Tampilan",
+  "settings.section.general": "Umum",
+  "settings.section.performance": "Performa",
+  "settings.section.shortcuts": "Pintasan",
+  "settings.section.storage": "Penyimpanan",
+  "settings.settings-dialog.application-settings-and-preferences": "Pengaturan dan preferensi aplikasi",
+  "settings.settings-dialog.settings-sections": "Bagian pengaturan",
+  "settings.shortcuts-section.lumen-supports-lightroom-style":
+    "LUMEN mendukung pintasan keyboard ala Lightroom untuk memberi rating, menandai, dan mengedit.",
+  "settings.shortcuts-section.single-key": "Pintasan satu tombol",
+  "settings.shortcuts-section.single-key-note":
+    "Huruf dan angka seperti G, P, atau 3. Matikan jika sering terpicu tak sengaja (misalnya lewat input suara); pintasan Ctrl/Cmd dan tombol panah tetap aktif.",
+  "settings.shortcuts-section.view-keyboard-shortcuts": "Lihat pintasan keyboard",
+  "settings.storage-section.persistent-storage": "Penyimpanan permanen",
+  "settings.storage-section.projects": "Proyek",
+  "settings.storage-section.storage-backend": "Penyimpanan yang dipakai",
+  "settings.storage-section.without-persistent-storage-the":
+    "Tanpa penyimpanan permanen, browser bisa menghapus data proyek saat ruang penyimpanan menipis."
+}

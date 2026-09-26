@@ -1,0 +1,56 @@
+import { describe, it, expect, beforeEach } from "vitest"
+import { useAppStore } from "@/app/stores"
+import { clearErrorLog, recordError } from "@/shared/services/error-log.service"
+import { buildDiagnostics, formatDiagnostics, sanitiseForDiagnostics } from "../../helpers/diagnostics.helper"
+
+beforeEach(() => {
+  useAppStore.setState(useAppStore.getInitialState(), true)
+  clearErrorLog()
+})
+
+describe("sanitiseForDiagnostics (SRS-FTR-040: no file names, paths, photos or metadata)", () => {
+  it("redacts paths, known photo/sidecar extensions and quoted free text", () => {
+    expect(sanitiseForDiagnostics("Could not read /Users/jane/Photos/beach.jpg")).toBe("Could not read [path]")
+    expect(sanitiseForDiagnostics('Model download failed for "sunset.CR2"')).toBe(
+      "Model download failed for [value]"
+    )
+    expect(sanitiseForDiagnostics("Sidecar side.xmp is malformed")).toBe("Sidecar [file] is malformed")
+    expect(sanitiseForDiagnostics("Keyword 'Bali Trip 2026' rejected")).toBe("Keyword [value] rejected")
+  })
+
+  it("leaves ordinary error text alone", () => {
+    expect(sanitiseForDiagnostics("Model download failed (HTTP 503)")).toBe("Model download failed (HTTP 503)")
+  })
+})
+
+describe("buildDiagnostics / formatDiagnostics (TC-134)", () => {
+  it("includes only the allowed fields: version, commit, browser, GPU, isolation, storage, locale, prefs, errors", async () => {
+    useAppStore.getState().ui.setGpuBackend("webgl2")
+    useAppStore.getState().ui.setSingleKeyShortcuts(false)
+    recordError("Could not open /Users/jane/Photos/IMG_0001.CR3")
+
+    const bundle = await buildDiagnostics()
+    expect(bundle.appVersion).toBeTruthy()
+    expect(bundle.gpuBackendPreference).toBe("webgl2")
+    expect(typeof bundle.webgpuSupported).toBe("boolean")
+    expect(typeof bundle.crossOriginIsolated).toBe("boolean")
+    expect(bundle.locale).toMatch(/^(en|id)$/)
+    expect(bundle.nonDefaultPreferences).toEqual(expect.arrayContaining(["gpuBackend", "singleKeyShortcuts"]))
+    expect(bundle.recentErrors).toEqual(["Could not open [path]"])
+
+    const text = formatDiagnostics(bundle)
+    expect(text).toContain(bundle.appVersion)
+    expect(text).toContain("gpuBackend")
+    expect(text).toContain("Could not open [path]")
+    // never a raw file name/path, even inside the rendered text
+    expect(text).not.toMatch(/IMG_0001/)
+  })
+
+  it("lists no non-default preferences and no errors when there are none", async () => {
+    const bundle = await buildDiagnostics()
+    expect(bundle.nonDefaultPreferences).toEqual([])
+    expect(bundle.recentErrors).toEqual([])
+    expect(formatDiagnostics(bundle)).toContain("Non-default preferences: none")
+    expect(formatDiagnostics(bundle)).not.toContain("Recent errors:")
+  })
+})

@@ -2,6 +2,7 @@
 // template (`t(`language.${l}`)`) count as used by prefix. English is the source: an unused key is dead copy.
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
+import { CATALOGUE_FILE, catalogueSource } from "./i18n-catalogue.mjs"
 
 /**
  * Keys declared in a catalogue file (`"a.b": "…"`).
@@ -9,7 +10,8 @@ import { join } from "node:path"
  * @returns The keys, in file order.
  */
 export function keysOf(source) {
-  return [...source.matchAll(/^\s*"([^"]+)":/gm)].map(m => m[1])
+  // Keys always contain a dot; `"welcome": typeof en` in a part's `declare module` block is not a key.
+  return [...source.matchAll(/^\s*"([^"]+\.[^"]+)":/gm)].map(m => m[1])
 }
 
 /**
@@ -62,11 +64,17 @@ function walk(dir, out = []) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const en = keysOf(readFileSync("src/shared/i18n/locales/en.ts", "utf8"))
-  const id = keysOf(readFileSync("src/shared/i18n/locales/id.ts", "utf8"))
+  const en = keysOf(catalogueSource("en"))
+  const id = keysOf(catalogueSource("id"))
+  // The parts are spread into one object: a key declared twice would silently shadow the other.
+  const dupes = [...new Set(en.filter((k, i) => en.indexOf(k) !== i))]
+  if (dupes.length) {
+    console.error("FAIL a key is declared in more than one catalogue part\n  " + dupes.join("\n  "))
+    process.exit(1)
+  }
   const used = { keys: new Set(), prefixes: new Set() }
   for (const f of walk("src")) {
-    if (f.includes("/i18n/locales/") || f.includes("__tests__")) continue
+    if (CATALOGUE_FILE.test(f) || f.includes("__tests__") || f.includes("/tests/")) continue
     const u = usedIn(readFileSync(f, "utf8"))
     u.keys.forEach(k => used.keys.add(k))
     u.prefixes.forEach(p => used.prefixes.add(p))

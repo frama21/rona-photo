@@ -12,7 +12,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 1. [Getting Started](#1-getting-started)
 2. [Project Structure](#2-project-structure)
 3. [Development Workflow](#3-development-workflow)
-4. [Adding a Feature Slice](#4-adding-a-feature-slice)
+4. [Adding a Module](#4-adding-a-module)
 5. [Adding a UI Component](#5-adding-a-ui-component)
 6. [Adding a Store Slice](#6-adding-a-store-slice)
 7. [Updating an AI Model](#7-updating-an-ai-model)
@@ -47,23 +47,23 @@ catalog size, feature flags) — the checked-in defaults work for normal develop
 
 ### 1.3 Scripts you'll actually run day to day
 
-| Script                                  | What it does                                                                                                                                   |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                              | Vite dev server                                                                                                                                |
-| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets                                                                                          |
-| `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                |
-| `pnpm test`                             | Vitest unit tests                                                                                                                              |
-| `pnpm test:watch`                       | Vitest in watch mode                                                                                                                           |
-| `pnpm lint` / `lint:fix`                | ESLint 9 flat config, incl. layer and feature-graph boundary rules ([§2](#2-project-structure))                                                |
-| `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                              |
-| `pnpm format`                           | Prettier                                                                                                                                       |
-| `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
-| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate            |
-| `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                              |
-| `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                |
-| `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                           |
-| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                     |
-| `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                        |
+| Script                                  | What it does                                                                                                                                                      |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                              | Vite dev server                                                                                                                                                   |
+| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets                                                                                                             |
+| `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                                   |
+| `pnpm test`                             | Vitest unit tests                                                                                                                                                 |
+| `pnpm test:watch`                       | Vitest in watch mode                                                                                                                                              |
+| `pnpm lint` / `lint:fix`                | ESLint 9 flat config, incl. the layer and module boundary rules ([§2](#2-project-structure))                                                                      |
+| `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                                                 |
+| `pnpm format`                           | Prettier                                                                                                                                                          |
+| `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
+| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                               |
+| `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                                                 |
+| `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                                   |
+| `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                              |
+| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                        |
+| `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                                           |
 
 Run `pnpm run ci` before you consider anything done — it's the whole quality gate, and it only
 runs locally (there is no CI service configured for this repo; see `docs/PRD.md` A-15).
@@ -72,43 +72,74 @@ runs locally (there is no CI service configured for this repo; see `docs/PRD.md`
 
 ## 2. Project Structure
 
-LUMEN is **feature-based**, not the older "entities/widgets/pages" style you may have seen
-elsewhere in this repo's history — that was the pre-revamp layout and no longer exists.
+LUMEN has four top-level folders under `src/` (ADR-0020). You import across them only with the `@/` alias; relative
+imports are for files inside the same module or folder.
 
 ```
 src/
-├── app/         # Bootstrap, routing, persistence wiring — the only place that "owns" the store's lifecycle
-├── engine/      # React-free: render (WebGL2/WebGPU), codec (decode/encode/EXIF), domain (edit-settings,
-│                #   masks, presets, xmp, project-db). Runs in a Web Worker; no DOM, no React (ADR-0002).
-│                #   May only import itself — enforced by ESLint boundaries, not just convention.
-├── features/    # One directory per feature (welcome, library, develop, export, ai, …). Cross-feature
-│                #   imports go through another feature's `index.ts` only, and only along the edges
-│                #   listed in `features.graph.json` (a DAG, checked by `pnpm check:features`).
-└── shared/      # UI primitives, i18n, config, small utilities. May import engine, not features.
+├── app/        # Orchestrator + all global config: main.tsx, App.tsx, services/ (init, pwa, …), providers/,
+│               #   router/ (wouter: paths.ts, collects modules/*/routes.ts, route-sync, guards, layouts/ = AppShell),
+│               #   modals/modal-host.tsx, stores/ (app-wide state only: one zustand store, one file per slice,
+│               #   persistence/), config/, i18n/ (merges the catalogue parts), styles/, tests/
+├── modules/    # One folder per page. Routes: welcome, library, develop. Modals: settings, import, export,
+│               #   diagnostics, shortcuts-help, enhance, preset-sync.
+├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, helpers.
+└── shared/     # Code used by two or more modules: components/ (ui/ primitives + complex components),
+                #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime + shared words).
+tests/          # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
+e2e/            # cross-module Playwright suites
 ```
 
-Layer import rules (ESLint boundaries, `eslint.config.js`):
+Import rules (ESLint `boundaries`, `eslint.config.js`; `pnpm test:guards` proves each one fires):
 
-| From       | May import                              |
-| ---------- | --------------------------------------- |
-| `engine`   | `engine` only                           |
-| `shared`   | `shared`, `engine`                      |
-| `features` | `features`, `store`, `engine`, `shared` |
-| `app`      | everything                              |
+| From                          | May import                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `app/`                        | everything; a module only through its `index.ts` (and `i18n/*`)               |
+| `app/stores`, `app/config`    | `core`, `shared` (never a module)                                             |
+| `modules/<m>`                 | itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared`      |
+| `core/`                       | `core`, `shared/entities` (`core/storage` may also use `@/shared/i18n`)       |
+| `shared/components/ui` (etc.) | `shared` only (pure primitives: props, no store, no core)                     |
+| `shared/components/<complex>` | `shared`, `core`, `app/stores` (a complex component may use the global store) |
+| `shared/` (rest)              | `shared`, `core`                                                              |
 
-A feature's own internals follow one shape:
+Modules never import each other. They talk through `app/stores`, by opening a modal with `ui.openModal(id)`, or
+through the typed events in `shared/events` (`images-changed`, `image-replaced`, `images-removed`, `shortcut`, `back`).
+Every module has the same shape:
 
 ```
-features/my-feature/
-├── model/     # types, constants (optional — small features skip this)
-├── api/       # services, store-adjacent logic, hooks
-├── lib/       # pure functions (the easiest place to unit test)
-├── ui/        # React components
-└── index.ts   # the feature's PUBLIC API — everything another feature imports goes through here
+modules/my-module/
+├── routes.ts       # page modules: `export const routes: RouteEntry[]` (collected by app/router)
+├── index.ts        # modal modules: `export const modal: ModalEntry`
+├── page.tsx        # the page (or the modal's dialog)
+├── components/     # its components; a complex one gets its own subfolder
+├── constants/ types/ helpers/ hooks/ services/ stores/   # x.constant.ts, x.types.ts, x.helper.ts, use-x.hook.ts, x.service.ts, x.store.ts
+├── i18n/en.ts, i18n/id.ts   # its catalogue part
+└── tests/unit/     # (tests/integration, tests/e2e when needed)
 ```
 
-Not every feature has all four subdirectories — `diagnostics` (`src/features/diagnostics/`) is a
-good small reference: just `lib/` and `ui/`, each with a colocated `__tests__/`.
+`src/modules/diagnostics/` is a good small reference.
+
+**One kind per file** (ADR-0021, `pnpm check:separation`, baseline 0). Every unit (a module, a component folder, a
+core area, a shared area) keeps its declarations in kind folders:
+
+| Kind      | File                      | Holds                                                                        |
+| --------- | ------------------------- | ---------------------------------------------------------------------------- |
+| view      | `page.tsx`                | **Composition only:** JSX placing components. No hooks, handlers, functions. |
+| component | `components/…/Name.tsx`   | Components (the UI logic; may call hooks)                                    |
+| constants | `constants/x.constant.ts` | `const` values and tables                                                    |
+| types     | `types/x.types.ts`        | `type` / `interface` only, component props included                          |
+| helpers   | `helpers/x.helper.ts`     | Pure functions                                                               |
+| hooks     | `hooks/use-x.hook.ts`     | React hooks                                                                  |
+| services  | `services/x.service.ts`   | Classes, facades, I/O, module-level state and its setup                      |
+| stores    | `stores/x.store.ts`       | zustand stores                                                               |
+
+`index.ts`, `routes.ts`, `i18n/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts`, tests and
+stories keep their own role. `node scripts/split.mjs <file>` moves misplaced declarations and rewrites their importers.
+
+**Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
+preferences in `lumen-store`). State only one module reads lives in that module's `stores/` and is never persisted —
+Develop's editing session (`editor.store.ts`), each screen's UI state, each modal's dialog state. A modal page
+composes `shared/components/modal-frame` with its own header and body.
 
 ---
 
@@ -160,56 +191,45 @@ feature or concern touched. No attribution footers.
 
 ---
 
-## 4. Adding a Feature Slice
+## 4. Adding a Module
 
-1. **Create the directory** and its public API file:
+1. **Create the folder** with `page.tsx` and `routes.ts` (a page) or `index.ts` (a modal); `pnpm check:layout` fails
+   without one. Keep `page.tsx` composition only.
+2. **Write logic in `helpers/`** as pure, exported functions first; they are the cheapest to unit-test. Reach for `hooks/`
+   or `services/` only once something needs React lifecycle or I/O.
+3. **Export the entry**: `routes.ts` exports `routes` (`{ path, view, page, navbarActions? }`, `path` from `PATTERNS` in
+   `@/app/router/paths`); `index.ts` exports a
+   modal (`{ id, page, preload?, keepMounted? }`, with the id added to `ModalId` in `app/stores/types/stores.types.ts`). Nothing
+   outside the module may import past `index.ts`; `boundaries/entry-point` rejects it.
+4. **Register it:** a modal with one line in `MODALS` (`src/app/modals/constants/modal-host.constant.ts`); a route
+   needs nothing — `app/router` collects every `modules/*/routes.ts`.
+5. **Add its catalogue part** (`i18n/en.ts` + `i18n/id.ts`) and spread it into `src/app/i18n/{en,id}.ts`.
+6. **Put tests** in `tests/unit/` (see [§8](#8-testing)).
 
-   ```bash
-   mkdir -p src/features/my-feature/{lib,ui}
-   touch src/features/my-feature/index.ts
-   ```
-
-2. **Write the logic in `lib/`** as plain, pure, exported functions first — they're the cheapest
-   thing to unit-test and the least likely to need a rewrite later. Only reach for `api/` (a hook,
-   a service with side effects) once something genuinely needs React lifecycle or I/O.
-
-3. **Write the UI in `ui/`** — see [§5](#5-adding-a-ui-component).
-
-4. **Export the public API** in `index.ts` — only what other features or `app/` actually need:
-
-   ```ts
-   export { MyFeatureDialog } from "./ui/MyFeatureDialog"
-   export { computeMyFeatureThing } from "./lib/my-feature"
-   export type { MyFeatureState } from "./lib/my-feature"
-   ```
-
-   Nothing outside the feature should ever import past `index.ts` (e.g. `@features/my-feature/lib/my-feature`
-   directly) — that's what the feature-graph lint rule catches.
-
-5. **If another feature needs to import this one**, add the edge to `features.graph.json`'s
-   `graph` object and add the feature's name to `migrated` if it isn't there yet (only `migrated`
-   features get the generated boundary rules — see the file's own `_note`). Run
-   `pnpm check:features` to confirm the graph is still a DAG.
-
-6. **Colocate tests** under `lib/__tests__/` and `ui/__tests__/` — see [§8](#8-testing).
+Code starts inside a module. It moves to `shared/` only once a second module actually uses it.
 
 ---
 
 ## 5. Adding a UI Component
 
-- Compose from `@shared/ui` primitives (Base UI-backed: `Button`, `Dialog`, `Select`, `Switch`, …)
-  rather than reaching for a new dependency — check `src/shared/ui/index.ts` before writing a
+- Compose from `@/shared/components/ui` primitives (Base UI-backed: `Button`, `Dialog`, `Select`, `Switch`, …)
+  rather than reaching for a new dependency — check `src/shared/components/ui/index.ts` before writing a
   primitive from scratch.
-- Every user-visible string goes through `useT()` (`@shared/i18n`), not a literal — `pnpm check:i18n`
-  fails a build with an un-catalogued string. New keys go in `src/shared/i18n/locales/en.ts` and
-  `id.ts`, alphabetically, `feature.component-name.key` style.
+- Every user-visible string goes through `useT()` (`@/shared/i18n`), not a literal — `pnpm check:i18n`
+  fails a build with an un-catalogued string. New keys go in the owning part's `i18n/en.ts` and
+  `i18n/id.ts` (a module's `src/modules/<m>/i18n/`, `src/app/i18n/messages/` for the shell, or
+  `src/shared/i18n/locales/` for shared words), alphabetically, `feature.component-name.key` style. A new module's part
+  is added to `src/app/i18n/{en,id}.ts`; a key missing from `id.ts` is a type error.
 - Never use `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function` — these are lint
   errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
   keywords) are rendered as text, never as markup.
-- Class names via `cn()` (`@shared/lib/cn` — `clsx` + `tailwind-merge`), not template-literal
+- Open a dialog with `useAppStore(s => s.ui.openModal)("export")`; modals are modules (`src/modules/<id>`, `index.ts` exports `modal`) rendered by `app/modals/modal-host.tsx`, never imported by a page.
+- `shared/components/ui` (and `a11y`, `rating`) are pure, prop-driven primitives. A complex component used by two or more modules gets its own folder `shared/components/<name>/` (with `index.ts`), laid out like a module: its own `helpers/`, `hooks/`, `services/` and `stores/`, and it may use the global store (`@/app/stores`).
+- Never hardcode an app URL: build it with `paths` from `@/app/router/paths` (`paths.library(id)`, `paths.develop(id, imageId)`).
+- Class names via `cn()` (`@/shared/helpers/cn.helper` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.
 - A component with non-trivial keyboard/focus behaviour needs a test using
-  `@testing-library/react` (see `src/features/develop/edit-panel/ui/__tests__/color-wheel.test.tsx`
+  `@testing-library/react` (see `src/modules/develop/tests/unit/color-wheel.test.tsx`
   for a real example: fake timers for `requestAnimationFrame`-driven state, a small harness
   component to hold controlled state, `screen.getByRole` queries).
 
@@ -217,19 +237,19 @@ feature or concern touched. No attribution footers.
 
 ## 6. Adding a Store Slice
 
-The whole app has **one Zustand store** (`useAppStore`, `src/shared/store/`), composed from typed
-slices (`src/shared/store/slices/*.ts`) — there is no per-feature store. Persistence, migration and
-save-to-disk are handled centrally in `src/app/persistence/`; a slice itself knows nothing about
+App-wide state lives in **one Zustand store** (`useAppStore`, `src/app/stores/`), composed from typed
+slices (`src/app/stores/*.store.ts`). State only one module reads lives in that module's `stores/` (never persisted):
+Develop's editing session (`modules/develop/stores/editor.store.ts`, which writes every edit back into the catalog
+record) and its UI state, and Library's UI state. Persistence, migration and
+save-to-disk are handled centrally in `src/app/stores/persistence/`; a slice itself knows nothing about
 saving (SRS-ARC-007).
 
 ```ts
-// src/shared/store/slices/my-slice.ts
-import type { StateCreator } from "zustand"
-import type { AppStore, MySlice } from "../types"
+// src/app/stores/my.store.ts
+import type { SliceCreator } from "./types/slice.types"
+import type { MySlice } from "./types/stores.types"
 
-type Creator = StateCreator<AppStore, [["zustand/immer", never]], [], MySlice>
-
-export const createMySlice: Creator = (set, get) => ({
+export const createMySlice: SliceCreator<MySlice> = (set, get) => ({
   myValue: 0,
   setMyValue: value =>
     set(state => {
@@ -238,13 +258,13 @@ export const createMySlice: Creator = (set, get) => ({
 })
 ```
 
-- Add the slice's shape to the relevant interface in `src/shared/store/types.ts` and wire
+- Add the slice's shape to the relevant interface in `src/app/stores/types/stores.types.ts` and wire
   `createMySlice` into the root store composition.
 - If a field is a **persisted preference**, add its shipped default to `DEFAULT_PREFERENCES` in
-  `ui-slice.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
+  `src/app/stores/constants/preferences.constant.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
   preferences by name) both read from there.
 - A value loaded from `localStorage`/a project file is **untrusted input**: normalise it (see
-  `normalizeTheme`/`normalizeAccent`/`normalizeLocale` in `ui-slice.ts` for the pattern — an
+  `normalizeTheme`/`normalizeAccent`/`normalizeLocale` in `src/app/stores/preferences.store.ts` for the pattern — an
   unrecognised or retired value resolves to a safe default, deterministically, never throws).
 
 ---
@@ -258,7 +278,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
    hash changed.
 3. `pnpm check:models` — confirms the manifest matches the file, has a licence and attribution, and
    a CC-BY model's credit is in that README.
-4. Commit `model-manifest.data.json` and deploy. `ai-session.ts` verifies a model's SHA-256 against
+4. Commit `src/core/ai/model-manifest.data.json` and deploy. `core/ai/services/ai-session.service.ts` verifies a model's SHA-256 against
    the manifest before creating a session (SRS-FTR-051) — an unlisted or tampered file is treated as
    unavailable, never silently used.
 
@@ -266,12 +286,12 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
 
 ## 8. Testing
 
-- **Unit tests** (Vitest) live in a colocated `__tests__/` next to the code they test:
-  `lib/__tests__/foo.test.ts`, `ui/__tests__/Foo.test.tsx`. Import from the sibling file with a
-  relative path (`../foo`), not through the feature's `index.ts` — that would test the public API
-  surface, not the unit.
+- **Unit tests** (Vitest) live in the `tests/unit/` folder of their module or layer
+  (`src/modules/develop/tests/unit/editor-store.test.ts`, `src/core/tests/unit/…`). Import the unit
+  with a relative path (`../../stores/editor.store`), not through the module's entry — that would test the public
+  API surface, not the unit. Shared helpers: `tests/factories.ts`, `tests/store-test-utils.ts` (`resetStore`).
 - **Pure functions first.** A function with no React and no I/O is the cheapest thing to test
-  well — extract logic into `lib/` specifically so it's easy to cover (this repo's session history
+  well — extract logic into `helpers/` specifically so it's easy to cover (this repo's session history
   is full of "extracted for testability" commits; it's the house style, not a one-off).
 - **Component tests** use `@testing-library/react`: render, query by role, fire events, assert on
   the rendered output — not implementation details. Fake timers for anything driven by
@@ -291,7 +311,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
 ### 9.1 A pure function, tested, exported for reuse
 
 ```ts
-// features/export/api/export-service.ts
+// modules/export/services/export.service.ts
 export function canCopyOriginalExif(
   settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
   sourceMimeType: string
@@ -311,7 +331,7 @@ conditional inline inside an I/O-heavy function that's hard to unit-test directl
 ### 9.2 Normalising untrusted input onto a safe default
 
 ```ts
-// shared/store/slices/ui-slice.ts
+// app/stores/ui.store.ts + preferences.store.ts
 export function normalizeAccent(value: unknown): AccentColor {
   return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
 }
@@ -323,7 +343,7 @@ something like this before it reaches app state — never trust, always coerce t
 ### 9.3 Conditional class names
 
 ```tsx
-import { cn } from "@shared/lib/cn"
+import { cn } from "@/shared/helpers/cn.helper"
 
 const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text-lg" : "text-sm")
 ```
@@ -334,15 +354,15 @@ const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text
 
 Real pitfalls hit during this codebase's own development — not hypothetical ones.
 
-- **`engine/` may only import itself.** Not a style guideline — an ESLint boundary rule
-  (ADR-0002). A shared constant the engine needs (e.g. `RAW_EXTENSIONS`, `MAX_LUT_CUBE_SIZE`) is
-  defined in the engine and _re-exported_ from `shared/config/constants.ts` for everyone else —
-  never the other way around.
+- **`core/` may only import `core/` and `shared/entities`.** Not a style guideline — an ESLint boundary rule
+  (ADR-0002, ADR-0020): no React, no DOM, no store. A constant the engine needs (e.g. `RAW_EXTENSIONS`,
+  `MAX_LUT_CUBE_SIZE`) is defined in `core/` and _re-exported_ from `app/config/app.config.ts` for everyone else —
+  never the other way around. Model-load progress reaches the status bar through an injected reporter.
 - **`vite.config.ts` and `src/` are different TypeScript projects.** `vite.config.ts` is covered by
   `tsconfig.node.json` (a separate `composite` project); a `src/` test importing something from
   `vite.config.ts` directly fails with `TS6307` in both directions, and can produce confusing,
   unrelated type errors elsewhere by mixing the two projects' lib graphs. If a constant needs to be
-  shared between them (e.g. the CSP string), put it in its own file under `src/shared/config/` and
+  shared between them (e.g. the CSP string), put it in its own file under `src/app/config/` and
   have `vite.config.ts` import _from_ `src/`, then add that one file to `tsconfig.node.json`'s
   `include`.
 - **The CSP is delivered via `<meta>`, not a header — and that's deliberate.** A dedicated worker
@@ -361,10 +381,13 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   assertion can pass even when something is actually trying to phone home. Pair it with a
   `securitypolicyviolation`/console listener if the test's whole point is catching that regression
   (see `e2e/pwa/zero-egress.spec.ts`).
-- **Additive-only schema migrations.** `engine/domain/project-db`'s migrations only ever _add_ an
+- **Additive-only schema migrations.** `shared/entities/project-db`'s migrations only ever _add_ an
   optional field with a default — never rename or remove one. That's what makes the v1.3.0 ↔ v2
   rollback guarantee possible: dropping the new field recovers the old database exactly (see
-  `src/test/compat/upgrade-rehearsal.test.ts`).
+  `tests/compat/upgrade-rehearsal.test.ts`).
+- **A moved file breaks path-keyed guards quietly.** Baselines for coverage areas, colour literals, i18n literals and
+  chunk sizes are keyed by path or name. After a move, compare totals before re-recording (`--update`), and never
+  swallow a missing input file in a guard: a guard that silently finds nothing passes everything.
 - **`import.meta.env` isn't necessarily ready when `vite.config.ts` loads.** Don't reach for
-  `@shared/*` modules that assume a fully-initialised Vite runtime from inside `vite.config.ts` —
+  `@/shared/*` modules that assume a fully-initialised Vite runtime from inside `vite.config.ts` —
   keep anything it imports dependency-free.

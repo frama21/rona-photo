@@ -6,25 +6,30 @@ import reactHooks from "eslint-plugin-react-hooks"
 import jsxA11y from "eslint-plugin-jsx-a11y"
 import boundaries from "eslint-plugin-boundaries"
 import jsdoc from "eslint-plugin-jsdoc"
-import { readFileSync } from "node:fs"
-import buildFeatureRules from "./scripts/feature-rules.mjs"
 
-// Feature dependency graph (ADR-0001). Rules are generated for migrated features only.
-const featureGraph = JSON.parse(readFileSync(new URL("./features.graph.json", import.meta.url), "utf8"))
-
-const REACT_AND_UI = ["react", "react-dom", "react/*", "react-dom/*", "@shared/*", "@app/*", "@features/*"]
-
-const featureRules = buildFeatureRules(featureGraph)
+const REACT_AND_UI = [
+  "react",
+  "react-dom",
+  "react/*",
+  "react-dom/*",
+  "@/shared/*",
+  "@/app/*",
+  "@/modules/*",
+  // Entities (ex engine/domain) are React-free data + guards; the engine and workers may use them.
+  "!@/shared/entities",
+  "!@/shared/entities/**"
+]
 
 // JSDoc (all warnings): every function needs a doc comment with @param and @returns. Types stay in TypeScript, not
 // in the tags. React components (PascalCase) are exempt, and so are inline callbacks: only named functions, functions
 // assigned to a variable, and class methods are checked.
 const JSDOC_TESTS = [
   "**/__tests__/**",
+  "**/tests/**",
   "**/*.test.{ts,tsx,mjs}",
   "**/*.spec.{ts,tsx}",
   "**/*.stories.{ts,tsx}",
-  "src/test/**"
+  "tests/**"
 ]
 // Only named, non-component functions and class methods; reused so components with a doc comment are not asked
 // for @param/@returns either.
@@ -117,14 +122,21 @@ export default defineConfig(
         typescript: { project: "tsconfig.app.json" },
         node: { extensions: [".ts", ".tsx", ".js", ".jsx"] }
       },
+      // ADR-0020: app / modules / core / shared. Specific patterns come first (boundaries matches the first one).
       "boundaries/elements": [
-        // `store` must precede `shared` — boundaries matches the first pattern, and
-        // the global Zustand store lives in shared/store but is consumed app-wide
-        // (see the allow-list), while it may only reach engine and shared code.
-        { type: "engine", pattern: "src/engine" },
-        { type: "store", pattern: "src/shared/store" },
+        { type: "app-stores", pattern: "src/app/(stores|config)" },
+        { type: "app-paths", pattern: "src/app/router/paths.ts", mode: "file" },
         { type: "app", pattern: "src/app" },
-        { type: "features", pattern: "src/features" },
+        { type: "module", pattern: "src/modules/*", capture: ["module"] },
+        { type: "core", pattern: "src/core" },
+        // Pure primitives (props only). Any other shared/components/<name>/ is a complex component laid out like a
+        // module, which may use the global store (owner rule, ADR-0020).
+        { type: "shared-components", pattern: "src/shared/components/(ui|a11y|rating)" },
+        { type: "shared-complex", pattern: "src/shared/components/*", capture: ["component"] },
+        { type: "entities", pattern: "src/shared/entities" },
+        // Store-bound services used by several modules (catalog, processing, enhance): like complex shared components,
+        // they may use the global store (ADR-0021).
+        { type: "shared-services", pattern: "src/shared/services/*", capture: ["service"] },
         { type: "shared", pattern: "src/shared" }
       ]
     },
@@ -133,22 +145,87 @@ export default defineConfig(
       ...reactHooks.configs.recommended.rules,
       ...jsxA11y.flatConfigs.recommended.rules,
       // FSD layer boundaries (TDD §3.2)
+      // The dependency table of ADR-0020: app → everything (modules only through their entry, see below); a module →
+      // itself, app/stores, app/config, app/router/paths, core and shared; core and shared never reach app or modules;
+      // app/stores and app/config never reach modules.
       "boundaries/element-types": [
         "error",
         {
           default: "disallow",
           rules: [
-            // The global Zustand store (shared/store) is a distinct `store` element
-            // consumed app-wide by design; it may reach data/service layers but
-            // not the UI layers above it.
-            { from: "engine", allow: ["engine"] },
-            { from: "store", allow: ["store", "engine", "shared"] },
             {
               from: "app",
-              allow: ["app", "store", "engine", "features", "shared"]
+              allow: [
+                "app",
+                "app-stores",
+                "app-paths",
+                "module",
+                "core",
+                "shared",
+                "shared-components",
+                "shared-complex",
+                "entities",
+                "shared-services"
+              ]
             },
-            { from: "features", allow: ["features", "store", "engine", "shared"] },
-            { from: "shared", allow: ["shared", "engine"] }
+            { from: "app-stores", allow: ["app-stores", "core", "shared", "shared-components", "entities"] },
+            { from: "app-paths", allow: [] },
+            {
+              from: "module",
+              allow: [
+                ["module", { module: "${from.module}" }],
+                "app-stores",
+                "app-paths",
+                "core",
+                "shared",
+                "shared-components",
+                "shared-complex",
+                "entities",
+                "shared-services"
+              ]
+            },
+            { from: "core", allow: ["core", "shared", "entities"] },
+            { from: "entities", allow: ["entities", "core"] },
+            { from: "shared", allow: ["shared", "core", "shared-components", "entities"] },
+            { from: "shared-components", allow: ["shared", "shared-components", "entities"] },
+            {
+              from: "shared-services",
+              allow: [
+                "shared",
+                "shared-components",
+                "shared-complex",
+                "shared-services",
+                "entities",
+                "core",
+                "app-stores",
+                "app-paths"
+              ]
+            },
+            {
+              from: "shared-complex",
+              allow: [
+                "shared",
+                "shared-components",
+                "shared-complex",
+                "entities",
+                "core",
+                "app-stores",
+                "app-paths",
+                "shared-services"
+              ]
+            }
+          ]
+        }
+      ],
+      // A module is reached from outside only through its entry (routes.ts for a page, index.ts for a modal) and its
+      // catalogue part (app/i18n).
+      "boundaries/entry-point": [
+        "error",
+        {
+          default: "allow",
+          rules: [
+            { target: ["module"], disallow: ["**"] },
+            { target: ["module"], allow: ["index.ts", "routes.ts", "i18n/*.ts"] }
           ]
         }
       ],
@@ -163,14 +240,15 @@ export default defineConfig(
     }
   },
   {
-    // The engine is React-free and worker-safe (SRS-ARC-004, ADR-0002): it may import only itself.
-    files: ["src/engine/**/*.{ts,tsx}"],
+    // core is React-free and worker-safe (SRS-ARC-004, ADR-0002): it may import only itself and the entities.
+    // shared/entities (ex engine/domain) runs in the same workers, so the same ban applies to it (ADR-0020).
+    files: ["src/core/**/*.{ts,tsx}", "src/shared/entities/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            { group: REACT_AND_UI, message: "src/engine must not import React, UI or app layers (ADR-0002)." }
+            { group: REACT_AND_UI, message: "src/core must not import React, UI or app layers (ADR-0002)." }
           ]
         }
       ],
@@ -178,12 +256,31 @@ export default defineConfig(
         "error",
         ...["document", "window", "localStorage", "sessionStorage"].map(name => ({
           name,
-          message: "engine code must run in a Web Worker: no DOM globals."
+          message: "core code must run in a Web Worker: no DOM globals."
         }))
       ]
     }
   },
-  ...featureRules,
+  {
+    // core/storage (ex shared/api) is main-thread I/O by nature: File System Access pickers need `window`, the save
+    // fallback a `document` anchor, and idb-client still throws a translated message. Scoped exception (ADR-0020);
+    // still no React/UI. ponytail: error codes instead of t() here would let storage drop the i18n import.
+    files: ["src/core/storage/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [...REACT_AND_UI, "!@/shared/i18n"],
+              message: "core/storage may use @/shared/i18n only (ADR-0020)."
+            }
+          ]
+        }
+      ],
+      "no-restricted-globals": "off"
+    }
+  },
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: JSDOC_TESTS,

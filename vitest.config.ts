@@ -16,27 +16,26 @@ export default defineConfig({
   resolve: {
     alias: {
       "onnxruntime-web/dist": ortDist,
-      "@": resolve(__dirname, "./src"),
-      "@app": resolve(__dirname, "./src/app"),
-      "@features": resolve(__dirname, "./src/features"),
-      "@shared": resolve(__dirname, "./src/shared"),
-      "@engine": resolve(__dirname, "./src/engine")
+      "@": resolve(__dirname, "./src")
     }
   },
   test: {
     environment: "jsdom",
     globals: true,
-    setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["./tests/setup.ts"],
+    // `__tests__` is the old layout; `tests/{unit,integration}` the new one (restructure B0–B14). E2E specs never run here.
+    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+    exclude: ["**/node_modules/**", "**/tests/e2e/**", "e2e/**"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       exclude: [
-        "src/app/init.ts",
+        "src/app/services/init.service.ts",
         "src/app/main.tsx",
         "src/**/*.test.{ts,tsx}",
         "src/**/__tests__/**",
-        "src/test/**",
+        "src/**/tests/**",
+        "tests/**",
         "src/**/*.d.ts",
         "src/**/*.stories.tsx",
         "src/**/index.ts"

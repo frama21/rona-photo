@@ -74,7 +74,7 @@ test("LibRaw decode and ONNX Auto-Enhance: no Trusted Types violations with the 
     () => (window as unknown as { __ttViolations: Violation[] }).__ttViolations
   )
 
-  // With the default policy (src/app/trusted-types-policy.ts) the known same-origin sinks - Worker construction,
+  // With the default policy (src/app/services/trusted-types-policy.service.ts) the known same-origin sinks - Worker construction,
   // SW register(), XMP parsing, WASM glue code generation - are all allowed, so a clean run reports nothing.
   // Anything that shows up here is a new sink or a cross-origin / data: URL: a real regression to triage.
   expect(violations).toEqual([])

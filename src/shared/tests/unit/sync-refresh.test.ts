@@ -1,0 +1,43 @@
+import { describe, it, expect, vi } from "vitest"
+
+const images = [
+  { id: "warm", isRaw: true },
+  { id: "cold", isRaw: true },
+  { id: "bad", isRaw: true }
+]
+const status = { startOperation: vi.fn(), updateOperation: vi.fn(), completeOperation: vi.fn() }
+vi.mock("@/app/stores", () => ({
+  useAppStore: { getState: () => ({ catalog: { projectId: "p", images }, status }) }
+}))
+vi.mock("@/core/storage/services/storage.service", () => ({
+  storage: {
+    readAsset: vi.fn(async (_p: string, _k: string, name: string) => (name.startsWith("warm") ? new Blob() : null))
+  }
+}))
+const loadEditSource = vi.fn(async (image: { id: string }) => (image.id === "bad" ? null : { bitmap: {} }))
+vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
+  loadEditSource,
+  evictEditBitmap: vi.fn()
+}))
+const renderThumbnailNow = vi.fn(async () => true)
+vi.mock("@/shared/services/processing/services/thumbnail.service", () => ({ renderThumbnailNow }))
+
+describe("sync-refresh (Library thumbnails follow a batch sync, SRS-LIB sync)", () => {
+  it("decodes a cold RAW's preview, renders every target now, and reports each photo's status", async () => {
+    await import("@/shared/services/processing/services/sync-refresh.service")
+    const { useSyncRefreshStore } = await import("@/shared/services/processing/stores/sync-refresh.store")
+    const { emit } = await import("@/shared/events")
+
+    emit("images-changed", { ids: ["warm", "cold", "bad"] })
+    expect(useSyncRefreshStore.getState().status).toMatchObject({ cold: "pending", bad: "pending" })
+    await vi.waitFor(() => expect(status.completeOperation).toHaveBeenCalled())
+
+    expect(loadEditSource.mock.calls.map(c => c[0].id)).toEqual(["cold", "bad"]) // warm already has a preview
+    expect(renderThumbnailNow.mock.calls.map(c => (c as unknown as [{ id: string }])[0].id)).toEqual([
+      "warm",
+      "cold"
+    ])
+    expect(useSyncRefreshStore.getState().status).toEqual({ warm: "done", cold: "done", bad: "failed" })
+    expect(status.updateOperation).toHaveBeenLastCalledWith(expect.any(String), 100, "Applying sync 3/3…")
+  })
+})

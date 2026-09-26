@@ -9,7 +9,7 @@
  */
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
-import { documentHeaders, securityHeaders } from "../src/shared/config/security-headers.ts"
+import { documentHeaders, securityHeaders } from "../src/app/config/security-headers.config.ts"
 import { MODELS } from "./build-model-manifest.mjs"
 
 /**
@@ -68,7 +68,7 @@ async function main() {
     process.exit(1)
   }
   const root = base.replace(/\/$/, "")
-  const manifest = JSON.parse(readFileSync("src/shared/config/model-manifest.data.json", "utf8"))
+  const manifest = JSON.parse(readFileSync("src/core/ai/model-manifest.data.json", "utf8"))
 
   const problems = []
   const res = await fetch(root, { redirect: "follow" })

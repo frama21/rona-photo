@@ -35,13 +35,13 @@ export const COPY_PROPS = new Set([
  * `check:dist`) and the i18n catalogues themselves.
  */
 export const EXCLUDED = [
-  /\/__tests__\//,
-  /^src\/test\//,
+  /\/(__tests__|tests)\//,
+  /^tests\//,
   /^src\/shared\/i18n\//,
   /\.stories\.tsx$/, // component docs, not shipped
-  /^src\/features\/catalog\/dev\//,
-  /^src\/engine\//, // data labels are English by design; the UI maps them with labelOf (develop/lib/labels.ts)
-  /^src\/shared\/store\//, // history entry names are stored project data, English by design
+  /^src\/shared\/services\/catalog\/dev\//,
+  /^src\/(core\/(?!storage\/)|shared\/entities\/)/, // data labels are English by design; the UI maps them with labelOf (develop/helpers/labels.helper.ts)
+  /^src\/app\/stores\//, // history entry names are stored project data, English by design
   /^src\/app\/main\.tsx$/,
   /DeveloperSubsection\.tsx$/
 ]
@@ -61,7 +61,7 @@ export const UNTRANSLATED = new Set([
   "WebGL2"
 ])
 
-/** English keys of `develop/lib/labels.ts`: engine data labels that a file renders through `labelOf` are translated. */
+/** English keys of `develop/constants/labels.constant.ts`: engine data labels that a file renders through `labelOf` are translated. */
 let engineLabels = null
 /**
  * Engine labels translated through `labelOf` (read once from labels.ts), which are not raw copy.
@@ -69,12 +69,10 @@ let engineLabels = null
  */
 function engineLabelKeys() {
   if (engineLabels) return engineLabels
-  try {
-    const src = readFileSync("src/features/develop/lib/labels.ts", "utf8")
-    engineLabels = new Set([...src.matchAll(/^\s*"?([A-Za-z][A-Za-z &'-]*)"?:\s*"[a-z]/gm)].map(m => m[1]))
-  } catch {
-    engineLabels = new Set()
-  }
+  // No try/catch: a moved label table must fail this guard loudly, not silently flag every translated label.
+  const src = readFileSync("src/modules/develop/constants/labels.constant.ts", "utf8")
+  engineLabels = new Set([...src.matchAll(/^\s*"?([A-Za-z][A-Za-z &'-]*)"?:\s*"[a-z]/gm)].map(m => m[1]))
+  if (engineLabels.size === 0) throw new Error("check-i18n-literals: no engine labels in labels.constant.ts")
   return engineLabels
 }
 
@@ -99,9 +97,12 @@ const hasLetters = s => /\p{L}{2,}/u.test(s)
  * @returns The untranslated literals found.
  */
 export function findLiterals(source, fileName = "x.tsx") {
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  // Parse .ts as TS: in TSX mode a generic arrow (`<T>(x: T) => …`) reads as JSX text.
+  const kind = fileName.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.TSX
+  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind)
   const out = []
-  const usesLabelOf = /\blabelOf\(/.test(source)
+  // A label table split out of its component (ADR-0021: `*.constant.ts`) is rendered through that component's labelOf.
+  const usesLabelOf = /\blabelOf\(/.test(source) || /\.constant\.ts$/.test(fileName)
   const lines = source.split("\n")
   /**
    * Records a literal unless it is allowed or marked `i18n-ignore` on its line.
@@ -228,7 +229,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`i18n literals: ${total} in ${Object.keys(counts).length} file(s), ${bad.length} over baseline`)
     if (bad.length) {
       console.error(
-        "FAIL move user-facing text into the catalogue (src/shared/i18n/locales/en.ts)\n  " + bad.join("\n  ")
+        "FAIL move user-facing text into the catalogue (the owning i18n/en.ts part)\n  " + bad.join("\n  ")
       )
       process.exit(1)
     }

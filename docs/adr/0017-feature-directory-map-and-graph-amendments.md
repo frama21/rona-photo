@@ -1,6 +1,6 @@
 # ADR-0017 — Feature directory map and graph amendments
 
-**Status:** Accepted · 2026-09-20 (P1, WP-1.11) · amends ADR-0001
+**Status:** Superseded by [ADR-0020](0020-app-modules-core-shared-structure.md) · 2026-09-25. Originally accepted 2026-09-20 (P1, WP-1.11), amending ADR-0001.
 
 **Context.** WP-1.1 only scaffolded the feature graph; `pages/` and `widgets/` were never moved, so the R1 gate found SRS-ARC-001/002/003 unmet. SDD §3.4 was drawn before the code was mapped: it assumed the shell wrapped screens, a separate `projects` and `help` feature, and no dependency of `develop`/`library` on dialogs.
 

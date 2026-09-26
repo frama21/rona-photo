@@ -3,13 +3,18 @@
  * use the real engine; the Playwright spec drives it via `window.golden`.
  * Everything is deterministic: procedural source image, fixed grain seed, fixed canvas size.
  */
-import { createDefaultEditSettings } from "@engine/domain/edit-settings"
-import { createMask } from "@engine/domain/masks"
-import { createRenderer, type Renderer } from "@engine/render/renderer"
-import { croppedDimensions } from "@engine/render/crop-math"
-import { applyRetouch } from "@engine/render/retouch"
-import { parseCubeLUT } from "@engine/render/lut"
+import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createMask } from "@/shared/entities/masks"
+import { createRenderer } from "@/core/render/services/renderer.service"
+import type { Renderer } from "@/core/render/types/renderer.types"
+import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
+import { applyRetouch } from "@/core/render/helpers/retouch.helper"
+import { parseCubeLUT } from "@/core/render/helpers/lut.helper"
 import { CASES, type GoldenCase } from "./cases"
+import type { LinearImage } from "@/core/color/types/raw-color.types"
+import { invertMat3, applyMat3 } from "@/core/color/helpers/raw-color.helper"
+import { toHalf } from "@/core/color/helpers/raw-transfer.helper"
+import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
 
 const W = 480
 const H = 320
@@ -74,6 +79,42 @@ function makeSource(): OffscreenCanvas {
   }
   ctx.putImageData(img, 0, 0)
   return c
+}
+
+/** A real camera matrix (Canon EOS 550D rgb_cam), so the PV2 cases exercise a non-identity input transform. */
+const CAM_TO_SRGB = [1.87498, -0.99471, 0.11973, -0.23613, 1.77762, -0.5415, -0.02016, -0.46781, 1.48797] as const
+
+/**
+ * The procedural source as a PV2 linear RAW: sRGB decoded to linear, halved (the +1 EV baseline brings it back),
+ * the top hue sweep pushed 1.5 EV over white to exercise the profile shoulder, then mapped into camera RGB through
+ * the inverse matrix. Deterministic: pure arithmetic on the procedural pixels.
+ * @returns The linear image.
+ */
+function makeLinearSource(): LinearImage {
+  const px = makeSource().getContext("2d")!.getImageData(0, 0, W, H).data
+  const toCam = invertMat3(CAM_TO_SRGB)!
+  const dec = (v: number) => (v <= 0.04045 * 255 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)
+  const data = new Uint16Array(W * H * 4)
+  for (let p = 0; p < W * H; p++) {
+    const hot = Math.floor(p / W) < 50 ? 2 ** 1.5 : 1
+    const cam = applyMat3(
+      toCam,
+      dec(px[p * 4]) * 0.5 * hot,
+      dec(px[p * 4 + 1]) * 0.5 * hot,
+      dec(px[p * 4 + 2]) * 0.5 * hot
+    )
+    data.set(
+      [toHalf(Math.max(cam[0], 0)), toHalf(Math.max(cam[1], 0)), toHalf(Math.max(cam[2], 0)), 0x3c00],
+      p * 4
+    )
+  }
+  return {
+    kind: "linear",
+    width: W,
+    height: H,
+    data,
+    color: { camToSrgb: CAM_TO_SRGB, asShotKelvin: 5000, asShotTint: 0, baselineExposure: 1 }
+  }
 }
 
 /** Warm-shift n³ .cube so the LUT path has something visible to do. */
@@ -171,7 +212,7 @@ async function render(caseId: string, backend: "webgl2" | "webgpu") {
   // stack; real GPUs accept it). Re-decode the retouched canvas so the engine sees a plain ImageBitmap.
   if (prepared !== source)
     prepared = await createImageBitmap(await (prepared as OffscreenCanvas).convertToBlob({ type: "image/png" }))
-  renderer.setImage(prepared)
+  renderer.setImage(spec.linear ? makeLinearSource() : prepared)
   if (spec.lut) renderer.setLUT(parseCubeLUT(makeCube(typeof spec.lut === "number" ? spec.lut : 16)))
   for (const m of masks)
     if (m.kind.startsWith("ai-"))
@@ -192,6 +233,18 @@ async function render(caseId: string, backend: "webgl2" | "webgpu") {
   for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i + 1] + px[i + 2]
   const mean = sum / (px.length / 4) / 3
   return { unavailable: false as const, png: await png(out), width: snap.width, height: snap.height, mean }
+}
+
+/**
+ * The CPU display path (`linearToDisplayRgba`: default settings, LUMEN Color) of the synthetic PV2 source, for
+ * backend parity (ADR-0024).
+ * @returns The PNG as base64.
+ */
+async function cpuPv2() {
+  const lin = makeLinearSource()
+  const c = new OffscreenCanvas(W, H)
+  c.getContext("2d")!.putImageData(new ImageData(linearToDisplayRgba(lin), W, H), 0, 0)
+  return png(c)
 }
 
 /** Per-channel max and mean absolute difference (0..255) between two PNGs. */
@@ -218,8 +271,8 @@ async function diff(a: string, b: string) {
 
 declare global {
   interface Window {
-    golden: { render: typeof render; diff: typeof diff; ids: string[] }
+    golden: { render: typeof render; diff: typeof diff; cpuPv2: typeof cpuPv2; ids: string[] }
   }
 }
-window.golden = { render, diff, ids: CASES.map(c => c.id) }
+window.golden = { render, diff, cpuPv2, ids: CASES.map(c => c.id) }
 document.title = "ready"

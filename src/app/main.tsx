@@ -4,8 +4,8 @@ import { createRoot } from "react-dom/client"
 import "@fontsource-variable/inter/wght.css"
 import "./styles/globals.css"
 import { App } from "./App"
-import { initApp } from "./init"
-import { installTrustedTypesPolicy } from "./trusted-types-policy"
+import { initApp } from "./services/init.service"
+import { installTrustedTypesPolicy } from "./services/trusted-types-policy.service"
 
 // First, before anything creates a worker or parses XMP (Security.md §6.3).
 installTrustedTypesPolicy()

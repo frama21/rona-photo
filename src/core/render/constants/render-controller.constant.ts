@@ -1,0 +1,1 @@
+export const HISTOGRAM_INTERVAL_MS = 120

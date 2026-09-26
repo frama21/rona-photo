@@ -1,0 +1,35 @@
+/**
+ * Renders a PV2 linear image to its as-shot display bitmap on the GPU (the same ADJUST prologue and camera profile
+ * as Develop, default settings), falling back to the CPU `linearToDisplayRgba` when no GPU renderer exists.
+ * One shared offscreen renderer, so decoding many RAWs (import) costs one context (ADR-0024).
+ */
+
+import type { LinearImage } from "@/core/color/types/raw-color.types"
+import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
+import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createRendererLease } from "../helpers/renderer-lease.helper"
+
+const lease = createRendererLease({ width: 1, height: 1, preference: () => "auto", resizeOnAcquire: true })
+
+/** Serialises GPU renders (one canvas). */
+let queue: Promise<unknown> = Promise.resolve()
+
+/**
+ * The as-shot display rendering of a linear image.
+ * @param linear - The linear image.
+ * @returns The display bitmap.
+ */
+export function renderDisplayBitmap(linear: LinearImage): Promise<ImageBitmap> {
+  const run = queue.then(async () => {
+    const renderer = await lease.acquire(linear.width, linear.height).catch(() => null)
+    if (renderer?.isAvailable) {
+      renderer.setImage(linear)
+      renderer.render(createDefaultEditSettings(), [], { applyCrop: false, grainSeed: 1 })
+      const snap = await renderer.snapshot()
+      if (snap) return snap
+    }
+    return createImageBitmap(new ImageData(linearToDisplayRgba(linear), linear.width, linear.height))
+  })
+  queue = run.catch(() => undefined)
+  return run
+}

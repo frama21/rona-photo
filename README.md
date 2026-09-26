@@ -6,7 +6,7 @@
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.1.1` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.3.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -42,6 +42,8 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 
 Projects save automatically with atomic writes and backup recovery. Nothing, not photos, edits or telemetry, is sent over the network.
 
+**On desktop**, Develop has the Navigator and the Info · History · Sets · Snapshots tabs (Info first) on the left, and on the right the histogram, a centred tool row (Edit · Crop & Straighten · Healing · Masking · Presets) and the edit sections.
+
 **On phones and tablets** (below 1024 px, or any touch-first device) Develop is full-screen and Lightroom-style:
 
 - The photo fills the screen under a transparent top bar.
@@ -74,7 +76,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - **Local adjustments**: Brush / Linear / Radial (rotatable) masks with their own Light, Color and Effects settings, combined with **Add / Subtract / Intersect**.
 - **AI, fully on-device**: Select Subject and Select Background (PicoDet-S + U²-Net, fully automatic), and **AI Enhancement** (denoise or 2×/4× super-resolution for RAW, saved as a best-effort `.dng`).
 - Healing, Clone and Red Eye; full labelled history, unlimited undo/redo, snapshots.
-- **Presets**: built-in pack, partial presets, JSON import/export, **Lightroom `.lrtemplate`/`.xmp` import**, a thumbnail gallery on mobile, Sync / Auto-Sync / Match Total Exposures across photos.
+- **Presets**: built-in pack, partial presets, JSON import/export, **Lightroom `.lrtemplate`/`.xmp` import**, a thumbnail gallery on mobile, Sync / Auto-Sync / Match Total Exposures across photos. After a sync every target thumbnail updates at once with a status badge, and one Undo (toast or Ctrl/Cmd+Z in Library) puts them all back.
 - **XMP sidecars**: writes Lightroom-compatible `.xmp` (plus `.lumen.json`) next to originals in folder-bound projects.
 
 ### Export
@@ -127,10 +129,10 @@ pnpm dev           # http://localhost:5173
 | `pnpm preview`                                   | Serve the production build locally (this is where the CSP is validated)                                                                                                       |
 | `pnpm test`                                      | Vitest unit tests                                                                                                                                                             |
 | `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                 |
-| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. layer and feature-graph boundary rules                                                                                                             |
+| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. the layer and module boundary rules (ADR-0020)                                                                                                     |
 | `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                |
 | `pnpm format`                                    | Prettier                                                                                                                                                                      |
-| `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, feature-graph, tokens, i18n, models, contrast, file size, traceability, guard self-tests                                    |
+| `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests                 |
 | `pnpm run ci`                                    | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate       |
 | `pnpm check:size`                                | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                 |
 | `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline                                                                                                                   |
@@ -148,20 +150,22 @@ Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ## Architecture
 
-Four layers with enforced import boundaries (ESLint `boundaries` plugin) and a lint-enforced feature dependency graph (`features.graph.json`):
+Four top-level folders with import rules enforced by ESLint `boundaries` (ADR-0020), one kind of code per file and
+composition-only pages (ADR-0021):
 
 ```text
 src/
-├── app/        # bootstrap, providers, typed route table + history, persistence,
-│               # PWA lifecycle, Trusted Types policy, styles
-├── features/   # one dir per capability, each with a public index.ts: welcome, library,
-│               # develop, compare, metadata, catalog, import, export, presets, history,
-│               # masking, ai, settings, shortcuts, shell, diagnostics
-├── shared/     # UI kit (shadcn on Base UI), Zustand store, storage (OPFS/IDB), i18n (en/id),
-│               # config, a11y helpers, virtualisation core
-└── engine/     # React-free, worker-safe core: domain (settings, masks, schema), render
-                # (WebGL2/WebGPU/CPU), codec (RAW/HEIC/TIFF decoders, encoders, EXIF, colour)
+├── app/        # bootstrap, providers, router (wouter path URLs, collects each module's routes.ts, restore on
+│               # refresh), AppShell, modal host, app-wide stores (+ persistence), config, i18n merge, styles
+├── modules/    # one folder per page: welcome, library, develop (routes); settings, import, export,
+│               # diagnostics, shortcuts-help, enhance, preset-sync (modals); each owns its screen state
+├── core/       # React-free, worker-safe engine: render (WebGL2/WebGPU/CPU), codecs (RAW/HEIC/TIFF,
+│               # encoders, EXIF), color, ai (ONNX), export, workers, storage (OPFS/IDB/File System Access)
+└── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
+                # trust-boundary guards), services (catalog, processing, enhance), events (typed bus),
+                # constants, types, helpers, hooks, i18n runtime
 
+tests/          # Vitest setup, factories, compat oracle, fixtures, fuzz
 training/       # standalone PyTorch project that trains the Auto-Enhance CNN
                 # (outside the Vite build; only the exported .onnx ships)
 e2e/            # Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy
@@ -178,7 +182,7 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
        ─▶ FINISH   (clarity·sharpen·NR·vignette·grain) ─▶ canvas / export
 ```
 
-**Decoding.** Import goes through `engine/codec/decode/`:
+**Decoding.** Import goes through `core/codecs/decode/`:
 
 - native `createImageBitmap` first
 - UTIF for TIFF, with the chain validated first
@@ -223,7 +227,7 @@ Cross-Origin-Embedder-Policy: require-corp
 
 It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), but on the HTML document only (`/`, `/index.html`), never on worker scripts. `pnpm verify:deploy <url>` confirms it all against the live site.
 
-Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/shared/config/security-headers.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
+Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/app/config/security-headers.config.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
 
 ### Do not add a site-wide Content-Security-Policy header
 
@@ -261,7 +265,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.1.1.** Everything above is live, including:
+**v2.3.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -269,7 +273,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
 
-The v2.0.0 revamp brought the new UI kit, the feature-based architecture, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. See [CHANGELOG.md](CHANGELOG.md).
+The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 
