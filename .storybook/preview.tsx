@@ -1,7 +1,11 @@
 import * as React from "react"
 import type { Preview } from "@storybook/react-vite"
-import { setLocale, type Locale } from "../src/shared/i18n"
+import { registerCatalogues, setLocale, type Locale } from "../src/shared/i18n"
+import { catalogues } from "../src/app/i18n"
 import "../src/app/styles/globals.css"
+
+// Complex shared components read their copy through t(): load the app's catalogues like the app does.
+registerCatalogues(catalogues)
 
 /** Theme and language are toolbar globals, so every story is reviewable in both themes and both locales. */
 const preview: Preview = {

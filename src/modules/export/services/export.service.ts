@@ -40,6 +40,19 @@ import { ExportPhotoError } from "./export-photo-error.service"
 import { readMainThreadHints } from "@/modules/export/helpers/export-hints.helper"
 import { etaLabel } from "@/modules/export/helpers/export-eta.helper"
 import { t } from "@/shared/i18n"
+import { announce } from "@/shared/components/a11y"
+import {
+  addFailedExport,
+  addReadyExport,
+  beginExportQueue,
+  finishExportQueue,
+  updateExportQueue
+} from "@/shared/components/export-queue"
+import { holdScreenAwake, releaseScreenAwake } from "@/shared/services/wake-lock.service"
+import { exportDeviceLimits } from "@/modules/export/helpers/export-hints.helper"
+import { effectiveExportSettings } from "@/modules/export/helpers/export-limits.helper"
+import { advanceCheckpoint, writeExportCheckpoint } from "./export-checkpoint.service"
+import type { ExportCheckpoint } from "@/modules/export/types/export-checkpoint.types"
 import { useAppStore } from "@/app/stores"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import type { ExportResult, ExportDestination } from "@/modules/export/types/export.types"
@@ -317,18 +330,22 @@ function cancelExport(): void {
  * Exports the given images sequentially with progress reporting (FR-EXP-003).
  * The destination is resolved once up-front — never per file.
  * @param images - The photos to export.
- * @param settings - The export settings.
- * @param destination - Downloads, a folder, or next to the originals.
- * @returns How many exported, which failed, and whether it was cancelled.
+ * @param chosen - The export settings as chosen (a preset may ask for more than this device exports).
+ * @param destination - Downloads, a folder, next to the originals, or the share queue.
+ * @param resumeJobId - The interrupted batch being resumed (keeps its id, trace and finished files).
+ * @returns How many exported, which failed, and whether it was cancelled or paused.
  */
 export async function exportImages(
   images: ImageRecord[],
-  settings: ExportSettings,
-  destination: ExportDestination = { kind: "downloads" }
+  chosen: ExportSettings,
+  destination: ExportDestination = { kind: "downloads" },
+  resumeJobId?: string
 ): Promise<ExportResult> {
   const status = useAppStore.getState().status
   const result: ExportResult = { exported: 0, failed: [], cancelled: false }
   if (images.length === 0) return result
+  // What this device exports (PNG → JPEG 100, 16 → 8 bit on phones); the saved preset is left as it is.
+  const settings = effectiveExportSettings(chosen, exportDeviceLimits()).settings
 
   // Ask for folder permission once, before rendering anything: a mid-batch
   // permission prompt (or a denial after 20 renders) is wasted work.
@@ -343,11 +360,24 @@ export async function exportImages(
   status.startOperation(opId, t("export.progress.photo", { current: 1, total: images.length }))
   registerOperationCancel(opId, cancelExport)
   status.markCancellable(opId)
-  await storage.kv.set(LAST_SETTINGS_KEY, settings)
+  await storage.kv.set(LAST_SETTINGS_KEY, chosen)
 
   const startedAt = performance.now()
-  const jobId = uuid()
+  const jobId = resumeJobId ?? uuid()
+  const share = destination.kind === "share"
   markExportRunning(jobId, images.length)
+  let checkpoint: ExportCheckpoint | null = {
+    jobId,
+    remaining: images.map(i => i.id),
+    total: images.length,
+    settings: chosen,
+    destinationKind: destination.kind
+  }
+  writeExportCheckpoint(checkpoint)
+  holdScreenAwake()
+  if (share)
+    beginExportQueue(images.length, t("export.progress.photo", { current: 1, total: images.length }), cancelExport)
+  announce(t("export.announce.started", { count: images.length }))
   for (let i = 0; i < images.length; i++) {
     if (cancelRequested) {
       result.cancelled = true
@@ -367,14 +397,15 @@ export async function exportImages(
      */
     const report = (fraction: number): void => {
       const done = i + fraction
-      useAppStore
-        .getState()
-        .status.updateOperation(
-          opId,
-          Math.round((done / images.length) * 100),
-          etaLabel(i + 1, images.length, done, performance.now() - startedAt)
-        )
+      const pct = Math.round((done / images.length) * 100)
+      const label = etaLabel(i + 1, images.length, done, performance.now() - startedAt)
+      useAppStore.getState().status.updateOperation(opId, pct, label)
+      if (share) updateExportQueue(i + 1, pct, label)
     }
+    /**
+     * Deletes this photo's partial file in the destination folder (set once the target exists).
+     * @returns When done.
+     */
     let remove: () => Promise<void> = async () => undefined
     try {
       const resolved = await resolveTarget(fileName, image, destination)
@@ -387,7 +418,8 @@ export async function exportImages(
       cancelCurrent = run.cancel
       const out = await run.done
       const deliverStart = performance.now()
-      if (resolved.target.kind === "opfs") {
+      if (share) addReadyExport(jobId, out.file as File)
+      else if (resolved.target.kind === "opfs") {
         downloadBlob(out.file, fileName)
         // The browser reads the download from the OPFS-backed file; delete it once that has surely started.
         setTimeout(() => void removeOpfsOutput(jobId, fileName), 60_000)
@@ -396,15 +428,34 @@ export async function exportImages(
       if (out.fromEmbeddedPreview) result.embeddedPreview = (result.embeddedPreview ?? 0) + 1
       finishExportTrace(trace, "ok")
       result.exported++
+      announce(t("export.announce.photo-done", { current: i + 1, total: images.length }))
     } catch (err) {
       const code = err instanceof ExportPhotoError ? err.code : "write"
       await remove()
       finishExportTrace(trace, code === "cancelled" ? "cancelled" : "failed")
       if (code === "cancelled") result.cancelled = true
-      else result.failed.push({ fileName: image.fileName, reason: t(`export.failure.${code}`), code })
+      else {
+        const reason = t(`export.failure.${code}`)
+        result.failed.push({ fileName: image.fileName, reason, code })
+        if (share) addFailedExport(image.fileName, reason)
+        announce(t("export.announce.photo-failed", { name: image.fileName, reason }), "assertive")
+        // The folder's permission lapsed mid-batch: stop here; the checkpoint lets the user resume after allowing it.
+        if (
+          code === "write" &&
+          destination.directory &&
+          !(await ensureHandlePermission(destination.directory, "readwrite", false))
+        ) {
+          result.paused = true
+          break
+        }
+      }
       if (code !== "cancelled" && !(err instanceof ExportPhotoError)) recordError(errorMessage(err))
     } finally {
       cancelCurrent = null
+    }
+    if (!result.cancelled) {
+      checkpoint = checkpoint && advanceCheckpoint(checkpoint, image.id)
+      writeExportCheckpoint(checkpoint)
     }
     report(1)
   }
@@ -413,6 +464,10 @@ export async function exportImages(
   unregisterOperationCancel(opId)
   disposeExportWorker()
   clearExportRunning()
+  releaseScreenAwake()
+  if (share) finishExportQueue()
+  // A cancelled batch is over; a paused one keeps its checkpoint for "Resume".
+  if (!result.paused) writeExportCheckpoint(null)
 
   // Opt-in system notification for a batch that finished while the tab was hidden.
   if (useAppStore.getState().ui.notifyOnExport && result.exported > 0) {

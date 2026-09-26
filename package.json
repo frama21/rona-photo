@@ -39,7 +39,7 @@
     "check:separation": "node scripts/check-separation.mjs",
     "test:coverage": "vitest run --coverage",
     "check:coverage": "node scripts/check-coverage.mjs",
-    "test:flows": "playwright test --project=flows --reporter=list",
+    "test:flows": "playwright test --project=flows --project=mobile-webkit --reporter=list",
     "test:pwa": "playwright test --project=pwa --reporter=list",
     "test:soak": "playwright test --project=soak --reporter=list",
     "test:xbrowser": "playwright test --project=firefox --project=webkit --reporter=list",

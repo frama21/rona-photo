@@ -25,7 +25,8 @@ import { BIT_DEPTHS } from "@/modules/export/constants/image-settings-column.con
 export function ImageSettingsColumn({ form }: { form: ExportForm }) {
   const t = useT()
 
-  const { settings, update, records } = form
+  const { settings, update, records, limits, presetMapped } = form
+  const formats = optionsOf(FORMAT_LABELS).filter(o => limits.allowPng || o.value !== "png")
   const resizeIsMp = settings.resizeMode === "megapixels"
   const resizeDisplayValue = resizeIsMp ? settings.resizeValue / 100 : settings.resizeValue
   const locationInBatch = anyRecordHasLocation(records)
@@ -36,9 +37,14 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
         id="export-format"
         label={t("export.image-settings-column.format")}
         value={settings.format}
-        options={optionsOf(FORMAT_LABELS)}
+        options={formats}
         onChange={v => update("format", v)}
       />
+      {presetMapped && (
+        <p role="note" className="text-xs text-muted-foreground">
+          {t("export.image-settings-column.preset-mapped")}
+        </p>
+      )}
 
       {settings.format === "jpeg" && (
         <div className="flex items-center gap-3">
@@ -60,7 +66,10 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
         </div>
       )}
 
-      {settings.format !== "jpeg" && (
+      {settings.format !== "jpeg" && limits.maxBitDepth === 8 && (
+        <p className="text-xs text-muted-foreground">{t("export.image-settings-column.eight-bit-only")}</p>
+      )}
+      {settings.format !== "jpeg" && limits.maxBitDepth === 16 && (
         <SelectRow
           id="export-bitdepth"
           label={t("export.image-settings-column.bit-depth")}
@@ -70,7 +79,7 @@ export function ImageSettingsColumn({ form }: { form: ExportForm }) {
           itemClass=""
         />
       )}
-      {settings.format !== "jpeg" && (settings.bitDepth ?? 8) === 16 && (
+      {settings.format !== "jpeg" && limits.maxBitDepth === 16 && (settings.bitDepth ?? 8) === 16 && (
         <p className="text-xs text-muted-foreground">{t("export.image-settings-column.full-16-bit-from")}</p>
       )}
 

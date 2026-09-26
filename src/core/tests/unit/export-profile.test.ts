@@ -88,6 +88,11 @@ describe("resolveExportProfile", () => {
     expect(p.backends).toEqual(["cpu"])
   })
 
+  it("keeps PNG and 16-bit on a desktop browser that hides its memory (smaller tiles only)", () => {
+    const p = resolveExportProfile({ ...DESKTOP, deviceMemoryGB: undefined })
+    expect(p).toMatchObject({ constrained: true, tileSize: 512, allowPng: true, maxBitDepth: 16 })
+  })
+
   it("never picks a tile the GPU cannot hold", () => {
     const p = resolveExportProfile({ ...DESKTOP, webgl2: { maxTextureSize: 2048, maxRenderbufferSize: 2048 } })
     expect(p.tileSize + 256).toBeLessThanOrEqual(2048)

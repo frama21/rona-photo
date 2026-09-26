@@ -106,5 +106,24 @@ export const id: Record<keyof typeof en, string> = {
   "export.execute-export.embedded-preview":
     "{count, plural, other {# foto RAW}} diekspor dengan resolusi pratinjau bawaan: perangkat ini tidak bisa membaca RAW penuh.",
   "export.notify.title": "Ekspor selesai",
-  "export.notify.body": "{count, plural, other {# foto}} diekspor{failed, plural, =0 {} other {, # gagal}}."
+  "export.notify.body": "{count, plural, other {# foto}} diekspor{failed, plural, =0 {} other {, # gagal}}.",
+  "export.announce.started": "Ekspor dimulai: {count, plural, other {# foto}}",
+  "export.announce.photo-done": "Foto {current} dari {total} selesai diekspor",
+  "export.announce.photo-failed": "{name} tidak bisa diekspor: {reason}",
+  "export.destination-section.share": "Bagikan / Simpan",
+  "export.destination-section.help-folder":
+    "Semua foto ditulis ke sini — kamu cukup ditanya sekali, bukan per foto.",
+  "export.destination-section.help-source": "Setiap foto ditulis di samping file aslinya.",
+  "export.destination-section.help-downloads": "File masuk ke folder unduhan browser.",
+  "export.destination-section.help-share":
+    "Foto diekspor satu per satu; ketuk Bagikan di tiap foto untuk menyimpannya ke Foto atau mengirimnya.",
+  "export.image-settings-column.eight-bit-only":
+    "Perangkat ini mengekspor file 8-bit agar tetap dalam batas memorinya.",
+  "export.image-settings-column.preset-mapped":
+    "PNG dan 16-bit tidak tersedia di perangkat ini: ekspor ini memakai JPEG kualitas 100 dan 8-bit. Preset kamu tidak berubah.",
+  "export.resume.title": "Ekspor sempat terputus",
+  "export.resume.note": "{count, plural, other {# foto}} tersisa. File yang sudah selesai tetap disimpan.",
+  "export.resume.action": "Lanjutkan",
+  "export.paused.title": "Izin folder kedaluwarsa",
+  "export.paused.note": "Izinkan akses ke folder lagi untuk mengekspor foto yang tersisa."
 }

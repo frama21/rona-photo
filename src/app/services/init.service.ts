@@ -14,6 +14,7 @@ import { t } from "@/shared/i18n"
 import { toast } from "@/shared/components/ui"
 import { clearExportRunning, readUnfinishedExport } from "@/shared/services/export-trace.service"
 import { cleanupExportScratch } from "@/core/storage/services/export-scratch.service"
+import { pendingExportJobId, watchExportResume } from "@/modules/export"
 
 /**
  * Resolves once the interface language is loaded, so the first render already shows real copy, not keys.
@@ -50,9 +51,12 @@ export function initApp(): Promise<void> {
 
   // Service worker, update and offline notices (SRS-PWA-001/002) — translated, so after the language loads.
   void ready.then(() => startPwa(useAppStore))
-  void ready.then(announceUnfinishedExport)
+  // An interrupted batch that can resume keeps its finished files and is offered once its project is open;
+  // otherwise just say a reload interrupted an export.
+  const resumable = pendingExportJobId()
+  void ready.then(resumable ? watchExportResume : announceUnfinishedExport)
   // Temporary export files left by a crashed or closed tab (source tile caches, unshared outputs).
-  void cleanupExportScratch()
+  void cleanupExportScratch(undefined, resumable)
   return ready
 }
 

@@ -12,13 +12,21 @@ export function DestinationSection({
 }: {
   form: Pick<
     ExportForm,
-    "canPickFolder" | "projectMode" | "destinationKind" | "setDestinationKind" | "exportFolder" | "chooseFolder"
+    | "canPickFolder"
+    | "projectMode"
+    | "destinationKind"
+    | "setDestinationKind"
+    | "exportFolder"
+    | "chooseFolder"
+    | "limits"
   >
 }) {
   const t = useT()
 
-  const { canPickFolder, projectMode, destinationKind, setDestinationKind, exportFolder, chooseFolder } = form
+  const { canPickFolder, projectMode, destinationKind, setDestinationKind, exportFolder, chooseFolder, limits } =
+    form
   const options: Array<{ value: ExportDestinationKind; label: string }> = [
+    ...(limits.shareFirst ? [{ value: "share" as const, label: t("export.destination-section.share") }] : []),
     ...(canPickFolder ? [{ value: "folder" as const, label: t("export.destination-section.choose-folder") }] : []),
     ...(projectMode === "directory"
       ? [{ value: "source" as const, label: t("export.destination-section.same-as-source") }]
@@ -55,7 +63,7 @@ export function DestinationSection({
           </span>
         </div>
       )}
-      <p className="text-xs text-muted-foreground">{HELP[destinationKind]}</p>
+      <p className="text-xs text-muted-foreground">{t(HELP[destinationKind])}</p>
     </div>
   )
 }

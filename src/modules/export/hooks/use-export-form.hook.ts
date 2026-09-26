@@ -18,6 +18,8 @@ import { defaultSettings, mergeSettings } from "../helpers/export-form.helper"
 import { MAX_LOGO_BYTES } from "@/modules/export/constants/export-form.constant"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
+import { exportDeviceLimits } from "../helpers/export-hints.helper"
+import { effectiveExportSettings } from "../helpers/export-limits.helper"
 
 /**
  * State and actions of the export dialog: settings, presets, destination and the photos to export.
@@ -40,8 +42,10 @@ export function useExportForm(open: boolean) {
   // Destination is chosen once per export (UID §14.3 "Location"), so a batch
   // never opens one save dialog per photo.
   const canPickFolder = canPickExportFolder()
+  // Phones and tablets: 8-bit, no PNG, and finished files go out through the share sheet (ADR-0026).
+  const limits = useMemo(exportDeviceLimits, [])
   const [destinationKind, setDestinationKind] = useState<ExportDestinationKind>(
-    canPickFolder ? "folder" : "downloads"
+    limits.shareFirst ? "share" : canPickFolder ? "folder" : "downloads"
   )
   const [exportFolder, setExportFolder] = useState<FileSystemDirectoryHandle | null>(null)
 
@@ -177,8 +181,13 @@ export function useExportForm(open: boolean) {
     }
   }
 
+  // A saved preset asking for PNG/16-bit on such a device: exported as JPEG 100 / 8-bit, the preset untouched.
+  const presetMapped = effectiveExportSettings(settings, limits).mapped
+
   return {
     settings,
+    limits,
+    presetMapped,
     update,
     updateWatermark,
     watermarkKind,

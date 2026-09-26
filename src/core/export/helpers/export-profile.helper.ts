@@ -7,13 +7,16 @@ import {
   STANDARD_BAND,
   STANDARD_BUDGET,
   STANDARD_MIN_MEMORY_GB,
-  STANDARD_TILE
+  STANDARD_TILE,
+  LIMITED_MAX_MEMORY_GB
 } from "@/core/export/constants/export-profile.constant"
 import type { ExportBackend, ExportCapabilities, ExportProfile } from "@/core/export/types/export-profile.types"
 
 /**
  * Picks the export pipeline's parameters for a device. Only the numbers differ per device; the pipeline is the same.
- * Unknown memory, a touch-first device or iOS counts as constrained.
+ * Unknown memory, a touch-first device or iOS counts as constrained for the memory parameters (tile, band, budget).
+ * The user-visible limits (8-bit only, no PNG) apply only to phones/tablets and devices known to have ≤ 4 GB: a
+ * desktop browser that hides `deviceMemory` (Firefox, Safari) keeps PNG and 16-bit, just with smaller tiles.
  * @param caps - What is known about the device.
  * @returns The export profile.
  */
@@ -23,6 +26,9 @@ export function resolveExportProfile(caps: ExportCapabilities): ExportProfile {
     caps.coarsePointer === true ||
     caps.deviceMemoryGB === undefined ||
     caps.deviceMemoryGB < STANDARD_MIN_MEMORY_GB
+
+  const mobile = caps.isIOS === true || caps.coarsePointer === true
+  const limited = mobile || (caps.deviceMemoryGB !== undefined && caps.deviceMemoryGB <= LIMITED_MAX_MEMORY_GB)
 
   const backends: ExportBackend[] = []
   if (caps.webgpu) backends.push("webgpu")
@@ -49,8 +55,8 @@ export function resolveExportProfile(caps: ExportCapabilities): ExportProfile {
     tileSize,
     bandHeight: constrained ? CONSTRAINED_BAND : STANDARD_BAND,
     memoryBudgetBytes: constrained ? CONSTRAINED_BUDGET : STANDARD_BUDGET,
-    maxBitDepth: constrained ? 8 : 16,
-    allowPng: !constrained,
+    maxBitDepth: limited ? 8 : 16,
+    allowPng: !limited,
     maxTextureSize,
     maxCanvasArea: caps.isIOS ? IOS_MAX_CANVAS_AREA : maxTextureSize * maxTextureSize
   }

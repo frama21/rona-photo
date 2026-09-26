@@ -318,18 +318,20 @@ export async function loadDirectoryHandle(projectId: string): Promise<FileSystem
  * Re-requests permission on a restored handle. Must be called from a user gesture.
  * @param handle - The restored folder handle.
  * @param mode - The permission needed.
+ * @param request - Ask the user when not granted (needs a user gesture); false only checks.
  * @returns True when the permission is granted.
  */
 export async function ensureHandlePermission(
   handle: FileSystemDirectoryHandle,
-  mode: "read" | "readwrite" = "readwrite"
+  mode: "read" | "readwrite" = "readwrite",
+  request = true
 ): Promise<boolean> {
   const opts = { mode }
   // Handles without the permission API (OPFS, or browsers that ship handles
   // but not permissions) are already usable — absence is not a denial.
   if (typeof handle.queryPermission !== "function") return true
   if ((await handle.queryPermission(opts)) === "granted") return true
-  if (typeof handle.requestPermission !== "function") return false
+  if (!request || typeof handle.requestPermission !== "function") return false
   return (await handle.requestPermission(opts)) === "granted"
 }
 

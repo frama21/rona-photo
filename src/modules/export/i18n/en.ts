@@ -109,7 +109,24 @@ export const en = {
     "{count, plural, one {# RAW photo was} other {# RAW photos were}} exported at the embedded preview’s resolution: this device cannot decode the full RAW.",
   "export.notify.title": "Export complete",
   "export.notify.body":
-    "{count, plural, one {# photo} other {# photos}} exported{failed, plural, =0 {} other {, # failed}}."
+    "{count, plural, one {# photo} other {# photos}} exported{failed, plural, =0 {} other {, # failed}}.",
+  "export.announce.started": "Export started: {count, plural, one {# photo} other {# photos}}",
+  "export.announce.photo-done": "Photo {current} of {total} exported",
+  "export.announce.photo-failed": "{name} could not be exported: {reason}",
+  "export.destination-section.share": "Share / Save",
+  "export.destination-section.help-folder": "All photos are written here — you are asked once, not per photo.",
+  "export.destination-section.help-source": "Each photo is written next to its original file.",
+  "export.destination-section.help-downloads": "Files go to your browser's download folder.",
+  "export.destination-section.help-share":
+    "Photos are exported one after another; tap Share on each to save it to Photos or send it.",
+  "export.image-settings-column.eight-bit-only": "This device exports 8-bit files to stay within its memory.",
+  "export.image-settings-column.preset-mapped":
+    "PNG and 16-bit aren’t available on this device: this export uses JPEG at quality 100 and 8-bit. Your preset is unchanged.",
+  "export.resume.title": "An export was interrupted",
+  "export.resume.note": "{count, plural, one {# photo is} other {# photos are}} left. Finished files are kept.",
+  "export.resume.action": "Resume",
+  "export.paused.title": "Folder permission expired",
+  "export.paused.note": "Allow access to the folder again to export the remaining photos."
 } as const
 
 declare module "@/shared/i18n/types/i18n.types" {

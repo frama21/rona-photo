@@ -14,6 +14,9 @@ export const STANDARD_BUDGET = 512 * 1024 * 1024
 export const MIN_TILE = 256
 export const MIN_BAND = 32
 
+/** Device memory (GB) at or below which PNG and 16-bit are hidden even on a desktop. */
+export const LIMITED_MAX_MEMORY_GB = 4
+
 /** Device memory (GB) at or above which a non-touch device is "standard". */
 export const STANDARD_MIN_MEMORY_GB = 8
 
