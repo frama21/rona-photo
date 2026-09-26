@@ -12,7 +12,8 @@ import {
   GRAIN_KEYS,
   VIGNETTE_KEYS,
   HSL_PREFIXES,
-  PV2_CRS_PROCESS_VERSION
+  PV2_CRS_PROCESS_VERSION,
+  CRS_PROFILE_NAMES
 } from "@/shared/entities/xmp/constants/crs-map.constant"
 import { num, bool, escapeXml, isStructuredCrsValue } from "./xml.helper"
 import { COLOR_RANGES } from "@/shared/entities/edit-settings"
@@ -51,6 +52,7 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   if (wb) {
     add("crs", "WhiteBalance", wb.WhiteBalance)
     add("crs", "ProcessVersion", PV2_CRS_PROCESS_VERSION)
+    add("crs", "CameraProfile", CRS_PROFILE_NAMES[s.cameraProfile.id])
   }
 
   for (const [key, field] of SHARPEN_KEYS) add("crs", key, num(s.sharpening[field]))
@@ -86,7 +88,11 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   // child elements; simple values as attributes.
   const children: string[] = []
   for (const [key, value] of Object.entries(image.xmpExtra ?? {})) {
-    if (KNOWN_CRS_KEYS.has(key) || (wb && (key === "WhiteBalance" || key === "ProcessVersion"))) continue
+    if (
+      KNOWN_CRS_KEYS.has(key) ||
+      (wb && (key === "WhiteBalance" || key === "ProcessVersion" || key === "CameraProfile"))
+    )
+      continue
     // Re-emit verbatim ONLY a value that validates as a safe rdf structured value;
     // anything else (incl. a breakout payload) goes through add(), which escapes it.
     if (value.includes("<") && isStructuredCrsValue(value)) {

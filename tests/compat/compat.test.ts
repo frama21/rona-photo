@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { createHash } from "node:crypto"
-import { hydrateEditSettings as liveSettings } from "@/shared/entities/edit-settings"
+import { hydrateEditSettings as liveHydrate } from "@/shared/entities/edit-settings"
 import { hydrateMasks as liveMasks } from "@/shared/entities/masks"
 import { parsePresetFile, serializePresets } from "@/modules/develop/components/presets"
 import { parseXmpString } from "@/shared/entities/xmp"
@@ -13,6 +13,7 @@ import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storag
 import { hydrateEditSettings as frozenSettings, hydrateMasks as frozenMasks } from "./frozen"
 import { CURRENT_SCHEMA, migrateProjectDB } from "@/shared/entities/project-db"
 import * as C from "./corpus"
+import { liveSettingsV130 } from "./additive"
 
 // ---- in-memory stand-ins for browser storage (no OPFS/IndexedDB in jsdom) --------------------
 const idbFiles = new Map<string, Blob | string>()
@@ -47,6 +48,8 @@ function mockDir() {
     }
   } as unknown as FileSystemDirectoryHandle & { _files: Map<string, string> }
 }
+
+const liveSettings = liveSettingsV130
 
 type Img = { editSettings: unknown }
 /** What opening a project does to image settings (project-service.loadIntoStore). */
@@ -210,6 +213,19 @@ describe("localStorage (lumen-store)", () => {
   it("empty storage yields shipped defaults", async () => {
     const s = await openWith(null)
     expect([s.ui.theme, s.ui.accentColor]).toEqual(["dark", "blue"])
+  })
+})
+
+describe("settings fields added after v1.3.0 (rollback guarantee)", () => {
+  it("v1.3.0 ignores them and hydrates every other field exactly as before", () => {
+    const base = (C.makeDb(3) as unknown as { images: { editSettings: Record<string, unknown> }[] }).images[1]
+    const withNew = { ...base.editSettings, cameraProfile: { id: "lumen-neutral", amount: 150 } }
+    expect(frozenSettings(withNew)).toEqual(frozenSettings(base.editSettings))
+    expect(liveSettings(withNew)).toEqual(frozenSettings(withNew))
+    expect((liveHydrate(withNew) as { cameraProfile: unknown }).cameraProfile).toEqual({
+      id: "lumen-neutral",
+      amount: 150
+    })
   })
 })
 

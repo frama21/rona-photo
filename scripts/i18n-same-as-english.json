@@ -32,6 +32,8 @@
     "develop.panel-registry.grading",
     "develop.panel.colorgrading",
     "develop.panel.hsl",
+    "develop.profile.lumen-color",
+    "develop.profile.lumen-neutral",
     "develop.retouch-panel.spot-field",
     "export.image-settings-column.format",
     "export.image-settings-column.ppi",

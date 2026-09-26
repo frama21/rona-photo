@@ -1,4 +1,4 @@
-import { type EditSettings, COLOR_RANGES } from "@/shared/entities/edit-settings/index"
+import { type CameraProfileId, type EditSettings, COLOR_RANGES } from "@/shared/entities/edit-settings/index"
 import { capitalize } from "@/shared/entities/xmp/helpers/crs-map.helper"
 
 export const CRS_NS = "http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -100,3 +100,17 @@ export const KNOWN_CRS_KEYS: ReadonlySet<string> = new Set<string>([
  * LUMEN's own RAW process version (ADR-0022) lives on the record, not in this key.
  */
 export const PV2_CRS_PROCESS_VERSION = "11.0"
+
+/** `crs:CameraProfile` names LUMEN writes for its bundled profiles (ADR-0023). */
+export const CRS_PROFILE_NAMES: Readonly<Record<CameraProfileId, string>> = {
+  "lumen-color": "LUMEN Color",
+  "lumen-neutral": "LUMEN Neutral",
+  linear: "LUMEN Linear"
+}
+
+/** Lightroom profile names read as their closest LUMEN profile. */
+export const CRS_PROFILE_ALIASES: Readonly<Record<string, CameraProfileId>> = {
+  "Adobe Color": "lumen-color",
+  "Adobe Standard": "lumen-color",
+  "Adobe Neutral": "lumen-neutral"
+}

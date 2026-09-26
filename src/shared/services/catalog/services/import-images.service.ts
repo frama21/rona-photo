@@ -122,13 +122,16 @@ export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File;
   if (sidecar.xmp) {
     try {
       assertSize(sidecar.xmp.size, MAX_XMP_BYTES, ".xmp sidecar")
-      const { parseXmpString, pv2WhiteBalanceFromCrs } = await import("@/shared/entities/xmp")
+      const { parseXmpString, pv2WhiteBalanceFromCrs, cameraProfileFromCrs } =
+        await import("@/shared/entities/xmp")
       const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
       // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
       if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
       // PV2 RAW: Lightroom's absolute Kelvin/tint (or "As Shot") → shifts from this file's as-shot white.
       if (isPv2Raw(record) && record.asShot)
         Object.assign(settings, pv2WhiteBalanceFromCrs(settings, unmapped?.["WhiteBalance"], record.asShot))
+      const profile = isPv2Raw(record) ? cameraProfileFromCrs(unmapped?.["CameraProfile"]) : undefined
+      if (profile) settings.cameraProfile = { id: profile, amount: 100 }
       record.editSettings = hydrateEditSettings(settings)
       if (rating !== undefined) record.rating = clampRating(rating)
       const color = toColorLabel(label)

@@ -12,6 +12,7 @@ import {
 import { Button, toast } from "@/shared/components/ui"
 import { sampleActiveImageData } from "../../helpers/sample-image-data.helper"
 import { AdjustmentSlider } from "../AdjustmentSlider"
+import { ProfileSelector } from "../ProfileSelector"
 import { PanelActions } from "./PanelChrome"
 import { CNN_TIMEOUT_MS } from "../../constants/light-panel.constant"
 import { toAutoSettings, activeImageId, withTimeout } from "../../helpers/light-panel.helper"
@@ -66,6 +67,7 @@ export function LightPanel(): React.JSX.Element {
           {t("develop.light-panel.auto")}
         </Button>
       </PanelActions>
+      <ProfileSelector />
       {Object.entries(LIGHT_PARAMS).map(([path, meta]) => (
         <AdjustmentSlider key={path} label={labelOf(t, meta.label)} path={path} meta={meta} />
       ))}

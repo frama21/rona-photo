@@ -1,9 +1,10 @@
 /**
- * White balance of a PV2 RAW in XMP (ADR-0022). LUMEN stores Temp/Tint as shifts from As Shot (5500 K / 0);
+ * White balance and camera profile of a PV2 RAW in XMP (ADR-0022, ADR-0023). LUMEN stores Temp/Tint as shifts from As Shot (5500 K / 0);
  * Lightroom writes the absolute Kelvin/tint plus `crs:WhiteBalance`. These convert between the two.
  */
 
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { CameraProfileId, EditSettings } from "@/shared/entities/edit-settings"
+import { CRS_PROFILE_ALIASES, CRS_PROFILE_NAMES } from "@/shared/entities/xmp/constants/crs-map.constant"
 import { displayKelvin, storedTempForKelvin } from "@/core/color/helpers/raw-color.helper"
 import { AS_SHOT_REFERENCE_K } from "@/core/color/constants/raw-color.constant"
 
@@ -44,4 +45,15 @@ export function pv2WhiteBalanceFromCrs(
   if (settings.temp !== undefined) out.temp = storedTempForKelvin(settings.temp, asShot.kelvin)
   if (settings.tint !== undefined) out.tint = Math.min(Math.max(settings.tint - asShot.tint, -150), 150)
   return out
+}
+
+/**
+ * The profile a sidecar's `crs:CameraProfile` names: LUMEN's own names, or a Lightroom alias.
+ * @param name - The sidecar's `crs:CameraProfile` (untrusted), if any.
+ * @returns The profile id, or undefined when the name is absent or unknown.
+ */
+export function cameraProfileFromCrs(name: string | undefined): CameraProfileId | undefined {
+  if (!name) return undefined
+  const own = (Object.entries(CRS_PROFILE_NAMES) as [CameraProfileId, string][]).find(([, n]) => n === name)
+  return own ? own[0] : CRS_PROFILE_ALIASES[name]
 }

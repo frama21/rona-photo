@@ -24,7 +24,7 @@ export const EFFECTS_PARAMS: Record<string, ParamMeta> = {
 
 /** Fields belonging to each panel — used by resetPanel and partial presets. */
 export const PANEL_FIELDS: Record<PanelKey, (keyof EditSettings)[]> = {
-  light: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks"],
+  light: ["cameraProfile", "exposure", "contrast", "highlights", "shadows", "whites", "blacks"],
   color: ["temp", "tint", "vibrance", "saturation"],
   colorGrading: ["colorGrading"],
   hsl: ["hsl", "monochrome"],

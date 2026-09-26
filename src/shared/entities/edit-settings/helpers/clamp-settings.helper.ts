@@ -8,6 +8,10 @@
 import type { EditSettings } from "../types/edit-settings.types"
 import type { Range } from "@/shared/entities/edit-settings/types/clamp-settings.types"
 import { PCT, SIGNED, RANGES } from "@/shared/entities/edit-settings/constants/clamp-settings.constant"
+import {
+  CAMERA_PROFILE_IDS,
+  DEFAULT_CAMERA_PROFILE
+} from "@/shared/entities/edit-settings/constants/edit-settings.constant"
 
 /**
  * Clamps a value into a [low, high] range.
@@ -52,6 +56,8 @@ export function clampEditSettings(settings: EditSettings): EditSettings {
     for (const range of Object.keys(hsl))
       for (const channel of ["hue", "sat", "lum"])
         at(hsl as Record<string, unknown>, `${range}.${channel}`, v => clamp(v, SIGNED))
+  const profile = settings.cameraProfile
+  if (profile && !CAMERA_PROFILE_IDS.includes(profile.id)) profile.id = DEFAULT_CAMERA_PROFILE
   const rect = settings.crop?.rect
   if (rect) {
     rect.width = clamp(rect.width, [0.02, 1])

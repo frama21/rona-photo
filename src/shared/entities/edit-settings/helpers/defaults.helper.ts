@@ -1,5 +1,8 @@
 import type { ColorRange, EditSettings, MaskAdjustments } from "../types/edit-settings.types"
-import { COLOR_RANGES } from "@/shared/entities/edit-settings/constants/edit-settings.constant"
+import {
+  COLOR_RANGES,
+  DEFAULT_CAMERA_PROFILE
+} from "@/shared/entities/edit-settings/constants/edit-settings.constant"
 
 /**
  * HSL adjustments at zero for every colour range.
@@ -91,6 +94,8 @@ export function createDefaultEditSettings(): EditSettings {
     aiEnhance: false,
     aiNoiseReduction: { enabled: false, strength: 50 },
     aiSuperResolution: { enabled: false, scale: 1 },
+
+    cameraProfile: { id: DEFAULT_CAMERA_PROFILE, amount: 100 },
 
     lut: { enabled: false, fileName: null, intensity: 100 }
   }

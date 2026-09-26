@@ -144,6 +144,12 @@ export interface EditSettings {
   aiNoiseReduction: { enabled: boolean; strength: number }
   aiSuperResolution: { enabled: boolean; scale: 1 | 2 | 4 }
 
+  /** RAW camera profile (ADR-0023): base tone curve + look, applied only to PV2 RAW sources. */
+  cameraProfile: {
+    id: CameraProfileId
+    amount: number // 0..200, 100 = as designed
+  }
+
   // LUT
   lut: {
     enabled: boolean
@@ -151,6 +157,9 @@ export interface EditSettings {
     intensity: number // 0..100
   }
 }
+
+/** Bundled camera profiles (ADR-0023). "linear" is the untouched scene-linear rendering (expert/debug). */
+export type CameraProfileId = "lumen-color" | "lumen-neutral" | "linear"
 
 /** Panel identifiers used for partial presets, panel reset, and history labels. */
 export type PanelKey =

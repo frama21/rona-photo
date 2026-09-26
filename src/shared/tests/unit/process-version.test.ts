@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
 import {
   hydrateProcessVersion,
   isPv2Raw,
@@ -7,7 +7,12 @@ import {
   RAW_PROCESS_VERSION,
   type ImageRecord
 } from "@/shared/entities/image-record"
-import { editSettingsToXmpString, parseXmpString, pv2WhiteBalanceFromCrs } from "@/shared/entities/xmp"
+import {
+  cameraProfileFromCrs,
+  editSettingsToXmpString,
+  parseXmpString,
+  pv2WhiteBalanceFromCrs
+} from "@/shared/entities/xmp"
 
 function makeImage(overrides: Partial<ImageRecord> = {}): ImageRecord {
   return {
@@ -138,5 +143,47 @@ describe("PV2 white balance in XMP", () => {
     expect(xmp).not.toContain("crs:WhiteBalance")
     expect(xmp).not.toContain("crs:ProcessVersion")
     expect(xmp).toContain('crs:Temperature="5500"')
+  })
+})
+
+describe("camera profile in XMP", () => {
+  it("writes the PV2 profile name and never duplicates an imported one", () => {
+    const settings = createDefaultEditSettings()
+    settings.cameraProfile = { id: "lumen-neutral", amount: 100 }
+    const xmp = editSettingsToXmpString(
+      makeImage({
+        processVersion: 2,
+        asShot: { kelvin: 4000, tint: 0 },
+        editSettings: settings,
+        xmpExtra: { CameraProfile: "Adobe Color" }
+      })
+    )
+    expect(xmp).toContain('crs:CameraProfile="LUMEN Neutral"')
+    expect(xmp.match(/crs:CameraProfile=/g)).toHaveLength(1)
+  })
+
+  it("reads LUMEN names and Lightroom aliases, ignores unknown ones", () => {
+    expect(cameraProfileFromCrs("LUMEN Linear")).toBe("linear")
+    expect(cameraProfileFromCrs("Adobe Neutral")).toBe("lumen-neutral")
+    expect(cameraProfileFromCrs("Camera Faithful")).toBeUndefined()
+    expect(cameraProfileFromCrs(undefined)).toBeUndefined()
+  })
+
+  it("leaves non-RAW XMP untouched", () => {
+    expect(editSettingsToXmpString(makeImage({ isRaw: false }))).not.toContain("crs:CameraProfile")
+  })
+})
+
+describe("cameraProfile setting", () => {
+  it("hydrates to LUMEN Color and guards id and amount", () => {
+    expect(hydrateEditSettings({}).cameraProfile).toEqual({ id: "lumen-color", amount: 100 })
+    expect(hydrateEditSettings({ cameraProfile: { id: "evil", amount: 900 } }).cameraProfile).toEqual({
+      id: "lumen-color",
+      amount: 200
+    })
+    expect(hydrateEditSettings({ cameraProfile: { id: "linear", amount: -5 } }).cameraProfile).toEqual({
+      id: "linear",
+      amount: 0
+    })
   })
 })

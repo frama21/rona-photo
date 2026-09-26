@@ -111,7 +111,10 @@ function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
     images: db.images.map(img =>
       hydrateProcessVersion({
         ...img,
-        editSettings: hydrateEditSettings(img.editSettings)
+        editSettings: hydrateEditSettings(img.editSettings),
+        // Undo and snapshots restore these verbatim, so they need the same fill-in as the live settings.
+        history: (img.history ?? []).map(h => ({ ...h, settings: hydrateEditSettings(h.settings) })),
+        snapshots: (img.snapshots ?? []).map(s => ({ ...s, settings: hydrateEditSettings(s.settings) }))
       })
     ),
     collections: db.collections,

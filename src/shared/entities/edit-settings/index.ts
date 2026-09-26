@@ -6,9 +6,10 @@ export type {
   CropAspect,
   CropGuide,
   PanelKey,
-  MaskAdjustments
+  MaskAdjustments,
+  CameraProfileId
 } from "./types/edit-settings.types"
-export { COLOR_RANGES } from "./constants/edit-settings.constant"
+export { COLOR_RANGES, CAMERA_PROFILE_IDS, DEFAULT_CAMERA_PROFILE } from "./constants/edit-settings.constant"
 export { createDefaultEditSettings, createDefaultMaskAdjustments } from "./helpers/defaults.helper"
 export {
   LIGHT_PARAMS,

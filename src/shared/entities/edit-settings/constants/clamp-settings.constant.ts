@@ -6,6 +6,7 @@ export const SIGNED: Range = [-100, 100]
 
 /** Ranges by dotted path (from the documented ranges in `types.ts` and the panels' slider metadata). */
 export const RANGES: Record<string, Range> = {
+  "cameraProfile.amount": [0, 200],
   exposure: [-5, 5],
   contrast: SIGNED,
   highlights: SIGNED,
