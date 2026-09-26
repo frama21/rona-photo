@@ -245,10 +245,13 @@ export default defineConfig({
       { find: /^@\//, replacement: `${resolve(__dirname, "./src")}/` }
     ]
   },
+  // Listen on all interfaces: localhost plus the LAN address (test on a phone on the same Wi-Fi).
   server: {
+    host: true,
     headers: securityHeaders
   },
   preview: {
+    host: true,
     headers: securityHeaders
   },
   build: {

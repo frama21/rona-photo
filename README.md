@@ -115,7 +115,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 ```bash
 pnpm install
-pnpm dev           # http://localhost:5173
+pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 ```
 
 **First edit to export in 60 seconds:** **New project** → drop photos into the import dialog → double-click a photo → drag _Exposure_ → `⌘⇧E`.

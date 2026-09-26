@@ -39,7 +39,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 git clone <this repo>
 cd lumen-photo
 pnpm install
-pnpm dev           # http://localhost:5173 — COOP/COEP headers are already configured for WASM
+pnpm dev           # http://localhost:5173 + LAN URL (Network) — COOP/COEP headers are already configured for WASM
 ```
 
 `cp .env.example .env.local` if you need to override a `VITE_*` variable (model base URL, max
