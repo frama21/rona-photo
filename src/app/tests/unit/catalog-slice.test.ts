@@ -197,6 +197,23 @@ describe("sync edits (FR-PRE-003)", () => {
     expect(cat().images.find(i => i.id === "b")!.editSettings.crop.enabled).toBe(false)
   })
 
+  it("records a history step on each target, so Develop's undo steps back over exactly the sync", () => {
+    cat().syncSettings("a", ["a", "b"], ["light"])
+    const b = cat().images.find(i => i.id === "b")!
+    expect(b.history.at(-1)!.label).toMatch(/^Sync Settings from /)
+    expect(b.history.at(-1)!.settings.exposure).toBe(1.5)
+    expect(b.historyIndex).toBe(b.history.length - 1)
+    expect(cat().images[0].history).toHaveLength(0) // the source is untouched
+  })
+
+  it("undoLastBatch restores every target (settings and history) and is one level", () => {
+    const before = cat().images.find(i => i.id === "b")!
+    cat().syncSettings("a", ["a", "b", "c"], ["light"])
+    expect(cat().undoLastBatch()).toBe(2)
+    expect(cat().images.find(i => i.id === "b")).toBe(before)
+    expect(cat().undoLastBatch()).toBe(0)
+  })
+
   it("reports the targets so an open editor can reload them", () => {
     const seen: unknown[] = []
     const off = on("images-changed", p => void seen.push(p))

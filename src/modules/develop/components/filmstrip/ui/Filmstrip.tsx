@@ -10,6 +10,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail, visibleImages } from "@/shared/services/catalog"
+import { SyncStatusBadge } from "@/shared/components/sync-status"
 import { EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -55,6 +56,7 @@ function FilmstripCell({
       ) : (
         <Skeleton className="h-full w-full rounded" />
       )}
+      <SyncStatusBadge imageId={image.id} compact />
       {image.enhanced && (
         <span className="absolute right-1 top-1 flex items-center rounded bg-black/50 p-0.5">
           <EnhancedBadge enhanced={image.enhanced} />

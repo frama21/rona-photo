@@ -27,6 +27,8 @@ export const en = {
   "app.error-boundary.unexpected": "An unexpected error occurred.",
   "catalog.confirm-delete.confirm":
     "Permanently delete {subject} from disk?\n\nThe original file is erased from your drive along with its LUMEN sidecars. This cannot be undone.",
+  "catalog.batch-undo.synced": "Synced {count, plural, one {# photo} other {# photos}} from {name}",
+  "catalog.batch-undo.undone": "Undone · {count, plural, one {# photo} other {# photos}} restored",
   "catalog.confirm-delete.delete-failed": "Delete failed",
   "catalog.confirm-delete.deleted-from-disk": "Deleted {count, plural, one {# photo} other {# photos}} from disk",
   "catalog.confirm-delete.nothing-was-deleted": "Nothing was deleted",

@@ -1,6 +1,7 @@
 import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
 import { ContextMenuItem } from "@/shared/components/ui"
+import { toastBatchWithUndo } from "@/shared/services/catalog"
 
 /** "Sync settings from active" (only with a multi-photo selection). */
 export function SyncSettingsItem() {
@@ -13,9 +14,12 @@ export function SyncSettingsItem() {
     <ContextMenuItem
       onSelect={() => {
         const catalog = useAppStore.getState().catalog
-        if (catalog.activeImageId) {
-          catalog.syncSettings(catalog.activeImageId, catalog.selectedImageIds)
-        }
+        const source = catalog.images.find(i => i.id === catalog.activeImageId)
+        if (!source) return
+        catalog.syncSettings(source.id, catalog.selectedImageIds)
+        toastBatchWithUndo(
+          t("catalog.batch-undo.synced", { count: catalog.selectedImageIds.length - 1, name: source.fileName })
+        )
       }}
     >
       {t("metadata.photo-menu-items.sync-settings-from-active")}

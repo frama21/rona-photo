@@ -61,6 +61,8 @@ export interface CatalogSlice {
   view: CatalogView
   /** Full settings snapshot from the last "Copy Edit" (mobile Library) — transient, never persisted. */
   copiedEditSettings: EditSettings | null
+  /** The last batch edit's targets as they were before it (sync, paste, match) — one level, transient. */
+  lastBatch: { label: string; before: ImageRecord[] } | null
   gridThumbSize: ThumbSizeSetting
 
   /**
@@ -145,6 +147,8 @@ export interface CatalogSlice {
 
   // Sync edits (PRD FR-PRE-003)
   syncSettings: (fromId: string, toIds: string[], panels?: PanelKey[]) => void
+  /** Puts the last batch edit's targets back as they were (settings and history); returns how many. */
+  undoLastBatch: () => number
   /** Mobile Library "Copy Edit" / "Paste Edit": snapshot one photo's full settings, apply to any number of others. */
   copyEditSettings: (fromId: string) => void
   pasteEditSettings: (toIds: string[]) => void

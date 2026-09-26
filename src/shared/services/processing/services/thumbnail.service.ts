@@ -10,7 +10,8 @@
  * an import/export is running. The source is always the persisted preview that
  * Develop itself renders from, so parity is structural; a RAW that has no
  * demosaic preview yet (never opened in Develop) is left on its fast camera-JPEG
- * thumbnail and self-heals the first time it is opened.
+ * thumbnail and self-heals the first time it is opened — except after a batch
+ * sync, where sync-refresh.service builds the preview and renders at once.
  */
 
 import {
@@ -143,6 +144,33 @@ async function regenerate(image: ImageRecord): Promise<boolean> {
   }
 }
 
+/** One render at a time on the shared renderer — the idle queue and renderThumbnailNow both go through here. */
+let serial: Promise<unknown> = Promise.resolve()
+
+/**
+ * Regenerates an image's thumbnail after any render already in flight.
+ * @param image - The photo.
+ * @returns True when new thumbnails were written.
+ */
+function regenerateSerial(image: ImageRecord): Promise<boolean> {
+  const run = serial.then(() => regenerate(image))
+  serial = run.catch(() => undefined)
+  return run
+}
+
+/**
+ * Renders an image's thumbnail now (not on idle, not only while on screen) — for batch edits that must show
+ * their result, e.g. Sync Settings. The caller must have made the preview available (see loadEditSource).
+ * @param image - The photo, as it is now in the catalog.
+ * @returns True when the thumbnail matches the record.
+ */
+export async function renderThumbnailNow(image: ImageRecord): Promise<boolean> {
+  const sig = renderSignature(image)
+  if (sig === (useAppStore.getState().catalog.thumbSigs[image.id] ?? SOURCE_SIG)) return true
+  attempted.add(`${image.id}:${sig}`)
+  return regenerateSerial(image)
+}
+
 const jobs = new Map<string, Job>() // LIFO: the last row scrolled to rest drains first
 /** `${id}:${sig}` already attempted this session — stops cold-RAW re-queue storms. */
 const attempted = new Set<string>()
@@ -188,7 +216,8 @@ function pump(): void {
     const sig = renderSignature(job.image)
     attempted.add(`${id}:${sig}`)
     try {
-      await regenerate(job.image)
+      // renderThumbnailNow may have produced this generation while the job waited.
+      if (useAppStore.getState().catalog.thumbSigs[id] !== sig) await regenerateSerial(job.image)
     } catch {
       // A failed regen leaves the stale thumbnail in place — never blank.
     }

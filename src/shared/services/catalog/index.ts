@@ -12,6 +12,7 @@ export { importFiles, toScannedFiles, attachSidecars } from "./services/import-i
 export { rejectedImageIds } from "./services/delete-images.service"
 
 export { confirmDeleteFromDisk } from "./helpers/confirm-delete.helper"
+export { undoLastBatch, toastBatchWithUndo } from "./helpers/batch-undo.helper"
 export type { ImportSummary } from "./types/import-images.types"
 export { visibleImages } from "./helpers/filtering.helper"
 

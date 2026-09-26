@@ -1,5 +1,6 @@
 import { useAppStore } from "@/app/stores"
-import { Button, DialogFooter, toast } from "@/shared/components/ui"
+import { Button, DialogFooter } from "@/shared/components/ui"
+import { toastBatchWithUndo } from "@/shared/services/catalog"
 import { useT } from "@/shared/i18n"
 import { useSyncSource } from "../hooks/use-sync-source.hook"
 import { usePresetSyncStore } from "../stores/preset-sync.store"
@@ -15,14 +16,10 @@ export function SyncFooter() {
   const handleApply = () => {
     if (!activeImageId || targetIds.length === 0 || checked.length === 0) return
     useAppStore.getState().catalog.syncSettings(activeImageId, targetIds, checked)
-    toast({
-      type: "success",
-      title: t("presets.sync-settings-dialog.settings-synchronized"),
-      description: t("presets.sync-settings-dialog.panels-applied", {
-        panels: checked.length,
-        photos: targetIds.length
-      })
-    })
+    toastBatchWithUndo(
+      t("presets.sync-settings-dialog.settings-synchronized"),
+      t("presets.sync-settings-dialog.panels-applied", { panels: checked.length, photos: targetIds.length })
+    )
     setOpen(false)
   }
 

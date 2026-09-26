@@ -27,6 +27,8 @@ export const id: Record<keyof typeof en, string> = {
   "app.error-boundary.unexpected": "Terjadi kesalahan tak terduga.",
   "catalog.confirm-delete.confirm":
     "Hapus permanen {subject} dari disk?\n\nFile asli dihapus dari drive-mu beserta sidecar LUMEN-nya. Ini tidak bisa dibatalkan.",
+  "catalog.batch-undo.synced": "{count} foto disamakan dari {name}",
+  "catalog.batch-undo.undone": "Dibatalkan · {count} foto dikembalikan",
   "catalog.confirm-delete.delete-failed": "Gagal menghapus",
   "catalog.confirm-delete.deleted-from-disk": "{count, plural, other {# foto}} dihapus dari disk",
   "catalog.confirm-delete.nothing-was-deleted": "Tidak ada yang dihapus",
