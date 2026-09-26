@@ -1,7 +1,7 @@
 {
   "name": "LUMEN",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "LUMEN — Client-side photo editor & Lightroom alternative (PWA)",
   "type": "module",
   "engines": {

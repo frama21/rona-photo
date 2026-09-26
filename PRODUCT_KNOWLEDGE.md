@@ -2,7 +2,7 @@
 
 A complete, self-contained description of the LUMEN project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-09-26 (version 2.2.0 plus the unreleased restructure).
+any other document. It reflects the code as of 2026-09-26 (version 2.3.0).
 
 ---
 
@@ -60,6 +60,10 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 
 Projects save automatically with atomic writes and backup recovery.
 
+**On desktop**, Develop has the Navigator and the Info · History · Sets · Snapshots tabs (Info first) on the left,
+and on the right the histogram, a centred tool row (Edit · Crop & Straighten · Healing · Masking · Presets) and the
+edit sections.
+
 **On phones and tablets** (below 1024 px, or any touch-first device), Develop is full-screen:
 
 - the photo fills the screen under a transparent top bar;
@@ -112,12 +116,15 @@ Projects save automatically with atomic writes and backup recovery.
   - Select Subject and Select Background (PicoDet-S detection + U²-Net segmentation, fully automatic);
   - AI Enhancement for RAW photos: denoise, or 2×/4× super-resolution, saved as a best-effort DNG.
 - **Retouching:** Healing, Clone and Red Eye.
-- **History:** full labelled history (up to 200 steps per photo), unlimited undo/redo, snapshots.
+- **History:** full labelled history (up to 200 steps per photo), unlimited undo/redo, snapshots. A batch edit
+  (Sync, Paste, Match Exposure) adds one entry to each target photo.
 - **Presets:**
   - a built-in pack, partial presets, and JSON import/export;
   - Lightroom `.lrtemplate`/`.xmp` import;
   - a thumbnail gallery on mobile;
-  - Sync, Auto-Sync and Match Total Exposures across selected photos.
+  - Sync, Auto-Sync and Match Total Exposures across selected photos. The source is the active photo (the last one
+    clicked or opened). Every target thumbnail re-renders at once with a status badge, and Library offers one-level
+    Undo (toast button or Ctrl/Cmd+Z) that restores all targets.
 - **XMP sidecars:** in folder projects, Lightroom-compatible `.xmp` (plus `.lumen.json`) are written next to the
   originals.
 
@@ -245,11 +252,11 @@ lumen-photo/
 - **`src/shared/`**
   - `components/`:
     - pure primitives in `ui/`, `a11y/` and `rating/`;
-    - complex shared components such as `photo-menu/` and `modal-frame/`.
+    - complex shared components such as `photo-menu/`, `modal-frame/` and `sync-status/` (the thumbnail sync badge).
   - `entities/`: the data model and the trust-boundary guards (edit settings, masks, image record, project database
     and its migrations, presets, XMP).
-  - `services/`: store-bound catalog services (project, import, delete, thumbnails, preview and processing, LUT
-    store, AI enhancement).
+  - `services/`: store-bound catalog services (project, import, delete, batch undo, thumbnails, post-sync thumbnail
+    refresh, preview and processing, LUT store, AI enhancement).
   - `events/`: the typed event bus.
   - `constants/`, `types/`, `helpers/`, `hooks/`.
   - `i18n/`: the runtime, formatting, the pseudo-locale, and the shared words.
@@ -369,13 +376,13 @@ body and footer components. State that several components share lives in the mod
 - `emit(name, payload)`: notify every listener;
 - `request(name, payload)`: ask listeners in turn, stopping at the first one that returns true.
 
-| Event            | Sent by                                       | Meaning                                                                                 |
-| ---------------- | --------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `images-changed` | Catalog sync, paste settings, Match Exposures | Saved settings of these photos changed; an open editor reloads them                     |
-| `image-replaced` | AI Enhancement                                | A photo's pixels were replaced; an open editor reopens it                               |
-| `images-removed` | Remove photos, close project                  | These photos (or all) are gone; the editor closes them                                  |
-| `shortcut`       | The global keyboard handler                   | An editor key (undo, redo, zoom, tools, before/after); Develop handles it while mounted |
-| `back`           | Route sync on browser Back                    | An open sheet or drawer closes itself and reports it handled                            |
+| Event            | Sent by                                                   | Meaning                                                                                                     |
+| ---------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `images-changed` | Catalog sync, paste settings, Match Exposures, batch undo | Saved settings of these photos changed; an open editor reloads them, and their thumbnails re-render at once |
+| `image-replaced` | AI Enhancement                                            | A photo's pixels were replaced; an open editor reopens it                                                   |
+| `images-removed` | Remove photos, close project                              | These photos (or all) are gone; the editor closes them                                                      |
+| `shortcut`       | The global keyboard handler                               | An editor key (undo, redo, zoom, tools, before/after); Develop handles it while mounted                     |
+| `back`           | Route sync on browser Back                                | An open sheet or drawer closes itself and reports it handled                                                |
 
 **Opening a photo in Develop** never touches Develop's internals. The caller makes the photo active
 (`catalog.focusImage(id)`) and switches the view (`ui.setView("develop")`). Develop follows the active photo: it

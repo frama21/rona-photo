@@ -393,7 +393,7 @@ Responsibilities moved out of `use-render-pipeline`: renderer lifecycle, bitmap 
 
 ### 6.4 Thumbnails and preview
 
-A single `RendererLease` helper owns the shared thumbnail/preview renderer (create once, dispose on idle) and replaces the two duplicated `ensureRenderer` implementations (SRS-ARC-008). Thumbnail file name = `${id}.${sig}.jpg` with `sig` = FNV-1a of settings + masks + isRaw + **engine version** (SRS-ENG-007). Regeneration is lazy and queued off the interaction path. A PV2 RAW regenerates from its cached linear preview (`<id>-pv2.lin`), so Library matches Develop.
+A single `RendererLease` helper owns the shared thumbnail/preview renderer (create once, dispose on idle) and replaces the two duplicated `ensureRenderer` implementations (SRS-ARC-008). Thumbnail file name = `${id}.${sig}.jpg` with `sig` = FNV-1a of settings + masks + isRaw + **engine version** (SRS-ENG-007). Regeneration is lazy and queued off the interaction path. A PV2 RAW regenerates from its cached linear preview (`<id>-pv2.lin`), so Library matches Develop. After a batch edit (`images-changed`), `sync-refresh.service.ts` renders every target at once, off-screen ones included: it decodes a never-opened RAW's preview first, then calls `renderThumbnailNow` (serialised with the idle queue on the one renderer), and publishes a per-photo status (`useSyncRefreshStore`) that the grid and filmstrip show as a badge.
 
 ### 6.5 Export worker
 

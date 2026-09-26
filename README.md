@@ -6,7 +6,7 @@
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.2.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.3.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -42,6 +42,8 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 
 Projects save automatically with atomic writes and backup recovery. Nothing, not photos, edits or telemetry, is sent over the network.
 
+**On desktop**, Develop has the Navigator and the Info · History · Sets · Snapshots tabs (Info first) on the left, and on the right the histogram, a centred tool row (Edit · Crop & Straighten · Healing · Masking · Presets) and the edit sections.
+
 **On phones and tablets** (below 1024 px, or any touch-first device) Develop is full-screen and Lightroom-style:
 
 - The photo fills the screen under a transparent top bar.
@@ -74,7 +76,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - **Local adjustments**: Brush / Linear / Radial (rotatable) masks with their own Light, Color and Effects settings, combined with **Add / Subtract / Intersect**.
 - **AI, fully on-device**: Select Subject and Select Background (PicoDet-S + U²-Net, fully automatic), and **AI Enhancement** (denoise or 2×/4× super-resolution for RAW, saved as a best-effort `.dng`).
 - Healing, Clone and Red Eye; full labelled history, unlimited undo/redo, snapshots.
-- **Presets**: built-in pack, partial presets, JSON import/export, **Lightroom `.lrtemplate`/`.xmp` import**, a thumbnail gallery on mobile, Sync / Auto-Sync / Match Total Exposures across photos.
+- **Presets**: built-in pack, partial presets, JSON import/export, **Lightroom `.lrtemplate`/`.xmp` import**, a thumbnail gallery on mobile, Sync / Auto-Sync / Match Total Exposures across photos. After a sync every target thumbnail updates at once with a status badge, and one Undo (toast or Ctrl/Cmd+Z in Library) puts them all back.
 - **XMP sidecars**: writes Lightroom-compatible `.xmp` (plus `.lumen.json`) next to originals in folder-bound projects.
 
 ### Export
@@ -263,7 +265,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.2.0.** Everything above is live, including:
+**v2.3.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -271,7 +273,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
 
-The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout; the unreleased work adds real page addresses (a refresh keeps your place) and the `app / modules / core / shared` codebase. See [CHANGELOG.md](CHANGELOG.md).
+The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 

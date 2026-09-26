@@ -56,7 +56,7 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 | 2. Cull            | Reduce to ~500 keepers      | Keys `P`/`X`, stars `1–5`, labels; filters; Survey/Compare   | Virtualised grid stays smooth at 10k; ratings toggle; compare 2–4 with elimination               | Grid jank; accidental reject | ARC-010, A11Y-007 |
 | 3. Select edit set | Focus on ~200 heroes        | Smart collection "Picks"; custom order                       | Smart collections evaluate rules; drag-reorder **or** Move up/down _(new)_                       | Drag-only reordering         | A11Y-002          |
 | 4. Hero edit       | Perfect the look            | Develop tools, masks (incl. AI Subject), Retouch             | Live render; history per slider release; snapshots                                               | Complex panels overwhelm     | UIK-003, ARC-007  |
-| 5. Sync            | Apply look to similar shots | Selective Sync dialog; Auto-Sync; Match Exposures            | Panels chosen; crop/retouch/geometry excluded by default _(baseline)_                            | Overwriting per-photo work   | UIK-002           |
+| 5. Sync            | Apply look to similar shots | Selective Sync dialog; Auto-Sync; Match Exposures; Undo      | Panels chosen; crop/retouch/geometry excluded by default _(baseline)_                            | Overwriting per-photo work   | UIK-002           |
 | 6. Deliver         | Web and print sets          | Export dialog: presets, 16-bit TIFF Adobe RGB, web JPEG sRGB | Queue with progress, ETA, cancel; worker-based; EXIF and ICC written                             | Long exports freeze the tab  | PRF-004, SEC-007  |
 | 7. Extra (new)     | Recover richer metadata     | Imports images edited earlier elsewhere                      | `.xmp` develop settings are **read back** at import _(new)_                                      | Losing prior edits           | FTR-001           |
 
@@ -296,7 +296,8 @@ flowchart TD
   B --> C["Select target photos"]
   C --> D["Merge onto each photo's settings (validated, clamped)"]
   D --> E["One history entry per photo"]
-  E --> F["Thumbnails regenerate lazily"]
+  E --> F["Each target's thumbnail re-renders at once, with a per-photo status badge"]
+  F --> G["Toast Undo or Ctrl/Cmd+Z in Library restores every target"]
 ```
 
 ### FL-09 — Update and upgrade

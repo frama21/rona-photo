@@ -6,10 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Refresh keeps your place: real page addresses for Library and Develop, and a codebase reorganised around pages.
+## [2.3.0] - 2026-09-26
+
+RAWs that look like the camera's own JPEG, a refresh that keeps your place, and batch sync you can see and undo.
 
 ### Added
 
+- **Sync shows its result right away.** After Sync Settings, Paste Settings or Match Total Exposures, every target
+  photo's Library and filmstrip thumbnail updates at once, including photos scrolled out of view and RAWs never opened
+  in Develop. Each thumbnail shows a status badge (waiting, applying, synced, or failed) and the status bar shows
+  overall progress.
+- **Undo a sync.** A toast after syncing has an **Undo** button, and Ctrl/Cmd+Z in Library does the same: every target
+  photo goes back to its settings and history from before the sync. Each synced photo also gets its own history entry
+  ("Sync Settings from …"), so undo in Develop steps back over exactly the sync.
 - **RAW photos open close to the camera's own look** (RAW Process Version 2, ADR-0022). They are no longer dark and
   bluish: RAWs are decoded to linear 16-bit data and rendered with the camera's colour matrix and a baseline exposure,
   and Develop keeps full float precision and highlight headroom. The White Balance panel shows the photo's real
@@ -38,6 +47,10 @@ Refresh keeps your place: real page addresses for Library and Develop, and a cod
 
 ### Changed
 
+- **Develop on desktop**: the tool buttons (Edit, Crop & Straighten, Healing, Masking, Presets) moved from the left rail
+  to a centred row in the right panel, between the histogram and the edit sections. The left panel's tabs are now
+  Info, History, Sets, Snapshots, and Info opens by default.
+- The top bar shows the LUMEN logo and the project name, without the "Lumen" wordmark.
 - Page addresses are now `/welcome`, `/p/<project>/library` and `/p/<project>/develop/<photo>`. Old `#/…`
   bookmarks still open Welcome.
 - Internal: the source is reorganised into `app`, `modules` (one per page), `core` and `shared`, with import
@@ -48,6 +61,10 @@ Refresh keeps your place: real page addresses for Library and Develop, and a cod
 
 ### Fixed
 
+- Library thumbnails did not change after a sync until each photo was opened in Develop.
+- Undo in Develop on a synced photo also removed the edit made before the sync.
+- Sliders in the right panel: the handle was cut off at either end, and a slider could keep following the mouse
+  after the button was released.
 - **Light theme on phones**: the icons of the floating Develop navbar are crisp again. Their legibility outline is now
   white around the dark icons (a black one made them look thick and blurred); the dark theme is unchanged.
 - The Develop viewer's screen-reader description no longer says "No edits" for an edited photo after a reload: it
