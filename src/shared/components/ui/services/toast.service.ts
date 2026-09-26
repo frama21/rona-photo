@@ -48,7 +48,8 @@ export function toast(opts: ToastOptions): number {
       type: opts.type ?? "info",
       title: opts.title,
       description: opts.description,
-      duration: opts.duration ?? 4000,
+      // Errors stay until dismissed: a phone user must be able to read (and report) them.
+      duration: opts.type === "error" ? 0 : (opts.duration ?? 4000),
       action: opts.action
     }
   ]
