@@ -57,7 +57,6 @@ export const id: Record<keyof typeof en, string> = {
   "develop.crop-panel.flip-horizontal": "Balik horizontal",
   "develop.crop-panel.flip-vertical": "Balik vertikal",
   "develop.crop-panel.position-size": "Posisi dan ukuran potongan (px)",
-  "develop.crop-panel.reset-crop": "Atur ulang potongan",
   "develop.crop-panel.rotate-left-90": "Putar kiri 90°",
   "develop.crop-panel.rotate-right-90": "Putar kanan 90°",
   "develop.crop-toolbar.crop-overlay-guide": "Panduan overlay potongan",

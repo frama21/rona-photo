@@ -13,6 +13,6 @@ export const EDIT_TOOLS: EditTool[] = [
   { id: "detail", labelKey: "common.detail", icon: Focus },
   { id: "optics", labelKey: "develop.panel.optics", icon: Aperture },
   { id: "retouch", labelKey: "common.healing", icon: Bandage },
-  // Mobile only: the Light panel's profile row as a filmstrip (desktop keeps it in Light).
+  // Camera profile as a filmstrip (desktop: the Profile section with a hover preview).
   { id: "profile", labelKey: "develop.profile.label", icon: SwatchBook }
 ]

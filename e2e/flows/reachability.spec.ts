@@ -33,7 +33,7 @@ const PATHS: Path[] = [
   },
   {
     tool: "LUT",
-    steps: [p => section(p, "Color").click(), p => section(p, "LUT").click()],
+    steps: [p => rail(p, "Presets").click()],
     landmark: p => p.getByRole("button", { name: /Import LUT/ })
   },
   { tool: "Effects (Clarity)", steps: [p => section(p, "Effects").click()], landmark: p => slider(p, "Clarity") },
@@ -45,7 +45,7 @@ const PATHS: Path[] = [
   },
   {
     tool: "Geometry (Rotate)",
-    steps: [p => section(p, "Geometry").click()],
+    steps: [p => rail(p, "Crop & Straighten").click(), p => section(p, "Geometry").click()],
     landmark: p => slider(p, "Rotate")
   },
   {
@@ -55,7 +55,7 @@ const PATHS: Path[] = [
   },
   {
     tool: "Healing (heal, clone, red-eye)",
-    steps: [p => rail(p, "Healing").click()],
+    steps: [p => section(p, "Healing").click()],
     landmark: p =>
       p
         .getByRole("group", { name: "Retouch tool" })

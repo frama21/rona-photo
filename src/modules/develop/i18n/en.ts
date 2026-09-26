@@ -58,7 +58,6 @@ export const en = {
   "develop.crop-panel.flip-horizontal": "Flip horizontal",
   "develop.crop-panel.flip-vertical": "Flip vertical",
   "develop.crop-panel.position-size": "Crop position and size (px)",
-  "develop.crop-panel.reset-crop": "Reset Crop",
   "develop.crop-panel.rotate-left-90": "Rotate left 90°",
   "develop.crop-panel.rotate-right-90": "Rotate right 90°",
   "develop.crop-toolbar.crop-overlay-guide": "Crop overlay guide",
