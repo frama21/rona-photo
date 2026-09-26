@@ -1,16 +1,10 @@
 import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
 import { EXPORT_TMP_DIR } from "@/core/storage/constants/export-scratch.constant"
 import { idbFiles } from "@/core/storage/services/idb-client.service"
-import type { PixelRect, SourceTileCacheInit, TileBacking } from "@/core/export/types/source-tile-cache.types"
+import { ExportStorageError } from "@/core/storage/services/export-storage-error.service"
 
-/** Thrown when the cache cannot be stored (quota, private browsing); the UI shows a translated storage message. */
-export class ExportStorageError extends Error {
-  constructor(cause: unknown) {
-    super("export-storage")
-    this.name = "ExportStorageError"
-    this.cause = cause
-  }
-}
+export { ExportStorageError }
+import type { PixelRect, SourceTileCacheInit, TileBacking } from "@/core/export/types/source-tile-cache.types"
 
 /**
  * Runs a storage call, turning quota and "no storage" failures into {@link ExportStorageError}.

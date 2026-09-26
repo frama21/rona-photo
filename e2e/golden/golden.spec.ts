@@ -78,7 +78,7 @@ for (const backend of BACKENDS) {
           )
           if (tiled.unavailable) return
           const d = await page.evaluate(([a, b]) => window.golden.deltaE(a, b), [full.png, tiled.png])
-          console.log(
+          console.warn(
             `[tiled] ${backend} ${c.id} @${tile}: ΔE max ${d.max.toFixed(3)} mean ${d.mean.toFixed(4)} beyond-1LSB ${d.maxBeyondLsb.toFixed(3)} maxAbs ${d.maxAbs} worst ${JSON.stringify(d.worst)}`
           )
           expect(d.sizeMismatch, "tiled output size differs").toBe(false)
@@ -90,6 +90,23 @@ for (const backend of BACKENDS) {
         })
       }
     }
+  })
+}
+
+/**
+ * Streaming JPEG vs the canvas encoder it replaces (ADR-0026): same quality scale → comparable size and fidelity.
+ */
+for (const q of [60, 85, 95]) {
+  test(`streaming JPEG matches the canvas encoder at quality ${q}`, async ({ page }) => {
+    await open(page)
+    const r = await page.evaluate(quality => window.golden.jpegCalibration(quality), q)
+    console.warn(
+      `[jpeg q${q}] ours ${r.oursBytes} B mean ${r.ours.mean.toFixed(2)} · canvas ${r.canvasBytes} B mean ${r.canvas.mean.toFixed(2)}`
+    )
+    expect([r.ours.width, r.ours.height]).toEqual([r.canvas.width, r.canvas.height])
+    expect(r.oursBytes / r.canvasBytes).toBeGreaterThan(0.8)
+    expect(r.oursBytes / r.canvasBytes).toBeLessThan(1.25)
+    expect(r.ours.mean).toBeLessThanOrEqual(r.canvas.mean * 1.15 + 0.1)
   })
 }
 

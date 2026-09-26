@@ -282,4 +282,4 @@ LUMEN makes **zero network requests with your image data**. Decoding, editing, A
 
 ## License
 
-Open source. The license will be finalised before public release (see PRD §1). Bundled third-party components keep their own licences: LibRaw (LGPL-2.1/CDDL), libheif (LGPL-3.0), and the ONNX models listed in [public/models/README.md](public/models/README.md).
+Open source. The license will be finalised before public release (see PRD §1). Bundled third-party components keep their own licences: LibRaw (LGPL-2.1/CDDL), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [public/models/README.md](public/models/README.md).

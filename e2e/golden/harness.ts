@@ -20,6 +20,8 @@ import { bakeRetouchIntoCache } from "@/core/export/services/retouch-bake.servic
 import { createTileRenderer } from "@/core/export/services/tile-renderer.service"
 import { renderTiled } from "@/core/export/services/tiled-render.service"
 import { computeHaloPx } from "@/core/export/helpers/halo.helper"
+import { createJpegEncoder } from "@/core/codecs/encode/services/streaming-jpeg.service"
+import { memorySink } from "@/core/storage/services/byte-sink.service"
 
 const W = 480
 const H = 320
@@ -310,6 +312,41 @@ async function renderTiledCase(caseId: string, backend: "webgl2" | "webgpu", til
 }
 
 /**
+ * Streaming JPEG (libjpeg-turbo WASM) against the browser's canvas encoder it replaces: the golden source encoded
+ * both ways at the same quality, decoded back by the browser. Returns sizes and each decode's error vs the source.
+ * @param quality - JPEG quality 1–100.
+ * @returns Byte sizes and mean/max absolute error (0–255) of both encoders.
+ */
+async function jpegCalibration(quality: number) {
+  const src = makeSource()
+  const px = src.getContext("2d")!.getImageData(0, 0, W, H).data
+  const enc = createJpegEncoder(memorySink(1 << 26, "image/jpeg"))
+  await enc.begin({ width: W, height: H, ppi: 0, bitDepth: 8, quality })
+  for (let y = 0; y < H; y += 16) {
+    const rows = Math.min(16, H - y)
+    await enc.writeRows(new Uint8Array(px.buffer, y * W * 4, rows * W * 4), rows)
+  }
+  const ours = await enc.finish()
+  const canvas = await src.convertToBlob({ type: "image/jpeg", quality: quality / 100 })
+  const error = async (blob: Blob) => {
+    const bmp = await createImageBitmap(blob)
+    const c = new OffscreenCanvas(W, H)
+    c.getContext("2d")!.drawImage(bmp, 0, 0)
+    const back = c.getContext("2d")!.getImageData(0, 0, W, H).data
+    let sum = 0
+    let max = 0
+    for (let i = 0; i < back.length; i += 4)
+      for (let k = 0; k < 3; k++) {
+        const d = Math.abs(back[i + k] - px[i + k])
+        sum += d
+        max = Math.max(max, d)
+      }
+    return { mean: sum / (W * H * 3), max, width: bmp.width, height: bmp.height }
+  }
+  return { oursBytes: ours.size, canvasBytes: canvas.size, ours: await error(ours), canvas: await error(canvas) }
+}
+
+/**
  * CIEDE2000 colour difference between two PNGs (sRGB, D65): max and mean over all pixels.
  * @param a - First PNG, base64.
  * @param b - Second PNG, base64.
@@ -436,10 +473,19 @@ declare global {
       renderTiled: typeof renderTiledCase
       diff: typeof diff
       deltaE: typeof deltaE
+      jpegCalibration: typeof jpegCalibration
       cpuPv2: typeof cpuPv2
       ids: string[]
     }
   }
 }
-window.golden = { render, renderTiled: renderTiledCase, diff, deltaE, cpuPv2, ids: CASES.map(c => c.id) }
+window.golden = {
+  render,
+  renderTiled: renderTiledCase,
+  diff,
+  deltaE,
+  jpegCalibration,
+  cpuPv2,
+  ids: CASES.map(c => c.id)
+}
 document.title = "ready"
