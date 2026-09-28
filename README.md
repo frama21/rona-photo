@@ -235,15 +235,15 @@ Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/ap
 [`Dockerfile`](Dockerfile) builds the app and serves `dist/` on nginx with the same headers as `firebase.json` (the
 nginx config is inline in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.yml) wraps it:
 
-| Command                                                                                 | What it does                                                            |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `docker compose up -d --build`                                                          | Production build on nginx, http://localhost:8080 (`APP_PORT` to change) |
-| `docker compose --profile development up app-dev`                                       | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)     |
-| `docker compose --profile development run --rm tools pnpm run ci`                       | Any project command in the Linux dev image (lint, tests, guards, build) |
-| `docker compose --profile development run --rm wasm-jpeg`                               | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`            |
-| `docker compose --profile development run --rm wasm-libraw`                             | Rebuild LUMEN's LibRaw WASM (emsdk 5.0.7) into `vendor/`                |
-| `docker compose --profile development up -d sonarqube`                                  | SonarQube on http://localhost:9000                                      |
-| `pnpm test:coverage` then `docker compose --profile development run --rm sonar-scanner` | Code-smell and coverage analysis (`SONAR_TOKEN` in `.env`)              |
+| Command                                                           | What it does                                                                                                              |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose up -d --build`                                    | Production build on nginx, http://localhost:8080 (`APP_PORT` to change)                                                   |
+| `docker compose --profile development up app-dev`                 | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                       |
+| `docker compose --profile development run --rm tools pnpm run ci` | Any project command in the Linux dev image (lint, tests, guards, build)                                                   |
+| `docker compose --profile development run --rm wasm-jpeg`         | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                              |
+| `docker compose --profile development run --rm wasm-libraw`       | Rebuild LUMEN's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                  |
+| `docker compose --profile development up -d sonarqube`            | SonarQube on http://localhost:9000                                                                                        |
+| `pnpm sonar`                                                      | Starts SonarQube, runs `pnpm test:coverage`, then the scanner (`SONAR_TOKEN` in `.env`); results on http://localhost:9000 |
 
 - **Memory.** `pnpm build` peaks at about 1.4 GB resident. The image caps V8's heap at 2 GB (`NODE_MAX_OLD_SPACE`, in
   MB), so a small host garbage-collects instead of being killed; give Docker at least 3 GB for builds.
