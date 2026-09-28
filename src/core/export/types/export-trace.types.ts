@@ -1,6 +1,15 @@
 /** A step of one photo's export, recorded for Copy diagnostics. */
 export type ExportPhase =
-  "preflight" | "decode" | "cache-write" | "globals" | "render-band" | "encode" | "write" | "deliver" | "cleanup"
+  | "prepare"
+  | "preflight"
+  | "decode"
+  | "cache-write"
+  | "globals"
+  | "render-band"
+  | "encode"
+  | "write"
+  | "deliver"
+  | "cleanup"
 
 /** One recorded phase: when it ran, how long it took, and what it held. */
 export interface ExportPhaseEvent {

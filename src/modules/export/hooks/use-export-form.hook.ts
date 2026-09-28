@@ -73,7 +73,8 @@ export function useExportForm(open: boolean) {
     let cancelled = false
     getLastExportSettings().then(last => {
       if (cancelled || !last) return
-      setSettings(mergeSettings(useAppStore.getState().ui.defaultExportQuality, last))
+      // Output sharpening always starts at None; only a preset sets it (owner decision, 2.5.1).
+      setSettings({ ...mergeSettings(useAppStore.getState().ui.defaultExportQuality, last), sharpenFor: "none" })
     })
     getLastExportFolder().then(handle => {
       if (!cancelled && handle) setExportFolder(handle)

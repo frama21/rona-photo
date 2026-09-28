@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.1] - 2026-09-28
+
+### Fixed
+
+- **Export to a folder failed** ("The file could not be written") when the folder chosen in an earlier session needed
+  its permission again. Export now asks for access from the Export click, opens the folder picker when access is
+  refused, and keeps the dialog open if you cancel. The same check covers Same as source.
+- **The watermark preview stayed empty** in the installed app, and the console showed Content Security Policy errors:
+  the preview no longer fetches the photo's thumbnail, it decodes it as an image.
+- **Output sharpening** now always starts at None when the dialog opens; a preset still sets its own value.
+- Copy diagnostics now says why an export failed (for example `write NotAllowedError`) instead of only "failed".
+
 ## [2.5.0] - 2026-09-28
 
 Exports no longer crash phones and tablets: every photo is rendered in tiles and written by streaming encoders, at

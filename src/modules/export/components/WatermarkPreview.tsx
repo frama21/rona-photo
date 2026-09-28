@@ -7,23 +7,21 @@ import { useT } from "@/shared/i18n"
 
 /**
  * The first photo of the batch with the watermark drawn where it will land, and the nine position dots over it.
- * @param props - `record`, `settings`, `logoUrl`, `onPosition`.
+ * @param props - `record`, `settings`, `onPosition`.
  * @returns The preview.
  */
 export function WatermarkPreview({
   record,
   settings,
-  logoUrl,
   onPosition
 }: Readonly<{
   record: ImageRecord
   settings: ExportSettings
-  logoUrl: string | null
   onPosition: (position: WatermarkSettings["position"]) => void
 }>) {
   const t = useT()
   const url = useThumbnail(record, "lg")
-  const canvasRef = useWatermarkPreview(url, settings, logoUrl)
+  const canvasRef = useWatermarkPreview(url, settings)
   return (
     <div className="flex justify-center rounded-md bg-canvas p-2">
       <div className="relative inline-block max-w-full">

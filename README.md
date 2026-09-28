@@ -6,7 +6,7 @@
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.5.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.5.1` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -294,7 +294,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.5.0.** Everything above is live, including:
+**v2.5.1.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
