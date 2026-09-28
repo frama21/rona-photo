@@ -6,7 +6,7 @@
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.4.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.5.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -82,8 +82,10 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 ### Export
 
-- JPEG / PNG / TIFF in sRGB, Adobe RGB or Display P3 (ICC embedded), EXIF for every format, and privacy controls: GPS omitted by default, or "Copyright only".
-- **8- or 16-bit** PNG/TIFF straight from the float pipeline, output sharpening, text or graphic watermark, PPI, resize modes, filename templates.
+- **A dialog that explains itself**: labelled sections (File, Size, Output sharpening, Metadata, Watermark, Save to, File name) with a one-line hint each, a Preset dropdown in the header, and a sticky footer with a live summary.
+- JPEG / PNG / TIFF in sRGB, Adobe RGB or Display P3 (ICC embedded), EXIF for every format. Copyright is always written; **Camera info** and **Location (GPS)** are two independent switches, and GPS is off by default.
+- **8- or 16-bit** PNG/TIFF straight from the float pipeline, output sharpening (default None), resize modes, filename templates with tap-to-insert tokens. Each file keeps its source PPI (240 when the file has none).
+- **Watermark editor**: text or logo, opacity and size, with a live preview on your photo and nine dots to place it.
 - Batch queue **rendered and encoded in a Web Worker**, tile by tile at full resolution with streaming JPEG/TIFF/PNG encoders, so memory doesn't grow with the photo (ADR-0026); progress, ETA and cancel; export presets; quick export (⌘⇧E). On phones and tablets finished photos go out one by one through **Share / Save**, and an interrupted batch can be resumed.
 
 ### Platform
@@ -143,6 +145,7 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                      |
 | `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                               |
 | `pnpm verify:deploy <url>`                       | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                             |
+| `pnpm sonar`                                     | Start SonarQube (Docker), run `test:coverage`, then scan (`SONAR_TOKEN` in `.env`); kept at 0 issues                                                                          |
 | `pnpm check:adr [baseRef]`                       | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`           |
 
 Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
@@ -291,7 +294,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.4.0.** Everything above is live, including:
+**v2.5.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -299,7 +302,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
 
-The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. See [CHANGELOG.md](CHANGELOG.md).
+The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. v2.5.0 makes export tiled and streaming on every device (no more crashes on phones), adds Share / Save on phones, redesigns the export dialog, and adds a Docker setup and SonarQube scan. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 

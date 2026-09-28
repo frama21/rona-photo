@@ -2,7 +2,7 @@
 
 A complete, self-contained description of the LUMEN project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-09-26 (version 2.3.0).
+any other document. It reflects the code as of 2026-09-28 (version 2.5.0).
 
 ---
 
@@ -61,8 +61,9 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 Projects save automatically with atomic writes and backup recovery.
 
 **On desktop**, Develop has the Navigator and the Info · History · Sets · Snapshots tabs (Info first) on the left,
-and on the right the histogram, a centred tool row (Edit · Crop & Straighten · Healing · Masking · Presets) and the
-edit sections.
+and on the right the histogram, a centred tool row (Edit · Crop & Straighten · Masking · Presets) and the edit sections
+in the phone's order: Light · Color · Effects · Detail · Optics · Healing · Profile. Geometry sits inside Crop and LUTs
+inside Presets.
 
 **On phones and tablets** (below 1024 px, or any touch-first device), Develop is full-screen:
 
@@ -132,12 +133,18 @@ edit sections.
 
 - **Formats and colour.** JPEG, PNG and TIFF in sRGB, Adobe RGB or Display P3, with the ICC profile embedded. 8- or
   16-bit PNG/TIFF straight from the float pipeline.
-- **Output options.** Output sharpening, text or graphic watermark, PPI, resize modes, filename templates, export
-  presets.
-- **Metadata privacy.** EXIF is written for every format. GPS is omitted by default, and a "copyright only" mode is
-  available.
-- **Batch.** Rendered and encoded in a Web Worker, with progress, ETA and cancel in the status bar. Quick export
-  with ⌘⇧E / Ctrl⇧E.
+- **The dialog.** Labelled sections with a one-line hint each: File, Size (with "Output ≈ W × H px"), Output
+  sharpening (default None), Metadata, Watermark, Save to, File name (tap a token to insert it). Presets are a
+  dropdown in the header; a sticky footer shows the live summary next to Cancel and Export.
+- **Watermark.** Text or logo, opacity and size, edited in a second view inside the dialog: a live preview on the
+  first photo and a 3×3 grid of dots that sets one of nine positions. Back returns focus to Edit.
+- **Resolution.** No PPI field: each file keeps its source PPI (from EXIF XResolution), or 240 when it has none.
+- **Metadata privacy.** EXIF is written for every format. Copyright (and caption/title) is always written. **Camera
+  info** (camera, lens, exposure, date) and **Location (GPS)** are independent switches; GPS is off by default and
+  warns when a photo has it.
+- **Batch.** Rendered tile by tile in a Web Worker and written by streaming encoders, so memory does not grow with the
+  photo (ADR-0026). Progress, ETA and cancel in the status bar. On phones and tablets each finished photo goes out
+  through Share / Save and an interrupted batch can be resumed. Quick export with ⌘⇧E / Ctrl⇧E.
 
 **Platform**
 
@@ -522,12 +529,14 @@ runs cross-origin isolated (COOP/COEP).
 
 ### 7.3 Export
 
-Export renders at full resolution with the same pipeline, then encodes in `core/workers/export.worker.ts`:
+Export runs entirely in `core/workers/export.worker.ts` (ADR-0026). The main thread only gathers the job (source,
+masks, LUT, watermark, metadata, source PPI). Per photo the worker decodes into a tile cache (RAW streams out of LibRaw
+in row strips), renders tile by tile with the same pipeline, and writes band by band through streaming encoders:
 
-- JPEG via the browser;
-- 8- or 16-bit PNG/TIFF with in-repo encoders;
+- JPEG via libjpeg-turbo (WASM);
+- 8- or 16-bit PNG/TIFF with in-repo row and strip writers;
 - an embedded ICC profile (sRGB, Adobe RGB, Display P3);
-- written EXIF.
+- written EXIF: copyright always, camera info and GPS as chosen, the source PPI (240 fallback).
 
 The dialog closes immediately and the batch runs in the background, with progress and cancel in the status bar.
 
@@ -683,6 +692,7 @@ guard that silently finds nothing passes everything.
 | `pnpm models:manifest` / `check:models`                       | Recompute / verify the AI model manifest                             |
 | `pnpm audit` / `sbom`                                         | Vulnerabilities / CycloneDX SBOM                                     |
 | `pnpm check:adr`                                              | Reviewer aid: a structural change with no documentation change       |
+| `pnpm sonar`                                                  | SonarQube in Docker: coverage, then scan (kept at 0 issues)          |
 
 ### 11.3 Commits and branches
 
@@ -691,6 +701,8 @@ guard that silently finds nothing passes everything.
 - **Messages.** Conventional Commits: `type(scope): subject`, with types `feat`, `fix`, `docs`, `test`, `chore`,
   `perf` and `refactor`. No attribution footers.
 - **Pre-commit.** A lefthook hook runs format-check, lint and typecheck.
+- **SonarQube.** `pnpm sonar` stays at zero issues. A rule that is wrong for a case gets `// NOSONAR: <reason>` on the
+  exact reported line (in JSX, the opening-tag line).
 - **Documentation.** Documents are written in English; project communication is in Indonesian.
 - **Keep docs in step.** Structural or security changes update the documentation (and an architecture decision
   record when a decision changes) in the same change.
@@ -748,6 +760,8 @@ The persisted-store oracle must stay green.
 
 ## 12. Deployment
 
+- **Docker.** `docker compose up -d --build` serves the production build on nginx (port 8080) with the same headers;
+  the development profile adds the dev server, a tools image, the WASM toolchains and SonarQube.
 - **Hosting.** Static hosting is enough (Firebase, Vercel, Netlify, Pages, nginx). Serve `dist/` with an SPA
   fallback **and** the cross-origin isolation headers:
 
