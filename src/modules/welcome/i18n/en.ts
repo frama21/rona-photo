@@ -12,8 +12,6 @@ export const en = {
   "welcome.welcome-page.failed-to-open-project": "Failed to open project",
   "welcome.welcome-page.files-failed":
     "{count, plural, one {# file failed to import} other {# files failed to import}}",
-  "welcome.welcome-page.folder-bound-projects-need":
-    "Folder-bound projects need the File System Access API (Chrome / Edge). Use “New Project” instead.",
   "welcome.welcome-page.imported-photos": "Imported {count, plural, one {# photo} other {# photos}}",
   "welcome.welcome-page.lumen": "LUMEN",
   "welcome.welcome-page.new-project": "New project",

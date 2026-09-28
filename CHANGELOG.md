@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **The watermark preview stayed empty** in the installed app, and the console showed Content Security Policy errors:
   the preview no longer fetches the photo's thumbnail, it decodes it as an image.
 - **Output sharpening** now always starts at None when the dialog opens; a preset still sets its own value.
+- **Open folder** is hidden in browsers that can't open a folder (Safari, Firefox, phones and tablets) instead of
+  showing a button that does nothing.
+- **New project** asks the browser to keep its storage permanently, so a browser-storage project is not deleted when
+  the disk runs low; remove a project yourself from Recent projects.
 - Copy diagnostics now says why an export failed (for example `write NotAllowedError`) instead of only "failed".
 
 ## [2.5.0] - 2026-09-28
