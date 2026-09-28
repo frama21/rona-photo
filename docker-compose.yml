@@ -21,8 +21,11 @@ services:
     build:
       context: .
       target: runtime
+      # The repository's .git as a separate context: the build reads the commit from it without it entering the image.
+      additional_contexts:
+        git: ./.git
       args:
-        APP_COMMIT: ${APP_COMMIT:-unknown}
+        APP_COMMIT: ${APP_COMMIT:-}
         # V8 heap cap for `pnpm build` in MB (the build peaks at ~1.4 GB resident; give Docker >= 3 GB).
         NODE_MAX_OLD_SPACE: ${NODE_MAX_OLD_SPACE:-2048}
     image: lumen-photo:latest

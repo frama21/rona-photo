@@ -131,7 +131,7 @@ function previewCspHeaderPlugin(): Plugin {
  * @returns The hash.
  */
 function commitHash(): string {
-  if (process.env.APP_COMMIT && process.env.APP_COMMIT !== "unknown") return process.env.APP_COMMIT
+  if (process.env.APP_COMMIT) return process.env.APP_COMMIT
   try {
     return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
       .toString()

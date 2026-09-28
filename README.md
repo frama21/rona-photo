@@ -247,8 +247,9 @@ nginx config is inline in the Dockerfile, no extra config file). [`docker-compos
 
 - **Memory.** `pnpm build` peaks at about 1.4 GB resident. The image caps V8's heap at 2 GB (`NODE_MAX_OLD_SPACE`, in
   MB), so a small host garbage-collects instead of being killed; give Docker at least 3 GB for builds.
-- **Commit shown in Copy diagnostics.** The build context has no `.git`, so pass it:
-  `APP_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build`.
+- **Commit shown in Copy diagnostics** is filled in automatically: Compose passes `.git` as a separate build context
+  that is mounted only while `pnpm build` runs (it never enters the image). A plain `docker build` without it reports
+  `unknown`; `APP_COMMIT` overrides it (e.g. CI without a checkout).
 - **Testing on a phone.** `http://<LAN IP>` is not a secure context: the browser disables OPFS, SharedArrayBuffer
   (LibRaw), Web Share and the wake lock. Use HTTPS, or `adb reverse tcp:5173 tcp:5173` and open `http://localhost:5173`
   on the device.

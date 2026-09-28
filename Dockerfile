@@ -6,13 +6,18 @@
 
 ARG NODE_VERSION=24
 
+# The repository's .git, for the commit shown in Copy diagnostics. docker-compose.yml passes the real one as an extra
+# build context (`additional_contexts: git: ./.git`); a plain `docker build` gets this empty stage and says "unknown".
+FROM scratch AS git
+
 # ---- dependencies ---------------------------------------------------------------------------------------------------
 FROM node:${NODE_VERSION}-bookworm-slim AS deps
 WORKDIR /app
 # pnpm is pinned by package.json#packageManager; git lets vite stamp the commit when the checkout is mounted (dev).
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates >/dev/null \
   && rm -rf /var/lib/apt/lists/* \
-  && npm install -g --silent pnpm@12.6.0
+  && npm install -g --silent pnpm@12.6.0 \
+  && git config --global --add safe.directory /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # LEFTHOOK=0: there is no git checkout here, so the only allowed install script (the git hook) has nothing to do.
 RUN LEFTHOOK=0 pnpm install --frozen-lockfile
@@ -26,14 +31,16 @@ CMD ["pnpm", "dev", "--host", "0.0.0.0"]
 # ---- build ----------------------------------------------------------------------------------------------------------
 FROM deps AS build
 COPY . .
-# Shown in Copy diagnostics (the image has no .git): `docker compose build --build-arg APP_COMMIT=$(git rev-parse --short HEAD)`
-ARG APP_COMMIT=unknown
+# Commit for Copy diagnostics: vite reads it from the .git mounted below (read-only, only for this step, never copied into
+# a layer). APP_COMMIT overrides it when set, e.g. in CI without a checkout.
+ARG APP_COMMIT=
 ENV APP_COMMIT=${APP_COMMIT}
 # `pnpm build` (tsc -b + vite/rollup + workbox) peaks at ~1.4 GB resident. Capping V8's heap makes it collect instead of
 # growing until the kernel kills it on a small host; raise NODE_MAX_OLD_SPACE (MB) if a build ever reports
 # "JavaScript heap out of memory". Give Docker at least 3 GB of memory for builds.
 ARG NODE_MAX_OLD_SPACE=2048
-RUN NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE}" pnpm build && node scripts/check-dist.mjs
+RUN --mount=type=bind,from=git,target=/app/.git \
+  NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE}" pnpm build && node scripts/check-dist.mjs
 
 # ---- runtime: static files on nginx with the headers the app needs --------------------------------------------------
 # The nginx config lives here (a heredoc), not in a separate file. Same headers as firebase.json: cross-origin isolation
