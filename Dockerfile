@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# LUMEN image: `development` (Vite dev server and project tooling) and `runtime` (the production build on Caddy).
+# LUMEN image: `development` (Vite dev server and project tooling) and `runtime` (the production build on nginx).
 #   docker compose up app                                   production build on http://localhost:8080
 #   docker compose --profile development up app-dev         dev server on http://localhost:5173
 # The WASM toolchains (Emscripten) and SonarQube are separate Compose services (profile `development`).
@@ -35,54 +35,69 @@ ENV APP_COMMIT=${APP_COMMIT}
 ARG NODE_MAX_OLD_SPACE=2048
 RUN NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE}" pnpm build && node scripts/check-dist.mjs
 
-# ---- runtime: static files on Caddy with the headers the app needs ---------------------------------------------------
-# The Caddyfile lives here, not in a separate file. Same headers as firebase.json: cross-origin isolation (LibRaw needs
-# SharedArrayBuffer), no site-wide Content-Security-Policy (it is a <meta> tag in index.html; a CSP header would reach
-# the workers and break LibRaw's glue — README §Security), Trusted Types report-only on documents only.
-FROM caddy:2.10-alpine AS runtime
-COPY <<'CADDYFILE' /etc/caddy/Caddyfile
-{
-	admin off
-	auto_https off
+# ---- runtime: static files on nginx with the headers the app needs --------------------------------------------------
+# The nginx config lives here (a heredoc), not in a separate file. Same headers as firebase.json: cross-origin isolation
+# (LibRaw needs SharedArrayBuffer), no site-wide Content-Security-Policy (it is a <meta> tag in index.html; a CSP header
+# would reach the workers and break LibRaw's glue — README §Security), Trusted Types report-only on documents only.
+# `add_header` in a location replaces the server's set, so each location repeats the shared headers.
+FROM nginx:1.27-alpine AS runtime
+COPY <<'NGINX' /etc/nginx/conf.d/default.conf
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+  server_tokens off;
+  gzip on;
+  gzip_types text/css application/javascript application/json application/wasm application/manifest+json image/svg+xml;
+
+  # Hashed build assets never change.
+  location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Embedder-Policy "require-corp" always;
+    add_header Cross-Origin-Resource-Policy "cross-origin" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    try_files $uri =404;
+  }
+
+  # nginx's mime.types has no .webmanifest; revalidated like the service worker.
+  location = /manifest.webmanifest {
+    types { }
+    default_type application/manifest+json;
+    add_header Cache-Control "no-cache" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Embedder-Policy "require-corp" always;
+    add_header Cross-Origin-Resource-Policy "cross-origin" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    try_files $uri =404;
+  }
+
+  # Service worker is always revalidated (update flow, SRS-PWA-002).
+  location ~ ^/(sw\.js|workbox-[^/]+\.js)$ {
+    add_header Cache-Control "no-cache" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Embedder-Policy "require-corp" always;
+    add_header Cross-Origin-Resource-Policy "cross-origin" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    try_files $uri =404;
+  }
+
+  # Everything else, SPA fallback to index.html (documents get the Trusted Types report-only trial).
+  location / {
+    add_header Cache-Control "no-cache" always;
+    add_header Content-Security-Policy-Report-Only "require-trusted-types-for 'script'" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Embedder-Policy "require-corp" always;
+    add_header Cross-Origin-Resource-Policy "cross-origin" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()" always;
+    try_files $uri $uri/ /index.html;
+  }
 }
-
-:8080 {
-	root * /srv
-	encode zstd gzip
-
-	header {
-		Cross-Origin-Opener-Policy same-origin
-		Cross-Origin-Embedder-Policy require-corp
-		Cross-Origin-Resource-Policy cross-origin
-		X-Content-Type-Options nosniff
-		X-Frame-Options DENY
-		Referrer-Policy no-referrer
-		Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()"
-		-Server
-	}
-
-	# Hashed build assets never change.
-	@assets path /assets/*
-	header @assets Cache-Control "public, max-age=31536000, immutable"
-
-	# Service worker and manifest are always revalidated (update flow, SRS-PWA-002).
-	@revalidate path /sw.js /workbox-*.js /manifest.webmanifest
-	header @revalidate Cache-Control no-cache
-	@manifest path /manifest.webmanifest
-	header @manifest Content-Type application/manifest+json
-
-	# Documents (routes without a file extension, and .html): no-cache + the Trusted Types trial.
-	@document path_regexp ^/[^.]*$|\.html$
-	header @document {
-		Cache-Control no-cache
-		Content-Security-Policy-Report-Only "require-trusted-types-for 'script'"
-	}
-
-	# SPA: unknown routes serve index.html.
-	try_files {path} /index.html
-	file_server
-}
-CADDYFILE
-COPY --from=build /app/dist /srv
+NGINX
+COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1
