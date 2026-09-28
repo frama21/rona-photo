@@ -140,11 +140,11 @@ test("Help sits in the same place on Welcome, Library and Develop (3.2.6)", asyn
   const library = await spot()
   await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await expect.poll(async () => (await spot()).fromRight).toBeCloseTo(library.fromRight, -1)
   // the page-enter animation (160 ms) must have finished before positions are comparable
-  await expect.poll(async () => Math.abs((await spot()).fromRight - library.fromRight)).toBeLessThan(0.5)
+  await expect.poll(async () => Math.abs((await spot()).top - library.top)).toBeLessThan(0.5)
   const develop = await spot()
-  // top-right cluster, Help immediately before Settings, on every screen (the bar's other buttons differ per screen)
+  // 3.2.6 asks for the same relative order, not the same pixel: the top-right cluster, Help immediately before
+  // Settings, on every screen (the bar's other buttons differ per screen, e.g. Import only in Library)
   for (const s of [welcome, library, develop]) {
     expect(s.top).toBeLessThan(60)
     expect(s.gapToSettings).toBeLessThan(16)

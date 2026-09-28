@@ -239,7 +239,7 @@ export function TopNavbar() {
             <Settings />
           </Button>
         </IconTooltip>
-        {/* Mobile Library: import sits next to Export (desktop keeps it in the project menu). */}
+        {/* Mobile Library: import sits next to Export as an icon. */}
         {view === "library" && (
           <Button
             variant="ghost"
@@ -262,9 +262,21 @@ export function TopNavbar() {
         >
           <Download aria-hidden="true" />
         </Button>
+        {/* Desktop Library: a labelled Import right beside Export. */}
+        {view === "library" && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-1 hidden md:inline-flex"
+            onClick={() => openModal("import")}
+          >
+            <ImagePlus aria-hidden="true" />
+            {t("common.import-photos")}
+          </Button>
+        )}
         <Button
           size="sm"
-          className="ml-1 hidden md:inline-flex"
+          className="hidden md:inline-flex"
           onClick={() => openModal("export")}
           disabled={!hasSelection && !activeImageId}
         >
