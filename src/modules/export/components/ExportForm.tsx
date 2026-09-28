@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 import { pickExportFolder } from "../services/export.service"
 import { useAppStore } from "@/app/stores"
 import { DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui"
@@ -19,15 +19,13 @@ export function ExportForm() {
   const form = useExportForm(open)
   const { settings, records, destinationKind, exportFolder, setExportFolder, view } = form
 
-  // Back from the watermark editor: focus returns to the "Edit" button that opened it (after the focus trap settles).
+  // Back from the watermark editor: focus returns to the "Edit" button that opened it (in a layout effect, before the dialog's focus trap sees focus fall to the body).
   const body = useRef<HTMLDivElement>(null)
   const lastView = useRef(view)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const cameBack = lastView.current === "watermark" && view === "main"
     lastView.current = view
-    if (!cameBack) return
-    const id = setTimeout(() => body.current?.querySelector<HTMLElement>("[data-watermark-edit]")?.focus())
-    return () => clearTimeout(id)
+    if (cameBack) body.current?.querySelector<HTMLElement>("[data-watermark-edit]")?.focus()
   }, [view])
 
   /** Starts the export (asking for a folder first if needed) and closes the dialog. */

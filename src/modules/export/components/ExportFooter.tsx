@@ -13,15 +13,15 @@ export function ExportFooter({
   form,
   onCancel,
   onExport
-}: {
+}: Readonly<{
   form: Pick<ExportForm, "settings" | "records" | "limits">
   onCancel: () => void
   onExport: () => void
-}) {
+}>) {
   const t = useT()
   const { settings, records, limits } = form
   return (
-    <div className="sticky -bottom-6 z-10 -mx-6 -mb-6 flex flex-col gap-3 border-t border-panel-border bg-background px-6 py-4 md:flex-row md:items-center md:justify-between">
+    <div className="sticky -bottom-6 z-10 -mb-6 flex flex-col gap-3 border-t border-panel-border bg-background py-4 md:flex-row md:items-center md:justify-between">
       <div className="min-w-0">
         <p aria-live="polite" className="text-xs font-medium text-foreground">
           {describeExport(settings, records.length, t)}

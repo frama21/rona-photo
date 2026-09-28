@@ -14,20 +14,20 @@ import { FileNameSection } from "./FileNameSection"
  * @param props - `form`: the export form.
  * @returns The view.
  */
-export function ExportMainView({ form }: { form: ExportForm }) {
+export function ExportMainView({ form }: Readonly<{ form: ExportForm }>) {
   const { settings, records, update } = form
   const preview =
     records.length > 0 ? buildFileName(settings.namingTemplate, records[0], 1, settings.format) : null
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      <div className="flex flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5">
         <FileSection form={form} />
         <Separator />
         <SizeSection form={form} />
         <Separator />
         <SharpeningSection form={form} />
       </div>
-      <div className="flex flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-5">
         <MetadataSection form={form} />
         <Separator />
         <WatermarkRow form={form} />
