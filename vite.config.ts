@@ -166,6 +166,8 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
         // Offline navigation: every route is the SPA shell (hash routes never reach the server anyway).
         navigateFallback: "index.html",
+        // Static pages outside the app (security policy, RFC 9116 security.txt) are served as they are.
+        navigateFallbackDenylist: [/^\/security(\/|$)/, /^\/\.well-known\//],
         // Drop precaches left by older builds once the new worker activates.
         cleanupOutdatedCaches: true,
         // AI models & ONNX/LibRaw wasm cached on first use → offline capable (FR-SYS-001)

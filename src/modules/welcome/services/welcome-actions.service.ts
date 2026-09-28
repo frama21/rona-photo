@@ -7,8 +7,9 @@ import {
   openProject
 } from "@/shared/services/catalog"
 import { scanDirectory } from "@/core/storage/helpers/filesystem-api.helper"
+import { requestPersistentStorage } from "@/core/storage/services/storage.service"
 import type { RecentProject } from "@/shared/entities/project-db"
-import { toast } from "@/shared/components/ui"
+import { confirmDialog, toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import { useWelcomeStore } from "../stores/welcome.store"
@@ -68,6 +69,10 @@ export function openFolderProject(): Promise<void> {
  * @returns When done.
  */
 export function createBrowserProject(name: string): Promise<void> {
+  // Asked first, while this click still counts as a user gesture: a browser-storage project lives only in the
+  // browser, so ask it not to evict the data (best effort; Chrome decides silently, Firefox may prompt). The user
+  // removes a project themselves from Recent projects.
+  void requestPersistentStorage()
   return whileBusy(async () => {
     try {
       await createOpfsProject(name.trim() || "My Photos")
@@ -110,7 +115,12 @@ export function openRecentProject(id: string): Promise<void> {
  * @param project - The project.
  */
 export async function deleteRecentProject(project: RecentProject): Promise<void> {
-  if (!window.confirm(t("welcome.welcome-page.confirm-delete", { name: project.name }))) return
+  const ok = await confirmDialog({
+    title: t("welcome.welcome-page.confirm-delete", { name: project.name }),
+    confirmLabel: t("common.delete"),
+    destructive: true
+  })
+  if (!ok) return
   try {
     await deleteProjectById(project.id)
     toast({ type: "success", title: t("welcome.welcome-page.deleted-project", { name: project.name }) })

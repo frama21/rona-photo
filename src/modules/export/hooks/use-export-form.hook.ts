@@ -13,7 +13,7 @@ import {
 import type { ExportDestinationKind, ExportView } from "@/modules/export/types/export.types"
 import { useAppStore } from "@/app/stores"
 import { uuid } from "@/shared/helpers/uuid.helper"
-import { toast } from "@/shared/components/ui"
+import { promptDialog, toast } from "@/shared/components/ui"
 import { defaultSettings, mergeSettings } from "../helpers/export-form.helper"
 import { MAX_LOGO_BYTES } from "@/modules/export/constants/export-form.constant"
 import { t } from "@/shared/i18n"
@@ -73,7 +73,8 @@ export function useExportForm(open: boolean) {
     let cancelled = false
     getLastExportSettings().then(last => {
       if (cancelled || !last) return
-      setSettings(mergeSettings(useAppStore.getState().ui.defaultExportQuality, last))
+      // Output sharpening always starts at None; only a preset sets it (owner decision, 2.5.1).
+      setSettings({ ...mergeSettings(useAppStore.getState().ui.defaultExportQuality, last), sharpenFor: "none" })
     })
     getLastExportFolder().then(handle => {
       if (!cancelled && handle) setExportFolder(handle)
@@ -162,10 +163,11 @@ export function useExportForm(open: boolean) {
   }
 
   /** Saves the current settings as a named export preset. */
-  const savePreset = () => {
-    const name = window.prompt(t("export.use-export-form.preset-name"))
-    if (!name?.trim()) return
-    const preset = { id: uuid(), name: name.trim(), settings }
+  const savePreset = async () => {
+    const label = t("export.use-export-form.preset-name")
+    const name = await promptDialog({ title: label, label })
+    if (!name) return
+    const preset = { id: uuid(), name, settings }
     useAppStore.getState().catalog.addExportPreset(preset)
     setPresetId(preset.id)
     toast({ type: "success", title: t("common.preset-name-saved", { name: preset.name }) })

@@ -12,7 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
   Switch,
-  Toggle
+  Toggle,
+  IconTooltip
 } from "@/shared/components/ui"
 import { MaskGeometryFields } from "./MaskGeometryFields"
 import { SliderRow, BrushSlider } from "./MaskSliders"
@@ -271,15 +272,17 @@ export function MaskCard({
         >
           <FlipHorizontal2 aria-hidden="true" />
         </Toggle>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6 shrink-0 [&_svg]:size-3.5"
-          aria-label={t("masking.mask-card.delete", { name: mask.name })}
-          onClick={() => deleteMask(mask.id)}
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
+        <IconTooltip label={t("masking.mask-card.delete", { name: mask.name })}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 shrink-0 [&_svg]:size-3.5"
+            aria-label={t("masking.mask-card.delete", { name: mask.name })}
+            onClick={() => deleteMask(mask.id)}
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </IconTooltip>
       </div>
 
       {isActive && body}

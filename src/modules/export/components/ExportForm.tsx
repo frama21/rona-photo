@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react"
-import { pickExportFolder } from "../services/export.service"
+import { ensureDestinationAccess } from "../services/export-access.service"
 import { useAppStore } from "@/app/stores"
 import { DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui"
 import { executeExport } from "../helpers/execute-export.helper"
@@ -32,14 +32,13 @@ export function ExportForm() {
   const handleExport = async () => {
     if (records.length === 0) return
 
-    // Folder mode with nothing picked yet: open the picker from this click
-    // (a user gesture) instead of failing — one dialog for the whole batch.
-    let folder = exportFolder
-    if (destinationKind === "folder" && !folder) {
-      folder = await pickExportFolder()
-      if (!folder) return // user cancelled
-      setExportFolder(folder)
-    }
+    // Ask for write access from this click (a user gesture): a remembered folder whose permission lapsed is asked
+    // again, and the picker opens when there is none or it was refused — one prompt for the whole batch. The dialog
+    // stays open when the user cancels.
+    const access = await ensureDestinationAccess(destinationKind, exportFolder)
+    if (access === false) return
+    const folder = access ?? exportFolder
+    if (destinationKind === "folder" && folder !== exportFolder) setExportFolder(folder)
 
     // Close immediately and run in the background — progress + a ✕ to cancel
     // live in the status bar, so the user can keep editing while it renders.

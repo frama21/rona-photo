@@ -57,9 +57,9 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
   await side.getByRole("button", { name: "Reset filters" }).click()
 
   // Delete a collection (confirm dialog)
-  page.once("dialog", d => void d.accept())
   await side.getByRole("button", { name: /Keepers/ }).click({ button: "right" })
   await page.getByRole("menuitem", { name: "Delete" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "OK" }).click()
   await expect(side.getByText("No collections yet")).toBeVisible()
 })
 

@@ -7,6 +7,8 @@ import {
   AccordionItem,
   AccordionTrigger,
   Button,
+  confirmDialog,
+  promptDialog,
   toast
 } from "@/shared/components/ui"
 import { HistogramWidget } from "../../histogram"
@@ -26,17 +28,18 @@ function PanelFooter(): React.JSX.Element {
 
   /** Resets every develop setting after a confirmation. */
   const handleResetAll = (): void => {
-    if (window.confirm(t("develop.adjustment-panel.confirm-reset"))) {
-      useEditorStore.getState().resetAllSettings()
-    }
+    void confirmDialog({ title: t("develop.adjustment-panel.confirm-reset"), destructive: true }).then(
+      ok => ok && useEditorStore.getState().resetAllSettings()
+    )
   }
 
   /** Creates a snapshot with a prompted name. */
-  const handleSnapshot = (): void => {
-    const name = window.prompt(t("develop.adjustment-panel.snapshot-name"))
-    if (!name?.trim()) return
-    useEditorStore.getState().createSnapshot(name.trim())
-    toast({ type: "success", title: t("develop.adjustment-panel.snapshot-created", { name: name.trim() }) })
+  const handleSnapshot = async (): Promise<void> => {
+    const label = t("develop.adjustment-panel.snapshot-name")
+    const name = await promptDialog({ title: label, label })
+    if (!name) return
+    useEditorStore.getState().createSnapshot(name)
+    toast({ type: "success", title: t("develop.adjustment-panel.snapshot-created", { name }) })
   }
 
   return (

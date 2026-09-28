@@ -24,13 +24,15 @@ export function WelcomeTopBar() {
       />
       <div className="titlebar-right absolute top-[calc(0.5rem+env(safe-area-inset-top))] flex items-center gap-1">
         <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button variant="ghost" size="icon" aria-label={t("common.help")}>
-                <CircleHelp />
-              </Button>
-            }
-          />
+          <IconTooltip label={t("common.help")}>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" size="icon" aria-label={t("common.help")}>
+                  <CircleHelp />
+                </Button>
+              }
+            />
+          </IconTooltip>
           <DropdownMenuContent align="end">
             {/* Keyboard shortcuts mean nothing on a phone or touch tablet: desktop only. */}
             <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>

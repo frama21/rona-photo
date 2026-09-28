@@ -8,7 +8,7 @@ import { useRef, useState, useId } from "react"
 import { countModifiedPanels } from "@/shared/entities/edit-settings"
 import { Loader2, X } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
-import { Badge, Button } from "@/shared/components/ui"
+import { Badge, Button, IconTooltip } from "@/shared/components/ui"
 import { useViewerGeometry } from "../hooks/use-viewer-geometry.hook"
 import { useViewerInput } from "../hooks/use-viewer-input.hook"
 import { CropOverlay } from "./CropOverlay"
@@ -100,15 +100,17 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
           <span className="text-xs text-status-warning">
             {t("develop.image-viewer.gpu-unavailable-reduced-quality")}
           </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-11 w-11 md:h-5 md:w-5"
-            aria-label={t("develop.image-viewer.dismiss-gpu-notice")}
-            onClick={() => setGpuNoticeDismissed(true)}
-          >
-            <X className="h-3 w-3" aria-hidden="true" />
-          </Button>
+          <IconTooltip label={t("develop.image-viewer.dismiss-gpu-notice")}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-11 w-11 md:h-5 md:w-5"
+              aria-label={t("develop.image-viewer.dismiss-gpu-notice")}
+              onClick={() => setGpuNoticeDismissed(true)}
+            >
+              <X className="h-3 w-3" aria-hidden="true" />
+            </Button>
+          </IconTooltip>
         </div>
       )}
 

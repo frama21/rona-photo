@@ -208,13 +208,15 @@ export function TopNavbar() {
         )}
         <span className="hidden md:inline-flex">
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button variant="ghost" size="icon" aria-label={t("common.help")}>
-                  <CircleHelp />
-                </Button>
-              }
-            />
+            <IconTooltip label={t("common.help")}>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="ghost" size="icon" aria-label={t("common.help")}>
+                    <CircleHelp />
+                  </Button>
+                }
+              />
+            </IconTooltip>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => openModal("shortcuts-help")}>
                 {t("common.keyboard-shortcuts")}
@@ -239,7 +241,7 @@ export function TopNavbar() {
             <Settings />
           </Button>
         </IconTooltip>
-        {/* Mobile Library: import sits next to Export (desktop keeps it in the project menu). */}
+        {/* Mobile Library: import sits next to Export as an icon. */}
         {view === "library" && (
           <Button
             variant="ghost"
@@ -252,19 +254,33 @@ export function TopNavbar() {
           </Button>
         )}
         {/* Mobile: an icon like the other navbar buttons; desktop keeps the labelled primary button. */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-label={t("common.export")}
-          onClick={() => openModal("export")}
-          disabled={!hasSelection && !activeImageId}
-        >
-          <Download aria-hidden="true" />
-        </Button>
+        <IconTooltip label={t("common.export")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={t("common.export")}
+            onClick={() => openModal("export")}
+            disabled={!hasSelection && !activeImageId}
+          >
+            <Download aria-hidden="true" />
+          </Button>
+        </IconTooltip>
+        {/* Desktop Library: a labelled Import right beside Export. */}
+        {view === "library" && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-1 hidden md:inline-flex"
+            onClick={() => openModal("import")}
+          >
+            <ImagePlus aria-hidden="true" />
+            {t("common.import-photos")}
+          </Button>
+        )}
         <Button
           size="sm"
-          className="ml-1 hidden md:inline-flex"
+          className="hidden md:inline-flex"
           onClick={() => openModal("export")}
           disabled={!hasSelection && !activeImageId}
         >

@@ -44,7 +44,6 @@ export function WatermarkEditorView({
         <WatermarkPreview
           record={records[0]}
           settings={settings}
-          logoUrl={logoUrl}
           onPosition={p => updateWatermark("position", p)}
         />
       )}

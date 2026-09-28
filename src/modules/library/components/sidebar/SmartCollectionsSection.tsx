@@ -6,6 +6,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import {
   Button,
+  confirmDialog,
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
@@ -21,7 +22,8 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
+  IconTooltip
 } from "@/shared/components/ui"
 import { moveDirectionForKey, reorderedIds } from "../../helpers/reorder.helper"
 import { moveCollection } from "../../helpers/move-actions.helper"
@@ -79,15 +81,17 @@ export function SmartCollectionsSection({
         <SectionHeader
           title={t("common.smart-collections")}
           action={
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-5 w-5"
-              aria-label={t("library.smart-collections-section.new-smart-collection")}
-              onClick={() => setDialogOpen(true)}
-            >
-              <Plus aria-hidden className="size-3.5!" />
-            </Button>
+            <IconTooltip label={t("library.smart-collections-section.new-smart-collection")}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-5 w-5"
+                aria-label={t("library.smart-collections-section.new-smart-collection")}
+                onClick={() => setDialogOpen(true)}
+              >
+                <Plus aria-hidden className="size-3.5!" />
+              </Button>
+            </IconTooltip>
           }
         />
         {smartCollections.length === 0 && (
@@ -144,9 +148,10 @@ export function SmartCollectionsSection({
               <ContextMenuItem
                 className="text-status-error"
                 onSelect={() => {
-                  if (window.confirm(t("library.smart-collections-section.confirm-delete", { name: sc.name }))) {
-                    useAppStore.getState().catalog.deleteSmartCollection(sc.id)
-                  }
+                  void confirmDialog({
+                    title: t("library.smart-collections-section.confirm-delete", { name: sc.name }),
+                    destructive: true
+                  }).then(ok => ok && useAppStore.getState().catalog.deleteSmartCollection(sc.id))
                 }}
               >
                 {t("common.delete")}

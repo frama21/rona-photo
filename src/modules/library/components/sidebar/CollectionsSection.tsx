@@ -4,12 +4,14 @@ import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import {
   Button,
+  confirmDialog,
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-  Input
+  Input,
+  IconTooltip
 } from "@/shared/components/ui"
 import { moveDirectionForKey, reorderedIds } from "../../helpers/reorder.helper"
 import { moveCollection } from "../../helpers/move-actions.helper"
@@ -62,15 +64,17 @@ export function CollectionsSection({
       <SectionHeader
         title={t("common.collections")}
         action={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-5 w-5"
-            aria-label={t("library.collections-section.new-collection")}
-            onClick={() => setCreating(true)}
-          >
-            <Plus aria-hidden className="size-3.5!" />
-          </Button>
+          <IconTooltip label={t("library.collections-section.new-collection")}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-5 w-5"
+              aria-label={t("library.collections-section.new-collection")}
+              onClick={() => setCreating(true)}
+            >
+              <Plus aria-hidden className="size-3.5!" />
+            </Button>
+          </IconTooltip>
         }
       />
       {collections.length === 0 && !creating && (
@@ -165,9 +169,10 @@ export function CollectionsSection({
               <ContextMenuItem
                 className="text-status-error"
                 onSelect={() => {
-                  if (window.confirm(t("library.collections-section.confirm-delete", { name: c.name }))) {
-                    useAppStore.getState().catalog.deleteCollection(c.id)
-                  }
+                  void confirmDialog({
+                    title: t("library.collections-section.confirm-delete", { name: c.name }),
+                    destructive: true
+                  }).then(ok => ok && useAppStore.getState().catalog.deleteCollection(c.id))
                 }}
               >
                 {t("common.delete")}

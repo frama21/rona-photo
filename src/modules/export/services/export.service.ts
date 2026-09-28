@@ -144,8 +144,8 @@ async function resolveTarget(
   }
   if (!root) return { target: { kind: "opfs", fileName }, remove: async () => undefined }
   const dirRoot = root
-  const handle = await fileHandleInDirectory(dirRoot, path).catch(() => {
-    throw new ExportPhotoError("write")
+  const handle = await fileHandleInDirectory(dirRoot, path).catch((cause: unknown) => {
+    throw new ExportPhotoError("write", { cause })
   })
   return {
     target: { kind: "handle", handle },
@@ -238,6 +238,15 @@ async function loadWatermarkImage(ref: string): Promise<Blob | null> {
 export async function watermarkImageUrl(ref: string): Promise<string | null> {
   const blob = await loadWatermarkImage(ref)
   return blob ? URL.createObjectURL(blob) : null
+}
+
+/**
+ * The chosen logo itself, for the watermark preview (the preview draws it with the export's own code).
+ * @param ref - The logo's reference.
+ * @returns The logo, or null.
+ */
+export async function watermarkLogo(ref: string): Promise<Blob | null> {
+  return loadWatermarkImage(ref)
 }
 
 /**
@@ -460,6 +469,7 @@ async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
   } catch (err) {
     const cancelled = err instanceof ExportPhotoError && err.code === "cancelled"
     await remove()
+    if (!cancelled) recordExportPhase(trace, { phase: "prepare", at: 0, durationMs: 0, error: failureDetail(err) })
     finishExportTrace(trace, cancelled ? "cancelled" : "failed")
     if (!cancelled) return recordPhotoFailure(batch, image, err)
     result.cancelled = true
@@ -467,6 +477,19 @@ async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
   } finally {
     cancelCurrent = null
   }
+}
+
+/**
+ * A short, file-name-free description of why a photo failed, for Copy diagnostics: the failure code plus the
+ * underlying DOM error name (NotAllowedError, NotFoundError, QuotaExceededError…).
+ * @param err - The error.
+ * @returns For example "write NotAllowedError".
+ */
+function failureDetail(err: unknown): string {
+  const code = err instanceof ExportPhotoError ? err.code : "unexpected"
+  const cause = err instanceof ExportPhotoError ? err.cause : err
+  const name = cause instanceof Error ? cause.name : ""
+  return name && name !== "ExportPhotoError" ? `${code} ${name}` : code
 }
 
 /**

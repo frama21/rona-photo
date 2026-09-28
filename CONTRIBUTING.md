@@ -234,6 +234,11 @@ Code starts inside a module. It moves to `shared/` only once a second module act
   keywords) are rendered as text, never as markup.
 - Open a dialog with `useAppStore(s => s.ui.openModal)("export")`; modals are modules (`src/modules/<id>`, `index.ts` exports `modal`) rendered by `app/modals/modal-host.tsx`, never imported by a page.
 - `shared/components/ui` (and `a11y`, `rating`) are pure, prop-driven primitives. A complex component used by two or more modules gets its own folder `shared/components/<name>/` (with `index.ts`), laid out like a module: its own `helpers/`, `hooks/`, `services/` and `stores/`, and it may use the global store (`@/app/stores`).
+- Never use `window.confirm` / `window.prompt` / `window.alert`: ask with `confirmDialog({ title, destructive })` or
+  `promptDialog({ title, label })` from `@/shared/components/ui` (an in-app modal, awaited; `ConfirmDialogHost` is
+  mounted once in `App.tsx`). Only the browser's own permission prompts stay native.
+- An icon-only button is wrapped in `IconTooltip` with the same text as its `aria-label` (not the native `title`). For
+  a menu trigger, wrap the `…MenuTrigger` itself so the tooltip and the menu share one trigger.
 - Never hardcode an app URL: build it with `paths` from `@/app/router/paths` (`paths.library(id)`, `paths.develop(id, imageId)`).
 - Class names via `cn()` (`@/shared/helpers/cn.helper` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.

@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { AlertTriangle, Check, Share2, X } from "lucide-react"
-import { Button, Progress } from "@/shared/components/ui"
+import { Button, Progress, IconTooltip } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -49,15 +49,17 @@ export function ExportQueueSheet() {
             {t("common.cancel")}
           </Button>
         ) : (
-          <Button
-            ref={doneRef}
-            variant="ghost"
-            size="icon"
-            onClick={dismissExportQueue}
-            aria-label={t("common.export-queue.dismiss")}
-          >
-            <X aria-hidden="true" />
-          </Button>
+          <IconTooltip label={t("common.export-queue.dismiss")}>
+            <Button
+              ref={doneRef}
+              variant="ghost"
+              size="icon"
+              onClick={dismissExportQueue}
+              aria-label={t("common.export-queue.dismiss")}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </IconTooltip>
         )}
       </div>
 

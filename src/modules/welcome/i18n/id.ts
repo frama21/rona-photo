@@ -10,8 +10,6 @@ export const id: Record<keyof typeof en, string> = {
   "welcome.welcome-page.failed-to-delete-project": "Gagal menghapus proyek",
   "welcome.welcome-page.failed-to-open-project": "Gagal membuka proyek",
   "welcome.welcome-page.files-failed": "{count, plural, other {# file gagal diimpor}}",
-  "welcome.welcome-page.folder-bound-projects-need":
-    "Proyek terikat folder butuh File System Access API (Chrome / Edge). Pakai “Proyek baru” saja.",
   "welcome.welcome-page.imported-photos": "{count, plural, other {# foto}} diimpor",
   "welcome.welcome-page.lumen": "LUMEN",
   "welcome.welcome-page.new-project": "Proyek baru",

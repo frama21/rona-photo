@@ -55,6 +55,8 @@ server {
   root /usr/share/nginx/html;
   index index.html;
   server_tokens off;
+  # Behind a proxy the container's own port must never leak into a redirect's Location.
+  absolute_redirect off;
   gzip on;
   gzip_types text/css application/javascript application/json application/wasm application/manifest+json image/svg+xml;
 
@@ -101,7 +103,8 @@ server {
     add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "no-referrer" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()" always;
-    try_files $uri $uri/ /index.html;
+    # A static page folder (e.g. /security) is served from its index.html without a redirect; the rest is the SPA.
+    try_files $uri $uri/index.html /index.html;
   }
 }
 NGINX

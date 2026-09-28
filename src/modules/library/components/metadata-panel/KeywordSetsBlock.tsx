@@ -3,7 +3,7 @@ import { Plus, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { splitKeywordPath } from "@/shared/helpers/keyword-tree.helper"
-import { Button, IconTooltip } from "@/shared/components/ui"
+import { Button, confirmDialog, IconTooltip, promptDialog } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 
@@ -26,15 +26,15 @@ export function KeywordSetsBlock({
   const apply = (keywords: string[]) => useAppStore.getState().catalog.addKeywords(targetIds(), keywords)
 
   /** Saves this photo's keywords as a named keyword set. */
-  const saveCurrent = () => {
+  const saveCurrent = async () => {
     if (image.keywords.length === 0) return
-    const name = window.prompt(
-      t("metadata.keyword-sets-block.name-prompt"),
-      t("metadata.keyword-sets-block.default-name", { number: keywordSets.length + 1 })
-    )
-    if (name?.trim()) {
-      setActiveSetId(useAppStore.getState().catalog.createKeywordSet(name.trim(), image.keywords))
-    }
+    const label = t("metadata.keyword-sets-block.name-prompt")
+    const name = await promptDialog({
+      title: label,
+      label,
+      defaultValue: t("metadata.keyword-sets-block.default-name", { number: keywordSets.length + 1 })
+    })
+    if (name) setActiveSetId(useAppStore.getState().catalog.createKeywordSet(name, image.keywords))
   }
 
   return (
@@ -111,11 +111,11 @@ export function KeywordSetsBlock({
                     className="h-6 w-6 text-status-error"
                     aria-label={t("metadata.keyword-sets-block.delete", { name: activeSet.name })}
                     onClick={() => {
-                      if (
-                        window.confirm(t("metadata.keyword-sets-block.confirm-delete", { name: activeSet.name }))
-                      ) {
-                        useAppStore.getState().catalog.deleteKeywordSet(activeSet.id)
-                      }
+                      const id = activeSet.id
+                      void confirmDialog({
+                        title: t("metadata.keyword-sets-block.confirm-delete", { name: activeSet.name }),
+                        destructive: true
+                      }).then(ok => ok && useAppStore.getState().catalog.deleteKeywordSet(id))
                     }}
                   >
                     <Trash2 aria-hidden className="size-3.5!" />

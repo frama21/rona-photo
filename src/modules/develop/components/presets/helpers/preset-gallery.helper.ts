@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/shared/components/ui"
 import type { Preset } from "@/shared/entities/preset/index"
 import { useT } from "@/shared/i18n/index"
 import { useAppStore } from "@/app/stores/index"
@@ -24,8 +25,12 @@ export function groupByFolder(presets: Preset[]): Array<[string, Preset[]]> {
  * @param preset - The preset.
  * @param t - The translate function.
  */
-export function confirmDeletePreset(preset: Preset, t: ReturnType<typeof useT>): void {
-  if (!window.confirm(t("presets.presets-panel.confirm-delete", { name: preset.name }))) return
+export async function confirmDeletePreset(preset: Preset, t: ReturnType<typeof useT>): Promise<void> {
+  const ok = await confirmDialog({
+    title: t("presets.presets-panel.confirm-delete", { name: preset.name }),
+    destructive: true
+  })
+  if (!ok) return
   useAppStore.getState().catalog.deletePreset(preset.id)
   toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
 }

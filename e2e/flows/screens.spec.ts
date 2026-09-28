@@ -17,7 +17,7 @@ test("Welcome: New project is the primary action, the privacy line and Help/Sett
   await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible()
 })
 
-test("top bar: Help and Settings do not move between Library and Develop; project menu; thumbnail slider", async ({
+test("top bar: Help then Settings, in the same row and order on Library and Develop; project menu; thumbnail slider", async ({
   page
 }) => {
   test.setTimeout(120_000)
@@ -31,11 +31,13 @@ test("top bar: Help and Settings do not move between Library and Develop; projec
   await expect(page.getByRole("banner").getByRole("button", { name: "Undo" })).toBeVisible()
   await expect(page.getByRole("banner").getByRole("button", { name: "Redo" })).toBeVisible()
   await expect(page.getByRole("banner").getByRole("button", { name: "Before / After" })).toBeVisible()
-  // the page-enter animation (scale 0.985 → 1, 160 ms) must have finished before positions are comparable
+  // Consistent help (WCAG 3.2.6) is the same relative order, not the same pixel: Library's Import button sits beside
+  // Export, so the cluster shifts sideways. Same row, Help immediately before Settings. The page-enter animation
+  // (160 ms) must have finished first.
   await expect
     .poll(async () => {
       const [h, st] = [await help.boundingBox(), await settings.boundingBox()]
-      return [h, st].every((b, i) => Math.abs(b!.x - lib[i]!.x) < 0.5 && Math.abs(b!.y - lib[i]!.y) < 0.5)
+      return Math.abs(h!.y - lib[0]!.y) < 0.5 && Math.abs(st!.y - lib[1]!.y) < 0.5 && h!.x < st!.x
     })
     .toBe(true)
   expect(lib[0]!.height).toBeLessThanOrEqual(48)
