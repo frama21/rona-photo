@@ -220,7 +220,7 @@ Page enter = 160 ms opacity fade with scale 0.985 → 1 (image "settles in"). Ph
 
 ### 3.8 Iconography
 
-Line icons, 1.5–1.75 px stroke, round caps, 16/20/24 px, `currentColor`. Library: `lucide-react` (already present) with custom icons only where a photo-specific glyph is missing (radial mask, brush, clone). Icon-only buttons always have an accessible name and a tooltip; essential meaning is never icon-only on first use.
+Line icons, 1.5–1.75 px stroke, round caps, 16/20/24 px, `currentColor`. Library: `lucide-react` (already present) with custom icons only where a photo-specific glyph is missing (radial mask, brush, clone). Icon-only buttons always have an accessible name and a tooltip (`IconTooltip`, same text as the aria-label; never the native `title`); essential meaning is never icon-only on first use.
 
 ### 3.9 Control sizing
 
@@ -351,6 +351,7 @@ Every component has: **anatomy**, **states** (default, hover, focus-visible, act
 | Accordion (panel section)    | Base UI                                              | Header = button with `aria-expanded`; reset control is a separate button      |
 | Dialog, Sheet                | Base UI Dialog (native `<dialog>` evaluated)         | Focus trap, focus return, Esc; Sheet = mobile bottom/side variant             |
 | Popover, Tooltip             | Base UI                                              | Tooltips supplementary only (WCAG 1.4.13: hoverable, dismissible, persistent) |
+| Confirm / prompt dialog      | Base UI Dialog (`confirmDialog`, `promptDialog`)     | Every confirmation and name prompt; never `window.confirm`/`prompt`/`alert`   |
 | Menu, ContextMenu            | Base UI                                              | Long-press has a visible alternative                                          |
 | ScrollArea                   | Native overflow + styled scrollbar                   | Cheaper on low-end devices                                                    |
 | Separator                    | Native `<hr>` / `role="separator"`                   | —                                                                             |
@@ -419,7 +420,7 @@ Every component has: **anatomy**, **states** (default, hover, focus-visible, act
 | Status bar   | 28 px                                                                            | Abbreviated               | Hidden (toasts only)                 |
 | Grid columns | Auto, cell min 160 px (S 120 / L 220)                                            | Auto, min 150 px          | 3 columns (S) / 2 (L)                |
 
-Top bar contents, in order: **mark + project name menu** · **Library | Develop** segmented control (centre) · **undo, redo, before/after, help, settings** · **Export** (the single primary action). Help and settings never move (WCAG 3.2.6).
+Top bar contents, in order: **mark + project name menu** · **Library | Develop** segmented control (centre) · **undo, redo, before/after (Develop), help, settings** · **Import Photos** (Library, desktop; outline) · **Export** (the single primary action). Help sits immediately before Settings in the same row on every screen (WCAG 3.2.6: same relative order).
 
 ### 5.2 Information architecture of the Edit panel (progressive disclosure)
 

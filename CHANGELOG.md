@@ -4,7 +4,28 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.5.1] - 2026-09-28
+## [2.6.0] - 2026-09-28
+
+Folder exports that work again, in-app confirmations instead of the browser's boxes, tooltips on every icon button,
+and an Import button you can find.
+
+### Added
+
+- **Import Photos** is a labelled button next to Export in Library on desktop, instead of only in the project menu.
+- **Every icon button has a tooltip** (help, export, filmstrip, view toggles, before/after, slider resets, panel and
+  list actions), in the app's style instead of the browser's.
+
+### Changed
+
+- **Confirmations are in-app dialogs.** Deleting a project, photos, presets, snapshots, collections, keyword sets or
+  LUTs, clearing masks and resetting edits ask in a LUMEN dialog instead of the browser's own box, and naming a
+  snapshot, keyword set or export preset uses an in-app field. Browser permission prompts stay the browser's.
+- **Output sharpening** always starts at None when the export dialog opens; a preset still sets its own value.
+- **Open folder** is hidden in browsers that can't open a folder (Safari, Firefox, phones and tablets) instead of
+  showing a button that does nothing.
+- **New project** asks the browser to keep its storage permanently, so a browser-storage project is not deleted when
+  the disk runs low; remove a project yourself from Recent projects.
+- Copy diagnostics now says why an export failed (for example `write NotAllowedError`) instead of only "failed".
 
 ### Fixed
 
@@ -13,18 +34,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   refused, and keeps the dialog open if you cancel. The same check covers Same as source.
 - **The watermark preview stayed empty** in the installed app, and the console showed Content Security Policy errors:
   the preview no longer fetches the photo's thumbnail, it decodes it as an image.
-- **Output sharpening** now always starts at None when the dialog opens; a preset still sets its own value.
-- **Confirmations are in-app dialogs.** Deleting a project, photos, presets, snapshots, collections, keyword sets or
-  LUTs, clearing masks and resetting edits ask in a LUMEN dialog instead of the browser's own box, and naming a
-  snapshot, keyword set or export preset uses an in-app field. Browser permission prompts stay the browser's.
-- **Every icon button has a tooltip** (help, export, filmstrip, view toggles, before/after, slider resets, panel and
-  list actions), in the app's style instead of the browser's.
-- **Import Photos** is a labelled button next to Export in Library on desktop, instead of only in the project menu.
-- **Open folder** is hidden in browsers that can't open a folder (Safari, Firefox, phones and tablets) instead of
-  showing a button that does nothing.
-- **New project** asks the browser to keep its storage permanently, so a browser-storage project is not deleted when
-  the disk runs low; remove a project yourself from Recent projects.
-- Copy diagnostics now says why an export failed (for example `write NotAllowedError`) instead of only "failed".
 
 ## [2.5.0] - 2026-09-28
 

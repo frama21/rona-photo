@@ -6,7 +6,7 @@
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.5.1` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.6.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -34,7 +34,7 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
                           EXIF, XMP)   collections)
 ```
 
-1. **Welcome.** Create a project in browser storage (works everywhere), or bind a real folder (Chrome/Edge, File System Access API). Recent projects reopen with one tap.
+1. **Welcome.** Create a project in browser storage (works everywhere; LUMEN asks the browser to keep it permanently), or bind a real folder with **Open folder** (shown only where the browser supports it: Chrome/Edge desktop). Recent projects reopen with one tap.
 2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The fast embedded preview is used on import, with a full demosaic for editing. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.lumen.json` sidecars are read back.
 3. **Library.** Browse a virtualised grid. Rate, flag and colour-label photos, add hierarchical keywords, build collections and Smart Collections, search, and compare.
 4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change, and each change is a labelled undo step.
@@ -294,7 +294,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.5.1.** Everything above is live, including:
+**v2.6.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -302,7 +302,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
 
-The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. v2.5.0 makes export tiled and streaming on every device (no more crashes on phones), adds Share / Save on phones, redesigns the export dialog, and adds a Docker setup and SonarQube scan. See [CHANGELOG.md](CHANGELOG.md).
+The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. v2.5.0 makes export tiled and streaming on every device (no more crashes on phones), adds Share / Save on phones, redesigns the export dialog, and adds a Docker setup and SonarQube scan. v2.6.0 fixes folder exports, replaces the browser's confirm boxes with in-app dialogs, adds tooltips to every icon button and an Import button next to Export. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 

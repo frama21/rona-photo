@@ -237,6 +237,8 @@ Code starts inside a module. It moves to `shared/` only once a second module act
 - Never use `window.confirm` / `window.prompt` / `window.alert`: ask with `confirmDialog({ title, destructive })` or
   `promptDialog({ title, label })` from `@/shared/components/ui` (an in-app modal, awaited; `ConfirmDialogHost` is
   mounted once in `App.tsx`). Only the browser's own permission prompts stay native.
+- An icon-only button is wrapped in `IconTooltip` with the same text as its `aria-label` (not the native `title`). For
+  a menu trigger, wrap the `…MenuTrigger` itself so the tooltip and the menu share one trigger.
 - Never hardcode an app URL: build it with `paths` from `@/app/router/paths` (`paths.library(id)`, `paths.develop(id, imageId)`).
 - Class names via `cn()` (`@/shared/helpers/cn.helper` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.

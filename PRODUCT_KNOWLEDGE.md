@@ -2,7 +2,7 @@
 
 A complete, self-contained description of the LUMEN project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-09-28 (version 2.5.1).
+any other document. It reflects the code as of 2026-09-28 (version 2.6.0).
 
 ---
 
@@ -39,8 +39,9 @@ cloud, on any device with a modern browser.
 Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop ──▶ Export
 ```
 
-1. **Welcome.** Create a project in browser storage (works everywhere), or bind a real folder on disk (Chrome and
-   Edge, through the File System Access API). Recent projects reopen with one tap.
+1. **Welcome.** Create a project in browser storage (works everywhere; the browser is asked to keep that storage
+   permanently), or bind a real folder on disk. **Open folder** only appears where the browser has the File System
+   Access API (Chrome and Edge on desktop). Recent projects reopen with one tap and are deleted from their menu.
 2. **Import.** Drop in photos or folders, or pick them. RAW files decode on-device with LibRaw compiled to
    WebAssembly. The camera's embedded preview is used for speed, and the full demosaic for editing. HEIC is
    decoded natively in Safari and by libheif elsewhere. Import also:
@@ -48,7 +49,7 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
    - builds thumbnails in three sizes;
    - hashes each photo for duplicate detection;
    - reads back existing Lightroom `.xmp` and `.lumen.json` sidecars as one undo step.
-3. **Library.** Browse a virtualised grid:
+3. **Library.** Browse a virtualised grid (on desktop, **Import Photos** sits next to Export in the top bar):
    - rate, flag and colour-label photos;
    - add hierarchical keywords;
    - build collections and rule-based smart collections;
@@ -559,6 +560,8 @@ The dialog closes immediately and the batch runs in the background, with progres
 - **Trusted Types** run in report-only mode with a default policy; the report-only header is sent on HTML
   documents only.
 - **Code-level bans** (lint errors): `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`.
+- **No native dialogs.** Confirmations and name prompts use the in-app `confirmDialog` / `promptDialog`; only the
+  browser's own permission prompts (folder access, persistent storage) are native.
 - **AI models** are verified by SHA-256 before a session is created.
 - **Copy diagnostics** collects an allow-listed bundle, shows it for review, and copies only when the user presses
   Copy.
