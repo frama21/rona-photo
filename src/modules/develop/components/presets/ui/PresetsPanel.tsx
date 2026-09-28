@@ -20,7 +20,8 @@ import {
   DialogTitle,
   Input,
   Label,
-  toast
+  toast,
+  IconTooltip
 } from "@/shared/components/ui"
 import { parsePresetImport, serializePresets } from "../services/preset-io.service"
 import { PresetGallery } from "./PresetGallery"
@@ -57,24 +58,26 @@ function PresetRow({ preset, deletable }: Readonly<PresetRowProps>): React.JSX.E
         {preset.name}
       </button>
       {deletable && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
-          aria-label={t("presets.presets-panel.delete-preset", { name: preset.name })}
-          onClick={() => {
-            void confirmDialog({
-              title: t("presets.presets-panel.confirm-delete", { name: preset.name }),
-              destructive: true
-            }).then(ok => {
-              if (!ok) return
-              deletePreset(preset.id)
-              toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
-            })
-          }}
-        >
-          <Trash2 aria-hidden="true" />
-        </Button>
+        <IconTooltip label={t("presets.presets-panel.delete-preset", { name: preset.name })}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
+            aria-label={t("presets.presets-panel.delete-preset", { name: preset.name })}
+            onClick={() => {
+              void confirmDialog({
+                title: t("presets.presets-panel.confirm-delete", { name: preset.name }),
+                destructive: true
+              }).then(ok => {
+                if (!ok) return
+                deletePreset(preset.id)
+                toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
+              })
+            }}
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </IconTooltip>
       )}
     </div>
   )
@@ -283,25 +286,29 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
           <Plus aria-hidden="true" />
           {t("presets.presets-panel.save")}
         </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(!compact && "h-6 w-6 [&_svg]:size-3.5")}
-          aria-label={t("presets.presets-panel.import-presets-from-file")}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          <Upload aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(!compact && "h-6 w-6 [&_svg]:size-3.5")}
-          aria-label={t("presets.presets-panel.export-presets-to-file")}
-          disabled={userPresets.length === 0}
-          onClick={() => void handleExport()}
-        >
-          <Download aria-hidden="true" />
-        </Button>
+        <IconTooltip label={t("presets.presets-panel.import-presets-from-file")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(!compact && "h-6 w-6 [&_svg]:size-3.5")}
+            aria-label={t("presets.presets-panel.import-presets-from-file")}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload aria-hidden="true" />
+          </Button>
+        </IconTooltip>
+        <IconTooltip label={t("presets.presets-panel.export-presets-to-file")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(!compact && "h-6 w-6 [&_svg]:size-3.5")}
+            aria-label={t("presets.presets-panel.export-presets-to-file")}
+            disabled={userPresets.length === 0}
+            onClick={() => void handleExport()}
+          >
+            <Download aria-hidden="true" />
+          </Button>
+        </IconTooltip>
         <input
           ref={fileInputRef}
           type="file"

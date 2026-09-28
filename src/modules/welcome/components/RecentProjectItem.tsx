@@ -4,7 +4,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  IconTooltip
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { formatRelative } from "@/shared/helpers/format-intl.helper"
@@ -35,18 +36,20 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
         </span>
       </button>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("welcome.welcome-page.project-actions", { name: project.name })}
-              className="shrink-0"
-            >
-              <MoreVertical />
-            </Button>
-          }
-        />
+        <IconTooltip label={t("welcome.welcome-page.project-actions", { name: project.name })}>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("welcome.welcome-page.project-actions", { name: project.name })}
+                className="shrink-0"
+              >
+                <MoreVertical />
+              </Button>
+            }
+          />
+        </IconTooltip>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => void deleteRecentProject(project)}>
             <Trash2 className="mr-2 size-4" aria-hidden="true" /> {t("welcome.welcome-page.delete-project")}

@@ -1,3 +1,4 @@
+import { IconTooltip } from "./tooltip"
 import * as React from "react"
 import { RotateCcw } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -29,19 +30,20 @@ export function SliderField({
           {labelNode ?? label}
         </span>
         {onReset ? (
-          <button
-            type="button"
-            aria-label={resetLabel}
-            title={resetLabel}
-            onClick={onReset}
-            disabled={!modified}
-            className={cn(
-              "flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-[opacity,scale,color] duration-(--dur-base) ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90 pointer-coarse:size-10",
-              modified ? "scale-100 opacity-100" : "pointer-events-none scale-75 opacity-0"
-            )}
-          >
-            <RotateCcw className="size-3.5 pointer-coarse:size-4" aria-hidden="true" />
-          </button>
+          <IconTooltip label={resetLabel ?? ""}>
+            <button
+              type="button"
+              aria-label={resetLabel}
+              onClick={onReset}
+              disabled={!modified}
+              className={cn(
+                "flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-[opacity,scale,color] duration-(--dur-base) ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90 pointer-coarse:size-10",
+                modified ? "scale-100 opacity-100" : "pointer-events-none scale-75 opacity-0"
+              )}
+            >
+              <RotateCcw className="size-3.5 pointer-coarse:size-4" aria-hidden="true" />
+            </button>
+          </IconTooltip>
         ) : null}
         {value}
       </div>

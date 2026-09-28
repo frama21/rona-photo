@@ -30,24 +30,27 @@ export function DevelopNavbarActions() {
         </Button>
       </IconTooltip>
       {/* Mobile has no separate toggle: holding the canvas already previews the original (UID §8.2). */}
-      <Toggle
-        aria-label={t("shell.top-navbar.before-after")}
-        title={t("shell.top-navbar.before-after-2")}
-        pressed={beforeAfter}
-        onPressedChange={setBeforeAfter}
-        className="hidden size-8 p-0 md:inline-flex"
-      >
-        <SplitSquareHorizontal aria-hidden="true" />
-      </Toggle>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t("common.info")}
-        className="md:hidden"
-        onClick={() => useDevelopUiStore.getState().setMobilePhotoInfoOpen(true)}
-      >
-        <Info />
-      </Button>
+      <IconTooltip label={t("shell.top-navbar.before-after-2")}>
+        <Toggle
+          aria-label={t("shell.top-navbar.before-after")}
+          pressed={beforeAfter}
+          onPressedChange={setBeforeAfter}
+          className="hidden size-8 p-0 md:inline-flex"
+        >
+          <SplitSquareHorizontal aria-hidden="true" />
+        </Toggle>
+      </IconTooltip>
+      <IconTooltip label={t("common.info")}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("common.info")}
+          className="md:hidden"
+          onClick={() => useDevelopUiStore.getState().setMobilePhotoInfoOpen(true)}
+        >
+          <Info />
+        </Button>
+      </IconTooltip>
     </>
   )
 }

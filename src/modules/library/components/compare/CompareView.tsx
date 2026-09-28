@@ -4,7 +4,16 @@ import { useAppStore } from "@/app/stores"
 import type { ImageRecord, Rating } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
 import { RatingStars } from "@/shared/components/rating"
-import { Button, Skeleton, Slider, Toggle, ToggleGroup, ToggleGroupItem, toast } from "@/shared/components/ui"
+import {
+  Button,
+  Skeleton,
+  Slider,
+  Toggle,
+  ToggleGroup,
+  ToggleGroupItem,
+  toast,
+  IconTooltip
+} from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import type { CompareMode } from "./types/compare-view.types"
@@ -151,15 +160,17 @@ function CompareCell({ image }: Readonly<{ image: ImageRecord }>) {
         ) : (
           loaded
         )}
-        <Button
-          variant="secondary"
-          size="icon"
-          aria-label={t("compare.compare-view.eliminate", { name: image.fileName })}
-          className="absolute right-1.5 top-1.5 h-7 w-7"
-          onClick={() => useAppStore.getState().catalog.toggleSelection(image.id)}
-        >
-          <X aria-hidden className="size-4! text-status-error" />
-        </Button>
+        <IconTooltip label={t("compare.compare-view.eliminate", { name: image.fileName })}>
+          <Button
+            variant="secondary"
+            size="icon"
+            aria-label={t("compare.compare-view.eliminate", { name: image.fileName })}
+            className="absolute right-1.5 top-1.5 h-7 w-7"
+            onClick={() => useAppStore.getState().catalog.toggleSelection(image.id)}
+          >
+            <X aria-hidden className="size-4! text-status-error" />
+          </Button>
+        </IconTooltip>
       </div>
       <div className="flex h-7 shrink-0 items-center gap-2 bg-panel px-2">
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{image.fileName}</span>

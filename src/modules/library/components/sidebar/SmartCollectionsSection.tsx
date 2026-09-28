@@ -22,7 +22,8 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
+  IconTooltip
 } from "@/shared/components/ui"
 import { moveDirectionForKey, reorderedIds } from "../../helpers/reorder.helper"
 import { moveCollection } from "../../helpers/move-actions.helper"
@@ -80,15 +81,17 @@ export function SmartCollectionsSection({
         <SectionHeader
           title={t("common.smart-collections")}
           action={
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-5 w-5"
-              aria-label={t("library.smart-collections-section.new-smart-collection")}
-              onClick={() => setDialogOpen(true)}
-            >
-              <Plus aria-hidden className="size-3.5!" />
-            </Button>
+            <IconTooltip label={t("library.smart-collections-section.new-smart-collection")}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-5 w-5"
+                aria-label={t("library.smart-collections-section.new-smart-collection")}
+                onClick={() => setDialogOpen(true)}
+              >
+                <Plus aria-hidden className="size-3.5!" />
+              </Button>
+            </IconTooltip>
           }
         />
         {smartCollections.length === 0 && (

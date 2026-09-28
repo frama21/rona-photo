@@ -208,13 +208,15 @@ export function TopNavbar() {
         )}
         <span className="hidden md:inline-flex">
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button variant="ghost" size="icon" aria-label={t("common.help")}>
-                  <CircleHelp />
-                </Button>
-              }
-            />
+            <IconTooltip label={t("common.help")}>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="ghost" size="icon" aria-label={t("common.help")}>
+                    <CircleHelp />
+                  </Button>
+                }
+              />
+            </IconTooltip>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => openModal("shortcuts-help")}>
                 {t("common.keyboard-shortcuts")}
@@ -252,16 +254,18 @@ export function TopNavbar() {
           </Button>
         )}
         {/* Mobile: an icon like the other navbar buttons; desktop keeps the labelled primary button. */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-label={t("common.export")}
-          onClick={() => openModal("export")}
-          disabled={!hasSelection && !activeImageId}
-        >
-          <Download aria-hidden="true" />
-        </Button>
+        <IconTooltip label={t("common.export")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={t("common.export")}
+            onClick={() => openModal("export")}
+            disabled={!hasSelection && !activeImageId}
+          >
+            <Download aria-hidden="true" />
+          </Button>
+        </IconTooltip>
         {/* Desktop Library: a labelled Import right beside Export. */}
         {view === "library" && (
           <Button

@@ -14,7 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
-  Label
+  Label,
+  IconTooltip
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
@@ -75,29 +76,33 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                 <p className="truncate text-xs text-foreground">{snap.name}</p>
                 <p className="truncate text-xs text-muted-foreground">{formatDate(snap.createdAt, locale)}</p>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
-                aria-label={t("history.snapshots-list.restore", { name: snap.name })}
-                onClick={() => restoreSnapshot(snap.id)}
-              >
-                <RotateCcw aria-hidden="true" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
-                aria-label={t("history.snapshots-list.delete", { name: snap.name })}
-                onClick={() => {
-                  void confirmDialog({
-                    title: t("history.snapshots-list.confirm-delete", { name: snap.name }),
-                    destructive: true
-                  }).then(ok => ok && deleteSnapshot(snap.id))
-                }}
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
+              <IconTooltip label={t("history.snapshots-list.restore", { name: snap.name })}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
+                  aria-label={t("history.snapshots-list.restore", { name: snap.name })}
+                  onClick={() => restoreSnapshot(snap.id)}
+                >
+                  <RotateCcw aria-hidden="true" />
+                </Button>
+              </IconTooltip>
+              <IconTooltip label={t("history.snapshots-list.delete", { name: snap.name })}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
+                  aria-label={t("history.snapshots-list.delete", { name: snap.name })}
+                  onClick={() => {
+                    void confirmDialog({
+                      title: t("history.snapshots-list.confirm-delete", { name: snap.name }),
+                      destructive: true
+                    }).then(ok => ok && deleteSnapshot(snap.id))
+                  }}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </IconTooltip>
             </li>
           ))}
         </ul>

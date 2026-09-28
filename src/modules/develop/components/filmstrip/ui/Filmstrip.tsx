@@ -14,7 +14,7 @@ import { SyncStatusBadge } from "@/shared/components/sync-status"
 import { EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
-import { Skeleton } from "@/shared/components/ui"
+import { Skeleton, IconTooltip } from "@/shared/components/ui"
 import { useEditorStore } from "../../../stores/editor.store"
 import { LABEL_BG, GAP } from "@/modules/develop/components/filmstrip/constants/filmstrip.constant"
 import type { FilmstripProps } from "@/modules/develop/components/filmstrip/types/filmstrip.types"
@@ -214,14 +214,16 @@ function FilmstripContent() {
 
   return (
     <div className="flex h-full items-stretch">
-      <button
-        type="button"
-        aria-label={t("develop.filmstrip.scroll-filmstrip-left")}
-        onClick={() => scrollByPage(-1)}
-        className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-8"
-      >
-        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-      </button>
+      <IconTooltip label={t("develop.filmstrip.hide-filmstrip")}>
+        <button
+          type="button"
+          aria-label={t("develop.filmstrip.scroll-filmstrip-left")}
+          onClick={() => scrollByPage(-1)}
+          className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-8"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </IconTooltip>
 
       <div // NOSONAR: virtualised thumbnail strip; a native <select> cannot render images
         ref={scrollRef}
@@ -298,14 +300,16 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
           safeAreaBottom ? "h-[calc(0.75rem+env(safe-area-inset-bottom))] md:h-3" : "h-3"
         )}
       >
-        <button
-          type="button"
-          aria-label={t("develop.filmstrip.show-filmstrip")}
-          onClick={toggleFilmstrip}
-          className="absolute right-2 -top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
-        >
-          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <IconTooltip label={t("develop.filmstrip.show-filmstrip")}>
+          <button
+            type="button"
+            aria-label={t("develop.filmstrip.show-filmstrip")}
+            onClick={toggleFilmstrip}
+            className="absolute right-2 -top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
+          >
+            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </IconTooltip>
       </div>
     )
   }

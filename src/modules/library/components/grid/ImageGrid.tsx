@@ -12,7 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
   ToggleGroup,
-  ToggleGroupItem
+  ToggleGroupItem,
+  IconTooltip
 } from "@/shared/components/ui"
 import { computeGridLayout, gridNavigate } from "@/shared/helpers/virtual-grid.helper"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
@@ -209,23 +210,31 @@ export function ImageGrid() {
             ))}
           </SelectContent>
         </Select>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6"
-          aria-label={
+        <IconTooltip
+          label={
             sort.direction === "asc"
               ? t("library.image-grid.sort-ascending")
               : t("library.image-grid.sort-descending")
           }
-          onClick={() => setSort({ direction: sort.direction === "asc" ? "desc" : "asc" })}
         >
-          {sort.direction === "asc" ? (
-            <ArrowUpNarrowWide aria-hidden className="size-3.5!" />
-          ) : (
-            <ArrowDownWideNarrow aria-hidden className="size-3.5!" />
-          )}
-        </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6"
+            aria-label={
+              sort.direction === "asc"
+                ? t("library.image-grid.sort-ascending")
+                : t("library.image-grid.sort-descending")
+            }
+            onClick={() => setSort({ direction: sort.direction === "asc" ? "desc" : "asc" })}
+          >
+            {sort.direction === "asc" ? (
+              <ArrowUpNarrowWide aria-hidden className="size-3.5!" />
+            ) : (
+              <ArrowDownWideNarrow aria-hidden className="size-3.5!" />
+            )}
+          </Button>
+        </IconTooltip>
 
         <SearchField />
         <div className="flex-1" />
@@ -257,17 +266,21 @@ export function ImageGrid() {
               if (v === "grid" || v === "compare") setView(v)
             }}
           >
-            <ToggleGroupItem value="grid" aria-label={t("library.image-grid.grid-view")} className="h-6 w-6 p-0">
-              <LayoutGrid aria-hidden className="h-3.5 w-3.5" />
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              value="compare"
-              aria-label={t("library.image-grid.compare-view-select-2")}
-              disabled={!canCompare}
-              className="h-6 w-6 p-0"
-            >
-              <Columns2 aria-hidden className="h-3.5 w-3.5" />
-            </ToggleGroupItem>
+            <IconTooltip label={t("library.image-grid.grid-view")}>
+              <ToggleGroupItem value="grid" aria-label={t("library.image-grid.grid-view")} className="h-6 w-6 p-0">
+                <LayoutGrid aria-hidden className="h-3.5 w-3.5" />
+              </ToggleGroupItem>
+            </IconTooltip>
+            <IconTooltip label={t("library.image-grid.compare-view-select-2")}>
+              <ToggleGroupItem
+                value="compare"
+                aria-label={t("library.image-grid.compare-view-select-2")}
+                disabled={!canCompare}
+                className="h-6 w-6 p-0"
+              >
+                <Columns2 aria-hidden className="h-3.5 w-3.5" />
+              </ToggleGroupItem>
+            </IconTooltip>
           </ToggleGroup>
         </div>
         <Button

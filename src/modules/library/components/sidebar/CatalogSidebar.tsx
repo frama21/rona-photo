@@ -1,6 +1,6 @@
 import { Images, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { Button } from "@/shared/components/ui"
+import { Button, IconTooltip } from "@/shared/components/ui"
 import { CollectionsSection } from "./CollectionsSection"
 import { FiltersSection } from "./FiltersSection"
 import { KeywordsSection } from "./KeywordsSection"
@@ -90,14 +90,16 @@ export function CatalogSidebar() {
           <aside className="animate-drawer-in fixed inset-y-0 left-0 z-300 flex w-[min(20rem,85vw)] flex-col border-r border-panel-border bg-panel shadow-xl">
             <header className="flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-panel-border px-4 pt-[env(safe-area-inset-top)]">
               <span className="text-sm font-semibold text-foreground">{t("common.catalog")}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t("library.catalog-sidebar.close-catalog")}
-                onClick={() => setMobileSidebarOpen(false)}
-              >
-                <X aria-hidden className="size-4!" />
-              </Button>
+              <IconTooltip label={t("library.catalog-sidebar.close-catalog")}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("library.catalog-sidebar.close-catalog")}
+                  onClick={() => setMobileSidebarOpen(false)}
+                >
+                  <X aria-hidden className="size-4!" />
+                </Button>
+              </IconTooltip>
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">{sidebarBody}</div>
           </aside>

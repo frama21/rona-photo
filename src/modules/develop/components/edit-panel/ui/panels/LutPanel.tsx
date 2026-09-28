@@ -1,7 +1,7 @@
 import { useRef } from "react"
 import { FileUp, X } from "lucide-react"
 import { importLutFile } from "@/shared/services/catalog"
-import { Button, toast } from "@/shared/components/ui"
+import { Button, toast, IconTooltip } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
@@ -77,14 +77,16 @@ export function LutPanel(): React.JSX.Element {
           <span className="truncate text-xs text-foreground" title={lut.fileName}>
             {lut.fileName}
           </span>
-          <button
-            type="button"
-            aria-label={t("develop.lut-panel.remove", { file: lut.fileName })}
-            onClick={removeLut}
-            className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          <IconTooltip label={t("develop.lut-panel.remove", { file: lut.fileName })}>
+            <button
+              type="button"
+              aria-label={t("develop.lut-panel.remove", { file: lut.fileName })}
+              onClick={removeLut}
+              className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </IconTooltip>
         </div>
       ) : (
         <p className="mt-2 text-xs text-muted-foreground">{t("develop.lut-panel.no-lut-imported")}</p>
