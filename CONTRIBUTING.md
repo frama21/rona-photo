@@ -358,6 +358,10 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   `core/export/constants/halo.constant.ts` (a test fails otherwise), and anything position-dependent in a shader must
   use the full-frame uv built from `gl_FragCoord` + `uTile`, not the target's own `vUV`, or tiles will show seams.
   `pnpm test:golden` compares every case tiled vs whole-frame.
+- **LibRaw is vendored WASM too.** `src/core/codecs/decode/vendor/libraw/` is built by `scripts/build-libraw-wasm.sh`
+  (Docker, emsdk 5.0.7, libraw-wasm at a pinned commit plus `scripts/libraw-wasm/libraw_wrapper.cpp`, which adds
+  `process()`/`imageRows()` so export can read the demosaiced image in strips). There is no `libraw-wasm` npm
+  dependency any more.
 - **The JPEG encoder/decoder is vendored WASM.** `src/core/codecs/encode/vendor/jpeg-turbo/` is the output of
   `scripts/build-jpeg-wasm.sh` (Docker, pinned emsdk image, SHA-256-checked libjpeg-turbo source) plus
   `scripts/jpeg-wasm/lumen_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the

@@ -136,15 +136,22 @@ Only its parameters differ per device.
     | 48 MP | 17.9           | 20.5           | 9.2         | 10.3        |
 
     The five-photo 48 MP batch took 68 s (≈ 14 s per photo).
-- **Decode.** Baseline JPEGs without an ICC profile or with an sRGB one (Android cameras, most exports) are decoded by
-  libjpeg-turbo scanlines straight into the cache, so their decode peak is about one 1024-row strip. The rest decode
-  whole before rendering starts:
-  - RAW: LibRaw returns the full 16-bit image, ≈ w × h × 6 B.
-  - HEIC, TIFF, progressive or CMYK JPEG, and Display P3 JPEGs (e.g. iPhone "Most Compatible"), which keep the
-    browser's colour management: ≈ w × h × 4 B.
-
-  Streaming those would need changes inside libraw-wasm and libheif.
-
+- **Decode.**
+  - **JPEG.** Baseline JPEGs that are untagged or sRGB-tagged (Android cameras, most exports) are decoded by
+    libjpeg-turbo scanlines straight into the cache. Their decode peak is about one 1024-row strip.
+  - **RAW** goes through LUMEN's own build of libraw-wasm (`scripts/build-libraw-wasm.sh`,
+    `scripts/libraw-wasm/libraw_wrapper.cpp`, vendored in `src/core/codecs/decode/vendor/libraw/`).
+    - After `dcraw_process()`, the demosaiced image stays inside LibRaw's worker. It leaves in 1024-row strips through a
+      row-range port of `copy_mem_image()` (same curve, same flip walk), so the 16-bit output buffer (w × h × 6 B) and
+      its JS copy are never built. The input file's heap copy is freed right after `unpack()`.
+    - What remains is LibRaw's own working set, the raw mosaic plus the 4 × 16-bit demosaic buffer (≈ w × h × 10 B),
+      until its worker is terminated.
+    - On a Xiaomi Pad 6 (Chrome 154) exporting the 48.8 MP `IMG_7572.DNG`, the renderer's resident size peaked at
+      **+0.96 GB** above idle, down from +1.4 GB (2.0 GB total) with the stock `imageData()`. The file came out
+      byte-identical, in 27 s instead of 30 s.
+    - Going lower would need LibRaw to demosaic in tiles, which it does not support.
+  - **HEIC, TIFF, progressive or CMYK JPEG, and Display P3 JPEGs** (e.g. iPhone "Most Compatible") still decode whole,
+    ≈ w × h × 4 B. The P3 case keeps the browser's colour management.
 - **Behaviour changes.**
   - TIFF stays sRGB, as the dialog states, and 8-bit TIFF is RGB without the always-opaque alpha.
   - Output sharpening, resize, PPI, colour space, watermark, metadata/GPS privacy and naming are unchanged.

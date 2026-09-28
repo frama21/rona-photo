@@ -7,7 +7,7 @@ playwright-report/
 test-results/
 
 # Generated / binary assets
-src/core/codecs/encode/vendor/
+src/core/codecs/*/vendor/
 pnpm-lock.yaml
 public/models/
 *.min.js

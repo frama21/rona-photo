@@ -296,6 +296,6 @@ export default defineConfig({
   optimizeDeps: {
     include: ["react", "react-dom", "zustand"],
     // WASM-backed packages must not be pre-bundled (TDD §10.1)
-    exclude: ["libraw-wasm", "onnxruntime-web"]
+    exclude: ["onnxruntime-web"]
   }
 })

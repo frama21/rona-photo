@@ -1,5 +1,5 @@
 /**
- * RAW decoding via libraw-wasm (TDD §7, Phase 3). The library runs LibRaw in
+ * RAW decoding via LUMEN's build of libraw-wasm (vendor/libraw, scripts/build-libraw-wasm.sh; TDD §7, ADR-0026). It runs LibRaw in
  * its own Web Worker; this module adds:
  *  - lazy loading (the ~3MB WASM is only fetched when a RAW file appears)
  *  - a serialized decode queue (RAW decode is CPU-bound; one at a time)
@@ -36,7 +36,7 @@ let linearLut: Float32Array | null = null
  */
 function loadModule(): Promise<LibRawModule> {
   if (!modulePromise) {
-    modulePromise = import("libraw-wasm")
+    modulePromise = import("@/core/codecs/decode/vendor/libraw/index.js")
   }
   return modulePromise
 }
@@ -293,24 +293,49 @@ export async function decodeRawFull(file: File, maxDim?: number): Promise<RawDec
 }
 
 /**
- * Full demosaic for the tiled export (ADR-0026): LibRaw's packed 16-bit camera RGB and colour data only — no linear
- * image and no display bitmap, so the caller can stream rows into its tile cache and drop the buffer. The LibRaw
- * worker is terminated before this resolves (its WASM heap never shrinks).
+ * Full demosaic for the tiled export (ADR-0026), streamed: LibRaw keeps the demosaiced image inside its own worker and
+ * hands it over 1024-row strips at a time (16-bit camera RGB, the same values `imageData()` returns), so neither the
+ * full 16-bit output nor a linear image is ever built. The LibRaw worker is terminated when the last strip is out
+ * (its WASM heap never shrinks).
  * @param file - The RAW file.
- * @returns The pixels, the camera colour and the EXIF.
+ * @param onStart - Called once with the oriented size, colour and EXIF before the first strip.
+ * @param onStrip - Called with each strip in order: its first row and its pixels (`colors` values per pixel).
+ * @param stripRows - Rows per strip.
  */
-export async function decodeRawPixels(
-  file: File
-): Promise<{ pixels: RawPixels; color: RawColor; exif: ExifData }> {
-  const { meta, pixels } = await enqueue(async () => {
+export async function decodeRawStrips(
+  file: File,
+  onStart: (info: {
+    width: number
+    height: number
+    colors: number
+    color: RawColor
+    exif: ExifData
+  }) => Promise<void>,
+  onStrip: (row0: number, rows: number, data: Uint16Array) => Promise<void>,
+  stripRows: number
+): Promise<void> {
+  await enqueue(async () => {
     const buffer = await file.arrayBuffer()
-    return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, userQual: 3 }, FULL_TIMEOUT_MS, async raw => ({
-      meta: (await raw.metadata(true)) as Record<string, unknown> | undefined,
-      pixels: await readPixels(raw)
-    }))
+    return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, userQual: 3 }, FULL_TIMEOUT_MS, async raw => {
+      const meta = (await raw.metadata(true)) as Record<string, unknown> | undefined
+      const info = await raw.runFn("process")
+      if (!info || info.bits !== 16 || (info.colors !== 3 && info.colors !== 1))
+        throw new Error("RAW decode produced no 16-bit image data")
+      const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
+      await onStart({
+        width: info.width,
+        height: info.height,
+        colors: info.colors,
+        color,
+        exif: mapMetadata(meta)
+      })
+      for (let row0 = 0; row0 < info.height; row0 += stripRows) {
+        const strip = await raw.runFn("imageRows", row0, stripRows)
+        if (!strip) throw new Error("RAW decode stopped before the last row")
+        await onStrip(strip.row0, strip.rows, strip.data)
+      }
+    })
   })
-  const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
-  return { pixels, color, exif: mapMetadata(meta) }
 }
 
 /**

@@ -1,6 +1,7 @@
 import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
 import { openSourceTileCache, type SourceTileCache } from "./source-tile-cache.service"
 import type { DecodedSource, PhotoExportJob } from "@/core/export/types/export-job.types"
+import type { RawColor } from "@/core/color/types/raw-color.types"
 
 /**
  * Copies a decoded bitmap into an RGBA8 tile cache one 1024-row strip at a time (the strip canvas stays under
@@ -57,30 +58,41 @@ export async function decodeIntoCache(job: PhotoExportJob, memoryBudgetBytes: nu
   if (job.sourceFormat === "raw") {
     const raw = await import("@/core/codecs/decode/services/raw-decoder.service")
     if (raw.canDecodeRaw()) {
+      let cache: SourceTileCache | null = null
+      let color: RawColor | undefined
       try {
-        const decoded = await raw.decodeRawPixels(file)
-        const { color } = decoded
-        const { width, height, colors } = decoded.pixels
-        const cache = await openSourceTileCache({ ...init, width, height, bytesPerPixel: 8 })
-        try {
-          const { linearRowsToHalf } = await import("@/core/color/helpers/linear-image.helper")
-          const { buildLibRawLinearLut, createHalfEncoder } =
-            await import("@/core/color/helpers/raw-transfer.helper")
-          const lut = buildLibRawLinearLut()
-          const toHalf = createHalfEncoder()
-          const strip = new Uint16Array(width * SOURCE_TILE * 4)
-          for (let s = 0; s * SOURCE_TILE < height; s++) {
-            const rows = Math.min(SOURCE_TILE, height - s * SOURCE_TILE)
-            linearRowsToHalf(decoded.pixels.data, width, colors, lut, s * SOURCE_TILE, rows, strip, toHalf)
-            await cache.writeStrip(s, new Uint8Array(strip.buffer, 0, width * rows * 8))
-          }
-          decoded.pixels.data = new Uint16Array(0) // drop LibRaw's buffer before rendering
-          return { cache, kind: "linear", color, fromEmbeddedPreview: false }
-        } catch (err) {
-          await cache.dispose()
-          throw err
-        }
+        const { linearRowsToHalf } = await import("@/core/color/helpers/linear-image.helper")
+        const { buildLibRawLinearLut, createHalfEncoder } =
+          await import("@/core/color/helpers/raw-transfer.helper")
+        const lut = buildLibRawLinearLut()
+        const toHalf = createHalfEncoder()
+        let half = new Uint16Array(0)
+        let colors = 3
+        // LibRaw keeps the demosaiced image in its own worker and hands it over strip by strip: neither the full
+        // 16-bit output nor a linear image ever exists here.
+        await raw.decodeRawStrips(
+          file,
+          async info => {
+            colors = info.colors
+            color = info.color
+            cache = await openSourceTileCache({
+              ...init,
+              width: info.width,
+              height: info.height,
+              bytesPerPixel: 8
+            })
+            half = new Uint16Array(info.width * SOURCE_TILE * 4)
+          },
+          async (row0, rows, data) => {
+            const c = cache!
+            linearRowsToHalf(data, c.width, colors, lut, 0, rows, half, toHalf)
+            await c.writeStrip(row0 / SOURCE_TILE, new Uint8Array(half.buffer, 0, c.width * rows * 8))
+          },
+          SOURCE_TILE
+        )
+        return { cache: cache!, kind: "linear", color, fromEmbeddedPreview: false }
       } catch (err) {
+        await (cache as SourceTileCache | null)?.dispose()
         if ((err as Error).name === "ExportStorageError") throw err
         // LibRaw crashed (often out of memory on a phone): fall through to the embedded preview.
       }
