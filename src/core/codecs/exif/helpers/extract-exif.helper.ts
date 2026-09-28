@@ -43,6 +43,22 @@ function parseExifDate(raw: string | undefined): string | undefined {
 }
 
 /**
+ * Pixels per inch from EXIF XResolution and ResolutionUnit (2 = inch, 3 = centimetre, 1/absent = no unit, taken as
+ * inch like most readers do).
+ * @param xRes - XResolution: a number, a [numerator, denominator] pair, or its text.
+ * @param unit - ResolutionUnit.
+ * @returns Whole PPI, or undefined when absent or not plausible (outside 1–10000).
+ */
+export function resolutionPpi(xRes: unknown, unit: unknown): number | undefined {
+  let v: number | undefined
+  if (Array.isArray(xRes) && xRes.length === 2 && Number(xRes[1]) !== 0) v = Number(xRes[0]) / Number(xRes[1])
+  else v = num(xRes)
+  if (v === undefined || !Number.isFinite(v)) return undefined
+  const ppi = Number(unit) === 3 ? v * 2.54 : v
+  return ppi >= 1 && ppi <= 10000 ? Math.round(ppi) : undefined
+}
+
+/**
  * Reads camera, lens, exposure, date, orientation, GPS and descriptive tags from an image file (exifreader, loaded lazily).
  * @param file - The image file.
  * @returns The EXIF data; empty when unreadable.
@@ -72,6 +88,7 @@ export async function extractExif(file: File): Promise<ExifData> {
       dateTime: parseExifDate(tags.DateTimeOriginal?.description) ?? parseExifDate(tags.DateTime?.description),
       colorSpace: tags.ColorSpace?.description,
       orientation: num(tags.Orientation?.value),
+      ppi: resolutionPpi(tags.XResolution?.value ?? tags.XResolution?.description, tags.ResolutionUnit?.value),
       gps:
         gpsLat !== undefined && gpsLng !== undefined
           ? {

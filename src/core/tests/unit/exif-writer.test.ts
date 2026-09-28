@@ -69,14 +69,21 @@ describe("buildExifBlock", () => {
     expect(tags.Orientation).toBeUndefined()
   })
 
-  it("copyright mode strips camera/exposure/GPS but keeps rights, even with includeLocation on", async () => {
-    const tags = await roundTrip({ ...FULL, mode: "copyright" })
+  it("copyright mode (camera info off) strips camera/exposure but keeps rights", async () => {
+    const tags = await roundTrip({ ...FULL, mode: "copyright", includeLocation: false })
     expect(tags.Copyright?.description).toBe("© 2024 Me")
     expect(tags.ImageDescription?.description).toBe("A test caption")
     expect(tags.Model).toBeUndefined()
     expect(tags.FNumber).toBeUndefined()
     expect(tags.ISOSpeedRatings).toBeUndefined()
     expect(tags.GPSLatitude).toBeUndefined()
+  })
+
+  it("location is independent of camera info: copyright + GPS when only the location switch is on", async () => {
+    const tags = await roundTrip({ ...FULL, mode: "copyright", includeLocation: true })
+    expect(tags.Copyright?.description).toBe("© 2024 Me")
+    expect(tags.Model).toBeUndefined()
+    expect(tags.GPSLatitude).toBeDefined()
   })
 
   it('omits GPS by default even in "all" mode, and includes it only when includeLocation is explicitly true (SRS-NFR-017)', async () => {

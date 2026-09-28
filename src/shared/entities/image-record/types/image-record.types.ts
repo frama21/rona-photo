@@ -13,6 +13,8 @@ export interface ExifData {
   colorSpace?: string
   orientation?: number
   gps?: { lat: number; lng: number }
+  /** Pixels per inch recorded in the file (XResolution); exports keep it (absent → FALLBACK_PPI). */
+  ppi?: number
 }
 
 export type ColorLabel = "none" | "red" | "yellow" | "green" | "blue" | "purple"

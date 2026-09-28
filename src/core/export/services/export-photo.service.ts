@@ -19,7 +19,7 @@ import { createTileRenderer } from "./tile-renderer.service"
 import { renderTiled, TileRenderError } from "./tiled-render.service"
 import { BandFinisher } from "./band-finish.service"
 import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constant"
-import { EXPORT_MIME as MIME } from "@/core/export/constants/export-job.constant"
+import { EXPORT_MIME as MIME, FALLBACK_PPI } from "@/core/export/constants/export-job.constant"
 import { memorySink, opfsFileSink, writableSink } from "@/core/storage/services/byte-sink.service"
 import type { ExportBackend, ExportProfile, PreflightInput } from "@/core/export/types/export-profile.types"
 import type { TileRenderer } from "@/core/export/types/tiled-render.types"
@@ -94,6 +94,18 @@ async function openSink(job: PhotoExportJob, type: string, memoryLimit: number):
 }
 
 /**
+ * The PPI the export keeps: the source file's own (from the catalog, else read from the file), else FALLBACK_PPI.
+ * @param job - The photo.
+ * @returns Pixels per inch.
+ */
+async function sourcePpi(job: PhotoExportJob): Promise<number> {
+  if (job.sourcePpi) return job.sourcePpi
+  const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helper")
+  const file = new File([job.source], job.sourceName, { type: job.source.type })
+  return (await extractExif(file).catch(() => undefined))?.ppi ?? FALLBACK_PPI
+}
+
+/**
  * The encoder metadata: size, resolution, Exif (copied or synthesised, GPS only when opted in), TIFF text tags and
  * the ICC profile of wide-gamut output.
  * @param job - The photo.
@@ -110,7 +122,7 @@ async function encodeMeta(
   height: number,
   bitDepth: 8 | 16
 ): Promise<EncodeMeta> {
-  const meta: EncodeMeta = { width, height, bitDepth, ppi: settings.ppi, quality: settings.quality }
+  const meta: EncodeMeta = { width, height, bitDepth, ppi: await sourcePpi(job), quality: settings.quality }
   if (settings.format === "jpeg" && job.originalForExif) {
     const { extractJpegExifSegment } = await import("@/core/codecs/exif/helpers/jpeg-exif.helper")
     meta.exifApp1 = extractJpegExifSegment(new Uint8Array(await job.originalForExif.arrayBuffer()))

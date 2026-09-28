@@ -217,17 +217,18 @@ export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
       exifIfd.push(shortField(0xa001, [exif.colorSpace === "Adobe RGB" ? 0xffff : 1]))
       exifIfd.push(...exifData)
     }
+  }
 
-    // GPS IFD (metadata override wins over the camera's own reading) — opt-in only (SRS-NFR-017)
-    const loc = src.includeLocation ? (metadata.location ?? exif.gps) : undefined
-    if (loc) {
-      gpsIfd.push(undefinedField(0x0000, new Uint8Array([2, 3, 0, 0]))) // GPSVersionID (BYTE type)
-      gpsIfd[gpsIfd.length - 1].type = 1
-      gpsIfd.push(ascii(0x0001, loc.lat >= 0 ? "N" : "S")) // GPSLatitudeRef
-      gpsIfd.push(rationalField(0x0002, gpsDms(loc.lat))) // GPSLatitude
-      gpsIfd.push(ascii(0x0003, loc.lng >= 0 ? "E" : "W")) // GPSLongitudeRef
-      gpsIfd.push(rationalField(0x0004, gpsDms(loc.lng))) // GPSLongitude
-    }
+  // GPS IFD (metadata override wins over the camera's own reading): opt-in only (SRS-NFR-017), and independent of the
+  // camera info, so "copyright + location" is possible.
+  const loc = src.includeLocation ? (metadata.location ?? exif.gps) : undefined
+  if (loc) {
+    gpsIfd.push(undefinedField(0x0000, new Uint8Array([2, 3, 0, 0]))) // GPSVersionID (BYTE type)
+    gpsIfd[gpsIfd.length - 1].type = 1
+    gpsIfd.push(ascii(0x0001, loc.lat >= 0 ? "N" : "S")) // GPSLatitudeRef
+    gpsIfd.push(rationalField(0x0002, gpsDms(loc.lat))) // GPSLatitude
+    gpsIfd.push(ascii(0x0003, loc.lng >= 0 ? "E" : "W")) // GPSLongitudeRef
+    gpsIfd.push(rationalField(0x0004, gpsDms(loc.lng))) // GPSLongitude
   }
 
   // Pointer fields are added last so we can patch their offsets once the

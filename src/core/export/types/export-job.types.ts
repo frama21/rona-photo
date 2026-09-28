@@ -35,6 +35,8 @@ export interface PhotoExportJob {
   originalForExif: Blob | null
   exifSource: ExifWriteSource | null
   gpuBackend: GpuPreference
+  /** The source file's PPI when the catalog knows it; otherwise the worker reads it from the file (else FALLBACK_PPI). */
+  sourcePpi?: number
   /** Main-thread hints (pointer, iOS) for the device profile. */
   hints: Pick<ExportCapabilities, "coarsePointer" | "isIOS">
   /** Where the file goes: a file handle in a picked folder, or OPFS (`/.export-out/<jobId>/<fileName>`). */

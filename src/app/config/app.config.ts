@@ -80,8 +80,9 @@ export const EXPORT_DEFAULTS = {
   colorSpace: "srgb" as const,
   resizeMode: "original" as const,
   resizeValue: 2048,
+  // Kept for older saved settings; exports use each source file's own PPI (FALLBACK_PPI when it has none).
   ppi: 240,
-  sharpenFor: "screen" as const,
+  sharpenFor: "none" as const,
   metadata: "all" as const,
   // Default omits GPS even in "All" mode (SRS-NFR-017); the export dialog offers it as an explicit, warned opt-in.
   includeLocation: false,

@@ -11,7 +11,7 @@ import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset
  * @param pad - Margin from the edges.
  * @returns The x and y of the box.
  */
-function watermarkOrigin(
+export function watermarkOrigin(
   position: WatermarkSettings["position"],
   width: number,
   height: number,
@@ -19,14 +19,10 @@ function watermarkOrigin(
   boxH: number,
   pad: number
 ): { x: number; y: number } {
-  let x = pad
-  let y = height - boxH - pad
-  if (position.includes("right")) x = width - boxW - pad
-  if (position.includes("top")) y = pad
-  if (position === "center") {
-    x = (width - boxW) / 2
-    y = (height - boxH) / 2
-  }
+  // 3×3 grid: the first word is the row (top/center/bottom), the second the column; plain "center" is the middle.
+  const [row, col = "center"] = position === "center" ? ["center", "center"] : position.split("-")
+  const x = col === "left" ? pad : col === "right" ? width - boxW - pad : (width - boxW) / 2
+  const y = row === "top" ? pad : row === "bottom" ? height - boxH - pad : (height - boxH) / 2
   return { x, y }
 }
 
