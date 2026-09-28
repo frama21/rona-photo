@@ -185,6 +185,85 @@ export const CASES: GoldenCase[] = [
       }
     ]
   },
+  // Seam stress (tiled export, ADR-0026): spatial kernels, geometry and masks crossing tile edges.
+  {
+    id: "seam-detail",
+    settings: {
+      clarity: 80,
+      sharpening: { amount: 120, radius: 2.5, detail: 60, masking: 0 },
+      noiseReduction: { luminance: 60, luminanceDetail: 30, luminanceContrast: 20, color: 50, colorDetail: 50 }
+    }
+  },
+  {
+    id: "seam-geometry",
+    settings: {
+      crop: { enabled: true, angle: 12, rect: { x: 0.1, y: 0.1, width: 0.8, height: 0.8 } },
+      geometry: { vertical: 25, horizontal: 10 },
+      lensProfile: {
+        enabled: true,
+        make: "",
+        model: "",
+        distortion: -35,
+        caRed: 25,
+        caBlue: -25,
+        vignetteAmount: 0,
+        vignetteMidpoint: 50
+      }
+    }
+  },
+  {
+    id: "seam-masks",
+    masks: [
+      {
+        kind: "radial",
+        props: { cx: 0.3, cy: 0.45, rx: 0.25, ry: 0.35, angle: 20, feather: 70 },
+        adjustments: { exposure: 0.8 }
+      },
+      { kind: "linear", props: { x0: 0.1, y0: 0.2, x1: 0.9, y1: 0.8 }, adjustments: { temp: 40, saturation: 30 } },
+      {
+        kind: "radial",
+        props: { cx: 0.7, cy: 0.5, rx: 0.2, ry: 0.2, feather: 40, refineSmooth: 60, refineExpand: 30 },
+        adjustments: { exposure: -1, clarity: 50 }
+      }
+    ]
+  },
+  {
+    id: "seam-heal-corner",
+    settings: {
+      retouch: [
+        {
+          id: "h1",
+          mode: "heal",
+          srcX: 0.4,
+          srcY: 0.55,
+          dstX: 64 / 480,
+          dstY: 64 / 320,
+          radius: 0.04,
+          feather: 40,
+          opacity: 100
+        },
+        {
+          id: "c1",
+          mode: "clone",
+          srcX: 0.8,
+          srcY: 0.7,
+          dstX: 257 / 480,
+          dstY: 128 / 320,
+          radius: 0.05,
+          feather: 20,
+          opacity: 90
+        }
+      ]
+    }
+  },
+  { id: "seam-grain", settings: { grain: { amount: 100, size: 70, roughness: 80 } } },
+  {
+    id: "seam-post-crop-vignette",
+    settings: {
+      crop: { enabled: true, rect: { x: 0.15, y: 0.05, width: 0.7, height: 0.9 } },
+      vignette: { amount: -80, midpoint: 20, feather: 80, roundness: -40 }
+    }
+  },
   // PV2 RAW path (synthetic linear source, see harness makeLinearSource)
   { id: "pv2-lumen-color", linear: true },
   { id: "pv2-lumen-neutral", linear: true, settings: { cameraProfile: { id: "lumen-neutral", amount: 100 } } },

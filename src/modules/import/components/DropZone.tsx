@@ -5,7 +5,6 @@ import {
   fileExtension,
   pickDirectory,
   scanDirectory,
-  sidecarInfo,
   supportsFileSystemAccess
 } from "@/core/storage/helpers/filesystem-api.helper"
 import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
@@ -14,7 +13,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { Button, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { ACCEPT } from "../constants/import.constant"
-import { walkEntry } from "../helpers/import.helper"
+import { collectDropped, droppedEntries } from "../helpers/import.helper"
 import { useImportStore } from "../stores/import.store"
 
 /** The drop target plus the file and folder pickers; everything found is staged in the import store. */
@@ -32,28 +31,10 @@ export function DropZone() {
     const store = useImportStore.getState()
     store.setDragOver(false)
     // Grab entries synchronously — DataTransferItems go stale after an await.
-    const entries: Array<FileSystemEntry | File> = []
-    for (const item of Array.from(e.dataTransfer.items)) {
-      if (item.kind !== "file") continue
-      const entry = item.webkitGetAsEntry?.()
-      if (entry) {
-        entries.push(entry)
-      } else {
-        const file = item.getAsFile()
-        if (file) entries.push(file)
-      }
-    }
+    const entries = droppedEntries(e.dataTransfer.items)
     const collected: ScannedFile[] = []
     try {
-      for (const entry of entries) {
-        if (entry instanceof File) {
-          if (IMPORTABLE_EXTENSIONS.has(fileExtension(entry.name)) || sidecarInfo(entry.name)) {
-            collected.push({ file: entry, relativePath: entry.name })
-          }
-        } else {
-          await walkEntry(entry, "", store.includeSubfolders, collected)
-        }
-      }
+      await collectDropped(entries, store.includeSubfolders, collected)
     } catch {
       toast({ type: "error", title: t("import.import-dialog.could-not-read-some") })
     }
@@ -98,7 +79,7 @@ export function DropZone() {
   return (
     <>
       {/* A drop target, not a control: the buttons inside open the pickers (no nested interactive role). */}
-      <div
+      <div // NOSONAR: a drop target, not a form group; <fieldset> would add its own border/padding
         role="group"
         aria-label={t("import.import-dialog.drop-photos-or-folders")}
         onDragOver={e => {

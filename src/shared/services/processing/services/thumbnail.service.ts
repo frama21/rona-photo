@@ -57,7 +57,7 @@ const ensureRenderer = (): Promise<Renderer | null> => lease.acquire()
 function outputCanvas(available: boolean): OffscreenCanvas {
   if (available) return lease.canvas!
   // The GL context owns the lease canvas; the 2D fallback needs its own surface.
-  if (!cpuCanvas) cpuCanvas = new OffscreenCanvas(CAPTURE_MAX, CAPTURE_MAX)
+  cpuCanvas ??= new OffscreenCanvas(CAPTURE_MAX, CAPTURE_MAX)
   return cpuCanvas
 }
 

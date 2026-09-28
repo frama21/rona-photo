@@ -3,6 +3,7 @@
  * Pass order: GEOMETRY → ADJUST → per-mask ADJUST → BLUR(H/V, half-res) → FINISH.
  */
 import { PV2_ADJUST_GLSL, PV2_DECODE_GLSL, PV2_ENCODE_GLSL } from "./pv2-shaders.constant"
+import { COMMON } from "./shader-common.constant"
 
 export const VERT_QUAD = /* glsl */ `#version 300 es
 precision highp float;
@@ -11,66 +12,6 @@ out vec2 vUV;
 void main() {
   vUV = aPos * 0.5 + 0.5;
   gl_Position = vec4(aPos, 0.0, 1.0); }`
-
-/** Shared GLSL helpers injected into fragment shaders. */
-const COMMON = /* glsl */ `
-const float EPS = 1e-6;
-
-float lumaOf(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
-
-vec3 srgb2lin(vec3 c) {
-  bvec3 lo = lessThanEqual(c, vec3(0.04045));
-  vec3 a = c / 12.92;
-  vec3 b = pow((c + 0.055) / 1.055, vec3(2.4));
-  return mix(b, a, vec3(lo));
-}
-
-vec3 lin2srgb(vec3 c) {
-  c = max(c, vec3(0.0));
-  bvec3 lo = lessThanEqual(c, vec3(0.0031308));
-  vec3 a = c * 12.92;
-  vec3 b = 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055;
-  return mix(b, a, vec3(lo));
-}
-
-vec3 rgb2hsl(vec3 c) {
-  float mx = max(c.r, max(c.g, c.b));
-  float mn = min(c.r, min(c.g, c.b));
-  float l = (mx + mn) * 0.5;
-  if (mx - mn < EPS) return vec3(0.0, 0.0, l);
-  float d = mx - mn;
-  float s = l > 0.5 ? d / (2.0 - mx - mn) : d / (mx + mn);
-  float h;
-  if (mx == c.r)      h = mod((c.g - c.b) / d + (c.g < c.b ? 6.0 : 0.0), 6.0);
-  else if (mx == c.g) h = (c.b - c.r) / d + 2.0;
-  else                h = (c.r - c.g) / d + 4.0;
-  return vec3(h * 60.0, s, l);
-}
-
-float hue2rgb(float p, float q, float t) {
-  t = mod(t, 1.0);
-  if (t < 1.0/6.0) return p + (q - p) * 6.0 * t;
-  if (t < 0.5) return q;
-  if (t < 2.0/3.0) return p + (q - p) * (2.0/3.0 - t) * 6.0;
-  return p;
-}
-
-vec3 hsl2rgb(vec3 hsl) {
-  float h = hsl.x / 360.0;
-  float s = hsl.y;
-  float l = hsl.z;
-  if (s < EPS) return vec3(l);
-  float q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;
-  float p = 2.0 * l - q;
-  return vec3(hue2rgb(p, q, h + 1.0/3.0), hue2rgb(p, q, h), hue2rgb(p, q, h - 1.0/3.0));
-}
-
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-`
 
 /**
  * GEOMETRY pass: crop window, rotation, flip, perspective keystone,
@@ -100,6 +41,9 @@ uniform float uDefringeAmount; // 0..1, 0 = off (identity)
 uniform vec2 uLensVignette;  // amount [-1,1], midpoint 0..1 (lens falloff correction)
 uniform float uSrcAspect;    // source width / height
 uniform int uRotate90;       // 0..3 quarter-turns CW (geometry.rotate90 / 90)
+uniform vec4 uTile;          // target's first pixel in the full output (xy) + full output size (zw)
+uniform vec4 uSrcRegion;     // uploaded source region in source pixels: origin (xy) + size (zw)
+uniform vec2 uSrcSize;       // full source size in pixels
 
 vec2 transformUV(vec2 uv) {
   // Work in centered coordinates of the crop window
@@ -148,7 +92,8 @@ vec2 invQuarterTurn(vec2 uv, int turns) {
 }
 
 void main() {
-  vec2 uvWin = transformUV(vUV);
+  // Full-frame uv from the absolute pixel: bit-identical whether this target is the whole frame or one tile.
+  vec2 uvWin = transformUV((gl_FragCoord.xy + uTile.xy) / uTile.zw);
   // Map crop-window coords into the full *displayed* frame. The source
   // texture keeps native row order (t=0 = image top; UNPACK_FLIP_Y is ignored
   // for ImageBitmap uploads), while our output space has y=0 at the bottom —
@@ -179,9 +124,10 @@ void main() {
     outColor = vec4(0.0);
     return;
   }
-  float r = texture(uSource, uvR).r;
-  float g = texture(uSource, uvG).g;
-  float b = texture(uSource, uvB).b;
+  // Tiled export uploads only the source region a tile needs: map full-source uv into it.
+  float r = texture(uSource, (uvR * uSrcSize - uSrcRegion.xy) / uSrcRegion.zw).r;
+  float g = texture(uSource, (uvG * uSrcSize - uSrcRegion.xy) / uSrcRegion.zw).g;
+  float b = texture(uSource, (uvB * uSrcSize - uSrcRegion.xy) / uSrcRegion.zw).b;
   vec3 col = vec3(r, g, b);
 
   // --- Defringe: desaturate purple/green fringes toward luminance ---
@@ -370,7 +316,8 @@ uniform vec4 uRadial;         // cx,cy,rx,ry
 uniform vec2 uRadialParams;   // angleRad, feather 0..1
 uniform float uRefineExpand;  // [-1,1] dilate(+)/erode(-) the mask coverage
 uniform float uRefineSmooth;  // [0,1] blur (soften) the mask coverage
-uniform vec2 uMaskTexel;      // 1/width, 1/height of the pass
+uniform vec2 uMaskTexel;      // 1/width, 1/height of the full output (not the tile)
+uniform vec4 uTile;           // target's first pixel in the full output (xy) + full output size (zw)
 
 float maskValue(vec2 uv) {
   if (uMaskKind == 0) {
@@ -450,7 +397,7 @@ uniform sampler2D uPrevCoverage; // group coverage so far (R channel)
 uniform int uCombineMode;        // 0=new 1=add 2=subtract 3=intersect
 
 void main() {
-  float m = componentCoverage(vUV);
+  float m = componentCoverage((gl_FragCoord.xy + uTile.xy) / uTile.zw);
   float prev = texture(uPrevCoverage, vUV).r;
   float c;
   if (uCombineMode == 1) c = max(prev, m);          // add  (∪)
@@ -485,7 +432,7 @@ void main() {
   vec4 src = texture(uSource, vUV);
   // Prebaked group coverage (uMaskKind==3) is read straight from uMaskTex; a
   // lone mask uses its own coverage, identical to the pre-compound path.
-  float m = uMaskKind == 3 ? texture(uMaskTex, vUV).r : componentCoverage(vUV);
+  float m = uMaskKind == 3 ? texture(uMaskTex, vUV).r : componentCoverage((gl_FragCoord.xy + uTile.xy) / uTile.zw);
 
   if (uShowOverlay == 1) {
     outColor = vec4(mix(src.rgb, vec3(1.0, 0.15, 0.15), m * 0.5), src.a);
@@ -572,8 +519,9 @@ uniform float uNRColorDetail;// 0..1
 uniform vec4 uVignette;      // amount, midpoint, feather, roundness [-1,1]
 uniform vec3 uGrain;         // amount, size, roughness
 uniform float uGrainSeed;
-uniform float uAspect;
+uniform float uAspect;        // full output width / height
 uniform int uFlipY;
+uniform vec4 uTile;           // target's first pixel in the full output (xy) + full output size (zw)
 
 void main() {
   vec2 uv = uFlipY == 1 ? vec2(vUV.x, 1.0 - vUV.y) : vUV;
@@ -634,7 +582,7 @@ void main() {
     // the Minkowski exponent so the falloff squares off into a rounded
     // rectangle that hugs the frame. Both halves meet at 0 = aspect ellipse.
     float roundness = clamp(uVignette.w, -1.0, 1.0);
-    vec2 p = (uv - 0.5) * 2.0;
+    vec2 p = ((gl_FragCoord.xy + uTile.xy) / uTile.zw - 0.5) * 2.0;
     p.x *= mix(uAspect, 1.0, max(roundness, 0.0));
     float n = mix(2.0, 6.0, max(-roundness, 0.0));
     float dist = pow(pow(abs(p.x), n) + pow(abs(p.y), n), 1.0 / n);
@@ -647,7 +595,8 @@ void main() {
   // --- Film grain ---
   if (uGrain.x > 0.001) {
     float cell = mix(1.0, 4.0, uGrain.y);
-    vec2 gp = uv / (uTexel * cell);
+    // Absolute output pixel centre (exact in float), so a tile draws the same grain as the whole frame.
+    vec2 gp = (gl_FragCoord.xy + uTile.xy) / cell;
     float n1 = hash21(floor(gp) + uGrainSeed);
     float n2 = hash21(floor(gp * 0.5) + uGrainSeed * 1.7);
     float n = mix(n1, (n1 + n2) * 0.5, uGrain.z);

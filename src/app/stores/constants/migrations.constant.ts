@@ -13,7 +13,7 @@ export const MIGRATIONS: Record<number, (prefs: PersistedPrefs) => PersistedPref
   1: prefs => withUi(prefs, { locale: normalizeLocale(prefs.ui?.locale) }),
   // The "Interface density" preference was removed; drop the stored value so it never lingers in state.
   2: prefs => {
-    const ui = { ...(prefs.ui ?? {}) }
+    const ui = { ...prefs.ui }
     delete ui.density
     return { ...prefs, ui }
   }

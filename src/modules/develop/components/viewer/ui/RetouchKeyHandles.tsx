@@ -15,12 +15,12 @@ export function RetouchKeyHandles({
   toDisplay,
   fullDispW,
   fullDispH
-}: {
+}: Readonly<{
   spots: RetouchSpot[]
   toDisplay: (p: Point) => Point
   fullDispW: number
   fullDispH: number
-}) {
+}>) {
   const t = useT()
   const nudgedRef = useRef<RetouchSpot["mode"] | null>(null)
 

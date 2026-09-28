@@ -39,20 +39,18 @@ let ortPromise: Promise<Ort> | null = null
  * @returns The ORT module.
  */
 async function loadOrt(): Promise<Ort> {
-  if (!ortPromise) {
-    ortPromise = import("onnxruntime-web").then(ort => {
-      ort.env.wasm.wasmPaths = { mjs: ortJsepMjsUrl, wasm: ortJsepWasmUrl }
-      // Threads need cross-origin isolation (COOP: same-origin + COEP: require-corp),
-      // set in dev by vite.config.ts and in prod by firebase.json. When it's absent
-      // ORT clamps to a single thread on its own, so this stays safe either way.
-      ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 2)
-      // Run inference in a worker so the main thread stays responsive: without
-      // this, ORT's threaded wasm blocks the UI (Atomics.wait) for the whole of
-      // each tile — freezing editing and starving the status-bar Cancel click.
-      ort.env.wasm.proxy = true
-      return ort
-    })
-  }
+  ortPromise ??= import("onnxruntime-web").then(ort => {
+    ort.env.wasm.wasmPaths = { mjs: ortJsepMjsUrl, wasm: ortJsepWasmUrl }
+    // Threads need cross-origin isolation (COOP: same-origin + COEP: require-corp),
+    // set in dev by vite.config.ts and in prod by firebase.json. When it's absent
+    // ORT clamps to a single thread on its own, so this stays safe either way.
+    ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 2)
+    // Run inference in a worker so the main thread stays responsive: without
+    // this, ORT's threaded wasm blocks the UI (Atomics.wait) for the whole of
+    // each tile — freezing editing and starving the status-bar Cancel click.
+    ort.env.wasm.proxy = true
+    return ort
+  })
   return ortPromise
 }
 
@@ -62,46 +60,66 @@ async function loadOrt(): Promise<Ort> {
  * @returns The model's bytes.
  */
 async function fetchModel(modelName: string): Promise<ArrayBuffer> {
-  const url = modelUrl(modelName)
-  const versionTag = `v=${modelVersion(modelName)}`
-
   if ("caches" in self) {
     try {
-      const cache = await caches.open(MODEL_CACHE)
-      const hit = await cache.match(url)
-      if (hit) {
-        const bytes = await hit.arrayBuffer()
-        try {
-          await verifyOnce(modelName, bytes)
-          return bytes
-        } catch (err) {
-          // A damaged or foreign cache entry: drop it and fetch a fresh copy (verified below)
-          if (!(err instanceof ModelIntegrityError)) throw err
-          await cache.delete(url)
-        }
-      }
-      // A version bump changed the URL — evict stale versions of THIS model so
-      // the cache doesn't accumulate old binaries.
-      for (const req of await cache.keys()) {
-        if (req.url.includes(`${modelName}.onnx`) && !req.url.includes(versionTag)) {
-          await cache.delete(req)
-        }
-      }
-      const response = await fetch(url)
-      if (!response.ok) throw new Error(`Model download failed (HTTP ${response.status})`)
-      const bytes = await response.clone().arrayBuffer()
-      await verifyOnce(modelName, bytes) // fail closed before caching or using it
-      await cache.put(url, response)
-      return bytes
+      return await fetchModelCached(modelName)
     } catch (err) {
       if (err instanceof ModelIntegrityError || errorMessage(err).includes("HTTP")) throw err
       // Cache API unavailable — plain fetch below
     }
   }
-  const response = await fetch(url)
+  const response = await fetch(modelUrl(modelName))
   if (!response.ok) throw new Error(`Model download failed (HTTP ${response.status})`)
   const bytes = await response.arrayBuffer()
   await verifyOnce(modelName, bytes)
+  return bytes
+}
+
+/**
+ * Returns the verified cached bytes of a model, dropping a damaged or foreign entry.
+ * @param cache - The model cache.
+ * @param modelName - The model name.
+ * @param url - The model URL.
+ * @returns The bytes, or null when there is no usable entry.
+ */
+async function readCachedModel(cache: Cache, modelName: string, url: string): Promise<ArrayBuffer | null> {
+  const hit = await cache.match(url)
+  if (!hit) return null
+  const bytes = await hit.arrayBuffer()
+  try {
+    await verifyOnce(modelName, bytes)
+    return bytes
+  } catch (err) {
+    // A damaged or foreign cache entry: drop it and fetch a fresh copy (verified below)
+    if (!(err instanceof ModelIntegrityError)) throw err
+    await cache.delete(url)
+    return null
+  }
+}
+
+/**
+ * Downloads a model through the runtime cache (throws when the Cache API is unavailable).
+ * @param modelName - The model name.
+ * @returns The model's bytes.
+ */
+async function fetchModelCached(modelName: string): Promise<ArrayBuffer> {
+  const url = modelUrl(modelName)
+  const versionTag = `v=${modelVersion(modelName)}`
+  const cache = await caches.open(MODEL_CACHE)
+  const cached = await readCachedModel(cache, modelName, url)
+  if (cached) return cached
+  // A version bump changed the URL — evict stale versions of THIS model so
+  // the cache doesn't accumulate old binaries.
+  for (const req of await cache.keys()) {
+    if (req.url.includes(`${modelName}.onnx`) && !req.url.includes(versionTag)) {
+      await cache.delete(req)
+    }
+  }
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Model download failed (HTTP ${response.status})`)
+  const bytes = await response.clone().arrayBuffer()
+  await verifyOnce(modelName, bytes) // fail closed before caching or using it
+  await cache.put(url, response)
   return bytes
 }
 
@@ -120,8 +138,8 @@ async function verifyOnce(modelName: string, bytes: ArrayBuffer): Promise<void> 
 }
 
 class AISessionManager {
-  private sessions = new Map<string, ortTypes.InferenceSession>()
-  private loading = new Map<string, Promise<ortTypes.InferenceSession>>()
+  private readonly sessions = new Map<string, ortTypes.InferenceSession>()
+  private readonly loading = new Map<string, Promise<ortTypes.InferenceSession>>()
 
   /**
    * Loads (and verifies) a model's inference session, reusing a loaded or loading one; shows progress under `label`.

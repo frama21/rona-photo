@@ -1,0 +1,15 @@
+# Keep the build context small and free of local state.
+node_modules
+dist
+dev-dist
+coverage
+test-results
+playwright-report
+storybook-static
+graphify-out
+perf
+.git
+.claude
+.env*
+!.env.example
+**/*.tmp.mjs

@@ -10,7 +10,7 @@ import {
 import type { TargetIdsProps } from "../types/photo-menu-items.types"
 
 /** Rating submenu: no rating to five stars. */
-export function RatingSub({ targetIds }: TargetIdsProps) {
+export function RatingSub({ targetIds }: Readonly<TargetIdsProps>) {
   const t = useT()
   return (
     <ContextMenuSub>

@@ -11,10 +11,9 @@ import { installTrustedTypesPolicy } from "./services/trusted-types-policy.servi
 installTrustedTypesPolicy()
 
 // The boot splash from index.html stays up until the interface language has loaded.
-void initApp().then(() => {
-  createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <App />
-    </StrictMode>
-  )
-})
+await initApp()
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+)

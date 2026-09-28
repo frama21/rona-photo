@@ -13,7 +13,7 @@ export function tokensOf(css, selector) {
   if (start < 0) throw new Error(`no ${selector} block in tokens.css`)
   const block = css.slice(start, css.indexOf("\n  }", start))
   const out = {}
-  for (const m of block.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) out[m[1]] = m[2].toLowerCase()
+  for (const m of block.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) out[m[1]] = m[2].toLowerCase() // NOSONAR: one trusted repo CSS block
   return out
 }
 
@@ -32,7 +32,7 @@ const channel = v => {
  * @returns The luminance, 0-1.
  */
 const luminance = hex => {
-  const n = parseInt(hex.slice(1), 16)
+  const n = Number.parseInt(hex.slice(1), 16)
   return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
 }
 /**

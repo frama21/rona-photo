@@ -26,7 +26,7 @@ const long = (v: number): [number, number, number, number] => [
  */
 function asciiBytes(text: string): Uint8Array {
   const out = new Uint8Array(text.length + 1) // NUL-terminated
-  for (let i = 0; i < text.length; i++) out[i] = text.charCodeAt(i) & 0xff
+  for (let i = 0; i < text.length; i++) out[i] = text.charCodeAt(i) & 0xff // NOSONAR: one byte per UTF-16 unit, codePointAt would merge surrogate pairs
   return out
 }
 

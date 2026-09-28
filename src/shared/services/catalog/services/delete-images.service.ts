@@ -28,6 +28,35 @@ function sidecarPaths(image: ImageRecord): string[] {
 }
 
 /**
+ * Erases one photo's source file (and our sidecars) and its stored assets; throws when the original survives.
+ * @param projectId - The open project.
+ * @param image - The photo.
+ * @param handle - The project folder, or null for a browser-storage project.
+ * @param sig - The photo's current thumbnail signature, if any.
+ */
+async function deleteOne(
+  projectId: string,
+  image: ImageRecord,
+  handle: FileSystemDirectoryHandle | null,
+  sig: string | undefined
+): Promise<void> {
+  if (handle) {
+    const ok = await deleteFileInDirectory(handle, image.relativePath)
+    if (!ok) throw new Error("The browser refused to delete this file")
+    // Sidecars are best-effort: an orphaned .xmp is untidy, not a failure.
+    for (const path of sidecarPaths(image)) {
+      await deleteFileInDirectory(handle, path)
+    }
+  } else {
+    await storage.deleteOriginal(projectId, image.relativePath)
+  }
+  // Include the current content-addressed thumbnail generation so a later
+  // re-import cannot resurrect this photo's pixels.
+  const gens = sig && sig !== SOURCE_SIG ? [displayThumbName(image.id, sig)] : []
+  await storage.deleteAssetsFor(projectId, image.id, gens)
+}
+
+/**
  * Erases each image's source file, then drops it from the catalog. A record is
  * only removed once its file is actually gone: a photo left on disk but absent
  * from the catalog would silently reappear on the next folder scan, which
@@ -59,21 +88,7 @@ export async function deleteImagesFromDisk(ids: string[]): Promise<DeleteFromDis
   for (let i = 0; i < targets.length; i++) {
     const image = targets[i]
     try {
-      if (handle) {
-        const ok = await deleteFileInDirectory(handle, image.relativePath)
-        if (!ok) throw new Error("The browser refused to delete this file")
-        // Sidecars are best-effort: an orphaned .xmp is untidy, not a failure.
-        for (const path of sidecarPaths(image)) {
-          await deleteFileInDirectory(handle, path)
-        }
-      } else {
-        await storage.deleteOriginal(projectId, image.relativePath)
-      }
-      // Include the current content-addressed thumbnail generation so a later
-      // re-import cannot resurrect this photo's pixels.
-      const sig = state.catalog.thumbSigs[image.id]
-      const gens = sig && sig !== SOURCE_SIG ? [displayThumbName(image.id, sig)] : []
-      await storage.deleteAssetsFor(projectId, image.id, gens)
+      await deleteOne(projectId, image, handle, state.catalog.thumbSigs[image.id])
       removedIds.push(image.id)
       result.deleted++
     } catch (err) {

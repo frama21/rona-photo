@@ -14,6 +14,90 @@ import {
 import { collectNamespaceValues, toNumber, toBoolean, unescapeXml } from "./xml.helper"
 
 /**
+ * HSL / Color Mixer values from crs keys.
+ * @param values - crs key to raw value.
+ * @param hsl - The defaults, filled in place.
+ * @returns The filled group, or undefined when no key is present.
+ */
+function readHsl(values: Record<string, string>, hsl: EditSettings["hsl"]): EditSettings["hsl"] | undefined {
+  let found = false
+  for (const range of COLOR_RANGES) {
+    const color = capitalize(range)
+    for (const [prefix, field] of HSL_PREFIXES) {
+      const value = toNumber(values[`${prefix}${color}`])
+      if (value !== undefined) {
+        hsl[range][field] = value
+        found = true
+      }
+    }
+  }
+  return found ? hsl : undefined
+}
+
+/**
+ * Split toning mapped onto the color grading wheels.
+ * @param values - crs key to raw value.
+ * @param grading - The defaults, filled in place.
+ * @returns The filled group, or undefined when no key is present.
+ */
+function readSplitToning(
+  values: Record<string, string>,
+  grading: EditSettings["colorGrading"]
+): EditSettings["colorGrading"] | undefined {
+  const splitToning: Array<[string, (value: number) => void]> = [
+    ["SplitToningShadowHue", v => (grading.shadows.hue = v)],
+    ["SplitToningShadowSaturation", v => (grading.shadows.sat = v)],
+    ["SplitToningHighlightHue", v => (grading.highlights.hue = v)],
+    ["SplitToningHighlightSaturation", v => (grading.highlights.sat = v)],
+    ["SplitToningBalance", v => (grading.balance = v)]
+  ]
+  let found = false
+  for (const [key, apply] of splitToning) {
+    const value = toNumber(values[key])
+    if (value !== undefined) {
+      apply(value)
+      found = true
+    }
+  }
+  return found ? grading : undefined
+}
+
+/**
+ * The crop from crs keys.
+ * @param values - crs key to raw value.
+ * @param defaults - The default crop.
+ * @returns The crop, or undefined when no crop key is present.
+ */
+function readCrop(
+  values: Record<string, string>,
+  defaults: EditSettings["crop"]
+): EditSettings["crop"] | undefined {
+  const hasCrop = toBoolean(values["HasCrop"])
+  const cropLeft = toNumber(values["CropLeft"])
+  const cropTop = toNumber(values["CropTop"])
+  const cropRight = toNumber(values["CropRight"])
+  const cropBottom = toNumber(values["CropBottom"])
+  const cropAngle = toNumber(values["CropAngle"])
+  const anyCrop =
+    hasCrop !== undefined || [cropLeft, cropTop, cropRight, cropBottom, cropAngle].some(v => v !== undefined)
+  if (!anyCrop) return undefined
+  const x = cropLeft ?? 0
+  const y = cropTop ?? 0
+  return {
+    ...defaults,
+    enabled: hasCrop ?? true,
+    angle: cropAngle ?? 0,
+    aspectRatio: "free",
+    rect: {
+      x,
+      y,
+      width: (cropRight ?? 1) - x,
+      height: (cropBottom ?? 1) - y
+    }
+  }
+}
+
+/**
  * Maps a bag of crs key → raw string values onto a Partial<EditSettings>.
  * Nested groups are emitted only when at least one of their keys is present,
  * with the remaining subkeys filled from defaults so partial application
@@ -69,75 +153,12 @@ export function crsValuesToSettings(values: Record<string, string>): Partial<Edi
   const vignette = mergeGroup(defaults.vignette, VIGNETTE_KEYS)
   if (vignette) settings.vignette = vignette
 
-  // HSL / Color Mixer
-  let hslFound = false
-  const hsl = defaults.hsl
-  for (const range of COLOR_RANGES) {
-    const color = capitalize(range)
-    for (const [prefix, field] of HSL_PREFIXES) {
-      const value = toNumber(values[`${prefix}${color}`])
-      if (value !== undefined) {
-        hsl[range][field] = value
-        hslFound = true
-      }
-    }
-  }
-  if (hslFound) settings.hsl = hsl
-
-  // Split toning → color grading wheels
-  const splitToning: Array<[string, () => void]> = [
-    [
-      "SplitToningShadowHue",
-      () => (defaults.colorGrading.shadows.hue = toNumber(values["SplitToningShadowHue"])!)
-    ],
-    [
-      "SplitToningShadowSaturation",
-      () => (defaults.colorGrading.shadows.sat = toNumber(values["SplitToningShadowSaturation"])!)
-    ],
-    [
-      "SplitToningHighlightHue",
-      () => (defaults.colorGrading.highlights.hue = toNumber(values["SplitToningHighlightHue"])!)
-    ],
-    [
-      "SplitToningHighlightSaturation",
-      () => (defaults.colorGrading.highlights.sat = toNumber(values["SplitToningHighlightSaturation"])!)
-    ],
-    ["SplitToningBalance", () => (defaults.colorGrading.balance = toNumber(values["SplitToningBalance"])!)]
-  ]
-  let gradingFound = false
-  for (const [key, apply] of splitToning) {
-    if (toNumber(values[key]) !== undefined) {
-      apply()
-      gradingFound = true
-    }
-  }
-  if (gradingFound) settings.colorGrading = defaults.colorGrading
-
-  // Crop
-  const hasCrop = toBoolean(values["HasCrop"])
-  const cropLeft = toNumber(values["CropLeft"])
-  const cropTop = toNumber(values["CropTop"])
-  const cropRight = toNumber(values["CropRight"])
-  const cropBottom = toNumber(values["CropBottom"])
-  const cropAngle = toNumber(values["CropAngle"])
-  const anyCrop =
-    hasCrop !== undefined || [cropLeft, cropTop, cropRight, cropBottom, cropAngle].some(v => v !== undefined)
-  if (anyCrop) {
-    const x = cropLeft ?? 0
-    const y = cropTop ?? 0
-    settings.crop = {
-      ...defaults.crop,
-      enabled: hasCrop ?? true,
-      angle: cropAngle ?? 0,
-      aspectRatio: "free",
-      rect: {
-        x,
-        y,
-        width: (cropRight ?? 1) - x,
-        height: (cropBottom ?? 1) - y
-      }
-    }
-  }
+  const hsl = readHsl(values, defaults.hsl)
+  if (hsl) settings.hsl = hsl
+  const colorGrading = readSplitToning(values, defaults.colorGrading)
+  if (colorGrading) settings.colorGrading = colorGrading
+  const crop = readCrop(values, defaults.crop)
+  if (crop) settings.crop = crop
 
   return settings
 }

@@ -85,7 +85,7 @@ describe("PV2 renderer inputs", () => {
   it("packs the WGSL block: mode at d[4].y, matrix rows at d[17..22]", () => {
     const color = { camToSrgb: IDENTITY_MAT3, asShotKelvin: 4000, asShotTint: 0, baselineExposure: 1 }
     const { d, exposureOffset } = newAdjustUniformBlock(color, createDefaultEditSettings())
-    expect(d.length).toBe(30 * 4)
+    expect(d).toHaveLength(30 * 4)
     expect(d[23 * 4]).toBeCloseTo(LUMEN_COLOR.curve!.contrast, 5)
     expect(d[17]).toBe(1)
     expect(exposureOffset).toBe(1)

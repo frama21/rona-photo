@@ -4,7 +4,7 @@ import { useT } from "@/shared/i18n"
 import type { FlagIconProps } from "@/shared/components/rating/types/flag-icons.types"
 
 /** Pick / reject flag glyph; 'none' renders nothing. */
-export function FlagIcon({ flag, className }: FlagIconProps) {
+export function FlagIcon({ flag, className }: Readonly<FlagIconProps>) {
   const t = useT()
 
   if (flag === "none") return null

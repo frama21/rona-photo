@@ -8,5 +8,5 @@ import type { PersistedPrefs } from "../types/migrations.types"
  */
 export const withUi = (prefs: PersistedPrefs, patch: Record<string, unknown>): PersistedPrefs => ({
   ...prefs,
-  ui: { ...(prefs.ui ?? {}), ...patch }
+  ui: { ...prefs.ui, ...patch }
 })

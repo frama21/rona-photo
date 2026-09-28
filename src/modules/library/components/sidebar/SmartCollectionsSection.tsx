@@ -37,10 +37,10 @@ import { NEW_RULE } from "./constants/smart-collections-section.constant"
 export function SmartCollectionsSection({
   activeSmartId,
   onFilter
-}: {
+}: Readonly<{
   activeSmartId: string | null
   onFilter: (updates: { smartCollectionId: string; collectionId: null }) => void
-}) {
+}>) {
   const t = useT()
 
   const smartCollections = useAppStore(s => s.catalog.smartCollections)
@@ -189,7 +189,10 @@ export function SmartCollectionsSection({
               </Select>
             </div>
             {rules.map((rule, i) => (
-              <div key={i} className="flex items-center gap-1.5">
+              <div
+                key={i} // NOSONAR: rules are append-only and edited in place, so the index is their stable identity
+                className="flex items-center gap-1.5"
+              >
                 <Select value={rule.field} onValueChange={v => updateRule(i, { field: v as SmartRuleField })}>
                   <SelectTrigger
                     aria-label={t("library.smart-collections-section.rule-field", { number: i + 1 })}

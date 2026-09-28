@@ -15,11 +15,13 @@ import { meta } from "../../helpers/optics-panel.helper"
  * `inert` (React 19) removes the Radix thumbs from pointer *and* keyboard
  * reach, so a disabled group cannot be changed by tabbing into it.
  */
-function SliderGroup(props: {
-  enabled: boolean
-  children: React.ReactNode
-  className?: string
-}): React.JSX.Element {
+function SliderGroup(
+  props: Readonly<{
+    enabled: boolean
+    children: React.ReactNode
+    className?: string
+  }>
+): React.JSX.Element {
   const { enabled, children, className } = props
   return (
     <div inert={!enabled} className={cn(!enabled && "opacity-50", className)}>
@@ -29,7 +31,7 @@ function SliderGroup(props: {
 }
 
 /** `compact` (mobile) shows Lens / Defringe as chips instead of stacking them. */
-export function OpticsPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
+export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>): React.JSX.Element {
   const t = useT()
 
   const lensEnabled = useEditorStore(s => s.editSettings.lensProfile.enabled)

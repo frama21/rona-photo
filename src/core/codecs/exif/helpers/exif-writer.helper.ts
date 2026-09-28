@@ -13,9 +13,8 @@
  * rendered upright, so any value but 1 would make a viewer double-rotate it.
  */
 
-import { crc32, writeU32 } from "@/core/helpers"
 import type { ExifWriteSource, RawField } from "@/core/codecs/exif/types/exif-writer.types"
-import { LE, SOFTWARE, HEADER_BYTES, PNG_SIGNATURE } from "@/core/codecs/exif/constants/exif-writer.constant"
+import { LE, SOFTWARE, HEADER_BYTES } from "@/core/codecs/exif/constants/exif-writer.constant"
 
 /**
  * An ASCII field (NUL-terminated).
@@ -173,17 +172,60 @@ function writeIfd(dv: DataView, u8: Uint8Array, base: number, fields: RawField[]
 }
 
 /**
- * Builds a complete little-endian TIFF/Exif byte stream, or null when there is
- * nothing worth writing. This is the payload a JPEG APP1 carries after
- * "Exif\0\0", and exactly what a PNG `eXIf` chunk carries verbatim.
- * @param src - The EXIF, metadata and metadata mode to write.
- * @returns The TIFF/Exif bytes, or null.
+ * The Exif sub-IFD (camera exposure data), or nothing when there is no real data to carry.
+ * @param src - The EXIF source.
+ * @param exifDate - The capture date in Exif format.
+ * @returns The sub-IFD fields.
  */
-export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
+function exifSubIfd(src: ExifWriteSource, exifDate: string | null | undefined): RawField[] {
+  const { exif } = src
+  // Collected first so we only spend an Exif IFD + ExifVersion/ColorSpace markers when there is real data.
+  const exifData: RawField[] = []
+  if (exif.shutter !== undefined) exifData.push(rationalField(0x829a, [toRational(exif.shutter)])) // ExposureTime
+  if (exif.aperture !== undefined) exifData.push(rationalField(0x829d, [toRational(exif.aperture)])) // FNumber
+  if (exif.iso !== undefined) exifData.push(shortField(0x8827, [Math.min(exif.iso, 0xffff)])) // ISOSpeedRatings
+  if (exifDate) exifData.push(ascii(0x9003, exifDate)) // DateTimeOriginal
+  if (exif.focalLength !== undefined) exifData.push(rationalField(0x920a, [toRational(exif.focalLength)])) // FocalLength
+  if (exif.lens) exifData.push(ascii(0xa434, exif.lens)) // LensModel
+  if (src.width) exifData.push(longField(0xa002, [src.width])) // PixelXDimension
+  if (src.height) exifData.push(longField(0xa003, [src.height])) // PixelYDimension
+  if (!exifData.length) return []
+  return [
+    undefinedField(0x9000, new Uint8Array([0x30, 0x32, 0x33, 0x31])), // ExifVersion "0231"
+    // ColorSpace: 1 = sRGB, 0xFFFF = uncalibrated.
+    shortField(0xa001, [exif.colorSpace === "Adobe RGB" ? 0xffff : 1]),
+    ...exifData
+  ]
+}
+
+/**
+ * The GPS IFD fields for a location.
+ * @param loc - Latitude and longitude in decimal degrees.
+ * @param loc.lat - Latitude.
+ * @param loc.lng - Longitude.
+ * @returns The GPS fields.
+ */
+function gpsFields(loc: { lat: number; lng: number }): RawField[] {
+  const version = undefinedField(0x0000, new Uint8Array([2, 3, 0, 0])) // GPSVersionID (BYTE type)
+  version.type = 1
+  return [
+    version,
+    ascii(0x0001, loc.lat >= 0 ? "N" : "S"), // GPSLatitudeRef
+    rationalField(0x0002, gpsDms(loc.lat)), // GPSLatitude
+    ascii(0x0003, loc.lng >= 0 ? "E" : "W"), // GPSLongitudeRef
+    rationalField(0x0004, gpsDms(loc.lng)) // GPSLongitude
+  ]
+}
+
+/**
+ * IFD0 (Software, description, copyright and, in "all" mode, camera + date) and the Exif sub-IFD fields.
+ * @param src - The EXIF, metadata and metadata mode to write.
+ * @returns The IFD0 fields and the Exif sub-IFD fields.
+ */
+function baseIfds(src: ExifWriteSource): { ifd0: RawField[]; exifIfd: RawField[] } {
   const { exif, metadata, mode } = src
   const ifd0: RawField[] = []
   const exifIfd: RawField[] = []
-  const gpsIfd: RawField[] = []
 
   ifd0.push(ascii(0x0131, SOFTWARE)) // Software
 
@@ -199,37 +241,27 @@ export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
     }
     const exifDate = toExifDate(exif.dateTime)
     if (exifDate) ifd0.push(ascii(0x0132, exifDate)) // DateTime
-
-    // Exif sub-IFD content (camera exposure data). Collected first so we only
-    // spend an Exif IFD + ExifVersion/ColorSpace markers when there is real data.
-    const exifData: RawField[] = []
-    if (exif.shutter !== undefined) exifData.push(rationalField(0x829a, [toRational(exif.shutter)])) // ExposureTime
-    if (exif.aperture !== undefined) exifData.push(rationalField(0x829d, [toRational(exif.aperture)])) // FNumber
-    if (exif.iso !== undefined) exifData.push(shortField(0x8827, [Math.min(exif.iso, 0xffff)])) // ISOSpeedRatings
-    if (exifDate) exifData.push(ascii(0x9003, exifDate)) // DateTimeOriginal
-    if (exif.focalLength !== undefined) exifData.push(rationalField(0x920a, [toRational(exif.focalLength)])) // FocalLength
-    if (exif.lens) exifData.push(ascii(0xa434, exif.lens)) // LensModel
-    if (src.width) exifData.push(longField(0xa002, [src.width])) // PixelXDimension
-    if (src.height) exifData.push(longField(0xa003, [src.height])) // PixelYDimension
-
-    if (exifData.length) {
-      exifIfd.push(undefinedField(0x9000, new Uint8Array([0x30, 0x32, 0x33, 0x31]))) // ExifVersion "0231"
-      // ColorSpace: 1 = sRGB, 0xFFFF = uncalibrated.
-      exifIfd.push(shortField(0xa001, [exif.colorSpace === "Adobe RGB" ? 0xffff : 1]))
-      exifIfd.push(...exifData)
-    }
-
-    // GPS IFD (metadata override wins over the camera's own reading) — opt-in only (SRS-NFR-017)
-    const loc = src.includeLocation ? (metadata.location ?? exif.gps) : undefined
-    if (loc) {
-      gpsIfd.push(undefinedField(0x0000, new Uint8Array([2, 3, 0, 0]))) // GPSVersionID (BYTE type)
-      gpsIfd[gpsIfd.length - 1].type = 1
-      gpsIfd.push(ascii(0x0001, loc.lat >= 0 ? "N" : "S")) // GPSLatitudeRef
-      gpsIfd.push(rationalField(0x0002, gpsDms(loc.lat))) // GPSLatitude
-      gpsIfd.push(ascii(0x0003, loc.lng >= 0 ? "E" : "W")) // GPSLongitudeRef
-      gpsIfd.push(rationalField(0x0004, gpsDms(loc.lng))) // GPSLongitude
-    }
+    exifIfd.push(...exifSubIfd(src, exifDate))
   }
+  return { ifd0, exifIfd }
+}
+
+/**
+ * Builds a complete little-endian TIFF/Exif byte stream, or null when there is
+ * nothing worth writing. This is the payload a JPEG APP1 carries after
+ * "Exif\0\0", and exactly what a PNG `eXIf` chunk carries verbatim.
+ * @param src - The EXIF, metadata and metadata mode to write.
+ * @returns The TIFF/Exif bytes, or null.
+ */
+export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
+  const { exif, metadata } = src
+  const { ifd0, exifIfd } = baseIfds(src)
+  const gpsIfd: RawField[] = []
+
+  // GPS IFD (metadata override wins over the camera's own reading): opt-in only (SRS-NFR-017), and independent of the
+  // camera info, so "copyright + location" is possible.
+  const loc = src.includeLocation ? (metadata.location ?? exif.gps) : undefined
+  if (loc) gpsIfd.push(...gpsFields(loc))
 
   // Pointer fields are added last so we can patch their offsets once the
   // preceding IFDs' sizes are known.
@@ -284,49 +316,6 @@ function writeU32LE(target: Uint8Array, value: number): void {
 }
 
 // -- Container wrappers -------------------------------------------------------
-
-/**
- * Wraps a TIFF/Exif stream as a JPEG APP1 segment, or null if too big to fit.
- * @param tiff - The TIFF/Exif stream.
- * @returns The APP1 segment, or null.
- */
-export function exifApp1Segment(tiff: Uint8Array): Uint8Array | null {
-  const payloadLen = 6 + tiff.length // "Exif\0\0" + tiff
-  if (payloadLen + 2 > 0xffff) return null // APP1 length field is 16-bit
-  const seg = new Uint8Array(2 + 2 + payloadLen)
-  seg[0] = 0xff
-  seg[1] = 0xe1 // APP1
-  seg[2] = ((payloadLen + 2) >> 8) & 0xff
-  seg[3] = (payloadLen + 2) & 0xff
-  seg.set([0x45, 0x78, 0x69, 0x66, 0x00, 0x00], 4) // "Exif\0\0"
-  seg.set(tiff, 10)
-  return seg
-}
-
-/**
- * Inserts an `eXIf` chunk (verbatim TIFF stream) right after IHDR.
- * @param png - The PNG's bytes.
- * @param tiff - The TIFF/Exif stream.
- * @returns The PNG with EXIF, or unchanged.
- */
-export function injectPngExif(png: Uint8Array, tiff: Uint8Array): Uint8Array {
-  if (png.length < 8 || !PNG_SIGNATURE.every((b, i) => png[i] === b)) return png
-  // IHDR is always the first chunk: 8 sig + 4 len + 4 type + 13 data + 4 crc.
-  const insertAt = 8 + 12 + 13
-  if (insertAt > png.length) return png
-
-  const chunk = new Uint8Array(12 + tiff.length)
-  writeU32(chunk, 0, tiff.length)
-  chunk.set([0x65, 0x58, 0x49, 0x66], 4) // 'eXIf'
-  chunk.set(tiff, 8)
-  writeU32(chunk, 8 + tiff.length, crc32(chunk.subarray(4, 8 + tiff.length)))
-
-  const out = new Uint8Array(png.length + chunk.length)
-  out.set(png.subarray(0, insertAt), 0)
-  out.set(chunk, insertAt)
-  out.set(png.subarray(insertAt), insertAt + chunk.length)
-  return out
-}
 
 /**
  * Baseline TIFF6 tags (UTIF `t<tag>` map) carrying the descriptive + rights +

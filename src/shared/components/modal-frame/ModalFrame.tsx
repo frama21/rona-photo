@@ -3,7 +3,7 @@ import { Dialog, DialogContent } from "@/shared/components/ui"
 import type { ModalFrameProps } from "./types/modal-frame.types"
 
 /** A modal module's dialog shell: open while its flag is set; the page composes the header and body inside. */
-export function ModalFrame({ id, className, onOpenChange, children }: ModalFrameProps) {
+export function ModalFrame({ id, className, onOpenChange, children }: Readonly<ModalFrameProps>) {
   const open = useAppStore(s => isModalOpen(s.ui, id))
   return (
     <Dialog

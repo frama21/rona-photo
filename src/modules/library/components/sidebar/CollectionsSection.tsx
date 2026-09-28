@@ -22,10 +22,10 @@ import { useT } from "@/shared/i18n"
 export function CollectionsSection({
   activeCollectionId,
   onFilter
-}: {
+}: Readonly<{
   activeCollectionId: string | null
   onFilter: (updates: { collectionId: string | null; smartCollectionId: null }) => void
-}) {
+}>) {
   const t = useT()
 
   const collections = useAppStore(s => s.catalog.collections)

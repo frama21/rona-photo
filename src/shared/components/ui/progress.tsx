@@ -5,7 +5,7 @@ import type { ProgressProps } from "./types/progress.types"
 const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(({ className, value = 0, ...props }, ref) => {
   const clamped = Math.min(100, Math.max(0, value))
   return (
-    <div
+    <div // NOSONAR: styled div track; a native <progress> cannot take this fill markup/transition
       ref={ref}
       role="progressbar"
       aria-valuemin={0}

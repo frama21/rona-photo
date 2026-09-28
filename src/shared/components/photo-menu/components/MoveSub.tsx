@@ -8,7 +8,7 @@ import { useT } from "@/shared/i18n"
 import type { MoveSubProps } from "../types/photo-menu-items.types"
 
 /** "Order in collection" submenu (a manually ordered collection): reorder without dragging. */
-export function MoveSub({ onMove }: MoveSubProps) {
+export function MoveSub({ onMove }: Readonly<MoveSubProps>) {
   const t = useT()
   return (
     <ContextMenuSub>

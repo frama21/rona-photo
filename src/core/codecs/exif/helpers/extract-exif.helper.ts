@@ -36,10 +36,26 @@ function parseShutter(desc: string | undefined, value: unknown): number | undefi
  */
 function parseExifDate(raw: string | undefined): string | undefined {
   if (!raw) return undefined
-  const m = raw.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/)
+  const m = /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(raw)
   if (!m) return undefined
   const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`)
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
+}
+
+/**
+ * Pixels per inch from EXIF XResolution and ResolutionUnit (2 = inch, 3 = centimetre, 1/absent = no unit, taken as
+ * inch like most readers do).
+ * @param xRes - XResolution: a number, a [numerator, denominator] pair, or its text.
+ * @param unit - ResolutionUnit.
+ * @returns Whole PPI, or undefined when absent or not plausible (outside 1–10000).
+ */
+export function resolutionPpi(xRes: unknown, unit: unknown): number | undefined {
+  let v: number | undefined
+  if (Array.isArray(xRes) && xRes.length === 2 && Number(xRes[1]) !== 0) v = Number(xRes[0]) / Number(xRes[1])
+  else v = num(xRes)
+  if (v === undefined || !Number.isFinite(v)) return undefined
+  const ppi = Number(unit) === 3 ? v * 2.54 : v
+  return ppi >= 1 && ppi <= 10000 ? Math.round(ppi) : undefined
 }
 
 /**
@@ -68,10 +84,11 @@ export async function extractExif(file: File): Promise<ExifData> {
       iso: num(tags.ISOSpeedRatings?.description ?? tags.ISOSpeedRatings?.value),
       aperture: num(tags.FNumber?.description?.replace(/^f\//i, "")),
       shutter: parseShutter(tags.ExposureTime?.description, tags.ExposureTime?.value),
-      focalLength: num(tags.FocalLength?.description?.replace(/\s*mm$/i, "")),
+      focalLength: num(tags.FocalLength?.description?.replace(/mm$/i, "")),
       dateTime: parseExifDate(tags.DateTimeOriginal?.description) ?? parseExifDate(tags.DateTime?.description),
       colorSpace: tags.ColorSpace?.description,
       orientation: num(tags.Orientation?.value),
+      ppi: resolutionPpi(tags.XResolution?.value ?? tags.XResolution?.description, tags.ResolutionUnit?.value),
       gps:
         gpsLat !== undefined && gpsLng !== undefined
           ? {

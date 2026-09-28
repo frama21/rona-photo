@@ -8,7 +8,7 @@ export function uuid(): string {
   }
   // Fallback for non-secure contexts
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
-    const r = (Math.random() * 16) | 0
+    const r = Math.trunc(Math.random() * 16) // NOSONAR: fallback only when crypto.randomUUID is unavailable; IDs are not security tokens
     const v = c === "x" ? r : (r & 0x3) | 0x8
     return v.toString(16)
   })

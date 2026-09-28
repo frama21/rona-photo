@@ -18,13 +18,17 @@ export function pkgName(spec) {
   return spec.startsWith("@") ? p.slice(0, 2).join("/") : p[0]
 }
 
+/** One JSX attribute before `asChild`: a name with an optional `"…"` or `{…}` value. */
+const JSX_ATTR = String.raw`\s+[\w-]+(?:=(?:"[^"]*"|\{[^}]*\}))?`
+const AS_CHILD = new RegExp(String.raw`<[A-Za-z][\w.]*(?:${JSX_ATTR})*\s+asChild\b`, "g")
+
 /**
  * `asChild` used as a JSX prop (comments and prose mentioning it do not count).
  * @param source - A source file's text.
  * @returns How many JSX elements use `asChild`.
  */
 export function asChildUses(source) {
-  return (source.match(/<[A-Za-z][\w.]*(?:\s+[\w-]+(?:=(?:"[^"]*"|\{[^}]*\}))?)*\s+asChild\b/g) ?? []).length
+  return (source.match(AS_CHILD) ?? []).length
 }
 
 /**
@@ -34,7 +38,9 @@ export function asChildUses(source) {
  * @returns The violating names.
  */
 export function findViolations(names, baseline) {
-  return [...new Set(names)].filter(n => FORBIDDEN.some(r => r.test(n)) && !baseline.includes(n)).sort()
+  return [...new Set(names)]
+    .filter(n => FORBIDDEN.some(r => r.test(n)) && !baseline.includes(n))
+    .sort((a, b) => (a < b ? -1 : Number(a > b)))
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -46,7 +52,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!/\.(ts|tsx)$/.test(f)) continue
     const src = readFileSync(`src/${f}`, "utf8")
     if (asChildUses(src)) asChild.push(`src/${f}`)
-    for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)) {
+    for (const m of src.matchAll(/(?:from|import)\s*(?:\(\s*)?["']([^"']+)["']/g)) {
       const n = pkgName(m[1])
       if (n) names.push(n)
     }

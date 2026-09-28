@@ -29,7 +29,7 @@ import type { AnyCanvas, RenderRecordOptions } from "@/shared/services/processin
  * @returns The grain seed.
  */
 export function grainSeedFor(image: Pick<ImageRecord, "id">): number {
-  return image.id.charCodeAt(0) + image.id.charCodeAt(3)
+  return (image.id.codePointAt(0) ?? Number.NaN) + (image.id.codePointAt(3) ?? Number.NaN)
 }
 
 /**
@@ -56,6 +56,34 @@ function renderOutputSize(
 }
 
 /**
+ * The settings with the output-sharpening boost added (capped at 150), or the settings unchanged without one.
+ * @param settings - The develop settings.
+ * @param boost - Extra sharpening amount.
+ * @returns The settings to render.
+ */
+function boostedSettings(settings: EditSettings, boost: number | undefined): EditSettings {
+  if (!boost) return settings
+  return {
+    ...settings,
+    sharpening: { ...settings.sharpening, amount: Math.min(150, settings.sharpening.amount + boost) }
+  }
+}
+
+/**
+ * Hands the renderer any AI mask bitmaps it does not hold yet.
+ * @param renderer - The GPU renderer.
+ * @param masks - The photo's masks.
+ */
+async function loadAiMaskBitmaps(renderer: Renderer, masks: Mask[]): Promise<void> {
+  for (const mask of masks) {
+    if (mask.kind.startsWith("ai-") && "bitmapRef" in mask && mask.bitmapRef && !renderer.hasMaskBitmap(mask.id)) {
+      const bmp = await loadMaskBitmap(mask.bitmapRef)
+      if (bmp) renderer.setMaskBitmap(mask.id, bmp)
+    }
+  }
+}
+
+/**
  * Renders `image`'s edited pixels onto `canvas` using `renderer`, sizing the
  * canvas itself. Async because a LUT and any AI mask bitmaps must be resolved
  * first. Falls back to the CPU path (core adjustments only) when WebGL2 is
@@ -74,16 +102,7 @@ export async function renderRecordToCanvas(
   opts: RenderRecordOptions = {}
 ): Promise<void> {
   const applyCrop = opts.applyCrop ?? true
-  const settings: EditSettings =
-    opts.sharpenBoost && opts.sharpenBoost !== 0
-      ? {
-          ...image.editSettings,
-          sharpening: {
-            ...image.editSettings.sharpening,
-            amount: Math.min(150, image.editSettings.sharpening.amount + opts.sharpenBoost)
-          }
-        }
-      : image.editSettings
+  const settings = boostedSettings(image.editSettings, opts.sharpenBoost)
   const masks: Mask[] = image.masks
 
   const dims = renderOutputSize(bitmap, settings, opts)
@@ -91,17 +110,7 @@ export async function renderRecordToCanvas(
   if (canvas.height !== dims.height) canvas.height = dims.height
 
   if (renderer.isAvailable) {
-    for (const mask of masks) {
-      if (
-        mask.kind.startsWith("ai-") &&
-        "bitmapRef" in mask &&
-        mask.bitmapRef &&
-        !renderer.hasMaskBitmap(mask.id)
-      ) {
-        const bmp = await loadMaskBitmap(mask.bitmapRef)
-        if (bmp) renderer.setMaskBitmap(mask.id, bmp)
-      }
-    }
+    await loadAiMaskBitmaps(renderer, masks)
     renderer.setImage(
       opts.linear ? applyRetouchLinear(opts.linear, settings.retouch) : applyRetouch(bitmap, settings.retouch)
     )

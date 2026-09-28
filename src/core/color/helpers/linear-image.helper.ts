@@ -35,6 +35,68 @@ export function linearSizeOk(width: number, height: number): boolean {
 }
 
 /**
+ * Box-averages source row `y` horizontally into `row` (ow × 3 floats, overwritten).
+ * @param at - Linear value of a channel of a source pixel.
+ * @param y - Source row.
+ * @param width - Source width.
+ * @param sx - Source pixels per output column.
+ * @param row - Destination row accumulator.
+ */
+function averageSourceRow(
+  at: (p: number, ch: number) => number,
+  y: number,
+  width: number,
+  sx: number,
+  row: Float32Array
+): void {
+  row.fill(0)
+  const ow = row.length / 3
+  for (let ox = 0; ox < ow; ox++) {
+    const x0 = ox * sx
+    const x1 = x0 + sx
+    for (let x = Math.floor(x0); x < Math.min(Math.ceil(x1), width); x++) {
+      const w = Math.min(x + 1, x1) - Math.max(x, x0)
+      const p = y * width + x
+      row[ox * 3] += at(p, 0) * w
+      row[ox * 3 + 1] += at(p, 1) * w
+      row[ox * 3 + 2] += at(p, 2) * w
+    }
+  }
+}
+
+/**
+ * Streams the source one row at a time into per-output-pixel area sums (separable area average, un-normalised).
+ * @param at - Linear value of channel `ch` of source pixel `p`.
+ * @param width - Source width.
+ * @param height - Source height.
+ * @param ow - Output width.
+ * @param oh - Output height.
+ * @returns RGB sums per output pixel; multiply by `1 / (sx * sy)` to normalise.
+ */
+function accumulateAreaAverage(
+  at: (p: number, ch: number) => number,
+  width: number,
+  height: number,
+  ow: number,
+  oh: number
+): Float32Array {
+  const sx = width / ow
+  const sy = height / oh
+  const acc = new Float32Array(ow * oh * 3)
+  const row = new Float32Array(ow * 3)
+  for (let y = 0; y < height; y++) {
+    averageSourceRow(at, y, width, sx, row)
+    for (let oy = Math.floor(y / sy); oy < oh && oy * sy < y + 1; oy++) {
+      const w = Math.min(y + 1, (oy + 1) * sy) - Math.max(y, oy * sy)
+      if (w <= 0) continue
+      const base = oy * ow * 3
+      for (let i = 0; i < ow * 3; i++) acc[base + i] += row[i] * w
+    }
+  }
+  return acc
+}
+
+/**
  * Turns LibRaw's 16-bit, curve-encoded camera RGB into a linear half-float image, area-averaging down (in linear
  * light, so the average is physically right) to fit `maxDim` when given.
  * @param src - LibRaw's packed pixels (`colors` per pixel).
@@ -81,28 +143,7 @@ export function buildLinearImage(
   // Separable area average, streamed one source row at a time so only the output is held in float.
   const sx = width / ow
   const sy = height / oh
-  const acc = new Float32Array(ow * oh * 3)
-  const row = new Float32Array(ow * 3)
-  for (let y = 0; y < height; y++) {
-    row.fill(0)
-    for (let ox = 0; ox < ow; ox++) {
-      const x0 = ox * sx
-      const x1 = x0 + sx
-      for (let x = Math.floor(x0); x < Math.min(Math.ceil(x1), width); x++) {
-        const w = Math.min(x + 1, x1) - Math.max(x, x0)
-        const p = y * width + x
-        row[ox * 3] += at(p, 0) * w
-        row[ox * 3 + 1] += at(p, 1) * w
-        row[ox * 3 + 2] += at(p, 2) * w
-      }
-    }
-    for (let oy = Math.floor(y / sy); oy < oh && oy * sy < y + 1; oy++) {
-      const w = Math.min(y + 1, (oy + 1) * sy) - Math.max(y, oy * sy)
-      if (w <= 0) continue
-      const base = oy * ow * 3
-      for (let i = 0; i < ow * 3; i++) acc[base + i] += row[i] * w
-    }
-  }
+  const acc = accumulateAreaAverage(at, width, height, ow, oh)
   const norm = 1 / (sx * sy)
   for (let p = 0; p < ow * oh; p++) {
     data[p * 4] = toHalf(acc[p * 3] * norm)
@@ -207,5 +248,36 @@ export function decodeLinearCache(buffer: ArrayBuffer): LinearImage | null {
     }
   } catch {
     return null
+  }
+}
+
+/**
+ * Converts rows of LibRaw's packed 16-bit pixels to half-float RGBA (alpha 1) — the same values
+ * {@link buildLinearImage} produces at full size, one strip at a time, so a 48 MP RAW never exists as a whole
+ * linear image.
+ * @param src - LibRaw's packed pixels (`colors` per pixel).
+ * @param width - Image width.
+ * @param colors - Channels per source pixel (3, or 1 for monochrome).
+ * @param lut - 16-bit code → linear value.
+ * @param y0 - First row.
+ * @param rows - Row count.
+ * @param out - Destination, at least `width × rows × 4` halves.
+ * @param toHalf - Half-float encoder (reused across strips).
+ */
+export function linearRowsToHalf( // NOSONAR: per-strip hot path; positional args avoid an allocation per strip
+  src: Uint16Array,
+  width: number,
+  colors: number,
+  lut: Float32Array,
+  y0: number,
+  rows: number,
+  out: Uint16Array,
+  toHalf: (v: number) => number
+): void {
+  const base = y0 * width
+  for (let p = 0; p < width * rows; p++) {
+    const s = (base + p) * colors
+    for (let ch = 0; ch < 3; ch++) out[p * 4 + ch] = toHalf(lut[src[s + (colors === 3 ? ch : 0)]])
+    out[p * 4 + 3] = HALF_ONE
   }
 }

@@ -1,0 +1,130 @@
+# LUMEN with Docker Compose.
+#
+#   Production (default profile)
+#     docker compose up --build app                           http://localhost:8080
+#
+#   Development (profile `development`)
+#     docker compose --profile development up app-dev         Vite dev server, http://localhost:5173 (hot reload)
+#     docker compose --profile development run --rm tools pnpm run ci      lint, typecheck, tests, guards, build
+#     docker compose --profile development run --rm wasm-jpeg              rebuild libjpeg-turbo WASM (vendor/)
+#     docker compose --profile development run --rm wasm-libraw            rebuild LibRaw WASM (vendor/)
+#     docker compose --profile development up -d sonarqube                 SonarQube on http://localhost:9000
+#     docker compose --profile development run --rm sonar-scanner          analyse (needs SONAR_TOKEN in .env)
+#
+# Playwright suites (golden, flows, e2e) still run on the host: they need real browsers with GPU/SwiftShader flags.
+
+name: lumen-photo
+
+services:
+  # ---- production ------------------------------------------------------------------------------------------------
+  app:
+    container_name: lumen-app
+    build:
+      context: .
+      target: runtime
+      # The repository's .git as a separate context: the build reads the commit from it without it entering the image.
+      additional_contexts:
+        git: ./.git
+      args:
+        APP_COMMIT: ${APP_COMMIT:-}
+        # V8 heap cap for `pnpm build` in MB (the build peaks at ~1.4 GB resident; give Docker >= 3 GB).
+        NODE_MAX_OLD_SPACE: ${NODE_MAX_OLD_SPACE:-2048}
+    image: lumen-photo:latest
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  # ---- development -----------------------------------------------------------------------------------------------
+  app-dev:
+    container_name: lumen-app-dev
+    profiles: [development]
+    build:
+      context: .
+      target: development
+    image: lumen-photo:development
+    command: ["pnpm", "dev", "--host", "0.0.0.0", "--port", "5173"]
+    ports:
+      - "${DEV_PORT:-5173}:5173"
+    volumes:
+      - .:/app
+      # Linux node_modules stay in the container (the host's are built for macOS/Windows).
+      - node_modules:/app/node_modules
+
+  # One-off project commands in the same environment, e.g. `run --rm tools pnpm test`.
+  tools:
+    container_name: lumen-tools
+    profiles: [development]
+    image: lumen-photo:development
+    build:
+      context: .
+      target: development
+    working_dir: /app
+    entrypoint: []
+    command: ["pnpm", "run", "ci"]
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+
+  # libjpeg-turbo → WASM (streaming JPEG encoder/decoder, ADR-0026), same image as scripts/build-jpeg-wasm.sh.
+  wasm-jpeg:
+    container_name: lumen-wasm-jpeg
+    profiles: [development]
+    image: emscripten/emsdk:3.1.74
+    platform: linux/amd64
+    working_dir: /work
+    command: ["bash", "scripts/jpeg-wasm/build.sh"]
+    volumes:
+      - .:/work
+
+  # LibRaw → WASM (libraw-wasm + LUMEN's strip-streaming wrapper), same image as scripts/build-libraw-wasm.sh.
+  wasm-libraw:
+    container_name: lumen-wasm-libraw
+    profiles: [development]
+    image: emscripten/emsdk:5.0.7
+    working_dir: /work
+    command: ["bash", "scripts/libraw-wasm/build.sh"]
+    volumes:
+      - .:/work
+
+  # Code smells, duplication and coverage (lcov from `pnpm test:coverage`).
+  sonarqube:
+    container_name: lumen-sonarqube
+    profiles: [development]
+    image: sonarqube:26.9.0.129388-community
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+      - sonarqube_logs:/opt/sonarqube/logs
+    healthcheck:
+      # The image has no wget/curl: ask the status API over bash's /dev/tcp.
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000 && printf "GET /api/system/status HTTP/1.0\r\n\r\n" >&3 && grep -q UP <&3'
+      interval: 15s
+      timeout: 5s
+      retries: 40
+
+  sonar-scanner:
+    container_name: lumen-sonar-scanner
+    profiles: [development]
+    image: sonarsource/sonar-scanner-cli:12.2
+    depends_on:
+      sonarqube:
+        condition: service_healthy
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN: ${SONAR_TOKEN:-}
+    working_dir: /usr/src
+    volumes:
+      - .:/usr/src
+
+volumes:
+  node_modules:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:

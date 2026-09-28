@@ -84,13 +84,23 @@ export function samplePixels(source: HTMLCanvasElement | OffscreenCanvas, maxDim
 }
 
 /**
+ * Which third of the tonal range a luma bin falls in.
+ * @param i - The bin, 0-255.
+ * @returns 0 shadows, 1 midtones, 2 highlights.
+ */
+function tonalThird(i: number): number {
+  if (i < 85) return 0
+  return i < 171 ? 1 : 2
+}
+
+/**
  * Reduces a histogram to what a screen-reader user needs (SRS-CTL-010 text summary).
  * @param data - The histogram.
  * @returns Where most tones sit and whether shadows or highlights clip.
  */
 export function summarizeHistogram(data: HistogramData): HistogramSummary {
   const thirds = [0, 0, 0]
-  for (let i = 0; i < 256; i++) thirds[i < 85 ? 0 : i < 171 ? 1 : 2] += data.luma[i]
+  for (let i = 0; i < 256; i++) thirds[tonalThird(i)] += data.luma[i]
   const total = thirds[0] + thirds[1] + thirds[2]
   const ranges: TonalRange[] = ["shadows", "midtones", "highlights"]
   const top = thirds.indexOf(Math.max(...thirds))

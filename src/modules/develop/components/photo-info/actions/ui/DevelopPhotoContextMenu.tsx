@@ -13,10 +13,10 @@ import { PhotoMenuItems } from "@/shared/components/photo-menu"
 export function DevelopPhotoContextMenu({
   image,
   children
-}: {
+}: Readonly<{
   image: ImageRecord
   children: React.ReactElement
-}) {
+}>) {
   const openModal = useAppStore(s => s.ui.openModal)
 
   // Develop edits one photo at a time.

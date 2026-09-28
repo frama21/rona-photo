@@ -142,7 +142,7 @@ describe("Slider pointer (SRS-CTL-001, 006, 009)", () => {
     render(<Harness onLive={onLive} />)
     fireEvent.pointerDown(slider(), { clientX: 100, pointerId: 1, button: 0 })
     for (let x = 101; x <= 140; x++) fireEvent.pointerMove(slider(), { clientX: x, pointerId: 1, buttons: 1 })
-    expect(onLive.mock.calls.length).toBe(0) // nothing before the frame
+    expect(onLive.mock.calls).toHaveLength(0) // nothing before the frame
     frame()
     expect(onLive).toHaveBeenCalledTimes(1)
     expect(onLive).toHaveBeenLastCalledWith(40)

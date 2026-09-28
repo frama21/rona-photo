@@ -2,6 +2,7 @@ import type { LinearImage } from "@/core/color/types/raw-color.types"
 import type { ParsedLUT } from "./lut.types"
 import type { EditSettings } from "@/shared/entities/edit-settings/index"
 import type { Mask } from "@/shared/entities/masks/index"
+import type { TileSpec } from "./tile.types"
 
 /** GPU backend preference (Settings ▸ Performance): auto-detect, or forced. */
 export type GpuPreference = "auto" | "webgl2" | "webgpu"
@@ -17,6 +18,11 @@ export interface RenderOptions {
   maskOverlayId?: string | null
   /** Stable grain seed (e.g. derived from image id). */
   grainSeed?: number
+  /**
+   * Tiled export (ADR-0026): the canvas is this tile of a full-frame render and `setImage` holds only the source
+   * region it reads; position-dependent effects use full-frame coordinates.
+   */
+  tile?: TileSpec
 }
 
 export interface Renderer {
@@ -25,7 +31,7 @@ export interface Renderer {
   /** False when the GPU context could not be created — caller uses the CPU path. */
   readonly isAvailable: boolean
   /** A `LinearImage` is a PV2 RAW (linear camera RGB, ADR-0022); anything else is display-referred sRGB. */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | LinearImage): void
+  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage): void
   setMaskBitmap(maskId: string, source: ImageBitmap | OffscreenCanvas | null): void
   hasMaskBitmap(maskId: string): boolean
   setLUT(lut: ParsedLUT | null): void

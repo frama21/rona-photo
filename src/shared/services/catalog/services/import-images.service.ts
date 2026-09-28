@@ -83,6 +83,89 @@ function markEdited(record: ImageRecord): void {
 }
 
 /**
+ * Applies a parsed LUMEN sidecar's fields to a record.
+ * @param record - The new photo record (mutated).
+ * @param data - The parsed `.lumen.json` (app === "LUMEN").
+ */
+function applyLumenData(record: ImageRecord, data: Record<string, unknown>): void {
+  record.rating = clampRating(data.rating)
+  if (isColorLabel(data.colorLabel)) {
+    record.colorLabel = data.colorLabel as ColorLabel
+  }
+  if (typeof data.flag === "string" && FLAGS.has(data.flag)) record.flag = data.flag as Flag
+  if (Array.isArray(data.keywords)) record.keywords = data.keywords.filter(k => typeof k === "string")
+  if (data.metadata && typeof data.metadata === "object" && !Array.isArray(data.metadata)) {
+    record.metadata = data.metadata as ImageRecord["metadata"]
+  }
+  // Masks feed the renderer's uniforms — coerce each entry onto per-kind
+  // defaults so a crafted sidecar can't inject NaN geometry or a bad shape.
+  if (Array.isArray(data.masks)) record.masks = hydrateMasks(data.masks, uuid)
+  if (data.editSettings) record.editSettings = hydrateEditSettings(data.editSettings)
+  markEdited(record)
+}
+
+/**
+ * Applies a `.lumen.json` sidecar.
+ * @param record - The new photo record (mutated).
+ * @param file - The sidecar.
+ * @returns True when it was a readable LUMEN sidecar (the XMP fallback is then skipped).
+ */
+async function applyLumenSidecar(record: ImageRecord, file: File): Promise<boolean> {
+  try {
+    assertSize(file.size, MAX_PRESET_JSON_BYTES, ".lumen.json sidecar")
+    const data = JSON.parse(await file.text()) as Record<string, unknown>
+    if (!isWithinJsonDepth(data, MAX_JSON_DEPTH))
+      throw new InputLimitError(".lumen.json sidecar is too deeply nested")
+    if (data?.app !== "LUMEN") return false
+    applyLumenData(record, data)
+    return true
+  } catch {
+    // corrupt/foreign LUMEN sidecar — fall through to the XMP fallback
+    return false
+  }
+}
+
+/**
+ * Applies a Lightroom `.xmp` sidecar; best-effort, an unreadable one is ignored.
+ * @param record - The new photo record (mutated).
+ * @param file - The sidecar.
+ */
+async function applyXmpSidecar(record: ImageRecord, file: File): Promise<void> {
+  try {
+    assertSize(file.size, MAX_XMP_BYTES, ".xmp sidecar")
+    const { parseXmpString, pv2WhiteBalanceFromCrs, cameraProfileFromCrs } = await import("@/shared/entities/xmp")
+    const { settings, rating, label, unmapped } = parseXmpString(await file.text())
+    // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
+    if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
+    // PV2 RAW: Lightroom's absolute Kelvin/tint (or "As Shot") → shifts from this file's as-shot white.
+    if (isPv2Raw(record) && record.asShot)
+      Object.assign(settings, pv2WhiteBalanceFromCrs(settings, unmapped?.["WhiteBalance"], record.asShot))
+    const profile = isPv2Raw(record) ? cameraProfileFromCrs(unmapped?.["CameraProfile"]) : undefined
+    if (profile) settings.cameraProfile = { id: profile, amount: 100 }
+    record.editSettings = hydrateEditSettings(settings)
+    if (rating !== undefined) record.rating = clampRating(rating)
+    const color = toColorLabel(label)
+    if (color !== "none") record.colorLabel = color
+    if (unmapped) record.xmpExtra = unmapped
+    markEdited(record)
+    // One history entry (SRS-FTR-004): the develop panel shows where these settings came from, and Undo returns to the
+    // untouched photo.
+    record.history = [
+      {
+        id: uuid(),
+        label: "Imported from XMP", // i18n-ignore: history names are stored project data, English by design
+        at: new Date().toISOString(),
+        settings: structuredClone(record.editSettings),
+        masks: []
+      }
+    ]
+    record.historyIndex = 0
+  } catch {
+    // best-effort: ignore an unreadable/malformed sidecar
+  }
+}
+
+/**
  * Hydrates a freshly-built record from a sibling develop sidecar found at import
  * (FR-CAT-002 / §4.5). A LUMEN `.lumen.json` wins over a Lightroom `.xmp`; both
  * are best-effort — a malformed sidecar never fails the photo's import.
@@ -92,68 +175,8 @@ function markEdited(record: ImageRecord): void {
 export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: File }): Promise<void> {
   // The LUMEN parse is guarded on its own so a corrupt `.lumen.json` still lets
   // a valid sibling `.xmp` be applied (that fallback exists for exactly this).
-  if (sidecar.lumen) {
-    try {
-      assertSize(sidecar.lumen.size, MAX_PRESET_JSON_BYTES, ".lumen.json sidecar")
-      const data = JSON.parse(await sidecar.lumen.text()) as Record<string, unknown>
-      if (!isWithinJsonDepth(data, MAX_JSON_DEPTH))
-        throw new InputLimitError(".lumen.json sidecar is too deeply nested")
-      if (data && data.app === "LUMEN") {
-        record.rating = clampRating(data.rating)
-        if (isColorLabel(data.colorLabel)) {
-          record.colorLabel = data.colorLabel as ColorLabel
-        }
-        if (typeof data.flag === "string" && FLAGS.has(data.flag)) record.flag = data.flag as Flag
-        if (Array.isArray(data.keywords)) record.keywords = data.keywords.filter(k => typeof k === "string")
-        if (data.metadata && typeof data.metadata === "object" && !Array.isArray(data.metadata)) {
-          record.metadata = data.metadata as ImageRecord["metadata"]
-        }
-        // Masks feed the renderer's uniforms — coerce each entry onto per-kind
-        // defaults so a crafted sidecar can't inject NaN geometry or a bad shape.
-        if (Array.isArray(data.masks)) record.masks = hydrateMasks(data.masks, uuid)
-        if (data.editSettings) record.editSettings = hydrateEditSettings(data.editSettings)
-        markEdited(record)
-        return
-      }
-    } catch {
-      // corrupt/foreign LUMEN sidecar — fall through to the XMP fallback
-    }
-  }
-  if (sidecar.xmp) {
-    try {
-      assertSize(sidecar.xmp.size, MAX_XMP_BYTES, ".xmp sidecar")
-      const { parseXmpString, pv2WhiteBalanceFromCrs, cameraProfileFromCrs } =
-        await import("@/shared/entities/xmp")
-      const { settings, rating, label, unmapped } = parseXmpString(await sidecar.xmp.text())
-      // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
-      if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
-      // PV2 RAW: Lightroom's absolute Kelvin/tint (or "As Shot") → shifts from this file's as-shot white.
-      if (isPv2Raw(record) && record.asShot)
-        Object.assign(settings, pv2WhiteBalanceFromCrs(settings, unmapped?.["WhiteBalance"], record.asShot))
-      const profile = isPv2Raw(record) ? cameraProfileFromCrs(unmapped?.["CameraProfile"]) : undefined
-      if (profile) settings.cameraProfile = { id: profile, amount: 100 }
-      record.editSettings = hydrateEditSettings(settings)
-      if (rating !== undefined) record.rating = clampRating(rating)
-      const color = toColorLabel(label)
-      if (color !== "none") record.colorLabel = color
-      if (unmapped) record.xmpExtra = unmapped
-      markEdited(record)
-      // One history entry (SRS-FTR-004): the develop panel shows where these settings came from, and Undo returns to the
-      // untouched photo.
-      record.history = [
-        {
-          id: uuid(),
-          label: "Imported from XMP", // i18n-ignore: history names are stored project data, English by design
-          at: new Date().toISOString(),
-          settings: structuredClone(record.editSettings),
-          masks: []
-        }
-      ]
-      record.historyIndex = 0
-    } catch {
-      // best-effort: ignore an unreadable/malformed sidecar
-    }
-  }
+  if (sidecar.lumen && (await applyLumenSidecar(record, sidecar.lumen))) return
+  if (sidecar.xmp) await applyXmpSidecar(record, sidecar.xmp)
 }
 
 /**
@@ -256,6 +279,33 @@ async function processFile(
 }
 
 /**
+ * Drops a duplicate (by pHash, when asked) or queues the record for the catalog, counting it in the summary.
+ * @param projectId - The open project.
+ * @param record - The imported record.
+ * @param run - The running summary, pending batch and known hashes (all mutated).
+ */
+async function keepOrSkip(
+  projectId: string,
+  record: ImageRecord,
+  run: { summary: ImportSummary; batch: ImageRecord[]; existingHashes: Set<string>; skipDuplicates?: boolean }
+): Promise<void> {
+  const { summary } = run
+  if (run.skipDuplicates && record.phash && run.existingHashes.has(record.phash)) {
+    summary.skippedDuplicates++
+    await storage.deleteAssetsFor(projectId, record.id)
+    return
+  }
+  run.batch.push(record)
+  if (record.phash) run.existingHashes.add(record.phash)
+  if (!record.unsupported) {
+    summary.imported++
+    return
+  }
+  summary.unsupported++
+  if (record.isRaw) summary.rawCataloged++
+}
+
+/**
  * Imports files into the open project in parallel batches, with progress, cancellation and optional sidecar read-back.
  * @param files - The files to import.
  * @param options - Sidecar handling, progress and cancellation.
@@ -292,20 +342,12 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
       const scanned = queue[i]
       try {
         const record = await processFile(projectId, scanned, copyOriginal, previewResolution)
-
-        if (options.skipDuplicates && record.phash && existingHashes.has(record.phash)) {
-          summary.skippedDuplicates++
-          await storage.deleteAssetsFor(projectId, record.id)
-        } else {
-          batch.push(record)
-          if (record.phash) existingHashes.add(record.phash)
-          if (record.unsupported) {
-            summary.unsupported++
-            if (record.isRaw) summary.rawCataloged++
-          } else {
-            summary.imported++
-          }
-        }
+        await keepOrSkip(projectId, record, {
+          summary,
+          batch,
+          existingHashes,
+          skipDuplicates: options.skipDuplicates
+        })
       } catch (err) {
         summary.errors.push({ file: scanned.file.name, message: errorMessage(err) })
       }

@@ -47,7 +47,6 @@ test("export dialog: a live summary line says what will be produced", async ({ p
   await page.getByRole("button", { name: "Export", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Export" })
   await expect(dialog.getByText(/^JPEG · quality \d+ · .* · sRGB · 1 photo$/)).toBeVisible()
-  await dialog.getByRole("combobox", { name: "Format" }).click()
-  await page.getByRole("option", { name: "PNG" }).click()
+  await dialog.getByRole("group", { name: "Format" }).getByRole("button", { name: "PNG" }).click()
   await expect(dialog.getByText(/^PNG · (8|16)-bit · .* · 1 photo$/)).toBeVisible()
 })

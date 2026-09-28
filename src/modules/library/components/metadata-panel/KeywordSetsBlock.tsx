@@ -8,7 +8,10 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 
 /** Reusable keyword sets (FR-META-005): one-click tagging of the selection. */
-export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; targetIds: () => string[] }) {
+export function KeywordSetsBlock({
+  image,
+  targetIds
+}: Readonly<{ image: ImageRecord; targetIds: () => string[] }>) {
   const t = useT()
 
   const keywordSets = useAppStore(s => s.catalog.keywordSets)
@@ -29,7 +32,7 @@ export function KeywordSetsBlock({ image, targetIds }: { image: ImageRecord; tar
       t("metadata.keyword-sets-block.name-prompt"),
       t("metadata.keyword-sets-block.default-name", { number: keywordSets.length + 1 })
     )
-    if (name && name.trim()) {
+    if (name?.trim()) {
       setActiveSetId(useAppStore.getState().catalog.createKeywordSet(name.trim(), image.keywords))
     }
   }

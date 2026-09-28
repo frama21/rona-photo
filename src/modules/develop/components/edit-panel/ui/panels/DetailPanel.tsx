@@ -11,7 +11,7 @@ const AiEnhanceSection = lazy(() =>
 )
 
 /** `compact` (mobile) shows Sharpening / Noise Reduction as chips instead of stacking them. */
-export function DetailPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
+export function DetailPanel({ compact = false }: Readonly<{ compact?: boolean }>): React.JSX.Element {
   const t = useT()
 
   const sections = [

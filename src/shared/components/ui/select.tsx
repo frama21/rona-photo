@@ -4,7 +4,6 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import { collectItems } from "./helpers/select.helper"
 import type { RootProps } from "./types/select.types"
-import { SelectValue } from "./constants/select.constant"
 
 function Select({ children, onValueChange, items, ...props }: RootProps) {
   return (
@@ -129,4 +128,5 @@ const SelectSeparator = React.forwardRef<
 ))
 SelectSeparator.displayName = "SelectSeparator"
 
-export { Select, SelectValue, SelectTrigger, SelectContent, SelectItem }
+export { SelectValue } from "./constants/select.constant"
+export { Select, SelectTrigger, SelectContent, SelectItem }

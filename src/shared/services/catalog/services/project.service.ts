@@ -181,6 +181,45 @@ export async function createOpfsProject(name: string): Promise<string> {
 }
 
 /**
+ * Re-attaches a directory project's folder: seeds a missing in-folder DB and flags photos gone from disk; with no
+ * folder every photo is flagged missing (read-only from previews).
+ * @param projectId - The project id.
+ * @param db - The loaded database (images mutated).
+ * @param handle - The reconnected folder, or null when unreachable.
+ * @param readOnly - Whether the project opens read-only.
+ */
+async function reconnectFolder(
+  projectId: string,
+  db: ProjectDB,
+  handle: FileSystemDirectoryHandle | null,
+  readOnly: boolean
+): Promise<void> {
+  if (!handle) {
+    // Folder unreachable — open read-only from previews
+    for (const img of db.images) img.missing = true
+    return
+  }
+  dirHandles.set(projectId, handle)
+  // Migrate-on-open: a legacy directory project's DB lived only in OPFS.
+  // If the folder has no `.lumen-db.json` yet, seed it (keeping the OPFS
+  // copy as a safety net until the next save overwrites it in-folder).
+  const inFolder = await readJSONFromDirectory(handle, PROJECT_DB_FOLDER_FILENAME)
+  if (!inFolder && !readOnly) {
+    await storage.writeProjectDB(projectId, db, handle).catch(() => undefined)
+  }
+  // Mark files missing if they disappeared externally (FR-SYS-002).
+  // Enhanced .DNGs are synthesised into OPFS, not the picked folder, so a
+  // folder-absence check would wrongly flag every one of them missing.
+  await Promise.all(
+    db.images.map(async img => {
+      if (img.enhanced) return
+      const file = await getFileFromPath(handle, img.relativePath)
+      img.missing = file === null
+    })
+  )
+}
+
+/**
  * Opens a recent project, reconnecting its folder when it has one; a project written by a newer build opens read-only.
  * @param projectId - The project id.
  * @returns True when the project opened.
@@ -205,31 +244,7 @@ export async function openProject(projectId: string): Promise<boolean> {
     await storage.backupProjectDB(projectId, raw, handle)
   }
 
-  if (db.settings.mode === "directory") {
-    if (handle) {
-      dirHandles.set(projectId, handle)
-      // Migrate-on-open: a legacy directory project's DB lived only in OPFS.
-      // If the folder has no `.lumen-db.json` yet, seed it (keeping the OPFS
-      // copy as a safety net until the next save overwrites it in-folder).
-      const inFolder = await readJSONFromDirectory(handle, PROJECT_DB_FOLDER_FILENAME)
-      if (!inFolder && !readOnly) {
-        await storage.writeProjectDB(projectId, db, handle).catch(() => undefined)
-      }
-      // Mark files missing if they disappeared externally (FR-SYS-002).
-      // Enhanced .DNGs are synthesised into OPFS, not the picked folder, so a
-      // folder-absence check would wrongly flag every one of them missing.
-      await Promise.all(
-        db.images.map(async img => {
-          if (img.enhanced) return
-          const file = await getFileFromPath(handle!, img.relativePath)
-          img.missing = file === null
-        })
-      )
-    } else {
-      // Folder unreachable — open read-only from previews
-      for (const img of db.images) img.missing = true
-    }
-  }
+  if (db.settings.mode === "directory") await reconnectFolder(projectId, db, handle, readOnly)
 
   loadIntoStore(db, { readOnly })
   await updateRecents({

@@ -55,8 +55,9 @@ export function decodeAutoEnhanceCNNOutput(raw: ArrayLike<number>): Partial<Edit
     if (!Number.isFinite(value)) return
     const t = clamp(value, -1, 1)
     const spec = PARAM_SPEC[name]
-    const scaled =
-      spec.kind === "symmetric" ? t * spec.scale : spec.neutral + (t < 0 ? t * spec.down : t * spec.up)
+    let scaled: number
+    if (spec.kind === "symmetric") scaled = t * spec.scale
+    else scaled = spec.neutral + t * (t < 0 ? spec.down : spec.up)
     const { min, max } = PARAM_META[name]
     out[name] = clamp(scaled, min, max)
   })

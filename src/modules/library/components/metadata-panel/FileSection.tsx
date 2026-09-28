@@ -3,7 +3,7 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import { Badge } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 
-export function FileSection({ image }: { image: ImageRecord }) {
+export function FileSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
 
   const format = image.isRaw ? "RAW" : (image.mimeType.split("/")[1] ?? "image").toUpperCase()

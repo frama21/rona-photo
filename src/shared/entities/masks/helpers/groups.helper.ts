@@ -24,7 +24,7 @@ export function groupMasks(masks: Mask[]): MaskGroup[] {
     if (groups.length === 0 || combineModeOf(mask) === "new") {
       groups.push({ base: mask, components: [] })
     } else {
-      groups[groups.length - 1].components.push(mask)
+      groups.at(-1)!.components.push(mask)
     }
   }
   return groups

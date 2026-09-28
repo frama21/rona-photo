@@ -15,3 +15,19 @@ export interface PixelBlock {
   width: number
   height: number
 }
+
+/** Where a retouched region sits in the full image: its offset, and the full image size spots are relative to. */
+export interface RetouchFrame {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Where a heal/clone patch goes, in region pixels. */
+export interface PatchPlacement {
+  dx0: number
+  dy0: number
+  size: number
+  radius: number
+}

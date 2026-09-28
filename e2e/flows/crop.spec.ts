@@ -20,7 +20,7 @@ async function openCrop(page: Page) {
     .poll(async () => (await canvas(page).boundingBox())?.width ?? 0, { timeout: 30_000 })
     .toBeGreaterThan(50)
   await page.getByRole("button", { name: "Fit to screen" }).click()
-  await page.waitForTimeout(300)
+  await page.waitForTimeout(300) // NOSONAR: fit-to-screen zoom animation has no end event to await
 }
 
 test("dragging a handle crops, Done applies it, Escape reverts", async ({ page }) => {

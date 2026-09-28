@@ -31,8 +31,7 @@ export function sidecarOwners(stems: Array<{ stem: string; raw: boolean }>): Set
   const owner = new Map<string, number>()
   stems.forEach((s, i) => {
     const cur = owner.get(s.stem)
-    if (cur === undefined) owner.set(s.stem, i)
-    else if (s.raw && !stems[cur].raw) owner.set(s.stem, i)
+    if (cur === undefined || (s.raw && !stems[cur].raw)) owner.set(s.stem, i)
   })
   return new Set(owner.values())
 }
@@ -160,7 +159,7 @@ export async function getFileFromPath(
     for (const segment of segments.slice(0, -1)) {
       dir = await dir.getDirectoryHandle(segment)
     }
-    const handle = await dir.getFileHandle(segments[segments.length - 1])
+    const handle = await dir.getFileHandle(segments.at(-1)!)
     return await handle.getFile()
   } catch {
     return null
@@ -180,12 +179,7 @@ export async function writeFileInDirectory(
   data: Blob | string
 ): Promise<boolean> {
   try {
-    const segments = relativePath.split("/")
-    let dir = root
-    for (const segment of segments.slice(0, -1)) {
-      dir = await dir.getDirectoryHandle(segment, { create: true })
-    }
-    const handle = await dir.getFileHandle(segments[segments.length - 1], { create: true })
+    const handle = await fileHandleInDirectory(root, relativePath)
     const writable = await handle.createWritable()
     await writable.write(data)
     await writable.close()
@@ -193,6 +187,23 @@ export async function writeFileInDirectory(
   } catch {
     return false
   }
+}
+
+/**
+ * A file handle at a relative path inside a folder, creating the file and any missing subfolders. The export
+ * worker writes to it directly (streaming), so no whole file ever crosses threads.
+ * @param root - The folder.
+ * @param relativePath - Path inside it, `/`-separated.
+ * @returns The file handle.
+ */
+export async function fileHandleInDirectory(
+  root: FileSystemDirectoryHandle,
+  relativePath: string
+): Promise<FileSystemFileHandle> {
+  const segments = relativePath.split("/")
+  let dir = root
+  for (const segment of segments.slice(0, -1)) dir = await dir.getDirectoryHandle(segment, { create: true })
+  return dir.getFileHandle(segments.at(-1)!, { create: true })
 }
 
 /**
@@ -213,7 +224,7 @@ export async function deleteFileInDirectory(
     for (const segment of segments.slice(0, -1)) {
       dir = await dir.getDirectoryHandle(segment)
     }
-    await dir.removeEntry(segments[segments.length - 1])
+    await dir.removeEntry(segments.at(-1)!)
     return true
   } catch (err) {
     return (err as DOMException)?.name === "NotFoundError"
@@ -306,18 +317,20 @@ export async function loadDirectoryHandle(projectId: string): Promise<FileSystem
  * Re-requests permission on a restored handle. Must be called from a user gesture.
  * @param handle - The restored folder handle.
  * @param mode - The permission needed.
+ * @param request - Ask the user when not granted (needs a user gesture); false only checks.
  * @returns True when the permission is granted.
  */
 export async function ensureHandlePermission(
   handle: FileSystemDirectoryHandle,
-  mode: "read" | "readwrite" = "readwrite"
+  mode: "read" | "readwrite" = "readwrite",
+  request = true
 ): Promise<boolean> {
   const opts = { mode }
   // Handles without the permission API (OPFS, or browsers that ship handles
   // but not permissions) are already usable — absence is not a denial.
   if (typeof handle.queryPermission !== "function") return true
   if ((await handle.queryPermission(opts)) === "granted") return true
-  if (typeof handle.requestPermission !== "function") return false
+  if (!request || typeof handle.requestPermission !== "function") return false
   return (await handle.requestPermission(opts)) === "granted"
 }
 

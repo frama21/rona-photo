@@ -24,13 +24,13 @@ export function LookTile({
   applied,
   onApply,
   onLongPress
-}: {
+}: Readonly<{
   name: string
   url: string | undefined
   applied: boolean
   onApply: () => void
   onLongPress?: () => void
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const ref = React.useRef<HTMLButtonElement>(null)
   const longPressed = React.useRef(false)
 
@@ -90,12 +90,12 @@ function PresetStrip({
   presets,
   appliedId,
   onApply
-}: {
+}: Readonly<{
   image: ImageRecord
   presets: Preset[]
   appliedId: string | null
   onApply: (id: string) => void
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const t = useT()
   const urls = usePresetPreviews(image, presets)
   return (
@@ -118,14 +118,14 @@ function PresetStrip({
 export function PresetGallery({
   image,
   userPresets
-}: {
+}: Readonly<{
   image: ImageRecord
   userPresets: Preset[]
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const t = useT()
   // The ring marks the tapped preset only while the photo still looks exactly as it left it (undo or a slider clears it).
   const [applied, setApplied] = React.useState<{ id: string; sig: string } | null>(null)
-  const appliedId = applied && applied.sig === renderSignature(image) ? applied.id : null
+  const appliedId = applied?.sig === renderSignature(image) ? applied.id : null
   const all = React.useMemo(() => [...BUILT_IN_PRESETS, ...userPresets], [userPresets])
   const folders = React.useMemo(() => groupByFolder(all), [all])
   /**

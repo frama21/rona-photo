@@ -1,12 +1,12 @@
 /** Measures render nondeterminism (run-to-run) and WebGPU-vs-WebGL2 drift to set tolerance from data (SRS-ENG-003). */
-import { test } from "@playwright/test"
-import { writeFileSync } from "node:fs"
+import { test, expect } from "@playwright/test"
+import { existsSync, writeFileSync } from "node:fs"
 import { CASES } from "./cases"
 
 const RUNS = 4
 
 test("measure golden nondeterminism", async ({ browser }) => {
-  test.skip(!process.env.GOLDEN_MEASURE)
+  test.skip(!process.env.GOLDEN_MEASURE, "measurement run only (GOLDEN_MEASURE=1)") // NOSONAR: conditional skip with its reason
   test.setTimeout(600_000)
   const result: Record<string, Record<string, unknown>> = { webgl2: {}, webgpu: {}, crossBackend: {} }
   const shots: Record<string, Record<string, string[]>> = { webgl2: {}, webgpu: {} }
@@ -57,4 +57,5 @@ test("measure golden nondeterminism", async ({ browser }) => {
     }
   }
   writeFileSync("e2e/golden/measurement.json", JSON.stringify(result, null, 2) + "\n")
+  expect(existsSync("e2e/golden/measurement.json")).toBe(true)
 })

@@ -7,7 +7,7 @@ import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { ChevronRight } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
-import { POPUP, ITEM, MenuSub } from "./constants/menu-parts.constant"
+import { POPUP, ITEM } from "./constants/menu-parts.constant"
 import type { PopupProps, ItemProps } from "./types/menu-parts.types"
 
 /** Portal → Positioner → Popup, with the placement props Radix menus took on their content. */
@@ -42,7 +42,7 @@ MenuItem.displayName = "MenuItem"
 /** A section heading. Not Base UI's GroupLabel: that one must sit inside a group, while LUMEN's menus use it standalone. */
 const MenuLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }>(
   ({ className, inset, ...props }, ref) => (
-    <div
+    <div // NOSONAR: a text heading inside a menu, hidden from the menu's item semantics; not an image
       ref={ref}
       role="presentation"
       className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground", inset && "pl-8", className)}
@@ -60,7 +60,7 @@ const MenuSeparator = React.forwardRef<
 ))
 MenuSeparator.displayName = "MenuSeparator"
 
-function MenuShortcut({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
+function MenuShortcut({ className, ...props }: Readonly<React.HTMLAttributes<HTMLSpanElement>>) {
   return <span className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)} {...props} />
 }
 MenuShortcut.displayName = "MenuShortcut"
@@ -86,4 +86,5 @@ const MenuSubContent = React.forwardRef<HTMLDivElement, PopupProps>((props, ref)
 ))
 MenuSubContent.displayName = "MenuSubContent"
 
-export { MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuSubTrigger, MenuSubContent, MenuSub }
+export { MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuSubTrigger, MenuSubContent }
+export { MenuSub } from "./constants/menu-parts.constant"

@@ -21,7 +21,7 @@ export function on<K extends AppEventName>(name: K, listener: AppEventListener<K
  * @param payload - Its payload.
  */
 export function emit<K extends AppEventName>(name: K, payload: AppEvents[K]): void {
-  for (const l of [...(listeners.get(name) ?? [])]) l(payload)
+  for (const l of [...(listeners.get(name) ?? [])]) l(payload) // NOSONAR: snapshot so a listener that (un)subscribes mid-emit does not change this pass
 }
 
 /**
@@ -31,6 +31,6 @@ export function emit<K extends AppEventName>(name: K, payload: AppEvents[K]): vo
  * @returns True when a listener handled it.
  */
 export function request<K extends AppEventName>(name: K, payload: AppEvents[K]): boolean {
-  for (const l of [...(listeners.get(name) ?? [])]) if (l(payload) === true) return true
+  for (const l of [...(listeners.get(name) ?? [])]) if (l(payload) === true) return true // NOSONAR: snapshot so a listener that (un)subscribes mid-request does not change this pass
   return false
 }

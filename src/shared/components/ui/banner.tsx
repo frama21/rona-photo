@@ -2,6 +2,7 @@ import * as React from "react"
 import { AlertTriangle, Info } from "lucide-react"
 
 import { cn } from "@/shared/helpers/cn.helper"
+import { ICON_TONE } from "./constants/banner.constant"
 
 /**
  * A non-blocking strip for screen states that need explaining (read-only, save failed, update ready — UI/UX §5.4).
@@ -13,16 +14,16 @@ export function Banner({
   children,
   action,
   className
-}: {
+}: Readonly<{
   tone?: "info" | "warning" | "error"
   title: string
   children?: React.ReactNode
   action?: React.ReactNode
   className?: string
-}) {
+}>) {
   const Icon = tone === "info" ? Info : AlertTriangle
   return (
-    <div
+    <div // NOSONAR: role toggles between alert and status; <output> cannot be an alert
       role={tone === "error" ? "alert" : "status"}
       className={cn(
         "flex shrink-0 items-center gap-2 border-b px-3 py-1.5 text-xs",
@@ -32,13 +33,7 @@ export function Banner({
         className
       )}
     >
-      <Icon
-        className={cn(
-          "size-4 shrink-0",
-          tone === "error" ? "text-danger" : tone === "warning" ? "text-warning" : "text-accent"
-        )}
-        aria-hidden="true"
-      />
+      <Icon className={cn("size-4 shrink-0", ICON_TONE[tone])} aria-hidden="true" />
       <p className="min-w-0 flex-1">
         <span className="font-medium">{title}</span>
         {children ? <span className="text-muted-foreground"> {children}</span> : null}

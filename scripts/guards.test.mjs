@@ -205,7 +205,7 @@ test("model manifest guard: green on a correct manifest; flags a size/hash misma
   assert.deepEqual(modelProblems(goodManifest, read, readme), [])
 
   const ccModel = MODELS.find(m => m.licence.startsWith("CC-BY"))
-  const badManifest = JSON.parse(JSON.stringify(goodManifest))
+  const badManifest = globalThis.structuredClone(goodManifest)
   delete badManifest.models[MODELS[0].name]
   badManifest.models[MODELS[1].name].size = 999999
   badManifest.models[ccModel.name].credit = "Someone Else"

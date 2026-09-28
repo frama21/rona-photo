@@ -26,7 +26,7 @@ export function LutGallery(): React.JSX.Element | null {
   return image ? <LutStrip image={image} /> : null
 }
 
-function LutStrip({ image }: { image: ImageRecord }): React.JSX.Element {
+function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
   const t = useT()
   const luts = useAppStore(s => s.catalog.luts)
   const lut = useEditorStore(s => s.editSettings.lut)

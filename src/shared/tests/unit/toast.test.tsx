@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest"
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { clearErrorLog, recentErrors } from "@/shared/services/error-log.service"
 import { Toaster } from "@/shared/components/ui/toast"
 import { dismissToast, toast } from "@/shared/components/ui/services/toast.service"
@@ -32,6 +32,16 @@ describe("Toaster (CSS animations instead of framer-motion)", () => {
     act(() => void vi.advanceTimersByTime(1100))
     act(() => void vi.advanceTimersByTime(250)) // its exit animation
     expect(screen.queryByText("Copied")).toBeNull()
+  })
+
+  it("an error toast never auto-dismisses, even with a duration; only its close button removes it", () => {
+    render(<Toaster />)
+    act(() => void toast({ type: "error", title: "Export failed", duration: 1000 }))
+    act(() => void vi.advanceTimersByTime(60_000))
+    expect(screen.getByText("Export failed")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: /dismiss/i }))
+    act(() => void vi.advanceTimersByTime(250))
+    expect(screen.queryByText("Export failed")).toBeNull()
   })
 
   it("an action button runs its handler once and dismisses the toast (the PWA 'Update now')", () => {

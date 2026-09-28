@@ -88,13 +88,13 @@ const stem = f => f.replace(/\.(tsx?)$/, "")
 function unitOf(file) {
   let dir = posix.dirname(file)
   // A component's legacy ui/ lib/ api/ folders belong to it; shared/components/ui is itself a unit (the primitives).
-  if (/\/(ui|lib|api)$/.test(dir) && posix.basename(posix.dirname(dir)) !== "components") dir = posix.dirname(dir)
   // A file already in a kind folder (helpers/x.helper.ts) splits into its unit's sibling kind folders.
   // A component directly in a module's components/ splits into the module's kind folders.
-  else if (/^src\/modules\/[^/]+\/components$/.test(dir)) dir = posix.dirname(dir)
   // app/stores is the global store's own unit, not a kind folder of app/.
-  else if (/\/(constants|types|helpers|hooks|services|stores)$/.test(dir) && dir !== "src/app/stores")
-    dir = posix.dirname(dir)
+  const legacyFolder = /\/(ui|lib|api)$/.test(dir) && posix.basename(posix.dirname(dir)) !== "components"
+  const moduleComponents = /^src\/modules\/[^/]+\/components$/.test(dir)
+  const kindFolder = /\/(constants|types|helpers|hooks|services|stores)$/.test(dir) && dir !== "src/app/stores"
+  if (legacyFolder || moduleComponents || kindFolder) dir = posix.dirname(dir)
   const name = posix.basename(stem(file)).replace(/\.(constant|types|helper|hook|service|store)$/, "")
   return { unit: dir, base: name === "page" ? posix.basename(dir) + "-page" : kebab(name) }
 }
@@ -193,6 +193,17 @@ function importsOf(sf) {
  * @returns The import statements.
  */
 function renderImports(needs) {
+  const lines = []
+  for (const [spec, g] of groupBySpec(needs)) lines.push(...renderSpecImports(spec, g))
+  return lines
+}
+
+/**
+ * Groups import needs by specifier into default, namespace and named bindings.
+ * @param needs - `[{ spec, imported, local, typeOnly, kind }]`.
+ * @returns Map of specifier to `{ named, def, ns }`.
+ */
+function groupBySpec(needs) {
   const bySpec = new Map()
   for (const n of needs) {
     const g = bySpec.get(n.spec) ?? { named: new Map(), def: null, ns: null }
@@ -201,19 +212,27 @@ function renderImports(needs) {
     else g.named.set(n.local, n)
     bySpec.set(n.spec, g)
   }
+  return bySpec
+}
+
+/**
+ * Renders the import lines for one specifier's group.
+ * @param spec - The module specifier.
+ * @param g - `{ named, def, ns }` from {@link groupBySpec}.
+ * @returns The import statements.
+ */
+function renderSpecImports(spec, g) {
   const lines = []
-  for (const [spec, g] of bySpec) {
-    if (g.ns) lines.push(`import * as ${g.ns} from "${spec}"`)
-    const named = [...g.named.values()]
-    const allTypes = named.length > 0 && named.every(n => n.typeOnly) && !g.def
-    const parts = named.map(n => {
-      const s = n.imported === n.local ? n.local : `${n.imported} as ${n.local}`
-      return allTypes || !n.typeOnly ? s : `type ${s}`
-    })
-    if (g.def || parts.length)
-      lines.push(
-        `import ${allTypes ? "type " : ""}${[g.def, parts.length ? `{ ${parts.join(", ")} }` : null].filter(Boolean).join(", ")} from "${spec}"`
-      )
+  if (g.ns) lines.push(`import * as ${g.ns} from "${spec}"`)
+  const named = [...g.named.values()]
+  const allTypes = named.length > 0 && named.every(n => n.typeOnly) && !g.def
+  const parts = named.map(n => {
+    const s = n.imported === n.local ? n.local : `${n.imported} as ${n.local}`
+    return allTypes || !n.typeOnly ? s : `type ${s}`
+  })
+  if (g.def || parts.length) {
+    const braces = parts.length ? "{ " + parts.join(", ") + " }" : null
+    lines.push(`import ${allTypes ? "type " : ""}${[g.def, braces].filter(Boolean).join(", ")} from "${spec}"`)
   }
   return lines
 }
@@ -344,9 +363,11 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
     )
     const existing = read(target)
     const head = renderImports(needs).join("\n")
-    const next = existing
-      ? existing.replace(/((?:^import[^\n]*\n)*)/, `$1${head ? head + "\n" : ""}`) + "\n" + body + "\n"
-      : `${head}${head ? "\n\n" : ""}${body}\n`
+    let next = `${head}${head ? "\n\n" : ""}${body}\n`
+    if (existing) {
+      const headLine = head ? head + "\n" : ""
+      next = existing.replace(/((?:^import[^\n]*\n)*)/, `$1${headLine}`) + "\n" + body + "\n"
+    }
     writes.set(target, next)
   }
 
@@ -381,7 +402,7 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
           kind: "named"
         })
   const header = sf.statements.length ? text.slice(0, sf.statements[0].getFullStart()) : ""
-  const leadComment = (sf.statements[0]?.getFullText(sf).match(/^\s*(\/\*\*[\s\S]*?\*\/)\s*\n(?=import)/) ?? [])[1]
+  const leadComment = /^\s*(\/\*\*[\s\S]*?\*\/)\s*\n(?=import)/.exec(sf.statements[0]?.getFullText(sf) ?? "")?.[1]
   const newSource = [
     header + (leadComment ? leadComment + "\n" : ""),
     [...imp, ...renderImports(back)].join("\n"),
@@ -422,11 +443,11 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
         edits.push([st, [st.getText(osf), ...extra].join("\n")])
         continue
       }
-      const elements = isImp
-        ? st.importClause?.namedBindings && ts.isNamedImports(st.importClause.namedBindings)
-          ? st.importClause.namedBindings.elements
-          : []
-        : st.exportClause.elements
+      let elements = st.exportClause?.elements
+      if (isImp) {
+        const nb = st.importClause?.namedBindings
+        elements = nb && ts.isNamedImports(nb) ? nb.elements : []
+      }
       const stay = []
       const go = new Map()
       for (const el of elements) {
@@ -441,10 +462,12 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
       const kw = isImp ? "import" : "export"
       const lines = []
       const def = isImp && st.importClause.name ? st.importClause.name.text : null
-      if (stay.length || def)
+      if (stay.length || def) {
+        const braces = stay.length ? "{ " + stay.join(", ") + " }" : null
         lines.push(
-          `${kw} ${typeOnlyStmt ? "type " : ""}${[def, stay.length ? `{ ${stay.join(", ")} }` : null].filter(Boolean).join(", ")} from "${spec}"`
+          `${kw} ${typeOnlyStmt ? "type " : ""}${[def, braces].filter(Boolean).join(", ")} from "${spec}"`
         )
+      }
       for (const [t, els] of go) {
         const allTypes = typeOnlyStmt || els.every(({ el, m }) => el.isTypeOnly || m.kind === "type")
         const parts = els.map(({ el }) => el.getText(osf).replace(/^type\s+/, ""))
@@ -452,7 +475,7 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
       }
       edits.push([st, lines.join("\n")])
     }
-    for (const [st, rep] of edits.reverse())
+    for (const [st, rep] of edits.toReversed())
       changed = changed.slice(0, st.getStart(osf)) + rep + changed.slice(st.getEnd())
     if (changed !== otext) writes.set(other, changed)
     if (/vi\.mock\(/.test(otext) && otext.includes(posix.basename(fileStem)))

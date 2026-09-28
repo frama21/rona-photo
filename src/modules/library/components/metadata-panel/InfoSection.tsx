@@ -8,7 +8,7 @@ import { useT, type MessageKey } from "@/shared/i18n"
 import type { TextMetadataField } from "./types/info-section.types"
 import { effectiveLocation } from "./helpers/info-section.helper"
 
-export function InfoSection({ image }: { image: ImageRecord }) {
+export function InfoSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
 
   const [locationError, setLocationError] = useState(false)
@@ -63,6 +63,10 @@ export function InfoSection({ image }: { image: ImageRecord }) {
 
   const location = effectiveLocation(image)
   const fromCamera = !image.metadata.location && image.exif.gps !== undefined
+  let locationHint = t("metadata.info-section.format-hint")
+  if (locationError) locationHint = t("metadata.info-section.location-error")
+  else if (fromCamera) locationHint = t("metadata.info-section.from-camera")
+  else if (image.metadata.location) locationHint = t("metadata.info-section.manual")
 
   return (
     <div className="flex flex-col gap-2">
@@ -103,13 +107,7 @@ export function InfoSection({ image }: { image: ImageRecord }) {
           id="meta-location-hint"
           className={cn("text-xs", locationError ? "text-status-error" : "text-muted-foreground")}
         >
-          {locationError
-            ? t("metadata.info-section.location-error")
-            : fromCamera
-              ? t("metadata.info-section.from-camera")
-              : image.metadata.location
-                ? t("metadata.info-section.manual")
-                : t("metadata.info-section.format-hint")}
+          {locationHint}
         </p>
       </div>
     </div>

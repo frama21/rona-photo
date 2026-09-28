@@ -16,14 +16,14 @@ export function QuickRatingMenu({
   image,
   point,
   onClose
-}: {
+}: Readonly<{
   image: ImageRecord
   point: { x: number; y: number }
   onClose: () => void
-}) {
+}>) {
   const t = useT()
 
-  const panelRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLFieldSetElement>(null)
   const [pos, setPos] = useState(point)
 
   // Keep the panel fully on-screen (it renders above the press point).
@@ -71,18 +71,17 @@ export function QuickRatingMenu({
   const catalog = () => useAppStore.getState().catalog
 
   return (
-    <div
+    <fieldset
       ref={panelRef}
-      role="group"
       aria-label={t("develop.quick-rating-menu.quick-rating")}
-      className="fixed z-600 flex flex-col items-stretch gap-1 rounded-lg border border-panel-border bg-toolbar p-2 shadow-lg"
+      className="min-w-0 fixed z-600 flex flex-col items-stretch gap-1 rounded-lg border border-panel-border bg-toolbar p-2 shadow-lg"
       style={{ left: pos.x, top: pos.y, transform: "translate(-50%, calc(-100% - 12px))" }}
     >
       <div className="flex justify-center">
         <RatingStars rating={image.rating} onChange={r => catalog().setRating([image.id], r)} />
       </div>
 
-      <div className="flex items-center justify-center" role="group" aria-label={t("common.color-label-2")}>
+      <fieldset className="min-w-0 flex items-center justify-center" aria-label={t("common.color-label-2")}>
         {COLOR_LABELS.map(label => {
           const active = image.colorLabel === label
           return (
@@ -105,7 +104,7 @@ export function QuickRatingMenu({
             </button>
           )
         })}
-      </div>
+      </fieldset>
 
       <div className="flex items-stretch gap-1">
         <Button
@@ -134,6 +133,6 @@ export function QuickRatingMenu({
           {t("common.reject")}
         </Button>
       </div>
-    </div>
+    </fieldset>
   )
 }

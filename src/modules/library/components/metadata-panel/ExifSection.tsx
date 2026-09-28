@@ -11,7 +11,7 @@ import {
 } from "@/shared/helpers/format.helper"
 import { useLocale, useT } from "@/shared/i18n"
 
-function ExifRow({ label, value }: { label: string; value: string }) {
+function ExifRow({ label, value }: Readonly<{ label: string; value: string }>) {
   return (
     <>
       <dt className="text-muted-foreground">{label}</dt>
@@ -22,7 +22,7 @@ function ExifRow({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function ExifSection({ image }: { image: ImageRecord }) {
+export function ExifSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
   const locale = useLocale()
 

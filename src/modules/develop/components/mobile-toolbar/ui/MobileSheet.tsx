@@ -16,7 +16,7 @@
 import { useEffect, useRef } from "react"
 import type { MobileSheetProps } from "@/modules/develop/components/mobile-toolbar/types/mobile-sheet.types"
 
-export function MobileSheet({ open, label, children, scrollKey, hidden = false }: MobileSheetProps) {
+export function MobileSheet({ open, label, children, scrollKey, hidden = false }: Readonly<MobileSheetProps>) {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

@@ -119,10 +119,9 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
   if (compact) {
     return (
       <div>
-        <div
-          role="group"
+        <fieldset
           aria-label={t("develop.geometry-panel.upright-mode")}
-          className="mb-1 flex items-center gap-1"
+          className="min-w-0 mb-1 flex items-center gap-1"
         >
           <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5">
             {UPRIGHT_MODES.filter(m => !m.disabled).map(m => (
@@ -141,7 +140,7 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
             ))}
           </div>
           <ResetPanelButton panel="geometry" className="shrink-0 pointer-coarse:size-8" />
-        </div>
+        </fieldset>
         <div className="animate-sub-in">
           {slider("vertical", t("develop.geometry-panel.vertical"), meta("Vertical", -100, 100))}
           {slider("horizontal", t("develop.geometry-panel.horizontal"), meta("Horizontal", -100, 100))}

@@ -27,6 +27,7 @@ export type BitDepth = 8 | 16
 export type ExportColorSpace = "srgb" | "adobe-rgb" | "display-p3"
 export type ResizeMode = "original" | "long-edge" | "short-edge" | "width" | "height" | "megapixels"
 export type SharpenTarget = "none" | "screen" | "matte" | "glossy"
+/** "all" = copyright plus camera info; "copyright" = copyright only. "none" only exists in older saved settings. */
 export type MetadataMode = "all" | "copyright" | "none"
 
 export type WatermarkKind = "text" | "image"
@@ -38,7 +39,17 @@ export interface WatermarkSettings {
   text: string
   /** Asset filename of the uploaded logo in project storage (image kind). */
   imageRef?: string | null
-  position: "top-left" | "top-right" | "bottom-left" | "bottom-right" | "center"
+  /** Where on the photo, as a 3×3 grid; `center` is the middle of the grid. */
+  position:
+    | "top-left"
+    | "top-center"
+    | "top-right"
+    | "center-left"
+    | "center"
+    | "center-right"
+    | "bottom-left"
+    | "bottom-center"
+    | "bottom-right"
   opacity: number // 0..100
   /** Text: font size as % of image width. Image: logo width as % of image width. */
   scale: number

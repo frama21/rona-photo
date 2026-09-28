@@ -31,11 +31,17 @@ import {
 } from "./constants/seed-demo.constant"
 
 /**
+ * A uniform random number in [0, 1).
+ * @returns The number.
+ */
+const rand = (): number => Math.random() // NOSONAR: dev-only synthetic demo data, not security-sensitive
+
+/**
  * A random element.
  * @param pool - The choices.
  * @returns One of them.
  */
-const pick = <T>(pool: readonly T[]): T => pool[Math.floor(Math.random() * pool.length)]
+const pick = <T>(pool: readonly T[]): T => pool[Math.floor(rand() * pool.length)]
 
 /**
  * A random rating, weighted toward few stars.
@@ -43,7 +49,7 @@ const pick = <T>(pool: readonly T[]): T => pool[Math.floor(Math.random() * pool.
  */
 function pickRating(): Rating {
   const total = RATING_WEIGHTS.reduce((sum, w) => sum + w, 0)
-  let roll = Math.random() * total
+  let roll = rand() * total
   for (let rating = 0; rating < RATING_WEIGHTS.length; rating++) {
     roll -= RATING_WEIGHTS[rating]
     if (roll < 0) return rating as Rating
@@ -56,7 +62,7 @@ function pickRating(): Rating {
  * @returns The flag.
  */
 function pickFlag(): Flag {
-  const roll = Math.random()
+  const roll = rand()
   if (roll < 0.1) return "pick"
   if (roll < 0.15) return "reject"
   return "none"
@@ -67,8 +73,8 @@ function pickFlag(): Flag {
  * @returns The keywords.
  */
 function pickKeywords(): string[] {
-  if (Math.random() < 0.5) return []
-  const wanted = 1 + Math.floor(Math.random() * 3)
+  if (rand() < 0.5) return []
+  const wanted = 1 + Math.floor(rand() * 3)
   const out = new Set<string>()
   while (out.size < wanted) out.add(pick(KEYWORD_POOL))
   return [...out]
@@ -79,7 +85,7 @@ function pickKeywords(): string[] {
  * @returns The ISO value.
  */
 function pickIso(): number {
-  const iso = 100 * Math.pow(2, Math.random() * 7) // 2^7 = 128 → max 12800
+  const iso = 100 * Math.pow(2, rand() * 7) // 2^7 = 128 → max 12800
   return Math.round(iso / 50) * 50
 }
 
@@ -89,7 +95,7 @@ function pickIso(): number {
  */
 function randomPhash(): string {
   let hex = ""
-  for (let i = 0; i < 16; i++) hex += Math.floor(Math.random() * 16).toString(16)
+  for (let i = 0; i < 16; i++) hex += Math.floor(rand() * 16).toString(16)
   return hex
 }
 
@@ -118,21 +124,21 @@ function makeExif(captureDate: string): ExifData {
  * @returns The record.
  */
 function makeRecord(sequence: number, now: number): ImageRecord {
-  const captureDate = new Date(now - Math.random() * TWO_YEARS_MS).toISOString()
+  const captureDate = new Date(now - rand() * TWO_YEARS_MS).toISOString()
   const fileName = `DEMO_${String(sequence).padStart(6, "0")}.jpg`
-  const processed = Math.random() < 0.25
+  const processed = rand() < 0.25
   return {
     id: uuid(),
     fileName,
     relativePath: fileName,
-    fileSize: Math.round(2_000_000 + Math.random() * 38_000_000),
+    fileSize: Math.round(2_000_000 + rand() * 38_000_000),
     mimeType: "image/jpeg",
     dimensions: { width: 6000, height: 4000 },
     captureDate,
     importDate: new Date(now).toISOString(),
     exif: makeExif(captureDate),
     rating: pickRating(),
-    colorLabel: Math.random() < 0.15 ? pick(COLOR_LABELS) : "none",
+    colorLabel: rand() < 0.15 ? pick(COLOR_LABELS) : "none",
     flag: pickFlag(),
     keywords: pickKeywords(),
     metadata: {},
@@ -142,11 +148,11 @@ function makeRecord(sequence: number, now: number): ImageRecord {
     history: [],
     historyIndex: -1,
     phash: randomPhash(),
-    isRaw: Math.random() < 0.2,
+    isRaw: rand() < 0.2,
     unsupported: false,
     missing: false,
     processed,
-    editedAt: processed ? new Date(now - Math.random() * TWO_YEARS_MS).toISOString() : undefined
+    editedAt: processed ? new Date(now - rand() * TWO_YEARS_MS).toISOString() : undefined
   }
 }
 

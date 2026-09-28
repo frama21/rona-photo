@@ -78,7 +78,7 @@ export function MetadataPanel() {
   )
 }
 
-function PanelBody({ image }: { image: ImageRecord }) {
+function PanelBody({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
 
   return (

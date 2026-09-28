@@ -74,7 +74,7 @@ test("RAW import and Develop open: main-thread long tasks stay bounded", async (
       .last()
       .click()
     await page.getByRole("gridcell", { name: /lx7\.rw2/i }).waitFor({ timeout: 60_000 })
-    await page.waitForTimeout(1500) // let thumbnails settle
+    await page.waitForTimeout(1500) // NOSONAR: let thumbnails settle
   })
   const imp = await drain(page)
   await expect(page.getByRole("gridcell").first()).toBeVisible()
@@ -82,7 +82,7 @@ test("RAW import and Develop open: main-thread long tasks stay bounded", async (
   await profile("develop", async () => {
     await page.getByRole("gridcell").first().dblclick()
     await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-    await page.waitForTimeout(3000) // full demosaic follows the preview
+    await page.waitForTimeout(3000) // NOSONAR: full demosaic follows the preview
   })
   const dev = await drain(page)
   await expect(page.getByText(/could not be decoded|not supported/i)).toHaveCount(0)

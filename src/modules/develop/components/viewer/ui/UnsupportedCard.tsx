@@ -2,7 +2,7 @@ import { FileWarning } from "lucide-react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { Badge } from "@/shared/components/ui"
 
-export function UnsupportedCard({ image }: { image: ImageRecord }) {
+export function UnsupportedCard({ image }: Readonly<{ image: ImageRecord }>) {
   const ext = image.fileName.split(".").pop()?.toUpperCase() ?? "FILE"
   return (
     <div className="flex max-w-sm flex-col items-center gap-3 rounded-lg border border-panel-border bg-panel p-8 text-center">

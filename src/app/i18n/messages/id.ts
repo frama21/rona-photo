@@ -10,6 +10,9 @@ export const id: Record<keyof typeof en, string> = {
     "Proyek ini ada di folder di komputermu. Browser perlu izinmu lagi sebelum LUMEN bisa membukanya kembali.",
   "app.router.resume-button": "Izinkan akses dan lanjutkan",
   "app.router.resume-title": "Lanjutkan proyek",
+  "app.export-crash.title": "Ekspor terakhir tidak selesai",
+  "app.export-crash.note":
+    "LUMEN dimuat ulang saat ekspor berjalan (langkah terakhir: {phase}). Pengaturan → Salin diagnostik memuat detailnya jika kamu ingin melaporkannya.",
   "app.pwa.offline": "Kamu sedang offline",
   "app.pwa.offline-note": "Pengeditan tetap berjalan; fotomu memang tidak butuh jaringan.",
   "app.pwa.offline-ready": "Siap dipakai offline",
@@ -53,7 +56,7 @@ export const id: Record<keyof typeof en, string> = {
   "shell.top-navbar.application-mode": "Mode aplikasi",
   "shell.top-navbar.available-for-folder-bound": "Hanya untuk proyek terikat folder",
   "shell.top-navbar.before-after": "Sebelum / Sesudah",
-  "shell.top-navbar.before-after-2": "Sebelum / Sesudah (\\)",
+  "shell.top-navbar.before-after-2": "Sebelum / Sesudah (\\)", // NOSONAR: catalogue guards read quoted strings only
   "shell.top-navbar.close-project": "Tutup proyek",
   "shell.top-navbar.collapse-sidebar": "Ciutkan bilah samping",
   "shell.top-navbar.expand-sidebar": "Bentangkan bilah samping",

@@ -11,7 +11,7 @@ import { CATALOGUE_FILE, catalogueSource } from "./i18n-catalogue.mjs"
  */
 export function keysOf(source) {
   // Keys always contain a dot; `"welcome": typeof en` in a part's `declare module` block is not a key.
-  return [...source.matchAll(/^\s*"([^"]+\.[^"]+)":/gm)].map(m => m[1])
+  return [...source.matchAll(/^[ \t]*"([^"]+)":/gm)].map(m => m[1]).filter(k => /.\../.test(k))
 }
 
 /**

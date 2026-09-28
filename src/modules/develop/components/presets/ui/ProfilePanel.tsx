@@ -24,7 +24,7 @@ export function ProfilePanel(): React.JSX.Element | null {
   return <ProfileList image={image} />
 }
 
-function ProfileList({ image }: { image: ImageRecord }): React.JSX.Element {
+function ProfileList({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
   const t = useT()
   const current = useEditorStore(s => s.editSettings.cameraProfile)
   const [hovered, setHovered] = React.useState<Look | null>(null)

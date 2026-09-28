@@ -9,7 +9,7 @@ import { STARS } from "@/shared/components/rating/constants/rating-stars.constan
  * Star rating control (PRD L2). Click star n to set rating n; clicking the
  * current rating again clears it to 0.
  */
-export function RatingStars({ rating, onChange, size = "md", readOnly = false }: RatingStarsProps) {
+export function RatingStars({ rating, onChange, size = "md", readOnly = false }: Readonly<RatingStarsProps>) {
   const t = useT()
 
   const iconClass = size === "sm" ? "h-3 w-3" : "h-4 w-4"
@@ -34,7 +34,11 @@ export function RatingStars({ rating, onChange, size = "md", readOnly = false }:
   }
 
   return (
-    <span className="inline-flex items-center" role="group" aria-label={t("metadata.rating-stars.set-rating")}>
+    <span // NOSONAR: <fieldset> would add UA border/padding/min-width to an inline star row
+      className="inline-flex items-center"
+      role="group"
+      aria-label={t("metadata.rating-stars.set-rating")}
+    >
       {STARS.map(n => (
         <button
           key={n}

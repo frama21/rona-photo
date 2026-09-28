@@ -15,4 +15,6 @@ export interface DiagnosticsBundle {
   nonDefaultPreferences: string[]
   /** Most recent first, sanitised (§ sanitiseForDiagnostics). */
   recentErrors: string[]
+  /** Per-photo export phase traces, one line each, sanitised; photos are identified by batch position only. */
+  exportTraces: string[]
 }

@@ -101,43 +101,44 @@ function resolveStem(base, spec) {
 const files = walk(TEXT)
 const edits = new Map()
 
+// A quoted import specifier: an alias or ./ ../ path, or a bare `.`/`..` right after from/import(/mock(.
+const PATH_SPEC = String.raw`(?:@(?:app|features|shared|engine)?\/|\.{1,2}\/)[^"'\x60\s]*`
+const DOT_SPEC = String.raw`(?<=(?:\bfrom\s+|\bimport\(\s*|\bmock\(\s*)["'\x60])\.{1,2}(?=["'\x60])`
+const SPECIFIER = new RegExp(String.raw`(["'\x60])(${PATH_SPEC}|${DOT_SPEC})\1`, "g")
+
 for (const file of files.filter(f => !["scripts/move.mjs", "scripts/arch-rules.test.mjs"].includes(f))) {
   const src = readFileSync(join(ROOT, file), "utf8")
   const newFile = mapPath(file)
   let out = src
   if (CODE.test(file)) {
-    out = out.replace(
-      /(["'`])((?:@(?:app|features|shared|engine)?\/|\.{1,2}\/)[^"'`\s]*|(?<=(?:\bfrom\s+|\bimport\(\s*|\bmock\(\s*)["'`])\.{1,2}(?=["'`]))\1/g,
-      (whole, q, spec) => {
-        const alias = Object.keys(ALIASES).find(a => spec.startsWith(a))
-        if (alias) {
-          const stem = ALIASES[alias] + spec.slice(alias.length)
-          const moved = mapPath(stem)
-          return moved === stem ? whole : `${q}@/${moved.slice(4)}${q}`
-        }
-        const stem = resolveStem(posix.dirname(file), spec)
-        if (!stem) return whole
+    out = out.replace(SPECIFIER, (whole, q, spec) => {
+      const alias = Object.keys(ALIASES).find(a => spec.startsWith(a))
+      if (alias) {
+        const stem = ALIASES[alias] + spec.slice(alias.length)
         const moved = mapPath(stem)
-        if (moved === stem && newFile === file) return whole
-        let rel = posix.relative(posix.dirname(newFile), moved)
-        if (!rel.startsWith(".")) rel = `./${rel}`
-        return `${q}${rel}${q}`
+        return moved === stem ? whole : `${q}@/${moved.slice(4)}${q}`
       }
-    )
+      const stem = resolveStem(posix.dirname(file), spec)
+      if (!stem) return whole
+      const moved = mapPath(stem)
+      if (moved === stem && newFile === file) return whole
+      let rel = posix.relative(posix.dirname(newFile), moved)
+      if (!rel.startsWith(".")) rel = `./${rel}`
+      return `${q}${rel}${q}`
+    })
   }
   // Plain path strings (scripts, configs, baselines, tsconfig includes).
-  for (const [from, to] of moves)
-    out = out.replace(
-      new RegExp(`(^|[^\\w/.-])(\\./)?${from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=[/"'\`\\s)*,]|$)`, "gm"),
-      `$1$2${to}`
-    )
+  for (const [from, to] of moves) {
+    const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+    out = out.replace(new RegExp(String.raw`(^|[^\w/.-])(\./)?${escaped}(?=[/"'\x60\s)*,]|$)`, "gm"), `$1$2${to}`)
+  }
   // Regex-escaped path strings in guard scripts (`/^src\/shared\/ui\//`).
   /**
    * Regex-escapes a repo path the way the guard scripts write it.
    * @param p - Repo-relative path.
    * @returns The escaped path.
    */
-  const esc = p => p.replace(/[.]/g, "\\.").replace(/\//g, "\\/")
+  const esc = p => p.replaceAll(".", String.raw`\.`).replaceAll("/", String.raw`\/`)
   for (const [from, to] of moves) out = out.split(esc(from)).join(esc(to))
   if (out !== src) edits.set(file, out)
 }
@@ -146,7 +147,7 @@ for (const [from, to] of moves) {
   console.log(`mv ${from} → ${to}`)
   if (dry) continue
   mkdirSync(dirname(join(ROOT, to)), { recursive: true })
-  execFileSync("git", ["mv", from, to], { cwd: ROOT, stdio: "inherit" })
+  execFileSync("git", ["mv", from, to], { cwd: ROOT, stdio: "inherit" }) // NOSONAR: dev/CI script, git resolved from PATH
 }
 for (const [file, out] of edits) {
   const target = dry ? file : mapPath(file)

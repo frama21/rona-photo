@@ -10,6 +10,6 @@ const ProfilePanel = lazy(() =>
 )
 
 /** Edit ▸ Profile: a gallery strip on mobile, a list with a hover preview on desktop. */
-export function ProfileSection({ compact }: CompactProps) {
+export function ProfileSection({ compact }: Readonly<CompactProps>) {
   return <Suspense fallback={null}>{compact ? <ProfileGallery /> : <ProfilePanel />}</Suspense>
 }

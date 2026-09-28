@@ -42,8 +42,13 @@ pnpm install
 pnpm dev           # http://localhost:5173 + LAN URL (Network) — COOP/COEP headers are already configured for WASM
 ```
 
-`cp .env.example .env.local` if you need to override a `VITE_*` variable (model base URL, max
-catalog size, feature flags) — the checked-in defaults work for normal development.
+`cp .env.example .env.local` if you need to override a `VITE_*` variable (`VITE_MODELS_BASE_URL`,
+`VITE_MAX_CATALOG_SIZE`) — the checked-in defaults work for normal development. Docker Compose reads `.env` (ports,
+`APP_COMMIT`, `NODE_MAX_OLD_SPACE`, and `SONAR_TOKEN` for `pnpm sonar`); keep secrets there, never in a committed file.
+
+Prefer containers? `docker compose --profile development up app-dev` runs the dev server, and
+`docker compose --profile development run --rm tools <command>` runs any `pnpm` script in the same Linux image. The
+WASM toolchains and SonarQube are services of the same profile (README §Docker).
 
 ### 1.3 Scripts you'll actually run day to day
 
@@ -64,6 +69,7 @@ catalog size, feature flags) — the checked-in defaults work for normal develop
 | `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                              |
 | `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                        |
 | `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                                           |
+| `pnpm sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan; results on http://localhost:9000 (needs `SONAR_TOKEN` in `.env`)                                        |
 
 Run `pnpm run ci` before you consider anything done — it's the whole quality gate, and it only
 runs locally (there is no CI service configured for this repo; see `docs/PRD.md` A-15).
@@ -174,6 +180,9 @@ feature or concern touched. No attribution footers.
   the same diff — run it before opening the PR, not as a CI gate (it's a reviewer aid, not a hard
   block: some structural diffs genuinely don't need a new ADR, and the script can't judge that).
 - If you touched a security-relevant control, keep `docs/Security.md` in sync in the same PR.
+- `pnpm sonar` stays at **0 issues**. Fix a finding in code; when a rule is genuinely wrong for the case (an ARIA
+  role on a canvas or drawing surface, a deliberate wait in a perf test, `!(x > 0)` kept to reject NaN), put
+  `// NOSONAR: <reason>` on the exact line Sonar reports — in JSX that is the opening-tag line (`<div // NOSONAR: …`).
 - New or changed functions carry a JSDoc comment (`eslint-plugin-jsdoc`, reported as warnings):
   a description, `@param` for each parameter and `@returns` when it returns a value. Leave types
   to TypeScript; don't repeat them as `{type}`. React components (PascalCase) and inline callbacks
@@ -354,6 +363,18 @@ const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text
 
 Real pitfalls hit during this codebase's own development — not hypothetical ones.
 
+- **Export is tiled; never add a whole-frame export path** (ADR-0026). A new render pass needs an entry in
+  `core/export/constants/halo.constant.ts` (a test fails otherwise), and anything position-dependent in a shader must
+  use the full-frame uv built from `gl_FragCoord` + `uTile`, not the target's own `vUV`, or tiles will show seams.
+  `pnpm test:golden` compares every case tiled vs whole-frame.
+- **LibRaw is vendored WASM too.** `src/core/codecs/decode/vendor/libraw/` is built by `scripts/build-libraw-wasm.sh`
+  (Docker, emsdk 5.0.7, libraw-wasm at a pinned commit plus `scripts/libraw-wasm/libraw_wrapper.cpp`, which adds
+  `process()`/`imageRows()` so export can read the demosaiced image in strips). There is no `libraw-wasm` npm
+  dependency any more.
+- **The JPEG encoder/decoder is vendored WASM.** `src/core/codecs/encode/vendor/jpeg-turbo/` is the output of
+  `scripts/build-jpeg-wasm.sh` (Docker, pinned emsdk image, SHA-256-checked libjpeg-turbo source) plus
+  `scripts/jpeg-wasm/lumen_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the
+  vendor folder.
 - **`core/` may only import `core/` and `shared/entities`.** Not a style guideline — an ESLint boundary rule
   (ADR-0002, ADR-0020): no React, no DOM, no store. A constant the engine needs (e.g. `RAW_EXTENSIONS`,
   `MAX_LUT_CUBE_SIZE`) is defined in `core/` and _re-exported_ from `app/config/app.config.ts` for everyone else —

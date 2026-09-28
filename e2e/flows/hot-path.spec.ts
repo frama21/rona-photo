@@ -36,7 +36,7 @@ test("slider drag: React render work stays small and the viewer does not re-rend
           ?.width ?? 0
     )
     .toBeGreaterThan(50)
-  await page.waitForTimeout(1000)
+  await page.waitForTimeout(1000) // NOSONAR: perf measurement, let the first render go idle
   const box = (await thumb.boundingBox())!
   const cx = box.x + box.width / 2
   const cy = box.y + box.height / 2
@@ -52,7 +52,7 @@ test("slider drag: React render work stays small and the viewer does not re-rend
   const steps = 40
   for (let i = 0; i <= steps; i++) {
     await page.mouse.move(cx + Math.sin((i / steps) * Math.PI * 4) * box.width * 0.35, cy)
-    await page.waitForTimeout(30)
+    await page.waitForTimeout(30) // NOSONAR: perf measurement, paced pointer drag
   }
   await page.mouse.up()
   const r = await page.evaluate(() => (window as never as { __react: { commits: number; ms: number } }).__react)

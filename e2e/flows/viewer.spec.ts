@@ -47,7 +47,7 @@ test("zoom, fit, before/after, tools and gizmos in the Develop viewer", async ({
 
   // Zoom buttons and the readout
   await page.getByRole("button", { name: "Fit to screen" }).click()
-  await page.waitForTimeout(300)
+  await page.waitForTimeout(300) // NOSONAR: fit-to-screen zoom animation has no end event to await
   const fitWidth = (await canvas(page).boundingBox())!.width
   await page.getByRole("button", { name: "Zoom to 100%" }).click()
   await expect.poll(async () => (await canvas(page).boundingBox())!.width).not.toBeCloseTo(fitWidth, -1)
@@ -79,7 +79,7 @@ test("zoom, fit, before/after, tools and gizmos in the Develop viewer", async ({
   // Quick rating menu is touch-only: it must not open on a mouse long-press
   await page.mouse.move(box.x + 100, box.y + 100)
   await page.mouse.down()
-  await page.waitForTimeout(700)
+  await page.waitForTimeout(700) // NOSONAR: deliberate long-press duration
   await page.mouse.up()
   await expect(page.getByRole("group", { name: "Quick rating" })).toBeHidden()
 
@@ -122,7 +122,7 @@ test("touch: holding a finger on the photo shows the original until release; a d
 
   await fire("pointerdown")
   await fire("pointermove", 40) // moved past the slop: a pan, not a peek
-  await page.waitForTimeout(450)
+  await page.waitForTimeout(450) // NOSONAR: outlast the peek hold delay to prove BEFORE never shows
   await expect(stage.getByText("BEFORE")).toBeHidden()
   await fire("pointerup")
 })

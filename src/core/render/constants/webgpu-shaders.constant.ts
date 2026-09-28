@@ -12,73 +12,7 @@
  */
 
 import { ADJUST_UNIFORM_VEC4, PV2_ADJUST_WGSL } from "./pv2-shaders.constant"
-
-const COMMON = /* wgsl */ `
-const EPS: f32 = 1e-6;
-
-fn fmod(x: f32, y: f32) -> f32 { return x - y * floor(x / y); } fn fmod3(x: vec3<f32>, y: f32) -> vec3<f32> { return x - y * floor(x / y); }
-
-fn lumaOf(c: vec3<f32>) -> f32 { return dot(c, vec3<f32>(0.2126, 0.7152, 0.0722)); }
-
-fn srgb2lin(c: vec3<f32>) -> vec3<f32> {
-  let lo = c <= vec3<f32>(0.04045);
-  let a = c / 12.92;
-  let b = pow((c + 0.055) / 1.055, vec3<f32>(2.4));
-  return select(b, a, lo);
-}
-
-fn lin2srgb(cin: vec3<f32>) -> vec3<f32> {
-  let c = max(cin, vec3<f32>(0.0));
-  let lo = c <= vec3<f32>(0.0031308);
-  let a = c * 12.92;
-  let b = 1.055 * pow(c, vec3<f32>(1.0 / 2.4)) - 0.055;
-  return select(b, a, lo);
-}
-
-fn rgb2hsl(c: vec3<f32>) -> vec3<f32> {
-  let mx = max(c.r, max(c.g, c.b));
-  let mn = min(c.r, min(c.g, c.b));
-  let l = (mx + mn) * 0.5;
-  if (mx - mn < EPS) { return vec3<f32>(0.0, 0.0, l); }
-  let d = mx - mn;
-  var s: f32;
-  if (l > 0.5) { s = d / (2.0 - mx - mn); } else { s = d / (mx + mn); }
-  var h: f32;
-  if (mx == c.r) {
-    h = fmod((c.g - c.b) / d + select(0.0, 6.0, c.g < c.b), 6.0);
-  } else if (mx == c.g) {
-    h = (c.b - c.r) / d + 2.0;
-  } else {
-    h = (c.r - c.g) / d + 4.0;
-  }
-  return vec3<f32>(h * 60.0, s, l);
-}
-
-fn hue2rgb(p: f32, q: f32, tin: f32) -> f32 {
-  let t = fmod(tin, 1.0);
-  if (t < 1.0 / 6.0) { return p + (q - p) * 6.0 * t; }
-  if (t < 0.5) { return q; }
-  if (t < 2.0 / 3.0) { return p + (q - p) * (2.0 / 3.0 - t) * 6.0; }
-  return p;
-}
-
-fn hsl2rgb(hsl: vec3<f32>) -> vec3<f32> {
-  let h = hsl.x / 360.0;
-  let s = hsl.y;
-  let l = hsl.z;
-  if (s < EPS) { return vec3<f32>(l); }
-  var q: f32;
-  if (l < 0.5) { q = l * (1.0 + s); } else { q = l + s - l * s; }
-  let p = 2.0 * l - q;
-  return vec3<f32>(hue2rgb(p, q, h + 1.0 / 3.0), hue2rgb(p, q, h), hue2rgb(p, q, h - 1.0 / 3.0));
-}
-
-fn hash21(pin: vec2<f32>) -> f32 {
-  var p = fract(pin * vec2<f32>(123.34, 456.21));
-  p = p + vec2<f32>(dot(p, p + 45.32));
-  return fract(p.x * p.y);
-}
-`
+import { COMMON } from "./webgpu-shader-common.constant"
 
 const VERTEX = /* wgsl */ `
 struct VSOut {
@@ -108,10 +42,12 @@ const HEADER = COMMON + VERTEX
 // Slots: 0=uCropRect(x,y,w,h) 1=(angle,scale,aspectSqueeze,distortion)
 //        2=(flipX,flipY,perspV,perspH) 3=(offX,offY,caR,caB)
 //        4=(defringe,lensVigAmt,lensVigMid,srcAspect) 5=(rotate90Turns,_,_,_)
+//        6=tile (first pixel xy + full output size zw) 7=srcRegion (source pixels: origin xy + size zw)
+//        5.yz = full source size in pixels
 export const MODULE_GEOMETRY =
   HEADER +
   /* wgsl */ `
-struct U { d: array<vec4<f32>, 6> };
+struct U { d: array<vec4<f32>, 8> };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var tex0: texture_2d<f32>;
@@ -160,7 +96,7 @@ fn invQuarterTurn(uv: vec2<f32>, turns: i32) -> vec2<f32> {
 }
 
 @fragment
-fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
+fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let uCropRect = u.d[0];
   let uDistortion = u.d[1].w;
   let uCA = vec2<f32>(u.d[3].z, u.d[3].w);
@@ -169,7 +105,8 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let uSrcAspect = u.d[4].w;
   let uRotate90 = i32(u.d[5].x);
 
-  let uvWin = transformUV(vUV);
+  // Full-frame uv from the absolute pixel: bit-identical whether this target is the whole frame or one tile.
+  let uvWin = transformUV((fragPos.xy + u.d[6].xy) / u.d[6].zw);
   // The vertex stage flips V so WebGPU's uv-space has v=0 at the TOP (matching
   // display/screen space), so the source-Y maps straight through (no 1-v flip,
   // unlike the WebGL2 shader whose uv-space had v=0 at the bottom).
@@ -195,9 +132,12 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   if (uvG.x < 0.0 || uvG.x > 1.0 || uvG.y < 0.0 || uvG.y > 1.0) {
     return vec4<f32>(0.0);
   }
-  let rr = textureSampleLevel(tex0, samp, uvR, 0.0).r;
-  let gg = textureSampleLevel(tex0, samp, uvG, 0.0).g;
-  let bb = textureSampleLevel(tex0, samp, uvB, 0.0).b;
+  // Tiled export uploads only the source region a tile needs: map full-source uv into it.
+  let reg = u.d[7];
+  let srcSize = vec2<f32>(u.d[5].y, u.d[5].z);
+  let rr = textureSampleLevel(tex0, samp, (uvR * srcSize - reg.xy) / reg.zw, 0.0).r;
+  let gg = textureSampleLevel(tex0, samp, (uvG * srcSize - reg.xy) / reg.zw, 0.0).g;
+  let bb = textureSampleLevel(tex0, samp, (uvB * srcSize - reg.xy) / reg.zw, 0.0).b;
   var col = vec3<f32>(rr, gg, bb);
 
   if (uDefringeAmount > 0.0) {
@@ -347,6 +287,7 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
 // Slots: 0=(maskKind,invert,density,showOverlay) 1=uLinear 2=uRadial
 //        3=(radialAngle,radialFeather,exposure,contrast)
 //        4=(highlights,shadows,whites,blacks) 5=(temp,tint,saturation,clarity)
+//        6=(refineExpand,refineSmooth,maskTexelX,maskTexelY) 7=tile (first pixel xy + full output size zw)
 /**
  * Shared mask-coverage WGSL (maskValue + refine ring + componentCoverage), used
  * by both the mask-apply module and the coverage module. Both declare `u`, a
@@ -433,16 +374,16 @@ fn componentCoverage(uv: vec2<f32>) -> f32 {
 export const MODULE_COVERAGE =
   HEADER +
   /* wgsl */ `
-struct U { d: array<vec4<f32>, 7> };
+struct U { d: array<vec4<f32>, 8> };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var prevCov: texture_2d<f32>;
 @group(0) @binding(3) var maskTex: texture_2d<f32>;
 ${MASK_SHAPE_WGSL}
 @fragment
-fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
+fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let uCombineMode = i32(u.d[0].w);
-  let m = componentCoverage(vUV);
+  let m = componentCoverage((fragPos.xy + u.d[7].xy) / u.d[7].zw);
   let prev = textureSampleLevel(prevCov, samp, vUV, 0.0).r;
   var c = m;
   if (uCombineMode == 1) { c = max(prev, m); }
@@ -454,14 +395,14 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
 export const MODULE_MASK =
   HEADER +
   /* wgsl */ `
-struct U { d: array<vec4<f32>, 7> };
+struct U { d: array<vec4<f32>, 8> };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var tex0: texture_2d<f32>;
 @group(0) @binding(3) var maskTex: texture_2d<f32>;
 ${MASK_SHAPE_WGSL}
 @fragment
-fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
+fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let uMaskKind = i32(u.d[0].x);
   let uShowOverlay = i32(u.d[0].w);
   let uExposure = u.d[3].z;
@@ -482,7 +423,7 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   if (uMaskKind == 3) {
     m = textureSampleLevel(maskTex, samp, vUV, 0.0).r;
   } else {
-    m = componentCoverage(vUV);
+    m = componentCoverage((fragPos.xy + u.d[7].xy) / u.d[7].zw);
   }
 
   if (uShowOverlay == 1) {
@@ -551,18 +492,19 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
 //        1=(sharpenRadius,sharpenDetail,sharpenMasking,nrLum)
 //        2=(nrLumDetail,nrLumContrast,nrColor,nrColorDetail)
 //        3=uVignette(amount,midpoint,feather,roundness)
-//        4=(grain.xyz,grainSeed) 5=(aspect,flipY,0,0)
+//        4=(grain.xyz,grainSeed) 5=(aspect of the full output,flipY,0,0)
+//        6=tile (first pixel xy + full output size zw)
 export const MODULE_FINISH =
   HEADER +
   /* wgsl */ `
-struct U { d: array<vec4<f32>, 6> };
+struct U { d: array<vec4<f32>, 7> };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var tex0: texture_2d<f32>;
 @group(0) @binding(3) var blurTex: texture_2d<f32>;
 
 @fragment
-fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
+fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let uTexel = vec2<f32>(u.d[0].x, u.d[0].y);
   let uClarity = u.d[0].z;
   let uSharpenAmount = u.d[0].w;
@@ -624,7 +566,7 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
 
   if (abs(uVignette.x) > 0.001) {
     let roundness = clamp(uVignette.w, -1.0, 1.0);
-    var p = (uv - 0.5) * 2.0;
+    var p = ((fragPos.xy + u.d[6].xy) / u.d[6].zw - 0.5) * 2.0;
     p.x = p.x * mix(uAspect, 1.0, max(roundness, 0.0));
     let n = mix(2.0, 6.0, max(-roundness, 0.0));
     let dist = pow(pow(abs(p.x), n) + pow(abs(p.y), n), 1.0 / n);
@@ -636,7 +578,8 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
 
   if (uGrain.x > 0.001) {
     let cell = mix(1.0, 4.0, uGrain.y);
-    let gp = uv / (uTexel * cell);
+    // Absolute output pixel centre (exact in float), so a tile draws the same grain as the whole frame.
+    let gp = (fragPos.xy + u.d[6].xy) / cell;
     let n1 = hash21(floor(gp) + uGrainSeed);
     let n2 = hash21(floor(gp * 0.5) + uGrainSeed * 1.7);
     let n = mix(n1, (n1 + n2) * 0.5, uGrain.z);

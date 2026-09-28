@@ -10,7 +10,7 @@ import { GROUPS } from "@/modules/develop/components/edit-panel/constants/mobile
  * Mobile sheet content: one Edit tool's panel, or a bottom tab's panels. No titles — the selected tool or chip already
  * names what's shown. Re-keyed per tool/tab so switching slides the new content in.
  */
-export function MobileToolPanel({ activeSection }: { activeSection: string }): React.JSX.Element {
+export function MobileToolPanel({ activeSection }: Readonly<{ activeSection: string }>): React.JSX.Element {
   const t = useT()
 
   if (isEditTool(activeSection)) {

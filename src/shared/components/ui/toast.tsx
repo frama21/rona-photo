@@ -7,7 +7,7 @@ import type { ToastItem } from "./types/toast.types"
 import { subscribe, getSnapshot, dismissToast } from "./services/toast.service"
 import { toastIcons } from "./constants/toast.constant"
 
-function ToastCard({ item, leaving = false }: { item: ToastItem; leaving?: boolean }) {
+function ToastCard({ item, leaving = false }: Readonly<{ item: ToastItem; leaving?: boolean }>) {
   const t = useT()
 
   React.useEffect(() => {
@@ -100,8 +100,7 @@ export function Toaster() {
   }, [])
 
   return (
-    <div
-      role="region"
+    <section
       aria-label={t("ui.toast.notifications")}
       // Phones/tablets: top, under the navbar, so a toast never hides the bottom tool bar; desktop: bottom-right.
       className="pointer-events-none fixed inset-x-4 top-[calc(3.5rem+env(safe-area-inset-top))] z-800 flex flex-col items-center gap-2 md:inset-x-auto md:top-auto md:right-4 md:bottom-4 md:items-end"
@@ -109,6 +108,6 @@ export function Toaster() {
       {shown.map(({ item, leaving }) => (
         <ToastCard key={item.id} item={item} leaving={leaving} />
       ))}
-    </div>
+    </section>
   )
 }

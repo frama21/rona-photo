@@ -1,7 +1,10 @@
+import type { MessageKey } from "@/shared/i18n"
 import type { ExportDestinationKind } from "../types/export.types"
 
-export const HELP: Record<ExportDestinationKind, string> = {
-  folder: "All photos are written here — you are asked once, not per photo.",
-  source: "Each photo is written next to its original file.",
-  downloads: "Files go to your browser's download folder."
+/** Help line under the destination picker, per destination. */
+export const HELP: Record<ExportDestinationKind, MessageKey> = {
+  folder: "export.destination-section.help-folder",
+  source: "export.destination-section.help-source",
+  downloads: "export.destination-section.help-downloads",
+  share: "export.destination-section.help-share"
 }

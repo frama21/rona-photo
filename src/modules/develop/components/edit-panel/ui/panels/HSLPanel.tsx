@@ -7,11 +7,13 @@ import { ResetPanelButton } from "./PanelChrome"
 import { SWATCH_COLORS, CHANNELS, RANGE_META } from "../../constants/hsl-panel.constant"
 import { capitalize } from "../../helpers/hsl-panel.helper"
 
-function RangeRow(props: {
-  range: ColorRange
-  channel: "hue" | "sat" | "lum"
-  channelLabel: string
-}): React.JSX.Element {
+function RangeRow(
+  props: Readonly<{
+    range: ColorRange
+    channel: "hue" | "sat" | "lum"
+    channelLabel: string
+  }>
+): React.JSX.Element {
   const { range, channel, channelLabel } = props
   return (
     <AdjustmentSlider

@@ -9,7 +9,7 @@ import { useEditorStore } from "../../../../stores/editor.store"
 import { useImageAspect } from "@/modules/develop/components/masking/panel/hooks/use-image-aspect.hook"
 import type { FieldSpec } from "@/modules/develop/components/masking/panel/types/mask-geometry-fields.types"
 
-export function MaskGeometryFields({ mask }: { mask: LinearMask | RadialMask }) {
+export function MaskGeometryFields({ mask }: Readonly<{ mask: LinearMask | RadialMask }>) {
   const t = useT()
   const aspect = useImageAspect()
   const { updateMask, commitHistory } = useEditorStore.getState()

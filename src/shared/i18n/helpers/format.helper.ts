@@ -64,7 +64,7 @@ export function formatMessage(template: string, params: Params = {}, locale = "e
       const arms = branches(plural[2])
       const category = new Intl.PluralRules(locale).select(Number.isFinite(n) ? n : 0)
       const chosen = arms[`=${n}`] ?? arms[category] ?? arms.other ?? ""
-      out += formatMessage(chosen.replace(/#/g, new Intl.NumberFormat(locale).format(n)), params, locale)
+      out += formatMessage(chosen.replaceAll("#", new Intl.NumberFormat(locale).format(n)), params, locale)
     } else {
       const name = inner.trim()
       out += name in params ? String(params[name]) : `{${name}}`

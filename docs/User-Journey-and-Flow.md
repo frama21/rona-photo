@@ -274,7 +274,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A["Open Export dialog or Quick Export"] --> B["Choose destination, format, size, colour space, metadata, watermark, naming"]
+  A["Open Export dialog or Quick Export"] --> B["Choose format, size, sharpening, metadata switches, watermark (editor view: live preview, 3x3 position dots), save-to and file name"]
   B --> C["Validate settings (errors tied to fields)"]
   C --> D["Queue photos sequentially"]
   D --> E["Worker renders with same shaders and grain seed"]

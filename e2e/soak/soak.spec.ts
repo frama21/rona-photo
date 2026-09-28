@@ -91,7 +91,7 @@ test(`heap stays flat over ${MINUTES} min of open / edit / navigate`, async ({ p
     await page.keyboard.press("ArrowRight") // next photo (wraps by going back at the end)
     navigations++
     if (navigations % PHOTOS === 0) for (let i = 0; i < PHOTOS; i++) await page.keyboard.press("ArrowLeft")
-    await page.waitForTimeout(150)
+    await page.waitForTimeout(150) // NOSONAR: soak pacing between navigations
     if (Date.now() - lastSample >= 10_000) {
       lastSample = Date.now()
       samples.push({ minute: (Date.now() - start) / 60_000, mb: await heapMB(cdp) })

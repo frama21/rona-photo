@@ -125,8 +125,13 @@ function previewCspHeaderPlugin(): Plugin {
   }
 }
 
-/** Short commit hash for "Copy diagnostics" (SRS-FTR-040); "unknown" outside a git checkout (e.g. a source-only build). */
+/**
+ * Short commit hash for "Copy diagnostics" (SRS-FTR-040): `APP_COMMIT` when set (Docker builds have no .git), else git,
+ * else "unknown" (e.g. a source-only build).
+ * @returns The hash.
+ */
 function commitHash(): string {
+  if (process.env.APP_COMMIT) return process.env.APP_COMMIT
   try {
     return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
       .toString()
@@ -151,7 +156,8 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        // The streaming JPEG encoder's wasm (≈300 KB) is precached so export works offline on first use (ADR-0026).
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}", "assets/lumen-jpeg-*.wasm"],
         // The UI is Latin; don't bloat the offline precache with Cyrillic/Greek/
         // Vietnamese font subsets. They stay as regular assets the browser
         // fetches on demand (via unicode-range) if a filename/keyword needs them.
@@ -295,6 +301,6 @@ export default defineConfig({
   optimizeDeps: {
     include: ["react", "react-dom", "zustand"],
     // WASM-backed packages must not be pre-bundled (TDD §10.1)
-    exclude: ["libraw-wasm", "onnxruntime-web"]
+    exclude: ["onnxruntime-web"]
   }
 })

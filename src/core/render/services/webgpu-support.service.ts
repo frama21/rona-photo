@@ -19,16 +19,14 @@ let cached: Promise<boolean> | null = null
  * @returns True when an adapter is available.
  */
 export function detectWebGPU(): Promise<boolean> {
-  if (!cached) {
-    cached = (async () => {
-      if (!hasWebGPUApi()) return false
-      try {
-        const adapter = await navigator.gpu.requestAdapter()
-        return adapter !== null
-      } catch {
-        return false
-      }
-    })()
-  }
+  cached ??= (async () => {
+    if (!hasWebGPUApi()) return false
+    try {
+      const adapter = await navigator.gpu.requestAdapter()
+      return adapter !== null
+    } catch {
+      return false
+    }
+  })()
   return cached
 }

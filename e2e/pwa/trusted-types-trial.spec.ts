@@ -63,7 +63,7 @@ test("LibRaw decode and ONNX Auto-Enhance: no Trusted Types violations with the 
   await photo.waitFor({ timeout: 60_000 })
   await photo.dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await page.waitForTimeout(2000) // full demosaic follows the preview
+  await page.waitForTimeout(2000) // NOSONAR: full demosaic follows the preview
 
   // ONNX Runtime: Auto-Enhance loads a model and runs inference.
   const auto = page.getByRole("button", { name: "Auto", exact: true })

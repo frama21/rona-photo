@@ -28,6 +28,11 @@ export function toastBatchWithUndo(title: string, description?: string): void {
     type: "success",
     title,
     description,
-    action: { label: t("common.undo"), onClick: () => void undoLastBatch() }
+    action: {
+      label: t("common.undo"),
+      onClick: () => {
+        undoLastBatch()
+      }
+    }
   })
 }

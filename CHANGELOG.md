@@ -4,6 +4,52 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-09-28
+
+Exports no longer crash phones and tablets: every photo is rendered in tiles and written by streaming encoders, at
+full resolution, on every device. The export dialog is redesigned so it explains itself.
+
+### Fixed
+
+- **Export on Android and iOS.** Large photos (e.g. a 48 MP DNG) crashed the tab while exporting, because the whole
+  image was held in memory several times over. Export now renders tile by tile and band by band in the background
+  worker and streams the file to storage; memory no longer grows with the photo's size. WebGPU also asks the device
+  for its real limits instead of the defaults.
+- The Develop crop toolbar covered part of the zoom controls on desktop.
+- The export dialog scrolled sideways on a 320 px wide screen.
+
+### Added
+
+- **Share / Save on phones and tablets.** A batch exports one photo after another; each finished photo waits in the
+  export sheet with its own **Share** button (Save Image to Photos on iPhone), and **Share next** walks through them.
+  Photos that fail are listed with the reason, and the rest of the batch carries on. The screen stays awake while
+  exporting, and an export interrupted by a reload can be resumed.
+- **Copy diagnostics** now includes what each recent export did (steps, time, memory estimate, graphics backend), and a
+  reload during an export says so once.
+- **Watermark editor.** Edit opens a second view inside the export dialog: a live preview on your photo, nine dots
+  (top/middle/bottom × left/centre/right) to place the watermark, then text or logo, opacity and size. Back returns
+  to the settings.
+- **Docker.** `docker compose up -d --build` serves the production build on nginx with the production headers; a
+  development profile adds the dev server, a tools image, the WASM toolchains and SonarQube.
+- `pnpm sonar` starts SonarQube, runs coverage and scans the code.
+
+### Changed
+
+- **The export dialog explains itself.** Settings are grouped into labelled sections with a one-line hint each
+  (File, Size, Output sharpening, Metadata, Watermark, Save to, File name). Presets are a dropdown in the header, Save
+  to and Format are buttons instead of lists, the output size is shown, file name tokens are inserted with a tap, and
+  the summary sits next to the Export button in a footer that stays in view.
+- **Metadata.** Copyright is always written. **Camera info** and **Location (GPS)** are two separate switches, so
+  location can be kept without camera details. A preset saved with "None" now exports copyright.
+- **Resolution** is no longer asked: each file keeps its source PPI, or 240 when it has none.
+- **Output sharpening** defaults to None.
+- On phones and tablets, exports are 8-bit and PNG isn't offered; a saved preset asking for PNG or 16-bit exports as
+  JPEG at quality 100 (8-bit) with a note, and the preset itself is unchanged.
+- JPEG files are written by libjpeg-turbo in the app (same quality scale as before; files may be up to ~20 % larger at
+  the same visual quality). 8-bit TIFF is written as RGB without the always-opaque alpha channel.
+- Error toasts stay until you dismiss them, so they can be read and reported on a phone.
+- Internal: SonarQube reports zero issues (573 fixed); no change in behaviour.
+
 ## [2.4.0] - 2026-09-26
 
 A desktop sidebar in the same order as the phone, a Profile tool with previews, and touch sliders that follow your

@@ -3,7 +3,7 @@ import { Skeleton } from "@/shared/components/ui"
 import type { SourceThumbProps } from "../types/preset-sync.types"
 
 /** The source photo's small thumbnail. */
-export function SourceThumb({ image }: SourceThumbProps) {
+export function SourceThumb({ image }: Readonly<SourceThumbProps>) {
   const url = useThumbnail(image, "sm")
   if (!url) return <Skeleton className="h-12 w-12 shrink-0 rounded" />
   return (

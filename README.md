@@ -6,7 +6,7 @@
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.4.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.5.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -82,9 +82,11 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 ### Export
 
-- JPEG / PNG / TIFF in sRGB, Adobe RGB or Display P3 (ICC embedded), EXIF for every format, and privacy controls: GPS omitted by default, or "Copyright only".
-- **8- or 16-bit** PNG/TIFF straight from the float pipeline, output sharpening, text or graphic watermark, PPI, resize modes, filename templates.
-- Batch queue **rendered and encoded in a Web Worker** with progress, ETA and cancel; export presets; quick export (⌘⇧E).
+- **A dialog that explains itself**: labelled sections (File, Size, Output sharpening, Metadata, Watermark, Save to, File name) with a one-line hint each, a Preset dropdown in the header, and a sticky footer with a live summary.
+- JPEG / PNG / TIFF in sRGB, Adobe RGB or Display P3 (ICC embedded), EXIF for every format. Copyright is always written; **Camera info** and **Location (GPS)** are two independent switches, and GPS is off by default.
+- **8- or 16-bit** PNG/TIFF straight from the float pipeline, output sharpening (default None), resize modes, filename templates with tap-to-insert tokens. Each file keeps its source PPI (240 when the file has none).
+- **Watermark editor**: text or logo, opacity and size, with a live preview on your photo and nine dots to place it.
+- Batch queue **rendered and encoded in a Web Worker**, tile by tile at full resolution with streaming JPEG/TIFF/PNG encoders, so memory doesn't grow with the photo (ADR-0026); progress, ETA and cancel; export presets; quick export (⌘⇧E). On phones and tablets finished photos go out one by one through **Share / Save**, and an interrupted batch can be resumed.
 
 ### Platform
 
@@ -143,6 +145,7 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                      |
 | `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                               |
 | `pnpm verify:deploy <url>`                       | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                             |
+| `pnpm sonar`                                     | Start SonarQube (Docker), run `test:coverage`, then scan (`SONAR_TOKEN` in `.env`); kept at 0 issues                                                                          |
 | `pnpm check:adr [baseRef]`                       | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`           |
 
 Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
@@ -230,6 +233,31 @@ It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), b
 
 Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/app/config/security-headers.config.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
 
+### Docker
+
+[`Dockerfile`](Dockerfile) builds the app and serves `dist/` on nginx with the same headers as `firebase.json` (the
+nginx config is inline in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.yml) wraps it:
+
+| Command                                                           | What it does                                                                                                              |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose up -d --build`                                    | Production build on nginx, http://localhost:8080 (`APP_PORT` to change)                                                   |
+| `docker compose --profile development up app-dev`                 | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                       |
+| `docker compose --profile development run --rm tools pnpm run ci` | Any project command in the Linux dev image (lint, tests, guards, build)                                                   |
+| `docker compose --profile development run --rm wasm-jpeg`         | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                              |
+| `docker compose --profile development run --rm wasm-libraw`       | Rebuild LUMEN's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                  |
+| `docker compose --profile development up -d sonarqube`            | SonarQube on http://localhost:9000                                                                                        |
+| `pnpm sonar`                                                      | Starts SonarQube, runs `pnpm test:coverage`, then the scanner (`SONAR_TOKEN` in `.env`); results on http://localhost:9000 |
+
+- **Memory.** `pnpm build` peaks at about 1.4 GB resident. The image caps V8's heap at 2 GB (`NODE_MAX_OLD_SPACE`, in
+  MB), so a small host garbage-collects instead of being killed; give Docker at least 3 GB for builds.
+- **Commit shown in Copy diagnostics** is filled in automatically: Compose passes `.git` as a separate build context
+  that is mounted only while `pnpm build` runs (it never enters the image). A plain `docker build` without it reports
+  `unknown`; `APP_COMMIT` overrides it (e.g. CI without a checkout).
+- **Testing on a phone.** `http://<LAN IP>` is not a secure context: the browser disables OPFS, SharedArrayBuffer
+  (LibRaw), Web Share and the wake lock. Use HTTPS, or `adb reverse tcp:5173 tcp:5173` and open `http://localhost:5173`
+  on the device.
+- Playwright suites (golden, flows, e2e) still run on the host: they need real browsers with GPU/SwiftShader flags.
+
 ### Do not add a site-wide Content-Security-Policy header
 
 The CSP is injected into `dist/index.html` at build time as a `<meta http-equiv>` tag, so it applies wherever you host it and you don't need to configure one. It is deliberately absent in `pnpm dev`, where it would block React Refresh's inline preamble. `pnpm preview` is where you validate the CSP.
@@ -266,7 +294,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.4.0.** Everything above is live, including:
+**v2.5.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -274,7 +302,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
 
-The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. See [CHANGELOG.md](CHANGELOG.md).
+The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. v2.5.0 makes export tiled and streaming on every device (no more crashes on phones), adds Share / Save on phones, redesigns the export dialog, and adds a Docker setup and SonarQube scan. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 
@@ -282,4 +310,4 @@ LUMEN makes **zero network requests with your image data**. Decoding, editing, A
 
 ## License
 
-Open source. The license will be finalised before public release (see PRD §1). Bundled third-party components keep their own licences: LibRaw (LGPL-2.1/CDDL), libheif (LGPL-3.0), and the ONNX models listed in [public/models/README.md](public/models/README.md).
+Open source. The license will be finalised before public release (see PRD §1). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and LUMEN's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [public/models/README.md](public/models/README.md).

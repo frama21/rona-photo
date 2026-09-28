@@ -25,7 +25,7 @@ export function bool(value: boolean): string {
  * @returns The escaped text.
  */
 export function escapeXml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 }
 
 /**
@@ -39,8 +39,13 @@ export function escapeXml(value: string): string {
  */
 export function isStructuredCrsValue(value: string): boolean {
   let depth = 0
-  for (const match of value.matchAll(/<([^>]*)>/g)) {
-    const tag = match[1].trim()
+  // indexOf scan (same matches as /<([^>]*)>/g) so an unclosed "<" cannot trigger quadratic regex backtracking.
+  let open = value.indexOf("<")
+  while (open >= 0) {
+    const close = value.indexOf(">", open + 1)
+    if (close < 0) break
+    const tag = value.slice(open + 1, close).trim()
+    open = value.indexOf("<", close + 1)
     if (tag.startsWith("?") || tag.startsWith("!")) return false // PI / declaration / comment
     const selfClosing = tag.endsWith("/")
     if (!SAFE_STRUCTURED_TAG.test(tag)) return false
@@ -58,13 +63,13 @@ export function isStructuredCrsValue(value: string): boolean {
  */
 export function unescapeXml(value: string): string {
   return value
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
-    .replace(/&amp;/g, "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&apos;", "'")
+    .replaceAll(/&#x([0-9a-fA-F]+);/g, (_, h: string) => String.fromCodePoint(Number.parseInt(h, 16)))
+    .replaceAll(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
+    .replaceAll("&amp;", "&")
 }
 
 /**
@@ -75,13 +80,13 @@ export function unescapeXml(value: string): string {
  */
 export function collectNamespaceValues(text: string, ns: string): Record<string, string> {
   const values: Record<string, string> = {}
-  const attrRe = new RegExp(`${ns}:([A-Za-z0-9_]+)\\s*=\\s*"([^"]*)"`, "g")
+  const attrRe = new RegExp(String.raw`${ns}:(\w+)\s*=\s*"([^"]*)"`, "g")
   for (const match of text.matchAll(attrRe)) {
     values[match[1]] = match[2]
   }
   // [\s\S]*? (not [^<]*?) so structured Seq/Bag values (Lightroom's ToneCurve*,
   // PointColor) are captured verbatim, not skipped for containing child tags.
-  const elementRe = new RegExp(`<${ns}:([A-Za-z0-9_]+)>\\s*([\\s\\S]*?)\\s*</${ns}:\\1>`, "g")
+  const elementRe = new RegExp(String.raw`<${ns}:(\w+)>\s*([\s\S]*?)\s*</${ns}:\1>`, "g")
   for (const match of text.matchAll(elementRe)) {
     if (!(match[1] in values)) values[match[1]] = match[2]
   }

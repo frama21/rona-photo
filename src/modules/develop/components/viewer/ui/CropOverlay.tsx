@@ -29,7 +29,7 @@ import { useDevelopUiStore } from "../../../stores/develop-ui.store"
 import type { Drag, CropOverlayProps } from "@/modules/develop/components/viewer/types/crop-overlay.types"
 import { MAX_ANGLE, DEG_PER_PX } from "@/modules/develop/components/viewer/constants/crop-overlay.constant"
 
-export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
+export function CropOverlay({ dispW, dispH, imageAspect }: Readonly<CropOverlayProps>) {
   const crop = useEditorStore(s => s.editSettings.crop)
   const cropGuide = useAppStore(s => s.ui.cropGuide)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -200,7 +200,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: CropOverlayProps) {
   const rh = rect.height * dispH
 
   return (
-    <div
+    <div // NOSONAR: pointer-driven drawing surface; an <img> cannot host these handlers
       ref={overlayRef}
       role="presentation"
       className="absolute inset-0 z-10 cursor-crosshair touch-none"

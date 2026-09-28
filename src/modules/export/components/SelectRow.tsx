@@ -9,7 +9,7 @@ export function SelectField<T extends string>({
   onChange,
   triggerClass = "w-40",
   itemClass = "text-xs"
-}: SelectFieldProps<T>) {
+}: Readonly<SelectFieldProps<T>>) {
   return (
     <Select value={value} onValueChange={v => onChange(v as T)}>
       <SelectTrigger id={id} className={`h-8 ${triggerClass} text-xs`}>

@@ -71,7 +71,7 @@ export function traceCurve(ctx: CanvasRenderingContext2D, points: Point[]): void
     }
     ctx.quadraticCurveTo(points[i].x, points[i].y, mid.x, mid.y)
   }
-  const last = points[points.length - 1]
+  const last = points.at(-1)!
   ctx.lineTo(last.x, last.y)
 }
 

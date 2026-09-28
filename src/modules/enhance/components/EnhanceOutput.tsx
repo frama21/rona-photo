@@ -9,6 +9,11 @@ export function EnhanceOutput() {
   const t = useT()
   const { rawCount } = useEnhanceTargets()
   const mode = useEnhanceStore(s => s.mode)
+  const many = rawCount > 1
+  let hint = many ? t("ai.enhancement-dialog.replace-many") : t("ai.enhancement-dialog.replace-one")
+  if (mode === "duplicate") {
+    hint = many ? t("ai.enhancement-dialog.duplicate-many") : t("ai.enhancement-dialog.duplicate-one")
+  }
   return (
     <div>
       <Label className="text-xs">{t("ai.enhancement-dialog.output")}</Label>
@@ -25,15 +30,7 @@ export function EnhanceOutput() {
           {t("ai.enhancement-dialog.replace")}
         </ToggleGroupItem>
       </ToggleGroup>
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        {mode === "duplicate"
-          ? rawCount > 1
-            ? t("ai.enhancement-dialog.duplicate-many")
-            : t("ai.enhancement-dialog.duplicate-one")
-          : rawCount > 1
-            ? t("ai.enhancement-dialog.replace-many")
-            : t("ai.enhancement-dialog.replace-one")}
-      </p>
+      <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
     </div>
   )
 }

@@ -9,12 +9,16 @@ import { ContextMenu, ContextMenuTrigger, Skeleton } from "@/shared/components/u
 import { cn } from "@/shared/helpers/cn.helper"
 import { useImageGestures } from "@/shared/hooks/use-image-gestures.hook"
 import { useT } from "@/shared/i18n"
-import { moveDirectionForKey } from "../../helpers/reorder.helper"
 import { movePhotoInCollection } from "../../helpers/move-actions.helper"
 import { useLibraryUiStore } from "../../stores/library-ui.store"
-import { getDraggedPhoto, setDraggedPhoto } from "../../services/photo-drag.service"
 import type { GridItemProps } from "./types/grid-item.types"
 import { fileExtension } from "./helpers/grid-item.helper"
+import {
+  handleCellClick,
+  handleCellKeyDown,
+  reorderDragHandlers,
+  thumbVariant
+} from "./helpers/grid-item-events.helper"
 
 /** One grid cell: square thumbnail + 28px meta strip (UID §6.2). */
 export const GridItem = memo(function GridItem({
@@ -31,12 +35,23 @@ export const GridItem = memo(function GridItem({
 
   const selected = useAppStore(s => s.catalog.selectedImageIds.includes(image.id))
   const isActive = useAppStore(s => s.catalog.activeImageId === image.id)
-  const thumbUrl = useThumbnail(image, thumbSize === "small" ? "sm" : thumbSize === "large" ? "lg" : "md")
+  const thumbUrl = useThumbnail(image, thumbVariant(thumbSize))
   const [isDragging, setIsDragging] = useState(false)
   const cellRef = useRef<HTMLDivElement>(null)
 
   // RAW files decode through libraw-wasm (Phase 3) — placeholder only when truly undecodable
   const noPreview = image.unsupported
+  const thumb = thumbUrl ? (
+    <img
+      src={thumbUrl}
+      alt={image.fileName}
+      loading="lazy"
+      draggable={false}
+      className="h-full w-full object-contain"
+    />
+  ) : (
+    <Skeleton className="h-full w-full rounded-none" />
+  )
 
   /**
    * Ids the context-menu actions apply to: selection when this image is part of it.
@@ -73,7 +88,7 @@ export const GridItem = memo(function GridItem({
     <ContextMenu disabled={!isDesktop}>
       <ContextMenuTrigger
         render={
-          <div
+          <div // NOSONAR: an ARIA grid of divs (virtualised rows), not an HTML table
             ref={cellRef}
             role="gridcell"
             data-image-id={image.id}
@@ -83,41 +98,7 @@ export const GridItem = memo(function GridItem({
             tabIndex={tabbable ? 0 : -1}
             onFocus={() => onFocusCell(image.id)}
             draggable={!!reorderCollectionId}
-            onDragStart={
-              reorderCollectionId
-                ? () => {
-                    setDraggedPhoto(image.id)
-                    setIsDragging(true)
-                  }
-                : undefined
-            }
-            onDragEnd={
-              reorderCollectionId
-                ? () => {
-                    setDraggedPhoto(null)
-                    setIsDragging(false)
-                  }
-                : undefined
-            }
-            onDragOver={
-              reorderCollectionId
-                ? e => {
-                    if (getDraggedPhoto() && getDraggedPhoto() !== image.id) e.preventDefault()
-                  }
-                : undefined
-            }
-            onDrop={
-              reorderCollectionId
-                ? e => {
-                    e.preventDefault()
-                    const dragged = getDraggedPhoto()
-                    if (dragged && dragged !== image.id) {
-                      useAppStore.getState().catalog.reorderInCollection(reorderCollectionId, dragged, image.id)
-                    }
-                    setDraggedPhoto(null)
-                  }
-                : undefined
-            }
+            {...reorderDragHandlers(reorderCollectionId, image.id, setIsDragging)}
             className={cn(
               "group flex h-full w-full flex-col overflow-hidden rounded-md transition duration-(--dur-base) ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               reorderCollectionId ? "cursor-grab" : "cursor-pointer",
@@ -125,32 +106,9 @@ export const GridItem = memo(function GridItem({
               (selected || isActive) && "ring-2 ring-selection",
               !isDesktop && "active:scale-[0.97]"
             )}
-            onClick={e => {
-              const { catalog } = useAppStore.getState()
-              if (e.shiftKey) catalog.rangeSelectTo(image.id, visibleIds)
-              else if (e.metaKey || e.ctrlKey) catalog.toggleSelection(image.id)
-              else if (useLibraryUiStore.getState().selectionMode) catalog.toggleSelection(image.id)
-              else if (!isDesktop) openInDevelop()
-              else catalog.selectImage(image.id)
-            }}
+            onClick={e => handleCellClick(e, image.id, visibleIds, isDesktop, openInDevelop)}
             onDoubleClick={openInDevelop}
-            onKeyDown={e => {
-              const dir = reorderCollectionId ? moveDirectionForKey(e) : null
-              if (reorderCollectionId && dir) {
-                e.preventDefault()
-                e.stopPropagation()
-                movePhotoInCollection(reorderCollectionId, image.id, dir)
-                return
-              }
-              if (e.key === " ") {
-                e.preventDefault()
-                useAppStore.getState().catalog.toggleSelection(image.id)
-                return
-              }
-              if (e.key === "Enter") {
-                useAppStore.getState().catalog.selectImage(image.id)
-              }
-            }}
+            onKeyDown={e => handleCellKeyDown(e, image.id, reorderCollectionId)}
           >
             <div
               className={cn(
@@ -170,16 +128,8 @@ export const GridItem = memo(function GridItem({
                   <ImageOff aria-hidden className="h-5 w-5" />
                   <span className="text-xs">{t("common.preview-unavailable")}</span>
                 </div>
-              ) : thumbUrl ? (
-                <img
-                  src={thumbUrl}
-                  alt={image.fileName}
-                  loading="lazy"
-                  draggable={false}
-                  className="h-full w-full object-contain"
-                />
               ) : (
-                <Skeleton className="h-full w-full rounded-none" />
+                thumb
               )}
               {selected && (
                 <span

@@ -66,13 +66,14 @@ export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex")
  * @param read - Reads a model file (injectable for tests).
  * @returns The manifest object to write.
  */
-export function buildManifest(previous = { models: {} }, read = f => readFileSync(f)) {
+export function buildManifest(previous, read = f => readFileSync(f)) {
   const models = {}
   for (const m of MODELS) {
     const bytes = read(`${DIR}/${m.name}.onnx`)
     const hash = sha256(bytes)
-    const before = previous.models?.[m.name]
-    const version = !before ? 1 : before.sha256 === hash ? before.version : before.version + 1
+    const before = previous?.models?.[m.name]
+    let version = 1
+    if (before) version = before.sha256 === hash ? before.version : before.version + 1
     models[m.name] = {
       file: `${m.name}.onnx`,
       version,

@@ -117,16 +117,14 @@ export function useViewerInput(opts: {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
         const { dispW: w, dispH: h } = dispRef.current
         const shrink = w > 0 && h > 0 ? Math.min(w, h) / Math.max(w, h) : 1
-        const keyframes: Keyframe[] =
-          kind === "rotateRight"
-            ? [{ transform: `rotate(-90deg) scale(${shrink})` }, { transform: "rotate(0deg) scale(1)" }]
-            : kind === "rotateLeft"
-              ? [{ transform: `rotate(90deg) scale(${shrink})` }, { transform: "rotate(0deg) scale(1)" }]
-              : kind === "flipH"
-                ? [{ transform: "scaleX(-1)" }, { transform: "scaleX(1)" }]
-                : [{ transform: "scaleY(-1)" }, { transform: "scaleY(1)" }]
+        const keyframes: Record<typeof kind, Keyframe[]> = {
+          rotateRight: [{ transform: `rotate(-90deg) scale(${shrink})` }, { transform: "rotate(0deg) scale(1)" }],
+          rotateLeft: [{ transform: `rotate(90deg) scale(${shrink})` }, { transform: "rotate(0deg) scale(1)" }],
+          flipH: [{ transform: "scaleX(-1)" }, { transform: "scaleX(1)" }],
+          flipV: [{ transform: "scaleY(-1)" }, { transform: "scaleY(1)" }]
+        }
         el.getAnimations().forEach(a => a.cancel())
-        el.animate(keyframes, { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" })
+        el.animate(keyframes[kind], { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" })
       }),
     [canvasPulseRef, dispRef]
   )

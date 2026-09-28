@@ -10,7 +10,7 @@ import {
   saveWatermarkImage,
   watermarkImageUrl
 } from "../services/export.service"
-import type { ExportDestinationKind } from "@/modules/export/types/export.types"
+import type { ExportDestinationKind, ExportView } from "@/modules/export/types/export.types"
 import { useAppStore } from "@/app/stores"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import { toast } from "@/shared/components/ui"
@@ -18,6 +18,10 @@ import { defaultSettings, mergeSettings } from "../helpers/export-form.helper"
 import { MAX_LOGO_BYTES } from "@/modules/export/constants/export-form.constant"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
+import { exportDeviceLimits } from "../helpers/export-hints.helper"
+import { effectiveExportSettings } from "../helpers/export-limits.helper"
+import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
+import { targetDimensions } from "@/core/export/helpers/export-dimensions.helper"
 
 /**
  * State and actions of the export dialog: settings, presets, destination and the photos to export.
@@ -35,13 +39,18 @@ export function useExportForm(open: boolean) {
     defaultSettings(useAppStore.getState().ui.defaultExportQuality)
   )
   const [presetId, setPresetId] = useState<string>("")
+  // "main" = the settings; "watermark" = the watermark editor that replaces them inside the same dialog.
+  const [view, setView] = useState<ExportView>("main")
   const [logoUrl, setLogoUrl] = useState<string | null>(null)
 
   // Destination is chosen once per export (UID §14.3 "Location"), so a batch
   // never opens one save dialog per photo.
   const canPickFolder = canPickExportFolder()
+  // Phones and tablets: 8-bit, no PNG, and finished files go out through the share sheet (ADR-0026).
+  const limits = useMemo(exportDeviceLimits, [])
+  const fallbackKind: ExportDestinationKind = canPickFolder ? "folder" : "downloads"
   const [destinationKind, setDestinationKind] = useState<ExportDestinationKind>(
-    canPickFolder ? "folder" : "downloads"
+    limits.shareFirst ? "share" : fallbackKind
   )
   const [exportFolder, setExportFolder] = useState<FileSystemDirectoryHandle | null>(null)
 
@@ -60,6 +69,7 @@ export function useExportForm(open: boolean) {
   // Restore the last used settings + destination folder when the dialog opens
   useEffect(() => {
     if (!open) return
+    setView("main")
     let cancelled = false
     getLastExportSettings().then(last => {
       if (cancelled || !last) return
@@ -154,7 +164,7 @@ export function useExportForm(open: boolean) {
   /** Saves the current settings as a named export preset. */
   const savePreset = () => {
     const name = window.prompt(t("export.use-export-form.preset-name"))
-    if (!name || !name.trim()) return
+    if (!name?.trim()) return
     const preset = { id: uuid(), name: name.trim(), settings }
     useAppStore.getState().catalog.addExportPreset(preset)
     setPresetId(preset.id)
@@ -177,8 +187,36 @@ export function useExportForm(open: boolean) {
     }
   }
 
+  // A saved preset asking for PNG/16-bit on such a device: exported as JPEG 100 / 8-bit, the preset untouched.
+  const presetMapped = effectiveExportSettings(settings, limits).mapped
+
+  // Copyright is always written; the switch adds the camera info ("all") or leaves copyright only.
+  const cameraInfo = settings.metadata === "all"
+  /**
+   * Turns the camera info (camera, lens, exposure, date) on or off.
+   * @param on - Include it.
+   */
+  const setCameraInfo = (on: boolean): void => {
+    update("metadata", on ? "all" : "copyright")
+  }
+
+  // What the first photo will come out as, for the Size section.
+  const first = records[0]
+  const outputSize = useMemo(() => {
+    if (!first) return null
+    const crop = croppedDimensions(first.dimensions.width, first.dimensions.height, first.editSettings, true)
+    return targetDimensions(crop.width, crop.height, settings)
+  }, [first, settings])
+
   return {
     settings,
+    limits,
+    presetMapped,
+    view,
+    setView,
+    cameraInfo,
+    setCameraInfo,
+    outputSize,
     update,
     updateWatermark,
     watermarkKind,

@@ -71,6 +71,15 @@ export function PerformanceSection() {
     toast({ type: "success", title: t("settings.performance-section.settings-reset-to-defaults") })
   }
 
+  let backendNote = t("settings.performance-section.forced-webgl2")
+  if (gpuBackend === "auto") {
+    backendNote = webgpuSupported
+      ? t("settings.performance-section.auto-webgpu")
+      : t("settings.performance-section.auto-webgl2")
+  } else if (gpuBackend === "webgpu") {
+    backendNote = t("settings.performance-section.forced-webgpu")
+  }
+
   return (
     <div className="space-y-3">
       <Label className="text-sm" htmlFor="preview-resolution">
@@ -150,14 +159,7 @@ export function PerformanceSection() {
                 ? t("settings.performance-section.webgpu-yes")
                 : t("settings.performance-section.webgpu-no")}
             </span>{" "}
-            {gpuBackend === "auto"
-              ? webgpuSupported
-                ? t("settings.performance-section.auto-webgpu")
-                : t("settings.performance-section.auto-webgl2")
-              : gpuBackend === "webgpu"
-                ? t("settings.performance-section.forced-webgpu")
-                : t("settings.performance-section.forced-webgl2")}{" "}
-            {t("settings.performance-section.takes-effect-the-next")}
+            {backendNote} {t("settings.performance-section.takes-effect-the-next")}
           </>
         )}
       </p>

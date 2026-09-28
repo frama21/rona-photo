@@ -8,7 +8,7 @@ import { Button, Skeleton, Slider, Toggle, ToggleGroup, ToggleGroupItem, toast }
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import type { CompareMode } from "./types/compare-view.types"
-import { SPLIT_STEP, SPLIT_LARGE_STEP } from "./constants/compare-view.constant"
+import { GRID_LAYOUT, SPLIT_STEP, SPLIT_LARGE_STEP } from "./constants/compare-view.constant"
 import { clampPercent } from "./helpers/compare-view.helper"
 
 /**
@@ -109,13 +109,7 @@ export function CompareView() {
         <OverlayCompare base={base} top={top} />
       ) : (
         <div
-          className={`grid min-h-0 flex-1 gap-2 p-2 ${
-            compared.length === 2
-              ? "grid-cols-2"
-              : compared.length === 3
-                ? "grid-cols-3"
-                : "grid-cols-2 grid-rows-2"
-          }`}
+          className={`grid min-h-0 flex-1 gap-2 p-2 ${GRID_LAYOUT[compared.length] ?? "grid-cols-2 grid-rows-2"}`}
         >
           {compared.map(image => (
             <CompareCell key={image.id} image={image} />
@@ -126,7 +120,7 @@ export function CompareView() {
   )
 }
 
-function CompareCell({ image }: { image: ImageRecord }) {
+function CompareCell({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
 
   // 'lg' with a 'md' fallback — both are regenerated in step with Develop; the
@@ -137,6 +131,11 @@ function CompareCell({ image }: { image: ImageRecord }) {
   // RAW decodes through libraw-wasm (Phase 3) and has real thumbnails —
   // only genuinely undecodable files get the placeholder.
   const noPreview = image.unsupported
+  const loaded = url ? (
+    <img src={url} alt={image.fileName} className="h-full w-full object-contain" />
+  ) : (
+    <Skeleton className="h-full w-full rounded-none" />
+  )
 
   return (
     <div className="relative flex min-h-0 flex-col overflow-hidden rounded-md border border-panel-border bg-image-bg">
@@ -149,10 +148,8 @@ function CompareCell({ image }: { image: ImageRecord }) {
             <ImageOff aria-hidden className="h-6 w-6" />
             <span className="text-xs">{t("common.preview-unavailable")}</span>
           </div>
-        ) : url ? (
-          <img src={url} alt={image.fileName} className="h-full w-full object-contain" />
         ) : (
-          <Skeleton className="h-full w-full rounded-none" />
+          loaded
         )}
         <Button
           variant="secondary"
@@ -176,7 +173,7 @@ function CompareCell({ image }: { image: ImageRecord }) {
   )
 }
 
-function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) {
+function OverlayCompare({ base, top }: Readonly<{ base: ImageRecord; top: ImageRecord }>) {
   const t = useT()
 
   const [opacity, setOpacity] = useState(50)
@@ -319,7 +316,7 @@ function OverlayCompare({ base, top }: { base: ImageRecord; top: ImageRecord }) 
   )
 }
 
-function OverlayLayer({ image, style }: { image: ImageRecord; style?: React.CSSProperties }) {
+function OverlayLayer({ image, style }: Readonly<{ image: ImageRecord; style?: React.CSSProperties }>) {
   const t = useT()
   const lgUrl = useThumbnail(image, "lg")
   const mdUrl = useThumbnail(image, "md")
@@ -327,6 +324,11 @@ function OverlayLayer({ image, style }: { image: ImageRecord; style?: React.CSSP
   // RAW decodes through libraw-wasm (Phase 3) and has real thumbnails —
   // only genuinely undecodable files get the placeholder.
   const noPreview = image.unsupported
+  const loaded = url ? (
+    <img src={url} alt={image.fileName} draggable={false} className="h-full w-full select-none object-contain" />
+  ) : (
+    <Skeleton className="h-full w-full rounded-none" />
+  )
 
   return (
     <div className="absolute inset-0" style={style}>
@@ -340,15 +342,8 @@ function OverlayLayer({ image, style }: { image: ImageRecord; style?: React.CSSP
             {t("compare.compare-view.preview-unavailable", { name: image.fileName })}
           </span>
         </div>
-      ) : url ? (
-        <img
-          src={url}
-          alt={image.fileName}
-          draggable={false}
-          className="h-full w-full select-none object-contain"
-        />
       ) : (
-        <Skeleton className="h-full w-full rounded-none" />
+        loaded
       )}
     </div>
   )

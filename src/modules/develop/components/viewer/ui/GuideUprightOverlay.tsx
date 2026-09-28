@@ -7,7 +7,7 @@
  * displayed image) are source coordinates.
  */
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useReducer } from "react"
 import { solveGuidedUpright, type GuideLine } from "../../../crop"
 import { Button, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -19,12 +19,12 @@ import type { GuideUprightOverlayProps } from "@/modules/develop/components/view
 import { MAX_LINES, MIN_LEN } from "@/modules/develop/components/viewer/constants/guide-upright-overlay.constant"
 import { axisOf } from "@/modules/develop/components/viewer/helpers/guide-upright-overlay.helper"
 
-export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) {
+export function GuideUprightOverlay({ dispW, dispH }: Readonly<GuideUprightOverlayProps>) {
   const segments = useGuideUprightStore(s => s.segments)
   const { setSegments } = useGuideUprightStore.getState()
   const rootRef = useRef<SVGSVGElement>(null)
   const draftRef = useRef<Segment | null>(null)
-  const [, force] = useState(0)
+  const [, force] = useReducer((n: number) => n + 1, 0)
 
   // Clear drawn guides on unmount so switching tools never leaves stale lines behind.
   useEffect(() => () => useGuideUprightStore.getState().setSegments([]), [])
@@ -51,7 +51,7 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
     if (e.button !== 0) return
     // Clicking an existing line toggles its axis rather than starting a new one.
     const target = e.target as Element
-    const idx = target.getAttribute("data-line")
+    const idx = (target as HTMLElement | SVGElement).dataset.line ?? null
     if (idx !== null) {
       const i = Number(idx)
       setSegments(
@@ -63,7 +63,7 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
     const p = toNorm(e)
     draftRef.current = { x1: p.x, y1: p.y, x2: p.x, y2: p.y, axis: "vertical" }
     rootRef.current?.setPointerCapture(e.pointerId)
-    force(n => n + 1)
+    force()
   }
 
   /**
@@ -77,7 +77,7 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
     d.x2 = p.x
     d.y2 = p.y
     d.axis = axisOf(p.x - d.x1, p.y - d.y1)
-    force(n => n + 1)
+    force()
   }
 
   /** Finishes the guide (too-short lines are dropped); at most four are kept. */
@@ -87,14 +87,14 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
     if (!d) return
     const len = Math.hypot(d.x2 - d.x1, d.y2 - d.y1)
     if (len >= MIN_LEN) setSegments([...segments, d])
-    force(n => n + 1)
+    force()
   }
 
   const draft = draftRef.current
   const all = draft ? [...segments, draft] : segments
 
   return (
-    <svg
+    <svg // NOSONAR: pointer-driven drawing surface; an <img> cannot host these handlers
       ref={rootRef}
       role="presentation"
       width={dispW}
@@ -106,7 +106,7 @@ export function GuideUprightOverlay({ dispW, dispH }: GuideUprightOverlayProps) 
       onPointerCancel={onPointerUp}
     >
       {all.map((s, i) => (
-        <g key={i}>
+        <g key={`${s.x1},${s.y1},${s.x2},${s.y2}`}>
           {/* Fat invisible hit line for easy axis-toggle clicks. */}
           <line
             data-line={i < segments.length ? i : undefined}

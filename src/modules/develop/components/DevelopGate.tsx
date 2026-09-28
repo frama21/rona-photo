@@ -5,7 +5,7 @@ import { useEditingImage } from "../hooks/use-editing-image.hook"
 import type { DevelopGateProps } from "../types/develop-page.types"
 
 /** Shows Develop only with a photo open; otherwise a way back to the Library. */
-export function DevelopGate({ children }: DevelopGateProps) {
+export function DevelopGate({ children }: Readonly<DevelopGateProps>) {
   const t = useT()
   const image = useEditingImage()
   if (image) return <>{children}</>

@@ -75,7 +75,12 @@ export function CatalogSidebar() {
       {/* Mobile: a slide-in drawer with its own header + close, dismissed by the
           backdrop. Always starts closed (mobileSidebarOpen is never persisted). */}
       {mobileOpen && (
-        <div className="md:hidden" role="dialog" aria-modal="true" aria-label={t("common.catalog")}>
+        <div // NOSONAR: custom drawer (backdrop button + slide-in aside); a native <dialog> changes its layering
+          className="md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("common.catalog")}
+        >
           <button
             type="button"
             aria-label={t("library.catalog-sidebar.close-catalog")}

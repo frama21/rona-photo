@@ -6,7 +6,7 @@
 
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { makeCanvas } from "@/core/helpers"
-import type { Ctx2D, PixelBlock, RedEyeRegion } from "@/core/render/types/retouch.types"
+import type { Ctx2D, PixelBlock, RedEyeRegion, RetouchFrame } from "@/core/render/types/retouch.types"
 import { RED_EYE_THRESHOLD, RED_EYE_FULL, RED_EYE_DARKEN } from "@/core/render/constants/retouch.constant"
 
 /**
@@ -90,7 +90,62 @@ export function correctRedEyePixels(img: PixelBlock, region: RedEyeRegion): void
  * @returns The clamped value.
  */
 function clamp255(v: number): number {
-  return v < 0 ? 0 : v > 255 ? 255 : v
+  if (v < 0) return 0
+  if (v > 255) return 255
+  return v
+}
+
+/**
+ * The Poisson interior: pixels (excluding the 1-px border) whose centre lies within `inner` of the block centre.
+ * @param width - Block width.
+ * @param height - Block height.
+ * @param inner - Interior radius.
+ * @returns 1 for interior pixels, else 0.
+ */
+function circularInterior(width: number, height: number, inner: number): Uint8Array {
+  const cx = width / 2
+  const cy = height / 2
+  const interior = new Uint8Array(width * height)
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const dx = x + 0.5 - cx
+      const dy = y + 0.5 - cy
+      if (dx * dx + dy * dy <= inner * inner) interior[y * width + x] = 1
+    }
+  }
+  return interior
+}
+
+/**
+ * One Gauss-Seidel sweep over the interior: each pixel takes its neighbours' mean plus the donor's Laplacian.
+ * @param f - The solution (RGB floats), updated in place.
+ * @param g - The donor (RGBA).
+ * @param interior - Interior flags.
+ * @param width - Block width.
+ * @param height - Block height.
+ */
+function relaxInterior(
+  f: Float32Array,
+  g: PixelBlock["data"],
+  interior: Uint8Array,
+  width: number,
+  height: number
+): void {
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const p = y * width + x
+      if (!interior[p]) continue
+      const pl = p - 1
+      const pr = p + 1
+      const pu = p - width
+      const pd = p + width
+      for (let ch = 0; ch < 3; ch++) {
+        const gp = g[p * 4 + ch]
+        const lap = 4 * gp - g[pl * 4 + ch] - g[pr * 4 + ch] - g[pu * 4 + ch] - g[pd * 4 + ch]
+        f[p * 3 + ch] = (f[pl * 3 + ch] + f[pr * 3 + ch] + f[pu * 3 + ch] + f[pd * 3 + ch] + lap) * 0.25
+      }
+    }
+  }
 }
 
 /**
@@ -110,18 +165,7 @@ export function poissonBlend(patch: PixelBlock, dest: PixelBlock, radius: number
   const { width, height } = patch
   const g = patch.data // donor (its gradients drive the interior)
   const dst = dest.data // destination (fixed boundary)
-  const cx = width / 2
-  const cy = height / 2
-  const inner = radius * 0.92
-
-  const interior = new Uint8Array(width * height)
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      const dx = x + 0.5 - cx
-      const dy = y + 0.5 - cy
-      if (dx * dx + dy * dy <= inner * inner) interior[y * width + x] = 1
-    }
-  }
+  const interior = circularInterior(width, height, radius * 0.92)
 
   // f starts at dest everywhere; only interior pixels are relaxed, so exterior
   // neighbours read as the pinned dest boundary throughout.
@@ -132,23 +176,7 @@ export function poissonBlend(patch: PixelBlock, dest: PixelBlock, radius: number
     f[p * 3 + 2] = dst[p * 4 + 2]
   }
 
-  for (let it = 0; it < iters; it++) {
-    for (let y = 1; y < height - 1; y++) {
-      for (let x = 1; x < width - 1; x++) {
-        const p = y * width + x
-        if (!interior[p]) continue
-        const pl = p - 1
-        const pr = p + 1
-        const pu = p - width
-        const pd = p + width
-        for (let ch = 0; ch < 3; ch++) {
-          const gp = g[p * 4 + ch]
-          const lap = 4 * gp - g[pl * 4 + ch] - g[pr * 4 + ch] - g[pu * 4 + ch] - g[pd * 4 + ch]
-          f[p * 3 + ch] = (f[pl * 3 + ch] + f[pr * 3 + ch] + f[pu * 3 + ch] + f[pd * 3 + ch] + lap) * 0.25
-        }
-      }
-    }
-  }
+  for (let it = 0; it < iters; it++) relaxInterior(f, g, interior, width, height)
 
   for (let p = 0; p < width * height; p++) {
     if (interior[p]) {
@@ -189,29 +217,34 @@ function applyRedEye(ctx: Ctx2D, region: RedEyeRegion, canvasWidth: number, canv
 /**
  * Returns a canvas with all retouch spots applied, or the original source
  * when there are no spots.
- * @param source - The photo.
+ * Spot geometry is relative to the full image; `frame` says where `source` sits in it, so the export can bake spots
+ * into a region holding everything the spot reads (see `spotRegion`) with the exact full-image result.
+ * @param source - The photo, or a region of it.
  * @param spots - Heal, clone and red-eye spots.
+ * @param frameArg - The region's offset and the full image size (defaults to the whole image).
  * @returns The retouched canvas, or the source.
  */
 export function applyRetouch(
   source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas,
-  spots: RetouchSpot[]
+  spots: RetouchSpot[],
+  frameArg?: RetouchFrame
 ): ImageBitmap | HTMLCanvasElement | OffscreenCanvas {
   if (spots.length === 0) return source
+  const frame = frameArg ?? { x: 0, y: 0, width: source.width, height: source.height }
 
-  const width = source.width
-  const height = source.height
-  const out = makeCanvas(width, height)
+  const out = makeCanvas(source.width, source.height)
   const ctx = out.getContext("2d") as Ctx2D
   ctx.drawImage(source, 0, 0)
+  const { width, height } = frame
 
   for (const spot of spots) {
     const radius = Math.max(spot.radius * width, 2)
     const d = radius * 2
-    const srcX = spot.srcX * width
-    const srcY = spot.srcY * height
-    const dstX = spot.dstX * width
-    const dstY = spot.dstY * height
+    // Positions in the region's own pixels.
+    const srcX = spot.srcX * width - frame.x
+    const srcY = spot.srcY * height - frame.y
+    const dstX = spot.dstX * width - frame.x
+    const dstY = spot.dstY * height - frame.y
 
     // Red-eye works in place on the destination circle — there is no donor
     // region to copy from, so it never builds a patch.
@@ -225,8 +258,8 @@ export function applyRetouch(
           feather: spot.feather,
           opacity: spot.opacity
         },
-        width,
-        height
+        out.width,
+        out.height
       )
       continue
     }
@@ -251,7 +284,10 @@ export function applyRetouch(
        * @returns True when it fits.
        */
       const onCanvas = (cx: number, cy: number): boolean =>
-        cx - radius >= 0 && cy - radius >= 0 && cx + radius <= width && cy + radius <= height
+        cx + frame.x - radius >= 0 &&
+        cy + frame.y - radius >= 0 &&
+        cx + frame.x + radius <= width &&
+        cy + frame.y + radius <= height
       if (dsize <= POISSON_MAX && onCanvas(dstX, dstY) && onCanvas(srcX, srcY)) {
         const destCanvas = makeCanvas(dsize, dsize)
         const dctx = destCanvas.getContext("2d") as Ctx2D

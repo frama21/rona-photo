@@ -1,7 +1,7 @@
 {
   "name": "LUMEN",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "LUMEN — Client-side photo editor & Lightroom alternative (PWA)",
   "type": "module",
   "engines": {
@@ -38,8 +38,9 @@
     "check:layout": "node scripts/check-layout.mjs",
     "check:separation": "node scripts/check-separation.mjs",
     "test:coverage": "vitest run --coverage",
+    "sonar": "docker compose --profile development up -d --wait sonarqube && pnpm test:coverage && docker compose --profile development run --rm sonar-scanner",
     "check:coverage": "node scripts/check-coverage.mjs",
-    "test:flows": "playwright test --project=flows --reporter=list",
+    "test:flows": "playwright test --project=flows --project=mobile-webkit --reporter=list",
     "test:pwa": "playwright test --project=pwa --reporter=list",
     "test:soak": "playwright test --project=soak --reporter=list",
     "test:xbrowser": "playwright test --project=firefox --project=webkit --reporter=list",
@@ -66,7 +67,6 @@
     "idb-keyval": "^6.2.1",
     "immer": "^11.1.15",
     "libheif-js": "1.23.2",
-    "libraw-wasm": "^1.6.0",
     "lucide-react": "^1.25.0",
     "onnxruntime-web": "^1.27.0",
     "react": "^19.1.0",

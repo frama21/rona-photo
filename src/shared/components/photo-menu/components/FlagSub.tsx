@@ -9,7 +9,7 @@ import {
 import type { TargetIdsProps } from "../types/photo-menu-items.types"
 
 /** Flag submenu: pick, unflagged, reject. */
-export function FlagSub({ targetIds }: TargetIdsProps) {
+export function FlagSub({ targetIds }: Readonly<TargetIdsProps>) {
   const t = useT()
   return (
     <ContextMenuSub>

@@ -63,7 +63,9 @@ export default defineConfig(
     "coverage",
     "playwright-report",
     "test-results",
-    "graphify-out"
+    "graphify-out",
+    // Build output of scripts/build-jpeg-wasm.sh and scripts/build-libraw-wasm.sh (Emscripten glue), vendored verbatim.
+    "src/core/codecs/*/vendor"
   ]),
   js.configs.recommended,
   ...ts.configs.recommended,

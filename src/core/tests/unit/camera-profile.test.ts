@@ -135,7 +135,7 @@ describe("profile data and packing", () => {
 
   it("packs curve, look, two sectors and gates", () => {
     const d = profileUniforms(LUMEN_COLOR, 1.5)
-    expect(d.length).toBe(PROFILE_UNIFORM_FLOATS)
+    expect(d).toHaveLength(PROFILE_UNIFORM_FLOATS)
     const c = LUMEN_COLOR.curve!
     expect(Array.from(d.slice(0, 4))).toEqual(Array.from(new Float32Array([c.contrast, c.pivot, c.white, 1])))
     expect(d[5]).toBe(1.5)

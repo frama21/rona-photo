@@ -7,7 +7,7 @@ import { useEditorStore } from "../../../../stores/editor.store"
  * Label that reveals a short explanation on hover — the dotted underline is
  * the only hint it needs; no one has to be told to hover it first.
  */
-function HintLabel({ text, hint }: { text: string; hint?: string }): React.JSX.Element {
+function HintLabel({ text, hint }: Readonly<{ text: string; hint?: string }>): React.JSX.Element {
   if (!hint) return <span className="text-xs text-muted-foreground">{text}</span>
   return (
     <Tooltip>
@@ -36,7 +36,7 @@ export function SliderRow({
   defaultValue,
   onChange,
   onCommit
-}: {
+}: Readonly<{
   label: string
   hint?: string
   value: number
@@ -48,7 +48,7 @@ export function SliderRow({
   defaultValue?: number
   onChange: (v: number) => void
   onCommit: (v: number) => void
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const setSuppressMaskOverlay = useEditorStore(s => s.setSuppressMaskOverlay)
   const t = useT()
   /**
@@ -113,14 +113,14 @@ export function BrushSlider({
   min,
   max,
   onChange
-}: {
+}: Readonly<{
   label: string
   hint: string
   value: number
   min: number
   max: number
   onChange: (v: number) => void
-}): React.JSX.Element {
+}>): React.JSX.Element {
   return (
     <SliderField
       label={label}

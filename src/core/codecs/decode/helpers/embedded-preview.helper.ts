@@ -2,6 +2,44 @@ import { MAX_CANDIDATES, MIN_JPEG_BYTES } from "@/core/codecs/decode/constants/e
 import type { JpegRange } from "@/core/codecs/decode/types/embedded-preview.types"
 
 /**
+ * Whether a marker byte is a restart marker (RST0-RST7).
+ * @param m - The marker byte.
+ * @returns True for 0xD0-0xD7.
+ */
+function isRestart(m: number): boolean {
+  return m >= 0xd0 && m <= 0xd7
+}
+
+/**
+ * Skips 0xFF fill bytes before a marker.
+ * @param b - The file's bytes.
+ * @param p - Offset of a 0xFF byte.
+ * @returns Offset of the 0xFF that directly precedes the marker code.
+ */
+function skipFillBytes(b: Uint8Array, p: number): number {
+  while (b[p + 1] === 0xff && p + 2 < b.length) p++
+  return p
+}
+
+/**
+ * Entropy-coded data: runs until the next marker that is not a stuffed 0x00 or a restart.
+ * @param b - The file's bytes.
+ * @param p - Offset just past the SOS segment.
+ * @returns Offset of the next real marker (or the end).
+ */
+function skipEntropyData(b: Uint8Array, p: number): number {
+  const n = b.length
+  while (p + 1 < n) {
+    if (b[p] === 0xff) {
+      const m = b[p + 1]
+      if (m !== 0x00 && !isRestart(m)) break
+    }
+    p++
+  }
+  return p
+}
+
+/**
  * End (exclusive) of the JPEG stream starting at `start`, or -1 if it is not a well-formed stream.
  * @param b - The file's bytes.
  * @param start - Offset of the SOI marker.
@@ -12,13 +50,10 @@ function jpegEnd(b: Uint8Array, start: number): number {
   const n = b.length
   while (p + 1 < n) {
     if (b[p] !== 0xff) return -1
-    let marker = b[p + 1]
-    while (marker === 0xff && p + 2 < n) {
-      p++ // fill bytes
-      marker = b[p + 1]
-    }
+    p = skipFillBytes(b, p)
+    const marker = b[p + 1]
     if (marker === 0xd9) return p + 2 // EOI
-    if ((marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) {
+    if (isRestart(marker) || marker === 0x01) {
       p += 2
       continue
     }
@@ -29,16 +64,7 @@ function jpegEnd(b: Uint8Array, start: number): number {
     const len = (b[p + 2] << 8) | b[p + 3]
     if (len < 2) return -1
     p += 2 + len
-    if (marker === 0xda) {
-      // Entropy-coded data: runs until the next marker that is not a stuffed 0x00 or a restart.
-      while (p + 1 < n) {
-        if (b[p] === 0xff) {
-          const m = b[p + 1]
-          if (m !== 0x00 && !(m >= 0xd0 && m <= 0xd7)) break
-        }
-        p++
-      }
-    }
+    if (marker === 0xda) p = skipEntropyData(b, p)
   }
   return -1
 }

@@ -34,7 +34,11 @@ import type { GpuTarget } from "@/core/render/types/webgpu-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { clearDisplayTone, isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helper"
 import { createSourceTexture } from "../helpers/webgpu-source.helper"
+import { webgpuRequiredLimits } from "../helpers/webgpu-limits.helper"
+import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
+import { finishUniforms } from "@/core/render/helpers/webgpu-finish-uniforms.helper"
 import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constant"
+import { COMBINE_CODES } from "@/core/render/constants/webgl-renderer.constant"
 
 /**
  * CombineMode → the MODULE_COVERAGE `uCombineMode` int.
@@ -42,7 +46,7 @@ import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.
  * @returns The shader's integer code.
  */
 function combineCode(mode: string): number {
-  return mode === "add" ? 1 : mode === "subtract" ? 2 : mode === "intersect" ? 3 : 0
+  return Object.hasOwn(COMBINE_CODES, mode) ? COMBINE_CODES[mode] : 0
 }
 
 /**
@@ -56,19 +60,19 @@ function halfToFloat(h: number): number {
   const fraction = h & 0x03ff
   let value: number
   if (exponent === 0) value = fraction / 1024 / 16384
-  else if (exponent === 0x1f) value = fraction ? NaN : Infinity
+  else if (exponent === 0x1f) value = fraction ? Number.NaN : Infinity
   else value = (1 + fraction / 1024) * Math.pow(2, exponent - 15)
   return sign ? -value : value
 }
 
 export class WebGPURenderer implements Renderer {
   readonly backend = "webgpu" as const
-  private canvas: HTMLCanvasElement | OffscreenCanvas
+  private readonly canvas: HTMLCanvasElement | OffscreenCanvas
   private device: GPUDevice | null = null
   private context: GPUCanvasContext | null = null
   private canvasFormat: GPUTextureFormat = "bgra8unorm"
   private sampler: GPUSampler | null = null
-  private readyPromise: Promise<void>
+  private readyPromise: Promise<void> | null = null
   private available = false
 
   private sourceTex: GPUTexture | null = null
@@ -76,6 +80,8 @@ export class WebGPURenderer implements Renderer {
   private linearColor: RawColor | null = null
   private sourceW = 0
   private sourceH = 0
+  /** Full-frame placement of the current render's target (`RenderOptions.tile`; identity for a normal render). */
+  private tu = tileUniforms(null, 1, 1, false)
   private targets: GpuTarget[] = []
   private blurTargets: GpuTarget[] = []
   private coverageTargets: GpuTarget[] = []
@@ -84,18 +90,17 @@ export class WebGPURenderer implements Renderer {
   private lutEnabled = false
   private dummy2D: GPUTexture | null = null
   private dummy3D: GPUTexture | null = null
-  private brushTex = new Map<string, { tex: GPUTexture; version: string }>()
-  private aiMaskTex = new Map<string, GPUTexture>()
+  private readonly brushTex = new Map<string, { tex: GPUTexture; version: string }>()
+  private readonly aiMaskTex = new Map<string, GPUTexture>()
 
-  private pipelines = new Map<string, GPURenderPipeline>()
-  private modules = new Map<string, GPUShaderModule>()
+  private readonly pipelines = new Map<string, GPURenderPipeline>()
+  private readonly modules = new Map<string, GPUShaderModule>()
   private uniformRing: GPUBuffer | null = null
   private ringOffset = 0
   private lastCleanTarget: GpuTarget | null = null
 
   constructor(canvas: HTMLCanvasElement | OffscreenCanvas) {
     this.canvas = canvas
-    this.readyPromise = this.init()
   }
 
   /**
@@ -103,6 +108,7 @@ export class WebGPURenderer implements Renderer {
    * @returns The init promise.
    */
   ready(): Promise<void> {
+    this.readyPromise ??= this.init()
     return this.readyPromise
   }
 
@@ -116,7 +122,7 @@ export class WebGPURenderer implements Renderer {
       if (typeof navigator === "undefined" || !navigator.gpu) return
       const adapter = await navigator.gpu.requestAdapter()
       if (!adapter) return
-      const device = await adapter.requestDevice()
+      const device = await adapter.requestDevice({ requiredLimits: webgpuRequiredLimits(adapter.limits) })
       this.device = device
       this.canvasFormat = navigator.gpu.getPreferredCanvasFormat()
       const ctx = this.canvas.getContext("webgpu") as GPUCanvasContext | null
@@ -282,7 +288,8 @@ export class WebGPURenderer implements Renderer {
    * @param tex0 - First input texture.
    * @param tex1 - Second input texture.
    */
-  private drawPass(
+  // prettier-ignore
+  private drawPass( // NOSONAR: called for every render pass; positional args avoid an options object per pass
     encoder: GPUCommandEncoder,
     key: string,
     code: string,
@@ -318,7 +325,7 @@ export class WebGPURenderer implements Renderer {
    * Uploads the photo as the source texture.
    * @param source - The decoded photo.
    */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | LinearImage): void {
+  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage): void {
     const device = this.device
     if (!device) return
     if (this.sourceTex) this.sourceTex.destroy()
@@ -411,9 +418,9 @@ export class WebGPURenderer implements Renderer {
     const device = this.device!
     const version = `${mask.strokes.length}:${JSON.stringify(mask.strokes.at(-1)?.points.at(-1) ?? 0)}:${mask.strokes.reduce((n, s) => n + s.points.length, 0)}`
     const cached = this.brushTex.get(mask.id)
-    if (cached && cached.version === version) return cached.tex
+    if (cached?.version === version) return cached.tex
     const w = 1024
-    const h = Math.max(1, Math.round((this.sourceH / Math.max(this.sourceW, 1)) * 1024))
+    const h = Math.max(1, Math.round((this.tu.srcSize[1] / Math.max(this.tu.srcSize[0], 1)) * 1024))
     const canvas = rasterizeBrushMask(mask, w, h)
     cached?.tex.destroy()
     const tex = device.createTexture({
@@ -443,7 +450,10 @@ export class WebGPURenderer implements Renderer {
     const totalAngle = g.rotate + (useCrop ? c.angle : 0)
     const lens = settings.lensProfile
     const defr = settings.defringe
-    const d = new Float32Array(24)
+    const d = new Float32Array(8 * 4)
+    const tu = this.tu
+    d.set(tu.tile, 24)
+    d.set(tu.srcRegion, 28)
     d.set([rect.x, rect.y, rect.width, rect.height], 0)
     d.set([degToRad(totalAngle), g.scale / 100, g.aspect / 100, lens.enabled ? lens.distortion / 100 : 0], 4)
     d.set([g.flipH ? -1 : 1, g.flipV ? -1 : 1, g.vertical / 100, g.horizontal / 100], 8)
@@ -461,11 +471,11 @@ export class WebGPURenderer implements Renderer {
         defr.enabled ? clamp(defr.amount / 100, 0, 1) : 0,
         lens.enabled ? lens.vignetteAmount / 100 : 0,
         clamp(lens.vignetteMidpoint / 100, 0, 1),
-        this.sourceW / Math.max(this.sourceH, 1)
+        tu.srcSize[0] / Math.max(tu.srcSize[1], 1)
       ],
       16
     )
-    d.set([g.rotate90 / 90, 0, 0, 0], 20)
+    d.set([g.rotate90 / 90, ...tu.srcSize, 0], 20)
     return d
   }
 
@@ -510,11 +520,13 @@ export class WebGPURenderer implements Renderer {
    * Uniforms for the coverage pass: shape + refine + combineMode (d[0].w).
    * @param mask - The mask.
    * @param combineMode - Shader code of the combine mode.
-   * @param target - The target (for its size).
    * @returns The uniform block.
    */
-  private coverageUniforms(mask: Mask, combineMode: number, target: GpuTarget): Float32Array {
-    const d = new Float32Array(7 * 4)
+  private coverageUniforms(mask: Mask, combineMode: number): Float32Array {
+    const d = new Float32Array(8 * 4)
+    // Shapes, refine radius and aspect are in full-frame units, even when the target is one tile.
+    const tu = this.tu
+    d.set(tu.tile, 28)
     let kind = 0
     if (mask.kind === "linear") kind = 1
     else if (mask.kind === "radial") kind = 2
@@ -529,7 +541,7 @@ export class WebGPURenderer implements Renderer {
       d.set([0, 0.5], 12)
     }
     d.set(
-      [(mask.refineExpand ?? 0) / 100, (mask.refineSmooth ?? 0) / 100, 1 / target.width, 1 / target.height],
+      [(mask.refineExpand ?? 0) / 100, (mask.refineSmooth ?? 0) / 100, 1 / tu.outputWidth, 1 / tu.outputHeight],
       24
     )
     return d
@@ -542,7 +554,7 @@ export class WebGPURenderer implements Renderer {
    * @returns The uniform block.
    */
   private maskApplyUniforms(base: Mask, overlayOnly: boolean): Float32Array {
-    const d = new Float32Array(7 * 4)
+    const d = new Float32Array(8 * 4)
     d.set([3, 0, 1, overlayOnly ? 1 : 0], 0) // kind=3 (prebaked), invert=0, density=1
     const a = base.adjustments
     d.set([a.exposure, a.contrast / 100], 14)
@@ -567,7 +579,7 @@ export class WebGPURenderer implements Renderer {
       MODULE_COVERAGE,
       cur.view,
       F16,
-      this.coverageUniforms(group.base, 0, cur),
+      this.coverageUniforms(group.base, 0),
       alt.view,
       this.maskTextureFor(group.base)
     )
@@ -580,7 +592,7 @@ export class WebGPURenderer implements Renderer {
         MODULE_COVERAGE,
         alt.view,
         F16,
-        this.coverageUniforms(component, combineCode(combineModeOf(component)), alt),
+        this.coverageUniforms(component, combineCode(combineModeOf(component))),
         cur.view,
         this.maskTextureFor(component)
       )
@@ -589,49 +601,53 @@ export class WebGPURenderer implements Renderer {
     return cur
   }
 
+  // ------------------------------------------------------------------ render
+
   /**
-   * Uniforms for the finish pass.
-   * @param settings - The develop settings.
-   * @param target - The target (for its size).
-   * @param grainSeed - Seed for the grain pattern.
-   * @returns The uniform block.
+   * The 3D LUT texture view for a render (the dummy when the LUT is off or not loaded).
+   * @param settings - The edit settings.
+   * @returns The view.
    */
-  private finishUniforms(settings: EditSettings, target: GpuTarget, grainSeed: number): Float32Array {
-    const d = new Float32Array(6 * 4)
-    d.set([1 / target.width, 1 / target.height, settings.clarity / 100, settings.sharpening.amount / 100], 0)
-    d.set(
-      [
-        settings.sharpening.radius,
-        settings.sharpening.detail / 100,
-        settings.sharpening.masking / 100,
-        settings.noiseReduction.luminance / 100
-      ],
-      4
-    )
-    d.set(
-      [
-        settings.noiseReduction.luminanceDetail / 100,
-        settings.noiseReduction.luminanceContrast / 100,
-        settings.noiseReduction.color / 100,
-        settings.noiseReduction.colorDetail / 100
-      ],
-      8
-    )
-    d.set(
-      [
-        settings.vignette.amount / 100,
-        settings.vignette.midpoint / 100,
-        settings.vignette.feather / 100,
-        clamp(settings.vignette.roundness / 100, -1, 1)
-      ],
-      12
-    )
-    d.set([settings.grain.amount / 100, settings.grain.size / 100, settings.grain.roughness / 100, grainSeed], 16)
-    d.set([target.width / Math.max(target.height, 1), 0, 0, 0], 20)
-    return d
+  private lutView(settings: EditSettings): GPUTextureView {
+    const tex = this.lutEnabled && settings.lut.enabled && this.lutTex ? this.lutTex : this.dummy3D!
+    return tex.createView({ dimension: "3d" })
   }
 
-  // ------------------------------------------------------------------ render
+  /**
+   * Per-group passes: folds each group's components' coverage, then applies the group's base adjustments once
+   * through the combined coverage, ping-ponging between two targets.
+   * @param encoder - The command encoder.
+   * @param groups - The mask groups.
+   * @param first - The target holding the adjusted image.
+   * @param other - The spare target.
+   * @returns The target holding the result, then the spare one.
+   */
+  private applyMaskGroups(
+    encoder: GPUCommandEncoder,
+    groups: ReturnType<typeof groupMasks>,
+    first: GpuTarget,
+    other: GpuTarget
+  ): [GpuTarget, GpuTarget] {
+    let current = first
+    let spare = other
+    for (const group of groups) {
+      if (!group.base.enabled) continue
+      if (group.base.kind.startsWith("ai-") && !this.aiMaskTex.has(group.base.id)) continue
+      const coverage = this.buildGroupCoverage(encoder, group)
+      this.drawPass(
+        encoder,
+        "mask",
+        MODULE_MASK,
+        spare.view,
+        F16,
+        this.maskApplyUniforms(group.base, false),
+        current.view,
+        coverage.view
+      )
+      ;[current, spare] = [spare, current]
+    }
+    return [current, spare]
+  }
 
   /**
    * Renders to the bound canvas at its current size.
@@ -645,6 +661,7 @@ export class WebGPURenderer implements Renderer {
     const width = this.canvas.width
     const height = this.canvas.height
     if (width === 0 || height === 0) return
+    this.tu = tileUniforms(opts.tile ?? null, width, height, false, this.sourceW, this.sourceH)
     this.ensureTargets(width, height)
     this.ringOffset = 0
 
@@ -673,9 +690,7 @@ export class WebGPURenderer implements Renderer {
         F16,
         this.adjustUniforms(opts.showOriginal ? createDefaultEditSettings() : settings),
         t0.view,
-        (this.lutEnabled && settings.lut.enabled && this.lutTex ? this.lutTex : this.dummy3D!).createView({
-          dimension: "3d"
-        })
+        this.lutView(settings)
       )
     if (opts.showOriginal) {
       this.lastCleanTarget = original ? t0 : t1
@@ -687,24 +702,7 @@ export class WebGPURenderer implements Renderer {
     // Per-group passes: fold each group's components' coverage, then apply the
     // group's base adjustments once through the combined coverage.
     const groups = groupMasks(masks)
-    let current = t1
-    let spare = t2
-    for (const group of groups) {
-      if (!group.base.enabled) continue
-      if (group.base.kind.startsWith("ai-") && !this.aiMaskTex.has(group.base.id)) continue
-      const coverage = this.buildGroupCoverage(encoder, group)
-      this.drawPass(
-        encoder,
-        "mask",
-        MODULE_MASK,
-        spare.view,
-        F16,
-        this.maskApplyUniforms(group.base, false),
-        current.view,
-        coverage.view
-      )
-      ;[current, spare] = [spare, current]
-    }
+    const [current, spare] = this.applyMaskGroups(encoder, groups, t1, t2)
 
     const blur = this.passBlur(encoder, current)
     const grainSeed = opts.grainSeed ?? 42
@@ -715,7 +713,7 @@ export class WebGPURenderer implements Renderer {
       MODULE_FINISH,
       spare.view,
       F16,
-      this.finishUniforms(settings, current, grainSeed),
+      finishUniforms(settings, current, grainSeed, this.tu),
       current.view,
       blur.view
     )
@@ -811,7 +809,7 @@ export class WebGPURenderer implements Renderer {
     const scale = Math.min(1, maxDim / Math.max(source.width, source.height))
     const w = Math.max(1, Math.round(source.width * scale))
     const h = Math.max(1, Math.round(source.height * scale))
-    if (!this.histTarget || this.histTarget.width !== w || this.histTarget.height !== h) {
+    if (this.histTarget?.width !== w || this.histTarget.height !== h) {
       this.histTarget?.texture.destroy()
       this.histTarget = this.makeTarget(w, h, U8)
     }
@@ -851,7 +849,7 @@ export class WebGPURenderer implements Renderer {
   async readFloatRGBA(): Promise<{ data: Float32Array; width: number; height: number } | null> {
     const device = this.device
     const source = this.lastCleanTarget
-    if (!device || !source || source.format !== F16) return null
+    if (!device || source?.format !== F16) return null
     const { width, height } = source
     const bytesPerRow = Math.ceil((width * 8) / 256) * 256 // rgba16float = 8 bytes/px
     const readBuffer = device.createBuffer({

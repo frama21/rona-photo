@@ -54,7 +54,7 @@ class Writer {
    * @param s - The text.
    */
   ascii(s: string): void {
-    for (let i = 0; i < s.length; i++) this.u8(s.charCodeAt(i))
+    for (let i = 0; i < s.length; i++) this.u8(s.codePointAt(i) ?? 0)
   }
 }
 

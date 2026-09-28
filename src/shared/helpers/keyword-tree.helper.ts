@@ -29,6 +29,32 @@ function finalize(level: Map<string, MutableNode>): KeywordNode[] {
 }
 
 /**
+ * Adds one keyword path to the tree, counting each prefix at most once per image.
+ * @param roots - The tree's root level.
+ * @param raw - The keyword, e.g. `Trip/Bali`.
+ * @param counted - Prefix paths already counted for this image (lowercased).
+ */
+function addKeyword(roots: Map<string, MutableNode>, raw: string, counted: Set<string>): void {
+  let level = roots
+  let path = ""
+  for (const segment of splitKeywordPath(raw)) {
+    path = path ? `${path}/${segment}` : segment
+    const key = segment.toLowerCase()
+    let node = level.get(key)
+    if (!node) {
+      node = { name: segment, path, count: 0, children: new Map() }
+      level.set(key, node)
+    }
+    const pathKey = path.toLowerCase()
+    if (!counted.has(pathKey)) {
+      counted.add(pathKey)
+      node.count += 1
+    }
+    level = node.children
+  }
+}
+
+/**
  * Builds the keyword hierarchy across the catalog. Each node's count is the
  * number of distinct images tagged at that path or below — an image tagged
  * with both "Location/Indonesia" and "Location/Indonesia/Bali" is counted
@@ -43,25 +69,7 @@ export function buildKeywordTree(images: readonly KeywordSource[]): KeywordNode[
     /** Prefix paths already counted for this image (lowercased). */
     const counted = new Set<string>()
 
-    for (const raw of image.keywords) {
-      let level = roots
-      let path = ""
-      for (const segment of splitKeywordPath(raw)) {
-        path = path ? `${path}/${segment}` : segment
-        const key = segment.toLowerCase()
-        let node = level.get(key)
-        if (!node) {
-          node = { name: segment, path, count: 0, children: new Map() }
-          level.set(key, node)
-        }
-        const pathKey = path.toLowerCase()
-        if (!counted.has(pathKey)) {
-          counted.add(pathKey)
-          node.count += 1
-        }
-        level = node.children
-      }
-    }
+    for (const raw of image.keywords) addKeyword(roots, raw, counted)
   }
 
   return finalize(roots)

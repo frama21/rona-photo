@@ -50,6 +50,12 @@ export default defineConfig({
         }
       }
     },
+    // The mobile export flow on WebKit with an iPhone profile (Chromium/Pixel runs it inside `flows`).
+    {
+      name: "mobile-webkit",
+      testMatch: "flows/mobile-*.spec.ts",
+      use: { ...devices["iPhone 14"] }
+    },
     // Screenshot baselines per breakpoint × theme × locale (SRS-NFR-025); software GL like flows.
     {
       name: "visual",

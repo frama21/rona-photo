@@ -6,7 +6,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { EDIT_TOOLS } from "../../edit-panel"
 import type { MobileEditToolsProps } from "@/modules/develop/components/mobile-toolbar/types/mobile-edit-tools.types"
 
-export function MobileEditTools({ active, collapsed = false, onChange }: MobileEditToolsProps) {
+export function MobileEditTools({ active, collapsed = false, onChange }: Readonly<MobileEditToolsProps>) {
   const t = useT()
   const buttons = useRef(new Map<string, HTMLButtonElement>())
 

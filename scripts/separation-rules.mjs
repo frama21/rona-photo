@@ -36,7 +36,7 @@ export const EXEMPT = [
  */
 export function roleOf(file) {
   if (EXEMPT.some(re => re.test(file))) return null
-  if (/\/page\.tsx$/.test(file)) return "view"
+  if (file.endsWith("/page.tsx")) return "view"
   if (file.endsWith(".tsx")) return "component"
   const m = /\.(constant|types|helper|hook|service|store)\.ts$/.exec(file)
   return m ? m[1] : "unclassified"
@@ -109,42 +109,69 @@ export function kindsOf(stmt, isTsx) {
   }
   if (ts.isFunctionDeclaration(stmt)) {
     const name = stmt.name?.text ?? "default"
-    if (isHook(name)) return [{ name, kind: "hook" }]
-    if (isTsx && isPascal(name)) return [{ name, kind: "component" }]
-    return [{ name, kind: "helper" }]
+    return [{ name, kind: functionKind(name, isTsx) }]
   }
   if (ts.isVariableStatement(stmt)) {
     const mutable = (stmt.declarationList.flags & ts.NodeFlags.Let) !== 0
     return stmt.declarationList.declarations.map(d => {
       const name = ts.isIdentifier(d.name) ? d.name.text : d.name.getText()
-      const init = d.initializer
-      if (isFunctionLike(init)) {
-        if (isHook(name)) return { name, kind: "hook" }
-        if (isTsx && isPascal(name)) return { name, kind: "component" }
-        return { name, kind: "helper" }
-      }
-      if (isTsx && isPascal(name) && isComponentCall(init)) return { name, kind: "component" }
-      if (init && ts.isCallExpression(init) && /^create$|^create</.test(init.expression.getText()))
-        return { name, kind: "store" }
-      // React contexts are fixed objects: constants.
-      if (init && ts.isCallExpression(init) && /^(React\.)?createContext$/.test(init.expression.getText()))
-        return { name, kind: "constant" }
-      // Variant tables built with class-variance-authority are style constants.
-      if (init && ts.isCallExpression(init) && /^cva$/.test(init.expression.getText()))
-        return { name, kind: "constant" }
-      if (mutable) return { name, kind: "state" }
-      // An empty object or array is a container filled at runtime (state), like an empty Map — unless its
-      // SCREAMING_CASE name declares it a constant (`const NONE = {}`).
-      if (init && isEmptyLiteral(init) && !isUpper(name)) return { name, kind: "state" }
-      // A lower-case object of functions (`storage = { read() {…} }`) is a facade over I/O: a service.
-      if (init && !isUpper(name) && isFacade(init)) return { name, kind: "service" }
-      if (isUpper(name) || !init || isLiteralish(init)) return { name, kind: "constant" }
-      return { name, kind: "state" }
+      return { name, kind: variableKind(name, d.initializer, mutable, isTsx) }
     })
   }
   // `Button.displayName = "Button"` belongs to its component.
   if (ts.isExpressionStatement(stmt) && /^\w+\.displayName\s*=/.test(stmt.getText())) return []
   return [{ name: "(statement)", kind: "other" }]
+}
+
+/**
+ * Kind of a function by its name: hook, component (PascalCase in TSX) or helper.
+ * @param name - The function's name.
+ * @param isTsx - Whether the file is TSX.
+ * @returns The kind.
+ */
+function functionKind(name, isTsx) {
+  if (isHook(name)) return "hook"
+  if (isTsx && isPascal(name)) return "component"
+  return "helper"
+}
+
+/**
+ * Kind of a value built by a well-known call: a zustand store, a React context or a cva table.
+ * @param init - The initializer.
+ * @returns The kind, or null when the call is not one of those.
+ */
+function callKind(init) {
+  if (!init || !ts.isCallExpression(init)) return null
+  const callee = init.expression.getText()
+  if (/^create$|^create</.test(callee)) return "store"
+  // React contexts are fixed objects: constants.
+  if (/^(React\.)?createContext$/.test(callee)) return "constant"
+  // Variant tables built with class-variance-authority are style constants.
+  if (callee === "cva") return "constant"
+  return null
+}
+
+/**
+ * Kind of one declared variable.
+ * @param name - The variable's name.
+ * @param init - Its initializer, if any.
+ * @param mutable - Whether it is declared with `let`.
+ * @param isTsx - Whether the file is TSX.
+ * @returns The kind.
+ */
+function variableKind(name, init, mutable, isTsx) {
+  if (isFunctionLike(init)) return functionKind(name, isTsx)
+  if (isTsx && isPascal(name) && isComponentCall(init)) return "component"
+  const byCall = callKind(init)
+  if (byCall) return byCall
+  if (mutable) return "state"
+  // An empty object or array is a container filled at runtime (state), like an empty Map — unless its
+  // SCREAMING_CASE name declares it a constant (`const NONE = {}`).
+  if (init && isEmptyLiteral(init) && !isUpper(name)) return "state"
+  // A lower-case object of functions (`storage = { read() {…} }`) is a facade over I/O: a service.
+  if (init && !isUpper(name) && isFacade(init)) return "service"
+  if (isUpper(name) || !init || isLiteralish(init)) return "constant"
+  return "state"
 }
 
 /**

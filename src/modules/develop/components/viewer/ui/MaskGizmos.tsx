@@ -24,7 +24,7 @@ import { useEditorStore } from "../../../stores/editor.store"
 import type { MaskGizmosProps, Drag } from "@/modules/develop/components/viewer/types/mask-gizmos.types"
 import { ensureMask } from "@/modules/develop/components/viewer/helpers/mask-gizmos.helper"
 
-export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: MaskGizmosProps) {
+export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: Readonly<MaskGizmosProps>) {
   const locale = useLocale()
   const activeTool = useEditorStore(s => s.activeTool)
   const activeMaskId = useEditorStore(s => s.activeMaskId)
@@ -54,6 +54,46 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
   }
 
   /**
+   * Grabs a linear-gradient handle, or starts a new gradient when none is hit.
+   * @param pt - The pointer in normalised image space.
+   * @param local - The pointer in overlay pixels.
+   * @returns False when no mask could be grabbed or created.
+   */
+  const startLinear = (pt: Point, local: Point): boolean => {
+    const mask = activeMask?.kind === "linear" ? activeMask : null
+    const target = hitLinear(local, mask, toDisplay)
+    let maskId = mask?.id ?? null
+    if (target === "new") {
+      maskId = ensureMask("linear")
+      if (!maskId) return false
+      useEditorStore.getState().updateMask(maskId, { x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y })
+    }
+    if (!maskId) return false
+    dragRef.current = { kind: "linear", target, maskId, moved: target === "new" }
+    return true
+  }
+
+  /**
+   * Grabs a radial-gradient handle, or starts a new gradient when none is hit.
+   * @param pt - The pointer in normalised image space.
+   * @param local - The pointer in overlay pixels.
+   * @returns False when no mask could be grabbed or created.
+   */
+  const startRadial = (pt: Point, local: Point): boolean => {
+    const mask = activeMask?.kind === "radial" ? activeMask : null
+    const target = hitRadial(local, mask, toDisplay, fullDispW, fullDispH)
+    let maskId = mask?.id ?? null
+    if (target === "new") {
+      maskId = ensureMask("radial")
+      if (!maskId) return false
+      useEditorStore.getState().updateMask(maskId, { cx: pt.x, cy: pt.y, rx: 0.01, ry: 0.01 })
+    }
+    if (!maskId) return false
+    dragRef.current = { kind: "radial", target, maskId, moved: target === "new" }
+    return true
+  }
+
+  /**
    * Starts a brush stroke, or grabs or creates a gradient handle.
    * @param e - The pointer event.
    */
@@ -69,32 +109,41 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
       lastScreenRef.current = local
       setLivePoints([pt])
     } else if (activeTool === "linear") {
-      const mask = activeMask?.kind === "linear" ? activeMask : null
-      const target = hitLinear(local, mask, toDisplay)
-      let maskId = mask?.id ?? null
-      if (target === "new") {
-        maskId = ensureMask("linear")
-        if (!maskId) return
-        useEditorStore.getState().updateMask(maskId, { x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y })
-      }
-      if (!maskId) return
-      dragRef.current = { kind: "linear", target, maskId, moved: target === "new" }
+      if (!startLinear(pt, local)) return
     } else if (activeTool === "radial") {
-      const mask = activeMask?.kind === "radial" ? activeMask : null
-      const target = hitRadial(local, mask, toDisplay, fullDispW, fullDispH)
-      let maskId = mask?.id ?? null
-      if (target === "new") {
-        maskId = ensureMask("radial")
-        if (!maskId) return
-        useEditorStore.getState().updateMask(maskId, { cx: pt.x, cy: pt.y, rx: 0.01, ry: 0.01 })
-      }
-      if (!maskId) return
-      dragRef.current = { kind: "radial", target, maskId, moved: target === "new" }
+      if (!startRadial(pt, local)) return
     }
     try {
       rootRef.current?.setPointerCapture(e.pointerId)
     } catch {
       /* capture unavailable (synthetic/stale pointer) — drag still tracks via bubbling */
+    }
+  }
+
+  /**
+   * Moves, rotates or resizes the grabbed radial gradient.
+   * @param drag - The radial drag in progress.
+   * @param pt - The pointer in normalised image space.
+   * @param local - The pointer in overlay pixels.
+   */
+  const moveRadial = (drag: Extract<Drag, { kind: "radial" }>, pt: Point, local: Point) => {
+    const editor = useEditorStore.getState()
+    const mask = editor.masks.find(m => m.id === drag.maskId)
+    if (mask?.kind !== "radial") return
+    drag.moved = true
+    const c = toDisplay({ x: mask.cx, y: mask.cy })
+    if (drag.target === "move") {
+      editor.updateMask(drag.maskId, { cx: pt.x, cy: pt.y })
+    } else if (drag.target === "rotate") {
+      const angle = radialAngleFromPointer(local, c)
+      editor.updateMask(drag.maskId, { angle })
+      setAngleBadge({ x: local.x, y: local.y, angle })
+    } else {
+      // rx / ry / a brand-new mask (angle is 0 there) all resolve from the same un-rotated delta.
+      const radii = radialRadiiFromPointer(local, c, mask.angle, fullDispW, fullDispH)
+      if (drag.target === "rx") editor.updateMask(drag.maskId, { rx: radii.rx })
+      else if (drag.target === "ry") editor.updateMask(drag.maskId, { ry: radii.ry })
+      else editor.updateMask(drag.maskId, radii)
     }
   }
 
@@ -121,23 +170,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
       if (drag.target === "p0") editor.updateMask(drag.maskId, { x0: pt.x, y0: pt.y })
       else editor.updateMask(drag.maskId, { x1: pt.x, y1: pt.y })
     } else {
-      const mask = editor.masks.find(m => m.id === drag.maskId)
-      if (!mask || mask.kind !== "radial") return
-      drag.moved = true
-      const c = toDisplay({ x: mask.cx, y: mask.cy })
-      if (drag.target === "move") {
-        editor.updateMask(drag.maskId, { cx: pt.x, cy: pt.y })
-      } else if (drag.target === "rotate") {
-        const angle = radialAngleFromPointer(local, c)
-        editor.updateMask(drag.maskId, { angle })
-        setAngleBadge({ x: local.x, y: local.y, angle })
-      } else {
-        // rx / ry / a brand-new mask (angle is 0 there) all resolve from the same un-rotated delta.
-        const radii = radialRadiiFromPointer(local, c, mask.angle, fullDispW, fullDispH)
-        if (drag.target === "rx") editor.updateMask(drag.maskId, { rx: radii.rx })
-        else if (drag.target === "ry") editor.updateMask(drag.maskId, { ry: radii.ry })
-        else editor.updateMask(drag.maskId, radii)
-      }
+      moveRadial(drag, pt, local)
     }
   }
 
@@ -155,7 +188,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
       lastScreenRef.current = null
       const maskId = editor.activeMaskId
       const mask = editor.masks.find(m => m.id === maskId)
-      if (!points || points.length === 0 || !mask || mask.kind !== "brush" || !maskId) return
+      if (!points || points.length === 0 || mask?.kind !== "brush" || !maskId) return
       const stroke: BrushStroke = {
         points,
         size: fullDispW > 0 ? brushSettings.size / fullDispW : 0.05,
@@ -170,16 +203,18 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
     }
   }
 
+  let svgCursor = "pointer-events-none"
+  if (interactive) svgCursor = activeTool === "brush" ? "cursor-none" : "cursor-crosshair"
   const rotating = dragRef.current?.kind === "radial" && dragRef.current.target === "rotate"
 
   return (
     <>
-      <svg
+      <svg // NOSONAR: pointer-driven drawing surface; an <img> cannot host these handlers
         ref={rootRef}
         role="presentation"
         width={dispW}
         height={dispH}
-        className={`absolute inset-0 z-10 overflow-visible touch-none ${interactive ? (activeTool === "brush" ? "cursor-none" : "cursor-crosshair") : "pointer-events-none"}`}
+        className={`absolute inset-0 z-10 overflow-visible touch-none ${svgCursor}`}
         style={{ pointerEvents: interactive ? "auto" : "none" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

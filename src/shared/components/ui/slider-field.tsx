@@ -18,7 +18,7 @@ export function SliderField({
   resetLabel,
   labelNode,
   className
-}: SliderFieldProps): React.JSX.Element {
+}: Readonly<SliderFieldProps>): React.JSX.Element {
   return (
     <div className={cn("flex flex-col py-1 pointer-coarse:py-0.5", className)} onDoubleClick={onReset}>
       {/* Fixed 24 px: on touch the value field (36 px) and reset button (40 px) overflow it evenly instead of

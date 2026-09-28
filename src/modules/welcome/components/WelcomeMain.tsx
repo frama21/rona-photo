@@ -6,7 +6,7 @@ import type { WelcomeMainProps } from "../types/welcome.types"
  * The Welcome landmark. Its id matches SkipLink's target, as Library and Develop do — without it the skip link has
  * nowhere to go on the first screen a user lands on.
  */
-export function WelcomeMain({ children }: WelcomeMainProps) {
+export function WelcomeMain({ children }: Readonly<WelcomeMainProps>) {
   const t = useT()
   return (
     <TooltipProvider>

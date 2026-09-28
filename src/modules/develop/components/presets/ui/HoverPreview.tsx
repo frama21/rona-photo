@@ -11,11 +11,11 @@ export function HoverPreview({
   image,
   hovered,
   idleText
-}: {
+}: Readonly<{
   image: ImageRecord
   hovered: Look | null
   idleText: string
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const t = useT()
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null)
   const previewCache = React.useRef(new Map<string, string>())

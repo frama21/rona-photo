@@ -15,13 +15,16 @@ import type { GroupProps } from "./types/toggle-group.types"
 const ToggleGroup = React.forwardRef<HTMLDivElement, GroupProps>(
   ({ className, variant, size, children, type, value, defaultValue, onValueChange, ...props }, ref) => {
     const single = type === "single"
+    const context = React.useMemo(() => ({ variant, size }), [variant, size])
     /**
      * Normalises Radix-style single/multiple values to Base UI's array form.
      * @param v - A value, a list of values, or undefined.
      * @returns The values as an array, or undefined.
      */
-    const toArray = (v: string | string[] | undefined) =>
-      v === undefined ? undefined : Array.isArray(v) ? v : v === "" ? [] : [v]
+    const toArray = (v: string | string[] | undefined) => {
+      if (v === undefined || Array.isArray(v)) return v
+      return v === "" ? [] : [v]
+    }
     return (
       <ToggleGroupPrimitive
         ref={ref}
@@ -36,7 +39,7 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, GroupProps>(
         className={cn("flex items-center justify-center gap-1", className)}
         {...props}
       >
-        <ToggleGroupContext.Provider value={{ variant, size }}>{children}</ToggleGroupContext.Provider>
+        <ToggleGroupContext.Provider value={context}>{children}</ToggleGroupContext.Provider>
       </ToggleGroupPrimitive>
     )
   }

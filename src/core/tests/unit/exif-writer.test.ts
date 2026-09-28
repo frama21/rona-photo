@@ -1,10 +1,11 @@
 // @vitest-environment node
-// Node ships Blob.arrayBuffer + CompressionStream (needed by encodePng16), and
+// Node ships Blob.arrayBuffer + CompressionStream (needed by the PNG writer), and
 // exifreader parses the round-tripped bytes; jsdom's Blob polyfill does not.
 import { describe, it, expect } from "vitest"
-import { buildExifBlock, injectPngExif, exifApp1Segment } from "@/core/codecs/exif/helpers/exif-writer.helper"
+import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helper"
 import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"
-import { encodePng16 } from "@/core/codecs/encode/services/png16.service"
+import { createPngEncoder } from "@/core/codecs/encode/services/streaming-png.service"
+import { memorySink } from "@/core/storage/services/byte-sink.service"
 
 const FULL: ExifWriteSource = {
   exif: {
@@ -32,8 +33,10 @@ async function roundTrip(
 ): Promise<Record<string, { value?: unknown; description?: string }>> {
   const tiff = buildExifBlock(src)
   expect(tiff).not.toBeNull()
-  const png = new Uint8Array(await (await encodePng16(new Float32Array(4), 1, 1, 72)).arrayBuffer())
-  const withExif = injectPngExif(png, tiff!)
+  const enc = createPngEncoder(memorySink(1 << 20, "image/png"))
+  await enc.begin({ width: 1, height: 1, ppi: 72, bitDepth: 8, exifTiff: tiff })
+  await enc.writeRows(new Uint8Array(4), 1)
+  const withExif = new Uint8Array(await (await enc.finish()).arrayBuffer())
   const { default: ExifReader } = await import("exifreader")
   return ExifReader.load(withExif.buffer) as unknown as Record<string, { value?: unknown; description?: string }>
 }
@@ -66,14 +69,21 @@ describe("buildExifBlock", () => {
     expect(tags.Orientation).toBeUndefined()
   })
 
-  it("copyright mode strips camera/exposure/GPS but keeps rights, even with includeLocation on", async () => {
-    const tags = await roundTrip({ ...FULL, mode: "copyright" })
+  it("copyright mode (camera info off) strips camera/exposure but keeps rights", async () => {
+    const tags = await roundTrip({ ...FULL, mode: "copyright", includeLocation: false })
     expect(tags.Copyright?.description).toBe("© 2024 Me")
     expect(tags.ImageDescription?.description).toBe("A test caption")
     expect(tags.Model).toBeUndefined()
     expect(tags.FNumber).toBeUndefined()
     expect(tags.ISOSpeedRatings).toBeUndefined()
     expect(tags.GPSLatitude).toBeUndefined()
+  })
+
+  it("location is independent of camera info: copyright + GPS when only the location switch is on", async () => {
+    const tags = await roundTrip({ ...FULL, mode: "copyright", includeLocation: true })
+    expect(tags.Copyright?.description).toBe("© 2024 Me")
+    expect(tags.Model).toBeUndefined()
+    expect(tags.GPSLatitude).toBeDefined()
   })
 
   it('omits GPS by default even in "all" mode, and includes it only when includeLocation is explicitly true (SRS-NFR-017)', async () => {
@@ -90,34 +100,5 @@ describe("buildExifBlock", () => {
   it("returns null when there is no metadata worth writing", () => {
     expect(buildExifBlock({ exif: {}, metadata: {}, mode: "all", includeLocation: false })).toBeNull()
     expect(buildExifBlock({ exif: {}, metadata: {}, mode: "copyright", includeLocation: false })).toBeNull()
-  })
-})
-
-describe("exifApp1Segment", () => {
-  it("wraps a TIFF stream as an APP1 Exif segment", () => {
-    const tiff = buildExifBlock(FULL)!
-    const seg = exifApp1Segment(tiff)!
-    expect(seg[0]).toBe(0xff)
-    expect(seg[1]).toBe(0xe1) // APP1
-    expect(String.fromCharCode(seg[4], seg[5], seg[6], seg[7])).toBe("Exif")
-    expect(seg[8]).toBe(0) // "Exif\0\0"
-    expect(seg[9]).toBe(0)
-    // length field = payload + 2, big-endian
-    expect((seg[2] << 8) | seg[3]).toBe(seg.length - 2)
-  })
-
-  it("refuses a block that would overflow the 16-bit APP1 length", () => {
-    expect(exifApp1Segment(new Uint8Array(70_000))).toBeNull()
-  })
-})
-
-describe("injectPngExif", () => {
-  it("inserts an eXIf chunk right after IHDR", async () => {
-    const png = new Uint8Array(await (await encodePng16(new Float32Array(4), 1, 1, 72)).arrayBuffer())
-    const out = injectPngExif(png, buildExifBlock(FULL)!)
-    const text = [...out].map(c => String.fromCharCode(c)).join("")
-    expect(text.includes("eXIf")).toBe(true)
-    // eXIf must precede IDAT.
-    expect(text.indexOf("eXIf")).toBeLessThan(text.indexOf("IDAT"))
   })
 })

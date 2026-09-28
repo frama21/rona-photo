@@ -10,7 +10,7 @@ export function BrushLayer({
   dispH,
   toDisplay,
   filterId
-}: {
+}: Readonly<{
   brush: BrushSettings
   livePoints: Point[] | null
   cursor: Point | null
@@ -18,7 +18,7 @@ export function BrushLayer({
   dispH: number
   toDisplay: (p: Point) => Point
   filterId: string
-}) {
+}>) {
   // Flow is the stamp's peak alpha in brush-raster.ts (floored at 5% so a
   // stroke is never truly invisible); mirror that here scaled for on-screen
   // visibility so dragging the Flow slider visibly changes the live trail.

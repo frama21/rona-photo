@@ -5,6 +5,42 @@ import { IMPORTABLE_EXTENSIONS, MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } fro
 import { InputLimitError } from "@/shared/services/input-limits.service"
 import type { t as Translate } from "@/shared/i18n"
 
+/**
+ * Grabs the dropped entries synchronously — DataTransferItems go stale after an await.
+ * @param items - The drop's data transfer items.
+ * @returns A directory entry, or else the file, per dropped file item.
+ */
+export function droppedEntries(items: DataTransferItemList): Array<FileSystemEntry | File> {
+  const entries: Array<FileSystemEntry | File> = []
+  for (const item of Array.from(items)) {
+    if (item.kind !== "file") continue
+    const entry = item.webkitGetAsEntry?.()
+    const value = entry ?? item.getAsFile()
+    if (value) entries.push(value)
+  }
+  return entries
+}
+
+/**
+ * Collects the importable files (and sidecars) among dropped entries, walking folders.
+ * @param entries - The dropped entries.
+ * @param includeSubfolders - Whether to descend into subfolders.
+ * @param collected - Accumulator.
+ */
+export async function collectDropped(
+  entries: Array<FileSystemEntry | File>,
+  includeSubfolders: boolean,
+  collected: ScannedFile[]
+): Promise<void> {
+  for (const entry of entries) {
+    if (!(entry instanceof File)) {
+      await walkEntry(entry, "", includeSubfolders, collected)
+    } else if (IMPORTABLE_EXTENSIONS.has(fileExtension(entry.name)) || sidecarInfo(entry.name)) {
+      collected.push({ file: entry, relativePath: entry.name })
+    }
+  }
+}
+
 // ---- Legacy webkit entry traversal (drag & drop of folders) --------------
 
 /**
@@ -93,9 +129,8 @@ export function summaryDescription(summary: ImportSummary, t: typeof Translate):
     parts.push(t("import.import-dialog.unsupported-files", { count: otherUnsupported }))
   }
   if (summary.errors.length > 0) {
-    parts.push(t("import.import-dialog.failed-count", { count: summary.errors.length }))
     // The first reason, so "1 failed" is not a dead end (a storage error, a corrupt file…)
-    parts.push(summary.errors[0].message)
+    parts.push(t("import.import-dialog.failed-count", { count: summary.errors.length }), summary.errors[0].message)
   }
   return parts.join(" · ")
 }

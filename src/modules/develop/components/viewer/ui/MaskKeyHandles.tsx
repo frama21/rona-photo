@@ -4,11 +4,10 @@
  */
 
 import { useRef } from "react"
-import type { LinearMask, RadialMask } from "@/shared/entities/masks"
-import { nudgeMaskHandle, type MaskHandle } from "@/shared/entities/masks"
+import { nudgeMaskHandle, type LinearMask, type MaskHandle, type RadialMask } from "@/shared/entities/masks"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
-import { rotateDelta } from "../helpers/mask-geometry.helper"
+import { maskHandlePositions, maskHandleValueText } from "../helpers/mask-key-handles.helper"
 import type { Point } from "@/modules/develop/components/viewer/types/mask-geometry.types"
 import { useEditorStore } from "../../../stores/editor.store"
 import { LABELS } from "@/modules/develop/components/viewer/constants/mask-key-handles.constant"
@@ -18,39 +17,16 @@ export function MaskKeyHandles({
   toDisplay,
   fullDispW,
   fullDispH
-}: {
+}: Readonly<{
   mask: LinearMask | RadialMask
   toDisplay: (p: Point) => Point
   fullDispW: number
   fullDispH: number
-}) {
+}>) {
   const t = useT()
   const nudgedRef = useRef(false)
 
-  const handles: Array<{ handle: MaskHandle; at: Point }> =
-    mask.kind === "linear"
-      ? [
-          { handle: "start", at: toDisplay({ x: mask.x0, y: mask.y0 }) },
-          { handle: "end", at: toDisplay({ x: mask.x1, y: mask.y1 }) }
-        ]
-      : (() => {
-          const c = toDisplay({ x: mask.cx, y: mask.cy })
-          /**
-           * A point offset from the ellipse centre, rotated with the ellipse.
-           * @param dx - Offset along the ellipse's x axis.
-           * @param dy - Offset along its y axis.
-           * @returns The point.
-           */
-          const at = (dx: number, dy: number): Point => {
-            const d = rotateDelta({ x: dx, y: dy }, mask.angle)
-            return { x: c.x + d.x, y: c.y + d.y }
-          }
-          return [
-            { handle: "center" as const, at: c },
-            { handle: "rx" as const, at: at(mask.rx * fullDispW, 0) },
-            { handle: "ry" as const, at: at(0, mask.ry * fullDispH) }
-          ]
-        })()
+  const handles = maskHandlePositions(mask, toDisplay, fullDispW, fullDispH)
 
   /**
    * Nudges a gradient handle with the arrow keys.
@@ -69,18 +45,7 @@ export function MaskKeyHandles({
     nudgedRef.current = true
     const after = useEditorStore.getState().masks.find(m => m.id === mask.id)
     if (after?.kind === "linear" || after?.kind === "radial") {
-      const value =
-        handle === "rx" && after.kind === "radial"
-          ? `${(after.rx * 100).toFixed(1)}%`
-          : handle === "ry" && after.kind === "radial"
-            ? `${(after.ry * 100).toFixed(1)}%`
-            : handle === "end" && after.kind === "linear"
-              ? `${(after.x1 * 100).toFixed(1)}%, ${(after.y1 * 100).toFixed(1)}%`
-              : handle === "start" && after.kind === "linear"
-                ? `${(after.x0 * 100).toFixed(1)}%, ${(after.y0 * 100).toFixed(1)}%`
-                : after.kind === "radial"
-                  ? `${(after.cx * 100).toFixed(1)}%, ${(after.cy * 100).toFixed(1)}%`
-                  : ""
+      const value = maskHandleValueText(handle, after)
       announce(`${t(LABELS[handle])} ${value}`)
     }
   }

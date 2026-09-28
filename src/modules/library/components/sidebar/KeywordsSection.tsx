@@ -15,14 +15,14 @@ function KeywordTreeRow({
   onToggle,
   activePath,
   onSelect
-}: {
+}: Readonly<{
   node: KeywordNode
   depth: number
   expanded: ReadonlySet<string>
   onToggle: (path: string) => void
   activePath: string
   onSelect: (path: string) => void
-}) {
+}>) {
   const t = useT()
 
   const isExpanded = expanded.has(node.path)

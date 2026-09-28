@@ -13,7 +13,7 @@ import { useWelcomeStore } from "../stores/welcome.store"
 import type { RecentProjectItemProps } from "../types/welcome.types"
 
 /** One recent project: open it, or delete it from its menu. */
-export function RecentProjectItem({ project }: RecentProjectItemProps) {
+export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>) {
   const t = useT()
   const locale = useLocale()
   const busy = useWelcomeStore(s => s.busy)

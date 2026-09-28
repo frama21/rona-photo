@@ -23,7 +23,8 @@ export function checkHeaders(got) {
   for (const [key, value] of Object.entries({ ...securityHeaders, ...documentHeaders })) {
     const actual = got.get(key)
     if (actual !== value) {
-      problems.push(`header ${key}: expected "${value}", got ${actual === null ? "(missing)" : `"${actual}"`}`)
+      const shown = actual === null ? "(missing)" : '"' + actual + '"'
+      problems.push(`header ${key}: expected "${value}", got ${shown}`)
     }
   }
   if (!got.get("Strict-Transport-Security")) problems.push("header Strict-Transport-Security: missing")
@@ -86,7 +87,8 @@ async function main() {
   }
 
   if (problems.length > 0) {
-    console.error(`Post-deploy verification failed for ${root}:\n${problems.map(p => `  - ${p}`).join("\n")}`)
+    const list = problems.map(p => "  - " + p).join("\n")
+    console.error(`Post-deploy verification failed for ${root}:\n${list}`)
     process.exit(1)
   }
   console.log(`Post-deploy verification passed for ${root} (headers, isolation, ${MODELS.length} model hashes).`)
@@ -94,8 +96,10 @@ async function main() {
 
 // Only run when invoked directly (`node scripts/verify-deployment.mjs <url>`), not when imported for its exports.
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(err => {
+  try {
+    await main()
+  } catch (err) {
     console.error(err)
     process.exit(1)
-  })
+  }
 }

@@ -11,7 +11,7 @@ import type {
 } from "@/modules/develop/components/mobile-toolbar/types/mobile-toolbar.types"
 import { SECTIONS } from "@/modules/develop/components/mobile-toolbar/constants/mobile-toolbar.constant"
 
-export function MobileToolbar({ activeSection, onSectionChange }: MobileToolbarProps) {
+export function MobileToolbar({ activeSection, onSectionChange }: Readonly<MobileToolbarProps>) {
   const t = useT()
   const sheet = useDevelopUiStore(s => s.mobileBottomSheet)
   useCloseSheetOnBack()

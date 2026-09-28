@@ -14,9 +14,12 @@ const same = new Set(JSON.parse(readFileSync("scripts/i18n-same-as-english.json"
  * @param s - The value.
  * @returns The cell text.
  */
-const cell = s => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ⏎ ")
+const cell = s =>
+  String(s)
+    .replaceAll("|", String.raw`\|`)
+    .replaceAll("\n", " ⏎ ")
 const groups = new Map()
-for (const key of Object.keys(en).sort()) {
+for (const key of Object.keys(en).sort((a, b) => (a < b ? -1 : Number(a > b)))) {
   const group = key.split(".")[0]
   if (!groups.has(group)) groups.set(group, [])
   groups.get(group).push(key)

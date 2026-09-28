@@ -18,7 +18,13 @@ import { RemoveItems } from "./components/RemoveItems"
 import { SyncSettingsItem } from "./components/SyncSettingsItem"
 import type { PhotoMenuItemsProps } from "./types/photo-menu-items.types"
 
-export function PhotoMenuItems({ image, targetIds, onEditInDevelop, onEnhance, onMove }: PhotoMenuItemsProps) {
+export function PhotoMenuItems({
+  image,
+  targetIds,
+  onEditInDevelop,
+  onEnhance,
+  onMove
+}: Readonly<PhotoMenuItemsProps>) {
   return (
     <ContextMenuContent className="w-56">
       {onEditInDevelop ? <EditInDevelopItem onSelect={onEditInDevelop} /> : null}

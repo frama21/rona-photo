@@ -10,7 +10,7 @@ async function obscuredStops(page: Page, steps: number): Promise<string[]> {
   const bad: string[] = []
   for (let i = 0; i < steps; i++) {
     await page.keyboard.press("Tab")
-    await page.waitForTimeout(280) // a toast that covers the focused control fades out (200 ms) before we judge
+    await page.waitForTimeout(280) // NOSONAR: a toast that covers the focused control fades out (200 ms) before we judge
     const verdict = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null
       if (!el || el === document.body) return null

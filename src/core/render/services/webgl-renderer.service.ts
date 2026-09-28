@@ -26,7 +26,8 @@ import type { ParsedLUT } from "@/core/render/types/lut.types"
 import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
 import type { Target } from "@/core/render/types/webgl-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
+import { COMBINE_CODES, QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
+import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
 
 /**
  * CombineMode → the FRAG_COVERAGE `uCombineMode` int.
@@ -34,7 +35,7 @@ import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.const
  * @returns The shader's integer code.
  */
 function combineCode(mode: string): number {
-  return mode === "add" ? 1 : mode === "subtract" ? 2 : mode === "intersect" ? 3 : 0
+  return Object.hasOwn(COMBINE_CODES, mode) ? COMBINE_CODES[mode] : 0
 }
 
 /**
@@ -50,7 +51,7 @@ function halfToFloat(h: number): number {
   if (exponent === 0) {
     value = fraction / 1024 / 16384 // subnormal: 2^-24 scale
   } else if (exponent === 0x1f) {
-    value = fraction ? NaN : Infinity
+    value = fraction ? Number.NaN : Infinity
   } else {
     value = (1 + fraction / 1024) * Math.pow(2, exponent - 15)
   }
@@ -60,23 +61,25 @@ function halfToFloat(h: number): number {
 export class LumenRenderer implements Renderer {
   readonly backend = "webgl2" as const
   private gl: WebGL2RenderingContext | null = null
-  private canvas: HTMLCanvasElement | OffscreenCanvas
-  private programs = new Map<string, WebGLProgram>()
-  private uniformCache = new Map<string, Map<string, WebGLUniformLocation | null>>()
-  private vao: WebGLVertexArrayObject | null = null
+  private readonly canvas: HTMLCanvasElement | OffscreenCanvas
+  private readonly programs = new Map<string, WebGLProgram>()
+  private readonly uniformCache = new Map<string, Map<string, WebGLUniformLocation | null>>()
+  private readonly vao: WebGLVertexArrayObject | null = null
   private sourceTex: WebGLTexture | null = null
   private sourceWidth = 0
   private sourceHeight = 0
+  /** Full-frame placement of the current render's target (`RenderOptions.tile`; identity for a normal render). */
+  private tu = tileUniforms(null, 1, 1, true)
   private targets: Target[] = []
   private blurTargets: Target[] = []
   /** Two ping-pong targets that accumulate a mask group's combined coverage. */
   private coverageTargets: Target[] = []
   private lutTex: WebGLTexture | null = null
   private lutEnabled = false
-  private brushTexCache = new Map<string, { tex: WebGLTexture; version: string }>()
+  private readonly brushTexCache = new Map<string, { tex: WebGLTexture; version: string }>()
   /** AI mask bitmaps registered from outside (Phase 3), keyed by mask id. */
-  private aiMaskTex = new Map<string, WebGLTexture>()
-  private floatRenderable = false
+  private readonly aiMaskTex = new Map<string, WebGLTexture>()
+  private readonly floatRenderable: boolean = false
   /** Camera colour of a PV2 linear source (null: display-referred source). */
   private linearColor: RawColor | null = null
   /**
@@ -120,7 +123,7 @@ export class LumenRenderer implements Renderer {
    * Uploads the photo as the source texture.
    * @param source - The decoded photo.
    */
-  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | LinearImage): void {
+  setImage(source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage): void {
     const gl = this.gl
     if (!gl) return
     if (this.sourceTex) gl.deleteTexture(this.sourceTex)
@@ -352,10 +355,10 @@ export class LumenRenderer implements Renderer {
     const gl = this.gl!
     const version = `${mask.strokes.length}:${JSON.stringify(mask.strokes.at(-1)?.points.at(-1) ?? 0)}:${mask.strokes.reduce((n, s) => n + s.points.length, 0)}`
     const cached = this.brushTexCache.get(mask.id)
-    if (cached && cached.version === version) return cached.tex
+    if (cached?.version === version) return cached.tex
 
     const w = 1024
-    const h = Math.max(1, Math.round((this.sourceHeight / Math.max(this.sourceWidth, 1)) * 1024))
+    const h = Math.max(1, Math.round((this.tu.srcSize[1] / Math.max(this.tu.srcSize[0], 1)) * 1024))
     const canvas = rasterizeBrushMask(mask, w, h)
     const tex = cached?.tex ?? gl.createTexture()!
     gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT)
@@ -409,7 +412,11 @@ export class LumenRenderer implements Renderer {
     )
     const defringe = settings.defringe
     gl.uniform1f(this.loc(name, "uDefringeAmount"), defringe.enabled ? clamp(defringe.amount / 100, 0, 1) : 0)
-    gl.uniform1f(this.loc(name, "uSrcAspect"), this.sourceWidth / Math.max(this.sourceHeight, 1))
+    const tu = this.tu
+    gl.uniform1f(this.loc(name, "uSrcAspect"), tu.srcSize[0] / Math.max(tu.srcSize[1], 1))
+    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
+    gl.uniform4f(this.loc(name, "uSrcRegion"), ...tu.srcRegion)
+    gl.uniform2f(this.loc(name, "uSrcSize"), ...tu.srcSize)
     this.drawTo(target)
   }
 
@@ -491,10 +498,8 @@ export class LumenRenderer implements Renderer {
    * Binds the shape + refine uniforms shared by the coverage and mask programs.
    * @param name - The program's cache key.
    * @param mask - The mask.
-   * @param width - Target width.
-   * @param height - Target height.
    */
-  private setShapeUniforms(name: string, mask: Mask, width: number, height: number): void {
+  private setShapeUniforms(name: string, mask: Mask): void {
     const gl = this.gl!
     let kind = 0 // texture-driven (brush + AI masks)
     if (mask.kind === "linear") kind = 1
@@ -504,7 +509,10 @@ export class LumenRenderer implements Renderer {
     gl.uniform1f(this.loc(name, "uDensity"), mask.density / 100)
     gl.uniform1f(this.loc(name, "uRefineExpand"), (mask.refineExpand ?? 0) / 100)
     gl.uniform1f(this.loc(name, "uRefineSmooth"), (mask.refineSmooth ?? 0) / 100)
-    gl.uniform2f(this.loc(name, "uMaskTexel"), 1 / width, 1 / height)
+    // Shapes, refine radius and aspect are in full-frame units, even when the target is one tile.
+    const tu = this.tu
+    gl.uniform2f(this.loc(name, "uMaskTexel"), 1 / tu.outputWidth, 1 / tu.outputHeight)
+    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
     if (mask.kind === "linear") {
       gl.uniform4f(this.loc(name, "uLinear"), mask.x0, 1 - mask.y0, mask.x1, 1 - mask.y1)
     } else {
@@ -540,7 +548,7 @@ export class LumenRenderer implements Renderer {
     this.bindTex(1, maskTexture)
     gl.uniform1i(this.loc(name, "uMaskTex"), 1)
     gl.uniform1i(this.loc(name, "uCombineMode"), combineMode)
-    this.setShapeUniforms(name, mask, target.width, target.height)
+    this.setShapeUniforms(name, mask)
     this.drawTo(target)
   }
 
@@ -688,12 +696,30 @@ export class LumenRenderer implements Renderer {
       settings.grain.roughness / 100
     )
     gl.uniform1f(this.loc(name, "uGrainSeed"), grainSeed)
-    gl.uniform1f(this.loc(name, "uAspect"), source.width / Math.max(source.height, 1))
+    const tu = this.tu
+    gl.uniform1f(this.loc(name, "uAspect"), tu.outputWidth / Math.max(tu.outputHeight, 1))
+    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
     gl.uniform1i(this.loc(name, "uFlipY"), 0)
     this.drawTo(target)
   }
 
   // ------------------------------------------------------------------ render
+
+  /**
+   * The group the selected mask belongs to (base or any component), when it can be drawn as an overlay.
+   * @param groups - The mask groups.
+   * @param overlayId - The selected mask's id.
+   * @returns The group, or undefined when there is none or it cannot render yet.
+   */
+  private renderableOverlayGroup(
+    groups: MaskGroup[],
+    overlayId: string | null | undefined
+  ): MaskGroup | undefined {
+    if (!overlayId) return undefined
+    const group = groups.find(g => g.base.id === overlayId || g.components.some(c => c.id === overlayId))
+    if (!group?.base.enabled) return undefined
+    return !group.base.kind.startsWith("ai-") || this.aiMaskTex.has(group.base.id) ? group : undefined
+  }
 
   /**
    * Renders to the bound canvas at its current width/height.
@@ -707,6 +733,7 @@ export class LumenRenderer implements Renderer {
     const width = this.canvas.width
     const height = this.canvas.height
     if (width === 0 || height === 0) return
+    this.tu = tileUniforms(opts.tile ?? null, width, height, true, this.sourceWidth, this.sourceHeight)
     this.ensureTargets(width, height)
     gl.bindVertexArray(this.vao)
     gl.disable(gl.BLEND)
@@ -744,14 +771,7 @@ export class LumenRenderer implements Renderer {
 
     // The overlay tints the combined coverage of the group the selected mask
     // belongs to (base or any component).
-    const overlayId = opts.maskOverlayId
-    const overlayGroup = overlayId
-      ? groups.find(g => g.base.id === overlayId || g.components.some(c => c.id === overlayId))
-      : undefined
-    const overlayRenderable =
-      !!overlayGroup &&
-      overlayGroup.base.enabled &&
-      (!overlayGroup.base.kind.startsWith("ai-") || this.aiMaskTex.has(overlayGroup.base.id))
+    const overlayGroup = this.renderableOverlayGroup(groups, opts.maskOverlayId)
 
     // Always finish into a target (never straight to screen) so the histogram
     // has a clean, overlay-free image to sample. The extra blit is one cheap
@@ -759,7 +779,7 @@ export class LumenRenderer implements Renderer {
     this.passFinish(settings, current, blur, spare, grainSeed)
     this.lastCleanTarget = spare
 
-    if (overlayGroup && overlayRenderable) {
+    if (overlayGroup) {
       const coverage = this.buildGroupCoverage(overlayGroup)
       this.passMaskApply(overlayGroup.base, coverage, spare, null, true)
     } else {
@@ -782,7 +802,7 @@ export class LumenRenderer implements Renderer {
     const w = Math.max(1, Math.round(source.width * scale))
     const h = Math.max(1, Math.round(source.height * scale))
 
-    if (!this.histTarget || this.histTarget.width !== w || this.histTarget.height !== h) {
+    if (this.histTarget?.width !== w || this.histTarget.height !== h) {
       if (this.histTarget) {
         gl.deleteTexture(this.histTarget.texture)
         gl.deleteFramebuffer(this.histTarget.fbo)

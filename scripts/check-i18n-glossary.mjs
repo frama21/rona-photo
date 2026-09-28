@@ -13,9 +13,16 @@ import { catalogueSource } from "./i18n-catalogue.mjs"
  */
 export function messagesOf(source) {
   const out = {}
-  for (const m of source.matchAll(/^\s*"([^"]+)":\s*(?:\n\s*)?("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gm))
+  for (const m of source.matchAll(/^[ \t]*"([^"]+)":\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gm))
     out[m[1]] = JSON.parse(
-      m[2].startsWith("'") ? '"' + m[2].slice(1, -1).replace(/\\'/g, "'").replace(/"/g, '\\"') + '"' : m[2]
+      m[2].startsWith("'")
+        ? '"' +
+            m[2]
+              .slice(1, -1)
+              .replaceAll(String.raw`\'`, "'")
+              .replaceAll('"', String.raw`\"`) +
+            '"'
+        : m[2]
     )
   return out
 }
@@ -25,7 +32,7 @@ export function messagesOf(source) {
  * @param s - The raw text.
  * @returns The escaped text.
  */
-const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
 /**
  * Messages whose Indonesian text lacks the glossary term for an English term they contain.
@@ -40,8 +47,9 @@ export function glossaryViolations(en, id, terms) {
     const translated = id[key]
     if (translated === undefined) continue
     for (const { en: term, id: idTerm } of terms) {
-      const re = new RegExp(`\\b${escape(term)}(?:s|es|ed|ing)?\\b`, "i")
-      if (re.test(text.replace(/\{[^}]*\}/g, "")) && !translated.toLowerCase().includes(idTerm.toLowerCase()))
+      const re = new RegExp(String.raw`\b${escape(term)}(?:s|es|ed|ing)?\b`, "i")
+      const plain = text.replace(/\{[^}]*\}/g, "") // NOSONAR: short trusted catalogue strings
+      if (re.test(plain) && !translated.toLowerCase().includes(idTerm.toLowerCase()))
         bad.push(`"${key}": "${text}" has "${term}", but the Indonesian text lacks "${idTerm}": "${translated}"`)
     }
   }

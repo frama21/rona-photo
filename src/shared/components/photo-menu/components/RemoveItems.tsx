@@ -5,7 +5,7 @@ import { ContextMenuItem } from "@/shared/components/ui"
 import type { RemoveItemsProps } from "../types/photo-menu-items.types"
 
 /** "Remove from catalog" and "Delete from disk", both confirmed first. */
-export function RemoveItems({ image, targetIds }: RemoveItemsProps) {
+export function RemoveItems({ image, targetIds }: Readonly<RemoveItemsProps>) {
   const t = useT()
   return (
     <>

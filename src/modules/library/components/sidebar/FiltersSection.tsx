@@ -37,7 +37,7 @@ export function FiltersSection() {
 
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">{t("library.filters-section.labels")}</span>
-        <div
+        <div // NOSONAR: an inline row of toggle dots; <fieldset> brings its own border and padding
           className="flex items-center gap-1.5"
           role="group"
           aria-label={t("library.filters-section.filter-by-color-label")}

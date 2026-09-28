@@ -17,7 +17,7 @@ import type {
  * 96px hue/saturation wheel + luminance slider for color grading.
  * Angle convention matches conic-gradient: 0° at top, clockwise.
  */
-export function ColorWheel(props: ColorWheelProps): React.JSX.Element {
+export function ColorWheel(props: Readonly<ColorWheelProps>): React.JSX.Element {
   const t = useT()
 
   const { value, onChange, onCommit, label, className, size, bare = false } = props

@@ -31,10 +31,9 @@ export function MobileRetouchPanel(): React.JSX.Element {
 
   return (
     <div>
-      <div
-        role="group"
+      <fieldset
         aria-label={t("develop.retouch-panel.retouch-tool")}
-        className="mb-1 flex items-center gap-1"
+        className="min-w-0 mb-1 flex items-center gap-1"
       >
         <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5">
           {SPOT_TOOLS.map(({ tool, label }) => (
@@ -54,7 +53,7 @@ export function MobileRetouchPanel(): React.JSX.Element {
           ))}
         </div>
         <ResetPanelButton panel="retouch" className="shrink-0 pointer-coarse:size-8" />
-      </div>
+      </fieldset>
 
       <SliderField
         label={t("develop.retouch-panel.brush-size")}

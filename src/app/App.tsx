@@ -3,6 +3,7 @@ import { TooltipProvider } from "@/shared/components/ui/tooltip"
 import { Toaster } from "@/shared/components/ui/toast"
 import { SkipLink } from "@/shared/components/ui/skip-link"
 import { AnnouncerRegions } from "@/shared/components/a11y"
+import { ExportQueueSheet } from "@/shared/components/export-queue"
 import { RouteLoader } from "@/shared/components/ui/route-loader"
 import { useAppStore } from "@/app/stores"
 import { ThemeProvider } from "./providers/ThemeProvider"
@@ -83,6 +84,7 @@ export function App() {
           <ModalHost />
           <LightsOutLayer />
           <AnnouncerRegions />
+          <ExportQueueSheet />
           <Toaster />
         </TooltipProvider>
       </ThemeProvider>

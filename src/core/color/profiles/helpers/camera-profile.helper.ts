@@ -19,7 +19,7 @@ import { applyMat3, compressGamut } from "@/core/color/helpers/raw-color.helper"
  * @param id - The profile id (untrusted).
  * @returns The profile.
  */
-export function cameraProfileFor(id: CameraProfileId | string | undefined): CameraProfile {
+export function cameraProfileFor(id: string | undefined): CameraProfile {
   return CAMERA_PROFILES[id as CameraProfileId] ?? LUMEN_COLOR
 }
 
@@ -30,7 +30,7 @@ export function cameraProfileFor(id: CameraProfileId | string | undefined): Came
  * @returns Display-linear value, 0-1.
  */
 export function profileCurve(x: number, c: ProfileCurve): number {
-  if (!(x > 0)) return 0
+  if (!(x > 0)) return 0 // NOSONAR: !(x > 0) also rejects NaN, x <= 0 would not
   const xa = Math.pow(x, c.contrast)
   return Math.min((c.white * xa) / (xa + Math.pow(c.pivot, c.contrast)), 1)
 }
@@ -124,7 +124,7 @@ export function finishPv2(
  * @returns The encoded value.
  */
 function encodeUnclamped(c: number): number {
-  if (!(c > 0)) return 0
+  if (!(c > 0)) return 0 // NOSONAR: !(x > 0) also rejects NaN, x <= 0 would not
   return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055
 }
 
@@ -201,11 +201,11 @@ export function createDisplayFinisher(
    * @returns Display-linear value.
    */
   const curveOf = (v: number): number => {
-    if (!(v > 0)) return 0
+    if (!(v > 0)) return 0 // NOSONAR: !(x > 0) also rejects NaN, x <= 0 would not
     const t = (Math.log2(v) - EV_MIN) * EV_STEPS
     if (t <= 0) return curve[0]
     if (t >= EV_N) return curve[EV_N]
-    const i = t | 0
+    const i = Math.trunc(t)
     return curve[i] + (curve[i + 1] - curve[i]) * (t - i)
   }
   /**
@@ -213,7 +213,11 @@ export function createDisplayFinisher(
    * @param v - Display-linear value.
    * @returns The byte.
    */
-  const enc = (v: number): number => encode[v <= 0 ? 0 : v >= 1 ? 8192 : Math.round(v * 8192)]
+  const enc = (v: number): number => {
+    if (v <= 0) return encode[0]
+    if (v >= 1) return encode[8192]
+    return encode[Math.round(v * 8192)]
+  }
   return (out, o, wr, wg, wb) => {
     const cr = p.curve ? curveOf(wr) : wr
     const cg = p.curve ? curveOf(wg) : wg

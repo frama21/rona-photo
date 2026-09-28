@@ -7,7 +7,7 @@ import type { ShortcutRowProps } from "../types/shortcuts-help.types"
 import { ShortcutKeys } from "./ShortcutKeys"
 
 /** One action: its name, context and custom mark, and its binding (click to rebind). */
-export function ShortcutRow({ action }: ShortcutRowProps) {
+export function ShortcutRow({ action }: Readonly<ShortcutRowProps>) {
   const t = useT()
   const override = useAppStore(s => s.ui.shortcutOverrides[action])
   const isCapturing = useShortcutsHelpStore(s => s.capturing === action)

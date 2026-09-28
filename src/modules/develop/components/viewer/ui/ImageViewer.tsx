@@ -28,7 +28,7 @@ import { useEditorStore } from "../../../stores/editor.store"
 import { isRetouchTool } from "@/modules/develop/components/viewer/helpers/image-viewer.helper"
 import type { ImageViewerProps } from "@/modules/develop/components/viewer/types/image-viewer.types"
 
-export function ImageViewer({ image, pipeline }: ImageViewerProps) {
+export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
   const t = useT()
 
   const descriptionId = useId()
@@ -63,13 +63,9 @@ export function ImageViewer({ image, pipeline }: ImageViewerProps) {
   // Default (no tool) is always the navigation grab cursor so panning/moving is
   // the primary gesture; tools that repurpose the cursor (heal/clone crosshair)
   // are toggles — press the tool again or Escape to return here.
-  const cursorClass = spaceDown
-    ? "cursor-grab"
-    : isRetouchTool(activeTool)
-      ? "cursor-crosshair"
-      : activeTool === "none"
-        ? "cursor-grab"
-        : ""
+  let cursorClass = ""
+  if (spaceDown || activeTool === "none") cursorClass = "cursor-grab"
+  else if (isRetouchTool(activeTool)) cursorClass = "cursor-crosshair"
 
   const showMaskGizmos =
     isMaskingPanelOpen &&

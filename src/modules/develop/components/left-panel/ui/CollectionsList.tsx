@@ -4,12 +4,14 @@ import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 
-function RowButton(props: {
-  active: boolean
-  icon: LucideIcon
-  label: string
-  onClick: () => void
-}): React.JSX.Element {
+function RowButton(
+  props: Readonly<{
+    active: boolean
+    icon: LucideIcon
+    label: string
+    onClick: () => void
+  }>
+): React.JSX.Element {
   const { active, icon: Icon, label, onClick } = props
   return (
     <button
@@ -28,7 +30,7 @@ function RowButton(props: {
   )
 }
 
-function GroupLabel({ children }: { children: React.ReactNode }): React.JSX.Element {
+function GroupLabel({ children }: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
   return (
     <p className="px-2 pb-0.5 pt-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
       {children}

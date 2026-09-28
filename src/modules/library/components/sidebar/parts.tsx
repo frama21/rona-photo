@@ -1,6 +1,6 @@
 import { cn } from "@/shared/helpers/cn.helper"
 
-export function SectionHeader({ title, action }: { title: string; action?: React.ReactNode }) {
+export function SectionHeader({ title, action }: Readonly<{ title: string; action?: React.ReactNode }>) {
   return (
     <div className="flex h-7 items-center justify-between px-3">
       <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</span>
@@ -15,13 +15,13 @@ export function RowButton({
   onKeyDown,
   children,
   count
-}: {
+}: Readonly<{
   active: boolean
   onClick: () => void
   onKeyDown?: (e: React.KeyboardEvent) => void
   children: React.ReactNode
   count?: number
-}) {
+}>) {
   return (
     <button
       type="button"
