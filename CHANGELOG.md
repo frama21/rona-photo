@@ -12,6 +12,8 @@ and an Import button you can find.
 ### Added
 
 - **Import Photos** is a labelled button next to Export in Library on desktop, instead of only in the project menu.
+- **Security policy** at `/security` (English and Indonesian) and `/.well-known/security.txt`, with the reporting
+  contact.
 - **Every icon button has a tooltip** (help, export, filmstrip, view toggles, before/after, slider resets, panel and
   list actions), in the app's style instead of the browser's.
 

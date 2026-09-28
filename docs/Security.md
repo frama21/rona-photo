@@ -344,7 +344,7 @@ Triage and reproduce → **contain** (roll back to the previous build URL, or de
 
 ### 12.4 Vulnerability disclosure
 
-Publish `SECURITY.md` and `/.well-known/security.txt` (RFC 9116: `Contact`, `Expires`, `Preferred-Languages: en, id`, `Policy`). Private reporting through the repository's security-advisory feature or a dedicated email. Acknowledge within 3 days; coordinate disclosure after a fix ships. No bug-bounty program (v1.3.0 stance).
+Published: the policy page `public/security/index.html` (served at `/security`, English and Indonesian) and `public/.well-known/security.txt` (RFC 9116: `Contact`, `Expires`, `Preferred-Languages: en, id`, `Canonical`, `Policy`). Both are outside the SPA: the service worker skips them (`navigateFallbackDenylist`) and nginx serves a folder's `index.html` without a redirect. Private reporting through the repository's security-advisory feature or a dedicated email. Acknowledge within 3 days; coordinate disclosure after a fix ships. No bug-bounty program (v1.3.0 stance).
 
 ## 13. Security requirements and release acceptance
 
@@ -426,10 +426,10 @@ Scope: the LUMEN web app and its hosting configuration. Out of scope: social eng
 ```
 
 ```
-Contact: mailto:security@example.invalid
+Contact: mailto:workofjar@gmail.com
 Expires: 2027-09-19T00:00:00Z
 Preferred-Languages: en, id
-Policy: https://example.invalid/security
+Policy: https://lumen.sastrala.id/security
 ```
 
 ## Appendix C — install hardening (pnpm 12)
