@@ -232,12 +232,12 @@ Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/ap
 
 ### Docker
 
-[`Dockerfile`](Dockerfile) builds the app and serves `dist/` on nginx with the same headers as `firebase.json`
-([`docker/nginx.conf`](docker/nginx.conf)). [`docker-compose.yml`](docker-compose.yml) wraps it:
+[`Dockerfile`](Dockerfile) builds the app and serves `dist/` on Caddy with the same headers as `firebase.json` (the
+Caddyfile is inline in the Dockerfile, no extra config file). [`docker-compose.yml`](docker-compose.yml) wraps it:
 
 | Command                                                                                 | What it does                                                            |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `docker compose up -d --build`                                                          | Production build on nginx, http://localhost:8080 (`APP_PORT` to change) |
+| `docker compose up -d --build`                                                          | Production build on Caddy, http://localhost:8080 (`APP_PORT` to change) |
 | `docker compose --profile development up app-dev`                                       | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)     |
 | `docker compose --profile development run --rm tools pnpm run ci`                       | Any project command in the Linux dev image (lint, tests, guards, build) |
 | `docker compose --profile development run --rm wasm-jpeg`                               | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`            |
