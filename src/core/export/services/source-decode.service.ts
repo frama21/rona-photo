@@ -2,6 +2,9 @@ import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
 import { openSourceTileCache, type SourceTileCache } from "./source-tile-cache.service"
 import type { DecodedSource, PhotoExportJob } from "@/core/export/types/export-job.types"
 import type { RawColor } from "@/core/color/types/raw-color.types"
+// Static on purpose: the worker's tile renderer already imports both, so a dynamic import could not split them out.
+import { linearRowsToHalf } from "@/core/color/helpers/linear-image.helper"
+import { buildLibRawLinearLut, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helper"
 
 /**
  * Copies a decoded bitmap into an RGBA8 tile cache one 1024-row strip at a time (the strip canvas stays under
@@ -61,9 +64,6 @@ export async function decodeIntoCache(job: PhotoExportJob, memoryBudgetBytes: nu
       let cache: SourceTileCache | null = null
       let color: RawColor | undefined
       try {
-        const { linearRowsToHalf } = await import("@/core/color/helpers/linear-image.helper")
-        const { buildLibRawLinearLut, createHalfEncoder } =
-          await import("@/core/color/helpers/raw-transfer.helper")
         const lut = buildLibRawLinearLut()
         const toHalf = createHalfEncoder()
         let half = new Uint16Array(0)
