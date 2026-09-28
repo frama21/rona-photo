@@ -230,6 +230,30 @@ It also sends `Content-Security-Policy-Report-Only` (the Trusted Types trial), b
 
 Deploying elsewhere? Mirror `securityHeaders` and `documentHeaders` from `src/app/config/security-headers.config.ts`, and keep the CSP document-scoped as described below. The full rationale is in [docs/Security.md](docs/Security.md).
 
+### Docker
+
+[`Dockerfile`](Dockerfile) builds the app and serves `dist/` on nginx with the same headers as `firebase.json`
+([`docker/nginx.conf`](docker/nginx.conf)). [`docker-compose.yml`](docker-compose.yml) wraps it:
+
+| Command                                                                                 | What it does                                                            |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `docker compose up -d --build`                                                          | Production build on nginx, http://localhost:8080 (`APP_PORT` to change) |
+| `docker compose --profile development up app-dev`                                       | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)     |
+| `docker compose --profile development run --rm tools pnpm run ci`                       | Any project command in the Linux dev image (lint, tests, guards, build) |
+| `docker compose --profile development run --rm wasm-jpeg`                               | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`            |
+| `docker compose --profile development run --rm wasm-libraw`                             | Rebuild LUMEN's LibRaw WASM (emsdk 5.0.7) into `vendor/`                |
+| `docker compose --profile development up -d sonarqube`                                  | SonarQube on http://localhost:9000                                      |
+| `pnpm test:coverage` then `docker compose --profile development run --rm sonar-scanner` | Code-smell and coverage analysis (`SONAR_TOKEN` in `.env`)              |
+
+- **Memory.** `pnpm build` peaks at about 1.4 GB resident. The image caps V8's heap at 2 GB (`NODE_MAX_OLD_SPACE`, in
+  MB), so a small host garbage-collects instead of being killed; give Docker at least 3 GB for builds.
+- **Commit shown in Copy diagnostics.** The build context has no `.git`, so pass it:
+  `APP_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build`.
+- **Testing on a phone.** `http://<LAN IP>` is not a secure context: the browser disables OPFS, SharedArrayBuffer
+  (LibRaw), Web Share and the wake lock. Use HTTPS, or `adb reverse tcp:5173 tcp:5173` and open `http://localhost:5173`
+  on the device.
+- Playwright suites (golden, flows, e2e) still run on the host: they need real browsers with GPU/SwiftShader flags.
+
 ### Do not add a site-wide Content-Security-Policy header
 
 The CSP is injected into `dist/index.html` at build time as a `<meta http-equiv>` tag, so it applies wherever you host it and you don't need to configure one. It is deliberately absent in `pnpm dev`, where it would block React Refresh's inline preamble. `pnpm preview` is where you validate the CSP.

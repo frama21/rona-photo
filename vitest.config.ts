@@ -40,7 +40,7 @@ export default defineConfig({
         "src/**/*.stories.tsx",
         "src/**/index.ts"
       ],
-      reporter: ["json-summary", "text-summary"],
+      reporter: ["json-summary", "text-summary", "lcov"],
       reportsDirectory: "coverage"
     }
   }

@@ -45,6 +45,10 @@ pnpm dev           # http://localhost:5173 + LAN URL (Network) — COOP/COEP hea
 `cp .env.example .env.local` if you need to override a `VITE_*` variable (model base URL, max
 catalog size, feature flags) — the checked-in defaults work for normal development.
 
+Prefer containers? `docker compose --profile development up app-dev` runs the dev server, and
+`docker compose --profile development run --rm tools <command>` runs any `pnpm` script in the same Linux image. The
+WASM toolchains and SonarQube are services of the same profile (README §Docker).
+
 ### 1.3 Scripts you'll actually run day to day
 
 | Script                                  | What it does                                                                                                                                                      |

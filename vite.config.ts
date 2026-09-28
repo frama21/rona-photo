@@ -125,8 +125,13 @@ function previewCspHeaderPlugin(): Plugin {
   }
 }
 
-/** Short commit hash for "Copy diagnostics" (SRS-FTR-040); "unknown" outside a git checkout (e.g. a source-only build). */
+/**
+ * Short commit hash for "Copy diagnostics" (SRS-FTR-040): `APP_COMMIT` when set (Docker builds have no .git), else git,
+ * else "unknown" (e.g. a source-only build).
+ * @returns The hash.
+ */
 function commitHash(): string {
+  if (process.env.APP_COMMIT && process.env.APP_COMMIT !== "unknown") return process.env.APP_COMMIT
   try {
     return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
       .toString()
