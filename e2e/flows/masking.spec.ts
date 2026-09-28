@@ -68,8 +68,8 @@ test("linear, radial and brush masks are created by dragging and recorded in his
   // Delete one mask, then clear the rest (confirm dialog)
   await page.getByRole("button", { name: /Delete mask Mask 2/ }).click()
   await expect(page.getByText(/Mask 2: Radial Gradient/)).toBeHidden()
-  page.once("dialog", d => void d.accept())
   await page.getByRole("button", { name: "Clear All Masks" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "OK" }).click()
   await expect(page.getByText("No masks yet")).toBeVisible()
 })
 

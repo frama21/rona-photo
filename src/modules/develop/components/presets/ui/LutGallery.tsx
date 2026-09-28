@@ -8,7 +8,7 @@ import * as React from "react"
 import { Plus } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { importLutFile } from "@/shared/services/catalog"
-import { Slider, SliderField, toast } from "@/shared/components/ui"
+import { confirmDialog, Slider, SliderField, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { LookTile } from "./PresetGallery"
@@ -71,8 +71,12 @@ function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Elemen
    * Removes a LUT from the list after a confirmation.
    * @param fileName - The LUT.
    */
-  const confirmRemove = (fileName: string): void => {
-    if (!window.confirm(t("develop.lut-panel.confirm-remove", { file: fileName }))) return
+  const confirmRemove = async (fileName: string): Promise<void> => {
+    const ok = await confirmDialog({
+      title: t("develop.lut-panel.confirm-remove", { file: fileName }),
+      destructive: true
+    })
+    if (!ok) return
     useAppStore.getState().catalog.removeLut(fileName)
     if (lut.fileName === fileName) applyLut(null)
   }

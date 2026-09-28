@@ -6,6 +6,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import {
   Button,
+  confirmDialog,
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
@@ -144,9 +145,10 @@ export function SmartCollectionsSection({
               <ContextMenuItem
                 className="text-status-error"
                 onSelect={() => {
-                  if (window.confirm(t("library.smart-collections-section.confirm-delete", { name: sc.name }))) {
-                    useAppStore.getState().catalog.deleteSmartCollection(sc.id)
-                  }
+                  void confirmDialog({
+                    title: t("library.smart-collections-section.confirm-delete", { name: sc.name }),
+                    destructive: true
+                  }).then(ok => ok && useAppStore.getState().catalog.deleteSmartCollection(sc.id))
                 }}
               >
                 {t("common.delete")}

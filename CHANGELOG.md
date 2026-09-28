@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **The watermark preview stayed empty** in the installed app, and the console showed Content Security Policy errors:
   the preview no longer fetches the photo's thumbnail, it decodes it as an image.
 - **Output sharpening** now always starts at None when the dialog opens; a preset still sets its own value.
+- **Confirmations are in-app dialogs.** Deleting a project, photos, presets, snapshots, collections, keyword sets or
+  LUTs, clearing masks and resetting edits ask in a LUMEN dialog instead of the browser's own box, and naming a
+  snapshot, keyword set or export preset uses an in-app field. Browser permission prompts stay the browser's.
 - **Open folder** is hidden in browsers that can't open a folder (Safari, Firefox, phones and tablets) instead of
   showing a button that does nothing.
 - **New project** asks the browser to keep its storage permanently, so a browser-storage project is not deleted when

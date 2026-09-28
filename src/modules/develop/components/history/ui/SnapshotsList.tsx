@@ -6,6 +6,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { formatDate } from "@/shared/helpers/format.helper"
 import {
   Button,
+  confirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -89,9 +90,10 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                 className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
                 aria-label={t("history.snapshots-list.delete", { name: snap.name })}
                 onClick={() => {
-                  if (window.confirm(t("history.snapshots-list.confirm-delete", { name: snap.name }))) {
-                    deleteSnapshot(snap.id)
-                  }
+                  void confirmDialog({
+                    title: t("history.snapshots-list.confirm-delete", { name: snap.name }),
+                    destructive: true
+                  }).then(ok => ok && deleteSnapshot(snap.id))
                 }}
               >
                 <Trash2 aria-hidden="true" />

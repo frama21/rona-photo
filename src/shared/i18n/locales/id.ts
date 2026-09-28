@@ -180,6 +180,7 @@ export const id: Record<keyof typeof en, string> = {
     "Peramban tidak mau menyimpan file (mode privat memblokirnya). Pakai jendela biasa, atau Chrome/Edge dengan penyimpanan OPFS. {reason}",
   "ui.dialog.close": "Tutup",
   "ui.skip-link.skip-to-main-content": "Lompat ke konten utama",
+  "ui.confirm.ok": "OK",
   "ui.toast.dismiss-notification": "Tutup notifikasi",
   "ui.toast.notifications": "Notifikasi"
 }

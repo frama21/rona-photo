@@ -4,6 +4,7 @@ import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import {
   Button,
+  confirmDialog,
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
@@ -165,9 +166,10 @@ export function CollectionsSection({
               <ContextMenuItem
                 className="text-status-error"
                 onSelect={() => {
-                  if (window.confirm(t("library.collections-section.confirm-delete", { name: c.name }))) {
-                    useAppStore.getState().catalog.deleteCollection(c.id)
-                  }
+                  void confirmDialog({
+                    title: t("library.collections-section.confirm-delete", { name: c.name }),
+                    destructive: true
+                  }).then(ok => ok && useAppStore.getState().catalog.deleteCollection(c.id))
                 }}
               >
                 {t("common.delete")}

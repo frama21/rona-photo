@@ -1,5 +1,6 @@
 /** Mobile Library bottom action bar (<md; UID §8.1): Remove / Copy Edit / Paste Edit for the current multi-select. */
 
+import { confirmDialog } from "@/shared/components/ui"
 import { ClipboardPaste, Copy, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -21,13 +22,13 @@ export function LibrarySelectionBar() {
   const canPaste = copiedEditSettings !== null && selectedImageIds.length >= 1
 
   /** Removes the selected photos from the catalog after a confirmation. */
-  const handleRemove = (): void => {
+  const handleRemove = async (): Promise<void> => {
     if (selectedImageIds.length === 0) return
     const message =
       selectedImageIds.length > 1
         ? t("metadata.photo-menu-items.confirm-remove-many", { count: selectedImageIds.length })
         : t("metadata.photo-menu-items.confirm-remove-one", { name: selectedImages[0]?.fileName ?? "" })
-    if (!window.confirm(message)) return
+    if (!(await confirmDialog({ title: message, destructive: true }))) return
     const st = useAppStore.getState()
     st.catalog.removeImages(selectedImageIds)
     st.catalog.clearSelection()

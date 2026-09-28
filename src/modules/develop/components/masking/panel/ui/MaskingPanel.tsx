@@ -5,6 +5,7 @@ import { MAX_MASKS_PER_IMAGE } from "@/app/config/app.config"
 import {
   Badge,
   Button,
+  confirmDialog,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -155,9 +156,9 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
           className="h-6 px-1.5 text-xs text-status-error hover:text-status-error"
           disabled={masks.length === 0}
           onClick={() => {
-            if (window.confirm(t("masking.masking-panel.confirm-clear"))) {
-              clearMasks()
-            }
+            void confirmDialog({ title: t("masking.masking-panel.confirm-clear"), destructive: true }).then(
+              ok => ok && clearMasks()
+            )
           }}
         >
           {t("masking.masking-panel.clear-all-masks")}

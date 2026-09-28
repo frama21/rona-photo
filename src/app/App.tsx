@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react"
 import { TooltipProvider } from "@/shared/components/ui/tooltip"
 import { Toaster } from "@/shared/components/ui/toast"
+import { ConfirmDialogHost } from "@/shared/components/ui/confirm-dialog"
 import { SkipLink } from "@/shared/components/ui/skip-link"
 import { AnnouncerRegions } from "@/shared/components/a11y"
 import { ExportQueueSheet } from "@/shared/components/export-queue"
@@ -86,6 +87,7 @@ export function App() {
           <AnnouncerRegions />
           <ExportQueueSheet />
           <Toaster />
+          <ConfirmDialogHost />
         </TooltipProvider>
       </ThemeProvider>
     </GlobalErrorBoundary>

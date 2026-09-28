@@ -3,7 +3,7 @@
  * shared by the grid context menu and the sidebar's "Delete Rejected" action so
  * both ask the same unambiguous question and report results the same way.
  */
-import { toast } from "@/shared/components/ui"
+import { confirmDialog, toast } from "@/shared/components/ui"
 import { deleteImagesFromDisk } from "../services/delete-images.service"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
@@ -17,7 +17,10 @@ import { errorMessage } from "@/core/helpers/error-message.helper"
 export async function confirmDeleteFromDisk(ids: string[], subject: string): Promise<number> {
   if (ids.length === 0) return 0
 
-  const confirmed = window.confirm(t("catalog.confirm-delete.confirm", { subject }))
+  const confirmed = await confirmDialog({
+    title: t("catalog.confirm-delete.confirm", { subject }),
+    destructive: true
+  })
   if (!confirmed) return 0
 
   try {

@@ -11,7 +11,8 @@ const catalog = vi.hoisted(() => ({
 const toast = vi.hoisted(() => vi.fn())
 vi.mock("@/shared/services/catalog", () => catalog)
 vi.mock("@/core/storage/helpers/filesystem-api.helper", () => ({ scanDirectory: vi.fn(async () => ["a.jpg"]) }))
-vi.mock("@/shared/components/ui", () => ({ toast }))
+const confirmDialog = vi.hoisted(() => vi.fn(async () => true))
+vi.mock("@/shared/components/ui", () => ({ toast, confirmDialog }))
 
 import { useAppStore } from "@/app/stores"
 import { useWelcomeStore } from "../../stores/welcome.store"
@@ -62,10 +63,10 @@ describe("Welcome project actions", () => {
 
   it("delete asks first, then deletes and refreshes", async () => {
     const project = { id: "p1", name: "Trip", imageCount: 1, lastOpenedAt: "" } as never
-    vi.spyOn(window, "confirm").mockReturnValueOnce(false)
+    confirmDialog.mockResolvedValueOnce(false)
     await deleteRecentProject(project)
     expect(catalog.deleteProjectById).not.toHaveBeenCalled()
-    vi.spyOn(window, "confirm").mockReturnValueOnce(true)
+    confirmDialog.mockResolvedValueOnce(true)
     await deleteRecentProject(project)
     expect(catalog.deleteProjectById).toHaveBeenCalledWith("p1")
     expect(catalog.getRecentProjects).toHaveBeenCalled()

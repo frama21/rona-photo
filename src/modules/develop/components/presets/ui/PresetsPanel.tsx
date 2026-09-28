@@ -11,6 +11,7 @@ import { uuid } from "@/shared/helpers/uuid.helper"
 import {
   Button,
   Checkbox,
+  confirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -62,10 +63,14 @@ function PresetRow({ preset, deletable }: Readonly<PresetRowProps>): React.JSX.E
           className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
           aria-label={t("presets.presets-panel.delete-preset", { name: preset.name })}
           onClick={() => {
-            if (window.confirm(t("presets.presets-panel.confirm-delete", { name: preset.name }))) {
+            void confirmDialog({
+              title: t("presets.presets-panel.confirm-delete", { name: preset.name }),
+              destructive: true
+            }).then(ok => {
+              if (!ok) return
               deletePreset(preset.id)
               toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
-            }
+            })
           }}
         >
           <Trash2 aria-hidden="true" />
