@@ -21,13 +21,15 @@ import { useEditorStore } from "../../../../stores/editor.store"
 import type { ToolType } from "../../../../types/editor.types"
 import { SPOT_TOOLS } from "../../constants/retouch-panel.constant"
 
-function BrushSettingRow(props: {
-  label: string
-  min: number
-  max: number
-  value: number
-  onChange: (v: number) => void
-}): React.JSX.Element {
+function BrushSettingRow(
+  props: Readonly<{
+    label: string
+    min: number
+    max: number
+    value: number
+    onChange: (v: number) => void
+  }>
+): React.JSX.Element {
   const { label, min, max, value, onChange } = props
   return (
     <SliderField label={label} value={<span className="text-xs tabular-nums text-muted-foreground">{value}</span>}>
@@ -44,7 +46,7 @@ function BrushSettingRow(props: {
 }
 
 /** Numeric position of a spot's destination and its source offset (SRS-CTL-013). */
-function SpotFields({ spot, number }: { spot: RetouchSpot; number: number }): React.JSX.Element {
+function SpotFields({ spot, number }: Readonly<{ spot: RetouchSpot; number: number }>): React.JSX.Element {
   const t = useT()
   const f = spotFields(spot)
   const fields: Array<{ field: SpotField; labelKey: MessageKey }> = [

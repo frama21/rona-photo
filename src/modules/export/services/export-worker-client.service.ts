@@ -60,7 +60,10 @@ function spawnWorker(): Worker {
  */
 async function ensureProbed(): Promise<boolean> {
   if (workerUsable !== null && worker) return workerUsable
-  if (!supportsWorkerExport()) return (workerUsable = false)
+  if (!supportsWorkerExport()) {
+    workerUsable = false
+    return false
+  }
   try {
     worker = spawnWorker()
     const id = nextId++

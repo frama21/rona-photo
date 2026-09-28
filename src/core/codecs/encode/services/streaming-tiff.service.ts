@@ -22,7 +22,7 @@ export function createTiffEncoder(sink: ByteSink, rowsPerStrip: number): Streami
       written += rowCount
     },
     async finish() {
-      if (!meta || written !== meta.height) throw new Error(`tiff: ${written} of ${meta?.height} rows written`)
+      if (written !== meta?.height) throw new Error(`tiff: ${written} of ${meta?.height} rows written`)
       return sink.close()
     },
     abort: () => sink.abort()

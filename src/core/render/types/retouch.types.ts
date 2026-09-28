@@ -23,3 +23,11 @@ export interface RetouchFrame {
   width: number
   height: number
 }
+
+/** Where a heal/clone patch goes, in region pixels. */
+export interface PatchPlacement {
+  dx0: number
+  dy0: number
+  size: number
+  radius: number
+}

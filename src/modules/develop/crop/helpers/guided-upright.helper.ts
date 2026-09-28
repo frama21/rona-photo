@@ -73,6 +73,18 @@ function vanishingPoint(lines: GuideLine[]): Pt | null {
 }
 
 /**
+ * Keystone amount for one axis from its vanishing-point coordinate.
+ * @param c - The vanishing point's coordinate along the axis (frame-centred).
+ * @returns The unclamped keystone value, and whether the point lies inside the frame (unreliable, extreme keystone).
+ */
+function keystone(c: number): { value: number; unreliable: boolean } {
+  let value: number
+  if (Math.abs(c) > 1e-3) value = 100 / (1.2 * c)
+  else value = c >= 0 ? 100 : -100
+  return { value, unreliable: Math.abs(c) < 0.5 }
+}
+
+/**
  * Solves keystone corrections from the drawn guides.
  * @param lines - The drawn guides.
  * @returns The vertical and horizontal keystone values.
@@ -85,18 +97,17 @@ export function solveGuidedUpright(lines: GuideLine[]): GuidedUprightResult {
   let horizontal = 0
   let clamped = false
 
+  // A vanishing point inside the frame means the guides cross within the image — an unreliable,
+  // extreme keystone. Flag it, and let the final clamp bound the value.
   if (vVP) {
-    // A vanishing point inside the frame height means the "verticals" cross
-    // within the image — an unreliable, extreme keystone. Flag it, and let the
-    // final clamp bound the value.
-    if (Math.abs(vVP.y) < 0.5) clamped = true
-    if (Math.abs(vVP.y) > 1e-3) vertical = 100 / (1.2 * vVP.y)
-    else vertical = vVP.y >= 0 ? 100 : -100
+    const k = keystone(vVP.y)
+    vertical = k.value
+    clamped ||= k.unreliable
   }
   if (hVP) {
-    if (Math.abs(hVP.x) < 0.5) clamped = true
-    if (Math.abs(hVP.x) > 1e-3) horizontal = 100 / (1.2 * hVP.x)
-    else horizontal = hVP.x >= 0 ? 100 : -100
+    const k = keystone(hVP.x)
+    horizontal = k.value
+    clamped ||= k.unreliable
   }
 
   const cv = clamp(vertical, -100, 100)

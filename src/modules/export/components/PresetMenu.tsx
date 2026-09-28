@@ -18,9 +18,9 @@ import { useT } from "@/shared/i18n"
  */
 export function PresetMenu({
   form
-}: {
+}: Readonly<{
   form: Pick<ExportForm, "exportPresets" | "presetId" | "applyPreset" | "savePreset" | "deletePreset">
-}) {
+}>) {
   const t = useT()
   const { exportPresets, presetId, applyPreset, savePreset, deletePreset } = form
   const active = exportPresets.find(p => p.id === presetId)

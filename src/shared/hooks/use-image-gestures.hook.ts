@@ -1,6 +1,7 @@
 import type { GestureHandlers } from "@/shared/types/gestures.types"
 import { useRef, useEffect } from "react"
 import { GESTURE_CONFIG } from "@/shared/constants/gestures.constant"
+import { swipeDirection, wrapDegrees } from "@/shared/helpers/image-gestures.helper"
 
 /**
  * Attaches gesture recognition to an element. Single-pointer movement beyond
@@ -80,6 +81,47 @@ export function useImageGestures(
       window.removeEventListener("pointercancel", onPointerCancel)
     }
 
+    /** Two-pointer move: pinch by the distance ratio, rotate once past the rotation threshold. */
+    const pinchMove = () => {
+      const d = twoPointerDistance()
+      if (lastDistance > 0 && d > 0) {
+        const ratio = d / lastDistance
+        if (ratio !== 1) handlersRef.current.onPinch?.(ratio, twoPointerCenter())
+      }
+      lastDistance = d
+
+      const onRotate = handlersRef.current.onRotate
+      if (!onRotate) return
+      const angle = twoPointerAngle()
+      const delta = wrapDegrees(angle - lastAngle)
+      lastAngle = angle
+      if (rotating) {
+        if (delta !== 0) onRotate(delta)
+        return
+      }
+      rotationAccum += delta
+      if (Math.abs(rotationAccum) > GESTURE_CONFIG.rotationThreshold) {
+        rotating = true
+        onRotate(rotationAccum)
+      }
+    }
+
+    /**
+     * One-pointer move: pans once the pointer leaves the tap threshold.
+     * @param e - The pointer event.
+     */
+    const panMove = (e: PointerEvent) => {
+      if (!panning && Math.hypot(e.clientX - startX, e.clientY - startY) > GESTURE_CONFIG.maxTapMovement) {
+        panning = true
+        clearLongPress()
+      }
+      if (panning) {
+        handlersRef.current.onPan?.(e.clientX - lastX, e.clientY - lastY)
+      }
+      lastX = e.clientX
+      lastY = e.clientY
+    }
+
     /**
      * Tracks a pointer move: pinch and rotate with two pointers, pan with one once past the tap threshold.
      * @param e - The pointer event.
@@ -87,46 +129,48 @@ export function useImageGestures(
     const onPointerMove = (e: PointerEvent) => {
       if (!pointers.has(e.pointerId)) return
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (pinching && pointers.size >= 2) pinchMove()
+      else if (pointers.size === 1) panMove(e)
+    }
 
-      if (pinching && pointers.size >= 2) {
-        const d = twoPointerDistance()
-        if (lastDistance > 0 && d > 0) {
-          const ratio = d / lastDistance
-          if (ratio !== 1) handlersRef.current.onPinch?.(ratio, twoPointerCenter())
-        }
-        lastDistance = d
+    /** A pointer of a pinch lifted: the pinch ends below two pointers, and a remaining pointer re-anchors the pan. */
+    const endPinchPointer = () => {
+      if (pointers.size < 2) {
+        pinching = false
+        rotating = false
+        rotationAccum = 0
+        suppressTap = true // a pinch never becomes a tap/swipe
+      }
+      if (pointers.size === 1) {
+        const remaining = [...pointers.values()][0]
+        lastX = remaining.x
+        lastY = remaining.y
+      }
+    }
 
-        if (handlersRef.current.onRotate) {
-          const angle = twoPointerAngle()
-          let delta = angle - lastAngle
-          if (delta > 180) delta -= 360
-          else if (delta < -180) delta += 360
-          lastAngle = angle
-          if (rotating) {
-            if (delta !== 0) handlersRef.current.onRotate(delta)
-          } else {
-            rotationAccum += delta
-            if (Math.abs(rotationAccum) > GESTURE_CONFIG.rotationThreshold) {
-              rotating = true
-              handlersRef.current.onRotate(rotationAccum)
-            }
-          }
-        }
+    /**
+     * Classifies the last pointer's release as a tap, double-tap or swipe.
+     * @param e - The pointer event.
+     */
+    const classifyRelease = (e: PointerEvent) => {
+      clearLongPress()
+      if (suppressTap) return
+      const dt = e.timeStamp - startTime
+      if (dt >= GESTURE_CONFIG.maxTapDuration) return
+      const totalDx = e.clientX - startX
+      const totalDy = e.clientY - startY
+      if (panning) {
+        const direction = swipeDirection(totalDx, totalDy)
+        if (direction) handlersRef.current.onSwipe?.(direction)
         return
       }
-
-      if (pointers.size === 1) {
-        const totalDx = e.clientX - startX
-        const totalDy = e.clientY - startY
-        if (!panning && Math.hypot(totalDx, totalDy) > GESTURE_CONFIG.maxTapMovement) {
-          panning = true
-          clearLongPress()
-        }
-        if (panning) {
-          handlersRef.current.onPan?.(e.clientX - lastX, e.clientY - lastY)
-        }
-        lastX = e.clientX
-        lastY = e.clientY
+      if (Math.hypot(totalDx, totalDy) >= GESTURE_CONFIG.maxTapMovement) return
+      if (lastTapTime > 0 && e.timeStamp - lastTapTime < GESTURE_CONFIG.doubleTapDelay) {
+        lastTapTime = 0
+        handlersRef.current.onDoubleTap?.(e)
+      } else {
+        lastTapTime = e.timeStamp
+        handlersRef.current.onTap?.(e)
       }
     }
 
@@ -139,46 +183,8 @@ export function useImageGestures(
       if (!pointers.has(e.pointerId)) return
       pointers.delete(e.pointerId)
 
-      if (pinching) {
-        if (pointers.size < 2) {
-          pinching = false
-          rotating = false
-          rotationAccum = 0
-          suppressTap = true // a pinch never becomes a tap/swipe
-        }
-        if (pointers.size === 1) {
-          const remaining = [...pointers.values()][0]
-          lastX = remaining.x
-          lastY = remaining.y
-        }
-      } else if (pointers.size === 0 && !cancelled) {
-        clearLongPress()
-        const dt = e.timeStamp - startTime
-        const totalDx = e.clientX - startX
-        const totalDy = e.clientY - startY
-        const dist = Math.hypot(totalDx, totalDy)
-
-        if (
-          !suppressTap &&
-          !panning &&
-          dt < GESTURE_CONFIG.maxTapDuration &&
-          dist < GESTURE_CONFIG.maxTapMovement
-        ) {
-          if (lastTapTime > 0 && e.timeStamp - lastTapTime < GESTURE_CONFIG.doubleTapDelay) {
-            lastTapTime = 0
-            handlersRef.current.onDoubleTap?.(e)
-          } else {
-            lastTapTime = e.timeStamp
-            handlersRef.current.onTap?.(e)
-          }
-        } else if (!suppressTap && panning && dt < GESTURE_CONFIG.maxTapDuration) {
-          if (Math.abs(totalDx) > GESTURE_CONFIG.minSwipeDistance && Math.abs(totalDx) > Math.abs(totalDy)) {
-            handlersRef.current.onSwipe?.(totalDx > 0 ? "right" : "left")
-          } else if (Math.abs(totalDy) > GESTURE_CONFIG.minSwipeDistance) {
-            handlersRef.current.onSwipe?.(totalDy > 0 ? "down" : "up")
-          }
-        }
-      }
+      if (pinching) endPinchPointer()
+      else if (pointers.size === 0 && !cancelled) classifyRelease(e)
 
       if (pointers.size === 0) {
         clearLongPress()

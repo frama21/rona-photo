@@ -5,7 +5,7 @@ import { useT } from "@/shared/i18n"
 import { VIGNETTE, GRAIN } from "../../constants/effects-panel.constant"
 
 /** `compact` (mobile) shows the sections as chips instead of stacking them under headings. */
-export function EffectsPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
+export function EffectsPanel({ compact = false }: Readonly<{ compact?: boolean }>): React.JSX.Element {
   const t = useT()
 
   const sections = [

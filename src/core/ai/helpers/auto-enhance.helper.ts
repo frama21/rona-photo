@@ -94,25 +94,17 @@ export function estimateAutoWB(imageData: ImageData): { temp: number; tint: numb
 }
 
 /**
- * First-order lateral chromatic-aberration estimate (PRD L3.7).
- *
- * Lateral CA displaces the R/B channels radially relative to G by an amount that
- * grows with radius, so at a high-contrast edge one channel "lags". Regressing
- * (R−G) and (B−G) against the radial green gradient × normalized radius recovers
- * that per-radius offset; the sign says which way the channel is shifted and the
- * magnitude maps to the shader's caRed/caBlue correction (uCA · 0.006 · r²).
- *
- * It is intentionally a *conservative starting point* — the map from an edge
- * regression to the shader's tiny radial scale can't be calibrated exactly
- * without lens data, so `SCALE` is tuned low and the output clamped to ±60 (see
- * the sign/bounds unit test). Over-correcting would distort geometry, so we err
- * toward under-correcting and let the manual CA Red/Blue sliders refine.
- * @param imageData - The sampled pixels.
- * @returns Red and blue CA correction values.
+ * Accumulates the radial-edge regression sums behind `estimateChromaticAberration`.
+ * @param data - RGBA bytes.
+ * @param w - Width.
+ * @param h - Height.
+ * @returns The sums and the sample count.
  */
-export function estimateChromaticAberration(imageData: ImageData): { caRed: number; caBlue: number } {
-  const { data, width: w, height: h } = imageData
-  if (w < 24 || h < 24) return { caRed: 0, caBlue: 0 }
+function caRegressionSums(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number
+): { sxx: number; sxyR: number; sxyB: number; n: number } {
   const cx = (w - 1) / 2
   const cy = (h - 1) / 2
   const maxR = Math.hypot(cx, cy)
@@ -149,6 +141,30 @@ export function estimateChromaticAberration(imageData: ImageData): { caRed: numb
       n++
     }
   }
+  return { sxx, sxyR, sxyB, n }
+}
+
+/**
+ * First-order lateral chromatic-aberration estimate (PRD L3.7).
+ *
+ * Lateral CA displaces the R/B channels radially relative to G by an amount that
+ * grows with radius, so at a high-contrast edge one channel "lags". Regressing
+ * (R−G) and (B−G) against the radial green gradient × normalized radius recovers
+ * that per-radius offset; the sign says which way the channel is shifted and the
+ * magnitude maps to the shader's caRed/caBlue correction (uCA · 0.006 · r²).
+ *
+ * It is intentionally a *conservative starting point* — the map from an edge
+ * regression to the shader's tiny radial scale can't be calibrated exactly
+ * without lens data, so `SCALE` is tuned low and the output clamped to ±60 (see
+ * the sign/bounds unit test). Over-correcting would distort geometry, so we err
+ * toward under-correcting and let the manual CA Red/Blue sliders refine.
+ * @param imageData - The sampled pixels.
+ * @returns Red and blue CA correction values.
+ */
+export function estimateChromaticAberration(imageData: ImageData): { caRed: number; caBlue: number } {
+  const { data, width: w, height: h } = imageData
+  if (w < 24 || h < 24) return { caRed: 0, caBlue: 0 }
+  const { sxx, sxyR, sxyB, n } = caRegressionSums(data, w, h)
   if (n < 24 || sxx < 1e-6) return { caRed: 0, caBlue: 0 }
   // (R−G) ≈ −δ·dG with δ = k·r outward, so a positive regression slope means the
   // channel lags outward; the shader samples that channel from a larger radius

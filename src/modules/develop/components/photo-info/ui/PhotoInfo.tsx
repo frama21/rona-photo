@@ -12,7 +12,7 @@ import { useLocale, useT } from "@/shared/i18n"
 import { FLAG_LABEL } from "@/modules/develop/components/photo-info/constants/photo-info.constant"
 import { cap } from "@/modules/develop/components/photo-info/helpers/photo-info.helper"
 
-function Row({ label, value }: { label: string; value: string }): React.JSX.Element {
+function Row({ label, value }: Readonly<{ label: string; value: string }>): React.JSX.Element {
   return (
     <>
       <dt className="text-muted-foreground">{label}</dt>
@@ -21,7 +21,7 @@ function Row({ label, value }: { label: string; value: string }): React.JSX.Elem
   )
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }): React.JSX.Element {
+function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>): React.JSX.Element {
   return (
     <div>
       <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</p>
@@ -31,7 +31,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /** Read-only details of one photo: file, camera/exposure EXIF, catalog state, description. Used by the info dialog and the Develop left panel's Info tab. */
-export function PhotoInfo({ image }: { image: ImageRecord }): React.JSX.Element {
+export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
   const t = useT()
   const locale = useLocale()
 

@@ -19,7 +19,14 @@ import type {
 } from "@/modules/develop/components/viewer/types/retouch-overlay.types"
 import { SPOT_HISTORY_LABEL } from "@/modules/develop/components/viewer/constants/retouch-overlay.constant"
 
-export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: RetouchOverlayProps) {
+export function RetouchOverlay({
+  dispW,
+  dispH,
+  fullDispW,
+  fullDispH,
+  toImage,
+  toDisplay
+}: Readonly<RetouchOverlayProps>) {
   const activeTool = useEditorStore(s => s.activeTool)
   const retouch = useEditorStore(s => s.editSettings.retouch)
   const brushSize = useEditorStore(s => s.brushSettings.size)
@@ -84,8 +91,8 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
       dragRef.current = hit
     } else {
       const pt = toImage(e.clientX, e.clientY)
-      const mode: RetouchSpot["mode"] =
-        activeTool === "clone" ? "clone" : activeTool === "redeye" ? "redeye" : "heal"
+      let mode: RetouchSpot["mode"] = "heal"
+      if (activeTool === "clone" || activeTool === "redeye") mode = activeTool
       const spot: RetouchSpot = {
         id: uuid(),
         mode,
@@ -133,7 +140,7 @@ export function RetouchOverlay({ dispW, dispH, fullDispW, fullDispH, toImage, to
 
   return (
     <>
-      <svg
+      <svg // NOSONAR: pointer-driven drawing surface; an <img> cannot host these handlers
         ref={rootRef}
         role="presentation"
         width={dispW}

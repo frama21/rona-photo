@@ -19,11 +19,13 @@ import {
 import { DRAG_ZONES } from "@/modules/develop/components/histogram/constants/histogram-widget.constant"
 import type { HistogramDrag } from "@/modules/develop/components/histogram/types/histogram-widget.types"
 
-function ClippingIndicator(props: {
-  channels: ChannelFlags
-  side: "left" | "right"
-  label: string
-}): React.JSX.Element {
+function ClippingIndicator(
+  props: Readonly<{
+    channels: ChannelFlags
+    side: "left" | "right"
+    label: string
+  }>
+): React.JSX.Element {
   const t = useT()
   const { channels, side, label } = props
   const lit = channels.r || channels.g || channels.b
@@ -52,11 +54,13 @@ function ClippingIndicator(props: {
   )
 }
 
-export function HistogramWidget(props: {
-  className?: string
-  /** Mobile mini-histogram: shorter, and no desktop-only hover zone overlay. */
-  compact?: boolean
-}): React.JSX.Element {
+export function HistogramWidget(
+  props: Readonly<{
+    className?: string
+    /** Mobile mini-histogram: shorter, and no desktop-only hover zone overlay. */
+    compact?: boolean
+  }>
+): React.JSX.Element {
   const t = useT()
 
   const { className, compact } = props
@@ -146,10 +150,9 @@ export function HistogramWidget(props: {
 
   return (
     <div className={cn("flex flex-col overflow-hidden rounded-md", className)}>
-      <div
-        className={cn("relative w-full shrink-0 overflow-hidden bg-canvas", compact ? "h-12" : "h-30")}
+      <fieldset
+        className={cn("min-w-0 relative w-full shrink-0 overflow-hidden bg-canvas", compact ? "h-12" : "h-30")}
         aria-label={t("develop.histogram-widget.histogram")}
-        role="group"
         aria-describedby={summaryId}
       >
         <p id={summaryId} className="sr-only">
@@ -216,7 +219,7 @@ export function HistogramWidget(props: {
             </span>
           </div>
         )}
-      </div>
+      </fieldset>
       <ExifReadout className="shrink-0 px-1.5 py-1" />
     </div>
   )

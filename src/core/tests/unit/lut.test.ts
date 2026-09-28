@@ -18,7 +18,7 @@ describe("parseCubeLUT", () => {
     const lut = parseCubeLUT(identityCube(4))
     expect(lut.size).toBe(4)
     expect(lut.title).toBe("Identity")
-    expect(lut.data.length).toBe(4 * 4 * 4 * 3)
+    expect(lut.data).toHaveLength(4 * 4 * 4 * 3)
     // First entry black, last entry white
     expect([...lut.data.slice(0, 3)]).toEqual([0, 0, 0])
     expect([...lut.data.slice(-3)]).toEqual([255, 255, 255])

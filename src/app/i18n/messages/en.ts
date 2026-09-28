@@ -57,7 +57,7 @@ export const en = {
   "shell.top-navbar.application-mode": "Application mode",
   "shell.top-navbar.available-for-folder-bound": "Available for folder-bound projects",
   "shell.top-navbar.before-after": "Before / After",
-  "shell.top-navbar.before-after-2": "Before / After (\\)",
+  "shell.top-navbar.before-after-2": "Before / After (\\)", // NOSONAR: catalogue guards read quoted strings only
   "shell.top-navbar.close-project": "Close Project",
   "shell.top-navbar.collapse-sidebar": "Collapse sidebar",
   "shell.top-navbar.expand-sidebar": "Expand sidebar",

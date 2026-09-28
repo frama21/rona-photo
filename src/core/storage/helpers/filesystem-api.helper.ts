@@ -31,8 +31,7 @@ export function sidecarOwners(stems: Array<{ stem: string; raw: boolean }>): Set
   const owner = new Map<string, number>()
   stems.forEach((s, i) => {
     const cur = owner.get(s.stem)
-    if (cur === undefined) owner.set(s.stem, i)
-    else if (s.raw && !stems[cur].raw) owner.set(s.stem, i)
+    if (cur === undefined || (s.raw && !stems[cur].raw)) owner.set(s.stem, i)
   })
   return new Set(owner.values())
 }
@@ -160,7 +159,7 @@ export async function getFileFromPath(
     for (const segment of segments.slice(0, -1)) {
       dir = await dir.getDirectoryHandle(segment)
     }
-    const handle = await dir.getFileHandle(segments[segments.length - 1])
+    const handle = await dir.getFileHandle(segments.at(-1)!)
     return await handle.getFile()
   } catch {
     return null
@@ -204,7 +203,7 @@ export async function fileHandleInDirectory(
   const segments = relativePath.split("/")
   let dir = root
   for (const segment of segments.slice(0, -1)) dir = await dir.getDirectoryHandle(segment, { create: true })
-  return dir.getFileHandle(segments[segments.length - 1], { create: true })
+  return dir.getFileHandle(segments.at(-1)!, { create: true })
 }
 
 /**
@@ -225,7 +224,7 @@ export async function deleteFileInDirectory(
     for (const segment of segments.slice(0, -1)) {
       dir = await dir.getDirectoryHandle(segment)
     }
-    await dir.removeEntry(segments[segments.length - 1])
+    await dir.removeEntry(segments.at(-1)!)
     return true
   } catch (err) {
     return (err as DOMException)?.name === "NotFoundError"

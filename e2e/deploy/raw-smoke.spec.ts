@@ -8,7 +8,7 @@ import { test, expect } from "@playwright/test"
 import { fileURLToPath } from "node:url"
 
 const DEPLOY_URL = process.env.DEPLOY_URL
-test.skip(!DEPLOY_URL, "DEPLOY_URL not set — this spec only runs as a post-deploy check")
+test.skip(!DEPLOY_URL, "DEPLOY_URL not set — this spec only runs as a post-deploy check") // NOSONAR: conditional skip with its reason
 test.use({ baseURL: DEPLOY_URL })
 
 const RAW = fileURLToPath(new URL("../fixtures/raw/lx7.rw2", import.meta.url))

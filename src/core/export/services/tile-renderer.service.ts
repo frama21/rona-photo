@@ -93,10 +93,10 @@ class GpuTileRenderer implements TileRenderer {
 class CpuTileRenderer implements TileRenderer {
   readonly backend: ExportBackend = "cpu"
   readonly highBitDepth = false
-  private region = new OffscreenCanvas(1, 1)
-  private region2d = this.region.getContext("2d")!
+  private readonly region = new OffscreenCanvas(1, 1)
+  private readonly region2d = this.region.getContext("2d")!
   private rect: TileRect = { x: 0, y: 0, width: 1, height: 1 }
-  private target = new OffscreenCanvas(1, 1)
+  private readonly target = new OffscreenCanvas(1, 1)
   private out: Uint8Array | null = null
 
   /**

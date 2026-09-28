@@ -6,7 +6,7 @@ import type { EnhancementInfo } from "@/shared/entities/image-record/index"
  * @returns The label.
  */
 export function labelFor(enhanced: EnhancementInfo): string {
-  return enhanced.type === "denoise"
-    ? "Enhanced · AI Denoise"
-    : `Enhanced · Super-Resolution${enhanced.scale ? ` ${enhanced.scale}×` : ""}`
+  if (enhanced.type === "denoise") return "Enhanced · AI Denoise"
+  const scale = enhanced.scale ? ` ${enhanced.scale}×` : ""
+  return `Enhanced · Super-Resolution${scale}`
 }

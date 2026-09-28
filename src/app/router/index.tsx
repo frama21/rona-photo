@@ -24,7 +24,7 @@ let bootRestore: { projectId: string; result: Promise<RestoreResult> } | null = 
 /**
  * Shows the project URL's screen once that project is open: restores it at boot, or asks to resume a folder project.
  */
-function ProjectGate({ children }: { children: ReactNode }) {
+function ProjectGate({ children }: Readonly<{ children: ReactNode }>) {
   const t = useT()
   const loc = parseLocation(window.location.pathname, window.location.search)
   const projectId = loc && loc.kind !== "welcome" ? loc.projectId : null
@@ -105,7 +105,7 @@ function ProjectGate({ children }: { children: ReactNode }) {
  * The route switch around the store-driven screen.
  * @param props - `children`: the current screen.
  */
-export function AppRouter({ children }: { children: ReactNode }) {
+export function AppRouter({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <Switch>
       {/* Routes outside a project (Welcome) come straight from the modules' routes.ts; project routes share the gate. */}

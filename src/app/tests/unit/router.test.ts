@@ -75,7 +75,7 @@ describe("route sync", () => {
     const length = window.history.length
     s().catalog.focusImage("b")
     expect(url()).toBe("/p/p1/develop/b")
-    expect(window.history.length).toBe(length)
+    expect(window.history).toHaveLength(length)
   })
 
   it("Back and Forward move between screens, and a photo URL opens that photo", () => {

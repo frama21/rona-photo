@@ -1,7 +1,6 @@
 import * as React from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { cn } from "@/shared/helpers/cn.helper"
-import { Tabs } from "./constants/tabs.constant"
 
 /** `activateOnFocus`: arrow keys move focus AND select, like a native tablist (Base UI defaults to manual activation). */
 const TabsList = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>>(
@@ -40,4 +39,5 @@ const TabsContent = React.forwardRef<HTMLDivElement, React.ComponentPropsWithout
 )
 TabsContent.displayName = "TabsContent"
 
-export { Tabs, TabsList, TabsTrigger, TabsContent }
+export { Tabs } from "./constants/tabs.constant"
+export { TabsList, TabsTrigger, TabsContent }

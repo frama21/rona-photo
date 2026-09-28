@@ -45,7 +45,7 @@ export function parseLrtemplate(text: string): {
   const block = extractSettingsBlock(text)
   const values: Record<string, string> = {}
   if (block) {
-    for (const match of block.matchAll(/([A-Za-z0-9_]+)\s*=\s*(-?\d+(?:\.\d+)?|true|false)\b/g)) {
+    for (const match of block.matchAll(/\b(\w+)\s*=\s*(-?\d+(?:\.\d+)?|true|false)\b/g)) {
       values[match[1]] = match[2]
     }
   }

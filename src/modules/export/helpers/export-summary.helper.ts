@@ -12,11 +12,11 @@ import { RESIZE, COLOR } from "@/modules/export/constants/export-summary.constan
 export function describeExport(settings: ExportSettings, count: number, t: typeof Translate): string {
   const lossy = settings.format === "jpeg"
   const value = settings.resizeMode === "megapixels" ? settings.resizeValue / 100 : settings.resizeValue
+  const bitKey = settings.bitDepth === 16 ? "export.summary.bit-16" : "export.summary.bit-8"
+  const encoding = lossy ? t("export.summary.quality", { quality: settings.quality }) : t(bitKey)
   const parts = [
     settings.format.toUpperCase(),
-    lossy
-      ? t("export.summary.quality", { quality: settings.quality })
-      : t(settings.bitDepth === 16 ? "export.summary.bit-16" : "export.summary.bit-8"),
+    encoding,
     t(RESIZE[settings.resizeMode] ?? RESIZE.original, { value }),
     COLOR[settings.colorSpace] ?? settings.colorSpace,
     ...(settings.watermark?.enabled ? [t("export.summary.watermark")] : []),

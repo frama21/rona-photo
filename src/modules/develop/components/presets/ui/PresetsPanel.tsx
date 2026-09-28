@@ -34,7 +34,7 @@ import {
 } from "@/modules/develop/components/presets/constants/presets-panel.constant"
 import type { PresetRowProps } from "@/modules/develop/components/presets/types/presets-panel.types"
 
-function PresetRow({ preset, deletable }: PresetRowProps): React.JSX.Element {
+function PresetRow({ preset, deletable }: Readonly<PresetRowProps>): React.JSX.Element {
   const t = useT()
 
   const applyPreset = useEditorStore(s => s.applyPresetToCurrent)
@@ -79,11 +79,11 @@ function FolderGroup({
   folder,
   presets,
   deletable
-}: {
+}: Readonly<{
   folder: string
   presets: Preset[]
   deletable: boolean
-}): React.JSX.Element {
+}>): React.JSX.Element {
   return (
     <div>
       <p className="px-2 pb-0.5 pt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -99,10 +99,10 @@ function FolderGroup({
 function SavePresetDialog({
   open,
   onOpenChange
-}: {
+}: Readonly<{
   open: boolean
   onOpenChange: (open: boolean) => void
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const t = useT()
 
   const addPreset = useAppStore(s => s.catalog.addPreset)
@@ -208,7 +208,7 @@ function SavePresetDialog({
 }
 
 /** Embeddable presets panel; `compact` (mobile) swaps the list for the preview gallery. */
-export function PresetsPanel({ compact = false }: { compact?: boolean }): React.JSX.Element {
+export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }>): React.JSX.Element {
   const t = useT()
 
   const userPresets = useAppStore(s => s.catalog.presets)
@@ -234,11 +234,10 @@ export function PresetsPanel({ compact = false }: { compact?: boolean }): React.
     try {
       const presets = parsePresetImport(file.name, await file.text())
       for (const preset of presets) addPreset(preset)
-      const format = file.name.toLowerCase().endsWith(".xmp")
-        ? "XMP"
-        : file.name.toLowerCase().endsWith(".lrtemplate")
-          ? "Lightroom template"
-          : "JSON"
+      const lower = file.name.toLowerCase()
+      let format = "JSON"
+      if (lower.endsWith(".xmp")) format = "XMP"
+      else if (lower.endsWith(".lrtemplate")) format = "Lightroom template"
       toast({
         type: "success",
         title: t("presets.presets-panel.presets-imported", { count: presets.length, format })

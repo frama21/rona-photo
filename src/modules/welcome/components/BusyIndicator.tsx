@@ -8,9 +8,9 @@ export function BusyIndicator() {
   const busy = useWelcomeStore(s => s.busy)
   if (!busy) return null
   return (
-    <div className="flex w-80 items-center gap-2 text-xs text-muted-foreground" role="status">
+    <output className="flex w-80 items-center gap-2 text-xs text-muted-foreground">
       <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
       <span>{t("welcome.welcome-page.opening-project")}</span>
-    </div>
+    </output>
   )
 }

@@ -172,17 +172,60 @@ function writeIfd(dv: DataView, u8: Uint8Array, base: number, fields: RawField[]
 }
 
 /**
- * Builds a complete little-endian TIFF/Exif byte stream, or null when there is
- * nothing worth writing. This is the payload a JPEG APP1 carries after
- * "Exif\0\0", and exactly what a PNG `eXIf` chunk carries verbatim.
- * @param src - The EXIF, metadata and metadata mode to write.
- * @returns The TIFF/Exif bytes, or null.
+ * The Exif sub-IFD (camera exposure data), or nothing when there is no real data to carry.
+ * @param src - The EXIF source.
+ * @param exifDate - The capture date in Exif format.
+ * @returns The sub-IFD fields.
  */
-export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
+function exifSubIfd(src: ExifWriteSource, exifDate: string | null | undefined): RawField[] {
+  const { exif } = src
+  // Collected first so we only spend an Exif IFD + ExifVersion/ColorSpace markers when there is real data.
+  const exifData: RawField[] = []
+  if (exif.shutter !== undefined) exifData.push(rationalField(0x829a, [toRational(exif.shutter)])) // ExposureTime
+  if (exif.aperture !== undefined) exifData.push(rationalField(0x829d, [toRational(exif.aperture)])) // FNumber
+  if (exif.iso !== undefined) exifData.push(shortField(0x8827, [Math.min(exif.iso, 0xffff)])) // ISOSpeedRatings
+  if (exifDate) exifData.push(ascii(0x9003, exifDate)) // DateTimeOriginal
+  if (exif.focalLength !== undefined) exifData.push(rationalField(0x920a, [toRational(exif.focalLength)])) // FocalLength
+  if (exif.lens) exifData.push(ascii(0xa434, exif.lens)) // LensModel
+  if (src.width) exifData.push(longField(0xa002, [src.width])) // PixelXDimension
+  if (src.height) exifData.push(longField(0xa003, [src.height])) // PixelYDimension
+  if (!exifData.length) return []
+  return [
+    undefinedField(0x9000, new Uint8Array([0x30, 0x32, 0x33, 0x31])), // ExifVersion "0231"
+    // ColorSpace: 1 = sRGB, 0xFFFF = uncalibrated.
+    shortField(0xa001, [exif.colorSpace === "Adobe RGB" ? 0xffff : 1]),
+    ...exifData
+  ]
+}
+
+/**
+ * The GPS IFD fields for a location.
+ * @param loc - Latitude and longitude in decimal degrees.
+ * @param loc.lat - Latitude.
+ * @param loc.lng - Longitude.
+ * @returns The GPS fields.
+ */
+function gpsFields(loc: { lat: number; lng: number }): RawField[] {
+  const version = undefinedField(0x0000, new Uint8Array([2, 3, 0, 0])) // GPSVersionID (BYTE type)
+  version.type = 1
+  return [
+    version,
+    ascii(0x0001, loc.lat >= 0 ? "N" : "S"), // GPSLatitudeRef
+    rationalField(0x0002, gpsDms(loc.lat)), // GPSLatitude
+    ascii(0x0003, loc.lng >= 0 ? "E" : "W"), // GPSLongitudeRef
+    rationalField(0x0004, gpsDms(loc.lng)) // GPSLongitude
+  ]
+}
+
+/**
+ * IFD0 (Software, description, copyright and, in "all" mode, camera + date) and the Exif sub-IFD fields.
+ * @param src - The EXIF, metadata and metadata mode to write.
+ * @returns The IFD0 fields and the Exif sub-IFD fields.
+ */
+function baseIfds(src: ExifWriteSource): { ifd0: RawField[]; exifIfd: RawField[] } {
   const { exif, metadata, mode } = src
   const ifd0: RawField[] = []
   const exifIfd: RawField[] = []
-  const gpsIfd: RawField[] = []
 
   ifd0.push(ascii(0x0131, SOFTWARE)) // Software
 
@@ -198,38 +241,27 @@ export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
     }
     const exifDate = toExifDate(exif.dateTime)
     if (exifDate) ifd0.push(ascii(0x0132, exifDate)) // DateTime
-
-    // Exif sub-IFD content (camera exposure data). Collected first so we only
-    // spend an Exif IFD + ExifVersion/ColorSpace markers when there is real data.
-    const exifData: RawField[] = []
-    if (exif.shutter !== undefined) exifData.push(rationalField(0x829a, [toRational(exif.shutter)])) // ExposureTime
-    if (exif.aperture !== undefined) exifData.push(rationalField(0x829d, [toRational(exif.aperture)])) // FNumber
-    if (exif.iso !== undefined) exifData.push(shortField(0x8827, [Math.min(exif.iso, 0xffff)])) // ISOSpeedRatings
-    if (exifDate) exifData.push(ascii(0x9003, exifDate)) // DateTimeOriginal
-    if (exif.focalLength !== undefined) exifData.push(rationalField(0x920a, [toRational(exif.focalLength)])) // FocalLength
-    if (exif.lens) exifData.push(ascii(0xa434, exif.lens)) // LensModel
-    if (src.width) exifData.push(longField(0xa002, [src.width])) // PixelXDimension
-    if (src.height) exifData.push(longField(0xa003, [src.height])) // PixelYDimension
-
-    if (exifData.length) {
-      exifIfd.push(undefinedField(0x9000, new Uint8Array([0x30, 0x32, 0x33, 0x31]))) // ExifVersion "0231"
-      // ColorSpace: 1 = sRGB, 0xFFFF = uncalibrated.
-      exifIfd.push(shortField(0xa001, [exif.colorSpace === "Adobe RGB" ? 0xffff : 1]))
-      exifIfd.push(...exifData)
-    }
+    exifIfd.push(...exifSubIfd(src, exifDate))
   }
+  return { ifd0, exifIfd }
+}
+
+/**
+ * Builds a complete little-endian TIFF/Exif byte stream, or null when there is
+ * nothing worth writing. This is the payload a JPEG APP1 carries after
+ * "Exif\0\0", and exactly what a PNG `eXIf` chunk carries verbatim.
+ * @param src - The EXIF, metadata and metadata mode to write.
+ * @returns The TIFF/Exif bytes, or null.
+ */
+export function buildExifBlock(src: ExifWriteSource): Uint8Array | null {
+  const { exif, metadata } = src
+  const { ifd0, exifIfd } = baseIfds(src)
+  const gpsIfd: RawField[] = []
 
   // GPS IFD (metadata override wins over the camera's own reading): opt-in only (SRS-NFR-017), and independent of the
   // camera info, so "copyright + location" is possible.
   const loc = src.includeLocation ? (metadata.location ?? exif.gps) : undefined
-  if (loc) {
-    gpsIfd.push(undefinedField(0x0000, new Uint8Array([2, 3, 0, 0]))) // GPSVersionID (BYTE type)
-    gpsIfd[gpsIfd.length - 1].type = 1
-    gpsIfd.push(ascii(0x0001, loc.lat >= 0 ? "N" : "S")) // GPSLatitudeRef
-    gpsIfd.push(rationalField(0x0002, gpsDms(loc.lat))) // GPSLatitude
-    gpsIfd.push(ascii(0x0003, loc.lng >= 0 ? "E" : "W")) // GPSLongitudeRef
-    gpsIfd.push(rationalField(0x0004, gpsDms(loc.lng))) // GPSLongitude
-  }
+  if (loc) gpsIfd.push(...gpsFields(loc))
 
   // Pointer fields are added last so we can patch their offsets once the
   // preceding IFDs' sizes are known.

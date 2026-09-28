@@ -17,3 +17,18 @@ export interface TiledModelOptions {
   /** Reports 0..1 progress after each tile. */
   onProgress?: (fraction: number) => void
 }
+
+/** Inputs to `accumulateTile`. */
+export interface TileAccumulation {
+  outData: Float32Array
+  ow: number
+  oh: number
+  x: number
+  y: number
+  scale: number
+  overlap: number
+  outW: number
+  outH: number
+  acc: Float32Array
+  weightSum: Float32Array
+}

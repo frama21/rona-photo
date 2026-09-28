@@ -3,7 +3,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-import { Dialog, DialogPortal } from "./constants/dialog.constant"
+import { DialogPortal } from "./constants/dialog.constant"
 import { lastFocusOutsideDialogs } from "./services/focus-return.service"
 
 const DialogOverlay = React.forwardRef<
@@ -80,12 +80,12 @@ const DialogContent = React.forwardRef<
 })
 DialogContent.displayName = "DialogContent"
 
-function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+function DialogHeader({ className, ...props }: Readonly<React.HTMLAttributes<HTMLDivElement>>) {
   return <div className={cn("flex flex-col space-y-1.5 text-center sm:text-left", className)} {...props} />
 }
 DialogHeader.displayName = "DialogHeader"
 
-function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+function DialogFooter({ className, ...props }: Readonly<React.HTMLAttributes<HTMLDivElement>>) {
   return <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
 }
 DialogFooter.displayName = "DialogFooter"
@@ -110,4 +110,5 @@ const DialogDescription = React.forwardRef<
 ))
 DialogDescription.displayName = "DialogDescription"
 
-export { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription }
+export { Dialog } from "./constants/dialog.constant"
+export { DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription }

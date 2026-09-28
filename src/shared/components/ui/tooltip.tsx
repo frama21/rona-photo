@@ -5,7 +5,10 @@ import { Tooltip, TooltipTrigger } from "./constants/tooltip.constant"
 import type { ContentProps } from "./types/tooltip.types"
 
 /** Tooltip provider with the UID-specified 300 ms open delay by default. */
-function TooltipProvider({ delay = 300, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+function TooltipProvider({
+  delay = 300,
+  ...props
+}: Readonly<React.ComponentProps<typeof TooltipPrimitive.Provider>>) {
   return <TooltipPrimitive.Provider delay={delay} {...props} />
 }
 
@@ -39,11 +42,11 @@ function IconTooltip({
   label,
   side = "bottom",
   children
-}: {
+}: Readonly<{
   label: string
   side?: "top" | "bottom" | "left" | "right"
   children: React.ReactElement
-}) {
+}>) {
   return (
     <Tooltip>
       <TooltipTrigger render={children} />

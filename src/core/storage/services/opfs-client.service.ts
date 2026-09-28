@@ -110,7 +110,7 @@ export class OPFSClient {
     const parent = await this.getDir(pathSegments.slice(0, -1), false)
     if (!parent) return
     try {
-      await parent.removeEntry(pathSegments[pathSegments.length - 1], { recursive: true })
+      await parent.removeEntry(pathSegments.at(-1)!, { recursive: true })
     } catch {
       /* already gone */
     }

@@ -25,18 +25,18 @@ function FilmstripCell({
   tabbable,
   onClick,
   onDoubleClick
-}: {
+}: Readonly<{
   image: ImageRecord
   active: boolean
   /** The one cell in the tab order (roving tabindex): the active photo. */
   tabbable: boolean
   onClick: () => void
   onDoubleClick: () => void
-}) {
+}>) {
   const t = useT()
   const url = useThumbnail(image, "sm")
   return (
-    <button
+    <button // NOSONAR: virtualised thumbnail strip; a native <option> cannot render images
       type="button"
       role="option"
       data-image-id={image.id}
@@ -179,16 +179,13 @@ function FilmstripContent() {
       0,
       items.findIndex(i => i.id === tabId)
     )
-    const to =
-      e.key === "ArrowLeft"
-        ? Math.max(0, from - 1)
-        : e.key === "ArrowRight"
-          ? Math.min(items.length - 1, from + 1)
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? items.length - 1
-              : -1
+    const targets: Record<string, number> = {
+      ArrowLeft: Math.max(0, from - 1),
+      ArrowRight: Math.min(items.length - 1, from + 1),
+      Home: 0,
+      End: items.length - 1
+    }
+    const to = Object.hasOwn(targets, e.key) ? targets[e.key] : -1
     if (to < 0 || items.length === 0) return
     e.preventDefault()
     e.stopPropagation() // the global ←/→ "previous/next photo" must not also fire
@@ -226,7 +223,7 @@ function FilmstripContent() {
         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
       </button>
 
-      <div
+      <div // NOSONAR: virtualised thumbnail strip; a native <select> cannot render images
         ref={scrollRef}
         className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
         role="listbox"
@@ -244,7 +241,7 @@ function FilmstripContent() {
             {mountedCells.map(vi => {
               const image = items[vi.index]
               return (
-                <div
+                <div // NOSONAR: layout-only positioning wrapper between listbox and option
                   key={image.id}
                   role="presentation"
                   className="absolute top-1/2"
@@ -280,7 +277,7 @@ function FilmstripContent() {
   )
 }
 
-export function Filmstrip({ safeAreaBottom = true }: FilmstripProps) {
+export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
   const t = useT()
 
   const filmstripVisible = useAppStore(s => s.ui.filmstripVisible)

@@ -21,9 +21,24 @@ export function watermarkOrigin(
 ): { x: number; y: number } {
   // 3×3 grid: the first word is the row (top/center/bottom), the second the column; plain "center" is the middle.
   const [row, col = "center"] = position === "center" ? ["center", "center"] : position.split("-")
-  const x = col === "left" ? pad : col === "right" ? width - boxW - pad : (width - boxW) / 2
-  const y = row === "top" ? pad : row === "bottom" ? height - boxH - pad : (height - boxH) / 2
+  const x = alignOffset(col === "left", col === "right", width, boxW, pad)
+  const y = alignOffset(row === "top", row === "bottom", height, boxH, pad)
   return { x, y }
+}
+
+/**
+ * One axis of a watermark placement: start edge, end edge, or centred.
+ * @param atStart - Pinned to the start edge (left/top).
+ * @param atEnd - Pinned to the end edge (right/bottom).
+ * @param size - Frame size on this axis.
+ * @param box - Watermark box size on this axis.
+ * @param pad - Edge padding.
+ * @returns The box's offset on this axis.
+ */
+function alignOffset(atStart: boolean, atEnd: boolean, size: number, box: number, pad: number): number {
+  if (atStart) return pad
+  if (atEnd) return size - box - pad
+  return (size - box) / 2
 }
 
 /**

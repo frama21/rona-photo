@@ -29,11 +29,11 @@ export function MaskCard({
   mask,
   index,
   compact = false
-}: {
+}: Readonly<{
   mask: Mask
   index: number
   compact?: boolean
-}): React.JSX.Element {
+}>): React.JSX.Element {
   const t = useT()
 
   const activeMaskId = useEditorStore(s => s.activeMaskId)

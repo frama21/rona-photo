@@ -11,7 +11,7 @@ import { useT } from "@/shared/i18n"
  * @param props - `form`: the export form.
  * @returns The section.
  */
-export function SharpeningSection({ form }: { form: Pick<ExportForm, "settings" | "update"> }) {
+export function SharpeningSection({ form }: Readonly<{ form: Pick<ExportForm, "settings" | "update"> }>) {
   const t = useT()
   return (
     <FormSection title={t("export.section.sharpening")} hint={t("export.section.sharpening-hint")}>

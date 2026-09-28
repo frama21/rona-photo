@@ -7,7 +7,7 @@ const PresetsPanel = lazy(() =>
 )
 
 /** The Presets panel, loaded on first open. */
-export function PresetsSection({ compact }: CompactProps) {
+export function PresetsSection({ compact }: Readonly<CompactProps>) {
   return (
     <Suspense fallback={null}>
       <PresetsPanel compact={compact} />

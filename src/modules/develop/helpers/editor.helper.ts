@@ -15,7 +15,7 @@ export function setByPath(target: Record<string, unknown>, path: string, value: 
     if (typeof next !== "object" || next === null) return
     obj = next as Record<string, unknown>
   }
-  obj[keys[keys.length - 1]] = value
+  obj[keys.at(-1)!] = value
 }
 
 /**

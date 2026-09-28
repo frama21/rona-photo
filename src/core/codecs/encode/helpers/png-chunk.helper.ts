@@ -9,7 +9,7 @@ import { crc32, writeU32 } from "@/core/helpers"
 export function pngChunk(type: string, data: Uint8Array): Uint8Array {
   const out = new Uint8Array(12 + data.length)
   writeU32(out, 0, data.length)
-  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i)
+  for (let i = 0; i < 4; i++) out[4 + i] = type.codePointAt(i) ?? 0
   out.set(data, 8)
   writeU32(out, 8 + data.length, crc32(out.subarray(4, 8 + data.length)))
   return out

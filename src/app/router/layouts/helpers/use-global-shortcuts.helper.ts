@@ -1,7 +1,14 @@
 import type { AppStore } from "@/app/stores/index"
 import { undoLastBatch, visibleImages } from "@/shared/services/catalog/index"
 import type { ColorLabel, Flag, Rating } from "@/shared/entities/image-record/index"
-import type { ShortcutAction } from "@/app/config/shortcuts.config"
+import {
+  SHORTCUTS,
+  matchShortcut,
+  effectiveShortcut,
+  isCharacterShortcut,
+  type ShortcutAction,
+  type ShortcutDef
+} from "@/app/config/shortcuts.config"
 import { request } from "@/shared/events/index"
 
 /**
@@ -57,12 +64,8 @@ export function stepImage(state: AppStore, delta: 1 | -1): void {
   if (ids.length === 0) return
   const current = state.catalog.activeImageId
   const index = current ? ids.indexOf(current) : -1
-  const next =
-    index === -1
-      ? delta === 1
-        ? ids[0]
-        : ids[ids.length - 1]
-      : ids[Math.min(ids.length - 1, Math.max(0, index + delta))]
+  const edge = delta === 1 ? ids[0] : ids.at(-1)
+  const next = index === -1 ? edge : ids[Math.min(ids.length - 1, Math.max(0, index + delta))]
   if (!next || next === current) return
   // Develop follows the active photo.
   state.catalog.selectImage(next)
@@ -78,7 +81,7 @@ export function setLabel(state: AppStore, label: Exclude<ColorLabel, "none">): v
   if (ids.length === 0) return
   const active = state.catalog.images.find(img => img.id === ids[0])
   // Toggle off when the label is already applied
-  const next: ColorLabel = active && active.colorLabel === label ? "none" : label
+  const next: ColorLabel = active?.colorLabel === label ? "none" : label
   state.catalog.setColorLabel(ids, next)
 }
 
@@ -105,7 +108,7 @@ export function setRating(state: AppStore, rating: Rating): void {
   const ids = targetIds(state)
   if (ids.length === 0) return
   const active = state.catalog.images.find(img => img.id === ids[0])
-  const next: Rating = active && active.rating === rating ? 0 : rating
+  const next: Rating = active?.rating === rating ? 0 : rating
   state.catalog.setRating(ids, next)
 }
 
@@ -146,9 +149,6 @@ export function runAction(action: ShortcutAction, state: AppStore): boolean {
       return true
     case "lightsOut":
       state.ui.toggleLightsOut()
-      return true
-    case "beforeAfter":
-      request("shortcut", { action })
       return true
     case "rate1":
       setRating(state, 1)
@@ -204,6 +204,7 @@ export function runAction(action: ShortcutAction, state: AppStore): boolean {
       state.catalog.clearSelection()
       return true
     // Editor keys: Develop handles them while mounted; they are consumed in every view, as before.
+    case "beforeAfter":
     case "zoomIn":
     case "zoomOut":
     case "zoomFit":
@@ -225,4 +226,29 @@ export function runAction(action: ShortcutAction, state: AppStore): boolean {
       stepImage(state, 1)
       return true
   }
+}
+
+/**
+ * Finds the action a key press triggers. Context-scoped shortcuts win over global ones on the same key.
+ * @param e - The keyboard event.
+ * @param state - The store state.
+ * @returns The matching action, or null when none applies.
+ */
+export function findShortcutAction(e: KeyboardEvent, state: AppStore): ShortcutAction | null {
+  const view = state.ui.view
+  const context: ShortcutDef["context"] | undefined = view === "develop" || view === "library" ? view : undefined
+  const overrides = state.ui.shortcutOverrides
+  let globalMatch: ShortcutAction | null = null
+  let contextMatch: ShortcutAction | null = null
+  for (const [name, baseDef] of Object.entries(SHORTCUTS) as Array<[ShortcutAction, ShortcutDef]>) {
+    const def = effectiveShortcut(baseDef, overrides[name])
+    if (!matchShortcut(e, def)) continue
+    if (!state.ui.singleKeyShortcuts && isCharacterShortcut(def)) continue
+    if (def.context) {
+      if (def.context === context) contextMatch ??= name
+    } else {
+      globalMatch ??= name
+    }
+  }
+  return contextMatch ?? globalMatch
 }

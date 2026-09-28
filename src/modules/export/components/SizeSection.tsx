@@ -12,7 +12,7 @@ import { useT } from "@/shared/i18n"
  * @param props - `form`: the export form.
  * @returns The section.
  */
-export function SizeSection({ form }: { form: Pick<ExportForm, "settings" | "update" | "outputSize"> }) {
+export function SizeSection({ form }: Readonly<{ form: Pick<ExportForm, "settings" | "update" | "outputSize"> }>) {
   const t = useT()
   const { settings, update, outputSize } = form
   const isMp = settings.resizeMode === "megapixels"

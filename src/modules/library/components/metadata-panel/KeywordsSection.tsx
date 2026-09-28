@@ -7,7 +7,7 @@ import { Input } from "@/shared/components/ui"
 import { KeywordSetsBlock } from "./KeywordSetsBlock"
 import { useT } from "@/shared/i18n"
 
-export function KeywordsSection({ image }: { image: ImageRecord }) {
+export function KeywordsSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
 
   const [draft, setDraft] = useState("")

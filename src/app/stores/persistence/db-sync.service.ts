@@ -111,12 +111,9 @@ export function scheduleProjectSave(immediate = false): void {
   // Large catalogs serialize more data per save — stretch the debounce so
   // rapid slider work doesn't spend main-thread time on JSON (Phase 4 scale)
   const imageCount = store.getState().catalog.images.length
-  const delay =
-    imageCount > 5000
-      ? AUTOSAVE_DEBOUNCE_MS * 3
-      : imageCount > 2000
-        ? AUTOSAVE_DEBOUNCE_MS * 2
-        : AUTOSAVE_DEBOUNCE_MS
+  let delay = AUTOSAVE_DEBOUNCE_MS
+  if (imageCount > 5000) delay = AUTOSAVE_DEBOUNCE_MS * 3
+  else if (imageCount > 2000) delay = AUTOSAVE_DEBOUNCE_MS * 2
   pending = setTimeout(() => {
     pending = null
     void persistNow()

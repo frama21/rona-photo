@@ -32,7 +32,7 @@ export class RenderController {
   /** Bumped by attach/detach so a renderer that resolves after a re-attach is discarded. */
   private generation = 0
   /** AI mask ids whose bitmaps are loaded or loading. */
-  private aiMasksRequested = new Set<string>()
+  private readonly aiMasksRequested = new Set<string>()
 
   private readonly updateHistogram = throttle(
     async (sample: () => Promise<ImageData | null> | ImageData | null) => {
@@ -128,7 +128,7 @@ export class RenderController {
     }
     this.deps.onOutputSize({ width: dims.width, height: dims.height })
 
-    if (renderer && renderer.isAvailable) {
+    if (renderer?.isAvailable) {
       this.requestAiMasks(renderer, masks)
       // Retouch spots are baked into the source texture (like Lightroom).
       const retouchKey = JSON.stringify(settings.retouch)
@@ -158,7 +158,7 @@ export class RenderController {
       this.renderCpu(canvas, bitmap, settings, applyCrop, showOriginal, dims)
     }
     this.updateHistogram(() =>
-      renderer && renderer.isAvailable ? renderer.sampleCleanOutput(256) : samplePixels(canvas, 256)
+      renderer?.isAvailable ? renderer.sampleCleanOutput(256) : samplePixels(canvas, 256)
     )
   }
 

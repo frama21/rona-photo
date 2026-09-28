@@ -9,7 +9,7 @@ import {
 import type { TargetIdsProps } from "../types/photo-menu-items.types"
 
 /** "Add to collection" submenu. */
-export function AddToCollectionSub({ targetIds }: TargetIdsProps) {
+export function AddToCollectionSub({ targetIds }: Readonly<TargetIdsProps>) {
   const t = useT()
 
   const collections = useAppStore(s => s.catalog.collections)

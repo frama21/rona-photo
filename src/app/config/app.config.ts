@@ -1,10 +1,7 @@
 import type { MessageKey } from "@/shared/i18n"
 /** Central configuration constants (PRD §4/§5, TDD Appendix A). */
 
-import { version, name } from "../../../package.json"
-
-export const APP_NAME = name
-export const APP_VERSION = version
+export { name as APP_NAME, version as APP_VERSION } from "../../../package.json"
 /** Short git commit hash this build was made from ("unknown" outside a checkout); see vite.config.ts. */
 export const APP_COMMIT = typeof __APP_COMMIT__ === "string" ? __APP_COMMIT__ : "unknown"
 export const MAX_CATALOG_SIZE = Number(import.meta.env.VITE_MAX_CATALOG_SIZE ?? 10000)

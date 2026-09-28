@@ -18,6 +18,7 @@ name: lumen-photo
 services:
   # ---- production ------------------------------------------------------------------------------------------------
   app:
+    container_name: lumen-app
     build:
       context: .
       target: runtime
@@ -35,6 +36,7 @@ services:
 
   # ---- development -----------------------------------------------------------------------------------------------
   app-dev:
+    container_name: lumen-app-dev
     profiles: [development]
     build:
       context: .
@@ -50,6 +52,7 @@ services:
 
   # One-off project commands in the same environment, e.g. `run --rm tools pnpm test`.
   tools:
+    container_name: lumen-tools
     profiles: [development]
     image: lumen-photo:development
     build:
@@ -64,6 +67,7 @@ services:
 
   # libjpeg-turbo → WASM (streaming JPEG encoder/decoder, ADR-0026), same image as scripts/build-jpeg-wasm.sh.
   wasm-jpeg:
+    container_name: lumen-wasm-jpeg
     profiles: [development]
     image: emscripten/emsdk:3.1.74
     platform: linux/amd64
@@ -74,6 +78,7 @@ services:
 
   # LibRaw → WASM (libraw-wasm + LUMEN's strip-streaming wrapper), same image as scripts/build-libraw-wasm.sh.
   wasm-libraw:
+    container_name: lumen-wasm-libraw
     profiles: [development]
     image: emscripten/emsdk:5.0.7
     working_dir: /work
@@ -83,6 +88,7 @@ services:
 
   # Code smells, duplication and coverage (lcov from `pnpm test:coverage`).
   sonarqube:
+    container_name: lumen-sonarqube
     profiles: [development]
     image: sonarqube:26.9.0.129388-community
     ports:
@@ -104,6 +110,7 @@ services:
       retries: 40
 
   sonar-scanner:
+    container_name: lumen-sonar-scanner
     profiles: [development]
     image: sonarsource/sonar-scanner-cli:12.2
     depends_on:

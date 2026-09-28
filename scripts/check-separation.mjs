@@ -29,7 +29,7 @@ function walk(dir, out = []) {
 export function scan() {
   const counts = {}
   const messages = []
-  for (const f of walk("src").sort()) {
+  for (const f of walk("src").sort((a, b) => (a < b ? -1 : Number(a > b)))) {
     const v = violations(f, readFileSync(f, "utf8"))
     if (v.length) {
       counts[f] = v.length

@@ -12,7 +12,7 @@ import { MODALS } from "./constants/modal-host.constant"
  * One modal: mounted while open; `keepMounted` ones stay mounted after the first open so they animate closed.
  * @param props - `modal`: the modal module's entry.
  */
-function ModalSlot({ modal }: { modal: ModalEntry }) {
+function ModalSlot({ modal }: Readonly<{ modal: ModalEntry }>) {
   const open = useAppStore(s => isModalOpen(s.ui, modal.id))
   const [opened, setOpened] = useState(open)
   if (open && !opened) setOpened(true)

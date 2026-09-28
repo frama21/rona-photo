@@ -4,7 +4,7 @@ import type { EnhancedBadgeProps } from "@/shared/components/rating/types/enhanc
 import { labelFor } from "@/shared/components/rating/helpers/enhanced-badge.helper"
 
 /** Amber sparkle marking an AI-enhanced .DNG; renders nothing when absent. */
-export function EnhancedBadge({ enhanced, className }: EnhancedBadgeProps) {
+export function EnhancedBadge({ enhanced, className }: Readonly<EnhancedBadgeProps>) {
   if (!enhanced) return null
   const label = labelFor(enhanced)
   return <Sparkles role="img" aria-label={label} className={cn("h-3 w-3 shrink-0 text-primary", className)} />

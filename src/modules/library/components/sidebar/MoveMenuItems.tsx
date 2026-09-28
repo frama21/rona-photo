@@ -5,7 +5,7 @@ import { useT } from "@/shared/i18n"
 import type { MoveDirection } from "@/modules/library/types/reorder.types"
 import { ITEMS } from "./constants/move-menu-items.constant"
 
-export function MoveMenuItems({ onMove }: { onMove: (direction: MoveDirection) => void }) {
+export function MoveMenuItems({ onMove }: Readonly<{ onMove: (direction: MoveDirection) => void }>) {
   const t = useT()
   return (
     <>

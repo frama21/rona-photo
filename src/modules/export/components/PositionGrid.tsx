@@ -13,10 +13,10 @@ import { useT } from "@/shared/i18n"
 export function PositionGrid({
   value,
   onChange
-}: {
+}: Readonly<{
   value: WatermarkSettings["position"]
   onChange: (position: WatermarkSettings["position"]) => void
-}) {
+}>) {
   const t = useT()
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const current = Math.max(

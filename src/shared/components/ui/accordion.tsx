@@ -18,8 +18,10 @@ const Accordion = React.forwardRef<HTMLDivElement, RootProps>(
      * @param v - A value, a list of values, or undefined.
      * @returns The values as an array, or undefined.
      */
-    const toArray = (v: string | string[] | undefined) =>
-      v === undefined ? undefined : Array.isArray(v) ? v : v === "" ? [] : [v]
+    const toArray = (v: string | string[] | undefined) => {
+      if (v === undefined || Array.isArray(v)) return v
+      return v === "" ? [] : [v]
+    }
     return (
       <AccordionPrimitive.Root
         ref={ref}

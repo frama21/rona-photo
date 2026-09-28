@@ -34,7 +34,7 @@ function PanelFooter(): React.JSX.Element {
   /** Creates a snapshot with a prompted name. */
   const handleSnapshot = (): void => {
     const name = window.prompt(t("develop.adjustment-panel.snapshot-name"))
-    if (!name || !name.trim()) return
+    if (!name?.trim()) return
     useEditorStore.getState().createSnapshot(name.trim())
     toast({ type: "success", title: t("develop.adjustment-panel.snapshot-created", { name: name.trim() }) })
   }
@@ -58,7 +58,9 @@ function PanelFooter(): React.JSX.Element {
   )
 }
 
-export function AdjustmentPanel(props: { compact?: boolean; activeSection?: string }): React.JSX.Element {
+export function AdjustmentPanel(
+  props: Readonly<{ compact?: boolean; activeSection?: string }>
+): React.JSX.Element {
   const t = useT()
 
   const { compact, activeSection } = props

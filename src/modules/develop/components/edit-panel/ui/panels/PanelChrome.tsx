@@ -7,7 +7,7 @@ import { useEditorStore } from "../../../../stores/editor.store"
 import type { PanelSection } from "../../types/panel-chrome.types"
 
 /** Right-aligned action row shown at the top of each panel's content. */
-export function PanelActions(props: { children?: React.ReactNode; panel: PanelKey }): React.JSX.Element {
+export function PanelActions(props: Readonly<{ children?: React.ReactNode; panel: PanelKey }>): React.JSX.Element {
   const { children, panel } = props
   return (
     <div className="mb-1.5 flex items-center justify-end gap-1 pointer-coarse:-my-1 pointer-coarse:mb-0">
@@ -17,7 +17,7 @@ export function PanelActions(props: { children?: React.ReactNode; panel: PanelKe
   )
 }
 
-export function ResetPanelButton(props: { panel: PanelKey; className?: string }): React.JSX.Element {
+export function ResetPanelButton(props: Readonly<{ panel: PanelKey; className?: string }>): React.JSX.Element {
   const t = useT()
 
   const { panel } = props
@@ -44,7 +44,7 @@ export function ResetPanelButton(props: { panel: PanelKey; className?: string })
 }
 
 /** Small uppercase group heading inside a panel. */
-function GroupHeading(props: { children: React.ReactNode }): React.JSX.Element {
+function GroupHeading(props: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
   return (
     <p className="mb-1 mt-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
       {props.children}
@@ -56,13 +56,15 @@ function GroupHeading(props: { children: React.ReactNode }): React.JSX.Element {
  * A panel's sub-sections: stacked under headings on desktop, one at a time behind chips on mobile (`compact`) so the
  * user taps a chip instead of scrolling past the others (UID §8.2).
  */
-export function PanelSections(props: {
-  sections: PanelSection[]
-  compact: boolean
-  label: string
-  /** Mobile: the panel's reset sits at the end of the chip row instead of on a row of its own. */
-  panel?: PanelKey
-}): React.JSX.Element {
+export function PanelSections(
+  props: Readonly<{
+    sections: PanelSection[]
+    compact: boolean
+    label: string
+    /** Mobile: the panel's reset sits at the end of the chip row instead of on a row of its own. */
+    panel?: PanelKey
+  }>
+): React.JSX.Element {
   const { sections, compact, label, panel } = props
   if (compact)
     return (
@@ -87,6 +89,6 @@ export function PanelSections(props: {
 }
 
 /** Muted caption line for hints / phase notes. */
-export function PanelCaption(props: { children: React.ReactNode }): React.JSX.Element {
+export function PanelCaption(props: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
   return <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{props.children}</p>
 }

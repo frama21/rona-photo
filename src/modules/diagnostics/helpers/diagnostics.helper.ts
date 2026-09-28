@@ -13,6 +13,7 @@ import { getLocale } from "@/shared/i18n"
 import { recentErrors } from "@/shared/services/error-log.service"
 import { formatExportTraces, recentExportTraces } from "@/shared/services/export-trace.service"
 import type { DiagnosticsBundle } from "@/modules/diagnostics/types/diagnostics.types"
+import { REDACTED_EXTENSIONS } from "@/modules/diagnostics/constants/diagnostics.constant"
 
 /**
  * Best-effort redaction of anything that could be a file name, path or other free-text value a user typed (a project
@@ -22,11 +23,14 @@ import type { DiagnosticsBundle } from "@/modules/diagnostics/types/diagnostics.
  * @returns The redacted text.
  */
 export function sanitiseForDiagnostics(text: string): string {
-  const PATH = /[^\s"'`]*[/\\][^\s"'`]*/g
-  const FILENAME =
-    /\b[\w-]+\.(?:jpe?g|png|gif|webp|tiff?|heic|heif|avif|raw|cr2|cr3|nef|arw|raf|orf|rw2|dng|xmp|json|onnx|wasm|lumen)\b/gi
+  // A path is any whitespace/quote-delimited token holding a slash (matched per token: no backtracking).
+  const TOKEN = /[^\s"'`]+/g
+  const FILENAME = new RegExp(String.raw`\b[\w-]+\.(?:${REDACTED_EXTENSIONS.join("|")})\b`, "gi")
   const QUOTED = /["'`][^"'`\n]{1,200}["'`]/g
-  return text.replace(PATH, "[path]").replace(FILENAME, "[file]").replace(QUOTED, "[value]")
+  return text
+    .replace(TOKEN, token => (/[/\\]/.test(token) ? "[path]" : token))
+    .replace(FILENAME, "[file]")
+    .replace(QUOTED, "[value]")
 }
 
 /**

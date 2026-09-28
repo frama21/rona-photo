@@ -140,7 +140,7 @@ test("48 MP batch of 5 on the phone profile stays within budget and returns to b
   let baseline = Infinity
   for (let i = 0; i < 10; i++) {
     await pageCdp.send("HeapProfiler.collectGarbage")
-    await page.waitForTimeout(1000)
+    await page.waitForTimeout(1000) // NOSONAR: memory measurement, let GC settle
     baseline = Math.min(baseline, await rendererMB(cdp))
   }
 
@@ -152,13 +152,13 @@ test("48 MP batch of 5 on the phone profile stays within budget and returns to b
     const ready = await queue.getByRole("button", { name: /^Share synthetic/ }).count()
     samples.push({ t: (Date.now() - started) / 1000, mb: (await rendererMB(cdp)) - baseline, ready })
     if (await queue.getByRole("heading", { name: "Exports ready" }).count()) break
-    await page.waitForTimeout(1000)
+    await page.waitForTimeout(1000) // NOSONAR: memory sampling interval
   }
   const failures = await queue
     .getByRole("listitem")
     .filter({ hasText: /could not|not enough|stopped/i })
     .count()
-  await page.waitForTimeout(3000)
+  await page.waitForTimeout(3000) // NOSONAR: memory measurement, let buffers be released
   const after = (await rendererMB(cdp)) - baseline
   const peak = Math.max(...samples.map(s => s.mb))
   const seconds = (Date.now() - started) / 1000

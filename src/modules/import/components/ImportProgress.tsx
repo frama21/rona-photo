@@ -10,7 +10,7 @@ export function ImportProgress() {
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs text-muted-foreground">{importOp.label}</p>
-      <Progress value={importOp.progress < 0 ? 0 : importOp.progress} />
+      <Progress value={Math.max(0, importOp.progress)} />
     </div>
   )
 }

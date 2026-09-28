@@ -14,7 +14,7 @@ import { useT } from "@/shared/i18n"
  */
 export function DestinationSection({
   form
-}: {
+}: Readonly<{
   form: Pick<
     ExportForm,
     | "canPickFolder"
@@ -25,7 +25,7 @@ export function DestinationSection({
     | "chooseFolder"
     | "limits"
   >
-}) {
+}>) {
   const t = useT()
   const { canPickFolder, projectMode, destinationKind, setDestinationKind, exportFolder, chooseFolder, limits } =
     form

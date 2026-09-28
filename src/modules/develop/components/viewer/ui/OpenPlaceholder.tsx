@@ -9,7 +9,10 @@ import { cn } from "@/shared/helpers/cn.helper"
  * @param props - The photo and whether its source is still loading.
  * @returns The placeholder layer.
  */
-export function OpenPlaceholder({ image, loading }: { image: ImageRecord; loading: boolean }): React.JSX.Element {
+export function OpenPlaceholder({
+  image,
+  loading
+}: Readonly<{ image: ImageRecord; loading: boolean }>): React.JSX.Element {
   const url = useThumbnail(image, "lg")
   return (
     <div

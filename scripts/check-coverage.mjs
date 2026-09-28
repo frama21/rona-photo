@@ -16,7 +16,14 @@ export const AREAS = [
   // A component's own constants/types/helpers/services (.ts, ADR-0021) count with it.
   [
     "ui",
-    /^src\/(shared\/components\/.*\.tsx?|modules\/[^/]+\/components\/.*\.ts|app\/(modals|providers|router\/layouts)\/.*\.ts|(app|modules)\/.*\.tsx)$/
+    new RegExp(
+      String.raw`^src\/(${[
+        String.raw`shared\/components\/.*\.tsx?`,
+        String.raw`modules\/[^/]+\/components\/.*\.ts`,
+        String.raw`app\/(modals|providers|router\/layouts)\/.*\.ts`,
+        String.raw`(app|modules)\/.*\.tsx`
+      ].join("|")})$`
+    )
   ],
   ["feature-logic", /^src\/(modules|shared\/services)\//]
 ]

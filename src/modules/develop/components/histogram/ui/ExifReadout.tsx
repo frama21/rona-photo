@@ -11,7 +11,7 @@ import { useEditorStore } from "../../../stores/editor.store"
  * fallback when it doesn't (many delivered/exported photos have EXIF stripped),
  * so the readout is always visibly present while a photo is open.
  */
-export function ExifReadout({ className }: { className?: string }): React.JSX.Element | null {
+export function ExifReadout({ className }: Readonly<{ className?: string }>): React.JSX.Element | null {
   const t = useT()
 
   const editingId = useEditorStore(s => s.editingImageId)
@@ -40,7 +40,7 @@ export function ExifReadout({ className }: { className?: string }): React.JSX.El
       aria-label={t("develop.exif-readout.exposure-of-the-active")}
     >
       {parts.length > 0 ? (
-        parts.map((p, i) => <span key={i}>{p}</span>)
+        parts.map(p => <span key={p}>{p}</span>)
       ) : (
         <span className="text-muted-foreground">{t("develop.exif-readout.no-exposure-exif")}</span>
       )}

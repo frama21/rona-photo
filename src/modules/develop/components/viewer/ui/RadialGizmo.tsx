@@ -10,13 +10,13 @@ export function RadialGizmo({
   fullDispW,
   fullDispH,
   rotating
-}: {
+}: Readonly<{
   mask: RadialMask
   toDisplay: (p: Point) => Point
   fullDispW: number
   fullDispH: number
   rotating: boolean
-}) {
+}>) {
   const c = toDisplay({ x: mask.cx, y: mask.cy })
   const rxPx = mask.rx * fullDispW
   const ryPx = mask.ry * fullDispH

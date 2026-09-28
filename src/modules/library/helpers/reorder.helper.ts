@@ -31,8 +31,8 @@ export function moveIds(
 ): { ids: string[]; position: number; changed: boolean } {
   const from = ids.indexOf(id)
   if (from < 0) return { ids, position: 0, changed: false }
-  const to =
-    direction === "up" ? from - 1 : direction === "down" ? from + 1 : direction === "top" ? 0 : ids.length - 1
+  const targets: Record<MoveDirection, number> = { up: from - 1, down: from + 1, top: 0, bottom: ids.length - 1 }
+  const to = targets[direction]
   if (to < 0 || to >= ids.length || to === from) return { ids, position: from + 1, changed: false }
   const next = [...ids]
   next.splice(from, 1)

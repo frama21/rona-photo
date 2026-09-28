@@ -16,7 +16,7 @@ export function ChipTabs({
   className,
   trailing,
   "aria-label": ariaLabel
-}: ChipTabsProps): React.JSX.Element {
+}: Readonly<ChipTabsProps>): React.JSX.Element {
   const rootRef = React.useRef<HTMLDivElement>(null)
   return (
     <TabsPrimitive.Root

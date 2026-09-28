@@ -35,9 +35,7 @@ let linearLut: Float32Array | null = null
  * @returns The module.
  */
 function loadModule(): Promise<LibRawModule> {
-  if (!modulePromise) {
-    modulePromise = import("@/core/codecs/decode/vendor/libraw/index.js")
-  }
+  modulePromise ??= import("@/core/codecs/decode/vendor/libraw/index.js")
   return modulePromise
 }
 
@@ -70,6 +68,26 @@ function gpsToDecimal(
 }
 
 /**
+ * A LibRaw number when it is set and positive.
+ * @param v - The value.
+ * @returns The value, or undefined for missing / zero / negative.
+ */
+function positive(v: number | undefined): number | undefined {
+  return v && v > 0 ? v : undefined
+}
+
+/**
+ * LibRaw's timestamp (a Date or Unix seconds) as an ISO string.
+ * @param t - The timestamp.
+ * @returns The ISO string, or undefined when missing or invalid.
+ */
+function timestampToIso(t: Date | number | undefined): string | undefined {
+  if (!t) return undefined
+  const d = t instanceof Date ? t : new Date(Number(t) * 1000)
+  return !Number.isNaN(d.getTime()) && d.getTime() > 0 ? d.toISOString() : undefined
+}
+
+/**
  * Maps LibRaw metadata to LUMEN's EXIF shape.
  * @param meta - LibRaw's metadata.
  * @returns The EXIF data.
@@ -98,11 +116,7 @@ function mapMetadata(meta: Record<string, unknown> | undefined): ExifData {
   const model = m.camera_model?.trim()
   const camera = model && make && !model.startsWith(make) ? `${make} ${model}` : (model ?? make)
 
-  let dateTime: string | undefined
-  if (m.timestamp) {
-    const d = m.timestamp instanceof Date ? m.timestamp : new Date(Number(m.timestamp) * 1000)
-    if (!Number.isNaN(d.getTime()) && d.getTime() > 0) dateTime = d.toISOString()
-  }
+  const dateTime = timestampToIso(m.timestamp)
 
   const lat = m.gps_data?.gpsparsed ? gpsToDecimal(m.gps_data.latitude, m.gps_data.latref) : undefined
   const lng = m.gps_data?.gpsparsed ? gpsToDecimal(m.gps_data.longitude, m.gps_data.longref) : undefined
@@ -110,10 +124,10 @@ function mapMetadata(meta: Record<string, unknown> | undefined): ExifData {
   return {
     camera,
     lens: m.lens?.Lens || undefined,
-    iso: m.iso_speed && m.iso_speed > 0 ? Math.round(m.iso_speed) : undefined,
-    shutter: m.shutter && m.shutter > 0 ? m.shutter : undefined,
-    aperture: m.aperture && m.aperture > 0 ? m.aperture : undefined,
-    focalLength: m.focal_len && m.focal_len > 0 ? m.focal_len : undefined,
+    iso: positive(m.iso_speed) === undefined ? undefined : Math.round(m.iso_speed as number),
+    shutter: positive(m.shutter),
+    aperture: positive(m.aperture),
+    focalLength: positive(m.focal_len),
     dateTime,
     orientation: typeof m.flip === "number" ? m.flip : undefined,
     gps: lat !== undefined && lng !== undefined ? { lat, lng } : undefined
@@ -128,7 +142,7 @@ function mapMetadata(meta: Record<string, unknown> | undefined): ExifData {
  */
 async function readPixels(raw: LibRawInstance): Promise<RawPixels> {
   const img = await raw.imageData()
-  if (!img || img.bits !== 16 || !(img.data instanceof Uint16Array))
+  if (img?.bits !== 16 || !(img.data instanceof Uint16Array))
     throw new Error("RAW decode produced no 16-bit image data")
   return { data: img.data, width: img.width, height: img.height, colors: img.colors }
 }
@@ -232,7 +246,7 @@ export async function decodeRawForImport(file: File, maxDim?: number): Promise<R
       if (hasPreview)
         try {
           const thumb = await raw.thumbnailData()
-          if (thumb && thumb.format === "jpeg" && thumb.data.length > 0) return { meta, jpeg: thumb.data }
+          if (thumb?.format === "jpeg" && thumb.data.length > 0) return { meta, jpeg: thumb.data }
         } catch {
           /* fall through to demosaic */
         }
@@ -319,7 +333,7 @@ export async function decodeRawStrips(
     return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, userQual: 3 }, FULL_TIMEOUT_MS, async raw => {
       const meta = (await raw.metadata(true)) as Record<string, unknown> | undefined
       const info = await raw.runFn("process")
-      if (!info || info.bits !== 16 || (info.colors !== 3 && info.colors !== 1))
+      if (info?.bits !== 16 || (info.colors !== 3 && info.colors !== 1))
         throw new Error("RAW decode produced no 16-bit image data")
       const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
       await onStart({

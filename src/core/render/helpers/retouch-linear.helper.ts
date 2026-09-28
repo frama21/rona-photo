@@ -5,7 +5,7 @@
 
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
-import type { RetouchFrame } from "@/core/render/types/retouch.types"
+import type { PatchPlacement, RetouchFrame } from "@/core/render/types/retouch.types"
 import { fromHalf, linearToSrgb, toHalf } from "@/core/color/helpers/raw-transfer.helper"
 import { applyMat3, invertMat3 } from "@/core/color/helpers/raw-color.helper"
 import { correctRedEyePixels, poissonBlend } from "./retouch.helper"
@@ -114,6 +114,87 @@ function redEyeLinear(out: LinearImage, spot: RetouchSpot, frame: RetouchFrame):
 }
 
 /**
+ * Heals a copied patch against its destination: a Poisson blend when both blocks lie inside the image (and are
+ * small enough), else a mean shift.
+ * @param out - The image being retouched.
+ * @param patch - The source patch (modified in place).
+ * @param g - The frame and the source/destination corners, size and radius.
+ */
+function healPatch(
+  out: LinearImage,
+  patch: Float32Array,
+  g: PatchPlacement & { frame: RetouchFrame; sx0: number; sy0: number }
+): void {
+  const { frame, dx0, dy0, sx0, sy0, size, radius } = g
+  const dest = readBlock(out, dx0, dy0, size)
+  /**
+   * Whether a block at this corner lies fully inside the image (Poisson needs real boundary pixels).
+   * @param x - Left edge.
+   * @param y - Top edge.
+   * @returns True when it fits.
+   */
+  const inside = (x: number, y: number): boolean =>
+    x + frame.x >= 0 && y + frame.y >= 0 && x + frame.x + size <= frame.width && y + frame.y + size <= frame.height
+  if (size <= 320 && inside(dx0, dy0) && inside(sx0, sy0)) {
+    let max = 1
+    for (let i = 0; i < patch.length; i++) max = Math.max(max, patch[i], dest[i])
+    poissonBlend(
+      { data: patch, width: size, height: size },
+      { data: dest, width: size, height: size },
+      radius,
+      Math.min(400, Math.max(60, size)),
+      max
+    )
+  } else {
+    const ms = meanOf(patch)
+    const md = meanOf(dest)
+    for (let i = 0; i < patch.length; i += 4)
+      for (let ch = 0; ch < 3; ch++) patch[i + ch] = Math.max(patch[i + ch] + md[ch] - ms[ch], 0)
+  }
+}
+
+/**
+ * Feathered circular falloff: 1 inside `inner`, ramping linearly to 0 at `radius`.
+ * @param dist - Distance from the patch centre.
+ * @param inner - Radius of the fully opaque core.
+ * @param radius - Outer radius.
+ * @returns The edge weight in [0, 1].
+ */
+function featherEdge(dist: number, inner: number, radius: number): number {
+  return dist <= inner ? 1 : Math.max(0, 1 - (dist - inner) / Math.max(radius - inner, 1e-6))
+}
+
+/**
+ * Composites a patch with a feathered circular alpha (full inside radius·(1-feather), zero at the rim) times the
+ * spot's opacity.
+ * @param out - The image being retouched.
+ * @param patch - The patch.
+ * @param spot - The spot (feather, opacity).
+ * @param g - Destination corner, size and radius.
+ */
+function compositePatch(out: LinearImage, patch: Float32Array, spot: RetouchSpot, g: PatchPlacement): void {
+  const { dx0, dy0, size, radius } = g
+  const { width, height } = out
+  const inner = radius * (1 - Math.max(spot.feather / 100, 0.05))
+  for (let y = 0; y < size; y++) {
+    const ty = dy0 + y
+    if (ty < 0 || ty >= height) continue
+    for (let x = 0; x < size; x++) {
+      const tx = dx0 + x
+      if (tx < 0 || tx >= width) continue
+      const a = featherEdge(Math.hypot(x + 0.5 - radius, y + 0.5 - radius), inner, radius) * (spot.opacity / 100)
+      if (a <= 0) continue
+      const t = (ty * width + tx) * 4
+      const p = (y * size + x) * 4
+      for (let ch = 0; ch < 3; ch++) {
+        const base = fromHalf(out.data[t + ch])
+        out.data[t + ch] = toHalf(base + (patch[p + ch] - base) * a)
+      }
+    }
+  }
+}
+
+/**
  * Bakes retouch spots into a copy of a linear image (the input is left untouched).
  * Spot geometry is always relative to the full image; `frame` says where `img` sits in it, so the export can bake
  * spots into a region holding everything the spot reads (see `spotRegion`) with the exact full-image result.
@@ -122,76 +203,24 @@ function redEyeLinear(out: LinearImage, spot: RetouchSpot, frame: RetouchFrame):
  * @param frame - The region's offset and the full image size (defaults to the whole image).
  * @returns The retouched copy, or the input when there are no spots.
  */
-export function applyRetouchLinear(
-  img: LinearImage,
-  spots: RetouchSpot[],
-  frame: RetouchFrame = { x: 0, y: 0, width: img.width, height: img.height }
-): LinearImage {
+export function applyRetouchLinear(img: LinearImage, spots: RetouchSpot[], frame?: RetouchFrame): LinearImage {
   if (spots.length === 0) return img
+  const f = frame ?? { x: 0, y: 0, width: img.width, height: img.height }
   const out: LinearImage = { ...img, data: new Uint16Array(img.data) }
-  const { width, height } = out
   for (const spot of spots) {
     if (spot.mode === "redeye") {
-      redEyeLinear(out, spot, frame)
+      redEyeLinear(out, spot, f)
       continue
     }
-    const radius = Math.max(spot.radius * frame.width, 2)
+    const radius = Math.max(spot.radius * f.width, 2)
     const size = Math.ceil(radius * 2)
-    const dx0 = Math.round(spot.dstX * frame.width - radius) - frame.x
-    const dy0 = Math.round(spot.dstY * frame.height - radius) - frame.y
-    const sx0 = Math.round(spot.srcX * frame.width - radius) - frame.x
-    const sy0 = Math.round(spot.srcY * frame.height - radius) - frame.y
+    const dx0 = Math.round(spot.dstX * f.width - radius) - f.x
+    const dy0 = Math.round(spot.dstY * f.height - radius) - f.y
+    const sx0 = Math.round(spot.srcX * f.width - radius) - f.x
+    const sy0 = Math.round(spot.srcY * f.height - radius) - f.y
     const patch = readBlock(out, sx0, sy0, size)
-    if (spot.mode === "heal") {
-      const dest = readBlock(out, dx0, dy0, size)
-      /**
-       * Whether a block at this corner lies fully inside the image (Poisson needs real boundary pixels).
-       * @param x - Left edge.
-       * @param y - Top edge.
-       * @returns True when it fits.
-       */
-      const inside = (x: number, y: number): boolean =>
-        x + frame.x >= 0 &&
-        y + frame.y >= 0 &&
-        x + frame.x + size <= frame.width &&
-        y + frame.y + size <= frame.height
-      if (size <= 320 && inside(dx0, dy0) && inside(sx0, sy0)) {
-        let max = 1
-        for (let i = 0; i < patch.length; i++) max = Math.max(max, patch[i], dest[i])
-        poissonBlend(
-          { data: patch, width: size, height: size },
-          { data: dest, width: size, height: size },
-          radius,
-          Math.min(400, Math.max(60, size)),
-          max
-        )
-      } else {
-        const ms = meanOf(patch)
-        const md = meanOf(dest)
-        for (let i = 0; i < patch.length; i += 4)
-          for (let ch = 0; ch < 3; ch++) patch[i + ch] = Math.max(patch[i + ch] + md[ch] - ms[ch], 0)
-      }
-    }
-    // Feathered circular alpha (full inside radius·(1-feather), zero at the rim) times the spot's opacity.
-    const inner = radius * (1 - Math.max(spot.feather / 100, 0.05))
-    for (let y = 0; y < size; y++) {
-      const ty = dy0 + y
-      if (ty < 0 || ty >= height) continue
-      for (let x = 0; x < size; x++) {
-        const tx = dx0 + x
-        if (tx < 0 || tx >= width) continue
-        const dist = Math.hypot(x + 0.5 - radius, y + 0.5 - radius)
-        const edge = dist <= inner ? 1 : Math.max(0, 1 - (dist - inner) / Math.max(radius - inner, 1e-6))
-        const a = edge * (spot.opacity / 100)
-        if (a <= 0) continue
-        const t = (ty * width + tx) * 4
-        const p = (y * size + x) * 4
-        for (let ch = 0; ch < 3; ch++) {
-          const base = fromHalf(out.data[t + ch])
-          out.data[t + ch] = toHalf(base + (patch[p + ch] - base) * a)
-        }
-      }
-    }
+    if (spot.mode === "heal") healPatch(out, patch, { frame: f, dx0, dy0, sx0, sy0, size, radius })
+    compositePatch(out, patch, spot, { dx0, dy0, size, radius })
   }
   return out
 }

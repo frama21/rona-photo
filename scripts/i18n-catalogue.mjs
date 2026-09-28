@@ -29,7 +29,7 @@ function walk(dir, out = []) {
 export function catalogueFiles(locale) {
   return walk("src")
     .filter(f => CATALOGUE_FILE.test(f) && f.endsWith(`/${locale}.ts`))
-    .sort()
+    .sort((a, b) => (a < b ? -1 : Number(a > b)))
 }
 
 /**

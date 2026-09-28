@@ -98,7 +98,7 @@ export function readMat3(value: unknown): Mat3 | null {
 export function cctAndDuv(X: number, Y: number, Z: number): { kelvin: number; duv: number } | null {
   const sum = X + Y + Z
   const d = X + 15 * Y + 3 * Z
-  if (!(sum > 0) || !(d > 0) || !(Y > 0)) return null
+  if (!(sum > 0) || !(d > 0) || !(Y > 0)) return null // NOSONAR: !(x > 0) also rejects NaN, x <= 0 would not
   const x = X / sum
   const y = Y / sum
   const n = (x - 0.332) / (0.1858 - y)

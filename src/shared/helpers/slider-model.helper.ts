@@ -26,7 +26,7 @@ function stepDecimals(step: number): number {
 export function snap(value: number, { min, max, step }: SliderRange): number | null {
   if (typeof value !== "number" || !Number.isFinite(value)) return null
   const clamped = Math.min(max, Math.max(min, value))
-  if (!(step > 0)) return clamped
+  if (step <= 0 || Number.isNaN(step)) return clamped
   const steps = Math.round((clamped - min) / step)
   const snapped = Number((min + steps * step).toFixed(stepDecimals(step)))
   return Math.min(max, Math.max(min, snapped))
@@ -102,6 +102,41 @@ function ending(state: SliderState): [SliderState, SliderEffects] {
 }
 
 /**
+ * A drag or typed/key change moves the live value, unless another gesture owns the slider.
+ * @param state - The current state.
+ * @param event - The drag-start, drag-move or change event.
+ * @param range - The slider's min, max and step.
+ * @returns The next state and its effects.
+ */
+function moving(
+  state: SliderState,
+  event: Extract<SliderEvent, { type: "drag-start" | "drag-move" | "change" }>,
+  range: SliderRange
+): [SliderState, SliderEffects] {
+  const value = snap(event.value, range)
+  if (value === null) return [state, NONE]
+  // A pointer drag owns the gesture: key or text changes are ignored until it ends.
+  if (state.gesture === "drag" && event.type === "change") return [state, NONE]
+  if (state.gesture === "edit" && event.type !== "change") return [state, NONE]
+  if (event.type === "drag-move" && state.gesture !== "drag") return [state, NONE]
+  const gesture: Gesture = event.type === "change" ? "edit" : "drag"
+  // The value to restore on Escape is the one before the gesture began.
+  const committed = state.gesture === "idle" ? state.live : state.committed
+  return [{ committed, live: value, gesture }, value !== state.live ? { live: value } : NONE]
+}
+
+/**
+ * Escape: restore the value from before the gesture and go idle.
+ * @param state - The current state.
+ * @returns The next state and its effects.
+ */
+function cancelling(state: SliderState): [SliderState, SliderEffects] {
+  if (state.gesture === "idle") return [state, NONE]
+  const restored: SliderState = { committed: state.committed, live: state.committed, gesture: "idle" }
+  return [restored, state.live !== state.committed ? { live: state.committed } : NONE]
+}
+
+/**
  * The slider state machine: drag, typing and keys update the live value; releasing or committing records it (SRS-CTL-003/004).
  * @param state - The current state.
  * @param event - What happened.
@@ -112,27 +147,14 @@ export function reduce(state: SliderState, event: SliderEvent, range: SliderRang
   switch (event.type) {
     case "drag-start":
     case "drag-move":
-    case "change": {
-      const value = snap(event.value, range)
-      if (value === null) return [state, NONE]
-      // A pointer drag owns the gesture: key or text changes are ignored until it ends.
-      if (state.gesture === "drag" && event.type === "change") return [state, NONE]
-      if (state.gesture === "edit" && event.type !== "change") return [state, NONE]
-      if (event.type === "drag-move" && state.gesture !== "drag") return [state, NONE]
-      const gesture: Gesture = event.type === "change" ? "edit" : "drag"
-      // The value to restore on Escape is the one before the gesture began.
-      const committed = state.gesture === "idle" ? state.live : state.committed
-      return [{ committed, live: value, gesture }, value !== state.live ? { live: value } : NONE]
-    }
+    case "change":
+      return moving(state, event, range)
     case "drag-end":
       return state.gesture === "drag" ? ending(state) : [state, NONE]
     case "settle":
       return state.gesture === "edit" ? ending(state) : [state, NONE]
-    case "cancel": {
-      if (state.gesture === "idle") return [state, NONE]
-      const restored: SliderState = { committed: state.committed, live: state.committed, gesture: "idle" }
-      return [restored, state.live !== state.committed ? { live: state.committed } : NONE]
-    }
+    case "cancel":
+      return cancelling(state)
     case "external": {
       if (state.gesture !== "idle") return [state, NONE]
       const value = snap(event.value, range) ?? state.live

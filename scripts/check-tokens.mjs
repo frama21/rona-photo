@@ -5,7 +5,15 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
-const LITERAL = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/g
+const HEX = "[0-9a-fA-F]"
+const LITERAL = new RegExp(
+  [
+    String.raw`#${HEX}{6}\b`,
+    String.raw`#${HEX}{3}\b(?![\w-])`,
+    String.raw`\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(`
+  ].join("|"),
+  "g"
+)
 
 /** Files that legitimately hold colour: tokens, the brand mark, canvas drawing code. */
 export const EXCLUDED = [

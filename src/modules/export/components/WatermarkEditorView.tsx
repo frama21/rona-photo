@@ -15,12 +15,12 @@ import { useT } from "@/shared/i18n"
  */
 export function WatermarkEditorView({
   form
-}: {
+}: Readonly<{
   form: Pick<
     ExportForm,
     "settings" | "records" | "updateWatermark" | "watermarkKind" | "logoUrl" | "handleLogoUpload" | "setView"
   >
-}) {
+}>) {
   const t = useT()
   const { settings, records, updateWatermark, watermarkKind, logoUrl, handleLogoUpload, setView } = form
   const wm = settings.watermark

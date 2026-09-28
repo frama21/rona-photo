@@ -56,7 +56,7 @@ export const id: Record<keyof typeof en, string> = {
   "shell.top-navbar.application-mode": "Mode aplikasi",
   "shell.top-navbar.available-for-folder-bound": "Hanya untuk proyek terikat folder",
   "shell.top-navbar.before-after": "Sebelum / Sesudah",
-  "shell.top-navbar.before-after-2": "Sebelum / Sesudah (\\)",
+  "shell.top-navbar.before-after-2": "Sebelum / Sesudah (\\)", // NOSONAR: catalogue guards read quoted strings only
   "shell.top-navbar.close-project": "Tutup proyek",
   "shell.top-navbar.collapse-sidebar": "Ciutkan bilah samping",
   "shell.top-navbar.expand-sidebar": "Bentangkan bilah samping",

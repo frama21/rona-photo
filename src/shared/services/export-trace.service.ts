@@ -22,8 +22,7 @@ export function startExportTrace(init: Omit<ExportTrace, "events" | "outcome">):
 export function recordExportPhase(trace: ExportTrace, event: ExportPhaseEvent): void {
   trace.events.push(event)
   const marker = readUnfinishedExport()
-  if (marker && marker.jobId === trace.jobId)
-    writeMarker({ ...marker, lastPhase: event.phase, index: trace.index })
+  if (marker?.jobId === trace.jobId) writeMarker({ ...marker, lastPhase: event.phase, index: trace.index })
 }
 
 /**

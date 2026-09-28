@@ -9,7 +9,7 @@
 import { aiSessions } from "./ai-session.service"
 import { clamp01 } from "@/core/helpers"
 import { MODELS_BASE } from "@/core/ai/constants/ai-image-ops.constant"
-import type { Tile, TiledModelOptions } from "@/core/ai/types/ai-image-ops.types"
+import type { Tile, TileAccumulation, TiledModelOptions } from "@/core/ai/types/ai-image-ops.types"
 
 /** Thrown when the requested .onnx file is not deployed under /models/. */
 export class ModelMissingError extends Error {
@@ -127,6 +127,32 @@ async function assertModelAvailable(modelName: string): Promise<void> {
 }
 
 /**
+ * Adds one model output tile into the weighted accumulation buffers (linear seam weights).
+ * @param t - The tile output, its source position and the destination buffers.
+ */
+function accumulateTile(t: TileAccumulation): void {
+  const { outData, ow, oh, x, y, scale, overlap, outW, outH, acc, weightSum } = t
+  const outPixels = ow * oh
+  const scaledOverlap = Math.max(1, Math.round(overlap * scale))
+  for (let py = 0; py < oh; py++) {
+    const destY = Math.round(y * scale) + py
+    if (destY < 0 || destY >= outH) continue
+    const wy = axisWeight(py, oh, scaledOverlap)
+    for (let px = 0; px < ow; px++) {
+      const destX = Math.round(x * scale) + px
+      if (destX < 0 || destX >= outW) continue
+      const wgt = Math.min(axisWeight(px, ow, scaledOverlap), wy)
+      const si = py * ow + px
+      const di = destY * outW + destX
+      acc[di * 3] += clamp01(outData[si]) * wgt
+      acc[di * 3 + 1] += clamp01(outData[outPixels + si]) * wgt
+      acc[di * 3 + 2] += clamp01(outData[2 * outPixels + si]) * wgt
+      weightSum[di] += wgt
+    }
+  }
+}
+
+/**
  * Runs an image-to-image ONNX model over the source in overlapping tiles.
  * Each tile becomes a Float32 CHW [1,3,h,w] tensor normalized to 0..1; the
  * model output [1,3,h*scale,w*scale] is clamped and accumulated into the
@@ -185,25 +211,7 @@ async function runTiledImageModel(
       const oh = Number(dims[2] ?? h * scale)
       const ow = Number(dims[3] ?? w * scale)
       const outData = output.data as Float32Array
-      const outPixels = ow * oh
-      const scaledOverlap = Math.max(1, Math.round(overlap * scale))
-
-      for (let py = 0; py < oh; py++) {
-        const destY = Math.round(y * scale) + py
-        if (destY < 0 || destY >= outH) continue
-        const wy = axisWeight(py, oh, scaledOverlap)
-        for (let px = 0; px < ow; px++) {
-          const destX = Math.round(x * scale) + px
-          if (destX < 0 || destX >= outW) continue
-          const wgt = Math.min(axisWeight(px, ow, scaledOverlap), wy)
-          const si = py * ow + px
-          const di = destY * outW + destX
-          acc[di * 3] += clamp01(outData[si]) * wgt
-          acc[di * 3 + 1] += clamp01(outData[outPixels + si]) * wgt
-          acc[di * 3 + 2] += clamp01(outData[2 * outPixels + si]) * wgt
-          weightSum[di] += wgt
-        }
-      }
+      accumulateTile({ outData, ow, oh, x, y, scale, overlap, outW, outH, acc, weightSum })
 
       onProgress?.((t + 1) / tiles.length)
     }

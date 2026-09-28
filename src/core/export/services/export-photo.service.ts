@@ -13,7 +13,6 @@ import { preflightExport } from "@/core/export/helpers/preflight.helper"
 import { computeHaloPx } from "@/core/export/helpers/halo.helper"
 import { detectExportCapabilities } from "./export-capabilities.service"
 import { decodeIntoCache } from "./source-decode.service"
-import type { DecodedSource } from "@/core/export/types/export-job.types"
 import { bakeRetouchIntoCache } from "./retouch-bake.service"
 import { createTileRenderer } from "./tile-renderer.service"
 import { renderTiled, TileRenderError } from "./tiled-render.service"
@@ -25,6 +24,7 @@ import type { ExportBackend, ExportProfile, PreflightInput } from "@/core/export
 import type { TileRenderer } from "@/core/export/types/tiled-render.types"
 import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
 import type {
+  DecodedSource,
   ExportFailureCode,
   PhotoExportHooks,
   PhotoExportJob,
@@ -318,11 +318,9 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
         // Context lost: the same backend once more, then the next one for the rest of the photo.
         recover: async failed => {
           failed.dispose()
-          const next = !retried
-            ? await createTileRenderer(failed.backend, setup)
-            : bi < backends.length
-              ? await createTileRenderer(backends[bi++], setup)
-              : null
+          let next: TileRenderer | null = null
+          if (!retried) next = await createTileRenderer(failed.backend, setup)
+          else if (bi < backends.length) next = await createTileRenderer(backends[bi++], setup)
           retried = true
           if (next) backend = next.backend
           return next

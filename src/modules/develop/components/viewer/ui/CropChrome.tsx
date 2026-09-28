@@ -24,7 +24,7 @@ export function CropChrome({
   hintVisible,
   onStartDrag,
   onNudge
-}: CropChromeProps) {
+}: Readonly<CropChromeProps>) {
   const t = useT()
   const locale = useLocale()
 
@@ -103,9 +103,9 @@ export function CropChrome({
           viewBox={`0 0 ${Math.max(rw, 1)} ${Math.max(rh, 1)}`}
           preserveAspectRatio="none"
         >
-          {guideLines.map((line, i) => (
+          {guideLines.map(line => (
             <line
-              key={i}
+              key={`${line.x1},${line.y1},${line.x2},${line.y2}`}
               x1={line.x1}
               y1={line.y1}
               x2={line.x2}

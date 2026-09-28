@@ -11,7 +11,7 @@ import { LABEL_MENU } from "../constants/photo-menu-items.constant"
 import type { TargetIdsProps } from "../types/photo-menu-items.types"
 
 /** Colour label submenu. */
-export function ColorLabelSub({ targetIds }: TargetIdsProps) {
+export function ColorLabelSub({ targetIds }: Readonly<TargetIdsProps>) {
   const t = useT()
   return (
     <ContextMenuSub>

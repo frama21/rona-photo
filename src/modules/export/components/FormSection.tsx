@@ -12,13 +12,13 @@ export function FormSection({
   action,
   children,
   className
-}: {
+}: Readonly<{
   title: string
   hint?: string
   action?: ReactNode
   children?: ReactNode
   className?: string
-}) {
+}>) {
   return (
     <section className={cn("flex flex-col gap-2.5", className)}>
       <div className="flex items-start justify-between gap-3">

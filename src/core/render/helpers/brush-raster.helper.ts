@@ -22,6 +22,67 @@ import { makeCanvas } from "@/core/helpers"
 import type { Vec2, StrokePatch } from "@/core/render/types/brush-raster.types"
 
 /**
+ * Dab centres along a stroke path in pixels: one at the start, then more spaced by `step`.
+ * @param pts - The stroke's normalised points (non-empty).
+ * @param width - Mask width in pixels.
+ * @param height - Mask height in pixels.
+ * @param step - Spacing between dabs in pixels.
+ * @returns The dab centres.
+ */
+function dabCenters(pts: BrushStroke["points"], width: number, height: number, step: number): Vec2[] {
+  const centers: Vec2[] = []
+  let prev: Vec2 = { x: pts[0].x * width, y: pts[0].y * height }
+  centers.push(prev)
+  for (let i = 1; i < pts.length; i++) {
+    const cur: Vec2 = { x: pts[i].x * width, y: pts[i].y * height }
+    const dist = Math.hypot(cur.x - prev.x, cur.y - prev.y)
+    const steps = Math.max(1, Math.floor(dist / step))
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps
+      centers.push({ x: prev.x + (cur.x - prev.x) * t, y: prev.y + (cur.y - prev.y) * t })
+    }
+    prev = cur
+  }
+  return centers
+}
+
+/**
+ * Max-combines one dab (full `peak` inside `innerR`, linear falloff to 0 at `outerR`) into a coverage patch.
+ * @param data - The patch coverage (mutated).
+ * @param w - Patch width.
+ * @param h - Patch height.
+ * @param lx - Dab centre x, patch-local.
+ * @param ly - Dab centre y, patch-local.
+ * @param dab - Inner/outer radius and peak coverage.
+ */
+function stampDab(
+  data: Float32Array,
+  w: number,
+  h: number,
+  lx: number,
+  ly: number,
+  dab: { innerR: number; outerR: number; peak: number }
+): void {
+  const { innerR, outerR, peak } = dab
+  const dx0 = Math.max(0, Math.floor(lx - outerR))
+  const dy0 = Math.max(0, Math.floor(ly - outerR))
+  const dx1 = Math.min(w, Math.ceil(lx + outerR))
+  const dy1 = Math.min(h, Math.ceil(ly + outerR))
+  for (let py = dy0; py < dy1; py++) {
+    const rowOff = py * w
+    const ddy = py + 0.5 - ly
+    for (let px = dx0; px < dx1; px++) {
+      const ddx = px + 0.5 - lx
+      const d = Math.hypot(ddx, ddy)
+      if (d >= outerR) continue
+      const v = d <= innerR ? peak : (peak * (outerR - d)) / (outerR - innerR)
+      const idx = rowOff + px
+      if (v > data[idx]) data[idx] = v
+    }
+  }
+}
+
+/**
  * Rasterizes one stroke's dabs into a small coverage buffer covering just
  * that stroke's own footprint, combining overlapping dabs with `Math.max`
  * (not addition) so a densely-sampled path never over-accumulates within
@@ -45,20 +106,7 @@ export function rasterizeStrokeCoverage(stroke: BrushStroke, width: number, heig
   // Dab centers along the path — same cadence as before (a dab at the
   // start, then more spaced by `step`): this fix is about how overlapping
   // dabs combine, not how densely they're placed.
-  const centers: Vec2[] = []
-  let prev: Vec2 = { x: pts[0].x * width, y: pts[0].y * height }
-  centers.push(prev)
-  const step = Math.max(radius * 0.35, 1)
-  for (let i = 1; i < pts.length; i++) {
-    const cur: Vec2 = { x: pts[i].x * width, y: pts[i].y * height }
-    const dist = Math.hypot(cur.x - prev.x, cur.y - prev.y)
-    const steps = Math.max(1, Math.floor(dist / step))
-    for (let s = 1; s <= steps; s++) {
-      const t = s / steps
-      centers.push({ x: prev.x + (cur.x - prev.x) * t, y: prev.y + (cur.y - prev.y) * t })
-    }
-    prev = cur
-  }
+  const centers = dabCenters(pts, width, height, Math.max(radius * 0.35, 1))
 
   let minX = Infinity
   let minY = Infinity
@@ -79,26 +127,8 @@ export function rasterizeStrokeCoverage(stroke: BrushStroke, width: number, heig
   if (w <= 0 || h <= 0) return null
 
   const data = new Float32Array(w * h)
-  for (const c of centers) {
-    const lx = c.x - x0
-    const ly = c.y - y0
-    const dx0 = Math.max(0, Math.floor(lx - outerR))
-    const dy0 = Math.max(0, Math.floor(ly - outerR))
-    const dx1 = Math.min(w, Math.ceil(lx + outerR))
-    const dy1 = Math.min(h, Math.ceil(ly + outerR))
-    for (let py = dy0; py < dy1; py++) {
-      const rowOff = py * w
-      const ddy = py + 0.5 - ly
-      for (let px = dx0; px < dx1; px++) {
-        const ddx = px + 0.5 - lx
-        const d = Math.hypot(ddx, ddy)
-        if (d >= outerR) continue
-        const v = d <= innerR ? peak : (peak * (outerR - d)) / (outerR - innerR)
-        const idx = rowOff + px
-        if (v > data[idx]) data[idx] = v
-      }
-    }
-  }
+  const dab = { innerR, outerR, peak }
+  for (const c of centers) stampDab(data, w, h, c.x - x0, c.y - y0, dab)
   return { x0, y0, w, h, data }
 }
 

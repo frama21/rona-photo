@@ -71,9 +71,95 @@ function engineLabelKeys() {
   if (engineLabels) return engineLabels
   // No try/catch: a moved label table must fail this guard loudly, not silently flag every translated label.
   const src = readFileSync("src/modules/develop/constants/labels.constant.ts", "utf8")
-  engineLabels = new Set([...src.matchAll(/^\s*"?([A-Za-z][A-Za-z &'-]*)"?:\s*"[a-z]/gm)].map(m => m[1]))
+  engineLabels = new Set([...src.matchAll(/^\s*"?([A-Za-z][A-Za-z &'-]*)"?:\s*"[a-z]/gm)].map(m => m[1])) // NOSONAR: one trusted repo file, no nested quantifiers
   if (engineLabels.size === 0) throw new Error("check-i18n-literals: no engine labels in labels.constant.ts")
   return engineLabels
+}
+
+/**
+ * The copy candidates in a JSX text attribute's initializer.
+ * @param init - The attribute's initializer.
+ * @returns `[node, text]` pairs (at most one).
+ */
+function attributeCopy(init) {
+  if (ts.isStringLiteral(init)) return hasLetters(init.text) ? [[init, init.text]] : []
+  if (!ts.isJsxExpression(init) || !init.expression) return []
+  const e = init.expression
+  if ((ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) && hasLetters(e.text))
+    return [[init, e.text]]
+  if (ts.isTemplateExpression(e)) return [[init, e.getText()]]
+  return []
+}
+
+/**
+ * The copy candidate in a copy property's value (`label: "Rotate left"`).
+ * @param v - The property's initializer.
+ * @returns `[node, text]` pairs (at most one).
+ */
+function propertyCopy(v) {
+  if ((ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) && hasLetters(v.text)) return [[v, v.text]]
+  if (ts.isTemplateExpression(v) && templateHasLetters(v)) return [[v, v.getText()]]
+  return []
+}
+
+/**
+ * Whether a conditional/template expression is the root of a chain rendered as JSX text or a text attribute.
+ * @param node - The conditional or template expression.
+ * @returns True when its strings are user-visible.
+ */
+function isJsxCopyRoot(node) {
+  // climb to the root of a conditional chain / parentheses, then require a JSX expression container
+  let root = node
+  while (
+    root.parent &&
+    (ts.isParenthesizedExpression(root.parent) ||
+      (ts.isConditionalExpression(root.parent) && root.parent.condition !== root))
+  )
+    root = root.parent
+  const container = root.parent
+  const inJsx =
+    container &&
+    ts.isJsxExpression(container) &&
+    !(ts.isJsxAttribute(container.parent) && !TEXT_ATTRS.has(container.parent.name.getText()))
+  return Boolean(inJsx) && root === node
+}
+
+/**
+ * Collects string literals from every branch of a conditional expression.
+ * @param n - The expression to inspect.
+ * @param strings - Receives `[node, text]` pairs.
+ * @returns The same `strings` array.
+ */
+function branchStrings(n, strings = []) {
+  if (ts.isConditionalExpression(n)) {
+    branchStrings(n.whenTrue, strings)
+    branchStrings(n.whenFalse, strings)
+  } else if (ts.isParenthesizedExpression(n)) branchStrings(n.expression, strings)
+  else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+    if (hasLetters(n.text)) strings.push([n, n.text])
+  } else if (ts.isTemplateExpression(n) && templateHasLetters(n)) strings.push([n, n.getText()])
+  return strings
+}
+
+/**
+ * The user-visible literals held directly by a node (JSX text, text attributes, toast/label strings).
+ * @param node - The node to inspect.
+ * @returns `[node, text]` pairs to record.
+ */
+function copyIn(node) {
+  if (ts.isJsxText(node)) {
+    const text = node.getText().replace(/\s+/g, " ").trim()
+    // entities and punctuation-only fragments are not copy
+    return hasLetters(text.replace(/&\w+;/g, "")) ? [[node, text]] : []
+  }
+  if (ts.isJsxAttribute(node) && TEXT_ATTRS.has(node.name.getText()) && node.initializer)
+    return attributeCopy(node.initializer)
+  // `{ label: "Rotate left" }` and `title: "Saved"` in any .ts/.tsx (toasts, tables, menus)
+  if (ts.isPropertyAssignment(node) && COPY_PROPS.has(node.name.getText())) return propertyCopy(node.initializer)
+  // `{cond ? "Collapse" : "Expand"}` (also nested) and `{`Import ${n}`}` as JSX text or a text attribute
+  if ((ts.isConditionalExpression(node) || ts.isTemplateExpression(node)) && isJsxCopyRoot(node))
+    return branchStrings(node)
+  return []
 }
 
 /**
@@ -102,7 +188,7 @@ export function findLiterals(source, fileName = "x.tsx") {
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind)
   const out = []
   // A label table split out of its component (ADR-0021: `*.constant.ts`) is rendered through that component's labelOf.
-  const usesLabelOf = /\blabelOf\(/.test(source) || /\.constant\.ts$/.test(fileName)
+  const usesLabelOf = /\blabelOf\(/.test(source) || fileName.endsWith(".constant.ts")
   const lines = source.split("\n")
   /**
    * Records a literal unless it is allowed or marked `i18n-ignore` on its line.
@@ -121,63 +207,7 @@ export function findLiterals(source, fileName = "x.tsx") {
    * @param node - The node to inspect.
    */
   const visit = node => {
-    if (ts.isJsxText(node)) {
-      const text = node.getText().replace(/\s+/g, " ").trim()
-      // entities and punctuation-only fragments are not copy
-      if (hasLetters(text.replace(/&\w+;/g, ""))) push(node, text)
-    } else if (ts.isJsxAttribute(node) && TEXT_ATTRS.has(node.name.getText()) && node.initializer) {
-      const init = node.initializer
-      if (ts.isStringLiteral(init) && hasLetters(init.text)) push(init, init.text)
-      else if (
-        ts.isJsxExpression(init) &&
-        init.expression &&
-        (ts.isStringLiteral(init.expression) || ts.isNoSubstitutionTemplateLiteral(init.expression)) &&
-        hasLetters(init.expression.text)
-      )
-        push(init, init.expression.text)
-      else if (ts.isJsxExpression(init) && init.expression && ts.isTemplateExpression(init.expression))
-        push(init, init.expression.getText())
-    }
-    // `{ label: "Rotate left" }` and `title: "Saved"` in any .ts/.tsx (toasts, tables, menus)
-    else if (ts.isPropertyAssignment(node) && COPY_PROPS.has(node.name.getText())) {
-      const v = node.initializer
-      if ((ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) && hasLetters(v.text)) push(v, v.text)
-      else if (ts.isTemplateExpression(v) && templateHasLetters(v)) push(v, v.getText())
-    }
-    // `{cond ? "Collapse" : "Expand"}` (also nested) and `{`Import ${n}`}` as JSX text or a text attribute
-    else if (ts.isConditionalExpression(node) || ts.isTemplateExpression(node)) {
-      // climb to the root of a conditional chain / parentheses, then require a JSX expression container
-      let root = node
-      while (
-        root.parent &&
-        (ts.isParenthesizedExpression(root.parent) ||
-          (ts.isConditionalExpression(root.parent) && root.parent.condition !== root))
-      )
-        root = root.parent
-      const container = root.parent
-      const inJsx =
-        container &&
-        ts.isJsxExpression(container) &&
-        !(ts.isJsxAttribute(container.parent) && !TEXT_ATTRS.has(container.parent.name.getText()))
-      if (inJsx && root === node) {
-        const strings = []
-        /**
-         * Collects string literals from every branch of a conditional expression.
-         * @param n - The expression to inspect.
-         */
-        const collect = n => {
-          if (ts.isConditionalExpression(n)) {
-            collect(n.whenTrue)
-            collect(n.whenFalse)
-          } else if (ts.isParenthesizedExpression(n)) collect(n.expression)
-          else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
-            if (hasLetters(n.text)) strings.push([n, n.text])
-          } else if (ts.isTemplateExpression(n) && templateHasLetters(n)) strings.push([n, n.getText()])
-        }
-        collect(node)
-        for (const [n, text] of strings) push(n, text)
-      }
-    }
+    for (const [n, text] of copyIn(node)) push(n, text)
     ts.forEachChild(node, visit)
   }
   visit(sf)

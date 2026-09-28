@@ -13,9 +13,9 @@ import { useT } from "@/shared/i18n"
  */
 export function MetadataSection({
   form
-}: {
+}: Readonly<{
   form: Pick<ExportForm, "settings" | "update" | "records" | "cameraInfo" | "setCameraInfo">
-}) {
+}>) {
   const t = useT()
   const { settings, update, records, cameraInfo, setCameraInfo } = form
   const locationInBatch = anyRecordHasLocation(records)

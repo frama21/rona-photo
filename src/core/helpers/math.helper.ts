@@ -15,7 +15,9 @@ export function clamp(value: number, min: number, max: number): number {
  * @returns The value within 0-1.
  */
 export function clamp01(v: number): number {
-  return v < 0 ? 0 : v > 1 ? 1 : v
+  if (v < 0) return 0
+  if (v > 1) return 1
+  return v
 }
 
 /**

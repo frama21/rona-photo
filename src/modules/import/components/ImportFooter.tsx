@@ -38,17 +38,15 @@ export function ImportFooter() {
     }
   }
 
+  const idleLabel =
+    count > 0 ? t("import.import-dialog.import-count", { count }) : t("import.import-dialog.import")
   return (
     <DialogFooter>
       <Button variant="ghost" size="sm" onClick={() => setImportOpen(false)}>
         {t("common.cancel")}
       </Button>
       <Button size="sm" onClick={handleImport} disabled={count === 0 || !projectId || importing}>
-        {importing
-          ? t("import.import-dialog.importing")
-          : count > 0
-            ? t("import.import-dialog.import-count", { count })
-            : t("import.import-dialog.import")}
+        {importing ? t("import.import-dialog.importing") : idleLabel}
       </Button>
     </DialogFooter>
   )

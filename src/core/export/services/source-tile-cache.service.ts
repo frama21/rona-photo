@@ -90,6 +90,39 @@ export function memoryTileBacking(): TileBacking {
 }
 
 /**
+ * Clamp-to-edge outside the image: replicates edge columns, then edge rows, of an assembled region in place.
+ * @param out - The region's pixels.
+ * @param rect - The region in source pixels.
+ * @param bpp - Bytes per pixel.
+ * @param inner - The part of the region inside the image, in source pixels.
+ * @param inner.ix0 - Left.
+ * @param inner.iy0 - Top.
+ * @param inner.ix1 - Right (exclusive).
+ * @param inner.iy1 - Bottom (exclusive).
+ */
+function replicateEdges(
+  out: Uint8Array,
+  rect: PixelRect,
+  bpp: number,
+  inner: { ix0: number; iy0: number; ix1: number; iy1: number }
+): void {
+  const { ix0, iy0, ix1, iy1 } = inner
+  const rowBytes = rect.width * bpp
+  const size = out.length
+  const left = (ix0 - rect.x) * bpp
+  const right = (ix1 - rect.x) * bpp
+  for (let oy = iy0 - rect.y; oy < iy1 - rect.y; oy++) {
+    const row = oy * rowBytes
+    for (let x = 0; x < left; x += bpp) out.copyWithin(row + x, row + left, row + left + bpp)
+    for (let x = right; x < rowBytes; x += bpp) out.copyWithin(row + x, row + right - bpp, row + right)
+  }
+  const top = (iy0 - rect.y) * rowBytes
+  const bottom = (iy1 - rect.y) * rowBytes
+  for (let r = 0; r < top; r += rowBytes) out.copyWithin(r, top, top + rowBytes)
+  for (let r = bottom; r < size; r += rowBytes) out.copyWithin(r, bottom - rowBytes, bottom)
+}
+
+/**
  * The decoded source of one photo, stored as fixed-size blocks outside the JS heap, so rendering only ever holds the
  * few blocks a tile needs. Written once after decode, read many times, deleted as soon as the photo ends.
  */
@@ -193,18 +226,7 @@ export class SourceTileCache {
         }
       }
     }
-    // Clamp-to-edge outside the image: replicate edge columns, then edge rows.
-    const left = (ix0 - rect.x) * bpp
-    const right = (ix1 - rect.x) * bpp
-    for (let oy = iy0 - rect.y; oy < iy1 - rect.y; oy++) {
-      const row = oy * rowBytes
-      for (let x = 0; x < left; x += bpp) out.copyWithin(row + x, row + left, row + left + bpp)
-      for (let x = right; x < rowBytes; x += bpp) out.copyWithin(row + x, row + right - bpp, row + right)
-    }
-    const top = (iy0 - rect.y) * rowBytes
-    const bottom = (iy1 - rect.y) * rowBytes
-    for (let r = 0; r < top; r += rowBytes) out.copyWithin(r, top, top + rowBytes)
-    for (let r = bottom; r < size; r += rowBytes) out.copyWithin(r, bottom - rowBytes, bottom)
+    replicateEdges(out, rect, bpp, { ix0, iy0, ix1, iy1 })
     return out
   }
 

@@ -6,12 +6,12 @@ export function LumenMark({
   size = 24,
   className,
   mono = false
-}: {
+}: Readonly<{
   size?: number
   className?: string
   /** One colour (currentColor) instead of the blue overlap gradient. */
   mono?: boolean
-}) {
+}>) {
   const gradient = useId()
   return (
     <svg
@@ -42,12 +42,12 @@ export function LumenWordmark({
   height = 16,
   className,
   decorative = false
-}: {
+}: Readonly<{
   height?: number
   className?: string
   /** Hide from assistive tech when the name is already in text next to it. */
   decorative?: boolean
-}) {
+}>) {
   return (
     <svg
       width={(height * 157) / 32}

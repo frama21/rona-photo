@@ -34,7 +34,7 @@ test("grid renders a bounded number of nodes, scrolls to the end and restores th
   expect(atEnd).toBeGreaterThan(1000)
 
   await scroller(page).evaluate(el => (el.scrollTop = 4000))
-  await page.waitForTimeout(200) // rAF-throttled save
+  await page.waitForTimeout(200) // NOSONAR: rAF-throttled save has no observable signal
   const saved = await scroller(page).evaluate(el => el.scrollTop)
 
   // Library → Develop → Library keeps the scroll position (SRS-LIB-003)
@@ -118,7 +118,7 @@ test("filmstrip keyboard: one tab stop, ←/→/Home/End move focus and open the
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   const strip = page.getByRole("listbox", { name: "Filmstrip" })
   await expect(strip).toBeVisible()
-  expect(await strip.locator('[role="option"][tabindex="0"]').count()).toBe(1)
+  await expect(strip.locator('[role="option"][tabindex="0"]')).toHaveCount(1)
 
   await strip.locator('[role="option"][tabindex="0"]').focus()
   const name = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "")

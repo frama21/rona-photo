@@ -57,7 +57,8 @@ export function formatShutter(seconds: number | undefined): string {
  * @returns The aperture, or "—" when unknown.
  */
 export function formatAperture(f: number | undefined): string {
-  return f && f > 0 ? `ƒ/${f % 1 === 0 ? f : f.toFixed(1)}` : "—"
+  if (!f || f <= 0) return "—"
+  return `ƒ/${f % 1 === 0 ? f : f.toFixed(1)}`
 }
 
 /**
@@ -103,9 +104,16 @@ export function formatCoordinates(coords: { lat: number; lng: number } | undefin
 export function parseCoordinates(text: string): { lat: number; lng: number } | null {
   // Anchored so that trailing junk ("1, 2, 3") is rejected rather than
   // silently truncated to the first pair.
-  const match = /^(-?\d+(?:\.\d+)?)\s*([NS])?\s*(?:,\s*|\s+)(-?\d+(?:\.\d+)?)\s*([EW])?$/i.exec(
-    text.trim().replace(/°/g, "")
-  )
+  // Whitespace runs collapse to one space and spaces around the comma drop first, so the pattern below never has
+  // two adjacent whitespace quantifiers to backtrack between.
+  const normalized = text
+    .trim()
+    .replaceAll("°", "")
+    .replaceAll(/\s+/g, " ")
+    .split(",")
+    .map(part => part.trim())
+    .join(",")
+  const match = /^(-?\d+(?:\.\d+)?) ?([NS]?)[, ](-?\d+(?:\.\d+)?) ?([EW]?)$/i.exec(normalized)
   if (!match) return null
 
   /**

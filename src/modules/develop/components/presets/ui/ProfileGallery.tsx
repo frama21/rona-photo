@@ -24,7 +24,7 @@ export function ProfileGallery(): React.JSX.Element | null {
   return <ProfileStrip image={image} />
 }
 
-function ProfileStrip({ image }: { image: ImageRecord }): React.JSX.Element {
+function ProfileStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
   const t = useT()
   const current = useEditorStore(s => s.editSettings.cameraProfile)
   // Tiles show each profile at full Amount, so the strip compares looks, not the current Amount.

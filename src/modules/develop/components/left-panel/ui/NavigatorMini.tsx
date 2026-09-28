@@ -5,7 +5,7 @@ import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 import { MAX_W, MAX_H } from "@/modules/develop/components/left-panel/constants/navigator-mini.constant"
 
-function NavigatorInner({ image }: { image: ImageRecord }): React.JSX.Element {
+function NavigatorInner({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
   const t = useT()
 
   const thumb = useThumbnail(image, "md")

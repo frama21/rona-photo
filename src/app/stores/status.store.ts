@@ -64,7 +64,7 @@ export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
     requestOperationCancel(id)
     set(s => {
       const op = s.status.operations.find(op => op.id === id)
-      if (op && op.state === "running") {
+      if (op?.state === "running") {
         op.label = "Cancelling…"
         op.cancellable = false
       }

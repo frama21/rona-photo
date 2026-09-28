@@ -86,7 +86,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
           // A gradient track (temp/tint) already shows direction; elsewhere the fill grows from the neutral value.
           origin={meta.defaultValue}
           fill={!trackGradient}
-          valueText={v => `${formatSigned(shown(v), meta.decimals, locale)}${meta.unit ? ` ${meta.unit}` : ""}`}
+          valueText={v => formatSigned(shown(v), meta.decimals, locale) + (meta.unit ? ` ${meta.unit}` : "")}
           onValueChange={([v]) => setAdjustment(v)}
           onValueCommit={([v]) => commit(v)}
           trackClassName={trackGradient ? "bg-transparent" : undefined}

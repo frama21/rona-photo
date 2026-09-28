@@ -49,15 +49,13 @@ function evictUrlCache(): void {
  * @returns A promise that resolves when storage is ready.
  */
 export function initStorage(): Promise<void> {
-  if (!initialized) {
-    initialized = (async () => {
-      backend = (await opfs.initialize()) ? "opfs" : "idb"
-      if (navigator.storage?.persist) {
-        // Best-effort: ask the browser not to evict our data (PRD §5.5)
-        navigator.storage.persist().catch(() => undefined)
-      }
-    })()
-  }
+  initialized ??= (async () => {
+    backend = (await opfs.initialize()) ? "opfs" : "idb"
+    if (navigator.storage?.persist) {
+      // Best-effort: ask the browser not to evict our data (PRD §5.5)
+      navigator.storage.persist().catch(() => undefined)
+    }
+  })()
   return initialized
 }
 
@@ -129,6 +127,36 @@ async function readJSONFile<T>(segments: string[], fileName: string): Promise<T 
   }
 }
 
+/**
+ * Writes a project's main database file on the active backend.
+ * @param projectId - The project.
+ * @param data - The JSON-serialisable database (or shard meta).
+ */
+async function writeProjectDBFile(projectId: string, data: unknown): Promise<void> {
+  if (backend === "opfs") await opfs.atomicWriteJSON([projectId], PROJECT_DB_FILENAME, data)
+  else await idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(data))
+}
+
+/**
+ * Deletes one image chunk file on the active backend.
+ * @param projectId - The project.
+ * @param chunkName - The chunk's file name.
+ * @returns False when the chunk did not exist.
+ */
+async function deleteChunkFile(projectId: string, chunkName: string): Promise<boolean> {
+  if (backend === "opfs") {
+    const exists = await opfs.readFile([projectId], chunkName)
+    if (!exists) return false
+    await opfs.deleteFile([projectId], chunkName)
+    return true
+  }
+  const key = idbKey([projectId], chunkName)
+  const exists = await idbFiles.read(key)
+  if (exists === undefined) return false
+  await idbFiles.delete(key)
+  return true
+}
+
 export const storage = {
   // ---- Project database -------------------------------------------------
   async writeProjectDB(
@@ -150,27 +178,14 @@ export const storage = {
     const images = Array.isArray(db.images) ? db.images : []
 
     if (images.length <= SHARD_THRESHOLD) {
-      if (backend === "opfs") {
-        await opfs.atomicWriteJSON([projectId], PROJECT_DB_FILENAME, data)
-      } else {
-        await idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(data))
-      }
+      await writeProjectDBFile(projectId, data)
       // Catalog shrank below the shard threshold — drop stale chunk files.
       // Probe sequentially (not via the in-memory cache) so leftovers from
       // previous sessions are removed too.
       for (let i = 0; i < 1000; i++) {
         const chunkName = `images-${String(i).padStart(3, "0")}.json`
         chunkWriteCache.delete(`${projectId}/${chunkName}`)
-        if (backend === "opfs") {
-          const exists = await opfs.readFile([projectId], chunkName)
-          if (!exists) break
-          await opfs.deleteFile([projectId], chunkName)
-        } else {
-          const key = idbKey([projectId], chunkName)
-          const exists = await idbFiles.read(key)
-          if (exists === undefined) break
-          await idbFiles.delete(key)
-        }
+        if (!(await deleteChunkFile(projectId, chunkName))) break
       }
       return
     }
@@ -192,11 +207,7 @@ export const storage = {
       images: IMAGES_SHARDED_MARKER,
       imageChunks: chunkCount
     }
-    if (backend === "opfs") {
-      jobs.push(opfs.atomicWriteJSON([projectId], PROJECT_DB_FILENAME, meta))
-    } else {
-      jobs.push(idbFiles.write(idbKey([projectId], PROJECT_DB_FILENAME), JSON.stringify(meta)))
-    }
+    jobs.push(writeProjectDBFile(projectId, meta))
     await Promise.all(jobs)
   },
 

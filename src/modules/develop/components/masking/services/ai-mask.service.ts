@@ -171,9 +171,9 @@ async function segment(
 
   let min = Infinity
   let max = -Infinity
-  for (let i = 0; i < map.length; i++) {
-    if (map[i] < min) min = map[i]
-    if (map[i] > max) max = map[i]
+  for (const v of map) {
+    if (v < min) min = v
+    if (v > max) max = v
   }
   const range = Math.max(max - min, 1e-6)
 

@@ -2,7 +2,7 @@ import { useThumbnail } from "@/shared/services/catalog"
 import type { SourcePreviewProps } from "../types/enhance.types"
 
 /** The first RAW target, as a thumbnail with a caption. */
-export function SourcePreview({ image, caption }: SourcePreviewProps) {
+export function SourcePreview({ image, caption }: Readonly<SourcePreviewProps>) {
   const url = useThumbnail(image, "md")
   return (
     <figure className="w-32 shrink-0">

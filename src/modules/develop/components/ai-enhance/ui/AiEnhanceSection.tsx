@@ -15,14 +15,16 @@ import { executeEnhancement, probeModel } from "../../../../../shared/services/e
 import { useEditorStore } from "../../../stores/editor.store"
 import type { Choice } from "@/modules/develop/components/ai-enhance/types/ai-enhance-section.types"
 
-function ChoiceCard(props: {
-  selected: boolean
-  disabled: boolean
-  icon: React.ReactNode
-  title: string
-  desc: string
-  onSelect: () => void
-}): React.JSX.Element {
+function ChoiceCard(
+  props: Readonly<{
+    selected: boolean
+    disabled: boolean
+    icon: React.ReactNode
+    title: string
+    desc: string
+    onSelect: () => void
+  }>
+): React.JSX.Element {
   return (
     <button
       type="button"
@@ -82,6 +84,11 @@ export function AiEnhanceSection(): React.JSX.Element | null {
     )
   }
 
+  let runLabel = t("ai.enhance-panel.pick")
+  if (running) runLabel = t("ai.enhance-panel.running")
+  else if (choice === "denoise") runLabel = t("ai.enhance-panel.run-denoise")
+  else if (choice) runLabel = t("ai.enhance-panel.run-superres", { scale })
+
   /** Starts the chosen enhancement for this photo in the background. */
   const run = (): void => {
     if (!choice) return
@@ -128,7 +135,7 @@ export function AiEnhanceSection(): React.JSX.Element | null {
               />
             </SliderField>
           ) : (
-            <div role="group" aria-label={t("common.scale")} className="flex items-center gap-1">
+            <fieldset aria-label={t("common.scale")} className="min-w-0 flex items-center gap-1">
               {([2, 4] as const).map(s => (
                 <button
                   key={s}
@@ -141,10 +148,10 @@ export function AiEnhanceSection(): React.JSX.Element | null {
                   {s}×
                 </button>
               ))}
-            </div>
+            </fieldset>
           )}
 
-          <div role="group" aria-label={t("ai.enhance-panel.save-as")} className="mt-2 flex items-center gap-1">
+          <fieldset aria-label={t("ai.enhance-panel.save-as")} className="min-w-0 mt-2 flex items-center gap-1">
             <span className="mr-1 text-xs text-muted-foreground">{t("ai.enhance-panel.save-as")}</span>
             {(
               [
@@ -163,7 +170,7 @@ export function AiEnhanceSection(): React.JSX.Element | null {
                 {label}
               </button>
             ))}
-          </div>
+          </fieldset>
           <p className="mt-1 text-xs text-muted-foreground">
             {mode === "duplicate"
               ? t("ai.enhancement-dialog.duplicate-one")
@@ -182,13 +189,7 @@ export function AiEnhanceSection(): React.JSX.Element | null {
         ) : (
           <Sparkles className="size-4" aria-hidden="true" />
         )}
-        {running
-          ? t("ai.enhance-panel.running")
-          : !choice
-            ? t("ai.enhance-panel.pick")
-            : choice === "denoise"
-              ? t("ai.enhance-panel.run-denoise")
-              : t("ai.enhance-panel.run-superres", { scale })}
+        {runLabel}
       </Button>
     </div>
   )

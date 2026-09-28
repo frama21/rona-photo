@@ -11,7 +11,7 @@ import { StatusBar } from "./status-bar/StatusBar"
  * Wraps the Library or Develop page. Keyed by view in App.tsx, so switching screens remounts it as before.
  * @param props - `view`: which layout; `children`: the page.
  */
-export function AppShell({ view, children }: { view: "library" | "develop"; children: ReactNode }) {
+export function AppShell({ view, children }: Readonly<{ view: "library" | "develop"; children: ReactNode }>) {
   if (view === "develop") {
     return (
       // Mobile (UID §8.2): the photo fills the whole screen; the navbar and the tool chrome float over it

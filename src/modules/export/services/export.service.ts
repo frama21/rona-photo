@@ -37,7 +37,7 @@ import type { PhotoExportJob, SourceFormat } from "@/core/export/types/export-jo
 import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constant"
 import { exportPhotoInWorker, disposeExportWorker } from "./export-worker-client.service"
 import { ExportPhotoError } from "./export-photo-error.service"
-import { readMainThreadHints } from "@/modules/export/helpers/export-hints.helper"
+import { exportDeviceLimits, readMainThreadHints } from "@/modules/export/helpers/export-hints.helper"
 import { etaLabel } from "@/modules/export/helpers/export-eta.helper"
 import { t } from "@/shared/i18n"
 import { announce } from "@/shared/components/a11y"
@@ -49,14 +49,15 @@ import {
   updateExportQueue
 } from "@/shared/components/export-queue"
 import { holdScreenAwake, releaseScreenAwake } from "@/shared/services/wake-lock.service"
-import { exportDeviceLimits } from "@/modules/export/helpers/export-hints.helper"
 import { effectiveExportSettings } from "@/modules/export/helpers/export-limits.helper"
 import { advanceCheckpoint, writeExportCheckpoint } from "./export-checkpoint.service"
 import type { ExportCheckpoint } from "@/modules/export/types/export-checkpoint.types"
 import { useAppStore } from "@/app/stores"
 import { errorMessage } from "@/core/helpers/error-message.helper"
-import type { ExportResult, ExportDestination } from "@/modules/export/types/export.types"
+import type { ExportBatch, ExportResult, ExportDestination } from "@/modules/export/types/export.types"
 import {
+  DOWNLOADS,
+  FILE_EXTENSIONS,
   LAST_SETTINGS_KEY,
   LAST_EXPORT_DIR_KEY,
   WATERMARK_ASSET_KIND
@@ -152,7 +153,7 @@ async function resolveTarget(
       const parts = path.split("/")
       let dir = dirRoot
       for (const seg of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(seg)
-      await dir.removeEntry(parts[parts.length - 1]).catch(() => undefined)
+      await dir.removeEntry(parts.at(-1) ?? "").catch(() => undefined)
     }
   }
 }
@@ -194,8 +195,7 @@ export function buildFileName(
       .replaceAll("{Sequence}", String(sequence).padStart(3, "0"))
       .replaceAll("{Date}", date)
       .trim() || base
-  const ext = format === "jpeg" ? "jpg" : format === "tiff" ? "tif" : "png"
-  return `${name}.${ext}`
+  return `${name}.${FILE_EXTENSIONS[format] ?? "png"}`
 }
 
 /** Session fallback when no project is open (logo can't be persisted then). */
@@ -241,6 +241,75 @@ export async function watermarkImageUrl(ref: string): Promise<string | null> {
 }
 
 /**
+ * The cached preview used when the original is unreachable — for RAW the demosaiced one the Develop view showed, so
+ * the export still matches what the user saw (just at preview resolution).
+ * @param image - The photo.
+ * @returns The preview, or null.
+ */
+async function loadPreviewFallback(image: ImageRecord): Promise<Blob | null> {
+  const projectId = useAppStore.getState().catalog.projectId!
+  const name = image.isRaw ? `${image.id}-demosaic.jpg` : `${image.id}.jpg`
+  return (
+    (await storage.readAsset(projectId, "previews", name, "preview")) ??
+    (await storage.readAsset(projectId, "previews", `${image.id}.jpg`, "preview"))
+  )
+}
+
+/**
+ * How the worker should decode the source.
+ * @param image - The photo.
+ * @param hasOriginal - Whether the original file (not a preview) is the source.
+ * @returns The source format.
+ */
+function sourceFormatFor(image: ImageRecord, hasOriginal: boolean): SourceFormat {
+  if (hasOriginal && image.enhanced) return "enhanced-dng"
+  if (hasOriginal && image.isRaw) return "raw"
+  return "image"
+}
+
+/**
+ * Loads the bitmaps of the photo's AI masks.
+ * @param image - The photo.
+ * @returns One bitmap per AI mask that has one.
+ */
+async function loadAiMaskBitmaps(image: ImageRecord): Promise<Array<{ id: string; bitmap: ImageBitmap }>> {
+  const bitmaps: Array<{ id: string; bitmap: ImageBitmap }> = []
+  for (const mask of image.masks) {
+    if (mask.kind.startsWith("ai-") && "bitmapRef" in mask && mask.bitmapRef) {
+      const bmp = await loadMaskBitmap(mask.bitmapRef)
+      if (bmp) bitmaps.push({ id: mask.id, bitmap: bmp })
+    }
+  }
+  return bitmaps
+}
+
+/**
+ * The logo of an enabled image watermark.
+ * @param wm - The watermark settings.
+ * @returns The logo, or null.
+ */
+async function loadWatermarkBlob(wm: ExportSettings["watermark"]): Promise<Blob | null> {
+  if (!wm.enabled || (wm.kind ?? "text") !== "image" || !wm.imageRef) return null
+  return loadWatermarkImage(wm.imageRef)
+}
+
+/**
+ * The metadata to write into the export.
+ * @param image - The photo.
+ * @param settings - The export settings.
+ * @returns The Exif source, or null when metadata is off.
+ */
+function exifSourceFor(image: ImageRecord, settings: ExportSettings): ExifWriteSource | null {
+  if (settings.metadata === "none") return null
+  return {
+    exif: image.exif,
+    metadata: image.metadata,
+    mode: settings.metadata === "copyright" ? "copyright" : "all",
+    includeLocation: settings.includeLocation
+  }
+}
+
+/**
  * Everything the worker needs for one photo, gathered on the main thread without decoding anything: the source file
  * itself (decoded in the worker, straight into its tile cache), masks, LUT, watermark and metadata. AI-mask bitmaps
  * are transferred; blobs are cloned (a Blob clone shares its data).
@@ -257,59 +326,26 @@ async function buildPhotoJob(
   target: PhotoExportJob["target"]
 ): Promise<{ job: PhotoExportJob; transfer: Transferable[] }> {
   const original = await getOriginalBlob(image)
-  const projectId = useAppStore.getState().catalog.projectId!
-  const preview = original
-    ? null
-    : // Original unreachable: fall back to the cached 1920px preview — for RAW that is the demosaiced one the
-      // Develop view showed, so the export still matches what the user saw (just at preview resolution).
-      ((await storage.readAsset(
-        projectId,
-        "previews",
-        image.isRaw ? `${image.id}-demosaic.jpg` : `${image.id}.jpg`,
-        "preview"
-      )) ?? (await storage.readAsset(projectId, "previews", `${image.id}.jpg`, "preview")))
-  const source = original ?? preview
+  const source = original ?? (await loadPreviewFallback(image))
   if (!source) throw new ExportPhotoError("decode")
-  let sourceFormat: SourceFormat = "image"
-  if (original && image.enhanced) sourceFormat = "enhanced-dng"
-  else if (original && image.isRaw) sourceFormat = "raw"
-
-  const aiMaskBitmaps: Array<{ id: string; bitmap: ImageBitmap }> = []
-  for (const mask of image.masks) {
-    if (mask.kind.startsWith("ai-") && "bitmapRef" in mask && mask.bitmapRef) {
-      const bmp = await loadMaskBitmap(mask.bitmapRef)
-      if (bmp) aiMaskBitmaps.push({ id: mask.id, bitmap: bmp })
-    }
-  }
-  const wm = settings.watermark
-  const watermarkBlob =
-    wm.enabled && (wm.kind ?? "text") === "image" && wm.imageRef ? await loadWatermarkImage(wm.imageRef) : null
-  const exifSource: ExifWriteSource | null =
-    settings.metadata === "none"
-      ? null
-      : {
-          exif: image.exif,
-          metadata: image.metadata,
-          mode: settings.metadata === "copyright" ? "copyright" : "all",
-          includeLocation: settings.includeLocation
-        }
+  const aiMaskBitmaps = await loadAiMaskBitmaps(image)
   const job: PhotoExportJob = {
     jobId,
     imageId: image.id,
     source,
     sourceName: original ? image.fileName : `${image.id}.jpg`,
-    sourceFormat,
+    sourceFormat: sourceFormatFor(image, original !== null),
     sourceWidth: image.dimensions.width,
     sourceHeight: image.dimensions.height,
     editSettings: image.editSettings,
     masks: image.masks,
     aiMaskBitmaps,
     lut: await getLutForSettings(image.editSettings),
-    watermarkBlob,
+    watermarkBlob: await loadWatermarkBlob(settings.watermark),
     settings,
     grainSeed: grainSeedFor(image),
     originalForExif: canCopyOriginalExif(settings, image.mimeType) && original ? original : null,
-    exifSource,
+    exifSource: exifSourceFor(image, settings),
     gpuBackend: useAppStore.getState().ui.gpuBackend,
     sourcePpi: image.exif.ppi,
     hints: readMainThreadHints(),
@@ -328,6 +364,151 @@ function cancelExport(): void {
 }
 
 /**
+ * Asks for folder permission once, before rendering anything: a mid-batch permission prompt (or a denial after 20
+ * renders) is wasted work.
+ * @param destination - The destination.
+ */
+async function ensureFolderWritable(destination: ExportDestination): Promise<void> {
+  if (destination.kind !== "folder") return
+  if (!destination.directory) throw new Error("Choose a destination folder first")
+  const granted = await ensureHandlePermission(destination.directory, "readwrite")
+  if (!granted) throw new Error("Permission to write to that folder was denied")
+}
+
+/**
+ * Hands a finished file to its destination: the share queue, or a download from OPFS (a folder write is already done).
+ * @param batch - The batch.
+ * @param file - The finished file.
+ * @param fileName - Its name.
+ * @param target - Where the worker wrote it.
+ */
+function deliverOutput(batch: ExportBatch, file: Blob, fileName: string, target: PhotoExportJob["target"]): void {
+  if (batch.share) {
+    addReadyExport(batch.jobId, file as File)
+  } else if (target.kind === "opfs") {
+    downloadBlob(file, fileName)
+    // The browser reads the download from the OPFS-backed file; delete it once that has surely started.
+    setTimeout(() => void removeOpfsOutput(batch.jobId, fileName), 60_000)
+  }
+}
+
+/**
+ * Records a failed photo.
+ * @param batch - The batch.
+ * @param image - The photo.
+ * @param err - What went wrong.
+ * @returns True when the batch must pause (the folder's permission lapsed mid-batch; the checkpoint lets the user
+ *   resume after allowing it).
+ */
+async function recordPhotoFailure(batch: ExportBatch, image: ImageRecord, err: unknown): Promise<boolean> {
+  const code = err instanceof ExportPhotoError ? err.code : "write"
+  const { result, destination } = batch
+  const reason = t(`export.failure.${code}`)
+  result.failed.push({ fileName: image.fileName, reason, code })
+  if (batch.share) addFailedExport(image.fileName, reason)
+  announce(t("export.announce.photo-failed", { name: image.fileName, reason }), "assertive")
+  if (
+    code === "write" &&
+    destination.directory &&
+    !(await ensureHandlePermission(destination.directory, "readwrite", false))
+  )
+    return true
+  if (!(err instanceof ExportPhotoError)) recordError(errorMessage(err))
+  return false
+}
+
+/**
+ * Exports one photo of the batch.
+ * @param batch - The batch.
+ * @param i - The photo's index.
+ * @returns True when the batch must pause.
+ */
+async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
+  const { images, settings, result, jobId } = batch
+  const image = images[i]
+  const fileName = buildFileName(settings.namingTemplate, image, i + 1, settings.format)
+  const depthTag = settings.bitDepth === 16 ? "16" : ""
+  const trace = startExportTrace({
+    jobId,
+    index: i + 1,
+    megapixels: (image.dimensions.width * image.dimensions.height) / 1e6,
+    format: `${settings.format}${depthTag}`
+  })
+  /**
+   * Deletes this photo's partial file in the destination folder (set once the target exists).
+   * @returns When done.
+   */
+  let remove: () => Promise<void> = async () => undefined
+  try {
+    const resolved = await resolveTarget(fileName, image, batch.destination)
+    remove = resolved.remove
+    const { job, transfer } = await buildPhotoJob(image, settings, jobId, resolved.target)
+    const run = exportPhotoInWorker(job, transfer, {
+      onProgress: p => reportProgress(batch, i, p.band / p.bands),
+      onPhase: e => recordExportPhase(trace, e)
+    })
+    cancelCurrent = run.cancel
+    const out = await run.done
+    const deliverStart = performance.now()
+    deliverOutput(batch, out.file, fileName, resolved.target)
+    recordExportPhase(trace, { phase: "deliver", at: 0, durationMs: performance.now() - deliverStart })
+    if (out.fromEmbeddedPreview) result.embeddedPreview = (result.embeddedPreview ?? 0) + 1
+    finishExportTrace(trace, "ok")
+    result.exported++
+    announce(t("export.announce.photo-done", { current: i + 1, total: images.length }))
+    return false
+  } catch (err) {
+    const cancelled = err instanceof ExportPhotoError && err.code === "cancelled"
+    await remove()
+    finishExportTrace(trace, cancelled ? "cancelled" : "failed")
+    if (!cancelled) return recordPhotoFailure(batch, image, err)
+    result.cancelled = true
+    return false
+  } finally {
+    cancelCurrent = null
+  }
+}
+
+/**
+ * Status bar: photo k of N plus this photo's band progress, with an ETA from the measured throughput.
+ * @param batch - The batch.
+ * @param i - The photo's index.
+ * @param fraction - How much of this photo is done (0–1).
+ */
+function reportProgress(batch: ExportBatch, i: number, fraction: number): void {
+  const total = batch.images.length
+  const done = i + fraction
+  const pct = Math.round((done / total) * 100)
+  const label = etaLabel(i + 1, total, done, performance.now() - batch.startedAt)
+  useAppStore.getState().status.updateOperation(batch.opId, pct, label)
+  if (batch.share) updateExportQueue(i + 1, pct, label)
+}
+
+/**
+ * Ends a batch: releases its resources and, if opted in, notifies when the tab was hidden.
+ * @param batch - The batch.
+ */
+function finishBatch(batch: ExportBatch): void {
+  const { result } = batch
+  useAppStore.getState().status.completeOperation(batch.opId)
+  unregisterOperationCancel(batch.opId)
+  disposeExportWorker()
+  clearExportRunning()
+  releaseScreenAwake()
+  if (batch.share) finishExportQueue()
+  // A cancelled batch is over; a paused one keeps its checkpoint for "Resume".
+  if (!result.paused) writeExportCheckpoint(null)
+
+  // Opt-in system notification for a batch that finished while the tab was hidden.
+  if (useAppStore.getState().ui.notifyOnExport && result.exported > 0) {
+    notifyIfHidden(
+      t("export.notify.title"),
+      t("export.notify.body", { count: result.exported, failed: result.failed.length })
+    )
+  }
+}
+
+/**
  * Exports the given images sequentially with progress reporting (FR-EXP-003).
  * The destination is resolved once up-front — never per file.
  * @param images - The photos to export.
@@ -339,7 +520,7 @@ function cancelExport(): void {
 export async function exportImages(
   images: ImageRecord[],
   chosen: ExportSettings,
-  destination: ExportDestination = { kind: "downloads" },
+  destination: ExportDestination = DOWNLOADS,
   resumeJobId?: string
 ): Promise<ExportResult> {
   const status = useAppStore.getState().status
@@ -347,14 +528,7 @@ export async function exportImages(
   if (images.length === 0) return result
   // What this device exports (PNG → JPEG 100, 16 → 8 bit on phones); the saved preset is left as it is.
   const settings = effectiveExportSettings(chosen, exportDeviceLimits()).settings
-
-  // Ask for folder permission once, before rendering anything: a mid-batch
-  // permission prompt (or a denial after 20 renders) is wasted work.
-  if (destination.kind === "folder") {
-    if (!destination.directory) throw new Error("Choose a destination folder first")
-    const granted = await ensureHandlePermission(destination.directory, "readwrite")
-    if (!granted) throw new Error("Permission to write to that folder was denied")
-  }
+  await ensureFolderWritable(destination)
 
   cancelRequested = false
   const opId = `export-${Date.now()}`
@@ -363,9 +537,18 @@ export async function exportImages(
   status.markCancellable(opId)
   await storage.kv.set(LAST_SETTINGS_KEY, chosen)
 
-  const startedAt = performance.now()
   const jobId = resumeJobId ?? uuid()
   const share = destination.kind === "share"
+  const batch: ExportBatch = {
+    images,
+    settings,
+    destination,
+    jobId,
+    opId,
+    share,
+    startedAt: performance.now(),
+    result
+  }
   markExportRunning(jobId, images.length)
   let checkpoint: ExportCheckpoint | null = {
     jobId,
@@ -384,98 +567,17 @@ export async function exportImages(
       result.cancelled = true
       break
     }
-    const image = images[i]
-    const fileName = buildFileName(settings.namingTemplate, image, i + 1, settings.format)
-    const trace = startExportTrace({
-      jobId,
-      index: i + 1,
-      megapixels: (image.dimensions.width * image.dimensions.height) / 1e6,
-      format: `${settings.format}${settings.bitDepth === 16 ? "16" : ""}`
-    })
-    /**
-     * Status bar: photo k of N plus this photo's band progress, with an ETA from the measured throughput.
-     * @param fraction - How much of this photo is done (0–1).
-     */
-    const report = (fraction: number): void => {
-      const done = i + fraction
-      const pct = Math.round((done / images.length) * 100)
-      const label = etaLabel(i + 1, images.length, done, performance.now() - startedAt)
-      useAppStore.getState().status.updateOperation(opId, pct, label)
-      if (share) updateExportQueue(i + 1, pct, label)
-    }
-    /**
-     * Deletes this photo's partial file in the destination folder (set once the target exists).
-     * @returns When done.
-     */
-    let remove: () => Promise<void> = async () => undefined
-    try {
-      const resolved = await resolveTarget(fileName, image, destination)
-      remove = resolved.remove
-      const { job, transfer } = await buildPhotoJob(image, settings, jobId, resolved.target)
-      const run = exportPhotoInWorker(job, transfer, {
-        onProgress: p => report(p.band / p.bands),
-        onPhase: e => recordExportPhase(trace, e)
-      })
-      cancelCurrent = run.cancel
-      const out = await run.done
-      const deliverStart = performance.now()
-      if (share) addReadyExport(jobId, out.file as File)
-      else if (resolved.target.kind === "opfs") {
-        downloadBlob(out.file, fileName)
-        // The browser reads the download from the OPFS-backed file; delete it once that has surely started.
-        setTimeout(() => void removeOpfsOutput(jobId, fileName), 60_000)
-      }
-      recordExportPhase(trace, { phase: "deliver", at: 0, durationMs: performance.now() - deliverStart })
-      if (out.fromEmbeddedPreview) result.embeddedPreview = (result.embeddedPreview ?? 0) + 1
-      finishExportTrace(trace, "ok")
-      result.exported++
-      announce(t("export.announce.photo-done", { current: i + 1, total: images.length }))
-    } catch (err) {
-      const code = err instanceof ExportPhotoError ? err.code : "write"
-      await remove()
-      finishExportTrace(trace, code === "cancelled" ? "cancelled" : "failed")
-      if (code === "cancelled") result.cancelled = true
-      else {
-        const reason = t(`export.failure.${code}`)
-        result.failed.push({ fileName: image.fileName, reason, code })
-        if (share) addFailedExport(image.fileName, reason)
-        announce(t("export.announce.photo-failed", { name: image.fileName, reason }), "assertive")
-        // The folder's permission lapsed mid-batch: stop here; the checkpoint lets the user resume after allowing it.
-        if (
-          code === "write" &&
-          destination.directory &&
-          !(await ensureHandlePermission(destination.directory, "readwrite", false))
-        ) {
-          result.paused = true
-          break
-        }
-      }
-      if (code !== "cancelled" && !(err instanceof ExportPhotoError)) recordError(errorMessage(err))
-    } finally {
-      cancelCurrent = null
+    if (await exportOnePhoto(batch, i)) {
+      result.paused = true
+      break
     }
     if (!result.cancelled) {
-      checkpoint = checkpoint && advanceCheckpoint(checkpoint, image.id)
+      checkpoint = checkpoint && advanceCheckpoint(checkpoint, images[i].id)
       writeExportCheckpoint(checkpoint)
     }
-    report(1)
+    reportProgress(batch, i, 1)
   }
 
-  useAppStore.getState().status.completeOperation(opId)
-  unregisterOperationCancel(opId)
-  disposeExportWorker()
-  clearExportRunning()
-  releaseScreenAwake()
-  if (share) finishExportQueue()
-  // A cancelled batch is over; a paused one keeps its checkpoint for "Resume".
-  if (!result.paused) writeExportCheckpoint(null)
-
-  // Opt-in system notification for a batch that finished while the tab was hidden.
-  if (useAppStore.getState().ui.notifyOnExport && result.exported > 0) {
-    notifyIfHidden(
-      t("export.notify.title"),
-      t("export.notify.body", { count: result.exported, failed: result.failed.length })
-    )
-  }
+  finishBatch(batch)
   return result
 }

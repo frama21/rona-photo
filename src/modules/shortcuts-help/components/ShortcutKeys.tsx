@@ -5,7 +5,7 @@ import { keyLabel } from "../helpers/key-label.helper"
 import type { ShortcutKeysProps } from "../types/shortcuts-help.types"
 
 /** A binding as keycaps (⌘/Ctrl, ⇧, ⌥/Alt, the key, and any alternative keys). */
-export function ShortcutKeys({ def }: ShortcutKeysProps) {
+export function ShortcutKeys({ def }: Readonly<ShortcutKeysProps>) {
   const t = useT()
 
   return (

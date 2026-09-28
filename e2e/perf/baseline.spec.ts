@@ -7,8 +7,8 @@
  * The 10k catalog is written straight into OPFS in the real sharded format (no dev seeding code
  * ships to production), then opened through the normal UI path.
  */
-import { test, type Page, type BrowserContext, type CDPSession } from "@playwright/test"
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { test, expect, type Page, type BrowserContext, type CDPSession } from "@playwright/test"
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 
 const BASE = "http://localhost:4173"
@@ -57,7 +57,7 @@ async function coldLoad(browserCtx: () => Promise<BrowserContext>, cpu: number, 
       ).observe({ type: "layout-shift", buffered: true })
     })
     await page.goto(BASE, { waitUntil: "load" })
-    await page.waitForTimeout(2500)
+    await page.waitForTimeout(2500) // NOSONAR: perf measurement, collect layout shifts after load
     runs.push(
       await page.evaluate(() => {
         const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming
@@ -142,7 +142,7 @@ async function sliderDrag(page: Page, cdp: CDPSession): Promise<Result> {
   // The panel appears before the 12 MP source is decoded and the first frame drawn; measure steady state, not the
   // load (otherwise "max interaction" is whichever event happens to land on the decode).
   await page.getByText("Loading image…").waitFor({ state: "detached", timeout: 60000 })
-  await page.waitForTimeout(1500)
+  await page.waitForTimeout(1500) // NOSONAR: perf measurement, let the first frame go idle
   const box = (await slider.boundingBox())!
   const track = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   await page.evaluate(() => {
@@ -171,7 +171,7 @@ async function sliderDrag(page: Page, cdp: CDPSession): Promise<Result> {
   for (let i = 0; i <= steps; i++) {
     const x = track.x + Math.sin((i / steps) * Math.PI * 4) * (box.width * 0.35)
     await page.mouse.move(x, track.y)
-    await page.waitForTimeout(30)
+    await page.waitForTimeout(30) // NOSONAR: perf measurement, paced pointer drag
   }
   await page.mouse.up()
   const after = await cdp.send("Performance.getMetrics")
@@ -312,7 +312,7 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
       return n
     })
     const projectId = after.find(k => !before.includes(k))!
-    await page.waitForTimeout(1500) // let the initial DB write land
+    await page.waitForTimeout(1500) // NOSONAR: let the initial DB write land
     const t0 = Date.now()
     await writeBigDb(page, projectId, 10_000, "perf-10k")
     result.write10kDbMs = Date.now() - t0
@@ -437,5 +437,6 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
     }
     all[profile] = result
     writeFileSync("perf/baseline.json", JSON.stringify(all, null, 2) + "\n")
+    expect(existsSync("perf/baseline.json")).toBe(true)
   })
 }

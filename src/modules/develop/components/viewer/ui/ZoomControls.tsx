@@ -6,7 +6,7 @@ import { useT } from "@/shared/i18n"
 import type { ZoomControlsProps } from "@/modules/develop/components/viewer/types/zoom-controls.types"
 import { zoomTo } from "@/modules/develop/components/viewer/helpers/zoom-controls.helper"
 
-export function ZoomControls({ displayScale, isFit }: ZoomControlsProps) {
+export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps>) {
   const t = useT()
 
   return (

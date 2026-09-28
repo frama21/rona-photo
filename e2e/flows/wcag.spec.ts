@@ -28,8 +28,7 @@ test("Welcome, Library, Settings and Export reflow at 320 px and at 200 % zoom",
     { width: 640, height: 360 }
   ]) {
     await page.setViewportSize(size)
-    await page.waitForTimeout(300)
-    expect(await overflow(page), `Library at ${size.width}`).toBeLessThanOrEqual(0)
+    await expect.poll(() => overflow(page), { message: `Library at ${size.width}` }).toBeLessThanOrEqual(0)
     for (const [open, name] of [
       ["Settings", "Settings"],
       ["Export", "Export"]
@@ -55,8 +54,7 @@ test("text-spacing overrides (WCAG 1.4.12) do not clip or overflow the primary s
     content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
               p { margin-bottom: 2em !important; }`
   })
-  await page.waitForTimeout(300)
-  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  await expect.poll(() => overflow(page)).toBeLessThanOrEqual(0)
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Settings" })
   await expect(dialog).toBeVisible()

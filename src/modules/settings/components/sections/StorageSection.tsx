@@ -34,16 +34,16 @@ export function StorageSection() {
     }
   }, [])
 
+  let persistedLabel = "Checking…"
+  if (persisted !== null) persistedLabel = persisted ? "Granted" : "Not granted"
+
   return (
     <div className="space-y-3">
       <Row
         label={t("settings.storage-section.storage-backend")}
         value={storageBackend() === "opfs" ? "OPFS (Origin Private File System)" : "IndexedDB"}
       />
-      <Row
-        label={t("settings.storage-section.persistent-storage")}
-        value={persisted === null ? "Checking…" : persisted ? "Granted" : "Not granted"}
-      />
+      <Row label={t("settings.storage-section.persistent-storage")} value={persistedLabel} />
       <Row
         label={t("settings.storage-section.projects")}
         value={projectCount === null ? "—" : formatNumber(projectCount, locale)}

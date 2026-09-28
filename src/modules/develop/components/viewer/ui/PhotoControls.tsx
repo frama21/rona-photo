@@ -7,7 +7,7 @@ import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { navigateBy } from "../helpers/navigate-by.helper"
 
-export function PhotoControls({ onRate }: { onRate: (anchor: { x: number; y: number }) => void }) {
+export function PhotoControls({ onRate }: Readonly<{ onRate: (anchor: { x: number; y: number }) => void }>) {
   const t = useT()
   return (
     <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1 rounded-md border border-panel-border bg-toolbar/90 px-2 py-1 backdrop-blur">

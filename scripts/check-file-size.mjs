@@ -1,7 +1,7 @@
 // File-size ratchet (SRS-ARC-009, PRD P-03): no source file over 400 lines of code unless it is baselined, and a baselined file may not grow.
 // Blank and comment-only lines don't count: JSDoc is required on every function, and documenting code must not push a file over.
 // scripts/guards-baseline.json > oversizedFiles maps path -> line count at the time it was waived; splitting a file removes its entry.
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 
 export const MAX_LINES = 400
 
@@ -31,7 +31,7 @@ export function sizeViolations(counts, baseline, max = MAX_LINES) {
     if (!(file in baseline)) out.push(`${file}: ${n} lines (limit ${max}, not baselined)`)
     else if (n > baseline[file]) out.push(`${file}: grew ${baseline[file]} -> ${n} lines`)
   }
-  return out.sort()
+  return out.sort((a, b) => (a < b ? -1 : Number(a > b)))
 }
 
 /**
@@ -60,12 +60,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     cfg.oversizedFiles = Object.fromEntries(
       Object.entries(counts)
         .filter(([, n]) => n > MAX_LINES)
-        .sort()
+        .sort((a, b) => (String(a) < String(b) ? -1 : Number(String(a) > String(b))))
     )
     console.log(JSON.stringify(cfg.oversizedFiles, null, 1))
-    import("node:fs").then(fs =>
-      fs.writeFileSync("scripts/guards-baseline.json", JSON.stringify(cfg, null, 2) + "\n")
-    )
+    writeFileSync("scripts/guards-baseline.json", JSON.stringify(cfg, null, 2) + "\n")
   } else {
     const baseline = JSON.parse(readFileSync("scripts/guards-baseline.json", "utf8")).oversizedFiles ?? {}
     const bad = sizeViolations(counts, baseline)

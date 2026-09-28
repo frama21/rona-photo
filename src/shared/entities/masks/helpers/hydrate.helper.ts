@@ -86,6 +86,69 @@ function hydrateStroke(raw: unknown): BrushStroke {
 }
 
 /**
+ * The fields every mask kind shares, from an untrusted entry.
+ * @param m - The stored mask.
+ * @param makeId - Creates an id when the entry lacks one.
+ * @returns The common fields.
+ */
+function hydrateBase(m: Record<string, unknown>, makeId: () => string) {
+  return {
+    id: typeof m.id === "string" && m.id.length > 0 ? m.id : makeId(),
+    name: typeof m.name === "string" ? m.name : "Mask",
+    enabled: boolOr(m.enabled, true),
+    invert: boolOr(m.invert, false),
+    density: fin(m.density, 100),
+    refineExpand: fin(m.refineExpand, 0),
+    refineSmooth: fin(m.refineSmooth, 0),
+    combineMode: (typeof m.combineMode === "string" && COMBINE_MODES.has(m.combineMode)
+      ? m.combineMode
+      : "new") as CombineMode,
+    adjustments: hydrateAdjustments(m.adjustments)
+  }
+}
+
+/**
+ * Adds the kind-specific fields to a hydrated base.
+ * @param kind - A known mask kind.
+ * @param m - The stored mask.
+ * @param base - The common fields.
+ * @returns The complete mask.
+ */
+function hydrateKind(kind: string, m: Record<string, unknown>, base: ReturnType<typeof hydrateBase>): Mask {
+  if (kind === "brush") {
+    const strokes = Array.isArray(m.strokes) ? m.strokes.slice(0, MAX_STROKES).map(hydrateStroke) : []
+    return { ...base, kind, strokes } satisfies BrushMask
+  }
+  if (kind === "linear") {
+    return {
+      ...base,
+      kind,
+      x0: fin(m.x0, 0.5),
+      y0: fin(m.y0, 0.15),
+      x1: fin(m.x1, 0.5),
+      y1: fin(m.y1, 0.6)
+    } satisfies LinearMask
+  }
+  if (kind === "radial") {
+    return {
+      ...base,
+      kind,
+      cx: fin(m.cx, 0.5),
+      cy: fin(m.cy, 0.5),
+      rx: fin(m.rx, 0.3),
+      ry: fin(m.ry, 0.22),
+      angle: fin(m.angle, 0),
+      feather: fin(m.feather, 50)
+    } satisfies RadialMask
+  }
+  return {
+    ...base,
+    kind: kind as AIMask["kind"],
+    bitmapRef: typeof m.bitmapRef === "string" ? m.bitmapRef : null
+  } satisfies AIMask
+}
+
+/**
  * Validates and coerces an untrusted `masks` array into well-formed `Mask[]`.
  * `makeId` supplies a fresh id when an entry lacks a usable one (the entity layer
  * stays pure — id generation is injected, as with `createMask`).
@@ -104,50 +167,7 @@ export function hydrateMasks(stored: unknown, makeId: () => string): Mask[] {
     const kind = m.kind
     if (typeof kind !== "string" || !MASK_KINDS.has(kind)) continue
 
-    const base = {
-      id: typeof m.id === "string" && m.id.length > 0 ? m.id : makeId(),
-      name: typeof m.name === "string" ? m.name : "Mask",
-      enabled: boolOr(m.enabled, true),
-      invert: boolOr(m.invert, false),
-      density: fin(m.density, 100),
-      refineExpand: fin(m.refineExpand, 0),
-      refineSmooth: fin(m.refineSmooth, 0),
-      combineMode: (typeof m.combineMode === "string" && COMBINE_MODES.has(m.combineMode)
-        ? m.combineMode
-        : "new") as CombineMode,
-      adjustments: hydrateAdjustments(m.adjustments)
-    }
-
-    if (kind === "brush") {
-      const strokes = Array.isArray(m.strokes) ? m.strokes.slice(0, MAX_STROKES).map(hydrateStroke) : []
-      masks.push({ ...base, kind, strokes } satisfies BrushMask)
-    } else if (kind === "linear") {
-      masks.push({
-        ...base,
-        kind,
-        x0: fin(m.x0, 0.5),
-        y0: fin(m.y0, 0.15),
-        x1: fin(m.x1, 0.5),
-        y1: fin(m.y1, 0.6)
-      } satisfies LinearMask)
-    } else if (kind === "radial") {
-      masks.push({
-        ...base,
-        kind,
-        cx: fin(m.cx, 0.5),
-        cy: fin(m.cy, 0.5),
-        rx: fin(m.rx, 0.3),
-        ry: fin(m.ry, 0.22),
-        angle: fin(m.angle, 0),
-        feather: fin(m.feather, 50)
-      } satisfies RadialMask)
-    } else {
-      masks.push({
-        ...base,
-        kind: kind as AIMask["kind"],
-        bitmapRef: typeof m.bitmapRef === "string" ? m.bitmapRef : null
-      } satisfies AIMask)
-    }
+    masks.push(hydrateKind(kind, m, hydrateBase(m, makeId)))
   }
   return masks
 }

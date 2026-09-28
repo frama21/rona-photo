@@ -2,7 +2,7 @@ import { create } from "zustand"
 import { devtools, persist } from "zustand/middleware"
 import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./catalog.store"
-import { createUISlice, DEFAULT_PREFERENCES, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
+import { createUISlice, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 import { createStatusSlice } from "./status.store"
 import { migratePrefs } from "./helpers/migrations.helper"
 import { PREFS_VERSION } from "./constants/migrations.constant"
@@ -44,7 +44,7 @@ export const useAppStore = create<AppStore>()(
         merge: (persisted, current) => {
           const p = persisted as Partial<AppStore> | undefined
           if (!p) return current
-          const ui = { ...current.ui, ...(p.ui ?? {}) }
+          const ui = { ...current.ui, ...p.ui }
           // Migrate the retired 'system' theme from older persisted stores.
           ui.theme = normalizeTheme(ui.theme)
           // The retired v1.x 'amber' accent (and anything unknown) becomes the default blue (SRS-DSN-005).
@@ -55,7 +55,7 @@ export const useAppStore = create<AppStore>()(
           return {
             ...current,
             ui,
-            catalog: { ...current.catalog, ...(p.catalog ?? {}) }
+            catalog: { ...current.catalog, ...p.catalog }
           }
         }
       }
@@ -68,5 +68,5 @@ export type { AppStore } from "./types/stores.types"
 export * from "./types/stores.types"
 
 /** Shipped defaults for the persisted UI preferences (used by "Copy diagnostics", SRS-FTR-040, to list non-default ones). */
-export { DEFAULT_PREFERENCES }
+export { DEFAULT_PREFERENCES } from "./ui.store"
 export { isModalOpen } from "./ui.store"

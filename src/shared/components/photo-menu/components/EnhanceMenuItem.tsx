@@ -10,7 +10,7 @@ import type { EnhanceMenuItemProps } from "../types/photo-menu-items.types"
  * the (lazily-mounted) context-menu content, so the one-pass RAW count runs only
  * while a menu is open.
  */
-export function EnhanceMenuItem({ targetIds, onEnhance }: EnhanceMenuItemProps) {
+export function EnhanceMenuItem({ targetIds, onEnhance }: Readonly<EnhanceMenuItemProps>) {
   const t = useT()
 
   const rawCount = useAppStore(s => {

@@ -44,8 +44,8 @@ export function adrProblems(changedFiles) {
  * @returns The changed paths.
  */
 function changedFilesAgainst(baseRef) {
-  const merged = execFileSync("git", ["merge-base", baseRef, "HEAD"], { encoding: "utf8" }).trim()
-  return execFileSync("git", ["diff", "--name-only", `${merged}..HEAD`], { encoding: "utf8" })
+  const merged = execFileSync("git", ["merge-base", baseRef, "HEAD"], { encoding: "utf8" }).trim() // NOSONAR: dev/CI script, git resolved from PATH
+  return execFileSync("git", ["diff", "--name-only", `${merged}..HEAD`], { encoding: "utf8" }) // NOSONAR: dev/CI script, git resolved from PATH
     .split("\n")
     .filter(Boolean)
 }

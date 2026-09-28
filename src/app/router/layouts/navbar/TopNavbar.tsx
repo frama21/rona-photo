@@ -70,12 +70,8 @@ export function TopNavbar() {
       return
     }
     const catalog = useAppStore.getState().catalog
-    const ids =
-      catalog.selectedImageIds.length > 0
-        ? catalog.selectedImageIds
-        : catalog.activeImageId
-          ? [catalog.activeImageId]
-          : []
+    const activeIds = catalog.activeImageId ? [catalog.activeImageId] : []
+    const ids = catalog.selectedImageIds.length > 0 ? catalog.selectedImageIds : activeIds
     const records = catalog.images.filter(img => ids.includes(img.id))
     if (records.length === 0) {
       toast({ type: "info", title: t("shell.top-navbar.no-photos-selected") })

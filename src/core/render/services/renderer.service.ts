@@ -55,11 +55,9 @@ let autoDecision: Promise<boolean> | null = null
  * @returns True when WebGPU should be used.
  */
 function autoPrefersWebGPU(): Promise<boolean> {
-  if (!autoDecision) {
-    autoDecision = (async () => {
-      const { detectWebGPU } = await import("./webgpu-support.service")
-      return detectWebGPU()
-    })()
-  }
+  autoDecision ??= (async () => {
+    const { detectWebGPU } = await import("./webgpu-support.service")
+    return detectWebGPU()
+  })()
   return autoDecision
 }

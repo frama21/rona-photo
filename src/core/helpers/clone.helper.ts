@@ -21,6 +21,6 @@ export function deepClone<T>(value: T): T {
   try {
     return structuredClone(plain)
   } catch {
-    return JSON.parse(JSON.stringify(plain)) as T
+    return JSON.parse(JSON.stringify(plain)) as T // NOSONAR: fallback for values structuredClone rejects
   }
 }

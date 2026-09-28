@@ -12,7 +12,7 @@ export function jpegIccProfile(jpeg: Uint8Array): Uint8Array | null {
     const len = (jpeg[o + 2] << 8) | jpeg[o + 3]
     if (len < 2 || o + 2 + len > jpeg.length) break
     const seg = jpeg.subarray(o + 4, o + 2 + len)
-    if (marker === 0xe2 && seg.length > 14 && String.fromCharCode(...seg.subarray(0, 11)) === "ICC_PROFILE")
+    if (marker === 0xe2 && seg.length > 14 && String.fromCodePoint(...seg.subarray(0, 11)) === "ICC_PROFILE")
       chunks.push({ seq: seg[12], data: seg.subarray(14) })
     o += 2 + len
   }
@@ -34,17 +34,17 @@ export function jpegIccProfile(jpeg: Uint8Array): Uint8Array | null {
  * @returns True for an sRGB profile.
  */
 export function isSrgbProfile(icc: Uint8Array): boolean {
-  if (icc.length < 132 || String.fromCharCode(...icc.subarray(16, 20)) !== "RGB ") return false
+  if (icc.length < 132 || String.fromCodePoint(...icc.subarray(16, 20)) !== "RGB ") return false
   const count = new DataView(icc.buffer, icc.byteOffset).getUint32(128)
   for (let i = 0; i < count && 132 + i * 12 + 12 <= icc.length; i++) {
     const t = 132 + i * 12
-    if (String.fromCharCode(...icc.subarray(t, t + 4)) !== "desc") continue
+    if (String.fromCodePoint(...icc.subarray(t, t + 4)) !== "desc") continue
     const dv = new DataView(icc.buffer, icc.byteOffset)
     const off = dv.getUint32(t + 4)
     const size = dv.getUint32(t + 8)
     const tag = icc.subarray(off, Math.min(icc.length, off + size))
-    const ascii = String.fromCharCode(...tag)
-    const utf16 = String.fromCharCode(
+    const ascii = String.fromCodePoint(...tag)
+    const utf16 = String.fromCodePoint(
       ...Array.from({ length: tag.length >> 1 }, (_, k) => (tag[2 * k] << 8) | tag[2 * k + 1])
     )
     return /sRGB/i.test(ascii) || /sRGB/i.test(utf16)

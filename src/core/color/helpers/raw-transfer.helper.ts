@@ -120,7 +120,7 @@ export function fromHalf(h: number): number {
   const e = (h >>> 10) & 0x1f
   const m = h & 0x3ff
   if (e === 0) return sign * m * 2 ** -24
-  if (e === 31) return m ? NaN : sign * Infinity
+  if (e === 31) return m ? Number.NaN : sign * Infinity
   return sign * (1 + m / 1024) * 2 ** (e - 15)
 }
 
@@ -130,7 +130,7 @@ export function fromHalf(h: number): number {
  * @returns The encoded value, 0-1.
  */
 export function linearToSrgb(c: number): number {
-  if (!(c > 0)) return 0
+  if (!(c > 0)) return 0 // NOSONAR: !(x > 0) also rejects NaN, x <= 0 would not
   if (c >= 1) return 1
   return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055
 }

@@ -15,19 +15,19 @@ export function WatermarkPreview({
   settings,
   logoUrl,
   onPosition
-}: {
+}: Readonly<{
   record: ImageRecord
   settings: ExportSettings
   logoUrl: string | null
   onPosition: (position: WatermarkSettings["position"]) => void
-}) {
+}>) {
   const t = useT()
   const url = useThumbnail(record, "lg")
   const canvasRef = useWatermarkPreview(url, settings, logoUrl)
   return (
     <div className="flex justify-center rounded-md bg-canvas p-2">
       <div className="relative inline-block max-w-full">
-        <canvas
+        <canvas // NOSONAR: a live-drawn canvas preview; <img> has no drawing surface, role="img" + aria-label names it
           ref={canvasRef}
           role="img"
           aria-label={t("export.watermark.preview-alt", { name: record.fileName })}

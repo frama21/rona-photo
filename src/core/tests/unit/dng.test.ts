@@ -26,7 +26,7 @@ describe("encodeDngBestEffort", () => {
 
     const UTIF = await import("utif")
     const ifds = UTIF.decode(b.buffer)
-    expect(ifds.length).toBe(1)
+    expect(ifds).toHaveLength(1)
     const ifd = ifds[0] as Record<string, unknown>
 
     expect(ifd.t256).toEqual([2]) // width

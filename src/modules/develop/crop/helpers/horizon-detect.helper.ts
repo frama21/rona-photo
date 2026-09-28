@@ -10,21 +10,32 @@ import {
 } from "@/modules/develop/crop/constants/horizon-detect.constant"
 
 /**
- * Estimates the horizon's tilt from strong, long near-horizontal edges (gradient orientation histogram).
- * @param imageData - The downsampled photo.
- * @returns The angle to level it, and how confident the estimate is.
+ * Rec. 709 luma of every pixel.
+ * @param data - RGBA pixel data.
+ * @param size - Pixel count.
+ * @returns The grayscale plane.
  */
-export function detectHorizonAngle(imageData: ImageData): HorizonResult {
-  const { width, height, data } = imageData
-  if (width < 3 || height < 3) return NO_HORIZON
-
-  // Grayscale (Rec. 709 luma).
-  const gray = new Float32Array(width * height)
+function toGray(data: Uint8ClampedArray, size: number): Float32Array {
+  const gray = new Float32Array(size)
   for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
     gray[i] = 0.2126 * data[p] + 0.7152 * data[p + 1] + 0.0722 * data[p + 2]
   }
+  return gray
+}
 
-  // Sobel gradients over interior pixels.
+/**
+ * Sobel gradients over interior pixels, plus the magnitude threshold that keeps roughly the top 5% strongest
+ * gradients (never below the floor).
+ * @param gray - The grayscale plane.
+ * @param width - Plane width.
+ * @param height - Plane height.
+ * @returns Per-pixel gradient components and magnitudes, and the threshold.
+ */
+function sobel(
+  gray: Float32Array,
+  width: number,
+  height: number
+): { gxs: Float32Array; gys: Float32Array; mags: Float32Array; threshold: number } {
   const gxs = new Float32Array(width * height)
   const gys = new Float32Array(width * height)
   const mags = new Float32Array(width * height)
@@ -45,7 +56,7 @@ export function detectHorizonAngle(imageData: ImageData): HorizonResult {
       const br = gray[i + width + 1]
       const gx = tr + 2 * mr + br - (tl + 2 * ml + bl)
       const gy = bl + 2 * bc + br - (tl + 2 * tc + tr)
-      const mag = Math.sqrt(gx * gx + gy * gy)
+      const mag = Math.hypot(gx, gy)
       gxs[i] = gx
       gys[i] = gy
       mags[i] = mag
@@ -54,7 +65,6 @@ export function detectHorizonAngle(imageData: ImageData): HorizonResult {
     }
   }
 
-  // Threshold: keep roughly the top 5% strongest gradients, never below the floor.
   let remaining = interior * TOP_FRACTION
   let cutoff = 0
   for (let b = 1023; b >= 0; b--) {
@@ -64,32 +74,30 @@ export function detectHorizonAngle(imageData: ImageData): HorizonResult {
       break
     }
   }
-  const threshold = Math.max(MIN_MAGNITUDE, cutoff)
+  return { gxs, gys, mags, threshold: Math.max(MIN_MAGNITUDE, cutoff) }
+}
 
-  // Orientation histogram of near-horizontal edges, weighted by magnitude.
-  // Line direction = atan2(gx, gy): perpendicular to the gradient, and the
-  // swap absorbs the y-down flip so positive angle = visually CCW tilt.
-  const hist = new Float64Array(BIN_COUNT)
-  let total = 0
-  for (let y = 1; y < height - 1; y++) {
-    const row = y * width
-    for (let x = 1; x < width - 1; x++) {
-      const i = row + x
-      const mag = mags[i]
-      if (mag < threshold) continue
-      let a = (Math.atan2(gxs[i], gys[i]) * 180) / Math.PI
-      // Normalize the (mod 180) line orientation into [-90, 90).
-      if (a >= 90) a -= 180
-      else if (a < -90) a += 180
-      if (a < -MAX_TILT_DEG || a > MAX_TILT_DEG) continue
-      const bin = Math.min(BIN_COUNT - 1, Math.max(0, Math.round((a + MAX_TILT_DEG) / BIN_SIZE_DEG)))
-      hist[bin] += mag
-      total += mag
-    }
-  }
-  if (total <= 0) return NO_HORIZON
+/**
+ * Near-horizontal line orientation of a gradient, in degrees.
+ * Line direction = atan2(gx, gy): perpendicular to the gradient, and the swap absorbs the y-down flip so
+ * positive angle = visually CCW tilt.
+ * @param gx - Horizontal gradient.
+ * @param gy - Vertical gradient.
+ * @returns The (mod 180) orientation normalised into [-90, 90).
+ */
+function lineAngle(gx: number, gy: number): number {
+  const a = (Math.atan2(gx, gy) * 180) / Math.PI
+  if (a >= 90) return a - 180
+  if (a < -90) return a + 180
+  return a
+}
 
-  // Peak of the smoothed (windowed-sum, radius 2) histogram.
+/**
+ * Index of the peak of the smoothed (windowed-sum) orientation histogram.
+ * @param hist - The orientation histogram.
+ * @returns The peak bin.
+ */
+function peakBinOf(hist: Float64Array): number {
   let peakBin = 0
   let peakVal = -1
   for (let i = 0; i < BIN_COUNT; i++) {
@@ -102,6 +110,39 @@ export function detectHorizonAngle(imageData: ImageData): HorizonResult {
       peakBin = i
     }
   }
+  return peakBin
+}
+
+/**
+ * Estimates the horizon's tilt from strong, long near-horizontal edges (gradient orientation histogram).
+ * @param imageData - The downsampled photo.
+ * @returns The angle to level it, and how confident the estimate is.
+ */
+export function detectHorizonAngle(imageData: ImageData): HorizonResult {
+  const { width, height, data } = imageData
+  if (width < 3 || height < 3) return NO_HORIZON
+
+  const { gxs, gys, mags, threshold } = sobel(toGray(data, width * height), width, height)
+
+  // Orientation histogram of near-horizontal edges, weighted by magnitude.
+  const hist = new Float64Array(BIN_COUNT)
+  let total = 0
+  for (let y = 1; y < height - 1; y++) {
+    const row = y * width
+    for (let x = 1; x < width - 1; x++) {
+      const i = row + x
+      const mag = mags[i]
+      if (mag < threshold) continue
+      const a = lineAngle(gxs[i], gys[i])
+      if (a < -MAX_TILT_DEG || a > MAX_TILT_DEG) continue
+      const bin = Math.min(BIN_COUNT - 1, Math.max(0, Math.round((a + MAX_TILT_DEG) / BIN_SIZE_DEG)))
+      hist[bin] += mag
+      total += mag
+    }
+  }
+  if (total <= 0) return NO_HORIZON
+
+  const peakBin = peakBinOf(hist)
 
   // Sub-bin refinement: magnitude-weighted mean angle around the peak.
   let wSum = 0

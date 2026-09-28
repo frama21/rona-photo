@@ -87,7 +87,7 @@ test("phone: batch of 3 → share each from the queue, one failure listed, batch
       .then(() => true)
       .catch(() => false)
   )
-  test.skip(!canStore, "no OPFS in this browser context: photos cannot be imported")
+  test.skip(!canStore, "no OPFS in this browser context: photos cannot be imported") // NOSONAR: conditional skip with its reason
   await page.getByRole("button", { name: /new project/i }).click()
   await page.getByRole("textbox").first().fill("mobile")
   await page.getByRole("button", { name: "Create" }).click()

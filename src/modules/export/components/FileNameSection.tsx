@@ -14,11 +14,11 @@ export function FileNameSection({
   template,
   preview,
   onChange
-}: {
+}: Readonly<{
   template: string
   preview: string | null
   onChange: (template: string) => void
-}) {
+}>) {
   const t = useT()
   const input = useRef<HTMLInputElement>(null)
 
@@ -46,7 +46,11 @@ export function FileNameSection({
         onChange={e => onChange(e.target.value)}
         className="h-8 font-mono text-xs"
       />
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("export.naming-and-presets.tokens")}>
+      <div // NOSONAR: a wrapping row of token chips; <fieldset> brings its own border and padding
+        className="flex flex-wrap gap-1.5"
+        role="group"
+        aria-label={t("export.naming-and-presets.tokens")}
+      >
         {NAMING_TOKENS.map(token => (
           <button
             key={token}

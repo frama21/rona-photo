@@ -13,12 +13,12 @@ export function ResumeProject({
   busy,
   onResume,
   onCancel
-}: {
+}: Readonly<{
   projectId: string
   busy: boolean
   onResume: () => void
   onCancel: () => void
-}) {
+}>) {
   const t = useT()
   const [name, setName] = useState<string | null>(null)
 

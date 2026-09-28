@@ -45,9 +45,9 @@ function expand(text) {
 // Defined SRS IDs: table rows and "SRS-XXX-nnn:" statements
 const defined = new Set()
 for (const line of srs.split("\n")) {
-  const t = line.match(/^\|\s*(SRS-[A-Z0-9]+-\d{3})\b/)
+  const t = /^\|\s*(SRS-[A-Z0-9]+-\d{3})\b/.exec(line)
   if (t) defined.add(t[1])
-  const p = line.match(/^(SRS-[A-Z0-9]+-\d{3}):/)
+  const p = /^(SRS-[A-Z0-9]+-\d{3}):/.exec(line)
   if (p) defined.add(p[1])
 }
 
@@ -55,7 +55,7 @@ for (const line of srs.split("\n")) {
 const cited = new Map() // srs -> [tc]
 const unknown = []
 for (const line of tp.split("\n")) {
-  const m = line.match(/^\|\s*(TC-\d{3})\s*\|/)
+  const m = /^\|\s*(TC-\d{3})\s*\|/.exec(line)
   if (!m) continue
   for (const id of expand(line)) {
     if (!defined.has(id)) unknown.push(`${m[1]} cites unknown ${id}`)
@@ -64,7 +64,7 @@ for (const line of tp.split("\n")) {
   }
 }
 
-const uncovered = [...defined].filter(id => !cited.has(id)).sort()
+const uncovered = [...defined].filter(id => !cited.has(id)).sort((a, b) => (a < b ? -1 : Number(a > b)))
 
 // PRD REQ coverage in SRS
 const reqDefined = [...prd.matchAll(/^\|\s*(REQ-[A-Z0-9]+-\d{3})/gm)].map(m => m[1])

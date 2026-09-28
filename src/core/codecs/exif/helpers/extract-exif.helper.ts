@@ -36,7 +36,7 @@ function parseShutter(desc: string | undefined, value: unknown): number | undefi
  */
 function parseExifDate(raw: string | undefined): string | undefined {
   if (!raw) return undefined
-  const m = raw.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/)
+  const m = /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(raw)
   if (!m) return undefined
   const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`)
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
@@ -84,7 +84,7 @@ export async function extractExif(file: File): Promise<ExifData> {
       iso: num(tags.ISOSpeedRatings?.description ?? tags.ISOSpeedRatings?.value),
       aperture: num(tags.FNumber?.description?.replace(/^f\//i, "")),
       shutter: parseShutter(tags.ExposureTime?.description, tags.ExposureTime?.value),
-      focalLength: num(tags.FocalLength?.description?.replace(/\s*mm$/i, "")),
+      focalLength: num(tags.FocalLength?.description?.replace(/mm$/i, "")),
       dateTime: parseExifDate(tags.DateTimeOriginal?.description) ?? parseExifDate(tags.DateTime?.description),
       colorSpace: tags.ColorSpace?.description,
       orientation: num(tags.Orientation?.value),

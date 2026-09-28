@@ -1,4 +1,6 @@
 import type { ExportFailureCode } from "@/core/export/types/export-job.types"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ExportSettings } from "@/shared/entities/preset"
 
 export interface ExportResult {
   exported: number
@@ -26,3 +28,15 @@ export interface ExportDestination {
 
 /** Which body the export dialog shows: the settings, or the watermark editor with its preview. */
 export type ExportView = "main" | "watermark"
+
+/** Shared state of one running batch. */
+export interface ExportBatch {
+  images: ImageRecord[]
+  settings: ExportSettings
+  destination: ExportDestination
+  jobId: string
+  opId: string
+  share: boolean
+  startedAt: number
+  result: ExportResult
+}

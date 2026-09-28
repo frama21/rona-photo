@@ -28,10 +28,10 @@ for (const backend of BACKENDS) {
     for (const c of CASES) {
       test(c.id, async ({ page }) => {
         const defect = c.knownDefect?.[backend]
-        test.skip(!!defect && !process.env.GOLDEN_MEASURE, `known v1.3.0 defect, no reference blessed: ${defect}`)
+        test.skip(!!defect && !process.env.GOLDEN_MEASURE, `known v1.3.0 defect, no reference blessed: ${defect}`) // NOSONAR: conditional skip with its reason
         await open(page)
         const out = await page.evaluate(([id, b]) => window.golden.render(id, b as Backend), [c.id, backend])
-        test.skip(out.unavailable, `${backend} not available in this browser (got ${out.got})`)
+        test.skip(out.unavailable, `${backend} not available in this browser (got ${out.got})`) // NOSONAR: conditional skip with its reason
         if (out.unavailable) return
 
         expect(out.mean, "frame is black — GPU upload or render failed").toBeGreaterThan(8)
@@ -66,11 +66,11 @@ for (const backend of BACKENDS) {
     for (const c of CASES) {
       for (const tile of TILES) {
         test(`${c.id} @${tile}`, async ({ page }) => {
-          test.skip(!!c.knownDefect?.[backend], `known defect: ${c.knownDefect?.[backend]}`)
-          test.skip(!!process.env.GOLDEN_UPDATE, "parity check, nothing to update")
+          test.skip(!!c.knownDefect?.[backend], `known defect: ${c.knownDefect?.[backend]}`) // NOSONAR: conditional skip with its reason
+          test.skip(!!process.env.GOLDEN_UPDATE, "parity check, nothing to update") // NOSONAR: conditional skip with its reason
           await open(page)
           const full = await page.evaluate(([id, b]) => window.golden.render(id, b as Backend), [c.id, backend])
-          test.skip(full.unavailable, `${backend} not available`)
+          test.skip(full.unavailable, `${backend} not available`) // NOSONAR: conditional skip with its reason
           if (full.unavailable) return
           const tiled = await page.evaluate(
             ([id, b, t]) => window.golden.renderTiled(id as string, b as Backend, t as number),
@@ -111,7 +111,7 @@ for (const q of [60, 85, 95]) {
 }
 
 test("references exist for every case (no silent gaps)", () => {
-  test.skip(!!process.env.GOLDEN_UPDATE)
+  test.skip(!!process.env.GOLDEN_UPDATE, "references are being regenerated") // NOSONAR: conditional skip with its reason
   for (const c of CASES)
     for (const b of BACKENDS)
       if (!c.knownDefect?.[b] && b === "webgl2")

@@ -15,9 +15,9 @@ import { useT } from "@/shared/i18n"
  */
 export function FileSection({
   form
-}: {
+}: Readonly<{
   form: Pick<ExportForm, "settings" | "update" | "limits" | "presetMapped">
-}) {
+}>) {
   const t = useT()
   const { settings, update, limits, presetMapped } = form
   const formats = optionsOf(FORMAT_LABELS).filter(o => limits.allowPng || o.value !== "png")

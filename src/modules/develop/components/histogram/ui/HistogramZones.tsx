@@ -15,21 +15,22 @@ import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 import { ZONES, KEYS } from "@/modules/develop/components/histogram/constants/histogram-zones.constant"
 
-function Zone({ path, label }: { path: (typeof ZONES)[number]["path"]; label: string }) {
+function Zone({ path, label }: Readonly<{ path: (typeof ZONES)[number]["path"]; label: string }>) {
   const t = useT()
   const locale = useLocale()
   const meta = LIGHT_PARAMS[path]
+  const unitSuffix = meta.unit ? ` ${meta.unit}` : ""
   const value = useEditorStore(s => s.editSettings[path])
   const range = { min: meta.min, max: meta.max, step: meta.step }
   const gesture = useSliderGesture(value, range, {
     onLive: v => useEditorStore.getState().setAdjustment(path, v),
     onCommit: v => {
       useEditorStore.getState().commitHistory(label)
-      announce(`${labelOf(t, label)} ${formatSigned(v, meta.decimals, locale)}${meta.unit ? ` ${meta.unit}` : ""}`)
+      announce(`${labelOf(t, label)} ${formatSigned(v, meta.decimals, locale)}${unitSuffix}`)
     }
   })
   const shown = gesture.value
-  const text = `${formatSigned(shown, meta.decimals, locale)}${meta.unit ? ` ${meta.unit}` : ""}`
+  const text = `${formatSigned(shown, meta.decimals, locale)}${unitSuffix}`
 
   return (
     <div
@@ -68,14 +69,13 @@ export function HistogramZones() {
   const t = useT()
 
   return (
-    <div
-      role="group"
+    <fieldset
       aria-label={t("develop.histogram-zones.tonal-zones")}
-      className="pointer-events-none absolute inset-0 flex"
+      className="min-w-0 pointer-events-none absolute inset-0 flex"
     >
       {ZONES.map(z => (
         <Zone key={z.path} path={z.path} label={z.label} />
       ))}
-    </div>
+    </fieldset>
   )
 }

@@ -17,12 +17,14 @@ import {
   ZONES
 } from "../../constants/color-grading-panel.constant"
 
-function GradingWheel(props: {
-  zone: "shadows" | "midtones" | "highlights"
-  label: string
-  size?: number
-  bare?: boolean
-}): React.JSX.Element {
+function GradingWheel(
+  props: Readonly<{
+    zone: "shadows" | "midtones" | "highlights"
+    label: string
+    size?: number
+    bare?: boolean
+  }>
+): React.JSX.Element {
   const { zone, label, size, bare } = props
   const value = useEditorStore(s => s.editSettings.colorGrading[zone])
   return (
@@ -42,7 +44,7 @@ function GradingWheel(props: {
  * header, one big wheel for the chosen zone with no title (the chip names it), then that zone's Hue / Saturation /
  * Luminance and the shared Blending / Balance as full slider rows. Wheel and sliders edit the same values.
  */
-function MobileGrading(props: { onDone: () => void }): React.JSX.Element {
+function MobileGrading(props: Readonly<{ onDone: () => void }>): React.JSX.Element {
   const t = useT()
   // Reset + Done: the same trailing pair as Color Mix.
   const done = (
@@ -102,7 +104,7 @@ function MobileGrading(props: { onDone: () => void }): React.JSX.Element {
   )
 }
 
-export function ColorGradingPanel(props: { compact?: boolean; onDone?: () => void }): React.JSX.Element {
+export function ColorGradingPanel(props: Readonly<{ compact?: boolean; onDone?: () => void }>): React.JSX.Element {
   const t = useT()
 
   const { compact, onDone } = props

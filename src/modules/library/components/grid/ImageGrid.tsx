@@ -169,11 +169,10 @@ export function ImageGrid() {
 
   // Manual ordering (drag-to-reorder) is offered only inside a real collection.
   const inCollection = !!filter.collectionId
-  const sortOptions = !isDesktop
-    ? MOBILE_SORT_OPTIONS
-    : inCollection
-      ? [...SORT_OPTIONS, { value: "custom" as SortField, labelKey: "common.custom" as const }]
-      : SORT_OPTIONS
+  let sortOptions = SORT_OPTIONS
+  if (!isDesktop) sortOptions = MOBILE_SORT_OPTIONS
+  else if (inCollection)
+    sortOptions = [...SORT_OPTIONS, { value: "custom" as SortField, labelKey: "common.custom" as const }]
   const reorderCollectionId = sort.field === "custom" && filter.collectionId ? filter.collectionId : null
 
   return (
@@ -321,7 +320,11 @@ export function ImageGrid() {
                   }}
                 >
                   {rowImages.map((image, col) => (
-                    <div key={image.id} role="presentation" style={{ width: colWidth, height: rowHeight }}>
+                    <div // NOSONAR: sizing wrapper that must stay out of the ARIA grid row/cell tree
+                      key={image.id}
+                      role="presentation"
+                      style={{ width: colWidth, height: rowHeight }}
+                    >
                       <GridItem
                         image={image}
                         visibleIds={visibleIds}
@@ -344,7 +347,7 @@ export function ImageGrid() {
   )
 }
 
-function EmptyState({ hasImages }: { hasImages: boolean }) {
+function EmptyState({ hasImages }: Readonly<{ hasImages: boolean }>) {
   const t = useT()
 
   const openModal = useAppStore(s => s.ui.openModal)

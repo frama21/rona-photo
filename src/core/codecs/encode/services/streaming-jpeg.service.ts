@@ -10,8 +10,7 @@ let modulePromise: Promise<LumenJpegModule> | null = null
  * @returns The module.
  */
 export function loadJpegModule(): Promise<LumenJpegModule> {
-  if (!modulePromise)
-    modulePromise = import("@/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.mjs").then(m => m.default())
+  modulePromise ??= import("@/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.mjs").then(m => m.default())
   return modulePromise
 }
 
@@ -75,11 +74,9 @@ export function createJpegEncoder(
       const q = Math.round(Math.min(100, Math.max(1, meta.quality ?? 90)))
       check(m._enc_begin(meta.width, meta.height, q, JPEG_SUBSAMP_420, Math.round(meta.ppi)), "begin")
       // APP1 payload without the FF E1 marker and length (libjpeg writes those).
-      const app1 = meta.exifApp1
-        ? meta.exifApp1.subarray(4)
-        : meta.exifTiff
-          ? new Uint8Array([0x45, 0x78, 0x69, 0x66, 0, 0, ...meta.exifTiff])
-          : null
+      let app1: Uint8Array | null = null
+      if (meta.exifApp1) app1 = meta.exifApp1.subarray(4)
+      else if (meta.exifTiff) app1 = new Uint8Array([0x45, 0x78, 0x69, 0x66, 0, 0, ...meta.exifTiff])
       if (app1 && app1.byteLength + 2 <= 0xffff)
         check(
           withHeap(app1, p => m!._enc_marker(JPEG_APP1, p, app1.byteLength)),

@@ -19,6 +19,60 @@ import { num, bool, escapeXml, isStructuredCrsValue } from "./xml.helper"
 import { COLOR_RANGES } from "@/shared/entities/edit-settings"
 
 /**
+ * Re-emits the crs keys LUMEN doesn't model: structured values as child elements, the rest as attributes.
+ * @param extra - The captured crs keys.
+ * @param hasWb - Whether LUMEN already wrote the PV2 white-balance keys (they win).
+ * @param add - Adds one escaped attribute.
+ * @returns The child element lines.
+ */
+function emitExtras(
+  extra: Record<string, string>,
+  hasWb: boolean,
+  add: (ns: "crs", key: string, value: string) => void
+): string[] {
+  const children: string[] = []
+  for (const [key, value] of Object.entries(extra)) {
+    if (
+      KNOWN_CRS_KEYS.has(key) ||
+      (hasWb && (key === "WhiteBalance" || key === "ProcessVersion" || key === "CameraProfile"))
+    )
+      continue
+    // Re-emit verbatim ONLY a value that validates as a safe rdf structured value;
+    // anything else (incl. a breakout payload) goes through add(), which escapes it.
+    if (value.includes("<") && isStructuredCrsValue(value)) {
+      children.push(`   <crs:${key}>${value}</crs:${key}>`)
+    } else {
+      add("crs", key, value)
+    }
+  }
+  return children
+}
+
+/**
+ * Adds the top-level Basic-panel keys, with the PV2 white balance, WB mode, process version and profile when present.
+ * @param s - The develop settings.
+ * @param wb - PV2 absolute white balance, or null.
+ * @param add - Attribute sink.
+ */
+function addTopLevel(
+  s: ImageRecord["editSettings"],
+  wb: ReturnType<typeof pv2WhiteBalanceToCrs> | null,
+  add: (ns: "crs", key: string, value: string) => void
+): void {
+  add("crs", "Exposure2012", s.exposure.toFixed(2))
+  for (const [key, field] of TOP_LEVEL_KEYS) {
+    if (key === "Exposure2012") continue
+    const value = wb && (key === "Temperature" || key === "Tint") ? wb[key] : (s[field] as number)
+    add("crs", key, num(value))
+  }
+  if (wb) {
+    add("crs", "WhiteBalance", wb.WhiteBalance)
+    add("crs", "ProcessVersion", PV2_CRS_PROCESS_VERSION)
+    add("crs", "CameraProfile", CRS_PROFILE_NAMES[s.cameraProfile.id])
+  }
+}
+
+/**
  * Serializes an image's develop settings + rating/label as an XMP packet.
  * @param image - The photo record.
  * @returns The XMP packet.
@@ -43,17 +97,7 @@ export function editSettingsToXmpString(image: ImageRecord): string {
 
   // PV2 RAW: absolute Kelvin/tint around the file's as-shot white, plus Lightroom's WB mode and process version.
   const wb = isPv2Raw(image) && image.asShot ? pv2WhiteBalanceToCrs(s.temp, s.tint, image.asShot) : null
-  add("crs", "Exposure2012", s.exposure.toFixed(2))
-  for (const [key, field] of TOP_LEVEL_KEYS) {
-    if (key === "Exposure2012") continue
-    const value = wb && (key === "Temperature" || key === "Tint") ? wb[key] : (s[field] as number)
-    add("crs", key, num(value))
-  }
-  if (wb) {
-    add("crs", "WhiteBalance", wb.WhiteBalance)
-    add("crs", "ProcessVersion", PV2_CRS_PROCESS_VERSION)
-    add("crs", "CameraProfile", CRS_PROFILE_NAMES[s.cameraProfile.id])
-  }
+  addTopLevel(s, wb, add)
 
   for (const [key, field] of SHARPEN_KEYS) add("crs", key, num(s.sharpening[field]))
   for (const [key, field] of NOISE_KEYS) add("crs", key, num(s.noiseReduction[field]))
@@ -86,21 +130,7 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   // a Lightroom→LUMEN→Lightroom round-trip keeps them (LUMEN's own keys win).
   // Structured Seq/Bag values (they carry child tags) round-trip verbatim as
   // child elements; simple values as attributes.
-  const children: string[] = []
-  for (const [key, value] of Object.entries(image.xmpExtra ?? {})) {
-    if (
-      KNOWN_CRS_KEYS.has(key) ||
-      (wb && (key === "WhiteBalance" || key === "ProcessVersion" || key === "CameraProfile"))
-    )
-      continue
-    // Re-emit verbatim ONLY a value that validates as a safe rdf structured value;
-    // anything else (incl. a breakout payload) goes through add(), which escapes it.
-    if (value.includes("<") && isStructuredCrsValue(value)) {
-      children.push(`   <crs:${key}>${value}</crs:${key}>`)
-    } else {
-      add("crs", key, value)
-    }
-  }
+  const children = emitExtras(image.xmpExtra ?? {}, wb !== null, add)
 
   const openTag = [
     '  <rdf:Description rdf:about=""',

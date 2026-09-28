@@ -9,14 +9,13 @@ import { ICONS } from "./constants/sync-status-badge.constant"
  * @param props - The photo id and whether the cell is small (filmstrip).
  * @returns The badge, or null.
  */
-export function SyncStatusBadge({ imageId, compact = false }: { imageId: string; compact?: boolean }) {
+export function SyncStatusBadge({ imageId, compact = false }: Readonly<{ imageId: string; compact?: boolean }>) {
   const t = useT()
   const status = useSyncRefreshStore(s => s.status[imageId])
   if (!status) return null
   const Icon = ICONS[status]
   return (
-    <span
-      role="status"
+    <output
       aria-label={t(`common.sync-status.${status}`)}
       title={t(`common.sync-status.${status}`)}
       className={cn(
@@ -31,6 +30,6 @@ export function SyncStatusBadge({ imageId, compact = false }: { imageId: string;
         className={cn(compact ? "size-2.5" : "size-3", status === "working" && "animate-spin")}
       />
       {compact ? null : t(`common.sync-status.${status}`)}
-    </span>
+    </output>
   )
 }

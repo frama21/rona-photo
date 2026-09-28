@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, type FocusEvent, type KeyboardEvent } from "react"
 import type { RovingOptions } from "@/shared/components/a11y/types/use-roving-focus.types"
 import { ITEM } from "@/shared/components/a11y/constants/use-roving-focus.constant"
+import { targetIndex } from "@/shared/components/a11y/helpers/use-roving-focus.helper"
 
 /**
  * Roving focus for a toolbar or tab-like group: arrows move between the group's focusable items, Home/End jump to the ends, and Tab leaves the group.
@@ -56,12 +57,7 @@ export function useRovingFocus<T extends HTMLElement = HTMLDivElement>({
       const from = list.indexOf(e.target as HTMLElement)
       if (from < 0 || list.length === 0) return
       e.preventDefault()
-      let to = from
-      if (e.key === "Home") to = 0
-      else if (e.key === "End") to = list.length - 1
-      else if (e.key === next) to = from + 1 >= list.length ? (loop ? 0 : from) : from + 1
-      else to = from - 1 < 0 ? (loop ? list.length - 1 : from) : from - 1
-      list[to].focus()
+      list[targetIndex(e.key, from, list.length, next, loop)].focus()
     },
     [items, loop, orientation]
   )

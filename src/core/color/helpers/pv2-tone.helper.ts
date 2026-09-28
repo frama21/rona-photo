@@ -33,7 +33,7 @@ function smoothstep(e0: number, e1: number, v: number): number {
  * @returns The gain in EV (0 when every slider is 0 or the pixel is black).
  */
 export function pv2ToneEv(luma: number, t: Pv2Tone): number {
-  if (!(luma > 0)) return 0
+  if (!(luma > 0)) return 0 // NOSONAR: !(x > 0) also rejects NaN, x <= 0 would not
   const ev = Math.log2(luma / PV2_MID_GREY)
   return (
     t.highlights * PV2_HIGHLIGHTS.ev * smoothstep(PV2_HIGHLIGHTS.from, PV2_HIGHLIGHTS.to, ev) +

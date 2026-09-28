@@ -47,7 +47,7 @@ export class BandFinisher {
    */
   private async watermark(rows: Uint8Array | Uint16Array, y: number, count: number): Promise<void> {
     const W = this.width
-    if (!this.layer) this.layer = new OffscreenCanvas(W, count)
+    this.layer ??= new OffscreenCanvas(W, count)
     if (this.layer.height !== count) this.layer.height = count
     const ctx = this.layer.getContext("2d", { alpha: true, willReadFrequently: true })!
     ctx.setTransform(1, 0, 0, 1, 0, 0)

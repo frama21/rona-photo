@@ -29,6 +29,26 @@ export function padTile(tile: TileRect, halo: number, width: number, height: num
 }
 
 /**
+ * Halves a tile along its longer side.
+ * @param tile - The tile.
+ * @returns Its two halves.
+ */
+function splitTile(tile: TileRect): [TileRect, TileRect] {
+  if (tile.width >= tile.height) {
+    const a = Math.ceil(tile.width / 2)
+    return [
+      { ...tile, width: a },
+      { ...tile, x: tile.x + a, width: tile.width - a }
+    ]
+  }
+  const a = Math.ceil(tile.height / 2)
+  return [
+    { ...tile, height: a },
+    { ...tile, y: tile.y + a, height: tile.height - a }
+  ]
+}
+
+/**
  * Renders a photo band by band: each band (full output width × `bandHeight` rows) is rendered as tiles with a halo,
  * each tile uploads only the source region it maps to, and the halo is cropped away before the tile is copied into
  * the band. The band buffer and tile buffers are reused; only one band exists at a time.
@@ -62,15 +82,9 @@ export async function renderTiled(job: TiledRenderJob, first: TileRenderer): Pro
       tile.width + tile.height > 2
     ) {
       // A strongly rotated or zoomed-out tile maps to more source than one texture holds: halve it.
-      const splitX = tile.width >= tile.height
-      const a = splitX ? Math.ceil(tile.width / 2) : Math.ceil(tile.height / 2)
-      await renderInto(splitX ? { ...tile, width: a } : { ...tile, height: a }, bandY)
-      await renderInto(
-        splitX
-          ? { ...tile, x: tile.x + a, width: tile.width - a }
-          : { ...tile, y: tile.y + a, height: tile.height - a },
-        bandY
-      )
+      const [head, tail] = splitTile(tile)
+      await renderInto(head, bandY)
+      await renderInto(tail, bandY)
       return
     }
     const spec: TileSpec = {

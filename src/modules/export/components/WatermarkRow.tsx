@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { ChevronRight, Image as ImageIcon } from "lucide-react"
 import { Button, Label, Switch } from "@/shared/components/ui"
 import { WATERMARK_POSITIONS } from "@/modules/export/constants/export-form.constant"
@@ -12,19 +13,27 @@ import { useT } from "@/shared/i18n"
  */
 export function WatermarkRow({
   form
-}: {
+}: Readonly<{
   form: Pick<ExportForm, "settings" | "updateWatermark" | "watermarkKind" | "logoUrl" | "setView">
-}) {
+}>) {
   const t = useT()
   const { settings, updateWatermark, watermarkKind, logoUrl, setView } = form
   const wm = settings.watermark
   const position = WATERMARK_POSITIONS.find(p => p.value === wm.position)
-  const what =
-    watermarkKind === "image"
-      ? wm.imageRef
-        ? t("export.watermark-section.graphic")
-        : t("export.watermark.no-logo")
-      : wm.text.trim() || t("export.watermark.no-text")
+  const imageLabel = wm.imageRef ? t("export.watermark-section.graphic") : t("export.watermark.no-logo")
+  const what = watermarkKind === "image" ? imageLabel : wm.text.trim() || t("export.watermark.no-text")
+  let thumb: ReactNode = null
+  if (watermarkKind === "image") {
+    thumb = logoUrl ? (
+      <img
+        src={logoUrl}
+        alt=""
+        className="size-8 shrink-0 rounded border border-panel-border bg-checkerboard object-contain"
+      />
+    ) : (
+      <ImageIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+    )
+  }
 
   return (
     <FormSection
@@ -41,15 +50,7 @@ export function WatermarkRow({
     >
       {wm.enabled && (
         <div className="flex items-center gap-3 rounded-md border border-panel-border bg-panel p-2.5">
-          {watermarkKind === "image" && logoUrl ? (
-            <img
-              src={logoUrl}
-              alt=""
-              className="size-8 shrink-0 rounded border border-panel-border bg-checkerboard object-contain"
-            />
-          ) : watermarkKind === "image" ? (
-            <ImageIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-          ) : null}
+          {thumb}
           <div className="min-w-0 flex-1">
             <Label className="block truncate text-xs">{what}</Label>
             <p className="text-xs text-muted-foreground">{position ? t(position.labelKey) : ""}</p>

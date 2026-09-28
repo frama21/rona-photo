@@ -114,6 +114,65 @@ async function decodeOriginal(image: ImageRecord, original: Blob): Promise<EditS
 }
 
 /**
+ * The edit source from the preview cache: a PV2 RAW's linear preview, else the display preview.
+ * @param projectId - The project id.
+ * @param image - The photo.
+ * @returns The edit source, or null when nothing usable is cached.
+ */
+async function readStoredPreview(projectId: string, image: ImageRecord): Promise<EditSource | null> {
+  if (image.isRaw && !image.enhanced) {
+    const linear = await readCachedLinear(projectId, image).catch(() => null)
+    if (linear) return linear
+  }
+  const previewBlob = await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")
+  if (!previewBlob) return null
+  return createImageBitmap(previewBlob).then(
+    bitmap => ({ bitmap }),
+    () => null
+  )
+}
+
+/**
+ * Decodes the original (caching a RAW's preview), or null when it is unsupported, missing or fails to decode.
+ * @param projectId - The project id.
+ * @param image - The photo.
+ * @returns The edit source, or null.
+ */
+async function decodeAndCache(projectId: string, image: ImageRecord): Promise<EditSource | null> {
+  if (image.unsupported) return null
+  const original = await getOriginalBlob(image)
+  if (!original) return null
+  try {
+    const source = await decodeOriginal(image, original)
+    if (image.isRaw) await cachePreview(projectId, image, source)
+    return source
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Keeps a loaded source in the LRU cache, and records a pre-PV2 RAW's as-shot white on its first PV2 decode.
+ * @param image - The photo.
+ * @param source - The loaded edit source.
+ */
+function remember(image: ImageRecord, source: EditSource): void {
+  // A RAW imported before PV2 learns its as-shot white on its first PV2 decode (Temp/Tint display, XMP).
+  const color = source.linear?.color
+  if (color && !image.asShot)
+    useAppStore.getState().catalog.updateImage(image.id, {
+      asShot: { kelvin: color.asShotKelvin, tint: color.asShotTint }
+    })
+  sourceCache.set(image.id, source)
+  // LRU eviction (TDD §9.2 memory management)
+  if (sourceCache.size > MAX_CACHED) {
+    const oldest = sourceCache.keys().next().value as string
+    sourceCache.get(oldest)?.bitmap.close()
+    sourceCache.delete(oldest)
+  }
+}
+
+/**
  * What Develop edits: for a PV2 RAW the linear image plus its as-shot display bitmap, otherwise the bitmap. Read
  * from the preview cache, or decoded from the original (then cached).
  * @param image - The photo.
@@ -126,46 +185,8 @@ export async function loadEditSource(image: ImageRecord): Promise<EditSource | n
   const projectId = useAppStore.getState().catalog.projectId
   if (!projectId) return null
 
-  let source: EditSource | null = null
-  const rawPv2 = image.isRaw && !image.enhanced
-  if (rawPv2) source = await readCachedLinear(projectId, image).catch(() => null)
-
-  if (!source) {
-    const previewBlob = await storage.readAsset(projectId, "previews", previewAssetName(image), "preview")
-    if (previewBlob)
-      source = await createImageBitmap(previewBlob).then(
-        bitmap => ({ bitmap }),
-        () => null
-      )
-  }
-
-  if (!source && !image.unsupported) {
-    const original = await getOriginalBlob(image)
-    if (original) {
-      try {
-        source = await decodeOriginal(image, original)
-        if (image.isRaw) await cachePreview(projectId, image, source)
-      } catch {
-        source = null
-      }
-    }
-  }
-
-  if (source) {
-    // A RAW imported before PV2 learns its as-shot white on its first PV2 decode (Temp/Tint display, XMP).
-    const color = source.linear?.color
-    if (color && !image.asShot)
-      useAppStore.getState().catalog.updateImage(image.id, {
-        asShot: { kelvin: color.asShotKelvin, tint: color.asShotTint }
-      })
-    sourceCache.set(image.id, source)
-    // LRU eviction (TDD §9.2 memory management)
-    if (sourceCache.size > MAX_CACHED) {
-      const oldest = sourceCache.keys().next().value as string
-      sourceCache.get(oldest)?.bitmap.close()
-      sourceCache.delete(oldest)
-    }
-  }
+  const source = (await readStoredPreview(projectId, image)) ?? (await decodeAndCache(projectId, image))
+  if (source) remember(image, source)
   return source
 }
 

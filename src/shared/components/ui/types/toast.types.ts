@@ -16,5 +16,5 @@ export interface ToastItem {
   title: string
   description?: string
   duration: number
-  action?: ToastOptions["action"]
+  action?: NonNullable<ToastOptions["action"]>
 }

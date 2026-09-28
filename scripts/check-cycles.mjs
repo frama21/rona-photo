@@ -17,7 +17,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const baseline = JSON.parse(readFileSync("scripts/guards-baseline.json", "utf8")).cycles
   let out = "[]"
   try {
-    out = execFileSync("npx", ["madge", "--circular", "--json", "src"], { encoding: "utf8" })
+    out = execFileSync("npx", ["madge", "--circular", "--json", "src"], { encoding: "utf8" }) // NOSONAR: dev/CI script, npx resolved from PATH
   } catch (e) {
     out = e.stdout || "[]" // madge exits 1 when it finds cycles
   }
