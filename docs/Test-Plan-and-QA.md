@@ -447,7 +447,7 @@ No NVDA/VoiceOver/TalkBack devices are available to this one-person project, so 
 - Develop canvas exposes name **and** description ("lx7.rw2. 2000 × 1132 px. 1 edit applied. Showing the edited version.") and updates live as edits are made — confirms wcag-audit-r3 finding A-1 stays fixed.
 - Settings dialog: Tab/Shift+Tab stays inside the dialog (focus trap holds); Escape closes every dialog tested (Import, Settings).
 - Exposure slider: `ArrowUp` changes the value, updates the live announcer region, and adds a labelled History entry ("Exposure +0.01" with a timestamp).
-- Export dialog: "Include location (GPS)" switch present and off by default (Q-18).
+- Export dialog: "Location (GPS)" switch present and off by default (Q-18), independent of "Camera info"; copyright is always written.
 - **Bug found and fixed:** the "New project" inline form did not move focus into the name field when it opened (§10.4 task 1 expects it to). Fixed in [`modules/welcome/page.tsx`](../src/modules/welcome/page.tsx) with `autoFocus`; verified focus now lands on `#new-project-name`.
 - No other defects found in this pass.
 

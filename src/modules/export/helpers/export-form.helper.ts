@@ -38,15 +38,18 @@ export function defaultSettings(defaultQuality: number): ExportSettings {
 }
 
 /**
- * Saved/preset settings laid over the defaults (older ones lack newer fields, e.g. the watermark kind).
+ * Saved/preset settings laid over the defaults (older ones lack newer fields, e.g. the watermark kind). Copyright is
+ * always written now, so an older "none" (no metadata) becomes "copyright"; the saved preset itself is unchanged.
  * @param defaultQuality - The default JPEG quality.
  * @param saved - The saved or preset settings.
  * @returns Complete export settings.
  */
 export function mergeSettings(defaultQuality: number, saved: Partial<ExportSettings>): ExportSettings {
-  return {
+  const merged = {
     ...defaultSettings(defaultQuality),
     ...saved,
     watermark: { ...DEFAULT_WATERMARK, ...saved.watermark }
   }
+  if (merged.metadata === "none") merged.metadata = "copyright"
+  return merged
 }

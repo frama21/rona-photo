@@ -17,7 +17,7 @@ test("include location defaults off and warns when a photo has location", async 
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
 
-  const includeLocation = dialog.getByRole("switch", { name: "Include location (GPS)" })
+  const includeLocation = dialog.getByRole("switch", { name: /Location \(GPS\)/ })
   await expect(includeLocation).toBeVisible()
   await expect(includeLocation).not.toBeChecked()
   await expect(dialog.getByText(/carry location data/)).toBeHidden()

@@ -101,8 +101,8 @@ test("phone: batch of 3 → share each from the queue, one failure listed, batch
   await page.getByRole("button", { name: "Export" }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
-  await expect(dialog.getByRole("combobox", { name: "Destination" })).toHaveText(/Share \/ Save/)
-  await expect(dialog.getByRole("option", { name: "PNG" })).toHaveCount(0)
+  await expect(dialog.getByRole("button", { name: "Share / Save" })).toHaveAttribute("aria-pressed", "true")
+  await expect(dialog.getByRole("button", { name: "PNG" })).toHaveCount(0)
   await dialog
     .getByRole("button", { name: /^Export/ })
     .last()

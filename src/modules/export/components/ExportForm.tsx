@@ -1,29 +1,34 @@
-import { describeExport } from "../helpers/export-summary.helper"
-import { buildFileName, pickExportFolder } from "../services/export.service"
+import { useEffect, useRef } from "react"
+import { pickExportFolder } from "../services/export.service"
 import { useAppStore } from "@/app/stores"
-import {
-  Button,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Separator
-} from "@/shared/components/ui"
+import { DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui"
 import { executeExport } from "../helpers/execute-export.helper"
 import { useExportForm } from "../hooks/use-export-form.hook"
-import { DestinationSection } from "../components/DestinationSection"
-import { ImageSettingsColumn } from "../components/ImageSettingsColumn"
-import { NamingSection, PresetChips } from "../components/NamingAndPresets"
+import { PresetMenu } from "./PresetMenu"
+import { ExportMainView } from "./ExportMainView"
+import { WatermarkEditorView } from "./WatermarkEditorView"
+import { ExportFooter } from "./ExportFooter"
 import { useT } from "@/shared/i18n"
 
-/** The export form: header, preset chips, image settings, destination/naming/summary and the footer. */
+/** The export dialog: header with the preset menu, the settings (or the watermark editor), and a footer kept in view. */
 export function ExportForm() {
   const t = useT()
 
   const open = useAppStore(s => s.ui.exportDialogOpen)
   const setOpen = useAppStore(s => s.ui.setExportDialogOpen)
   const form = useExportForm(open)
-  const { settings, records, destinationKind, exportFolder, setExportFolder } = form
+  const { settings, records, destinationKind, exportFolder, setExportFolder, view } = form
+
+  // Back from the watermark editor: focus returns to the "Edit" button that opened it (after the focus trap settles).
+  const body = useRef<HTMLDivElement>(null)
+  const lastView = useRef(view)
+  useEffect(() => {
+    const cameBack = lastView.current === "watermark" && view === "main"
+    lastView.current = view
+    if (!cameBack) return
+    const id = setTimeout(() => body.current?.querySelector<HTMLElement>("[data-watermark-edit]")?.focus())
+    return () => clearTimeout(id)
+  }, [view])
 
   /** Starts the export (asking for a folder first if needed) and closes the dialog. */
   const handleExport = async () => {
@@ -45,48 +50,30 @@ export function ExportForm() {
     void executeExport(records, settings, destination)
   }
 
-  const namePreview =
-    records.length > 0 ? buildFileName(settings.namingTemplate, records[0], 1, settings.format) : null
+  const subtitle =
+    records.length === 1
+      ? t("export.dialog.subtitle-one", { name: records[0].fileName })
+      : t("common.photo-count", { count: records.length })
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle className="text-sm">{t("common.export")}</DialogTitle>
-        <DialogDescription className="text-xs">
-          {t("export.export-dialog.description", { count: records.length })}
-        </DialogDescription>
+      <DialogHeader className="gap-3 pr-8">
+        <div className="min-w-0">
+          <DialogTitle className="text-sm">{t("common.export")}</DialogTitle>
+          <DialogDescription className="truncate text-xs">{subtitle}</DialogDescription>
+        </div>
+        {view === "main" && (
+          <div className="flex justify-center sm:justify-start">
+            <PresetMenu form={form} />
+          </div>
+        )}
       </DialogHeader>
 
-      <PresetChips form={form} />
-
-      <div className="grid gap-6 md:grid-cols-2">
-        <ImageSettingsColumn form={form} />
-
-        {/* RIGHT column — destination, naming, presets, summary */}
-        <div className="flex flex-col gap-3">
-          <DestinationSection form={form} />
-          <Separator />
-          <NamingSection
-            template={settings.namingTemplate}
-            preview={namePreview}
-            onChange={v => form.update("namingTemplate", v)}
-          />
-          <Separator />
-          <p aria-live="polite" className="text-xs font-medium text-foreground">
-            {describeExport(settings, records.length, t)}
-          </p>
-          <p className="text-xs text-muted-foreground">{t("export.export-dialog.progress-and-cancel-appear")}</p>
-        </div>
+      <div ref={body} className="contents">
+        {view === "main" ? <ExportMainView form={form} /> : <WatermarkEditorView form={form} />}
       </div>
 
-      <DialogFooter>
-        <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-          {t("common.cancel")}
-        </Button>
-        <Button size="sm" onClick={handleExport} disabled={records.length === 0}>
-          {t("common.export")}
-        </Button>
-      </DialogFooter>
+      <ExportFooter form={form} onCancel={() => setOpen(false)} onExport={() => void handleExport()} />
     </>
   )
 }

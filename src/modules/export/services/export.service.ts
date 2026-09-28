@@ -311,6 +311,7 @@ async function buildPhotoJob(
     originalForExif: canCopyOriginalExif(settings, image.mimeType) && original ? original : null,
     exifSource,
     gpuBackend: useAppStore.getState().ui.gpuBackend,
+    sourcePpi: image.exif.ppi,
     hints: readMainThreadHints(),
     target
   }

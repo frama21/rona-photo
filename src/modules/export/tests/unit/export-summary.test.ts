@@ -16,6 +16,13 @@ describe("describeExport", () => {
     expect(describeExport(base, 12, t)).toBe("JPEG · quality 85 · 2048 px long edge · sRGB · 12 photos")
   })
 
+  it("mentions a watermark when it is on", () => {
+    const withMark = { ...base, watermark: { enabled: true } } as ExportSettings
+    expect(describeExport(withMark, 1, t)).toBe(
+      "JPEG · quality 85 · 2048 px long edge · sRGB · watermark · 1 photo"
+    )
+  })
+
   it("uses bit depth for lossless formats, MP for megapixel resize, and singular photo", () => {
     expect(
       describeExport(

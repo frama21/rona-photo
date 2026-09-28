@@ -72,8 +72,7 @@ test("create -> import -> edit -> thumbnail regenerates -> export downloads a JP
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
   // Folder pickers do not exist in headless Chromium: send the file to Downloads instead.
-  await dialog.getByRole("combobox", { name: "Destination" }).click()
-  await page.getByRole("option", { name: /download/i }).click()
+  await dialog.getByRole("button", { name: /download/i }).click()
   const download = page.waitForEvent("download", { timeout: 90_000 })
   await dialog
     .getByRole("button", { name: /^Export/ })

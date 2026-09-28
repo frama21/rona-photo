@@ -3,7 +3,7 @@ import type { t as Translate } from "@/shared/i18n"
 import { RESIZE, COLOR } from "@/modules/export/constants/export-summary.constant"
 
 /**
- * One line that says what an export will produce ("JPEG · quality 85 · 2048 px long edge · sRGB · 12 photos").
+ * One line that says what an export will produce ("JPEG · quality 85 · 2048 px long edge · sRGB · watermark · 12 photos").
  * @param settings - The export settings.
  * @param count - Number of photos.
  * @param t - The translate function.
@@ -19,6 +19,7 @@ export function describeExport(settings: ExportSettings, count: number, t: typeo
       : t(settings.bitDepth === 16 ? "export.summary.bit-16" : "export.summary.bit-8"),
     t(RESIZE[settings.resizeMode] ?? RESIZE.original, { value }),
     COLOR[settings.colorSpace] ?? settings.colorSpace,
+    ...(settings.watermark?.enabled ? [t("export.summary.watermark")] : []),
     t("common.photo-count", { count })
   ]
   return parts.join(" · ")

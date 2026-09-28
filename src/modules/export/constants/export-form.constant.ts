@@ -3,8 +3,7 @@ import type {
   ExportFormat,
   ExportColorSpace,
   ResizeMode,
-  SharpenTarget,
-  MetadataMode
+  SharpenTarget
 } from "@/shared/entities/preset/index"
 import type { MessageKey } from "@/shared/i18n/index"
 
@@ -44,16 +43,18 @@ export const SHARPEN_LABELS: Record<SharpenTarget, MessageKey> = {
   glossy: "export.sharpen.glossy"
 }
 
-export const METADATA_LABELS: Record<MetadataMode, MessageKey> = {
-  all: "export.metadata.all",
-  copyright: "export.metadata.copyright",
-  none: "export.metadata.none"
-}
-
+/** The 3×3 watermark positions in reading order (rows top → bottom, columns left → right). */
 export const WATERMARK_POSITIONS: Array<{ value: WatermarkSettings["position"]; labelKey: MessageKey }> = [
   { value: "top-left", labelKey: "export.position.top-left" },
+  { value: "top-center", labelKey: "export.position.top-center" },
   { value: "top-right", labelKey: "export.position.top-right" },
+  { value: "center-left", labelKey: "export.position.center-left" },
   { value: "center", labelKey: "export.position.center" },
+  { value: "center-right", labelKey: "export.position.center-right" },
   { value: "bottom-left", labelKey: "export.position.bottom-left" },
+  { value: "bottom-center", labelKey: "export.position.bottom-center" },
   { value: "bottom-right", labelKey: "export.position.bottom-right" }
 ]
+
+/** File-name tokens offered as chips. */
+export const NAMING_TOKENS = ["{OriginalName}", "{Sequence}", "{Date}"] as const

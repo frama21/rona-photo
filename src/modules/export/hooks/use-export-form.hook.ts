@@ -20,6 +20,9 @@ import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import { exportDeviceLimits } from "../helpers/export-hints.helper"
 import { effectiveExportSettings } from "../helpers/export-limits.helper"
+import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
+import { targetDimensions } from "@/core/export/helpers/export-dimensions.helper"
+import type { ExportView } from "@/modules/export/types/export.types"
 
 /**
  * State and actions of the export dialog: settings, presets, destination and the photos to export.
@@ -37,6 +40,8 @@ export function useExportForm(open: boolean) {
     defaultSettings(useAppStore.getState().ui.defaultExportQuality)
   )
   const [presetId, setPresetId] = useState<string>("")
+  // "main" = the settings; "watermark" = the watermark editor that replaces them inside the same dialog.
+  const [view, setView] = useState<ExportView>("main")
   const [logoUrl, setLogoUrl] = useState<string | null>(null)
 
   // Destination is chosen once per export (UID §14.3 "Location"), so a batch
@@ -64,6 +69,7 @@ export function useExportForm(open: boolean) {
   // Restore the last used settings + destination folder when the dialog opens
   useEffect(() => {
     if (!open) return
+    setView("main")
     let cancelled = false
     getLastExportSettings().then(last => {
       if (cancelled || !last) return
@@ -184,10 +190,33 @@ export function useExportForm(open: boolean) {
   // A saved preset asking for PNG/16-bit on such a device: exported as JPEG 100 / 8-bit, the preset untouched.
   const presetMapped = effectiveExportSettings(settings, limits).mapped
 
+  // Copyright is always written; the switch adds the camera info ("all") or leaves copyright only.
+  const cameraInfo = settings.metadata === "all"
+  /**
+   * Turns the camera info (camera, lens, exposure, date) on or off.
+   * @param on - Include it.
+   */
+  const setCameraInfo = (on: boolean): void => {
+    update("metadata", on ? "all" : "copyright")
+  }
+
+  // What the first photo will come out as, for the Size section.
+  const first = records[0]
+  const outputSize = useMemo(() => {
+    if (!first) return null
+    const crop = croppedDimensions(first.dimensions.width, first.dimensions.height, first.editSettings, true)
+    return targetDimensions(crop.width, crop.height, settings)
+  }, [first, settings])
+
   return {
     settings,
     limits,
     presetMapped,
+    view,
+    setView,
+    cameraInfo,
+    setCameraInfo,
+    outputSize,
     update,
     updateWatermark,
     watermarkKind,

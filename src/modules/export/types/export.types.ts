@@ -23,3 +23,6 @@ export interface ExportDestination {
   /** Required for 'folder'; picked by the user via pickExportFolder(). */
   directory?: FileSystemDirectoryHandle | null
 }
+
+/** Which body the export dialog shows: the settings, or the watermark editor with its preview. */
+export type ExportView = "main" | "watermark"
