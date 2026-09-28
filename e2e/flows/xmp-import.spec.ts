@@ -44,6 +44,7 @@ test("the .xmp is applied by default: values, rating, and one 'Imported from XMP
     "aria-valuenow",
     "0.85"
   )
+  await page.getByRole("tab", { name: "History" }).click() // the left panel opens on Info
   await expect(page.getByRole("button", { name: "Imported from XMP" })).toHaveCount(1)
   await page.getByRole("tab", { name: /library/i }).click()
   await expect(page.getByRole("gridcell", { name: /side\.jpg, 4 stars, Blue label/ })).toBeVisible()

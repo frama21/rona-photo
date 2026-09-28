@@ -51,8 +51,7 @@ test("the accessibility tree carries the names, roles and values of the AT scrip
     - dialog "Export":
       - heading "Export"
   `)
-  await dialog.getByRole("combobox", { name: "Destination" }).click()
-  await page.getByRole("option", { name: /download/i }).click()
+  await dialog.getByRole("button", { name: /download/i }).click()
   const download = page.waitForEvent("download", { timeout: 90_000 })
   await dialog
     .getByRole("button", { name: /^Export/ })

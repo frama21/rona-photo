@@ -55,6 +55,8 @@ test("linear, radial and brush masks are created by dragging and recorded in his
   await create(page, "Brush")
   await expect(page.getByText(/Mask 3: Brush/)).toBeVisible()
   await drag(page, [0.2, 0.3], [0.4, 0.4])
+  // The left panel opens on Info; the stroke is listed under History
+  await page.getByRole("tab", { name: "History" }).click()
   await expect(page.getByRole("button", { name: "Brush stroke" }).first()).toBeVisible()
 
   // Overlay switch is present and toggles
@@ -79,6 +81,8 @@ test("gradients by keyboard and numbers: handles nudge with arrows, fields edit 
 
   await create(page, "Linear Gradient")
   await drag(page, [0.5, 0.2], [0.5, 0.7]) // place it, then edit without the pointer
+  // Position fields live under the selected mask's Shape tab
+  await page.getByRole("tab", { name: "Shape" }).click()
   const startX = page.getByRole("textbox", { name: "X (%)" })
   const before = Number(await startX.inputValue())
   const start = page.getByRole("button", { name: "Gradient start point" })
@@ -96,6 +100,7 @@ test("gradients by keyboard and numbers: handles nudge with arrows, fields edit 
 
   await create(page, "Radial Gradient")
   await drag(page, [0.5, 0.5], [0.7, 0.65])
+  await page.getByRole("tab", { name: "Shape" }).click()
   const rx = page.getByRole("textbox", { name: "Radius X (%)" })
   await rx.fill("30")
   await rx.press("Enter")

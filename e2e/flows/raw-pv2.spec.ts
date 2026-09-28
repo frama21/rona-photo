@@ -61,8 +61,7 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
   await page.getByRole("button", { name: "Export" }).click()
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
-  await dialog.getByRole("combobox", { name: "Destination" }).click()
-  await page.getByRole("option", { name: /download/i }).click()
+  await dialog.getByRole("button", { name: /download/i }).click()
   const download = page.waitForEvent("download", { timeout: 120_000 })
   await dialog
     .getByRole("button", { name: /^Export/ })
