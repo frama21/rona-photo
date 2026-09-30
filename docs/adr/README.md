@@ -33,3 +33,4 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0027](0027-project-db-source-of-truth-and-write-safety.md)       | The folder database is the source of truth: reconcile, never rebuild; write safely                  | Accepted                           |
 | [0028](0028-staged-import-pipeline.md)                            | Staged import: embedded preview first, warm the PV2 source in the background                        | Accepted                           |
 | [0029](0029-interactive-at-linear-open-and-neighbour-prefetch.md) | Develop opens from the linear source alone; neighbours read ahead; superseded decodes dropped       | Accepted                           |
+| [0030](0030-unified-preview-render-contract.md)                   | One preview render contract: same source, same render body, same signature inputs                   | Accepted                           |

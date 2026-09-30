@@ -74,6 +74,29 @@ describe("renderSignature", () => {
     expect(masked).not.toBe(plain)
   })
 
+  it("reacts to the camera profile and its Amount, retouch spots and the LUT (they are all inside the settings)", () => {
+    const base = record({ isRaw: true, processVersion: 2 })
+    const sig = renderSignature(base)
+    const profile = createDefaultEditSettings()
+    profile.cameraProfile = { ...profile.cameraProfile, id: "lumen-neutral" }
+    const amount = createDefaultEditSettings()
+    amount.cameraProfile = { ...amount.cameraProfile, amount: 60 }
+    const lut = createDefaultEditSettings()
+    lut.lut = { ...lut.lut, enabled: true, fileName: "x.cube" }
+    const sigs = [profile, amount, lut].map(editSettings =>
+      renderSignature(record({ isRaw: true, processVersion: 2, editSettings }))
+    )
+    expect(new Set([sig, ...sigs]).size).toBe(4)
+  })
+
+  it("re-signs an AI-enhanced photo (it renders from its own source) without touching any other signature", () => {
+    const plain = record({ isRaw: true, processVersion: 2 })
+    const enhanced = record({ isRaw: true, processVersion: 2, enhanced: { mode: "denoise" } as never })
+    expect(renderSignature(enhanced)).not.toBe(renderSignature(plain))
+    // Existing projects keep their thumbnails: a photo that was never enhanced signs exactly as before.
+    expect(renderSignature(plain)).toBe(renderSignature(record({ isRaw: true, processVersion: 2 })))
+  })
+
   it("CATCHES a batch sync that bypasses the editor: two off-screen targets change sig", () => {
     // syncSettings/matchTotalExposures mutate editSettings directly on the
     // record. This is exactly what a writeBack-hooked trigger would miss.

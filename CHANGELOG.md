@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **Previews now look like the photo in Develop.** The History hover preview and the Develop ▸ Profile previews (hovering a
+  profile on desktop, the Profile strip on a phone) were rendered from a copy of the RAW that already had the default
+  profile baked in, so every profile looked the same and tone edits were off. They now start from the same source as
+  Develop, with the photo's current edits, profile and Amount; the Profile previews show the current photo with only that
+  profile swapped, hovering never adds a history step, and a preview the pointer has moved past is dropped instead of
+  queued. A photo that was AI-enhanced now also refreshes its thumbnail.
+
 ### Changed
 
 - **Importing RAW photos is several times faster and the first photos show at once.** A Canon RAW's full-size embedded

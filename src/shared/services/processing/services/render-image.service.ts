@@ -90,29 +90,31 @@ async function loadAiMaskBitmaps(renderer: Renderer, masks: Mask[]): Promise<voi
  * unavailable, exactly as the viewer does.
  * @param renderer - The GPU renderer.
  * @param canvas - The canvas to draw into (resized).
- * @param bitmap - The source pixels.
+ * @param bitmap - The source pixels; null when a PV2 RAW is rendered from `opts.linear` alone (GPU only).
  * @param image - The photo record.
  * @param opts - Crop and maximum size options.
  */
 export async function renderRecordToCanvas(
   renderer: Renderer,
   canvas: AnyCanvas,
-  bitmap: ImageBitmap | AnyCanvas,
+  bitmap: ImageBitmap | AnyCanvas | null,
   image: ImageRecord,
   opts: RenderRecordOptions = {}
 ): Promise<void> {
   const applyCrop = opts.applyCrop ?? true
   const settings = boostedSettings(image.editSettings, opts.sharpenBoost)
   const masks: Mask[] = image.masks
+  const size = bitmap ?? opts.linear
+  if (!size) return
 
-  const dims = renderOutputSize(bitmap, settings, opts)
+  const dims = renderOutputSize(size, settings, opts)
   if (canvas.width !== dims.width) canvas.width = dims.width
   if (canvas.height !== dims.height) canvas.height = dims.height
 
   if (renderer.isAvailable) {
     await loadAiMaskBitmaps(renderer, masks)
     renderer.setImage(
-      opts.linear ? applyRetouchLinear(opts.linear, settings.retouch) : applyRetouch(bitmap, settings.retouch)
+      opts.linear ? applyRetouchLinear(opts.linear, settings.retouch) : applyRetouch(bitmap!, settings.retouch)
     )
     renderer.setLUT(await getLutForSettings(settings))
     renderer.render(settings, masks, {
@@ -124,7 +126,8 @@ export async function renderRecordToCanvas(
     return
   }
 
-  // CPU fallback (TDD §14.1): crop + core adjustments, no masks/detail.
+  // CPU fallback (TDD §14.1): crop + core adjustments, no masks/detail. It needs the 8-bit source.
+  if (!bitmap) return
   const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null
   if (!ctx) return
   const rect = applyCrop && settings.crop.enabled ? settings.crop.rect : { x: 0, y: 0, width: 1, height: 1 }

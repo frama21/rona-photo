@@ -28,13 +28,14 @@ function ProfileList({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Ele
   const t = useT()
   const current = useEditorStore(s => s.editSettings.cameraProfile)
   const [hovered, setHovered] = React.useState<Look | null>(null)
-  // The preview shows each profile at full Amount, like the mobile strip.
+  // Each tile is the photo as it is now with only the profile swapped: the current Amount stays, so it matches what
+  // choosing the profile gives (ADR-0030).
   const looks = React.useMemo<Look[]>(
     () =>
       CAMERA_PROFILE_IDS.map(p => ({
         id: p,
         name: t(PROFILE_LABEL_KEYS[p]),
-        settings: { cameraProfile: { ...image.editSettings.cameraProfile, id: p, amount: 100 } }
+        settings: { cameraProfile: { ...image.editSettings.cameraProfile, id: p } }
       })),
     [image.editSettings.cameraProfile, t]
   )
