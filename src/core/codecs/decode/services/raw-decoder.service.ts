@@ -22,7 +22,9 @@ import {
 import type { LibRawColorData, LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { buildLibRawLinearLut } from "@/core/color/helpers/raw-transfer.helper"
 import { parseRawColor } from "@/core/color/helpers/raw-color.helper"
-import { buildLinearImage } from "@/core/color/helpers/linear-image.helper"
+import { buildLinearImageAsync } from "@/core/color/helpers/linear-image.helper"
+import { fitBitmap } from "@/core/codecs/decode/helpers/fit-bitmap.helper"
+import { timedStage } from "@/core/helpers/stage-timing.helper"
 import { renderDisplayBitmap } from "@/core/render/services/display-render.service"
 
 let modulePromise: Promise<LibRawModule> | null = null
@@ -148,16 +150,20 @@ async function readPixels(raw: LibRawInstance): Promise<RawPixels> {
 }
 
 /**
- * Turns LibRaw's pixels into a PV2 linear image.
+ * Turns LibRaw's pixels into a PV2 linear image, handing the main thread back while it works.
  * @param px - The pixels from {@link readPixels}.
  * @param meta - The file's full metadata (colour data is read from it).
  * @param maxDim - Longest output side (omit for full size).
  * @returns The linear image.
  */
-function toLinear(px: RawPixels, meta: Record<string, unknown> | undefined, maxDim?: number): LinearImage {
+function toLinear(
+  px: RawPixels,
+  meta: Record<string, unknown> | undefined,
+  maxDim?: number
+): Promise<LinearImage> {
   linearLut ??= buildLibRawLinearLut()
   const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
-  return buildLinearImage(px.data, px.width, px.height, px.colors, linearLut, color, maxDim)
+  return buildLinearImageAsync(px.data, px.width, px.height, px.colors, linearLut, color, maxDim)
 }
 
 /**
@@ -214,7 +220,7 @@ async function withInstance<T>(
   try {
     return await Promise.race([
       (async () => {
-        await raw.open(new Uint8Array(buffer), settings)
+        await timedStage("", "raw:open", () => raw.open(new Uint8Array(buffer), settings))
         return fn(raw)
       })(),
       failed
@@ -226,6 +232,15 @@ async function withInstance<T>(
 }
 
 /**
+ * Whether bytes start with a JPEG start-of-image marker.
+ * @param data - The bytes.
+ * @returns True for a JPEG.
+ */
+function isJpeg(data: Uint8Array): boolean {
+  return data.length > 4 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff
+}
+
+/**
  * Fast decode for import: embedded JPEG preview when the metadata announces a large one, otherwise a half-size
  * demosaic rendered through the PV2 pipeline at `maxDim`. Returns full sensor dimensions in metadata.
  * @param file - The RAW file.
@@ -234,23 +249,31 @@ async function withInstance<T>(
  */
 export async function decodeRawForImport(file: File, maxDim?: number): Promise<RawDecodeResult> {
   const got = await enqueue(async () => {
-    const buffer = await file.arrayBuffer()
+    const buffer = await timedStage(file.name, "raw:read-file", () => file.arrayBuffer())
     return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, halfSize: true }, IMPORT_TIMEOUT_MS, async raw => {
-      const meta = (await raw.metadata(true)) as Record<string, unknown> | undefined
+      const meta = (await timedStage(file.name, "raw:metadata", () => raw.metadata(true))) as
+        Record<string, unknown> | undefined
+      void timedStage(
+        file.name,
+        `raw:thumb=${meta?.thumb_format}/${meta?.thumb_width}x${meta?.thumb_height}`,
+        () => 0
+      )
       // Preferred when announced: the embedded JPEG. Ask only when the metadata says there is a large enough one:
       // e.g. an iPhone DNG's only "thumbnail" is a 512 px lossless-JPEG semantic mask, which libjpeg chews through
       // for minutes, logging "Corrupt JPEG data" tens of thousands of times.
+      // Canon CR2 announces its 5184 × 3456 preview with format "unknown" (the format is only settled once the
+      // thumbnail is unpacked), so "unknown" is asked too; the bytes are checked to be a JPEG below.
       const hasPreview =
-        meta?.thumb_format === "jpeg" &&
+        (meta?.thumb_format === "jpeg" || meta?.thumb_format === "unknown") &&
         Math.max(Number(meta.thumb_width ?? 0), Number(meta.thumb_height ?? 0)) >= 1024
       if (hasPreview)
         try {
           const thumb = await raw.thumbnailData()
-          if (thumb?.format === "jpeg" && thumb.data.length > 0) return { meta, jpeg: thumb.data }
+          if (thumb?.format === "jpeg" && isJpeg(thumb.data)) return { meta, jpeg: thumb.data }
         } catch {
           /* fall through to demosaic */
         }
-      return { meta, pixels: await readPixels(raw) }
+      return { meta, pixels: await timedStage(file.name, "raw:demosaic-half", () => readPixels(raw)) }
     })
   })
   const { meta } = got
@@ -259,15 +282,19 @@ export async function decodeRawForImport(file: File, maxDim?: number): Promise<R
   const fullHeight = Number(meta?.height ?? 0)
   const rawColor = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
   if ("jpeg" in got && got.jpeg) {
-    const bitmap = await createImageBitmap(new Blob([got.jpeg as BufferSource], { type: "image/jpeg" }))
-    if (Math.max(bitmap.width, bitmap.height) >= 1024)
-      return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true, rawColor }
-    bitmap.close()
-    throw new Error("RAW embedded preview too small")
+    const full = await createImageBitmap(new Blob([got.jpeg as BufferSource], { type: "image/jpeg" }))
+    if (Math.max(full.width, full.height) < 1024) {
+      full.close()
+      throw new Error("RAW embedded preview too small")
+    }
+    // Scaled off the main thread by the browser: drawing a 5184 × 3456 bitmap down on a canvas is a long task.
+    const bitmap = await fitBitmap(full, maxDim)
+    return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true, rawColor }
   }
   const px = (got as { pixels: RawPixels }).pixels
   // Import only needs thumbnails: area-average to the preview size in linear light, then render (ADR-0022/0024).
-  const bitmap = await renderDisplayBitmap(toLinear(px, meta, maxDim))
+  const linear = await timedStage(file.name, "raw:to-linear", () => toLinear(px, meta, maxDim))
+  const bitmap = await timedStage(file.name, "raw:display-render", () => renderDisplayBitmap(linear))
   return {
     bitmap,
     fullWidth: fullWidth || px.width * 2,
@@ -293,7 +320,7 @@ export async function decodeRawFull(file: File, maxDim?: number): Promise<RawDec
       pixels: await readPixels(raw)
     }))
   })
-  const linear = toLinear(pixels, meta, maxDim)
+  const linear = await toLinear(pixels, meta, maxDim)
   const bitmap = await renderDisplayBitmap(linear)
   return {
     bitmap,

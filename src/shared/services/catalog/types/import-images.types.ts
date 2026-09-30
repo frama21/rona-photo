@@ -1,6 +1,10 @@
+import type { ImageRecord } from "@/shared/entities/image-record"
+
 export interface ImportOptions {
   /** Skip files whose pHash closely matches an existing image. */
   skipDuplicates?: boolean
+  /** Stops the import: photos already added stay, the one in flight is discarded. */
+  signal?: AbortSignal
 }
 
 export interface ImportSummary {
@@ -9,4 +13,11 @@ export interface ImportSummary {
   unsupported: number
   rawCataloged: number
   errors: Array<{ file: string; message: string }>
+  /** Ids of the photos added to the catalog (for the background warm-up). */
+  importedIds: string[]
+  /** The import was cancelled before every file was processed. */
+  cancelled: boolean
 }
+
+/** One photo's processing, settled so the in-order consumer of an import never sees a rejection. */
+export type Processed = { record: ImageRecord } | { error: unknown }

@@ -31,3 +31,4 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0025](0025-per-make-baseline-and-slider-calibration.md)         | Camera-neutral global standard: per-maker baselines, global profile, sliders                        | Accepted                           |
 | [0026](0026-tiled-export-pipeline-and-streaming-encoders.md)     | Tiled export pipeline and streaming encoders                                                        | Accepted                           |
 | [0027](0027-project-db-source-of-truth-and-write-safety.md)      | The folder database is the source of truth: reconcile, never rebuild; write safely                  | Accepted                           |
+| [0028](0028-staged-import-pipeline.md)                           | Staged import: embedded preview first, warm the PV2 source in the background                        | Accepted                           |

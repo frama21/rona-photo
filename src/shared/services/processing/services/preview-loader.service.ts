@@ -191,6 +191,20 @@ export async function loadEditSource(image: ImageRecord): Promise<EditSource | n
 }
 
 /**
+ * Builds and caches a RAW's PV2 linear source without keeping it in memory, unless it is cached already. Used by
+ * the background warm-up; it never touches the in-memory cache Develop reads.
+ * @param image - The photo.
+ * @returns When done.
+ */
+export async function warmEditSource(image: ImageRecord): Promise<void> {
+  const projectId = useAppStore.getState().catalog.projectId
+  if (!projectId) return
+  if (await storage.readAsset(projectId, "previews", linearPreviewAssetName(image), "preview")) return
+  const source = await decodeAndCache(projectId, image)
+  source?.bitmap.close()
+}
+
+/**
  * The bitmap Develop's 8-bit consumers use (AI masks, Auto, geometry): for a PV2 RAW, its as-shot display rendering.
  * @param image - The photo.
  * @returns The bitmap, or null when the photo can't be loaded.

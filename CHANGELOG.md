@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Importing RAW photos is several times faster and the first photos show at once.** A Canon RAW's full-size embedded
+  preview is now used (it was skipped, so every file went through a demosaic), photos are processed two at a time on
+  desktop-class devices, and they reach the Library in growing batches instead of after the first 8. On 12 CR2 the
+  first photo appears in 0.9 s instead of 20 s and the import takes 3.9 s instead of 20 s, with no main-thread long
+  tasks. The status bar shows how many are done and the time left, with a cancel (✕) that keeps what was added; the
+  dialog closes as soon as the import starts.
+- After an import, on capable devices, LUMEN quietly prepares each RAW's editing source while idle, so Library
+  thumbnails settle onto the Develop look and Develop opens sooner.
+
 ### Fixed
 
 - **Opening a folder that already has a LUMEN project no longer wipes it.** Copying a project folder to another

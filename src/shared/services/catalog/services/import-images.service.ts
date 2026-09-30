@@ -40,8 +40,13 @@ import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helper"
 import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project.service"
 import { errorMessage } from "@/core/helpers/error-message.helper"
-import type { ImportOptions, ImportSummary } from "@/shared/services/catalog/types/import-images.types"
-import { FLAGS } from "@/shared/services/catalog/constants/import-images.constant"
+import type { ImportOptions, ImportSummary, Processed } from "@/shared/services/catalog/types/import-images.types"
+import { timedStage, markImport } from "@/core/helpers/stage-timing.helper"
+import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
+import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
+import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helper"
+import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
+import { FLAGS, FLUSH_MAX } from "@/shared/services/catalog/constants/import-images.constant"
 
 /**
  * Thumbnail sizes plus the preview, whose long edge follows the project's
@@ -195,7 +200,7 @@ async function processFile(
 ): Promise<ImageRecord> {
   const { file, relativePath } = scanned
   const id = uuid()
-  const exif = await extractExif(file)
+  const exif = await timedStage(file.name, "exif", () => extractExif(file))
   const raw = isRawFile(file.name)
 
   const record: ImageRecord = {
@@ -227,8 +232,9 @@ async function processFile(
   }
 
   try {
-    const decoded = await decodeImageFile(file, "import", previewResolution)
+    const decoded = await timedStage(file.name, "decode", () => decodeImageFile(file, "import", previewResolution))
     const { bitmap } = decoded
+    void timedStage(file.name, `bitmap:${decoded.width}x${decoded.height}`, () => 0)
     // RAW previews may be smaller than the sensor output — record full dims
     record.dimensions = {
       width: decoded.fullWidth ?? decoded.width,
@@ -241,19 +247,23 @@ async function processFile(
     }
     if (decoded.rawColor)
       record.asShot = { kelvin: decoded.rawColor.asShotKelvin, tint: decoded.rawColor.asShotTint }
-    record.phash = computePHash(bitmap)
+    record.phash = await timedStage(file.name, "phash", () => computePHash(bitmap))
 
-    const thumbs = await generateThumbnails(bitmap, sizesFor(previewResolution))
-    for (const thumb of thumbs) {
-      const kind = thumb.name === "preview" ? "previews" : "thumbnails"
-      await storage.writeAsset(
-        projectId,
-        kind,
-        `${id}.jpg`,
-        thumb.blob,
-        thumb.name as "sm" | "md" | "lg" | "preview"
-      )
-    }
+    const thumbs = await timedStage(file.name, "thumbs-encode", () =>
+      generateThumbnails(bitmap, sizesFor(previewResolution))
+    )
+    await timedStage(file.name, "thumbs-write", async () => {
+      for (const thumb of thumbs) {
+        const kind = thumb.name === "preview" ? "previews" : "thumbnails"
+        await storage.writeAsset(
+          projectId,
+          kind,
+          `${id}.jpg`,
+          thumb.blob,
+          thumb.name as "sm" | "md" | "lg" | "preview"
+        )
+      }
+    })
     bitmap.close()
   } catch (err) {
     if (err instanceof UnsupportedFormatError) {
@@ -268,11 +278,13 @@ async function processFile(
   // Hydrate develop state from a sibling sidecar (edits/rating/label survive a
   // Lightroom or prior-LUMEN session). Applied after decode so it wins over
   // defaults but does not disturb dimensions/exif/phash.
-  if (scanned.sidecar) await applySidecar(record, scanned.sidecar)
+  if (scanned.sidecar) await timedStage(file.name, "sidecar", () => applySidecar(record, scanned.sidecar!))
 
   // OPFS-mode projects keep a copy of the original so editing survives reloads
   if (copyOriginal && !record.unsupported) {
-    await storage.writeAsset(projectId, "originals", relativePath, file)
+    await timedStage(file.name, "original-copy", () =>
+      storage.writeAsset(projectId, "originals", relativePath, file)
+    )
   }
 
   return record
@@ -299,6 +311,7 @@ async function keepOrSkip(
   if (record.phash) run.existingHashes.add(record.phash)
   if (!record.unsupported) {
     summary.imported++
+    summary.importedIds.push(record.id)
     return
   }
   summary.unsupported++
@@ -306,10 +319,13 @@ async function keepOrSkip(
 }
 
 /**
- * Imports files into the open project in parallel batches, with progress, cancellation and optional sidecar read-back.
+ * Imports files into the open project. Photos are processed a few at a time (see {@link importProfile}) but are
+ * checked for duplicates and added to the catalog strictly in order, in growing batches (1, 2, 4, 8) so the first
+ * photos appear right away and the grid is not re-rendered per file. Cancelling (the status bar's ✕ or `options.signal`)
+ * keeps what was already added and discards the photo in flight.
  * @param files - The files to import.
- * @param options - Sidecar handling, progress and cancellation.
- * @returns Counts of imported, duplicate, unsupported and RAW files, plus the errors.
+ * @param options - Duplicate handling and cancellation.
+ * @returns Counts of imported, duplicate, unsupported and RAW files, the errors and whether it was cancelled.
  */
 export async function importFiles(files: ScannedFile[], options: ImportOptions = {}): Promise<ImportSummary> {
   const state = useAppStore.getState()
@@ -321,7 +337,9 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
     skippedDuplicates: 0,
     unsupported: 0,
     rawCataloged: 0,
-    errors: []
+    errors: [],
+    importedIds: [],
+    cancelled: false
   }
 
   const existingCount = state.catalog.images.length
@@ -329,45 +347,97 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   const queue = files.slice(0, Math.max(capacity, 0))
   if (queue.length === 0) return summary
 
+  markImport("start")
+  const startedAt = performance.now()
+  const total = queue.length
   const opId = `import-${Date.now()}`
-  state.status.startOperation(opId, `Importing ${queue.length} photos…`)
+  const controller = new AbortController()
+  /**
+   * Stops the import (the status bar's ✕ or the caller's signal).
+   * @returns Nothing.
+   */
+  const abort = () => controller.abort()
+  if (options.signal?.aborted) abort()
+  options.signal?.addEventListener("abort", abort)
+  registerOperationCancel(opId, abort)
+  state.status.startOperation(opId, importProgressLabel(0, total, 0))
+  state.status.markCancellable(opId)
 
-  const copyOriginal = state.catalog.projectMode === "opfs"
+  // Dev-only switch for perf runs: skip the OPFS copy of the originals (a browser-storage project's only extra stage,
+  // absent in folder projects), so a large set does not run into the profile's storage quota.
+  const skipCopy =
+    import.meta.env.DEV && (globalThis as { __lumenSkipOriginalCopy?: boolean }).__lumenSkipOriginalCopy
+  const copyOriginal = state.catalog.projectMode === "opfs" && !skipCopy
   const previewResolution = state.catalog.projectSettings.previewResolution || DEFAULT_PREVIEW_RESOLUTION
   const existingHashes = new Set(state.catalog.images.map(img => img.phash).filter(h => h.length > 0))
   const batch: ImageRecord[] = []
+  const { concurrency, warmUp } = importProfile()
+  let flushSize = 1
+  /** Adds the pending records to the catalog in one store update. */
+  const flush = () => {
+    if (batch.length === 0) return
+    markImport("flush")
+    useAppStore.getState().catalog.addImages(batch.splice(0, batch.length))
+    flushSize = Math.min(FLUSH_MAX, flushSize * 2)
+  }
 
+  const pending: Array<Promise<Processed>> = []
+  /**
+   * Starts the next file; a promise's index equals its file's index, so results are consumed in order.
+   */
+  const startNext = () => {
+    const scanned = queue[pending.length]
+    pending.push(
+      processFile(projectId, scanned, copyOriginal, previewResolution).then(
+        record => ({ record }),
+        error => ({ error })
+      )
+    )
+  }
+
+  let consumed = 0
   try {
-    for (let i = 0; i < queue.length; i++) {
-      const scanned = queue[i]
-      try {
-        const record = await processFile(projectId, scanned, copyOriginal, previewResolution)
-        await keepOrSkip(projectId, record, {
+    for (let i = 0; i < Math.min(concurrency, total); i++) startNext()
+    while (consumed < total && !controller.signal.aborted) {
+      const result = await pending[consumed]
+      if (pending.length < total) startNext()
+      const scanned = queue[consumed]
+      consumed++
+      if ("record" in result) {
+        await keepOrSkip(projectId, result.record, {
           summary,
           batch,
           existingHashes,
           skipDuplicates: options.skipDuplicates
         })
-      } catch (err) {
-        summary.errors.push({ file: scanned.file.name, message: errorMessage(err) })
+      } else {
+        summary.errors.push({ file: scanned.file.name, message: errorMessage(result.error) })
       }
-
-      useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / queue.length) * 100))
-
-      // Flush records in chunks so the grid fills progressively
-      if (batch.length >= 8) {
-        useAppStore.getState().catalog.addImages(batch.splice(0, batch.length))
-      }
+      useAppStore
+        .getState()
+        .status.updateOperation(
+          opId,
+          Math.round((consumed / total) * 100),
+          importProgressLabel(consumed, total, performance.now() - startedAt)
+        )
+      if (batch.length >= flushSize) flush()
     }
-
-    if (batch.length > 0) {
-      useAppStore.getState().catalog.addImages(batch)
+    summary.cancelled = consumed < total
+    flush()
+    // Photos finished after the cancel point were never added: drop the files written for them.
+    for (let i = consumed; i < pending.length; i++) {
+      const left = await pending[i]
+      if ("record" in left) await storage.deleteAssetsFor(projectId, left.record.id)
     }
   } finally {
+    unregisterOperationCancel(opId)
+    options.signal?.removeEventListener("abort", abort)
     // however the loop ends, the status bar must not be left on "Importing…"
     useAppStore.getState().status.completeOperation(opId)
   }
+  markImport("end")
   await refreshRecentCount()
+  if (warmUp && summary.importedIds.length > 0) warmLinearCaches(summary.importedIds)
   return summary
 }
 
