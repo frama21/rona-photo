@@ -13,15 +13,20 @@ export function usePrefetchNeighbours(): void {
   const editingId = useEditorStore(s => s.editingImageId)
   useEffect(() => {
     if (!editingId) return
+    const abort = new AbortController()
     const timer = setTimeout(() => {
       const c = useAppStore.getState().catalog
       const list = visibleImages(c.images, c.filter, c.sort, c.collections, c.smartCollections)
       const at = list.findIndex(image => image.id === editingId)
       if (at < 0) return
       void (async () => {
-        for (const next of [list[at + 1], list[at - 1]]) if (next) await prefetchEditSource(next)
+        for (const next of [list[at + 1], list[at - 1]])
+          if (next && !abort.signal.aborted) await prefetchEditSource(next, abort.signal)
       })()
     }, PREFETCH_DELAY_MS)
-    return () => clearTimeout(timer)
+    return () => {
+      clearTimeout(timer)
+      abort.abort() // moved on: neighbours of the old photo are not needed any more
+    }
   }, [editingId])
 }

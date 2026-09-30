@@ -102,8 +102,8 @@ describe("openEditSource", () => {
 
   it("aborts a decode when its only caller moves on, but never when someone else still needs it", async () => {
     let signal: AbortSignal | undefined
-    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, s: AbortSignal) => {
-      signal = s
+    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: { signal: AbortSignal }) => {
+      signal = o.signal
       return new Promise(() => undefined)
     })
     const { openEditSource } = await load()
@@ -152,6 +152,40 @@ describe("prefetchEditSource", () => {
     warmUp.value = true
     await prefetchEditSource(raw("cold2") as never)
     expect(decode).toHaveBeenCalledTimes(1)
+  })
+
+  it("a read-ahead decode is low priority, and opening that photo meanwhile promotes it instead of decoding twice", async () => {
+    warmUp.value = true
+    let opts: { priority: { level: number } } | undefined
+    let finish!: (v: unknown) => void
+    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: { priority: { level: number } }) => {
+      opts = o
+      return new Promise(res => (finish = res))
+    })
+    const { prefetchEditSource, openEditSource } = await load()
+    void prefetchEditSource(raw("next") as never)
+    await vi.waitFor(() => expect(opts).toBeDefined())
+    expect(opts!.priority.level).toBe(1)
+    const opened = openEditSource(raw("next") as never)
+    await vi.waitFor(() => expect(opts!.priority.level).toBe(0))
+    finish({ bitmap: { width: 8, height: 4, close: vi.fn() }, linear: linearOf() })
+    expect((await opened)?.linear).toBeTruthy()
+    expect(decode).toHaveBeenCalledTimes(1)
+  })
+
+  it("stops the read-ahead when the user has moved on", async () => {
+    warmUp.value = true
+    let signal: AbortSignal | undefined
+    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: { signal: AbortSignal }) => {
+      signal = o.signal
+      return new Promise(() => undefined)
+    })
+    const { prefetchEditSource } = await load()
+    const moved = new AbortController()
+    void prefetchEditSource(raw("far") as never, moved.signal)
+    await vi.waitFor(() => expect(signal).toBeDefined())
+    moved.abort()
+    expect(signal!.aborted).toBe(true)
   })
 
   it("ignores photos that have no linear source", async () => {

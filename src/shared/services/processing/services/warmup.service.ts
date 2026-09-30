@@ -14,6 +14,8 @@ import {
 
 /** Latest run wins: a newer import (or `stopWarmup`) ends the previous loop. */
 let generation = 0
+/** Stops the decode of the run in progress when it is superseded. */
+let current: AbortController | null = null
 
 /**
  * Resolves in the next idle period of the main thread.
@@ -43,16 +45,27 @@ function foregroundBusy(): boolean {
  */
 export function warmLinearCaches(ids: readonly string[]): void {
   const mine = ++generation
+  current?.abort()
+  const controller = new AbortController()
+  current = controller
   void (async () => {
     const projectId = useAppStore.getState().catalog.projectId
-    for (const id of ids) {
+    const todo = [...ids]
+    const retried = new Set<string>()
+    for (let i = 0; i < todo.length; i++) {
+      const id = todo[i]
       await whenIdle()
       while (mine === generation && foregroundBusy()) await new Promise(r => setTimeout(r, WARMUP_BUSY_RETRY_MS))
       const catalog = useAppStore.getState().catalog
       if (mine !== generation || catalog.projectId !== projectId) return
-      const image = catalog.images.find(i => i.id === id)
+      const image = catalog.images.find(x => x.id === id)
       if (!image || !image.isRaw || image.enhanced || image.unsupported || image.missing) continue
-      await warmEditSource(image).catch(() => undefined)
+      const done = await warmEditSource(image, controller.signal).catch(() => false)
+      // A decode stopped for a photo the user opened is tried once more at the end; a failing photo is not retried.
+      if (!done && mine === generation && !retried.has(id)) {
+        retried.add(id)
+        todo.push(id)
+      }
     }
   })()
 }
@@ -60,4 +73,6 @@ export function warmLinearCaches(ids: readonly string[]): void {
 /** Ends any running warm-up (a project closes or switches). */
 export function stopWarmup(): void {
   generation++
+  current?.abort()
+  current = null
 }

@@ -8,6 +8,7 @@ import type { IFD } from "utif"
 import { fileExtension } from "../helpers/formats.helper"
 import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
 import type { DecodeResult } from "@/core/codecs/decode/types/decode-image.types"
+import type { DecodeOptions } from "@/core/codecs/decode/types/decode-queue.types"
 import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS } from "@/core/codecs/decode/constants/decode-image.constant"
 
 export class UnsupportedFormatError extends Error {
@@ -121,19 +122,19 @@ async function decodeTiff(file: File): Promise<ImageBitmap> {
  * @param file - The RAW file.
  * @param quality - `import` for the fast preview, `full` for a full demosaic.
  * @param maxDim - Longest side of the rendered/linear image (omit for full size).
- * @param signal - Aborted when the result is no longer needed.
+ * @param opts - Cancellation and priority of a full decode.
  * @returns The decoded bitmap with full sensor size, EXIF and (PV2) the linear image.
  */
 async function decodeRaw(
   file: File,
   quality: "import" | "full",
   maxDim?: number,
-  signal?: AbortSignal
+  opts: DecodeOptions = {}
 ): Promise<DecodeResult> {
   try {
     const { decodeRawForImport, decodeRawFull } = await import("./raw-decoder.service")
     const result =
-      quality === "full" ? await decodeRawFull(file, maxDim, signal) : await decodeRawForImport(file, maxDim)
+      quality === "full" ? await decodeRawFull(file, maxDim, opts) : await decodeRawForImport(file, maxDim)
     return {
       linear: result.linear,
       rawColor: result.rawColor,
@@ -145,7 +146,7 @@ async function decodeRaw(
       exif: result.exif
     }
   } catch (err) {
-    if (signal?.aborted) throw err // superseded, not broken: no fallback to run
+    if (opts.signal?.aborted || (err as Error)?.name === "AbortError") throw err // superseded, not broken: no fallback to run
     // LibRaw could not run or crashed (typically a phone browser): use the camera's own
     // embedded JPEG preview so the photo still imports and opens, instead of failing.
     try {
@@ -169,19 +170,19 @@ async function decodeRaw(
  * @param file - The image file.
  * @param quality - `import` for a fast preview, `full` for editing and export.
  * @param maxDim - RAW only: longest side of the rendered (import) or linear (full) image; omit for full size.
- * @param signal - RAW only: aborted when the result is no longer needed (a decode still queued is dropped).
+ * @param opts - RAW only: a signal aborted when the result is no longer needed, and the decode's priority.
  * @returns The decoded bitmap and its dimensions.
  */
 export async function decodeImageFile(
   file: File,
   quality: "import" | "full" = "full",
   maxDim?: number,
-  signal?: AbortSignal
+  opts: DecodeOptions = {}
 ): Promise<DecodeResult> {
   const ext = fileExtension(file.name)
 
   if (RAW_EXTENSIONS.has(ext)) {
-    return decodeRaw(file, quality, maxDim, signal)
+    return decodeRaw(file, quality, maxDim, opts)
   }
 
   if (ext === "tif" || ext === "tiff") {

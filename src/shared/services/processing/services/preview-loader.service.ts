@@ -19,6 +19,8 @@ import { linearPreviewAssetName, previewAssetName } from "./preview-asset.servic
 import { loadCachedLinear } from "./linear-cache.service"
 import { encodeLinearCache, linearToDisplayRgbaAsync } from "@/core/color/helpers/linear-image.helper"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
+import { decodePriorityChanged } from "@/core/codecs/decode/services/decode-queue.service"
+import type { DecodeOptions, DecodePriority } from "@/core/codecs/decode/types/decode-queue.types"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
 import type { EditSource, OpenedSource } from "@/shared/services/processing/types/preview-loader.types"
 import { MAX_CACHED, MAX_PREFETCHED } from "@/shared/services/processing/constants/preview-loader.constant"
@@ -26,7 +28,10 @@ import { MAX_CACHED, MAX_PREFETCHED } from "@/shared/services/processing/constan
 const sourceCache = new Map<string, EditSource>()
 
 /** Loads in progress by photo id: a second caller joins instead of decoding the same file again. */
-const inflight = new Map<string, { promise: Promise<EditSource | null>; users: number; abort: AbortController }>()
+const inflight = new Map<
+  string,
+  { promise: Promise<EditSource | null>; users: number; abort: AbortController; priority: DecodePriority }
+>()
 
 /** Linear images read ahead for the photos next to the open one, taken by their open. */
 const prefetched = new Map<string, LinearImage>()
@@ -123,10 +128,10 @@ async function readCachedLinear(projectId: string, image: ImageRecord): Promise<
  * light), anything else to a downscaled bitmap.
  * @param image - The photo.
  * @param original - The original file's bytes.
- * @param signal - Aborted when the result is no longer needed.
+ * @param opts - Cancellation and priority of the decode.
  * @returns The edit source.
  */
-async function decodeOriginal(image: ImageRecord, original: Blob, signal?: AbortSignal): Promise<EditSource> {
+async function decodeOriginal(image: ImageRecord, original: Blob, opts: DecodeOptions = {}): Promise<EditSource> {
   if (image.enhanced) {
     // The synthetic .DNG is a TIFF, not a real raw — decode via the TIFF
     // path, never libraw (which would reject it).
@@ -135,7 +140,7 @@ async function decodeOriginal(image: ImageRecord, original: Blob, signal?: Abort
   }
   // 'full' forces the RAW demosaic path — matching the exporter
   const file = new File([original], image.fileName, { type: image.mimeType })
-  const decoded = await decodeImageFile(file, "full", previewMaxDimension(), signal)
+  const decoded = await decodeImageFile(file, "full", previewMaxDimension(), opts)
   if (decoded.linear) return { bitmap: decoded.bitmap, linear: decoded.linear }
   return { bitmap: await downscale(decoded.bitmap) }
 }
@@ -168,19 +173,19 @@ async function readStoredPreview(
  * Decodes the original (caching a RAW's preview), or null when it is unsupported, missing or fails to decode.
  * @param projectId - The project id.
  * @param image - The photo.
- * @param signal - Aborted when the result is no longer needed.
+ * @param opts - Cancellation and priority of the decode.
  * @returns The edit source, or null.
  */
 async function decodeAndCache(
   projectId: string,
   image: ImageRecord,
-  signal?: AbortSignal
+  opts: DecodeOptions = {}
 ): Promise<EditSource | null> {
   if (image.unsupported) return null
   const original = await getOriginalBlob(image)
   if (!original) return null
   try {
-    const source = await decodeOriginal(image, original, signal)
+    const source = await decodeOriginal(image, original, opts)
     // Written in the background: the photo is usable now, the cache only saves time on the next open. The bitmap is
     // drawn synchronously at the start of `cachePreview`, before anything can evict it.
     if (image.isRaw) void cachePreview(projectId, image, source)
@@ -220,48 +225,56 @@ function remember(image: ImageRecord, source: EditSource): void {
 export async function loadEditSource(image: ImageRecord): Promise<EditSource | null> {
   const cached = sourceCache.get(image.id)
   if (cached) return cached
-  return join(image, undefined, () => resolveSource(image))
+  return join(image, undefined, false, (abort, priority) => resolveSource(image, { signal: abort, priority }))
 }
 
 /**
  * Reads or decodes the photo's source and keeps it in the LRU cache.
  * @param image - The photo.
- * @param signal - Aborted when nobody needs the result any more.
+ * @param opts - Cancellation and priority of the decode.
  * @param linearMissing - The caller already found no linear cache.
  * @returns The edit source, or null.
  */
 async function resolveSource(
   image: ImageRecord,
-  signal?: AbortSignal,
+  opts: DecodeOptions = {},
   linearMissing = false
 ): Promise<EditSource | null> {
   const projectId = useAppStore.getState().catalog.projectId
   if (!projectId) return null
   const source =
-    (await readStoredPreview(projectId, image, linearMissing)) ?? (await decodeAndCache(projectId, image, signal))
+    (await readStoredPreview(projectId, image, linearMissing)) ?? (await decodeAndCache(projectId, image, opts))
   if (source) remember(image, source)
   return source
 }
 
 /**
  * Runs `start` for a photo unless a load of it is already in progress, in which case it joins that one. A caller
- * with a signal takes part only while it is interested: when every caller has walked away the load is aborted.
+ * with a signal takes part only while it is interested: when every caller has walked away the load is aborted. A
+ * background caller (read-ahead) starts a low-priority load; the first foreground caller to join promotes it, so
+ * opening a photo never waits behind speculative work.
  * @param image - The photo.
  * @param signal - Aborted when the caller no longer needs the result (omit for a caller that always does).
- * @param start - Starts the load.
+ * @param background - Whether the caller is speculative.
+ * @param start - Starts the load with its abort signal and priority.
  * @returns The load's result.
  */
 function join(
   image: ImageRecord,
   signal: AbortSignal | undefined,
-  start: (abort: AbortSignal) => Promise<EditSource | null>
+  background: boolean,
+  start: (abort: AbortSignal, priority: DecodePriority) => Promise<EditSource | null>
 ): Promise<EditSource | null> {
   let entry = inflight.get(image.id)
   if (!entry) {
     const abort = new AbortController()
-    const promise = start(abort.signal).finally(() => inflight.delete(image.id))
-    entry = { promise, users: 0, abort }
+    const priority: DecodePriority = { level: background ? 1 : 0 }
+    const promise = start(abort.signal, priority).finally(() => inflight.delete(image.id))
+    entry = { promise, users: 0, abort, priority }
     inflight.set(image.id, entry)
+  } else if (!background && entry.priority.level > 0) {
+    entry.priority.level = 0
+    decodePriorityChanged()
   }
   const joined = entry
   if (signal) {
@@ -301,7 +314,7 @@ export async function openEditSource(image: ImageRecord, signal?: AbortSignal): 
     if (signal?.aborted) return null
     if (linear) {
       prefetched.delete(image.id)
-      const complete = join(image, undefined, async () => {
+      const complete = join(image, undefined, false, async () => {
         const source = { bitmap: await displayBitmapOf(linear), linear }
         remember(image, source)
         return source
@@ -310,7 +323,9 @@ export async function openEditSource(image: ImageRecord, signal?: AbortSignal): 
     }
     checkedLinear = true
   }
-  const source = await join(image, signal, abort => resolveSource(image, abort, checkedLinear))
+  const source = await join(image, signal, false, (abort, priority) =>
+    resolveSource(image, { signal: abort, priority }, checkedLinear)
+  )
   return source
     ? { linear: source.linear ?? null, bitmap: source.bitmap, complete: Promise.resolve(source) }
     : null
@@ -318,22 +333,25 @@ export async function openEditSource(image: ImageRecord, signal?: AbortSignal): 
 
 /**
  * Gets a photo next to the open one ready so its open is quick: a RAW's cached linear image is read into memory; a
- * RAW without one is decoded (and cached) in the background when this device can afford it, and opening it meanwhile
- * joins that decode. Bounded to a few photos.
+ * RAW without one is decoded (and cached) at low priority when this device can afford it — opening it meanwhile joins
+ * that decode and promotes it, and moving away drops it. Bounded to a few photos.
  * @param image - The neighbouring photo.
+ * @param signal - Aborted when the user has moved on and the photo is no longer a neighbour.
  * @returns When done.
  */
-export async function prefetchEditSource(image: ImageRecord): Promise<void> {
+export async function prefetchEditSource(image: ImageRecord, signal?: AbortSignal): Promise<void> {
   const projectId = useAppStore.getState().catalog.projectId
   if (!projectId || !hasLinearSource(image) || sourceCache.has(image.id) || prefetched.has(image.id)) return
-  if (inflight.has(image.id)) return
+  if (inflight.has(image.id) || signal?.aborted) return
   const linear = await loadCachedLinear(projectId, image).catch(() => null)
+  if (signal?.aborted) return
   if (linear) {
     prefetched.set(image.id, linear)
     while (prefetched.size > MAX_PREFETCHED) prefetched.delete(prefetched.keys().next().value as string)
   } else if (importProfile().warmUp) {
-    // Through the shared load, so opening this photo while it decodes joins it instead of decoding again.
-    await loadEditSource(image)
+    await join(image, signal, true, (abort, priority) =>
+      resolveSource(image, { signal: abort, priority }, true)
+    ).catch(() => null)
   }
 }
 
@@ -341,14 +359,17 @@ export async function prefetchEditSource(image: ImageRecord): Promise<void> {
  * Builds and caches a RAW's PV2 linear source without keeping it in memory, unless it is cached already. Used by
  * the background warm-up; it never touches the in-memory cache Develop reads.
  * @param image - The photo.
- * @returns When done.
+ * @param signal - Aborted when the warm-up is superseded.
+ * @returns True when the photo's linear source is cached (false when the decode was stopped or failed).
  */
-export async function warmEditSource(image: ImageRecord): Promise<void> {
+export async function warmEditSource(image: ImageRecord, signal?: AbortSignal): Promise<boolean> {
   const projectId = useAppStore.getState().catalog.projectId
-  if (!projectId) return
-  if (await storage.readAsset(projectId, "previews", linearPreviewAssetName(image), "preview")) return
-  const source = await decodeAndCache(projectId, image)
+  if (!projectId) return false
+  if (await storage.readAsset(projectId, "previews", linearPreviewAssetName(image), "preview")) return true
+  // Background priority: a photo somebody opens goes first, and a running warm-up decode is stopped for it.
+  const source = await decodeAndCache(projectId, image, { signal, priority: { level: 1 } })
   source?.bitmap.close()
+  return source !== null
 }
 
 /**

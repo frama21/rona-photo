@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A project opened from a moved folder no longer shows empty tiles.** Thumbnails and previews live in the browser, not in
+  the folder, so a project brought from another device had photos and edits but blank tiles (and every RAW opened slowly).
+  LUMEN now rebuilds the missing thumbnails and previews from the originals right after opening the folder or a recent
+  project (progress and a cancel are in the status bar), then prepares the RAWs in the background. A tile also no longer goes
+  blank while its thumbnail is being refreshed.
+- **Paging through photos with the arrow keys no longer gets stuck on photos that are not cached yet.** Background
+  preparation of the next photos can no longer make the one you are looking at wait: what you open goes first, background
+  decodes are stopped when you open something, and decodes for photos you already passed are dropped.
 - **Previews now look like the photo in Develop.** The History hover preview and the Develop ▸ Profile previews (hovering a
   profile on desktop, the Profile strip on a phone) were rendered from a copy of the RAW that already had the default
   profile baked in, so every profile looked the same and tone edits were off. They now start from the same source as

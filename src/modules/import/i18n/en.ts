@@ -23,6 +23,7 @@ export const en = {
   "import.import-dialog.importing-progress-minutes": "Importing {done} of {total} · about {minutes} min left",
   "import.import-dialog.import-cancelled":
     "Import cancelled — {count, plural, one {# photo} other {# photos}} kept",
+  "import.import-dialog.rebuilding-progress": "Rebuilding previews {done} of {total}…",
   "import.import-dialog.importing": "Importing…",
   "import.import-dialog.include-subfolders": "Include subfolders",
   "import.import-dialog.no-importable-photos-found": "No importable photos found in that folder",

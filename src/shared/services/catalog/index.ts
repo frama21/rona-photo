@@ -8,6 +8,7 @@ export {
   getProjectDirHandle,
   writeSidecar
 } from "./services/project.service"
+export { rebuildMissingAssets } from "./services/rebuild-assets.service"
 export { importFiles, toScannedFiles, attachSidecars } from "./services/import-images.service"
 export { rejectedImageIds } from "./services/delete-images.service"
 

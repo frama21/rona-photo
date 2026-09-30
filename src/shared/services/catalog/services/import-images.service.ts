@@ -8,8 +8,6 @@ import { storage } from "@/core/storage/services/storage.service"
 import { isRawName, pathStem, sidecarInfo, sidecarOwners } from "@/core/storage/helpers/filesystem-api.helper"
 import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
 import {
-  THUMBNAIL_SIZES,
-  PREVIEW_SIZES,
   MAX_CATALOG_SIZE,
   DEFAULT_PREVIEW_RESOLUTION,
   MAX_XMP_BYTES,
@@ -46,17 +44,8 @@ import { registerOperationCancel, unregisterOperationCancel } from "@/shared/ser
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
 import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helper"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
+import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helper"
 import { FLAGS, FLUSH_MAX } from "@/shared/services/catalog/constants/import-images.constant"
-
-/**
- * Thumbnail sizes plus the preview, whose long edge follows the project's
- * "Preview resolution" preference (Settings ▸ Performance).
- * @param previewResolution - Long edge of the preview in pixels.
- * @returns Name and maximum dimension of each size.
- */
-function sizesFor(previewResolution: number): Array<{ name: string; maxDimension: number }> {
-  return [...THUMBNAIL_SIZES, ...PREVIEW_SIZES.map(s => ({ name: s.name, maxDimension: previewResolution }))]
-}
 
 /**
  * A 0-5 star rating from an untrusted sidecar value.

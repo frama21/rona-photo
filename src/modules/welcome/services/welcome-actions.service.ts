@@ -4,7 +4,8 @@ import {
   deleteProjectById,
   importFiles,
   openProject,
-  openProjectFromDirectory
+  openProjectFromDirectory,
+  rebuildMissingAssets
 } from "@/shared/services/catalog"
 import { scanDirectory } from "@/core/storage/helpers/filesystem-api.helper"
 import { requestPersistentStorage } from "@/core/storage/services/storage.service"
@@ -89,6 +90,8 @@ async function finishRestore(outcome: Extract<OpenFolderOutcome, { kind: "restor
   }
   const { toImport, restored, edited, missing } = outcome.reconcile
   const summary = toImport.length > 0 ? await importFiles(toImport) : { imported: 0, errors: [] as unknown[] }
+  // The database came with the folder, but thumbnails and previews live in this browser: make the ones it lacks.
+  void rebuildMissingAssets()
   toast({
     type: "success",
     title: t("welcome.welcome-page.restored-summary", { restored, edited, added: summary.imported, missing }),
@@ -132,6 +135,7 @@ export function openRecentProject(id: string): Promise<void> {
   return whileBusy(async () => {
     try {
       const ok = await openProject(id)
+      if (ok) void rebuildMissingAssets() // e.g. the browser's storage was cleared since this project was last open
       if (!ok) {
         toast({ type: "error", title: t("welcome.welcome-page.project-could-not-be") })
         useWelcomeStore.getState().refreshRecents()

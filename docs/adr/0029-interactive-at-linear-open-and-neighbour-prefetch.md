@@ -65,3 +65,15 @@ before and after.
 `openEditSource` (Develop) may see a linear-first open. A superseded decode already running in LibRaw cannot be interrupted
 (only queued ones are dropped). Read-ahead keeps at most two extra linear images in memory and, on constrained devices, never
 decodes.
+
+## Addendum — decodes are ranked, cancellable and interruptible (2026-09-30)
+
+Read-ahead and warm-up decodes went into the same one-at-a-time LibRaw queue as the photo being opened and could not be
+cancelled or overtaken: paging quickly through photos that were not cached yet lined up one 2–3 s decode per neighbour of every
+photo passed, and the one on screen waited behind all of them ("stuck"). The queue (`core/codecs/decode/services/decode-queue.service.ts`)
+now ranks decodes: a foreground decode (opening a photo, an import) goes before any background one (read-ahead, warm-up);
+a **running** background decode is stopped (its LibRaw worker disposed) as soon as a foreground one arrives; a decode whose
+caller walked away is dropped from the queue or stopped. A background load that is joined by an open is promoted in place (one
+decode, not two). The read-ahead is aborted when the user moves to another photo, the warm-up retries once, at the end, a photo
+whose decode was stopped for an open. Measured: six quick arrow presses over six uncached photos leave one decode for the photo
+finally shown (3.2 s) instead of a queue of one per photo passed.

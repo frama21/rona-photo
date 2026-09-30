@@ -35,3 +35,21 @@ next save also destroyed the good `.bak`. Independent of the folder path, `recon
 deliberately conservative: an ambiguous match is left missing instead of guessing. The permanent tests are
 `src/app/tests/unit/open-folder-fresh-device.test.ts`, `src/app/tests/unit/reconcile.test.ts` and
 `src/core/tests/unit/directory-db.test.ts`.
+
+## Addendum — derived assets are rebuilt (2026-09-30)
+
+The database is the source of truth for what a project _is_, but thumbnails, previews and the RAW linear caches are derived
+data that live in **this browser's** storage, keyed by project id, not in the folder. A folder moved to another device (or
+opened after the browser's storage was cleared) arrives with photos and edits but with none of them, and the signatures the
+database recorded (`thumbSigs`) name files that do not exist here. The Library's lazy regeneration only runs when the record's
+signature is _ahead_ of the recorded one, so nothing ever repaired it: the grid, filmstrip and Navigator stayed on
+placeholders, and every RAW opened cold in Develop.
+
+`rebuildMissingAssets` (`shared/services/catalog/services/rebuild-assets.service.ts`) runs after an Open folder restore and
+after opening a recent project. One file lookup per photo finds those with no thumbnail for their recorded generation. A photo
+whose recorded generation is missing but whose unedited one exists is pointed at the unedited one; a photo with neither has its
+thumbnails and preview made from the original (a RAW's embedded JPEG, so it is fast), its recorded generation is reset to the
+unedited one, and the lazy regeneration then paints the edits over it. Progress and a cancel are in the status bar. On devices
+that are not constrained it then starts the ADR-0028 warm-up of the RAWs, so the edited look and warm Develop opens follow. It
+never writes to the folder or changes an edit: the only persisted change is the `thumbSigs` of the photos it repaired.
+`useThumbnail` also no longer blanks a tile while a newer generation is being resolved.

@@ -21,6 +21,7 @@ export const id: Record<keyof typeof en, string> = {
   "import.import-dialog.importing-progress-seconds": "Mengimpor {done} dari {total} · sekitar {seconds} dtk lagi",
   "import.import-dialog.importing-progress-minutes": "Mengimpor {done} dari {total} · sekitar {minutes} mnt lagi",
   "import.import-dialog.import-cancelled": "Impor dibatalkan — {count, plural, other {# foto}} tetap tersimpan",
+  "import.import-dialog.rebuilding-progress": "Membangun ulang pratinjau {done} dari {total}…",
   "import.import-dialog.importing": "Mengimpor…",
   "import.import-dialog.include-subfolders": "Sertakan subfolder",
   "import.import-dialog.no-importable-photos-found": "Tidak ada foto yang bisa diimpor di folder itu",

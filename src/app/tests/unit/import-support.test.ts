@@ -14,7 +14,7 @@ function device(over: { memory?: number; cores?: number; coarse?: boolean; ua?: 
   vi.stubGlobal("matchMedia", () => ({ matches: over.coarse === true }))
 }
 
-const warm = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => undefined))
+const warm = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => true))
 vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
   warmEditSource: (...a: unknown[]) => warm(...a)
 }))
@@ -118,5 +118,33 @@ describe("warmLinearCaches", () => {
     expect(warm).not.toHaveBeenCalled()
     store.getState().status.completeOperation("export-1")
     await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(1), { timeout: 3000 })
+  })
+})
+
+describe("warmLinearCaches (interrupted decodes)", () => {
+  it("tries a photo once more at the end when its decode was stopped for a photo the user opened", async () => {
+    vi.resetModules()
+    warm.mockReset()
+    warm.mockResolvedValueOnce(false).mockResolvedValue(true)
+    vi.stubGlobal("requestIdleCallback", (cb: () => void) => setTimeout(cb, 0))
+    const { useAppStore } = await import("@/app/stores")
+    useAppStore.setState(useAppStore.getInitialState(), true)
+    const raw = (id: string) => ({ id, isRaw: true, editSettings: {}, unsupported: false, missing: false })
+    useAppStore.getState().catalog.setProject({
+      id: "p",
+      name: "P",
+      mode: "opfs",
+      settings: { mode: "opfs", previewResolution: 1920, writeSidecars: false },
+      createdAt: "",
+      images: [raw("a"), raw("b")] as never,
+      collections: [],
+      smartCollections: [],
+      presets: [],
+      exportPresets: []
+    } as never)
+    const { warmLinearCaches } = await import("@/shared/services/processing/services/warmup.service")
+    warmLinearCaches(["a", "b"])
+    await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(3))
+    expect(warm.mock.calls.map(c => (c[0] as { id: string }).id)).toEqual(["a", "b", "a"])
   })
 })
