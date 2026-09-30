@@ -139,13 +139,16 @@ export async function rebuildMissingAssets(): Promise<number> {
 }
 
 /**
- * Starts the background warm-up of the project's RAWs on devices that can afford it.
+ * Starts the background warm-up of the project's RAWs. A RAW's edited look can only be drawn from its linear source, so
+ * until that exists its Library thumbnail is the unedited camera JPEG: the photos that carry edits go first, and they
+ * are warmed on every device. The unedited ones (whose thumbnail is already right) only on devices that can afford it.
  * @param projectId - The project the RAWs belong to.
  */
 function warmRaws(projectId: string): void {
-  if (!importProfile().warmUp) return
   const c = useAppStore.getState().catalog
   if (c.projectId !== projectId) return
-  const ids = c.images.filter(i => i.isRaw && !i.missing && !i.unsupported && !i.enhanced).map(i => i.id)
+  const raws = c.images.filter(i => i.isRaw && !i.missing && !i.unsupported && !i.enhanced)
+  const edited = raws.filter(i => i.processed)
+  const ids = [...edited, ...(importProfile().warmUp ? raws.filter(i => !i.processed) : [])].map(i => i.id)
   if (ids.length > 0) warmLinearCaches(ids)
 }

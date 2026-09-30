@@ -122,13 +122,24 @@ describe("rebuildMissingAssets", () => {
     expect(files.size).toBe(0)
   })
 
-  it("warms the RAWs afterwards on a device that can afford it, and not on a constrained one", async () => {
-    open([img("a"), img("b", { isRaw: false })])
+  it("warms the RAWs afterwards, the edited ones first: their thumbnail shows the unedited camera JPEG until then", async () => {
+    open([
+      img("plain1"),
+      img("edited", { processed: true }),
+      img("jpg", { isRaw: false, processed: true }),
+      img("plain2")
+    ])
     await rebuildMissingAssets()
-    expect(warm).toHaveBeenCalledWith(["a"])
-    warm.mockClear()
+    expect(warm).toHaveBeenCalledWith(["edited", "plain1", "plain2"])
+  })
+
+  it("on a constrained device still warms the edited RAWs (they would never show their edits otherwise), and only those", async () => {
     profile.warmUp = false
-    open([img("a")])
+    open([img("plain"), img("edited", { processed: true })])
+    await rebuildMissingAssets()
+    expect(warm).toHaveBeenCalledWith(["edited"])
+    warm.mockClear()
+    open([img("plain")])
     await rebuildMissingAssets()
     expect(warm).not.toHaveBeenCalled()
   })

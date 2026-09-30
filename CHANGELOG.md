@@ -12,7 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the folder, so a project brought from another device had photos and edits but blank tiles (and every RAW opened slowly).
   LUMEN now rebuilds the missing thumbnails and previews from the originals right after opening the folder or a recent
   project (progress and a cancel are in the status bar), then prepares the RAWs in the background. A tile also no longer goes
-  blank while its thumbnail is being refreshed.
+  blank while its thumbnail is being refreshed. Photos that carry edits are prepared first, so they show their edited look
+  within seconds instead of the unedited camera JPEG.
 - **Paging through photos with the arrow keys no longer gets stuck on photos that are not cached yet.** Background
   preparation of the next photos can no longer make the one you are looking at wait: what you open goes first, background
   decodes are stopped when you open something, and decodes for photos you already passed are dropped.

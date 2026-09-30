@@ -53,3 +53,10 @@ unedited one, and the lazy regeneration then paints the edits over it. Progress 
 that are not constrained it then starts the ADR-0028 warm-up of the RAWs, so the edited look and warm Develop opens follow. It
 never writes to the folder or changes an edit: the only persisted change is the `thumbSigs` of the photos it repaired.
 `useThumbnail` also no longer blanks a tile while a newer generation is being resolved.
+
+A RAW's edited look can only be drawn from its linear source (ADR-0023/0024), which needs a full decode (~3 s each). Until then
+its rebuilt thumbnail is the unedited camera JPEG, which is misleading for a photo that carries edits. So the warm-up after a
+rebuild goes edited RAWs first, and warms them on every device, constrained ones included (only the unedited RAWs are left to
+devices that can afford it). Measured on a project with two edited RAWs and one edited JPEG, caches wiped and the project
+reopened: the JPEG shows its edit from the first frame; the edited RAWs settle onto their edited look after 5–12 s (before: 33 s
+or more, in import order, and never on a constrained device).
