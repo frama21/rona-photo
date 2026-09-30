@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **An activity card shows what an import is doing, step by step.** On every screen size (it used to be a single line on
+  the desktop status bar, truncated on a phone), one card per running job lists its steps — *Importing photos*, then
+  *Preparing photos for editing* — with a progress bar, the photo being read, an explanation of what the step is for and
+  how long is left, and a cancel. When the preparation waits because you are editing or another job runs, it says so.
+  Rebuilding the previews of a project moved from another device uses the same card.
+
 ### Fixed
 
 - **A project opened from a moved folder no longer shows empty tiles.** Thumbnails and previews live in the browser, not in

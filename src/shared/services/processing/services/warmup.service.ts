@@ -6,6 +6,8 @@
  */
 
 import { useAppStore } from "@/app/stores"
+import { t } from "@/shared/i18n"
+import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { warmEditSource } from "./preview-loader.service"
 import {
   WARMUP_IDLE_TIMEOUT_MS,
@@ -36,35 +38,85 @@ function whenIdle(): Promise<void> {
  */
 function foregroundBusy(): boolean {
   const s = useAppStore.getState()
-  return s.status.operations.some(op => op.state === "running") || s.ui.view === "develop"
+  return s.status.operations.some(op => op.state === "running" && !op.background) || s.ui.view === "develop"
 }
 
 /**
- * Warms the given photos' linear caches in the background, one at a time.
+ * Warms the given photos' linear caches in the background, one at a time. When `opId` names a running operation (the
+ * import or rebuild that led here) its last step is this warm-up: the operation shows how many photos are prepared, says
+ * why it waits while you work in Develop or another job runs, can be cancelled, and is completed when the run ends.
  * @param ids - The photos, in the order to warm them.
+ * @param opId - The status-bar operation to report to, if any.
  */
-export function warmLinearCaches(ids: readonly string[]): void {
+export function warmLinearCaches(ids: readonly string[], opId?: string): void {
   const mine = ++generation
   current?.abort()
   const controller = new AbortController()
   current = controller
+  const total = ids.length
+  /**
+   * The status slice.
+   * @returns The slice.
+   */
+  const status = () => useAppStore.getState().status
+  if (opId) {
+    registerOperationCancel(opId, () => {
+      if (mine === generation) stopWarmup()
+    })
+    status().patchOperation(opId, {
+      progress: 0,
+      label: t("import.import-dialog.prepare-progress", { done: 0, total }),
+      detail: t("import.import-dialog.prepare-detail"),
+      background: true,
+      cancellable: true
+    })
+  }
+  /**
+   * Reports how far the run is.
+   * @param done - Photos finished so far.
+   * @param waiting - Whether the run is paused behind other work.
+   */
+  const report = (done: number, waiting: boolean) => {
+    if (!opId || mine !== generation) return
+    status().updateOperation(
+      opId,
+      Math.round((done / Math.max(1, total)) * 100),
+      t("import.import-dialog.prepare-progress", { done, total }),
+      waiting ? t("import.import-dialog.prepare-paused") : t("import.import-dialog.prepare-detail")
+    )
+  }
   void (async () => {
     const projectId = useAppStore.getState().catalog.projectId
     const todo = [...ids]
     const retried = new Set<string>()
-    for (let i = 0; i < todo.length; i++) {
-      const id = todo[i]
-      await whenIdle()
-      while (mine === generation && foregroundBusy()) await new Promise(r => setTimeout(r, WARMUP_BUSY_RETRY_MS))
-      const catalog = useAppStore.getState().catalog
-      if (mine !== generation || catalog.projectId !== projectId) return
-      const image = catalog.images.find(x => x.id === id)
-      if (!image || !image.isRaw || image.enhanced || image.unsupported || image.missing) continue
-      const done = await warmEditSource(image, controller.signal).catch(() => false)
-      // A decode stopped for a photo the user opened is tried once more at the end; a failing photo is not retried.
-      if (!done && mine === generation && !retried.has(id)) {
-        retried.add(id)
-        todo.push(id)
+    let finished = 0
+    try {
+      for (let i = 0; i < todo.length; i++) {
+        const id = todo[i]
+        await whenIdle()
+        if (mine === generation && foregroundBusy()) report(finished, true)
+        while (mine === generation && foregroundBusy()) await new Promise(r => setTimeout(r, WARMUP_BUSY_RETRY_MS))
+        const catalog = useAppStore.getState().catalog
+        if (mine !== generation || catalog.projectId !== projectId) return
+        report(finished, false)
+        const image = catalog.images.find(x => x.id === id)
+        let done = true
+        if (image && image.isRaw && !image.enhanced && !image.unsupported && !image.missing) {
+          done = await warmEditSource(image, controller.signal).catch(() => false)
+        }
+        // A decode stopped for a photo the user opened is tried once more at the end; a failing photo is not retried.
+        if (!done && mine === generation && !retried.has(id)) {
+          retried.add(id)
+          todo.push(id)
+        } else {
+          finished++
+          report(finished, false)
+        }
+      }
+    } finally {
+      if (opId) {
+        unregisterOperationCancel(opId)
+        status().completeOperation(opId)
       }
     }
   })()

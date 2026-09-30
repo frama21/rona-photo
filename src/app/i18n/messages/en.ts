@@ -37,6 +37,9 @@ export const en = {
   "catalog.confirm-delete.nothing-was-deleted": "Nothing was deleted",
   "catalog.confirm-delete.some-failed":
     "{count, plural, one {# could not be deleted and stayed in the catalog.} other {# could not be deleted and stayed in the catalog.}}",
+  "shell.activity.title": "Activity",
+  "shell.activity.hide-details": "Hide details",
+  "shell.activity.show-details": "Show details",
   "shell.project-banners.changes-could-not-be": "Changes could not be saved.",
   "shell.project-banners.read-only-project": "Read-only project.",
   "shell.project-banners.reload": "Reload",

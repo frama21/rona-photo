@@ -84,7 +84,9 @@ describe("rebuildMissingAssets", () => {
       expect(files.has(key("previews", "preview", `${id}.jpg`))).toBe(true)
     }
     expect(useAppStore.getState().catalog.thumbSigs).toEqual({ a: "0", b: "0" }) // lazy regeneration paints the edits
-    expect(useAppStore.getState().status.operations.some(o => o.state === "running")).toBe(false)
+    // The job carries on into its last step (preparing the RAWs, mocked here); nothing is left in the rebuild step.
+    const job = useAppStore.getState().status.operations.find(o => o.state === "running")
+    expect(job).toMatchObject({ stepIndex: 1 })
   })
 
   it("leaves photos that already have their thumbnail alone (a same-device reopen costs only lookups)", async () => {
@@ -130,14 +132,14 @@ describe("rebuildMissingAssets", () => {
       img("plain2")
     ])
     await rebuildMissingAssets()
-    expect(warm).toHaveBeenCalledWith(["edited", "plain1", "plain2"])
+    expect(warm).toHaveBeenCalledWith(["edited", "plain1", "plain2"], expect.any(String))
   })
 
   it("on a constrained device still warms the edited RAWs (they would never show their edits otherwise), and only those", async () => {
     profile.warmUp = false
     open([img("plain"), img("edited", { processed: true })])
     await rebuildMissingAssets()
-    expect(warm).toHaveBeenCalledWith(["edited"])
+    expect(warm).toHaveBeenCalledWith(["edited"], expect.any(String))
     warm.mockClear()
     open([img("plain")])
     await rebuildMissingAssets()
@@ -148,6 +150,6 @@ describe("rebuildMissingAssets", () => {
     open([img("a")])
     files.set(key("thumbnails", "md", "a.jpg"), new Blob(["x"]))
     expect(await rebuildMissingAssets()).toBe(0)
-    expect(warm).toHaveBeenCalledWith(["a"])
+    expect(warm).toHaveBeenCalledWith(["a"], expect.any(String))
   })
 })

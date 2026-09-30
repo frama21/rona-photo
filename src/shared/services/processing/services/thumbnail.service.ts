@@ -193,7 +193,7 @@ function idle(cb: () => void): void {
 function hasRunningOperation(): boolean {
   // Gate on a RUNNING op, not an empty list — completeOperation leaves finished
   // ops in the array as {state:'done'}, so "empty" never becomes true again.
-  return useAppStore.getState().status.operations.some(op => op.state === "running")
+  return useAppStore.getState().status.operations.some(op => op.state === "running" && !op.background)
 }
 
 /** Regenerates one queued thumbnail per idle slot, backing off while an import or export runs. */

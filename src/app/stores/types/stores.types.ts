@@ -296,6 +296,13 @@ export interface Operation {
   error?: string
   /** The status bar shows a ✕ to cancel this operation (see operation-cancel.ts). */
   cancellable?: boolean
+  /** A second line saying what is happening now or why (the current photo, what the step is for). */
+  detail?: string
+  /** The named stages of the job (translated), shown as a checklist; `stepIndex` is the one running. */
+  steps?: string[]
+  stepIndex?: number
+  /** Runs quietly behind the app: it never holds back thumbnails or other background work. */
+  background?: boolean
 }
 
 export type DbSaveStatus = "idle" | "saving" | "saved" | "error"
@@ -305,10 +312,12 @@ export interface StatusSlice {
   dbSaveStatus: DbSaveStatus
 
   startOperation: (id: string, label: string) => void
-  /** `label` re-labels the running operation (e.g. batch progress with an ETA). */
-  updateOperation: (id: string, progress: number, label?: string) => void
+  /** `label` re-labels the running operation (e.g. batch progress with an ETA); `detail` is its second line. */
+  updateOperation: (id: string, progress: number, label?: string, detail?: string) => void
   completeOperation: (id: string) => void
   failOperation: (id: string, error: string) => void
+  /** Changes fields of a running operation (its stage, detail, label). */
+  patchOperation: (id: string, patch: Partial<Omit<Operation, "id">>) => void
   /** Flags a running op so the status bar offers a ✕ (a canceller must be registered). */
   markCancellable: (id: string) => void
   /** Requests cancellation of an op (invokes its registered canceller). */

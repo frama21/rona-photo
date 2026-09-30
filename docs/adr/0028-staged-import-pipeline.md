@@ -79,3 +79,23 @@ The 101-CR2 set is not in the repo: point `LUMEN_PERF_RAW_DIR` at any folder of 
 - Warm-up long tasks in software-GL headless Chrome reach ~0.9 s per photo (synchronous GPU readback); real GPUs are
   expected to be much shorter but this was not measured. The CPU display fallback is not yet chunked.
 - Dev builds only: per-stage timers (`window.__lumenImportPerf`) and `__lumenSkipOriginalCopy` for perf runs.
+
+## Addendum — the user sees the stages (2026-09-30)
+
+The status bar has room for one line (and not at all on a phone, where the navbar shows a truncated label), and the background
+warm-up was silent, so it was not visible that a job was still running or why. A job now carries what the user needs to
+follow it: `Operation` gained `detail` (a second line: the photo being read, or what the step is for), `steps`/`stepIndex`
+(the named stages) and `background` (a job that runs quietly and never holds back thumbnails or other background work —
+`thumbnail.service` and the warm-up gate on non-background operations only). `patchOperation` changes those fields.
+
+An import is one job in two steps: **Importing photos** ("Importing 4 of 8 · about 1 s left", "Now: _MG_8490.CR2", and what
+the step does), then, for RAWs on a capable device, **Preparing photos for editing** ("… 3 of 8", why it is there, and a
+"Paused while you edit or another job runs" message while it waits). The warm-up takes over the same operation
+(`warmLinearCaches(ids, opId)`), so progress, the ✕ and the messages stay in one card, and the job is completed when the
+warm-up ends, is cancelled or is superseded. Rebuilding the previews of a moved project is the same shape (**Rebuilding
+previews** → **Preparing photos for editing**), and a warm-up with no job before it gets a job of its own.
+
+`ActivityPanel` (`app/router/layouts/activity/`) shows every running job on every screen size — bottom-right above the status
+bar on desktop, full width above the bottom edge on a phone: label, progress bar and percentage, the step checklist
+(done / running / waiting), the detail line, a details toggle and the cancel. Screen readers get the stage name in a polite
+live region, not every progress tick; the spinner does not spin under reduced motion.

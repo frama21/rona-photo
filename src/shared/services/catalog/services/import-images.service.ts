@@ -42,6 +42,7 @@ import type { ImportOptions, ImportSummary, Processed } from "@/shared/services/
 import { timedStage, markImport } from "@/core/helpers/stage-timing.helper"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
+import { t } from "@/shared/i18n"
 import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helper"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
 import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helper"
@@ -308,6 +309,18 @@ async function keepOrSkip(
 }
 
 /**
+ * Ends an import's status-bar operation: forgets its cancel and the caller's signal listener, however the import ended.
+ * @param opId - The operation.
+ * @param abort - The listener registered on the caller's signal.
+ * @param signal - The caller's signal, if any.
+ */
+function finishOperation(opId: string, abort: () => void, signal: AbortSignal | undefined): void {
+  unregisterOperationCancel(opId)
+  signal?.removeEventListener("abort", abort)
+  useAppStore.getState().status.completeOperation(opId)
+}
+
+/**
  * Imports files into the open project. Photos are processed a few at a time (see {@link importProfile}) but are
  * checked for duplicates and added to the catalog strictly in order, in growing batches (1, 2, 4, 8) so the first
  * photos appear right away and the grid is not re-rendered per file. Cancelling (the status bar's ✕ or `options.signal`)
@@ -351,6 +364,16 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   registerOperationCancel(opId, abort)
   state.status.startOperation(opId, importProgressLabel(0, total, 0))
   state.status.markCancellable(opId)
+  const { concurrency, warmUp } = importProfile()
+  // The stages the user will see: the import itself and, for RAWs on a capable device, the background preparation.
+  const willPrepare = warmUp && queue.some(f => isRawName(f.relativePath))
+  state.status.patchOperation(opId, {
+    detail: t("import.import-dialog.import-detail"),
+    steps: willPrepare
+      ? [t("import.import-dialog.step-import"), t("import.import-dialog.step-prepare")]
+      : [t("import.import-dialog.step-import")],
+    stepIndex: 0
+  })
 
   // Dev-only switch for perf runs: skip the OPFS copy of the originals (a browser-storage project's only extra stage,
   // absent in folder projects), so a large set does not run into the profile's storage quota.
@@ -360,7 +383,6 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   const previewResolution = state.catalog.projectSettings.previewResolution || DEFAULT_PREVIEW_RESOLUTION
   const existingHashes = new Set(state.catalog.images.map(img => img.phash).filter(h => h.length > 0))
   const batch: ImageRecord[] = []
-  const { concurrency, warmUp } = importProfile()
   let flushSize = 1
   /** Adds the pending records to the catalog in one store update. */
   const flush = () => {
@@ -407,7 +429,8 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
         .status.updateOperation(
           opId,
           Math.round((consumed / total) * 100),
-          importProgressLabel(consumed, total, performance.now() - startedAt)
+          importProgressLabel(consumed, total, performance.now() - startedAt),
+          t("import.import-dialog.import-now", { name: scanned.file.name })
         )
       if (batch.length >= flushSize) flush()
     }
@@ -418,15 +441,25 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
       const left = await pending[i]
       if ("record" in left) await storage.deleteAssetsFor(projectId, left.record.id)
     }
-  } finally {
-    unregisterOperationCancel(opId)
-    options.signal?.removeEventListener("abort", abort)
-    // however the loop ends, the status bar must not be left on "Importing…"
-    useAppStore.getState().status.completeOperation(opId)
+  } catch (err) {
+    finishOperation(opId, abort, options.signal)
+    throw err
   }
   markImport("end")
   await refreshRecentCount()
-  if (warmUp && summary.importedIds.length > 0) warmLinearCaches(summary.importedIds)
+  // The RAWs are usable now; preparing their full-quality data carries on in the background as the last step of the
+  // same job (its progress, cancel and messages stay in the one card). Cancelled or nothing to prepare: the job ends.
+  const importedRaws = summary.importedIds.filter(id =>
+    useAppStore.getState().catalog.images.some(i => i.id === id && i.isRaw)
+  )
+  if (warmUp && importedRaws.length > 0 && !summary.cancelled) {
+    options.signal?.removeEventListener("abort", abort)
+    state.status.patchOperation(opId, { stepIndex: 1 })
+    warmLinearCaches(importedRaws, opId)
+  } else {
+    finishOperation(opId, abort, options.signal)
+    if (warmUp && importedRaws.length > 0) warmLinearCaches(importedRaws)
+  }
   return summary
 }
 

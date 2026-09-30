@@ -112,6 +112,11 @@ export async function rebuildMissingAssets(): Promise<number> {
     t("import.import-dialog.rebuilding-progress", { done: 0, total: missing.length })
   )
   state.status.markCancellable(opId)
+  state.status.patchOperation(opId, {
+    detail: t("import.import-dialog.rebuild-detail"),
+    steps: [t("import.import-dialog.step-rebuild"), t("import.import-dialog.step-prepare")],
+    stepIndex: 0
+  })
   const previewResolution = state.catalog.projectSettings.previewResolution || DEFAULT_PREVIEW_RESOLUTION
   const { concurrency } = importProfile()
   let done = 0
@@ -127,14 +132,18 @@ export async function rebuildMissingAssets(): Promise<number> {
         .status.updateOperation(
           opId,
           Math.round((done / missing.length) * 100),
-          t("import.import-dialog.rebuilding-progress", { done, total: missing.length })
+          t("import.import-dialog.rebuilding-progress", { done, total: missing.length }),
+          t("import.import-dialog.import-now", { name: batch[batch.length - 1].fileName })
         )
     }
-  } finally {
+  } catch (err) {
     unregisterOperationCancel(opId)
     useAppStore.getState().status.completeOperation(opId)
+    throw err
   }
-  warmRaws(projectId)
+  unregisterOperationCancel(opId)
+  // Carry on into the background preparation as the last step of the same job, or end it when there is none.
+  if (!warmRaws(projectId, opId)) useAppStore.getState().status.completeOperation(opId)
   return rebuilt
 }
 
@@ -142,13 +151,26 @@ export async function rebuildMissingAssets(): Promise<number> {
  * Starts the background warm-up of the project's RAWs. A RAW's edited look can only be drawn from its linear source, so
  * until that exists its Library thumbnail is the unedited camera JPEG: the photos that carry edits go first, and they
  * are warmed on every device. The unedited ones (whose thumbnail is already right) only on devices that can afford it.
+ * The warm-up reports to `opId` (the rebuild it follows) or, without one, to a job of its own.
  * @param projectId - The project the RAWs belong to.
+ * @param opId - The running operation to continue, if any.
+ * @returns Whether there was anything to warm (false: nothing started, an operation passed in is still to be ended).
  */
-function warmRaws(projectId: string): void {
+function warmRaws(projectId: string, opId?: string): boolean {
   const c = useAppStore.getState().catalog
-  if (c.projectId !== projectId) return
+  if (c.projectId !== projectId) return false
   const raws = c.images.filter(i => i.isRaw && !i.missing && !i.unsupported && !i.enhanced)
   const edited = raws.filter(i => i.processed)
   const ids = [...edited, ...(importProfile().warmUp ? raws.filter(i => !i.processed) : [])].map(i => i.id)
-  if (ids.length > 0) warmLinearCaches(ids)
+  if (ids.length === 0) return false
+  const id = opId ?? `prepare-${Date.now()}`
+  const status = useAppStore.getState().status
+  if (opId) {
+    status.patchOperation(opId, { stepIndex: 1 })
+  } else {
+    status.startOperation(id, t("import.import-dialog.prepare-progress", { done: 0, total: ids.length }))
+    status.patchOperation(id, { steps: [t("import.import-dialog.step-prepare")], stepIndex: 0 })
+  }
+  warmLinearCaches(ids, id)
+  return true
 }

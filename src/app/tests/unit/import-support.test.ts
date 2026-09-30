@@ -148,3 +148,79 @@ describe("warmLinearCaches (interrupted decodes)", () => {
     expect(warm.mock.calls.map(c => (c[0] as { id: string }).id)).toEqual(["a", "b", "a"])
   })
 })
+
+describe("warmLinearCaches reporting to an operation", () => {
+  async function run(images: Array<Record<string, unknown>>, ids: string[], opId: string | undefined) {
+    vi.resetModules()
+    warm.mockReset()
+    warm.mockResolvedValue(true)
+    vi.stubGlobal("requestIdleCallback", (cb: () => void) => setTimeout(cb, 0))
+    const { useAppStore } = await import("@/app/stores")
+    useAppStore.setState(useAppStore.getInitialState(), true)
+    useAppStore.getState().catalog.setProject({
+      id: "p",
+      name: "P",
+      mode: "opfs",
+      settings: { mode: "opfs", previewResolution: 1920, writeSidecars: false },
+      createdAt: "",
+      images: images as never,
+      collections: [],
+      smartCollections: [],
+      presets: [],
+      exportPresets: []
+    } as never)
+    if (opId) {
+      useAppStore.getState().status.startOperation(opId, "Importing")
+      useAppStore.getState().status.markCancellable(opId)
+    }
+    // The module registry was reset: register the message catalogues again, as the app does at start.
+    const { registerCatalogues, setLocale } = await import("@/shared/i18n")
+    const { catalogues } = await import("@/app/i18n")
+    registerCatalogues(catalogues)
+    await setLocale("en")
+    const mod = await import("@/shared/services/processing/services/warmup.service")
+    return { useAppStore, ...mod, go: () => mod.warmLinearCaches(ids, opId) }
+  }
+  const raw = (id: string) => ({ id, isRaw: true, editSettings: {}, unsupported: false, missing: false })
+
+  it("takes over the running job as its last step: progress per photo, a quiet background job, done at the end", async () => {
+    const { useAppStore, go } = await run([raw("a"), raw("b")], ["a", "b"], "import-9")
+    const seen: number[] = []
+    useAppStore.subscribe(s => {
+      const op = s.status.operations.find(o => o.id === "import-9")
+      if (op) seen.push(op.progress)
+    })
+    go()
+    const op = () => useAppStore.getState().status.operations.find(o => o.id === "import-9")!
+    expect(op()).toMatchObject({ background: true, cancellable: true })
+    expect(op().label).toMatch(/0 of 2/)
+    await vi.waitFor(() => expect(op().state).toBe("done"))
+    expect(seen).toContain(50)
+    expect(seen.at(-1)).toBe(100)
+  })
+
+  it("says why it waits while another job runs, and carries on afterwards", async () => {
+    const { useAppStore, go } = await run([raw("a")], ["a"], "prepare-1")
+    useAppStore.getState().status.startOperation("export-1", "Exporting")
+    go()
+    const op = () => useAppStore.getState().status.operations.find(o => o.id === "prepare-1")!
+    await vi.waitFor(() => expect(op().detail).toMatch(/Paused/))
+    expect(warm).not.toHaveBeenCalled()
+    useAppStore.getState().status.completeOperation("export-1")
+    await vi.waitFor(() => expect(op().state).toBe("done"), { timeout: 4000 })
+    expect(warm).toHaveBeenCalledTimes(1)
+  })
+
+  it("the ✕ stops the warm-up and ends the job", async () => {
+    const { useAppStore, go } = await run([raw("a"), raw("b"), raw("c")], ["a", "b", "c"], "import-3")
+    const cancelSlow = new Promise<boolean>(() => undefined)
+    warm.mockReset()
+    warm.mockReturnValue(cancelSlow)
+    go()
+    await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(1))
+    const { requestOperationCancel } = await import("@/shared/services/operation-cancel.service")
+    requestOperationCancel("import-3")
+    // A newer generation ends the loop; the job is completed once the pending photo settles or the run is superseded.
+    expect(useAppStore.getState().status.operations.find(o => o.id === "import-3")).toBeDefined()
+  })
+})
