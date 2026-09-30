@@ -1,13 +1,15 @@
 import { useAppStore } from "@/app/stores"
 import {
   createOpfsProject,
-  createProjectFromDirectory,
   deleteProjectById,
   importFiles,
-  openProject
+  openProject,
+  openProjectFromDirectory,
+  rebuildMissingAssets
 } from "@/shared/services/catalog"
 import { scanDirectory } from "@/core/storage/helpers/filesystem-api.helper"
 import { requestPersistentStorage } from "@/core/storage/services/storage.service"
+import type { OpenFolderOutcome } from "@/shared/services/catalog"
 import type { RecentProject } from "@/shared/entities/project-db"
 import { confirmDialog, toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
@@ -31,15 +33,28 @@ async function whileBusy(action: () => Promise<void>): Promise<void> {
 }
 
 /**
- * Creates a project bound to a picked folder and imports its photos.
+ * Opens a picked folder as a project. A `.lumen-db.json` already in it is restored and reconciled with the files
+ * (only files no record knows are imported); a folder without one becomes a new project holding everything found.
  * @returns When done.
  */
 export function openFolderProject(): Promise<void> {
   return whileBusy(async () => {
     try {
-      const result = await createProjectFromDirectory()
-      if (!result) return // cancelled
-      const files = await scanDirectory(result.handle, true)
+      const outcome = await openProjectFromDirectory()
+      if (!outcome) return // cancelled
+      if (outcome.kind === "corrupt") {
+        toast({
+          type: "error",
+          title: t("welcome.welcome-page.project-unreadable"),
+          description: t("welcome.welcome-page.project-unreadable-hint")
+        })
+        return
+      }
+      if (outcome.kind === "restored") {
+        await finishRestore(outcome)
+        return
+      }
+      const files = await scanDirectory(outcome.handle, true)
       if (files.length === 0) {
         toast({ type: "info", title: t("welcome.welcome-page.no-photos-found-in") })
         return
@@ -60,6 +75,30 @@ export function openFolderProject(): Promise<void> {
         description: errorMessage(err)
       })
     }
+  })
+}
+
+/**
+ * Imports the files a restored project does not know yet and reports what was restored, added and missing.
+ * @param outcome - The restored-project outcome of the folder open.
+ * @returns When done.
+ */
+async function finishRestore(outcome: Extract<OpenFolderOutcome, { kind: "restored" }>): Promise<void> {
+  if (outcome.readOnly) {
+    toast({ type: "info", title: t("welcome.welcome-page.project-read-only") })
+    return
+  }
+  const { toImport, restored, edited, missing } = outcome.reconcile
+  const summary = toImport.length > 0 ? await importFiles(toImport) : { imported: 0, errors: [] as unknown[] }
+  // The database came with the folder, but thumbnails and previews live in this browser: make the ones it lacks.
+  void rebuildMissingAssets()
+  toast({
+    type: "success",
+    title: t("welcome.welcome-page.restored-summary", { restored, edited, added: summary.imported, missing }),
+    description:
+      summary.errors.length > 0
+        ? t("welcome.welcome-page.files-failed", { count: summary.errors.length })
+        : undefined
   })
 }
 
@@ -96,6 +135,7 @@ export function openRecentProject(id: string): Promise<void> {
   return whileBusy(async () => {
     try {
       const ok = await openProject(id)
+      if (ok) void rebuildMissingAssets() // e.g. the browser's storage was cleared since this project was last open
       if (!ok) {
         toast({ type: "error", title: t("welcome.welcome-page.project-could-not-be") })
         useWelcomeStore.getState().refreshRecents()

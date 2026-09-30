@@ -173,6 +173,11 @@ flowchart TD
   N --> M
   L -- "Newer than this app" --> O["Do not write; open read-only with notice"]
   M --> Q["Library"]
+  D -- "Open Folder (picked, no stored handle)" --> R{"Read .lumen-db.json / .bak"}
+  R -- "Found" --> S["Load as source of truth, keep a foreign .bak, reconcile with files by relative path"]
+  S --> M
+  R -- "Missing" --> T["New project, import everything"]
+  R -- "Corrupt" --> U["Open nothing, write nothing, tell the user"]
   J --> Q
   O --> Q
 ```
@@ -190,14 +195,24 @@ flowchart TD
   F --> H["Read EXIF / metadata"]
   G --> H
   H --> I["Generate thumbnails 320 / 640 / 1280 + preview"]
-  I --> J{"Duplicate by perceptual hash"}
+  I --> J{"Duplicate by perceptual hash (before insert)"}
   J -- "Yes and skip enabled" --> D
-  J -- "No" --> K["Insert ImageRecord in batch"]
+  J -- "No" --> K["Insert ImageRecord in growing batches 1, 2, 4, 8 (in file order)"]
   K --> L["Read sidecar edits if present (XMP read-back)"]
   L --> M["Debounced save of project database"]
   D --> N["Summary: imported, skipped, reasons"]
   M --> N
+  N --> P{"RAWs imported on a capable device"}
+  P -- "Yes" --> Q["Step 2, background: prepare each RAW's linear source (idle, cancellable)"]
+  Q --> R["Library thumbnails settle on the Develop look; Develop opens warm"]
+  P -- "No" --> S["Job ends"]
 ```
+
+While it runs, one activity card (ActivityPanel, every screen size) shows the job's steps (Importing photos → Preparing
+photos for editing), a progress bar, the photo being read, why the step exists, the time left, a message when it waits
+behind other work, and a cancel (ADR-0028). The Import dialog closes when the import starts so the Library fills up
+behind it. A project opened from a folder moved from another device rebuilds its missing thumbnails first (same card:
+Rebuilding previews → Preparing photos for editing; ADR-0027).
 
 ### FL-03 — Edit, render and persist (interaction loop)
 

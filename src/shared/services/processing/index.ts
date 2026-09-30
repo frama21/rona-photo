@@ -1,6 +1,12 @@
 import "./services/project-switch.service"
 import "./services/sync-refresh.service"
-export { loadEditBitmap, loadEditSource, evictEditBitmap } from "./services/preview-loader.service"
+export {
+  loadEditBitmap,
+  loadEditSource,
+  openEditSource,
+  prefetchEditSource,
+  evictEditBitmap
+} from "./services/preview-loader.service"
 export type { EditSource } from "./types/preview-loader.types"
 export { requestThumbnail, releaseThumbnail } from "./services/thumbnail.service"
 export { renderSettingsPreview } from "./services/preview-render.service"

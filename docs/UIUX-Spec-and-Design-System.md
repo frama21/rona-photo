@@ -576,6 +576,8 @@ Screenshot baselines: 3 breakpoints × 2 themes × 2 locales × primary screens 
 | Q-16  | Indonesian glossary and tone review (A-16).                                                                                       | Open                     |
 | Q-17  | Are the concept renders and the mark in the right direction? Adjust before P2 starts (design is frozen at the start of P2, R-14). | Open                     |
 
+**DD-08 — Activity card (2.7.0, decided).** A long job (import, rebuilding previews, preparing photos for editing) is shown as one card per job on every screen size, not as a single status-bar line: bottom-right above the status bar on desktop, full width above the bottom edge on a phone. It follows the panel tokens (`bg-panel`, hairline border, no blur) and holds the job's label, a progress bar with a percentage, a step checklist (done in the success colour, running with a spinner, waiting muted), one detail line saying what is happening now or why a step exists, a details toggle and a cancel. Only the stage name is announced to screen readers (polite live region), the spinner does not turn under reduced motion, and the card can be collapsed to its title and progress bar. English and Indonesian copy: `import.import-dialog.*` and `shell.activity.*` (ADR-0028).
+
 ## 12. Revision history
 
 | Version | Date       | Change                                                                                                    |

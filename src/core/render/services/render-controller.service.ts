@@ -89,6 +89,15 @@ export class RenderController {
   }
 
   /**
+   * Hands over the display rendering of a PV2 RAW that was opened from its linear image alone. The GPU keeps rendering
+   * from the linear image (nothing is re-uploaded); the bitmap only serves the CPU fallback.
+   * @param bitmap - The as-shot display rendering.
+   */
+  setBitmap(bitmap: ImageBitmap): void {
+    this.bitmap = bitmap
+  }
+
+  /**
    * Coalesces any number of calls in one animation frame into one render; `getFrame` runs at frame time.
    * @param getFrame - Returns the settings and options to render.
    */
@@ -117,11 +126,13 @@ export class RenderController {
     const canvas = this.canvas
     const bitmap = this.bitmap
     const renderer = this.renderer
-    if (!canvas || !bitmap) return
+    // A PV2 RAW opened from its linear image alone renders on the GPU before its 8-bit rendering exists.
+    const size = bitmap ?? this.linear
+    if (!canvas || !size) return
 
     const frame = getFrame()
     const { settings, masks, applyCrop, showOriginal } = frame
-    const dims = croppedDimensions(bitmap.width, bitmap.height, settings, applyCrop)
+    const dims = croppedDimensions(size.width, size.height, settings, applyCrop)
     if (canvas.width !== dims.width || canvas.height !== dims.height) {
       canvas.width = dims.width
       canvas.height = dims.height
@@ -136,7 +147,7 @@ export class RenderController {
         this.retouchKey = retouchKey
         const linear = this.linear
         renderer.setImage(
-          linear ? applyRetouchLinear(linear, settings.retouch) : applyRetouch(bitmap, settings.retouch)
+          linear ? applyRetouchLinear(linear, settings.retouch) : applyRetouch(bitmap!, settings.retouch)
         )
       }
       const lutKey = settings.lut.enabled ? (settings.lut.fileName ?? "") : ""
@@ -154,8 +165,10 @@ export class RenderController {
     } else if (!renderer) {
       // Renderer still initialising (async WebGPU): skip; `invalidate` on ready re-renders.
       return
-    } else {
+    } else if (bitmap) {
       this.renderCpu(canvas, bitmap, settings, applyCrop, showOriginal, dims)
+    } else {
+      return // CPU fallback needs the 8-bit rendering, which is still being built
     }
     this.updateHistogram(() =>
       renderer?.isAvailable ? renderer.sampleCleanOutput(256) : samplePixels(canvas, 256)

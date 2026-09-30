@@ -2,7 +2,7 @@
 
 A complete, self-contained description of the LUMEN project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-09-28 (version 2.6.0).
+any other document. It reflects the code as of 2026-09-30 (version 2.7.0).
 
 ---
 
@@ -41,9 +41,14 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 
 1. **Welcome.** Create a project in browser storage (works everywhere; the browser is asked to keep that storage
    permanently), or bind a real folder on disk. **Open folder** only appears where the browser has the File System
-   Access API (Chrome and Edge on desktop). Recent projects reopen with one tap and are deleted from their menu.
+   Access API (Chrome and Edge on desktop). A folder that already holds a LUMEN project (`.lumen-db.json`) is
+   restored as it is, including when it was copied from another device: edits, history, presets and collections come
+   back, photos gone from disk stay listed as missing, and only unknown files are imported. Recent projects reopen with one tap and are deleted from their menu.
 2. **Import.** Drop in photos or folders, or pick them. RAW files decode on-device with LibRaw compiled to
-   WebAssembly. The camera's embedded preview is used for speed, and the full demosaic for editing. HEIC is
+   WebAssembly. The camera's embedded preview is used for speed (the Library shows it at once), and the full demosaic
+   for editing, which is prepared in the background while the app is idle (on capable devices) or when the photo is
+   opened. The Import dialog closes as soon as the import starts; progress, time left and a cancel are in the status
+   bar. HEIC is
    decoded natively in Safari and by libheif elsewhere. Import also:
    - reads EXIF;
    - builds thumbnails in three sizes;
@@ -96,7 +101,9 @@ inside Presets.
 
 - **RAW rendering (Process Version 2):** RAWs open close to the camera's own look — linear 16-bit decode, camera
   matrix, as-shot white balance and a camera **Profile** (LUMEN Color, LUMEN Neutral, Linear; Amount 0–200) at the
-  top of the Light panel. Develop shows the photo's thumbnail instantly and crossfades to the full render.
+  top of the Light panel. Develop shows the photo's thumbnail instantly and crossfades to the full render. A RAW whose editing source is cached
+  opens straight from it and can be edited at once (a small "Loading image…" / "Refining…" note, no blocking
+  spinner); the next and previous photos are read ahead.
 - **Light:**
   - Exposure, Contrast, Highlights, Shadows, Whites, Blacks (on RAW they act in linear light, before the profile);
   - a live RGB histogram with clipping indicators and keyboard-operable tonal zones;

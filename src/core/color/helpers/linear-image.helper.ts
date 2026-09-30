@@ -11,6 +11,7 @@ import {
   MAX_LINEAR_PIXELS,
   MAX_LINEAR_SIDE
 } from "@/core/color/constants/raw-color.constant"
+import { createSlicer } from "@/core/helpers/yield.helper"
 import { buildHalfToFloatTable, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helper"
 import { cameraToWorking, readMat3 } from "@/core/color/helpers/raw-color.helper"
 import { createDisplayFinisher } from "@/core/color/profiles/helpers/camera-profile.helper"
@@ -65,24 +66,26 @@ function averageSourceRow(
 }
 
 /**
- * Streams the source one row at a time into per-output-pixel area sums (separable area average, un-normalised).
+ * Streams the source one row at a time into per-output-pixel area sums (separable area average, un-normalised),
+ * pausing after every source row so a caller can either run it straight through or hand the main thread back in
+ * between.
  * @param at - Linear value of channel `ch` of source pixel `p`.
  * @param width - Source width.
  * @param height - Source height.
  * @param ow - Output width.
  * @param oh - Output height.
- * @returns RGB sums per output pixel; multiply by `1 / (sx * sy)` to normalise.
+ * @param acc - Receives the RGB sums per output pixel (`ow * oh * 3`); multiply by `1 / (sx * sy)` to normalise.
  */
-function accumulateAreaAverage(
+function* areaAverageRows(
   at: (p: number, ch: number) => number,
   width: number,
   height: number,
   ow: number,
-  oh: number
-): Float32Array {
+  oh: number,
+  acc: Float32Array
+): Generator<void> {
   const sx = width / ow
   const sy = height / oh
-  const acc = new Float32Array(ow * oh * 3)
   const row = new Float32Array(ow * 3)
   for (let y = 0; y < height; y++) {
     averageSourceRow(at, y, width, sx, row)
@@ -92,8 +95,30 @@ function accumulateAreaAverage(
       const base = oy * ow * 3
       for (let i = 0; i < ow * 3; i++) acc[base + i] += row[i] * w
     }
+    yield
   }
-  return acc
+}
+
+/**
+ * Checks a decoder's output and works out the output size for `maxDim`.
+ * @param src - LibRaw's packed pixels.
+ * @param width - Source width.
+ * @param height - Source height.
+ * @param colors - Channels per source pixel.
+ * @param maxDim - Longest output side (omit for full size).
+ * @returns The output width and height.
+ */
+function linearOutputSize(
+  src: Uint16Array,
+  width: number,
+  height: number,
+  colors: number,
+  maxDim?: number
+): { ow: number; oh: number } {
+  if (!linearSizeOk(width, height) || (colors !== 3 && colors !== 1) || src.length < width * height * colors)
+    throw new Error("RAW decode produced an unusable image")
+  const scale = maxDim ? Math.min(1, maxDim / Math.max(width, height)) : 1
+  return { ow: Math.max(1, Math.round(width * scale)), oh: Math.max(1, Math.round(height * scale)) }
 }
 
 /**
@@ -117,11 +142,7 @@ export function buildLinearImage(
   color: RawColor,
   maxDim?: number
 ): LinearImage {
-  if (!linearSizeOk(width, height) || (colors !== 3 && colors !== 1) || src.length < width * height * colors)
-    throw new Error("RAW decode produced an unusable image")
-  const scale = maxDim ? Math.min(1, maxDim / Math.max(width, height)) : 1
-  const ow = Math.max(1, Math.round(width * scale))
-  const oh = Math.max(1, Math.round(height * scale))
+  const { ow, oh } = linearOutputSize(src, width, height, colors, maxDim)
   const data = new Uint16Array(ow * oh * 4)
   const toHalf = createHalfEncoder()
   /**
@@ -143,13 +164,64 @@ export function buildLinearImage(
   // Separable area average, streamed one source row at a time so only the output is held in float.
   const sx = width / ow
   const sy = height / oh
-  const acc = accumulateAreaAverage(at, width, height, ow, oh)
+  const acc = new Float32Array(ow * oh * 3)
+  for (const _ of areaAverageRows(at, width, height, ow, oh, acc)) void _
   const norm = 1 / (sx * sy)
   for (let p = 0; p < ow * oh; p++) {
     data[p * 4] = toHalf(acc[p * 3] * norm)
     data[p * 4 + 1] = toHalf(acc[p * 3 + 1] * norm)
     data[p * 4 + 2] = toHalf(acc[p * 3 + 2] * norm)
     data[p * 4 + 3] = HALF_ONE
+  }
+  return { kind: "linear", width: ow, height: oh, data, color }
+}
+
+/**
+ * {@link buildLinearImage} that hands the main thread back every few milliseconds, for the paths that run beside
+ * the UI (background warm-up, Develop open) instead of freezing it for the whole conversion. The pixels are
+ * identical to the synchronous version's.
+ * @param src - LibRaw's packed pixels (`colors` per pixel).
+ * @param width - Source width.
+ * @param height - Source height.
+ * @param colors - Channels per source pixel (3, or 1 for monochrome).
+ * @param lut - 16-bit code → linear value (see `buildLibRawLinearLut`).
+ * @param color - The camera colour carried along.
+ * @param maxDim - Longest output side (omit for full size).
+ * @returns The linear image.
+ */
+export async function buildLinearImageAsync(
+  src: Uint16Array,
+  width: number,
+  height: number,
+  colors: number,
+  lut: Float32Array,
+  color: RawColor,
+  maxDim?: number
+): Promise<LinearImage> {
+  const { ow, oh } = linearOutputSize(src, width, height, colors, maxDim)
+  if (ow === width && oh === height) return buildLinearImage(src, width, height, colors, lut, color, maxDim)
+  const data = new Uint16Array(ow * oh * 4)
+  const toHalf = createHalfEncoder()
+  /**
+   * Linear value of channel `ch` of source pixel `p`.
+   * @param p - Pixel index.
+   * @param ch - Channel.
+   * @returns The linear value.
+   */
+  const at = (p: number, ch: number): number => lut[src[p * colors + (colors === 3 ? ch : 0)]]
+  const tick = createSlicer()
+  const acc = new Float32Array(ow * oh * 3)
+  for (const _ of areaAverageRows(at, width, height, ow, oh, acc)) {
+    void _
+    await tick()
+  }
+  const norm = 1 / ((width / ow) * (height / oh))
+  for (let p = 0; p < ow * oh; p++) {
+    data[p * 4] = toHalf(acc[p * 3] * norm)
+    data[p * 4 + 1] = toHalf(acc[p * 3 + 1] * norm)
+    data[p * 4 + 2] = toHalf(acc[p * 3 + 2] * norm)
+    data[p * 4 + 3] = HALF_ONE
+    if ((p & 0x3fff) === 0) await tick()
   }
   return { kind: "linear", width: ow, height: oh, data, color }
 }
@@ -172,6 +244,30 @@ export function linearToDisplayRgba(img: LinearImage): Uint8ClampedArray<ArrayBu
     const cg = half[data[p * 4 + 1]] * gain
     const cb = half[data[p * 4 + 2]] * gain
     finish(out, p * 4, m0 * cr + m1 * cg + m2 * cb, m3 * cr + m4 * cg + m5 * cb, m6 * cr + m7 * cg + m8 * cb)
+  }
+  return out
+}
+
+/**
+ * {@link linearToDisplayRgba} that hands the main thread back every few milliseconds, so opening a photo does not
+ * freeze the UI for the whole conversion. The pixels are identical to the synchronous version's.
+ * @param img - The linear image.
+ * @returns RGBA8 pixels.
+ */
+export async function linearToDisplayRgbaAsync(img: LinearImage): Promise<Uint8ClampedArray<ArrayBuffer>> {
+  const { width, height, data, color } = img
+  const out = new Uint8ClampedArray(width * height * 4)
+  const gain = 2 ** color.baselineExposure
+  const half = buildHalfToFloatTable()
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
+  const finish = createDisplayFinisher(LUMEN_COLOR)
+  const tick = createSlicer()
+  for (let p = 0; p < width * height; p++) {
+    const cr = half[data[p * 4]] * gain
+    const cg = half[data[p * 4 + 1]] * gain
+    const cb = half[data[p * 4 + 2]] * gain
+    finish(out, p * 4, m0 * cr + m1 * cg + m2 * cb, m3 * cr + m4 * cg + m5 * cb, m6 * cr + m7 * cg + m8 * cb)
+    if ((p & 0x3fff) === 0) await tick()
   }
   return out
 }

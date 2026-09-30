@@ -24,12 +24,13 @@ export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
       }
     }),
 
-  updateOperation: (id, progress, label) =>
+  updateOperation: (id, progress, label, detail) =>
     set(s => {
       const op = s.status.operations.find(op => op.id === id)
       if (!op) return
       op.progress = progress
       if (label !== undefined) op.label = label
+      if (detail !== undefined) op.detail = detail
     }),
 
   completeOperation: id =>
@@ -50,6 +51,12 @@ export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
         op.state = "error"
         op.error = error
       }
+    }),
+
+  patchOperation: (id, patch) =>
+    set(s => {
+      const op = s.status.operations.find(op => op.id === id)
+      if (op) Object.assign(op, patch)
     }),
 
   markCancellable: id =>

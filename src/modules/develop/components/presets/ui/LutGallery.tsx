@@ -47,7 +47,7 @@ function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Elemen
     ],
     [luts, t]
   )
-  const urls = usePresetPreviews(image, looks)
+  const urls = usePresetPreviews(image, looks, "lut")
 
   const appliedId = lut.enabled && lut.fileName ? lut.fileName : NONE
 

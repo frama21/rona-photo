@@ -22,11 +22,14 @@ import {
 import type { LibRawColorData, LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { buildLibRawLinearLut } from "@/core/color/helpers/raw-transfer.helper"
 import { parseRawColor } from "@/core/color/helpers/raw-color.helper"
-import { buildLinearImage } from "@/core/color/helpers/linear-image.helper"
+import { buildLinearImageAsync } from "@/core/color/helpers/linear-image.helper"
+import { fitBitmap } from "@/core/codecs/decode/helpers/fit-bitmap.helper"
+import { enqueueDecode } from "@/core/codecs/decode/services/decode-queue.service"
+import type { DecodeOptions } from "@/core/codecs/decode/types/decode-queue.types"
+import { timedStage } from "@/core/helpers/stage-timing.helper"
 import { renderDisplayBitmap } from "@/core/render/services/display-render.service"
 
 let modulePromise: Promise<LibRawModule> | null = null
-let queue: Promise<unknown> = Promise.resolve()
 /** LibRaw 16-bit code → linear, built on first use. */
 let linearLut: Float32Array | null = null
 
@@ -37,17 +40,6 @@ let linearLut: Float32Array | null = null
 function loadModule(): Promise<LibRawModule> {
   modulePromise ??= import("@/core/codecs/decode/vendor/libraw/index.js")
   return modulePromise
-}
-
-/**
- * Serializes decode jobs so only one LibRaw worker crunches at a time.
- * @param job - The decode to run.
- * @returns The job's result.
- */
-function enqueue<T>(job: () => Promise<T>): Promise<T> {
-  const run = queue.then(job, job)
-  queue = run.catch(() => undefined)
-  return run
 }
 
 /**
@@ -148,16 +140,20 @@ async function readPixels(raw: LibRawInstance): Promise<RawPixels> {
 }
 
 /**
- * Turns LibRaw's pixels into a PV2 linear image.
+ * Turns LibRaw's pixels into a PV2 linear image, handing the main thread back while it works.
  * @param px - The pixels from {@link readPixels}.
  * @param meta - The file's full metadata (colour data is read from it).
  * @param maxDim - Longest output side (omit for full size).
  * @returns The linear image.
  */
-function toLinear(px: RawPixels, meta: Record<string, unknown> | undefined, maxDim?: number): LinearImage {
+function toLinear(
+  px: RawPixels,
+  meta: Record<string, unknown> | undefined,
+  maxDim?: number
+): Promise<LinearImage> {
   linearLut ??= buildLibRawLinearLut()
   const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
-  return buildLinearImage(px.data, px.width, px.height, px.colors, linearLut, color, maxDim)
+  return buildLinearImageAsync(px.data, px.width, px.height, px.colors, linearLut, color, maxDim)
 }
 
 /**
@@ -191,13 +187,15 @@ function libRawSupported(): boolean {
  * @param settings - LibRaw open settings.
  * @param timeoutMs - How long to wait before giving up.
  * @param fn - The work to do with the opened file.
+ * @param signal - Aborted when the decode is no longer wanted.
  * @returns The result of `fn`.
  */
 async function withInstance<T>(
   buffer: ArrayBuffer,
   settings: Record<string, unknown>,
   timeoutMs: number,
-  fn: (raw: LibRawInstance) => Promise<T>
+  fn: (raw: LibRawInstance) => Promise<T>,
+  signal?: AbortSignal
 ): Promise<T> {
   if (!libRawSupported()) throw new Error("LibRaw needs shared WebAssembly memory, which this browser refuses")
   const mod = await loadModule()
@@ -210,11 +208,15 @@ async function withInstance<T>(
     )
     worker?.addEventListener("messageerror", () => reject(new Error("LibRaw worker could not read a message")))
     timer = setTimeout(() => reject(new Error(`LibRaw gave no result within ${timeoutMs / 1000}s`)), timeoutMs)
+    // Superseded while running: give up at once (the worker is disposed below) so the next decode can start.
+    signal?.addEventListener("abort", () => reject(new DOMException("The decode was superseded", "AbortError")), {
+      once: true
+    })
   })
   try {
     return await Promise.race([
       (async () => {
-        await raw.open(new Uint8Array(buffer), settings)
+        await timedStage("", "raw:open", () => raw.open(new Uint8Array(buffer), settings))
         return fn(raw)
       })(),
       failed
@@ -226,6 +228,15 @@ async function withInstance<T>(
 }
 
 /**
+ * Whether bytes start with a JPEG start-of-image marker.
+ * @param data - The bytes.
+ * @returns True for a JPEG.
+ */
+function isJpeg(data: Uint8Array): boolean {
+  return data.length > 4 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff
+}
+
+/**
  * Fast decode for import: embedded JPEG preview when the metadata announces a large one, otherwise a half-size
  * demosaic rendered through the PV2 pipeline at `maxDim`. Returns full sensor dimensions in metadata.
  * @param file - The RAW file.
@@ -233,25 +244,39 @@ async function withInstance<T>(
  * @returns The preview bitmap, full sensor size and EXIF.
  */
 export async function decodeRawForImport(file: File, maxDim?: number): Promise<RawDecodeResult> {
-  const got = await enqueue(async () => {
-    const buffer = await file.arrayBuffer()
-    return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, halfSize: true }, IMPORT_TIMEOUT_MS, async raw => {
-      const meta = (await raw.metadata(true)) as Record<string, unknown> | undefined
-      // Preferred when announced: the embedded JPEG. Ask only when the metadata says there is a large enough one:
-      // e.g. an iPhone DNG's only "thumbnail" is a 512 px lossless-JPEG semantic mask, which libjpeg chews through
-      // for minutes, logging "Corrupt JPEG data" tens of thousands of times.
-      const hasPreview =
-        meta?.thumb_format === "jpeg" &&
-        Math.max(Number(meta.thumb_width ?? 0), Number(meta.thumb_height ?? 0)) >= 1024
-      if (hasPreview)
-        try {
-          const thumb = await raw.thumbnailData()
-          if (thumb?.format === "jpeg" && thumb.data.length > 0) return { meta, jpeg: thumb.data }
-        } catch {
-          /* fall through to demosaic */
-        }
-      return { meta, pixels: await readPixels(raw) }
-    })
+  const got = await enqueueDecode(async abort => {
+    const buffer = await timedStage(file.name, "raw:read-file", () => file.arrayBuffer())
+    return withInstance(
+      buffer,
+      { ...LINEAR_DECODE_SETTINGS, halfSize: true },
+      IMPORT_TIMEOUT_MS,
+      async raw => {
+        const meta = (await timedStage(file.name, "raw:metadata", () => raw.metadata(true))) as
+          Record<string, unknown> | undefined
+        void timedStage(
+          file.name,
+          `raw:thumb=${meta?.thumb_format}/${meta?.thumb_width}x${meta?.thumb_height}`,
+          () => 0
+        )
+        // Preferred when announced: the embedded JPEG. Ask only when the metadata says there is a large enough one:
+        // e.g. an iPhone DNG's only "thumbnail" is a 512 px lossless-JPEG semantic mask, which libjpeg chews through
+        // for minutes, logging "Corrupt JPEG data" tens of thousands of times.
+        // Canon CR2 announces its 5184 × 3456 preview with format "unknown" (the format is only settled once the
+        // thumbnail is unpacked), so "unknown" is asked too; the bytes are checked to be a JPEG below.
+        const hasPreview =
+          (meta?.thumb_format === "jpeg" || meta?.thumb_format === "unknown") &&
+          Math.max(Number(meta.thumb_width ?? 0), Number(meta.thumb_height ?? 0)) >= 1024
+        if (hasPreview)
+          try {
+            const thumb = await raw.thumbnailData()
+            if (thumb?.format === "jpeg" && isJpeg(thumb.data)) return { meta, jpeg: thumb.data }
+          } catch {
+            /* fall through to demosaic */
+          }
+        return { meta, pixels: await timedStage(file.name, "raw:demosaic-half", () => readPixels(raw)) }
+      },
+      abort
+    )
   })
   const { meta } = got
   const exif = mapMetadata(meta)
@@ -259,15 +284,19 @@ export async function decodeRawForImport(file: File, maxDim?: number): Promise<R
   const fullHeight = Number(meta?.height ?? 0)
   const rawColor = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
   if ("jpeg" in got && got.jpeg) {
-    const bitmap = await createImageBitmap(new Blob([got.jpeg as BufferSource], { type: "image/jpeg" }))
-    if (Math.max(bitmap.width, bitmap.height) >= 1024)
-      return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true, rawColor }
-    bitmap.close()
-    throw new Error("RAW embedded preview too small")
+    const full = await createImageBitmap(new Blob([got.jpeg as BufferSource], { type: "image/jpeg" }))
+    if (Math.max(full.width, full.height) < 1024) {
+      full.close()
+      throw new Error("RAW embedded preview too small")
+    }
+    // Scaled off the main thread by the browser: drawing a 5184 × 3456 bitmap down on a canvas is a long task.
+    const bitmap = await fitBitmap(full, maxDim)
+    return { bitmap, fullWidth, fullHeight, exif, fromEmbeddedPreview: true, rawColor }
   }
   const px = (got as { pixels: RawPixels }).pixels
   // Import only needs thumbnails: area-average to the preview size in linear light, then render (ADR-0022/0024).
-  const bitmap = await renderDisplayBitmap(toLinear(px, meta, maxDim))
+  const linear = await timedStage(file.name, "raw:to-linear", () => toLinear(px, meta, maxDim))
+  const bitmap = await timedStage(file.name, "raw:display-render", () => renderDisplayBitmap(linear))
   return {
     bitmap,
     fullWidth: fullWidth || px.width * 2,
@@ -283,17 +312,29 @@ export async function decodeRawForImport(file: File, maxDim?: number): Promise<R
  * down to `maxDim` in linear light.
  * @param file - The RAW file.
  * @param maxDim - Longest side of the result (omit for full resolution).
+ * @param opts - A signal aborted when the result is no longer needed (a queued decode is dropped, a running one
+ * stopped) and the decode's priority (background decodes yield to foreground ones).
  * @returns The linear image, its as-shot display bitmap, the sensor size and EXIF.
  */
-export async function decodeRawFull(file: File, maxDim?: number): Promise<RawDecodeResult> {
-  const { meta, pixels } = await enqueue(async () => {
+export async function decodeRawFull(
+  file: File,
+  maxDim?: number,
+  opts: DecodeOptions = {}
+): Promise<RawDecodeResult> {
+  const { meta, pixels } = await enqueueDecode(async abort => {
     const buffer = await file.arrayBuffer()
-    return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, userQual: 3 }, FULL_TIMEOUT_MS, async raw => ({
-      meta: (await raw.metadata(true)) as Record<string, unknown> | undefined,
-      pixels: await readPixels(raw)
-    }))
-  })
-  const linear = toLinear(pixels, meta, maxDim)
+    return withInstance(
+      buffer,
+      { ...LINEAR_DECODE_SETTINGS, userQual: 3 },
+      FULL_TIMEOUT_MS,
+      async raw => ({
+        meta: (await raw.metadata(true)) as Record<string, unknown> | undefined,
+        pixels: await readPixels(raw)
+      }),
+      abort
+    )
+  }, opts)
+  const linear = await toLinear(pixels, meta, maxDim)
   const bitmap = await renderDisplayBitmap(linear)
   return {
     bitmap,
@@ -328,27 +369,33 @@ export async function decodeRawStrips(
   onStrip: (row0: number, rows: number, data: Uint16Array) => Promise<void>,
   stripRows: number
 ): Promise<void> {
-  await enqueue(async () => {
+  await enqueueDecode(async abort => {
     const buffer = await file.arrayBuffer()
-    return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, userQual: 3 }, FULL_TIMEOUT_MS, async raw => {
-      const meta = (await raw.metadata(true)) as Record<string, unknown> | undefined
-      const info = await raw.runFn("process")
-      if (info?.bits !== 16 || (info.colors !== 3 && info.colors !== 1))
-        throw new Error("RAW decode produced no 16-bit image data")
-      const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
-      await onStart({
-        width: info.width,
-        height: info.height,
-        colors: info.colors,
-        color,
-        exif: mapMetadata(meta)
-      })
-      for (let row0 = 0; row0 < info.height; row0 += stripRows) {
-        const strip = await raw.runFn("imageRows", row0, stripRows)
-        if (!strip) throw new Error("RAW decode stopped before the last row")
-        await onStrip(strip.row0, strip.rows, strip.data)
-      }
-    })
+    return withInstance(
+      buffer,
+      { ...LINEAR_DECODE_SETTINGS, userQual: 3 },
+      FULL_TIMEOUT_MS,
+      async raw => {
+        const meta = (await raw.metadata(true)) as Record<string, unknown> | undefined
+        const info = await raw.runFn("process")
+        if (info?.bits !== 16 || (info.colors !== 3 && info.colors !== 1))
+          throw new Error("RAW decode produced no 16-bit image data")
+        const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
+        await onStart({
+          width: info.width,
+          height: info.height,
+          colors: info.colors,
+          color,
+          exif: mapMetadata(meta)
+        })
+        for (let row0 = 0; row0 < info.height; row0 += stripRows) {
+          const strip = await raw.runFn("imageRows", row0, stripRows)
+          if (!strip) throw new Error("RAW decode stopped before the last row")
+          await onStrip(strip.row0, strip.rows, strip.data)
+        }
+      },
+      abort
+    )
   })
 }
 

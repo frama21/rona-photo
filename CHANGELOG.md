@@ -4,6 +4,59 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-09-30
+
+Open folder no longer wipes a project you moved between devices, importing RAWs is several times faster with every
+step shown, Develop opens and pages through photos much faster, and previews finally look like the photo in Develop.
+
+### Added
+
+- **An activity card shows what an import is doing, step by step.** On every screen size (it used to be a single line on
+  the desktop status bar, truncated on a phone), one card per running job lists its steps — *Importing photos*, then
+  *Preparing photos for editing* — with a progress bar, the photo being read, an explanation of what the step is for and
+  how long is left, and a cancel. When the preparation waits because you are editing or another job runs, it says so.
+  Rebuilding the previews of a project moved from another device uses the same card.
+
+### Fixed
+
+- **Opening a folder that already has a LUMEN project no longer wipes it.** Copying a project folder to another
+  device and using Open folder used to replace `.lumen-db.json` with an empty project, losing every edit, history entry,
+  preset and setting. The database is now loaded as it is and only reconciled with the files (kept if a file is gone,
+  imported if it is new), a one-time `.lumen-db.foreign.bak` copy is kept, and an unreadable database is never
+  overwritten. A summary shows how many photos were restored, new and missing.
+- **A project opened from a moved folder no longer shows empty tiles.** Thumbnails and previews live in the browser, not in
+  the folder, so a project brought from another device had photos and edits but blank tiles (and every RAW opened slowly).
+  LUMEN now rebuilds the missing thumbnails and previews from the originals right after opening the folder or a recent
+  project (progress and a cancel are in the status bar), then prepares the RAWs in the background. A tile also no longer goes
+  blank while its thumbnail is being refreshed. Photos that carry edits are prepared first, so they show their edited look
+  within seconds instead of the unedited camera JPEG.
+- **Paging through photos with the arrow keys no longer gets stuck on photos that are not cached yet.** Background
+  preparation of the next photos can no longer make the one you are looking at wait: what you open goes first, background
+  decodes are stopped when you open something, and decodes for photos you already passed are dropped.
+- **Previews now look like the photo in Develop.** The History hover preview and the Develop ▸ Profile previews (hovering a
+  profile on desktop, the Profile strip on a phone) were rendered from a copy of the RAW that already had the default
+  profile baked in, so every profile looked the same and tone edits were off. They now start from the same source as
+  Develop, with the photo's current edits, profile and Amount; the Profile previews show the current photo with only that
+  profile swapped, hovering never adds a history step, and a preview the pointer has moved past is dropped instead of
+  queued. A photo that was AI-enhanced now also refreshes its thumbnail.
+
+### Changed
+
+- **Importing RAW photos is several times faster and the first photos show at once.** A Canon RAW's full-size embedded
+  preview is now used (it was skipped, so every file went through a demosaic), photos are processed two at a time on
+  desktop-class devices, and they reach the Library in growing batches instead of after the first 8. On 12 CR2 the
+  first photo appears in 0.9 s instead of 20 s and the import takes 3.9 s instead of 20 s, with no main-thread long
+  tasks. The status bar shows how many are done and the time left, with a cancel (✕) that keeps what was added; the
+  dialog closes as soon as the import starts.
+- **Opening a RAW in Develop no longer waits on things the GPU does not need, and paging through photos is much faster.**
+  A photo whose editing source is cached opens straight from it: the centred spinner over the visible photo is replaced
+  by a small note at the top edge, and the sliders work at once while the 8-bit copy used by the CPU fallback and the
+  8-bit tools finishes in the background. The next and previous photos are read ahead, so moving to the next photo takes
+  about 0.6 s instead of 3.9 s (6× faster on desktop, 8× on the low-end profile); a decode still queued for a photo you
+  have already left is dropped. The picture, the saved settings and the export are unchanged.
+- After an import, on capable devices, LUMEN quietly prepares each RAW's editing source while idle, so Library
+  thumbnails settle onto the Develop look and Develop opens sooner.
+
 ## [2.6.0] - 2026-09-28
 
 Folder exports that work again, in-app confirmations instead of the browser's boxes, tooltips on every icon button,

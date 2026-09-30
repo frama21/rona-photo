@@ -25,22 +25,24 @@ export function HoverPreview({
       setPreviewUrl(null)
       return
     }
-    const key = `${image.id}:${hovered.id}:${renderSignature(image)}`
+    const key = `hover:${image.id}:${hovered.id}:${renderSignature(image)}`
     const cached = previewCache.current.get(key)
     if (cached) {
       setPreviewUrl(cached)
       return
     }
     let cancelled = false
+    const abort = new AbortController()
     setPreviewUrl(null)
     const merged = applyPartialSettings(image.editSettings, hovered.settings)
-    void renderSettingsPreview(image, merged, image.masks).then(url => {
+    void renderSettingsPreview(image, merged, image.masks, undefined, abort.signal).then(url => {
       if (cancelled || !url) return
       previewCache.current.set(key, url)
       setPreviewUrl(url)
     })
     return () => {
       cancelled = true
+      abort.abort() // the pointer moved on: a render still waiting for its turn is dropped, so hovering never piles up
     }
   }, [hovered, image])
 

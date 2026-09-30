@@ -1,0 +1,130 @@
+/**
+ * Background warm-up after an import (ADR-0028): a RAW is catalogued from its embedded JPEG so the first photos
+ * show at once; here, one photo at a time and only while the app is idle, its PV2 linear source is built and cached
+ * so the Library thumbnail settles onto the Develop look and Develop opens warm. Skipped on constrained devices,
+ * paused while anything runs in the foreground, and superseded by the next import or a project switch.
+ */
+
+import { useAppStore } from "@/app/stores"
+import { t } from "@/shared/i18n"
+import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
+import { warmEditSource } from "./preview-loader.service"
+import {
+  WARMUP_IDLE_TIMEOUT_MS,
+  WARMUP_BUSY_RETRY_MS
+} from "@/shared/services/processing/constants/preview-loader.constant"
+
+/** Latest run wins: a newer import (or `stopWarmup`) ends the previous loop. */
+let generation = 0
+/** Stops the decode of the run in progress when it is superseded. */
+let current: AbortController | null = null
+
+/**
+ * Resolves in the next idle period of the main thread.
+ * @returns A promise resolving when the browser is idle.
+ */
+function whenIdle(): Promise<void> {
+  return new Promise(resolve => {
+    if (typeof requestIdleCallback === "function")
+      requestIdleCallback(() => resolve(), { timeout: WARMUP_IDLE_TIMEOUT_MS })
+    else setTimeout(resolve, 50)
+  })
+}
+
+/**
+ * Whether the user is doing something the warm-up must not compete with: an operation runs (import, export,
+ * enhancement) or Develop is open (its own decode shares the one LibRaw queue).
+ * @returns True while the warm-up should wait.
+ */
+function foregroundBusy(): boolean {
+  const s = useAppStore.getState()
+  return s.status.operations.some(op => op.state === "running" && !op.background) || s.ui.view === "develop"
+}
+
+/**
+ * Warms the given photos' linear caches in the background, one at a time. When `opId` names a running operation (the
+ * import or rebuild that led here) its last step is this warm-up: the operation shows how many photos are prepared, says
+ * why it waits while you work in Develop or another job runs, can be cancelled, and is completed when the run ends.
+ * @param ids - The photos, in the order to warm them.
+ * @param opId - The status-bar operation to report to, if any.
+ */
+export function warmLinearCaches(ids: readonly string[], opId?: string): void {
+  const mine = ++generation
+  current?.abort()
+  const controller = new AbortController()
+  current = controller
+  const total = ids.length
+  /**
+   * The status slice.
+   * @returns The slice.
+   */
+  const status = () => useAppStore.getState().status
+  if (opId) {
+    registerOperationCancel(opId, () => {
+      if (mine === generation) stopWarmup()
+    })
+    status().patchOperation(opId, {
+      progress: 0,
+      label: t("import.import-dialog.prepare-progress", { done: 0, total }),
+      detail: t("import.import-dialog.prepare-detail"),
+      background: true,
+      cancellable: true
+    })
+  }
+  /**
+   * Reports how far the run is.
+   * @param done - Photos finished so far.
+   * @param waiting - Whether the run is paused behind other work.
+   */
+  const report = (done: number, waiting: boolean) => {
+    if (!opId || mine !== generation) return
+    status().updateOperation(
+      opId,
+      Math.round((done / Math.max(1, total)) * 100),
+      t("import.import-dialog.prepare-progress", { done, total }),
+      waiting ? t("import.import-dialog.prepare-paused") : t("import.import-dialog.prepare-detail")
+    )
+  }
+  void (async () => {
+    const projectId = useAppStore.getState().catalog.projectId
+    const todo = [...ids]
+    const retried = new Set<string>()
+    let finished = 0
+    try {
+      for (let i = 0; i < todo.length; i++) {
+        const id = todo[i]
+        await whenIdle()
+        if (mine === generation && foregroundBusy()) report(finished, true)
+        while (mine === generation && foregroundBusy()) await new Promise(r => setTimeout(r, WARMUP_BUSY_RETRY_MS))
+        const catalog = useAppStore.getState().catalog
+        if (mine !== generation || catalog.projectId !== projectId) return
+        report(finished, false)
+        const image = catalog.images.find(x => x.id === id)
+        let done = true
+        if (image && image.isRaw && !image.enhanced && !image.unsupported && !image.missing) {
+          done = await warmEditSource(image, controller.signal).catch(() => false)
+        }
+        // A decode stopped for a photo the user opened is tried once more at the end; a failing photo is not retried.
+        if (!done && mine === generation && !retried.has(id)) {
+          retried.add(id)
+          todo.push(id)
+        } else {
+          finished++
+          report(finished, false)
+        }
+      }
+    } finally {
+      if (opId) {
+        unregisterOperationCancel(opId)
+        status().completeOperation(opId)
+      }
+    }
+  })()
+}
+
+/** Ends any running warm-up (a project closes or switches). */
+export function stopWarmup(): void {
+  generation++
+  current?.abort()
+  current = null
+}

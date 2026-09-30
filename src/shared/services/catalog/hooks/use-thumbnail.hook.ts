@@ -5,7 +5,7 @@
  * edit. Grid, filmstrip and compare all go through here, so they stay in sync.
  */
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { storage } from "@/core/storage/services/storage.service"
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { requestThumbnail, releaseThumbnail } from "../../processing"
@@ -24,19 +24,24 @@ export function useThumbnail(image: ImageRecord, size: DisplaySize): string | nu
   // lands — an unrelated image's regen leaves this string untouched.
   const onDiskSig = useAppStore(s => s.catalog.thumbSigs[image.id])
   const [url, setUrl] = useState<string | null>(null)
+  /** What `url` belongs to: another photo or size must not show it, a newer generation of the same one may keep it. */
+  const shownFor = useRef({ id: image.id, size })
 
   const desiredSig = renderSignature(image)
   const resolvedSig = onDiskSig ?? SOURCE_SIG
 
-  // Resolve whatever generation is on disk now (shows the old one until the new
-  // one is ready — no blank, no flicker).
+  // Resolve whatever generation is on disk now. Showing the old generation until the new one is ready means a tile
+  // never goes blank while the regenerator (or the warm-up after an import) swaps generations under it.
   useEffect(() => {
     let cancelled = false
-    setUrl(null)
+    if (shownFor.current.id !== image.id || shownFor.current.size !== size) {
+      shownFor.current = { id: image.id, size }
+      setUrl(null) // another photo (a recycled cell) or size: never show the previous one's picture
+    }
     if (!projectId) return
     const fileName = displayThumbName(image.id, resolvedSig)
     storage.assetUrl(projectId, "thumbnails", fileName, size).then(resolved => {
-      if (!cancelled) setUrl(resolved)
+      if (!cancelled && resolved) setUrl(resolved)
     })
     return () => {
       cancelled = true

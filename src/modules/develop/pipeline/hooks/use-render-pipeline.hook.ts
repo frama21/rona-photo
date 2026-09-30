@@ -9,15 +9,16 @@
  * nothing (no CPU flash), then a version bump kicks the first GPU frame.
  */
 
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useRef } from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/services/render-controller.service"
 import type { ResolvedBackend } from "@/core/render/types/renderer.types"
-import { loadMaskBitmap, loadEditSource, getLutForSettings } from "@/shared/services/catalog"
+import { loadMaskBitmap, openEditSource, getLutForSettings } from "@/shared/services/catalog"
 import { setHistogram } from "../services/histogram-signal.service"
 import { useDevelopUiStore } from "../../stores/develop-ui.store"
 import { useEditorStore } from "../../stores/editor.store"
+import { REFINE_INDICATOR_DELAY_MS } from "@/modules/develop/pipeline/constants/use-render-pipeline.constant"
 import type { PipelineState } from "@/modules/develop/pipeline/types/use-render-pipeline.types"
 import {
   bumpRenderVersion,
@@ -34,6 +35,8 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
   const [outputSize, setOutputSize] = useState({ width: 0, height: 0 })
   const [loading, setLoading] = useState(false)
+  /** A photo opened from its linear image alone is still building its 8-bit rendering (CPU fallback, 8-bit tools). */
+  const [refining, setRefining] = useState(false)
   const [gpuAvailable, setGpuAvailable] = useState(true)
   const [activeBackend, setActiveBackend] = useState<ResolvedBackend | null>(null)
 
@@ -55,6 +58,8 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   )
 
   const gpuBackend = useAppStore(s => s.ui.gpuBackend)
+  const gpuAvailableRef = useRef(true)
+  gpuAvailableRef.current = gpuAvailable
 
   const canvasRef = useCallback((el: HTMLCanvasElement | null) => {
     setCanvas(el)
@@ -69,21 +74,40 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
 
   useEffect(() => () => controller.dispose(), [controller])
 
-  // Load the working photo (a PV2 RAW's linear image + display bitmap) when the image changes.
+  // Load the working photo when the image changes. A PV2 RAW whose linear image is cached opens from that alone: the
+  // GPU can render it at once, so the spinner goes and the sliders work while the 8-bit rendering (CPU fallback and
+  // 8-bit tools only) is still being built. Nothing about the pixels differs — the same numbers, the same source —
+  // so the result and the export are identical. Moving on to another photo aborts a decode still waiting its turn.
   useEffect(() => {
     let disposed = false
+    const abort = new AbortController()
+    let refineTimer: ReturnType<typeof setTimeout> | undefined
     controller.setSource(null)
     setHistogram(null)
+    setRefining(false)
     if (!image) return
     setLoading(true)
-    loadEditSource(image).then(source => {
+    void openEditSource(image, abort.signal).then(opened => {
       if (disposed) return
-      controller.setSource(source?.bitmap ?? null, source?.linear ?? null)
-      setLoading(false)
+      controller.setSource(opened?.bitmap ?? null, opened?.linear ?? null)
       bumpRenderVersion()
+      // Without a GPU the CPU fallback needs the bitmap, so the wait goes on until it is there.
+      if (!opened || opened.bitmap || gpuAvailableRef.current) setLoading(false)
+      if (!opened || opened.bitmap) return
+      refineTimer = setTimeout(() => setRefining(true), REFINE_INDICATOR_DELAY_MS)
+      void opened.complete.then(source => {
+        if (disposed) return
+        clearTimeout(refineTimer)
+        if (source) controller.setBitmap(source.bitmap)
+        setRefining(false)
+        setLoading(false)
+        bumpRenderVersion()
+      })
     })
     return () => {
       disposed = true
+      abort.abort()
+      clearTimeout(refineTimer)
     }
   }, [image?.id, controller]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -118,5 +142,5 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     }
   }, [controller, canvas, image, loading])
 
-  return { canvasRef, outputSize, loading, gpuAvailable, activeBackend }
+  return { canvasRef, outputSize, loading, refining, gpuAvailable, activeBackend }
 }

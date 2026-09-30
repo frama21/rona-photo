@@ -42,21 +42,23 @@ export function HistoryPanel({
       setPreviewUrl(null)
       return
     }
-    const key = `${img.id}:${hovered.id}`
+    const key = `history:${img.id}:${hovered.id}`
     const cached = previewCache.current.get(key)
     if (cached) {
       setPreviewUrl(cached)
       return
     }
     let cancelled = false
+    const abort = new AbortController()
     setPreviewUrl(null)
-    void renderSettingsPreview(img, hovered.settings, hovered.masks).then(url => {
+    void renderSettingsPreview(img, hovered.settings, hovered.masks, undefined, abort.signal).then(url => {
       if (cancelled || !url) return
       previewCache.current.set(key, url)
       setPreviewUrl(url)
     })
     return () => {
       cancelled = true
+      abort.abort()
     }
   }, [hovered, img])
 

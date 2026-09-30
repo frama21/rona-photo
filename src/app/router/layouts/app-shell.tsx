@@ -6,6 +6,7 @@ import type { ReactNode } from "react"
 import { TopNavbar } from "./navbar/TopNavbar"
 import { ProjectBanners } from "./banners/ProjectBanners"
 import { StatusBar } from "./status-bar/StatusBar"
+import { ActivityPanel } from "./activity/ActivityPanel"
 
 /**
  * Wraps the Library or Develop page. Keyed by view in App.tsx, so switching screens remounts it as before.
@@ -27,6 +28,7 @@ export function AppShell({ view, children }: Readonly<{ view: "library" | "devel
         <div className="hidden md:block">
           <StatusBar />
         </div>
+        <ActivityPanel />
       </div>
     )
   }
@@ -36,6 +38,7 @@ export function AppShell({ view, children }: Readonly<{ view: "library" | "devel
       <ProjectBanners />
       {children}
       <StatusBar />
+      <ActivityPanel />
     </div>
   )
 }

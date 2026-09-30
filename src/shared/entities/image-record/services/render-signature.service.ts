@@ -62,7 +62,9 @@ export function renderSignature(image: ImageRecord): string {
         // Absent (non-RAW) keeps every existing signature; PV2 RAWs re-sign so their thumbnails rebuild.
         pv: image.processVersion,
         edit: image.editSettings,
-        masks: image.masks
+        masks: image.masks,
+        // Only when set, so every existing signature stays: an AI-enhanced .DNG renders from its own source.
+        ...(image.enhanced ? { enh: image.enhanced } : {})
       })
     )
   }

@@ -10,6 +10,7 @@
 import type { Renderer } from "@/core/render/types/renderer.types"
 import { createRendererLease } from "@/core/render/helpers/renderer-lease.helper"
 import { renderRecordToCanvas } from "./render-image.service"
+import { loadEditSource } from "./preview-loader.service"
 import { previewAssetName } from "./preview-asset.service"
 import { storage } from "@/core/storage/services/storage.service"
 import { useAppStore } from "@/app/stores"
@@ -89,28 +90,48 @@ async function toDataUrl(blob: Blob): Promise<string> {
 }
 
 /**
- * Renders `image` with the given settings + masks to a small preview and returns
- * a JPEG data URL. Null when there is no source preview or no GPU renderer.
+ * The source Develop itself renders a photo from, when that is a PV2 RAW's linear image. A preview must start from the
+ * same pixels (ADR-0030): the 8-bit demosaic has the default camera profile and the tone maths already baked in, so a
+ * different profile or a tone slider would show nothing on it.
+ * @param image - The photo.
+ * @returns The photo's edit source with a linear image, or null for any other photo.
+ */
+async function linearSourceFor(image: ImageRecord) {
+  if (!image.isRaw || image.enhanced || image.unsupported) return null
+  const source = await loadEditSource(image).catch(() => null)
+  return source?.linear ? source : null
+}
+
+/**
+ * Renders `image` with the given settings + masks to a small preview and returns a JPEG data URL, through the same
+ * render body and from the same source as Develop and the Library thumbnails (ADR-0030): profile and Amount, tone,
+ * retouch, LUT, masks and crop all apply. Null when there is no source or no GPU renderer, or when `signal` was aborted
+ * before this preview's turn (a newer hover or edit made it pointless — nothing is rendered then).
  * @param image - The photo.
  * @param settings - The settings to preview.
  * @param masks - The masks to apply.
  * @param maxDim - Longest side of the preview.
+ * @param signal - Aborted when the preview is no longer wanted.
  * @returns The JPEG data URL, or null.
  */
 export async function renderSettingsPreview(
   image: ImageRecord,
   settings: EditSettings,
   masks: Mask[],
-  maxDim = 160
+  maxDim = 160,
+  signal?: AbortSignal
 ): Promise<string | null> {
   const run = queue.then(async () => {
-    const source = await sourceFor(image, maxDim <= SMALL_SOURCE)
+    if (signal?.aborted) return null
+    const linear = await linearSourceFor(image)
+    const source = linear?.bitmap ?? (await sourceFor(image, maxDim <= SMALL_SOURCE))
     if (!source) return null
+    if (signal?.aborted) return null
     const r = await ensureRenderer()
     const canvas = lease.canvas
     if (!r || !r.isAvailable || !canvas) return null
     const synthetic: ImageRecord = { ...image, editSettings: settings, masks }
-    await renderRecordToCanvas(r, canvas, source, synthetic, { applyCrop: true, maxDim })
+    await renderRecordToCanvas(r, canvas, source, synthetic, { applyCrop: true, maxDim, linear: linear?.linear })
     const bmp = await r.snapshot()
     if (!bmp) return null
     const out = new OffscreenCanvas(bmp.width, bmp.height)

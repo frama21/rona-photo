@@ -17,9 +17,15 @@ import {
  * hundreds of presets.
  * @param image - The photo.
  * @param presets - The looks in the strip.
+ * @param namespace - What kind of look the strip holds (`preset`, `profile`, `lut`), so tiles of different kinds never share
+ * a cache entry.
  * @returns Preview URL per look id.
  */
-export function usePresetPreviews(image: ImageRecord, presets: Look[]): Record<string, string> {
+export function usePresetPreviews(
+  image: ImageRecord,
+  presets: Look[],
+  namespace = "preset"
+): Record<string, string> {
   const [urls, setUrls] = React.useState<Record<string, string>>({})
   const firstRun = React.useRef(true)
 
@@ -30,7 +36,7 @@ export function usePresetPreviews(image: ImageRecord, presets: Look[]): Record<s
      * @param p - The look.
      * @returns The key.
      */
-    const keyOf = (p: Look): string => `${image.id}:${p.id}:${sig}`
+    const keyOf = (p: Look): string => `${namespace}:${image.id}:${p.id}:${sig}`
     const cached: Record<string, string> = {}
     for (const p of presets) {
       const url = tileCache.get(keyOf(p))
@@ -39,6 +45,7 @@ export function usePresetPreviews(image: ImageRecord, presets: Look[]): Record<s
     setUrls(prev => ({ ...prev, ...cached }))
 
     let cancelled = false
+    const abort = new AbortController()
     const timer = window.setTimeout(
       async () => {
         for (const p of presets) {
@@ -46,7 +53,7 @@ export function usePresetPreviews(image: ImageRecord, presets: Look[]): Record<s
           const key = keyOf(p)
           if (tileCache.has(key)) continue
           const merged = applyPartialSettings(image.editSettings, p.settings)
-          const url = await renderSettingsPreview(image, merged, image.masks, TILE_PX)
+          const url = await renderSettingsPreview(image, merged, image.masks, TILE_PX, abort.signal)
           if (cancelled) return
           if (!url) continue
           tileCache.set(key, url)
@@ -59,9 +66,10 @@ export function usePresetPreviews(image: ImageRecord, presets: Look[]): Record<s
     firstRun.current = false
     return () => {
       cancelled = true
+      abort.abort() // a newer edit or photo: the tile being rendered is not needed any more
       window.clearTimeout(timer)
     }
-  }, [image, presets])
+  }, [image, presets, namespace])
 
   return urls
 }

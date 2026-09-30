@@ -23,14 +23,18 @@ export function ImportFooter() {
       // The checkbox is read here, not when files are staged, so it also governs the picker and folder routes
       // and can be flipped at any time before Import (SRS-FTR-004).
       const queue = readSidecars ? files : files.map(({ file, relativePath }) => ({ file, relativePath }))
-      const summary = await importFiles(queue, { skipDuplicates })
-      toast({
-        type: summary.errors.length > 0 ? "warning" : "success",
-        title: t("import.import-dialog.imported-photos", { count: summary.imported }),
-        description: summaryDescription(summary, t) || undefined
-      })
+      // The dialog closes as soon as the import starts, so the Library fills up behind it while the status bar shows
+      // the progress (and a ✕ to cancel).
       clearFiles()
       useAppStore.getState().ui.setImportDialogOpen(false)
+      const summary = await importFiles(queue, { skipDuplicates })
+      toast({
+        type: summary.errors.length > 0 || summary.cancelled ? "warning" : "success",
+        title: summary.cancelled
+          ? t("import.import-dialog.import-cancelled", { count: summary.imported })
+          : t("import.import-dialog.imported-photos", { count: summary.imported }),
+        description: summaryDescription(summary, t) || undefined
+      })
     } catch (err) {
       toast({ type: "error", title: t("import.import-dialog.import-failed"), description: errorMessage(err) })
     } finally {
