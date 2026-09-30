@@ -121,12 +121,19 @@ async function decodeTiff(file: File): Promise<ImageBitmap> {
  * @param file - The RAW file.
  * @param quality - `import` for the fast preview, `full` for a full demosaic.
  * @param maxDim - Longest side of the rendered/linear image (omit for full size).
+ * @param signal - Aborted when the result is no longer needed.
  * @returns The decoded bitmap with full sensor size, EXIF and (PV2) the linear image.
  */
-async function decodeRaw(file: File, quality: "import" | "full", maxDim?: number): Promise<DecodeResult> {
+async function decodeRaw(
+  file: File,
+  quality: "import" | "full",
+  maxDim?: number,
+  signal?: AbortSignal
+): Promise<DecodeResult> {
   try {
     const { decodeRawForImport, decodeRawFull } = await import("./raw-decoder.service")
-    const result = quality === "full" ? await decodeRawFull(file, maxDim) : await decodeRawForImport(file, maxDim)
+    const result =
+      quality === "full" ? await decodeRawFull(file, maxDim, signal) : await decodeRawForImport(file, maxDim)
     return {
       linear: result.linear,
       rawColor: result.rawColor,
@@ -138,6 +145,7 @@ async function decodeRaw(file: File, quality: "import" | "full", maxDim?: number
       exif: result.exif
     }
   } catch (err) {
+    if (signal?.aborted) throw err // superseded, not broken: no fallback to run
     // LibRaw could not run or crashed (typically a phone browser): use the camera's own
     // embedded JPEG preview so the photo still imports and opens, instead of failing.
     try {
@@ -161,17 +169,19 @@ async function decodeRaw(file: File, quality: "import" | "full", maxDim?: number
  * @param file - The image file.
  * @param quality - `import` for a fast preview, `full` for editing and export.
  * @param maxDim - RAW only: longest side of the rendered (import) or linear (full) image; omit for full size.
+ * @param signal - RAW only: aborted when the result is no longer needed (a decode still queued is dropped).
  * @returns The decoded bitmap and its dimensions.
  */
 export async function decodeImageFile(
   file: File,
   quality: "import" | "full" = "full",
-  maxDim?: number
+  maxDim?: number,
+  signal?: AbortSignal
 ): Promise<DecodeResult> {
   const ext = fileExtension(file.name)
 
   if (RAW_EXTENSIONS.has(ext)) {
-    return decodeRaw(file, quality, maxDim)
+    return decodeRaw(file, quality, maxDim, signal)
   }
 
   if (ext === "tif" || ext === "tiff") {

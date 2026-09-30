@@ -134,6 +134,7 @@ export const id: Record<keyof typeof en, string> = {
     "GPU tidak tersedia — pratinjau CPU dengan kualitas lebih rendah",
   "develop.image-viewer.image-viewer": "Penampil gambar",
   "develop.image-viewer.loading-image": "Memuat gambar…",
+  "develop.image-viewer.refining": "Menyempurnakan…",
   "develop.image-viewer.showing-edited": "Menampilkan versi yang disunting.",
   "develop.image-viewer.showing-original": "Menampilkan versi asli.",
   "develop.label.auto": "Otomatis",

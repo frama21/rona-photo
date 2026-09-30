@@ -4,6 +4,7 @@ import { useEdgeSwipe } from "@/shared/hooks/use-edge-swipe.hook"
 import { useDevelopShortcuts } from "../hooks/use-develop-shortcuts.hook"
 import { useEditorEvents } from "../hooks/use-editor-events.hook"
 import { useFollowActiveImage } from "../hooks/use-follow-active-image.hook"
+import { usePrefetchNeighbours } from "../hooks/use-prefetch-neighbours.hook"
 
 /** Develop's wiring, no UI: opens the active photo, follows catalog changes, takes the editor shortcuts and the edge swipe. */
 export function DevelopEffects() {
@@ -14,6 +15,7 @@ export function DevelopEffects() {
     if (!ui.sidebarOpen) ui.toggleSidebar()
   })
   useFollowActiveImage()
+  usePrefetchNeighbours()
   useEditorEvents()
   useDevelopShortcuts()
   return null

@@ -6,7 +6,7 @@
 
 import { useRef, useState, useId } from "react"
 import { countModifiedPanels } from "@/shared/entities/edit-settings"
-import { Loader2, X } from "lucide-react"
+import { X } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Badge, Button, IconTooltip } from "@/shared/components/ui"
 import { useViewerGeometry } from "../hooks/use-viewer-geometry.hook"
@@ -21,6 +21,7 @@ import { UnsupportedCard } from "./UnsupportedCard"
 import { ZoomControls } from "./ZoomControls"
 import { PhotoControls } from "./PhotoControls"
 import { OpenPlaceholder } from "./OpenPlaceholder"
+import { OpenStatus } from "./OpenStatus"
 import { describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { useMaskingPanelOpen } from "../../../hooks/use-masking-panel-open.hook"
@@ -179,12 +180,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
           {spaceDown && <div className="absolute inset-0 z-30 cursor-grab" aria-hidden="true" />}
 
           <OpenPlaceholder image={image} loading={pipeline.loading} />
-          {pipeline.loading && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
-              <span className="sr-only">{t("develop.image-viewer.loading-image")}</span>
-            </div>
-          )}
+          <OpenStatus loading={pipeline.loading} refining={pipeline.refining} />
 
           {activeTool === "crop" && hasOutput && <CropToolbar imageAspect={outW / outH} />}
           {activeTool === "guided-upright" && hasOutput && <GuideUprightToolbar />}

@@ -249,6 +249,30 @@ export function linearToDisplayRgba(img: LinearImage): Uint8ClampedArray<ArrayBu
 }
 
 /**
+ * {@link linearToDisplayRgba} that hands the main thread back every few milliseconds, so opening a photo does not
+ * freeze the UI for the whole conversion. The pixels are identical to the synchronous version's.
+ * @param img - The linear image.
+ * @returns RGBA8 pixels.
+ */
+export async function linearToDisplayRgbaAsync(img: LinearImage): Promise<Uint8ClampedArray<ArrayBuffer>> {
+  const { width, height, data, color } = img
+  const out = new Uint8ClampedArray(width * height * 4)
+  const gain = 2 ** color.baselineExposure
+  const half = buildHalfToFloatTable()
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
+  const finish = createDisplayFinisher(LUMEN_COLOR)
+  const tick = createSlicer()
+  for (let p = 0; p < width * height; p++) {
+    const cr = half[data[p * 4]] * gain
+    const cg = half[data[p * 4 + 1]] * gain
+    const cb = half[data[p * 4 + 2]] * gain
+    finish(out, p * 4, m0 * cr + m1 * cg + m2 * cb, m3 * cr + m4 * cg + m5 * cb, m6 * cr + m7 * cg + m8 * cb)
+    if ((p & 0x3fff) === 0) await tick()
+  }
+  return out
+}
+
+/**
  * Serialises a linear image for the OPFS preview cache: magic, header length, JSON header, then the half floats.
  * @param img - The linear image.
  * @returns The cache blob.

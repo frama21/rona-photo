@@ -254,3 +254,41 @@ describe("frames", () => {
     expect(deps.onHistogram.mock.calls[0][0].maxCount).toBeGreaterThan(0)
   })
 })
+
+describe("linear-first open (a PV2 RAW before its 8-bit rendering exists)", () => {
+  const linear = { kind: "linear", width: 300, height: 150, data: new Uint16Array(4), color: {} } as never
+
+  it("renders from the linear image alone, sized from it, and keeps rendering when the bitmap arrives", async () => {
+    const { deps, make } = setup()
+    const c = await make()
+    c.attach(canvas(), "auto")
+    await vi.advanceTimersByTimeAsync(0)
+    c.setSource(null, linear)
+    c.requestRender(() => frame())
+    await flushFrame()
+    expect(created[0].setImage).toHaveBeenCalledTimes(1)
+    expect(created[0].render).toHaveBeenCalledTimes(1)
+    expect(deps.onOutputSize).toHaveBeenLastCalledWith({ width: 300, height: 150 })
+
+    c.setBitmap(bitmap) // the CPU-only rendering: no re-upload, the GPU keeps its texture
+    c.requestRender(() => frame())
+    await flushFrame()
+    expect(created[0].setImage).toHaveBeenCalledTimes(1)
+    expect(created[0].render).toHaveBeenCalledTimes(2)
+  })
+
+  it("without a GPU it waits for the 8-bit rendering instead of drawing nothing wrong", async () => {
+    nextRenderer = async () => null
+    const { deps, make } = setup()
+    const c = await make()
+    const target = canvas()
+    ;(target as unknown as { getContext: () => unknown }).getContext = () => ({ drawImage: vi.fn() })
+    c.attach(target, "auto")
+    await vi.advanceTimersByTimeAsync(0)
+    c.setSource(null, linear)
+    c.requestRender(() => frame())
+    await flushFrame()
+    expect(deps.onBackend).toHaveBeenCalledWith(null, false)
+    expect(created).toHaveLength(0)
+  })
+})

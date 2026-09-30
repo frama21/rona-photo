@@ -42,12 +42,22 @@ function loadModule(): Promise<LibRawModule> {
 }
 
 /**
- * Serializes decode jobs so only one LibRaw worker crunches at a time.
+ * Serializes decode jobs so only one LibRaw worker crunches at a time. A job whose signal is aborted before its turn
+ * is dropped instead of run (the photo it was for is no longer wanted).
  * @param job - The decode to run.
+ * @param signal - Aborted when the result is no longer needed.
  * @returns The job's result.
  */
-function enqueue<T>(job: () => Promise<T>): Promise<T> {
-  const run = queue.then(job, job)
+function enqueue<T>(job: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  /**
+   * Runs the job unless the decode was superseded while it waited.
+   * @returns The job's promise.
+   */
+  const guarded = () => {
+    if (signal?.aborted) throw new DOMException("The decode was superseded", "AbortError")
+    return job()
+  }
+  const run = queue.then(guarded, guarded)
   queue = run.catch(() => undefined)
   return run
 }
@@ -310,16 +320,17 @@ export async function decodeRawForImport(file: File, maxDim?: number): Promise<R
  * down to `maxDim` in linear light.
  * @param file - The RAW file.
  * @param maxDim - Longest side of the result (omit for full resolution).
+ * @param signal - Aborted when the result is no longer needed; a decode still waiting its turn is then dropped.
  * @returns The linear image, its as-shot display bitmap, the sensor size and EXIF.
  */
-export async function decodeRawFull(file: File, maxDim?: number): Promise<RawDecodeResult> {
+export async function decodeRawFull(file: File, maxDim?: number, signal?: AbortSignal): Promise<RawDecodeResult> {
   const { meta, pixels } = await enqueue(async () => {
     const buffer = await file.arrayBuffer()
     return withInstance(buffer, { ...LINEAR_DECODE_SETTINGS, userQual: 3 }, FULL_TIMEOUT_MS, async raw => ({
       meta: (await raw.metadata(true)) as Record<string, unknown> | undefined,
       pixels: await readPixels(raw)
     }))
-  })
+  }, signal)
   const linear = await toLinear(pixels, meta, maxDim)
   const bitmap = await renderDisplayBitmap(linear)
   return {

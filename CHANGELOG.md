@@ -14,6 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   first photo appears in 0.9 s instead of 20 s and the import takes 3.9 s instead of 20 s, with no main-thread long
   tasks. The status bar shows how many are done and the time left, with a cancel (✕) that keeps what was added; the
   dialog closes as soon as the import starts.
+- **Opening a RAW in Develop no longer waits on things the GPU does not need, and paging through photos is much faster.**
+  A photo whose editing source is cached opens straight from it: the centred spinner over the visible photo is replaced
+  by a small note at the top edge, and the sliders work at once while the 8-bit copy used by the CPU fallback and the
+  8-bit tools finishes in the background. The next and previous photos are read ahead, so moving to the next photo takes
+  about 0.6 s instead of 3.9 s (6× faster on desktop, 8× on the low-end profile); a decode still queued for a photo you
+  have already left is dropped. The picture, the saved settings and the export are unchanged.
 - After an import, on capable devices, LUMEN quietly prepares each RAW's editing source while idle, so Library
   thumbnails settle onto the Develop look and Develop opens sooner.
 

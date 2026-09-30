@@ -101,7 +101,9 @@ inside Presets.
 
 - **RAW rendering (Process Version 2):** RAWs open close to the camera's own look — linear 16-bit decode, camera
   matrix, as-shot white balance and a camera **Profile** (LUMEN Color, LUMEN Neutral, Linear; Amount 0–200) at the
-  top of the Light panel. Develop shows the photo's thumbnail instantly and crossfades to the full render.
+  top of the Light panel. Develop shows the photo's thumbnail instantly and crossfades to the full render. A RAW whose editing source is cached
+  opens straight from it and can be edited at once (a small "Loading image…" / "Refining…" note, no blocking
+  spinner); the next and previous photos are read ahead.
 - **Light:**
   - Exposure, Contrast, Highlights, Shadows, Whites, Blacks (on RAW they act in linear light, before the profile);
   - a live RGB histogram with clipping indicators and keyboard-operable tonal zones;
