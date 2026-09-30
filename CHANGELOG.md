@@ -4,7 +4,10 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.7.0] - 2026-09-30
+
+Open folder no longer wipes a project you moved between devices, importing RAWs is several times faster with every
+step shown, Develop opens and pages through photos much faster, and previews finally look like the photo in Develop.
 
 ### Added
 
@@ -16,6 +19,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Opening a folder that already has a LUMEN project no longer wipes it.** Copying a project folder to another
+  device and using Open folder used to replace `.lumen-db.json` with an empty project, losing every edit, history entry,
+  preset and setting. The database is now loaded as it is and only reconciled with the files (kept if a file is gone,
+  imported if it is new), a one-time `.lumen-db.foreign.bak` copy is kept, and an unreadable database is never
+  overwritten. A summary shows how many photos were restored, new and missing.
 - **A project opened from a moved folder no longer shows empty tiles.** Thumbnails and previews live in the browser, not in
   the folder, so a project brought from another device had photos and edits but blank tiles (and every RAW opened slowly).
   LUMEN now rebuilds the missing thumbnails and previews from the originals right after opening the folder or a recent
@@ -48,14 +56,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   have already left is dropped. The picture, the saved settings and the export are unchanged.
 - After an import, on capable devices, LUMEN quietly prepares each RAW's editing source while idle, so Library
   thumbnails settle onto the Develop look and Develop opens sooner.
-
-### Fixed
-
-- **Opening a folder that already has a LUMEN project no longer wipes it.** Copying a project folder to another
-  device and using Open folder used to replace `.lumen-db.json` with an empty project, losing every edit, history entry,
-  preset and setting. The database is now loaded as it is and only reconciled with the files (kept if a file is gone,
-  imported if it is new), a one-time `.lumen-db.foreign.bak` copy is kept, and an unreadable database is never
-  overwritten. A summary shows how many photos were restored, new and missing.
 
 ## [2.6.0] - 2026-09-28
 
