@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storage/helpers/filesystem-api.helper"
+import {
+  atomicWriteJSONInDirectory,
+  readJSONFromDirectory,
+  readJSONFromDirectoryStatus
+} from "@/core/storage/helpers/filesystem-api.helper"
 
 /**
  * Minimal in-memory stand-in for a File System Access directory handle, covering
@@ -63,5 +67,31 @@ describe("directory-mode project DB", () => {
 
   it("returns null when neither file exists", async () => {
     expect(await readJSONFromDirectory(mockDir(), FILE)).toBeNull()
+  })
+})
+
+describe("directory-mode project DB read status and backup safety", () => {
+  it("tells missing, ok (main or bak) and corrupt apart", async () => {
+    const dir = mockDir()
+    expect(await readJSONFromDirectoryStatus(dir, FILE)).toEqual({ status: "missing" })
+    dir._files.set(FILE, "{ truncated")
+    expect(await readJSONFromDirectoryStatus(dir, FILE)).toEqual({ status: "corrupt" })
+    dir._files.set(`${FILE}.bak`, JSON.stringify({ id: "b", images: [1] }))
+    expect(await readJSONFromDirectoryStatus(dir, FILE)).toEqual({
+      status: "ok",
+      data: { id: "b", images: [1] },
+      source: "bak"
+    })
+    dir._files.set(FILE, "")
+    dir._files.delete(`${FILE}.bak`)
+    expect(await readJSONFromDirectoryStatus(dir, FILE)).toEqual({ status: "corrupt" })
+  })
+
+  it("never rotates an empty database over a populated .bak", async () => {
+    const dir = mockDir()
+    await atomicWriteJSONInDirectory(dir, FILE, { id: "p", images: [1, 2, 3] })
+    await atomicWriteJSONInDirectory(dir, FILE, { id: "p", images: [] }) // .bak = the 3-image copy
+    await atomicWriteJSONInDirectory(dir, FILE, { id: "p", images: [] }) // must not replace .bak with the empty one
+    expect(JSON.parse(dir._files.get(`${FILE}.bak`)!).images).toEqual([1, 2, 3])
   })
 })

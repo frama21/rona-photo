@@ -11,7 +11,8 @@ import {
   ensureHandlePermission,
   getFileFromPath,
   writeFileInDirectory,
-  readJSONFromDirectory
+  readJSONFromDirectoryStatus,
+  scanDirectory
 } from "@/core/storage/helpers/filesystem-api.helper"
 import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config/app.config"
 import { uuid } from "@/shared/helpers/uuid.helper"
@@ -20,7 +21,9 @@ import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
 import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
-import { RECENTS_KEY } from "@/shared/services/catalog/constants/project.constant"
+import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constant"
+import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helper"
+import type { OpenFolderOutcome } from "@/shared/services/catalog/types/reconcile.types"
 
 /**
  * Callbacks run whenever a project is (re)loaded, before its state lands in the store. Rendering registers
@@ -131,17 +134,12 @@ function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
 }
 
 /**
- * Creates a project bound to a user-picked folder (Chromium).
- * Returns the picked directory handle so the caller can start a scan.
- * @returns The project id and folder handle, or null when cancelled.
+ * Creates a new, empty project bound to `handle` and writes its database into the folder. Only ever called when the
+ * folder has no database at all: it would otherwise overwrite one.
+ * @param handle - The picked folder.
+ * @returns The new project's id.
  */
-export async function createProjectFromDirectory(): Promise<{
-  projectId: string
-  handle: FileSystemDirectoryHandle
-} | null> {
-  const handle = await pickDirectory("readwrite")
-  if (!handle) return null
-
+async function createEmptyFolderProject(handle: FileSystemDirectoryHandle): Promise<string> {
   const projectId = uuid()
   const db = emptyDB(projectId, handle.name, "directory")
   // Register the handle first so the DB is created as `.lumen-db.json` in the
@@ -157,7 +155,67 @@ export async function createProjectFromDirectory(): Promise<{
     imageCount: 0,
     lastOpenedAt: new Date().toISOString()
   })
-  return { projectId, handle }
+  return projectId
+}
+
+/**
+ * Keeps a one-time copy of a database that another device wrote, the first time this device opens it for writing
+ * (ADR-0027). An existing copy is never overwritten: the first one is the untouched original.
+ * @param handle - The project folder.
+ * @param raw - The database exactly as read.
+ */
+async function backupForeignDB(handle: FileSystemDirectoryHandle, raw: unknown): Promise<void> {
+  const name = `${PROJECT_DB_FOLDER_FILENAME}${FOREIGN_BACKUP_SUFFIX}`
+  if (await getFileFromPath(handle, name)) return
+  await writeFileInDirectory(handle, name, JSON.stringify(raw)).catch(() => false)
+}
+
+/**
+ * "Open folder": binds a project to a user-picked folder. A `.lumen-db.json` already in the folder is the source of
+ * truth — it is loaded (never rebuilt) and only reconciled with the files on disk (FL-01, ADR-0027). A folder with
+ * no database becomes a new project. A database that cannot be read is left untouched and nothing is opened.
+ * @returns What happened, or null when the picker was cancelled.
+ */
+export async function openProjectFromDirectory(): Promise<OpenFolderOutcome> {
+  const handle = await pickDirectory("readwrite")
+  if (!handle) return null
+
+  const found = await readJSONFromDirectoryStatus<ProjectDB>(handle, PROJECT_DB_FOLDER_FILENAME)
+  if (found.status === "corrupt") return { kind: "corrupt" }
+  if (found.status === "missing") {
+    return { kind: "new", projectId: await createEmptyFolderProject(handle), handle }
+  }
+
+  // Schema evolution (SRS-DAT-002…004): a newer database opens read-only and untouched; an older one is backed up
+  // before anything can write the migrated form back.
+  const migration = migrateProjectDB(found.data)
+  const readOnly = migration.status === "newer"
+  const db = migration.db
+  db.settings = { ...db.settings, mode: "directory" }
+  const projectId = db.id
+
+  if (!readOnly) {
+    if (migration.status === "ok" && migration.applied.length > 0) {
+      await storage.backupProjectDB(projectId, found.data, handle)
+    }
+    // This device has never opened this project: keep the other device's file as it was.
+    if (!(await loadDirectoryHandle(projectId))) await backupForeignDB(handle, found.data)
+  }
+
+  const scanned = await scanDirectory(handle, true)
+  const reconcile = reconcileWithFolder(db.images, scanned)
+
+  dirHandles.set(projectId, handle)
+  await persistDirectoryHandle(projectId, handle)
+  loadIntoStore(db, { readOnly })
+  await updateRecents({
+    id: projectId,
+    name: db.name,
+    mode: "directory",
+    imageCount: db.images.length,
+    lastOpenedAt: new Date().toISOString()
+  })
+  return { kind: "restored", projectId, handle, readOnly, reconcile }
 }
 
 /**
@@ -203,8 +261,9 @@ async function reconnectFolder(
   // Migrate-on-open: a legacy directory project's DB lived only in OPFS.
   // If the folder has no `.lumen-db.json` yet, seed it (keeping the OPFS
   // copy as a safety net until the next save overwrites it in-folder).
-  const inFolder = await readJSONFromDirectory(handle, PROJECT_DB_FOLDER_FILENAME)
-  if (!inFolder && !readOnly) {
+  // Only when nothing is there: a database that exists but cannot be read is never replaced.
+  const inFolder = await readJSONFromDirectoryStatus(handle, PROJECT_DB_FOLDER_FILENAME)
+  if (inFolder.status === "missing" && !readOnly) {
     await storage.writeProjectDB(projectId, db, handle).catch(() => undefined)
   }
   // Mark files missing if they disappeared externally (FR-SYS-002).

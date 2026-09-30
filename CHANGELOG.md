@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Opening a folder that already has a LUMEN project no longer wipes it.** Copying a project folder to another
+  device and using Open folder used to replace `.lumen-db.json` with an empty project, losing every edit, history entry,
+  preset and setting. The database is now loaded as it is and only reconciled with the files (kept if a file is gone,
+  imported if it is new), a one-time `.lumen-db.foreign.bak` copy is kept, and an unreadable database is never
+  overwritten. A summary shows how many photos were restored, new and missing.
+
 ## [2.6.0] - 2026-09-28
 
 Folder exports that work again, in-app confirmations instead of the browser's boxes, tooltips on every icon button,

@@ -41,7 +41,9 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 
 1. **Welcome.** Create a project in browser storage (works everywhere; the browser is asked to keep that storage
    permanently), or bind a real folder on disk. **Open folder** only appears where the browser has the File System
-   Access API (Chrome and Edge on desktop). Recent projects reopen with one tap and are deleted from their menu.
+   Access API (Chrome and Edge on desktop). A folder that already holds a LUMEN project (`.lumen-db.json`) is
+   restored as it is, including when it was copied from another device: edits, history, presets and collections come
+   back, photos gone from disk stay listed as missing, and only unknown files are imported. Recent projects reopen with one tap and are deleted from their menu.
 2. **Import.** Drop in photos or folders, or pick them. RAW files decode on-device with LibRaw compiled to
    WebAssembly. The camera's embedded preview is used for speed, and the full demosaic for editing. HEIC is
    decoded natively in Safari and by libheif elsewhere. Import also:

@@ -173,6 +173,11 @@ flowchart TD
   N --> M
   L -- "Newer than this app" --> O["Do not write; open read-only with notice"]
   M --> Q["Library"]
+  D -- "Open Folder (picked, no stored handle)" --> R{"Read .lumen-db.json / .bak"}
+  R -- "Found" --> S["Load as source of truth, keep a foreign .bak, reconcile with files by relative path"]
+  S --> M
+  R -- "Missing" --> T["New project, import everything"]
+  R -- "Corrupt" --> U["Open nothing, write nothing, tell the user"]
   J --> Q
   O --> Q
 ```

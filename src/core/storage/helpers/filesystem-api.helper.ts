@@ -8,7 +8,7 @@
 import { fileExtension } from "@/core/codecs/decode/helpers/formats.helper"
 import { idbKV } from "../services/idb-client.service"
 import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import type { FolderJSONRead, ScannedFile } from "@/core/storage/types/filesystem-api.types"
 import { HANDLE_KEY_PREFIX } from "@/core/storage/constants/filesystem-api.constant"
 
 /**
@@ -264,12 +264,73 @@ export async function atomicWriteJSONInDirectory(
 ): Promise<void> {
   const json = JSON.stringify(data)
   const current = await readFileText(root, fileName)
-  if (current !== null) {
+  if (current !== null && !(await wouldShrinkBackup(root, `${fileName}.bak`, current))) {
     // Best-effort backup; its failure must not block the main write.
     await writeFileInDirectory(root, `${fileName}.bak`, current)
   }
   const ok = await writeFileInDirectory(root, fileName, json)
   if (!ok) throw new Error("Failed to write project database to folder")
+}
+
+/**
+ * How many entries a database JSON's `images` array holds (0 when unreadable or not a database).
+ * @param text - The file's text.
+ * @returns The image count.
+ */
+function imageCountOf(text: string): number {
+  try {
+    const images = (JSON.parse(text) as { images?: unknown }).images
+    return Array.isArray(images) ? images.length : 0
+  } catch {
+    return 0
+  }
+}
+
+/**
+ * True when rotating `current` into the `.bak` would replace a populated backup with an empty or unreadable
+ * database — the good copy is then kept, so one bad save can never take the last recoverable state with it.
+ * @param root - The project folder.
+ * @param bakName - The backup file's name.
+ * @param current - The main file's text about to be rotated.
+ * @returns Whether the rotation must be skipped.
+ */
+async function wouldShrinkBackup(
+  root: FileSystemDirectoryHandle,
+  bakName: string,
+  current: string
+): Promise<boolean> {
+  if (imageCountOf(current) > 0) return false
+  const bak = await readFileText(root, bakName)
+  return bak !== null && imageCountOf(bak) > 0
+}
+
+/**
+ * Reads the in-folder JSON like {@link readJSONFromDirectory}, but tells "nothing there" apart from "there but
+ * unreadable" — the caller must never overwrite the latter.
+ * @param root - The project folder.
+ * @param fileName - The JSON file's name.
+ * @returns The parsed value and which copy it came from, `missing` when neither file exists, or `corrupt` when a
+ * file exists but neither copy parses.
+ */
+export async function readJSONFromDirectoryStatus<T>(
+  root: FileSystemDirectoryHandle,
+  fileName: string
+): Promise<FolderJSONRead<T>> {
+  let found = false
+  for (const [name, source] of [
+    [fileName, "main"],
+    [`${fileName}.bak`, "bak"]
+  ] as const) {
+    const text = await readFileText(root, name)
+    if (text === null) continue
+    found = true
+    try {
+      return { status: "ok", data: JSON.parse(text) as T, source }
+    } catch {
+      // Try the backup next.
+    }
+  }
+  return found ? { status: "corrupt" } : { status: "missing" }
 }
 
 /**

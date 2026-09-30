@@ -1,5 +1,5 @@
 export {
-  createProjectFromDirectory,
+  openProjectFromDirectory,
   createOpfsProject,
   openProject,
   deleteProjectById,
@@ -18,3 +18,4 @@ export { visibleImages } from "./helpers/filtering.helper"
 
 export { useThumbnail } from "./hooks/use-thumbnail.hook"
 export * from "../processing"
+export type { OpenFolderOutcome, ReconcileResult } from "./types/reconcile.types"

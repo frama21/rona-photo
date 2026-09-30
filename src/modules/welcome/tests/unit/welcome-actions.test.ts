@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest"
 
 const catalog = vi.hoisted(() => ({
   createOpfsProject: vi.fn(async () => undefined),
-  createProjectFromDirectory: vi.fn(async () => null as null | { handle: unknown }),
+  openProjectFromDirectory: vi.fn(async () => null as unknown),
   deleteProjectById: vi.fn(async () => undefined),
   importFiles: vi.fn(async () => ({ imported: 2, errors: [] as unknown[] })),
   openProject: vi.fn(async () => true),
@@ -48,10 +48,31 @@ describe("Welcome project actions", () => {
   it("Open folder imports what it finds; a cancelled picker does nothing", async () => {
     await openFolderProject()
     expect(catalog.importFiles).not.toHaveBeenCalled()
-    catalog.createProjectFromDirectory.mockResolvedValueOnce({ handle: {} })
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "new", handle: {} })
     await openFolderProject()
     expect(catalog.importFiles).toHaveBeenCalledTimes(1)
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "success" }))
+  })
+
+  it("Open folder with a database restores it and imports only the unknown files", async () => {
+    const reconcile = { toImport: ["new.jpg"], restored: 5, edited: 2, relinked: 0, missing: 1 }
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "restored", readOnly: false, reconcile })
+    await openFolderProject()
+    expect(catalog.importFiles).toHaveBeenCalledWith(["new.jpg"])
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "success" }))
+  })
+
+  it("Open folder with an unreadable database opens nothing and imports nothing", async () => {
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "corrupt" })
+    await openFolderProject()
+    expect(catalog.importFiles).not.toHaveBeenCalled()
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "error" }))
+  })
+
+  it("a read-only (newer) project is never imported into", async () => {
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "restored", readOnly: true, reconcile: {} })
+    await openFolderProject()
+    expect(catalog.importFiles).not.toHaveBeenCalled()
   })
 
   it("a recent project that cannot open says so and refreshes the list", async () => {
