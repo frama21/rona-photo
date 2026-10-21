@@ -4,10 +4,10 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.8.0] - 2026-10-22
 
-A feedback and accessibility pass: failures are no longer silent, buttons that start a job say so, and screen changes
-are announced.
+A feedback, motion and mobile pass: failures are no longer silent, screens, tabs and tools move smoothly, focus rings are
+never cut off, Settings gains a Changelog, and Develop on a phone is denser with a histogram on the photo.
 
 ### Fixed
 
