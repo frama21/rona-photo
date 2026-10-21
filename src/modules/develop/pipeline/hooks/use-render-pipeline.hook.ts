@@ -9,7 +9,7 @@
  * nothing (no CPU flash), then a version bump kicks the first GPU frame.
  */
 
-import { useEffect, useState, useCallback, useRef } from "react"
+import { useEffect, useState, useCallback, useRef, useMemo } from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/services/render-controller.service"
@@ -25,6 +25,7 @@ import {
   renderInputs,
   frameFor
 } from "@/modules/develop/pipeline/helpers/use-render-pipeline.helper"
+import { sizeForImage } from "../helpers/output-size.helper"
 
 /**
  * Thin React binding: owns state for the UI and forwards everything else to the framework-free RenderController.
@@ -33,7 +34,17 @@ import {
  */
 export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
-  const [outputSize, setOutputSize] = useState({ width: 0, height: 0 })
+  // The size the renderer last reported, and for which photo. A size that belongs to the previous photo is ignored:
+  // the first frame of the next one resizes the canvas buffer before React commits the new size, and with the old
+  // size still on the wrapper that frame was stretched until the commit.
+  const [reported, setReported] = useState<{ width: number; height: number; id: string | null }>({
+    width: 0,
+    height: 0,
+    id: null
+  })
+  const imageIdRef = useRef<string | null>(null)
+  imageIdRef.current = image?.id ?? null
+  const outputSize = useMemo(() => sizeForImage(reported, image?.id ?? null), [reported, image?.id])
   const [loading, setLoading] = useState(false)
   /** The photo could not be decoded (not merely cancelled by moving on); `retry` opens it again. */
   const [failed, setFailed] = useState(false)
@@ -52,7 +63,11 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
         loadMaskBitmap,
         invalidate: bumpRenderVersion,
         onOutputSize: size =>
-          setOutputSize(prev => (prev.width === size.width && prev.height === size.height ? prev : size)),
+          setReported(prev =>
+            prev.width === size.width && prev.height === size.height && prev.id === imageIdRef.current
+              ? prev
+              : { ...size, id: imageIdRef.current }
+          ),
         onHistogram: setHistogram,
         onBackend: (backend, available) => {
           setGpuAvailable(available)

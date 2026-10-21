@@ -1,4 +1,5 @@
 import { clamp } from "@/core/helpers"
+import { DEFAULT_OPACITY } from "../constants/watermark.constant"
 import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset"
 
 /**
@@ -59,7 +60,8 @@ export async function drawWatermark(
   const wm = settings.watermark
   if (!wm.enabled) return
   const kind = wm.kind ?? "text"
-  const alpha = clamp(wm.opacity / 100, 0.02, 1)
+  // A missing or non-numeric opacity (an old or imported preset) must not read as "no alpha" = fully solid.
+  const alpha = clamp(Number.isFinite(wm.opacity) ? wm.opacity / 100 : DEFAULT_OPACITY / 100, 0.02, 1)
 
   if (kind === "image") {
     if (!logoBlob) return
@@ -74,7 +76,7 @@ export async function drawWatermark(
     const pad = Math.round(boxW * 0.15)
     const { x, y } = watermarkOrigin(wm.position, width, height, boxW, boxH, pad)
     ctx.globalAlpha = alpha
-    ctx.shadowColor = "rgba(0,0,0,0.45)"
+    ctx.shadowColor = "rgba(0,0,0,0.45)" // scaled by globalAlpha with the logo
     ctx.shadowBlur = Math.max(2, boxW * 0.02)
     ctx.drawImage(logo, x, y, boxW, boxH)
     ctx.globalAlpha = 1
@@ -86,14 +88,15 @@ export async function drawWatermark(
   if (!wm.text.trim()) return
   const fontSize = Math.max(12, Math.round((width * wm.scale) / 100))
   ctx.font = `500 ${fontSize}px Inter, system-ui, sans-serif`
-  ctx.globalAlpha = alpha
-  ctx.fillStyle = "#ffffff"
-  ctx.shadowColor = "rgba(0,0,0,0.55)"
+  // The alpha is also written into the colours, so the text and its shadow stay translucent even where a canvas
+  // implementation does not apply globalAlpha to shadows.
+  ctx.globalAlpha = 1
+  ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`
+  ctx.shadowColor = `rgba(0, 0, 0, ${(0.55 * alpha).toFixed(3)})`
   ctx.shadowBlur = fontSize * 0.15
   const pad = Math.round(fontSize * 0.8)
   const metrics = ctx.measureText(wm.text)
   const { x, y } = watermarkOrigin(wm.position, width, height, metrics.width, fontSize, pad)
   ctx.fillText(wm.text, x, y + fontSize)
-  ctx.globalAlpha = 1
   ctx.shadowBlur = 0
 }
