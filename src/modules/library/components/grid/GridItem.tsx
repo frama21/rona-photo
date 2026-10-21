@@ -45,9 +45,15 @@ export const GridItem = memo(function GridItem({
     <img
       src={thumbUrl}
       alt={image.fileName}
-      loading="lazy"
+      // The grid is virtualised (only visible rows exist), so native lazy loading adds nothing; decode off the main thread
+      // and fade a photo in when it lands, so the skeleton hands over instead of snapping. One that is already decoded
+      // when its row mounts (scrolling back) shows at once: no flicker.
+      decoding="async"
       draggable={false}
-      className="h-full w-full object-contain"
+      ref={el => void (el?.complete && el.setAttribute("data-loaded", ""))}
+      onLoad={e => e.currentTarget.setAttribute("data-loaded", "")}
+      onError={e => e.currentTarget.setAttribute("data-loaded", "")}
+      className="h-full w-full object-contain opacity-0 transition-opacity duration-(--dur-base) data-loaded:opacity-100"
     />
   ) : (
     <Skeleton className="h-full w-full rounded-none" />

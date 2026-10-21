@@ -1,5 +1,6 @@
 /** Mobile "Edit" tab's tool row (<md; UID §8.2): sits just above the bottom toolbar while the Edit sheet is open. */
 
+import { scrollBehavior } from "@/shared/helpers/motion.helper"
 import { useEffect, useRef } from "react"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -12,7 +13,9 @@ export function MobileEditTools({ active, collapsed = false, onChange }: Readonl
 
   // Nine tools overflow a phone's width: keep the chosen one fully on screen.
   useEffect(() => {
-    buttons.current.get(active)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" })
+    buttons.current
+      .get(active)
+      ?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest", inline: "nearest" })
   }, [active])
 
   return (

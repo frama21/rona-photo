@@ -3,6 +3,7 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 
+import { scrollBehavior } from "@/shared/helpers/motion.helper"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
@@ -209,7 +210,7 @@ function FilmstripContent() {
   const scrollByPage = (direction: -1 | 1) => {
     const el = scrollRef.current
     if (!el) return
-    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: "smooth" })
+    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: scrollBehavior() })
   }
 
   return (
