@@ -36,13 +36,15 @@ test("settings sections render and preferences apply", async ({ page }) => {
   // Changelog: a virtualised timeline, newest first; older releases mount only when scrolled to
   await section("Changelog").click()
   const notes = dialog.getByRole("region", { name: "Release notes" })
-  await expect(notes.getByRole("heading", { name: "Unreleased" })).toBeVisible()
+  const newest = notes.getByRole("heading", { level: 3 }).first()
+  await expect(newest).toBeVisible()
+  const newestName = (await newest.textContent())!
   const mounted = await notes.locator("article").count()
   const total = await notes.evaluate(el => el.firstElementChild!.getBoundingClientRect().height)
   expect(mounted).toBeLessThan(8)
   expect(total).toBeGreaterThan(2000)
   await notes.evaluate(el => el.scrollTo({ top: el.scrollHeight }))
-  await expect(notes.getByRole("heading", { name: "Unreleased" })).toHaveCount(0)
+  await expect(notes.getByRole("heading", { level: 3, name: newestName, exact: true })).toHaveCount(0)
   await expect(dialog.getByRole("button", { name: "Back to top" })).toBeVisible()
 
   await section("About").click()

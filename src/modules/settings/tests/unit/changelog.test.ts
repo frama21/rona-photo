@@ -40,7 +40,8 @@ describe("parseChangelog", () => {
   })
   it("parses the real CHANGELOG.md", () => {
     const real = parseChangelog(CHANGELOG_RAW)
-    expect(real[0].version).toBe("Unreleased")
+    expect(real[0].version).toMatch(/^(Unreleased|\d+\.\d+\.\d+)$/)
+    expect(real[0].groups.length).toBeGreaterThan(0)
     expect(real.length).toBeGreaterThan(3)
   })
 })
