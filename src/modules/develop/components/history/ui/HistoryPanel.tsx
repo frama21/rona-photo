@@ -145,7 +145,7 @@ export function HistoryPanel({
                 index === historyIndex
                   ? "bg-surface-hover text-foreground"
                   : "text-foreground hover:bg-surface-hover"
-              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+              } focus-inset focus-visible:outline-none`}
             >
               <span className="min-w-0 flex-1 truncate text-xs">{entry.label}</span>
               <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -162,7 +162,7 @@ export function HistoryPanel({
               historyIndex === -1
                 ? "bg-surface-hover text-foreground"
                 : "text-muted-foreground hover:bg-surface-hover"
-            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+            } focus-inset focus-visible:outline-none`}
           >
             <span className="truncate text-xs">{t("history.history-panel.import")}</span>
           </button>

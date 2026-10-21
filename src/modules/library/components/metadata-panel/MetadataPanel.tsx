@@ -60,7 +60,7 @@ export function MetadataPanel() {
             variant="ghost"
             size="icon"
             aria-label={t("metadata.metadata-panel.hide-metadata-panel")}
-            className="h-7 w-7"
+            className="focus-inset h-7 w-7"
             onClick={togglePanel}
           >
             <PanelRightClose aria-hidden className="size-4!" />

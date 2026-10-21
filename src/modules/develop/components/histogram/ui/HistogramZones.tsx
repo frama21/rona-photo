@@ -41,7 +41,7 @@ function Zone({ path, label }: Readonly<{ path: (typeof ZONES)[number]["path"]; 
       aria-valuemax={meta.max}
       aria-valuenow={shown}
       aria-valuetext={text}
-      className="group/zone pointer-events-none relative flex flex-1 items-end justify-center outline-none focus-visible:shadow-none focus-visible:bg-foreground/10"
+      className="group/zone pointer-events-none relative flex flex-1 items-end justify-center outline-none focus-inset focus-visible:bg-foreground/10"
       onKeyDown={e => {
         if (e.key === "Escape") {
           if (gesture.gesture() === "idle") return

@@ -29,7 +29,7 @@ export function RowButton({
       onKeyDown={onKeyDown}
       className={cn(
         "flex h-11 w-full min-w-0 items-center gap-2 px-3 text-left text-sm md:h-7 md:text-xs",
-        "transition-[color,background-color,scale] duration-(--dur-base) active:scale-[.98] hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "transition-[color,background-color,scale] duration-(--dur-base) active:scale-[.98] hover:bg-surface-hover hover:text-foreground focus-inset focus-visible:outline-none",
         active ? "bg-selection/20 text-foreground" : "text-muted-foreground"
       )}
       aria-current={active ? "true" : undefined}

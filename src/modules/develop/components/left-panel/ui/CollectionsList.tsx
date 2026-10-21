@@ -18,7 +18,7 @@ function RowButton(
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-xs transition-colors focus-inset focus-visible:outline-none",
         active
           ? "bg-selection/20 text-foreground"
           : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"

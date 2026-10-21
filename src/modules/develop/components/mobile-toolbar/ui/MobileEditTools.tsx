@@ -40,7 +40,7 @@ export function MobileEditTools({ active, collapsed = false, onChange }: Readonl
               aria-expanded={selected ? !collapsed : undefined}
               onClick={() => onChange(tool.id)}
               className={cn(
-                "flex h-11 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium transition-colors duration-(--dur-base) active:scale-95",
+                "focus-inset flex h-11 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium transition-colors duration-(--dur-base) active:scale-95",
                 selected && !collapsed && "bg-surface-hover text-foreground",
                 selected && collapsed && "text-foreground",
                 !selected && "text-muted-foreground hover:text-foreground"
