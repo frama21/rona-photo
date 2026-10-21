@@ -240,7 +240,7 @@
   }
   /* Skeleton shimmer (UID §10.2) */
   .animate-shimmer {
-    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+    background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-hi) 50%, var(--skeleton-base) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
   }
@@ -269,6 +269,18 @@
   .animate-fade-in {
     animation: fade-in var(--dur-base) var(--ease);
   }
+  /* A side panel slides in from its edge when toggled on (the shift is set per side with --panel-shift). */
+  .animate-panel-in {
+    animation: panel-in var(--dur-base) var(--ease) both;
+  }
+  /* The action HUD pill: rises and settles (opacity + transform only). */
+  .animate-hud-in {
+    animation: hud-in var(--dur-base) var(--ease) both;
+  }
+  /* Loading placeholders appear only if the wait outlasts 150 ms, so a fast load never flashes them. */
+  .animate-delayed-in {
+    animation: fade-in var(--dur-base) var(--ease) 150ms both;
+  }
   /* Exits (Base UI marks a closing popup with data-ending-style and unmounts it once these finish): quicker than the enter. */
   .animate-fade-in[data-ending-style] {
     animation: fade-out var(--dur-fast) var(--ease) both;
@@ -294,7 +306,7 @@
    * transform animate. Reduced motion zeroes the duration token.
    */
   .animate-develop {
-    animation: develop var(--dur-base) var(--ease) both;
+    animation: develop var(--dur-slow) var(--ease) both;
   }
   /* Staggered fade-up for hero clusters (Welcome). Pair with inline delays. */
   .animate-rise {
@@ -351,6 +363,26 @@
    property (Tailwind v4 `-translate-x-1/2`/`-translate-y-1/2`), a separate
    property. Putting translate() in `transform` too would stack on top of it and
    the modal would fly in from the corner before snapping to centre. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--panel-shift, -12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hud-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @keyframes fade-out {
   from {
     opacity: 1;
@@ -420,7 +452,7 @@
 @keyframes develop {
   from {
     opacity: 0;
-    transform: scale(0.985);
+    transform: translateY(8px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -484,7 +516,7 @@
   animation: toast-out var(--dur-base) var(--ease) both;
 }
 
-/* Respect prefers-reduced-motion (UID §11.5) */
+/* Respect prefers-reduced-motion (UID §11.5) and the in-app Reduce motion switch (`[data-reduce-motion]`, WCAG 2.3.3). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -492,5 +524,83 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  /* View Transitions render in pseudo-elements that `*` does not match. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+:root[data-reduce-motion="true"] {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Screen changes as View Transitions (Welcome → Library → Develop, and Back): the old screen slides and fades out while
+   the new one slides and fades in; a grid thumbnail morphs into the Develop photo (named "photo" on both sides).
+   Direction comes from html[data-vt-dir]; the durations are the motion tokens, and the reduce-motion rules above switch
+   all of this off. The page-enter animation would fade a second time inside a transition, so it is paused. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease);
+}
+html[data-vt-dir="forward"]::view-transition-old(root) {
+  animation-name: vt-out-left;
+}
+html[data-vt-dir="forward"]::view-transition-new(root) {
+  animation-name: vt-in-right;
+}
+html[data-vt-dir="back"]::view-transition-old(root) {
+  animation-name: vt-out-right;
+}
+html[data-vt-dir="back"]::view-transition-new(root) {
+  animation-name: vt-in-left;
+}
+::view-transition-group(photo) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(photo),
+::view-transition-new(photo) {
+  height: 100%;
+  object-fit: contain;
+}
+html[data-vt] .animate-develop {
+  animation: none;
+}
+@keyframes vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
   }
 }
