@@ -48,7 +48,7 @@ test("Indonesian UI: no untranslated English message on Library, Develop, Settin
   await createProjectWithPhoto(page, "leaks")
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Settings" })
-  await dialog.getByRole("button", { name: "General" }).click()
+  await dialog.getByRole("button", { name: "Appearance" }).click()
   await dialog.getByRole("combobox", { name: "Language" }).click()
   await page.getByRole("option", { name: "Bahasa Indonesia" }).click()
   await page.keyboard.press("Escape")

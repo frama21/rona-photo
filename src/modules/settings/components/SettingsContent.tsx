@@ -1,21 +1,27 @@
+import { lazy, Suspense } from "react"
 import { useAppStore } from "@/app/stores"
+import { PanelFallback } from "@/shared/components/ui"
 import { AboutSection } from "./sections/AboutSection"
 import { AppearanceSection } from "./sections/AppearanceSection"
-import { GeneralSection } from "./sections/GeneralSection"
 import { PerformanceSection } from "./sections/PerformanceSection"
-import { ShortcutsSection } from "./sections/ShortcutsSection"
 import { StorageSection } from "./sections/StorageSection"
+
+// The changelog text and its parser stay out of the Settings chunk until the section is opened.
+const ChangelogSection = lazy(() => import("./changelog/ChangelogSection"))
 
 /** The selected section's pane. */
 export function SettingsContent() {
   const section = useAppStore(s => s.ui.settingsSection)
   return (
     <div className="min-w-0 flex-1 py-1">
-      {section === "general" && <GeneralSection />}
       {section === "appearance" && <AppearanceSection />}
       {section === "performance" && <PerformanceSection />}
-      {section === "shortcuts" && <ShortcutsSection />}
       {section === "storage" && <StorageSection />}
+      {section === "changelog" && (
+        <Suspense fallback={<PanelFallback rows={4} />}>
+          <ChangelogSection />
+        </Suspense>
+      )}
       {section === "about" && <AboutSection />}
     </div>
   )

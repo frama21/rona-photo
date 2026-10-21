@@ -61,7 +61,7 @@ for (const [size, viewport] of [
         const dialog = page.getByRole("dialog", { name: "Settings" })
         await expect(dialog).toBeVisible()
         await expectClean(page, "Settings ▸ default section")
-        for (const section of ["General", "Appearance", "Performance", "Storage"]) {
+        for (const section of ["About", "Appearance", "Performance", "Storage", "Changelog"]) {
           const item = dialog.getByRole("button", { name: section })
           if (await item.count()) {
             await item.first().click()

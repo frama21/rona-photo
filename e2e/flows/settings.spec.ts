@@ -8,8 +8,15 @@ test("settings sections render and preferences apply", async ({ page }) => {
   const section = (name: string) =>
     dialog.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name })
 
-  // Appearance: theme + accent reach the document ("Interface density" was removed in v2)
+  // Settings opens on About (first in the list), with the app details; General and Shortcuts no longer exist
+  await expect(section("About")).toHaveAttribute("aria-current", "true")
+  await expect(dialog.getByText("Version", { exact: true })).toBeVisible()
+  await expect(section("General")).toHaveCount(0)
+  await expect(section("Shortcuts")).toHaveCount(0)
+
+  // Appearance: language lives here now, then theme + accent reach the document ("Interface density" was removed in v2)
   await section("Appearance").click()
+  await expect(dialog.getByRole("combobox", { name: "Language" })).toBeVisible()
   await dialog.getByRole("button", { name: "Light theme" }).click()
   await expect(page.locator("html")).not.toHaveClass(/dark/)
   await dialog.getByRole("button", { name: "Dark theme" }).click()
@@ -22,11 +29,22 @@ test("settings sections render and preferences apply", async ({ page }) => {
   await expect(dialog.getByText("Developer")).toBeVisible()
   await expect(dialog.getByText(/GPU/i).first()).toBeVisible()
 
-  // Shortcuts, Storage, About
-  await section("Shortcuts").click()
-  await expect(dialog.getByText(/shortcut/i).first()).toBeVisible()
+  // Storage, About
   await section("Storage").click()
   await expect(dialog.getByText(/Storage backend|Database format|Recent/i).first()).toBeVisible()
+
+  // Changelog: a virtualised timeline, newest first; older releases mount only when scrolled to
+  await section("Changelog").click()
+  const notes = dialog.getByRole("region", { name: "Release notes" })
+  await expect(notes.getByRole("heading", { name: "Unreleased" })).toBeVisible()
+  const mounted = await notes.locator("article").count()
+  const total = await notes.evaluate(el => el.firstElementChild!.getBoundingClientRect().height)
+  expect(mounted).toBeLessThan(8)
+  expect(total).toBeGreaterThan(2000)
+  await notes.evaluate(el => el.scrollTo({ top: el.scrollHeight }))
+  await expect(notes.getByRole("heading", { name: "Unreleased" })).toHaveCount(0)
+  await expect(dialog.getByRole("button", { name: "Back to top" })).toBeVisible()
+
   await section("About").click()
   await expect(dialog.getByText("LUMEN").first()).toBeVisible()
 

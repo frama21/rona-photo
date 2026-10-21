@@ -30,7 +30,7 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   importDialogOpen: false,
   exportDialogOpen: false,
   settingsOpen: false,
-  settingsSection: "general",
+  settingsSection: "about",
   shortcutsHelpOpen: false,
   diagnosticsOpen: false,
   presetSyncOpen: false,
@@ -71,7 +71,9 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   setSettingsOpen: (open, section) =>
     set(s => {
       s.ui.settingsOpen = open
-      if (section) s.ui.settingsSection = section
+      // Settings opens on About unless a section is asked for.
+      if (open) s.ui.settingsSection = section ?? "about"
+      else if (section) s.ui.settingsSection = section
     }),
   setSettingsSection: section =>
     set(s => {
@@ -87,7 +89,7 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
     }),
   openModal: (id, opts) =>
     set(s => {
-      if (id === "settings" && opts?.section) s.ui.settingsSection = opts.section
+      if (id === "settings") s.ui.settingsSection = opts?.section ?? "about"
       if (id === "enhance" && opts?.imageIds) s.ui.enhanceTargetIds = opts.imageIds
       s.ui[MODAL_FLAG[id]] = true
     }),
