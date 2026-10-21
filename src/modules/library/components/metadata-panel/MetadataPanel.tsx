@@ -49,7 +49,7 @@ export function MetadataPanel() {
   return (
     <aside
       aria-label={t("metadata.metadata-panel.metadata-panel")}
-      className="hidden w-80 shrink-0 flex-col overflow-hidden border-l border-panel-border bg-panel md:flex"
+      className="[view-transition-name:right-panel] hidden w-80 shrink-0 flex-col overflow-hidden border-l border-panel-border bg-panel md:flex"
     >
       <div className="flex h-9 shrink-0 items-center justify-between border-b border-panel-border pl-3 pr-1">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

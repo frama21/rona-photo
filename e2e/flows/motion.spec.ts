@@ -139,3 +139,42 @@ test("a screen change never plays the enter animation on top of the transition (
   await page.goBack()
   expect(await back).toBe(0)
 })
+
+test("on a screen change the navbar and the side panels are held out of the page slide and animate", async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "ux-chrome")
+  const supported = await page.evaluate(() => "startViewTransition" in document)
+  test.skip(!supported, "no View Transitions")
+  await page.evaluate(async () => {
+    const { preloadRoutes } = await import("/src/app/router/services/route-preload.service.ts")
+    await preloadRoutes()
+  })
+  await page.waitForTimeout(1200)
+
+  const seen = page.evaluate(
+    () =>
+      new Promise<string[]>(resolve => {
+        const names = new Set<string>()
+        const end = performance.now() + 1200
+        const tick = () => {
+          for (const a of document.getAnimations()) {
+            const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement
+            if (pseudo) names.add(pseudo)
+            const n = (a as CSSAnimation).animationName
+            if (n === "tab-in" || n === "panel-in") names.add(n)
+          }
+          if (performance.now() < end) requestAnimationFrame(tick)
+          else resolve([...names])
+        }
+        requestAnimationFrame(tick)
+      })
+  )
+  await page.getByRole("gridcell").first().dblclick()
+  const names = await seen
+  for (const n of ["navbar", "left-panel", "right-panel"]) expect(names.join()).toContain(`(${n})`)
+  // The panels' own entrance and their stacked blocks rise in.
+  expect(names).toContain("panel-in")
+  expect(names).toContain("tab-in")
+})

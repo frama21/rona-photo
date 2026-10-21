@@ -285,6 +285,22 @@
   .animate-tab-in {
     animation: tab-in var(--dur-slow) var(--ease) both;
   }
+  /* The blocks of a side panel rise in one after another (the panel's own slide-in plays on the panel). */
+  .stagger-in > * {
+    animation: tab-in var(--dur-slow) var(--ease) both;
+  }
+  .stagger-in > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stagger-in > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stagger-in > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stagger-in > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
   /* A side panel slides in from its edge when toggled on (the shift is set per side with --panel-shift). */
   .animate-panel-in {
     animation: panel-in var(--dur-base) var(--ease) both;
@@ -389,10 +405,12 @@
     transform: none;
   }
 }
+/* Rises DOWN into place from above: a shift toward the bottom would add scrollable overflow to the panel (and its
+   scrolling ancestors) for the length of the animation, flashing a scrollbar. */
 @keyframes tab-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
@@ -593,6 +611,14 @@ html[data-vt-dir="back"]::view-transition-old(root) {
 }
 html[data-vt-dir="back"]::view-transition-new(root) {
   animation-name: vt-in-left;
+}
+/* The navbar and the two side panels are named, so they stay put while the page slides: the navbar cross-fades (its
+   screen-specific icons fade out and in), and each panel morphs into the next screen's panel instead of sliding away. */
+::view-transition-group(navbar),
+::view-transition-group(left-panel),
+::view-transition-group(right-panel) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease);
 }
 ::view-transition-group(photo) {
   animation-duration: var(--dur-slow);

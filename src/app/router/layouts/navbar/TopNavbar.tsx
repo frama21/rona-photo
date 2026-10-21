@@ -114,7 +114,7 @@ export function TopNavbar() {
       className={cn(
         // The iOS home-screen app draws under the status bar (black-translucent), so every navbar starts below it, plus a little breathing room.
         // Installed on desktop with Window Controls Overlay, it is also the window's title bar (globals.css).
-        "flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar pt-[calc(0.5rem+env(safe-area-inset-top))] titlebar-inset titlebar-drag md:h-12 md:pt-0",
+        "[view-transition-name:navbar] flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar pt-[calc(0.5rem+env(safe-area-inset-top))] titlebar-inset titlebar-drag md:h-12 md:pt-0",
         // Mobile Develop: transparent, floating over the full-screen photo, with a soft scrim and a thin outline around
         // every icon so they read on any image; below the status bar in a home-screen install (UID §8.2). The outline is
         // the icon's opposite: white around the dark icons of the light theme (a black one thickened and blurred them),
@@ -214,7 +214,10 @@ export function TopNavbar() {
       <div className="flex flex-1 items-center justify-end gap-1">
         {NavbarActions && (
           <Suspense fallback={<NavbarActionsFallback />}>
-            <NavbarActions />
+            {/* Loaded on demand: fades in instead of popping in when its code arrives. */}
+            <span className="animate-fade-in flex items-center gap-1">
+              <NavbarActions />
+            </span>
           </Suspense>
         )}
         <span className="hidden md:inline-flex">

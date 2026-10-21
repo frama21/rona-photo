@@ -117,3 +117,55 @@ test("changing the left tab and the right panel's tool animates the new content 
   // The highlight under the tool rail slides to the pressed tool.
   expect(await running('[role="toolbar"]')).toBeGreaterThan(0)
 })
+
+test("switching tabs or tools never grows a panel's scrollable area (no scrollbar flash)", async ({ page }) => {
+  test.setTimeout(120_000)
+  await projectWithPhotos(page, [[1200, 800]])
+  await page.getByRole("gridcell").first().dblclick()
+  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+  await page.waitForTimeout(1500)
+
+  /**
+   * Samples every frame for 600 ms: the overflow (scrollHeight - clientHeight) of each scrolling element in a region.
+   * @param region - Selector of the region.
+   * @returns Per element: the highest overflow seen and the value once settled.
+   */
+  const watch = (region: string) =>
+    page.evaluate(
+      sel =>
+        new Promise<Array<{ peak: number; settled: number }>>(resolve => {
+          const els = [document.querySelector(sel)!, ...document.querySelectorAll(`${sel} *`)].filter(el =>
+            /auto|scroll/.test(getComputedStyle(el).overflowY)
+          )
+          const peaks = els.map(() => 0)
+          let end = 0
+          const tick = () => {
+            // Frames before the click (`__go`) show the previous tab, not the one being animated in.
+            if (!(window as unknown as { __go?: number }).__go) return requestAnimationFrame(tick)
+            end ||= performance.now() + 600
+            els.forEach((el, i) => (peaks[i] = Math.max(peaks[i], el.scrollHeight - el.clientHeight)))
+            if (performance.now() < end) requestAnimationFrame(tick)
+            else resolve(els.map((el, i) => ({ peak: peaks[i], settled: el.scrollHeight - el.clientHeight })))
+          }
+          requestAnimationFrame(tick)
+        }),
+      region
+    )
+
+  const left = 'aside[aria-label*="Navigator"]'
+  for (const name of ["History", "Sets", "Snapshots", "Info"]) {
+    await page.evaluate(() => ((window as unknown as { __go?: number }).__go = 0))
+    const sampled = watch(left)
+    await page.getByRole("tab", { name }).click()
+    await page.evaluate(() => ((window as unknown as { __go?: number }).__go = 1))
+    for (const { peak, settled } of await sampled) expect(peak).toBeLessThanOrEqual(Math.max(settled, 0) + 0.5)
+  }
+  const right = 'aside[aria-label="Adjustments"]'
+  for (const tool of [/crop/i, /edit/i]) {
+    await page.evaluate(() => ((window as unknown as { __go?: number }).__go = 0))
+    const sampled = watch(right)
+    await page.getByRole("button", { name: tool }).first().click()
+    await page.evaluate(() => ((window as unknown as { __go?: number }).__go = 1))
+    for (const { peak, settled } of await sampled) expect(peak).toBeLessThanOrEqual(Math.max(settled, 0) + 0.5)
+  }
+})

@@ -176,7 +176,7 @@ export function AdjustmentPanel(
 
   return (
     <aside
-      className="flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel"
+      className="stagger-in [view-transition-name:right-panel] flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel"
       aria-label={t("develop.adjustment-panel.adjustments")}
     >
       <div className="shrink-0 border-b border-panel-border p-3">
