@@ -11,6 +11,20 @@ are announced.
 
 ### Added
 
+- **Settings ▸ Appearance ▸ Reduce motion**: a switch (off by default) that turns animations and smooth scrolling off.
+  It adds to your device's reduced-motion setting and never overrides it.
+- **Undo for Remove from catalog**: the toast has an Undo (8 s) and Ctrl/Cmd+Z in Library brings the photos back at the
+  same places, with their edits and collection positions. Deleting from disk is still final.
+- **Retry failed exports**: a partial failure's toast (it now stays until dismissed) and the mobile export sheet offer
+  *Retry failed*, which re-exports only those photos and keeps their numbering so finished files are not overwritten.
+- **Screen changes animate** (Welcome → Library → Develop, and Back) as one transition, with the grid thumbnail
+  growing into the Develop photo, where the browser supports View Transitions.
+- **The grid animates changes**: sorting, filtering, removing and Undo glide, fade in and fade out cells.
+- **Quick actions are confirmed** in a small pill: rating, flag, colour label, undo/redo, apply preset, copy/paste edit.
+- **Loading is visible**: skeletons while a panel's code loads, a spinner when the first Export/Settings click is
+  slow, a visible shimmer, a placeholder for the Develop navbar buttons, the histogram and Recent projects.
+- **Faster first clicks**: Library, Develop, dialogs and panels load ahead (when idle, or when you hover or focus the
+  button that leads to them; not on Data Saver or low-end devices).
 - **A failed background job stays visible.** Enhance, subject detection and the like used to disappear from the activity
   panel when they failed; they now stay as an alert with the reason until you dismiss them.
 - **Retry for a Develop photo that cannot be opened**, and **Retry** on the "changes could not be saved" banner.
@@ -25,6 +39,9 @@ are announced.
 
 ### Changed
 
+- Buttons, toggles, tabs, select boxes, checkboxes, grid cells and list rows react when pressed.
+- Page enter is a visible 240 ms rise instead of a barely visible 160 ms fade; side panels slide in; single-step
+  scrolling in the grid, filmstrip and panels glides.
 - Toasts are announced through always-mounted live regions (errors assertively), pause while hovered or focused, show an
   identical message once, and have a larger dismiss button. Touch targets of the activity card are 44 px on touch.
 - Dialogs, popovers, selects and tooltips animate out; every animation uses the motion tokens; smooth scrolling honours

@@ -1,0 +1,88 @@
+/**
+ * Visible feedback and motion (UX pass 2): the Reduce motion setting, the action HUD, Undo for Remove from catalog,
+ * and the View Transition between Library and Develop (which must not run under reduced motion).
+ */
+import { test, expect, type Page } from "@playwright/test"
+import { createProjectWithPhoto } from "./helpers"
+
+const REDUCE_KEY = "lumen-store"
+
+/**
+ * Counts calls to `document.startViewTransition` from now on.
+ * @param page - The page.
+ */
+async function countViewTransitions(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __vt: number }
+    w.__vt = 0
+    const orig = document.startViewTransition?.bind(document)
+    if (!orig) return
+    document.startViewTransition = ((cb: never) => {
+      w.__vt++
+      return orig(cb)
+    }) as typeof document.startViewTransition
+  })
+}
+
+test("Settings ▸ Appearance ▸ Reduce motion is off by default, switches motion off, and is remembered", async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "ux-reduce")
+  const root = page.locator("html")
+  await expect(root).not.toHaveAttribute("data-reduce-motion", "true")
+
+  await page.getByRole("button", { name: "Settings", exact: true }).click()
+  await page.getByRole("button", { name: "Appearance" }).click()
+  const toggle = page.getByRole("switch", { name: "Reduce motion" })
+  await expect(toggle).not.toBeChecked()
+  await toggle.click()
+  await expect(root).toHaveAttribute("data-reduce-motion", "true")
+  // Every animation duration collapses (the tokens and the global override).
+  expect(
+    await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--dur-base").trim())
+  ).toBe("0.01ms")
+  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).state.ui.reduceMotion, REDUCE_KEY)).toBe(
+    true
+  )
+
+  await page.reload()
+  await expect(root).toHaveAttribute("data-reduce-motion", "true")
+})
+
+test("rating a photo is confirmed in the HUD; removing one offers Undo that brings it back", async ({ page }) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "ux-hud")
+  const cell = page.getByRole("gridcell").first()
+  await cell.click()
+  await page.keyboard.press("4")
+  await expect(page.getByText("Rated 4 stars").first()).toBeVisible()
+
+  await cell.click({ button: "right" })
+  await page.getByRole("menuitem", { name: "Remove from Catalog" }).click()
+  await page.getByRole("button", { name: /^(Remove|OK|Confirm)/ }).click()
+  await expect(page.getByRole("gridcell")).toHaveCount(0)
+  await page.getByRole("button", { name: "Undo" }).click()
+  await expect(page.getByRole("gridcell")).toHaveCount(1)
+  await expect(page.getByRole("gridcell").first()).toHaveAccessibleName(/4 stars/)
+})
+
+test("opening a photo runs one View Transition, and none under Reduce motion", async ({ page }) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "ux-vt")
+  const supported = await page.evaluate(() => "startViewTransition" in document)
+  test.skip(!supported, "this browser has no View Transitions: the plain page-enter animation is the fallback")
+  await countViewTransitions(page)
+  await page.getByRole("gridcell").first().dblclick()
+  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+  expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(1)
+  await expect(page.locator("html")).not.toHaveAttribute("data-vt", /.*/)
+
+  await page.goBack()
+  await expect(page.getByRole("grid", { name: "Photo grid" })).toBeVisible()
+  await page.evaluate(() => document.documentElement.setAttribute("data-reduce-motion", "true"))
+  await countViewTransitions(page)
+  await page.getByRole("gridcell").first().dblclick()
+  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+  expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(0)
+})
