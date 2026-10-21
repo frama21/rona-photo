@@ -26,7 +26,11 @@ async function doneWithFailure() {
   dismissExportQueue()
   beginExportQueue(3, "Exporting", () => undefined)
   addReadyExport("story", file("IMG_7572.jpg"))
-  addFailedExport("IMG_7574.DNG", "Not enough memory on this device for this photo, even with the smallest tiles")
+  addFailedExport(
+    "IMG_7574.DNG",
+    "Not enough memory on this device for this photo, even with the smallest tiles",
+    "story-3"
+  )
   finishExportQueue()
   return {}
 }

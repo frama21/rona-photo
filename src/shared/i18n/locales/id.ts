@@ -52,6 +52,7 @@ export const id: Record<keyof typeof en, string> = {
   "common.export-queue.title-running": "Mengekspor",
   "common.export-queue.title-done": "Hasil ekspor siap",
   "common.export-queue.dismiss": "Tutup dan hapus hasil ekspor yang belum disimpan",
+  "common.export-queue.retry-failed": "Coba lagi yang gagal",
   "common.export-queue.share-next": "Bagikan berikutnya ({count} lagi)",
   "common.export-queue.share": "Bagikan",
   "common.export-queue.share-file": "Bagikan {name}",

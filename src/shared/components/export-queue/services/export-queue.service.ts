@@ -7,6 +7,7 @@ import type { DeliveryOutcome } from "../types/export-queue.types"
 /** The finished files by id (OPFS-backed `File`s: the browser keeps them on disk). */
 const files = new Map<string, { file: File; jobId: string }>()
 let onCancel: (() => void) | null = null
+let onRetry: (() => void) | null = null
 
 /**
  * Starts showing a batch whose files are delivered one by one with the share sheet (mobile).
@@ -16,6 +17,7 @@ let onCancel: (() => void) | null = null
  */
 export function beginExportQueue(total: number, label: string, cancel: () => void): void {
   onCancel = cancel
+  onRetry = null
   const s = useExportQueueStore.getState()
   // Files from an earlier (resumed) run of the batch stay shareable.
   s.patch({ ...EMPTY_QUEUE, ready: s.ready, active: true, running: true, total, label })
@@ -47,10 +49,25 @@ export function addReadyExport(jobId: string, file: File): void {
  * Lists a failed photo.
  * @param fileName - The photo's name.
  * @param reason - Translated reason.
+ * @param imageId - The photo.
  */
-export function addFailedExport(fileName: string, reason: string): void {
+export function addFailedExport(fileName: string, reason: string, imageId: string): void {
   const s = useExportQueueStore.getState()
-  s.patch({ failed: [...s.failed, { fileName, reason }] })
+  s.patch({ failed: [...s.failed, { fileName, reason, imageId }] })
+}
+
+/**
+ * Lets the sheet offer "Retry failed" for the batch that just ended (the export module says how).
+ * @param retry - Re-exports the failed photos, or null when there is nothing to retry.
+ */
+export function setExportRetry(retry: (() => void) | null): void {
+  onRetry = retry
+  useExportQueueStore.getState().patch({ retryable: retry !== null })
+}
+
+/** Runs the registered retry (the sheet's button). */
+export function retryExportQueue(): void {
+  onRetry?.()
 }
 
 /** Marks the batch finished (the sheet stays until every file is delivered or it is dismissed). */

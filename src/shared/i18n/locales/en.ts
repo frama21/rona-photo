@@ -53,6 +53,7 @@ export const en = {
   "common.export-queue.title-running": "Exporting",
   "common.export-queue.title-done": "Exports ready",
   "common.export-queue.dismiss": "Close and delete unsaved exports",
+  "common.export-queue.retry-failed": "Retry failed",
   "common.export-queue.share-next": "Share next ({count} left)",
   "common.export-queue.share": "Share",
   "common.export-queue.share-file": "Share {name}",

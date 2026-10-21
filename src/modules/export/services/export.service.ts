@@ -14,7 +14,6 @@ import {
 } from "@/core/storage/helpers/filesystem-api.helper"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import { notifyIfHidden } from "@/shared/helpers/notify.helper"
-import { recordError } from "@/shared/services/error-log.service"
 import {
   clearExportRunning,
   finishExportTrace,
@@ -37,12 +36,12 @@ import type { PhotoExportJob, SourceFormat } from "@/core/export/types/export-jo
 import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constant"
 import { exportPhotoInWorker, disposeExportWorker } from "./export-worker-client.service"
 import { ExportPhotoError } from "./export-photo-error.service"
+import { recordPhotoFailure } from "./export-failure.service"
 import { exportDeviceLimits, readMainThreadHints } from "@/modules/export/helpers/export-hints.helper"
 import { etaLabel } from "@/modules/export/helpers/export-eta.helper"
 import { t } from "@/shared/i18n"
 import { announce } from "@/shared/components/a11y"
 import {
-  addFailedExport,
   addReadyExport,
   beginExportQueue,
   finishExportQueue,
@@ -53,7 +52,6 @@ import { effectiveExportSettings } from "@/modules/export/helpers/export-limits.
 import { advanceCheckpoint, writeExportCheckpoint } from "./export-checkpoint.service"
 import type { ExportCheckpoint } from "@/modules/export/types/export-checkpoint.types"
 import { useAppStore } from "@/app/stores"
-import { errorMessage } from "@/core/helpers/error-message.helper"
 import type { ExportBatch, ExportResult, ExportDestination } from "@/modules/export/types/export.types"
 import {
   DOWNLOADS,
@@ -402,31 +400,6 @@ function deliverOutput(batch: ExportBatch, file: Blob, fileName: string, target:
 }
 
 /**
- * Records a failed photo.
- * @param batch - The batch.
- * @param image - The photo.
- * @param err - What went wrong.
- * @returns True when the batch must pause (the folder's permission lapsed mid-batch; the checkpoint lets the user
- *   resume after allowing it).
- */
-async function recordPhotoFailure(batch: ExportBatch, image: ImageRecord, err: unknown): Promise<boolean> {
-  const code = err instanceof ExportPhotoError ? err.code : "write"
-  const { result, destination } = batch
-  const reason = t(`export.failure.${code}`)
-  result.failed.push({ fileName: image.fileName, reason, code })
-  if (batch.share) addFailedExport(image.fileName, reason)
-  announce(t("export.announce.photo-failed", { name: image.fileName, reason }), "assertive")
-  if (
-    code === "write" &&
-    destination.directory &&
-    !(await ensureHandlePermission(destination.directory, "readwrite", false))
-  )
-    return true
-  if (!(err instanceof ExportPhotoError)) recordError(errorMessage(err))
-  return false
-}
-
-/**
  * Exports one photo of the batch.
  * @param batch - The batch.
  * @param i - The photo's index.
@@ -435,7 +408,8 @@ async function recordPhotoFailure(batch: ExportBatch, image: ImageRecord, err: u
 async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
   const { images, settings, result, jobId } = batch
   const image = images[i]
-  const fileName = buildFileName(settings.namingTemplate, image, i + 1, settings.format)
+  const sequence = batch.sequenceOf?.get(image.id) ?? i + 1
+  const fileName = buildFileName(settings.namingTemplate, image, sequence, settings.format)
   const depthTag = settings.bitDepth === 16 ? "16" : ""
   const trace = startExportTrace({
     jobId,
@@ -471,7 +445,7 @@ async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
     await remove()
     if (!cancelled) recordExportPhase(trace, { phase: "prepare", at: 0, durationMs: 0, error: failureDetail(err) })
     finishExportTrace(trace, cancelled ? "cancelled" : "failed")
-    if (!cancelled) return recordPhotoFailure(batch, image, err)
+    if (!cancelled) return recordPhotoFailure(batch, image, err, sequence)
     result.cancelled = true
     return false
   } finally {
@@ -538,13 +512,15 @@ function finishBatch(batch: ExportBatch): void {
  * @param chosen - The export settings as chosen (a preset may ask for more than this device exports).
  * @param destination - Downloads, a folder, next to the originals, or the share queue.
  * @param resumeJobId - The interrupted batch being resumed (keeps its id, trace and finished files).
+ * @param sequenceOf - `{Sequence}` numbers fixed by an earlier run, so a retry keeps each photo's file name.
  * @returns How many exported, which failed, and whether it was cancelled or paused.
  */
 export async function exportImages(
   images: ImageRecord[],
   chosen: ExportSettings,
   destination: ExportDestination = DOWNLOADS,
-  resumeJobId?: string
+  resumeJobId?: string,
+  sequenceOf?: ReadonlyMap<string, number>
 ): Promise<ExportResult> {
   const status = useAppStore.getState().status
   const result: ExportResult = { exported: 0, failed: [], cancelled: false }
@@ -570,7 +546,8 @@ export async function exportImages(
     opId,
     share,
     startedAt: performance.now(),
-    result
+    result,
+    sequenceOf
   }
   markExportRunning(jobId, images.length)
   let checkpoint: ExportCheckpoint | null = {

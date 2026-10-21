@@ -108,6 +108,7 @@ export const en = {
     "PNG and 16-bit aren’t available on this device: this export uses JPEG at quality 100 and 8-bit. Your preset is unchanged.",
   "export.resume.title": "An export was interrupted",
   "export.resume.note": "{count, plural, one {# photo is} other {# photos are}} left. Finished files are kept.",
+  "export.retry.action": "Retry {count, plural, one {# failed photo} other {# failed photos}}",
   "export.resume.action": "Resume",
   "export.paused.title": "Folder permission expired",
   "export.paused.note": "Allow access to the folder again to export the remaining photos.",

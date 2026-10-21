@@ -10,6 +10,7 @@ export const EMPTY_QUEUE: ExportQueueState = {
   label: "",
   ready: [],
   failed: [],
+  retryable: false,
   storageTight: false,
   usageMB: null
 }

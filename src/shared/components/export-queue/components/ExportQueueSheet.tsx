@@ -1,11 +1,16 @@
 import { useRef } from "react"
-import { AlertTriangle, Check, Share2, X } from "lucide-react"
+import { AlertTriangle, Check, RotateCw, Share2, X } from "lucide-react"
 import { Button, Progress, IconTooltip } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useExportQueueStore } from "../stores/export-queue.store"
-import { cancelExportQueue, deliverExport, dismissExportQueue } from "../services/export-queue.service"
+import {
+  cancelExportQueue,
+  deliverExport,
+  dismissExportQueue,
+  retryExportQueue
+} from "../services/export-queue.service"
 
 /**
  * The mobile export queue (ADR-0026): batch progress with cancel, every finished photo with its own Share button,
@@ -76,6 +81,13 @@ export function ExportQueueSheet() {
         <Button ref={nextRef} onClick={() => void deliver(pending[0].id, pending[0].fileName)}>
           <Share2 aria-hidden="true" />
           {t("common.export-queue.share-next", { count: pending.length })}
+        </Button>
+      )}
+
+      {q.retryable && !q.running && q.failed.length > 0 && (
+        <Button variant="outline" onClick={retryExportQueue}>
+          <RotateCw aria-hidden="true" />
+          {t("common.export-queue.retry-failed")}
         </Button>
       )}
 

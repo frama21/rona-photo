@@ -10,6 +10,8 @@ export interface ReadyExport {
 export interface FailedExport {
   fileName: string
   reason: string
+  /** The photo, so the batch can be retried. */
+  imageId: string
 }
 
 /** What the export queue sheet shows. */
@@ -24,6 +26,8 @@ export interface ExportQueueState {
   label: string
   ready: ReadyExport[]
   failed: FailedExport[]
+  /** A "Retry failed" is available for this batch (the export module registered how). */
+  retryable: boolean
   /** Free OPFS space is short (show usage). */
   storageTight: boolean
   usageMB: number | null
