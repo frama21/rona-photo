@@ -134,6 +134,8 @@ export const en = {
   "develop.image-viewer.image-viewer": "Image viewer",
   "develop.image-viewer.loading-image": "Loading image…",
   "develop.image-viewer.refining": "Refining…",
+  "develop.image-viewer.open-failed": "This photo could not be opened.",
+  "develop.image-viewer.retry": "Retry",
   "develop.image-viewer.showing-edited": "Showing the edited version.",
   "develop.image-viewer.showing-original": "Showing the original.",
   "develop.label.auto": "Auto",

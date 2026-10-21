@@ -7,6 +7,9 @@ export interface PipelineState {
   outputSize: { width: number; height: number }
   /** Nothing can be shown yet: the photo is still being read or decoded. */
   loading: boolean
+  /** The photo could not be opened (decode failed); `retry` tries again. */
+  failed: boolean
+  retry: () => void
   /** The photo is editable, but its 8-bit rendering (CPU fallback, 8-bit tools) is still being built. */
   refining: boolean
   gpuAvailable: boolean

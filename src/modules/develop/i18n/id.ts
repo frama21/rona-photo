@@ -135,6 +135,8 @@ export const id: Record<keyof typeof en, string> = {
   "develop.image-viewer.image-viewer": "Penampil gambar",
   "develop.image-viewer.loading-image": "Memuat gambar…",
   "develop.image-viewer.refining": "Menyempurnakan…",
+  "develop.image-viewer.open-failed": "Foto ini tidak bisa dibuka.",
+  "develop.image-viewer.retry": "Coba lagi",
   "develop.image-viewer.showing-edited": "Menampilkan versi yang disunting.",
   "develop.image-viewer.showing-original": "Menampilkan versi asli.",
   "develop.label.auto": "Otomatis",

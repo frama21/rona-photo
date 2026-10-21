@@ -35,6 +35,10 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
   const [outputSize, setOutputSize] = useState({ width: 0, height: 0 })
   const [loading, setLoading] = useState(false)
+  /** The photo could not be decoded (not merely cancelled by moving on); `retry` opens it again. */
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const retry = useCallback(() => setAttempt(n => n + 1), [])
   /** A photo opened from its linear image alone is still building its 8-bit rendering (CPU fallback, 8-bit tools). */
   const [refining, setRefining] = useState(false)
   const [gpuAvailable, setGpuAvailable] = useState(true)
@@ -85,10 +89,12 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     controller.setSource(null)
     setHistogram(null)
     setRefining(false)
+    setFailed(false)
     if (!image) return
     setLoading(true)
     void openEditSource(image, abort.signal).then(opened => {
       if (disposed) return
+      if (!opened) setFailed(true)
       controller.setSource(opened?.bitmap ?? null, opened?.linear ?? null)
       bumpRenderVersion()
       // Without a GPU the CPU fallback needs the bitmap, so the wait goes on until it is there.
@@ -109,7 +115,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       abort.abort()
       clearTimeout(refineTimer)
     }
-  }, [image?.id, controller]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [image?.id, controller, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Render on every relevant store change, coalesced to animation frames by the controller. The subscription lives
   // outside React (SRS-NFR-003/008): a slider tick bumps `renderVersion` and schedules a frame without re-rendering
@@ -142,5 +148,5 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     }
   }, [controller, canvas, image, loading])
 
-  return { canvasRef, outputSize, loading, refining, gpuAvailable, activeBackend }
+  return { canvasRef, outputSize, loading, failed, retry, refining, gpuAvailable, activeBackend }
 }
