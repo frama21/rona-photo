@@ -11,6 +11,7 @@ are announced.
 
 ### Fixed
 
+- Opening a panel on mobile Develop no longer grows past its final height and then snaps shorter.
 - A photo imported and then reloaded within a second is no longer lost: photos added to the project are saved at once,
   and the project is also saved when the tab is hidden or closed.
 - Switching Develop's Navigator tabs (and the right panel's tools) no longer flashes a scrollbar.
@@ -25,6 +26,15 @@ are announced.
 
 ### Added
 
+- **Mobile Develop, denser and smoother**: the bottom bar's buttons become compact squares while a panel is open, the
+  Light/Color/… buttons have room between icon and name, a highlight slides between the chosen tools, content comes in
+  from the side the tool sits on, and the controls inside the panels (sliders, inputs, switches, chips) are smaller
+  without dropping below a comfortable touch size. The histogram sits on a translucent black plate.
+- **Mobile Develop saves space**: with a panel open, the bottom bar (Edit, Masks, Presets, Crop) shows icons only, the
+  Light/Color/… row and the sliders panel are shorter (the stack is about 50 px lower on a 390 × 844 phone), and the
+  whole Light … Profile row fits without scrolling.
+- **Mobile histogram on the photo**: a small, transparent histogram at the top-left of the photo; switch it on or off
+  in the Info dialog (Show histogram on the photo). It never takes touches, so pinch and pan still reach the photo.
 - **Drop photos on Welcome**: dragging photos or folders onto the Welcome screen starts a new project ("My Photos")
   with them (mouse devices only).
 - **Library ▸ Filters**: the title lines up with the other sections, and "Reset filters" is now an icon beside it that
