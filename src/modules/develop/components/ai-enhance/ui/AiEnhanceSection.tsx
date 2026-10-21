@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from "react"
-import { Loader2, ScanSearch, Sparkles, Wand2 } from "lucide-react"
+import { ScanSearch, Sparkles, Wand2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Button, CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
@@ -181,14 +181,11 @@ export function AiEnhanceSection(): React.JSX.Element | null {
 
       <Button
         className="mt-2.5 w-full transition-transform active:scale-[.98]"
-        disabled={!choice || running}
+        disabled={!choice}
+        loading={running}
         onClick={run}
       >
-        {running ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        ) : (
-          <Sparkles className="size-4" aria-hidden="true" />
-        )}
+        <Sparkles className="size-4" aria-hidden="true" />
         {runLabel}
       </Button>
     </div>

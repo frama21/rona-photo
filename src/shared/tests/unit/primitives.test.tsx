@@ -193,4 +193,21 @@ describe("Button", () => {
     fireEvent.click(screen.getByRole("button", { name: "Go" }))
     expect(onClick).toHaveBeenCalledTimes(1)
   })
+
+  it("loading: busy, ignores clicks, keeps focus, and shows a spinner instead of the icon", () => {
+    const onClick = vi.fn()
+    render(
+      <Button onClick={onClick} loading>
+        <svg data-testid="icon" />
+        Save
+      </Button>
+    )
+    const button = screen.getByRole("button", { name: "Save" })
+    expect(button).toHaveAttribute("aria-busy", "true")
+    button.focus()
+    expect(button).toHaveFocus()
+    fireEvent.click(button)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(button.querySelector("[data-spinner]")).not.toBeNull()
+  })
 })

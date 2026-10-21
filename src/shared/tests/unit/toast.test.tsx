@@ -60,4 +60,30 @@ describe("Toaster (CSS animations instead of framer-motion)", () => {
     act(() => void toast({ type: "success", title: "Saved", duration: 0 }))
     expect(recentErrors()).toEqual(["Import failed: disk full"])
   })
+
+  it("pauses its countdown while hovered and restarts it on leave (WCAG 2.2.1)", () => {
+    render(<Toaster />)
+    act(() => void toast({ title: "Hover me", duration: 1000 }))
+    const card = screen.getByText("Hover me").closest("[data-toast-id]")!
+    fireEvent.mouseEnter(card)
+    act(() => void vi.advanceTimersByTime(5000))
+    expect(screen.getByText("Hover me")).toBeInTheDocument()
+    fireEvent.mouseLeave(card)
+    act(() => void vi.advanceTimersByTime(1100))
+    act(() => void vi.advanceTimersByTime(250))
+    expect(screen.queryByText("Hover me")).toBeNull()
+  })
+
+  it("shows an identical toast once, and puts errors in the assertive live region and the rest in the polite one", () => {
+    render(<Toaster />)
+    let a = 0
+    let b = 0
+    act(() => void (a = toast({ title: "Twice", duration: 0 })))
+    act(() => void (b = toast({ title: "Twice", duration: 0 })))
+    expect(b).toBe(a)
+    expect(screen.getAllByText("Twice")).toHaveLength(1)
+    act(() => void toast({ type: "error", title: "Broke", description: "disk full", duration: 0 }))
+    expect(screen.getByText("Broke").closest("[aria-live]")).toHaveAttribute("aria-live", "assertive")
+    expect(screen.getByText("Twice").closest("[aria-live]")).toHaveAttribute("aria-live", "polite")
+  })
 })

@@ -34,18 +34,25 @@ export function getSnapshot(): ToastItem[] {
 }
 
 /**
- * Show a toast. Returns its id for programmatic dismissal via dismissToast.
+ * Show a toast (the `Toaster`'s live regions announce it). Returns its id for programmatic dismissal via dismissToast.
+ * An identical toast that is still showing is not repeated; its id is returned instead.
  * @param opts - Type, title, description, duration and optional action.
  * @returns The toast's id.
  */
 export function toast(opts: ToastOptions): number {
+  const type = opts.type ?? "info"
+  // The same message while it is still on screen is one notification, not a stack of copies.
+  const same = toastItems.find(
+    item => item.type === type && item.title === opts.title && item.description === opts.description
+  )
+  if (same) return same.id
   const id = ++nextToastId
   if (opts.type === "error") recordError(opts.description ? `${opts.title}: ${opts.description}` : opts.title)
   toastItems = [
     ...toastItems,
     {
       id,
-      type: opts.type ?? "info",
+      type,
       title: opts.title,
       description: opts.description,
       // Errors stay until dismissed: a phone user must be able to read (and report) them.

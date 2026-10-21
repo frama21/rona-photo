@@ -20,6 +20,7 @@ import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import { meta, sampleForUpright } from "../../helpers/geometry-panel.helper"
 import { UPRIGHT_MODES } from "../../constants/geometry-panel.constant"
+import { errorMessage } from "@/core/helpers/error-message.helper"
 
 export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()
@@ -66,8 +67,12 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
           description: t("develop.geometry-panel.corrected-horizon", { angle: angle.toFixed(1) })
         })
       }
-    } catch {
-      toast({ type: "error", title: t("develop.geometry-panel.auto-upright-failed") })
+    } catch (err) {
+      toast({
+        type: "error",
+        title: t("develop.geometry-panel.auto-upright-failed"),
+        description: errorMessage(err)
+      })
     } finally {
       setUprightBusy(null)
     }

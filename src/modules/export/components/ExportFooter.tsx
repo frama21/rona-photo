@@ -11,10 +11,13 @@ import { useT } from "@/shared/i18n"
  */
 export function ExportFooter({
   form,
+  starting = false,
   onCancel,
   onExport
 }: Readonly<{
   form: Pick<ExportForm, "settings" | "records" | "limits">
+  /** The destination is being asked for: Export is busy and ignores clicks. */
+  starting?: boolean
   onCancel: () => void
   onExport: () => void
 }>) {
@@ -36,7 +39,13 @@ export function ExportFooter({
         <Button variant="ghost" size="sm" onClick={onCancel}>
           {t("common.cancel")}
         </Button>
-        <Button size="sm" onClick={onExport} disabled={records.length === 0} className="md:min-w-24">
+        <Button
+          size="sm"
+          onClick={onExport}
+          disabled={records.length === 0}
+          loading={starting}
+          className="md:min-w-24"
+        >
           {t("common.export")}
         </Button>
       </div>

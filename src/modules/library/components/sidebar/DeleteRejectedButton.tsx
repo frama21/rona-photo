@@ -23,7 +23,7 @@ export function DeleteRejectedButton() {
     <Button
       variant="ghost"
       size="sm"
-      disabled={busy}
+      loading={busy}
       className="self-start text-status-error hover:text-status-error"
       onClick={() => {
         setBusy(true)

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 import { ensureDestinationAccess } from "../services/export-access.service"
 import { useAppStore } from "@/app/stores"
 import { DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui"
@@ -28,10 +28,22 @@ export function ExportForm() {
     if (cameBack) body.current?.querySelector<HTMLElement>("[data-watermark-edit]")?.focus()
   }, [view])
 
+  // True while the folder permission/picker is open: a second click must not open another picker or start a second job.
+  const [starting, setStarting] = useState(false)
+
   /** Starts the export (asking for a folder first if needed) and closes the dialog. */
   const handleExport = async () => {
-    if (records.length === 0) return
+    if (records.length === 0 || starting) return
+    setStarting(true)
+    try {
+      await startExport()
+    } finally {
+      setStarting(false)
+    }
+  }
 
+  /** Asks for the destination, then runs the export in the background. */
+  const startExport = async () => {
     // Ask for write access from this click (a user gesture): a remembered folder whose permission lapsed is asked
     // again, and the picker opens when there is none or it was refused — one prompt for the whole batch. The dialog
     // stays open when the user cancels.
@@ -70,7 +82,12 @@ export function ExportForm() {
         {view === "main" ? <ExportMainView form={form} /> : <WatermarkEditorView form={form} />}
       </div>
 
-      <ExportFooter form={form} onCancel={() => setOpen(false)} onExport={() => void handleExport()} />
+      <ExportFooter
+        form={form}
+        starting={starting}
+        onCancel={() => setOpen(false)}
+        onExport={() => void handleExport()}
+      />
     </>
   )
 }
