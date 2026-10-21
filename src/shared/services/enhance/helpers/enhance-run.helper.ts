@@ -47,7 +47,7 @@ export async function executeEnhancement(
   const opId = `enhance-batch-${Date.now()}`
   const controller = new AbortController()
   const n = rawTargets.length
-  status.startOperation(opId, `Enhancing ${n} photo${n === 1 ? "" : "s"}…`)
+  status.startOperation(opId, t("operation.enhancing", { count: n }))
   registerOperationCancel(opId, () => controller.abort())
   status.markCancellable(opId)
 

@@ -316,6 +316,8 @@ export interface StatusSlice {
   updateOperation: (id: string, progress: number, label?: string, detail?: string) => void
   completeOperation: (id: string) => void
   failOperation: (id: string, error: string) => void
+  /** Removes an operation from the list (a failed one the user has read). */
+  dismissOperation: (id: string) => void
   /** Changes fields of a running operation (its stage, detail, label). */
   patchOperation: (id: string, patch: Partial<Omit<Operation, "id">>) => void
   /** Flags a running op so the status bar offers a ✕ (a canceller must be registered). */

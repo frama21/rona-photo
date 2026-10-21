@@ -1,12 +1,15 @@
 /** Global error boundary (TDD §14.2). */
 
-import { Component, type ErrorInfo, type ReactNode } from "react"
+import { Component, type ErrorInfo } from "react"
 import { toast } from "@/shared/components/ui/services/toast.service"
+import { recordError } from "@/shared/services/error-log.service"
+import { useAppStore } from "@/app/stores"
 import { Button } from "@/shared/components/ui/button"
 import { t } from "@/shared/i18n"
-import type { State } from "./types/error-boundary.types"
+import type { Props, State } from "./types/error-boundary.types"
+import { CHUNK_LOAD_ERROR } from "./constants/error-boundary.constant"
 
-export class GlobalErrorBoundary extends Component<{ children: ReactNode }, State> {
+export class GlobalErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false, error: null }
 
   /**
@@ -19,13 +22,29 @@ export class GlobalErrorBoundary extends Component<{ children: ReactNode }, Stat
   }
 
   /**
-   * Logs the error and shows it as a toast.
+   * Logs the error for "Copy diagnostics" (the recovery screen already says what happened, so no toast on top).
    * @param error - The error thrown while rendering.
    * @param info - React's component stack for the error.
    */
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error("Global error:", error, info)
-    toast({ type: "error", title: t("app.error-boundary.something-went-wrong"), description: error.message })
+    const title = t("app.error-boundary.something-went-wrong")
+    // A part of the app failing has no screen of its own to say so: toast it. The recovery page already says it.
+    if (this.props.fallback !== undefined) toast({ type: "error", title, description: error.message })
+    else recordError(`${title}: ${error.message}`)
+  }
+
+  /**
+   * What happened to the user's edits: only claimed saved when the last project write did succeed.
+   * @returns The note.
+   */
+  private editsNote(): string {
+    const status = useAppStore.getState().status.dbSaveStatus
+    return t(
+      status === "saving" || status === "error"
+        ? "app.error-boundary.edits-unsaved"
+        : "app.error-boundary.edits-saved"
+    )
   }
 
   /**
@@ -34,17 +53,21 @@ export class GlobalErrorBoundary extends Component<{ children: ReactNode }, Stat
    */
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback !== undefined) return this.props.fallback
+      const chunkFailed = CHUNK_LOAD_ERROR.test(this.state.error?.message ?? "")
       return (
         <div className="flex h-full flex-col items-center justify-center gap-4 bg-background p-8 text-center">
           <h1 className="text-xl font-semibold text-foreground">{t("app.error-boundary.something-went-wrong")}</h1>
           <p className="max-w-md text-sm text-muted-foreground">
-            {this.state.error?.message ?? t("app.error-boundary.unexpected")} {t("app.error-boundary.edits-saved")}
+            {this.state.error?.message ?? t("app.error-boundary.unexpected")} {this.editsNote()}
           </p>
           <div className="flex gap-2">
-            <Button onClick={() => this.setState({ hasError: false, error: null })}>
-              {t("app.error-boundary.try-again")}
-            </Button>
-            <Button variant="outline" onClick={() => window.location.reload()}>
+            {!chunkFailed && (
+              <Button onClick={() => this.setState({ hasError: false, error: null })}>
+                {t("app.error-boundary.try-again")}
+              </Button>
+            )}
+            <Button variant={chunkFailed ? "default" : "outline"} onClick={() => window.location.reload()}>
               {t("app.error-boundary.reload-app")}
             </Button>
           </div>

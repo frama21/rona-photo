@@ -14,6 +14,7 @@ import { SIDECAR_EXTENSION } from "@/app/config/app.config"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { getProjectDirHandle } from "./project.service"
+import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import type { DeleteFromDiskResult } from "@/shared/services/catalog/types/delete-images.types"
 
@@ -82,22 +83,28 @@ export async function deleteImagesFromDisk(ids: string[]): Promise<DeleteFromDis
 
   const opId = `delete-${Date.now()}`
   const status = useAppStore.getState().status
-  status.startOperation(opId, `Deleting ${targets.length} photo${targets.length > 1 ? "s" : ""}…`)
+  status.startOperation(opId, t("operation.deleting", { count: targets.length }))
 
   const removedIds: string[] = []
-  for (let i = 0; i < targets.length; i++) {
-    const image = targets[i]
-    try {
-      await deleteOne(projectId, image, handle, state.catalog.thumbSigs[image.id])
-      removedIds.push(image.id)
-      result.deleted++
-    } catch (err) {
-      result.failed.push({ fileName: image.fileName, reason: errorMessage(err) })
+  try {
+    for (let i = 0; i < targets.length; i++) {
+      const image = targets[i]
+      try {
+        await deleteOne(projectId, image, handle, state.catalog.thumbSigs[image.id])
+        removedIds.push(image.id)
+        result.deleted++
+      } catch (err) {
+        result.failed.push({ fileName: image.fileName, reason: errorMessage(err) })
+      }
+      useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / targets.length) * 100))
     }
-    useAppStore.getState().status.updateOperation(opId, Math.round(((i + 1) / targets.length) * 100))
+  } catch (err) {
+    useAppStore.getState().status.failOperation(opId, errorMessage(err))
+    throw err
+  } finally {
+    // Whatever was erased must leave the catalog, even if something unexpected threw mid-way.
+    if (removedIds.length > 0) useAppStore.getState().catalog.removeImages(removedIds)
   }
-
-  if (removedIds.length > 0) useAppStore.getState().catalog.removeImages(removedIds)
   useAppStore.getState().status.completeOperation(opId)
   return result
 }

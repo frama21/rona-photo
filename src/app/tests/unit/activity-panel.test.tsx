@@ -91,3 +91,17 @@ describe("ActivityPanel", () => {
     expect(screen.getAllByText("Preparing photos for editing 1 of 4…").length).toBeGreaterThan(0)
   })
 })
+
+describe("ActivityPanel failures", () => {
+  it("shows a failed job as an alert with its reason until it is dismissed", () => {
+    const s = useAppStore.getState().status
+    s.startOperation("mask-1", "Detecting subject…")
+    s.failOperation("mask-1", "model not installed")
+    render(<ActivityPanel />)
+    const alert = screen.getByRole("alert", { name: "Detecting subject failed" })
+    expect(alert).toHaveTextContent("model not installed")
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }))
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(useAppStore.getState().status.operations).toHaveLength(0)
+  })
+})

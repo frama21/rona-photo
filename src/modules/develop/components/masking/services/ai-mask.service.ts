@@ -17,6 +17,7 @@ import type { AIMask } from "@/shared/entities/masks"
 import { aiSessions } from "@/core/ai/services/ai-session.service"
 import { useAppStore } from "@/app/stores"
 import { errorMessage } from "@/core/helpers/error-message.helper"
+import { t } from "@/shared/i18n"
 import {
   DETECTOR_MODEL,
   SEGMENTER_MODEL,
@@ -306,7 +307,7 @@ export async function generateSubjectMask(
 ): Promise<GeneratedMask> {
   const status = useAppStore.getState().status
   const opId = `ai-mask-${Date.now()}`
-  status.startOperation(opId, asBackground ? "Detecting background…" : "Detecting subject…")
+  status.startOperation(opId, t(asBackground ? "operation.detecting-background" : "operation.detecting-subject"))
   try {
     let canvas = await inferSubjectCanvas(bitmap)
     if (asBackground) canvas = invertCanvas(canvas)
