@@ -121,6 +121,7 @@ export const id: Record<keyof typeof en, string> = {
   "develop.histogram-widget.channel-green": "Hijau",
   "develop.histogram-widget.channel-red": "Merah",
   "develop.histogram-widget.highlight-clipping": "Highlight terpotong",
+  "develop.mobile-info.show-histogram": "Tampilkan histogram di atas foto",
   "develop.histogram-widget.histogram": "Histogram",
   "develop.histogram-widget.no-histogram-data": "Tidak ada data histogram",
   "develop.histogram-widget.shadow-clipping": "Shadow terpotong",

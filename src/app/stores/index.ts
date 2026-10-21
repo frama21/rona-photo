@@ -36,7 +36,8 @@ export const useAppStore = create<AppStore>()(
             openPanels: state.ui.openPanels,
             shortcutOverrides: state.ui.shortcutOverrides,
             singleKeyShortcuts: state.ui.singleKeyShortcuts,
-            reduceMotion: state.ui.reduceMotion
+            reduceMotion: state.ui.reduceMotion,
+            mobileHistogram: state.ui.mobileHistogram
           },
           catalog: {
             gridThumbSize: state.catalog.gridThumbSize

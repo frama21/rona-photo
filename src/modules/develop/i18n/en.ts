@@ -121,6 +121,7 @@ export const en = {
   "develop.histogram-widget.channel-green": "Green",
   "develop.histogram-widget.channel-red": "Red",
   "develop.histogram-widget.highlight-clipping": "Highlight clipping",
+  "develop.mobile-info.show-histogram": "Show histogram on the photo",
   "develop.histogram-widget.histogram": "Histogram",
   "develop.histogram-widget.no-histogram-data": "No histogram data",
   "develop.histogram-widget.shadow-clipping": "Shadow clipping",
