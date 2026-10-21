@@ -17,6 +17,7 @@ import {
 } from "@/shared/components/ui"
 import { computeGridLayout, gridNavigate } from "@/shared/helpers/virtual-grid.helper"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
+import { useGridChangeAnimation } from "../../hooks/use-grid-change-animation.hook"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
 import { announce } from "@/shared/components/a11y"
@@ -145,6 +146,9 @@ export function ImageGrid() {
     if (visible.length === 0 || virtualRows.some(r => r.index === focusRow)) return virtualRows
     return [...virtualRows, { index: focusRow, start: focusRow * (rowHeight + GAP) }]
   }, [virtualRows, focusRow, rowHeight, visible.length])
+
+  // A filter, sort, removal or undo glides/fades the cells instead of teleporting them.
+  useGridChangeAnimation({ scrollRef: parentRef, gridRef, rows, visibleIds, columns, colWidth, rowHeight })
 
   /**
    * Moves focus through the grid with arrows, Page and Home/End keys.
@@ -310,7 +314,7 @@ export function ImageGrid() {
       </div>
 
       {/* Grid body */}
-      <div ref={parentRef} className="min-h-0 flex-1 overflow-y-auto bg-canvas">
+      <div ref={parentRef} className="relative min-h-0 flex-1 overflow-y-auto bg-canvas">
         {visible.length === 0 ? (
           <EmptyState hasImages={images.length > 0} />
         ) : (
@@ -347,6 +351,7 @@ export function ImageGrid() {
                   {rowImages.map((image, col) => (
                     <div // NOSONAR: sizing wrapper that must stay out of the ARIA grid row/cell tree
                       key={image.id}
+                      data-cell-id={image.id}
                       role="presentation"
                       style={{ width: colWidth, height: rowHeight }}
                     >

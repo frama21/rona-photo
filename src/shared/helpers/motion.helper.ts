@@ -21,3 +21,23 @@ export function prefersReducedMotion(): boolean {
 export function scrollBehavior(): ScrollBehavior {
   return prefersReducedMotion() ? "auto" : "smooth"
 }
+
+/**
+ * The motion tokens as numbers, for animations driven from JS (WAAPI) so they match the CSS ones.
+ * @returns `fast`/`base` durations in ms and the easing curve.
+ */
+export function readMotionTokens(): { fast: number; base: number; easing: string } {
+  const style = getComputedStyle(document.documentElement)
+  /**
+   * One duration token in ms.
+   * @param name - The custom property.
+   * @param fallback - Used when it is unset or unparsable.
+   * @returns The duration.
+   */
+  const ms = (name: string, fallback: number) => Number.parseFloat(style.getPropertyValue(name)) || fallback
+  return {
+    fast: ms("--dur-fast", 100),
+    base: ms("--dur-base", 160),
+    easing: style.getPropertyValue("--ease").trim() || "cubic-bezier(0.2, 0, 0, 1)"
+  }
+}
