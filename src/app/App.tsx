@@ -10,6 +10,7 @@ import { useAppStore } from "@/app/stores"
 import { ThemeProvider } from "./providers/ThemeProvider"
 import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
 import { routeForView } from "./router/helpers/route.helper"
+import { ScreenChange } from "./router/layouts/screen/ScreenChange"
 import { useGlobalShortcuts } from "./router/layouts/hooks/use-global-shortcuts.hook"
 import { useT } from "@/shared/i18n"
 import { AppRouter } from "./router"
@@ -29,7 +30,12 @@ function CurrentPage() {
 
   if (!projectId || view === "welcome") {
     const Welcome = routeForView("welcome").page
-    return <Welcome />
+    return (
+      <>
+        <Welcome />
+        <ScreenChange />
+      </>
+    )
   }
   const Page = routeForView(view).page
   return (

@@ -7,6 +7,7 @@ import { TopNavbar } from "./navbar/TopNavbar"
 import { ProjectBanners } from "./banners/ProjectBanners"
 import { StatusBar } from "./status-bar/StatusBar"
 import { ActivityPanel } from "./activity/ActivityPanel"
+import { ScreenChange } from "./screen/ScreenChange"
 
 /**
  * Wraps the Library or Develop page. Keyed by view in App.tsx, so switching screens remounts it as before.
@@ -29,6 +30,7 @@ export function AppShell({ view, children }: Readonly<{ view: "library" | "devel
           <StatusBar />
         </div>
         <ActivityPanel />
+        <ScreenChange />
       </div>
     )
   }
@@ -39,6 +41,7 @@ export function AppShell({ view, children }: Readonly<{ view: "library" | "devel
       {children}
       <StatusBar />
       <ActivityPanel />
+      <ScreenChange />
     </div>
   )
 }

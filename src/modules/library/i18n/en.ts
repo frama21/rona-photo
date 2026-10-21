@@ -52,6 +52,7 @@ export const en = {
   "library.image-grid.grid-view": "Grid view",
   "library.image-grid.no-match": "No photos match",
   "library.image-grid.photo-grid": "Photo grid",
+  "library.image-grid.results": "{count, plural, =0 {No photos match} one {# photo shown} other {# photos shown}}",
   "library.image-grid.select": "Select",
   "library.image-grid.selected": "selected",
   "library.image-grid.sort-ascending": "Sort ascending",

@@ -50,6 +50,7 @@ export const id: Record<keyof typeof en, string> = {
   "library.image-grid.get-started": "Impor foto untuk memulai",
   "library.image-grid.grid-view": "Tampilan grid",
   "library.image-grid.no-match": "Tidak ada foto yang cocok",
+  "library.image-grid.results": "{count, plural, =0 {Tidak ada foto yang cocok} other {# foto ditampilkan}}",
   "library.image-grid.photo-grid": "Grid foto",
   "library.image-grid.select": "Pilih",
   "library.image-grid.selected": "dipilih",
