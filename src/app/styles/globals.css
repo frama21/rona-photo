@@ -331,7 +331,7 @@
      pushed up smoothly rather than jumping (UID §8.3). The `to` height must
      match the panel's h-[40vh] class in MobileSheet. */
   .animate-sheet-up {
-    animation: sheet-up var(--dur-slow) var(--ease);
+    animation: sheet-up var(--dur-slow) var(--ease) both;
   }
   /**
    * Page enter (doc §3.7): a 160 ms opacity fade with scale 0.985 → 1, so the image "settles in". Only opacity and
@@ -463,13 +463,15 @@
     transform: translateX(0);
   }
 }
+/* Grows to the sheet's own height (--sheet-h, set where the sheet is declared): a literal here once drifted from the
+   sheet's real height, so it grew past it and snapped back when the animation ended. */
 @keyframes sheet-up {
   from {
     height: 0;
     opacity: 0;
   }
   to {
-    height: 26vh;
+    height: var(--sheet-h);
     opacity: 1;
   }
 }
@@ -524,7 +526,7 @@
 @keyframes sub-in {
   from {
     opacity: 0;
-    transform: translateX(14px);
+    transform: translateX(var(--sub-from, 14px));
   }
   to {
     opacity: 1;
@@ -651,5 +653,48 @@ html[data-vt-dir="back"]::view-transition-new(root) {
   from {
     opacity: 0;
     transform: translateX(-16px);
+  }
+}
+
+/* Dense touch controls for the Develop mobile sheet (`.mobile-dense`, set on MobileSheet): the app-wide coarse-pointer
+   sizes (44 px inputs and buttons, 32 px slider rows) are right for Settings or Export but make a 22vh sheet hold too few
+   sliders. Unlayered on purpose: it must beat the utilities in the layer. Targets stay >= 32 px (WCAG 2.5.8: 24 px).
+   Text inputs keep their 16 px font (a smaller one makes iOS zoom the page when they are focused). The [class*=]
+   selectors match the primitives' own coarse-pointer size classes, so a control opts in by being one of them. */
+@media (pointer: coarse) {
+  .mobile-dense [role="slider"] {
+    height: 1.75rem;
+  }
+  .mobile-dense [data-slider-thumb] {
+    width: 1rem;
+    height: 1rem;
+  }
+  .mobile-dense input:not([type="range"], [type="checkbox"], [type="radio"]),
+  .mobile-dense [role="combobox"],
+  .mobile-dense [class*="pointer-coarse:h-11"] {
+    height: 2.25rem;
+  }
+  .mobile-dense [class*="pointer-coarse:size-11"] {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .mobile-dense [class*="pointer-coarse:h-10"],
+  .mobile-dense [class*="pointer-coarse:size-10"] {
+    height: 2rem;
+  }
+  .mobile-dense [class*="pointer-coarse:size-10"] {
+    width: 2rem;
+  }
+  .mobile-dense [role="switch"] {
+    height: 1.5rem;
+    width: 2.75rem;
+  }
+  .mobile-dense [role="switch"] > span {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .mobile-dense [role="tab"][class*="pointer-coarse:h-9"] {
+    height: 2rem;
+    font-size: 0.75rem;
   }
 }

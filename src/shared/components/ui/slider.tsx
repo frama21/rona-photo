@@ -261,6 +261,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
           ) : null}
           <div
             aria-hidden="true"
+            data-slider-thumb=""
             className={cn(
               "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.45)] pointer-coarse:size-5",
               "transition-[scale] duration-(--dur-base) ease-out group-active:scale-115",

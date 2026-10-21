@@ -17,7 +17,7 @@ export function useActiveIndicator(
     if (!row) return
     /** Reads the pressed item's position. */
     const measure = () => {
-      const el = row.querySelector<HTMLElement>("[data-pressed]")
+      const el = row.querySelector<HTMLElement>("[data-pressed],[aria-pressed=true]")
       setBox(prev => {
         const next = el ? { left: el.offsetLeft, width: el.offsetWidth } : null
         return prev && next && prev.left === next.left && prev.width === next.width ? prev : next

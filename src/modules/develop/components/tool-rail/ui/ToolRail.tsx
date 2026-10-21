@@ -9,7 +9,7 @@ import { useAppStore } from "@/app/stores"
 import { useRovingFocus } from "@/shared/components/a11y"
 import { Toggle, Tooltip, TooltipContent, TooltipTrigger, Kbd } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useActiveIndicator } from "../hooks/use-active-indicator.hook"
+import { useActiveIndicator } from "../../../hooks/use-active-indicator.hook"
 import { TOOLS } from "@/modules/develop/components/tool-rail/constants/tool-rail.constant"
 
 export function ToolRail(): React.JSX.Element {
