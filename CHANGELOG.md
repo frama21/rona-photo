@@ -11,14 +11,25 @@ are announced.
 
 ### Fixed
 
+- A photo imported and then reloaded within a second is no longer lost: photos added to the project are saved at once,
+  and the project is also saved when the tab is hidden or closed.
+- Switching Develop's Navigator tabs (and the right panel's tools) no longer flashes a scrollbar.
+- On Library <-> Develop the navbar and the side panels stay put and cross-fade instead of sliding with the page, and
+  the navbar's Develop actions fade in instead of popping in.
 - Focus rings are no longer cut off or covered: the Settings menu, accordions, tab panels, list rows, filmstrip and
   mobile toolbars keep the whole 4 px ring (an automated check now audits every screen).
+- Touch devices no longer see "Drag & drop" wording or a dashed drop box in Import.
 - Moving to another photo in Develop no longer shows the image stretched for a moment.
 - A missing or invalid watermark opacity (old or imported presets) no longer exports fully solid; the text and its
   shadow carry the opacity in their colours.
 
 ### Added
 
+- **Drop photos on Welcome**: dragging photos or folders onto the Welcome screen starts a new project ("My Photos")
+  with them (mouse devices only).
+- **Library ▸ Filters**: the title lines up with the other sections, and "Reset filters" is now an icon beside it that
+  shows only while a filter is on.
+- **Side panels animate in** on Library <-> Develop: their blocks rise in one after another.
 - **Settings ▸ Changelog**: this file as a scrolling timeline, newest first, with colour-coded Added/Changed/Fixed
   groups. Only the releases near the view are drawn, so it stays light however long the history grows.
 - **Develop tabs and tools glide**: the Navigator tabs (Info, History, Sets, Snapshots) and the right panel's tools
