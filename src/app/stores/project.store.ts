@@ -1,5 +1,6 @@
 import { DEFAULT_FILTER } from "./catalog/constants/view.constant"
 import { emit } from "@/shared/events"
+import { captureRemoval, restoreRemoval } from "./helpers/removal.helper"
 import type { CatalogPart } from "./types/slice.types"
 
 /**
@@ -30,6 +31,8 @@ export const createProjectPart: CatalogPart<
   | "closeProject"
   | "addImages"
   | "removeImages"
+  | "restoreRemoved"
+  | "lastRemoval"
   | "setThumbSig"
   | "updateImage"
 > = (set, get) => ({
@@ -106,6 +109,7 @@ export const createProjectPart: CatalogPart<
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = null
       s.catalog.thumbSigs = {}
+      s.catalog.lastRemoval = null
     })
     emit("images-removed", { ids: [], all: true })
   },
@@ -119,8 +123,15 @@ export const createProjectPart: CatalogPart<
     })
   },
 
-  removeImages: ids => {
+  lastRemoval: null,
+
+  removeImages: (ids, opts) => {
+    const snapshot = opts?.undoable ? captureRemoval(get().catalog, ids) : null
     set(s => {
+      if (snapshot) {
+        s.catalog.lastRemoval = snapshot
+        s.catalog.lastBatch = null // one Undo level: the most recent action wins
+      }
       const idSet = new Set(ids)
       s.catalog.images = s.catalog.images.filter(img => !idSet.has(img.id))
       s.catalog.selectedImageIds = s.catalog.selectedImageIds.filter(id => !idSet.has(id))
@@ -133,6 +144,17 @@ export const createProjectPart: CatalogPart<
       for (const id of ids) delete s.catalog.thumbSigs[id]
     })
     emit("images-removed", { ids })
+  },
+
+  restoreRemoved: () => {
+    const snapshot = get().catalog.lastRemoval
+    if (!snapshot) return 0
+    let restored = 0
+    set(s => {
+      restored = restoreRemoval(s.catalog, snapshot)
+      s.catalog.lastRemoval = null
+    })
+    return restored
   },
 
   setThumbSig: (imageId, sig) => {

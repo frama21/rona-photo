@@ -34,6 +34,8 @@ export const en = {
   "catalog.batch-undo.synced": "Synced {count, plural, one {# photo} other {# photos}} from {name}",
   "catalog.batch-undo.undone": "Undone · {count, plural, one {# photo} other {# photos}} restored",
   "catalog.confirm-delete.delete-failed": "Delete failed",
+  "catalog.remove-undo.removed": "Removed {count, plural, one {# photo} other {# photos}} from the catalog",
+  "catalog.remove-undo.restored": "Restored {count, plural, one {# photo} other {# photos}}",
   "catalog.confirm-delete.deleted-from-disk": "Deleted {count, plural, one {# photo} other {# photos}} from disk",
   "catalog.confirm-delete.nothing-was-deleted": "Nothing was deleted",
   "catalog.confirm-delete.some-failed":

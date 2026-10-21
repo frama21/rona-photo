@@ -8,6 +8,7 @@ import { useT } from "@/shared/i18n"
 import { useLibraryUiStore } from "../stores/library-ui.store"
 import type { ActionDef } from "@/modules/library/types/library-selection-bar.types"
 import { showAction } from "@/shared/components/action-hud"
+import { removeWithUndo } from "@/shared/services/catalog"
 
 export function LibrarySelectionBar() {
   const selectionMode = useLibraryUiStore(s => s.selectionMode)
@@ -31,7 +32,7 @@ export function LibrarySelectionBar() {
         : t("metadata.photo-menu-items.confirm-remove-one", { name: selectedImages[0]?.fileName ?? "" })
     if (!(await confirmDialog({ title: message, destructive: true }))) return
     const st = useAppStore.getState()
-    st.catalog.removeImages(selectedImageIds)
+    removeWithUndo(selectedImageIds)
     st.catalog.clearSelection()
     useLibraryUiStore.getState().setSelectionMode(false)
   }

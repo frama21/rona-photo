@@ -1,6 +1,5 @@
-import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
-import { confirmDeleteFromDisk } from "@/shared/services/catalog"
+import { confirmDeleteFromDisk, removeWithUndo } from "@/shared/services/catalog"
 import { confirmDialog, ContextMenuItem } from "@/shared/components/ui"
 import type { RemoveItemsProps } from "../types/photo-menu-items.types"
 
@@ -19,7 +18,7 @@ export function RemoveItems({ image, targetIds }: Readonly<RemoveItemsProps>) {
                 ? t("metadata.photo-menu-items.confirm-remove-many", { count: ids.length })
                 : t("metadata.photo-menu-items.confirm-remove-one", { name: image.fileName }),
             destructive: true
-          }).then(ok => ok && useAppStore.getState().catalog.removeImages(ids))
+          }).then(ok => ok && removeWithUndo(ids))
         }}
       >
         {t("metadata.photo-menu-items.remove-from-catalog")}

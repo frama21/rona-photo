@@ -34,6 +34,8 @@ export const id: Record<keyof typeof en, string> = {
   "catalog.batch-undo.synced": "{count} foto disamakan dari {name}",
   "catalog.batch-undo.undone": "Dibatalkan · {count} foto dikembalikan",
   "catalog.confirm-delete.delete-failed": "Gagal menghapus",
+  "catalog.remove-undo.removed": "{count, plural, other {# foto}} dihapus dari katalog",
+  "catalog.remove-undo.restored": "{count, plural, other {# foto}} dipulihkan",
   "catalog.confirm-delete.deleted-from-disk": "{count, plural, other {# foto}} dihapus dari disk",
   "catalog.confirm-delete.nothing-was-deleted": "Tidak ada yang dihapus",
   "catalog.confirm-delete.some-failed": "{count, plural, other {# foto gagal dihapus dan tetap ada di katalog.}}",

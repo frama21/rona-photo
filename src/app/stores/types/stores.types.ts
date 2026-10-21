@@ -37,6 +37,14 @@ export interface SortState {
   direction: SortDirection
 }
 
+/** What "Remove from catalog" dropped, kept to undo it (one level, transient; see `helpers/removal.helper.ts`). */
+export interface RemovalSnapshot {
+  projectId: string | null
+  images: { record: ImageRecord; index: number }[]
+  memberships: { collectionId: string; ids: { id: string; index: number }[] }[]
+  thumbSigs: Record<string, string>
+}
+
 export interface CatalogSlice {
   projectId: string | null
   projectName: string
@@ -63,6 +71,8 @@ export interface CatalogSlice {
   copiedEditSettings: EditSettings | null
   /** The last batch edit's targets as they were before it (sync, paste, match) — one level, transient. */
   lastBatch: { label: string; before: ImageRecord[] } | null
+  /** The last "Remove from catalog", so Undo can bring the photos back — one level, transient. */
+  lastRemoval: RemovalSnapshot | null
   gridThumbSize: ThumbSizeSetting
 
   /**
@@ -97,7 +107,10 @@ export interface CatalogSlice {
 
   // Images
   addImages: (records: ImageRecord[]) => void
-  removeImages: (ids: string[]) => void
+  /** `undoable` keeps what was removed for `restoreRemoved` (Remove from catalog); deleting from disk is never undoable. */
+  removeImages: (ids: string[], opts?: { undoable?: boolean }) => void
+  /** Puts the last undoable removal back; returns how many photos came back. */
+  restoreRemoved: () => number
   updateImage: (id: string, updates: Partial<ImageRecord>) => void
 
   // Selection
