@@ -2,6 +2,9 @@ import { MODALS } from "@/app/modals/constants/modal-host.constant"
 import { canPrefetch, whenIdle } from "@/shared/helpers/prefetch.helper"
 import { ROUTES } from "../constants/routes.constant"
 
+/** Set when `preloadRoutes()` has fetched everything. */
+let loaded = false
+
 /**
  * Loads the project chrome chunk (navbar, banners, status bar) shared by Library and Develop.
  * @returns The app shell component.
@@ -14,7 +17,18 @@ export const loadAppShell = () => import("../layouts/app-shell").then(m => ({ de
  * @returns A promise that settles when the chunks are in (failures are ignored: the real navigation will retry).
  */
 export function preloadRoutes(): Promise<unknown> {
-  return Promise.allSettled([loadAppShell(), ...ROUTES.map(r => r.preload?.())])
+  return Promise.allSettled([loadAppShell(), ...ROUTES.map(r => r.preload?.())]).then(results => {
+    loaded = results.every(r => r.status === "fulfilled")
+    return results
+  })
+}
+
+/**
+ * Whether every project screen's code has been fetched (so a screen change cannot suspend).
+ * @returns True once `preloadRoutes()` has succeeded.
+ */
+export function routesLoaded(): boolean {
+  return loaded
 }
 
 /**

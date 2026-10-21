@@ -72,6 +72,11 @@ test("opening a photo runs one View Transition, and none under Reduce motion", a
   await createProjectWithPhoto(page, "ux-vt")
   const supported = await page.evaluate(() => "startViewTransition" in document)
   test.skip(!supported, "this browser has no View Transitions: the plain page-enter animation is the fallback")
+  // The screens' code is warmed when idle (and on hover); a change animates only once it is in, so make sure it is.
+  await page.evaluate(async () => {
+    const { preloadRoutes } = await import("/src/app/router/services/route-preload.service.ts")
+    await preloadRoutes()
+  })
   await countViewTransitions(page)
   await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
@@ -85,4 +90,52 @@ test("opening a photo runs one View Transition, and none under Reduce motion", a
   await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   expect(await page.evaluate(() => (window as unknown as { __vt: number }).__vt)).toBe(0)
+})
+
+test("a screen change never plays the enter animation on top of the transition (no blank frame, no second fade)", async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "ux-blank")
+  const supported = await page.evaluate(() => "startViewTransition" in document)
+  test.skip(!supported, "no View Transitions: the enter animation is the only animation there")
+  await page.evaluate(async () => {
+    const { preloadRoutes } = await import("/src/app/router/services/route-preload.service.ts")
+    await preloadRoutes()
+  })
+  // The Library shell just mounted plays its own enter animation: let it finish before watching.
+  await page.waitForFunction(
+    () =>
+      !document
+        .getAnimations()
+        .some(a => (a as CSSAnimation).animationName === "develop" && a.playState === "running")
+  )
+
+  /** Samples, for 1.2 s from now, whether a page-enter ("develop") animation exists on any frame. */
+  const watch = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>(resolve => {
+          let seen = 0
+          const end = performance.now() + 1200
+          const tick = () => {
+            if (
+              document
+                .getAnimations()
+                .some(a => (a as CSSAnimation).animationName === "develop" && a.playState === "running")
+            )
+              seen++
+            if (performance.now() < end) requestAnimationFrame(tick)
+            else resolve(seen)
+          }
+          requestAnimationFrame(tick)
+        })
+    )
+  const forward = watch()
+  await page.getByRole("gridcell").first().dblclick()
+  expect(await forward).toBe(0)
+  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+  const back = watch()
+  await page.goBack()
+  expect(await back).toBe(0)
 })

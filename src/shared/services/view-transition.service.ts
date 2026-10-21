@@ -1,5 +1,8 @@
 import type { TransitionDirection } from "@/shared/types/view-transition.types"
-import { prefersReducedMotion } from "./motion.helper"
+import { prefersReducedMotion } from "@/shared/helpers/motion.helper"
+
+/** Which transition is the latest, so an older one finishing (or being skipped) cannot clear the markers of a newer one. */
+let current = 0
 
 /**
  * Whether the browser can animate a screen change as one transition (Chromium, Safari 18+) and the user wants motion.
@@ -11,18 +14,21 @@ export function canViewTransition(): boolean {
 }
 
 /**
- * Runs `update` inside a View Transition: the browser keeps the old screen, `update` swaps in the new one, and the two
- * cross-fade (with the shared element, if one is named). `data-vt` / `data-vt-dir` on `<html>` tell the CSS (and the
- * page-enter animation, which would fade a second time) that one is running, and are removed when it ends.
- * @param update - Changes the DOM; may be async (it can wait for a lazy chunk).
+ * Runs `update` inside a View Transition: the browser keeps the old screen, `update` swaps in the new one synchronously,
+ * and the two slide and fade (with the shared element, if one is named). `data-vt` / `data-vt-dir` on `<html>` tell the
+ * CSS and the new screen (which must not also play its own enter animation) that one is running; they are removed, with
+ * the shared-element names, when the transition ends.
+ * @param update - Changes the DOM synchronously.
  * @param direction - Forward or back, which sets the slide direction.
  */
-export function runViewTransition(update: () => void | Promise<void>, direction: TransitionDirection): void {
+export function runViewTransition(update: () => void, direction: TransitionDirection): void {
   const root = document.documentElement
+  const mine = ++current
   root.dataset.vt = ""
   root.dataset.vtDir = direction
-  /** Takes the markers off when the transition is over (or was skipped). */
+  /** Takes the markers off when this transition is over (or was skipped), unless a newer one has started. */
   const clear = () => {
+    if (mine !== current) return
     delete root.dataset.vt
     delete root.dataset.vtDir
     for (const el of document.querySelectorAll<HTMLElement>("[data-vt-shared]")) {

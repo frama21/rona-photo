@@ -103,6 +103,10 @@
       height: 100vh;
     }
   }
+  /* The View Transition root snapshot paints this, so it must never be transparent. */
+  html {
+    background-color: var(--background);
+  }
   body {
     background-color: var(--background);
     color: var(--foreground);
@@ -129,6 +133,14 @@
     box-shadow:
       0 0 0 2px var(--focus-inner),
       0 0 0 4px var(--focus-outer);
+  }
+
+  /* The same ring drawn inside the control, for controls that touch the edge of a scrolling or clipping container
+     (full-bleed rows, panel headers): an outside ring would be cut off there. */
+  .focus-inset:focus-visible {
+    box-shadow:
+      inset 0 0 0 2px var(--focus-inner),
+      inset 0 0 0 4px var(--focus-outer) !important;
   }
 
   /* The main landmark takes focus programmatically on a screen change; it is not a control, so no ring around the page. */
@@ -269,6 +281,10 @@
   .animate-fade-in {
     animation: fade-in var(--dur-base) var(--ease);
   }
+  /* The content of a tab or tool rises in as it is shown (opacity + 8 px), a little slower than a plain fade. */
+  .animate-tab-in {
+    animation: tab-in var(--dur-slow) var(--ease) both;
+  }
   /* A side panel slides in from its edge when toggled on (the shift is set per side with --panel-shift). */
   .animate-panel-in {
     animation: panel-in var(--dur-base) var(--ease) both;
@@ -367,6 +383,16 @@
   from {
     opacity: 0;
     transform: translateX(var(--panel-shift, -12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -547,10 +573,10 @@
   }
 }
 
-/* Screen changes as View Transitions (Welcome → Library → Develop, and Back): the old screen slides and fades out while
-   the new one slides and fades in; a grid thumbnail morphs into the Develop photo (named "photo" on both sides).
-   Direction comes from html[data-vt-dir]; the durations are the motion tokens, and the reduce-motion rules above switch
-   all of this off. The page-enter animation would fade a second time inside a transition, so it is paused. */
+/* Screen changes as View Transitions (Welcome > Library > Develop, and Back): the old screen slides a little and fades out while
+   the new one slides in from the same side, and the opened grid thumbnail morphs into the Develop photo (named "photo" on both
+   sides). Direction comes from html[data-vt-dir]; the durations are the motion tokens and the reduce-motion rules above switch
+   all of it off. A shell mounted inside a transition skips its own enter animation (see AppShell). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--dur-slow);
@@ -577,30 +603,27 @@ html[data-vt-dir="back"]::view-transition-new(root) {
   height: 100%;
   object-fit: contain;
 }
-html[data-vt] .animate-develop {
-  animation: none;
-}
 @keyframes vt-out-left {
   to {
     opacity: 0;
-    transform: translateX(-24px);
+    transform: translateX(-16px);
   }
 }
 @keyframes vt-in-right {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(16px);
   }
 }
 @keyframes vt-out-right {
   to {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(16px);
   }
 }
 @keyframes vt-in-left {
   from {
     opacity: 0;
-    transform: translateX(-24px);
+    transform: translateX(-16px);
   }
 }

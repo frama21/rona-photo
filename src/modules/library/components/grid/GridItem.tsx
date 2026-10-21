@@ -19,7 +19,7 @@ import {
   reorderDragHandlers,
   thumbVariant
 } from "./helpers/grid-item-events.helper"
-import { nameSharedElement } from "@/shared/helpers/view-transition.helper"
+import { nameSharedElement } from "@/shared/services/view-transition.service"
 
 /** One grid cell: square thumbnail + 28px meta strip (UID §6.2). */
 export const GridItem = memo(function GridItem({
