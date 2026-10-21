@@ -2,7 +2,7 @@ import { Check, Moon, Sun } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { Theme } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
+import { Label, Switch, ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { ACCENTS } from "./constants/appearance-section.constant"
 
@@ -13,6 +13,8 @@ export function AppearanceSection() {
   const setTheme = useAppStore(s => s.ui.setTheme)
   const accentColor = useAppStore(s => s.ui.accentColor)
   const setAccentColor = useAppStore(s => s.ui.setAccentColor)
+  const reduceMotion = useAppStore(s => s.ui.reduceMotion)
+  const setReduceMotion = useAppStore(s => s.ui.setReduceMotion)
 
   return (
     <div className="space-y-3">
@@ -76,6 +78,16 @@ export function AppearanceSection() {
         })}
       </div>
       <p className="text-xs text-muted-foreground">{t("settings.appearance-section.tints-selection-rings-the")}</p>
+
+      <div className="flex items-center justify-between gap-3 pt-1">
+        <div>
+          <Label htmlFor="reduce-motion" className="text-sm">
+            {t("settings.appearance-section.reduce-motion")}
+          </Label>
+          <p className="text-xs text-muted-foreground">{t("settings.appearance-section.reduce-motion-hint")}</p>
+        </div>
+        <Switch id="reduce-motion" checked={reduceMotion} onCheckedChange={setReduceMotion} />
+      </div>
     </div>
   )
 }

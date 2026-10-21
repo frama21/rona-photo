@@ -44,7 +44,8 @@ const V2_BLOB = {
       filmstripVisible: false,
       openPanels: ["light", "color"],
       shortcutOverrides: { redo: "ctrl+shift+y" },
-      singleKeyShortcuts: false
+      singleKeyShortcuts: false,
+      reduceMotion: true
     },
     catalog: { gridThumbSize: "small" }
   },
@@ -65,9 +66,27 @@ async function roundTrip(blob: unknown) {
   const s = useAppStore.getState()
   // Any preference write re-persists the whole partialized state; writing the same value changes nothing else.
   s.ui.setCropGuide(s.ui.cropGuide)
-  const { theme, accentColor, locale, gpuBackend, openPanels, shortcutOverrides, singleKeyShortcuts } = s.ui
+  const {
+    theme,
+    accentColor,
+    locale,
+    gpuBackend,
+    openPanels,
+    shortcutOverrides,
+    singleKeyShortcuts,
+    reduceMotion
+  } = s.ui
   return {
-    state: { theme, accentColor, locale, gpuBackend, openPanels, shortcutOverrides, singleKeyShortcuts },
+    state: {
+      theme,
+      accentColor,
+      locale,
+      gpuBackend,
+      openPanels,
+      shortcutOverrides,
+      singleKeyShortcuts,
+      reduceMotion
+    },
     gridThumbSize: s.catalog.gridThumbSize,
     written: localStorage.getItem(KEY)
   }

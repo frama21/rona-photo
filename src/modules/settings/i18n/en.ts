@@ -16,6 +16,9 @@ export const en = {
   "settings.appearance-section.dark-theme": "Dark theme",
   "settings.appearance-section.light": "Light",
   "settings.appearance-section.light-theme": "Light theme",
+  "settings.appearance-section.reduce-motion": "Reduce motion",
+  "settings.appearance-section.reduce-motion-hint":
+    "Turns off animations and smooth scrolling. LUMEN also follows your device's reduced-motion setting.",
   "settings.appearance-section.theme": "Theme",
   "settings.appearance-section.tints-selection-rings-the":
     "Tints selection rings, the active sidebar row, and drop targets.",

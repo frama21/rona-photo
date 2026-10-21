@@ -1,10 +1,23 @@
 /**
+ * Whether the user wants less motion: the OS `prefers-reduced-motion` setting, or the app's own Reduce motion switch
+ * (Settings ▸ Appearance, mirrored on `<html data-reduce-motion>` by `ThemeProvider`). The switch can only add to the OS
+ * preference, never override it. CSS animations follow it through tokens.css/globals.css; JS-driven motion (WAAPI,
+ * `scrollIntoView`, View Transitions, tweens) has to ask here.
+ * @returns True when motion should be minimal.
+ */
+export function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined") return false
+  return (
+    document.documentElement.dataset.reduceMotion === "true" ||
+    !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  )
+}
+
+/**
  * The scroll behaviour to use for programmatic scrolling: instant when the user prefers reduced motion, otherwise smooth.
  * (CSS can't reach `scrollIntoView`/`scrollBy` options, so the CSS-only reduced-motion override doesn't cover them.)
  * @returns `"auto"` or `"smooth"`.
  */
 export function scrollBehavior(): ScrollBehavior {
-  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ? "auto"
-    : "smooth"
+  return prefersReducedMotion() ? "auto" : "smooth"
 }

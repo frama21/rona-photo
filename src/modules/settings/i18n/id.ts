@@ -15,6 +15,9 @@ export const id: Record<keyof typeof en, string> = {
   "settings.appearance-section.dark-theme": "Tema gelap",
   "settings.appearance-section.light": "Terang",
   "settings.appearance-section.light-theme": "Tema terang",
+  "settings.appearance-section.reduce-motion": "Kurangi gerakan",
+  "settings.appearance-section.reduce-motion-hint":
+    "Mematikan animasi dan scroll halus. LUMEN juga mengikuti pengaturan kurangi gerakan di perangkatmu.",
   "settings.appearance-section.theme": "Tema",
   "settings.appearance-section.tints-selection-rings-the":
     "Mewarnai lingkaran pilihan, baris sidebar aktif, dan area tujuan seret.",

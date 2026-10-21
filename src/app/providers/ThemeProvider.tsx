@@ -1,7 +1,7 @@
 /**
  * Applies the light/dark theme class, and mirrors the accent colour preference
  * (UID §14.4) onto the root element, where tokens.css picks it up as a
- * `[data-accent]` override.
+ * `[data-accent]` override, and the Reduce motion preference as `[data-reduce-motion]`.
  */
 import { useEffect, type ReactNode } from "react"
 import { useAppStore } from "@/app/stores"
@@ -9,10 +9,17 @@ import { useAppStore } from "@/app/stores"
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useAppStore(s => s.ui.theme)
   const accentColor = useAppStore(s => s.ui.accentColor)
+  const reduceMotion = useAppStore(s => s.ui.reduceMotion)
 
   useEffect(() => {
     document.documentElement.dataset.accent = accentColor
   }, [accentColor])
+
+  // CSS (`:root[data-reduce-motion]`) and `prefersReducedMotion()` both read this one attribute.
+  useEffect(() => {
+    if (reduceMotion) document.documentElement.dataset.reduceMotion = "true"
+    else delete document.documentElement.dataset.reduceMotion
+  }, [reduceMotion])
 
   useEffect(() => {
     const dark = theme === "dark"

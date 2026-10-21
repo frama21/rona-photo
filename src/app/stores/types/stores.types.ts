@@ -244,6 +244,8 @@ export interface UISlice {
   shortcutOverrides: ShortcutOverrides
   /** Single-character shortcuts (G, P, 1…9…) fire; off keeps only chords and arrows (WCAG 2.1.4, SRS-CTL-017). */
   singleKeyShortcuts: boolean
+  /** Settings ▸ Appearance ▸ Reduce motion: cuts animation to the minimum. The OS preference applies on top of it, never below. */
+  reduceMotion: boolean
 
   setView: (view: AppView) => void
   setTheme: (theme: Theme) => void
@@ -282,6 +284,7 @@ export interface UISlice {
   setShortcutOverride: (action: ShortcutAction, binding: ShortcutBinding | null) => void
   resetShortcutOverrides: () => void
   setSingleKeyShortcuts: (on: boolean) => void
+  setReduceMotion: (on: boolean) => void
 }
 
 // ---------------------------------------------------------------------------

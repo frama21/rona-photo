@@ -38,6 +38,8 @@
     if (accent === "violet" || accent === "emerald" || accent === "rose")
       document.documentElement.dataset.accent = accent
     if (ui && ui.density) document.documentElement.dataset.density = ui.density
+    // Reduce motion (Settings ▸ Appearance): set before first paint so nothing animates on the way in.
+    if (ui && ui.reduceMotion === true) document.documentElement.dataset.reduceMotion = "true"
   } catch (e) {
     /* no stored preference — fall through to the defaults */
   }
