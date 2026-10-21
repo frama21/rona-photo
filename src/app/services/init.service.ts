@@ -57,6 +57,12 @@ export function initApp(): Promise<void> {
     }
   })
 
+  // pagehide is the last reliable moment on mobile and in bfcache navigations, where beforeunload may never fire.
+  window.addEventListener("pagehide", flushProjectSave)
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushProjectSave()
+  })
+
   // Service worker, update and offline notices (SRS-PWA-001/002) — translated, so after the language loads.
   void ready.then(() => startPwa(useAppStore))
   // An interrupted batch that can resume keeps its finished files and is offered once its project is open;

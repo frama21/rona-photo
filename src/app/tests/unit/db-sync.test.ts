@@ -75,10 +75,22 @@ describe("debounce and status", () => {
     [5001, 3000]
   ])("stretches the delay for large catalogs (%i images -> %i ms)", async (n, delay) => {
     withImages(n)
+    // Loading over the previous test's project of the same id counts as photos added: let that save land first.
+    await vi.advanceTimersByTimeAsync(0)
+    writeProjectDB.mockClear()
     scheduleProjectSave()
     await vi.advanceTimersByTimeAsync(delay - 1)
     expect(writeProjectDB).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
+    expect(writeProjectDB).toHaveBeenCalledTimes(1)
+  })
+
+  it("photos added to the open project (an import batch) are saved at once, not after the debounce", async () => {
+    withImages(1)
+    await vi.advanceTimersByTimeAsync(0)
+    writeProjectDB.mockClear()
+    store.getState().catalog.addImages([makeImageRecord("new")])
+    await vi.advanceTimersByTimeAsync(0)
     expect(writeProjectDB).toHaveBeenCalledTimes(1)
   })
 
