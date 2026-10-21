@@ -4,6 +4,36 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+A feedback and accessibility pass: failures are no longer silent, buttons that start a job say so, and screen changes
+are announced.
+
+### Added
+
+- **A failed background job stays visible.** Enhance, subject detection and the like used to disappear from the activity
+  panel when they failed; they now stay as an alert with the reason until you dismiss them.
+- **Retry for a Develop photo that cannot be opened**, and **Retry** on the "changes could not be saved" banner.
+- **Reset filters** in the empty grid ("No photos match"), and the number of photos left after a filter or search is
+  announced to screen readers.
+- **Leaving the page asks first** while a save is pending or failed, or while an import, export or enhance is running.
+- **Uncaught errors are reported**: logged for *Copy diagnostics* and shown as a toast (at most one every 5 s; cancelled
+  work is ignored).
+- **A screen change is announced**: the tab title names the screen, and keyboard focus moves into it.
+- `Button` has a `loading` prop (spinner, `aria-busy`, no duplicate clicks); Export can no longer be started twice while
+  it asks for a folder.
+
+### Changed
+
+- Toasts are announced through always-mounted live regions (errors assertively), pause while hovered or focused, show an
+  identical message once, and have a larger dismiss button. Touch targets of the activity card are 44 px on touch.
+- Dialogs, popovers, selects and tooltips animate out; every animation uses the motion tokens; smooth scrolling honours
+  reduced motion; photo thumbnails fade in once decoded.
+- The error screen says your edits are saved only when they are; a modal that fails to load is toasted instead of taking
+  the whole app down, and a lazy chunk that failed to load offers only *Reload*.
+- Job labels (deleting, enhancing, applying sync, detecting subject, cancelling) are translated; the grid keeps one scroll
+  position per collection.
+
 ## [2.7.0] - 2026-09-30
 
 Open folder no longer wipes a project you moved between devices, importing RAWs is several times faster with every

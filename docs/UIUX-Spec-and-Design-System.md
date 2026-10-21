@@ -216,7 +216,7 @@ Rules: no text below **12 px**; body line length ≤ 70 characters in dialogs; s
 | `--dur-slow` | 240 ms                      | Dialogs, sheets, page enter |
 | `--ease`     | `cubic-bezier(.2, 0, 0, 1)` | All transitions             |
 
-Page enter = 160 ms opacity fade with scale 0.985 → 1 (image "settles in"). Photo change = 120 ms cross-fade. Only `opacity` and `transform` animate. Under `prefers-reduced-motion: reduce`, all durations become ~0 and View Transitions are skipped (REQ-DSN-004).
+Page enter = 160 ms opacity fade with scale 0.985 → 1 (image "settles in"). Photo change = 120 ms cross-fade. Only `opacity` and `transform` animate. Under `prefers-reduced-motion: reduce`, all durations become ~0 and View Transitions are skipped (REQ-DSN-004). Every keyframe and transition reads these tokens (no literal durations or easings; the 520 ms hero rise and the looping shimmer/meter are the only exceptions). A closing Base UI popup (dialog, overlay, popover, select, tooltip) animates out in `--dur-fast`: the `[data-ending-style]` rule next to each `animate-*-in` class. Programmatic scrolling (`scrollIntoView`, `scrollBy`) uses `scrollBehavior()` (`shared/helpers/motion.helper.ts`), which is instant under reduced motion because CSS cannot reach those options.
 
 ### 3.8 Iconography
 
@@ -340,30 +340,30 @@ Every component has: **anatomy**, **states** (default, hover, focus-visible, act
 
 ### 4.1 Ownership matrix
 
-| Component                    | Source in v2                                         | Notes                                                                         |
-| ---------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Button, IconButton, Badge    | shadcn (`shared/components/ui`), native `<button>`   | Variants: primary, secondary, ghost, destructive; sizes sm/md/lg/touch        |
-| Input, Textarea, Label       | shadcn + native `<input>`, `<textarea>`, `<label>`   | Error text tied with `aria-describedby`                                       |
-| NumberField                  | Custom on native input                               | Accepts `.` and `,`; unit suffix; used with sliders                           |
-| Checkbox, Switch             | Base UI                                              | `checked` strictly boolean; explicit indeterminate                            |
-| Select                       | Base UI                                              | Long lists (keywords) virtualised                                             |
-| Tabs, ToggleGroup, Segmented | Base UI                                              | Segmented = Library / Develop, combine modes, tool choice                     |
-| Accordion (panel section)    | Base UI                                              | Header = button with `aria-expanded`; reset control is a separate button      |
-| Dialog, Sheet                | Base UI Dialog (native `<dialog>` evaluated)         | Focus trap, focus return, Esc; Sheet = mobile bottom/side variant             |
-| Popover, Tooltip             | Base UI                                              | Tooltips supplementary only (WCAG 1.4.13: hoverable, dismissible, persistent) |
-| Confirm / prompt dialog      | Base UI Dialog (`confirmDialog`, `promptDialog`)     | Every confirmation and name prompt; never `window.confirm`/`prompt`/`alert`   |
-| Menu, ContextMenu            | Base UI                                              | Long-press has a visible alternative                                          |
-| ScrollArea                   | Native overflow + styled scrollbar                   | Cheaper on low-end devices                                                    |
-| Separator                    | Native `<hr>` / `role="separator"`                   | —                                                                             |
-| Toast                        | Custom (live region via announcer)                   | Polite by default; errors assertive; never steals focus                       |
-| Progress                     | Custom on `role="progressbar"`                       | Determinate and indeterminate                                                 |
-| Skeleton, EmptyState, Kbd    | Custom                                               | —                                                                             |
-| **AdjustmentSlider**         | **Custom** (may wrap Base UI Slider for simple ones) | §4.2                                                                          |
-| ColorWheel, Curve            | Custom                                               | Numeric equivalents required                                                  |
-| Histogram                    | Custom canvas                                        | Text summary + keyboard zones                                                 |
-| Crop overlay, mask gizmos    | Custom                                               | Focusable handles + numeric fields                                            |
-| Rating, LabelDot, FlagIcon   | Custom                                               | Announce as text                                                              |
-| Grid, Filmstrip              | Custom on the in-repo virtualisation core            | Grid semantics + roving focus                                                 |
+| Component                    | Source in v2                                                                            | Notes                                                                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Button, IconButton, Badge    | shadcn (`shared/components/ui`), native `<button>`                                      | Variants: primary, secondary, ghost, destructive; sizes sm/md/lg/touch                                                    |
+| Input, Textarea, Label       | shadcn + native `<input>`, `<textarea>`, `<label>`                                      | Error text tied with `aria-describedby`                                                                                   |
+| NumberField                  | Custom on native input                                                                  | Accepts `.` and `,`; unit suffix; used with sliders                                                                       |
+| Checkbox, Switch             | Base UI                                                                                 | `checked` strictly boolean; explicit indeterminate                                                                        |
+| Select                       | Base UI                                                                                 | Long lists (keywords) virtualised                                                                                         |
+| Tabs, ToggleGroup, Segmented | Base UI                                                                                 | Segmented = Library / Develop, combine modes, tool choice                                                                 |
+| Accordion (panel section)    | Base UI                                                                                 | Header = button with `aria-expanded`; reset control is a separate button                                                  |
+| Dialog, Sheet                | Base UI Dialog (native `<dialog>` evaluated)                                            | Focus trap, focus return, Esc; Sheet = mobile bottom/side variant                                                         |
+| Popover, Tooltip             | Base UI                                                                                 | Tooltips supplementary only (WCAG 1.4.13: hoverable, dismissible, persistent)                                             |
+| Confirm / prompt dialog      | Base UI Dialog (`confirmDialog`, `promptDialog`)                                        | Every confirmation and name prompt; never `window.confirm`/`prompt`/`alert`                                               |
+| Menu, ContextMenu            | Base UI                                                                                 | Long-press has a visible alternative                                                                                      |
+| ScrollArea                   | Native overflow + styled scrollbar                                                      | Cheaper on low-end devices                                                                                                |
+| Separator                    | Native `<hr>` / `role="separator"`                                                      | —                                                                                                                         |
+| Toast                        | Custom; two always-mounted live regions (`status` polite, `alert` assertive for errors) | Never steals focus; pauses its countdown on hover/focus; an identical toast is shown once; dismiss ≥ 24 px (44 px coarse) |
+| Progress                     | Custom on `role="progressbar"`                                                          | Determinate and indeterminate                                                                                             |
+| Skeleton, EmptyState, Kbd    | Custom                                                                                  | —                                                                                                                         |
+| **AdjustmentSlider**         | **Custom** (may wrap Base UI Slider for simple ones)                                    | §4.2                                                                                                                      |
+| ColorWheel, Curve            | Custom                                                                                  | Numeric equivalents required                                                                                              |
+| Histogram                    | Custom canvas                                                                           | Text summary + keyboard zones                                                                                             |
+| Crop overlay, mask gizmos    | Custom                                                                                  | Focusable handles + numeric fields                                                                                        |
+| Rating, LabelDot, FlagIcon   | Custom                                                                                  | Announce as text                                                                                                          |
+| Grid, Filmstrip              | Custom on the in-repo virtualisation core                                               | Grid semantics + roving focus                                                                                             |
 
 ### 4.2 AdjustmentSlider (the most-used control)
 
@@ -454,7 +454,7 @@ The order mirrors mobile's Edit tool row. Crop (with **Geometry** as a collapsib
 
 ### 5.4 States (every screen)
 
-Empty · loading (skeleton, never spinner-only for lists) · partial (progressive thumbnails) · error (plain language + one action) · offline · read-only (banner explaining why) · permission needed · GPU-degraded (small notice in Settings ▸ Performance and status bar).
+Empty (a filtered-out grid offers _Reset filters_) · loading (skeleton, never spinner-only for lists) · partial (progressive thumbnails) · error (plain language + one action; a failed background job stays in the activity panel as an alert until dismissed, a Develop photo that cannot be decoded offers _Retry_) · offline · read-only (banner explaining why) · permission needed · GPU-degraded (small notice in Settings ▸ Performance and status bar).
 
 ## 6. Accessibility design (WCAG 2.2 AA)
 
@@ -476,6 +476,8 @@ Empty · loading (skeleton, never spinner-only for lists) · partial (progressiv
 | Language           | `<html lang>` follows the UI locale                                                                                                                    | 3.1.1                 |
 
 ### 6.2 Landmarks and names
+
+On a screen change (Welcome → Library → Develop) the tab title becomes "<main landmark name> — LUMEN", the screen name is announced politely, and focus moves to `main` unless something already holds it (a dialog opening at the same time); if the screen swaps its `main` while opening (Develop: the "no photo" gate, then the viewer), focus follows the replacement for 3 s.
 
 `banner` (top bar) · `navigation` (left panel/sidebar) · `main` (canvas or grid) · `complementary` (Edit/Info panel) · `region` labelled "Filmstrip". The canvas exposes an accessible name and a description of the current edit state; thumbnails expose file name, rating, flag and label as text.
 
@@ -578,8 +580,11 @@ Screenshot baselines: 3 breakpoints × 2 themes × 2 locales × primary screens 
 
 **DD-08 — Activity card (2.7.0, decided).** A long job (import, rebuilding previews, preparing photos for editing) is shown as one card per job on every screen size, not as a single status-bar line: bottom-right above the status bar on desktop, full width above the bottom edge on a phone. It follows the panel tokens (`bg-panel`, hairline border, no blur) and holds the job's label, a progress bar with a percentage, a step checklist (done in the success colour, running with a spinner, waiting muted), one detail line saying what is happening now or why a step exists, a details toggle and a cancel. Only the stage name is announced to screen readers (polite live region), the spinner does not turn under reduced motion, and the card can be collapsed to its title and progress bar. English and Indonesian copy: `import.import-dialog.*` and `shell.activity.*` (ADR-0028).
 
+**DD-09 — Feedback pass (unreleased, decided).** Findings of the 2026-10-21 audit, fixed where they were real: failed jobs are visible (activity panel alert + dismiss) instead of vanishing; `Button` has a `loading` prop (spinner replaces the icon, `aria-busy`, ignores clicks, keeps focus) used wherever a button starts a job; leaving the page while a save is pending/failed or a user-started job runs asks for confirmation; uncaught errors and rejected promises are logged and toasted once per 5 s (cancelled work never); the error boundary only says "your edits are saved" when they are, a failing modal is toasted and skipped instead of blanking the app, and a lazy chunk that failed to load offers only _Reload_; photo thumbnails fade in once decoded (never again when a row re-mounts). Not done, on purpose: RUM/`web-vitals` (no backend), SWR caching (all data is local), breadcrumbs, route View Transitions, undo for _Remove from catalog_ and retry for failed exports (need data-model work).
+
 ## 12. Revision history
 
 | Version | Date       | Change                                                                                                    |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------- |
 | 0.1     | 2026-09-19 | First draft: identity, tokens, components, layouts, accessibility, i18n; brand assets and concept renders |
+| 0.2     | 2026-10-21 | Feedback pass: toast live regions, exit motion, motion tokens, screen-change focus, DD-09                 |
