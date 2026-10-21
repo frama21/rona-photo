@@ -4,12 +4,16 @@ import { Toaster } from "@/shared/components/ui/toast"
 import { ConfirmDialogHost } from "@/shared/components/ui/confirm-dialog"
 import { SkipLink } from "@/shared/components/ui/skip-link"
 import { AnnouncerRegions } from "@/shared/components/a11y"
+import { ActionHud } from "@/shared/components/action-hud"
 import { ExportQueueSheet } from "@/shared/components/export-queue"
 import { RouteLoader } from "@/shared/components/ui/route-loader"
 import { useAppStore } from "@/app/stores"
 import { ThemeProvider } from "./providers/ThemeProvider"
 import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
 import { routeForView } from "./router/helpers/route.helper"
+import { loadAppShell } from "./router/services/route-preload.service"
+import { useShownScreen } from "./router/hooks/use-shown-screen.hook"
+import { usePreload } from "./router/hooks/use-preload.hook"
 import { ScreenChange } from "./router/layouts/screen/ScreenChange"
 import { useGlobalShortcuts } from "./router/layouts/hooks/use-global-shortcuts.hook"
 import { useT } from "@/shared/i18n"
@@ -19,7 +23,7 @@ import { ModalHost } from "./modals/modal-host"
 // Route-level code splitting (TDD §12.5 bundle budgets): the heavy Library and
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
 // The project chrome (navbar, banners, status bar) ships with those screens, not with Welcome.
-const AppShell = lazy(() => import("./router/layouts/app-shell").then(m => ({ default: m.AppShell })))
+const AppShell = lazy(loadAppShell)
 
 function CurrentPage() {
   const t = useT()
@@ -27,8 +31,11 @@ function CurrentPage() {
   const view = useAppStore(s => s.ui.view)
   const projectId = useAppStore(s => s.catalog.projectId)
   useGlobalShortcuts()
+  usePreload()
 
-  if (!projectId || view === "welcome") {
+  // Welcome until a project is open; the screen shown may lag `view` while a View Transition prepares (see the hook).
+  const shown = useShownScreen(!projectId || view === "welcome" ? "welcome" : view)
+  if (shown === "welcome") {
     const Welcome = routeForView("welcome").page
     return (
       <>
@@ -37,11 +44,11 @@ function CurrentPage() {
       </>
     )
   }
-  const Page = routeForView(view).page
+  const Page = routeForView(shown).page
   return (
     <Suspense fallback={<RouteLoader label={t("app.app.opening-workspace")} />}>
       {/* Keyed by view: switching screens remounts the chrome with the page, as before the shell was shared. */}
-      <AppShell key={view} view={view === "develop" ? "develop" : "library"}>
+      <AppShell key={shown} view={shown === "develop" ? "develop" : "library"}>
         <Page />
       </AppShell>
     </Suspense>
@@ -92,6 +99,7 @@ export function App() {
           <LightsOutLayer />
           <AnnouncerRegions />
           <ExportQueueSheet />
+          <ActionHud />
           <Toaster />
           <ConfirmDialogHost />
         </TooltipProvider>

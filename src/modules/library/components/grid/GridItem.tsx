@@ -19,6 +19,7 @@ import {
   reorderDragHandlers,
   thumbVariant
 } from "./helpers/grid-item-events.helper"
+import { nameSharedElement } from "@/shared/helpers/view-transition.helper"
 
 /** One grid cell: square thumbnail + 28px meta strip (UID §6.2). */
 export const GridItem = memo(function GridItem({
@@ -72,6 +73,9 @@ export const GridItem = memo(function GridItem({
   const openInDevelop = () => {
     const state = useAppStore.getState()
     state.catalog.focusImage(image.id)
+    // The thumbnail morphs into the Develop photo (View Transition; a no-op where unsupported or motion is reduced).
+    const thumb = cellRef.current?.querySelector("img")
+    if (thumb) nameSharedElement(thumb, "photo")
     state.ui.setView("develop")
   }
 
@@ -110,7 +114,7 @@ export const GridItem = memo(function GridItem({
               reorderCollectionId ? "cursor-grab" : "cursor-pointer",
               isDragging && "opacity-40",
               (selected || isActive) && "ring-2 ring-selection",
-              !isDesktop && "active:scale-[0.97]"
+              "active:scale-[0.97]"
             )}
             onClick={e => handleCellClick(e, image.id, visibleIds, isDesktop, openInDevelop)}
             onDoubleClick={openInDevelop}

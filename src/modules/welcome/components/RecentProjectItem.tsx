@@ -19,9 +19,10 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
   const locale = useLocale()
   const busy = useWelcomeStore(s => s.busy)
   return (
-    <li className="flex items-center gap-2 rounded-lg border border-panel-border bg-panel px-3 py-2 transition-colors hover:bg-surface-hover">
+    <li className="flex items-center gap-2 rounded-lg border border-panel-border bg-panel px-3 py-2 transition-[background-color,scale] duration-(--dur-base) hover:bg-surface-hover has-[button:active]:scale-[.99]">
       <button
         type="button"
+        data-preload="routes"
         className="flex min-w-0 flex-1 items-center gap-3 text-left pointer-coarse:min-h-11"
         onClick={() => void openRecentProject(project.id)}
         disabled={busy}

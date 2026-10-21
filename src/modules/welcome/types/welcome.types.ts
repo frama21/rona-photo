@@ -5,6 +5,8 @@ import type { RecentProject } from "@/shared/entities/project-db"
 export interface WelcomeState {
   busy: boolean
   recents: RecentProject[]
+  /** The first read of the recent projects finished (an empty list is then final, not "still loading"). */
+  recentsLoaded: boolean
   setBusy: (busy: boolean) => void
   /** Reloads the recent-projects list (empty on failure). */
   refreshRecents: () => void

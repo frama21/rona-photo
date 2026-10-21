@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { Skeleton } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useWelcomeStore } from "../stores/welcome.store"
 import { RecentProjectItem } from "./RecentProjectItem"
@@ -7,11 +8,20 @@ import { RecentProjectItem } from "./RecentProjectItem"
 export function RecentProjects() {
   const t = useT()
   const recents = useWelcomeStore(s => s.recents)
+  const loaded = useWelcomeStore(s => s.recentsLoaded)
 
   useEffect(() => {
     useWelcomeStore.getState().refreshRecents()
   }, [])
 
+  if (!loaded) {
+    // The list reads from storage: say so (after 150 ms) instead of letting it pop in under the buttons.
+    return (
+      <div className="w-full max-w-md" aria-hidden="true">
+        <Skeleton className="animate-delayed-in h-12 w-full" />
+      </div>
+    )
+  }
   if (recents.length === 0) return null
   return (
     <section aria-label={t("welcome.welcome-page.recent-projects")} className="w-full max-w-md">

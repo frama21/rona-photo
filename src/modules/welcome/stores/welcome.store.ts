@@ -6,10 +6,11 @@ import type { WelcomeState } from "../types/welcome.types"
 export const useWelcomeStore = create<WelcomeState>()(set => ({
   busy: false,
   recents: [],
+  recentsLoaded: false,
   setBusy: busy => set({ busy }),
   refreshRecents: () => {
     getRecentProjects()
-      .then(recents => set({ recents }))
-      .catch(() => set({ recents: [] }))
+      .then(recents => set({ recents, recentsLoaded: true }))
+      .catch(() => set({ recents: [], recentsLoaded: true }))
   }
 }))

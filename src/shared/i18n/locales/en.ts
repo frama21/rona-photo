@@ -183,7 +183,15 @@ export const en = {
   "ui.skip-link.skip-to-main-content": "Skip to main content",
   "ui.confirm.ok": "OK",
   "ui.toast.dismiss-notification": "Dismiss notification",
-  "ui.toast.notifications": "Notifications"
+  "ui.toast.notifications": "Notifications",
+  "ui.loading": "Loading",
+  "ui.action-hud.rated": "Rated {count, plural, one {# star} other {# stars}}",
+  "ui.action-hud.rating-cleared": "Rating cleared",
+  "ui.action-hud.flag-pick": "Picked",
+  "ui.action-hud.flag-reject": "Rejected",
+  "ui.action-hud.flag-none": "Flag cleared",
+  "ui.action-hud.label": "{color} label",
+  "ui.action-hud.label-cleared": "Label cleared"
 } as const
 
 declare module "@/shared/i18n/types/i18n.types" {

@@ -52,6 +52,7 @@ export function WelcomeTopBar() {
             variant="ghost"
             size="icon"
             aria-label={t("common.settings")}
+            data-preload="settings"
             onClick={() => openModal("settings")}
           >
             <Settings />

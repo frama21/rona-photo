@@ -133,6 +133,9 @@ export const id: Record<keyof typeof en, string> = {
   "develop.image-viewer.gpu-unavailable-reduced-quality":
     "GPU tidak tersedia — pratinjau CPU dengan kualitas lebih rendah",
   "develop.image-viewer.image-viewer": "Penampil gambar",
+  "develop.presets.applied": "Preset diterapkan: {name}",
+  "develop.history.undid": "Dibatalkan: {label}",
+  "develop.history.redid": "Diulang: {label}",
   "develop.image-viewer.loading-image": "Memuat gambar…",
   "develop.image-viewer.refining": "Menyempurnakan…",
   "develop.image-viewer.open-failed": "Foto ini tidak bisa dibuka.",

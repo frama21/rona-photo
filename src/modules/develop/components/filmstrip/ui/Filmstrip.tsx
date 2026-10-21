@@ -47,7 +47,7 @@ function FilmstripCell({
       onDoubleClick={onDoubleClick}
       aria-label={describePhoto(image, t)}
       className={cn(
-        "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-transform duration-150",
+        "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-[transform,box-shadow] duration-(--dur-base) ease-out active:scale-95",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         active && "ring-2 ring-selection scale-[1.02]"
       )}

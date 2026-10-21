@@ -79,6 +79,8 @@ export const en = {
   "library.search-field.search-photos-2": "Search photos",
   "library.selection-bar.copy-edit": "Copy Edit",
   "library.selection-bar.paste-edit": "Paste Edit",
+  "library.selection-bar.edit-copied": "Edit copied",
+  "library.selection-bar.edit-pasted": "Edit pasted · {count, plural, one {# photo} other {# photos}}",
   "library.selection-bar.remove": "Remove",
   "library.smart-collections-section.add-rule": "Add rule",
   "library.smart-collections-section.confirm-delete": "Delete smart collection “{name}”?",

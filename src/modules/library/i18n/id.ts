@@ -78,6 +78,8 @@ export const id: Record<keyof typeof en, string> = {
   "library.search-field.search-photos-2": "Cari foto",
   "library.selection-bar.copy-edit": "Salin Edit",
   "library.selection-bar.paste-edit": "Tempel Edit",
+  "library.selection-bar.edit-copied": "Suntingan disalin",
+  "library.selection-bar.edit-pasted": "Suntingan ditempel · {count, plural, other {# foto}}",
   "library.selection-bar.remove": "Hapus",
   "library.smart-collections-section.add-rule": "Tambah aturan",
   "library.smart-collections-section.confirm-delete": "Hapus koleksi pintar “{name}”?",

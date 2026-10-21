@@ -22,6 +22,7 @@ import { RegistryPanel } from "./RegistryPanel"
 import { ResetPanelButton } from "./panels/PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
+import { scrollBehavior } from "@/shared/helpers/motion.helper"
 
 function PanelFooter(): React.JSX.Element {
   const t = useT()
@@ -151,7 +152,7 @@ export function AdjustmentPanel(
     if (!el) return undefined
     // Wait out the accordion open animation so the measured height is final.
     const timer = window.setTimeout(() => {
-      el.scrollIntoView({ block: "nearest" })
+      el.scrollIntoView({ block: "nearest", behavior: scrollBehavior() })
     }, 220)
     return () => {
       window.clearTimeout(timer)

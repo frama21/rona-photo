@@ -66,7 +66,7 @@ export function CatalogSidebar() {
       {sidebarOpen && (
         <aside
           aria-label={t("library.catalog-sidebar.catalog-sidebar")}
-          className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
+          className="animate-panel-in hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
         >
           {sidebarBody}
         </aside>

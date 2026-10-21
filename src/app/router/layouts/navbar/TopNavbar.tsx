@@ -22,6 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   IconTooltip,
+  Skeleton,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -30,6 +31,16 @@ import {
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"
+
+/** Holds the place of the screen's navbar actions (Develop: undo, redo, before/after) while their chunk loads. */
+function NavbarActionsFallback() {
+  return (
+    <span aria-hidden="true" className="animate-delayed-in flex items-center gap-1">
+      <Skeleton className="size-8 pointer-coarse:size-11" />
+      <Skeleton className="size-8 pointer-coarse:size-11" />
+    </span>
+  )
+}
 import { routeForView } from "../../helpers/route.helper"
 
 export function TopNavbar() {
@@ -202,7 +213,7 @@ export function TopNavbar() {
       {/* Right: undo, redo, before/after (Develop) · help, settings (never move, WCAG 3.2.6) · Export */}
       <div className="flex flex-1 items-center justify-end gap-1">
         {NavbarActions && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<NavbarActionsFallback />}>
             <NavbarActions />
           </Suspense>
         )}
@@ -211,7 +222,12 @@ export function TopNavbar() {
             <IconTooltip label={t("common.help")}>
               <DropdownMenuTrigger
                 render={
-                  <Button variant="ghost" size="icon" aria-label={t("common.help")}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t("common.help")}
+                    data-preload="shortcuts-help diagnostics"
+                  >
                     <CircleHelp />
                   </Button>
                 }
@@ -236,6 +252,7 @@ export function TopNavbar() {
             variant="ghost"
             size="icon"
             aria-label={t("common.settings")}
+            data-preload="settings"
             onClick={() => openModal("settings")}
           >
             <Settings />

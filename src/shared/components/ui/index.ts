@@ -36,6 +36,8 @@ export { ToggleGroup, ToggleGroupItem } from "./toggle-group"
 
 export { Progress } from "./progress"
 export { Skeleton } from "./skeleton"
+export { PanelFallback } from "./panel-fallback"
+export { ModalFallback } from "./modal-fallback"
 export { LumenMark, LumenWordmark } from "./lumen-mark"
 
 export { Separator } from "./separator"

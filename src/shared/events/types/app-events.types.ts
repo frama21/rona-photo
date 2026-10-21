@@ -24,6 +24,8 @@ export interface AppEvents {
   "image-replaced": { id: string }
   /** Photos removed from the catalog (deleted, or the whole project closed: `ids` is then empty and `all` true). */
   "images-removed": { ids: string[]; all?: boolean }
+  /** A rating, flag or colour label was set on photos (from any source: keys, menus, Compare): the HUD confirms it. */
+  "photo-marked": { kind: "rating" | "flag" | "label"; ids: string[]; value: string | number }
   /** A global shortcut aimed at the editor; Develop handles it while mounted. */
   shortcut: { action: EditorShortcut }
   /** Browser Back: an open module overlay (a mobile sheet or drawer) closes itself and reports it handled. */

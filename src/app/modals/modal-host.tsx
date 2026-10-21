@@ -7,6 +7,7 @@ import { Suspense, useEffect, useState } from "react"
 import { useAppStore, type ModalEntry } from "@/app/stores"
 import { isModalOpen } from "@/app/stores/ui.store"
 import { GlobalErrorBoundary } from "../providers/ErrorBoundary"
+import { ModalFallback } from "@/shared/components/ui"
 import { MODALS } from "./constants/modal-host.constant"
 
 /**
@@ -22,7 +23,7 @@ function ModalSlot({ modal }: Readonly<{ modal: ModalEntry }>) {
   return (
     // A modal that fails to load or render is toasted and skipped: it must not take the whole app down with it.
     <GlobalErrorBoundary fallback={null}>
-      <Suspense fallback={null}>
+      <Suspense fallback={<ModalFallback />}>
         <Page />
       </Suspense>
     </GlobalErrorBoundary>
