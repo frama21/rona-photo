@@ -98,6 +98,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     /**
      * Turns a sideways touch into a drag, and moves the value while dragging.
      * @param e - The pointer event.
+     * @returns Nothing.
      */
     const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
       const t = touchStart.current

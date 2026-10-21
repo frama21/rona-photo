@@ -73,6 +73,7 @@ export function startPersistence(api: PersistedStore): () => void {
 /**
  * Writes the project database now: into the bound folder in directory mode, otherwise into OPFS. Read-only and newer-schema projects are never written.
  * @param state - The store state to save; defaults to the current state.
+ * @returns Resolves when this write (and every write queued before it) has finished.
  */
 function persistNow(state: AppStore | undefined = store?.getState()): Promise<void> {
   // One write at a time, in order: back-to-back import batches must not interleave their atomic writes.

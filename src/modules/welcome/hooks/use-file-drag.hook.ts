@@ -17,19 +17,35 @@ export function useFileDrag(onDrop: (entries: Array<FileSystemEntry | File>) => 
      * @returns True for a file drag.
      */
     const hasFiles = (e: DragEvent) => Boolean(e.dataTransfer?.types.includes("Files"))
+    /**
+     * A file drag entered the window.
+     * @param e - The drag event.
+     */
     const enter = (e: DragEvent) => {
       if (!hasFiles(e)) return
       depth++
       setDragging(true)
     }
+    /**
+     * Allows the drop while files are over the window.
+     * @param e - The drag event.
+     */
     const over = (e: DragEvent) => {
       if (hasFiles(e)) e.preventDefault()
     }
+    /**
+     * A file drag left an element or the window.
+     * @param e - The drag event.
+     */
     const leave = (e: DragEvent) => {
       if (!hasFiles(e)) return
       depth = Math.max(0, depth - 1)
       if (depth === 0) setDragging(false)
     }
+    /**
+     * Hands the dropped entries on.
+     * @param e - The drag event.
+     */
     const drop = (e: DragEvent) => {
       if (!hasFiles(e)) return
       e.preventDefault()
