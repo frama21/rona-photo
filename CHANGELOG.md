@@ -9,8 +9,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 A feedback and accessibility pass: failures are no longer silent, buttons that start a job say so, and screen changes
 are announced.
 
+### Fixed
+
+- Focus rings are no longer cut off or covered: the Settings menu, accordions, tab panels, list rows, filmstrip and
+  mobile toolbars keep the whole 4 px ring (an automated check now audits every screen).
+- Moving to another photo in Develop no longer shows the image stretched for a moment.
+- A missing or invalid watermark opacity (old or imported presets) no longer exports fully solid; the text and its
+  shadow carry the opacity in their colours.
+
 ### Added
 
+- **Settings ▸ Changelog**: this file as a scrolling timeline, newest first, with colour-coded Added/Changed/Fixed
+  groups. Only the releases near the view are drawn, so it stays light however long the history grows.
+- **Develop tabs and tools glide**: the Navigator tabs (Info, History, Sets, Snapshots) and the right panel's tools
+  (Edit, Crop, Masking, Presets) slide a highlight to the selected one, and their content rises in.
 - **Settings ▸ Appearance ▸ Reduce motion**: a switch (off by default) that turns animations and smooth scrolling off.
   It adds to your device's reduced-motion setting and never overrides it.
 - **Undo for Remove from catalog**: the toast has an Undo (8 s) and Ctrl/Cmd+Z in Library brings the photos back at the
@@ -39,6 +51,12 @@ are announced.
 
 ### Changed
 
+- **Settings**: General and Shortcuts are gone. Settings opens on **About** (first in the list), which now also shows
+  the project (name, storage mode, photo count); **Language** moved to Appearance; the single-key shortcuts switch
+  moved to the Keyboard Shortcuts dialog.
+- The Library <-> Develop transition slides again, with the grid thumbnail growing into the photo, and no longer flashes
+  blank and fades in a second time once it ends (the new screen's own enter animation restarted after the transition).
+  It only runs once the next screen is loaded.
 - Buttons, toggles, tabs, select boxes, checkboxes, grid cells and list rows react when pressed.
 - Page enter is a visible 240 ms rise instead of a barely visible 160 ms fade; side panels slide in; single-step
   scrolling in the grid, filmstrip and panels glides.

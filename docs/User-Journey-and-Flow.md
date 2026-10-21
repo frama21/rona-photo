@@ -142,7 +142,7 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 | Stage        | Goal                               | User actions                             | System behaviour                                                                                                                     | Pain / risk                              | REQ               |
 | ------------ | ---------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ----------------- |
 | 1. First run | Get the app in a familiar language | Opens the app                            | Locale chosen from the browser language (Indonesian if it is the primary language, otherwise English); `<html lang>` set accordingly | Wrong language on first screen           | I18-002, I18-003  |
-| 2. Change    | Switch manually                    | Settings ▸ General ▸ Language            | UI changes immediately without reload; choice persists; open dialogs keep their state                                                | Reload loses work                        | I18-002           |
+| 2. Change    | Switch manually                    | Settings ▸ Appearance ▸ Language         | UI changes immediately without reload; choice persists; open dialogs keep their state                                                | Reload loses work                        | I18-002           |
 | 3. Read      | Understand every label             | Uses any screen                          | No untranslated or clipped text; photographic notation (ƒ/2.8, 1/250 s, ISO) is unchanged                                            | Truncated buttons in the longer language | I18-004, I18-005  |
 | 4. Enter     | Type numbers                       | Enters `0,5` or `0.5` in a numeric field | Both are accepted in the Indonesian locale; coordinates require `lat, lon` in decimal degrees with `.`                               | Decimal comma misread                    | I18-005, I18-006  |
 | 5. Assistive | Hear the right language            | Uses a screen reader                     | Labels and live announcements are localised; the document language is announced correctly                                            | Announcements stay in English            | I18-003, A11Y-006 |
@@ -349,17 +349,17 @@ flowchart TD
 
 ### 5.1 Screens and overlays
 
-| Screen / overlay | Purpose                                                     | Reached from                         | Responsive form                                     |
-| ---------------- | ----------------------------------------------------------- | ------------------------------------ | --------------------------------------------------- |
-| Welcome          | Recent projects, New Project, Open Folder                   | App start                            | Single column on mobile                             |
-| Library          | Grid, sidebar (collections, keywords, filters), metadata    | Welcome, `G`                         | Sidebar → drawer (tablet) → overlay (mobile)        |
-| Develop          | Viewer, side toolbar, adjustment panel, filmstrip           | Library (`D`, double-click)          | Panel → drawer (tablet) → bottom sheet (mobile)     |
-| Compare / Survey | Side-by-side 2–4 photos, overlay mode                       | Library selection                    | Stacked on mobile                                   |
-| Import dialog    | Drop zone, options                                          | Welcome, Library                     | Full-height sheet on mobile                         |
-| Export dialog    | Output settings, progress                                   | Library, Develop, `Cmd/Ctrl+Shift+E` | Full-height sheet on mobile                         |
-| Sync dialog      | Panel checklist for sync                                    | Grid / filmstrip                     | Dialog                                              |
-| Enhancement      | Denoise / super-resolution options                          | Context menu                         | Dialog                                              |
-| Settings         | General, Appearance, Performance, Shortcuts, Storage, About | Navbar, menu                         | **Dialog** (confirmed); full-height sheet on mobile |
+| Screen / overlay | Purpose                                                  | Reached from                         | Responsive form                                     |
+| ---------------- | -------------------------------------------------------- | ------------------------------------ | --------------------------------------------------- |
+| Welcome          | Recent projects, New Project, Open Folder                | App start                            | Single column on mobile                             |
+| Library          | Grid, sidebar (collections, keywords, filters), metadata | Welcome, `G`                         | Sidebar → drawer (tablet) → overlay (mobile)        |
+| Develop          | Viewer, side toolbar, adjustment panel, filmstrip        | Library (`D`, double-click)          | Panel → drawer (tablet) → bottom sheet (mobile)     |
+| Compare / Survey | Side-by-side 2–4 photos, overlay mode                    | Library selection                    | Stacked on mobile                                   |
+| Import dialog    | Drop zone, options                                       | Welcome, Library                     | Full-height sheet on mobile                         |
+| Export dialog    | Output settings, progress                                | Library, Develop, `Cmd/Ctrl+Shift+E` | Full-height sheet on mobile                         |
+| Sync dialog      | Panel checklist for sync                                 | Grid / filmstrip                     | Dialog                                              |
+| Enhancement      | Denoise / super-resolution options                       | Context menu                         | Dialog                                              |
+| Settings         | About, Appearance, Performance, Storage                  | Navbar, menu                         | **Dialog** (confirmed); full-height sheet on mobile |
 
 ### 5.2 Navigation model
 
