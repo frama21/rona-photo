@@ -94,3 +94,53 @@ The extra sampling pass is ~21 ms (1920 px source); no long task during the fit.
 `e2e/flows/warmup-photo-match.spec.ts`). The fitted `white` reached its upper bound (2) on this photo, so the bound may be
 limiting; not widened (the shader range and `readPhotoMatch` agree on it). Not measured: a large CR2 set
 (`e2e/perf/import-batch.spec.ts` needs `LUMEN_PERF_RAW_DIR`), a second camera, a real black-and-white RAW.
+
+## Addendum — the match survives resets, presets and sync; version of the fit (2026-10-22)
+
+**Owner report.** Import, open an unedited RAW, click Reset in Light: the photo went dark and stayed so. Reproduced in
+Chrome (DevTools MCP): `cameraProfile` went from `{ id, amount, match }` to `{ id, amount }`, so the bundled profile was
+back (much darker on an indoor Sony ARW), and `photoMatchTried` stayed true, so the match was never fitted again. Undo
+did not help either: the base state took the match from a record that had lost it.
+
+**Cause.** The match lives in `editSettings.cameraProfile`, and every path that replaces `cameraProfile` whole dropped it:
+`resetPanel` (Light includes `cameraProfile`), Reset All (`createDefaultEditSettings`), `applyPartialSettings` (presets,
+Auto, Sync/Paste: the target lost its own match, as `extractPanels` does not copy the source's), and `restoreState` (a
+snapshot taken before the match).
+
+**Decision.**
+
+1. `keepPhotoMatch(next, own)` (`edit-settings/helpers/photo-match.helper.ts`): the result carries the photo's own match,
+   whatever `next` holds; a foreign one (another photo's, an untrusted preset's) never lands. Used by `resetPanel`,
+   `applyPartialSettings` and the editor's `restoreState` (Reset All, undo/redo, snapshots). Reset Light still resets the
+   profile choice (id, Amount); only the camera look stays. Reset HSL still turns `monochrome` off: that one is an edit.
+2. `ImageRecord.photoMatchTried` becomes `photoMatchVersion` (`PHOTO_MATCH_VERSION` = 1). A record from an earlier
+   version (or with the flag only) and no match is fitted once more, so photos that lost their match get it back on their
+   next open or thumbnail. A refit never adds the "Monochrome (from camera)" step again when the history already has it.
+
+**Checked** in Chrome (DevTools MCP, LX7): a photo broken by the old Reset Light got its match back on reload; Reset
+Light, Reset All, Undo, Undo to the start and a preset kept it, the picture unchanged by Reset Light; no console errors.
+
+## Addendum — every rendering of a matched RAW uses its match (2026-10-22)
+
+**Owner report.** Edit a photo, then Before / After (desktop) or hold the photo (phone): "before" lost the camera look.
+Reproduced in Chrome (DevTools MCP): with no edits, Before differed from After (bundled profile, more saturated and
+contrasty). Both renderers drew a PV2 RAW's original with `createDefaultEditSettings()`, which has no match.
+
+**Audit of every path that renders a RAW "at its defaults" or through the bundled `LUMEN_COLOR`:**
+
+| Path                                                                               | Was                                     | Now                                                                                  |
+| ---------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------ |
+| Before / After, hold on a phone (WebGL2, WebGPU)                                   | default settings                        | `keepPhotoMatch(defaults, settings)`                                                 |
+| 8-bit tools: Auto, Auto WB, AI masks, Upright, **AI Enhance** (baked into its DNG) | `loadEditBitmap` = bundled 8-bit render | `loadEditBitmap` renders a matched photo with its match (cached per photo and match) |
+| Preview of a snapshot or step saved before the match                               | its settings as stored                  | `renderSettingsPreview` carries the photo's own match                                |
+| Export on the CPU tile renderer                                                    | `linearToDisplayRgba` bundled           | `TileRendererSetup.match`                                                            |
+| WebGL2 without float render targets (8-bit upload of a linear source)              | bundled                                 | re-uploaded with the settings' match when it changes                                 |
+
+`linearToDisplayRgba(Async)` and `renderDisplayBitmap` take an optional match. Unchanged and already right: Develop's
+After, thumbnails, filmstrip, Compare, the GPU export, preset/History/profile previews, Sync/Paste/Reset/Undo/restore.
+`ponytail:` Develop with no GPU at all (`RenderController.renderCpu`) still draws the open source's 8-bit bitmap, which is
+the bundled look until the photo is reopened; such browsers are not otherwise supported for editing.
+
+**Checked** (DevTools MCP, LX7): histograms of Before and After identical with no edits, and Before with Exposure +1
+identical to the unedited After; the 8-bit tool source equals the matched rendering (ΔE 0.00; it was 2.11 from it).
+`raw-on-demand.spec.ts` asserts Before == After on an unedited photo.

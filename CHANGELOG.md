@@ -42,6 +42,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A RAW's camera look is now used everywhere: Before / After (and holding the photo on a phone) showed "before" in the
+  bundled profile; Auto, Auto WB, AI masks and Upright analysed the bundled look, and AI Enhance baked it into its result;
+  a snapshot saved before the match previewed without it; an export or a Develop view without float textures (or without
+  a GPU) lost it (ADR-0032).
+- On a phone, every chip in Develop's sheet has the same size: the action chips (Color's Grading · Color Mix · B&W · Auto WB,
+  Healing's Heal · Clone · Red Eye, Geometry's Upright, AI Enhance's options) were taller and larger-type than the
+  section chips next to them.
+- Reset (Light or All), Undo, a restored snapshot, a preset, Auto or a Sync/Paste no longer drop a RAW's camera look: it
+  used to fall back to the bundled profile and look dark, and never got the camera look back. Photos that already lost it
+  get it back once, the next time they are opened or shown (ADR-0032).
 - A LUT re-imported under the same file name with different content now refreshes the thumbnails of the photos that use
   it; before, the grid kept showing the old look.
 
