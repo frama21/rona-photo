@@ -4,6 +4,29 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Snapshots preview on hover or keyboard focus in the Snapshots list (desktop), rendered from the snapshot's own
+  settings and masks.
+- Diagnostics (Help > Copy diagnostics) now say which GPU the numbers come from, and mark a software rasteriser, plus CPU
+  cores and memory. The perf files record the same (`meta.gpuRenderer`, `meta.softwareGL`) and `pnpm check:perf` warns on
+  a software-rendered run. A real-device measurement checklist is in `docs/Real-Device-Perf-Checklist.md`.
+
+### Changed
+
+- "Don't import suspected duplicates" also skips a photo whose perceptual hash differs by at most 2 bits from one already
+  in the catalog (re-encodes, resizes, the camera's JPEG against the file's own copy). It cannot tell a near-identical
+  burst frame from its neighbour, so those may be skipped too.
+- The background warm-up waits while the tab is hidden, and imports go one photo at a time with no optional warm-up on
+  Data Saver or a low battery that is not charging.
+
+### Fixed
+
+- A LUT re-imported under the same file name with different content now refreshes the thumbnails of the photos that use
+  it; before, the grid kept showing the old look.
+
 ## [2.8.0] - 2026-10-22
 
 A feedback, motion and mobile pass: failures are no longer silent, screens, tabs and tools move smoothly, focus rings are

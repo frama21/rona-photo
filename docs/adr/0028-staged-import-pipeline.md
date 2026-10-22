@@ -75,7 +75,7 @@ The 101-CR2 set is not in the repo: point `LUMEN_PERF_RAW_DIR` at any folder of 
   exists.
 - pHash of a RAW is now taken from the embedded JPEG. Duplicate detection compares hashes exactly, so a RAW imported by
   an older build (hash of a demosaic render) may not match its new copy. Near-match comparison was left out on purpose:
-  an 8 × 8 average hash is coarse and burst shots would collide.
+  an 8 × 8 average hash is coarse and burst shots would collide. _Amended 2026-10-22: see the addendum below._
 - Warm-up long tasks in software-GL headless Chrome reach ~0.9 s per photo (synchronous GPU readback); real GPUs are
   expected to be much shorter but this was not measured. The CPU display fallback is not yet chunked.
 - Dev builds only: per-stage timers (`window.__lumenImportPerf`) and `__lumenSkipOriginalCopy` for perf runs.
@@ -99,3 +99,19 @@ previews** → **Preparing photos for editing**), and a warm-up with no job befo
 bar on desktop, full width above the bottom edge on a phone: label, progress bar and percentage, the step checklist
 (done / running / waiting), the detail line, a details toggle and the cancel. Screen readers get the stage name in a polite
 live region, not every progress tick; the spinner does not spin under reduced motion.
+
+## Addendum — near-match duplicates, and a quieter warm-up (2026-10-22)
+
+**Near-match.** "Don't import suspected duplicates" now also skips a file whose 64-bit average hash differs from a known
+one by at most `NEAR_DUPLICATE_MAX_BITS = 2` bits (`isNearDuplicate`, exact match first, then a Hamming scan with the
+existing `phashDistance`). That absorbs a re-encode, a resize and the camera's JPEG against the file's own copy. It
+reverses the earlier decision to compare exactly only, for the narrow case the owner asked for, and the original concern
+stands: an 8 × 8 hash cannot tell a burst frame from its neighbour, and a skipped file's assets are deleted, so an
+unwanted skip is silent. The threshold is deliberately tight and has no UI. It does **not** repair the old-build/new-build
+RAW mismatch (those hashes can differ by far more than two bits); only re-hashing would.
+
+**Warm-up and rebuild.** The background warm-up now also waits while the tab is hidden (`foregroundBusy`), and
+`importProfile()` goes frugal — one photo at a time, no optional warm-up, edited RAWs still warmed — on Data Saver
+(`navigator.connection.saveData`) or a low battery that is not charging (`battery.service.ts`, Chromium only, best
+effort). The idle wait is `requestIdleCallback` with a 2000 ms timeout, so under sustained load the warm-up still runs
+after 2 s at the latest; that is intended. The rebuild phase of a moved project is not idle-gated.

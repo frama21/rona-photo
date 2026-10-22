@@ -457,6 +457,12 @@ No NVDA/VoiceOver/TalkBack devices are available to this one-person project, so 
 
 **Still open, needs a person with the real hardware/software** (not achievable via browser automation): actual NVDA/VoiceOver/TalkBack voice output, touch pointer-cancellation (2.5.2), tablet orientation (1.3.4), and a screen-magnifier check of hover/focus content (1.4.13). These stayed **Manual** in the SRS/Test-Plan sense; the rest of the R3 WCAG 2.2 AA checklist (§10.3) is covered by the CI-enforced automated suite (axe, contrast, zoom/reflow, keyboard, target size — see §5.5) plus this pass.
 
+### 10.6 Real-device performance
+
+Perf numbers come from SwiftShader (audit F-17). [Real-Device-Perf-Checklist.md](Real-Device-Perf-Checklist.md) is the
+manual procedure for measuring on a phone or a laptop with a real GPU, and holds the results table; the diagnostics
+bundle's `GPU:` line and the perf files' `meta.softwareGL` say which kind of number you are looking at.
+
 ## 11. Reporting and metrics
 
 CI summary per run: pass/fail per gate, coverage, flake count, bundle sizes, perf medians vs baseline, axe totals, golden diffs (images), i18n coverage. Per release: requirement-to-test trace (auto-generated), manual audit results, open defects by severity, rollback rehearsal result. Metrics tracked: mean CI time (fast gate ≤ 10 min), flake rate, defect escape (S1/S2 found after release = 0 target).
