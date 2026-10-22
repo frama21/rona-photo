@@ -42,6 +42,11 @@ async function clippedRings(page: Page): Promise<string[]> {
         const T = ar.top + a.clientTop
         const R = L + a.clientWidth
         const B = T + a.clientHeight
+        // An item the scroller already hides (scrolled past its edge) is meant to be cut there, and an outer ancestor
+        // whose edge it happens to touch is not clipping its ring: stop here (its width, so font metrics, decided before).
+        const hiddenX = s.overflowX !== "visible" && (r.left < L - 0.5 || r.right > R + 0.5)
+        const hiddenY = s.overflowY !== "visible" && (r.top < T - 0.5 || r.bottom > B + 0.5)
+        if (hiddenX || hiddenY) break
         const cut: string[] = []
         // In a scrolling list only its ends matter: an item that scrolls past an edge is meant to be cut there.
         const atStartX = a.scrollLeft <= 0.5

@@ -67,7 +67,13 @@ test("the accessibility tree carries the names, roles and values of the AT scrip
 
   // (6) switch language and hear labels
   await page.getByRole("button", { name: "Settings", exact: true }).click()
-  await page.getByRole("dialog", { name: "Settings" }).getByRole("combobox", { name: "Language" }).click()
+  // Language lives under Appearance (Settings opens on About).
+  const settings = page.getByRole("dialog", { name: "Settings" })
+  await settings
+    .getByRole("navigation", { name: "Settings sections" })
+    .getByRole("button", { name: "Appearance" })
+    .click()
+  await settings.getByRole("combobox", { name: "Language" }).click()
   await page.getByRole("option", { name: "Bahasa Indonesia" }).click()
   await expect(page.locator("html")).toHaveAttribute("lang", "id")
   await expect(page.getByRole("dialog", { name: "Pengaturan" })).toBeVisible()
