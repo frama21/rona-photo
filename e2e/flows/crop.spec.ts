@@ -41,8 +41,13 @@ test("dragging a handle crops, Done applies it, Escape reverts", async ({ page }
   await page.mouse.down()
   await page.mouse.move(corner.x - box.width * 0.4, corner.y - box.height * 0.1, { steps: 8 })
   await page.mouse.up()
+  // A zoom left over from before the crop (a stray pinch on a phone) must not survive leaving the tool
+  await viewer(page).dispatchEvent("wheel", { ctrlKey: true, deltaY: 200 })
   await viewer(page).getByRole("button", { name: "Done" }).click()
   await expect.poll(() => aspect(page)).toBeLessThan(original * 0.9)
+  const fitted = (await canvas(page).boundingBox())!
+  const stage = (await viewer(page).boundingBox())!
+  expect(Math.max(fitted.width / stage.width, fitted.height / stage.height)).toBeGreaterThan(0.85)
 
   // Re-enter and revert with Escape: the crop entered with is restored
   const cropped = await aspect(page)
@@ -120,4 +125,23 @@ test("crop by keyboard and by numbers: handles resize with arrows, fields edit t
   await x.fill("50")
   await x.press("Enter")
   await expect(x).toHaveValue("50")
+})
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 412, height: 915 }, hasTouch: true })
+
+  test("the crop frame and guides stay up while an aspect is chosen", async ({ page }) => {
+    test.setTimeout(120_000)
+    await createProjectWithPhoto(page, "crop-phone")
+    await page.getByRole("gridcell").first().click()
+    await viewer(page).waitFor({ timeout: 60_000 })
+    await page.getByRole("button", { name: "Crop", exact: true }).click()
+    const handles = page.getByRole("button", { name: /^Resize crop/ })
+    await expect(handles).toHaveCount(8)
+    for (const ratio of ["1:1", "16:9"]) {
+      await page.getByRole("combobox", { name: "Crop aspect ratio" }).click()
+      await page.getByRole("option", { name: ratio, exact: true }).click()
+      await expect(handles).toHaveCount(8)
+    }
+  })
 })

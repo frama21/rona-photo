@@ -14,6 +14,7 @@
  *   - Readbacks map a GPU buffer (async), matching the interface's promises.
  */
 
+import { coverScale } from "../helpers/cover-scale.helper"
 import { degToRad, clamp } from "@/core/helpers"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
 import { COLOR_RANGES, createDefaultEditSettings, type EditSettings } from "@/shared/entities/edit-settings"
@@ -71,6 +72,8 @@ export class WebGPURenderer implements Renderer {
   private device: GPUDevice | null = null
   private context: GPUCanvasContext | null = null
   private canvasFormat: GPUTextureFormat = "bgra8unorm"
+  /** The canvas size the context was last configured for. */
+  private configuredSize = ""
   private sampler: GPUSampler | null = null
   private readyPromise: Promise<void> | null = null
   private available = false
@@ -455,7 +458,11 @@ export class WebGPURenderer implements Renderer {
     d.set(tu.tile, 24)
     d.set(tu.srcRegion, 28)
     d.set([rect.x, rect.y, rect.width, rect.height], 0)
-    d.set([degToRad(totalAngle), g.scale / 100, g.aspect / 100, lens.enabled ? lens.distortion / 100 : 0], 4)
+    const cover = coverScale(settings, tu.srcSize[0] / Math.max(tu.srcSize[1], 1), applyCrop)
+    d.set(
+      [degToRad(totalAngle), (g.scale / 100) * cover, g.aspect / 100, lens.enabled ? lens.distortion / 100 : 0],
+      4
+    )
     d.set([g.flipH ? -1 : 1, g.flipV ? -1 : 1, g.vertical / 100, g.horizontal / 100], 8)
     d.set(
       [
@@ -663,6 +670,13 @@ export class WebGPURenderer implements Renderer {
     if (width === 0 || height === 0) return
     this.tu = tileUniforms(opts.tile ?? null, width, height, false, this.sourceW, this.sourceH)
     this.ensureTargets(width, height)
+    // A crop resizes the canvas. Safari keeps showing the previous frame under the new one (a ghost of the uncropped
+    // photo) unless the context is configured again for the new size.
+    const size = `${width}x${height}`
+    if (size !== this.configuredSize) {
+      this.context.configure({ device, format: this.canvasFormat, alphaMode: "opaque" })
+      this.configuredSize = size
+    }
     this.ringOffset = 0
 
     const encoder = device.createCommandEncoder()

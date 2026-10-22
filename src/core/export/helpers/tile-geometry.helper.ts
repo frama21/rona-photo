@@ -1,3 +1,4 @@
+import { withCoverScale } from "@/core/render/helpers/cover-scale.helper"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { TileRect } from "@/core/render/types/tile.types"
 import { EDGE_SAMPLES, SOURCE_FILTER_PX } from "@/core/export/constants/halo.constant"
@@ -96,6 +97,7 @@ export function sourceRegionForTile(
   bottomUp: boolean
 ): TileRect {
   const aspect = sourceWidth / Math.max(sourceHeight, 1)
+  const effective = withCoverScale(settings, aspect, true) // the zoom the renderer adds so no black edge shows
   let x0 = Infinity
   let y0 = Infinity
   let x1 = -Infinity
@@ -108,7 +110,7 @@ export function sourceRegionForTile(
       if (!edge && (i % 4 !== 0 || j % 4 !== 0)) continue
       const u = (rect.x + (rect.width * i) / n) / outputWidth
       const v = (rect.y + (rect.height * j) / n) / outputHeight
-      for (const [su, sv] of outputToSourceUV(u, v, settings, aspect, bottomUp)) {
+      for (const [su, sv] of outputToSourceUV(u, v, effective, aspect, bottomUp)) {
         x0 = Math.min(x0, su * sourceWidth)
         y0 = Math.min(y0, sv * sourceHeight)
         x1 = Math.max(x1, su * sourceWidth)

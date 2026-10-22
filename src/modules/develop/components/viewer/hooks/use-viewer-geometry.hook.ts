@@ -38,6 +38,18 @@ export function useViewerGeometry(
   const fullDispW = cropApplied && cropSettings.rect.width > 0 ? dispW / cropSettings.rect.width : dispW
   const fullDispH = cropApplied && cropSettings.rect.height > 0 ? dispH / cropSettings.rect.height : dispH
 
+  // Leaving the crop tool resizes the output, so show it fitted: a zoom left over from the old size (Safari iOS can
+  // register a stray pinch while a crop handle is dragged) would keep the cropped photo tiny with dark margins.
+  const prevTool = useRef(activeTool)
+  useEffect(() => {
+    if (prevTool.current === "crop" && activeTool !== "crop") {
+      const editor = useEditorStore.getState()
+      editor.setZoom(0)
+      editor.setPan({ x: 0, y: 0 })
+    }
+    prevTool.current = activeTool
+  }, [activeTool])
+
   // Latest view metrics for native/gesture handlers
   const viewRef = useRef({ displayScale, fit })
   viewRef.current = { displayScale, fit }

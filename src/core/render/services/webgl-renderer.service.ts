@@ -5,6 +5,7 @@
  * renderer when WebGL2 is missing (TDD §14.1 GPU error strategy).
  */
 
+import { coverScale } from "../helpers/cover-scale.helper"
 import { readPixelsAsync } from "../helpers/gl-readback.helper"
 import { setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helper"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
@@ -397,7 +398,9 @@ export class LumenRenderer implements Renderer {
     gl.uniform1i(this.loc(name, "uRotate90"), g.rotate90 / 90)
     gl.uniform2f(this.loc(name, "uPerspective"), g.vertical / 100, g.horizontal / 100)
     gl.uniform2f(this.loc(name, "uOffset"), g.xOffset / 100, -g.yOffset / 100)
-    gl.uniform1f(this.loc(name, "uScale"), g.scale / 100)
+    const tu0 = this.tu
+    const cover = coverScale(settings, tu0.srcSize[0] / Math.max(tu0.srcSize[1], 1), applyCrop)
+    gl.uniform1f(this.loc(name, "uScale"), (g.scale / 100) * cover)
     gl.uniform1f(this.loc(name, "uAspectSqueeze"), g.aspect / 100)
     // Optics switches gate their corrections: when a switch is off we feed the
     // identity value (0) rather than skipping the pass, so the geometry work
