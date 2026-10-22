@@ -14,7 +14,16 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/services/render-controller.service"
 import type { ResolvedBackend } from "@/core/render/types/renderer.types"
-import { loadMaskBitmap, openEditSource, getLutForSettings } from "@/shared/services/catalog"
+import {
+  loadMaskBitmap,
+  openEditSource,
+  loadImportPreview,
+  getLutForSettings,
+  fitPhotoLook,
+  shouldMatch
+} from "@/shared/services/catalog"
+import type { LinearImage } from "@/core/color/types/raw-color.types"
+import type { PhotoLook } from "@/shared/entities/edit-settings"
 import { setHistogram } from "../services/histogram-signal.service"
 import { useDevelopUiStore } from "../../stores/develop-ui.store"
 import { useEditorStore } from "../../stores/editor.store"
@@ -26,6 +35,31 @@ import {
   frameFor
 } from "@/modules/develop/pipeline/helpers/use-render-pipeline.helper"
 import { sizeForImage } from "../helpers/output-size.helper"
+
+/**
+ * Fits a RAW's default profile to its camera preview, once per photo (ADR-0032), so the real decode keeps the colour
+ * the user has been looking at. Skipped when it was tried (the warm-up may have done it), when the photo has a profile
+ * of its own choosing, or when the preview does not fit the photo.
+ * @param image - The photo.
+ * @param linear - Its decoded linear image.
+ * @param preview - The camera preview when the caller has it open already; else it is read from the project.
+ * @returns The look; null when it was tried and found nothing; undefined when it was skipped.
+ */
+async function matchFor(
+  image: ImageRecord,
+  linear: LinearImage,
+  preview?: ImageBitmap | null
+): Promise<PhotoLook | null | undefined> {
+  // The record the editor writes back to on every change, so the live profile choice is read.
+  const current = useAppStore.getState().catalog.images.find(i => i.id === image.id) ?? image
+  if (!shouldMatch(current)) return undefined
+  const own = preview ? null : await loadImportPreview(current)
+  try {
+    return await fitPhotoLook(current, linear, preview ?? own)
+  } finally {
+    own?.close()
+  }
+}
 
 /**
  * Thin React binding: owns state for the UI and forwards everything else to the framework-free RenderController.
@@ -102,6 +136,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     const abort = new AbortController()
     let refineTimer: ReturnType<typeof setTimeout> | undefined
     controller.setSource(null)
+    useDevelopUiStore.getState().setRawPreview(false)
     setHistogram(null)
     setRefining(false)
     setFailed(false)
@@ -112,6 +147,37 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       if (!opened) setFailed(true)
       controller.setSource(opened?.bitmap ?? null, opened?.linear ?? null)
       bumpRenderVersion()
+      if (opened?.preview) {
+        // A cold RAW opened from its camera preview (ADR-0030): editable now, swapped for the real decode when it lands.
+        // Settings, masks, history and the view are not touched; only the pixels underneath change.
+        setLoading(false)
+        useDevelopUiStore.getState().setRawPreview(true)
+        const previewBitmap = opened.bitmap
+        void opened.complete.then(async source => {
+          if (disposed) return
+          if (!source) {
+            setFailed(true)
+            return
+          }
+          // One change at the swap, not two: the match is fitted first, so the real decode appears already in the
+          // preview's colour (the preview stays up until then).
+          if (source.linear) {
+            const look = await matchFor(image, source.linear, previewBitmap)
+            if (disposed) return
+            if (look !== undefined) useEditorStore.getState().applyPhotoMatch(image.id, look)
+          }
+          controller.setSource(source.bitmap, source.linear ?? null)
+          useDevelopUiStore.getState().setRawPreview(false)
+          bumpRenderVersion()
+          previewBitmap?.close()
+        })
+        return
+      }
+      // A RAW opened from its cached linear image has no preview stage: its match, if it has none yet, follows.
+      if (opened?.linear)
+        void matchFor(image, opened.linear).then(look => {
+          if (!disposed && look !== undefined) useEditorStore.getState().applyPhotoMatch(image.id, look)
+        })
       // Without a GPU the CPU fallback needs the bitmap, so the wait goes on until it is there.
       if (!opened || opened.bitmap || gpuAvailableRef.current) setLoading(false)
       if (!opened || opened.bitmap) return
@@ -129,6 +195,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       disposed = true
       abort.abort()
       clearTimeout(refineTimer)
+      useDevelopUiStore.getState().setRawPreview(false)
     }
   }, [image?.id, controller, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -27,6 +27,7 @@ import { describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { useMaskingPanelOpen } from "../../../hooks/use-masking-panel-open.hook"
 import { useEditorStore } from "../../../stores/editor.store"
+import { useDevelopUiStore } from "../../../stores/develop-ui.store"
 import { isRetouchTool } from "@/modules/develop/components/viewer/helpers/image-viewer.helper"
 import type { ImageViewerProps } from "@/modules/develop/components/viewer/types/image-viewer.types"
 
@@ -49,6 +50,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
   const beforeAfter = useEditorStore(s => s.beforeAfter)
   const cropSettings = useEditorStore(s => s.editSettings.crop)
   const activeMaskId = useEditorStore(s => s.activeMaskId)
+  const rawPreview = useDevelopUiStore(s => s.rawPreview)
   const isMaskingPanelOpen = useMaskingPanelOpen()
 
   const geometry = useViewerGeometry(stageRef, wrapperRef, pipeline.outputSize)
@@ -181,7 +183,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
           {spaceDown && <div className="absolute inset-0 z-30 cursor-grab" aria-hidden="true" />}
 
           <OpenPlaceholder image={image} loading={pipeline.loading} />
-          <OpenStatus loading={pipeline.loading} refining={pipeline.refining} />
+          <OpenStatus loading={pipeline.loading} refining={pipeline.refining} preview={rawPreview} />
           {pipeline.failed && <OpenFailed onRetry={pipeline.retry} />}
 
           {activeTool === "crop" && hasOutput && <CropToolbar imageAspect={outW / outH} />}

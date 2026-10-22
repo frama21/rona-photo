@@ -11,6 +11,16 @@ const RAW = fileURLToPath(new URL("../fixtures/raw/lx7.rw2", import.meta.url))
 const PROFILES = ["LUMEN Color", "LUMEN Neutral", "Linear"]
 
 /**
+ * A profile's button: by its name, or that name with the "· matched to camera" note (ADR-0032).
+ * @param page - The page.
+ * @param name - The profile's name.
+ * @returns The locator.
+ */
+function profileButton(page: Page, name: string) {
+  return page.getByRole("button", { name: new RegExp(`^${name}( · matched to camera)?$`) })
+}
+
+/**
  * Decodes an <img> source in the page to 160 × 107 RGBA.
  * @param page - The page.
  * @param src - The image URL.
@@ -57,7 +67,7 @@ test("desktop: hovering or focusing a profile previews the photo with it, and ad
   test.setTimeout(240_000)
   await openRaw(page, "profile-hover")
   await page.getByRole("button", { name: "Profile", exact: true }).first().click()
-  const profile = (name: string) => page.getByRole("button", { name, exact: true })
+  const profile = (name: string) => profileButton(page, name)
   await profile("LUMEN Color").waitFor({ timeout: 90_000 })
   await expect(profile("LUMEN Color")).toHaveAttribute("aria-pressed", "true") // the active profile is marked
 
@@ -95,7 +105,7 @@ test.describe("phone", () => {
     await openRaw(page, "profile-strip")
     await page.getByRole("button", { name: "Edit", exact: true }).click()
     await page.getByRole("button", { name: "Profile", exact: true }).first().click()
-    const tile = (name: string) => page.getByRole("button", { name, exact: true })
+    const tile = (name: string) => profileButton(page, name)
     await tile("LUMEN Color").waitFor({ timeout: 90_000 })
     const urls: string[] = []
     for (const name of PROFILES) {

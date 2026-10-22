@@ -31,7 +31,21 @@ export function settingsEqual(a: EditSettings, b: EditSettings): boolean {
  */
 export function isPanelModified(settings: EditSettings, panel: PanelKey): boolean {
   const defaults = createDefaultEditSettings()
-  return PANEL_FIELDS[panel].some(field => JSON.stringify(settings[field]) !== JSON.stringify(defaults[field]))
+  const shown = withoutPhotoMatch(settings)
+  return PANEL_FIELDS[panel].some(field => JSON.stringify(shown[field]) !== JSON.stringify(defaults[field]))
+}
+
+/**
+ * The settings as the user sees them: the matched profile the app fitted by itself is part of the default look, not an
+ * edit, so it must not count as one.
+ * @param settings - The settings.
+ * @returns The same object when there is no match, else a copy without it.
+ */
+function withoutPhotoMatch(settings: EditSettings): EditSettings {
+  if (!settings.cameraProfile.match) return settings
+  const { match: _match, ...profile } = settings.cameraProfile
+  void _match
+  return { ...settings, cameraProfile: profile }
 }
 
 /**
@@ -50,7 +64,7 @@ export function countModifiedPanels(settings: EditSettings): number {
  * @returns True when the photo has been edited.
  */
 export function isSettingsModified(settings: EditSettings): boolean {
-  return !settingsEqual(settings, createDefaultEditSettings())
+  return !settingsEqual(withoutPhotoMatch(settings), createDefaultEditSettings())
 }
 
 /**
@@ -78,7 +92,7 @@ export function extractPanels(settings: EditSettings, panels: PanelKey[]): Parti
   const out: Record<string, unknown> = {}
   for (const panel of panels) {
     for (const field of PANEL_FIELDS[panel]) {
-      out[field] = deepClone(settings[field] as unknown)
+      out[field] = deepClone(withoutPhotoMatch(settings)[field] as unknown) // a match fits one photo's JPEG only
     }
   }
   return out as Partial<EditSettings>

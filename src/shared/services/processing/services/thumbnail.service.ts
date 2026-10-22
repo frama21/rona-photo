@@ -31,6 +31,8 @@ import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-gener
 import { renderRecordToCanvas } from "./render-image.service"
 import { DISPLAY_SIZES, CAPTURE_MAX } from "@/shared/services/processing/constants/thumbnail.constant"
 import type { Job } from "@/shared/services/processing/types/thumbnail.types"
+import type { LinearImage } from "@/core/color/types/raw-color.types"
+import { shouldMatch, storePhotoLook } from "./photo-match.service"
 
 const stack: string[] = []
 
@@ -79,15 +81,34 @@ function clearMaskTextures(image: ImageRecord): void {
  * Regenerates every display size for one image from its persisted preview and
  * records the new generation. Returns false (a no-op) when the preview is
  * absent — a cold RAW with no demosaic — so the caller can stop retrying it.
- * @param image - The photo.
+ * @param requested - The photo (its latest record is used).
  * @returns True when new thumbnails were written.
  */
-async function regenerate(image: ImageRecord): Promise<boolean> {
+async function regenerate(requested: ImageRecord): Promise<boolean> {
   const projectId = useAppStore.getState().catalog.projectId
   if (!projectId) return false
+  /**
+   * The photo's record as it is now (a fit may have just changed it).
+   * @returns The record.
+   */
+  const latest = (): ImageRecord =>
+    useAppStore.getState().catalog.images.find(i => i.id === requested.id) ?? requested
+  let image = latest()
+
+  // A PV2 RAW not yet matched to its camera preview (ADR-0032) is fitted first: its thumbnail never shows the bundled
+  // profile in place of the camera's look. Until it can be fitted (no linear source yet, or Develop has it open and
+  // fits it there), the camera JPEG stays.
+  let linear: LinearImage | null = null
+  if (shouldMatch(image)) {
+    linear = await loadCachedLinear(projectId, image)
+    if (linear) await storePhotoLook(image, linear)
+    image = latest()
+    if (shouldMatch(image)) return false
+  }
 
   const sig = renderSignature(image)
   if (sig === SOURCE_SIG) return false // import thumbnail already matches
+  if (useAppStore.getState().catalog.thumbSigs[image.id] === sig) return true // the fit changed nothing to render
 
   // Source is the SAME preview Develop renders from — never decodeRawFull, so a
   // never-opened RAW does not pay a multi-second demosaic just for a thumbnail.
@@ -107,11 +128,16 @@ async function regenerate(image: ImageRecord): Promise<boolean> {
     const canvas = outputCanvas(available)
     if (r) {
       // PV2 RAW: render from the same linear source as Develop, so Library matches it (ADR-0024).
-      const linear = isPv2Raw(image) && available ? await loadCachedLinear(projectId, image) : null
+      if (isPv2Raw(image) && available) {
+        linear ??= await loadCachedLinear(projectId, image)
+        // Its linear source was dropped by the cache limit (ADR-0033): the 8-bit preview would draw the edits with the
+        // display-referred maths, not Develop's. The thumbnail on disk stays until the RAW is decoded again.
+        if (!linear) return false
+      }
       await renderRecordToCanvas(r, canvas, source, image, {
         applyCrop: true,
         maxDim: CAPTURE_MAX,
-        linear
+        linear: available ? linear : null
       })
     } else {
       return false
@@ -144,6 +170,20 @@ async function regenerate(image: ImageRecord): Promise<boolean> {
   }
 }
 
+/**
+ * Whether the thumbnail on disk shows the photo as it is now: the record's signature, and (a PV2 RAW) its camera match
+ * tried — a RAW still on the bundled profile's look, or on its camera JPEG only for want of a match, is not current.
+ * @param image - The photo.
+ * @param onDisk - The signature of the generation on disk.
+ * @returns True when nothing is to be rendered.
+ */
+export function isThumbnailCurrent(
+  image: ImageRecord,
+  onDisk = useAppStore.getState().catalog.thumbSigs[image.id] ?? SOURCE_SIG
+): boolean {
+  return renderSignature(image) === onDisk && !shouldMatch(image)
+}
+
 /** One render at a time on the shared renderer — the idle queue and renderThumbnailNow both go through here. */
 let serial: Promise<unknown> = Promise.resolve()
 
@@ -165,9 +205,8 @@ function regenerateSerial(image: ImageRecord): Promise<boolean> {
  * @returns True when the thumbnail matches the record.
  */
 export async function renderThumbnailNow(image: ImageRecord): Promise<boolean> {
-  const sig = renderSignature(image)
-  if (sig === (useAppStore.getState().catalog.thumbSigs[image.id] ?? SOURCE_SIG)) return true
-  attempted.add(`${image.id}:${sig}`)
+  if (isThumbnailCurrent(image)) return true
+  attempted.add(`${image.id}:${renderSignature(image)}`)
   return regenerateSerial(image)
 }
 
@@ -217,7 +256,7 @@ function pump(): void {
     attempted.add(`${id}:${sig}`)
     try {
       // renderThumbnailNow may have produced this generation while the job waited.
-      if (useAppStore.getState().catalog.thumbSigs[id] !== sig) await regenerateSerial(job.image)
+      if (!isThumbnailCurrent(job.image)) await regenerateSerial(job.image)
     } catch {
       // A failed regen leaves the stale thumbnail in place — never blank.
     }
@@ -242,8 +281,7 @@ function scheduleDrain(): void {
 export function requestThumbnail(image: ImageRecord): void {
   const sig = renderSignature(image)
   if (sig === SOURCE_SIG) return
-  const onDisk = useAppStore.getState().catalog.thumbSigs[image.id] ?? SOURCE_SIG
-  if (sig === onDisk) return // already current
+  if (isThumbnailCurrent(image)) return
   if (attempted.has(`${image.id}:${sig}`)) return
 
   const existing = jobs.get(image.id)

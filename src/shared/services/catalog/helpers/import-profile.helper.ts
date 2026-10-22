@@ -5,9 +5,9 @@ import { isBatteryLow } from "@/shared/services/battery.service"
 
 /**
  * The import parameters for this device, from the same device classes as the export pipeline (ADR-0026): a phone,
- * tablet, iOS or a device with unknown / under-8 GB memory is constrained and does one photo at a time, with no
- * background warm-up. Data Saver and a low battery do the same: one at a time, nothing optional in the background.
- * Only the numbers differ per device; the pipeline is the same.
+ * tablet, iOS or a device with unknown / under-8 GB memory is constrained and does one photo at a time. Data Saver and
+ * a low battery do the same. Only the numbers differ per device; the pipeline is the same. No device decodes the RAWs
+ * of an import in the background any more: a RAW is decoded when it is opened (ADR-0033).
  * @param batteryLow - Whether the battery is low and not charging.
  * @returns The profile.
  */
@@ -23,5 +23,5 @@ export function importProfile(batteryLow = isBatteryLow()): ImportProfile {
   })
   const cores = nav.hardwareConcurrency || 2
   const frugal = constrained || nav.connection?.saveData === true || batteryLow
-  return { concurrency: frugal || cores < 4 ? 1 : 2, warmUp: !frugal && cores >= 4 }
+  return { concurrency: frugal || cores < 4 ? 1 : 2 }
 }

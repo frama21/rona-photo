@@ -8,7 +8,11 @@ vi.mock("@/core/storage/services/storage.service", () => ({
     assetUrl: (_p: string, _k: string, name: string) => new Promise(res => resolvers.set(name, res))
   }
 }))
-vi.mock("@/shared/services/processing", () => ({ requestThumbnail: vi.fn(), releaseThumbnail: vi.fn() }))
+vi.mock("@/shared/services/processing", () => ({
+  requestThumbnail: vi.fn(),
+  releaseThumbnail: vi.fn(),
+  isThumbnailCurrent: () => true
+}))
 
 import { useAppStore } from "@/app/stores"
 import { useThumbnail } from "@/shared/services/catalog/hooks/use-thumbnail.hook"

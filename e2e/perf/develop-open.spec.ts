@@ -74,12 +74,12 @@ for (const [profile, rate] of [
     await expect(page.getByText(/Importing/)).toHaveCount(0, { timeout: 120_000 })
     await throttle(page, rate)
 
-    // Cold: nothing cached yet (Develop being closed lets the background warm-up run, so open at once).
+    // Cold: nothing cached (an import decodes no RAW, ADR-0033): the camera JPEG first, the RAW decoded on open.
     const cells = page.getByRole("gridcell")
     const cold = await timeOpen(page, () => cells.first().dblclick())
 
     // Switching to the next photo (the filmstrip / arrow keys).
-    await page.waitForTimeout(3000) // NOSONAR: let the read-ahead of the neighbour run
+    await page.waitForTimeout(3000) // NOSONAR: let the open photo settle (a neighbour is read ahead only if cached)
     const next = await timeOpen(page, () => page.keyboard.press("ArrowRight"))
 
     // Warm from disk: reload so nothing is in memory, and the linear cache written by the first open is used.

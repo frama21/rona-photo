@@ -4,11 +4,13 @@ export {
   loadEditBitmap,
   loadEditSource,
   openEditSource,
+  loadImportPreview,
   prefetchEditSource,
   evictEditBitmap
 } from "./services/preview-loader.service"
 export type { EditSource } from "./types/preview-loader.types"
-export { requestThumbnail, releaseThumbnail } from "./services/thumbnail.service"
+export { fitPhotoLook, applyPhotoLookToRecord, shouldMatch } from "./services/photo-match.service"
+export { requestThumbnail, releaseThumbnail, isThumbnailCurrent } from "./services/thumbnail.service"
 export { renderSettingsPreview } from "./services/preview-render.service"
 export { grainSeedFor } from "./services/render-image.service"
 export { importLutFile, getLutForSettings, lutHashOf } from "./services/lut-store.service"

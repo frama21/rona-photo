@@ -11,6 +11,7 @@ import {
   applyPartialSettings,
   PANEL_LABELS
 } from "@/shared/entities/edit-settings"
+import { applyPhotoLookToRecord } from "@/shared/services/catalog"
 import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
 import { createMask } from "@/shared/entities/masks"
 import type { Mask } from "@/shared/entities/masks"
@@ -113,7 +114,10 @@ export const useEditorStore = create<EditorState>()(
         r.historyIndex = index
       })
       const entry = index >= 0 ? img.history[index] : null
-      restoreState(entry ? entry.settings : createDefaultEditSettings(), entry ? entry.masks : [])
+      const base = createDefaultEditSettings()
+      // Before the first edit is the photo's default look, which includes its colour match (ADR-0032).
+      if (img.editSettings.cameraProfile.match) base.cameraProfile.match = img.editSettings.cameraProfile.match
+      restoreState(entry ? entry.settings : base, entry ? entry.masks : [])
     }
 
     return {
@@ -156,6 +160,22 @@ export const useEditorStore = create<EditorState>()(
           s.editingImageId = null
           s.activeTool = "none"
         }),
+
+      applyPhotoMatch: (imageId, look) => {
+        if (get().editingImageId !== imageId) return
+        // The record is changed directly, not through `writeBack`: the match is not an edit (no "processed", no edit
+        // date). A black-and-white camera preview is, and gets its own history step (`applyPhotoLookToRecord`).
+        let changed = false
+        updateRecord(img => {
+          changed = applyPhotoLookToRecord(img, look)
+        })
+        if (!changed || !look) return
+        set(s => {
+          if (look.match) s.editSettings.cameraProfile.match = look.match
+          if (look.monochrome) s.editSettings.monochrome = true
+          s.renderVersion++
+        })
+      },
 
       setAdjustment: (path, value) => {
         set(s => {

@@ -17,7 +17,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
 let inFlight = 0
 let maxInFlight = 0
 vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
-  isRawFile: () => false,
+  isRawFile: (name: string) => name.endsWith(".CR2"),
   UnsupportedFormatError: class extends Error {},
   decodeImageFile: async (file: File) => {
     inFlight++
@@ -39,9 +39,12 @@ vi.mock("@/core/codecs/decode/helpers/phash.helper", () => ({
 vi.mock("@/core/codecs/exif/helpers/extract-exif.helper", () => ({ extractExif: async () => ({}) }))
 const concurrency = vi.hoisted(() => ({ value: 2 }))
 vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({
-  importProfile: () => ({ concurrency: concurrency.value, warmUp: false })
+  importProfile: () => ({ concurrency: concurrency.value })
 }))
-vi.mock("@/shared/services/processing/services/warmup.service", () => ({ warmLinearCaches: vi.fn() }))
+const warm = vi.fn()
+vi.mock("@/shared/services/processing/services/warmup.service", () => ({
+  warmLinearCaches: (...a: unknown[]) => warm(...a)
+}))
 vi.mock("@/shared/services/catalog/services/project.service", () => ({
   refreshRecentCount: async () => undefined
 }))
@@ -73,6 +76,18 @@ beforeEach(() => {
 })
 
 describe("importFiles", () => {
+  it("decodes no RAW in the background, except to render the edits a sidecar brought (ADR-0033)", async () => {
+    const sidecar = new File([JSON.stringify({ app: "LUMEN", rating: 3 })], "b.lumen.json")
+    const files = [...scanned(["a.CR2"]), { ...scanned(["b.CR2"])[0], sidecar: { lumen: sidecar } }]
+    await importFiles(files)
+    const edited = useAppStore.getState().catalog.images.find(i => i.fileName === "b.CR2")!
+    expect(warm).toHaveBeenCalledTimes(1)
+    expect(warm).toHaveBeenCalledWith([edited.id], expect.any(String))
+    warm.mockClear()
+    await importFiles(scanned(["c.CR2", "d.CR2"]))
+    expect(warm).not.toHaveBeenCalled()
+  })
+
   it("adds photos in file order even when a later one finishes first, and flushes in growing batches", async () => {
     const adds: string[][] = []
     const original = useAppStore.getState().catalog.addImages

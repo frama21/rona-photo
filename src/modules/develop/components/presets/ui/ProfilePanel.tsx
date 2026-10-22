@@ -13,6 +13,7 @@ import type { Look } from "@/modules/develop/components/presets/types/preset-gal
 import { useEditorStore } from "../../../stores/editor.store"
 import { AdjustmentSlider } from "../../edit-panel/ui/AdjustmentSlider"
 import { PROFILE_AMOUNT_META, PROFILE_LABEL_KEYS } from "../../edit-panel/constants/profile-selector.constant"
+import { profileLabelKey } from "../../edit-panel/helpers/profile-selector.helper"
 import { HoverPreview } from "./HoverPreview"
 
 export function ProfilePanel(): React.JSX.Element | null {
@@ -34,7 +35,7 @@ function ProfileList({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Ele
     () =>
       CAMERA_PROFILE_IDS.map(p => ({
         id: p,
-        name: t(PROFILE_LABEL_KEYS[p]),
+        name: t(profileLabelKey(p, image.editSettings.cameraProfile.match)),
         settings: { cameraProfile: { ...image.editSettings.cameraProfile, id: p } }
       })),
     [image.editSettings.cameraProfile, t]

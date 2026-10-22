@@ -5,7 +5,7 @@
  */
 
 import type { CameraProfile, ProfileCurve } from "@/core/color/profiles/types/camera-profile.types"
-import type { CameraProfileId } from "@/shared/entities/edit-settings"
+import type { CameraProfileId, PhotoMatch } from "@/shared/entities/edit-settings"
 import {
   CAMERA_PROFILES,
   LUMEN_COLOR,
@@ -17,9 +17,19 @@ import { applyMat3, compressGamut } from "@/core/color/helpers/raw-color.helper"
 /**
  * The profile for an id; unknown ids get the default.
  * @param id - The profile id (untrusted).
+ * @param match - The photo's own refinement of the default profile, if it has one.
  * @returns The profile.
  */
-export function cameraProfileFor(id: string | undefined): CameraProfile {
+export function cameraProfileFor(id: string | undefined, match?: PhotoMatch): CameraProfile {
+  // The default profile, refined for this photo (ADR-0032): its own curve, saturation and hue sectors.
+  if (match && (id === undefined || id === LUMEN_COLOR.id))
+    return {
+      ...LUMEN_COLOR,
+      version: LUMEN_COLOR.version + 1,
+      curve: match.curve,
+      saturation: match.saturation,
+      sectors: match.sectors.map(s => ({ ...s, minChroma: 0 }))
+    }
   return CAMERA_PROFILES[id as CameraProfileId] ?? LUMEN_COLOR
 }
 

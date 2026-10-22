@@ -22,25 +22,25 @@ vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
 afterEach(() => vi.unstubAllGlobals())
 
 describe("importProfile (device classes of ADR-0026)", () => {
-  it("a desktop with 8 GB and 4+ cores overlaps two photos and warms up in the background", () => {
+  it("a desktop with 8 GB and 4+ cores overlaps two photos", () => {
     device({ memory: 8, cores: 8 })
-    expect(importProfile()).toEqual({ concurrency: 2, warmUp: true })
+    expect(importProfile()).toEqual({ concurrency: 2 })
   })
 
-  it("a phone or tablet does one at a time and never warms up", () => {
+  it("a phone or tablet does one at a time", () => {
     device({ memory: 8, cores: 8, coarse: true })
-    expect(importProfile()).toEqual({ concurrency: 1, warmUp: false })
+    expect(importProfile()).toEqual({ concurrency: 1 })
   })
 
   it("iOS, low memory, unknown memory and few cores are all constrained", () => {
     device({ memory: 8, cores: 8, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" })
     expect(importProfile().concurrency).toBe(1)
     device({ memory: 4, cores: 8 })
-    expect(importProfile()).toEqual({ concurrency: 1, warmUp: false })
+    expect(importProfile()).toEqual({ concurrency: 1 })
     device({ cores: 8 })
-    expect(importProfile()).toEqual({ concurrency: 1, warmUp: false })
+    expect(importProfile()).toEqual({ concurrency: 1 })
     device({ memory: 8, cores: 2 })
-    expect(importProfile()).toEqual({ concurrency: 1, warmUp: false })
+    expect(importProfile()).toEqual({ concurrency: 1 })
   })
 })
 

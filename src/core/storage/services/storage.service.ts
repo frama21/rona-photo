@@ -392,6 +392,15 @@ export const storage = {
     await Promise.all(jobs)
   },
 
+  /** Deletes one asset (a missing one is not an error). */
+  async deleteAsset(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): Promise<void> {
+    await initStorage()
+    this.revokeAsset(projectId, kind, fileName, size)
+    const segments = assetPath(projectId, kind, size)
+    if (backend === "opfs") await opfs.deleteFile(segments, fileName)
+    else await idbFiles.delete(idbKey(segments, fileName))
+  },
+
   /** Retires one thumbnail generation (all display sizes) by name. */
   async deleteThumbGeneration(projectId: string, fileName: string): Promise<void> {
     await initStorage()

@@ -29,10 +29,6 @@ vi.mock("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: async () => new Blob(["raw"])
 }))
 vi.mock("@/shared/services/processing/services/thumbnail.service", () => ({ invalidateThumbnail: vi.fn() }))
-const warmUp = vi.hoisted(() => ({ value: false }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({
-  importProfile: () => ({ concurrency: 1, warmUp: warmUp.value })
-}))
 
 const COLOR = { camToSrgb: [1, 0, 0, 0, 1, 0, 0, 0, 1], asShotKelvin: 5500, asShotTint: 0, baselineExposure: 0 }
 const linearOf = (w = 4, h = 2) => ({
@@ -47,7 +43,7 @@ const raw = (id: string) => ({ id, fileName: `${id}.CR2`, mimeType: "", isRaw: t
 beforeEach(() => {
   vi.resetModules()
   vi.clearAllMocks()
-  warmUp.value = false
+  decode.mockReset() // a test's never-settling decode must not leak into the next one
   Object.keys(images).forEach(k => delete images[k])
   loadCachedLinear.mockResolvedValue(null)
   readAsset.mockResolvedValue(null)
@@ -130,6 +126,62 @@ describe("openEditSource", () => {
   })
 })
 
+describe("openEditSource — cold RAW from its import preview (ADR-0030)", () => {
+  /** The import-time JPEG of photo `r`, 1920 × 1440 (a Blob the stubbed createImageBitmap can size). */
+  const previewBlob = (w = 1920, h = 1440) => Object.assign(new Blob(["jpg"]), { width: w, height: h })
+  const rawWithSize = (w: number, h: number) => ({ ...raw("r"), dimensions: { width: w, height: h } })
+  const onlyImportPreview = (blob: Blob) =>
+    readAsset.mockImplementation(async (...a: unknown[]) => (a[2] === "r.jpg" ? blob : null))
+
+  it("edits from the preview at once and swaps in the decoded RAW when it lands", async () => {
+    onlyImportPreview(previewBlob())
+    let finish!: (v: unknown) => void
+    decode.mockImplementation(() => new Promise(res => (finish = res)))
+    const { openEditSource } = await load()
+    const opened = await openEditSource(rawWithSize(4000, 3000) as never)
+    expect(opened?.preview).toBe(true)
+    expect(opened?.linear).toBeNull()
+    expect(opened?.bitmap?.width).toBe(1920)
+    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(1)) // the real decode is already running
+    const linear = linearOf()
+    finish({ bitmap: { width: 1920, height: 1440, close: vi.fn() }, linear })
+    const full = await opened!.complete
+    expect(full?.linear).toBe(linear)
+  })
+
+  it("does not use a preview whose shape differs from the photo's (a crop would land elsewhere)", async () => {
+    onlyImportPreview(previewBlob(1920, 1080)) // 16:9 preview of a 4:3 photo
+    decode.mockResolvedValue({ bitmap: { width: 8, height: 6, close: vi.fn() }, linear: linearOf() })
+    const { openEditSource } = await load()
+    const opened = await openEditSource(rawWithSize(4000, 3000) as never)
+    expect(opened?.preview).toBeUndefined()
+    expect(opened?.linear).not.toBeNull() // waited for the real decode, as before
+  })
+
+  it("falls back to waiting for the decode when no preview was stored", async () => {
+    decode.mockResolvedValue({ bitmap: { width: 8, height: 6, close: vi.fn() }, linear: linearOf() })
+    const { openEditSource } = await load()
+    const opened = await openEditSource(rawWithSize(4000, 3000) as never)
+    expect(opened?.preview).toBeUndefined()
+  })
+
+  it("still aborts the decode when the user moves on during the preview stage", async () => {
+    onlyImportPreview(previewBlob())
+    let signal: AbortSignal | undefined
+    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: { signal: AbortSignal }) => {
+      signal = o.signal
+      return new Promise(() => undefined)
+    })
+    const { openEditSource } = await load()
+    const controller = new AbortController()
+    const opened = await openEditSource(rawWithSize(4000, 3000) as never, controller.signal)
+    expect(opened?.preview).toBe(true)
+    await vi.waitFor(() => expect(signal).toBeDefined())
+    controller.abort()
+    expect(signal!.aborted).toBe(true)
+  })
+})
+
 describe("prefetchEditSource", () => {
   it("reads a neighbour's linear image ahead so its open needs no read, and keeps only a few", async () => {
     const { prefetchEditSource, openEditSource } = await load()
@@ -144,52 +196,15 @@ describe("prefetchEditSource", () => {
     expect(loadCachedLinear).toHaveBeenCalledTimes(1) // the oldest was let go (bounded memory)
   })
 
-  it("decodes a neighbour without a cache in the background only on devices that can afford it", async () => {
+  it("never decodes a neighbour without a cache: it opens on its camera JPEG and decodes then (ADR-0033)", async () => {
     decode.mockResolvedValue({ bitmap: { width: 8, height: 4, close: vi.fn() }, linear: linearOf() })
     const { prefetchEditSource } = await load()
-    await prefetchEditSource(raw("cold1") as never)
+    await prefetchEditSource(raw("cold") as never)
+    expect(loadCachedLinear).toHaveBeenCalledTimes(1)
     expect(decode).not.toHaveBeenCalled()
-    warmUp.value = true
-    await prefetchEditSource(raw("cold2") as never)
-    expect(decode).toHaveBeenCalledTimes(1)
-  })
-
-  it("a read-ahead decode is low priority, and opening that photo meanwhile promotes it instead of decoding twice", async () => {
-    warmUp.value = true
-    let opts: { priority: { level: number } } | undefined
-    let finish!: (v: unknown) => void
-    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: { priority: { level: number } }) => {
-      opts = o
-      return new Promise(res => (finish = res))
-    })
-    const { prefetchEditSource, openEditSource } = await load()
-    void prefetchEditSource(raw("next") as never)
-    await vi.waitFor(() => expect(opts).toBeDefined())
-    expect(opts!.priority.level).toBe(1)
-    const opened = openEditSource(raw("next") as never)
-    await vi.waitFor(() => expect(opts!.priority.level).toBe(0))
-    finish({ bitmap: { width: 8, height: 4, close: vi.fn() }, linear: linearOf() })
-    expect((await opened)?.linear).toBeTruthy()
-    expect(decode).toHaveBeenCalledTimes(1)
-  })
-
-  it("stops the read-ahead when the user has moved on", async () => {
-    warmUp.value = true
-    let signal: AbortSignal | undefined
-    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: { signal: AbortSignal }) => {
-      signal = o.signal
-      return new Promise(() => undefined)
-    })
-    const { prefetchEditSource } = await load()
-    const moved = new AbortController()
-    void prefetchEditSource(raw("far") as never, moved.signal)
-    await vi.waitFor(() => expect(signal).toBeDefined())
-    moved.abort()
-    expect(signal!.aborted).toBe(true)
   })
 
   it("ignores photos that have no linear source", async () => {
-    warmUp.value = true
     const { prefetchEditSource } = await load()
     await prefetchEditSource({ ...raw("jpg"), isRaw: false } as never)
     await prefetchEditSource({ ...raw("enh"), enhanced: {} } as never)

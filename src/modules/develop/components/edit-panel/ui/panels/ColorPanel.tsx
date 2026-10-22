@@ -11,6 +11,7 @@ import { ColorGradingPanel } from "./ColorGradingPanel"
 import { HSLPanel } from "./HSLPanel"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
+import { useDevelopUiStore } from "../../../../stores/develop-ui.store"
 import { useEditingImage } from "@/modules/develop/hooks/use-editing-image.hook"
 import { isPv2Raw } from "@/shared/entities/image-record"
 import { asShotWbDisplays } from "../../helpers/color-panel.helper"
@@ -27,6 +28,7 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
   const [busy, setBusy] = useState(false)
   const [view, setView] = useState<"base" | "grading" | "mix">("base")
   const monochrome = useEditorStore(s => s.editSettings.monochrome)
+  const rawPreview = useDevelopUiStore(s => s.rawPreview)
   const image = useEditingImage()
   const asShot = image && isPv2Raw(image) ? image.asShot : undefined
   const wb = asShot ? asShotWbDisplays(asShot) : null
@@ -145,7 +147,9 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
           </Button>
         </PanelActions>
       )}
-      {asShot ? (
+      {rawPreview ? (
+        <p className="text-xs text-muted-foreground">{t("develop.color-panel.wb-preview")}</p>
+      ) : asShot ? (
         <p className="text-xs text-muted-foreground">
           {t("develop.color-panel.as-shot", { kelvin: asShot.kelvin, tint: asShot.tint })}
         </p>

@@ -5,7 +5,7 @@ import { join } from "node:path"
 test.use({ baseURL: "http://localhost:4173" }) // production build
 
 /**
- * Import of a batch of RAWs (ADR-0028): time to the first photo in the Library, total time and main-thread long tasks,
+ * Import of a batch of RAWs (ADR-0028, ADR-0033): time to the first photo in the Library, total time and main-thread long tasks,
  * at CPU x1 (desktop) and x4 (low-end). The set is not in the repo: point LUMEN_PERF_RAW_DIR at a folder of RAWs
  * (LUMEN_PERF_RAW_COUNT files are used, default 12, so the browser profile's storage quota is not exhausted by the
  * copies of the originals a browser-storage project keeps). Numbers land in the annotations.
@@ -78,36 +78,31 @@ for (const [profile, rate] of [
     const totalMs = Math.round((await page.evaluate(() => performance.now())) - t0)
 
     const lt = await page.evaluate(t => (window as never as W).__lt.filter(x => x.s >= t).map(x => x.d), t0)
-    // Background warm-up (stage B): how long until every RAW has its linear source, and what it costs the main thread.
-    const warmStart = await page.evaluate(() => performance.now())
-    await expect
-      .poll(
-        () =>
-          page.evaluate(async () => {
-            const root = await navigator.storage.getDirectory()
-            let n = 0
-            const walk = async (dir: FileSystemDirectoryHandle): Promise<void> => {
-              for await (const [name, h] of dir as unknown as AsyncIterable<[string, FileSystemHandle]>) {
-                if (h.kind === "directory") await walk(h as FileSystemDirectoryHandle)
-                else if (name.endsWith("-pv2.lin")) n++
-              }
-            }
-            await walk(root)
-            return n
-          }),
-        { timeout: 300_000, intervals: [2000] }
-      )
-      .toBe(files.length)
-    const warmMs = Math.round((await page.evaluate(() => performance.now())) - warmStart)
-    const warmLt = await page.evaluate(
+    // RAW on demand (ADR-0033): after the import nothing decodes in the background. Ten quiet seconds: no linear
+    // source is written, and the main thread stays free.
+    const quietStart = await page.evaluate(() => performance.now())
+    await page.waitForTimeout(10_000)
+    const linearFiles = await page.evaluate(async () => {
+      const root = await navigator.storage.getDirectory()
+      let n = 0
+      const walk = async (dir: FileSystemDirectoryHandle): Promise<void> => {
+        for await (const [name, h] of dir as unknown as AsyncIterable<[string, FileSystemHandle]>) {
+          if (h.kind === "directory") await walk(h as FileSystemDirectoryHandle)
+          else if (name.endsWith("-pv2.lin")) n++
+        }
+      }
+      await walk(root)
+      return n
+    })
+    const quietLt = await page.evaluate(
       t => (window as never as W).__lt.filter(x => x.s >= t).map(x => x.d),
-      warmStart
+      quietStart
     )
 
     const a = test.info().annotations
     a.push({
-      type: "warm-up",
-      description: `${warmMs}ms for ${files.length}; long-tasks count=${warmLt.length} total=${warmLt.reduce((x, y) => x + y, 0)}ms max=${Math.max(0, ...warmLt)}ms`
+      type: "after-import",
+      description: `${linearFiles} linear sources; long-tasks count=${quietLt.length} max=${Math.max(0, ...quietLt)}ms`
     })
     a.push({ type: "files", description: `${imported} of ${files.length} imported` })
     a.push({ type: "first-photo-ms", description: String(firstPhotoMs) })
@@ -120,6 +115,7 @@ for (const [profile, rate] of [
       `IMPORT-PERF ${profile} ` + JSON.stringify(Object.fromEntries(a.map(x => [x.type, x.description])))
     )
     expect(imported).toBe(files.length)
-    expect(Math.max(0, ...lt, ...warmLt)).toBeLessThan(MAX_LONG_TASK_MS)
+    expect(linearFiles).toBe(0)
+    expect(Math.max(0, ...lt, ...quietLt)).toBeLessThan(MAX_LONG_TASK_MS)
   })
 }

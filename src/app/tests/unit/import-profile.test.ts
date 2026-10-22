@@ -1,4 +1,4 @@
-/** Data Saver and a low battery keep the import frugal: one photo at a time, no optional background warm-up. */
+/** Data Saver and a low battery keep the import frugal: one photo at a time, and no device warms RAWs up in the background (ADR-0033). */
 import { describe, it, expect, afterEach, vi } from "vitest"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
 
@@ -21,18 +21,18 @@ function desktop(connection?: { saveData: boolean }) {
 describe("importProfile", () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it("works two at a time with a warm-up on a roomy desktop", () => {
+  it("works two at a time on a roomy desktop", () => {
     desktop()
-    expect(importProfile(false)).toEqual({ concurrency: 2, warmUp: true })
+    expect(importProfile(false)).toEqual({ concurrency: 2 })
   })
 
   it("goes frugal on Data Saver", () => {
     desktop({ saveData: true })
-    expect(importProfile(false)).toEqual({ concurrency: 1, warmUp: false })
+    expect(importProfile(false)).toEqual({ concurrency: 1 })
   })
 
   it("goes frugal on a low battery", () => {
     desktop()
-    expect(importProfile(true)).toEqual({ concurrency: 1, warmUp: false })
+    expect(importProfile(true)).toEqual({ concurrency: 1 })
   })
 })

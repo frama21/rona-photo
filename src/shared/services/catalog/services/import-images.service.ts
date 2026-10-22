@@ -369,9 +369,10 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   registerOperationCancel(opId, abort)
   state.status.startOperation(opId, importProgressLabel(0, total, 0))
   state.status.markCancellable(opId)
-  const { concurrency, warmUp } = importProfile()
-  // The stages the user will see: the import itself and, for RAWs on a capable device, the background preparation.
-  const willPrepare = warmUp && queue.some(f => isRawName(f.relativePath))
+  const { concurrency } = importProfile()
+  // The stages the user will see: the import itself and, for RAWs whose sidecar carries edits, the background
+  // preparation that renders those edits into their thumbnails. Other RAWs are decoded when opened (ADR-0033).
+  const willPrepare = queue.some(f => isRawName(f.relativePath) && f.sidecar)
   state.status.patchOperation(opId, {
     detail: t("import.import-dialog.import-detail"),
     steps: willPrepare
@@ -452,18 +453,17 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   }
   markImport("end")
   await refreshRecentCount()
-  // The RAWs are usable now; preparing their full-quality data carries on in the background as the last step of the
-  // same job (its progress, cancel and messages stay in the one card). Cancelled or nothing to prepare: the job ends.
-  const importedRaws = summary.importedIds.filter(id =>
-    useAppStore.getState().catalog.images.some(i => i.id === id && i.isRaw)
+  // The photos are usable now. RAWs that came with edits (a sidecar) have those edits rendered into their thumbnails in
+  // the background, as the last step of the same job; every other RAW shows its camera JPEG until it is opened.
+  const editedRaws = summary.importedIds.filter(id =>
+    useAppStore.getState().catalog.images.some(i => i.id === id && i.isRaw && i.processed)
   )
-  if (warmUp && importedRaws.length > 0 && !summary.cancelled) {
+  if (editedRaws.length > 0 && !summary.cancelled) {
     options.signal?.removeEventListener("abort", abort)
     state.status.patchOperation(opId, { stepIndex: 1 })
-    warmLinearCaches(importedRaws, opId)
+    warmLinearCaches(editedRaws, opId)
   } else {
     finishOperation(opId, abort, options.signal)
-    if (warmUp && importedRaws.length > 0) warmLinearCaches(importedRaws)
   }
   return summary
 }

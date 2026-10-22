@@ -66,7 +66,7 @@ export function newAdjustUniformBlock(
  * @returns The packed floats (see `profileUniforms`).
  */
 export function packProfile(profile: EditSettings["cameraProfile"]): Float32Array {
-  return profileUniforms(cameraProfileFor(profile.id), profile.amount / 100)
+  return profileUniforms(cameraProfileFor(profile.id, profile.match), profile.amount / 100)
 }
 
 /**
