@@ -16,7 +16,7 @@ a laptop with an integrated GPU. A single device is enough to start; record whic
 1. Open LUMEN, **Help ▸ Copy diagnostics**, and paste the text into the result. Check the `GPU:` line: it must **not**
    say "software rendering". The `CPU cores` and `Memory` lines identify the class of device.
 2. Use the production build (`pnpm build && pnpm preview`, or the deployed site), not the dev server. Close other tabs.
-   Plug the device in and leave Data Saver off (both make the warm-up stand down by design).
+   Plug the device in and leave Data Saver off (both make the import go one photo at a time by design).
 3. Note the battery level and whether the device is warm: thermal throttling is part of the result.
 
 ## Runs
@@ -25,7 +25,7 @@ a laptop with an integrated GPU. A single device is enough to start; record whic
 | --- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | 1   | Import 100 photos (12 of them RAW) into a new project                       | Time to the first photo in the grid, and to "Imported"; the activity card shows each step                  | `e2e/perf/import-batch.spec.ts`            |
 | 2   | Scroll a 1,000-photo catalogue (Settings ▸ Performance ▸ Seed demo catalog) | Smoothness by eye; for numbers use remote DevTools ▸ Performance, frame time p95 (goal ≤ 16.7 ms)          | `perf/baseline.json` `gridScroll`          |
-| 3   | Open a RAW in Develop, then step ← → through five RAWs                      | Time until the picture is sharp and the sliders respond                                                    | `e2e/perf/develop-open.spec.ts`            |
+| 3   | Open a RAW in Develop, then step ← → through five RAWs                      | Time until editable (camera JPEG) and until the RAW is in (the note goes); ADR-0033                        | `e2e/perf/develop-open.spec.ts`            |
 | 4   | Drag Exposure for 5 s                                                       | Dropped frames; remote DevTools ▸ Performance, scripting per frame (goal p95 ≤ 8 ms)                       | none valid (F-17)                          |
 | 5   | Export one 24 MP and one 48 MP photo (phone profile on a phone)             | Time per photo from **Copy diagnostics ▸ Export traces** (per-phase timings), and whether the tab survives | `perf/export.json`                         |
 | 6   | Export a batch of 5 × 48 MP                                                 | Does the tab stay alive; memory through `chrome://inspect` ▸ Memory                                        | `e2e/perf/export-memory.spec.ts` soak      |

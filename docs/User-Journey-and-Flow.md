@@ -202,10 +202,11 @@ flowchart TD
   L --> M["Debounced save of project database"]
   D --> N["Summary: imported, skipped, reasons"]
   M --> N
-  N --> P{"RAWs imported on a capable device"}
-  P -- "Yes" --> Q["Step 2, background: prepare each RAW's linear source (idle, cancellable)"]
-  Q --> R["Library thumbnails settle on the Develop look; Develop opens warm"]
-  P -- "No" --> S["Job ends"]
+  N --> P{"RAWs imported with edits (sidecar)"}
+  P -- "Yes" --> Q["Step 2, background: decode those RAWs, fit the camera look, render their thumbnails (idle, cancellable)"]
+  Q --> S["Job ends"]
+  P -- "No" --> S
+  S --> T["Other RAWs show the camera JPEG; a RAW is decoded when opened in Develop (ADR-0033)"]
 ```
 
 While it runs, one activity card (ActivityPanel, every screen size) shows the job's steps (Importing photos → Preparing

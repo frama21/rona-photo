@@ -17,8 +17,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Lighter on the device: an import no longer decodes every RAW in the background. The Library and the filmstrip show the
+  camera's JPEG, and a RAW is decoded when you open it (editable at once on the JPEG meanwhile). At most 20 RAWs per
+  project keep their decoded data on disk (about 17 MB each), the most recently used; a project from before this frees
+  the rest when it is opened. RAWs imported with edits (a sidecar) are still prepared in the background (ADR-0033).
+- A RAW keeps the look of its camera's own JPEG: after import, in the background, each RAW's default profile is fitted to
+  the camera preview (its tone from the preview's histogram, its colour from the picture), so the Library thumbnail, Develop
+  and the export all show the camera's look, and the profile reads "LUMEN Color · matched to camera". A photo the camera shot
+  in black and white opens in black and white (one Undo step back to colour). The match itself is not an edit and is not
+  copied by presets or sync. It is close to the camera, not identical: sharpening and local contrast are not colour
+  (ADR-0032). Photos imported before this get their camera look as their thumbnails are shown.
 - Help > Copy diagnostics now lists how long each import stage took this session (decode, EXIF, thumbnails, the copy of
   the original…: count, mean and slowest, never a file name), so a slow import on a real device can be read stage by stage.
+- A RAW opened for the first time can be edited at once: Develop shows and edits the preview import stored, then swaps in
+  the real decode when it lands, keeping every edit. A note says so while the preview is up, and White Balance reads
+  as approximate until then. The full decode is unchanged and so is export (ADR-0031).
+- Geometry (Rotate, Vertical/Horizontal, a crop's straighten angle) now zooms in just enough to leave no black corners,
+  in the preview, thumbnails and export alike. "Constrain to image" in Crop turns it off.
 - "Don't import suspected duplicates" also skips a photo whose perceptual hash differs by at most 2 bits from one already
   in the catalog (re-encodes, resizes, the camera's JPEG against the file's own copy). It cannot tell a near-identical
   burst frame from its neighbour, so those may be skipped too.

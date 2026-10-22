@@ -1,6 +1,7 @@
 # ADR-0028 — Staged import: embedded preview first, warm the PV2 source in the background
 
-**Status:** Accepted · 2026-09-30 (REQ-PRF; SRS-PRF import requirements)
+**Status:** Accepted · 2026-09-30 (REQ-PRF; SRS-PRF import requirements). **Decision 4 SUPERSEDED 2026-10-22** by
+[ADR-0033](0033-raw-on-demand.md): no RAW is warmed after an import except those that arrive with edits.
 
 **Context.** Importing ~100 RAWs was slow, and nothing showed until the first 8 photos were completely done.
 

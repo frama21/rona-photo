@@ -34,3 +34,6 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0028](0028-staged-import-pipeline.md)                            | Staged import: embedded preview first, warm the PV2 source in the background                        | Accepted                           |
 | [0029](0029-interactive-at-linear-open-and-neighbour-prefetch.md) | Develop opens from the linear source alone; neighbours read ahead; superseded decodes dropped       | Accepted                           |
 | [0030](0030-unified-preview-render-contract.md)                   | One preview render contract: same source, same render body, same signature inputs                   | Accepted                           |
+| [0031](0031-two-stage-raw-open.md)                                | Two-stage RAW open: edit from the camera preview at once, swap in the real decode when it lands     | Accepted                           |
+| [0032](0032-photo-match-profile.md)                               | Photo match: the default profile is fitted to the camera preview when the RAW loads                 | Accepted                           |
+| [0033](0033-raw-on-demand.md)                                     | RAW on demand: the camera JPEG everywhere, a RAW decoded only when opened, 20 linear caches kept    | Accepted                           |
