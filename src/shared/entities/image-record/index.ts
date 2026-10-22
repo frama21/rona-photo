@@ -7,11 +7,13 @@ export type {
   HistoryState,
   EditableMetadata,
   EnhancementInfo,
-  EnhancementType
+  EnhancementType,
+  Snapshot
 } from "./types/image-record.types"
 
-export { renderSignature, displayThumbName } from "./services/render-signature.service"
+export { renderSignature, displayThumbName, fnv1a } from "./services/render-signature.service"
 export { SOURCE_SIG } from "./constants/render-signature.constant"
+export { phashDistance, isNearDuplicate } from "./helpers/image.helper"
 export { isColorLabel } from "./helpers/labels.helper"
 export { COLOR_LABELS } from "./constants/labels.constant"
 export { isPv2Raw, hydrateProcessVersion } from "./helpers/process-version.helper"

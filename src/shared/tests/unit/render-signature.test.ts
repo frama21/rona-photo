@@ -89,6 +89,19 @@ describe("renderSignature", () => {
     expect(new Set([sig, ...sigs]).size).toBe(4)
   })
 
+  it("re-signs a photo when the LUT behind the same file name changes content, and only then", () => {
+    const withLut = (hash?: string) => {
+      const editSettings = createDefaultEditSettings()
+      editSettings.lut = { ...editSettings.lut, enabled: true, fileName: "x.cube", ...(hash ? { hash } : {}) }
+      return renderSignature(record({ isRaw: true, processVersion: 2, editSettings }))
+    }
+    expect(withLut("aaa")).not.toBe(withLut("bbb"))
+    expect(withLut("aaa")).toBe(withLut("aaa"))
+    // A photo without the hash (applied before it existed) keeps the signature it always had.
+    expect(withLut()).toBe(withLut(undefined))
+    expect(withLut()).not.toBe(withLut("aaa"))
+  })
+
   it("re-signs an AI-enhanced photo (it renders from its own source) without touching any other signature", () => {
     const plain = record({ isRaw: true, processVersion: 2 })
     const enhanced = record({ isRaw: true, processVersion: 2, enhanced: { mode: "denoise" } as never })

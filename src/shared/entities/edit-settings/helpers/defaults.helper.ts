@@ -97,7 +97,8 @@ export function createDefaultEditSettings(): EditSettings {
 
     cameraProfile: { id: DEFAULT_CAMERA_PROFILE, amount: 100 },
 
-    lut: { enabled: false, fileName: null, intensity: 100 }
+    // `hash` exists as a key so hydration keeps it; undefined is omitted from JSON, so every signature without a LUT is unchanged.
+    lut: { enabled: false, fileName: null, intensity: 100, hash: undefined }
   }
 }
 

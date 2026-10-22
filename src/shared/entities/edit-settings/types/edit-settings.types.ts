@@ -155,6 +155,8 @@ export interface EditSettings {
     enabled: boolean
     fileName: string | null
     intensity: number // 0..100
+    /** Content hash of the LUT file when it was applied; a re-import under the same name changes it (thumbnails follow). */
+    hash?: string
   }
 }
 

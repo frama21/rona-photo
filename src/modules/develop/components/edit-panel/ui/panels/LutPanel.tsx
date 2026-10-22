@@ -7,6 +7,7 @@ import { PanelActions } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import { INTENSITY_META } from "../../constants/lut-panel.constant"
+import { applyLut } from "../../../presets/helpers/lut-gallery.helper"
 
 /** Desktop LUT section (under the Presets list); mobile uses the Presets ▸ LUT gallery instead. */
 export function LutPanel(): React.JSX.Element {
@@ -21,11 +22,7 @@ export function LutPanel(): React.JSX.Element {
    */
   const handleFile = async (file: File): Promise<void> => {
     try {
-      const name = await importLutFile(file)
-      const editor = useEditorStore.getState()
-      editor.setAdjustment("lut.fileName", name)
-      editor.setAdjustment("lut.enabled", true)
-      editor.commitHistory(`LUT ${name}`)
+      applyLut(await importLutFile(file))
     } catch {
       toast({
         type: "error",
@@ -37,10 +34,7 @@ export function LutPanel(): React.JSX.Element {
 
   /** Removes the LUT (one undo step). */
   const removeLut = (): void => {
-    const editor = useEditorStore.getState()
-    editor.setAdjustment("lut.enabled", false)
-    editor.setAdjustment("lut.fileName", null)
-    editor.commitHistory("Removed LUT")
+    applyLut(null)
   }
 
   return (

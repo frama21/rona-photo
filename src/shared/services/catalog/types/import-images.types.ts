@@ -1,7 +1,7 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
 
 export interface ImportOptions {
-  /** Skip files whose pHash closely matches an existing image. */
+  /** Skip files whose pHash matches an existing image to within a couple of bits (`NEAR_DUPLICATE_MAX_BITS`). */
   skipDuplicates?: boolean
   /** Stops the import: photos already added stay, the one in flight is discarded. */
   signal?: AbortSignal

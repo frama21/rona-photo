@@ -19,6 +19,7 @@ import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/service
 import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
 import {
   isColorLabel,
+  isNearDuplicate,
   isPv2Raw,
   RAW_PROCESS_VERSION,
   type ColorLabel,
@@ -46,7 +47,11 @@ import { t } from "@/shared/i18n"
 import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helper"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
 import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helper"
-import { FLAGS, FLUSH_MAX } from "@/shared/services/catalog/constants/import-images.constant"
+import {
+  FLAGS,
+  FLUSH_MAX,
+  NEAR_DUPLICATE_MAX_BITS
+} from "@/shared/services/catalog/constants/import-images.constant"
 
 /**
  * A 0-5 star rating from an untrusted sidecar value.
@@ -292,7 +297,7 @@ async function keepOrSkip(
   run: { summary: ImportSummary; batch: ImageRecord[]; existingHashes: Set<string>; skipDuplicates?: boolean }
 ): Promise<void> {
   const { summary } = run
-  if (run.skipDuplicates && record.phash && run.existingHashes.has(record.phash)) {
+  if (run.skipDuplicates && isNearDuplicate(record.phash, run.existingHashes, NEAR_DUPLICATE_MAX_BITS)) {
     summary.skippedDuplicates++
     await storage.deleteAssetsFor(projectId, record.id)
     return

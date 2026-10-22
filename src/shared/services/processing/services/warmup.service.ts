@@ -33,12 +33,17 @@ function whenIdle(): Promise<void> {
 
 /**
  * Whether the user is doing something the warm-up must not compete with: an operation runs (import, export,
- * enhancement) or Develop is open (its own decode shares the one LibRaw queue).
+ * enhancement), Develop is open (its own decode shares the one LibRaw queue) or the tab is hidden (nobody is waiting
+ * for it, and a background tab only burns battery).
  * @returns True while the warm-up should wait.
  */
 function foregroundBusy(): boolean {
   const s = useAppStore.getState()
-  return s.status.operations.some(op => op.state === "running" && !op.background) || s.ui.view === "develop"
+  return (
+    s.status.operations.some(op => op.state === "running" && !op.background) ||
+    s.ui.view === "develop" ||
+    document.visibilityState === "hidden"
+  )
 }
 
 /**

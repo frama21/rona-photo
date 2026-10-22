@@ -4,6 +4,7 @@
  */
 import { storage } from "@/core/storage/services/storage.service"
 import type { EditSettings } from "@/shared/entities/edit-settings"
+import { fnv1a } from "@/shared/entities/image-record"
 import { parseLUT } from "@/core/render/helpers/lut.helper"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
 import { useAppStore } from "@/app/stores"
@@ -11,6 +12,32 @@ import { assertSize } from "@/shared/services/input-limits.service"
 import { MAX_LUT_BYTES } from "@/app/config/app.config"
 
 const cache = new Map<string, ParsedLUT>()
+/** Content hash per LUT file name (known once the file is imported or read back from storage). */
+const hashes = new Map<string, string>()
+
+/**
+ * The content hash of a LUT, as recorded when it was applied to a photo.
+ * @param fileName - The stored file name.
+ * @returns The hash, or undefined when the LUT has not been loaded in this session.
+ */
+export function lutHashOf(fileName: string): string | undefined {
+  return hashes.get(fileName)
+}
+
+/**
+ * Re-imported under the same name with other content: every photo using that name gets the new hash, so its record
+ * (and so its render signature and thumbnail) changes with the LUT.
+ * @param fileName - The LUT file name.
+ * @param hash - The new content hash.
+ */
+function refreshLutHash(fileName: string, hash: string): void {
+  useAppStore.setState(s => {
+    for (const img of s.catalog.images) {
+      const lut = img.editSettings.lut
+      if (lut?.fileName === fileName && lut.hash !== hash) lut.hash = hash
+    }
+  })
+}
 
 /**
  * Validates, parses and stores a LUT file in the project.
@@ -26,6 +53,9 @@ export async function importLutFile(file: File): Promise<string> {
     await storage.writeAsset(projectId, "masks", `lut-${file.name}`, new Blob([text]))
   }
   cache.set(file.name, parsed)
+  const hash = fnv1a(text)
+  hashes.set(file.name, hash)
+  refreshLutHash(file.name, hash)
   useAppStore.getState().catalog.addLut(file.name)
   return file.name
 }
@@ -43,8 +73,10 @@ async function getLut(fileName: string): Promise<ParsedLUT | null> {
   const blob = await storage.readAsset(projectId, "masks", `lut-${fileName}`)
   if (!blob) return null
   try {
-    const parsed = parseLUT(fileName, await blob.text())
+    const text = await blob.text()
+    const parsed = parseLUT(fileName, text)
     cache.set(fileName, parsed)
+    hashes.set(fileName, fnv1a(text))
     return parsed
   } catch {
     return null
