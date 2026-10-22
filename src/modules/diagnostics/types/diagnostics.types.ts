@@ -5,6 +5,12 @@ export interface DiagnosticsBundle {
   platform: string
   gpuBackendPreference: string
   webgpuSupported: boolean
+  /** WebGL renderer string; `softwareGL` marks a CPU rasteriser, whose timings must not be read as hardware numbers. */
+  gpuRenderer: string
+  softwareGL: boolean
+  hardwareConcurrency: number | null
+  /** Approximate GB of RAM (Chromium only). */
+  deviceMemoryGB: number | null
   crossOriginIsolated: boolean
   storage: { usageMB: number | null; quotaMB: number | null; persisted: boolean | null }
   locale: string

@@ -11,6 +11,7 @@
  * Sources are generated at test time (no huge binaries in the repo).
  */
 import { test, expect, type Browser, type CDPSession, type Page } from "@playwright/test"
+import { gpuMeta } from "./gpu-meta"
 import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs"
 
@@ -161,6 +162,7 @@ test("48 MP batch of 5 on the phone profile stays within budget and returns to b
   const after = (await rendererMB(cdp)) - baseline
   const peak = Math.max(...samples.map(s => s.mb))
   const seconds = (Date.now() - started) / 1000
+  save("meta", await gpuMeta(browser))
   save("soak48", { baselineMB: baseline, peakAboveBaselineMB: peak, afterMB: after, seconds, samples })
   console.warn(
     `[export soak] baseline ${baseline.toFixed(0)} MB, peak +${peak.toFixed(0)} MB, after +${after.toFixed(0)} MB, ${seconds.toFixed(0)} s`
@@ -211,5 +213,6 @@ test("export time for 12 / 24 / 48 MP on both profiles, normal and 4× CPU throt
           `[export time] ${mp} MP ${phone ? "constrained" : "standard"} cpu×${cpu}: ${seconds.toFixed(1)} s`
         )
       }
+  save("meta", await gpuMeta(browser))
   save("timings", out)
 })

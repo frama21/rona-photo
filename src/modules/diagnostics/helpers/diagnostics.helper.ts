@@ -1,7 +1,7 @@
 /**
  * "Copy diagnostics" (SRS-FTR-040/041, TC-134): a local, user-initiated text bundle for bug reports. Never sent by the
  * app — `DiagnosticsDialog` shows it for review and copies only on an explicit click. Every field is an allowed one
- * (app version/commit, browser/platform, GPU backend, cross-origin isolation, storage estimate, locale, the
+ * (app version/commit, browser/platform, GPU backend and renderer, CPU cores, memory, cross-origin isolation, storage estimate, locale, the
  * preferences that differ from default, and the last few *sanitised* error messages); nothing here is a file name,
  * path, photo or metadata value.
  */
@@ -9,6 +9,7 @@
 import { APP_COMMIT, APP_VERSION } from "@/app/config/app.config"
 import { DEFAULT_PREFERENCES, useAppStore } from "@/app/stores"
 import { detectWebGPU } from "@/core/render/services/webgpu-support.service"
+import { gpuInfo } from "@/core/render/helpers/gpu-info.helper"
 import { getLocale } from "@/shared/i18n"
 import { recentErrors } from "@/shared/services/error-log.service"
 import { formatExportTraces, recentExportTraces } from "@/shared/services/export-trace.service"
@@ -55,6 +56,7 @@ export async function buildDiagnostics(): Promise<DiagnosticsBundle> {
   const persisted =
     typeof navigator !== "undefined" && navigator.storage?.persisted ? await navigator.storage.persisted() : null
 
+  const gpu = gpuInfo()
   return {
     appVersion: APP_VERSION,
     appCommit: APP_COMMIT,
@@ -66,6 +68,11 @@ export async function buildDiagnostics(): Promise<DiagnosticsBundle> {
       "unknown",
     gpuBackendPreference: ui.gpuBackend,
     webgpuSupported: await detectWebGPU(),
+    gpuRenderer: gpu.renderer,
+    softwareGL: gpu.softwareGL,
+    hardwareConcurrency: typeof navigator !== "undefined" ? (navigator.hardwareConcurrency ?? null) : null,
+    deviceMemoryGB:
+      typeof navigator !== "undefined" ? ((navigator as { deviceMemory?: number }).deviceMemory ?? null) : null,
     crossOriginIsolated: typeof crossOriginIsolated !== "undefined" && crossOriginIsolated,
     storage: {
       usageMB: estimate.usage != null ? Math.round((estimate.usage / 1024 / 1024) * 10) / 10 : null,
@@ -90,6 +97,8 @@ export function formatDiagnostics(b: DiagnosticsBundle): string {
     `User agent: ${b.userAgent}`,
     `Platform: ${b.platform}`,
     `GPU backend preference: ${b.gpuBackendPreference} · WebGPU available: ${b.webgpuSupported}`,
+    `GPU: ${b.gpuRenderer}${b.softwareGL ? " (software rendering: timings are not hardware numbers)" : ""}`,
+    `CPU cores: ${b.hardwareConcurrency ?? "?"} · Memory: ${b.deviceMemoryGB ?? "?"} GB`,
     `Cross-origin isolated: ${b.crossOriginIsolated}`,
     `Storage: ${b.storage.usageMB ?? "?"} MB / ${b.storage.quotaMB ?? "?"} MB, persisted: ${b.storage.persisted ?? "unknown"}`,
     `Locale: ${b.locale}`,
