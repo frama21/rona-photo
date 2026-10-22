@@ -6,7 +6,7 @@
 
 import type { LinearImage } from "@/core/color/types/raw-color.types"
 import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings, type PhotoMatch } from "@/shared/entities/edit-settings"
 import { createRendererLease } from "../helpers/renderer-lease.helper"
 
 const lease = createRendererLease({ width: 1, height: 1, preference: () => "auto", resizeOnAcquire: true })
@@ -17,18 +17,21 @@ let queue: Promise<unknown> = Promise.resolve()
 /**
  * The as-shot display rendering of a linear image.
  * @param linear - The linear image.
+ * @param match - The photo's own refinement of the default profile (ADR-0032), when it has one.
  * @returns The display bitmap.
  */
-export function renderDisplayBitmap(linear: LinearImage): Promise<ImageBitmap> {
+export function renderDisplayBitmap(linear: LinearImage, match?: PhotoMatch): Promise<ImageBitmap> {
   const run = queue.then(async () => {
     const renderer = await lease.acquire(linear.width, linear.height).catch(() => null)
     if (renderer?.isAvailable) {
       renderer.setImage(linear)
-      renderer.render(createDefaultEditSettings(), [], { applyCrop: false, grainSeed: 1 })
+      const settings = createDefaultEditSettings()
+      if (match) settings.cameraProfile.match = match
+      renderer.render(settings, [], { applyCrop: false, grainSeed: 1 })
       const snap = await renderer.snapshot()
       if (snap) return snap
     }
-    return createImageBitmap(new ImageData(linearToDisplayRgba(linear), linear.width, linear.height))
+    return createImageBitmap(new ImageData(linearToDisplayRgba(linear, match), linear.width, linear.height))
   })
   queue = run.catch(() => undefined)
   return run

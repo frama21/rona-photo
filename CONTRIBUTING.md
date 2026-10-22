@@ -417,3 +417,10 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
 - **`import.meta.env` isn't necessarily ready when `vite.config.ts` loads.** Don't reach for
   `@/shared/*` modules that assume a fully-initialised Vite runtime from inside `vite.config.ts` —
   keep anything it imports dependency-free.
+- **Headless Chrome has no pointer, so the app shows its mobile layout.** `DESKTOP_QUERY` and the `md:` variant need
+  `(pointer: fine)`, and a headless Chrome on Linux (`--ozone-platform=headless`) reports `pointer`/`hover` as none, so a
+  Chrome DevTools MCP session sees no search column or sidebar. Launch that Chrome with
+  `--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2` (fine
+  pointer, hover capable); `emulate` cannot set these, and a CDP `Emulation.setEmulatedMedia` override is dropped when
+  its session closes. Playwright's Desktop Chrome profile already sets them. The desktop layout also needs the
+  viewport to be at least the `MOBILE_MAX` width.

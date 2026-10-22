@@ -39,10 +39,19 @@ Retouch, LUT, masks (including AI-mask bitmaps) and crop were already applied by
    file name, crop, tone), masks, `isRaw` and the process version; it now also hashes `enhanced` **only when set**, so
    every existing signature — and therefore every existing thumbnail — is unchanged (no forced regeneration).
    Undo/Redo, Sync/Paste, Auto and Reset change the record's settings, so they change the signature; restoring from
-   `.lumen-db.json` re-derives it. Known limits: a LUT re-imported under the same file name, and an AI-mask bitmap
-   regenerated under the same `bitmapRef`, do not change it (LUT contents and mask bitmaps are outside the record).
-7. **Snapshots** have no preview surface today (name, restore, delete only); adding one would be a new feature and was not
-   done.
+   `.lumen-db.json` re-derives it. _Amended 2026-10-22:_ the LUT's content is now part of it. Applying a LUT stores
+   `lut.hash` (FNV-1a of the file text, from `lutHashOf`) in the settings, so it is hashed with them; a re-import under the
+   same file name with other content rewrites `lut.hash` on every photo that uses the name (`refreshLutHash`), and the
+   renderer reloads the LUT when the hash changes. A photo whose LUT was applied before this has no hash and keeps its old
+   signature (no forced regeneration); it only goes stale if that LUT is re-imported under the same name and not re-applied.
+   The default settings carry the `hash` key (undefined, so absent from JSON) because hydration drops unknown keys.
+   An AI-mask bitmap is not hashed: `saveMaskBitmap` is the only writer and mints a fresh `uuid` ref per mask, so a ref
+   is **immutable**; code that ever refines a mask bitmap in place must mint a new ref (the renderer also caches a mask
+   bitmap by mask id, not by ref).
+7. **Snapshots** preview like History does (_added 2026-10-22_): hovering or focusing a row in the Snapshots list renders
+   that snapshot's own settings and masks (`snapshot:<image>:<id>` cache key, kept while the list is mounted — a snapshot
+   never changes — and dropped on delete). On a phone the compact History chip lists the snapshots (always-visible
+   restore/delete on touch; tapping the name previews instead of hovering).
 
 **Tolerance and tests.** A preview is a JPEG (q0.8), so parity is measured against the JPEG round trip of Develop's own
 canvas (the floor; ADR-0024 measured 1.2–1.4 ΔE2000 on photos). `tests/support/delta-e.ts` is a ΔE2000 implementation checked

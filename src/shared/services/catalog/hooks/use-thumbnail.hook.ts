@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react"
 import { storage } from "@/core/storage/services/storage.service"
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
-import { requestThumbnail, releaseThumbnail } from "../../processing"
+import { requestThumbnail, releaseThumbnail, isThumbnailCurrent } from "../../processing"
 import { useAppStore } from "@/app/stores"
 import type { DisplaySize } from "@/shared/services/catalog/types/use-thumbnail.types"
 
@@ -49,9 +49,10 @@ export function useThumbnail(image: ImageRecord, size: DisplaySize): string | nu
   }, [projectId, image.id, size, resolvedSig])
 
   // Enqueue a regeneration while this cell is on screen and its thumbnail is
-  // behind the record; release (and drop, if undrained) when it unmounts.
+  // behind the record (or a RAW still waits for its camera match); release (and
+  // drop, if undrained) when it unmounts.
   useEffect(() => {
-    if (desiredSig === resolvedSig) return
+    if (isThumbnailCurrent(image, resolvedSig)) return
     requestThumbnail(image)
     return () => releaseThumbnail(image.id)
   }, [image, desiredSig, resolvedSig])

@@ -38,7 +38,8 @@ test("grid renders a bounded number of nodes, scrolls to the end and restores th
   const saved = await scroller(page).evaluate(el => el.scrollTop)
 
   // Library → Develop → Library keeps the scroll position (SRS-LIB-003)
-  await grid(page).getByRole("gridcell").first().dblclick()
+  // .first() is an overscan row outside the viewport: dblclick() would scroll it into view and move the position under test.
+  await grid(page).getByRole("gridcell").first().dispatchEvent("dblclick")
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await page.keyboard.press("g")
   await expect(grid(page)).toBeVisible()
@@ -58,9 +59,13 @@ test("filmstrip keeps the active photo in view while stepping through a large ca
   for (let i = 0; i < 40; i++) await page.keyboard.press("ArrowRight")
   const active = strip.getByRole("option", { selected: true })
   await expect(active).toBeVisible()
-  const [a, s] = [await active.boundingBox(), await strip.boundingBox()]
-  expect(a!.x).toBeGreaterThanOrEqual(s!.x - 1)
-  expect(a!.x + a!.width).toBeLessThanOrEqual(s!.x + s!.width + 1)
+  // A step to the neighbour glides (smooth scroll), so poll until the strip has settled on the active photo.
+  await expect
+    .poll(async () => {
+      const [a, s] = [await active.boundingBox(), await strip.boundingBox()]
+      return a!.x >= s!.x - 1 && a!.x + a!.width <= s!.x + s!.width + 1
+    })
+    .toBe(true)
 })
 
 test("grid semantics and keyboard: counts, one tab stop, arrows / Page / Home / End move focus through a virtualised grid", async ({

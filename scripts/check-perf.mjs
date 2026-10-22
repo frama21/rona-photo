@@ -25,6 +25,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const run = JSON.parse(readFileSync("perf/baseline.json", "utf8"))
   const gates = JSON.parse(readFileSync("perf/thresholds.json", "utf8"))
   let bad = 0
+  if (run.meta?.softwareGL)
+    console.warn(
+      `perf: measured on a software rasteriser (${run.meta.gpuRenderer}); these are not hardware numbers.`
+    )
   for (const profile of ["desktop", "low-end"]) {
     const over = overGate(run[profile], gates[profile])
     console.log(`perf ${profile}: ${over.length ? "FAIL " + over.join(", ") : "ok"}`)

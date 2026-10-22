@@ -10,6 +10,8 @@ export interface DevelopUiState {
   mobilePhotoInfoOpen: boolean
   /** The spot tool (heal, clone, red-eye) the phone Retouch panel reopens with. */
   lastSpotTool: ToolType
+  /** The open RAW is shown from its camera preview while the real decode runs (ADR-0030): not yet RAW pixels. */
+  rawPreview: boolean
   /** The crop straighten hint shows once per session. */
   straightenHintSeen: boolean
   /** Mobile bottom-nav tab (edit | masks | presets | crop). */
@@ -23,6 +25,7 @@ export interface DevelopUiState {
   setMobileBottomSheet: (sheet: MobileSheet) => void
   setMobilePhotoInfoOpen: (open: boolean) => void
   setLastSpotTool: (tool: ToolType) => void
+  setRawPreview: (on: boolean) => void
   markStraightenHintSeen: () => void
   setMobileChrome: (
     patch: Partial<

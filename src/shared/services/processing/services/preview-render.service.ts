@@ -15,7 +15,7 @@ import { previewAssetName } from "./preview-asset.service"
 import { storage } from "@/core/storage/services/storage.service"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import { keepPhotoMatch, type EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import { CAPTURE, SMALL_SOURCE } from "@/shared/services/processing/constants/preview-render.constant"
 
@@ -130,7 +130,9 @@ export async function renderSettingsPreview(
     const r = await ensureRenderer()
     const canvas = lease.canvas
     if (!r || !r.isAvailable || !canvas) return null
-    const synthetic: ImageRecord = { ...image, editSettings: settings, masks }
+    // The photo's own camera look (ADR-0032), whatever the settings carry: a snapshot or step saved before its match.
+    const editSettings = keepPhotoMatch(structuredClone(settings), image.editSettings)
+    const synthetic: ImageRecord = { ...image, editSettings, masks }
     await renderRecordToCanvas(r, canvas, source, synthetic, { applyCrop: true, maxDim, linear: linear?.linear })
     const bmp = await r.snapshot()
     if (!bmp) return null

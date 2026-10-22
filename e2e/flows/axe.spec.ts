@@ -3,16 +3,48 @@ import { test, expect, type Page } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 import { createProjectWithPhoto } from "./helpers"
 
-async function expectClean(page: Page, state: string, exclude?: string): Promise<void> {
-  // Sampling a dialog mid-fade blends its colours and reports contrast that no one ever sees.
+/**
+ * Waits until no finite animation or transition is running (sampling a dialog or toast mid-fade blends its colours and
+ * reports contrast that no one ever sees).
+ * @param page - The page.
+ */
+async function settle(page: Page): Promise<void> {
   await page.waitForFunction(() =>
     document
       .getAnimations()
       .every(a => a.effect?.getComputedTiming().iterations === Infinity || a.playState !== "running")
   )
-  const builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-  if (exclude) builder.exclude(exclude)
-  const { violations } = await builder.analyze()
+}
+
+/**
+ * Runs axe on a settled page. Something can still start fading while axe walks the page (a toast reaching the end of its
+ * time), so when any animation or transition began during the run its result is discarded and the run is repeated.
+ * @param page - The page.
+ * @param exclude - A selector axe leaves out.
+ * @returns The violations of the first run that nothing animated under.
+ */
+async function analyzeSettled(page: Page, exclude?: string) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __axeAnimStarts?: number }
+    if (w.__axeAnimStarts !== undefined) return
+    w.__axeAnimStarts = 0
+    for (const type of ["transitionrun", "animationstart"]) {
+      document.addEventListener(type, () => (w.__axeAnimStarts = (w.__axeAnimStarts ?? 0) + 1), true)
+    }
+  })
+  for (let attempt = 0; ; attempt++) {
+    await settle(page)
+    await page.evaluate(() => ((window as unknown as { __axeAnimStarts: number }).__axeAnimStarts = 0))
+    const builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    if (exclude) builder.exclude(exclude)
+    const { violations } = await builder.analyze()
+    const started = await page.evaluate(() => (window as unknown as { __axeAnimStarts: number }).__axeAnimStarts)
+    if (started === 0 || attempt >= 3) return violations
+  }
+}
+
+async function expectClean(page: Page, state: string, exclude?: string): Promise<void> {
+  const violations = await analyzeSettled(page, exclude)
   const bad = violations
     .filter(v => v.impact === "critical" || v.impact === "serious")
     .map(

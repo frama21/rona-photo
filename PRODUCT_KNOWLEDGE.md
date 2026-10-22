@@ -2,7 +2,7 @@
 
 A complete, self-contained description of the LUMEN project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-10-22 (version 2.8.0).
+any other document. It reflects the code as of 2026-10-22 (version 2.9.0).
 
 ---
 
@@ -45,9 +45,10 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
    restored as it is, including when it was copied from another device: edits, history, presets and collections come
    back, photos gone from disk stay listed as missing, and only unknown files are imported. Recent projects reopen with one tap and are deleted from their menu.
 2. **Import.** Drop in photos or folders, or pick them. RAW files decode on-device with LibRaw compiled to
-   WebAssembly. The camera's embedded preview is used for speed (the Library shows it at once), and the full demosaic
-   for editing, which is prepared in the background while the app is idle (on capable devices) or when the photo is
-   opened. The Import dialog closes as soon as the import starts; progress, time left and a cancel are in the status
+   WebAssembly. The camera's embedded preview is used for speed (the Library shows it at once, as the camera shot it).
+   The full demosaic for editing happens when the photo is opened (editable at once on the preview meanwhile), and the
+   RAW then keeps the camera's look (ADR-0031–0033); only RAWs that arrive with edits are prepared in the background.
+   At most 20 decoded RAWs are kept per project. The Import dialog closes as soon as the import starts; progress, time left and a cancel are in the status
    bar. HEIC is
    decoded natively in Safari and by libheif elsewhere. Import also:
    - reads EXIF;

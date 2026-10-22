@@ -90,6 +90,9 @@ export function AdjustmentPanel(
   // should immediately arm the on-canvas grid, and leaving it (collapse,
   // switch panel) should commit + disarm — like clicking "Done" used to.
   useEffect(() => {
+    // The phone's sheet arms the crop tool from its own toolbar; this accordion is not on screen there, so its
+    // "no section open" state must not commit and disarm the tool the toolbar has just armed.
+    if (compact) return
     geometryOpenRef.current = false
     setGeometryOpen(false)
     if (openValue === "crop") {
@@ -99,7 +102,7 @@ export function AdjustmentPanel(
     } else if (useEditorStore.getState().activeTool === "crop") {
       commitCrop()
     }
-  }, [openValue])
+  }, [openValue, compact])
 
   // The reverse direction: Enter/Escape inside the crop overlay (or the R
   // shortcut from elsewhere) change activeTool directly, so mirror it back

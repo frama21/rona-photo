@@ -322,20 +322,21 @@ export async function decodeRawFull(
   opts: DecodeOptions = {}
 ): Promise<RawDecodeResult> {
   const { meta, pixels } = await enqueueDecode(async abort => {
-    const buffer = await file.arrayBuffer()
+    const buffer = await timedStage(file.name, "raw-full:read-file", () => file.arrayBuffer())
     return withInstance(
       buffer,
       { ...LINEAR_DECODE_SETTINGS, userQual: 3 },
       FULL_TIMEOUT_MS,
       async raw => ({
-        meta: (await raw.metadata(true)) as Record<string, unknown> | undefined,
-        pixels: await readPixels(raw)
+        meta: (await timedStage(file.name, "raw-full:metadata", () => raw.metadata(true))) as
+          Record<string, unknown> | undefined,
+        pixels: await timedStage(file.name, "raw-full:demosaic-ahd", () => readPixels(raw))
       }),
       abort
     )
   }, opts)
-  const linear = await toLinear(pixels, meta, maxDim)
-  const bitmap = await renderDisplayBitmap(linear)
+  const linear = await timedStage(file.name, "raw-full:to-linear", () => toLinear(pixels, meta, maxDim))
+  const bitmap = await timedStage(file.name, "raw-full:display-render", () => renderDisplayBitmap(linear))
   return {
     bitmap,
     fullWidth: Number(meta?.width ?? 0) || linear.width,

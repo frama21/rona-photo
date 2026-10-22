@@ -121,3 +121,26 @@ test("tier-1 buttons are squares while open, tier-2 keeps room around icon and n
   await page.getByRole("button", { name: "Effects", exact: true }).click()
   expect(await animating).toBe(true)
 })
+
+test("every chip in the sheet has one size, whether it switches a section or acts (Color, Healing, Effects)", async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "mob-chips")
+  await page.getByRole("gridcell").first().click()
+  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+  await page.getByRole("button", { name: "Edit", exact: true }).first().click()
+  await expect(page.getByRole("region", { name: "Adjustments" })).toBeVisible()
+  const tools = page.locator("[role=toolbar][aria-label=Edit]")
+  const sizes = new Set<string>()
+  for (const tool of ["Color", "Healing", "Effects"]) {
+    await tools.getByRole("button", { name: tool, exact: true }).click()
+    const chips = page.locator(".mobile-dense .lumen-chip:visible")
+    await expect(chips.first()).toBeVisible()
+    for (const s of await chips.evaluateAll(els =>
+      els.map(e => `${Math.round(e.getBoundingClientRect().height)}/${getComputedStyle(e).fontSize}`)
+    ))
+      sizes.add(s)
+  }
+  expect([...sizes]).toEqual(["32/12px"]) // action chips (Grading, Heal…) were 36/14px next to 32/12px tab chips
+})

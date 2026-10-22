@@ -11,6 +11,7 @@
 import { createDefaultEditSettings } from "./defaults.helper"
 import type { EditSettings } from "../types/edit-settings.types"
 import { clampEditSettings } from "./clamp-settings.helper"
+import { readPhotoMatch } from "./photo-match.helper"
 
 /**
  * Whether a value is a plain object (not null, not an array).
@@ -56,5 +57,9 @@ function mergeOnto<T>(base: T, stored: unknown): T {
  */
 export function hydrateEditSettings(stored: unknown): EditSettings {
   // finite by construction (mergeOnto), then inside each slider's range
-  return clampEditSettings(mergeOnto(createDefaultEditSettings(), stored))
+  const settings = mergeOnto(createDefaultEditSettings(), stored)
+  // Optional, so not in the defaults (mergeOnto would drop it): carried over only when it validates.
+  const match = readPhotoMatch((stored as { cameraProfile?: { match?: unknown } } | null)?.cameraProfile?.match)
+  if (match) settings.cameraProfile.match = match
+  return clampEditSettings(settings)
 }

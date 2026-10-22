@@ -113,13 +113,16 @@ class CpuTileRenderer implements TileRenderer {
     this.rect = rect
     const rgba =
       this.setup.sourceKind === "linear"
-        ? linearToDisplayRgba({
-            kind: "linear",
-            width: rect.width,
-            height: rect.height,
-            data: new Uint16Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 2),
-            color: this.setup.color!
-          })
+        ? linearToDisplayRgba(
+            {
+              kind: "linear",
+              width: rect.width,
+              height: rect.height,
+              data: new Uint16Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 2),
+              color: this.setup.color!
+            },
+            this.setup.match
+          )
         : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
     this.region.width = rect.width
     this.region.height = rect.height

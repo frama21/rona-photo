@@ -150,7 +150,7 @@ export class RenderController {
           linear ? applyRetouchLinear(linear, settings.retouch) : applyRetouch(bitmap!, settings.retouch)
         )
       }
-      const lutKey = settings.lut.enabled ? (settings.lut.fileName ?? "") : ""
+      const lutKey = settings.lut.enabled ? `${settings.lut.fileName ?? ""}:${settings.lut.hash ?? ""}` : ""
       if (lutKey !== this.lutKey) {
         this.lutKey = lutKey
         renderer.setLUT(await this.deps.loadLut(settings))

@@ -260,6 +260,7 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     const setup = {
       sourceKind: source.kind,
       color: source.color,
+      match: exportSettings.cameraProfile.match,
       lut: job.lut,
       aiMaskBitmaps: job.aiMaskBitmaps
     }

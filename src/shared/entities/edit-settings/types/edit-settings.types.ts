@@ -148,6 +148,11 @@ export interface EditSettings {
   cameraProfile: {
     id: CameraProfileId
     amount: number // 0..200, 100 = as designed
+    /**
+     * This photo's own refinement of the default profile ("lumen-color"): fitted at the first RAW load so the real
+     * decode keeps the camera preview's colour (ADR-0032). Absent until then, and never copied to another photo.
+     */
+    match?: PhotoMatch
   }
 
   // LUT
@@ -155,6 +160,8 @@ export interface EditSettings {
     enabled: boolean
     fileName: string | null
     intensity: number // 0..100
+    /** Content hash of the LUT file when it was applied; a re-import under the same name changes it (thumbnails follow). */
+    hash?: string
   }
 }
 
@@ -187,4 +194,20 @@ export interface MaskAdjustments {
   tint: number // -100..+100
   saturation: number // -100..+100
   clarity: number // -100..+100
+}
+
+/** The curve, saturation and hue sectors a photo's matched profile uses in place of the bundled "lumen-color" numbers. */
+export interface PhotoMatch {
+  curve: { contrast: number; pivot: number; white: number }
+  saturation: number
+  /** At most two (the shader has two slots). */
+  sectors: Array<{ center: number; width: number; hueShift: number; saturation: number }>
+}
+
+/** What fitting a RAW to its camera preview found (ADR-0032): its matched profile, and whether the camera shot B&W. */
+export interface PhotoLook {
+  /** Null when only `monochrome` applies (the bundled curve already has the preview's tone). */
+  match: PhotoMatch | null
+  /** The preview is black and white (a Monochrome picture style): the RAW follows, as an edit the user can undo. */
+  monochrome: boolean
 }

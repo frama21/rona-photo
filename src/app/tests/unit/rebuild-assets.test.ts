@@ -32,9 +32,12 @@ const warm = vi.fn()
 vi.mock("@/shared/services/processing/services/warmup.service", () => ({
   warmLinearCaches: (...a: unknown[]) => warm(...a)
 }))
-const profile = vi.hoisted(() => ({ warmUp: true }))
 vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({
-  importProfile: () => ({ concurrency: 2, warmUp: profile.warmUp })
+  importProfile: () => ({ concurrency: 2 })
+}))
+const trim = vi.fn(async (..._a: unknown[]) => undefined)
+vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
+  trimLinearCache: (...a: unknown[]) => trim(...a)
 }))
 
 import { useAppStore } from "@/app/stores"
@@ -72,19 +75,18 @@ function open(images: Array<Record<string, unknown>>, thumbSigs: Record<string, 
 beforeEach(() => {
   files.clear()
   vi.clearAllMocks()
-  profile.warmUp = true
 })
 
 describe("rebuildMissingAssets", () => {
   it("makes the thumbnails and preview a moved project lacks, and resets the recorded generation to the unedited one", async () => {
-    open([img("a"), img("b")], { a: "abc123", b: "def456" }) // recorded generations that do not exist here
+    open([img("a"), img("b", { processed: true })], { a: "abc123", b: "def456" }) // generations that are not here
     expect(await rebuildMissingAssets()).toBe(2)
     for (const id of ["a", "b"]) {
       for (const size of ["sm", "md", "lg"]) expect(files.has(key("thumbnails", size, `${id}.jpg`))).toBe(true)
       expect(files.has(key("previews", "preview", `${id}.jpg`))).toBe(true)
     }
     expect(useAppStore.getState().catalog.thumbSigs).toEqual({ a: "0", b: "0" }) // lazy regeneration paints the edits
-    // The job carries on into its last step (preparing the RAWs, mocked here); nothing is left in the rebuild step.
+    // The job carries on into its last step (preparing the edited RAW, mocked here); nothing is left in the rebuild step.
     const job = useAppStore.getState().status.operations.find(o => o.state === "running")
     expect(job).toMatchObject({ stepIndex: 1 })
   })
@@ -124,7 +126,7 @@ describe("rebuildMissingAssets", () => {
     expect(files.size).toBe(0)
   })
 
-  it("warms the RAWs afterwards, the edited ones first: their thumbnail shows the unedited camera JPEG until then", async () => {
+  it("warms only the edited RAWs, on every device: an unedited RAW keeps its camera JPEG until opened (ADR-0033)", async () => {
     open([
       img("plain1"),
       img("edited", { processed: true }),
@@ -132,24 +134,14 @@ describe("rebuildMissingAssets", () => {
       img("plain2")
     ])
     await rebuildMissingAssets()
-    expect(warm).toHaveBeenCalledWith(["edited", "plain1", "plain2"], expect.any(String))
-  })
-
-  it("on a constrained device still warms the edited RAWs (they would never show their edits otherwise), and only those", async () => {
-    profile.warmUp = false
-    open([img("plain"), img("edited", { processed: true })])
-    await rebuildMissingAssets()
     expect(warm).toHaveBeenCalledWith(["edited"], expect.any(String))
-    warm.mockClear()
-    open([img("plain")])
-    await rebuildMissingAssets()
-    expect(warm).not.toHaveBeenCalled()
   })
 
-  it("a project with everything in place only warms and reports nothing rebuilt", async () => {
+  it("a project with everything in place starts nothing, and trims the linear cache to its limit", async () => {
     open([img("a")])
     files.set(key("thumbnails", "md", "a.jpg"), new Blob(["x"]))
     expect(await rebuildMissingAssets()).toBe(0)
-    expect(warm).toHaveBeenCalledWith(["a"], expect.any(String))
+    expect(warm).not.toHaveBeenCalled()
+    expect(trim).toHaveBeenCalledWith("p")
   })
 })

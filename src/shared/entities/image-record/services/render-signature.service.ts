@@ -23,7 +23,7 @@ import {
  * @param str - The text to hash.
  * @returns The hash in base 36.
  */
-function fnv1a(str: string): string {
+export function fnv1a(str: string): string {
   let hash = 0x811c9dc5
   for (let i = 0; i < str.length; i++) {
     hash ^= str.charCodeAt(i) // NOSONAR: FNV-1a over UTF-16 code units; codePointAt would change existing signatures

@@ -254,3 +254,97 @@ describe("Auto-Sync (FR-PRE-003, SRS-CON-007)", () => {
     expect(rec("b").editSettings).toMatchObject({ exposure: 0.3, shadows: 20 })
   })
 })
+
+describe("photo match (ADR-0032)", () => {
+  const match = {
+    curve: { contrast: 1.2, pivot: 0.6, white: 1.2 },
+    saturation: 1.05,
+    sectors: [{ center: 120, width: 40, hueShift: 3, saturation: 1.1 }]
+  }
+  const look = { match, monochrome: false }
+
+  it("is recorded without being an edit: no history step, not processed, no edit date", () => {
+    ed().applyPhotoMatch("a", look)
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+    expect(rec().editSettings.cameraProfile.match).toEqual(match)
+    expect(rec().photoMatchVersion).toBe(1)
+    expect(rec().history).toHaveLength(0)
+    expect(rec().processed).toBe(false)
+    expect(rec().editedAt).toBeUndefined()
+  })
+
+  it("records that a fit found nothing, so it is not tried again", () => {
+    ed().applyPhotoMatch("a", null)
+    expect(rec().photoMatchVersion).toBe(1)
+    expect(ed().editSettings.cameraProfile.match).toBeUndefined()
+  })
+
+  it("ignores a photo that is no longer the one being edited", () => {
+    ed().applyPhotoMatch("b", look)
+    expect(rec("b").photoMatchVersion).toBeUndefined()
+    expect(ed().editSettings.cameraProfile.match).toBeUndefined()
+  })
+
+  it("gives the edits made before it the same look, and undoing everything keeps it", () => {
+    edit("exposure", 0.5, "Exposure")
+    ed().applyPhotoMatch("a", look)
+    expect(rec().history[0].settings.cameraProfile.match).toEqual(match)
+    ed().jumpToHistory(-1)
+    expect(ed().editSettings.exposure).toBe(0)
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+  })
+
+  it("leaves a history step that chose another profile alone", () => {
+    edit("cameraProfile.id", "lumen-neutral", "Profile")
+    ed().applyPhotoMatch("a", look)
+    expect(rec().history[0].settings.cameraProfile.match).toBeUndefined()
+  })
+
+  it("follows a black-and-white camera preview as one step the user can undo back to colour", () => {
+    ed().applyPhotoMatch("a", { match, monochrome: true })
+    expect(ed().editSettings.monochrome).toBe(true)
+    expect(rec().editSettings.monochrome).toBe(true)
+    expect(rec().history.map(h => h.label)).toEqual(["Monochrome (from camera)"])
+    expect(rec().history[0].settings.cameraProfile.match).toEqual(match)
+    expect(rec().processed).toBe(true)
+    ed().undo()
+    expect(ed().editSettings.monochrome).toBe(false)
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+  })
+
+  it("keeps the camera look through Reset Light, Reset All, undo and a snapshot taken before it", () => {
+    ed().createSnapshot("Before the match")
+    ed().applyPhotoMatch("a", look)
+    edit("exposure", 0.5, "Exposure")
+    ed().resetPanelSettings("light")
+    expect(ed().editSettings.exposure).toBe(0)
+    expect(ed().editSettings.cameraProfile).toEqual({ id: "lumen-color", amount: 100, match })
+    expect(rec().editSettings.cameraProfile.match).toEqual(match)
+    ed().undo()
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+    ed().resetAllSettings()
+    expect(rec().editSettings.cameraProfile.match).toEqual(match)
+    ed().restoreSnapshot(rec().snapshots[0].id)
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+  })
+
+  it("is applied once: a second fit (Develop after the warm-up) changes nothing", () => {
+    ed().applyPhotoMatch("a", { match: null, monochrome: true })
+    ed().applyPhotoMatch("a", { match, monochrome: true })
+    expect(rec().history).toHaveLength(1)
+    expect(ed().editSettings.cameraProfile.match).toBeUndefined()
+  })
+
+  it("fits once more a photo tried by an earlier version, without forcing black and white back on", () => {
+    ed().applyPhotoMatch("a", { match: null, monochrome: true })
+    ed().undo() // the user took it back to colour
+    store.setState(a => {
+      a.catalog.images.find(i => i.id === "a")!.photoMatchVersion = 0 // as a record from before the fix
+    })
+    ed().applyPhotoMatch("a", { match, monochrome: true })
+    expect(rec().photoMatchVersion).toBe(1)
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+    expect(ed().editSettings.monochrome).toBe(false)
+    expect(rec().history.filter(h => h.label === "Monochrome (from camera)")).toHaveLength(1)
+  })
+})

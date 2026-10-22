@@ -1,5 +1,7 @@
 export type {
   EditSettings,
+  PhotoMatch,
+  PhotoLook,
   ColorRange,
   ToneWheel,
   RetouchSpot,
@@ -30,3 +32,4 @@ export {
   applyPartialSettings
 } from "./helpers/settings-utils.helper"
 export { clampEditSettings } from "./helpers/clamp-settings.helper"
+export { readPhotoMatch, keepPhotoMatch } from "./helpers/photo-match.helper"

@@ -12,6 +12,7 @@
 | [SRS.md](SRS.md)                                                 | Software requirements specification (testable `SRS-*` statements)               |
 | [SDD.md](SDD.md)                                                 | System/technical design: architecture, modules, data, runtime                   |
 | [Test-Plan-and-QA.md](Test-Plan-and-QA.md)                       | Test plan, quality gates, traceability, manual audit results                    |
+| [Real-Device-Perf-Checklist.md](Real-Device-Perf-Checklist.md)   | Manual procedure and results table for measuring on real devices (F-17)         |
 | [Engineering-Principles.md](Engineering-Principles.md)           | Engineering principles — Clean Code, YAGNI, DRY, KISS, a11y                     |
 | [Security.md](Security.md)                                       | Security model, threat model, headers/CSP, ASVS/Top-10 mapping, vuln reporting  |
 | [adr/](adr/README.md)                                            | Architecture decision records (0001–0030)                                       |

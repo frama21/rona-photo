@@ -16,6 +16,8 @@ import { decodeImageFile } from "@/core/codecs/decode/services/decode-image.serv
 import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helper"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
+import { isThumbnailCurrent } from "@/shared/services/processing/services/thumbnail.service"
+import { trimLinearCache } from "@/shared/services/processing/services/linear-cache.service"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
 import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helper"
 import { t } from "@/shared/i18n"
@@ -99,6 +101,7 @@ export async function rebuildMissingAssets(): Promise<number> {
   const projectId = state.catalog.projectId
   if (!projectId) return 0
   const controller = new AbortController()
+  void trimLinearCache(projectId) // a project opened from before ADR-0033 may hold a linear cache for every RAW
   const missing = await findMissing(projectId, controller.signal)
   if (missing.length === 0) {
     warmRaws(projectId)
@@ -148,10 +151,10 @@ export async function rebuildMissingAssets(): Promise<number> {
 }
 
 /**
- * Starts the background warm-up of the project's RAWs. A RAW's edited look can only be drawn from its linear source, so
- * until that exists its Library thumbnail is the unedited camera JPEG: the photos that carry edits go first, and they
- * are warmed on every device. The unedited ones (whose thumbnail is already right) only on devices that can afford it.
- * The warm-up reports to `opId` (the rebuild it follows) or, without one, to a job of its own.
+ * Starts the background warm-up of the project's edited RAWs whose thumbnail is behind. A RAW's edited look can only be
+ * drawn from its linear source, so until that exists its Library thumbnail is the unedited camera JPEG. Unedited RAWs
+ * keep the camera JPEG and are decoded when opened (ADR-0033). The warm-up reports to `opId` (the rebuild it follows)
+ * or, without one, to a job of its own.
  * @param projectId - The project the RAWs belong to.
  * @param opId - The running operation to continue, if any.
  * @returns Whether there was anything to warm (false: nothing started, an operation passed in is still to be ended).
@@ -160,8 +163,7 @@ function warmRaws(projectId: string, opId?: string): boolean {
   const c = useAppStore.getState().catalog
   if (c.projectId !== projectId) return false
   const raws = c.images.filter(i => i.isRaw && !i.missing && !i.unsupported && !i.enhanced)
-  const edited = raws.filter(i => i.processed)
-  const ids = [...edited, ...(importProfile().warmUp ? raws.filter(i => !i.processed) : [])].map(i => i.id)
+  const ids = raws.filter(i => i.processed && !isThumbnailCurrent(i)).map(i => i.id)
   if (ids.length === 0) return false
   const id = opId ?? `prepare-${Date.now()}`
   const status = useAppStore.getState().status

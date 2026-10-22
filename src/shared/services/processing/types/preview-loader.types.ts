@@ -14,6 +14,11 @@ export interface OpenedSource {
   linear: LinearImage | null
   /** The 8-bit rendering, when it is already available; null while a linear-first open is still building it. */
   bitmap: ImageBitmap | null
+  /**
+   * True while `bitmap` is only the camera's embedded-JPEG preview of a RAW that is still being decoded: editable, but
+   * not the RAW's own pixels. `complete` then resolves with the real (PV2) source to swap in.
+   */
+  preview?: boolean
   /** Resolves with the full edit source (8-bit rendering built and cached); null when it can't be built. */
   complete: Promise<EditSource | null>
 }

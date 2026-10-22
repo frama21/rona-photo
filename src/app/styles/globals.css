@@ -693,7 +693,8 @@ html[data-vt-dir="back"]::view-transition-new(root) {
     width: 1.25rem;
     height: 1.25rem;
   }
-  .mobile-dense [role="tab"][class*="pointer-coarse:h-9"] {
+  /* Every chip (CHIP_CLASS), whether it switches a section (ChipTabs) or acts (Heal / Clone, Grading / B&W, Upright…). */
+  .mobile-dense .lumen-chip {
     height: 2rem;
     font-size: 0.75rem;
   }

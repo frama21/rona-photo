@@ -1,4 +1,5 @@
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
+import type { PhotoMatch } from "@/shared/entities/edit-settings"
 import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
 import { isLinearImage, packProfile, pv2AdjustInputs, pv2Tone } from "./pv2-input.helper"
 import type { EditSettings } from "@/shared/entities/edit-settings"
@@ -20,19 +21,21 @@ export function setLinearClamp(gl: WebGL2RenderingContext): void {
  * @param gl - The WebGL2 context, with the texture bound to TEXTURE_2D.
  * @param source - The photo.
  * @param floatOk - Whether half-float render targets are available.
+ * @param match - Without float targets, the photo's camera look (ADR-0032) for its 8-bit rendering.
  * @returns The linear source's camera colour, or null when the texture holds display-referred sRGB.
  */
 export function uploadSourceTexture(
   gl: WebGL2RenderingContext,
   source: ImageBitmap | HTMLCanvasElement | OffscreenCanvas | ImageData | LinearImage,
-  floatOk: boolean
+  floatOk: boolean,
+  match?: PhotoMatch
 ): RawColor | null {
   const { RGBA, RGBA8, UNSIGNED_BYTE, TEXTURE_2D } = gl
   if (!isLinearImage(source)) gl.texImage2D(TEXTURE_2D, 0, RGBA8, RGBA, UNSIGNED_BYTE, source)
   else if (floatOk)
     gl.texImage2D(TEXTURE_2D, 0, gl.RGBA16F, source.width, source.height, 0, RGBA, gl.HALF_FLOAT, source.data)
   else {
-    const display = new ImageData(linearToDisplayRgba(source), source.width, source.height)
+    const display = new ImageData(linearToDisplayRgba(source, match), source.width, source.height)
     gl.texImage2D(TEXTURE_2D, 0, RGBA8, RGBA, UNSIGNED_BYTE, display)
   }
   setLinearClamp(gl)

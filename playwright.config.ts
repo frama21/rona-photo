@@ -43,9 +43,9 @@ export default defineConfig({
           args: [
             "--use-angle=swiftshader",
             "--enable-unsafe-swiftshader",
-            "--ignore-gpu-blocklist",
-            "--enable-unsafe-webgpu",
-            "--enable-features=Vulkan"
+            "--ignore-gpu-blocklist"
+            // No --enable-unsafe-webgpu: with it the Develop preview canvas stays blank in headless screenshots
+            // (edit-export "canvas should change"); the app falls back to WebGL2. WebGPU is covered by the golden project.
           ]
         }
       }

@@ -8,6 +8,7 @@
  * ships to production), then opened through the normal UI path.
  */
 import { test, expect, type Page, type BrowserContext, type CDPSession } from "@playwright/test"
+import { gpuMeta } from "./gpu-meta"
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 
@@ -431,7 +432,7 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
     all.meta = {
       date: new Date().toISOString().slice(0, 10),
       browser: browser.version(),
-      gpu: "SwiftShader (software)",
+      ...(await gpuMeta(browser)),
       build: "pnpm build (production, vite preview)",
       chunksGzipOver5KB: Object.fromEntries(dist.filter(d => d.gz > 5000).map(d => [d.f, d.gz]))
     }

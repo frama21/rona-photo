@@ -46,6 +46,20 @@ describe("buildDiagnostics / formatDiagnostics (TC-134)", () => {
     expect(text).not.toMatch(/IMG_0001/)
   })
 
+  it("says which GPU the numbers come from, and marks a software rasteriser", async () => {
+    const bundle = await buildDiagnostics()
+    expect(typeof bundle.gpuRenderer).toBe("string")
+    expect(typeof bundle.softwareGL).toBe("boolean")
+    const text = formatDiagnostics({ ...bundle, gpuRenderer: "ANGLE (Google, SwiftShader)", softwareGL: true })
+    expect(text).toContain(
+      "GPU: ANGLE (Google, SwiftShader) (software rendering: timings are not hardware numbers)"
+    )
+    expect(formatDiagnostics({ ...bundle, gpuRenderer: "Adreno (TM) 610", softwareGL: false })).not.toContain(
+      "software rendering"
+    )
+    expect(text).toContain("CPU cores:")
+  })
+
   it("lists no non-default preferences and no errors when there are none", async () => {
     const bundle = await buildDiagnostics()
     expect(bundle.nonDefaultPreferences).toEqual([])

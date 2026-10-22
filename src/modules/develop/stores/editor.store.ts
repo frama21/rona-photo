@@ -9,8 +9,10 @@ import {
   createDefaultEditSettings,
   resetPanel as resetPanelSettings,
   applyPartialSettings,
+  keepPhotoMatch,
   PANEL_LABELS
 } from "@/shared/entities/edit-settings"
+import { applyPhotoLookToRecord } from "@/shared/services/catalog"
 import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
 import { createMask } from "@/shared/entities/masks"
 import type { Mask } from "@/shared/entities/masks"
@@ -68,13 +70,15 @@ export const useEditorStore = create<EditorState>()(
     }
 
     /**
-     * Restores settings and masks (undo, redo, snapshots) and triggers a re-render.
+     * Restores settings and masks (undo, redo, snapshots, Reset All) and triggers a re-render. The photo's colour match
+     * (ADR-0032) is its camera look, not an edit: it is kept whatever state is restored.
      * @param settings - The develop settings to restore.
      * @param masks - The masks to restore.
      */
     const restoreState = (settings: EditSettings, masks: Mask[]): void => {
+      const restored = keepPhotoMatch(deepClone(settings), get().editSettings)
       set(s => {
-        s.editSettings = deepClone(settings)
+        s.editSettings = restored
         s.masks = deepClone(masks)
         s.renderVersion++
       })
@@ -156,6 +160,24 @@ export const useEditorStore = create<EditorState>()(
           s.editingImageId = null
           s.activeTool = "none"
         }),
+
+      applyPhotoMatch: (imageId, look) => {
+        if (get().editingImageId !== imageId) return
+        // The record is changed directly, not through `writeBack`: the match is not an edit (no "processed", no edit
+        // date). A black-and-white camera preview is, and gets its own history step (`applyPhotoLookToRecord`).
+        let changed = false
+        updateRecord(img => {
+          changed = applyPhotoLookToRecord(img, look)
+        })
+        const record = editingRecord()
+        if (!changed || !look || !record) return
+        // Mirror what the record took (a refit does not turn a photo the user took back to colour monochrome again).
+        set(s => {
+          if (look.match) s.editSettings.cameraProfile.match = look.match
+          s.editSettings.monochrome = record.editSettings.monochrome
+          s.renderVersion++
+        })
+      },
 
       setAdjustment: (path, value) => {
         set(s => {

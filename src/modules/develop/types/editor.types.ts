@@ -1,4 +1,4 @@
-import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
+import type { EditSettings, PanelKey, PhotoLook } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 
 export type ToolType =
@@ -54,6 +54,12 @@ export interface EditorState {
   resetPanelSettings: (panel: PanelKey) => void
   applyPresetToCurrent: (presetId: string) => void
   applyAutoEnhance: (settings: Partial<EditSettings>) => void
+  /**
+   * Records the colour match of the edited RAW to its camera preview (ADR-0032), or that none was found. The match is
+   * not an edit: no history step, and the photo is not marked as edited. A black-and-white camera preview turns the
+   * photo monochrome as one history step.
+   */
+  applyPhotoMatch: (imageId: string, look: PhotoLook | null) => void
 
   // Masks
   addMask: (kind: "brush" | "linear" | "radial") => void
