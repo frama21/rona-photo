@@ -56,7 +56,7 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex flex-1 items-center justify-between py-2.5 text-xs font-medium uppercase tracking-wide transition-colors duration-(--dur-base) focus-visible:outline-none [&[data-panel-open]>svg]:rotate-180",
+        "focus-inset flex flex-1 items-center justify-between py-2.5 text-xs font-medium uppercase tracking-wide transition-colors duration-(--dur-base) focus-visible:outline-none [&[data-panel-open]>svg]:rotate-180",
         className
       )}
       {...props}
@@ -77,10 +77,12 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Panel
     ref={ref}
-    className="h-(--accordion-panel-height) overflow-hidden text-sm transition-[height] duration-(--dur-base) ease-(--ease) data-ending-style:h-0 data-starting-style:h-0"
+    // -mx-1 px-1 / pt-1: the panel clips its content while it animates open, so the 4 px focus rings of the controls
+    // at its edges need room inside it.
+    className="-mx-1 h-(--accordion-panel-height) overflow-hidden px-1 text-sm transition-[height] duration-(--dur-base) ease-(--ease) data-ending-style:h-0 data-starting-style:h-0"
     {...props}
   >
-    <div className={cn("pb-3 pt-0", className)}>{children}</div>
+    <div className={cn("pb-3 pt-1", className)}>{children}</div>
   </AccordionPrimitive.Panel>
 ))
 AccordionContent.displayName = "AccordionContent"

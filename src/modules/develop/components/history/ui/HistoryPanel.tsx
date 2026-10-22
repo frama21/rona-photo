@@ -141,11 +141,11 @@ export function HistoryPanel({
               onMouseLeave={() => setHovered(null)}
               onFocus={() => setHovered(entry)}
               onBlur={() => setHovered(null)}
-              className={`flex min-h-11 w-full items-center gap-2 px-2 py-1 text-left md:min-h-6 ${
+              className={`flex min-h-11 w-full items-center gap-2 px-2 py-1 text-left transition-[background-color,scale] duration-(--dur-base) active:scale-[.99] md:min-h-6 ${
                 index === historyIndex
                   ? "bg-surface-hover text-foreground"
                   : "text-foreground hover:bg-surface-hover"
-              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+              } focus-inset focus-visible:outline-none`}
             >
               <span className="min-w-0 flex-1 truncate text-xs">{entry.label}</span>
               <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -158,11 +158,11 @@ export function HistoryPanel({
           <button
             type="button"
             onClick={() => jumpToHistory(-1)}
-            className={`flex min-h-11 w-full items-center px-2 py-1 text-left md:min-h-6 ${
+            className={`flex min-h-11 w-full items-center px-2 py-1 text-left transition-[background-color,scale] duration-(--dur-base) active:scale-[.99] md:min-h-6 ${
               historyIndex === -1
                 ? "bg-surface-hover text-foreground"
                 : "text-muted-foreground hover:bg-surface-hover"
-            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+            } focus-inset focus-visible:outline-none`}
           >
             <span className="truncate text-xs">{t("history.history-panel.import")}</span>
           </button>

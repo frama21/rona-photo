@@ -5,7 +5,15 @@ import type { ExportSettings } from "@/shared/entities/preset"
 export interface ExportResult {
   exported: number
   /** Translated reason plus its stable code (for diagnostics and the failure list). */
-  failed: Array<{ fileName: string; reason: string; code?: ExportFailureCode | "missing-original" }>
+  failed: Array<{
+    fileName: string
+    reason: string
+    code?: ExportFailureCode | "missing-original"
+    /** Which photo, so a retry can find it again. */
+    imageId: string
+    /** Its `{Sequence}` number in the batch, kept on a retry so it never overwrites a file that succeeded. */
+    sequence: number
+  }>
   cancelled: boolean
   /** RAW photos exported at their embedded preview's resolution (LibRaw could not run). */
   embeddedPreview?: number
@@ -39,4 +47,6 @@ export interface ExportBatch {
   share: boolean
   startedAt: number
   result: ExportResult
+  /** `{Sequence}` numbers fixed by an earlier run (a retry of the failed photos); default is the batch position. */
+  sequenceOf?: ReadonlyMap<string, number>
 }

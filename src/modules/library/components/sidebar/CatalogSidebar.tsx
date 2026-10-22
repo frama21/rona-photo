@@ -38,7 +38,7 @@ export function CatalogSidebar() {
   }
 
   const sidebarBody = (
-    <div className="flex flex-col gap-4 py-3">
+    <div className="stagger-in flex flex-col gap-4 py-3">
       <section>
         <SectionHeader title={t("common.catalog")} />
         <RowButton
@@ -66,7 +66,7 @@ export function CatalogSidebar() {
       {sidebarOpen && (
         <aside
           aria-label={t("library.catalog-sidebar.catalog-sidebar")}
-          className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
+          className="animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
         >
           {sidebarBody}
         </aside>

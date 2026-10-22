@@ -22,7 +22,18 @@ export function OpenPlaceholder({
         loading && url ? "opacity-100" : "opacity-0"
       )}
     >
-      {url ? <img src={url} alt="" className="max-h-full max-w-full object-contain" draggable={false} /> : null}
+      {url ? (
+        <img
+          src={url}
+          alt=""
+          className="max-h-full max-w-full object-contain"
+          draggable={false}
+          // The other end of the grid thumbnail's shared-element transition (named only while one runs forward).
+          style={
+            document.documentElement.dataset.vtDir === "forward" ? { viewTransitionName: "photo" } : undefined
+          }
+        />
+      ) : null}
     </div>
   )
 }

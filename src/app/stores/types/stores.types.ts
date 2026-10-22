@@ -37,6 +37,14 @@ export interface SortState {
   direction: SortDirection
 }
 
+/** What "Remove from catalog" dropped, kept to undo it (one level, transient; see `helpers/removal.helper.ts`). */
+export interface RemovalSnapshot {
+  projectId: string | null
+  images: { record: ImageRecord; index: number }[]
+  memberships: { collectionId: string; ids: { id: string; index: number }[] }[]
+  thumbSigs: Record<string, string>
+}
+
 export interface CatalogSlice {
   projectId: string | null
   projectName: string
@@ -63,6 +71,8 @@ export interface CatalogSlice {
   copiedEditSettings: EditSettings | null
   /** The last batch edit's targets as they were before it (sync, paste, match) — one level, transient. */
   lastBatch: { label: string; before: ImageRecord[] } | null
+  /** The last "Remove from catalog", so Undo can bring the photos back — one level, transient. */
+  lastRemoval: RemovalSnapshot | null
   gridThumbSize: ThumbSizeSetting
 
   /**
@@ -97,7 +107,10 @@ export interface CatalogSlice {
 
   // Images
   addImages: (records: ImageRecord[]) => void
-  removeImages: (ids: string[]) => void
+  /** `undoable` keeps what was removed for `restoreRemoved` (Remove from catalog); deleting from disk is never undoable. */
+  removeImages: (ids: string[], opts?: { undoable?: boolean }) => void
+  /** Puts the last undoable removal back; returns how many photos came back. */
+  restoreRemoved: () => number
   updateImage: (id: string, updates: Partial<ImageRecord>) => void
 
   // Selection
@@ -179,7 +192,7 @@ export type Theme = "light" | "dark"
 export type GpuBackend = GpuPreference
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
 export type AccentColor = "blue" | "violet" | "emerald" | "rose"
-export type SettingsSection = "general" | "appearance" | "performance" | "shortcuts" | "storage" | "about"
+export type SettingsSection = "appearance" | "performance" | "storage" | "changelog" | "about"
 
 /** Modal modules (ADR-0020): opened through `ui.openModal(id)`, rendered by app/modals/modal-host.tsx. */
 export type ModalId =
@@ -244,6 +257,10 @@ export interface UISlice {
   shortcutOverrides: ShortcutOverrides
   /** Single-character shortcuts (G, P, 1…9…) fire; off keeps only chords and arrows (WCAG 2.1.4, SRS-CTL-017). */
   singleKeyShortcuts: boolean
+  /** Settings ▸ Appearance ▸ Reduce motion: cuts animation to the minimum. The OS preference applies on top of it, never below. */
+  reduceMotion: boolean
+  /** Mobile Develop: the small histogram over the photo, top-left (toggled in the Info dialog). */
+  mobileHistogram: boolean
 
   setView: (view: AppView) => void
   setTheme: (theme: Theme) => void
@@ -282,6 +299,8 @@ export interface UISlice {
   setShortcutOverride: (action: ShortcutAction, binding: ShortcutBinding | null) => void
   resetShortcutOverrides: () => void
   setSingleKeyShortcuts: (on: boolean) => void
+  setReduceMotion: (on: boolean) => void
+  setMobileHistogram: (on: boolean) => void
 }
 
 // ---------------------------------------------------------------------------
@@ -316,6 +335,8 @@ export interface StatusSlice {
   updateOperation: (id: string, progress: number, label?: string, detail?: string) => void
   completeOperation: (id: string) => void
   failOperation: (id: string, error: string) => void
+  /** Removes an operation from the list (a failed one the user has read). */
+  dismissOperation: (id: string) => void
   /** Changes fields of a running operation (its stage, detail, label). */
   patchOperation: (id: string, patch: Partial<Omit<Operation, "id">>) => void
   /** Flags a running op so the status bar offers a ✕ (a canceller must be registered). */

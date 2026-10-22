@@ -23,6 +23,8 @@ import { uuid } from "@/shared/helpers/uuid.helper"
 import { AUTO_SYNC_EXCLUDED } from "../constants/editor.constant"
 import { panelForPath, setByPath } from "../helpers/editor.helper"
 import type { EditorState } from "../types/editor.types"
+import { showAction } from "@/shared/components/action-hud"
+import { t } from "@/shared/i18n"
 
 /**
  * Panels touched since the last commit. Module state rather than store state:
@@ -190,13 +192,18 @@ export const useEditorStore = create<EditorState>()(
       undo: () => {
         const img = editingRecord()
         if (!img || img.historyIndex < 0) return
+        const label = img.history[img.historyIndex]?.label
         goToHistory(img.historyIndex - 1)
+        // The only place all three undo sources (key, navbar, History panel) pass through: say what was undone.
+        if (label) showAction(t("develop.history.undid", { label }))
       },
 
       redo: () => {
         const img = editingRecord()
         if (!img || img.historyIndex >= img.history.length - 1) return
+        const label = img.history[img.historyIndex + 1]?.label
         goToHistory(img.historyIndex + 1)
+        if (label) showAction(t("develop.history.redid", { label }))
       },
 
       jumpToHistory: index => goToHistory(index),
@@ -255,6 +262,7 @@ export const useEditorStore = create<EditorState>()(
         })
         writeBack()
         get().commitHistory(`Applied Preset "${preset.name}"`)
+        showAction(t("develop.presets.applied", { name: preset.name }))
       },
 
       applyAutoEnhance: settings => {

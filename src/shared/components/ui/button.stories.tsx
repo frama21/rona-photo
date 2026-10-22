@@ -13,6 +13,14 @@ export const Secondary: Story = { args: { variant: "secondary" } }
 export const Outline: Story = { args: { variant: "outline" } }
 export const Ghost: Story = { args: { variant: "ghost" } }
 export const Disabled: Story = { args: { disabled: true } }
+export const Loading: Story = {
+  args: { loading: true },
+  render: args => (
+    <Button {...args}>
+      <Download aria-hidden="true" /> Export
+    </Button>
+  )
+}
 export const WithIcon: Story = {
   render: args => (
     <Button {...args}>

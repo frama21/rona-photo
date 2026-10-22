@@ -1,3 +1,4 @@
+import { emit } from "@/shared/events"
 import type { CatalogPart } from "../types/slice.types"
 
 /**
@@ -14,6 +15,7 @@ export const createOrganisationPart: CatalogPart<
         if (ids.includes(img.id)) img.rating = rating
       }
     })
+    emit("photo-marked", { kind: "rating", ids, value: rating })
   },
 
   setColorLabel: (ids, label) => {
@@ -22,6 +24,7 @@ export const createOrganisationPart: CatalogPart<
         if (ids.includes(img.id)) img.colorLabel = label
       }
     })
+    emit("photo-marked", { kind: "label", ids, value: label })
   },
 
   setFlag: (ids, flag) => {
@@ -30,6 +33,7 @@ export const createOrganisationPart: CatalogPart<
         if (ids.includes(img.id)) img.flag = flag
       }
     })
+    emit("photo-marked", { kind: "flag", ids, value: flag })
   },
 
   addKeywords: (ids, keywords) => {

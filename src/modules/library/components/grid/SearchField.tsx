@@ -12,6 +12,11 @@ export function SearchField() {
   const storeSearch = useAppStore(s => s.catalog.filter.search)
   const [value, setValue] = useState(storeSearch)
 
+  // Filters reset from elsewhere (Reset filters, the empty state) must clear the box too.
+  useEffect(() => {
+    if (storeSearch === "") setValue("")
+  }, [storeSearch])
+
   const debouncedSetFilter = useMemo(() => debounce((search: string) => setFilter({ search }), 300), [setFilter])
   useEffect(() => () => debouncedSetFilter.cancel(), [debouncedSetFilter])
 

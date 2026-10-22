@@ -15,7 +15,7 @@ const Checkbox = React.forwardRef<HTMLElement, React.ComponentPropsWithoutRef<ty
       )}
       {...props}
     >
-      <span className="flex size-4 items-center justify-center rounded-sm border border-border-strong transition-colors duration-(--dur-base) group-data-checked:border-accent group-data-checked:bg-accent group-data-checked:text-accent-foreground group-data-indeterminate:border-accent group-data-indeterminate:bg-accent group-data-indeterminate:text-accent-foreground">
+      <span className="flex size-4 items-center justify-center rounded-sm border border-border-strong transition-[color,background-color,border-color,scale] duration-(--dur-base) ease-out group-active:scale-90 group-data-checked:border-accent group-data-checked:bg-accent group-data-checked:text-accent-foreground group-data-indeterminate:border-accent group-data-indeterminate:bg-accent group-data-indeterminate:text-accent-foreground">
         <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
           <Check className="size-3" aria-hidden="true" />
         </CheckboxPrimitive.Indicator>

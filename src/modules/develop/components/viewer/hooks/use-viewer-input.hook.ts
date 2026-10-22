@@ -12,6 +12,7 @@ import {
   PEEK_SLOP_PX
 } from "@/modules/develop/components/viewer/constants/use-viewer-input.constant"
 import type { ViewerInput } from "@/modules/develop/components/viewer/types/use-viewer-input.types"
+import { prefersReducedMotion } from "@/shared/helpers/motion.helper"
 
 /**
  * Viewer keyboard and touch input: Space to pan, two-finger rotate peek, and the long-press quick-rating menu.
@@ -114,7 +115,7 @@ export function useViewerInput(opts: {
       onTransformPulse(kind => {
         const el = canvasPulseRef.current
         if (!el) return
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        if (prefersReducedMotion()) return
         const { dispW: w, dispH: h } = dispRef.current
         const shrink = w > 0 && h > 0 ? Math.min(w, h) / Math.max(w, h) : 1
         const keyframes: Record<typeof kind, Keyframe[]> = {

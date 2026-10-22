@@ -4,6 +4,92 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2026-10-22
+
+A feedback, motion and mobile pass: failures are no longer silent, screens, tabs and tools move smoothly, focus rings are
+never cut off, Settings gains a Changelog, and Develop on a phone is denser with a histogram on the photo.
+
+### Fixed
+
+- Opening a panel on mobile Develop no longer grows past its final height and then snaps shorter.
+- A photo imported and then reloaded within a second is no longer lost: photos added to the project are saved at once,
+  and the project is also saved when the tab is hidden or closed.
+- Switching Develop's Navigator tabs (and the right panel's tools) no longer flashes a scrollbar.
+- On Library <-> Develop the navbar and the side panels stay put and cross-fade instead of sliding with the page, and
+  the navbar's Develop actions fade in instead of popping in.
+- Focus rings are no longer cut off or covered: the Settings menu, accordions, tab panels, list rows, filmstrip and
+  mobile toolbars keep the whole 4 px ring (an automated check now audits every screen).
+- Touch devices no longer see "Drag & drop" wording or a dashed drop box in Import.
+- Moving to another photo in Develop no longer shows the image stretched for a moment.
+- A missing or invalid watermark opacity (old or imported presets) no longer exports fully solid; the text and its
+  shadow carry the opacity in their colours.
+
+### Added
+
+- **Mobile Develop, denser and smoother**: the bottom bar's buttons become compact squares while a panel is open, the
+  Light/Color/… buttons have room between icon and name, a highlight slides between the chosen tools, content comes in
+  from the side the tool sits on, and the controls inside the panels (sliders, inputs, switches, chips) are smaller
+  without dropping below a comfortable touch size. The histogram sits on a translucent black plate.
+- **Mobile Develop saves space**: with a panel open, the bottom bar (Edit, Masks, Presets, Crop) shows icons only, the
+  Light/Color/… row and the sliders panel are shorter (the stack is about 50 px lower on a 390 × 844 phone), and the
+  whole Light … Profile row fits without scrolling.
+- **Mobile histogram on the photo**: a small, transparent histogram at the top-left of the photo; switch it on or off
+  in the Info dialog (Show histogram on the photo). It never takes touches, so pinch and pan still reach the photo.
+- **Drop photos on Welcome**: dragging photos or folders onto the Welcome screen starts a new project ("My Photos")
+  with them (mouse devices only).
+- **Library ▸ Filters**: the title lines up with the other sections, and "Reset filters" is now an icon beside it that
+  shows only while a filter is on.
+- **Side panels animate in** on Library <-> Develop: their blocks rise in one after another.
+- **Settings ▸ Changelog**: this file as a scrolling timeline, newest first, with colour-coded Added/Changed/Fixed
+  groups. Only the releases near the view are drawn, so it stays light however long the history grows.
+- **Develop tabs and tools glide**: the Navigator tabs (Info, History, Sets, Snapshots) and the right panel's tools
+  (Edit, Crop, Masking, Presets) slide a highlight to the selected one, and their content rises in.
+- **Settings ▸ Appearance ▸ Reduce motion**: a switch (off by default) that turns animations and smooth scrolling off.
+  It adds to your device's reduced-motion setting and never overrides it.
+- **Undo for Remove from catalog**: the toast has an Undo (8 s) and Ctrl/Cmd+Z in Library brings the photos back at the
+  same places, with their edits and collection positions. Deleting from disk is still final.
+- **Retry failed exports**: a partial failure's toast (it now stays until dismissed) and the mobile export sheet offer
+  *Retry failed*, which re-exports only those photos and keeps their numbering so finished files are not overwritten.
+- **Screen changes animate** (Welcome → Library → Develop, and Back) as one transition, with the grid thumbnail
+  growing into the Develop photo, where the browser supports View Transitions.
+- **The grid animates changes**: sorting, filtering, removing and Undo glide, fade in and fade out cells.
+- **Quick actions are confirmed** in a small pill: rating, flag, colour label, undo/redo, apply preset, copy/paste edit.
+- **Loading is visible**: skeletons while a panel's code loads, a spinner when the first Export/Settings click is
+  slow, a visible shimmer, a placeholder for the Develop navbar buttons, the histogram and Recent projects.
+- **Faster first clicks**: Library, Develop, dialogs and panels load ahead (when idle, or when you hover or focus the
+  button that leads to them; not on Data Saver or low-end devices).
+- **A failed background job stays visible.** Enhance, subject detection and the like used to disappear from the activity
+  panel when they failed; they now stay as an alert with the reason until you dismiss them.
+- **Retry for a Develop photo that cannot be opened**, and **Retry** on the "changes could not be saved" banner.
+- **Reset filters** in the empty grid ("No photos match"), and the number of photos left after a filter or search is
+  announced to screen readers.
+- **Leaving the page asks first** while a save is pending or failed, or while an import, export or enhance is running.
+- **Uncaught errors are reported**: logged for *Copy diagnostics* and shown as a toast (at most one every 5 s; cancelled
+  work is ignored).
+- **A screen change is announced**: the tab title names the screen, and keyboard focus moves into it.
+- `Button` has a `loading` prop (spinner, `aria-busy`, no duplicate clicks); Export can no longer be started twice while
+  it asks for a folder.
+
+### Changed
+
+- **Settings**: General and Shortcuts are gone. Settings opens on **About** (first in the list), which now also shows
+  the project (name, storage mode, photo count); **Language** moved to Appearance; the single-key shortcuts switch
+  moved to the Keyboard Shortcuts dialog.
+- The Library <-> Develop transition slides again, with the grid thumbnail growing into the photo, and no longer flashes
+  blank and fades in a second time once it ends (the new screen's own enter animation restarted after the transition).
+  It only runs once the next screen is loaded.
+- Buttons, toggles, tabs, select boxes, checkboxes, grid cells and list rows react when pressed.
+- Page enter is a visible 240 ms rise instead of a barely visible 160 ms fade; side panels slide in; single-step
+  scrolling in the grid, filmstrip and panels glides.
+- Toasts are announced through always-mounted live regions (errors assertively), pause while hovered or focused, show an
+  identical message once, and have a larger dismiss button. Touch targets of the activity card are 44 px on touch.
+- Dialogs, popovers, selects and tooltips animate out; every animation uses the motion tokens; smooth scrolling honours
+  reduced motion; photo thumbnails fade in once decoded.
+- The error screen says your edits are saved only when they are; a modal that fails to load is toasted instead of taking
+  the whole app down, and a lazy chunk that failed to load offers only *Reload*.
+- Job labels (deleting, enhancing, applying sync, detecting subject, cancelling) are translated; the grid keeps one scroll
+  position per collection.
+
 ## [2.7.0] - 2026-09-30
 
 Open folder no longer wipes a project you moved between devices, importing RAWs is several times faster with every

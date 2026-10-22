@@ -6,6 +6,7 @@ import type { Align } from "@/shared/types/virtual-list.types"
 import type { VirtualItem } from "@/shared/types/use-virtual-range.types"
 
 import { savedOffsets } from "@/shared/services/virtual-offsets.service"
+import { scrollBehavior } from "@/shared/helpers/motion.helper"
 
 /**
  * Virtualises a scroll container: tracks its scroll position and size and returns only the items to render.
@@ -114,8 +115,11 @@ export function useVirtualRange(opts: {
         count,
         align
       })
-      if (horizontal) el.scrollLeft = target
-      else el.scrollTop = target
+      if (target === current) return
+      // A step to a neighbour glides; a long jump (Home/End/Page) lands at once, a glide across a whole catalogue would crawl.
+      const viewport = horizontal ? el.clientWidth : el.clientHeight
+      const behavior = Math.abs(target - current) <= viewport * 2 ? scrollBehavior() : "auto"
+      el.scrollTo(horizontal ? { left: target, behavior } : { top: target, behavior })
     },
     [scrollRef, itemSize, count, horizontal]
   )

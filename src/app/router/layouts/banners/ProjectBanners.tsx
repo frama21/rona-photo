@@ -2,6 +2,7 @@
 import { useAppStore } from "@/app/stores"
 import { Banner, Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+import { scheduleProjectSave } from "@/app/stores/persistence"
 
 export function ProjectBanners(): React.JSX.Element | null {
   const t = useT()
@@ -32,7 +33,15 @@ export function ProjectBanners(): React.JSX.Element | null {
         </Banner>
       )}
       {saveFailed && !readOnly && (
-        <Banner tone="error" title={t("shell.project-banners.changes-could-not-be")}>
+        <Banner
+          tone="error"
+          title={t("shell.project-banners.changes-could-not-be")}
+          action={
+            <Button size="sm" variant="outline" onClick={() => scheduleProjectSave(true)}>
+              {t("shell.project-banners.retry-save")}
+            </Button>
+          }
+        >
           {t("shell.project-banners.your-edits-are-still")}
         </Banner>
       )}

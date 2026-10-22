@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n"
 import { requestOperationCancel } from "@/shared/services/operation-cancel.service"
 import type { SliceCreator } from "./types/slice.types"
 import type { StatusSlice } from "./types/stores.types"
@@ -40,8 +41,10 @@ export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
         op.progress = 100
         op.state = "done"
       }
-      // Drop finished operations after a short delay is handled by UI; keep list small here
-      s.status.operations = s.status.operations.filter(op => op.state === "running" || op.id === id)
+      // Keep the list small: only running ops, this one, and failures the user has not dismissed yet.
+      s.status.operations = s.status.operations.filter(
+        op => op.state === "running" || op.state === "error" || op.id === id
+      )
     }),
 
   failOperation: (id, error) =>
@@ -51,6 +54,11 @@ export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
         op.state = "error"
         op.error = error
       }
+    }),
+
+  dismissOperation: id =>
+    set(s => {
+      s.status.operations = s.status.operations.filter(op => op.id !== id)
     }),
 
   patchOperation: (id, patch) =>
@@ -72,7 +80,7 @@ export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
     set(s => {
       const op = s.status.operations.find(op => op.id === id)
       if (op?.state === "running") {
-        op.label = "Cancelling…"
+        op.label = t("operation.cancelling")
         op.cancellable = false
       }
     })

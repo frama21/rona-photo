@@ -35,7 +35,7 @@ export function DevelopLeftPanel(): React.JSX.Element {
   return (
     <aside
       aria-label={t("develop.develop-left-panel.navigator-snapshots-history-and")}
-      className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
+      className="stagger-in animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
     >
       <div className="shrink-0 border-b border-panel-border">
         <p className="px-2 pt-2.5 text-xs font-medium uppercase tracking-wide">
@@ -58,16 +58,16 @@ export function DevelopLeftPanel(): React.JSX.Element {
             {t("common.snapshots")}
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="snapshots" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+        <TabsContent value="snapshots" className="animate-tab-in mt-0 min-h-0 flex-1 overflow-y-auto">
           <SnapshotsList headless />
         </TabsContent>
-        <TabsContent value="history" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+        <TabsContent value="history" className="animate-tab-in mt-0 min-h-0 flex-1 overflow-y-auto">
           <HistoryPanel showSnapshots={false} headless />
         </TabsContent>
-        <TabsContent value="info" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+        <TabsContent value="info" className="animate-tab-in mt-0 min-h-0 flex-1 overflow-y-auto">
           <InfoTab />
         </TabsContent>
-        <TabsContent value="collections" className="mt-0 min-h-0 flex-1 overflow-y-auto">
+        <TabsContent value="collections" className="animate-tab-in mt-0 min-h-0 flex-1 overflow-y-auto">
           <CollectionsList />
         </TabsContent>
       </Tabs>

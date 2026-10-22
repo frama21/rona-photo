@@ -7,6 +7,7 @@ import {
   beginExportQueue,
   dismissExportQueue,
   finishExportQueue,
+  setExportRetry,
   updateExportQueue
 } from "@/shared/components/export-queue"
 
@@ -74,7 +75,7 @@ describe("ExportQueueSheet", () => {
     render(<ExportQueueSheet />)
     act(() => {
       beginExportQueue(2, "Exporting", () => undefined)
-      addFailedExport("broken.dng", "The original could not be decoded")
+      addFailedExport("broken.dng", "The original could not be decoded", "img-1")
       finishExportQueue()
     })
     const list = screen.getByRole("list", { name: "Exported photos" })
@@ -82,5 +83,19 @@ describe("ExportQueueSheet", () => {
     expect(list).toHaveTextContent("The original could not be decoded")
     fireEvent.click(screen.getByRole("button", { name: "Close and delete unsaved exports" }))
     expect(screen.queryByRole("region")).toBeNull()
+  })
+
+  it("offers Retry failed once the batch is done, and the button runs what the export module registered", () => {
+    const retry = vi.fn()
+    render(<ExportQueueSheet />)
+    act(() => {
+      beginExportQueue(2, "Exporting", () => undefined)
+      addFailedExport("broken.dng", "The original could not be decoded", "img-1")
+      finishExportQueue()
+    })
+    expect(screen.queryByRole("button", { name: "Retry failed" })).toBeNull()
+    act(() => setExportRetry(retry))
+    act(() => screen.getByRole("button", { name: "Retry failed" }).click())
+    expect(retry).toHaveBeenCalledTimes(1)
   })
 })

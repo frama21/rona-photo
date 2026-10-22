@@ -8,6 +8,9 @@ import { errorMessage } from "@/core/helpers/error-message.helper"
 import { useAppStore } from "@/app/stores"
 import { ensureHandlePermission } from "@/core/storage/helpers/filesystem-api.helper"
 import { readExportCheckpoint } from "../services/export-checkpoint.service"
+import { ensureDestinationAccess } from "../services/export-access.service"
+import { setExportRetry } from "@/shared/components/export-queue"
+import type { ExportResult } from "../types/export.types"
 
 /**
  * Runs the batch export in the background (the dialog closes first). Progress
@@ -16,15 +19,22 @@ import { readExportCheckpoint } from "../services/export-checkpoint.service"
  * @param settings - The export settings.
  * @param destination - Downloads, a folder, next to the originals, or the share queue.
  * @param resumeJobId - The interrupted batch being resumed, if any.
+ * @param sequenceOf - `{Sequence}` numbers fixed by an earlier run (a retry), so file names stay the same.
  */
 export async function executeExport(
   records: ImageRecord[],
   settings: ExportSettings,
   destination: ExportDestination,
-  resumeJobId?: string
+  resumeJobId?: string,
+  sequenceOf?: ReadonlyMap<string, number>
 ): Promise<void> {
   try {
-    const result = await exportImages(records, settings, destination, resumeJobId)
+    const result = await exportImages(records, settings, destination, resumeJobId, sequenceOf)
+    // The sheet's "Retry failed" (mobile) and the toast's both run the same retry; cleared when nothing failed.
+    const retryable = result.failed.filter(f => f.code !== "missing-original")
+    setExportRetry(
+      retryable.length > 0 && !result.cancelled ? () => void retryFailed(retryable, settings, destination) : null
+    )
     if (result.paused) {
       toast({
         type: "warning",
@@ -51,7 +61,15 @@ export async function executeExport(
           exported: result.exported,
           failed: result.failed.length
         }),
-        description: result.failed[0]?.reason
+        description: result.failed[0]?.reason,
+        // Stays until dismissed: it is the way to finish the batch. Missing originals cannot be retried.
+        ...(retryable.length > 0 && {
+          duration: 0,
+          action: {
+            label: t("export.retry.action", { count: retryable.length }),
+            onClick: () => void retryFailed(retryable, settings, destination)
+          }
+        })
       })
     } else {
       toast({
@@ -84,4 +102,32 @@ export async function resumeAfterPause(): Promise<void> {
   const byId = new Map(useAppStore.getState().catalog.images.map(i => [i.id, i]))
   const records = cp.remaining.map(id => byId.get(id)).filter(r => r !== undefined)
   await executeExport(records, cp.settings, { kind: "folder", directory }, cp.jobId)
+}
+
+/**
+ * Exports again only the photos that failed, as a new batch: asks for the destination first (the click is the user
+ * gesture the browser needs), looks the photos up again (any removed meanwhile are skipped) and keeps each one's
+ * `{Sequence}` number, so the files that already succeeded are never overwritten.
+ * @param failed - The failures to retry (`imageId` and `sequence` of each).
+ * @param settings - The export settings of the batch.
+ * @param destination - Where the batch went.
+ */
+export async function retryFailed(
+  failed: ExportResult["failed"],
+  settings: ExportSettings,
+  destination: ExportDestination
+): Promise<void> {
+  const access = await ensureDestinationAccess(destination.kind, destination.directory ?? null)
+  if (access === false) return
+  const byId = new Map(useAppStore.getState().catalog.images.map(i => [i.id, i]))
+  const records = failed.map(f => byId.get(f.imageId)).filter(r => r !== undefined)
+  if (records.length === 0) return
+  const sequenceOf = new Map(failed.map(f => [f.imageId, f.sequence]))
+  await executeExport(
+    records,
+    settings,
+    { kind: destination.kind, directory: access ?? destination.directory },
+    undefined,
+    sequenceOf
+  )
 }

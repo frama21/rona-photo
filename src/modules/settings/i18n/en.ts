@@ -3,6 +3,8 @@
  * the catalogue is merged in app/i18n and typed through `MessageCatalog` (ADR-0020).
  */
 export const en = {
+  "settings.about-section.storage-folder": "Folder-bound",
+  "settings.about-section.storage-opfs": "Browser storage (OPFS)",
   "settings.about-section.database-format": "Database format",
   "settings.about-section.lumen-is-a-fully": "LUMEN is a fully client-side photo editor.",
   "settings.about-section.your-photos-never-leave":
@@ -16,6 +18,9 @@ export const en = {
   "settings.appearance-section.dark-theme": "Dark theme",
   "settings.appearance-section.light": "Light",
   "settings.appearance-section.light-theme": "Light theme",
+  "settings.appearance-section.reduce-motion": "Reduce motion",
+  "settings.appearance-section.reduce-motion-hint":
+    "Turns off animations and smooth scrolling. LUMEN also follows your device's reduced-motion setting.",
   "settings.appearance-section.theme": "Theme",
   "settings.appearance-section.tints-selection-rings-the":
     "Tints selection rings, the active sidebar row, and drop targets.",
@@ -64,18 +69,15 @@ export const en = {
   "settings.resolution.3840": "3840 px — 4K displays",
   "settings.section.about": "About",
   "settings.section.appearance": "Appearance",
-  "settings.section.general": "General",
   "settings.section.performance": "Performance",
-  "settings.section.shortcuts": "Shortcuts",
   "settings.section.storage": "Storage",
+  "settings.section.changelog": "Changelog",
+  "settings.changelog.unreleased": "Unreleased",
+  "settings.changelog.latest": "Latest",
+  "settings.changelog.region": "Release notes",
+  "settings.changelog.top": "Back to top",
   "settings.settings-dialog.application-settings-and-preferences": "Application settings and preferences",
   "settings.settings-dialog.settings-sections": "Settings sections",
-  "settings.shortcuts-section.lumen-supports-lightroom-style":
-    "LUMEN supports Lightroom-style keyboard shortcuts for rating, flagging, and editing.",
-  "settings.shortcuts-section.single-key": "Single-key shortcuts",
-  "settings.shortcuts-section.single-key-note":
-    "Letters and digits such as G, P or 3. Turn off if they trigger by accident (for example with speech input); Ctrl/Cmd shortcuts and arrows stay.",
-  "settings.shortcuts-section.view-keyboard-shortcuts": "View Keyboard Shortcuts",
   "settings.storage-section.persistent-storage": "Persistent storage",
   "settings.storage-section.projects": "Projects",
   "settings.storage-section.storage-backend": "Storage backend",

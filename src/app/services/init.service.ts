@@ -4,7 +4,9 @@ import { getProjectDirHandle } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { catalogues } from "../i18n"
+import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helper"
 import { startPwa } from "./pwa.service"
+import { watchRuntimeErrors } from "./runtime-errors.service"
 import { startRouteSync } from "../router/services/route-sync.service"
 import { flushProjectSave, registerDirHandleResolver, startPersistence } from "../stores/persistence"
 import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helper"
@@ -28,6 +30,9 @@ export function initApp(): Promise<void> {
   if (import.meta.env.DEV && new URLSearchParams(location.search).get("locale") === "pseudo")
     void setLocale("pseudo")
 
+  // Uncaught errors and rejected promises surface as a (rate-limited) toast and in "Copy diagnostics".
+  watchRuntimeErrors()
+
   // Trusted Types report-only trial (SRS-NFR-012): violations feed "Copy diagnostics", not a server.
   watchTrustedTypesViolations()
 
@@ -43,9 +48,19 @@ export function initApp(): Promise<void> {
   startPersistence(useAppStore)
   startRouteSync(useAppStore)
 
-  // Flush pending project writes when the tab closes (TDD §4.3)
-  window.addEventListener("beforeunload", () => {
+  // Flush pending project writes when the tab closes (TDD §4.3); ask first when work would still be lost.
+  window.addEventListener("beforeunload", e => {
     flushProjectSave()
+    if (hasUnsavedWork(useAppStore.getState())) {
+      e.preventDefault()
+      e.returnValue = ""
+    }
+  })
+
+  // pagehide is the last reliable moment on mobile and in bfcache navigations, where beforeunload may never fire.
+  window.addEventListener("pagehide", flushProjectSave)
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushProjectSave()
   })
 
   // Service worker, update and offline notices (SRS-PWA-001/002) — translated, so after the language loads.

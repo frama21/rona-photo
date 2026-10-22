@@ -52,6 +52,7 @@ export const id: Record<keyof typeof en, string> = {
   "common.export-queue.title-running": "Mengekspor",
   "common.export-queue.title-done": "Hasil ekspor siap",
   "common.export-queue.dismiss": "Tutup dan hapus hasil ekspor yang belum disimpan",
+  "common.export-queue.retry-failed": "Coba lagi yang gagal",
   "common.export-queue.share-next": "Bagikan berikutnya ({count} lagi)",
   "common.export-queue.share": "Bagikan",
   "common.export-queue.share-file": "Bagikan {name}",
@@ -182,5 +183,13 @@ export const id: Record<keyof typeof en, string> = {
   "ui.skip-link.skip-to-main-content": "Lompat ke konten utama",
   "ui.confirm.ok": "OK",
   "ui.toast.dismiss-notification": "Tutup notifikasi",
-  "ui.toast.notifications": "Notifikasi"
+  "ui.toast.notifications": "Notifikasi",
+  "ui.loading": "Memuat",
+  "ui.action-hud.rated": "Diberi {count, plural, other {# bintang}}",
+  "ui.action-hud.rating-cleared": "Peringkat dihapus",
+  "ui.action-hud.flag-pick": "Dipilih",
+  "ui.action-hud.flag-reject": "Ditolak",
+  "ui.action-hud.flag-none": "Bendera dihapus",
+  "ui.action-hud.label": "Label {color}",
+  "ui.action-hud.label-cleared": "Label dihapus"
 }

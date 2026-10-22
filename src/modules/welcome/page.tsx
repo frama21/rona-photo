@@ -5,6 +5,7 @@ import { NewProjectAction } from "./components/NewProjectAction"
 import { OpenFolderAction } from "./components/OpenFolderAction"
 import { PrivacyNote } from "./components/PrivacyNote"
 import { RecentProjects } from "./components/RecentProjects"
+import { WelcomeDropTarget } from "./components/WelcomeDropTarget"
 import { WelcomeFooter } from "./components/WelcomeFooter"
 import { WelcomeHero } from "./components/WelcomeHero"
 import { WelcomeMain } from "./components/WelcomeMain"
@@ -16,6 +17,7 @@ export function WelcomePage() {
   return (
     <WelcomeMain>
       <WelcomeTopBar />
+      <WelcomeDropTarget />
       <WelcomeHero />
       <div className="flex flex-col items-center gap-3 [animation-delay:240ms] animate-rise">
         <NewProjectAction />

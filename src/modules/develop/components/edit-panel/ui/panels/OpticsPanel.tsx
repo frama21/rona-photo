@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Loader2, Wand2 } from "lucide-react"
+import { Wand2 } from "lucide-react"
 import { estimateChromaticAberration } from "@/core/ai/helpers/auto-enhance.helper"
 import { Button, Label, Switch, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -9,6 +9,7 @@ import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import { meta } from "../../helpers/optics-panel.helper"
+import { errorMessage } from "@/core/helpers/error-message.helper"
 
 /**
  * Greys out and fully deactivates a slider group when its switch is off.
@@ -81,8 +82,12 @@ export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>
         title: t("develop.optics-panel.chromatic-aberration-removed"),
         description: t("develop.optics-panel.ca-summary", { red: caRed, blue: caBlue })
       })
-    } catch {
-      toast({ type: "error", title: t("develop.optics-panel.remove-chromatic-aberration-failed") })
+    } catch (err) {
+      toast({
+        type: "error",
+        title: t("develop.optics-panel.remove-chromatic-aberration-failed"),
+        description: errorMessage(err)
+      })
     } finally {
       setCaBusy(false)
     }
@@ -99,14 +104,10 @@ export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>
             variant="outline"
             size="sm"
             className="mb-2 h-7 w-full text-xs"
-            disabled={caBusy}
+            loading={caBusy}
             onClick={() => void handleRemoveCa()}
           >
-            {caBusy ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            ) : (
-              <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
+            <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
             {t("develop.optics-panel.remove-ca")}
           </Button>
           <div className="flex items-center gap-2">

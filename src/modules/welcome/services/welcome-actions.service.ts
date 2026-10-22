@@ -1,5 +1,6 @@
 import { useAppStore } from "@/app/stores"
 import {
+  attachSidecars,
   createOpfsProject,
   deleteProjectById,
   importFiles,
@@ -7,7 +8,10 @@ import {
   openProjectFromDirectory,
   rebuildMissingAssets
 } from "@/shared/services/catalog"
-import { scanDirectory } from "@/core/storage/helpers/filesystem-api.helper"
+import { fileExtension, scanDirectory } from "@/core/storage/helpers/filesystem-api.helper"
+import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import { IMPORTABLE_EXTENSIONS } from "@/app/config/app.config"
+import { collectDropped } from "@/shared/services/dropped-files.service"
 import { requestPersistentStorage } from "@/core/storage/services/storage.service"
 import type { OpenFolderOutcome } from "@/shared/services/catalog"
 import type { RecentProject } from "@/shared/entities/project-db"
@@ -172,4 +176,37 @@ export async function deleteRecentProject(project: RecentProject): Promise<void>
     })
   }
   useWelcomeStore.getState().refreshRecents()
+}
+
+/**
+ * Photos dropped on Welcome: a new browser-storage project ("My Photos") is created for them and they are imported into
+ * it; the import's progress shows in the status bar of the Library it opens.
+ * @param entries - The dropped entries, read synchronously from the drop event (they go stale after an await).
+ * @returns When the import has finished.
+ */
+export function dropPhotosAsProject(entries: Array<FileSystemEntry | File>): Promise<void> {
+  void requestPersistentStorage() // still inside the drop gesture, as for "New project"
+  return whileBusy(async () => {
+    try {
+      const collected: ScannedFile[] = []
+      await collectDropped(entries, true, collected)
+      const files = attachSidecars(collected).filter(f => IMPORTABLE_EXTENSIONS.has(fileExtension(f.file.name)))
+      if (files.length === 0) {
+        toast({ type: "info", title: t("welcome.welcome-page.no-photos-in-drop") })
+        return
+      }
+      await createOpfsProject("My Photos")
+      const summary = await importFiles(files)
+      toast({
+        type: "success",
+        title: t("welcome.welcome-page.imported-photos", { count: summary.imported }),
+        description:
+          summary.errors.length > 0
+            ? t("welcome.welcome-page.files-failed", { count: summary.errors.length })
+            : undefined
+      })
+    } catch (err) {
+      toast({ type: "error", title: t("common.could-not-create"), description: errorMessage(err) })
+    }
+  })
 }

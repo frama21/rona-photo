@@ -108,6 +108,7 @@ export const id: Record<keyof typeof en, string> = {
     "PNG dan 16-bit tidak tersedia di perangkat ini: ekspor ini memakai JPEG kualitas 100 dan 8-bit. Preset kamu tidak berubah.",
   "export.resume.title": "Ekspor sempat terputus",
   "export.resume.note": "{count, plural, other {# foto}} tersisa. File yang sudah selesai tetap disimpan.",
+  "export.retry.action": "Coba lagi {count, plural, other {# foto yang gagal}}",
   "export.resume.action": "Lanjutkan",
   "export.paused.title": "Izin folder kedaluwarsa",
   "export.paused.note": "Izinkan akses ke folder lagi untuk mengekspor foto yang tersisa.",

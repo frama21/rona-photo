@@ -7,6 +7,8 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { useLibraryUiStore } from "../stores/library-ui.store"
 import type { ActionDef } from "@/modules/library/types/library-selection-bar.types"
+import { showAction } from "@/shared/components/action-hud"
+import { removeWithUndo } from "@/shared/services/catalog"
 
 export function LibrarySelectionBar() {
   const selectionMode = useLibraryUiStore(s => s.selectionMode)
@@ -30,7 +32,7 @@ export function LibrarySelectionBar() {
         : t("metadata.photo-menu-items.confirm-remove-one", { name: selectedImages[0]?.fileName ?? "" })
     if (!(await confirmDialog({ title: message, destructive: true }))) return
     const st = useAppStore.getState()
-    st.catalog.removeImages(selectedImageIds)
+    removeWithUndo(selectedImageIds)
     st.catalog.clearSelection()
     useLibraryUiStore.getState().setSelectionMode(false)
   }
@@ -46,13 +48,19 @@ export function LibrarySelectionBar() {
       labelKey: "library.selection-bar.copy-edit",
       icon: Copy,
       disabled: !canCopy,
-      onClick: () => useAppStore.getState().catalog.copyEditSettings(selectedImageIds[0])
+      onClick: () => {
+        useAppStore.getState().catalog.copyEditSettings(selectedImageIds[0])
+        showAction(t("library.selection-bar.edit-copied"))
+      }
     },
     {
       labelKey: "library.selection-bar.paste-edit",
       icon: ClipboardPaste,
       disabled: !canPaste,
-      onClick: () => useAppStore.getState().catalog.pasteEditSettings(selectedImageIds)
+      onClick: () => {
+        useAppStore.getState().catalog.pasteEditSettings(selectedImageIds)
+        showAction(t("library.selection-bar.edit-pasted", { count: selectedImageIds.length }))
+      }
     }
   ]
 
@@ -68,7 +76,7 @@ export function LibrarySelectionBar() {
             disabled={action.disabled}
             onClick={action.onClick}
             className={cn(
-              "flex h-11 min-w-16 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors disabled:pointer-events-none disabled:opacity-40",
+              "flex h-11 min-w-16 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-[color,background-color,scale] duration-(--dur-base) active:scale-95 disabled:pointer-events-none disabled:opacity-40",
               !action.disabled && "hover:bg-surface-hover hover:text-foreground"
             )}
           >

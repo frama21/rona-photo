@@ -19,6 +19,7 @@ import {
   reorderDragHandlers,
   thumbVariant
 } from "./helpers/grid-item-events.helper"
+import { nameSharedElement } from "@/shared/services/view-transition.service"
 
 /** One grid cell: square thumbnail + 28px meta strip (UID §6.2). */
 export const GridItem = memo(function GridItem({
@@ -45,9 +46,15 @@ export const GridItem = memo(function GridItem({
     <img
       src={thumbUrl}
       alt={image.fileName}
-      loading="lazy"
+      // The grid is virtualised (only visible rows exist), so native lazy loading adds nothing; decode off the main thread
+      // and fade a photo in when it lands, so the skeleton hands over instead of snapping. One that is already decoded
+      // when its row mounts (scrolling back) shows at once: no flicker.
+      decoding="async"
       draggable={false}
-      className="h-full w-full object-contain"
+      ref={el => void (el?.complete && el.setAttribute("data-loaded", ""))}
+      onLoad={e => e.currentTarget.setAttribute("data-loaded", "")}
+      onError={e => e.currentTarget.setAttribute("data-loaded", "")}
+      className="h-full w-full object-contain opacity-0 transition-opacity duration-(--dur-base) data-loaded:opacity-100"
     />
   ) : (
     <Skeleton className="h-full w-full rounded-none" />
@@ -66,6 +73,9 @@ export const GridItem = memo(function GridItem({
   const openInDevelop = () => {
     const state = useAppStore.getState()
     state.catalog.focusImage(image.id)
+    // The thumbnail morphs into the Develop photo (View Transition; a no-op where unsupported or motion is reduced).
+    const thumb = cellRef.current?.querySelector("img")
+    if (thumb) nameSharedElement(thumb, "photo")
     state.ui.setView("develop")
   }
 
@@ -104,7 +114,7 @@ export const GridItem = memo(function GridItem({
               reorderCollectionId ? "cursor-grab" : "cursor-pointer",
               isDragging && "opacity-40",
               (selected || isActive) && "ring-2 ring-selection",
-              !isDesktop && "active:scale-[0.97]"
+              "active:scale-[0.97]"
             )}
             onClick={e => handleCellClick(e, image.id, visibleIds, isDesktop, openInDevelop)}
             onDoubleClick={openInDevelop}

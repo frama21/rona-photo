@@ -22,6 +22,7 @@ import { ZoomControls } from "./ZoomControls"
 import { PhotoControls } from "./PhotoControls"
 import { OpenPlaceholder } from "./OpenPlaceholder"
 import { OpenStatus } from "./OpenStatus"
+import { OpenFailed } from "./OpenFailed"
 import { describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { useMaskingPanelOpen } from "../../../hooks/use-masking-panel-open.hook"
@@ -181,6 +182,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
 
           <OpenPlaceholder image={image} loading={pipeline.loading} />
           <OpenStatus loading={pipeline.loading} refining={pipeline.refining} />
+          {pipeline.failed && <OpenFailed onRetry={pipeline.retry} />}
 
           {activeTool === "crop" && hasOutput && <CropToolbar imageAspect={outW / outH} />}
           {activeTool === "guided-upright" && hasOutput && <GuideUprightToolbar />}

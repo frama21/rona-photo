@@ -9,7 +9,7 @@
  * nothing (no CPU flash), then a version bump kicks the first GPU frame.
  */
 
-import { useEffect, useState, useCallback, useRef } from "react"
+import { useEffect, useState, useCallback, useRef, useMemo } from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/services/render-controller.service"
@@ -25,6 +25,7 @@ import {
   renderInputs,
   frameFor
 } from "@/modules/develop/pipeline/helpers/use-render-pipeline.helper"
+import { sizeForImage } from "../helpers/output-size.helper"
 
 /**
  * Thin React binding: owns state for the UI and forwards everything else to the framework-free RenderController.
@@ -33,8 +34,22 @@ import {
  */
 export function useRenderPipeline(image: ImageRecord | null): PipelineState {
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)
-  const [outputSize, setOutputSize] = useState({ width: 0, height: 0 })
+  // The size the renderer last reported, and for which photo. A size that belongs to the previous photo is ignored:
+  // the first frame of the next one resizes the canvas buffer before React commits the new size, and with the old
+  // size still on the wrapper that frame was stretched until the commit.
+  const [reported, setReported] = useState<{ width: number; height: number; id: string | null }>({
+    width: 0,
+    height: 0,
+    id: null
+  })
+  const imageIdRef = useRef<string | null>(null)
+  imageIdRef.current = image?.id ?? null
+  const outputSize = useMemo(() => sizeForImage(reported, image?.id ?? null), [reported, image?.id])
   const [loading, setLoading] = useState(false)
+  /** The photo could not be decoded (not merely cancelled by moving on); `retry` opens it again. */
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const retry = useCallback(() => setAttempt(n => n + 1), [])
   /** A photo opened from its linear image alone is still building its 8-bit rendering (CPU fallback, 8-bit tools). */
   const [refining, setRefining] = useState(false)
   const [gpuAvailable, setGpuAvailable] = useState(true)
@@ -48,7 +63,11 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
         loadMaskBitmap,
         invalidate: bumpRenderVersion,
         onOutputSize: size =>
-          setOutputSize(prev => (prev.width === size.width && prev.height === size.height ? prev : size)),
+          setReported(prev =>
+            prev.width === size.width && prev.height === size.height && prev.id === imageIdRef.current
+              ? prev
+              : { ...size, id: imageIdRef.current }
+          ),
         onHistogram: setHistogram,
         onBackend: (backend, available) => {
           setGpuAvailable(available)
@@ -85,10 +104,12 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     controller.setSource(null)
     setHistogram(null)
     setRefining(false)
+    setFailed(false)
     if (!image) return
     setLoading(true)
     void openEditSource(image, abort.signal).then(opened => {
       if (disposed) return
+      if (!opened) setFailed(true)
       controller.setSource(opened?.bitmap ?? null, opened?.linear ?? null)
       bumpRenderVersion()
       // Without a GPU the CPU fallback needs the bitmap, so the wait goes on until it is there.
@@ -109,7 +130,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       abort.abort()
       clearTimeout(refineTimer)
     }
-  }, [image?.id, controller]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [image?.id, controller, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Render on every relevant store change, coalesced to animation frames by the controller. The subscription lives
   // outside React (SRS-NFR-003/008): a slider tick bumps `renderVersion` and schedules a frame without re-rendering
@@ -142,5 +163,5 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     }
   }, [controller, canvas, image, loading])
 
-  return { canvasRef, outputSize, loading, refining, gpuAvailable, activeBackend }
+  return { canvasRef, outputSize, loading, failed, retry, refining, gpuAvailable, activeBackend }
 }

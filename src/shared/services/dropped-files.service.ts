@@ -1,0 +1,99 @@
+import { fileExtension, sidecarInfo } from "@/core/storage/helpers/filesystem-api.helper"
+import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
+import { MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/shared/constants/drag-drop.constant"
+import { InputLimitError } from "@/shared/services/input-limits.service"
+
+/**
+ * Grabs the dropped entries synchronously — DataTransferItems go stale after an await.
+ * @param items - The drop's data transfer items.
+ * @returns A directory entry, or else the file, per dropped file item.
+ */
+export function droppedEntries(items: DataTransferItemList): Array<FileSystemEntry | File> {
+  const entries: Array<FileSystemEntry | File> = []
+  for (const item of Array.from(items)) {
+    if (item.kind !== "file") continue
+    const entry = item.webkitGetAsEntry?.()
+    const value = entry ?? item.getAsFile()
+    if (value) entries.push(value)
+  }
+  return entries
+}
+
+/**
+ * Collects the importable files (and sidecars) among dropped entries, walking folders.
+ * @param entries - The dropped entries.
+ * @param includeSubfolders - Whether to descend into subfolders.
+ * @param collected - Accumulator.
+ */
+export async function collectDropped(
+  entries: Array<FileSystemEntry | File>,
+  includeSubfolders: boolean,
+  collected: ScannedFile[]
+): Promise<void> {
+  for (const entry of entries) {
+    if (!(entry instanceof File)) {
+      await walkEntry(entry, "", includeSubfolders, collected)
+    } else if (IMPORTABLE_EXTENSIONS.has(fileExtension(entry.name)) || sidecarInfo(entry.name)) {
+      collected.push({ file: entry, relativePath: entry.name })
+    }
+  }
+}
+
+// ---- Legacy webkit entry traversal (drag & drop of folders) --------------
+
+/**
+ * Reads every entry of a dropped directory (readEntries returns them in batches).
+ * @param reader - The directory reader.
+ * @returns All entries.
+ */
+export function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
+  return new Promise((resolve, reject) => {
+    const all: FileSystemEntry[] = []
+    /** Reads the next batch until the reader returns an empty one. */
+    const readBatch = () => {
+      reader.readEntries(batch => {
+        if (batch.length === 0) {
+          resolve(all)
+        } else {
+          all.push(...batch)
+          readBatch()
+        }
+      }, reject)
+    }
+    readBatch()
+  })
+}
+
+/**
+ * Depth ≤ MAX_DRAG_DROP_DEPTH, entries ≤ MAX_DRAG_DROP_ENTRIES (SRS-NFR-018): stop and report instead of hanging on a
+ *  pathological or malicious drop (e.g. a deeply-nested symlink loop faked through the drag API).
+ * @param entry - The dropped file or folder.
+ * @param prefix - Relative path so far.
+ * @param recursive - Whether to descend into subfolders.
+ * @param out - Collects the files found.
+ * @param depth - Current nesting depth.
+ */
+export async function walkEntry(
+  entry: FileSystemEntry,
+  prefix: string,
+  recursive: boolean,
+  out: ScannedFile[],
+  depth = 0
+): Promise<void> {
+  if (out.length >= MAX_DRAG_DROP_ENTRIES) throw new InputLimitError("Too many files in this drop")
+  if (depth > MAX_DRAG_DROP_DEPTH) throw new InputLimitError("This folder is nested too deeply")
+  if (entry.isFile) {
+    const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject))
+    // Keep sidecars too — attachSidecars pairs them to their image afterwards.
+    if (IMPORTABLE_EXTENSIONS.has(fileExtension(file.name)) || sidecarInfo(file.name)) {
+      out.push({ file, relativePath: prefix + file.name })
+    }
+  } else if (entry.isDirectory && (recursive || prefix === "")) {
+    // Always enter a directly dropped folder; recurse deeper only when asked.
+    const children = await readAllEntries((entry as FileSystemDirectoryEntry).createReader())
+    for (const child of children) {
+      await walkEntry(child, `${prefix}${entry.name}/`, recursive, out, depth + 1)
+    }
+  }
+}

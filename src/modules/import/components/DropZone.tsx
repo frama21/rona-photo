@@ -13,7 +13,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { Button, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { ACCEPT } from "../constants/import.constant"
-import { collectDropped, droppedEntries } from "../helpers/import.helper"
+import { collectDropped, droppedEntries } from "@/shared/services/dropped-files.service"
 import { useImportStore } from "../stores/import.store"
 
 /** The drop target plus the file and folder pickers; everything found is staged in the import store. */
@@ -89,13 +89,16 @@ export function DropZone() {
         onDragLeave={() => useImportStore.getState().setDragOver(false)}
         onDrop={handleDrop}
         className={cn(
-          "flex flex-col items-center gap-3 rounded-lg border-2 border-dashed border-panel-border p-10 text-center transition-colors",
-          dragOver && "border-selection bg-surface-hover"
+          // Touch devices cannot drag files in: no dashed drop box or "drag & drop" copy there, just the two pickers.
+          "flex flex-col items-center gap-3 text-center transition-colors pointer-fine:rounded-lg pointer-fine:border-2 pointer-fine:border-dashed pointer-fine:border-panel-border pointer-fine:p-10",
+          dragOver && "pointer-fine:border-selection pointer-fine:bg-surface-hover"
         )}
       >
-        <ImagePlus className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
-        <p className="text-sm text-foreground">{t("import.import-dialog.drag-drop-photos-or")}</p>
-        <p className="text-xs text-muted-foreground">{t("import.import-dialog.or")}</p>
+        <ImagePlus className="hidden h-8 w-8 text-muted-foreground pointer-fine:block" aria-hidden="true" />
+        <p className="hidden text-sm text-foreground pointer-fine:block">
+          {t("import.import-dialog.drag-drop-photos-or")}
+        </p>
+        <p className="hidden text-xs text-muted-foreground pointer-fine:block">{t("import.import-dialog.or")}</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button
             size="sm"

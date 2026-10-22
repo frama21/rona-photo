@@ -3,6 +3,7 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 
+import { scrollBehavior } from "@/shared/helpers/motion.helper"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
@@ -46,8 +47,8 @@ function FilmstripCell({
       onDoubleClick={onDoubleClick}
       aria-label={describePhoto(image, t)}
       className={cn(
-        "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-transform duration-150",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-[transform,box-shadow] duration-(--dur-base) ease-out active:scale-95",
+        "focus-inset focus-visible:outline-none",
         active && "ring-2 ring-selection scale-[1.02]"
       )}
     >
@@ -209,7 +210,7 @@ function FilmstripContent() {
   const scrollByPage = (direction: -1 | 1) => {
     const el = scrollRef.current
     if (!el) return
-    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: "smooth" })
+    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: scrollBehavior() })
   }
 
   return (
@@ -219,7 +220,7 @@ function FilmstripContent() {
           type="button"
           aria-label={t("develop.filmstrip.scroll-filmstrip-left")}
           onClick={() => scrollByPage(-1)}
-          className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-8"
+          className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-inset focus-visible:outline-none md:w-8"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -271,7 +272,7 @@ function FilmstripContent() {
         type="button"
         aria-label={t("develop.filmstrip.scroll-filmstrip-right")}
         onClick={() => scrollByPage(1)}
-        className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-8"
+        className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-inset focus-visible:outline-none md:w-8"
       >
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest"
 import { resetStore } from "../../../../tests/store-test-utils"
 import { registerOperationCancel } from "@/shared/services/operation-cancel.service"
 import { normalizeAccent, normalizeLocale } from "@/app/stores/ui.store"
+import { hasUnsavedWork } from "@/app/stores/helpers/unsaved-work.helper"
 import { getLocale, setLocale as applyLocale } from "@/shared/i18n"
 
 let store: ReturnType<typeof resetStore>
@@ -90,7 +91,7 @@ describe("ui slice", () => {
 })
 
 describe("status slice", () => {
-  it("operations run, progress, complete (finished ones are dropped) or fail", () => {
+  it("operations run, progress, complete (finished ones are dropped) or fail (failures stay until dismissed)", () => {
     st().startOperation("x", "Exporting")
     st().startOperation("y", "Enhancing")
     st().updateOperation("x", 40, "Exporting 2/5")
@@ -105,7 +106,7 @@ describe("status slice", () => {
     expect(st().operations.find(o => o.id === "y")).toMatchObject({ state: "error", error: "boom" })
     st().startOperation("z", "Next")
     st().completeOperation("z")
-    expect(st().operations.map(o => o.id)).toEqual(["z"])
+    expect(st().operations.map(o => o.id)).toEqual(["y", "z"])
   })
 
   it("restarting an operation resets it", () => {
@@ -129,5 +130,35 @@ describe("status slice", () => {
   it("dbSaveStatus is settable", () => {
     st().setDbSaveStatus("error")
     expect(st().dbSaveStatus).toBe("error")
+  })
+})
+
+describe("failed operations and unsaved work", () => {
+  it("a failed op survives later completions until it is dismissed", () => {
+    st().startOperation("a", "Enhancing")
+    st().failOperation("a", "model not installed")
+    st().startOperation("b", "Importing")
+    st().completeOperation("b")
+    expect(st().operations.map(o => [o.id, o.state])).toEqual([
+      ["a", "error"],
+      ["b", "done"]
+    ])
+    st().dismissOperation("a")
+    expect(st().operations.map(o => o.id)).toEqual(["b"])
+  })
+
+  it("leaving is only confirmed while a save is pending/failed or a user-started job runs", () => {
+    expect(hasUnsavedWork(store.getState())).toBe(false)
+    st().setDbSaveStatus("saving")
+    expect(hasUnsavedWork(store.getState())).toBe(true)
+    st().setDbSaveStatus("saved")
+    expect(hasUnsavedWork(store.getState())).toBe(false)
+    st().setDbSaveStatus("error")
+    expect(hasUnsavedWork(store.getState())).toBe(true)
+    st().setDbSaveStatus("idle")
+    st().startOperation("rebuild", "Rebuilding previews")
+    expect(hasUnsavedWork(store.getState())).toBe(false) // not cancellable: a background job
+    st().markCancellable("rebuild")
+    expect(hasUnsavedWork(store.getState())).toBe(true)
   })
 })

@@ -92,6 +92,14 @@ export function createPreferences(set: Set): Pick<UISlice, PreferenceKey> {
       set(s => {
         s.ui.singleKeyShortcuts = on
       }),
+    setMobileHistogram: on =>
+      set(s => {
+        s.ui.mobileHistogram = on
+      }),
+    setReduceMotion: on =>
+      set(s => {
+        s.ui.reduceMotion = on
+      }),
     setShortcutOverride: (action, binding) =>
       set(s => {
         if (binding) s.ui.shortcutOverrides[action] = binding

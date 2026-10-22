@@ -1,5 +1,5 @@
 import type { AppStore } from "@/app/stores/index"
-import { undoLastBatch, visibleImages } from "@/shared/services/catalog/index"
+import { undoLibraryAction, visibleImages } from "@/shared/services/catalog/index"
 import type { ColorLabel, Flag, Rating } from "@/shared/entities/image-record/index"
 import {
   SHORTCUTS,
@@ -190,7 +190,7 @@ export function runAction(action: ShortcutAction, state: AppStore): boolean {
       setFlag(state, "none")
       return true
     case "undo":
-      if (!inDevelop) return undoLastBatch() // Library: the last Sync / Paste / Match Exposure
+      if (!inDevelop) return undoLibraryAction() // Library: the last Remove from catalog, or Sync / Paste / Match Exposure
       request("shortcut", { action })
       return true
     case "redo":

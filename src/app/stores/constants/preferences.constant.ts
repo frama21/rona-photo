@@ -20,5 +20,7 @@ export const DEFAULT_PREFERENCES = {
   filmstripVisible: true,
   openPanels: ["light"],
   shortcutOverrides: {},
-  singleKeyShortcuts: true
+  singleKeyShortcuts: true,
+  reduceMotion: false,
+  mobileHistogram: true
 } as const satisfies Partial<UISlice>

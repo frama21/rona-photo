@@ -27,4 +27,17 @@ export async function createProjectWithPhoto(page: Page, name: string): Promise<
     .last()
     .click()
   await page.getByRole("gridcell").first().waitFor({ timeout: 60_000 })
+  // The new photo is written to the project right away; a reload before that write lands (the status bar still says
+  // "Saving") would reopen the project without it. Give the write a moment to start, then wait for it to land.
+  await page.waitForTimeout(300)
+  // The mobile layout has no status bar to read "Saved" from: there the immediate save just gets a moment to land.
+  const saved = await page
+    .getByText("Saved", { exact: true })
+    .first()
+    .waitFor({ timeout: page.viewportSize()!.width < 1024 ? 1_500 : 15_000 })
+    .then(
+      () => true,
+      () => false
+    )
+  if (!saved) await page.waitForTimeout(1_000)
 }

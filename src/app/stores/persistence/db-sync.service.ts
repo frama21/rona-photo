@@ -12,6 +12,8 @@ import type { PersistedStore } from "./types/db-sync.types"
 
 let store: PersistedStore | null = null
 let pending: ReturnType<typeof setTimeout> | null = null
+/** The write in flight (and every write queued behind it). */
+let writing: Promise<void> = Promise.resolve()
 /** Resolves a directory-mode project's folder handle (registered by the catalog). */
 let dirHandleResolver: ((projectId: string) => FileSystemDirectoryHandle | null) | null = null
 
@@ -55,7 +57,10 @@ export function persistedProjectChanged(state: AppStore, prev: AppStore): boolea
 export function startPersistence(api: PersistedStore): () => void {
   store = api
   return api.subscribe((state, prev) => {
-    if (persistedProjectChanged(state, prev)) scheduleProjectSave()
+    // Photos just added (an import batch) are saved at once: waiting out the debounce lost them when the tab was
+    // reloaded right after the import, since a write started during unload is not guaranteed to finish.
+    if (persistedProjectChanged(state, prev))
+      scheduleProjectSave(state.catalog.images.length > prev.catalog.images.length)
     // Closing or switching projects with a save pending: write the OLD project from its own snapshot, now.
     else if (prev.catalog.projectId && prev.catalog.projectId !== state.catalog.projectId && pending) {
       clearTimeout(pending)
@@ -68,8 +73,19 @@ export function startPersistence(api: PersistedStore): () => void {
 /**
  * Writes the project database now: into the bound folder in directory mode, otherwise into OPFS. Read-only and newer-schema projects are never written.
  * @param state - The store state to save; defaults to the current state.
+ * @returns Resolves when this write (and every write queued before it) has finished.
  */
-async function persistNow(state: AppStore | undefined = store?.getState()): Promise<void> {
+function persistNow(state: AppStore | undefined = store?.getState()): Promise<void> {
+  // One write at a time, in order: back-to-back import batches must not interleave their atomic writes.
+  writing = writing.then(() => writeNow(state)).catch(() => undefined)
+  return writing
+}
+
+/**
+ * Builds and writes the project database (see `persistNow`).
+ * @param state - The store state to save.
+ */
+async function writeNow(state: AppStore | undefined): Promise<void> {
   if (!store || !state) return
   const db = buildProjectDB(state.catalog, new Date().toISOString())
   if (!db || state.catalog.readOnly) return // newer-schema projects are never written

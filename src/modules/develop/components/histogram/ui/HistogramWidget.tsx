@@ -5,7 +5,7 @@ import { useHistogram } from "../../../pipeline"
 import { summarizeHistogram } from "@/core/render/helpers/histogram.helper"
 import type { ChannelFlags } from "@/core/render/types/histogram.types"
 import { describeHistogram } from "../helpers/describe-histogram.helper"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
+import { Skeleton, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { ExifReadout } from "./ExifReadout"
 import { HistogramZones } from "./HistogramZones"
@@ -213,8 +213,10 @@ export function HistogramWidget(
             />
           </>
         ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <span className="text-xs text-muted-foreground">
+          <div className="relative flex h-full w-full items-center justify-center">
+            {/* Shimmers while the first histogram is computed (a photo opening); the note says what it is if none comes. */}
+            <Skeleton aria-hidden="true" className="absolute inset-0 rounded-none opacity-60" />
+            <span className="relative text-xs text-muted-foreground">
               {t("develop.histogram-widget.no-histogram-data")}
             </span>
           </div>

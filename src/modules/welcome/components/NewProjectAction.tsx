@@ -14,7 +14,12 @@ export function NewProjectAction() {
 
   if (!namePromptOpen)
     return (
-      <Button className="h-11 w-80 md:h-9" onClick={() => setNamePromptOpen(true)} disabled={busy}>
+      <Button
+        className="h-11 w-80 md:h-9"
+        data-preload="routes"
+        onClick={() => setNamePromptOpen(true)}
+        disabled={busy}
+      >
         <ImagePlus aria-hidden="true" /> {t("welcome.welcome-page.new-project")}
       </Button>
     )

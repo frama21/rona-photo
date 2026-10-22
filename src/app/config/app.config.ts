@@ -67,8 +67,7 @@ export const MAX_JSON_DEPTH = 16
 export const MAX_LUT_BYTES = 16 * 1024 * 1024
 // ponytail: single definition lives in the engine (the LUT parser needs it); re-exported so import code keeps its import.
 
-export const MAX_DRAG_DROP_ENTRIES = 50_000
-export const MAX_DRAG_DROP_DEPTH = 32
+export { MAX_DRAG_DROP_ENTRIES, MAX_DRAG_DROP_DEPTH } from "@/shared/constants/drag-drop.constant"
 
 export const EXPORT_DEFAULTS = {
   format: "jpeg" as const,

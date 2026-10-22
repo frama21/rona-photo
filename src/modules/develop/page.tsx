@@ -6,6 +6,7 @@ import { DevelopMobileChrome } from "./components/DevelopMobileChrome"
 import { DevelopViewerMain } from "./components/DevelopViewerMain"
 import { MobileInfoDialog } from "./components/MobileInfoDialog"
 import { Filmstrip } from "./components/filmstrip"
+import { MobileHistogramOverlay } from "./components/histogram"
 import { DevelopLeftPanel } from "./components/left-panel"
 import { RetouchHint } from "./components/viewer"
 
@@ -27,6 +28,7 @@ export function DevelopPage() {
           <Filmstrip safeAreaBottom={false} />
         </div>
 
+        <MobileHistogramOverlay />
         <DevelopMobileChrome />
         <RetouchHint />
         <MobileInfoDialog />

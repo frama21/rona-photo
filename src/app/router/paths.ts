@@ -8,6 +8,8 @@ export interface RouteEntry {
   path: string
   view: "welcome" | "library" | "develop"
   page: import("react").ComponentType | import("react").LazyExoticComponent<import("react").ComponentType>
+  /** Loads the page chunk ahead of the first visit (Library and Develop are lazy; Welcome is eager). */
+  preload?: () => Promise<unknown>
   /** Screen-specific buttons the top navbar shows on the right (before help and settings). */
   navbarActions?: import("react").LazyExoticComponent<import("react").ComponentType>
 }

@@ -1,4 +1,5 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui"
+import { useAppStore } from "@/app/stores"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, Label, Switch } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditingImage } from "../hooks/use-editing-image.hook"
 import { useDevelopUiStore } from "../stores/develop-ui.store"
@@ -11,6 +12,8 @@ export function MobileInfoDialog() {
   const image = useEditingImage()
   const open = useDevelopUiStore(s => s.mobilePhotoInfoOpen)
   const setOpen = useDevelopUiStore(s => s.setMobilePhotoInfoOpen)
+  const showHistogram = useAppStore(s => s.ui.mobileHistogram)
+  const setShowHistogram = useAppStore(s => s.ui.setMobileHistogram)
   if (!image) return null
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -18,6 +21,12 @@ export function MobileInfoDialog() {
         <DialogHeader>
           <DialogTitle>{t("common.info")}</DialogTitle>
         </DialogHeader>
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor="mobile-histogram" className="text-sm">
+            {t("develop.mobile-info.show-histogram")}
+          </Label>
+          <Switch id="mobile-histogram" checked={showHistogram} onCheckedChange={setShowHistogram} />
+        </div>
         <HistogramWidget />
         <PhotoInfo image={image} />
       </DialogContent>

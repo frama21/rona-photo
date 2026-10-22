@@ -17,8 +17,10 @@ import {
 } from "@/shared/components/ui"
 import { computeGridLayout, gridNavigate } from "@/shared/helpers/virtual-grid.helper"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
+import { useGridChangeAnimation } from "../../hooks/use-grid-change-animation.hook"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
+import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { useLibraryUiStore } from "../../stores/library-ui.store"
 import {
@@ -74,6 +76,16 @@ export function ImageGrid() {
   )
   const visibleIds = useMemo(() => visible.map(img => img.id), [visible])
 
+  // Tell screen-reader users what a filter, search or collection change left in the grid (not on first render).
+  const visibleCount = useRef(visible.length)
+  visibleCount.current = visible.length
+  const filterSeen = useRef(filter)
+  useEffect(() => {
+    if (filterSeen.current === filter) return
+    filterSeen.current = filter
+    announce(t("library.image-grid.results", { count: visibleCount.current }))
+  }, [filter, t])
+
   const parentRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
 
@@ -115,7 +127,8 @@ export function ImageGrid() {
     count: rowCount,
     itemSize: rowHeight + GAP,
     overscan: 4,
-    restoreKey: "library-grid"
+    // One saved position per collection, so switching collection doesn't land at another one's offset.
+    restoreKey: `library-grid:${filter.collectionId ?? "all"}`
   })
 
   // ---- Grid keyboard (SRS-LIB-004): one cell in the tab order, arrows/Page/Home/End move it ----------------------------
@@ -133,6 +146,9 @@ export function ImageGrid() {
     if (visible.length === 0 || virtualRows.some(r => r.index === focusRow)) return virtualRows
     return [...virtualRows, { index: focusRow, start: focusRow * (rowHeight + GAP) }]
   }, [virtualRows, focusRow, rowHeight, visible.length])
+
+  // A filter, sort, removal or undo glides/fades the cells instead of teleporting them.
+  useGridChangeAnimation({ scrollRef: parentRef, gridRef, rows, visibleIds, columns, colWidth, rowHeight })
 
   /**
    * Moves focus through the grid with arrows, Page and Home/End keys.
@@ -298,7 +314,7 @@ export function ImageGrid() {
       </div>
 
       {/* Grid body */}
-      <div ref={parentRef} className="min-h-0 flex-1 overflow-y-auto bg-canvas">
+      <div ref={parentRef} className="relative min-h-0 flex-1 overflow-y-auto bg-canvas">
         {visible.length === 0 ? (
           <EmptyState hasImages={images.length > 0} />
         ) : (
@@ -335,6 +351,7 @@ export function ImageGrid() {
                   {rowImages.map((image, col) => (
                     <div // NOSONAR: sizing wrapper that must stay out of the ARIA grid row/cell tree
                       key={image.id}
+                      data-cell-id={image.id}
                       role="presentation"
                       style={{ width: colWidth, height: rowHeight }}
                     >
@@ -364,13 +381,20 @@ function EmptyState({ hasImages }: Readonly<{ hasImages: boolean }>) {
   const t = useT()
 
   const openModal = useAppStore(s => s.ui.openModal)
+  const resetFilter = useAppStore(s => s.catalog.resetFilter)
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
       <ImageOff aria-hidden className="h-10 w-10" />
       <p className="text-sm">
         {hasImages ? t("library.image-grid.no-match") : t("library.image-grid.get-started")}
       </p>
-      {!hasImages && <Button onClick={() => openModal("import")}>{t("common.import-photos")}</Button>}
+      {hasImages ? (
+        <Button variant="outline" onClick={() => resetFilter()}>
+          {t("library.filters-section.reset-filters")}
+        </Button>
+      ) : (
+        <Button onClick={() => openModal("import")}>{t("common.import-photos")}</Button>
+      )}
     </div>
   )
 }

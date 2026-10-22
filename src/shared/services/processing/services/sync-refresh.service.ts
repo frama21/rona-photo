@@ -14,6 +14,7 @@ import { previewAssetName } from "./preview-asset.service"
 import { renderThumbnailNow } from "./thumbnail.service"
 import { useSyncRefreshStore } from "../stores/sync-refresh.store"
 import { SYNC_DONE_BADGE_MS } from "../constants/sync-refresh.constant"
+import { t } from "@/shared/i18n"
 
 const queue: string[] = []
 let running = false
@@ -41,7 +42,7 @@ async function drain(): Promise<void> {
   const status = useAppStore.getState().status
   const mark = useSyncRefreshStore.getState().set
   let done = 0
-  status.startOperation(opId, `Applying sync to ${queue.length} photo${queue.length === 1 ? "" : "s"}…`)
+  status.startOperation(opId, t("operation.syncing", { count: queue.length }))
   let id: string | undefined
   while ((id = queue.shift())) {
     mark([id], "working")

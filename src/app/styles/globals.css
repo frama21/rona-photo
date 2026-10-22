@@ -103,6 +103,10 @@
       height: 100vh;
     }
   }
+  /* The View Transition root snapshot paints this, so it must never be transparent. */
+  html {
+    background-color: var(--background);
+  }
   body {
     background-color: var(--background);
     color: var(--foreground);
@@ -116,8 +120,8 @@
   body,
   .theme-transition * {
     transition:
-      background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
-      border-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      background-color var(--dur-base) var(--ease),
+      border-color var(--dur-base) var(--ease);
   }
   ::selection {
     background: color-mix(in oklab, var(--accent) 35%, transparent);
@@ -129,6 +133,19 @@
     box-shadow:
       0 0 0 2px var(--focus-inner),
       0 0 0 4px var(--focus-outer);
+  }
+
+  /* The same ring drawn inside the control, for controls that touch the edge of a scrolling or clipping container
+     (full-bleed rows, panel headers): an outside ring would be cut off there. */
+  .focus-inset:focus-visible {
+    box-shadow:
+      inset 0 0 0 2px var(--focus-inner),
+      inset 0 0 0 4px var(--focus-outer) !important;
+  }
+
+  /* The main landmark takes focus programmatically on a screen change; it is not a control, so no ring around the page. */
+  main[tabindex="-1"]:focus-visible {
+    box-shadow: none;
   }
 
   /* Slim scrollbars for panel density */
@@ -187,7 +204,7 @@
       [aria-label="Metadata panel"]
     ) {
     opacity: 0.28;
-    transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: opacity var(--dur-slow) var(--ease);
   }
   [data-lights-out="true"]
     :is(
@@ -235,7 +252,7 @@
   }
   /* Skeleton shimmer (UID §10.2) */
   .animate-shimmer {
-    background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+    background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-hi) 50%, var(--skeleton-base) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
   }
@@ -255,34 +272,73 @@
   }
   /* Radix accordion open/close (uses --radix-accordion-content-height) */
   .animate-accordion-down {
-    animation: accordion-down 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    animation: accordion-down var(--dur-base) var(--ease);
   }
   .animate-accordion-up {
-    animation: accordion-up 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    animation: accordion-up var(--dur-base) var(--ease);
   }
   /* Entrance animations for overlays/popovers (UID §10.1 standard durations) */
   .animate-fade-in {
-    animation: fade-in 150ms cubic-bezier(0, 0, 0.2, 1);
+    animation: fade-in var(--dur-base) var(--ease);
+  }
+  /* The content of a tab or tool rises in as it is shown (opacity + 8 px), a little slower than a plain fade. */
+  .animate-tab-in {
+    animation: tab-in var(--dur-slow) var(--ease) both;
+  }
+  /* The blocks of a side panel rise in one after another (the panel's own slide-in plays on the panel). */
+  .stagger-in > * {
+    animation: tab-in var(--dur-slow) var(--ease) both;
+  }
+  .stagger-in > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stagger-in > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stagger-in > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stagger-in > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+  /* A side panel slides in from its edge when toggled on (the shift is set per side with --panel-shift). */
+  .animate-panel-in {
+    animation: panel-in var(--dur-base) var(--ease) both;
+  }
+  /* The action HUD pill: rises and settles (opacity + transform only). */
+  .animate-hud-in {
+    animation: hud-in var(--dur-base) var(--ease) both;
+  }
+  /* Loading placeholders appear only if the wait outlasts 150 ms, so a fast load never flashes them. */
+  .animate-delayed-in {
+    animation: fade-in var(--dur-base) var(--ease) 150ms both;
+  }
+  /* Exits (Base UI marks a closing popup with data-ending-style and unmounts it once these finish): quicker than the enter. */
+  .animate-fade-in[data-ending-style] {
+    animation: fade-out var(--dur-fast) var(--ease) both;
+  }
+  .animate-dialog-in[data-ending-style] {
+    animation: dialog-out var(--dur-fast) var(--ease) both;
   }
   .animate-dialog-in {
-    animation: dialog-in 200ms cubic-bezier(0, 0, 0.2, 1);
+    animation: dialog-in var(--dur-base) var(--ease);
   }
   /* Mobile catalog drawer slide-in from the left (UID §8.4). */
   .animate-drawer-in {
-    animation: drawer-in 220ms cubic-bezier(0, 0, 0.2, 1);
+    animation: drawer-in var(--dur-slow) var(--ease);
   }
   /* Mobile Develop tool panel: grows in place so the viewer/filmstrip get
      pushed up smoothly rather than jumping (UID §8.3). The `to` height must
      match the panel's h-[40vh] class in MobileSheet. */
   .animate-sheet-up {
-    animation: sheet-up 220ms cubic-bezier(0, 0, 0.2, 1);
+    animation: sheet-up var(--dur-slow) var(--ease) both;
   }
   /**
    * Page enter (doc §3.7): a 160 ms opacity fade with scale 0.985 → 1, so the image "settles in". Only opacity and
    * transform animate. Reduced motion zeroes the duration token.
    */
   .animate-develop {
-    animation: develop var(--dur-base) var(--ease) both;
+    animation: develop var(--dur-slow) var(--ease) both;
   }
   /* Staggered fade-up for hero clusters (Welcome). Pair with inline delays. */
   .animate-rise {
@@ -298,16 +354,16 @@
   }
   /* Mobile sub-drawer drill-in (Develop tool groups): slides from the right. */
   .animate-sub-in {
-    animation: sub-in 200ms cubic-bezier(0, 0, 0.2, 1);
+    animation: sub-in var(--dur-base) var(--ease);
   }
   /* Mobile Library multi-select action bar: grows in like .animate-sheet-up, but
      to this bar's own fixed height instead of the tool sheet's 40vh (UID §8.1). */
   .animate-selectbar-up {
-    animation: selectbar-up 220ms cubic-bezier(0, 0, 0.2, 1);
+    animation: selectbar-up var(--dur-slow) var(--ease);
   }
   /* Mobile Develop "Edit" tool row: rises into place above the bottom toolbar (UID §8.2). */
   .animate-toolrow-in {
-    animation: toolrow-in 180ms cubic-bezier(0, 0, 0.2, 1);
+    animation: toolrow-in var(--dur-base) var(--ease);
   }
 }
 
@@ -339,6 +395,56 @@
    property (Tailwind v4 `-translate-x-1/2`/`-translate-y-1/2`), a separate
    property. Putting translate() in `transform` too would stack on top of it and
    the modal would fly in from the corner before snapping to centre. */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--panel-shift, -12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Rises DOWN into place from above: a shift toward the bottom would add scrollable overflow to the panel (and its
+   scrolling ancestors) for the length of the animation, flashing a scrollbar. */
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hud-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
 @keyframes dialog-in {
   from {
     opacity: 0;
@@ -357,13 +463,15 @@
     transform: translateX(0);
   }
 }
+/* Grows to the sheet's own height (--sheet-h, set where the sheet is declared): a literal here once drifted from the
+   sheet's real height, so it grew past it and snapped back when the animation ended. */
 @keyframes sheet-up {
   from {
     height: 0;
     opacity: 0;
   }
   to {
-    height: 26vh;
+    height: var(--sheet-h);
     opacity: 1;
   }
 }
@@ -390,7 +498,7 @@
 @keyframes develop {
   from {
     opacity: 0;
-    transform: scale(0.985);
+    transform: translateY(8px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -418,7 +526,7 @@
 @keyframes sub-in {
   from {
     opacity: 0;
-    transform: translateX(14px);
+    transform: translateX(var(--sub-from, 14px));
   }
   to {
     opacity: 1;
@@ -448,13 +556,13 @@
   }
 }
 .animate-toast-in {
-  animation: toast-in 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: toast-in var(--dur-base) var(--ease) both;
 }
 .animate-toast-out {
-  animation: toast-out 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: toast-out var(--dur-base) var(--ease) both;
 }
 
-/* Respect prefers-reduced-motion (UID §11.5) */
+/* Respect prefers-reduced-motion (UID §11.5) and the in-app Reduce motion switch (`[data-reduce-motion]`, WCAG 2.3.3). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -462,5 +570,131 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  /* View Transitions render in pseudo-elements that `*` does not match. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+:root[data-reduce-motion="true"] {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Screen changes as View Transitions (Welcome > Library > Develop, and Back): the old screen slides a little and fades out while
+   the new one slides in from the same side, and the opened grid thumbnail morphs into the Develop photo (named "photo" on both
+   sides). Direction comes from html[data-vt-dir]; the durations are the motion tokens and the reduce-motion rules above switch
+   all of it off. A shell mounted inside a transition skips its own enter animation (see AppShell). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease);
+}
+html[data-vt-dir="forward"]::view-transition-old(root) {
+  animation-name: vt-out-left;
+}
+html[data-vt-dir="forward"]::view-transition-new(root) {
+  animation-name: vt-in-right;
+}
+html[data-vt-dir="back"]::view-transition-old(root) {
+  animation-name: vt-out-right;
+}
+html[data-vt-dir="back"]::view-transition-new(root) {
+  animation-name: vt-in-left;
+}
+/* The navbar and the two side panels are named, so they stay put while the page slides: the navbar cross-fades (its
+   screen-specific icons fade out and in), and each panel morphs into the next screen's panel instead of sliding away. */
+::view-transition-group(navbar),
+::view-transition-group(left-panel),
+::view-transition-group(right-panel) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease);
+}
+::view-transition-group(photo) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(photo),
+::view-transition-new(photo) {
+  height: 100%;
+  object-fit: contain;
+}
+@keyframes vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+/* Dense touch controls for the Develop mobile sheet (`.mobile-dense`, set on MobileSheet): the app-wide coarse-pointer
+   sizes (44 px inputs and buttons, 32 px slider rows) are right for Settings or Export but make a 22vh sheet hold too few
+   sliders. Unlayered on purpose: it must beat the utilities in the layer. Targets stay >= 32 px (WCAG 2.5.8: 24 px).
+   Text inputs keep their 16 px font (a smaller one makes iOS zoom the page when they are focused). The [class*=]
+   selectors match the primitives' own coarse-pointer size classes, so a control opts in by being one of them. */
+@media (pointer: coarse) {
+  .mobile-dense [role="slider"] {
+    height: 1.75rem;
+  }
+  .mobile-dense [data-slider-thumb] {
+    width: 1rem;
+    height: 1rem;
+  }
+  .mobile-dense input:not([type="range"], [type="checkbox"], [type="radio"]),
+  .mobile-dense [role="combobox"],
+  .mobile-dense [class*="pointer-coarse:h-11"] {
+    height: 2.25rem;
+  }
+  .mobile-dense [class*="pointer-coarse:size-11"] {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .mobile-dense [class*="pointer-coarse:h-10"],
+  .mobile-dense [class*="pointer-coarse:size-10"] {
+    height: 2rem;
+  }
+  .mobile-dense [class*="pointer-coarse:size-10"] {
+    width: 2rem;
+  }
+  .mobile-dense [role="switch"] {
+    height: 1.5rem;
+    width: 2.75rem;
+  }
+  .mobile-dense [role="switch"] > span {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .mobile-dense [role="tab"][class*="pointer-coarse:h-9"] {
+    height: 2rem;
+    font-size: 0.75rem;
   }
 }

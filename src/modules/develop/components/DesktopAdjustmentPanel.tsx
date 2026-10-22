@@ -9,7 +9,7 @@ export function DesktopAdjustmentPanel() {
   const panelOpen = useAppStore(s => s.ui.panelOpen)
   if (!panelOpen) return null
   return (
-    <div className="hidden min-h-0 shrink-0 md:flex">
+    <div className="animate-panel-in hidden min-h-0 shrink-0 [--panel-shift:12px] md:flex">
       <AdjustmentPanel />
     </div>
   )

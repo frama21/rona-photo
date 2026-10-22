@@ -22,6 +22,7 @@ import { RegistryPanel } from "./RegistryPanel"
 import { ResetPanelButton } from "./panels/PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
+import { scrollBehavior } from "@/shared/helpers/motion.helper"
 
 function PanelFooter(): React.JSX.Element {
   const t = useT()
@@ -151,7 +152,7 @@ export function AdjustmentPanel(
     if (!el) return undefined
     // Wait out the accordion open animation so the measured height is final.
     const timer = window.setTimeout(() => {
-      el.scrollIntoView({ block: "nearest" })
+      el.scrollIntoView({ block: "nearest", behavior: scrollBehavior() })
     }, 220)
     return () => {
       window.clearTimeout(timer)
@@ -163,7 +164,10 @@ export function AdjustmentPanel(
     // histogram lives pinned top-right over the viewer, not here).
     return (
       <div className="p-3">
-        <MobileToolPanel activeSection={activeSection ?? "light"} />
+        {/* Keyed by section: switching tools replays the fade instead of swapping silently. */}
+        <div key={activeSection ?? "light"} className="animate-tab-in">
+          <MobileToolPanel activeSection={activeSection ?? "light"} />
+        </div>
       </div>
     )
   }
@@ -172,66 +176,69 @@ export function AdjustmentPanel(
 
   return (
     <aside
-      className="flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel"
+      className="stagger-in [view-transition-name:right-panel] flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel"
       aria-label={t("develop.adjustment-panel.adjustments")}
     >
       <div className="shrink-0 border-b border-panel-border p-3">
         <HistogramWidget />
       </div>
       <ToolRail />
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {toolPanel ? (
-          // A tool opened from the rail replaces the edit sections; the rail's Edit button returns to them.
-          <section aria-label={panelLabel(t, toolPanel)}>
-            <div className="flex h-10 items-center gap-1 border-b border-panel-border px-3">
-              <h2 className="flex-1 text-xs font-medium uppercase tracking-wide">{panelLabel(t, toolPanel)}</h2>
-              {toolPanel === "crop" ? <ResetPanelButton panel="crop" /> : null}
-            </div>
-            <div className="px-3 py-2">
-              <RegistryPanel value={toolPanel} compact={false} />
-              {toolPanel === "crop" ? (
-                <Accordion
-                  type="single"
-                  collapsible
-                  value={geometryOpen ? "geometry" : ""}
-                  onValueChange={toggleGeometry}
-                >
-                  <AccordionItem value="geometry" className="border-b-0">
-                    <AccordionTrigger>{panelLabel(t, "geometry")}</AccordionTrigger>
+      <div className="min-h-0 flex-1 overflow-y-auto pt-1">
+        {/* Keyed by tool (Edit, Crop, Masking, Presets…): changing tool fades the new content in; opening an Edit section does not. */}
+        <div key={toolPanel ?? "edit"} className="animate-tab-in">
+          {toolPanel ? (
+            // A tool opened from the rail replaces the edit sections; the rail's Edit button returns to them.
+            <section aria-label={panelLabel(t, toolPanel)}>
+              <div className="flex h-10 items-center gap-1 border-b border-panel-border px-3">
+                <h2 className="flex-1 text-xs font-medium uppercase tracking-wide">{panelLabel(t, toolPanel)}</h2>
+                {toolPanel === "crop" ? <ResetPanelButton panel="crop" /> : null}
+              </div>
+              <div className="px-3 py-2">
+                <RegistryPanel value={toolPanel} compact={false} />
+                {toolPanel === "crop" ? (
+                  <Accordion
+                    type="single"
+                    collapsible
+                    value={geometryOpen ? "geometry" : ""}
+                    onValueChange={toggleGeometry}
+                  >
+                    <AccordionItem value="geometry" className="border-b-0">
+                      <AccordionTrigger>{panelLabel(t, "geometry")}</AccordionTrigger>
+                      <AccordionContent>
+                        <RegistryPanel value="geometry" compact={false} />
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                ) : null}
+              </div>
+            </section>
+          ) : (
+            <Accordion
+              type="single"
+              collapsible
+              value={(EDIT_SECTIONS as readonly string[]).includes(openValue) ? openValue : ""}
+              onValueChange={handleValueChange}
+              className="px-3"
+            >
+              {PANEL_SECTIONS.filter(section => (EDIT_SECTIONS as readonly string[]).includes(section.value)).map(
+                section => (
+                  <AccordionItem
+                    key={section.value}
+                    value={section.value}
+                    ref={el => {
+                      itemRefs.current[section.value] = el
+                    }}
+                  >
+                    <AccordionTrigger>{t(section.labelKey)}</AccordionTrigger>
                     <AccordionContent>
-                      <RegistryPanel value="geometry" compact={false} />
+                      <DesktopSection value={section.value} />
                     </AccordionContent>
                   </AccordionItem>
-                </Accordion>
-              ) : null}
-            </div>
-          </section>
-        ) : (
-          <Accordion
-            type="single"
-            collapsible
-            value={(EDIT_SECTIONS as readonly string[]).includes(openValue) ? openValue : ""}
-            onValueChange={handleValueChange}
-            className="px-3"
-          >
-            {PANEL_SECTIONS.filter(section => (EDIT_SECTIONS as readonly string[]).includes(section.value)).map(
-              section => (
-                <AccordionItem
-                  key={section.value}
-                  value={section.value}
-                  ref={el => {
-                    itemRefs.current[section.value] = el
-                  }}
-                >
-                  <AccordionTrigger>{t(section.labelKey)}</AccordionTrigger>
-                  <AccordionContent>
-                    <DesktopSection value={section.value} />
-                  </AccordionContent>
-                </AccordionItem>
-              )
-            )}
-          </Accordion>
-        )}
+                )
+              )}
+            </Accordion>
+          )}
+        </div>
       </div>
       <PanelFooter />
     </aside>

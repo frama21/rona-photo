@@ -37,6 +37,7 @@ import {
   TWEEN_MS
 } from "@/modules/develop/components/ai-enhance/constants/auto-enhance-cnn.constant"
 import type { ParamName } from "@/modules/develop/components/ai-enhance/types/auto-enhance-cnn.types"
+import { prefersReducedMotion } from "@/shared/helpers/motion.helper"
 
 /**
  * Decodes the model's raw [-1,1] output vector into app units, clamped to each
@@ -179,7 +180,7 @@ export function animateAutoEnhance(target: Partial<EditSettings>): Promise<void>
     const current = editor().editSettings[key]
     if (typeof current === "number") from[key] = current
   }
-  const duration = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : TWEEN_MS
+  const duration = prefersReducedMotion() ? 0 : TWEEN_MS
 
   return new Promise<void>(resolve => {
     const start = performance.now()

@@ -4,6 +4,7 @@ import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { SHARPENING, NOISE } from "../../constants/detail-panel.constant"
+import { PanelFallback } from "@/shared/components/ui"
 
 // Mobile only: the AI tab loads with its first open (the enhancement pipeline is not needed to edit).
 const AiEnhanceSection = lazy(() =>
@@ -48,7 +49,7 @@ export function DetailPanel({ compact = false }: Readonly<{ compact?: boolean }>
             value: "ai",
             label: t("ai.enhance-panel.tab"),
             content: (
-              <Suspense fallback={null}>
+              <Suspense fallback={<PanelFallback rows={3} />}>
                 <AiEnhanceSection />
               </Suspense>
             )

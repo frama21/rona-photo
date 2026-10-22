@@ -1,12 +1,11 @@
 import type { SettingsSection } from "@/app/stores"
 import type { MessageKey } from "@/shared/i18n"
 
-/** The Settings sections, in nav order. */
+/** The Settings sections, in nav order (About first: it is the section Settings opens on). */
 export const SECTIONS: Array<{ id: SettingsSection; labelKey: MessageKey }> = [
-  { id: "general", labelKey: "settings.section.general" },
+  { id: "about", labelKey: "settings.section.about" },
   { id: "appearance", labelKey: "settings.section.appearance" },
   { id: "performance", labelKey: "settings.section.performance" },
-  { id: "shortcuts", labelKey: "settings.section.shortcuts" },
   { id: "storage", labelKey: "settings.section.storage" },
-  { id: "about", labelKey: "settings.section.about" }
+  { id: "changelog", labelKey: "settings.section.changelog" }
 ]

@@ -2,8 +2,19 @@ import { Check, Moon, Sun } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { Theme } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
-import { useT } from "@/shared/i18n"
+import {
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Separator,
+  Switch,
+  ToggleGroup,
+  ToggleGroupItem
+} from "@/shared/components/ui"
+import { LOCALES, useT, type Locale } from "@/shared/i18n"
 import { ACCENTS } from "./constants/appearance-section.constant"
 
 export function AppearanceSection() {
@@ -13,9 +24,35 @@ export function AppearanceSection() {
   const setTheme = useAppStore(s => s.ui.setTheme)
   const accentColor = useAppStore(s => s.ui.accentColor)
   const setAccentColor = useAppStore(s => s.ui.setAccentColor)
+  const reduceMotion = useAppStore(s => s.ui.reduceMotion)
+  const setReduceMotion = useAppStore(s => s.ui.setReduceMotion)
+  const locale = useAppStore(s => s.ui.locale)
+  const setLocale = useAppStore(s => s.ui.setLocale)
 
   return (
     <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p id="settings-language" className="text-sm font-medium leading-none">
+            {t("language.label")}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("language.description")}</p>
+        </div>
+        <Select value={locale} onValueChange={v => setLocale(v as Locale)}>
+          <SelectTrigger aria-labelledby="settings-language" className="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {LOCALES.map(l => (
+              <SelectItem key={l} value={l} lang={l}>
+                {t(`language.${l}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <Separator />
+
       <span id="settings-theme-label" className="text-sm font-medium leading-none">
         {t("settings.appearance-section.theme")}
       </span>
@@ -76,6 +113,16 @@ export function AppearanceSection() {
         })}
       </div>
       <p className="text-xs text-muted-foreground">{t("settings.appearance-section.tints-selection-rings-the")}</p>
+
+      <div className="flex items-center justify-between gap-3 pt-1">
+        <div>
+          <Label htmlFor="reduce-motion" className="text-sm">
+            {t("settings.appearance-section.reduce-motion")}
+          </Label>
+          <p className="text-xs text-muted-foreground">{t("settings.appearance-section.reduce-motion-hint")}</p>
+        </div>
+        <Switch id="reduce-motion" checked={reduceMotion} onCheckedChange={setReduceMotion} />
+      </div>
     </div>
   )
 }

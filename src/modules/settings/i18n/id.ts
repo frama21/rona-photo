@@ -2,6 +2,8 @@ import type { en } from "./en"
 
 /** Indonesian for the same keys: a missing or extra key fails typecheck (SRS-I18-005). Style: UI/UX §8. */
 export const id: Record<keyof typeof en, string> = {
+  "settings.about-section.storage-folder": "Terikat folder",
+  "settings.about-section.storage-opfs": "Penyimpanan browser (OPFS)",
   "settings.about-section.database-format": "Format database",
   "settings.about-section.lumen-is-a-fully": "LUMEN adalah editor foto yang sepenuhnya berjalan di sisi klien.",
   "settings.about-section.your-photos-never-leave":
@@ -15,6 +17,9 @@ export const id: Record<keyof typeof en, string> = {
   "settings.appearance-section.dark-theme": "Tema gelap",
   "settings.appearance-section.light": "Terang",
   "settings.appearance-section.light-theme": "Tema terang",
+  "settings.appearance-section.reduce-motion": "Kurangi gerakan",
+  "settings.appearance-section.reduce-motion-hint":
+    "Mematikan animasi dan scroll halus. LUMEN juga mengikuti pengaturan kurangi gerakan di perangkatmu.",
   "settings.appearance-section.theme": "Tema",
   "settings.appearance-section.tints-selection-rings-the":
     "Mewarnai lingkaran pilihan, baris sidebar aktif, dan area tujuan seret.",
@@ -63,18 +68,15 @@ export const id: Record<keyof typeof en, string> = {
   "settings.resolution.3840": "3840 px — layar 4K",
   "settings.section.about": "Tentang",
   "settings.section.appearance": "Tampilan",
-  "settings.section.general": "Umum",
   "settings.section.performance": "Performa",
-  "settings.section.shortcuts": "Pintasan",
   "settings.section.storage": "Penyimpanan",
+  "settings.section.changelog": "Catatan perubahan",
+  "settings.changelog.unreleased": "Belum dirilis",
+  "settings.changelog.latest": "Terbaru",
+  "settings.changelog.region": "Catatan rilis",
+  "settings.changelog.top": "Kembali ke atas",
   "settings.settings-dialog.application-settings-and-preferences": "Pengaturan dan preferensi aplikasi",
   "settings.settings-dialog.settings-sections": "Bagian pengaturan",
-  "settings.shortcuts-section.lumen-supports-lightroom-style":
-    "LUMEN mendukung pintasan keyboard ala Lightroom untuk memberi rating, menandai, dan mengedit.",
-  "settings.shortcuts-section.single-key": "Pintasan satu tombol",
-  "settings.shortcuts-section.single-key-note":
-    "Huruf dan angka seperti G, P, atau 3. Matikan jika sering terpicu tak sengaja (misalnya lewat input suara); pintasan Ctrl/Cmd dan tombol panah tetap aktif.",
-  "settings.shortcuts-section.view-keyboard-shortcuts": "Lihat pintasan keyboard",
   "settings.storage-section.persistent-storage": "Penyimpanan permanen",
   "settings.storage-section.projects": "Proyek",
   "settings.storage-section.storage-backend": "Penyimpanan yang dipakai",

@@ -10,18 +10,22 @@ import { toastIcons } from "./constants/toast.constant"
 function ToastCard({ item, leaving = false }: Readonly<{ item: ToastItem; leaving?: boolean }>) {
   const t = useT()
 
+  // Hovering or focusing a toast pauses its countdown (WCAG 2.2.1); leaving restarts it.
+  const [paused, setPaused] = React.useState(false)
   React.useEffect(() => {
-    if (item.duration <= 0) return
+    if (item.duration <= 0 || paused) return
     const timer = window.setTimeout(() => dismissToast(item.id), item.duration)
     return () => window.clearTimeout(timer)
-  }, [item.id, item.duration])
+  }, [item.id, item.duration, paused])
 
   const { Icon, tone } = toastIcons[item.type]
   return (
     <div
-      role="status"
       data-toast-id={item.id}
-      aria-live={item.type === "error" ? "assertive" : "polite"}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       className={cn(
         "pointer-events-auto flex w-[min(20rem,calc(100vw-2rem))] items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-lg",
         leaving ? "animate-toast-out" : "animate-toast-in"
@@ -48,7 +52,7 @@ function ToastCard({ item, leaving = false }: Readonly<{ item: ToastItem; leavin
         type="button"
         aria-label={t("ui.toast.dismiss-notification")}
         onClick={() => dismissToast(item.id)}
-        className="shrink-0 rounded-sm text-muted-foreground opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
       >
         <X className="h-4 w-4" />
       </button>
@@ -105,8 +109,22 @@ export function Toaster() {
       // Phones/tablets: top, under the navbar, so a toast never hides the bottom tool bar; desktop: bottom-right.
       className="pointer-events-none fixed inset-x-4 top-[calc(3.5rem+env(safe-area-inset-top))] z-800 flex flex-col items-center gap-2 md:inset-x-auto md:top-auto md:right-4 md:bottom-4 md:items-end"
     >
-      {shown.map(({ item, leaving }) => (
-        <ToastCard key={item.id} item={item} leaving={leaving} />
+      {/* Two live regions that are always mounted (a live region inserted together with its text is announced
+          unreliably): errors interrupt, everything else waits its turn. The cards inside are plain. */}
+      {(["error", "polite"] as const).map(kind => (
+        <div
+          key={kind}
+          role={kind === "error" ? "alert" : "status"}
+          aria-live={kind === "error" ? "assertive" : "polite"}
+          aria-relevant="additions"
+          className="flex flex-col items-center gap-2 md:items-end"
+        >
+          {shown
+            .filter(({ item }) => (item.type === "error") === (kind === "error"))
+            .map(({ item, leaving }) => (
+              <ToastCard key={item.id} item={item} leaving={leaving} />
+            ))}
+        </div>
       ))}
     </section>
   )

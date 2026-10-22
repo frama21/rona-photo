@@ -50,6 +50,7 @@ export const createSyncPart: CatalogPart<
   const rememberBatch = (label: string, ids: string[]): void => {
     set(s => {
       s.catalog.lastBatch = { label, before: get().catalog.images.filter(i => ids.includes(i.id)) }
+      s.catalog.lastRemoval = null // one Undo level: the most recent action wins
     })
   }
 

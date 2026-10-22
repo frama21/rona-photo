@@ -17,6 +17,9 @@
     --surface-1: #fafafa;
     --surface-2: #ffffff;
     --surface-3: #ededed;
+    /* Skeleton shimmer: a visible two-tone pulse on the canvas and on panels (decorative, no text on it). */
+    --skeleton-base: #dcdcdc;
+    --skeleton-hi: #f0f0f0;
     --canvas: #e6e6e6;
     --border: #dadada;
     --border-strong: #8c8c8c;
@@ -102,6 +105,8 @@
     --surface-1: #232323;
     --surface-2: #2c2c2c;
     --surface-3: #363636;
+    --skeleton-base: #2e2e2e;
+    --skeleton-hi: #454545;
     --canvas: #141414;
     --border: #3b3b3b;
     --border-strong: #7a7a7a;
@@ -145,11 +150,17 @@
     --accent: var(--accent-rose);
   }
 
+  /* Reduce motion: the OS preference, or Settings ▸ Appearance ▸ Reduce motion (ThemeProvider sets the attribute). */
   @media (prefers-reduced-motion: reduce) {
     :root {
       --dur-fast: 0.01ms;
       --dur-base: 0.01ms;
       --dur-slow: 0.01ms;
     }
+  }
+  :root[data-reduce-motion="true"] {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
   }
 }

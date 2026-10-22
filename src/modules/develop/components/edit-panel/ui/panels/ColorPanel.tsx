@@ -15,6 +15,7 @@ import { useEditingImage } from "@/modules/develop/hooks/use-editing-image.hook"
 import { isPv2Raw } from "@/shared/entities/image-record"
 import { asShotWbDisplays } from "../../helpers/color-panel.helper"
 import { PILL_TIGHT, TEMP_GRADIENT, TINT_GRADIENT } from "../../constants/color-panel.constant"
+import { errorMessage } from "@/core/helpers/error-message.helper"
 
 /**
  * `compact` (mobile) follows Lightroom: Color holds Grading and Color Mix (HSL) as sub-views opened from chips
@@ -58,8 +59,12 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
       editor.setAdjustment("temp", temp)
       editor.setAdjustment("tint", tint)
       editor.commitHistory("Auto White Balance")
-    } catch {
-      toast({ type: "error", title: t("develop.color-panel.auto-white-balance-failed") })
+    } catch (err) {
+      toast({
+        type: "error",
+        title: t("develop.color-panel.auto-white-balance-failed"),
+        description: errorMessage(err)
+      })
     } finally {
       setBusy(false)
     }
@@ -110,6 +115,7 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
             <button
               type="button"
               disabled={busy}
+              aria-busy={busy || undefined}
               className={cn(CHIP_CLASS, PILL_TIGHT, "inline-flex items-center gap-1 disabled:opacity-60")}
               onClick={() => void handleAutoWB()}
             >
@@ -131,14 +137,10 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
             variant="ghost"
             size="sm"
             className="h-6 px-1.5 text-xs"
-            disabled={busy}
+            loading={busy}
             onClick={() => void handleAutoWB()}
           >
-            {busy ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            ) : (
-              <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
+            <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
             {t("develop.color-panel.auto-wb")}
           </Button>
         </PanelActions>

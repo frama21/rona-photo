@@ -51,5 +51,7 @@ export function mergeSettings(defaultQuality: number, saved: Partial<ExportSetti
     watermark: { ...DEFAULT_WATERMARK, ...saved.watermark }
   }
   if (merged.metadata === "none") merged.metadata = "copyright"
+  // An old or imported preset may carry no usable opacity: a missing one must not mean "fully solid".
+  if (!Number.isFinite(merged.watermark.opacity)) merged.watermark.opacity = DEFAULT_WATERMARK.opacity
   return merged
 }
