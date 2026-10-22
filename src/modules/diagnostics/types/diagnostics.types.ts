@@ -23,4 +23,6 @@ export interface DiagnosticsBundle {
   recentErrors: string[]
   /** Per-photo export phase traces, one line each, sanitised; photos are identified by batch position only. */
   exportTraces: string[]
+  /** Import stage timings this session (decode, thumbnails, original copy…): count, mean and slowest, no file names. */
+  importTimings: string[]
 }

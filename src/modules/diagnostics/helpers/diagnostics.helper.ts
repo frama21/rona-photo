@@ -13,6 +13,7 @@ import { gpuInfo } from "@/core/render/helpers/gpu-info.helper"
 import { getLocale } from "@/shared/i18n"
 import { recentErrors } from "@/shared/services/error-log.service"
 import { formatExportTraces, recentExportTraces } from "@/shared/services/export-trace.service"
+import { stageTimingSummary } from "@/core/helpers/stage-timing.helper"
 import type { DiagnosticsBundle } from "@/modules/diagnostics/types/diagnostics.types"
 import { REDACTED_EXTENSIONS } from "@/modules/diagnostics/constants/diagnostics.constant"
 
@@ -82,7 +83,8 @@ export async function buildDiagnostics(): Promise<DiagnosticsBundle> {
     locale: getLocale(),
     nonDefaultPreferences: nonDefaultPreferenceNames(ui as unknown as Record<string, unknown>),
     recentErrors: recentErrors().map(sanitiseForDiagnostics),
-    exportTraces: formatExportTraces(recentExportTraces()).map(sanitiseForDiagnostics)
+    exportTraces: formatExportTraces(recentExportTraces()).map(sanitiseForDiagnostics),
+    importTimings: stageTimingSummary()
   }
 }
 
@@ -109,5 +111,7 @@ export function formatDiagnostics(b: DiagnosticsBundle): string {
     for (const e of b.recentErrors) lines.push(`  - ${e}`)
   }
   if (b.exportTraces.length > 0) lines.push("Export traces:", ...b.exportTraces)
+  if (b.importTimings.length > 0)
+    lines.push("Import timings (this session):", ...b.importTimings.map(l => `  ${l}`))
   return lines.join("\n")
 }

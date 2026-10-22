@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Help > Copy diagnostics now lists how long each import stage took this session (decode, EXIF, thumbnails, the copy of
+  the original…: count, mean and slowest, never a file name), so a slow import on a real device can be read stage by stage.
 - "Don't import suspected duplicates" also skips a photo whose perceptual hash differs by at most 2 bits from one already
   in the catalog (re-encodes, resizes, the camera's JPEG against the file's own copy). It cannot tell a near-identical
   burst frame from its neighbour, so those may be skipped too.
