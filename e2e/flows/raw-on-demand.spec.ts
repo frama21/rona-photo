@@ -44,7 +44,7 @@ async function state(page: Page) {
     const { catalog } = useAppStore.getState()
     const img = catalog.images[0]
     return {
-      tried: img?.photoMatchTried === true,
+      tried: (img?.photoMatchVersion ?? 0) >= 1,
       thumbCurrent: img ? catalog.thumbSigs[img.id] === renderSignature(img) : false,
       linearCached: img
         ? (await storage.readAsset(catalog.projectId, "previews", `${img.id}-pv2.lin`, "preview")) !== null
@@ -80,6 +80,26 @@ test("an import decodes no RAW; opening one fits the camera look, and the Librar
   // Develop decodes this photo, fits its match, and caches its linear source.
   await cell.dblclick()
   await expect.poll(async () => (await state(page)).tried, { timeout: 120_000, intervals: [500] }).toBe(true)
+
+  // Before / After of an unedited photo shows the same picture: "before" is the camera look too, not the bundled profile.
+  const histogramWith = (before: boolean) =>
+    page.evaluate(async on => {
+      const load = (p: string) =>
+        import(
+          /* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p
+        )
+      const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
+      const { getHistogram } = await load("/src/modules/develop/pipeline/services/histogram-signal.service.ts")
+      useEditorStore.getState().setBeforeAfter(on)
+      await new Promise(r => setTimeout(r, 1500))
+      const h = getHistogram()
+      return [...h.r, ...h.g, ...h.b] as number[]
+    }, before)
+  const after = await histogramWith(false)
+  const before = await histogramWith(true)
+  await histogramWith(false)
+  expect(before).toEqual(after)
+
   await page.getByRole("tab", { name: "Library" }).click()
   await expect
     .poll(() => state(page), { timeout: 60_000, intervals: [500] })
@@ -105,7 +125,8 @@ test("an import decodes no RAW; opening one fits the camera look, and the Librar
       matched: img.editSettings.cameraProfile.match !== undefined,
       camera: await storage.assetUrl(catalog.projectId, "thumbnails", `${img.id}.jpg`, "md"),
       withMatch: await renderSettingsPreview(img, img.editSettings, [], 640),
-      withBundled: await renderSettingsPreview(img, bundled, [], 640)
+      // A preview always takes the photo's own match: the bundled look is that of the same photo without one.
+      withBundled: await renderSettingsPreview({ ...img, editSettings: bundled }, bundled, [], 640)
     }
   })
   expect(urls.matched).toBe(true)

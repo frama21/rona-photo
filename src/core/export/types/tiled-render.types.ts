@@ -1,4 +1,4 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings, PhotoMatch } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import type { RawColor } from "@/core/color/types/raw-color.types"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
@@ -28,6 +28,8 @@ export interface TileRenderer {
 export interface TileRendererSetup {
   sourceKind: SourceKind
   color?: RawColor
+  /** The photo's camera look (ADR-0032), for a linear source drawn without float textures (the 8-bit rendering). */
+  match?: PhotoMatch
   lut: ParsedLUT | null
   aiMaskBitmaps: Array<{ id: string; bitmap: ImageBitmap | OffscreenCanvas }>
 }

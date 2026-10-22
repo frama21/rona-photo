@@ -1,6 +1,11 @@
 import { describe, it, expect, vi } from "vitest"
 import { buildLibRawLinearLut } from "../../color/helpers/raw-transfer.helper"
-import { buildLinearImage, buildLinearImageAsync } from "../../color/helpers/linear-image.helper"
+import {
+  buildLinearImage,
+  buildLinearImageAsync,
+  linearToDisplayRgba,
+  linearToDisplayRgbaAsync
+} from "../../color/helpers/linear-image.helper"
 import { IDENTITY_MAT3 } from "../../color/constants/raw-color.constant"
 import type { RawColor } from "../../color/types/raw-color.types"
 import { createSlicer, yieldToMain } from "../../helpers/yield.helper"
@@ -66,5 +71,19 @@ describe("yield helpers", () => {
     await tick() // over budget: hands the thread back
     expect(ran).toBe(true)
     now.mockRestore()
+  })
+})
+
+describe("linearToDisplayRgba and the photo's camera look (ADR-0032)", () => {
+  const lut = buildLibRawLinearLut()
+  const img = buildLinearImage(noise(24, 16), 24, 16, 3, lut, COLOR)
+  const match = { curve: { contrast: 2, pivot: 0.4, white: 1.6 }, saturation: 1.5, sectors: [] }
+
+  it("renders with the match when given one, the bundled profile without, and the async twin agrees", async () => {
+    const bundled = Array.from(linearToDisplayRgba(img))
+    const matched = Array.from(linearToDisplayRgba(img, match))
+    expect(matched).not.toEqual(bundled)
+    expect(Array.from(await linearToDisplayRgbaAsync(img, match))).toEqual(matched)
+    expect(Array.from(await linearToDisplayRgbaAsync(img))).toEqual(bundled)
   })
 })

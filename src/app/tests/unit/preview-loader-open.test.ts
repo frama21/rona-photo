@@ -5,7 +5,7 @@ const images: Record<string, unknown> = {}
 vi.mock("@/app/stores", () => ({
   useAppStore: {
     getState: () => ({
-      catalog: { projectId: "p", projectSettings: { previewResolution: 1920 }, updateImage: vi.fn() }
+      catalog: { projectId: "p", projectSettings: { previewResolution: 1920 }, images: [], updateImage: vi.fn() }
     })
   }
 }))
@@ -29,6 +29,10 @@ vi.mock("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: async () => new Blob(["raw"])
 }))
 vi.mock("@/shared/services/processing/services/thumbnail.service", () => ({ invalidateThumbnail: vi.fn() }))
+const renderDisplayBitmap = vi.fn(async (..._a: unknown[]) => ({ width: 4, height: 2, close: vi.fn() }))
+vi.mock("@/core/render/services/display-render.service", () => ({
+  renderDisplayBitmap: (...a: unknown[]) => renderDisplayBitmap(...a)
+}))
 
 const COLOR = { camToSrgb: [1, 0, 0, 0, 1, 0, 0, 0, 1], asShotKelvin: 5500, asShotTint: 0, baselineExposure: 0 }
 const linearOf = (w = 4, h = 2) => ({
@@ -210,5 +214,28 @@ describe("prefetchEditSource", () => {
     await prefetchEditSource({ ...raw("enh"), enhanced: {} } as never)
     expect(loadCachedLinear).not.toHaveBeenCalled()
     expect(decode).not.toHaveBeenCalled()
+  })
+})
+
+describe("loadEditBitmap — the 8-bit source of Auto, AI masks, Upright and AI Enhance", () => {
+  const match = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1.05, sectors: [] }
+  const matched = (id: string) => ({ ...raw(id), editSettings: { cameraProfile: { id: "lumen-color", match } } })
+
+  it("is rendered in a matched RAW's camera look (ADR-0032), once per photo and match", async () => {
+    const linear = linearOf()
+    loadCachedLinear.mockResolvedValue(linear)
+    const { loadEditBitmap } = await load()
+    const first = await loadEditBitmap(matched("m") as never)
+    expect(renderDisplayBitmap).toHaveBeenCalledWith(linear, match)
+    expect(await loadEditBitmap(matched("m") as never)).toBe(first)
+    expect(renderDisplayBitmap).toHaveBeenCalledTimes(1)
+  })
+
+  it("stays the open source's bitmap for a RAW without a match", async () => {
+    loadCachedLinear.mockResolvedValue(linearOf())
+    const { loadEditBitmap, loadEditSource } = await load()
+    const image = { ...raw("u"), editSettings: { cameraProfile: { id: "lumen-color" } } }
+    expect(await loadEditBitmap(image as never)).toBe((await loadEditSource(image as never))?.bitmap)
+    expect(renderDisplayBitmap).not.toHaveBeenCalled()
   })
 })

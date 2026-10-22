@@ -74,8 +74,29 @@ describe("renderSettingsPreview", () => {
     expect(source).toBe(bitmap)
     expect(opts.linear).toBe(linear)
     expect(opts.maxDim).toBe(160)
-    expect(record.editSettings).toBe(settings) // the settings asked for, not the record's committed ones
+    expect(record.editSettings).toEqual(settings) // the settings asked for, not the record's committed ones
     expect(readAsset).not.toHaveBeenCalled() // the 8-bit demosaic (default profile baked in) is not used
+  })
+
+  it("always renders the photo's own camera look, also for a snapshot saved before its match (ADR-0032)", async () => {
+    loadEditSource.mockResolvedValue({
+      bitmap: { width: 8, height: 4, close: vi.fn() },
+      linear: { kind: "linear" }
+    })
+    const { createDefaultEditSettings } = await import("@/shared/entities/edit-settings")
+    const match = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1.05, sectors: [] }
+    const own = createDefaultEditSettings()
+    own.cameraProfile.match = match
+    const snapshot = createDefaultEditSettings() // saved before the match existed
+    snapshot.exposure = 0.5
+    const { renderSettingsPreview } = await load()
+    await renderSettingsPreview(image({ isRaw: true, editSettings: own }), snapshot, [], 160)
+    const record = (renderRecordToCanvas.mock.calls[0] as unknown[])[3] as {
+      editSettings: { exposure: number; cameraProfile: { match: unknown } }
+    }
+    expect(record.editSettings.exposure).toBe(0.5)
+    expect(record.editSettings.cameraProfile.match).toEqual(match)
+    expect(snapshot.cameraProfile.match).toBeUndefined() // the caller's settings are left alone
   })
 
   it("keeps the 8-bit source for a photo that has no linear image", async () => {

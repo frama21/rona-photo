@@ -17,7 +17,12 @@
 import { coverScale } from "../helpers/cover-scale.helper"
 import { degToRad, clamp } from "@/core/helpers"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
-import { COLOR_RANGES, createDefaultEditSettings, type EditSettings } from "@/shared/entities/edit-settings"
+import {
+  COLOR_RANGES,
+  createDefaultEditSettings,
+  keepPhotoMatch,
+  type EditSettings
+} from "@/shared/entities/edit-settings"
 import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
@@ -702,7 +707,8 @@ export class WebGPURenderer implements Renderer {
         MODULE_ADJUST,
         t1.view,
         F16,
-        this.adjustUniforms(opts.showOriginal ? createDefaultEditSettings() : settings),
+        // "Before" of a PV2 RAW: as shot, in the photo's own camera look (ADR-0032).
+        this.adjustUniforms(opts.showOriginal ? keepPhotoMatch(createDefaultEditSettings(), settings) : settings),
         t0.view,
         this.lutView(settings)
       )

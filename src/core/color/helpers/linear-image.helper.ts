@@ -14,8 +14,9 @@ import {
 import { createSlicer } from "@/core/helpers/yield.helper"
 import { buildHalfToFloatTable, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helper"
 import { cameraToWorking, readMat3 } from "@/core/color/helpers/raw-color.helper"
-import { createDisplayFinisher } from "@/core/color/profiles/helpers/camera-profile.helper"
+import { cameraProfileFor, createDisplayFinisher } from "@/core/color/profiles/helpers/camera-profile.helper"
 import { LUMEN_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
+import type { PhotoMatch } from "@/shared/entities/edit-settings"
 
 /**
  * Whether a size is acceptable for a linear image.
@@ -230,15 +231,16 @@ export async function buildLinearImageAsync(
  * The as-shot, display-referred sRGB rendering of a linear image (baseline exposure, default camera profile, one
  * sRGB encode). This is what 8-bit consumers (AI masks, Auto, thumbnails, the CPU fallback) start from.
  * @param img - The linear image.
+ * @param match - The photo's own refinement of the default profile (ADR-0032), when it has one.
  * @returns RGBA8 pixels.
  */
-export function linearToDisplayRgba(img: LinearImage): Uint8ClampedArray<ArrayBuffer> {
+export function linearToDisplayRgba(img: LinearImage, match?: PhotoMatch): Uint8ClampedArray<ArrayBuffer> {
   const { width, height, data, color } = img
   const out = new Uint8ClampedArray(width * height * 4)
   const gain = 2 ** color.baselineExposure
   const half = buildHalfToFloatTable()
   const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
-  const finish = createDisplayFinisher(LUMEN_COLOR)
+  const finish = createDisplayFinisher(cameraProfileFor(LUMEN_COLOR.id, match))
   for (let p = 0; p < width * height; p++) {
     const cr = half[data[p * 4]] * gain
     const cg = half[data[p * 4 + 1]] * gain
@@ -252,15 +254,19 @@ export function linearToDisplayRgba(img: LinearImage): Uint8ClampedArray<ArrayBu
  * {@link linearToDisplayRgba} that hands the main thread back every few milliseconds, so opening a photo does not
  * freeze the UI for the whole conversion. The pixels are identical to the synchronous version's.
  * @param img - The linear image.
+ * @param match - The photo's own refinement of the default profile (ADR-0032), when it has one.
  * @returns RGBA8 pixels.
  */
-export async function linearToDisplayRgbaAsync(img: LinearImage): Promise<Uint8ClampedArray<ArrayBuffer>> {
+export async function linearToDisplayRgbaAsync(
+  img: LinearImage,
+  match?: PhotoMatch
+): Promise<Uint8ClampedArray<ArrayBuffer>> {
   const { width, height, data, color } = img
   const out = new Uint8ClampedArray(width * height * 4)
   const gain = 2 ** color.baselineExposure
   const half = buildHalfToFloatTable()
   const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
-  const finish = createDisplayFinisher(LUMEN_COLOR)
+  const finish = createDisplayFinisher(cameraProfileFor(LUMEN_COLOR.id, match))
   const tick = createSlicer()
   for (let p = 0; p < width * height; p++) {
     const cr = half[data[p * 4]] * gain

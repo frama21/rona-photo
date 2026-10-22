@@ -24,11 +24,15 @@ import { loadCachedLinear, trimLinearCache } from "./linear-cache.service"
 import { encodeLinearCache, linearToDisplayRgbaAsync } from "@/core/color/helpers/linear-image.helper"
 import { storePhotoLook } from "./photo-match.service"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
+import { renderDisplayBitmap } from "@/core/render/services/display-render.service"
 import type { DecodeOptions, DecodePriority } from "@/core/codecs/decode/types/decode-queue.types"
 import type { EditSource, OpenedSource } from "@/shared/services/processing/types/preview-loader.types"
 import { MAX_CACHED, MAX_PREFETCHED } from "@/shared/services/processing/constants/preview-loader.constant"
 
 const sourceCache = new Map<string, EditSource>()
+
+/** The 8-bit rendering of a matched PV2 RAW in its camera look, per photo, keyed by its match (`loadEditBitmap`). */
+const matchedBitmaps = new Map<string, { key: string; bitmap: Promise<ImageBitmap> }>()
 
 /** Loads in progress by photo id: a second caller joins instead of decoding the same file again. */
 const inflight = new Map<string, { promise: Promise<EditSource | null>; users: number; abort: AbortController }>()
@@ -259,6 +263,7 @@ function remember(image: ImageRecord, source: EditSource): void {
     const oldest = sourceCache.keys().next().value as string
     sourceCache.get(oldest)?.bitmap.close()
     sourceCache.delete(oldest)
+    dropMatchedBitmap(oldest)
   }
 }
 
@@ -439,12 +444,37 @@ export async function warmEditSource(image: ImageRecord, signal?: AbortSignal): 
 }
 
 /**
- * The bitmap Develop's 8-bit consumers use (AI masks, Auto, geometry): for a PV2 RAW, its as-shot display rendering.
+ * The bitmap Develop's 8-bit consumers use (Auto, Auto WB, AI masks, Upright, AI Enhance): for a PV2 RAW, its as-shot
+ * display rendering in the photo's own camera look (ADR-0032) — the open source's bitmap is rendered before the match
+ * is known, so a matched photo gets its own rendering (cached per photo and match).
  * @param image - The photo.
  * @returns The bitmap, or null when the photo can't be loaded.
  */
 export async function loadEditBitmap(image: ImageRecord): Promise<ImageBitmap | null> {
-  return (await loadEditSource(image))?.bitmap ?? null
+  const source = await loadEditSource(image)
+  if (!source) return null
+  const match = latestRecord(image).editSettings.cameraProfile.match
+  if (!source.linear || !match) return source.bitmap
+  const key = JSON.stringify(match)
+  let entry = matchedBitmaps.get(image.id)
+  if (entry?.key !== key) {
+    dropMatchedBitmap(image.id)
+    entry = { key, bitmap: renderDisplayBitmap(source.linear, match) }
+    matchedBitmaps.set(image.id, entry)
+  }
+  return entry.bitmap.catch(() => source.bitmap)
+}
+
+/**
+ * Closes and forgets a photo's matched 8-bit rendering.
+ * @param imageId - The photo id.
+ */
+function dropMatchedBitmap(imageId: string): void {
+  void matchedBitmaps
+    .get(imageId)
+    ?.bitmap.then(b => b.close())
+    .catch(() => undefined)
+  matchedBitmaps.delete(imageId)
 }
 
 /**
@@ -454,6 +484,7 @@ export async function loadEditBitmap(image: ImageRecord): Promise<ImageBitmap | 
 export function evictEditBitmap(imageId: string): void {
   sourceCache.get(imageId)?.bitmap.close()
   sourceCache.delete(imageId)
+  dropMatchedBitmap(imageId)
 }
 
 /**

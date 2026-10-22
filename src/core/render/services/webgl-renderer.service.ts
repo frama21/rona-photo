@@ -8,9 +8,16 @@
 import { coverScale } from "../helpers/cover-scale.helper"
 import { readPixelsAsync } from "../helpers/gl-readback.helper"
 import { setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helper"
+import { isLinearImage } from "../helpers/pv2-input.helper"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
 import { degToRad, clamp } from "@/core/helpers"
-import { COLOR_RANGES, createDefaultEditSettings, type EditSettings } from "@/shared/entities/edit-settings"
+import {
+  COLOR_RANGES,
+  createDefaultEditSettings,
+  keepPhotoMatch,
+  type EditSettings,
+  type PhotoMatch
+} from "@/shared/entities/edit-settings"
 import { groupMasks, combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import {
   VERT_QUAD,
@@ -83,6 +90,9 @@ export class LumenRenderer implements Renderer {
   private readonly floatRenderable: boolean = false
   /** Camera colour of a PV2 linear source (null: display-referred source). */
   private linearColor: RawColor | null = null
+  /** A linear source drawn as 8-bit (no float targets), and the camera match its texture was rendered with. */
+  private displayLinear: LinearImage | null = null
+  private displayMatch: PhotoMatch | undefined = undefined
   /**
    * Last rendered image WITHOUT the red mask-overlay tint. The histogram must
    * read this, never the canvas — the canvas may carry the overlay, which
@@ -135,6 +145,10 @@ export class LumenRenderer implements Renderer {
     // the geometry pass flips the y coordinate at sample time instead — this
     // keeps ImageBitmap and canvas (retouched) uploads consistent.
     this.linearColor = uploadSourceTexture(gl, source, this.floatRenderable)
+    // Without float targets a linear source is uploaded as its 8-bit rendering, which must carry the photo's camera
+    // look (ADR-0032): kept, and uploaded again in `render` once the settings' match is known or changes.
+    this.displayLinear = isLinearImage(source) && !this.floatRenderable ? source : null
+    this.displayMatch = undefined
     this.sourceWidth = source.width
     this.sourceHeight = source.height
   }
@@ -736,6 +750,13 @@ export class LumenRenderer implements Renderer {
     const width = this.canvas.width
     const height = this.canvas.height
     if (width === 0 || height === 0) return
+    const match = settings.cameraProfile.match
+    if (this.displayLinear && match !== this.displayMatch) {
+      gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT)
+      gl.bindTexture(gl.TEXTURE_2D, this.sourceTex)
+      uploadSourceTexture(gl, this.displayLinear, false, match)
+      this.displayMatch = match
+    }
     this.tu = tileUniforms(opts.tile ?? null, width, height, true, this.sourceWidth, this.sourceHeight)
     this.ensureTargets(width, height)
     gl.bindVertexArray(this.vao)
@@ -747,7 +768,9 @@ export class LumenRenderer implements Renderer {
     this.passGeometry(settings, t0, opts.applyCrop)
 
     if (opts.showOriginal) {
-      if (this.linearColor) this.passAdjust(createDefaultEditSettings(), t0, t1) // PV2: as-shot, not raw camera data
+      // PV2: the as-shot rendering in the photo's own camera look (ADR-0032), not raw camera data and not the bundled
+      // profile: "before" is the photo as it was opened, unedited.
+      if (this.linearColor) this.passAdjust(keepPhotoMatch(createDefaultEditSettings(), settings), t0, t1)
       this.lastCleanTarget = this.linearColor ? t1 : t0
       this.passCopy(this.lastCleanTarget, null)
       return
