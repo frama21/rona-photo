@@ -1,4 +1,4 @@
-import type { PhotoMatch } from "../types/edit-settings.types"
+import type { EditSettings, PhotoMatch } from "../types/edit-settings.types"
 
 /**
  * Whether a value is a number inside a range.
@@ -37,4 +37,25 @@ export function readPhotoMatch(value: unknown): PhotoMatch | undefined {
       saturation: s.saturation
     }))
   }
+}
+
+/**
+ * Settings that replace a photo's settings (a reset, a preset, Auto, a sync or paste, a history step or snapshot) with
+ * that photo's own colour match (ADR-0032) carried over. The match is the photo's camera look, not an edit: nothing a
+ * user resets or applies may drop it, and a match from another photo or an untrusted preset must not land on this one.
+ * @param next - The new settings (mutated in place).
+ * @param own - The photo's settings before the change, whose match it keeps.
+ * @returns `next`.
+ */
+export function keepPhotoMatch(next: EditSettings, own: EditSettings): EditSettings {
+  if (!next.cameraProfile) return next // a partial or foreign shape: nothing to carry the match on
+  const match = own.cameraProfile?.match
+  if (match)
+    next.cameraProfile = { ...next.cameraProfile, match: readPhotoMatch(match) } // a copy, also of a draft
+  else if (next.cameraProfile.match) {
+    const { match: _foreign, ...profile } = next.cameraProfile
+    void _foreign
+    next.cameraProfile = profile
+  }
+  return next
 }

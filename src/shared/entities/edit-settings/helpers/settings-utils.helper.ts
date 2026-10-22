@@ -3,6 +3,7 @@ import { createDefaultEditSettings } from "./defaults.helper"
 import { PANEL_FIELDS } from "@/shared/entities/edit-settings/constants/defaults.constant"
 import { deepClone } from "@/core/helpers"
 import { clampEditSettings } from "./clamp-settings.helper"
+import { keepPhotoMatch } from "./photo-match.helper"
 
 /**
  * Deep-ish clone via structuredClone (EditSettings is plain data).
@@ -79,7 +80,7 @@ export function resetPanel(settings: EditSettings, panel: PanelKey): EditSetting
   for (const field of PANEL_FIELDS[panel]) {
     ;(next as unknown as Record<string, unknown>)[field] = deepClone(defaults[field] as unknown)
   }
-  return next
+  return keepPhotoMatch(next, settings) // Reset Light resets the profile choice, not the photo's camera look
 }
 
 /**
@@ -122,5 +123,5 @@ export function applyPartialSettings(settings: EditSettings, partial: Partial<Ed
       ;(next as unknown as Record<string, unknown>)[key] = deepClone(value)
     }
   }
-  return clampEditSettings(next)
+  return clampEditSettings(keepPhotoMatch(next, settings))
 }

@@ -109,8 +109,8 @@ describe("warmEditSource and the photo match", () => {
     expect(await warmEditSource(image as never)).toBe(true)
     expect(writeAsset).toHaveBeenCalledTimes(2) // linear cache + 8-bit preview
     expect(trim).toHaveBeenCalledWith("p", "a")
-    const rec = state.catalog.images[0] as Awaited<ReturnType<typeof raw>> & { photoMatchTried?: boolean }
-    expect(rec.photoMatchTried).toBe(true)
+    const rec = state.catalog.images[0] as Awaited<ReturnType<typeof raw>> & { photoMatchVersion?: number }
+    expect(rec.photoMatchVersion).toBe(1)
     expect(rec.editSettings.cameraProfile.match).toEqual(MATCH)
     expect(renderThumbnailNow).toHaveBeenCalledTimes(1)
     expect(renderThumbnailNow.mock.calls[0][0]).toMatchObject({
@@ -119,7 +119,7 @@ describe("warmEditSource and the photo match", () => {
   })
 
   it("does not fit a photo tried already, nor decode one whose linear source is cached", async () => {
-    const image = await raw({ photoMatchTried: true })
+    const image = await raw({ photoMatchVersion: 1 })
     state.catalog.images = [image]
     cachedLinear.value = linear
     const { warmEditSource } = await load()
@@ -147,10 +147,10 @@ describe("warmEditSource and the photo match", () => {
     state.catalog.activeImageId = "a"
     const { warmEditSource } = await load()
     await warmEditSource(image as never)
-    expect((state.catalog.images[0] as { photoMatchTried?: boolean }).photoMatchTried).toBeUndefined()
+    expect((state.catalog.images[0] as { photoMatchVersion?: number }).photoMatchVersion).toBeUndefined()
     readAsset.mockImplementation(async (...a: unknown[]) => (a[2] === "b.jpg" ? new Blob(["jpeg"]) : null))
     await warmEditSource(other as never)
-    expect((state.catalog.images[1] as { photoMatchTried?: boolean }).photoMatchTried).toBe(true)
+    expect((state.catalog.images[1] as { photoMatchVersion?: number }).photoMatchVersion).toBe(1)
   })
 
   it("fits each photo once when the warm-up and a thumbnail ask at the same time", async () => {

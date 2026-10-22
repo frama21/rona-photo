@@ -101,4 +101,28 @@ describe("photo match (ADR-0032)", () => {
     const copied = extractPanels(matched(), ["light"])
     expect(copied.cameraProfile).toEqual({ id: "lumen-color", amount: 100 })
   })
+
+  it("survives Reset Light: the profile choice resets, the photo's camera look stays", () => {
+    const s = matched()
+    s.cameraProfile = { id: "lumen-neutral", amount: 60, match }
+    s.exposure = 1
+    const reset = resetPanel(s, "light")
+    expect(reset.exposure).toBe(0)
+    expect(reset.cameraProfile).toEqual({ id: "lumen-color", amount: 100, match })
+  })
+
+  it("stays the target's own through a preset, sync or paste, and a foreign one never lands", () => {
+    const target = matched()
+    const fromPreset = applyPartialSettings(target, {
+      cameraProfile: { id: "lumen-neutral", amount: 80 },
+      exposure: 1
+    })
+    expect(fromPreset.cameraProfile).toEqual({ id: "lumen-neutral", amount: 80, match })
+    const foreign = { ...match, saturation: 1.5 }
+    const unmatched = createDefaultEditSettings()
+    const pasted = applyPartialSettings(unmatched, {
+      cameraProfile: { id: "lumen-color", amount: 100, match: foreign }
+    })
+    expect(pasted.cameraProfile.match).toBeUndefined()
+  })
 })

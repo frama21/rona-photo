@@ -32,4 +32,4 @@ export {
   applyPartialSettings
 } from "./helpers/settings-utils.helper"
 export { clampEditSettings } from "./helpers/clamp-settings.helper"
-export { readPhotoMatch } from "./helpers/photo-match.helper"
+export { readPhotoMatch, keepPhotoMatch } from "./helpers/photo-match.helper"

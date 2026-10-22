@@ -120,6 +120,9 @@ export interface ImageRecord {
   processVersion?: 2
   /** PV2 RAW: the file's as-shot white, for the Temp/Tint display and XMP. Filled at import or on first decode. */
   asShot?: { kelvin: number; tint: number }
-  /** PV2 RAW: the colour match to the camera preview was tried once (ADR-0032), so it is not tried at every open. */
-  photoMatchTried?: boolean
+  /**
+   * PV2 RAW: the version of the colour match to the camera preview last tried (ADR-0032), so it is not tried at every
+   * open. A record below `PHOTO_MATCH_VERSION` (or with the earlier `photoMatchTried` flag only) is fitted once more.
+   */
+  photoMatchVersion?: number
 }

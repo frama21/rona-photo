@@ -11,6 +11,10 @@ import { HISTORY_LIMIT } from "@/app/config/app.config"
 import { useAppStore } from "@/app/stores"
 import { deepClone } from "@/core/helpers"
 import { uuid } from "@/shared/helpers/uuid.helper"
+import {
+  MONOCHROME_FROM_CAMERA,
+  PHOTO_MATCH_VERSION
+} from "@/shared/services/processing/constants/photo-match.constant"
 
 /** Fits running per photo: the warm-up and the thumbnails may ask for the same one. */
 const inflight = new Map<string, Promise<boolean>>()
@@ -22,7 +26,12 @@ const inflight = new Map<string, Promise<boolean>>()
  */
 export function shouldMatch(image: ImageRecord): boolean {
   const profile = image.editSettings.cameraProfile
-  return isPv2Raw(image) && !image.photoMatchTried && !profile.match && profile.id === DEFAULT_CAMERA_PROFILE
+  return (
+    isPv2Raw(image) &&
+    (image.photoMatchVersion ?? 0) < PHOTO_MATCH_VERSION &&
+    !profile.match &&
+    profile.id === DEFAULT_CAMERA_PROFILE
+  )
 }
 
 /**
@@ -51,8 +60,8 @@ export async function fitPhotoLook(
  * @returns Whether the record was changed.
  */
 export function applyPhotoLookToRecord(record: ImageRecord, look: PhotoLook | null): boolean {
-  if (record.photoMatchTried) return false
-  record.photoMatchTried = true
+  if ((record.photoMatchVersion ?? 0) >= PHOTO_MATCH_VERSION) return false
+  record.photoMatchVersion = PHOTO_MATCH_VERSION
   const match = look?.match
   if (match) {
     record.editSettings.cameraProfile.match = match
@@ -60,14 +69,16 @@ export function applyPhotoLookToRecord(record: ImageRecord, look: PhotoLook | nu
       if (h.settings.cameraProfile.id === DEFAULT_CAMERA_PROFILE && !h.settings.cameraProfile.match)
         h.settings.cameraProfile.match = match
   }
-  if (look?.monochrome && !record.editSettings.monochrome) {
+  // A refit (an earlier version) never forces black and white again on a photo whose user took it back to colour.
+  const alreadyFollowed = record.history.some(h => h.label === MONOCHROME_FROM_CAMERA)
+  if (look?.monochrome && !record.editSettings.monochrome && !alreadyFollowed) {
     record.editSettings.monochrome = true
     record.processed = true
     record.editedAt = new Date().toISOString()
     record.history = record.history.slice(0, record.historyIndex + 1)
     record.history.push({
       id: uuid(),
-      label: "Monochrome (from camera)", // i18n-ignore: history names are stored project data, English by design
+      label: MONOCHROME_FROM_CAMERA,
       at: record.editedAt,
       settings: deepClone(record.editSettings),
       masks: deepClone(record.masks)

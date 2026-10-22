@@ -44,7 +44,7 @@ vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helper", () => ({
 const MATCH = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1, sectors: [] }
 const storePhotoLook = vi.fn(async (image: { id: string }) => {
   const rec = state.catalog.images.find(i => (i as { id: string }).id === image.id) as Record<string, never>
-  Object.assign(rec, { photoMatchTried: true })
+  Object.assign(rec, { photoMatchVersion: 1 })
   ;(rec.editSettings as { cameraProfile: { match?: unknown } }).cameraProfile.match = MATCH
   return true
 })
@@ -103,7 +103,7 @@ describe("thumbnail of a RAW and its camera match", () => {
 
   it("keeps an edited RAW's thumbnail when its linear source was dropped by the cache limit (no 8-bit render)", async () => {
     linear.value = null
-    state.catalog.images = [{ ...(await raw()), photoMatchTried: true, processed: true }]
+    state.catalog.images = [{ ...(await raw()), photoMatchVersion: 1, processed: true }]
     const { renderThumbnailNow } = await load()
     expect(await renderThumbnailNow(state.catalog.images[0] as never)).toBe(false)
     expect(rendered).toHaveLength(0)
@@ -116,7 +116,7 @@ describe("thumbnail of a RAW and its camera match", () => {
     state.catalog.thumbSigs = { a: renderSignature(image as never) }
     const { isThumbnailCurrent } = await load()
     expect(isThumbnailCurrent(image as never)).toBe(false)
-    image.photoMatchTried = true
+    image.photoMatchVersion = 1
     expect(isThumbnailCurrent({ ...image } as never)).toBe(true)
   })
 })

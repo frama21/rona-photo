@@ -9,6 +9,7 @@ import {
   createDefaultEditSettings,
   resetPanel as resetPanelSettings,
   applyPartialSettings,
+  keepPhotoMatch,
   PANEL_LABELS
 } from "@/shared/entities/edit-settings"
 import { applyPhotoLookToRecord } from "@/shared/services/catalog"
@@ -69,13 +70,15 @@ export const useEditorStore = create<EditorState>()(
     }
 
     /**
-     * Restores settings and masks (undo, redo, snapshots) and triggers a re-render.
+     * Restores settings and masks (undo, redo, snapshots, Reset All) and triggers a re-render. The photo's colour match
+     * (ADR-0032) is its camera look, not an edit: it is kept whatever state is restored.
      * @param settings - The develop settings to restore.
      * @param masks - The masks to restore.
      */
     const restoreState = (settings: EditSettings, masks: Mask[]): void => {
+      const restored = keepPhotoMatch(deepClone(settings), get().editSettings)
       set(s => {
-        s.editSettings = deepClone(settings)
+        s.editSettings = restored
         s.masks = deepClone(masks)
         s.renderVersion++
       })
@@ -114,10 +117,7 @@ export const useEditorStore = create<EditorState>()(
         r.historyIndex = index
       })
       const entry = index >= 0 ? img.history[index] : null
-      const base = createDefaultEditSettings()
-      // Before the first edit is the photo's default look, which includes its colour match (ADR-0032).
-      if (img.editSettings.cameraProfile.match) base.cameraProfile.match = img.editSettings.cameraProfile.match
-      restoreState(entry ? entry.settings : base, entry ? entry.masks : [])
+      restoreState(entry ? entry.settings : createDefaultEditSettings(), entry ? entry.masks : [])
     }
 
     return {
@@ -169,10 +169,12 @@ export const useEditorStore = create<EditorState>()(
         updateRecord(img => {
           changed = applyPhotoLookToRecord(img, look)
         })
-        if (!changed || !look) return
+        const record = editingRecord()
+        if (!changed || !look || !record) return
+        // Mirror what the record took (a refit does not turn a photo the user took back to colour monochrome again).
         set(s => {
           if (look.match) s.editSettings.cameraProfile.match = look.match
-          if (look.monochrome) s.editSettings.monochrome = true
+          s.editSettings.monochrome = record.editSettings.monochrome
           s.renderVersion++
         })
       },

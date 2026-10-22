@@ -267,7 +267,7 @@ describe("photo match (ADR-0032)", () => {
     ed().applyPhotoMatch("a", look)
     expect(ed().editSettings.cameraProfile.match).toEqual(match)
     expect(rec().editSettings.cameraProfile.match).toEqual(match)
-    expect(rec().photoMatchTried).toBe(true)
+    expect(rec().photoMatchVersion).toBe(1)
     expect(rec().history).toHaveLength(0)
     expect(rec().processed).toBe(false)
     expect(rec().editedAt).toBeUndefined()
@@ -275,13 +275,13 @@ describe("photo match (ADR-0032)", () => {
 
   it("records that a fit found nothing, so it is not tried again", () => {
     ed().applyPhotoMatch("a", null)
-    expect(rec().photoMatchTried).toBe(true)
+    expect(rec().photoMatchVersion).toBe(1)
     expect(ed().editSettings.cameraProfile.match).toBeUndefined()
   })
 
   it("ignores a photo that is no longer the one being edited", () => {
     ed().applyPhotoMatch("b", look)
-    expect(rec("b").photoMatchTried).toBeUndefined()
+    expect(rec("b").photoMatchVersion).toBeUndefined()
     expect(ed().editSettings.cameraProfile.match).toBeUndefined()
   })
 
@@ -312,10 +312,39 @@ describe("photo match (ADR-0032)", () => {
     expect(ed().editSettings.cameraProfile.match).toEqual(match)
   })
 
+  it("keeps the camera look through Reset Light, Reset All, undo and a snapshot taken before it", () => {
+    ed().createSnapshot("Before the match")
+    ed().applyPhotoMatch("a", look)
+    edit("exposure", 0.5, "Exposure")
+    ed().resetPanelSettings("light")
+    expect(ed().editSettings.exposure).toBe(0)
+    expect(ed().editSettings.cameraProfile).toEqual({ id: "lumen-color", amount: 100, match })
+    expect(rec().editSettings.cameraProfile.match).toEqual(match)
+    ed().undo()
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+    ed().resetAllSettings()
+    expect(rec().editSettings.cameraProfile.match).toEqual(match)
+    ed().restoreSnapshot(rec().snapshots[0].id)
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+  })
+
   it("is applied once: a second fit (Develop after the warm-up) changes nothing", () => {
     ed().applyPhotoMatch("a", { match: null, monochrome: true })
     ed().applyPhotoMatch("a", { match, monochrome: true })
     expect(rec().history).toHaveLength(1)
     expect(ed().editSettings.cameraProfile.match).toBeUndefined()
+  })
+
+  it("fits once more a photo tried by an earlier version, without forcing black and white back on", () => {
+    ed().applyPhotoMatch("a", { match: null, monochrome: true })
+    ed().undo() // the user took it back to colour
+    store.setState(a => {
+      a.catalog.images.find(i => i.id === "a")!.photoMatchVersion = 0 // as a record from before the fix
+    })
+    ed().applyPhotoMatch("a", { match, monochrome: true })
+    expect(rec().photoMatchVersion).toBe(1)
+    expect(ed().editSettings.cameraProfile.match).toEqual(match)
+    expect(ed().editSettings.monochrome).toBe(false)
+    expect(rec().history.filter(h => h.label === "Monochrome (from camera)")).toHaveLength(1)
   })
 })
