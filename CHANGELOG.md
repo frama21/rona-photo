@@ -8,8 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Snapshots preview on hover or keyboard focus in the Snapshots list (desktop), rendered from the snapshot's own
-  settings and masks.
+- Snapshots preview on hover or keyboard focus in the Snapshots list, rendered from the snapshot's own settings and
+  masks. On a phone, Presets > History now lists the snapshots too: create one, restore or delete it (the buttons are
+  always visible on touch), and tap its name to preview it.
 - Diagnostics (Help > Copy diagnostics) now say which GPU the numbers come from, and mark a software rasteriser, plus CPU
   cores and memory. The perf files record the same (`meta.gpuRenderer`, `meta.softwareGL`) and `pnpm check:perf` warns on
   a software-rendered run. A real-device measurement checklist is in `docs/Real-Device-Perf-Checklist.md`.

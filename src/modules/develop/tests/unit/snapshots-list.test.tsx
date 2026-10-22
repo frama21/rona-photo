@@ -55,6 +55,13 @@ describe("SnapshotsList preview", () => {
     expect(renderSettingsPreview).toHaveBeenCalledTimes(1)
   })
 
+  it("previews on a tap of the name (a touch screen has no hover)", async () => {
+    render(<SnapshotsList />)
+    fireEvent.click(screen.getByText("Before"))
+    await waitFor(() => expect(document.querySelector("img")).toBeTruthy())
+    expect(renderSettingsPreview).toHaveBeenCalledTimes(1)
+  })
+
   it("previews on keyboard focus too, and clears when the pointer leaves", async () => {
     render(<SnapshotsList />)
     const row = screen.getByText("After").closest("li")!

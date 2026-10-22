@@ -50,7 +50,8 @@ Retouch, LUT, masks (including AI-mask bitmaps) and crop were already applied by
    bitmap by mask id, not by ref).
 7. **Snapshots** preview like History does (_added 2026-10-22_): hovering or focusing a row in the Snapshots list renders
    that snapshot's own settings and masks (`snapshot:<image>:<id>` cache key, kept while the list is mounted — a snapshot
-   never changes — and dropped on delete). Desktop only: the compact (phone) layout still has no Snapshots list.
+   never changes — and dropped on delete). On a phone the compact History chip lists the snapshots (always-visible
+   restore/delete on touch; tapping the name previews instead of hovering).
 
 **Tolerance and tests.** A preview is a JPEG (q0.8), so parity is measured against the JPEG round trip of Develop's own
 canvas (the floor; ADR-0024 measured 1.2–1.4 ΔE2000 on photos). `tests/support/delta-e.ts` is a ΔE2000 implementation checked

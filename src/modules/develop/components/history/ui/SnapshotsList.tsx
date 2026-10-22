@@ -133,15 +133,22 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                 onFocus={() => setHovered(snap)}
                 onBlur={() => setHovered(null)}
               >
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs text-foreground">{snap.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{formatDate(snap.createdAt, locale)}</p>
-                </div>
+                {/* A touch screen has no hover: tapping the name previews the snapshot instead. */}
+                <button
+                  type="button"
+                  className="focus-inset min-w-0 flex-1 py-0.5 text-left focus-visible:outline-none"
+                  onClick={() => setHovered(snap)}
+                >
+                  <span className="block truncate text-xs text-foreground">{snap.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {formatDate(snap.createdAt, locale)}
+                  </span>
+                </button>
                 <IconTooltip label={t("history.snapshots-list.restore", { name: snap.name })}>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
+                    className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-3.5"
                     aria-label={t("history.snapshots-list.restore", { name: snap.name })}
                     onClick={() => restoreSnapshot(snap.id)}
                   >
@@ -152,7 +159,7 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
+                    className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-3.5"
                     aria-label={t("history.snapshots-list.delete", { name: snap.name })}
                     onClick={() => {
                       void confirmDialog({
