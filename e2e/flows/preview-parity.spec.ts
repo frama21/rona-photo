@@ -74,7 +74,11 @@ async function previewUrl(
 ): Promise<string> {
   return page.evaluate(
     async ({ step, profileId, maxDim }) => {
-      const load = (p: string) => import(/* @vite-ignore */ p)
+      // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
+      const load = (p: string) =>
+        import(
+          /* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p
+        )
       const { useAppStore } = await load("/src/app/stores/index.ts")
       const { renderSettingsPreview } = await load(
         "/src/shared/services/processing/services/preview-render.service.ts"
@@ -101,7 +105,9 @@ async function previewUrl(
  */
 async function editWith(page: Page, edit: Record<string, number | string>): Promise<void> {
   await page.evaluate(async e => {
-    const load = (p: string) => import(/* @vite-ignore */ p)
+    // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
+    const load = (p: string) =>
+      import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
     const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
     const store = useEditorStore.getState()
     for (const [path, value] of Object.entries(e)) store.setAdjustment(path, value)
@@ -145,7 +151,9 @@ function describePixels(px: number[]): string {
  */
 async function useWebGl2(page: Page): Promise<void> {
   await page.evaluate(async () => {
-    const load = (p: string) => import(/* @vite-ignore */ p)
+    // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
+    const load = (p: string) =>
+      import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
     const { useAppStore } = await load("/src/app/stores/index.ts")
     useAppStore.getState().ui.setGpuBackend("webgl2")
   })
@@ -226,6 +234,8 @@ test("RAW: previews follow the Develop render (tone, profile at Amount 60, histo
   page
 }) => {
   test.setTimeout(240_000)
+  // Resource timing keeps 250 entries by default; the app's later-loaded modules must stay findable by `load()`.
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(10_000))
   await page.goto("/")
   await page.getByRole("button", { name: /new project/i }).click()
   await page.getByRole("textbox").first().fill("parity-raw")
@@ -271,13 +281,17 @@ test("RAW: previews follow the Develop render (tone, profile at Amount 60, histo
 
   // History hover: the step's own settings, compared with Develop showing that step.
   const stepIndex = await page.evaluate(async () => {
-    const load = (p: string) => import(/* @vite-ignore */ p)
+    // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
+    const load = (p: string) =>
+      import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
     const { useAppStore } = await load("/src/app/stores/index.ts")
     return useAppStore.getState().catalog.images[0].history.length - 2
   })
   const stepPreview = await pixelsOf(page, { url: await previewUrl(page, stepIndex, null) })
   await page.evaluate(async i => {
-    const load = (p: string) => import(/* @vite-ignore */ p)
+    // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
+    const load = (p: string) =>
+      import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
     const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
     useEditorStore.getState().jumpToHistory(i)
   }, stepIndex)
@@ -285,7 +299,9 @@ test("RAW: previews follow the Develop render (tone, profile at Amount 60, histo
   const step = await withinFloor(page, "history-step", stepDev, stepPreview, PREVIEW_JPEG_QUALITY)
   expect(step.ok, JSON.stringify(step)).toBe(true)
   await page.evaluate(async () => {
-    const load = (p: string) => import(/* @vite-ignore */ p)
+    // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
+    const load = (p: string) =>
+      import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
     const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
     useEditorStore.getState().redo()
   })
@@ -329,6 +345,8 @@ test("RAW: previews follow the Develop render (tone, profile at Amount 60, histo
 
 test("JPEG: the history preview and the thumbnail match Develop after an edit", async ({ page }) => {
   test.setTimeout(180_000)
+  // Resource timing keeps 250 entries by default; the app's later-loaded modules must stay findable by `load()`.
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(10_000))
   await page.goto("/")
   await page.getByRole("button", { name: /new project/i }).click()
   await page.getByRole("textbox").first().fill("parity-jpeg")

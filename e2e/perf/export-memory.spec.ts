@@ -101,8 +101,7 @@ async function exportAll(page: Page, phone: boolean) {
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
   if (!phone) {
-    await dialog.getByRole("combobox", { name: "Destination" }).click()
-    await page.getByRole("option", { name: /download/i }).click()
+    await dialog.getByRole("button", { name: /download/i }).click()
   }
   await dialog
     .getByRole("button", { name: /^Export/ })
