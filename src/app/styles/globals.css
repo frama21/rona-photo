@@ -11,7 +11,7 @@
 /* Tailwind v4 dark variant driven by the .dark class (UID: light/dark/system theme) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Map LUMEN tokens into the Tailwind v4 theme. New names first (doc §3.10: `accent` is the brand accent, `muted` the
+/* Map RONA tokens into the Tailwind v4 theme. New names first (doc §3.10: `accent` is the brand accent, `muted` the
    secondary text colour); the second block is the transitional v1.3.0 vocabulary (`primary`, `muted-foreground`,
    `panel`, `selection`, …) that components still use until WP-2.3…2.7 rebuild them; it is removed at the end of P2. */
 @theme inline {
@@ -694,7 +694,7 @@ html[data-vt-dir="back"]::view-transition-new(root) {
     height: 1.25rem;
   }
   /* Every chip (CHIP_CLASS), whether it switches a section (ChipTabs) or acts (Heal / Clone, Grading / B&W, Upright…). */
-  .mobile-dense .lumen-chip {
+  .mobile-dense .rona-chip {
     height: 2rem;
     font-size: 0.75rem;
   }

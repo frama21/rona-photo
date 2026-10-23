@@ -43,7 +43,7 @@ export const id: Record<keyof typeof en, string> = {
   "import.import-dialog.project-my-photos-created": 'Proyek "My Photos" dibuat',
   "import.import-dialog.raw-cataloged":
     "{count, plural, other {# file RAW dikatalogkan}} — dekode RAW menyusul di Fase 3",
-  "import.import-dialog.read-edits-from-xmp": "Baca edit dari sidecar .xmp / .lumen.json",
+  "import.import-dialog.read-edits-from-xmp": "Baca edit dari sidecar .xmp / .rona.json",
   "import.import-dialog.ready": "{count} foto siap diimpor",
   "import.import-dialog.select-folder": "Pilih folder…",
   "import.import-dialog.select-from-computer": "Pilih dari komputer",

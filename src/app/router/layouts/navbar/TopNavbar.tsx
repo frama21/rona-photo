@@ -14,7 +14,7 @@ import {
 import { useAppStore } from "@/app/stores"
 import { writeSidecar } from "@/shared/services/catalog"
 import {
-  LumenMark,
+  RonaMark,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -166,7 +166,7 @@ export function TopNavbar() {
                   className="min-w-0 gap-2 px-2"
                   aria-label={t("shell.top-navbar.project-menu")}
                 >
-                  <LumenMark size={22} className="hidden shrink-0 md:block" />
+                  <RonaMark size={22} className="hidden shrink-0 md:block" />
                   {projectName && (
                     <span className="min-w-0 truncate text-xs font-normal text-muted-foreground">
                       {projectName}

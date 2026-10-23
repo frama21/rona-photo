@@ -14,7 +14,7 @@ listed the pages by hand.
    redirects, the restore gate). A route may add `navbarActions`, a lazy component the top navbar shows (Develop:
    undo, redo, before/after, photo info). Modal modules keep `index.ts` (`modal: ModalEntry`).
 2. **`app/stores` is app-wide state only.** It holds project, catalog, status, ui (view, modal flags) and the
-   persisted preferences, so `lumen-store` is byte-identical. State only one module reads lives in that module's
+   persisted preferences, so `rona-store` is byte-identical. State only one module reads lives in that module's
    `stores/` and is never persisted:
    - Develop's editing session (`editor.store.ts`), which writes each edit back into the catalog record;
    - Develop's and Library's UI state;

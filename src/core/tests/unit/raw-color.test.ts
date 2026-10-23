@@ -37,7 +37,7 @@ import {
 } from "../../color/constants/raw-color.constant"
 import type { Mat3, RawColor } from "../../color/types/raw-color.types"
 import { finishPv2 } from "../../color/profiles/helpers/camera-profile.helper"
-import { LUMEN_COLOR } from "../../color/profiles/constants/camera-profiles.constant"
+import { RONA_COLOR } from "../../color/profiles/constants/camera-profiles.constant"
 
 /** Canon EOS 550D colour data as LibRaw reports it (from a real CR2). */
 const CANON_550D = {
@@ -256,10 +256,10 @@ describe("linear images", () => {
   it("renders the default camera profile, one stop brighter per baseline EV", () => {
     const img = buildLinearImage(flat(1, 1, 0), 1, 1, 3, lut, NEUTRAL)
     img.data.set([toHalf(0.09), toHalf(0.09), toHalf(0.09)])
-    const grey = finishPv2([0.09, 0.09, 0.09], LUMEN_COLOR, 1)
+    const grey = finishPv2([0.09, 0.09, 0.09], RONA_COLOR, 1)
     expect(linearToDisplayRgba(img)[0]).toBe(Math.round(grey[0] * 255))
     const brighter = linearToDisplayRgba({ ...img, color: { ...NEUTRAL, baselineExposure: 1 } })
-    expect(brighter[0]).toBe(Math.round(finishPv2([0.18, 0.18, 0.18], LUMEN_COLOR, 1)[0] * 255))
+    expect(brighter[0]).toBe(Math.round(finishPv2([0.18, 0.18, 0.18], RONA_COLOR, 1)[0] * 255))
     expect(brighter[0]).toBeGreaterThan(linearToDisplayRgba(img)[0])
   })
 })
@@ -286,11 +286,11 @@ describe("linear cache", () => {
   it("returns null for garbage, truncation, bad headers and oversize claims (never throws)", async () => {
     const good = new Uint8Array(await encodeLinearCache(img).arrayBuffer())
     expect(decodeLinearCache(new ArrayBuffer(0))).toBeNull()
-    expect(decodeLinearCache(new TextEncoder().encode("NOTLUMEN").buffer)).toBeNull()
+    expect(decodeLinearCache(new TextEncoder().encode("NOTRONA").buffer)).toBeNull()
     expect(decodeLinearCache(good.slice(0, good.length - 4).buffer)).toBeNull()
     const header = (h: object) => {
       const json = new TextEncoder().encode(JSON.stringify(h))
-      return new Blob(["LUMENLIN1", new Uint32Array([json.length]), json]).arrayBuffer()
+      return new Blob(["RONA-LIN1", new Uint32Array([json.length]), json]).arrayBuffer()
     }
     expect(decodeLinearCache(await header({ width: 1e9, height: 1, color: img.color }))).toBeNull()
     expect(

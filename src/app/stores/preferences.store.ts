@@ -1,5 +1,5 @@
 /**
- * User preferences (ADR-0020): they live in the `ui` slice so the persisted `lumen-store` shape (`ui.theme`, …) stays
+ * User preferences (ADR-0020): they live in the `ui` slice so the persisted `rona-store` shape (`ui.theme`, …) stays
  * byte-identical; this file owns them, ui.store.ts spreads them in.
  */
 
@@ -9,7 +9,7 @@ import type { Set, PreferenceKey } from "./types/preferences.types"
 import { ACCENTS, DEFAULT_PREFERENCES } from "./constants/preferences.constant"
 
 /**
- * LUMEN offers only light/dark and ships dark-first. Older persisted stores may
+ * RONA offers only light/dark and ships dark-first. Older persisted stores may
  * still hold the retired 'system' value — resolve anything unexpected to dark,
  * deterministically, so the pre-paint theme-init.js and this agree in every
  * case (avoids a light↔dark flash on load).

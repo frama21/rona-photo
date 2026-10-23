@@ -34,7 +34,7 @@ function fakeContext() {
  */
 const withOpacity = (opacity: unknown) =>
   ({
-    watermark: { enabled: true, kind: "text", text: "LUMEN", opacity, scale: 5, position: "bottom-right" }
+    watermark: { enabled: true, kind: "text", text: "RONA", opacity, scale: 5, position: "bottom-right" }
   }) as unknown as ExportSettings
 
 describe("watermark opacity", () => {

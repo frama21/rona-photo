@@ -1,5 +1,5 @@
 Contact: mailto:workofjar@gmail.com
 Expires: 2027-09-19T00:00:00Z
 Preferred-Languages: en, id
-Canonical: https://lumen.sastrala.id/.well-known/security.txt
-Policy: https://lumen.sastrala.id/security
+Canonical: https://rona.sastrala.id/.well-known/security.txt
+Policy: https://rona.sastrala.id/security

@@ -66,7 +66,7 @@ function halfToFloat(h: number): number {
   return sign ? -value : value
 }
 
-export class LumenRenderer implements Renderer {
+export class RonaRenderer implements Renderer {
   readonly backend = "webgl2" as const
   private gl: WebGL2RenderingContext | null = null
   private readonly canvas: HTMLCanvasElement | OffscreenCanvas

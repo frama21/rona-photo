@@ -15,7 +15,7 @@ import { createSlicer } from "@/core/helpers/yield.helper"
 import { buildHalfToFloatTable, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helper"
 import { cameraToWorking, readMat3 } from "@/core/color/helpers/raw-color.helper"
 import { cameraProfileFor, createDisplayFinisher } from "@/core/color/profiles/helpers/camera-profile.helper"
-import { LUMEN_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
+import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
 import type { PhotoMatch } from "@/shared/entities/edit-settings"
 
 /**
@@ -240,7 +240,7 @@ export function linearToDisplayRgba(img: LinearImage, match?: PhotoMatch): Uint8
   const gain = 2 ** color.baselineExposure
   const half = buildHalfToFloatTable()
   const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
-  const finish = createDisplayFinisher(cameraProfileFor(LUMEN_COLOR.id, match))
+  const finish = createDisplayFinisher(cameraProfileFor(RONA_COLOR.id, match))
   for (let p = 0; p < width * height; p++) {
     const cr = half[data[p * 4]] * gain
     const cg = half[data[p * 4 + 1]] * gain
@@ -266,7 +266,7 @@ export async function linearToDisplayRgbaAsync(
   const gain = 2 ** color.baselineExposure
   const half = buildHalfToFloatTable()
   const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = cameraToWorking(color)
-  const finish = createDisplayFinisher(cameraProfileFor(LUMEN_COLOR.id, match))
+  const finish = createDisplayFinisher(cameraProfileFor(RONA_COLOR.id, match))
   const tick = createSlicer()
   for (let p = 0; p < width * height; p++) {
     const cr = half[data[p * 4]] * gain

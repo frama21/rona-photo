@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
 import { inflateSync } from "node:zlib"
 import * as UTIF from "utif"
-import createLumenJpeg from "@/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.mjs"
+import createRonaJpeg from "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import { createJpegEncoder } from "@/core/codecs/encode/services/streaming-jpeg.service"
 import { createTiffEncoder } from "@/core/codecs/encode/services/streaming-tiff.service"
 import { createPngEncoder } from "@/core/codecs/encode/services/streaming-png.service"
@@ -15,8 +15,8 @@ import { iccProfileFor } from "@/core/codecs/encode/services/icc-profiles.servic
 import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
 import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"
 
-const wasm = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.wasm")
-const loadJpeg = () => createLumenJpeg({ wasmBinary: wasm })
+const wasm = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.wasm")
+const loadJpeg = () => createRonaJpeg({ wasmBinary: wasm })
 
 const EXIF: ExifWriteSource = {
   exif: { camera: "TEST CAM", iso: 200, dateTime: "2024-03-04T05:06:07.000Z", gps: { lat: -6.2, lng: 106.8 } },

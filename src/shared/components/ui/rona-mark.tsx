@@ -1,8 +1,8 @@
 import { useId } from "react"
 import { cn } from "@/shared/helpers/cn.helper"
-import { OVERLAP, LETTERS } from "./constants/lumen-mark.constant"
+import { OVERLAP, LETTERS, WORDMARK_WIDTH } from "./constants/rona-mark.constant"
 
-export function LumenMark({
+export function RonaMark({
   size = 24,
   className,
   mono = false
@@ -37,8 +37,8 @@ export function LumenMark({
   )
 }
 
-/** "LUMEN", stroke-drawn. Height follows `height`; the aspect ratio is fixed (157 × 32). */
-export function LumenWordmark({
+/** "RONA", stroke-drawn. Height follows `height`; the aspect ratio is fixed (121 × 32). */
+export function RonaWordmark({
   height = 16,
   className,
   decorative = false
@@ -50,11 +50,11 @@ export function LumenWordmark({
 }>) {
   return (
     <svg
-      width={(height * 157) / 32}
+      width={(height * WORDMARK_WIDTH) / 32}
       height={height}
-      viewBox="0 0 157 32"
+      viewBox={`0 0 ${WORDMARK_WIDTH} 32`}
       fill="none"
-      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "LUMEN" })}
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "RONA" })}
       className={cn("text-foreground", className)}
     >
       <g

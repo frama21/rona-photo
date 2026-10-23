@@ -37,7 +37,7 @@ function mockDir(): FileSystemDirectoryHandle & { _files: Map<string, string> } 
   return handle as unknown as FileSystemDirectoryHandle & { _files: Map<string, string> }
 }
 
-const FILE = ".lumen-db.json"
+const FILE = ".rona-db.json"
 
 describe("directory-mode project DB", () => {
   it("round-trips a write and read in the folder", async () => {

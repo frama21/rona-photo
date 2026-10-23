@@ -11,11 +11,11 @@
 ;(function () {
   try {
     // Must read the SAME localStorage key the Zustand persist store writes
-    // ('lumen-store' in src/app/stores/index.ts) — kept in lockstep. LUMEN ships
+    // ('rona-store' in src/app/stores/index.ts) — kept in lockstep. RONA ships
     // dark-first with only light/dark themes: dark unless the user explicitly
     // chose light (legacy 'system'/absent both resolve to dark, matching the
     // store default and normalizeTheme()).
-    var stored = localStorage.getItem("lumen-store")
+    var stored = localStorage.getItem("rona-store")
     var ui = stored ? (JSON.parse(stored).state || {}).ui : null
     // <html lang> before first paint (SRS-I18-004): the stored language, else the browser's first supported one.
     var lang = ui && (ui.locale === "id" || ui.locale === "en") ? ui.locale : null

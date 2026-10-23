@@ -43,8 +43,8 @@ pnpm-debug.log*
 .vercel/
 .netlify/
 
-# --- LUMEN sidecars in sample folders (never commit user photos) ---
-*.lumen.json
+# --- RONA sidecars in sample folders (never commit user photos) ---
+*.rona.json
 
 # Firebase Hosting config (firebase.json + .firebaserc) is version-controlled
 # like the Dockerfile — it carries the production security headers. Only the

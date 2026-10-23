@@ -17,7 +17,7 @@ export const useAppStore = create<AppStore>()(
         status: createStatusSlice(set, get, api)
       })),
       {
-        name: "lumen-store",
+        name: "rona-store",
         version: PREFS_VERSION,
         migrate: migratePrefs,
         // Persist UI preferences only (TDD §4.3); project data lives in OPFS
@@ -62,7 +62,7 @@ export const useAppStore = create<AppStore>()(
         }
       }
     ),
-    { name: "lumen" }
+    { name: "rona" }
   )
 )
 

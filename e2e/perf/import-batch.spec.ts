@@ -6,12 +6,12 @@ test.use({ baseURL: "http://localhost:4173" }) // production build
 
 /**
  * Import of a batch of RAWs (ADR-0028, ADR-0033): time to the first photo in the Library, total time and main-thread long tasks,
- * at CPU x1 (desktop) and x4 (low-end). The set is not in the repo: point LUMEN_PERF_RAW_DIR at a folder of RAWs
- * (LUMEN_PERF_RAW_COUNT files are used, default 12, so the browser profile's storage quota is not exhausted by the
+ * at CPU x1 (desktop) and x4 (low-end). The set is not in the repo: point RONA_PERF_RAW_DIR at a folder of RAWs
+ * (RONA_PERF_RAW_COUNT files are used, default 12, so the browser profile's storage quota is not exhausted by the
  * copies of the originals a browser-storage project keeps). Numbers land in the annotations.
  */
-const DIR = process.env.LUMEN_PERF_RAW_DIR
-const COUNT = Number(process.env.LUMEN_PERF_RAW_COUNT ?? 12)
+const DIR = process.env.RONA_PERF_RAW_DIR
+const COUNT = Number(process.env.RONA_PERF_RAW_COUNT ?? 12)
 
 /** Bound on any single main-thread long task, ms (software-GL harness, ADR-0018 addendum). */
 const MAX_LONG_TASK_MS = 1200
@@ -33,7 +33,7 @@ for (const [profile, rate] of [
   ["low-end", 4]
 ] as const) {
   test(`RAW batch import (${profile}): first photo fast, long tasks bounded`, async ({ page }) => {
-    test.skip(!DIR, "set LUMEN_PERF_RAW_DIR to a folder of RAW files")
+    test.skip(!DIR, "set RONA_PERF_RAW_DIR to a folder of RAW files")
     test.setTimeout(600_000)
     const files = readdirSync(DIR!)
       .filter(f => /\.(cr2|cr3|nef|arw|dng|rw2|raf|orf)$/i.test(f))

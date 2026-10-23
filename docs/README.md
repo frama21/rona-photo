@@ -1,6 +1,6 @@
-# LUMEN v2 documentation index
+# RONA v2 documentation index
 
-> Baseline: LUMEN v1.3.0 → v2.0.0 (the P0–P4 revamp: new identity/UI kit, feature-based architecture, English + Indonesian, WCAG 2.2 AA). Docs below are the project's live source of truth, promoted from planning artifacts at P4.4 (2026-09-23). Language: English; project communication is Indonesian.
+> Baseline: RONA v1.3.0 → v2.0.0 (the P0–P4 revamp: new identity/UI kit, feature-based architecture, English + Indonesian, WCAG 2.2 AA). Docs below are the project's live source of truth, promoted from planning artifacts at P4.4 (2026-09-23). Language: English; project communication is Indonesian.
 
 ## Document map
 
@@ -65,9 +65,9 @@ Decisions below were made by the product owner and are **inputs**, not proposals
 | D-14 | The product UI ships in **English and Indonesian**.                                                                        | i18n is a Must (REQ-I18-*); locale completeness is a release gate.                                                                                                                         |
 | D-15 | **One developer.** No CI service; every gate runs locally via `pnpm run ci`; no canary channel (see PRD A-15).             | Each component is touched once; cut lines defined.                                                                                                                                         |
 | D-16 | No enterprise or regulatory client; ASVS 5.0 L1 (applicable) + L2 for file/input, config, dependency and privacy controls. | Security effort concentrates on privacy and untrusted-input handling.                                                                                                                      |
-| D-17 | Identity **"Calm Light"**: neutral chrome, one accent (Lumen Blue), balanced dark and light.                               | Original assets; see UI/UX spec.                                                                                                                                                           |
+| D-17 | Identity **"Calm Light"**: neutral chrome, one accent (Rona Blue), balanced dark and light.                                | Original assets; see UI/UX spec.                                                                                                                                                           |
 | D-18 | **One font family** (Inter Variable) with tabular numerals.                                                                | Fewer files to cache and render; helps low-end devices.                                                                                                                                    |
-| D-19 | **Mark and wordmark** ("lens of light"; stroke-drawn wordmark); name stays LUMEN.                                          | Assets in `assets/brand`.                                                                                                                                                                  |
+| D-19 | **Mark and wordmark** ("lens of light"; stroke-drawn wordmark); name stays RONA.                                           | Assets in `assets/brand`.                                                                                                                                                                  |
 
 ## Assets
 

@@ -142,7 +142,7 @@ function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
 async function createEmptyFolderProject(handle: FileSystemDirectoryHandle): Promise<string> {
   const projectId = uuid()
   const db = emptyDB(projectId, handle.name, "directory")
-  // Register the handle first so the DB is created as `.lumen-db.json` in the
+  // Register the handle first so the DB is created as `.rona-db.json` in the
   // picked folder (FR-CAT-001), not in OPFS.
   dirHandles.set(projectId, handle)
   await persistDirectoryHandle(projectId, handle)
@@ -171,7 +171,7 @@ async function backupForeignDB(handle: FileSystemDirectoryHandle, raw: unknown):
 }
 
 /**
- * "Open folder": binds a project to a user-picked folder. A `.lumen-db.json` already in the folder is the source of
+ * "Open folder": binds a project to a user-picked folder. A `.rona-db.json` already in the folder is the source of
  * truth — it is loaded (never rebuilt) and only reconciled with the files on disk (FL-01, ADR-0027). A folder with
  * no database becomes a new project. A database that cannot be read is left untouched and nothing is opened.
  * @returns What happened, or null when the picker was cancelled.
@@ -259,7 +259,7 @@ async function reconnectFolder(
   }
   dirHandles.set(projectId, handle)
   // Migrate-on-open: a legacy directory project's DB lived only in OPFS.
-  // If the folder has no `.lumen-db.json` yet, seed it (keeping the OPFS
+  // If the folder has no `.rona-db.json` yet, seed it (keeping the OPFS
   // copy as a safety net until the next save overwrites it in-folder).
   // Only when nothing is there: a database that exists but cannot be read is never replaced.
   const inFolder = await readJSONFromDirectoryStatus(handle, PROJECT_DB_FOLDER_FILENAME)
@@ -353,7 +353,7 @@ export async function getOriginalBlob(image: ImageRecord): Promise<Blob | null> 
 }
 
 /**
- * Writes a .lumen.json sidecar next to the original (directory mode only).
+ * Writes a .rona.json sidecar next to the original (directory mode only).
  * @param image - The photo.
  * @returns True when the sidecar was written.
  */
@@ -366,7 +366,7 @@ export async function writeSidecar(image: ImageRecord): Promise<boolean> {
   if (!handle) return false
 
   const sidecar = {
-    app: "LUMEN",
+    app: "RONA",
     version: DB_VERSION,
     fileName: image.fileName,
     updatedAt: new Date().toISOString(),
@@ -383,7 +383,7 @@ export async function writeSidecar(image: ImageRecord): Promise<boolean> {
 
   if (written) {
     // Also write a Lightroom-compatible .xmp sidecar; its failure never
-    // affects the .lumen.json result. Lazy import keeps the XMP serializer
+    // affects the .rona.json result. Lazy import keeps the XMP serializer
     // out of the catalog chunk.
     try {
       const { editSettingsToXmpString } = await import("@/shared/entities/xmp")

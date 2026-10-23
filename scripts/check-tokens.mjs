@@ -21,7 +21,7 @@ export const EXCLUDED = [
   /^tests\//,
   /\/(__tests__|tests)\//,
   /^src\/app\/styles\/tokens\.css$/,
-  /^src\/shared\/components\/ui\/lumen-mark\.tsx$/
+  /^src\/shared\/components\/ui\/rona-mark\.tsx$/
 ]
 
 /**

@@ -1,5 +1,5 @@
 /**
- * The range half of the trust boundary for untrusted settings (presets, `.lumen.json` and `.xmp` sidecars, project DBs):
+ * The range half of the trust boundary for untrusted settings (presets, `.rona.json` and `.xmp` sidecars, project DBs):
  * `hydrateEditSettings` / `applyPartialSettings` already keep every number finite; this keeps each one inside the range
  * its slider allows, so a hostile or foreign file cannot push a shader uniform out of the domain the render pass was
  * built for (SRS-FTR-002). Values already in range are untouched, so it is idempotent and free for honest data.

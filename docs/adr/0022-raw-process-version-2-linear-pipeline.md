@@ -34,7 +34,7 @@ matrix were already correct. libraw-wasm 1.6 ignores `gamm`, so LibRaw cannot be
   `-demosaic.jpg` preview is no longer read, so each RAW re-renders once. Non-RAW records are untouched and their
   render signature is unchanged.
 - **XMP.** A PV2 RAW writes the absolute `crs:Temperature`/`crs:Tint`, plus `crs:WhiteBalance` ("As Shot" or "Custom")
-  and `crs:ProcessVersion="11.0"`, the Lightroom process whose `*2012` keys LUMEN already maps. LUMEN's own process
+  and `crs:ProcessVersion="11.0"`, the Lightroom process whose `*2012` keys RONA already maps. RONA's own process
   version stays on the record. Reading a sidecar converts back.
 
 **Consequences.**

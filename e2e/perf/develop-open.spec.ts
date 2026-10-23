@@ -7,9 +7,9 @@ test.use({ baseURL: "http://localhost:4173" }) // production build
 /**
  * Opening a RAW in Develop (ADR-0029): click → the "Loading image…" note gone (the photo can be edited) for a cold
  * open, a warm open (linear source cached, after a reload) and switching to the next photo, at CPU ×1 and ×4. Point
- * LUMEN_PERF_RAW_DIR at a folder of RAWs (the first three are used). Numbers land in the annotations and the console.
+ * RONA_PERF_RAW_DIR at a folder of RAWs (the first three are used). Numbers land in the annotations and the console.
  */
-const DIR = process.env.LUMEN_PERF_RAW_DIR
+const DIR = process.env.RONA_PERF_RAW_DIR
 
 type W = { __lt: { s: number; d: number }[] }
 
@@ -44,7 +44,7 @@ for (const [profile, rate] of [
   ["low-end", 4]
 ] as const) {
   test(`Develop open timeline (${profile})`, async ({ page }) => {
-    test.skip(!DIR, "set LUMEN_PERF_RAW_DIR to a folder of RAW files")
+    test.skip(!DIR, "set RONA_PERF_RAW_DIR to a folder of RAW files")
     test.setTimeout(600_000)
     const files = readdirSync(DIR!)
       .filter(f => /\.(cr2|cr3|nef|arw|dng|rw2|raf|orf)$/i.test(f))

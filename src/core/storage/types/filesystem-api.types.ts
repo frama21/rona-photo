@@ -4,7 +4,7 @@ export interface ScannedFile {
   relativePath: string
   handle?: FileSystemFileHandle
   /** Sibling develop sidecars found next to the original, for import hydration. */
-  sidecar?: { lumen?: File; xmp?: File }
+  sidecar?: { rona?: File; xmp?: File }
 }
 
 /** The outcome of reading a project database from a folder. */

@@ -33,7 +33,7 @@ export function escapeXml(value: string): string {
  * tags — the shape a real Lightroom structured value has. A crafted sidecar
  * value (e.g. `x</crs:k></rdf:Description><rdf:Description crs:Exposure2012="9">`)
  * fails this, so it is escaped instead of re-emitted verbatim and cannot break
- * out of its element to inject XML into the .xmp LUMEN writes to the user's folder.
+ * out of its element to inject XML into the .xmp RONA writes to the user's folder.
  * @param value - The stored crs value.
  * @returns True when it is a safe structured value.
  */

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# LUMEN image: `development` (Vite dev server and project tooling) and `runtime` (the production build on nginx).
+# RONA image: `development` (Vite dev server and project tooling) and `runtime` (the production build on nginx).
 #   docker compose up app                                   production build on http://localhost:8080
 #   docker compose --profile development up app-dev         dev server on http://localhost:5173
 # The WASM toolchains (Emscripten) and SonarQube are separate Compose services (profile `development`).

@@ -1,8 +1,8 @@
 # Product Requirements Document (PRD)
 
-**Product:** LUMEN — client-side, browser-based RAW photo catalog and non-destructive editor (PWA)
-**Release under specification:** LUMEN v2 (revamp of v1.3.0)
-**Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, A-03) · Reviewers: n/a (solo delivery, R-13)
+**Product:** RONA — client-side, browser-based RAW photo catalog and non-destructive editor (PWA)
+**Release under specification:** RONA v2 (revamp of v1.3.0)
+**Document status:** 1.0 · 2026-09-23 · Owner: RONA maintainer (single-developer project, A-03) · Reviewers: n/a (solo delivery, R-13)
 **Baseline:** v1.3.0, commit `89f949a2`
 **Related:** [README](README.md) (decisions D-01…D-19) · [User Journey & Flow](User-Journey-and-Flow.md)
 
@@ -10,7 +10,7 @@
 
 ## 1. Executive summary
 
-LUMEN v1.3.0 is finished and in production. It delivers a professional workflow (import → organise → cull → non-destructive edit → batch → export) entirely in the browser: no server, no account, no uploads. Its performance and privacy are strengths that **must not regress**.
+RONA v1.3.0 is finished and in production. It delivers a professional workflow (import → organise → cull → non-destructive edit → batch → export) entirely in the browser: no server, no account, no uploads. Its performance and privacy are strengths that **must not regress**.
 
 The v2 revamp has four intentions:
 
@@ -40,19 +40,19 @@ The revamp is delivered **incrementally** on the live product. Existing user dat
 
 Evidence comes from the code-graph report (309 files, 2,114 nodes, 191 communities) and the v1.3.0 product knowledge.
 
-| ID   | Problem                                                                                                                                                               | Evidence                                                                                                           |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| P-01 | **Central renderer coupling.** The two backends and the renderer interface are the most connected code.                                                               | Graph "god nodes": `WebGPURenderer` (34 edges), `LumenRenderer` (32), `Renderer` (20), `renderRecordToCanvas` (16) |
-| P-02 | **Store mixed with persistence.** State slices, DB building and save scheduling share a module cluster.                                                               | Community `store/types.ts`: `useAppStore` with `buildProjectDB`, `flushProjectSave`, `persistNow` (cohesion 0.06)  |
-| P-03 | **Oversized components.** The viewer holds crop, mask and transform-pulse logic; the adjustment panel and AI operations are large, weakly cohesive clusters.          | Cohesion: `ImageViewer` 0.06, `AdjustmentPanel` 0.06, AI Image Ops 0.05                                            |
-| P-04 | **Tangled modules.** Presets, export types and XMP live in one cluster.                                                                                               | Community `xmp.ts` (cohesion 0.06)                                                                                 |
-| P-05 | **Duplicated utilities.** `clamp01`, `makeCanvas` (3 copies), renderer lifecycle (`ensureRenderer` ×2), `u16` (ICC and JPEG-EXIF), colour-label constants.            | Graph community listings                                                                                           |
-| P-06 | **Forbidden dependencies.** Radix (16 packages) and `@tanstack/react-virtual` conflict with decisions D-06 and D-07.                                                  | `package.json` community                                                                                           |
-| P-07 | **Accessibility not proven to AA.** A Lighthouse score of 100 does not establish WCAG conformance; drag-only interactions and single-key shortcuts need alternatives. | Product knowledge §3.4, §14                                                                                        |
-| P-08 | **No render-parity safety net.** Restructuring the engine without golden-image tests is unsafe.                                                                       | Product knowledge §18 (visual regression ⏳)                                                                       |
-| P-09 | **Feature gaps.** XMP read-back, lens profiles, range masks, 100 MP+ streaming, Upright Full, soft-proofing, model-based Auto WB.                                     | Product knowledge §20                                                                                              |
-| P-10 | **Demo seeding lives in `src/`.** Risk of shipping dev-only code to production.                                                                                       | Graph community "Demo Seeding"                                                                                     |
-| P-11 | **Documentation drift.** Product knowledge and code disagree in places (e.g. Settings page vs dialog).                                                                | Graph vs. product knowledge                                                                                        |
+| ID   | Problem                                                                                                                                                               | Evidence                                                                                                          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| P-01 | **Central renderer coupling.** The two backends and the renderer interface are the most connected code.                                                               | Graph "god nodes": `WebGPURenderer` (34 edges), `RonaRenderer` (32), `Renderer` (20), `renderRecordToCanvas` (16) |
+| P-02 | **Store mixed with persistence.** State slices, DB building and save scheduling share a module cluster.                                                               | Community `store/types.ts`: `useAppStore` with `buildProjectDB`, `flushProjectSave`, `persistNow` (cohesion 0.06) |
+| P-03 | **Oversized components.** The viewer holds crop, mask and transform-pulse logic; the adjustment panel and AI operations are large, weakly cohesive clusters.          | Cohesion: `ImageViewer` 0.06, `AdjustmentPanel` 0.06, AI Image Ops 0.05                                           |
+| P-04 | **Tangled modules.** Presets, export types and XMP live in one cluster.                                                                                               | Community `xmp.ts` (cohesion 0.06)                                                                                |
+| P-05 | **Duplicated utilities.** `clamp01`, `makeCanvas` (3 copies), renderer lifecycle (`ensureRenderer` ×2), `u16` (ICC and JPEG-EXIF), colour-label constants.            | Graph community listings                                                                                          |
+| P-06 | **Forbidden dependencies.** Radix (16 packages) and `@tanstack/react-virtual` conflict with decisions D-06 and D-07.                                                  | `package.json` community                                                                                          |
+| P-07 | **Accessibility not proven to AA.** A Lighthouse score of 100 does not establish WCAG conformance; drag-only interactions and single-key shortcuts need alternatives. | Product knowledge §3.4, §14                                                                                       |
+| P-08 | **No render-parity safety net.** Restructuring the engine without golden-image tests is unsafe.                                                                       | Product knowledge §18 (visual regression ⏳)                                                                      |
+| P-09 | **Feature gaps.** XMP read-back, lens profiles, range masks, 100 MP+ streaming, Upright Full, soft-proofing, model-based Auto WB.                                     | Product knowledge §20                                                                                             |
+| P-10 | **Demo seeding lives in `src/`.** Risk of shipping dev-only code to production.                                                                                       | Graph community "Demo Seeding"                                                                                    |
+| P-11 | **Documentation drift.** Product knowledge and code disagree in places (e.g. Settings page vs dialog).                                                                | Graph vs. product knowledge                                                                                       |
 
 ## 3. Goals, non-goals and success metrics
 
@@ -232,13 +232,13 @@ _Not applicable:_ 3.3.8 Accessible Authentication (no login exists). Criterion 4
 
 ### 7.6 Data and compatibility (`DAT`)
 
-| ID          | Requirement                                                                                                                                                                                                               | Pri    | Status |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ |
-| REQ-DAT-001 | v2 opens every v1.x artefact unchanged: `.lumen-db.json` (single-file and sharded), OPFS databases, `.lumen.json` and `.xmp` sidecars, presets, export presets, localStorage keys, IndexedDB stores, Cache Storage names. | Must   | ✅     |
-| REQ-DAT-002 | Add an explicit **schema version** and forward migrations. Before any migration write, create a backup; recover from `.bak` on corruption.                                                                                | Must   | 🆕     |
-| REQ-DAT-003 | Provide a **rollback path**: the previous production build stays reachable for N releases (A-04) and v2 never writes a format v1.3 cannot read until the user confirms the upgrade.                                       | Should | 🆕     |
-| REQ-DAT-004 | Sidecar interoperability with Lightroom (`crs:*` mapping, unmodelled-value echo rules) is unchanged.                                                                                                                      | Must   | ✅     |
-| REQ-DAT-005 | The versioned model-cache mechanism (`MODEL_VERSIONS`) is preserved and documented in the model-update runbook.                                                                                                           | Must   | ✅     |
+| ID          | Requirement                                                                                                                                                                                                             | Pri    | Status |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ |
+| REQ-DAT-001 | v2 opens every v1.x artefact unchanged: `.rona-db.json` (single-file and sharded), OPFS databases, `.rona.json` and `.xmp` sidecars, presets, export presets, localStorage keys, IndexedDB stores, Cache Storage names. | Must   | ✅     |
+| REQ-DAT-002 | Add an explicit **schema version** and forward migrations. Before any migration write, create a backup; recover from `.bak` on corruption.                                                                              | Must   | 🆕     |
+| REQ-DAT-003 | Provide a **rollback path**: the previous production build stays reachable for N releases (A-04) and v2 never writes a format v1.3 cannot read until the user confirms the upgrade.                                     | Should | 🆕     |
+| REQ-DAT-004 | Sidecar interoperability with Lightroom (`crs:*` mapping, unmodelled-value echo rules) is unchanged.                                                                                                                    | Must   | ✅     |
+| REQ-DAT-005 | The versioned model-cache mechanism (`MODEL_VERSIONS`) is preserved and documented in the model-update runbook.                                                                                                         | Must   | ✅     |
 
 ### 7.7 Testing (`TST`), developer experience (`DEV`), i18n (`I18`), PWA (`PWA`)
 
@@ -383,7 +383,7 @@ The plan is sequenced for **one developer**, driven by **performance first, then
 | ID   | Assumption                                                                                                                                                                                                                                       |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A-01 | The MoSCoW feature priorities in §8.1 are a proposal built from the v1.3.0 "not built" list.                                                                                                                                                     |
-| A-02 | The redesign **replaces** the current visual identity (confirmed). Inputs received: reference = Lightroom (cloud), balanced dark/light, name LUMEN stays, logo designed by us. Result: identity "Calm Light" in doc 03 (awaiting review, Q-17).  |
+| A-02 | The redesign **replaces** the current visual identity (confirmed). Inputs received: reference = Lightroom (cloud), balanced dark/light, name RONA stays, logo designed by us. Result: identity "Calm Light" in doc 03 (awaiting review, Q-17).   |
 | A-03 | **One developer** (confirmed). Timeline is derived in §9.2 (≈ 9–11 months core). A deadline has not been given (Q-02).                                                                                                                           |
 | A-04 | **No breaking change** for production data (confirmed); automatic, backward-compatible migration; the previous build stays reachable for **N = 2** releases.                                                                                     |
 | A-05 | Browser targets are unchanged (confirmed, C-06).                                                                                                                                                                                                 |
@@ -412,7 +412,7 @@ The plan is sequenced for **one developer**, driven by **performance first, then
 | Q-07 | **Resolved 2026-09-19:** Settings is a **dialog**.                                                                                                                                                                                                                                       | —                    |
 | Q-08 | **Moot as of P4.4:** the old `docs/PRD.md`/`docs/TDD.md` were reviewed before deletion (Q-04); this document is now the canonical `docs/PRD.md`.                                                                                                                                         | Content completeness |
 | Q-11 | **Partly resolved:** reference app is Lightroom (cloud); no screenshots of the current UI were supplied (not required for a full replacement).                                                                                                                                           | —                    |
-| Q-12 | **Resolved 2026-09-19:** the name **LUMEN** stays; the logo is new (designed in doc 03 §2, review Q-17).                                                                                                                                                                                 | —                    |
+| Q-12 | **Resolved 2026-09-19:** the name **RONA** stays; the logo is new (designed in doc 03 §2, review Q-17).                                                                                                                                                                                  | —                    |
 | Q-13 | **Resolved 2026-09-19:** dark and light have equal weight; first-run theme follows the OS.                                                                                                                                                                                               | —                    |
 | Q-14 | **Resolved:** register is casual; the product owner reviewed the Indonesian copy (A-16).                                                                                                                                                                                                 | —                    |
 | Q-15 | Add a **photo background option** (Auto / black / neutral grey / white)? (Could)                                                                                                                                                                                                         | UI/UX §11            |
@@ -422,7 +422,7 @@ The plan is sequenced for **one developer**, driven by **performance first, then
 
 ## 14. Glossary
 
-See the v1.3.0 glossary for LUMEN terms. Additional terms: **Strangler migration** — replacing a system piece by piece behind stable seams; **Golden image** — a reference render used to detect visual regressions; **Public API** — the `index.ts` of a feature, the only import target for other modules; **Ownership matrix** — table stating, per UI primitive, whether it comes from Base UI, native HTML, or custom code.
+See the v1.3.0 glossary for RONA terms. Additional terms: **Strangler migration** — replacing a system piece by piece behind stable seams; **Golden image** — a reference render used to detect visual regressions; **Public API** — the `index.ts` of a feature, the only import target for other modules; **Ownership matrix** — table stating, per UI primitive, whether it comes from Base UI, native HTML, or custom code.
 
 ## 15. Revision history
 

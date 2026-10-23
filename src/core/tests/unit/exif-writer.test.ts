@@ -57,7 +57,7 @@ describe("buildExifBlock", () => {
     expect(tags.FNumber?.description).toContain("2.8")
     expect(tags.Copyright?.description).toBe("© 2024 Me")
     expect(tags.ImageDescription?.description).toBe("A test caption")
-    expect(tags.Software?.description).toBe("LUMEN")
+    expect(tags.Software?.description).toBe("RONA")
     // GPS present, southern/eastern hemisphere from the negative lat.
     expect(tags.GPSLatitude).toBeDefined()
     expect(tags.GPSLatitudeRef?.description?.toLowerCase()).toContain("south")

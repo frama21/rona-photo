@@ -1,5 +1,5 @@
 /**
- * RAW decoding via LUMEN's build of libraw-wasm (vendor/libraw, scripts/build-libraw-wasm.sh; TDD §7, ADR-0026). It runs LibRaw in
+ * RAW decoding via RONA's build of libraw-wasm (vendor/libraw, scripts/build-libraw-wasm.sh; TDD §7, ADR-0026). It runs LibRaw in
  * its own Web Worker; this module adds:
  *  - lazy loading (the ~3MB WASM is only fetched when a RAW file appears)
  *  - a serialized decode queue (RAW decode is CPU-bound; one at a time)
@@ -80,7 +80,7 @@ function timestampToIso(t: Date | number | undefined): string | undefined {
 }
 
 /**
- * Maps LibRaw metadata to LUMEN's EXIF shape.
+ * Maps LibRaw metadata to RONA's EXIF shape.
  * @param meta - LibRaw's metadata.
  * @returns The EXIF data.
  */

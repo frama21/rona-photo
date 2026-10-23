@@ -1,4 +1,4 @@
-# Contributing to LUMEN
+# Contributing to RONA
 
 Thanks for looking at contributing. This guide covers project structure, adding a feature slice,
 adding a UI component, updating an AI model, and the gotchas that aren't obvious from the code
@@ -37,7 +37,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 
 ```bash
 git clone <this repo>
-cd lumen-photo
+cd rona
 pnpm install
 pnpm dev           # http://localhost:5173 + LAN URL (Network) — COOP/COEP headers are already configured for WASM
 ```
@@ -78,7 +78,7 @@ runs locally (there is no CI service configured for this repo; see `docs/PRD.md`
 
 ## 2. Project Structure
 
-LUMEN has four top-level folders under `src/` (ADR-0020). You import across them only with the `@/` alias; relative
+RONA has four top-level folders under `src/` (ADR-0020). You import across them only with the `@/` alias; relative
 imports are for files inside the same module or folder.
 
 ```
@@ -143,7 +143,7 @@ core area, a shared area) keeps its declarations in kind folders:
 stories keep their own role. `node scripts/split.mjs <file>` moves misplaced declarations and rewrites their importers.
 
 **Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
-preferences in `lumen-store`). State only one module reads lives in that module's `stores/` and is never persisted —
+preferences in `rona-store`). State only one module reads lives in that module's `stores/` and is never persisted —
 Develop's editing session (`editor.store.ts`), each screen's UI state, each modal's dialog state. A modal page
 composes `shared/components/modal-frame` with its own header and body.
 
@@ -378,7 +378,7 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   dependency any more.
 - **The JPEG encoder/decoder is vendored WASM.** `src/core/codecs/encode/vendor/jpeg-turbo/` is the output of
   `scripts/build-jpeg-wasm.sh` (Docker, pinned emsdk image, SHA-256-checked libjpeg-turbo source) plus
-  `scripts/jpeg-wasm/lumen_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the
+  `scripts/jpeg-wasm/rona_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the
   vendor folder.
 - **`core/` may only import `core/` and `shared/entities`.** Not a style guideline — an ESLint boundary rule
   (ADR-0002, ADR-0020): no React, no DOM, no store. A constant the engine needs (e.g. `RAW_EXTENSIONS`,

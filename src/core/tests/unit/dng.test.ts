@@ -38,7 +38,7 @@ describe("encodeDngBestEffort", () => {
     // DNG identity tags (UTIF returns BYTE arrays as a typed array)
     expect(Array.from(ifd.t50706 as ArrayLike<number>)).toEqual([1, 4, 0, 0]) // DNGVersion 1.4
     expect(Array.from(ifd.t50707 as ArrayLike<number>)).toEqual([1, 2, 0, 0]) // DNGBackwardVersion 1.2
-    expect(String(ifd.t50708)).toContain("LUMEN Enhanced") // UniqueCameraModel
+    expect(String(ifd.t50708)).toContain("RONA Enhanced") // UniqueCameraModel
   })
 
   it("promotes 8-bit samples to 16-bit and preserves pixel order (no flip)", async () => {

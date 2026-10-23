@@ -6,7 +6,7 @@ import type { SliderProps } from "./types/slider.types"
 import { HANDLED_KEYS, TOUCH_SLOP, WHEEL_SETTLE_MS, WHEEL_STEP_PX } from "./constants/slider.constant"
 
 /**
- * LUMEN's own slider (SRS-CTL-001…009): live/commit events from one interaction model, Escape cancels a drag or key
+ * RONA's own slider (SRS-CTL-001…009): live/commit events from one interaction model, Escape cancels a drag or key
  * edit, pointer capture keeps a drag alive outside the control, and the hit area is ≥ 24 px (32 px on touch).
  * Custom because Base UI's slider cannot cancel a drag and has no live/commit split.
  */

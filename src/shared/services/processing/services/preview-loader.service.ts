@@ -41,7 +41,7 @@ const inflight = new Map<string, { promise: Promise<EditSource | null>; users: n
 const prefetched = new Map<string, LinearImage>()
 
 /**
- * Whether a photo has a PV2 linear source (a RAW LUMEN decodes itself), which Develop can start from on the GPU.
+ * Whether a photo has a PV2 linear source (a RAW RONA decodes itself), which Develop can start from on the GPU.
  * @param image - The photo.
  * @returns True for a decodable, non-enhanced RAW.
  */

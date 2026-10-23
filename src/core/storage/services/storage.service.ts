@@ -181,7 +181,7 @@ export const storage = {
     await initStorage()
     const db = data as { images?: unknown[]; settings?: { mode?: string } } & Record<string, unknown>
 
-    // Directory-mode projects persist a single `.lumen-db.json` in the picked
+    // Directory-mode projects persist a single `.rona-db.json` in the picked
     // folder (FR-CAT-001), not OPFS. No in-folder sharding: one file, atomic
     // main + `.bak`. OPFS-mode is unchanged.
     if (dirHandle && db.settings?.mode === "directory") {
@@ -226,7 +226,7 @@ export const storage = {
   },
 
   /**
-   * Keeps the pre-migration copy of a project database (SRS-DAT-003): `.lumen-db.v1.bak` in the project folder, or
+   * Keeps the pre-migration copy of a project database (SRS-DAT-003): `.rona-db.v1.bak` in the project folder, or
    * `project-db.v1.bak.json` beside the OPFS/IndexedDB copy. An existing backup is never overwritten — the first
    * one is the oldest, and therefore the rollback point.
    */

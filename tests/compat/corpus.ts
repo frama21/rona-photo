@@ -149,7 +149,7 @@ export function makeLegacyDb(): Json {
 }
 
 /** Sidecars as a user might have next to an original. */
-export const LUMEN_SIDECAR = JSON.stringify({
+export const RONA_SIDECAR = JSON.stringify({
   editSettings: { exposure: -0.5, contrast: 15 },
   masks: [
     { kind: "linear", x1: 0.1, y1: 0.2, x2: 0.9, y2: 0.8, adjustments: { exposure: 0.4 } },

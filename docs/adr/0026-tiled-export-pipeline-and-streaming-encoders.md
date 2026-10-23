@@ -139,7 +139,7 @@ Only its parameters differ per device.
 - **Decode.**
   - **JPEG.** Baseline JPEGs that are untagged or sRGB-tagged (Android cameras, most exports) are decoded by
     libjpeg-turbo scanlines straight into the cache. Their decode peak is about one 1024-row strip.
-  - **RAW** goes through LUMEN's own build of libraw-wasm (`scripts/build-libraw-wasm.sh`,
+  - **RAW** goes through RONA's own build of libraw-wasm (`scripts/build-libraw-wasm.sh`,
     `scripts/libraw-wasm/libraw_wrapper.cpp`, vendored in `src/core/codecs/decode/vendor/libraw/`).
     - After `dcraw_process()`, the demosaiced image stays inside LibRaw's worker. It leaves in 1024-row strips through a
       row-range port of `copy_mem_image()` (same curve, same flip walk), so the 16-bit output buffer (w × h × 6 B) and

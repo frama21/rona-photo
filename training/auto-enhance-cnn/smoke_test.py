@@ -2,7 +2,7 @@
 End-to-end smoke test of the training pipeline, with no dataset required.
 
 Builds a small synthetic cache where each target is the *known* result of applying
-a fixed parameter set through ``lumen_render``. The model therefore has something
+a fixed parameter set through ``rona_render``. The model therefore has something
 genuinely recoverable to learn, so this checks three things at once:
 
   1. the cache / dataset / train / export scripts actually run,
@@ -30,7 +30,7 @@ from pathlib import Path
 import torch
 from PIL import Image
 
-from lumen_render import apply_light_color
+from rona_render import apply_light_color
 
 HERE = Path(__file__).parent
 

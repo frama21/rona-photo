@@ -1,4 +1,4 @@
-# LUMEN with Docker Compose.
+# RONA with Docker Compose.
 #
 #   Production (default profile)
 #     docker compose up --build app                           http://localhost:8080
@@ -13,12 +13,12 @@
 #
 # Playwright suites (golden, flows, e2e) still run on the host: they need real browsers with GPU/SwiftShader flags.
 
-name: lumen-photo
+name: rona
 
 services:
   # ---- production ------------------------------------------------------------------------------------------------
   app:
-    container_name: lumen-app
+    container_name: rona-app
     build:
       context: .
       target: runtime
@@ -29,19 +29,19 @@ services:
         APP_COMMIT: ${APP_COMMIT:-}
         # V8 heap cap for `pnpm build` in MB (the build peaks at ~1.4 GB resident; give Docker >= 3 GB).
         NODE_MAX_OLD_SPACE: ${NODE_MAX_OLD_SPACE:-2048}
-    image: lumen-photo:latest
+    image: rona:latest
     ports:
       - "${APP_PORT:-8080}:8080"
     restart: unless-stopped
 
   # ---- development -----------------------------------------------------------------------------------------------
   app-dev:
-    container_name: lumen-app-dev
+    container_name: rona-app-dev
     profiles: [development]
     build:
       context: .
       target: development
-    image: lumen-photo:development
+    image: rona:development
     command: ["pnpm", "dev", "--host", "0.0.0.0", "--port", "5173"]
     ports:
       - "${DEV_PORT:-5173}:5173"
@@ -52,9 +52,9 @@ services:
 
   # One-off project commands in the same environment, e.g. `run --rm tools pnpm test`.
   tools:
-    container_name: lumen-tools
+    container_name: rona-tools
     profiles: [development]
-    image: lumen-photo:development
+    image: rona:development
     build:
       context: .
       target: development
@@ -67,7 +67,7 @@ services:
 
   # libjpeg-turbo → WASM (streaming JPEG encoder/decoder, ADR-0026), same image as scripts/build-jpeg-wasm.sh.
   wasm-jpeg:
-    container_name: lumen-wasm-jpeg
+    container_name: rona-wasm-jpeg
     profiles: [development]
     image: emscripten/emsdk:3.1.74
     platform: linux/amd64
@@ -76,9 +76,9 @@ services:
     volumes:
       - .:/work
 
-  # LibRaw → WASM (libraw-wasm + LUMEN's strip-streaming wrapper), same image as scripts/build-libraw-wasm.sh.
+  # LibRaw → WASM (libraw-wasm + RONA's strip-streaming wrapper), same image as scripts/build-libraw-wasm.sh.
   wasm-libraw:
-    container_name: lumen-wasm-libraw
+    container_name: rona-wasm-libraw
     profiles: [development]
     image: emscripten/emsdk:5.0.7
     working_dir: /work
@@ -88,7 +88,7 @@ services:
 
   # Code smells, duplication and coverage (lcov from `pnpm test:coverage`).
   sonarqube:
-    container_name: lumen-sonarqube
+    container_name: rona-sonarqube
     profiles: [development]
     image: sonarqube:26.9.0.129388-community
     ports:
@@ -110,7 +110,7 @@ services:
       retries: 40
 
   sonar-scanner:
-    container_name: lumen-sonar-scanner
+    container_name: rona-sonar-scanner
     profiles: [development]
     image: sonarsource/sonar-scanner-cli:12.2
     depends_on:

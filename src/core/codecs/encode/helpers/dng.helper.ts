@@ -45,7 +45,7 @@ function rationalBytes(numerator: number, denominator: number): Uint8Array {
 }
 
 /**
- * Encodes an enhanced photo as a best-effort DNG: a 16-bit RGB TIFF with the DNG tags, readable by LUMEN and most editors.
+ * Encodes an enhanced photo as a best-effort DNG: a 16-bit RGB TIFF with the DNG tags, readable by RONA and most editors.
  * @param rgba - RGBA pixels.
  * @param width - Width in pixels.
  * @param height - Height in pixels.
@@ -76,10 +76,10 @@ export function encodeDngBestEffort(
     { tag: 282, type: TYPE.RATIONAL, count: 1, external: rationalBytes(ppi, 1) }, // XResolution
     { tag: 283, type: TYPE.RATIONAL, count: 1, external: rationalBytes(ppi, 1) }, // YResolution
     { tag: 296, type: TYPE.SHORT, count: 1, inline: short(2) }, // ResolutionUnit = inch
-    { tag: 305, type: TYPE.ASCII, count: 0, external: asciiBytes("LUMEN") }, // Software
+    { tag: 305, type: TYPE.ASCII, count: 0, external: asciiBytes("RONA") }, // Software
     { tag: 50706, type: TYPE.BYTE, count: 4, inline: [1, 4, 0, 0] }, // DNGVersion 1.4.0.0
     { tag: 50707, type: TYPE.BYTE, count: 4, inline: [1, 2, 0, 0] }, // DNGBackwardVersion 1.2.0.0
-    { tag: 50708, type: TYPE.ASCII, count: 0, external: asciiBytes("LUMEN Enhanced") } // UniqueCameraModel
+    { tag: 50708, type: TYPE.ASCII, count: 0, external: asciiBytes("RONA Enhanced") } // UniqueCameraModel
   ]
   const stripOffsetsEntry = entries.find(e => e.tag === 273)!
 

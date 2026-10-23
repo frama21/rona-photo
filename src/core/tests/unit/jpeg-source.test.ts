@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
-import createLumenJpeg from "@/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.mjs"
+import createRonaJpeg from "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import { createJpegEncoder } from "@/core/codecs/encode/services/streaming-jpeg.service"
 import { memorySink } from "@/core/storage/services/byte-sink.service"
 import { streamJpegIntoCache } from "@/core/export/services/jpeg-source.service"
@@ -11,8 +11,8 @@ import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
 import { isSrgbProfile, jpegIccProfile } from "@/core/export/helpers/jpeg-icc.helper"
 import { iccProfileFor } from "@/core/codecs/encode/services/icc-profiles.service"
 
-const wasm = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.wasm")
-const load = () => createLumenJpeg({ wasmBinary: wasm })
+const wasm = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.wasm")
+const load = () => createRonaJpeg({ wasmBinary: wasm })
 
 /**
  * Where stored pixel (x, y) is displayed under an EXIF orientation (the reference mapping).

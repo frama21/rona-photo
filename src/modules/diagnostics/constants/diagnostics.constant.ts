@@ -23,5 +23,5 @@ export const REDACTED_EXTENSIONS = [
   "json",
   "onnx",
   "wasm",
-  "lumen"
+  "rona"
 ]

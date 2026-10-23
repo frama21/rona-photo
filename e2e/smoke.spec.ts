@@ -1,10 +1,10 @@
 /** Baseline smoke (repaired in WP-1.8, audit F-13): Welcome renders, and creating a project reaches the Library. */
 import { test, expect } from "@playwright/test"
 
-test.describe("LUMEN smoke", () => {
+test.describe("RONA smoke", () => {
   test("welcome screen renders", async ({ page }) => {
     await page.goto("/")
-    await expect(page.getByText("LUMEN", { exact: false }).first()).toBeVisible()
+    await expect(page.getByText("RONA", { exact: false }).first()).toBeVisible()
     await expect(page.getByRole("button", { name: /new project/i })).toBeVisible()
   })
 

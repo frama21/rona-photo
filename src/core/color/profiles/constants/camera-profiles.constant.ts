@@ -14,9 +14,9 @@ import type { CameraProfileId } from "@/shared/entities/edit-settings"
 /** Display-linear middle grey (L* 50) every bundled curve maps scene 0.18 to. */
 export const DISPLAY_MID_GREY = 0.1842
 
-/** "LUMEN Color": the default global look. */
-export const LUMEN_COLOR: CameraProfile = {
-  id: "lumen-color",
+/** "RONA Color": the default global look. */
+export const RONA_COLOR: CameraProfile = {
+  id: "rona-color",
   version: 2,
   curve: { contrast: 1.426, pivot: 0.5576, white: 1.108 },
   saturation: 0.962,
@@ -24,9 +24,9 @@ export const LUMEN_COLOR: CameraProfile = {
   protect: { center: 0, width: 0 }
 }
 
-/** "LUMEN Neutral": the same middle grey with a flatter curve and softer colour, for grading. */
-export const LUMEN_NEUTRAL: CameraProfile = {
-  id: "lumen-neutral",
+/** "RONA Neutral": the same middle grey with a flatter curve and softer colour, for grading. */
+export const RONA_NEUTRAL: CameraProfile = {
+  id: "rona-neutral",
   version: 2,
   curve: { contrast: 1.2, pivot: 0.685, white: 1.1 },
   saturation: 0.9,
@@ -46,8 +46,8 @@ export const LINEAR_PROFILE: CameraProfile = {
 
 /** Profiles by id. */
 export const CAMERA_PROFILES: Readonly<Record<CameraProfileId, CameraProfile>> = {
-  "lumen-color": LUMEN_COLOR,
-  "lumen-neutral": LUMEN_NEUTRAL,
+  "rona-color": RONA_COLOR,
+  "rona-neutral": RONA_NEUTRAL,
   linear: LINEAR_PROFILE
 }
 

@@ -1,5 +1,5 @@
 /*
- * LUMEN streaming JPEG encoder: a thin scanline wrapper over libjpeg-turbo (ADR-0026).
+ * RONA streaming JPEG encoder: a thin scanline wrapper over libjpeg-turbo (ADR-0026).
  * One encoder at a time. Compressed bytes accumulate in a growable buffer that the JS side drains after every call
  * (enc_out_ptr / enc_out_len / enc_out_reset), so memory stays at roughly one MCU row of output.
  */

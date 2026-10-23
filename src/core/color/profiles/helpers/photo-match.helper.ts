@@ -10,7 +10,7 @@
 import type { LinearImage } from "@/core/color/types/raw-color.types"
 import type { PhotoMatch } from "@/shared/entities/edit-settings"
 import { readPhotoMatch } from "@/shared/entities/edit-settings"
-import { LUMEN_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
+import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
 import { cameraProfileFor, finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helper"
 import { buildHalfToFloatTable } from "@/core/color/helpers/raw-transfer.helper"
 import { cameraToWorking } from "@/core/color/helpers/raw-color.helper"
@@ -165,7 +165,7 @@ function toMatch(v: Params): PhotoMatch {
  * @returns The mean error.
  */
 function meanError(ids: number[], work: Float64Array, target: Lab[], match: PhotoMatch | undefined): number {
-  const profile = cameraProfileFor(LUMEN_COLOR.id, match)
+  const profile = cameraProfileFor(RONA_COLOR.id, match)
   let sum = 0
   for (const k of ids) {
     const o = finishPv2([work[k * 3], work[k * 3 + 1], work[k * 3 + 2]], profile, 1)
@@ -295,7 +295,7 @@ export function toneTargets(work: Float64Array, targetSrgb: Float64Array): ToneT
  * @returns The mean difference.
  */
 export function histogramDistance(tone: ToneTargets, match: PhotoMatch | undefined): number {
-  const profile = cameraProfileFor(LUMEN_COLOR.id, match)
+  const profile = cameraProfileFor(RONA_COLOR.id, match)
   let sum = 0
   for (let i = 0; i < tone.work.length; i++) {
     const o = finishPv2(tone.work[i], profile, 1)
@@ -311,8 +311,8 @@ export function histogramDistance(tone: ToneTargets, match: PhotoMatch | undefin
  * @returns The curve parameters.
  */
 async function fitTone(tone: ToneTargets, tick: () => Promise<void>): Promise<Params> {
-  const c = LUMEN_COLOR.curve!
-  const sat = LUMEN_COLOR.saturation
+  const c = RONA_COLOR.curve!
+  const sat = RONA_COLOR.saturation
   const best = await minimise(
     v => histogramDistance(tone, toMatch(clampParams([...v, sat], 0))),
     [c.contrast, c.pivot, c.white],
@@ -379,13 +379,13 @@ export async function fitPhotoMatch(
   const histogramBefore = histogramDistance(tone, undefined)
 
   // The camera rendered this photo in black and white (a Monochrome picture style), while the RAW holds colour.
-  const bundled = cameraProfileFor(LUMEN_COLOR.id)
+  const bundled = cameraProfileFor(RONA_COLOR.id)
   const rawLabs = Array.from({ length: GRID_X * GRID_Y }, (_, k) => {
     const o = finishPv2([work[k * 3], work[k * 3 + 1], work[k * 3 + 2]], bundled, 1)
     return srgbToLab(o[0] * 255, o[1] * 255, o[2] * 255)
   })
   if (midChroma(target) < MONO_PREVIEW_CHROMA && midChroma(rawLabs) > MONO_RAW_CHROMA) {
-    const match = readPhotoMatch(toMatch(clampParams([...(await fitTone(tone, tick)), LUMEN_COLOR.saturation], 0)))
+    const match = readPhotoMatch(toMatch(clampParams([...(await fitTone(tone, tick)), RONA_COLOR.saturation], 0)))
     const histogramAfter = match ? histogramDistance(tone, match) : histogramBefore
     const helps = match !== undefined && histogramAfter <= histogramBefore * (1 - MIN_GAIN)
     return {
@@ -401,7 +401,7 @@ export async function fitPhotoMatch(
 
   // Tone from the histogram, held fixed while saturation and the sectors are fitted on the blocks.
   const curve = await fitTone(tone, tick)
-  const sat0 = LUMEN_COLOR.saturation
+  const sat0 = RONA_COLOR.saturation
   const h = clampParams(
     [
       ...curve,

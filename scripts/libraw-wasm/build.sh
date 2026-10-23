@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Inner build of LUMEN's LibRaw WASM (libraw-wasm at a pinned commit + scripts/libraw-wasm/libraw_wrapper.cpp, which
+# Inner build of RONA's LibRaw WASM (libraw-wasm at a pinned commit + scripts/libraw-wasm/libraw_wrapper.cpp, which
 # streams the demosaiced image in row strips for the tiled export, ADR-0026). Runs INSIDE the pinned Emscripten image
 # (emsdk 5.0.7, the version libraw-wasm's own CI uses), with the repository mounted at the working directory:
 # `docker compose --profile development run --rm wasm-libraw` or `scripts/build-libraw-wasm.sh` from the host.
@@ -12,7 +12,7 @@ UPSTREAM_COMMIT="078bdd4"
 ROOT="$(pwd)"
 OUT="$ROOT/src/core/codecs/decode/vendor/libraw"
 # A fixed path (not mktemp) so the build is byte-for-byte reproducible: emcc embeds source paths.
-WORK="/tmp/lumen-libraw-build"
+WORK="/tmp/rona-libraw-build"
 rm -rf "$WORK" && mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT
 

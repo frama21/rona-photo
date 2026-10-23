@@ -257,7 +257,7 @@ async function writeBigDb(page: Page, projectId: string, count: number, name: st
         )
       await write(
         "project-db.json",
-        JSON.stringify({ ...def, name: nm, images: "__lumen_sharded__", imageChunks: chunks })
+        JSON.stringify({ ...def, name: nm, images: "__rona_sharded__", imageChunks: chunks })
       )
     },
     [projectId, count, name] as const

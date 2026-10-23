@@ -1,5 +1,5 @@
 /**
- * Defensive hydration for masks loaded from an untrusted `.lumen.json` sidecar.
+ * Defensive hydration for masks loaded from an untrusted `.rona.json` sidecar.
  *
  * Mask geometry feeds `gl.uniform*` directly (webgl-renderer `setShapeUniforms`)
  * and every mask is expected to carry a full `adjustments` object, so a crafted

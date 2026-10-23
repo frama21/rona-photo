@@ -11,8 +11,8 @@ import {
 import {
   CAMERA_PROFILES,
   LINEAR_PROFILE,
-  LUMEN_COLOR,
-  LUMEN_NEUTRAL,
+  RONA_COLOR,
+  RONA_NEUTRAL,
   PROFILE_UNIFORM_FLOATS,
   DISPLAY_MID_GREY
 } from "../../color/profiles/constants/camera-profiles.constant"
@@ -23,7 +23,7 @@ const chroma = ([r, g, b]: number[]) => Math.hypot((2 * r - g - b) / Math.sqrt(6
 
 describe("base curve", () => {
   it("is monotonic, starts at 0 and never exceeds 1", () => {
-    for (const p of [LUMEN_COLOR, LUMEN_NEUTRAL]) {
+    for (const p of [RONA_COLOR, RONA_NEUTRAL]) {
       let prev = 0
       for (let ev = -12; ev <= 6; ev += 0.25) {
         const y = profileCurve(2 ** ev, p.curve!)
@@ -37,20 +37,20 @@ describe("base curve", () => {
   })
 
   it("is anchored globally: scene middle grey renders to display middle grey (L* 50) for every bundled curve", () => {
-    for (const p of [LUMEN_COLOR, LUMEN_NEUTRAL])
+    for (const p of [RONA_COLOR, RONA_NEUTRAL])
       expect(profileCurve(0.18, p.curve!)).toBeCloseTo(DISPLAY_MID_GREY, 3)
   })
 
   it("rolls highlights off softly", () => {
-    const a = profileCurve(1, LUMEN_COLOR.curve!)
-    expect(profileCurve(2, LUMEN_COLOR.curve!) / a).toBeLessThan(1.4)
+    const a = profileCurve(1, RONA_COLOR.curve!)
+    expect(profileCurve(2, RONA_COLOR.curve!) / a).toBeLessThan(1.4)
   })
 
   it("keeps Neutral's midtone level and makes it flatter than Color", () => {
-    const mid = (p: typeof LUMEN_COLOR) => profileCurve(0.18, p.curve!)
-    expect(mid(LUMEN_NEUTRAL)).toBeCloseTo(mid(LUMEN_COLOR), 3)
-    const slope = (p: typeof LUMEN_COLOR) => profileCurve(0.25, p.curve!) / profileCurve(0.0625, p.curve!)
-    expect(slope(LUMEN_NEUTRAL)).toBeLessThan(slope(LUMEN_COLOR))
+    const mid = (p: typeof RONA_COLOR) => profileCurve(0.18, p.curve!)
+    expect(mid(RONA_NEUTRAL)).toBeCloseTo(mid(RONA_COLOR), 3)
+    const slope = (p: typeof RONA_COLOR) => profileCurve(0.25, p.curve!) / profileCurve(0.0625, p.curve!)
+    expect(slope(RONA_NEUTRAL)).toBeLessThan(slope(RONA_COLOR))
   })
 })
 
@@ -70,7 +70,7 @@ describe("look", () => {
 
   // Sector machinery (kept for future per-camera profiles), exercised with a synthetic profile.
   const SECTORED = {
-    ...LUMEN_COLOR,
+    ...RONA_COLOR,
     sectors: [
       { center: 95, width: 30, hueShift: -10, saturation: 1.3, minChroma: 0 },
       { center: 235, width: 20, hueShift: -5, saturation: 1, minChroma: 0.5 }
@@ -104,11 +104,11 @@ describe("finishPv2", () => {
 
   it("Amount 0 equals Linear, 100 is the profile, 200 goes further", () => {
     const work = srgbToWorking([0.1, 0.12, 0.05])
-    const off = finishPv2(work, LUMEN_COLOR, 0)
+    const off = finishPv2(work, RONA_COLOR, 0)
     const lin = finishPv2(work, LINEAR_PROFILE, 1)
     off.forEach((v, i) => expect(v).toBeCloseTo(lin[i], 6))
-    const on = finishPv2(work, LUMEN_COLOR, 1)
-    const more = finishPv2(work, LUMEN_COLOR, 2)
+    const on = finishPv2(work, RONA_COLOR, 1)
+    const more = finishPv2(work, RONA_COLOR, 2)
     expect(more[1] - off[1]).toBeCloseTo(2 * (on[1] - off[1]), 5)
   })
 
@@ -128,15 +128,15 @@ describe("finishPv2", () => {
 })
 
 describe("profile data and packing", () => {
-  it("falls back to LUMEN Color for unknown ids", () => {
-    expect(cameraProfileFor("nope")).toBe(LUMEN_COLOR)
-    expect(cameraProfileFor("lumen-neutral")).toBe(LUMEN_NEUTRAL)
+  it("falls back to RONA Color for unknown ids", () => {
+    expect(cameraProfileFor("nope")).toBe(RONA_COLOR)
+    expect(cameraProfileFor("rona-neutral")).toBe(RONA_NEUTRAL)
   })
 
   it("packs curve, look, two sectors and gates", () => {
-    const d = profileUniforms(LUMEN_COLOR, 1.5)
+    const d = profileUniforms(RONA_COLOR, 1.5)
     expect(d).toHaveLength(PROFILE_UNIFORM_FLOATS)
-    const c = LUMEN_COLOR.curve!
+    const c = RONA_COLOR.curve!
     expect(Array.from(d.slice(0, 4))).toEqual(Array.from(new Float32Array([c.contrast, c.pivot, c.white, 1])))
     expect(d[5]).toBe(1.5)
     expect(Array.from(d.slice(8, 20))).toEqual(new Array(12).fill(0)) // no sectors, no gates

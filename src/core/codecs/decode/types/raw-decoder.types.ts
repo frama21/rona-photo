@@ -15,7 +15,7 @@ export interface RawDecodeResult {
   rawColor?: RawColor
 }
 
-/** LUMEN's LibRaw build (libraw-wasm with a strip-streaming wrapper, scripts/build-libraw-wasm.sh). */
+/** RONA's LibRaw build (libraw-wasm with a strip-streaming wrapper, scripts/build-libraw-wasm.sh). */
 export type LibRawModule = typeof import("@/core/codecs/decode/vendor/libraw/index.js")
 
 export type LibRawInstance = InstanceType<LibRawModule["default"]>

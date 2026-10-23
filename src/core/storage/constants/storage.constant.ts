@@ -18,4 +18,4 @@ export const SHARD_THRESHOLD = 1000
 
 export const SHARD_SIZE = 500
 
-export const IMAGES_SHARDED_MARKER = "__lumen_sharded__"
+export const IMAGES_SHARDED_MARKER = "__rona_sharded__"

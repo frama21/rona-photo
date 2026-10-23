@@ -26,7 +26,7 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0020](0020-app-modules-core-shared-structure.md)                 | app / modules / core / shared structure                                                             | Accepted (amended by 0021)         |
 | [0021](0021-one-kind-per-file-module-routes-and-stores.md)        | One kind per file, module routes, module stores                                                     | Accepted                           |
 | [0022](0022-raw-process-version-2-linear-pipeline.md)             | RAW Process Version 2: a linear, scene-referred RAW pipeline                                        | Accepted                           |
-| [0023](0023-camera-profiles-lumen-color.md)                       | Camera profiles: LUMEN Color, LUMEN Neutral, Linear                                                 | Accepted (amended by 0025)         |
+| [0023](0023-camera-profiles-rona-color.md)                        | Camera profiles: RONA Color, RONA Neutral, Linear                                                   | Accepted (amended by 0025)         |
 | [0024](0024-pv2-tone-sliders-highlights-open-and-thumbnails.md)   | PV2 tone sliders, highlights, open transition and thumbnails                                        | Accepted                           |
 | [0025](0025-per-make-baseline-and-slider-calibration.md)          | Camera-neutral global standard: per-maker baselines, global profile, sliders                        | Accepted                           |
 | [0026](0026-tiled-export-pipeline-and-streaming-encoders.md)      | Tiled export pipeline and streaming encoders                                                        | Accepted                           |
@@ -37,3 +37,4 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0031](0031-two-stage-raw-open.md)                                | Two-stage RAW open: edit from the camera preview at once, swap in the real decode when it lands     | Accepted                           |
 | [0032](0032-photo-match-profile.md)                               | Photo match: the default profile is fitted to the camera preview when the RAW loads                 | Accepted                           |
 | [0033](0033-raw-on-demand.md)                                     | RAW on demand: the camera JPEG everywhere, a RAW decoded only when opened, 20 linear caches kept    | Accepted                           |
+| [0034](0034-rename-lumen-to-rona.md)                              | The product is renamed from LUMEN to RONA, identifiers included, without a migration                | Accepted                           |

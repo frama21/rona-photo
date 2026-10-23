@@ -149,7 +149,7 @@ export interface EditSettings {
     id: CameraProfileId
     amount: number // 0..200, 100 = as designed
     /**
-     * This photo's own refinement of the default profile ("lumen-color"): fitted at the first RAW load so the real
+     * This photo's own refinement of the default profile ("rona-color"): fitted at the first RAW load so the real
      * decode keeps the camera preview's colour (ADR-0032). Absent until then, and never copied to another photo.
      */
     match?: PhotoMatch
@@ -166,7 +166,7 @@ export interface EditSettings {
 }
 
 /** Bundled camera profiles (ADR-0023). "linear" is the untouched scene-linear rendering (expert/debug). */
-export type CameraProfileId = "lumen-color" | "lumen-neutral" | "linear"
+export type CameraProfileId = "rona-color" | "rona-neutral" | "linear"
 
 /** Panel identifiers used for partial presets, panel reset, and history labels. */
 export type PanelKey =
@@ -196,7 +196,7 @@ export interface MaskAdjustments {
   clarity: number // -100..+100
 }
 
-/** The curve, saturation and hue sectors a photo's matched profile uses in place of the bundled "lumen-color" numbers. */
+/** The curve, saturation and hue sectors a photo's matched profile uses in place of the bundled "rona-color" numbers. */
 export interface PhotoMatch {
   curve: { contrast: number; pivot: number; white: number }
   saturation: number

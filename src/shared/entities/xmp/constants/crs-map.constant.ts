@@ -70,9 +70,9 @@ export const HSL_PREFIXES: ReadonlyArray<[prefix: string, field: "hue" | "sat" |
 ]
 
 /**
- * Every crs key LUMEN maps itself. Anything outside this set that a Lightroom
+ * Every crs key RONA maps itself. Anything outside this set that a Lightroom
  * sidecar carries (ProcessVersion, ToneCurve*, PointColor…) is stashed verbatim
- * on the image and re-emitted on write, so a LUMEN round-trip is non-lossy.
+ * on the image and re-emitted on write, so a RONA round-trip is non-lossy.
  */
 export const KNOWN_CRS_KEYS: ReadonlySet<string> = new Set<string>([
   ...TOP_LEVEL_KEYS.map(([key]) => key),
@@ -96,21 +96,21 @@ export const KNOWN_CRS_KEYS: ReadonlySet<string> = new Set<string>([
 ])
 
 /**
- * `crs:ProcessVersion` a PV2 RAW writes: Lightroom's current process, whose *2012 slider keys LUMEN already maps.
- * LUMEN's own RAW process version (ADR-0022) lives on the record, not in this key.
+ * `crs:ProcessVersion` a PV2 RAW writes: Lightroom's current process, whose *2012 slider keys RONA already maps.
+ * RONA's own RAW process version (ADR-0022) lives on the record, not in this key.
  */
 export const PV2_CRS_PROCESS_VERSION = "11.0"
 
-/** `crs:CameraProfile` names LUMEN writes for its bundled profiles (ADR-0023). */
+/** `crs:CameraProfile` names RONA writes for its bundled profiles (ADR-0023). */
 export const CRS_PROFILE_NAMES: Readonly<Record<CameraProfileId, string>> = {
-  "lumen-color": "LUMEN Color",
-  "lumen-neutral": "LUMEN Neutral",
-  linear: "LUMEN Linear"
+  "rona-color": "RONA Color",
+  "rona-neutral": "RONA Neutral",
+  linear: "RONA Linear"
 }
 
-/** Lightroom profile names read as their closest LUMEN profile. */
+/** Lightroom profile names read as their closest RONA profile. */
 export const CRS_PROFILE_ALIASES: Readonly<Record<string, CameraProfileId>> = {
-  "Adobe Color": "lumen-color",
-  "Adobe Standard": "lumen-color",
-  "Adobe Neutral": "lumen-neutral"
+  "Adobe Color": "rona-color",
+  "Adobe Standard": "rona-color",
+  "Adobe Neutral": "rona-neutral"
 }

@@ -13,7 +13,7 @@ export const en = {
   "welcome.welcome-page.files-failed":
     "{count, plural, one {# file failed to import} other {# files failed to import}}",
   "welcome.welcome-page.imported-photos": "Imported {count, plural, one {# photo} other {# photos}}",
-  "welcome.welcome-page.lumen": "LUMEN",
+  "welcome.welcome-page.rona": "RONA",
   "welcome.welcome-page.drop-title": "Drop photos to start a project",
   "welcome.welcome-page.drop-hint": "They are imported into a new project called “My Photos”.",
   "welcome.welcome-page.no-photos-in-drop": "No photos found in what you dropped",
@@ -25,10 +25,10 @@ export const en = {
     "Professional photo editing. In your browser. Nothing leaves your device.",
   "welcome.welcome-page.project-actions": "Actions for {name}",
   "welcome.welcome-page.project-could-not-be": "Project could not be opened",
-  "welcome.welcome-page.project-read-only": "Opened read-only: this project was saved by a newer version of LUMEN",
+  "welcome.welcome-page.project-read-only": "Opened read-only: this project was saved by a newer version of RONA",
   "welcome.welcome-page.project-unreadable": "This folder's project database can't be read",
   "welcome.welcome-page.project-unreadable-hint":
-    "Nothing was opened or changed. Restore .lumen-db.json (or its .bak) and try again.",
+    "Nothing was opened or changed. Restore .rona-db.json (or its .bak) and try again.",
   "welcome.welcome-page.restored-summary":
     "Restored {restored, plural, one {# photo} other {# photos}} ({edited} with edits), {added} new, {missing} missing",
   "welcome.welcome-page.project-name": "Project name",

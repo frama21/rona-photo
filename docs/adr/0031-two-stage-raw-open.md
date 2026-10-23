@@ -44,7 +44,7 @@ there is no warm-up; click → editable, and click → real decode in):
 | ×4  | 3.8 s           | 1.3–1.6 s      | 3.3–4.1 s              |
 
 The real decode is not faster (it is the same work); only the wait to start editing is. The decode's own stages were
-timed (`raw-full:*` in `window.__lumenImportPerf`, dev build): file read 45 ms, LibRaw open 136 ms, metadata 11 ms, AHD
+timed (`raw-full:*` in `window.__ronaImportPerf`, dev build): file read 45 ms, LibRaw open 136 ms, metadata 11 ms, AHD
 319 ms, area-average 174 ms, display render 149 ms. For this small file most of the ~2 s is not decode, so the gain on
 a large CR2 or a phone DNG should be larger; it has not been measured on those or on a real device
 (`docs/Real-Device-Perf-Checklist.md` rows 1 and 3).

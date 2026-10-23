@@ -235,7 +235,7 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
   const userGroups = React.useMemo(() => groupByFolder(userPresets), [userPresets])
 
   /**
-   * Imports presets from a LUMEN JSON, .xmp or .lrtemplate file.
+   * Imports presets from a RONA JSON, .xmp or .lrtemplate file.
    * @param file - The picked file.
    */
   const handleImportFile = async (file: File): Promise<void> => {
@@ -262,7 +262,7 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
   /** Saves the user presets as a JSON file. */
   const handleExport = async (): Promise<void> => {
     const json = serializePresets(userPresets)
-    const result = await saveBlob(new Blob([json], { type: "application/json" }), "lumen-presets.json")
+    const result = await saveBlob(new Blob([json], { type: "application/json" }), "rona-presets.json")
     if (result === "saved") {
       toast({ type: "success", title: t("presets.presets-panel.presets-exported", { count: userPresets.length }) })
     }

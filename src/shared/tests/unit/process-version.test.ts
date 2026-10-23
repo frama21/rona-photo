@@ -149,7 +149,7 @@ describe("PV2 white balance in XMP", () => {
 describe("camera profile in XMP", () => {
   it("writes the PV2 profile name and never duplicates an imported one", () => {
     const settings = createDefaultEditSettings()
-    settings.cameraProfile = { id: "lumen-neutral", amount: 100 }
+    settings.cameraProfile = { id: "rona-neutral", amount: 100 }
     const xmp = editSettingsToXmpString(
       makeImage({
         processVersion: 2,
@@ -158,13 +158,13 @@ describe("camera profile in XMP", () => {
         xmpExtra: { CameraProfile: "Adobe Color" }
       })
     )
-    expect(xmp).toContain('crs:CameraProfile="LUMEN Neutral"')
+    expect(xmp).toContain('crs:CameraProfile="RONA Neutral"')
     expect(xmp.match(/crs:CameraProfile=/g)).toHaveLength(1)
   })
 
-  it("reads LUMEN names and Lightroom aliases, ignores unknown ones", () => {
-    expect(cameraProfileFromCrs("LUMEN Linear")).toBe("linear")
-    expect(cameraProfileFromCrs("Adobe Neutral")).toBe("lumen-neutral")
+  it("reads RONA names and Lightroom aliases, ignores unknown ones", () => {
+    expect(cameraProfileFromCrs("RONA Linear")).toBe("linear")
+    expect(cameraProfileFromCrs("Adobe Neutral")).toBe("rona-neutral")
     expect(cameraProfileFromCrs("Camera Faithful")).toBeUndefined()
     expect(cameraProfileFromCrs(undefined)).toBeUndefined()
   })
@@ -175,10 +175,10 @@ describe("camera profile in XMP", () => {
 })
 
 describe("cameraProfile setting", () => {
-  it("hydrates to LUMEN Color and guards id and amount", () => {
-    expect(hydrateEditSettings({}).cameraProfile).toEqual({ id: "lumen-color", amount: 100 })
+  it("hydrates to RONA Color and guards id and amount", () => {
+    expect(hydrateEditSettings({}).cameraProfile).toEqual({ id: "rona-color", amount: 100 })
     expect(hydrateEditSettings({ cameraProfile: { id: "evil", amount: 900 } }).cameraProfile).toEqual({
-      id: "lumen-color",
+      id: "rona-color",
       amount: 200
     })
     expect(hydrateEditSettings({ cameraProfile: { id: "linear", amount: -5 } }).cameraProfile).toEqual({

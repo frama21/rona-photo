@@ -295,7 +295,7 @@ describe("photo match (ADR-0032)", () => {
   })
 
   it("leaves a history step that chose another profile alone", () => {
-    edit("cameraProfile.id", "lumen-neutral", "Profile")
+    edit("cameraProfile.id", "rona-neutral", "Profile")
     ed().applyPhotoMatch("a", look)
     expect(rec().history[0].settings.cameraProfile.match).toBeUndefined()
   })
@@ -318,7 +318,7 @@ describe("photo match (ADR-0032)", () => {
     edit("exposure", 0.5, "Exposure")
     ed().resetPanelSettings("light")
     expect(ed().editSettings.exposure).toBe(0)
-    expect(ed().editSettings.cameraProfile).toEqual({ id: "lumen-color", amount: 100, match })
+    expect(ed().editSettings.cameraProfile).toEqual({ id: "rona-color", amount: 100, match })
     expect(rec().editSettings.cameraProfile.match).toEqual(match)
     ed().undo()
     expect(ed().editSettings.cameraProfile.match).toEqual(match)

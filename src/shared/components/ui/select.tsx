@@ -9,7 +9,7 @@ function Select({ children, onValueChange, items, ...props }: RootProps) {
   return (
     <SelectPrimitive.Root<string>
       items={items ?? collectItems(children, SelectItem)}
-      // `null` only means "cleared"; no LUMEN select clears, so it is not forwarded.
+      // `null` only means "cleared"; no RONA select clears, so it is not forwarded.
       onValueChange={value => value != null && onValueChange?.(value)}
       {...props}
     >

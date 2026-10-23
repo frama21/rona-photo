@@ -27,7 +27,7 @@ question than the one it is asked in the app. Keep ``flat`` only to reproduce r2
 The choice is recorded in ``cache/cache_meta.json`` and a cache is never mixed.
 
 Usage:
-    python prepare_data.py --root ~/lumen-autoenhance/data --stage all
+    python prepare_data.py --root ~/rona-autoenhance/data --stage all
     python prepare_data.py --root ... --limit 200                # smaller subset
     python prepare_data.py --root ... --experts A,B,C,D,E         # 5x the targets
 """

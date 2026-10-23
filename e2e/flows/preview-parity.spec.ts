@@ -251,14 +251,14 @@ test("RAW: previews follow the Develop render (tone, profile at Amount 60, histo
   await photo.waitFor({ timeout: 90_000 })
   await photo.dblclick()
   await page.getByRole("button", { name: "Profile", exact: true }).first().click()
-  await page.getByRole("button", { name: /^LUMEN Color( · matched to camera)?$/ }).waitFor({ timeout: 90_000 })
+  await page.getByRole("button", { name: /^RONA Color( · matched to camera)?$/ }).waitFor({ timeout: 90_000 })
 
   // A non-default profile at Amount 60, tone, and a first history step to look back at.
   await editWith(page, { exposure: 0.4 })
   await editWith(page, {
     exposure: 0.7,
     contrast: 20,
-    "cameraProfile.id": "lumen-neutral",
+    "cameraProfile.id": "rona-neutral",
     "cameraProfile.amount": 60
   })
   const dev = await developPixels(page)

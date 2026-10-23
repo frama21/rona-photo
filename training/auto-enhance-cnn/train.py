@@ -1,9 +1,9 @@
 """
 Train the auto-enhance CNN end-to-end through the differentiable renderer.
 
-    image -> CNN -> active params -> lumen_render.apply_light_color -> loss vs expert
+    image -> CNN -> active params -> rona_render.apply_light_color -> loss vs expert
 
-Because ``lumen_render`` is a faithful port of the shader the app actually runs,
+Because ``rona_render`` is a faithful port of the shader the app actually runs,
 the model is optimised against the exact transform its predictions will drive.
 
 Round 3 (EVALUATION_AND_IMPROVEMENTS.md) changed the defaults - every one below is a
@@ -19,7 +19,7 @@ flag, so an older recipe can still be reproduced:
 * ``--init`` to fine-tune from a checkpoint (pretrain on experts A-E, fine-tune on C)
 
 Usage:
-    python train.py --data ~/lumen-autoenhance/data/cache --out runs/v3
+    python train.py --data ~/rona-autoenhance/data/cache --out runs/v3
     python train.py --data ... --experts A,B,C,D,E --out runs/pre             # pretrain
     python train.py --data ... --experts C --init runs/pre/best.pt --lr 1e-4 --out runs/ft
     python train.py --data ... --device cpu
@@ -41,7 +41,7 @@ from tqdm import tqdm
 
 from augment import PhotometricAug
 from dataset import FiveKPairs, discover_stems, filter_experts, read_cache_meta, split_three
-from lumen_render import apply_light_color
+from rona_render import apply_light_color
 from metrics import delta_e76, delta_e76_loss
 from model import (DEFAULT_ACTIVE, PARAM_ORDER, AutoEnhanceNet, count_parameters, decode_params,
                    load_checkpoint, parse_active)

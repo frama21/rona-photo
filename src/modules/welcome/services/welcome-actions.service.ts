@@ -37,7 +37,7 @@ async function whileBusy(action: () => Promise<void>): Promise<void> {
 }
 
 /**
- * Opens a picked folder as a project. A `.lumen-db.json` already in it is restored and reconciled with the files
+ * Opens a picked folder as a project. A `.rona-db.json` already in it is restored and reconciled with the files
  * (only files no record knows are imported); a folder without one becomes a new project holding everything found.
  * @returns When done.
  */

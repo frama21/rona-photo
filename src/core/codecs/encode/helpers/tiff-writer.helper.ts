@@ -39,7 +39,7 @@ export function buildTiffHeader(meta: EncodeMeta, rowsPerStrip: number): Uint8Ar
     { tag: 283, type: 5, values: [ppi, 1] }, // YResolution
     { tag: 284, type: 3, values: [1] }, // PlanarConfiguration = chunky
     { tag: 296, type: 3, values: [2] }, // ResolutionUnit = inch
-    { tag: 305, type: 2, values: ascii("LUMEN") } // Software
+    { tag: 305, type: 2, values: ascii("RONA") } // Software
   ]
   for (const [tag, text] of Object.entries(meta.tiffText ?? {}))
     if (text) entries.push({ tag: Number(tag), type: 2, values: ascii(text) })

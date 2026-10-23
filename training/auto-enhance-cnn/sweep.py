@@ -10,7 +10,7 @@ Every variant = base + ONE change (later flags override earlier ones in argparse
 for each seed, then evaluated on the held-out test split. The summary reports mean ± sd
 over seeds, so a difference smaller than the seed noise is visible as such.
 
-    python sweep.py --config sweep_config.json --data ~/lumen-autoenhance/data/cache \\
+    python sweep.py --config sweep_config.json --data ~/rona-autoenhance/data/cache \\
                     --out runs/sweep --seeds 0,1,2
     python sweep.py ... --dry-run          # print the commands only
     python sweep.py ... --only baseline,no_photometric_aug

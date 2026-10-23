@@ -1,5 +1,5 @@
 /*
- * LUMEN fork of libraw-wasm's wrapper (https://github.com/ybouane/LibRaw-Wasm, ISC, at 078bdd4), built by
+ * RONA fork of libraw-wasm's wrapper (https://github.com/ybouane/LibRaw-Wasm, ISC, at 078bdd4), built by
  * scripts/build-libraw-wasm.sh. Added for the tiled export (ADR-0026): process() + imageRows(), so the demosaiced image
  * leaves LibRaw in row strips instead of one full-size buffer (dcraw_make_mem_image allocates w × h × 6 bytes and the
  * JS copy doubles it), and the copy of the input file is released once it has been unpacked.

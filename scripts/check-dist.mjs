@@ -21,7 +21,7 @@ export function findLeaks(files, markers = DEV_MARKERS) {
  */
 export function swProblems(sw) {
   const out = []
-  for (const need of ["lumen-ai-assets", "lumen-wasm", "cleanupOutdatedCaches", "SKIP_WAITING"])
+  for (const need of ["rona-ai-assets", "rona-wasm", "cleanupOutdatedCaches", "SKIP_WAITING"])
     if (!sw.includes(need)) out.push(`missing ${need}`)
   if (sw.includes("clientsClaim")) out.push("claims clients on activate (would take over an open editing session)")
   if (/install[^;]{0,200}skipWaiting/.test(sw))

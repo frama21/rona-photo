@@ -6,7 +6,7 @@
 
 **Decision.** Four top-level folders under `src/`, imported only via `@/` (relative imports only inside one unit):
 
-- `app/`: bootstrap, providers, router (wouter, typed `paths.ts`), modal host, global stores (one zustand store split into slice files; the `lumen-store` key and persisted shape stay byte-identical), config and styles.
+- `app/`: bootstrap, providers, router (wouter, typed `paths.ts`), modal host, global stores (one zustand store split into slice files; the `rona-store` key and persisted shape stay byte-identical), config and styles.
 - `modules/`: one folder per page (route or modal); no module imports another.
 - `core/`: the React-free, worker-safe engine (render, codecs, color, storage, ai, workers).
 - `shared/`: code used by 2+ modules: pure prop-driven `components/`, `entities/` (data model and trust-boundary guards), `hooks/`, `lib/`, `i18n/`.

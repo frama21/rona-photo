@@ -45,7 +45,7 @@ export const en = {
   "import.import-dialog.project-my-photos-created": 'Project "My Photos" created',
   "import.import-dialog.raw-cataloged":
     "{count, plural, one {# RAW file cataloged} other {# RAW files cataloged}} — RAW decoding lands in Phase 3",
-  "import.import-dialog.read-edits-from-xmp": "Read edits from .xmp / .lumen.json sidecars",
+  "import.import-dialog.read-edits-from-xmp": "Read edits from .xmp / .rona.json sidecars",
   "import.import-dialog.ready": "{count, plural, one {# photo ready to import} other {# photos ready to import}}",
   "import.import-dialog.select-folder": "Select Folder…",
   "import.import-dialog.select-from-computer": "Select from Computer",

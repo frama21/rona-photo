@@ -150,7 +150,7 @@ test("i18n: missing, extra and unused catalogue keys are flagged; template prefi
 
 test("swProblems: a worker that claims clients or lacks the caches is rejected; the message-driven one passes", () => {
   const good =
-    'lumen-ai-assets lumen-wasm cleanupOutdatedCaches self.addEventListener("message",e=>{e.data.type==="SKIP_WAITING"&&self.skipWaiting()})'
+    'rona-ai-assets rona-wasm cleanupOutdatedCaches self.addEventListener("message",e=>{e.data.type==="SKIP_WAITING"&&self.skipWaiting()})'
   assert.deepEqual(swProblems(good), [])
   assert.ok(swProblems(good + " clientsClaim()").length > 0)
   assert.ok(swProblems("cleanupOutdatedCaches SKIP_WAITING").length > 0)

@@ -19,7 +19,7 @@ describe("ProjectBanners (UI/UX §5.4)", () => {
     act(() => useAppStore.setState(s => ({ catalog: { ...s.catalog, readOnly: true } })))
     const banner = screen.getByRole("status")
     expect(banner).toHaveTextContent("Read-only project.")
-    expect(banner).toHaveTextContent("newer version of LUMEN")
+    expect(banner).toHaveTextContent("newer version of RONA")
   })
 
   it("announces a failed save assertively, and read-only wins over it", () => {

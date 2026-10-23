@@ -1,1 +1,1 @@
-export const EVENT_NAME = "lumen:transform-pulse"
+export const EVENT_NAME = "rona:transform-pulse"

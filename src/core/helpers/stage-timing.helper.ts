@@ -6,7 +6,7 @@ const RECENT_MAX = 600
 
 /**
  * Runs `fn` and records how long it took, so an import can be profiled per stage on a real device (Help ▸ Copy
- * diagnostics). Dev builds also keep each sample, with its file, under `globalThis.__lumenImportPerf`. Worker-safe (no
+ * diagnostics). Dev builds also keep each sample, with its file, under `globalThis.__ronaImportPerf`. Worker-safe (no
  * `window`).
  * @param file - The file being imported.
  * @param stage - The stage's name.
@@ -25,8 +25,8 @@ export async function timedStage<T>(file: string, stage: string, fn: () => Promi
       if (recent.length > RECENT_MAX) recent.shift()
     }
     if (import.meta.env.DEV) {
-      const g = globalThis as unknown as { __lumenImportPerf?: StageSample[] }
-      ;(g.__lumenImportPerf ??= []).push({ file, stage, ms })
+      const g = globalThis as unknown as { __ronaImportPerf?: StageSample[] }
+      ;(g.__ronaImportPerf ??= []).push({ file, stage, ms })
     }
   }
 }

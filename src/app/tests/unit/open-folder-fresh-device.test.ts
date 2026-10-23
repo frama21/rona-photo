@@ -1,5 +1,5 @@
 /**
- * Moving a folder project to another device (ADR-0027): "Open folder" must load the `.lumen-db.json` it finds — edits,
+ * Moving a folder project to another device (ADR-0027): "Open folder" must load the `.rona-db.json` it finds — edits,
  * history, presets, collections — and never overwrite it, whatever this device's storage looks like.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest"
@@ -45,7 +45,7 @@ vi.mock("@/core/storage/helpers/filesystem-api.helper", async importOriginal => 
   loadDirectoryHandle: async () => null // a device that has never seen this project
 }))
 
-const MAIN = ".lumen-db.json"
+const MAIN = ".rona-db.json"
 
 /** The folder as another device left it: a DB with edited photos, files with different mtimes/handles. */
 function seed(db: Record<string, unknown>) {

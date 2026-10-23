@@ -13,7 +13,7 @@ a laptop with an integrated GPU. A single device is enough to start; record whic
 
 ## Before you start
 
-1. Open LUMEN, **Help ▸ Copy diagnostics**, and paste the text into the result. Check the `GPU:` line: it must **not**
+1. Open RONA, **Help ▸ Copy diagnostics**, and paste the text into the result. Check the `GPU:` line: it must **not**
    say "software rendering". The `CPU cores` and `Memory` lines identify the class of device.
 2. Use the production build (`pnpm build && pnpm preview`, or the deployed site), not the dev server. Close other tabs.
    Plug the device in and leave Data Saver off (both make the import go one photo at a time by design).

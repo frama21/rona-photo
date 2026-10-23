@@ -19,11 +19,11 @@ export class OPFSClient {
       if (!("storage" in navigator) || !navigator.storage.getDirectory) return false
       this.root = await navigator.storage.getDirectory()
       // Probe writability (some browsers expose OPFS but not createWritable)
-      const probe = await this.root.getFileHandle(".lumen-probe", { create: true })
+      const probe = await this.root.getFileHandle(".rona-probe", { create: true })
       if (typeof probe.createWritable !== "function") return false
       const w = await probe.createWritable()
       await w.close()
-      await this.root.removeEntry(".lumen-probe")
+      await this.root.removeEntry(".rona-probe")
       return true
     } catch {
       this.root = null

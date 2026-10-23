@@ -39,7 +39,7 @@ const MenuItem = React.forwardRef<HTMLDivElement, ItemProps>(
 )
 MenuItem.displayName = "MenuItem"
 
-/** A section heading. Not Base UI's GroupLabel: that one must sit inside a group, while LUMEN's menus use it standalone. */
+/** A section heading. Not Base UI's GroupLabel: that one must sit inside a group, while RONA's menus use it standalone. */
 const MenuLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { inset?: boolean }>(
   ({ className, inset, ...props }, ref) => (
     <div // NOSONAR: a text heading inside a menu, hidden from the menu's item semantics; not an image

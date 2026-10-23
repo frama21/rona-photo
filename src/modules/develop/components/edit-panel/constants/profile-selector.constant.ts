@@ -12,7 +12,7 @@ export const PROFILE_AMOUNT_META: ParamMeta = {
 
 /** i18n key of each profile's name. */
 export const PROFILE_LABEL_KEYS = {
-  "lumen-color": "develop.profile.lumen-color",
-  "lumen-neutral": "develop.profile.lumen-neutral",
+  "rona-color": "develop.profile.rona-color",
+  "rona-neutral": "develop.profile.rona-neutral",
   linear: "develop.profile.linear"
 } as const

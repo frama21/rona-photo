@@ -10,6 +10,6 @@ import { PROFILE_LABEL_KEYS } from "../constants/profile-selector.constant"
 export function profileLabelKey(
   id: CameraProfileId,
   match: PhotoMatch | undefined
-): (typeof PROFILE_LABEL_KEYS)[CameraProfileId] | "develop.profile.lumen-color-matched" {
-  return id === DEFAULT_CAMERA_PROFILE && match ? "develop.profile.lumen-color-matched" : PROFILE_LABEL_KEYS[id]
+): (typeof PROFILE_LABEL_KEYS)[CameraProfileId] | "develop.profile.rona-color-matched" {
+  return id === DEFAULT_CAMERA_PROFILE && match ? "develop.profile.rona-color-matched" : PROFILE_LABEL_KEYS[id]
 }

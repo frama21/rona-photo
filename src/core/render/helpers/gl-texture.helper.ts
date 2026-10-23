@@ -5,7 +5,7 @@ import { isLinearImage, packProfile, pv2AdjustInputs, pv2Tone } from "./pv2-inpu
 import type { EditSettings } from "@/shared/entities/edit-settings"
 
 /**
- * Sets the bound 2D texture to bilinear filtering with edge clamping (every WebGL2 texture LUMEN samples).
+ * Sets the bound 2D texture to bilinear filtering with edge clamping (every WebGL2 texture RONA samples).
  * @param gl - The WebGL2 context, with the texture bound to TEXTURE_2D.
  */
 export function setLinearClamp(gl: WebGL2RenderingContext): void {

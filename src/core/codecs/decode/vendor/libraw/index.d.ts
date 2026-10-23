@@ -1,4 +1,4 @@
-/* Types of libraw-wasm 1.6.0 (ISC), plus the LUMEN wrapper's process()/imageRows() reached through runFn (ADR-0026). */
+/* Types of libraw-wasm 1.6.0 (ISC), plus the RONA wrapper's process()/imageRows() reached through runFn (ADR-0026). */
 export type RawPixelData = Uint8Array | Uint16Array;
 
 /**
@@ -763,7 +763,7 @@ export default class LibRaw {
   thumbnailData(): Promise<LibRawThumbnailData | undefined>;
 
   /**
-   * Call a wrapper method by name in the decoder's worker (LUMEN build: `process` → { width, height, colors, bits },
+   * Call a wrapper method by name in the decoder's worker (RONA build: `process` → { width, height, colors, bits },
    * `imageRows(row0, rows)` → { row0, rows, data: Uint16Array }).
    */
   runFn(fn: "process"): Promise<{ width: number; height: number; colors: number; bits: number }>

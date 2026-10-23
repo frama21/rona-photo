@@ -3,7 +3,7 @@ import { hydrateEditSettings } from "@/shared/entities/edit-settings"
 import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image-record"
 import { cameraProfileFromCrs, pv2WhiteBalanceFromCrs } from "@/shared/entities/xmp"
 
-const junk = [NaN, Infinity, -1e9, "5500", null, undefined, {}, [], "As Shot", "LUMEN Color", "<x/>", 0]
+const junk = [NaN, Infinity, -1e9, "5500", null, undefined, {}, [], "As Shot", "RONA Color", "<x/>", 0]
 
 describe("PV2 fields from untrusted records and sidecars (fuzz)", () => {
   it("hydrateProcessVersion keeps only sane values", () => {
@@ -22,7 +22,7 @@ describe("PV2 fields from untrusted records and sidecars (fuzz)", () => {
     for (const id of junk)
       for (const amount of junk) {
         const p = hydrateEditSettings({ cameraProfile: { id, amount } }).cameraProfile
-        expect(["lumen-color", "lumen-neutral", "linear"]).toContain(p.id)
+        expect(["rona-color", "rona-neutral", "linear"]).toContain(p.id)
         expect(p.amount).toBeGreaterThanOrEqual(0)
         expect(p.amount).toBeLessThanOrEqual(200)
       }

@@ -1,5 +1,5 @@
 /**
- * White balance and camera profile of a PV2 RAW in XMP (ADR-0022, ADR-0023). LUMEN stores Temp/Tint as shifts from As Shot (5500 K / 0);
+ * White balance and camera profile of a PV2 RAW in XMP (ADR-0022, ADR-0023). RONA stores Temp/Tint as shifts from As Shot (5500 K / 0);
  * Lightroom writes the absolute Kelvin/tint plus `crs:WhiteBalance`. These convert between the two.
  */
 
@@ -51,7 +51,7 @@ export function pv2WhiteBalanceFromCrs(
 }
 
 /**
- * The profile a sidecar's `crs:CameraProfile` names: LUMEN's own names, or a Lightroom alias.
+ * The profile a sidecar's `crs:CameraProfile` names: RONA's own names, or a Lightroom alias.
  * @param name - The sidecar's `crs:CameraProfile` (untrusted), if any.
  * @returns The profile id, or undefined when the name is absent or unknown.
  */

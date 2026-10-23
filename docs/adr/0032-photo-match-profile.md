@@ -3,7 +3,7 @@
 **Status:** Accepted · 2026-10-22 (SRS-ENG-013). Builds on ADR-0031 (two-stage open) and ADR-0025 (camera-neutral profile).
 
 **Context.** With the two-stage open (ADR-0031) a cold RAW is edited from the camera's JPEG preview, then swapped for the real
-decode, which renders through the bundled "LUMEN Color" profile. The two do not look alike: the camera applied its own tone
+decode, which renders through the bundled "RONA Color" profile. The two do not look alike: the camera applied its own tone
 curve and colour, so the photo changed colour at the swap. The owner asked for the RAW to take on the preview's colour
 automatically when it loads.
 
@@ -16,7 +16,7 @@ curve gave the same, and R/B gains added nothing (white balance already agrees).
 **Decision.**
 
 1. **A per-photo refinement of the default profile.** `EditSettings.cameraProfile.match` (optional) holds a curve
-   (`contrast`, `pivot`, `white`), a saturation and up to two hue sectors. When the profile is the default `lumen-color` and a
+   (`contrast`, `pivot`, `white`), a saturation and up to two hue sectors. When the profile is the default `rona-color` and a
    match exists, `cameraProfileFor` uses those numbers instead of the bundled ones; any other profile ignores it. It is the
    existing profile model, so it travels as the same uniforms: **no shader change**, and the golden images are unchanged.
 2. **Fitted once, when the RAW first loads** (`matchPhotoLook`, `core/color/profiles/helpers/photo-match.helper.ts`). The
@@ -33,7 +33,7 @@ curve gave the same, and R/B gains added nothing (white balance already agrees).
    the start keeps it. `ImageRecord.photoMatchTried` records that a fit was attempted, so it is not repeated at every open.
 5. **It belongs to one photo.** `extractPanels` (presets, sync, paste) drops it. It is validated on hydrate (`readPhotoMatch`),
    because a sidecar is untrusted and these numbers reach the GPU; an invalid one is dropped. It is absent from the defaults,
-   so no existing thumbnail signature changes. XMP still names the profile "LUMEN Color" and does not carry the numbers.
+   so no existing thumbnail signature changes. XMP still names the profile "RONA Color" and does not carry the numbers.
 
 **Measured.** Colour change at the swap on the LX7 fixture (ΔE2000 between the canvas at stage 1 and at stage 2, 96 × 54 blocks,
 Chromium on SwiftShader, CPU ×6 so stage 1 lasts):
@@ -52,7 +52,7 @@ heavily (HDR, D-Lighting), may fit better or worse, which is why a fit that does
 ## Addendum — tone from the histogram, fitted in the warm-up, black-and-white previews (2026-10-22)
 
 The owner asked for the camera preview's look to be taken when the photo is imported, from its histogram, and kept as that
-photo's own LUMEN Color. What changed:
+photo's own RONA Color. What changed:
 
 1. **Tone from the histogram.** A profile maps RAW data to a look, so it cannot come from the JPEG alone; but the preview's
    luma histogram fixes the tone curve without needing the two images to line up. `toneTargets` pairs the preview's luma
@@ -70,7 +70,7 @@ photo's own LUMEN Color. What changed:
 3. **A black-and-white preview is followed.** If the preview's mid-tone blocks have a mean Lab chroma below 2 while the RAW's
    rendering is above 8 (so a grey scene is not mistaken for one), the photo is set `monochrome` as one history step,
    "Monochrome (from camera)", which Undo takes back to colour. Only the tone is fitted then.
-4. The default profile reads "LUMEN Color · matched to camera" when a photo has a match.
+4. The default profile reads "RONA Color · matched to camera" when a photo has a match.
 5. **Thumbnails never show the bundled profile before the match** (owner report the same day: Library and the Develop
    filmstrip were darker than Develop). `thumbnail.service.regenerate` rendered an unmatched RAW from its linear source with
    the bundled profile whenever a cell asked for it: after "Rebuilding previews" (which writes the camera JPEG), before the
@@ -93,7 +93,7 @@ The extra sampling pass is ~21 ms (1920 px source); no long task during the fit.
 3.2 s later (decode + fit), and the Library thumbnail's ΔE to the camera thumbnail falls from 4.25 to 3.61 (mean,
 `e2e/flows/warmup-photo-match.spec.ts`). The fitted `white` reached its upper bound (2) on this photo, so the bound may be
 limiting; not widened (the shader range and `readPhotoMatch` agree on it). Not measured: a large CR2 set
-(`e2e/perf/import-batch.spec.ts` needs `LUMEN_PERF_RAW_DIR`), a second camera, a real black-and-white RAW.
+(`e2e/perf/import-batch.spec.ts` needs `RONA_PERF_RAW_DIR`), a second camera, a real black-and-white RAW.
 
 ## Addendum — the match survives resets, presets and sync; version of the fit (2026-10-22)
 
@@ -126,7 +126,7 @@ Light, Reset All, Undo, Undo to the start and a preset kept it, the picture unch
 Reproduced in Chrome (DevTools MCP): with no edits, Before differed from After (bundled profile, more saturated and
 contrasty). Both renderers drew a PV2 RAW's original with `createDefaultEditSettings()`, which has no match.
 
-**Audit of every path that renders a RAW "at its defaults" or through the bundled `LUMEN_COLOR`:**
+**Audit of every path that renders a RAW "at its defaults" or through the bundled `RONA_COLOR`:**
 
 | Path                                                                               | Was                                     | Now                                                                                  |
 | ---------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------ |

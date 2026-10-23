@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import torch
 
-from lumen_render import (
+from rona_render import (
     apply_light_color,
     kelvin_to_rgb,
     linear_to_srgb,
@@ -100,7 +100,7 @@ def main() -> None:
                 not missing, f"missing={missing}" if missing else "")
 
     # --- The default HSL-mixer pass clamps chromatic pixels before vibrance (shader) ---
-    from lumen_render import _hsl_pass_clamp
+    from rona_render import _hsl_pass_clamp
     chroma = torch.tensor([1.3, 0.4, 0.2]).view(1, 3, 1, 1)
     grey = torch.tensor([1.3, 1.3, 1.3]).view(1, 3, 1, 1)
     ok &= check("HSL pass clamps a chromatic pixel > 1",

@@ -48,7 +48,7 @@ test("settings sections render and preferences apply", async ({ page }) => {
   await expect(dialog.getByRole("button", { name: "Back to top" })).toBeVisible()
 
   await section("About").click()
-  await expect(dialog.getByText("LUMEN").first()).toBeVisible()
+  await expect(dialog.getByText("RONA").first()).toBeVisible()
 
   // Deep link state survives a reload: theme choice persisted
   await page.keyboard.press("Escape")

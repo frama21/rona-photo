@@ -8,7 +8,7 @@ import type { CameraProfile, ProfileCurve } from "@/core/color/profiles/types/ca
 import type { CameraProfileId, PhotoMatch } from "@/shared/entities/edit-settings"
 import {
   CAMERA_PROFILES,
-  LUMEN_COLOR,
+  RONA_COLOR,
   PROFILE_UNIFORM_FLOATS
 } from "@/core/color/profiles/constants/camera-profiles.constant"
 import { REC2020_TO_SRGB, SRGB_TO_REC2020 } from "@/core/color/constants/raw-color.constant"
@@ -22,15 +22,15 @@ import { applyMat3, compressGamut } from "@/core/color/helpers/raw-color.helper"
  */
 export function cameraProfileFor(id: string | undefined, match?: PhotoMatch): CameraProfile {
   // The default profile, refined for this photo (ADR-0032): its own curve, saturation and hue sectors.
-  if (match && (id === undefined || id === LUMEN_COLOR.id))
+  if (match && (id === undefined || id === RONA_COLOR.id))
     return {
-      ...LUMEN_COLOR,
-      version: LUMEN_COLOR.version + 1,
+      ...RONA_COLOR,
+      version: RONA_COLOR.version + 1,
       curve: match.curve,
       saturation: match.saturation,
       sectors: match.sectors.map(s => ({ ...s, minChroma: 0 }))
     }
-  return CAMERA_PROFILES[id as CameraProfileId] ?? LUMEN_COLOR
+  return CAMERA_PROFILES[id as CameraProfileId] ?? RONA_COLOR
 }
 
 /**

@@ -45,7 +45,7 @@ from tqdm import tqdm
 from augment import shift_exposure
 from dataset import FiveKPairs, discover_stems, filter_experts, read_cache_meta, split_three
 from heuristic import heuristic_batch
-from lumen_render import apply_light_color
+from rona_render import apply_light_color
 from metrics import (delta_e76, delta_e2000, fit_reference_params, params_to_matrix, psnr,
                      r2_score, ssim)
 from model import PARAM_ORDER, PARAM_SPEC, count_parameters, decode_params, load_checkpoint

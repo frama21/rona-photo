@@ -2,7 +2,7 @@
  * Permanent deletion of source files (PRD FR-META-003: "Option to permanently
  * delete rejected files from disk").
  *
- * This is the only code in LUMEN that destroys a user's original, so it is
+ * This is the only code in RONA that destroys a user's original, so it is
  * deliberately separate from `catalog.removeImages` — that one only forgets a
  * photo, this one erases it. Callers must confirm with the user first; nothing
  * here asks.
@@ -19,9 +19,9 @@ import { errorMessage } from "@/core/helpers/error-message.helper"
 import type { DeleteFromDiskResult } from "@/shared/services/catalog/types/delete-images.types"
 
 /**
- * The sidecars LUMEN wrote next to an original; both are ours to remove.
+ * The sidecars RONA wrote next to an original; both are ours to remove.
  * @param image - The photo.
- * @returns The `.lumen.json` and `.xmp` paths.
+ * @returns The `.rona.json` and `.xmp` paths.
  */
 function sidecarPaths(image: ImageRecord): string[] {
   const stem = image.relativePath.replace(/\.[^.]+$/, "")

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { FolderOpen } from "lucide-react"
-import { Button, LumenMark } from "@/shared/components/ui"
+import { Button, RonaMark } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { getRecentProjects } from "@/shared/services/catalog"
 
@@ -37,7 +37,7 @@ export function ResumeProject({
       id="main-content"
       className="flex h-full flex-col items-center justify-center gap-6 bg-canvas px-4 text-center"
     >
-      <LumenMark size={48} />
+      <RonaMark size={48} />
       <div className="max-w-sm space-y-2">
         <h1 className="text-lg font-semibold text-foreground">{name ?? t("app.router.resume-title")}</h1>
         <p className="text-sm text-muted-foreground">{t("app.router.resume-body")}</p>

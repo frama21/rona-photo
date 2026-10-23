@@ -5,7 +5,7 @@ export const id: Record<keyof typeof en, string> = {
   "settings.about-section.storage-folder": "Terikat folder",
   "settings.about-section.storage-opfs": "Penyimpanan browser (OPFS)",
   "settings.about-section.database-format": "Format database",
-  "settings.about-section.lumen-is-a-fully": "LUMEN adalah editor foto yang sepenuhnya berjalan di sisi klien.",
+  "settings.about-section.rona-is-a-fully": "RONA adalah editor foto yang sepenuhnya berjalan di sisi klien.",
   "settings.about-section.your-photos-never-leave":
     "Fotomu tetap di perangkatmu — semua proses dekode, edit, dan penyimpanan terjadi lokal di browser.",
   "settings.accent.blue": "Biru",
@@ -19,7 +19,7 @@ export const id: Record<keyof typeof en, string> = {
   "settings.appearance-section.light-theme": "Tema terang",
   "settings.appearance-section.reduce-motion": "Kurangi gerakan",
   "settings.appearance-section.reduce-motion-hint":
-    "Mematikan animasi dan scroll halus. LUMEN juga mengikuti pengaturan kurangi gerakan di perangkatmu.",
+    "Mematikan animasi dan scroll halus. RONA juga mengikuti pengaturan kurangi gerakan di perangkatmu.",
   "settings.appearance-section.theme": "Tema",
   "settings.appearance-section.tints-selection-rings-the":
     "Mewarnai lingkaran pilihan, baris sidebar aktif, dan area tujuan seret.",

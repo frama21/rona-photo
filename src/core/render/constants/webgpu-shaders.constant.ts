@@ -1,5 +1,5 @@
 /**
- * WGSL port of the LUMEN pipeline (mirrors shaders.ts 1:1). One module per pass;
+ * WGSL port of the RONA pipeline (mirrors shaders.ts 1:1). One module per pass;
  * each declares its own bindings. Conventions shared across passes:
  *   - Vertex: full-screen triangle-strip (4 verts). vUV has V flipped so that
  *     render-uv === sample-uv under WebGPU's top-left texture origin (keeps the
