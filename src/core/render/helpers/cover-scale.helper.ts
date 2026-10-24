@@ -1,11 +1,6 @@
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { outputToSourceUV } from "@/core/export/helpers/tile-geometry.helper"
-
-/** Border samples per side of the output frame. */
-const EDGE_STEPS = 16
-/** Largest extra zoom ever applied; a frame that needs more is left at this (extreme keystone). */
-const MAX_COVER = 6
-const EPS = 1e-4
+import { EDGE_STEPS, MAX_COVER, EPS } from "@/core/render/constants/cover-scale.constant"
 
 /**
  * Whether every point along the output frame's border reads from inside the source photo.

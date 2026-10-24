@@ -1,7 +1,11 @@
 import { useEditorStore } from "@/modules/develop/stores/editor.store"
+import type { ImageRecord } from "@/shared/entities/image-record/index"
+import type { LinearImage } from "@/core/color/types/raw-color.types"
+import type { PhotoLook } from "@/shared/entities/edit-settings/index"
+import { useAppStore } from "@/app/stores/index"
+import { shouldMatch, loadImportPreview, fitPhotoLook } from "@/shared/services/catalog/index"
 import type { EditorState } from "@/modules/develop/types/editor.types"
 import type { AppStore } from "@/app/stores/index"
-import type { ImageRecord } from "@/shared/entities/image-record/index"
 import { isMaskingPanelOpen } from "@/modules/develop/helpers/masking-panel.helper"
 import { useDevelopUiStore } from "@/modules/develop/stores/develop-ui.store"
 import { grainSeedFor } from "@/shared/services/catalog/index"
@@ -46,5 +50,30 @@ export function frameFor(s: AppStore, image: ImageRecord) {
         ? activeMaskId
         : null,
     grainSeed: grainSeedFor(image)
+  }
+}
+
+/**
+ * Fits a RAW's default profile to its camera preview, once per photo (ADR-0032), so the real decode keeps the colour
+ * the user has been looking at. Skipped when it was tried (the warm-up may have done it), when the photo has a profile
+ * of its own choosing, or when the preview does not fit the photo.
+ * @param image - The photo.
+ * @param linear - Its decoded linear image.
+ * @param preview - The camera preview when the caller has it open already; else it is read from the project.
+ * @returns The look; null when it was tried and found nothing; undefined when it was skipped.
+ */
+export async function matchFor(
+  image: ImageRecord,
+  linear: LinearImage,
+  preview?: ImageBitmap | null
+): Promise<PhotoLook | null | undefined> {
+  // The record the editor writes back to on every change, so the live profile choice is read.
+  const current = useAppStore.getState().catalog.images.find(i => i.id === image.id) ?? image
+  if (!shouldMatch(current)) return undefined
+  const own = preview ? null : await loadImportPreview(current)
+  try {
+    return await fitPhotoLook(current, linear, preview ?? own)
+  } finally {
+    own?.close()
   }
 }

@@ -1,8 +1,6 @@
 import type { StageSample } from "@/core/types/stage-timing.types"
-
-/** The most recent stage timings of this session, without file names (Diagnostics shows their summary). */
-const recent: { stage: string; ms: number }[] = []
-const RECENT_MAX = 600
+import { RECENT_MAX } from "@/core/constants/stage-timing.constant"
+import { recent } from "@/core/stores/stage-timing.store"
 
 /**
  * Runs `fn` and records how long it took, so an import can be profiled per stage on a real device (Help ▸ Copy

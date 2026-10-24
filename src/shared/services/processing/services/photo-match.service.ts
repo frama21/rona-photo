@@ -9,6 +9,7 @@ import type { LinearImage } from "@/core/color/types/raw-color.types"
 import { matchPhotoLook } from "@/core/color/profiles/helpers/photo-match.helper"
 import { HISTORY_LIMIT } from "@/app/config/app.config"
 import { useAppStore } from "@/app/stores"
+import { loadImportPreview } from "./import-preview.service"
 import { deepClone } from "@/core/helpers"
 import { uuid } from "@/shared/helpers/uuid.helper"
 import {
@@ -112,8 +113,6 @@ export function storePhotoLook(image: ImageRecord, linear: LinearImage): Promise
   let run = inflight.get(image.id)
   if (!run) {
     run = (async () => {
-      // Lazy: the preview loader imports this service.
-      const { loadImportPreview } = await import("./preview-loader.service")
       const preview = await loadImportPreview(image)
       try {
         const look = await fitPhotoLook(image, linear, preview)

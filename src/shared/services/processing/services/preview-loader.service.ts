@@ -23,6 +23,7 @@ import { linearPreviewAssetName, previewAssetName } from "./preview-asset.servic
 import { loadCachedLinear, trimLinearCache } from "./linear-cache.service"
 import { encodeLinearCache, linearToDisplayRgbaAsync } from "@/core/color/helpers/linear-image.helper"
 import { storePhotoLook } from "./photo-match.service"
+import { hasLinearSource, readImportPreview } from "./import-preview.service"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
 import { renderDisplayBitmap } from "@/core/render/services/display-render.service"
 import type { DecodeOptions, DecodePriority } from "@/core/codecs/decode/types/decode-queue.types"
@@ -39,15 +40,6 @@ const inflight = new Map<string, { promise: Promise<EditSource | null>; users: n
 
 /** Linear images read ahead for the photos next to the open one, taken by their open. */
 const prefetched = new Map<string, LinearImage>()
-
-/**
- * Whether a photo has a PV2 linear source (a RAW RONA decodes itself), which Develop can start from on the GPU.
- * @param image - The photo.
- * @returns True for a decodable, non-enhanced RAW.
- */
-function hasLinearSource(image: ImageRecord): boolean {
-  return image.isRaw && !image.enhanced && !image.unsupported
-}
 
 /**
  * Long edge for generated previews — follows Settings ▸ Preview resolution.
@@ -195,26 +187,6 @@ async function readStoredPreview(
     bitmap => ({ bitmap }),
     () => null
   )
-}
-
-/**
- * The preview import stored for a RAW (its embedded JPEG, or a half-size render when it had none), as a bitmap, when
- * it can stand in for the photo while the real decode runs: its shape must match the photo's, else a crop or a
- * retouch spot drawn on it would land somewhere else on the decoded image.
- * @param projectId - The project id.
- * @param image - The photo.
- * @returns The bitmap, or null when there is none or it does not fit the photo.
- */
-async function readImportPreview(projectId: string, image: ImageRecord): Promise<ImageBitmap | null> {
-  const blob = await storage.readAsset(projectId, "previews", `${image.id}.jpg`, "preview").catch(() => null)
-  if (!blob) return null
-  const bitmap = await createImageBitmap(blob).catch(() => null)
-  if (!bitmap) return null
-  const { width, height } = image.dimensions
-  const sameShape = width > 0 && height > 0 && Math.abs(bitmap.width / bitmap.height / (width / height) - 1) < 0.01
-  if (sameShape) return bitmap
-  bitmap.close()
-  return null
 }
 
 /**
@@ -485,15 +457,4 @@ export function evictEditBitmap(imageId: string): void {
   sourceCache.get(imageId)?.bitmap.close()
   sourceCache.delete(imageId)
   dropMatchedBitmap(imageId)
-}
-
-/**
- * The preview import stored for a RAW (its camera preview), for the colour match of a photo that opens from a cached
- * linear source. The caller closes the bitmap.
- * @param image - The photo.
- * @returns The bitmap, or null when there is none or it does not fit the photo.
- */
-export async function loadImportPreview(image: ImageRecord): Promise<ImageBitmap | null> {
-  const projectId = useAppStore.getState().catalog.projectId
-  return projectId && hasLinearSource(image) ? readImportPreview(projectId, image) : null
 }

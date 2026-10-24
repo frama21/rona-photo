@@ -14,16 +14,7 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { RenderController } from "@/core/render/services/render-controller.service"
 import type { ResolvedBackend } from "@/core/render/types/renderer.types"
-import {
-  loadMaskBitmap,
-  openEditSource,
-  loadImportPreview,
-  getLutForSettings,
-  fitPhotoLook,
-  shouldMatch
-} from "@/shared/services/catalog"
-import type { LinearImage } from "@/core/color/types/raw-color.types"
-import type { PhotoLook } from "@/shared/entities/edit-settings"
+import { loadMaskBitmap, openEditSource, getLutForSettings } from "@/shared/services/catalog"
 import { setHistogram } from "../services/histogram-signal.service"
 import { useDevelopUiStore } from "../../stores/develop-ui.store"
 import { useEditorStore } from "../../stores/editor.store"
@@ -35,31 +26,7 @@ import {
   frameFor
 } from "@/modules/develop/pipeline/helpers/use-render-pipeline.helper"
 import { sizeForImage } from "../helpers/output-size.helper"
-
-/**
- * Fits a RAW's default profile to its camera preview, once per photo (ADR-0032), so the real decode keeps the colour
- * the user has been looking at. Skipped when it was tried (the warm-up may have done it), when the photo has a profile
- * of its own choosing, or when the preview does not fit the photo.
- * @param image - The photo.
- * @param linear - Its decoded linear image.
- * @param preview - The camera preview when the caller has it open already; else it is read from the project.
- * @returns The look; null when it was tried and found nothing; undefined when it was skipped.
- */
-async function matchFor(
-  image: ImageRecord,
-  linear: LinearImage,
-  preview?: ImageBitmap | null
-): Promise<PhotoLook | null | undefined> {
-  // The record the editor writes back to on every change, so the live profile choice is read.
-  const current = useAppStore.getState().catalog.images.find(i => i.id === image.id) ?? image
-  if (!shouldMatch(current)) return undefined
-  const own = preview ? null : await loadImportPreview(current)
-  try {
-    return await fitPhotoLook(current, linear, preview ?? own)
-  } finally {
-    own?.close()
-  }
-}
+import { matchFor } from "@/modules/develop/pipeline/helpers/use-render-pipeline.helper"
 
 /**
  * Thin React binding: owns state for the UI and forwards everything else to the framework-free RenderController.
