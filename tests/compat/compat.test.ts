@@ -194,8 +194,9 @@ describe("localStorage (rona-store)", () => {
   it("v1.3.0 preferences load untouched", async () => {
     const s = await openWith(C.LOCAL_STORAGE.current)
     expect(s.ui.theme).toBe("light")
-    // v1.3.0 stored "amber"; v2 has no amber accent, so it loads as the default blue (SRS-DSN-005, deliberate change).
-    expect(s.ui.accentColor).toBe("blue")
+    // v1.3.0 stored "amber"; v2 has no amber accent, so it loads as the default, ember since ADR-0035 (SRS-DSN-005,
+    // deliberate change).
+    expect(s.ui.accentColor).toBe("ember")
     // "Interface density" was removed: the v1.3.0 value is dropped on load, not restored.
     expect("density" in s.ui).toBe(false)
     expect(s.ui.gpuBackend).toBe("webgl2")
@@ -212,7 +213,7 @@ describe("localStorage (rona-store)", () => {
 
   it("empty storage yields shipped defaults", async () => {
     const s = await openWith(null)
-    expect([s.ui.theme, s.ui.accentColor]).toEqual(["dark", "blue"])
+    expect([s.ui.theme, s.ui.accentColor]).toEqual(["dark", "ember"])
   })
 })
 

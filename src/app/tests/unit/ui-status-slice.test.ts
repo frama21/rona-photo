@@ -31,15 +31,15 @@ describe("ui slice", () => {
     ui().toggleLightsOut()
     ui().setAutoSync(true)
     ui().resetPreferences()
-    expect([ui().theme, ui().accentColor, ui().gpuBackend]).toEqual(["dark", "blue", "auto"])
+    expect([ui().theme, ui().accentColor, ui().gpuBackend]).toEqual(["dark", "ember", "auto"])
     expect(ui().openPanels).toEqual(["light"])
     expect(ui().shortcutOverrides).toEqual({})
     expect([ui().lightsOut, ui().autoSync]).toEqual([false, false])
   })
 
-  it("accent ids: the four v2 ids are kept; a missing or retired id (v1.x amber) resolves to blue", () => {
-    for (const id of ["blue", "violet", "emerald", "rose"]) expect(normalizeAccent(id)).toBe(id)
-    for (const bad of ["amber", "", "purple", undefined, null, 7]) expect(normalizeAccent(bad)).toBe("blue")
+  it("accent ids: the five ids are kept; a missing or retired id (v1.x amber) resolves to ember", () => {
+    for (const id of ["ember", "blue", "violet", "emerald", "rose"]) expect(normalizeAccent(id)).toBe(id)
+    for (const bad of ["amber", "", "purple", undefined, null, 7]) expect(normalizeAccent(bad)).toBe("ember")
   })
 
   it("locale: setLocale stores the choice and switches the runtime; unknown stored values resolve to the browser language", async () => {

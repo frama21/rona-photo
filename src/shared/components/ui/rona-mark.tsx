@@ -1,6 +1,5 @@
-import { useId } from "react"
 import { cn } from "@/shared/helpers/cn.helper"
-import { OVERLAP, LETTERS, WORDMARK_WIDTH } from "./constants/rona-mark.constant"
+import { LETTERS, MARK, MARK_SMALL, SMALL_MARK_BELOW, WORDMARK_WIDTH } from "./constants/rona-mark.constant"
 
 export function RonaMark({
   size = 24,
@@ -9,35 +8,25 @@ export function RonaMark({
 }: Readonly<{
   size?: number
   className?: string
-  /** One colour (currentColor) instead of the blue overlap gradient. */
+  /** One colour (currentColor) instead of the ember light. */
   mono?: boolean
 }>) {
-  const gradient = useId()
+  const m = size < SMALL_MARK_BELOW ? MARK_SMALL : MARK
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
-      fill="none"
+      viewBox="0 0 256 256"
       aria-hidden="true"
       className={cn("text-foreground", className)}
     >
-      {!mono && (
-        <defs>
-          <linearGradient id={gradient} x1="0.2" y1="0" x2="0.8" y2="1">
-            <stop offset="0" stopColor="#8DBBFF" />
-            <stop offset="1" stopColor="#2E6BEA" />
-          </linearGradient>
-        </defs>
-      )}
-      <circle cx="24" cy="32" r="19" stroke="currentColor" strokeWidth="3.2" />
-      <circle cx="40" cy="32" r="19" stroke="currentColor" strokeWidth="3.2" />
-      <path d={OVERLAP} fill={mono ? "currentColor" : `url(#${gradient})`} />
+      <path d={m.frame} fill="currentColor" />
+      <circle cx={m.cx} cy={m.cy} r={m.r} className={mono ? "fill-current" : "fill-brand-ember"} />
     </svg>
   )
 }
 
-/** "RONA", stroke-drawn. Height follows `height`; the aspect ratio is fixed (121 × 32). */
+/** "RONA" as outlines. Height follows `height`; the aspect ratio is fixed (371 × 108). */
 export function RonaWordmark({
   height = 16,
   className,
@@ -50,22 +39,19 @@ export function RonaWordmark({
 }>) {
   return (
     <svg
-      width={(height * WORDMARK_WIDTH) / 32}
+      width={(height * WORDMARK_WIDTH) / 108}
       height={height}
-      viewBox={`0 0 ${WORDMARK_WIDTH} 32`}
-      fill="none"
+      viewBox={`0 0 ${WORDMARK_WIDTH} 108`}
       {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": "RONA" })}
       className={cn("text-foreground", className)}
     >
-      <g
-        transform="translate(2 2)"
-        stroke="currentColor"
-        strokeWidth="3.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {LETTERS.map(([x, d]) => (
-          <path key={x} transform={`translate(${x} 0)`} d={d} />
+      <g transform="translate(2 4)" fill="currentColor">
+        {LETTERS.map(([x, parts]) => (
+          <g key={x} transform={`translate(${x} 0)`}>
+            {parts.map(([d, evenodd]) => (
+              <path key={d} d={d} fillRule={evenodd ? "evenodd" : undefined} />
+            ))}
+          </g>
         ))}
       </g>
     </svg>

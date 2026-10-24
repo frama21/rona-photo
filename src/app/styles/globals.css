@@ -57,6 +57,9 @@
   --color-image-bg: var(--image-bg);
   --color-selection: var(--selection);
   --color-rating-star: var(--rating-star);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-ember: var(--brand-ember);
+  --color-brand-paper: var(--brand-paper);
   --color-label-red: var(--label-red);
   --color-label-yellow: var(--label-yellow);
   --color-label-green: var(--label-green);

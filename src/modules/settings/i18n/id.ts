@@ -9,6 +9,7 @@ export const id: Record<keyof typeof en, string> = {
   "settings.about-section.your-photos-never-leave":
     "Fotomu tetap di perangkatmu — semua proses dekode, edit, dan penyimpanan terjadi lokal di browser.",
   "settings.accent.blue": "Biru",
+  "settings.accent.ember": "Bara",
   "settings.accent.emerald": "Zamrud",
   "settings.accent.rose": "Mawar",
   "settings.accent.violet": "Ungu",

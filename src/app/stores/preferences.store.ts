@@ -21,12 +21,12 @@ export function normalizeTheme(value: unknown): Theme {
 }
 
 /**
- * v2 has four accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, blue.
+ * Five accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, ember (ADR-0035).
  * @param value - The stored accent id.
  * @returns A supported accent.
  */
 export function normalizeAccent(value: unknown): AccentColor {
-  return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
+  return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "ember"
 }
 
 /**

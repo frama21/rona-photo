@@ -82,11 +82,11 @@
         height: 100%;
         width: 40%;
         border-radius: 2px;
-        background: #1d63e0;
+        background: #b9471b;
         animation: ronaSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
       html.dark .rona-boot__seg {
-        background: #6ea8ff;
+        background: #ff8f5e;
       }
       @keyframes ronaFade {
         from {
@@ -119,16 +119,13 @@
     <div id="root">
       <div class="rona-boot" role="status" aria-label="Loading RONA">
         <span class="rona-boot__mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
-            <defs>
-              <linearGradient id="rona-boot-lg" x1="0.2" y1="0" x2="0.8" y2="1">
-                <stop offset="0" stop-color="#8DBBFF" />
-                <stop offset="1" stop-color="#2E6BEA" />
-              </linearGradient>
-            </defs>
-            <circle cx="24" cy="32" r="19" stroke="currentColor" stroke-width="3.2" />
-            <circle cx="40" cy="32" r="19" stroke="currentColor" stroke-width="3.2" />
-            <path d="M32 14.77 A19 19 0 0 0 32 49.23 A19 19 0 0 0 32 14.77 Z" fill="url(#rona-boot-lg)" />
+          <!-- The mark (ADR-0035): same geometry as MARK in src/shared/components/ui/constants/rona-mark.constant.ts -->
+          <svg viewBox="0 0 256 256" width="52" height="52">
+            <path
+              fill="currentColor"
+              d="M57.22 88.45H92.61A74.94 74.94 0 0 0 167.55 163.39V198.78A31.22 31.22 0 0 1 136.33 230H57.22A31.22 31.22 0 0 1 26 198.78V119.67A31.22 31.22 0 0 1 57.22 88.45Z"
+            />
+            <circle fill="#e5533d" cx="167.55" cy="88.45" r="62.45" />
           </svg>
         </span>
         <span class="rona-boot__meter"><span class="rona-boot__seg"></span></span>

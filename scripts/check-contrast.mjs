@@ -65,7 +65,7 @@ export const PAIRS = [
   ["--accent", "--canvas", 3],
   ["--focus-outer", "--bg", 3],
   ...["red", "yellow", "green", "blue", "purple"].map(l => [`--label-${l}`, "--surface-1", 3]),
-  ...["blue", "violet", "emerald", "rose"].flatMap(a => [
+  ...["ember", "blue", "violet", "emerald", "rose"].flatMap(a => [
     [`--accent-${a}`, "--surface-1", 4.5],
     ["--accent-fg", `--accent-${a}`, 4.5]
   ])

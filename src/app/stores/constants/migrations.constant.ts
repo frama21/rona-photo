@@ -6,7 +6,7 @@ export const PREFS_VERSION = 3
 
 export const MIGRATIONS: Record<number, (prefs: PersistedPrefs) => PersistedPrefs> = {
   // v1.x → new identity (SRS-DSN-005): the retired "system" theme becomes dark; the retired "amber" accent (and
-  // anything unknown) becomes the default blue.
+  // anything unknown) becomes the default, ember (ADR-0035).
   0: prefs =>
     withUi(prefs, { theme: normalizeTheme(prefs.ui?.theme), accentColor: normalizeAccent(prefs.ui?.accentColor) }),
   // Language (SRS-I18-003): a missing or unsupported locale becomes the browser's.

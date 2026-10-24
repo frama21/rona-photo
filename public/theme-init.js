@@ -32,10 +32,10 @@
     if (dark) document.documentElement.classList.add("dark")
     // Accent and density are applied here too — ThemeProvider re-applies them
     // on mount, but only after hydration, and the panels would jump.
-    // Only the four v2 accents are valid; a missing or retired id (e.g. v1.x "amber") keeps the default, blue
-    // (SRS-DSN-005 — mirrors normalizeAccent() in the store).
+    // Ember is the :root default; only the other accents set the attribute. A missing or retired id (e.g. v1.x
+    // "amber") keeps ember (SRS-DSN-005, ADR-0035 — mirrors normalizeAccent() in the store).
     var accent = ui ? ui.accentColor : null
-    if (accent === "violet" || accent === "emerald" || accent === "rose")
+    if (accent === "blue" || accent === "violet" || accent === "emerald" || accent === "rose")
       document.documentElement.dataset.accent = accent
     if (ui && ui.density) document.documentElement.dataset.density = ui.density
     // Reduce motion (Settings ▸ Appearance): set before first paint so nothing animates on the way in.

@@ -191,7 +191,7 @@ export type Theme = "light" | "dark"
 /** GPU rendering backend preference (Settings ▸ Performance). */
 export type GpuBackend = GpuPreference
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
-export type AccentColor = "blue" | "violet" | "emerald" | "rose"
+export type AccentColor = "ember" | "blue" | "violet" | "emerald" | "rose"
 export type SettingsSection = "appearance" | "performance" | "storage" | "changelog" | "about"
 
 /** Modal modules (ADR-0020): opened through `ui.openModal(id)`, rendered by app/modals/modal-host.tsx. */

@@ -9,7 +9,7 @@ export function WelcomeHero() {
       <RonaMark size={64} className="animate-iris" />
       <h1 className="animate-rise [animation-delay:80ms]">
         <span className="sr-only">{t("welcome.welcome-page.rona")}</span>
-        <RonaWordmark height={28} decorative />
+        <RonaWordmark height={23} decorative />
       </h1>
       <p className="animate-rise max-w-md text-sm text-muted-foreground [animation-delay:160ms]">
         {t("welcome.welcome-page.professional-photo-editing-in")}

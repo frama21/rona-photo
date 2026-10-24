@@ -10,6 +10,7 @@ export const en = {
   "settings.about-section.your-photos-never-leave":
     "Your photos never leave this device — all decoding, editing, and storage happens locally in your browser.",
   "settings.accent.blue": "Blue",
+  "settings.accent.ember": "Ember",
   "settings.accent.emerald": "Emerald",
   "settings.accent.rose": "Rose",
   "settings.accent.violet": "Violet",
