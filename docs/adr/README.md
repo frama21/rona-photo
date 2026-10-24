@@ -38,4 +38,5 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0032](0032-photo-match-profile.md)                               | Photo match: the default profile is fitted to the camera preview when the RAW loads                 | Accepted                                 |
 | [0033](0033-raw-on-demand.md)                                     | RAW on demand: the camera JPEG everywhere, a RAW decoded only when opened, 20 linear caches kept    | Accepted                                 |
 | [0034](0034-rename-lumen-to-rona.md)                              | The product is renamed from LUMEN to RONA, identifiers included, without a migration                | Accepted (decision 4 superseded by 0035) |
-| [0035](0035-brand-identity-frame-and-ember.md)                    | New brand identity: the frame and the ember light; Ember is the default accent                      | Accepted                                 |
+| [0035](0035-brand-identity-frame-and-ember.md)                    | New brand identity: the frame and the ember light; Ember is the default accent                      | Accepted (wordmark superseded by 0036)   |
+| [0036](0036-lowercase-wordmark.md)                                | The wordmark is a soft lowercase "rona"                                                             | Accepted                                 |

@@ -63,7 +63,7 @@ Source SVGs are beside each PNG. The renders were produced from the tokens in §
 
 ### 2.1 Name and voice
 
-- Product name: **RONA** (always written in capitals in the wordmark; "RONA" in running text).
+- Product name: **RONA** in running text; the wordmark sets it in lowercase, "rona" (ADR-0036).
 - Origin: _rona_ is Indonesian for the tint or glow of a colour — what the app is about. Voice: calm, precise, friendly.
 - Tagline (EN): _Professional photo editing. In your browser. Nothing leaves your device._
 - Tagline (ID): _Edit foto profesional, langsung di browser. Fotomu tetap di perangkatmu._
@@ -85,7 +85,7 @@ Source SVGs are beside each PNG. The renders were produced from the tokens in §
 
 ### 2.3 Wordmark and lockups
 
-The wordmark is **outlined** geometric capitals (cap height 100, stem 16, diagonals at 60°/75°, the O's counter nudged up-right), so it needs **no font file** and renders identically everywhere. Lockups: **horizontal** (mark + wordmark, cap height 112 beside the 256 mark) for headers and documents; **stacked** for narrow or square spaces. In the app, the top bar shows the mark alone (22 px, small cut) next to the project name, and Welcome shows the mark over the wordmark.
+The wordmark is an **outlined** soft lowercase "rona" (ADR-0036: x-height 100, monoline stroke 19, round terminals that echo the frame's soft corners, the o and the a's bowl as rings), so it needs **no font file** and renders identically everywhere. Lockups: **horizontal** (mark + wordmark, x-height 125 beside the 256 mark) for headers and documents; **stacked** for narrow or square spaces. In the app, the top bar shows the mark alone (22 px, small cut) next to the project name, and Welcome shows the mark over the wordmark.
 
 ### 2.4 App icon, favicon, PWA
 
@@ -191,7 +191,7 @@ Ratios were calculated from the hex values above. Requirement: text ≥ 4.5:1, U
 | `caption`  | 12 / 16     | 400–500 | Secondary info, slider labels, status bar (**minimum size**) |
 | `readout`  | 13 / 18     | 500     | Numeric values (tabular)                                     |
 
-Rules: no text below **12 px**; body line length ≤ 70 characters in dialogs; sentence case in both languages (no all-caps except the wordmark); Font loading uses `font-display: swap` with a metric-matched fallback stack (`Inter, system-ui, "Segoe UI", Roboto, sans-serif`) to avoid layout shift.
+Rules: no text below **12 px**; body line length ≤ 70 characters in dialogs; sentence case in both languages (no all-caps); Font loading uses `font-display: swap` with a metric-matched fallback stack (`Inter, system-ui, "Segoe UI", Roboto, sans-serif`) to avoid layout shift.
 
 ### 3.5 Space, size, shape, elevation
 
@@ -568,18 +568,18 @@ Screenshot baselines: 3 breakpoints × 2 themes × 2 locales × primary screens 
 
 ## 11. Decisions and open items
 
-| ID    | Decision / question                                                                                                               | Status                                                            |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| DD-01 | Identity name **Calm Light**; accent **Rona Blue**; neutral chrome.                                                               | Accent SUPERSEDED by ADR-0035 (Ember default)                     |
-| DD-02 | New mark "lens of light" and stroke-drawn wordmark (`assets/brand`).                                                              | SUPERSEDED by ADR-0035 (frame and ember light, outlined wordmark) |
-| DD-03 | Single font family (Inter) with tabular numerals; drop Space Grotesk and JetBrains Mono.                                          | Proposed                                                          |
-| DD-04 | Merge Color Grading and Color Mix into **Color**; regroup tools into a rail (REQ-DSN-007).                                        | Proposed                                                          |
-| DD-05 | Two-tone neutral focus ring instead of a coloured ring.                                                                           | Proposed                                                          |
-| DD-06 | Settings stays a **dialog** (owner-confirmed).                                                                                    | Decided                                                           |
-| DD-07 | Balanced dark/light; first-run theme follows the OS; no "System" option.                                                          | Decided                                                           |
-| Q-15  | **Photo background option** (Auto / black / neutral grey / white) in Appearance? Useful for judging colour; not requested yet.    | Open (Could)                                                      |
-| Q-16  | Indonesian glossary and tone review (A-16).                                                                                       | Open                                                              |
-| Q-17  | Are the concept renders and the mark in the right direction? Adjust before P2 starts (design is frozen at the start of P2, R-14). | Open                                                              |
+| ID    | Decision / question                                                                                                               | Status                                                                           |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| DD-01 | Identity name **Calm Light**; accent **Rona Blue**; neutral chrome.                                                               | Accent SUPERSEDED by ADR-0035 (Ember default)                                    |
+| DD-02 | New mark "lens of light" and stroke-drawn wordmark (`assets/brand`).                                                              | SUPERSEDED by ADR-0035 (frame and ember light) and ADR-0036 (lowercase wordmark) |
+| DD-03 | Single font family (Inter) with tabular numerals; drop Space Grotesk and JetBrains Mono.                                          | Proposed                                                                         |
+| DD-04 | Merge Color Grading and Color Mix into **Color**; regroup tools into a rail (REQ-DSN-007).                                        | Proposed                                                                         |
+| DD-05 | Two-tone neutral focus ring instead of a coloured ring.                                                                           | Proposed                                                                         |
+| DD-06 | Settings stays a **dialog** (owner-confirmed).                                                                                    | Decided                                                                          |
+| DD-07 | Balanced dark/light; first-run theme follows the OS; no "System" option.                                                          | Decided                                                                          |
+| Q-15  | **Photo background option** (Auto / black / neutral grey / white) in Appearance? Useful for judging colour; not requested yet.    | Open (Could)                                                                     |
+| Q-16  | Indonesian glossary and tone review (A-16).                                                                                       | Open                                                                             |
+| Q-17  | Are the concept renders and the mark in the right direction? Adjust before P2 starts (design is frozen at the start of P2, R-14). | Open                                                                             |
 
 **DD-08 — Activity card (2.7.0, decided).** A long job (import, rebuilding previews, preparing photos for editing) is shown as one card per job on every screen size, not as a single status-bar line: bottom-right above the status bar on desktop, full width above the bottom edge on a phone. It follows the panel tokens (`bg-panel`, hairline border, no blur) and holds the job's label, a progress bar with a percentage, a step checklist (done in the success colour, running with a spinner, waiting muted), one detail line saying what is happening now or why a step exists, a details toggle and a cancel. Only the stage name is announced to screen readers (polite live region), the spinner does not turn under reduced motion, and the card can be collapsed to its title and progress bar. English and Indonesian copy: `import.import-dialog.*` and `shell.activity.*` (ADR-0028).
 

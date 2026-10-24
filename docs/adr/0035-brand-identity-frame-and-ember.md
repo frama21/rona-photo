@@ -20,7 +20,7 @@ memorable logo. They picked direction "Frame + Light", variant L1 Soft Layer, wi
    edit, the _rona_: Indonesian for a flush of colour) on its top-right corner, a clear gap between them. One shape
    says "non-destructive".
    - **Small cut:** below 32 px a separate cut with a wider gap is used.
-   - **Wordmark:** outlined geometric capitals with no font. Diagonals are snapped to 60° and 75°, and the O's counter is
+   - **Wordmark** (_SUPERSEDED by ADR-0036: a soft lowercase "rona"_): outlined geometric capitals with no font. Diagonals are snapped to 60° and 75°, and the O's counter is
      nudged up-right.
 2. **The palette:** Ink `#111111`, Ember `#E5533D` and Paper `#F4F4F5`, as the `--brand-*` tokens. They are not themed:
    the frame takes the text colour, and the light is always ember.
