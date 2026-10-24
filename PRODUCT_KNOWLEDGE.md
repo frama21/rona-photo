@@ -2,7 +2,7 @@
 
 A complete, self-contained description of the RONA project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-10-22 (version 2.9.0).
+any other document. It reflects the code as of 2026-10-24 (version 2.10.0).
 
 ---
 

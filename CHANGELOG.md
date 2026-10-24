@@ -4,7 +4,10 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.10.0] - 2026-10-24
+
+The product is now called RONA, with a new logo and Ember as its colour: a soft-cornered frame, the
+original photo, with an ember light on its corner, the edit.
 
 ### Changed
 
@@ -18,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the top bar.
 - **Ember is the default accent colour**, so buttons, selection and focus follow the brand. Blue, violet, emerald and
   rose are still in Settings ▸ Appearance.
+- Internal: declarations moved into their kind files and import cycles broken; every guard passes again. No change
+  to what you see or to saved data.
 
 ## [2.9.0] - 2026-10-22
 
