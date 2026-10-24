@@ -35,5 +35,7 @@ catalogues, the PWA manifest and page title, the docs, the code, and the identif
   names. `tests/compat` keeps its fixtures; only the digest of the sharded database changed (`metaSha`, because the
   shard marker is in it; the image chunks' digests are identical).
 - **Not changed and not changeable from the code:** the screenshots in `public/screenshots` (the install dialog's images)
-  still show the old name, and so does the repository's folder name and remote.
+  still show the old name, and so does the repository's folder name and remote. _Addendum 2026-10-24: the remote is now
+  `git@github.com:frama21/rona-photo.git` and the working folder `rona-photo`; the screenshots still show the old
+  identity._
 - From here on SRS-DAT-007 applies to the new names.

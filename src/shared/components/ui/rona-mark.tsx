@@ -26,7 +26,7 @@ export function RonaMark({
   )
 }
 
-/** "RONA" as outlines. Height follows `height`; the aspect ratio is fixed (371 × 108). */
+/** "rona" as outlines. Height follows `height`; the aspect ratio is fixed (386 × 108). */
 export function RonaWordmark({
   height = 16,
   className,

@@ -17,8 +17,8 @@ original photo, with an ember light on its corner, the edit.
   to be renamed to `.rona-db.json` and `.rona.json` by hand; saved preferences, recent projects and caches start empty;
   your photos are untouched.
 - **A new logo** (ADR-0035): a soft-cornered frame, the original photo, with an ember light on its corner, the edit.
-  It comes with a new outlined wordmark, app icon, favicon and install icons, and a sharper small version for tabs and
-  the top bar.
+  It comes with a new wordmark, a soft lowercase "rona" whose round ends match the frame's soft corners (ADR-0036),
+  a new app icon, favicon and install icons, and a sharper small version for tabs and the top bar.
 - **Ember is the default accent colour**, so buttons, selection and focus follow the brand. Blue, violet, emerald and
   rose are still in Settings ▸ Appearance.
 - Internal: declarations moved into their kind files and import cycles broken; every guard passes again. No change

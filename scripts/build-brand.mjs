@@ -15,8 +15,8 @@ export const PAPER = "#F4F4F5"
 export const MAIN = [136, 60, 12, 0, 30]
 /** The 16–31 px cut: a wider gap so the light never merges into the frame. */
 export const SMALL = [136, 58, 18, 0, 26]
-/** Width of the wordmark's 108-unit-high viewBox (cap height 100, 4 units of overshoot room). */
-export const WORDMARK_WIDTH = 371
+/** Width of the wordmark's 108-unit-high viewBox (x-height 100, room for the 1.5 overshoot). */
+export const WORDMARK_WIDTH = 386
 
 /**
  * Formats a coordinate with at most two decimals.
@@ -51,31 +51,44 @@ export function markGeometry(params, box = 204) {
   return { frame, cx: Math.round(cx * 100) / 100, cy: Math.round(cy * 100) / 100, r: Math.round(r * 100) / 100 }
 }
 
-/** R, O, N, A outlines: [x offset, [path, evenodd][]]. Cap height 100, stem 16, diagonals at 60°/75°. */
+/**
+ * r, o, n, a outlines (ADR-0036): [x offset, [path, evenodd][]]. x-height 100, monoline stroke 19, round terminals
+ * (capsule stems, a ball on the r's arm), rings of radius 51.5 (1.5 overshoot) for the o and the a's bowl.
+ */
 export const LETTERS = [
   [
     0,
     [
-      ["M0 0H38A31 31 0 0 1 38 62H0Z M16 16H38A15 15 0 0 1 38 46H16Z", true],
-      ["M0 0H16V100H0Z M27 56H47L72.4 100H52.4Z", false]
+      ["M0 8.5A9.5 9.5 0 0 1 19 8.5V91.5A9.5 9.5 0 0 1 0 91.5Z", false],
+      ["M0 40.5A41.5 41.5 0 0 1 41.5 -1H52V18H41.5A22.5 22.5 0 0 0 19 40.5Z", false],
+      ["M42.5 8.5A9.5 9.5 0 1 1 61.5 8.5A9.5 9.5 0 1 1 42.5 8.5Z", false]
     ]
   ],
-  // The O's counter is nudged up-right, so the ring is heavier at the lower left: the "flush".
   [
-    86,
+    68.5,
     [
       [
-        "M50 -1.5A51.5 51.5 0 1 1 50 101.5A51.5 51.5 0 1 1 50 -1.5Z M54 18.5A35 35 0 1 0 54 88.5A35 35 0 1 0 54 18.5Z",
+        "M0 50A51.5 51.5 0 1 1 103 50A51.5 51.5 0 1 1 0 50Z M19 50A32.5 32.5 0 1 1 84 50A32.5 32.5 0 1 1 19 50Z",
         true
       ]
     ]
   ],
-  [202, [["M0 0H18L60 72.75V0H76V100H58L16 27.25V100H0Z", false]]],
   [
-    288,
+    184.5,
     [
-      ["M5.2 100L32 0H52L78.8 100H60.8L42 29.8L23.2 100Z", false],
-      ["M28 62H56V76H28Z", false]
+      ["M0 8.5A9.5 9.5 0 0 1 19 8.5V91.5A9.5 9.5 0 0 1 0 91.5Z", false],
+      ["M0 39.5A40.5 40.5 0 0 1 81 39.5H62A21.5 21.5 0 0 0 19 39.5Z", false],
+      ["M62 39.5H81V91.5A9.5 9.5 0 0 1 62 91.5Z", false]
+    ]
+  ],
+  [
+    278.5,
+    [
+      [
+        "M0 50A51.5 51.5 0 1 1 103 50A51.5 51.5 0 1 1 0 50Z M19 50A32.5 32.5 0 1 1 84 50A32.5 32.5 0 1 1 19 50Z",
+        true
+      ],
+      ["M84 8.5A9.5 9.5 0 0 1 103 8.5V91.5A9.5 9.5 0 0 1 84 91.5Z", false]
     ]
   ]
 ]
@@ -140,9 +153,9 @@ const tile = (params, scale, radius) =>
   `<rect width="256" height="256" rx="${radius}" fill="${INK}"/>` +
   `<g transform="translate(128 128) scale(${scale}) translate(-128 -128)">${mark(params, PAPER, EMBER)}</g>`
 
-const LOCK_K = 1.12 // horizontal lockup: cap height 112 beside the 256 mark, 62 units apart
+const LOCK_K = 1.25 // horizontal lockup: x-height 125 beside the 256 mark, 62 units apart
 const LOCK_W = Math.ceil(292 + (WORDMARK_WIDTH - 4) * LOCK_K + 26)
-const STACK_K = 0.9
+const STACK_K = 1
 const STACK_W = Math.ceil((WORDMARK_WIDTH - 4) * STACK_K + 40)
 const STACK_H = Math.ceil(256 + 30 + 100 * STACK_K + 26)
 
