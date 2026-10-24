@@ -18,7 +18,8 @@ catalogues, the PWA manifest and page title, the docs, the code, and the identif
    becomes `RONA-LIN1` (nine bytes, as before).
 3. **Kept on purpose:** the Firebase Hosting site id in `firebase.json` (`sastrala-lumen`), an external resource that
    the rename would cut off from its deploys, and a filesystem path in a test (`/tmp/…-lumen-photo/…`).
-4. **The wordmark is redrawn** as R-O-N-A with the same stroke geometry (`LETTERS`, `WORDMARK_WIDTH`), in the component
+4. _SUPERSEDED 2026-10-24 by ADR-0035 (new mark, outlined wordmark, regenerated brand files without C2PA)._
+   **The wordmark is redrawn** as R-O-N-A with the same stroke geometry (`LETTERS`, `WORDMARK_WIDTH`), in the component
    and in the four brand SVGs; the mark (two rings) is unchanged. The SVGs carry an embedded Content Credentials (C2PA)
    manifest signed over their old content: it no longer matches and should be regenerated or dropped when the brand
    files are next produced.

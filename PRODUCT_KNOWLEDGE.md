@@ -161,7 +161,7 @@ inside Presets.
   - Installable, and offline after the first load.
   - An "Update now" notice appears but never reloads in the middle of an edit.
   - On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
-- **Appearance.** Light and dark themes, four accent colours.
+- **Appearance.** Light and dark themes, five accent colours (Ember, the brand colour, by default; ADR-0035).
 - **Input.**
   - Lightroom-style keyboard shortcuts, which can be rebound (for example G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q,
     K, M).

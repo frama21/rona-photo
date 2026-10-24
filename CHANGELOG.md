@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   under the old name are not read** (ADR-0034): a folder project's `.lumen-db.json` and `.lumen.json` sidecars would need
   to be renamed to `.rona-db.json` and `.rona.json` by hand; saved preferences, recent projects and caches start empty;
   your photos are untouched.
+- **A new logo** (ADR-0035): a soft-cornered frame, the original photo, with an ember light on its corner, the edit.
+  It comes with a new outlined wordmark, app icon, favicon and install icons, and a sharper small version for tabs and
+  the top bar.
+- **Ember is the default accent colour**, so buttons, selection and focus follow the brand. Blue, violet, emerald and
+  rose are still in Settings ▸ Appearance.
 
 ## [2.9.0] - 2026-10-22
 

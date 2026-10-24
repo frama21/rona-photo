@@ -70,32 +70,34 @@ Source SVGs are beside each PNG. The renders were produced from the tokens in §
 
 ### 2.2 Mark
 
-**Concept — "lens of light".** Two overlapping circles form a lens shape where they intersect. The circles are the _lens_ and the _frame_; the overlap is the _rona_, the colour that passes through. It reads at 16 px, works in one colour, and is neutral enough to sit on any photograph.
+**Concept — "frame and light"** (ADR-0035). A soft-cornered square frame is the original photo, which RONA never changes; an ember circle on its top-right corner, with a clear gap between them, is the edit — the _rona_, a flush of colour. One shape says "non-destructive". It reads at 16 px, works in one colour, and fills a square icon.
 
-| Part             | Specification                                                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Geometry         | 64-unit grid; two circles r = 19 centred at (24, 32) and (40, 32); ring stroke 3.2; overlap filled                            |
-| Colour (primary) | Rings in text colour (`#1D1D1D` on light, `#F4F4F5` on dark); overlap gradient **Rona Blue** `#8DBBFF → #2E6BEA`              |
-| Monochrome       | Rings and overlap in one colour (`rona-mark-mono.svg`, uses `currentColor`)                                                   |
-| Clear space      | At least ½ of the mark's ring diameter on every side                                                                          |
-| Minimum size     | Mark 16 px (use the favicon build below 24 px); horizontal lockup 96 px wide                                                  |
-| Never            | Rotate, recolour the overlap, add shadows or glows, stretch, outline the rings twice, put on busy photo areas without a plate |
+| Part             | Specification                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Geometry         | 256-unit canvas, fitted into a centred 204-unit box; frame and light from `markGeometry()` in `scripts/build-brand.mjs` (`MAIN`)                        |
+| Small cut        | Below 32 px (`SMALL`): wider gap so the light never merges into the frame; `RonaMark` switches automatically                                            |
+| Colour (primary) | Frame in text colour (Ink `#111111` on light, Paper `#F4F4F5` on dark); light always **Ember** `#E5533D` (`--brand-*` tokens, never themed)             |
+| Monochrome       | Frame and light in one colour (`rona-mark-mono.svg`, uses `currentColor`; `RonaMark mono`)                                                              |
+| Contrast         | Ember is 5.1:1 on ink and 3.7:1 on white: fine for the mark and large accents, never for body text                                                      |
+| Clear space      | At least the light's radius (about a quarter of the mark's height) on every side                                                                        |
+| Minimum size     | Mark 16 px (small cut below 32 px); horizontal lockup 24 px high; stacked lockup 64 px high                                                             |
+| Never            | Recolour the frame or put ember anywhere but the light, close the gap, move the light, add gradients/shadows/outlines, stretch, use on busy photo areas |
 
 ### 2.3 Wordmark and lockups
 
-The wordmark is **drawn from strokes** (five letters, uniform stroke, round caps), so it needs **no font file** and renders identically everywhere. The horizontal lockup pairs mark and wordmark with matched stroke weight. Use the horizontal lockup in the top bar (mark 22 px high) and on Welcome; the mark alone where space is tight.
+The wordmark is **outlined** geometric capitals (cap height 100, stem 16, diagonals at 60°/75°, the O's counter nudged up-right), so it needs **no font file** and renders identically everywhere. Lockups: **horizontal** (mark + wordmark, cap height 112 beside the 256 mark) for headers and documents; **stacked** for narrow or square spaces. In the app, the top bar shows the mark alone (22 px, small cut) next to the project name, and Welcome shows the mark over the wordmark.
 
 ### 2.4 App icon, favicon, PWA
 
-| Asset            | File                                                                                   | Notes                                                           |
-| ---------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| App icon (any)   | `assets/brand/rona-app-icon.svg`, `png/icon-192.png`, `png/icon-512.png`               | Graphite plate, rounded (22% radius), light rings, blue overlap |
-| Maskable         | `rona-app-icon-maskable.svg`, `png/icon-maskable-192.png`, `png/icon-maskable-512.png` | Full-bleed plate; mark stays inside the 80% safe zone           |
-| Apple touch icon | `png/apple-touch-icon-180.png`                                                         | —                                                               |
-| Favicon          | `rona-favicon.svg`, `png/favicon-16.png`, `-32.png`, `-48.png`                         | Bolder ring (stroke 4.6) for 16/32 px legibility                |
-| Logo files       | `rona-mark*.svg`, `rona-wordmark*.svg`, `rona-logo-horizontal*.svg`                    | `-on-dark` variants for dark surfaces                           |
+| Asset            | File                                                                                                                  | Notes                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| App icon (any)   | `assets/brand/rona-app-icon.svg`, `png/icon-192.png`, `png/icon-512.png`                                              | Ink tile, rounded (22% radius), paper frame, ember light                   |
+| Maskable         | `rona-app-icon-maskable.svg`, `png/icon-maskable-192.png`, `png/icon-maskable-512.png`                                | Full-bleed ink; mark stays inside the 80% safe zone                        |
+| Apple touch icon | `png/apple-touch-icon-180.png`                                                                                        | Full bleed (iOS rounds the corners)                                        |
+| Favicon          | `rona-favicon.svg`, `png/favicon-16.png`, `-32.png`, `-48.png`                                                        | Ink tile with the small cut, so it reads on light and dark tabs            |
+| Logo files       | `rona-mark*.svg`, `rona-mark-small*.svg`, `rona-wordmark*.svg`, `rona-logo-horizontal*.svg`, `rona-logo-stacked*.svg` | `-on-dark` variants for dark surfaces; `brand-overview.png` shows them all |
 
-Manifest and meta: `background_color` = `#1C1C1C`; `theme_color` = `#1C1C1C`; add `<meta name="theme-color">` twice with `media="(prefers-color-scheme: light)"` → `#F3F3F3` and `dark` → `#1C1C1C`. Icons are produced by the existing `pnpm icons` script, retargeted to the new SVGs (REQ-DSN-006).
+Manifest and meta: `background_color` = `#1C1C1C`; `theme_color` = `#1C1C1C`; add `<meta name="theme-color">` twice with `media="(prefers-color-scheme: light)"` → `#F3F3F3` and `dark` → `#1C1C1C`. **`pnpm brand`** (`scripts/build-brand.mjs`) draws every file above from one geometry; **`pnpm icons`** copies the icons into `public/` (REQ-DSN-006).
 
 ### 2.5 Boot and loading
 
@@ -126,7 +128,7 @@ Tokens are CSS variables, mapped to Tailwind 4 utilities with `@theme inline` (R
 
 | Token           | Dark                                                       | Light                                                      | Use                                                     |
 | --------------- | ---------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
-| `--accent`      | `#6EA8FF`                                                  | `#1D63E0`                                                  | Primary action, selection ring, active tool, live value |
+| `--accent`      | `#FF8F5E`                                                  | `#B9471B`                                                  | Primary action, selection ring, active tool, live value |
 | `--accent-fg`   | `#0A1830`                                                  | `#FFFFFF`                                                  | Text/icons on an accent fill                            |
 | `--accent-soft` | `color-mix(in oklab, var(--accent) 20%, var(--surface-1))` | `color-mix(in oklab, var(--accent) 14%, var(--surface-1))` | Selected rows, active segment (text on it is `--fg`)    |
 | `--success`     | `#4CC38A`                                                  | `#1B7A4B`                                                  | Success text/icons                                      |
@@ -137,14 +139,15 @@ Tokens are CSS variables, mapped to Tailwind 4 utilities with `@theme inline` (R
 
 **Accent picker** (Settings ▸ Appearance). Only `--accent` changes; neutrals never do.
 
-| Accent id (kept from v1.x) | Dark      | Light     | Contrast as text/icon on `--surface-1` (dark / light) | On-accent text contrast (dark / light) |
-| -------------------------- | --------- | --------- | ----------------------------------------------------- | -------------------------------------- |
-| `blue` (**new default**)   | `#6EA8FF` | `#1D63E0` | 6.52 / 5.14                                           | 7.34 / 5.37                            |
-| `violet`                   | `#A78BFA` | `#6A3FD6` | 5.78 / 6.11                                           | 7.04 / 6.37                            |
-| `emerald`                  | `#4CC38A` | `#16794A` | 7.10 / 5.20                                           | 8.65 / 5.43                            |
-| `rose`                     | `#FF7A9C` | `#C6285C` | 6.37 / 5.21                                           | 7.77 / 5.44                            |
+| Accent id                       | Dark      | Light     | Contrast as text/icon on `--surface-1` (dark / light) | On-accent text contrast (dark / light) |
+| ------------------------------- | --------- | --------- | ----------------------------------------------------- | -------------------------------------- |
+| `ember` (**default**, ADR-0035) | `#FF8F5E` | `#B9471B` | 6.99 / 5.06                                           | 7.88 / 5.28                            |
+| `blue`                          | `#6EA8FF` | `#1D63E0` | 6.52 / 5.14                                           | 7.34 / 5.37                            |
+| `violet`                        | `#A78BFA` | `#6A3FD6` | 5.78 / 6.11                                           | 7.04 / 6.37                            |
+| `emerald`                       | `#4CC38A` | `#16794A` | 7.10 / 5.20                                           | 8.65 / 5.43                            |
+| `rose`                          | `#FF7A9C` | `#C6285C` | 6.37 / 5.21                                           | 7.77 / 5.44                            |
 
-Migration of stored preferences (SRS-DSN-005): the four ids above load as-is; a missing or unknown id maps to `blue`.
+Migration of stored preferences (SRS-DSN-005): the five ids above load as-is; a missing or unknown id maps to `ember`. The UI's ember is tuned from the brand's `#E5533D` for text contrast and kept at a hue of about 17°, apart from `--danger` (about 3°), so a primary action never reads as a destructive one.
 
 **Colour labels** (Red, Yellow, Green, Blue, Purple). Dots are ≥ 3:1 against panels in both themes and are **never the only carrier of meaning**: each label has an accessible name and appears as text in menus and the Info panel.
 
@@ -565,18 +568,18 @@ Screenshot baselines: 3 breakpoints × 2 themes × 2 locales × primary screens 
 
 ## 11. Decisions and open items
 
-| ID    | Decision / question                                                                                                               | Status                   |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| DD-01 | Identity name **Calm Light**; accent **Rona Blue**; neutral chrome.                                                               | Proposed                 |
-| DD-02 | New mark "lens of light" and stroke-drawn wordmark (`assets/brand`).                                                              | Proposed — please review |
-| DD-03 | Single font family (Inter) with tabular numerals; drop Space Grotesk and JetBrains Mono.                                          | Proposed                 |
-| DD-04 | Merge Color Grading and Color Mix into **Color**; regroup tools into a rail (REQ-DSN-007).                                        | Proposed                 |
-| DD-05 | Two-tone neutral focus ring instead of a coloured ring.                                                                           | Proposed                 |
-| DD-06 | Settings stays a **dialog** (owner-confirmed).                                                                                    | Decided                  |
-| DD-07 | Balanced dark/light; first-run theme follows the OS; no "System" option.                                                          | Decided                  |
-| Q-15  | **Photo background option** (Auto / black / neutral grey / white) in Appearance? Useful for judging colour; not requested yet.    | Open (Could)             |
-| Q-16  | Indonesian glossary and tone review (A-16).                                                                                       | Open                     |
-| Q-17  | Are the concept renders and the mark in the right direction? Adjust before P2 starts (design is frozen at the start of P2, R-14). | Open                     |
+| ID    | Decision / question                                                                                                               | Status                                                            |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| DD-01 | Identity name **Calm Light**; accent **Rona Blue**; neutral chrome.                                                               | Accent SUPERSEDED by ADR-0035 (Ember default)                     |
+| DD-02 | New mark "lens of light" and stroke-drawn wordmark (`assets/brand`).                                                              | SUPERSEDED by ADR-0035 (frame and ember light, outlined wordmark) |
+| DD-03 | Single font family (Inter) with tabular numerals; drop Space Grotesk and JetBrains Mono.                                          | Proposed                                                          |
+| DD-04 | Merge Color Grading and Color Mix into **Color**; regroup tools into a rail (REQ-DSN-007).                                        | Proposed                                                          |
+| DD-05 | Two-tone neutral focus ring instead of a coloured ring.                                                                           | Proposed                                                          |
+| DD-06 | Settings stays a **dialog** (owner-confirmed).                                                                                    | Decided                                                           |
+| DD-07 | Balanced dark/light; first-run theme follows the OS; no "System" option.                                                          | Decided                                                           |
+| Q-15  | **Photo background option** (Auto / black / neutral grey / white) in Appearance? Useful for judging colour; not requested yet.    | Open (Could)                                                      |
+| Q-16  | Indonesian glossary and tone review (A-16).                                                                                       | Open                                                              |
+| Q-17  | Are the concept renders and the mark in the right direction? Adjust before P2 starts (design is frozen at the start of P2, R-14). | Open                                                              |
 
 **DD-08 — Activity card (2.7.0, decided).** A long job (import, rebuilding previews, preparing photos for editing) is shown as one card per job on every screen size, not as a single status-bar line: bottom-right above the status bar on desktop, full width above the bottom edge on a phone. It follows the panel tokens (`bg-panel`, hairline border, no blur) and holds the job's label, a progress bar with a percentage, a step checklist (done in the success colour, running with a spinner, waiting muted), one detail line saying what is happening now or why a step exists, a details toggle and a cancel. Only the stage name is announced to screen readers (polite live region), the spinner does not turn under reduced motion, and the card can be collapsed to its title and progress bar. English and Indonesian copy: `import.import-dialog.*` and `shell.activity.*` (ADR-0028).
 

@@ -92,7 +92,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 - **Installable PWA**, offline after the first load, with an _Update now_ notice that never reloads mid-edit. On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
 - **English and Indonesian**, switchable at any time.
-- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with four accent colours.
+- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with five accent colours (Ember, the brand colour, by default).
 - Lightroom-style keyboard shortcuts (G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
 - **Security**:
   - a strict CSP ships with the app
@@ -141,7 +141,7 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline                                                                                                                   |
 | `pnpm test:visual` / `test:stories` / `test:pwa` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story / offline journey on the production build; `pnpm storybook` runs the component docs |
 | `pnpm test:xbrowser`                             | Firefox and WebKit end-to-end runs                                                                                                                                            |
-| `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                            |
+| `pnpm brand` / `pnpm icons`                      | Draw the logo, icons and `brand-overview.png` into `docs/assets/brand` (Playwright Chromium; ADR-0035) / copy the icons and favicon into `public/`                            |
 | `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                      |
 | `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                               |
 | `pnpm verify:deploy <url>`                       | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                             |
