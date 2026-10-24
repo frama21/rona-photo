@@ -1,5 +1,5 @@
 // Design-token guard (SRS-UIK-006): components must not carry colour literals (hex, rgb(), hsl(), oklch()...). Counts
-// literals per file under src/ (engine, tests, the token file itself and the brand-mark component excluded) and fails
+// literals per file under src/ (engine, tests and the token file itself excluded) and fails
 // when a file gains any or a new file has any. The baseline (scripts/token-literals-baseline.json) is a ratchet: it
 // shrinks as WP-2.2…2.7 rebuild the components onto tokens, and `--update` may only lower it.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
@@ -15,13 +15,12 @@ const LITERAL = new RegExp(
   "g"
 )
 
-/** Files that legitimately hold colour: tokens, the brand mark, canvas drawing code. */
+/** Files that legitimately hold colour: tokens and canvas drawing code. */
 export const EXCLUDED = [
   /^src\/(core|shared\/entities)\//,
   /^tests\//,
   /\/(__tests__|tests)\//,
-  /^src\/app\/styles\/tokens\.css$/,
-  /^src\/shared\/components\/ui\/lumen-mark\.tsx$/
+  /^src\/app\/styles\/tokens\.css$/
 ]
 
 /**

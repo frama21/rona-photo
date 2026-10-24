@@ -2,11 +2,11 @@ import type { Preset } from "@/shared/entities/preset/types/preset.types"
 import { preset } from "@/shared/entities/preset/helpers/built-in.helper"
 
 /**
- * Lumen default preset pack (PRD FR-PRE-001 "Built-in"). Presets overlay only the values they list, so every color
+ * Rona default preset pack (PRD FR-PRE-001 "Built-in"). Presets overlay only the values they list, so every color
  * look sets `monochrome: false` (Lightroom's Treatment: Color); otherwise a look picked after B&W Punch stays gray.
  */
 export const BUILT_IN_PRESETS: Preset[] = [
-  preset("warm-sunset", "Warm Sunset", "Lumen Color", ["light", "color", "colorGrading"], {
+  preset("warm-sunset", "Warm Sunset", "Rona Color", ["light", "color", "colorGrading"], {
     monochrome: false,
     exposure: 0.1,
     contrast: 12,
@@ -24,7 +24,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
       balance: 15
     }
   }),
-  preset("cool-fade", "Cool Fade", "Lumen Color", ["light", "color", "effects"], {
+  preset("cool-fade", "Cool Fade", "Rona Color", ["light", "color", "effects"], {
     monochrome: false,
     contrast: -14,
     blacks: 22,
@@ -37,7 +37,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
     vignette: { amount: -12, midpoint: 50, feather: 70, roundness: 0 },
     grain: { amount: 18, size: 30, roughness: 55 }
   }),
-  preset("vivid-pop", "Vivid Pop", "Lumen Color", ["light", "color", "effects"], {
+  preset("vivid-pop", "Vivid Pop", "Rona Color", ["light", "color", "effects"], {
     monochrome: false,
     exposure: 0.05,
     contrast: 24,
@@ -52,7 +52,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
     vignette: { amount: -8, midpoint: 55, feather: 60, roundness: 0 },
     grain: { amount: 0, size: 25, roughness: 50 }
   }),
-  preset("bw-punch", "B&W Punch", "Lumen Mono", ["light", "hsl", "effects"], {
+  preset("bw-punch", "B&W Punch", "Rona Mono", ["light", "hsl", "effects"], {
     contrast: 30,
     highlights: -15,
     shadows: 10,
@@ -64,7 +64,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
     vignette: { amount: -18, midpoint: 45, feather: 65, roundness: 0 },
     grain: { amount: 25, size: 35, roughness: 60 }
   }),
-  preset("matte-film", "Matte Film", "Lumen Film", ["light", "color", "colorGrading", "effects"], {
+  preset("matte-film", "Matte Film", "Rona Film", ["light", "color", "colorGrading", "effects"], {
     monochrome: false,
     contrast: -8,
     blacks: 28,

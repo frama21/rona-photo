@@ -1,11 +1,12 @@
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import type { PhotoMatch } from "@/shared/entities/edit-settings"
 import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
+import { SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
 import { isLinearImage, packProfile, pv2AdjustInputs, pv2Tone } from "./pv2-input.helper"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 
 /**
- * Sets the bound 2D texture to bilinear filtering with edge clamping (every WebGL2 texture LUMEN samples).
+ * Sets the bound 2D texture to bilinear filtering with edge clamping (every WebGL2 texture RONA samples).
  * @param gl - The WebGL2 context, with the texture bound to TEXTURE_2D.
  */
 export function setLinearClamp(gl: WebGL2RenderingContext): void {
@@ -69,4 +70,22 @@ export function setPv2AdjustUniforms(
   gl.uniform4fv(loc("uProfSector"), p.subarray(8, 16))
   gl.uniform4fv(loc("uProfGate"), p.subarray(16, 20))
   return pv2.exposureOffset
+}
+
+/**
+ * Uploads a linear source again as its 8-bit display rendering in another camera look (no half-float targets).
+ * @param gl - The WebGL2 context.
+ * @param tex - The source texture.
+ * @param source - The linear photo.
+ * @param match - The photo's camera look (ADR-0032).
+ */
+export function reupload(
+  gl: WebGL2RenderingContext,
+  tex: WebGLTexture | null,
+  source: LinearImage,
+  match?: PhotoMatch
+): void {
+  gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT)
+  gl.bindTexture(gl.TEXTURE_2D, tex)
+  uploadSourceTexture(gl, source, false, match)
 }

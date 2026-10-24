@@ -135,7 +135,7 @@ test("every chip in the sheet has one size, whether it switches a section or act
   const sizes = new Set<string>()
   for (const tool of ["Color", "Healing", "Effects"]) {
     await tools.getByRole("button", { name: tool, exact: true }).click()
-    const chips = page.locator(".mobile-dense .lumen-chip:visible")
+    const chips = page.locator(".mobile-dense .rona-chip:visible")
     await expect(chips.first()).toBeVisible()
     for (const s of await chips.evaluateAll(els =>
       els.map(e => `${Math.round(e.getBoundingClientRect().height)}/${getComputedStyle(e).fontSize}`)

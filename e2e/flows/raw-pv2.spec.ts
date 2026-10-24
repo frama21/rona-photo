@@ -1,6 +1,6 @@
 /**
  * RAW Process Version 2 journey (ADR-0022…0024): import a real RAW -> open in Develop -> it renders through PV2
- * with the LUMEN Color profile -> switch profile (one undo step) -> edit -> export a JPEG. Uses the committed
+ * with the RONA Color profile -> switch profile (one undo step) -> edit -> export a JPEG. Uses the committed
  * Panasonic LX7 fixture; runs on SwiftShader like the other flows.
  */
 import { test, expect } from "@playwright/test"
@@ -29,11 +29,13 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
   await photo.waitFor({ timeout: 90_000 })
   await photo.dblclick()
 
-  // PV2: Edit ▸ Profile lists the profiles only for RAW and starts on LUMEN Color.
+  // PV2: Edit ▸ Profile lists the profiles only for RAW and starts on RONA Color.
   await page.getByRole("button", { name: "Profile", exact: true }).first().click()
-  const profile = (name: string) => page.getByRole("button", { name, exact: true })
-  await profile("LUMEN Color").waitFor({ timeout: 90_000 })
-  await expect(profile("LUMEN Color")).toHaveAttribute("aria-pressed", "true")
+  // The default profile reads "… · matched to camera" once its photo match is in (ADR-0032).
+  const profile = (name: string) =>
+    page.getByRole("button", { name: new RegExp(`^${name}( · matched to camera)?$`) })
+  await profile("RONA Color").waitFor({ timeout: 90_000 })
+  await expect(profile("RONA Color")).toHaveAttribute("aria-pressed", "true")
 
   const canvasShot = () => page.locator('[aria-label="Image viewer"] canvas').first().screenshot()
   const untouched = await expect
@@ -41,8 +43,8 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
     .toBeGreaterThan(2000)
     .then(canvasShot)
 
-  await profile("LUMEN Neutral").click()
-  await expect(profile("LUMEN Neutral")).toHaveAttribute("aria-pressed", "true")
+  await profile("RONA Neutral").click()
+  await expect(profile("RONA Neutral")).toHaveAttribute("aria-pressed", "true")
   await expect
     .poll(async () => !(await canvasShot()).equals(untouched), {
       timeout: 15_000,
@@ -50,7 +52,7 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
     })
     .toBe(true)
   await page.getByRole("tab", { name: "History" }).click() // Info is the default left tab
-  await expect(page.getByRole("button", { name: /^Profile LUMEN Neutral/ })).toBeVisible()
+  await expect(page.getByRole("button", { name: /^Profile RONA Neutral/ })).toBeVisible()
 
   await page.getByRole("button", { name: "Light", exact: true }).first().click()
   const exposure = page.getByRole("slider", { name: "Exposure", exact: true })

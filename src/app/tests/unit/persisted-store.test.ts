@@ -1,11 +1,11 @@
 /**
- * Persisted preferences stay byte-compatible (restructure B6 oracle, SRS-DAT-009): a stored `lumen-store` blob from
+ * Persisted preferences stay byte-compatible (restructure B6 oracle, SRS-DAT-009): a stored `rona-store` blob from
  * v1.3.0 (unversioned) and from v2 rehydrates to the same state, and what is written back is the same string. The
  * snapshots were recorded before the store moved to app/stores; they must never change in a structural refactor.
  */
 import { describe, it, expect, beforeEach, vi } from "vitest"
 
-const KEY = "lumen-store"
+const KEY = "rona-store"
 
 /** What v1.3.0 wrote: every UI key, no version. */
 const V1_BLOB = {
@@ -92,7 +92,7 @@ async function roundTrip(blob: unknown) {
   }
 }
 
-describe("persisted lumen-store compatibility", () => {
+describe("persisted rona-store compatibility", () => {
   beforeEach(() => localStorage.clear())
 
   it("v1.3.0 blob (unversioned)", async () => {

@@ -1,7 +1,7 @@
 # User Journey & User Flow
 
-**Product:** LUMEN v2 (revamp of v1.3.0)
-**Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Product:** RONA v2 (revamp of v1.3.0)
+**Document status:** 1.0 · 2026-09-23 · Owner: RONA maintainer (single-developer project, PRD A-03)
 **Related:** [PRD](PRD.md) (personas P1–P6, requirements `REQ-*`) · [README](README.md)
 
 > Diagrams use Mermaid and render on GitHub, GitLab, and most Markdown viewers.
@@ -68,7 +68,7 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 | 2. Preview         | Choose the right preset      | Hovers presets                                   | Preview renders on the current photo, fixed-ratio box, zero layout shift               | Layout jump on hover        | DSN-001          |
 | 3. Apply / partial | Apply only some panels       | Saves/applies partial presets                    | Merges onto existing settings                                                          | Overwriting unrelated edits | UIK-002          |
 | 4. Explore         | Try variants safely          | Snapshots, history jump                          | Named snapshots, click-to-jump                                                         | Losing a good state         | DAT-002          |
-| 5. Interop         | Hand off to a Lightroom user | Enables sidecars in a folder project             | Writes `.lumen.json` + `.xmp`; reads them back on import _(new)_                       | Round-trip drift            | FTR-001, DAT-004 |
+| 5. Interop         | Hand off to a Lightroom user | Enables sidecars in a folder project             | Writes `.rona.json` + `.xmp`; reads them back on import _(new)_                        | Round-trip drift            | FTR-001, DAT-004 |
 | 6. Deliver         | Consistent file naming       | Export with `{OriginalName}_{Sequence}` template | Batch export follows template                                                          | Filename collisions         | —                |
 
 ### UJ-04 — Offline mobile edit (P2)
@@ -159,7 +159,7 @@ flowchart TD
   D --> E{"Open a project"}
   E --> F{"Project mode"}
   F -- "Directory" --> G{"Handle permission granted"}
-  G -- "Yes" --> H["Read .lumen-db.json"]
+  G -- "Yes" --> H["Read .rona-db.json"]
   G -- "No" --> I["Ask for permission"]
   I -- "Granted" --> H
   I -- "Refused or folder missing" --> J["Open read-only with banner"]
@@ -173,7 +173,7 @@ flowchart TD
   N --> M
   L -- "Newer than this app" --> O["Do not write; open read-only with notice"]
   M --> Q["Library"]
-  D -- "Open Folder (picked, no stored handle)" --> R{"Read .lumen-db.json / .bak"}
+  D -- "Open Folder (picked, no stored handle)" --> R{"Read .rona-db.json / .bak"}
   R -- "Found" --> S["Load as source of truth, keep a foreign .bak, reconcile with files by relative path"]
   S --> M
   R -- "Missing" --> T["New project, import everything"]

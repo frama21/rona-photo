@@ -13,4 +13,4 @@ export const WARMUP_BUSY_RETRY_MS = 1000
 export const LINEAR_CACHE_MAX = 20
 
 /** localStorage key prefix of a project's linear-cache order (least recently used first). */
-export const LINEAR_LRU_KEY = "lumen:linear-lru:"
+export const LINEAR_LRU_KEY = "rona:linear-lru:"

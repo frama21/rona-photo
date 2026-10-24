@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url"
 import { imageDeltaE } from "../../tests/support/delta-e"
 
 const RAW = fileURLToPath(new URL("../fixtures/raw/lx7.rw2", import.meta.url))
-const PROFILES = ["LUMEN Color", "LUMEN Neutral", "Linear"]
+const PROFILES = ["RONA Color", "RONA Neutral", "Linear"]
 
 /**
  * A profile's button: by its name, or that name with the "· matched to camera" note (ADR-0032).
@@ -68,15 +68,15 @@ test("desktop: hovering or focusing a profile previews the photo with it, and ad
   await openRaw(page, "profile-hover")
   await page.getByRole("button", { name: "Profile", exact: true }).first().click()
   const profile = (name: string) => profileButton(page, name)
-  await profile("LUMEN Color").waitFor({ timeout: 90_000 })
-  await expect(profile("LUMEN Color")).toHaveAttribute("aria-pressed", "true") // the active profile is marked
+  await profile("RONA Color").waitFor({ timeout: 90_000 })
+  await expect(profile("RONA Color")).toHaveAttribute("aria-pressed", "true") // the active profile is marked
 
   const previewSrc = async (): Promise<string> => {
     await expect(page.getByText("Rendering preview…")).toHaveCount(0, { timeout: 60_000 })
     return (await page.locator("div.aspect-3\\/2 img").getAttribute("src")) ?? ""
   }
 
-  await profile("LUMEN Neutral").hover()
+  await profile("RONA Neutral").hover()
   const neutral = await pixelsOf(page, await previewSrc())
   await profile("Linear").hover()
   const linear = await pixelsOf(page, await previewSrc())
@@ -85,16 +85,16 @@ test("desktop: hovering or focusing a profile previews the photo with it, and ad
 
   // Keyboard focus shows the same preview as hover.
   await page.mouse.move(0, 0)
-  await profile("LUMEN Neutral").focus()
+  await profile("RONA Neutral").focus()
   const focused = await pixelsOf(page, await previewSrc())
   expect(imageDeltaE(focused, neutral).mean).toBeLessThan(0.5)
 
   // Leaving reverts to the idle hint, nothing was applied, and no history step was created.
   await page.getByRole("heading").first().hover()
   await page.locator("body").click({ position: { x: 5, y: 5 } })
-  await expect(profile("LUMEN Color")).toHaveAttribute("aria-pressed", "true")
+  await expect(profile("RONA Color")).toHaveAttribute("aria-pressed", "true")
   await page.getByRole("tab", { name: "History" }).click()
-  await expect(page.getByRole("button", { name: /^Profile LUMEN/ })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: /^Profile RONA/ })).toHaveCount(0)
 })
 
 test.describe("phone", () => {
@@ -106,7 +106,7 @@ test.describe("phone", () => {
     await page.getByRole("button", { name: "Edit", exact: true }).click()
     await page.getByRole("button", { name: "Profile", exact: true }).first().click()
     const tile = (name: string) => profileButton(page, name)
-    await tile("LUMEN Color").waitFor({ timeout: 90_000 })
+    await tile("RONA Color").waitFor({ timeout: 90_000 })
     const urls: string[] = []
     for (const name of PROFILES) {
       const img = tile(name).locator("img")
@@ -116,6 +116,6 @@ test.describe("phone", () => {
     const px = await Promise.all(urls.map(u => pixelsOf(page, u)))
     expect(imageDeltaE(px[0], px[1]).mean).toBeGreaterThan(1)
     expect(imageDeltaE(px[0], px[2]).mean).toBeGreaterThan(1)
-    await expect(tile("LUMEN Color")).toHaveAttribute("aria-pressed", "true")
+    await expect(tile("RONA Color")).toHaveAttribute("aria-pressed", "true")
   })
 })

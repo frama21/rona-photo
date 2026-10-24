@@ -1,6 +1,6 @@
 /**
  * XMP read-back (SRS-FTR-001/002/005, TC-128/130): Lightroom-style sidecars import without error, values are mapped,
- * clamped and finite, unknown keys are preserved, and LUMEN → XMP → LUMEN returns the same values. The two Lightroom
+ * clamped and finite, unknown keys are preserved, and RONA → XMP → RONA returns the same values. The two Lightroom
  * fixtures are written to the documented `crs:` schema (synthetic — no real customer photo or catalogue is in the repo).
  */
 import { describe, it, expect } from "vitest"
@@ -50,7 +50,7 @@ describe("Lightroom Classic sidecar (attribute form)", () => {
     expect(parsed.label).toBe("Blue")
   })
 
-  it("keeps what LUMEN does not model (Texture, tone curve, local masks, process version) for a lossless re-emit", () => {
+  it("keeps what RONA does not model (Texture, tone curve, local masks, process version) for a lossless re-emit", () => {
     const keys = Object.keys(parsed.unmapped ?? {})
     for (const k of ["Version", "ProcessVersion", "Texture", "ToneCurvePV2012", "MaskGroupBasedCorrections"])
       expect(keys).toContain(k)
@@ -129,7 +129,7 @@ function image(settings: EditSettings): ImageRecord {
   } as unknown as ImageRecord
 }
 
-describe("round trip LUMEN → XMP → LUMEN (SRS-FTR-005, TC-130)", () => {
+describe("round trip RONA → XMP → RONA (SRS-FTR-005, TC-130)", () => {
   it("returns every mapped value within one slider unit (integer sliders) over 200 random settings", () => {
     const rand = rng(20260920)
     const int = (lo: number, hi: number) => Math.round(lo + rand() * (hi - lo))

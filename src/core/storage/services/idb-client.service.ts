@@ -6,8 +6,8 @@ import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import { createStore, get, set, del, keys, type UseStore } from "idb-keyval"
 
-const fileStore: UseStore = createStore("lumen-files", "files")
-const kvStore: UseStore = createStore("lumen-kv", "kv")
+const fileStore: UseStore = createStore("rona-files", "files")
+const kvStore: UseStore = createStore("rona-kv", "kv")
 
 export const idbFiles = {
   async write(key: string, data: Blob | string): Promise<void> {

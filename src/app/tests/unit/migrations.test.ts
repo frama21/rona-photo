@@ -25,7 +25,7 @@ describe("preference migration registry (TC-054, SRS-DAT-009)", () => {
   it("walks a v1.x store to the current version, mapping retired values and keeping the rest", () => {
     const out = migratePrefs(V1_STORE, 0)
     const kept = Object.fromEntries(Object.entries(V1_STORE.ui).filter(([key]) => key !== "density"))
-    expect(out.ui).toMatchObject({ ...kept, theme: "dark", accentColor: "blue" })
+    expect(out.ui).toMatchObject({ ...kept, theme: "dark", accentColor: "ember" })
     // "Interface density" was removed (v2 → v3): the stored value is dropped.
     expect(out.ui).not.toHaveProperty("density")
     expect(["en", "id"]).toContain(out.ui?.locale)
@@ -41,9 +41,9 @@ describe("preference migration registry (TC-054, SRS-DAT-009)", () => {
     }
   })
 
-  it("maps an unknown accent to blue and an unknown language to a supported one", () => {
+  it("maps an unknown accent to ember and an unknown language to a supported one", () => {
     const out = migratePrefs({ ui: { accentColor: "chartreuse", locale: "fr" } }, 0)
-    expect(out.ui?.accentColor).toBe("blue")
+    expect(out.ui?.accentColor).toBe("ember")
     expect(["en", "id"]).toContain(out.ui?.locale)
   })
 

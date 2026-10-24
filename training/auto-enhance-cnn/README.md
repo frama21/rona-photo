@@ -37,7 +37,7 @@ photo (app decode)┤                                    ├─ head ─► 10 p
 - **Outputs** keep the 10-value ONNX layout the app decodes, but only the app's Auto scope
   (Light + Vibrance + Saturation) is trained; temp/tint are forced to exactly 0.
 
-The key idea: `lumen_render.py` is a faithful PyTorch transcription of the **actual
+The key idea: `rona_render.py` is a faithful PyTorch transcription of the **actual
 fragment shader the app runs** (the ADJUST pass in `src/engine/render/shaders.ts`), including
 the clamp the default HSL-mixer pass applies before vibrance (added in round 3).
 Every operation in that shader is elementwise and differentiable, so the CNN can be
@@ -60,7 +60,7 @@ exposure  contrast  highlights  shadows  whites  blacks  vibrance  saturation  t
 
 | File              | Purpose                                                                                  |
 | ----------------- | ---------------------------------------------------------------------------------------- |
-| `lumen_render.py` | Differentiable port of the app's Light + Color pass. **The load-bearing file.**          |
+| `rona_render.py`  | Differentiable port of the app's Light + Color pass. **The load-bearing file.**          |
 | `model.py`        | The CNN (+ statistics branch, parameter mask), `PARAM_SPEC` tanh → app units             |
 | `augment.py`      | Photometric input augmentation (exposure / tone / saturation), input only                |
 | `dataset.py`      | Cached pairs, multi-expert keys, `cache_meta.json`, train/val/test split                 |
@@ -128,19 +128,19 @@ nvidia-smi && curl -sI https://data.csail.mit.edu/graphics/fivek/ | head -1
 python test_render.py && python test_dataset.py && python test_augment.py && python smoke_test.py
 
 # 1. dataset: the app's decode, all five experts (~5x the supervision of Expert C alone)
-python prepare_data.py --root ~/lumen-autoenhance/data --stage all --input-render app --experts A,B,C,D,E
-#    persist ~/lumen-autoenhance/data/cache somewhere durable before releasing the box (§8.2)
+python prepare_data.py --root ~/rona-autoenhance/data --stage all --input-render app --experts A,B,C,D,E
+#    persist ~/rona-autoenhance/data/cache somewhere durable before releasing the box (§8.2)
 
 # 2. pretrain on every expert, then fine-tune on Expert C (the target the app ships)
-python train.py --data ~/lumen-autoenhance/data/cache --experts A,B,C,D,E --out runs/r3_pre
-python train.py --data ~/lumen-autoenhance/data/cache --experts C --init runs/r3_pre/best.pt \
+python train.py --data ~/rona-autoenhance/data/cache --experts A,B,C,D,E --out runs/r3_pre
+python train.py --data ~/rona-autoenhance/data/cache --experts C --init runs/r3_pre/best.pt \
                 --lr 3e-4 --freeze-epochs 0 --warmup-epochs 0 --out runs/r3_ft
 
 # 3. controlled ablation of the round-3 changes (baseline + one change each, 3 seeds)
-python sweep.py --data ~/lumen-autoenhance/data/cache --out runs/sweep --seeds 0,1,2
+python sweep.py --data ~/rona-autoenhance/data/cache --out runs/sweep --seeds 0,1,2
 
 # 4. evaluate the chosen run on the held-out test split (Expert C)
-python evaluate.py --ckpt runs/r3_ft/best.pt --data ~/lumen-autoenhance/data/cache --out reports/r3
+python evaluate.py --ckpt runs/r3_ft/best.pt --data ~/rona-autoenhance/data/cache --out reports/r3
 
 # 5. export (fp16 is what ships; the script refuses a broken contract and warns on int8)
 python export_onnx.py --ckpt runs/r3_ft/best.pt --out models/

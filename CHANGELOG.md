@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.0] - 2026-10-24
+
+The product is now called RONA, with a new logo and Ember as its colour: a soft-cornered frame, the
+original photo, with an ember light on its corner, the edit.
+
+### Changed
+
+- **The product is now called RONA** (it was LUMEN): the interface in English and Indonesian, the page title, the install
+  name, the logo's lettering, the documentation, the file and package names. **Projects, sidecars and settings saved
+  under the old name are not read** (ADR-0034): a folder project's `.lumen-db.json` and `.lumen.json` sidecars would need
+  to be renamed to `.rona-db.json` and `.rona.json` by hand; saved preferences, recent projects and caches start empty;
+  your photos are untouched.
+- **A new logo** (ADR-0035): a soft-cornered frame, the original photo, with an ember light on its corner, the edit.
+  It comes with a new outlined wordmark, app icon, favicon and install icons, and a sharper small version for tabs and
+  the top bar.
+- **Ember is the default accent colour**, so buttons, selection and focus follow the brand. Blue, violet, emerald and
+  rose are still in Settings ▸ Appearance.
+- Internal: declarations moved into their kind files and import cycles broken; every guard passes again. No change
+  to what you see or to saved data.
+
 ## [2.9.0] - 2026-10-22
 
 RAWs keep the look of the camera's own JPEG, and the app is lighter: a RAW opens at once on its camera preview and is
@@ -27,7 +47,7 @@ preset, sync, undo and Before / After.
   the rest when it is opened. RAWs imported with edits (a sidecar) are still prepared in the background (ADR-0033).
 - A RAW keeps the look of its camera's own JPEG: after import, in the background, each RAW's default profile is fitted to
   the camera preview (its tone from the preview's histogram, its colour from the picture), so the Library thumbnail, Develop
-  and the export all show the camera's look, and the profile reads "LUMEN Color · matched to camera". A photo the camera shot
+  and the export all show the camera's look, and the profile reads "RONA Color · matched to camera". A photo the camera shot
   in black and white opens in black and white (one Undo step back to colour). The match itself is not an edit and is not
   copied by presets or sync. It is close to the camera, not identical: sharpening and local contrast are not colour
   (ADR-0032). Photos imported before this get their camera look as their thumbnails are shown.
@@ -160,14 +180,14 @@ step shown, Develop opens and pages through photos much faster, and previews fin
 
 ### Fixed
 
-- **Opening a folder that already has a LUMEN project no longer wipes it.** Copying a project folder to another
-  device and using Open folder used to replace `.lumen-db.json` with an empty project, losing every edit, history entry,
+- **Opening a folder that already has a RONA project no longer wipes it.** Copying a project folder to another
+  device and using Open folder used to replace `.rona-db.json` with an empty project, losing every edit, history entry,
   preset and setting. The database is now loaded as it is and only reconciled with the files (kept if a file is gone,
-  imported if it is new), a one-time `.lumen-db.foreign.bak` copy is kept, and an unreadable database is never
+  imported if it is new), a one-time `.rona-db.foreign.bak` copy is kept, and an unreadable database is never
   overwritten. A summary shows how many photos were restored, new and missing.
 - **A project opened from a moved folder no longer shows empty tiles.** Thumbnails and previews live in the browser, not in
   the folder, so a project brought from another device had photos and edits but blank tiles (and every RAW opened slowly).
-  LUMEN now rebuilds the missing thumbnails and previews from the originals right after opening the folder or a recent
+  RONA now rebuilds the missing thumbnails and previews from the originals right after opening the folder or a recent
   project (progress and a cancel are in the status bar), then prepares the RAWs in the background. A tile also no longer goes
   blank while its thumbnail is being refreshed. Photos that carry edits are prepared first, so they show their edited look
   within seconds instead of the unedited camera JPEG.
@@ -195,7 +215,7 @@ step shown, Develop opens and pages through photos much faster, and previews fin
   8-bit tools finishes in the background. The next and previous photos are read ahead, so moving to the next photo takes
   about 0.6 s instead of 3.9 s (6× faster on desktop, 8× on the low-end profile); a decode still queued for a photo you
   have already left is dropped. The picture, the saved settings and the export are unchanged.
-- After an import, on capable devices, LUMEN quietly prepares each RAW's editing source while idle, so Library
+- After an import, on capable devices, RONA quietly prepares each RAW's editing source while idle, so Library
   thumbnails settle onto the Develop look and Develop opens sooner.
 
 ## [2.6.0] - 2026-09-28
@@ -214,7 +234,7 @@ and an Import button you can find.
 ### Changed
 
 - **Confirmations are in-app dialogs.** Deleting a project, photos, presets, snapshots, collections, keyword sets or
-  LUTs, clearing masks and resetting edits ask in a LUMEN dialog instead of the browser's own box, and naming a
+  LUTs, clearing masks and resetting edits ask in a RONA dialog instead of the browser's own box, and naming a
   snapshot, keyword set or export preset uses an in-app field. Browser permission prompts stay the browser's.
 - **Output sharpening** always starts at None when the export dialog opens; a preset still sets its own value.
 - **Open folder** is hidden in browsers that can't open a folder (Safari, Firefox, phones and tablets) instead of
@@ -284,7 +304,7 @@ finger.
 
 ### Added
 
-- **Profile tool.** The camera profile (LUMEN Color, LUMEN Neutral, Linear) and its Amount moved out of Light into
+- **Profile tool.** The camera profile (RONA Color, RONA Neutral, Linear) and its Amount moved out of Light into
   their own place. On phones and tablets it is **Edit ▸ Profile**, next to Healing: a filmstrip of your photo rendered
   with each profile, tap to apply. On desktop it is the **Profile** section: hover a profile to preview it on your photo,
   click to apply. Each change is still one undo step. Photos that are not RAW get a short note instead.
@@ -332,8 +352,8 @@ RAWs that look like the camera's own JPEG, a refresh that keeps your place, and 
   and Develop keeps full float precision and highlight headroom. The White Balance panel shows the photo's real
   as-shot temperature and tint, and Info shows the RAW working colour space instead of "Uncalibrated". Existing RAWs
   re-render once on their next open.
-- **Camera profiles for RAW** (ADR-0023). RAWs now open with **LUMEN Color**, a tone curve and look fitted to the
-  camera's own JPEG rendering, so they look vivid and bright with soft highlights. Choose **LUMEN Neutral** for a
+- **Camera profiles for RAW** (ADR-0023). RAWs now open with **RONA Color**, a tone curve and look fitted to the
+  camera's own JPEG rendering, so they look vivid and bright with soft highlights. Choose **RONA Neutral** for a
   flatter start or **Linear** for untouched data, and set how strong the profile is with **Amount** (0–200). The
   selector sits at the top of the Light panel; every change is one undo step and is saved to XMP as
   `crs:CameraProfile`.
@@ -342,7 +362,7 @@ RAWs that look like the camera's own JPEG, a refresh that keeps your place, and 
   them. At 0 the photo looks exactly as it opened.
 - **RAWs open instantly**: Develop shows the photo's thumbnail right away and fades to the full-quality render when it
   is ready. Library thumbnails of edited RAWs now match Develop exactly.
-- **One global RAW standard for every camera** (ADR-0025): LUMEN Color is anchored on middle grey and tuned on
+- **One global RAW standard for every camera** (ADR-0025): RONA Color is anchored on middle grey and tuned on
   Canon, Nikon, Sony and Panasonic files alike, and each camera maker has its own baseline exposure, so RAWs from
   those makers open at the brightness of the camera's own JPEG. The Light sliders and **Auto** move a RAW the same
   way they move a JPEG. Fujifilm, Olympus, Pentax, Samsung and Ricoh now have measured baselines too.
@@ -358,7 +378,7 @@ RAWs that look like the camera's own JPEG, a refresh that keeps your place, and 
 - **Develop on desktop**: the tool buttons (Edit, Crop & Straighten, Healing, Masking, Presets) moved from the left rail
   to a centred row in the right panel, between the histogram and the edit sections. The left panel's tabs are now
   Info, History, Sets, Snapshots, and Info opens by default.
-- The top bar shows the LUMEN logo and the project name, without the "Lumen" wordmark.
+- The top bar shows the RONA logo and the project name, without the "Rona" wordmark.
 - Page addresses are now `/welcome`, `/p/<project>/library` and `/p/<project>/develop/<photo>`. Old `#/…`
   bookmarks still open Welcome.
 - Internal: the source is reorganised into `app`, `modules` (one per page), `core` and `shared`, with import
@@ -478,7 +498,7 @@ requirements, design and process record behind this release.
   previous design system and every Radix-based component.
 - **Indonesian localisation** (`id`) alongside English, with a reviewed glossary and full
   interface coverage; the interface language can be switched at any time.
-- **XMP read-back**: Lightroom `.xmp` and `.lumen.json` sidecars are now read on import (not just
+- **XMP read-back**: Lightroom `.xmp` and `.rona.json` sidecars are now read on import (not just
   written), with a checkbox to opt out and one "Imported from XMP" history entry so Undo returns
   to the untouched photo.
 - **Copy diagnostics**: a "?" menu (Shortcuts, Copy diagnostics, About) in the same place on every

@@ -21,7 +21,7 @@ export const DEFAULT_PREVIEW_RESOLUTION = 1920
 /**
  * Long edges offered by Settings ▸ Preview resolution.
  *
- * PRD FR-CAT-002 names a fixed 1920/3840 pair. LUMEN writes one preview per
+ * PRD FR-CAT-002 names a fixed 1920/3840 pair. RONA writes one preview per
  * photo at the project's chosen long edge instead of both: the second variant
  * would double import time and preview storage for every catalog, and only a
  * 4K display can tell them apart. 3840 is offered here so that display gets it.
@@ -46,7 +46,7 @@ export {
   PROJECT_DB_FILENAME,
   PROJECT_DB_FOLDER_FILENAME
 } from "@/core/storage/constants/storage-names.constant"
-export const SIDECAR_EXTENSION = ".lumen.json"
+export const SIDECAR_EXTENSION = ".rona.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
 export { DB_VERSION } from "@/shared/entities/project-db/constants/build.constant"
 

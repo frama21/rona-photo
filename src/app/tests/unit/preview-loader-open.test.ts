@@ -219,7 +219,7 @@ describe("prefetchEditSource", () => {
 
 describe("loadEditBitmap — the 8-bit source of Auto, AI masks, Upright and AI Enhance", () => {
   const match = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1.05, sectors: [] }
-  const matched = (id: string) => ({ ...raw(id), editSettings: { cameraProfile: { id: "lumen-color", match } } })
+  const matched = (id: string) => ({ ...raw(id), editSettings: { cameraProfile: { id: "rona-color", match } } })
 
   it("is rendered in a matched RAW's camera look (ADR-0032), once per photo and match", async () => {
     const linear = linearOf()
@@ -234,7 +234,7 @@ describe("loadEditBitmap — the 8-bit source of Auto, AI masks, Upright and AI 
   it("stays the open source's bitmap for a RAW without a match", async () => {
     loadCachedLinear.mockResolvedValue(linearOf())
     const { loadEditBitmap, loadEditSource } = await load()
-    const image = { ...raw("u"), editSettings: { cameraProfile: { id: "lumen-color" } } }
+    const image = { ...raw("u"), editSettings: { cameraProfile: { id: "rona-color" } } }
     expect(await loadEditBitmap(image as never)).toBe((await loadEditSource(image as never))?.bitmap)
     expect(renderDisplayBitmap).not.toHaveBeenCalled()
   })

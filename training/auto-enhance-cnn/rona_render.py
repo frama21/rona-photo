@@ -1,5 +1,5 @@
 """
-Differentiable PyTorch port of LUMEN's Light + Color render pass.
+Differentiable PyTorch port of RONA's Light + Color render pass.
 
 This is a faithful transcription of the **GPU** path, which is the ground truth
 for what users actually see:

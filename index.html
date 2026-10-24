@@ -15,18 +15,18 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="LUMEN" />
-    <meta name="application-name" content="LUMEN" />
+    <meta name="apple-mobile-web-app-title" content="RONA" />
+    <meta name="application-name" content="RONA" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Keep this private tool out of search engines (robots.txt blocks crawling; this blocks indexing of any linked URL). -->
     <meta name="robots" content="noindex, nofollow" />
     <meta
       name="description"
-      content="LUMEN — professional client-side photo editor. Your photos never leave your device."
+      content="RONA — professional client-side photo editor. Your photos never leave your device."
     />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f3f3" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1c1c" />
-    <title>LUMEN — Photo Editor</title>
+    <title>RONA — Photo Editor</title>
     <script src="/theme-init.js"></script>
     <!--
       Boot preloader (Design.md §5). No inline <script> — the shipped CSP has no
@@ -47,7 +47,7 @@
       body {
         margin: 0;
       }
-      .lumen-boot {
+      .rona-boot {
         position: fixed;
         inset: 0;
         display: flex;
@@ -57,17 +57,17 @@
         gap: 20px;
         color: #1d1d1d;
       }
-      html.dark .lumen-boot {
+      html.dark .rona-boot {
         color: #ededed;
       }
-      .lumen-boot__mark {
+      .rona-boot__mark {
         color: inherit;
-        animation: lumenFade 240ms cubic-bezier(0.2, 0, 0, 1) both;
+        animation: ronaFade 240ms cubic-bezier(0.2, 0, 0, 1) both;
       }
-      .lumen-boot__mark svg {
+      .rona-boot__mark svg {
         display: block;
       }
-      .lumen-boot__meter {
+      .rona-boot__meter {
         position: relative;
         width: 132px;
         height: 2px;
@@ -75,20 +75,20 @@
         border-radius: 2px;
         background: rgba(128, 128, 128, 0.25);
       }
-      .lumen-boot__seg {
+      .rona-boot__seg {
         position: absolute;
         top: 0;
         left: 0;
         height: 100%;
         width: 40%;
         border-radius: 2px;
-        background: #1d63e0;
-        animation: lumenSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        background: #b9471b;
+        animation: ronaSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
-      html.dark .lumen-boot__seg {
-        background: #6ea8ff;
+      html.dark .rona-boot__seg {
+        background: #ff8f5e;
       }
-      @keyframes lumenFade {
+      @keyframes ronaFade {
         from {
           opacity: 0;
         }
@@ -96,7 +96,7 @@
           opacity: 1;
         }
       }
-      @keyframes lumenSweep {
+      @keyframes ronaSweep {
         0% {
           transform: translateX(-110%);
         }
@@ -105,10 +105,10 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .lumen-boot__mark {
+        .rona-boot__mark {
           animation: none;
         }
-        .lumen-boot__seg {
+        .rona-boot__seg {
           animation: none;
           width: 100%;
         }
@@ -117,21 +117,18 @@
   </head>
   <body>
     <div id="root">
-      <div class="lumen-boot" role="status" aria-label="Loading LUMEN">
-        <span class="lumen-boot__mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
-            <defs>
-              <linearGradient id="lumen-boot-lg" x1="0.2" y1="0" x2="0.8" y2="1">
-                <stop offset="0" stop-color="#8DBBFF" />
-                <stop offset="1" stop-color="#2E6BEA" />
-              </linearGradient>
-            </defs>
-            <circle cx="24" cy="32" r="19" stroke="currentColor" stroke-width="3.2" />
-            <circle cx="40" cy="32" r="19" stroke="currentColor" stroke-width="3.2" />
-            <path d="M32 14.77 A19 19 0 0 0 32 49.23 A19 19 0 0 0 32 14.77 Z" fill="url(#lumen-boot-lg)" />
+      <div class="rona-boot" role="status" aria-label="Loading RONA">
+        <span class="rona-boot__mark" aria-hidden="true">
+          <!-- The mark (ADR-0035): same geometry as MARK in src/shared/components/ui/constants/rona-mark.constant.ts -->
+          <svg viewBox="0 0 256 256" width="52" height="52">
+            <path
+              fill="currentColor"
+              d="M57.22 88.45H92.61A74.94 74.94 0 0 0 167.55 163.39V198.78A31.22 31.22 0 0 1 136.33 230H57.22A31.22 31.22 0 0 1 26 198.78V119.67A31.22 31.22 0 0 1 57.22 88.45Z"
+            />
+            <circle fill="#e5533d" cx="167.55" cy="88.45" r="62.45" />
           </svg>
         </span>
-        <span class="lumen-boot__meter"><span class="lumen-boot__seg"></span></span>
+        <span class="rona-boot__meter"><span class="rona-boot__seg"></span></span>
       </div>
     </div>
     <script type="module" src="/src/app/main.tsx"></script>

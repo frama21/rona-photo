@@ -6,7 +6,7 @@
 **Context.** Importing ~100 RAWs was slow, and nothing showed until the first 8 photos were completely done.
 
 Measured on 101 Canon CR2 (avg 23 MB, 5184 × 3456), Chrome 154 headless, dev server, software GL, CPU ×1,
-one-photo-at-a-time pipeline of v2.6.0 (`tests/perf` method: stage timers in dev builds, `window.__lumenImportPerf`):
+one-photo-at-a-time pipeline of v2.6.0 (`tests/perf` method: stage timers in dev builds, `window.__ronaImportPerf`):
 
 | Stage (mean per file)                                          | ms                            |
 | -------------------------------------------------------------- | ----------------------------- |
@@ -65,7 +65,7 @@ finished):
 
 Dev-server run on all 101 CR2 (stage timers, CPU ×1): 167.8 s → 28.1 s; first photo in the store 14.4 s → 0.46 s; long
 tasks 105 (83.0 s, max 932 ms) → 112 (8.4 s, max 100 ms; React dev-mode commits of the grid, not import work).
-The 101-CR2 set is not in the repo: point `LUMEN_PERF_RAW_DIR` at any folder of RAWs.
+The 101-CR2 set is not in the repo: point `RONA_PERF_RAW_DIR` at any folder of RAWs.
 
 **Consequences.**
 
@@ -79,7 +79,7 @@ The 101-CR2 set is not in the repo: point `LUMEN_PERF_RAW_DIR` at any folder of 
   an 8 × 8 average hash is coarse and burst shots would collide. _Amended 2026-10-22: see the addendum below._
 - Warm-up long tasks in software-GL headless Chrome reach ~0.9 s per photo (synchronous GPU readback); real GPUs are
   expected to be much shorter but this was not measured. The CPU display fallback is not yet chunked.
-- Dev builds only: per-stage timers (`window.__lumenImportPerf`) and `__lumenSkipOriginalCopy` for perf runs.
+- Dev builds only: per-stage timers (`window.__ronaImportPerf`) and `__ronaSkipOriginalCopy` for perf runs.
 
 ## Addendum — the user sees the stages (2026-09-30)
 

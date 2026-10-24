@@ -36,7 +36,7 @@ a damaged cache entry is dropped and re-fetched once.
 ## Updating a model
 
 Models are lazily downloaded on first use and cached **CacheFirst** in the
-browser (Cache Storage `lumen-models` + SW `lumen-ai-assets`), so replacing a
+browser (Cache Storage `rona-models` + SW `rona-ai-assets`), so replacing a
 `.onnx` in place would **never reach** users who already cached the old one —
 and the integrity check above would now reject the *old* cached bytes against
 the *new* manifest, not silently serve them. To push an update:

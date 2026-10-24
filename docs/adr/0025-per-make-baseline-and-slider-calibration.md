@@ -2,7 +2,7 @@
 
 **Status:** Accepted · 2026-09-26 (follow-up to ADR-0022…0024: validation beyond Canon and calibration of Auto)
 
-**Context.** LUMEN Color was fitted on one camera, a Canon EOS 550D. We checked it against the embedded JPEGs of
+**Context.** RONA Color was fitted on one camera, a Canon EOS 550D. We checked it against the embedded JPEGs of
 other makers: 3 Nikon D3100 NEF, 7 Sony ILCE-6600 ARW and 1 Panasonic DMC-LX7 RW2. For Sony and the LX7 the render
 was centre-cropped to the JPEG's 16:9 frame before comparing. Every non-Canon render came out brighter than the camera
 JPEG (median gap: Nikon +0.64 EV, Sony +1.15 EV, Panasonic +0.69 EV; ΔE2000 9–13), because the +1 EV default baseline
@@ -21,11 +21,11 @@ linear sliders from ADR-0024 responded differently to the same values:
   - Every bundled profile maps scene middle grey (0.18, after the camera's baseline) to display middle grey
     (L\* 50), so each pivot follows from the curve's contrast and white.
   - This definition does not come from any camera.
-- **Global LUMEN Color / LUMEN Neutral** (profile version 2).
+- **Global RONA Color / RONA Neutral** (profile version 2).
   - The curve shape and saturation were refitted on pooled data from four makers, each maker weighted equally:
     17 Canon CR2, 3 Nikon NEF, 7 Sony ARW and 1 Panasonic RW2 against their embedded JPEGs.
-  - LUMEN Color: contrast 1.426, white 1.108, pivot 0.5576, saturation 0.962.
-  - LUMEN Neutral: contrast 1.2, white 1.1, pivot 0.685, saturation 0.9.
+  - RONA Color: contrast 1.426, white 1.108, pivot 0.5576, saturation 0.962.
+  - RONA Neutral: contrast 1.2, white 1.1, pivot 0.685, saturation 0.9.
   - The Canon-fitted green and blue hue sectors are removed. They did not help the pooled set (mean ΔE2000 3.84
     without them, 3.87 with them). The sector mechanism stays for future per-camera profiles.
 - **Per-maker baseline table** (`MAKE_BASELINE_EV`, keyed by LibRaw's `normalized_make`). It places each maker's middle
@@ -69,5 +69,5 @@ linear sliders from ADR-0024 responded differently to the same values:
   fixes that.
 - The values rest on few files for each non-Canon maker. They should move to per-model values, or to DNG
   BaselineExposure tables, as more cameras are measured.
-- The PV2 golden references (`pv2-lumen-color`, `pv2-lumen-neutral`, `pv2-edit-amount`) were re-blessed. Non-RAW
+- The PV2 golden references (`pv2-rona-color`, `pv2-rona-neutral`, `pv2-edit-amount`) were re-blessed. Non-RAW
   goldens and the WebGL2 = WebGPU = CPU parity test are unchanged.

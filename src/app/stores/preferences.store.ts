@@ -1,5 +1,5 @@
 /**
- * User preferences (ADR-0020): they live in the `ui` slice so the persisted `lumen-store` shape (`ui.theme`, …) stays
+ * User preferences (ADR-0020): they live in the `ui` slice so the persisted `rona-store` shape (`ui.theme`, …) stays
  * byte-identical; this file owns them, ui.store.ts spreads them in.
  */
 
@@ -9,7 +9,7 @@ import type { Set, PreferenceKey } from "./types/preferences.types"
 import { ACCENTS, DEFAULT_PREFERENCES } from "./constants/preferences.constant"
 
 /**
- * LUMEN offers only light/dark and ships dark-first. Older persisted stores may
+ * RONA offers only light/dark and ships dark-first. Older persisted stores may
  * still hold the retired 'system' value — resolve anything unexpected to dark,
  * deterministically, so the pre-paint theme-init.js and this agree in every
  * case (avoids a light↔dark flash on load).
@@ -21,12 +21,12 @@ export function normalizeTheme(value: unknown): Theme {
 }
 
 /**
- * v2 has four accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, blue.
+ * Five accents (SRS-DSN-005); a missing or retired id — v1.x "amber" — resolves to the default, ember (ADR-0035).
  * @param value - The stored accent id.
  * @returns A supported accent.
  */
 export function normalizeAccent(value: unknown): AccentColor {
-  return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
+  return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "ember"
 }
 
 /**

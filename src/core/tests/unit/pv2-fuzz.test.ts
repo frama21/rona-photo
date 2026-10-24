@@ -43,7 +43,7 @@ describe("PV2 readers under hostile input (fuzz)", () => {
   it("broken colour data falls back to identity/daylight and still renders neutral grey as grey", () => {
     const c = parseRawColor({ rgb_cam: [[NaN, 1, 2]], cam_mul: [0, 0, 0] })
     expect(c.camToSrgb).toEqual(IDENTITY_MAT3)
-    const [r, g, b] = finishPv2([0.18, 0.18, 0.18], cameraProfileFor("lumen-neutral"), 1)
+    const [r, g, b] = finishPv2([0.18, 0.18, 0.18], cameraProfileFor("rona-neutral"), 1)
     expect(Math.abs(r - g)).toBeLessThan(1e-6)
     expect(Math.abs(g - b)).toBeLessThan(1e-6)
   })
@@ -53,14 +53,14 @@ describe("PV2 readers under hostile input (fuzz)", () => {
     for (let i = 0; i < 500; i++) {
       const bytes = new Uint8Array(Math.floor(r() * 200))
       for (let j = 0; j < bytes.length; j++) bytes[j] = Math.floor(r() * 256)
-      if (r() < 0.5) bytes.set(new TextEncoder().encode("LUMENLIN1").subarray(0, Math.min(9, bytes.length)))
+      if (r() < 0.5) bytes.set(new TextEncoder().encode("RONA-LIN1").subarray(0, Math.min(9, bytes.length)))
       expect(() => decodeLinearCache(bytes.buffer)).not.toThrow()
     }
   })
 
   it("finishPv2 stays finite and non-negative for any profile, amount and colour", () => {
     const r = rng(3)
-    const ids = ["lumen-color", "lumen-neutral", "linear", "bogus"]
+    const ids = ["rona-color", "rona-neutral", "linear", "bogus"]
     for (let i = 0; i < 3000; i++) {
       const work: [number, number, number] = [r() * 40 - 5, r() * 40 - 5, r() * 40 - 5]
       finishPv2(work, cameraProfileFor(ids[i % 4]), r() * 2).forEach(v => {

@@ -37,7 +37,7 @@ describe("export checkpoint", () => {
   })
 
   it("ignores a corrupt or empty checkpoint", () => {
-    sessionStorage.setItem("lumen-export-checkpoint", "{nope")
+    sessionStorage.setItem("rona-export-checkpoint", "{nope")
     expect(readExportCheckpoint()).toBeNull()
     writeExportCheckpoint({ ...cp, remaining: [] })
     expect(readExportCheckpoint()).toBeNull()

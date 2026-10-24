@@ -56,10 +56,10 @@ type Img = { editSettings: unknown }
 const hydrateAll = (db: { images: Img[] }, hydrate: (s: unknown) => unknown) =>
   db.images.map(i => ({ ...i, editSettings: hydrate(i.editSettings) }))
 
-const FILE = ".lumen-db.json"
+const FILE = ".rona-db.json"
 const sha = (s: string) => createHash("sha256").update(s).digest("hex")
 
-describe("single-file database (.lumen-db.json)", () => {
+describe("single-file database (.rona-db.json)", () => {
   it("opens from the folder and matches the committed snapshot", async () => {
     const dir = mockDir()
     await atomicWriteJSONInDirectory(dir, FILE, C.makeDb(12))
@@ -142,19 +142,19 @@ describe("sharded database (OPFS/IndexedDB, > 1,000 images, 500 per chunk)", () 
 })
 
 describe("sidecars", () => {
-  const lumen = JSON.parse(C.LUMEN_SIDECAR) as { editSettings: unknown; masks: unknown[] }
+  const rona = JSON.parse(C.RONA_SIDECAR) as { editSettings: unknown; masks: unknown[] }
 
-  it(".lumen.json masks: unknown kinds dropped, live equals frozen", () => {
+  it(".rona.json masks: unknown kinds dropped, live equals frozen", () => {
     let a = 0
     let b = 0
-    const live = liveMasks(lumen.masks, () => `m${a++}`)
-    const frozen = frozenMasks(lumen.masks, () => `m${b++}`)
+    const live = liveMasks(rona.masks, () => `m${a++}`)
+    const frozen = frozenMasks(rona.masks, () => `m${b++}`)
     expect(live).toHaveLength(1)
     expect(live).toEqual(frozen)
   })
 
-  it(".lumen.json settings: live equals frozen", () => {
-    expect(liveSettings(lumen.editSettings)).toEqual(frozenSettings(lumen.editSettings))
+  it(".rona.json settings: live equals frozen", () => {
+    expect(liveSettings(rona.editSettings)).toEqual(frozenSettings(rona.editSettings))
   })
 
   it(".xmp (Lightroom crs:*) parses to the committed snapshot and hydrates like v1.3.0", async () => {
@@ -182,11 +182,11 @@ describe("presets and export presets", () => {
   })
 })
 
-describe("localStorage (lumen-store)", () => {
+describe("localStorage (rona-store)", () => {
   async function openWith(value: unknown) {
     vi.resetModules()
     localStorage.clear()
-    if (value) localStorage.setItem("lumen-store", JSON.stringify(value))
+    if (value) localStorage.setItem("rona-store", JSON.stringify(value))
     const { useAppStore } = await import("@/app/stores")
     return useAppStore.getState()
   }
@@ -194,8 +194,9 @@ describe("localStorage (lumen-store)", () => {
   it("v1.3.0 preferences load untouched", async () => {
     const s = await openWith(C.LOCAL_STORAGE.current)
     expect(s.ui.theme).toBe("light")
-    // v1.3.0 stored "amber"; v2 has no amber accent, so it loads as the default blue (SRS-DSN-005, deliberate change).
-    expect(s.ui.accentColor).toBe("blue")
+    // v1.3.0 stored "amber"; v2 has no amber accent, so it loads as the default, ember since ADR-0035 (SRS-DSN-005,
+    // deliberate change).
+    expect(s.ui.accentColor).toBe("ember")
     // "Interface density" was removed: the v1.3.0 value is dropped on load, not restored.
     expect("density" in s.ui).toBe(false)
     expect(s.ui.gpuBackend).toBe("webgl2")
@@ -212,18 +213,18 @@ describe("localStorage (lumen-store)", () => {
 
   it("empty storage yields shipped defaults", async () => {
     const s = await openWith(null)
-    expect([s.ui.theme, s.ui.accentColor]).toEqual(["dark", "blue"])
+    expect([s.ui.theme, s.ui.accentColor]).toEqual(["dark", "ember"])
   })
 })
 
 describe("settings fields added after v1.3.0 (rollback guarantee)", () => {
   it("v1.3.0 ignores them and hydrates every other field exactly as before", () => {
     const base = (C.makeDb(3) as unknown as { images: { editSettings: Record<string, unknown> }[] }).images[1]
-    const withNew = { ...base.editSettings, cameraProfile: { id: "lumen-neutral", amount: 150 } }
+    const withNew = { ...base.editSettings, cameraProfile: { id: "rona-neutral", amount: 150 } }
     expect(frozenSettings(withNew)).toEqual(frozenSettings(base.editSettings))
     expect(liveSettings(withNew)).toEqual(frozenSettings(withNew))
     expect((liveHydrate(withNew) as { cameraProfile: unknown }).cameraProfile).toEqual({
-      id: "lumen-neutral",
+      id: "rona-neutral",
       amount: 150
     })
   })

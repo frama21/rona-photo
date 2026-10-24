@@ -1,12 +1,12 @@
 <div align="center">
 
-# ◉ LUMEN
+# ◉ RONA
 
 **Professional photo editing. In your browser. Nothing leaves your device.**
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.9.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.10.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -14,17 +14,17 @@ A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructiv
 
 ## Welcome
 
-LUMEN is a photo editor that runs entirely in the browser, on desktop, tablet and phone. It imports RAW, HEIC, JPEG, PNG, WebP and TIFF photos, lets you rate and organise them, and edits them without ever touching the originals. When you're done it exports finished files, all on your own machine. The AI tools (subject masking, Auto, denoise, super-resolution) are bundled models that run on-device.
+RONA is a photo editor that runs entirely in the browser, on desktop, tablet and phone. It imports RAW, HEIC, JPEG, PNG, WebP and TIFF photos, lets you rate and organise them, and edits them without ever touching the originals. When you're done it exports finished files, all on your own machine. The AI tools (subject masking, Auto, denoise, super-resolution) are bundled models that run on-device.
 
 ### If you're here to…
 
 - **use it:** run it locally ([Getting started](#getting-started)), or install the deployed PWA from the browser's _Install_ / _Add to Home Screen_. It works offline after the first load.
-- **understand it:** read [How LUMEN works](#how-lumen-works) and [Architecture](#architecture), then the [docs](#documentation).
+- **understand it:** read [How RONA works](#how-rona-works) and [Architecture](#architecture), then the [docs](#documentation).
 - **contribute:** start with [CONTRIBUTING.md](CONTRIBUTING.md). It covers the structure, how to add a feature or UI component, testing, and the real pitfalls.
 
 ---
 
-## How LUMEN works
+## How RONA works
 
 ```text
 Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop ──▶ Export
@@ -34,8 +34,8 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
                           EXIF, XMP)   collections)
 ```
 
-1. **Welcome.** Create a project in browser storage (works everywhere; LUMEN asks the browser to keep it permanently), or bind a real folder with **Open folder** (shown only where the browser supports it: Chrome/Edge desktop). A folder that already holds a LUMEN project (`.lumen-db.json`) is restored as it is, including one moved from another device: your edits, history and presets come back and thumbnails are rebuilt. Recent projects reopen with one tap.
-2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the full decode for editing happens when you open the photo, which is editable at once on its preview meanwhile, and the RAW then keeps its camera's look. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.lumen.json` sidecars are read back.
+1. **Welcome.** Create a project in browser storage (works everywhere; RONA asks the browser to keep it permanently), or bind a real folder with **Open folder** (shown only where the browser supports it: Chrome/Edge desktop). A folder that already holds a RONA project (`.rona-db.json`) is restored as it is, including one moved from another device: your edits, history and presets come back and thumbnails are rebuilt. Recent projects reopen with one tap.
+2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the full decode for editing happens when you open the photo, which is editable at once on its preview meanwhile, and the RAW then keeps its camera's look. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.rona.json` sidecars are read back.
 3. **Library.** Browse a virtualised grid. Rate, flag and colour-label photos, add hierarchical keywords, build collections and Smart Collections, search, and compare.
 4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change, and each change is a labelled undo step.
 5. **Export.** A batch queue renders and encodes in a Web Worker with sizing, sharpening, colour space, watermark and metadata options.
@@ -69,7 +69,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 ### Develop (100% non-destructive)
 
-- **Profile** (RAW): LUMEN Color, LUMEN Neutral or Linear with an Amount slider, previewed on the photo (a filmstrip on phones, a hover preview on desktop).
+- **Profile** (RAW): RONA Color, RONA Neutral or Linear with an Amount slider, previewed on the photo (a filmstrip on phones, a hover preview on desktop).
 - **Light**: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, with a live RGB histogram and clipping indicators. **Auto** blends an instant histogram estimate with an on-device CNN in one undo step.
 - **Color**: Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto WB, B&W. **Color Mix** (HSL for 8 ranges) and **Color Grading** (shadows/midtones/highlights wheels, Blending, Balance).
 - **Effects & Detail**: Clarity, Dehaze, Vignette, Film Grain, Sharpening, Noise Reduction (luminance + colour).
@@ -78,7 +78,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - **AI, fully on-device**: Select Subject and Select Background (PicoDet-S + U²-Net, fully automatic), and **AI Enhancement** (denoise or 2×/4× super-resolution for RAW, saved as a best-effort `.dng`).
 - Healing, Clone and Red Eye; full labelled history, unlimited undo/redo, snapshots.
 - **Presets**: built-in pack, partial presets, JSON import/export, **Lightroom `.lrtemplate`/`.xmp` import**, a thumbnail gallery on mobile, **LUTs** (`.cube`/`.3dl`) next to the presets, Sync / Auto-Sync / Match Total Exposures across photos. After a sync every target thumbnail updates at once with a status badge, and one Undo (toast or Ctrl/Cmd+Z in Library) puts them all back.
-- **XMP sidecars**: writes Lightroom-compatible `.xmp` (plus `.lumen.json`) next to originals in folder-bound projects.
+- **XMP sidecars**: writes Lightroom-compatible `.xmp` (plus `.rona.json`) next to originals in folder-bound projects.
 
 ### Export
 
@@ -92,7 +92,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 - **Installable PWA**, offline after the first load, with an _Update now_ notice that never reloads mid-edit. On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
 - **English and Indonesian**, switchable at any time.
-- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with four accent colours.
+- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with five accent colours (Ember, the brand colour, by default).
 - Lightroom-style keyboard shortcuts (G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
 - **Security**:
   - a strict CSP ships with the app
@@ -141,7 +141,7 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline                                                                                                                   |
 | `pnpm test:visual` / `test:stories` / `test:pwa` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story / offline journey on the production build; `pnpm storybook` runs the component docs |
 | `pnpm test:xbrowser`                             | Firefox and WebKit end-to-end runs                                                                                                                                            |
-| `pnpm icons`                                     | Regenerate PWA icons (dependency-free PNG encoder)                                                                                                                            |
+| `pnpm brand` / `pnpm icons`                      | Draw the logo, icons and `brand-overview.png` into `docs/assets/brand` (Playwright Chromium; ADR-0035) / copy the icons and favicon into `public/`                            |
 | `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                      |
 | `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                               |
 | `pnpm verify:deploy <url>`                       | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                             |
@@ -195,7 +195,7 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
 
 The large WASM decoders load only when a file needs them.
 
-**Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.lumen-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.lumen.json` / `.xmp` sidecars sit next to your files. The schema only ever grows additively, so a v1.3.0 project still opens, and v1.3.0 can still read it back.
+**Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.rona-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.rona.json` / `.xmp` sidecars sit next to your files. The schema only ever grows additively, so a v1.3.0 project still opens, and v1.3.0 can still read it back.
 
 Architecture decisions are recorded in [docs/adr/](docs/adr/README.md).
 
@@ -244,7 +244,7 @@ nginx config is inline in the Dockerfile, no extra config file). [`docker-compos
 | `docker compose --profile development up app-dev`                 | Vite dev server with hot reload, http://localhost:5173 (`DEV_PORT`)                                                       |
 | `docker compose --profile development run --rm tools pnpm run ci` | Any project command in the Linux dev image (lint, tests, guards, build)                                                   |
 | `docker compose --profile development run --rm wasm-jpeg`         | Rebuild the libjpeg-turbo WASM (emsdk 3.1.74) into `vendor/`                                                              |
-| `docker compose --profile development run --rm wasm-libraw`       | Rebuild LUMEN's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                  |
+| `docker compose --profile development run --rm wasm-libraw`       | Rebuild RONA's LibRaw WASM (emsdk 5.0.7) into `vendor/`                                                                   |
 | `docker compose --profile development up -d sonarqube`            | SonarQube on http://localhost:9000                                                                                        |
 | `pnpm sonar`                                                      | Starts SonarQube, runs `pnpm test:coverage`, then the scanner (`SONAR_TOKEN` in `.env`); results on http://localhost:9000 |
 
@@ -294,7 +294,7 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Status
 
-**v2.9.0.** Everything above is live, including:
+**v2.10.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -302,12 +302,12 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 The on-device models (`picodet-s`, `u2netp`, `superres-x4`, `denoise`, `auto-enhance-cnn`) are bundled in `public/models/`, and each is SHA-256 verified before use.
 
-The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. v2.5.0 makes export tiled and streaming on every device (no more crashes on phones), adds Share / Save on phones, redesigns the export dialog, and adds a Docker setup and SonarQube scan. v2.6.0 fixes folder exports, replaces the browser's confirm boxes with in-app dialogs, adds tooltips to every icon button and an Import button next to Export. v2.7.0 makes Open folder restore a project moved between devices instead of overwriting it, imports RAWs several times faster with an activity card that shows every step, opens RAWs and pages through photos in Develop much faster, and renders every preview from the same source as Develop. v2.8.0 is a feedback, motion and mobile pass: failures and slow loads are visible, Library to Develop and the Develop tabs and tools move smoothly, focus rings are never clipped, Undo for Remove from catalog and Retry for failed exports, dropping photos on Welcome, a Changelog in Settings, and a denser phone Develop with a histogram on the photo. v2.9.0 gives each RAW the look of its camera's own JPEG (fitted per photo, kept through resets, presets, sync, undo and Before / After), opens a RAW at once on its camera preview, decodes a RAW only when it is opened and keeps at most 20 decoded RAWs per project, and lets geometry zoom in just enough to leave no black corners. See [CHANGELOG.md](CHANGELOG.md).
+The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, and the security hardening. v2.1.x brought the full-screen mobile and tablet experience, plus iPhone HEIC and DNG support. v2.2.0 refined the phone layout. v2.3.0 brings camera-accurate RAW rendering (Process Version 2 with camera profiles), real page addresses (a refresh keeps your place), undoable batch sync with live thumbnail updates, and the `app / modules / core / shared` codebase. v2.4.0 gives the desktop sidebar the phone's order, adds the Profile tool, and makes touch sliders smooth. v2.5.0 makes export tiled and streaming on every device (no more crashes on phones), adds Share / Save on phones, redesigns the export dialog, and adds a Docker setup and SonarQube scan. v2.6.0 fixes folder exports, replaces the browser's confirm boxes with in-app dialogs, adds tooltips to every icon button and an Import button next to Export. v2.7.0 makes Open folder restore a project moved between devices instead of overwriting it, imports RAWs several times faster with an activity card that shows every step, opens RAWs and pages through photos in Develop much faster, and renders every preview from the same source as Develop. v2.8.0 is a feedback, motion and mobile pass: failures and slow loads are visible, Library to Develop and the Develop tabs and tools move smoothly, focus rings are never clipped, Undo for Remove from catalog and Retry for failed exports, dropping photos on Welcome, a Changelog in Settings, and a denser phone Develop with a histogram on the photo. v2.9.0 gives each RAW the look of its camera's own JPEG (fitted per photo, kept through resets, presets, sync, undo and Before / After), opens a RAW at once on its camera preview, decodes a RAW only when it is opened and keeps at most 20 decoded RAWs per project, and lets geometry zoom in just enough to leave no black corners. v2.10.0 renames the product to RONA (data saved under the old name is not read), with a new logo and Ember as the default accent. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 
-LUMEN makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine.
+RONA makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine.
 
 ## License
 
-Open source. The license will be finalised before public release (see PRD §1). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and LUMEN's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [public/models/README.md](public/models/README.md).
+Open source. The license will be finalised before public release (see PRD §1). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and RONA's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [public/models/README.md](public/models/README.md).

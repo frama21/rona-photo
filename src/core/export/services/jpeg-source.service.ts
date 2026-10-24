@@ -2,7 +2,7 @@ import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
 import { loadJpegModule } from "@/core/codecs/encode/services/streaming-jpeg.service"
 import { orientStrip, orientedSize } from "@/core/export/helpers/orientation.helper"
 import { isSrgbProfile, jpegIccProfile } from "@/core/export/helpers/jpeg-icc.helper"
-import type { LumenJpegModule } from "@/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.mjs"
+import type { RonaJpegModule } from "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import type { SourceTileCache } from "./source-tile-cache.service"
 
 /**
@@ -20,7 +20,7 @@ export async function streamJpegIntoCache(
   blob: Blob,
   orientation: number,
   open: (width: number, height: number) => Promise<SourceTileCache>,
-  load: () => Promise<LumenJpegModule> = loadJpegModule
+  load: () => Promise<RonaJpegModule> = loadJpegModule
 ): Promise<SourceTileCache | null> {
   const m = await load()
   const bytes = new Uint8Array(await blob.arrayBuffer())

@@ -1,6 +1,6 @@
 export const LE = true
 
-export const SOFTWARE = "LUMEN"
+export const SOFTWARE = "RONA"
 
 // -- IFD layout ---------------------------------------------------------------
 

@@ -6,10 +6,11 @@ export const en = {
   "settings.about-section.storage-folder": "Folder-bound",
   "settings.about-section.storage-opfs": "Browser storage (OPFS)",
   "settings.about-section.database-format": "Database format",
-  "settings.about-section.lumen-is-a-fully": "LUMEN is a fully client-side photo editor.",
+  "settings.about-section.rona-is-a-fully": "RONA is a fully client-side photo editor.",
   "settings.about-section.your-photos-never-leave":
     "Your photos never leave this device — all decoding, editing, and storage happens locally in your browser.",
   "settings.accent.blue": "Blue",
+  "settings.accent.ember": "Ember",
   "settings.accent.emerald": "Emerald",
   "settings.accent.rose": "Rose",
   "settings.accent.violet": "Violet",
@@ -20,7 +21,7 @@ export const en = {
   "settings.appearance-section.light-theme": "Light theme",
   "settings.appearance-section.reduce-motion": "Reduce motion",
   "settings.appearance-section.reduce-motion-hint":
-    "Turns off animations and smooth scrolling. LUMEN also follows your device's reduced-motion setting.",
+    "Turns off animations and smooth scrolling. RONA also follows your device's reduced-motion setting.",
   "settings.appearance-section.theme": "Theme",
   "settings.appearance-section.tints-selection-rings-the":
     "Tints selection rings, the active sidebar row, and drop targets.",

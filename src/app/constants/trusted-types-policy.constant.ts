@@ -1,7 +1,7 @@
 /**
  * Trusted Types default policy (SRS-NFR-012, Security.md §6.3).
  *
- * The report-only trial found that every violation comes from LUMEN's own loading machinery or from
+ * The report-only trial found that every violation comes from RONA's own loading machinery or from
  * third-party glue it cannot wrap: `new Worker` / `serviceWorker.register` (LibRaw, ONNX Runtime,
  * vite-plugin-pwa), `new Function` / `eval` in the Emscripten WASM glue, and exifreader parsing XMP with
  * `DOMParser.parseFromString`. A *default* policy is the only way to cover call sites inside libraries,

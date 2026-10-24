@@ -30,7 +30,7 @@ from dataclasses import dataclass
 import torch
 from torch import Tensor
 
-from lumen_render import linear_to_srgb, luma, srgb_to_linear
+from rona_render import linear_to_srgb, luma, srgb_to_linear
 
 
 @dataclass(frozen=True)

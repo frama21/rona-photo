@@ -154,7 +154,7 @@ async function decodeRaw(
       const { extractExif } = await import("../../exif/helpers/extract-exif.helper")
       const orientation = (await extractExif(file).catch(() => undefined))?.orientation
       const bitmap = await decodeEmbeddedPreview(await file.arrayBuffer(), orientation)
-      console.warn(`LUMEN: "${file.name}" uses its embedded preview - ${(err as Error).message}`)
+      console.warn(`RONA: "${file.name}" uses its embedded preview - ${(err as Error).message}`)
       return { bitmap, width: bitmap.width, height: bitmap.height }
     } catch {
       throw new UnsupportedFormatError(`RAW decode failed for "${file.name}": ${(err as Error).message}`, "raw")
@@ -216,7 +216,7 @@ export async function decodeImageFile(
 }
 
 /**
- * Decodes a LUMEN best-effort enhanced `.DNG`. That file is a plain 16-bit RGB
+ * Decodes a RONA best-effort enhanced `.DNG`. That file is a plain 16-bit RGB
  * TIFF (see `encodeDngBestEffort`), so it must go through the TIFF path — its
  * `.dng` extension would otherwise route to libraw, which rejects it as a
  * non-CFA raw. Callers pass one only when `image.enhanced` is set.

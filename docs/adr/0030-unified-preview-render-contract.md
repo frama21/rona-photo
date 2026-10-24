@@ -39,7 +39,7 @@ Retouch, LUT, masks (including AI-mask bitmaps) and crop were already applied by
    file name, crop, tone), masks, `isRaw` and the process version; it now also hashes `enhanced` **only when set**, so
    every existing signature — and therefore every existing thumbnail — is unchanged (no forced regeneration).
    Undo/Redo, Sync/Paste, Auto and Reset change the record's settings, so they change the signature; restoring from
-   `.lumen-db.json` re-derives it. _Amended 2026-10-22:_ the LUT's content is now part of it. Applying a LUT stores
+   `.rona-db.json` re-derives it. _Amended 2026-10-22:_ the LUT's content is now part of it. Applying a LUT stores
    `lut.hash` (FNV-1a of the file text, from `lutHashOf`) in the settings, so it is hashed with them; a re-import under the
    same file name with other content rewrites `lut.hash` on every photo that uses the name (`refreshLutHash`), and the
    renderer reloads the LUT when the hash changes. A photo whose LUT was applied before this has no hash and keeps its old
@@ -64,7 +64,7 @@ captured by a headless screenshot) asserts:
     the thumbnail's size: mean < 2.5, p95 < 6 (two JPEG encodes and the thumbnail's canvas downscale) — the same pipeline;
 - a non-default profile at Amount 60 with tone and a history step for the RAW fixture, and an edited JPEG.
 
-Measured on the LX7 fixture (profile LUMEN Neutral at Amount 60, +0.7 EV, +20 contrast): before this ADR the preview was at
+Measured on the LX7 fixture (profile RONA Neutral at Amount 60, +0.7 EV, +20 contrast): before this ADR the preview was at
 ΔE mean 4.72 / p95 6.25 from Develop (floor 1.03), with a visible colour shift; after, within the floor plus margin. Another
 profile's preview differs from the current one by ΔE mean 2.05 (before: exactly 0). `e2e/flows/profile-preview.spec.ts`
 covers the desktop hover (and keyboard focus, active mark, no history step) and the phone strip on the same fixture.

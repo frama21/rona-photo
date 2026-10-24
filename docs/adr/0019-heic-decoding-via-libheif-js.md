@@ -2,7 +2,7 @@
 
 **Status:** Accepted · 2026-09-24
 
-**Context.** iPhones save photos as HEIC. LUMEN listed HEIC as supported but only passed it to `createImageBitmap`, which decodes HEIC in Safari alone; Chrome, Android and Firefox rejected every `.heic` as "undecodable". There is no platform HEIC decoder to prefer. The alternative without a dependency — parse the HEIF container and feed the HEVC tiles to WebCodecs `VideoDecoder` — is a large amount of code and works only where the device has hardware HEVC (not Firefox, not many desktops).
+**Context.** iPhones save photos as HEIC. RONA listed HEIC as supported but only passed it to `createImageBitmap`, which decodes HEIC in Safari alone; Chrome, Android and Firefox rejected every `.heic` as "undecodable". There is no platform HEIC decoder to prefer. The alternative without a dependency — parse the HEIF container and feed the HEVC tiles to WebCodecs `VideoDecoder` — is a large amount of code and works only where the device has hardware HEVC (not Firefox, not many desktops).
 
 **Decision.** Add `libheif-js` 1.23 (the Emscripten build of libheif + libde265) as a runtime dependency. `engine/codec/decode/heic-decoder.ts` imports its ES-module bundle (WASM inlined, no extra fetch) only when native decode of a `.heic`/`.heif` fails, so Safari keeps its native path and nobody else pays for it until they import one. The primary image is decoded after a ≤ 512 MP check on its declared size (same budget as TIFF), then turned into an `ImageBitmap`.
 

@@ -11,7 +11,7 @@ const pub = join(root, "public")
 
 /** [source under the brand dir, destination under public/] */
 export const ASSETS = [
-  ["lumen-favicon.svg", "favicon.svg"],
+  ["rona-favicon.svg", "favicon.svg"],
   ["png/icon-192.png", "icon-192.png"],
   ["png/icon-512.png", "icon-512.png"],
   ["png/icon-maskable-192.png", "icon-maskable-192.png"],

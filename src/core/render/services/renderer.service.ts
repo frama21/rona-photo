@@ -1,6 +1,6 @@
 /**
  * Backend-agnostic renderer contract (TDD §5.2). Two implementations satisfy it:
- * `LumenRenderer` (WebGL2, synchronous) and `WebGPURenderer` (WGSL, async device
+ * `RonaRenderer` (WebGL2, synchronous) and `WebGPURenderer` (WGSL, async device
  * init). A factory resolves the backend from the user's preference + capability
  * detection, always falling back to WebGL2 so a WebGPU failure is never fatal.
  *
@@ -24,7 +24,7 @@ export async function createRenderer(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   preference: GpuPreference
 ): Promise<Renderer | null> {
-  const { LumenRenderer } = await import("./webgl-renderer.service")
+  const { RonaRenderer } = await import("./webgl-renderer.service")
   const wantWebGPU = preference === "webgpu" || (preference === "auto" && (await autoPrefersWebGPU()))
 
   if (wantWebGPU) {
@@ -42,7 +42,7 @@ export async function createRenderer(
     }
   }
 
-  const gl = new LumenRenderer(canvas)
+  const gl = new RonaRenderer(canvas)
   return gl.isAvailable ? gl : null
 }
 

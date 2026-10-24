@@ -433,7 +433,7 @@ async function deltaE(a: string, b: string) {
 }
 
 /**
- * The CPU display path (`linearToDisplayRgba`: default settings, LUMEN Color) of the synthetic PV2 source, for
+ * The CPU display path (`linearToDisplayRgba`: default settings, RONA Color) of the synthetic PV2 source, for
  * backend parity (ADR-0024).
  * @returns The PNG as base64.
  */

@@ -21,7 +21,7 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor
 
-from lumen_render import apply_light_color
+from rona_render import apply_light_color
 from model import PARAM_ORDER, decode_params
 
 

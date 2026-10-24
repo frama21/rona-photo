@@ -77,8 +77,8 @@ beforeEach(() => {
 
 describe("importFiles", () => {
   it("decodes no RAW in the background, except to render the edits a sidecar brought (ADR-0033)", async () => {
-    const sidecar = new File([JSON.stringify({ app: "LUMEN", rating: 3 })], "b.lumen.json")
-    const files = [...scanned(["a.CR2"]), { ...scanned(["b.CR2"])[0], sidecar: { lumen: sidecar } }]
+    const sidecar = new File([JSON.stringify({ app: "RONA", rating: 3 })], "b.rona.json")
+    const files = [...scanned(["a.CR2"]), { ...scanned(["b.CR2"])[0], sidecar: { rona: sidecar } }]
     await importFiles(files)
     const edited = useAppStore.getState().catalog.images.find(i => i.fileName === "b.CR2")!
     expect(warm).toHaveBeenCalledTimes(1)

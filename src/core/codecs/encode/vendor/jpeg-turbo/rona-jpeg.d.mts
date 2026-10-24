@@ -1,5 +1,5 @@
-/** The Emscripten module built by scripts/build-jpeg-wasm.sh (libjpeg-turbo + scripts/jpeg-wasm/lumen_jpeg.c). */
-export interface LumenJpegModule {
+/** The Emscripten module built by scripts/build-jpeg-wasm.sh (libjpeg-turbo + scripts/jpeg-wasm/rona_jpeg.c). */
+export interface RonaJpegModule {
   HEAPU8: Uint8Array
   _enc_alloc(n: number): number
   _enc_free(ptr: number): void
@@ -20,8 +20,8 @@ export interface LumenJpegModule {
   _dec_end(): void
 }
 
-declare function createLumenJpeg(options?: {
+declare function createRonaJpeg(options?: {
   wasmBinary?: ArrayBuffer | Uint8Array
   locateFile?: (path: string) => string
-}): Promise<LumenJpegModule>
-export default createLumenJpeg
+}): Promise<RonaJpegModule>
+export default createRonaJpeg

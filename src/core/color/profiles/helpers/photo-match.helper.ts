@@ -10,41 +10,30 @@
 import type { LinearImage } from "@/core/color/types/raw-color.types"
 import type { PhotoMatch } from "@/shared/entities/edit-settings"
 import { readPhotoMatch } from "@/shared/entities/edit-settings"
-import { LUMEN_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
+import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
 import { cameraProfileFor, finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helper"
 import { buildHalfToFloatTable } from "@/core/color/helpers/raw-transfer.helper"
 import { cameraToWorking } from "@/core/color/helpers/raw-color.helper"
 import { deltaE2000, srgbToLab } from "@/core/color/helpers/delta-e.helper"
 import { createSlicer } from "@/core/helpers/yield.helper"
-
-/** Blocks across and down. */
-const GRID_X = 64
-const GRID_Y = 36
-/** The JPEG is sampled this many times finer than the grid, then averaged per block in linear light. */
-const SUBSAMPLE = 4
-/** The fit must beat the bundled profile by at least this share of its error on held-out blocks, else it is dropped. */
-const MIN_GAIN = 0.08
-/** Below this mean ΔE2000 the bundled profile already matches the preview: nothing to gain, nothing is changed. */
-const MIN_ERROR = 0.75
-/** Preview and photo must have the same shape within this share, else the preview shows another framing. */
-const MAX_ASPECT_DRIFT = 0.015
-/** The finer grid the luma histograms are taken on. */
-const HIST_X = 128
-const HIST_Y = 72
-/** Histogram quantiles compared, 2 % to 98 %: the extreme tails are where the JPEG clipped. */
-const QUANTILES = Array.from({ length: 49 }, (_, i) => 0.02 + i * 0.02)
-/** Share of the samples, either side of a quantile, averaged into its representative colour. */
-const RANK_WINDOW = 0.005
-/** A preview quantile at or beyond these (0-255 luma) is clipped and says nothing about the curve. */
-const CLIP_LOW = 2
-const CLIP_HIGH = 253
-/** The histogram's tone is kept unless a block-fitted tone beats it on held-out blocks by more than this share. */
-const TONE_PREFERENCE = 0.05
-/** Mean Lab chroma below which the preview is black and white, and above which the RAW clearly is not. */
-const MONO_PREVIEW_CHROMA = 2
-const MONO_RAW_CHROMA = 8
-
-type Lab = [number, number, number]
+import {
+  GRID_X,
+  GRID_Y,
+  SUBSAMPLE,
+  MIN_GAIN,
+  MIN_ERROR,
+  MAX_ASPECT_DRIFT,
+  HIST_X,
+  HIST_Y,
+  QUANTILES,
+  RANK_WINDOW,
+  CLIP_LOW,
+  CLIP_HIGH,
+  TONE_PREFERENCE,
+  MONO_PREVIEW_CHROMA,
+  MONO_RAW_CHROMA
+} from "@/core/color/profiles/constants/photo-match.constant"
+import type { Lab, Params, ToneTargets, PhotoMatchResult } from "@/core/color/profiles/types/photo-match.types"
 
 /**
  * Block-averages a linear image in the working space (linear Rec.2020, baseline exposure applied).
@@ -115,9 +104,6 @@ export function blockSrgb(rgba: ArrayLike<number>, gx = GRID_X, gy = GRID_Y, sub
   return sum
 }
 
-/** The parameters the fit moves: curve (3), saturation, then two sectors of (centre, width, shift, saturation). */
-type Params = number[]
-
 /**
  * Keeps parameters in the ranges `readPhotoMatch` accepts.
  * @param v - The raw parameters.
@@ -165,7 +151,7 @@ function toMatch(v: Params): PhotoMatch {
  * @returns The mean error.
  */
 function meanError(ids: number[], work: Float64Array, target: Lab[], match: PhotoMatch | undefined): number {
-  const profile = cameraProfileFor(LUMEN_COLOR.id, match)
+  const profile = cameraProfileFor(RONA_COLOR.id, match)
   let sum = 0
   for (const k of ids) {
     const o = finishPv2([work[k * 3], work[k * 3 + 1], work[k * 3 + 2]], profile, 1)
@@ -243,14 +229,6 @@ function luma(r: number, g: number, b: number): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** The preview's luma histogram as quantiles, each paired with the RAW colour found at the same rank. */
-export interface ToneTargets {
-  /** Working-space colour at each kept quantile (the RAW samples of that brightness rank, averaged). */
-  work: Array<[number, number, number]>
-  /** The preview's luma at each kept quantile, 0-255. */
-  luma: number[]
-}
-
 /**
  * Pairs the preview's luma histogram with the RAW by rank: the n-th brightest RAW samples should become as bright as the
  * n-th brightest preview pixels. Quantiles where the preview clipped are left out, so its clipped highlights and crushed
@@ -295,7 +273,7 @@ export function toneTargets(work: Float64Array, targetSrgb: Float64Array): ToneT
  * @returns The mean difference.
  */
 export function histogramDistance(tone: ToneTargets, match: PhotoMatch | undefined): number {
-  const profile = cameraProfileFor(LUMEN_COLOR.id, match)
+  const profile = cameraProfileFor(RONA_COLOR.id, match)
   let sum = 0
   for (let i = 0; i < tone.work.length; i++) {
     const o = finishPv2(tone.work[i], profile, 1)
@@ -311,8 +289,8 @@ export function histogramDistance(tone: ToneTargets, match: PhotoMatch | undefin
  * @returns The curve parameters.
  */
 async function fitTone(tone: ToneTargets, tick: () => Promise<void>): Promise<Params> {
-  const c = LUMEN_COLOR.curve!
-  const sat = LUMEN_COLOR.saturation
+  const c = RONA_COLOR.curve!
+  const sat = RONA_COLOR.saturation
   const best = await minimise(
     v => histogramDistance(tone, toMatch(clampParams([...v, sat], 0))),
     [c.contrast, c.pivot, c.white],
@@ -337,20 +315,6 @@ function midChroma(labs: Lab[]): number {
     n++
   }
   return n > 0 ? sum / n : 0
-}
-
-/** What a fit found. */
-export interface PhotoMatchResult {
-  /** The refinement of the default profile; null for a black-and-white preview whose tone the bundled curve already has. */
-  match: PhotoMatch | null
-  /** The camera rendered the preview in black and white: the RAW should follow. */
-  monochrome: boolean
-  /** Mean ΔE2000 to the preview on held-out blocks: with the bundled profile, and with the match. */
-  before: number
-  after: number
-  /** Mean luma-quantile difference (0-255) to the preview: with the bundled profile, and with the match. */
-  histogramBefore: number
-  histogramAfter: number
 }
 
 /**
@@ -379,13 +343,13 @@ export async function fitPhotoMatch(
   const histogramBefore = histogramDistance(tone, undefined)
 
   // The camera rendered this photo in black and white (a Monochrome picture style), while the RAW holds colour.
-  const bundled = cameraProfileFor(LUMEN_COLOR.id)
+  const bundled = cameraProfileFor(RONA_COLOR.id)
   const rawLabs = Array.from({ length: GRID_X * GRID_Y }, (_, k) => {
     const o = finishPv2([work[k * 3], work[k * 3 + 1], work[k * 3 + 2]], bundled, 1)
     return srgbToLab(o[0] * 255, o[1] * 255, o[2] * 255)
   })
   if (midChroma(target) < MONO_PREVIEW_CHROMA && midChroma(rawLabs) > MONO_RAW_CHROMA) {
-    const match = readPhotoMatch(toMatch(clampParams([...(await fitTone(tone, tick)), LUMEN_COLOR.saturation], 0)))
+    const match = readPhotoMatch(toMatch(clampParams([...(await fitTone(tone, tick)), RONA_COLOR.saturation], 0)))
     const histogramAfter = match ? histogramDistance(tone, match) : histogramBefore
     const helps = match !== undefined && histogramAfter <= histogramBefore * (1 - MIN_GAIN)
     return {
@@ -401,7 +365,7 @@ export async function fitPhotoMatch(
 
   // Tone from the histogram, held fixed while saturation and the sectors are fitted on the blocks.
   const curve = await fitTone(tone, tick)
-  const sat0 = LUMEN_COLOR.saturation
+  const sat0 = RONA_COLOR.saturation
   const h = clampParams(
     [
       ...curve,

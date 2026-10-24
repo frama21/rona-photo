@@ -1,16 +1,16 @@
-import type { LumenJpegModule } from "@/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.mjs"
+import type { RonaJpegModule } from "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
 import { JPEG_APP1, JPEG_SUBSAMP_420 } from "@/core/codecs/encode/constants/streaming-jpeg.constant"
 
-let modulePromise: Promise<LumenJpegModule> | null = null
+let modulePromise: Promise<RonaJpegModule> | null = null
 
 /**
  * Loads the libjpeg-turbo WASM encoder once (a lazy chunk, fetched same-origin from the build). The module is
  * reused across photos; its heap only holds one MCU row of output plus the row buffer at a time.
  * @returns The module.
  */
-export function loadJpegModule(): Promise<LumenJpegModule> {
-  modulePromise ??= import("@/core/codecs/encode/vendor/jpeg-turbo/lumen-jpeg.mjs").then(m => m.default())
+export function loadJpegModule(): Promise<RonaJpegModule> {
+  modulePromise ??= import("@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs").then(m => m.default())
   return modulePromise
 }
 
@@ -24,9 +24,9 @@ export function loadJpegModule(): Promise<LumenJpegModule> {
  */
 export function createJpegEncoder(
   sink: ByteSink,
-  load: () => Promise<LumenJpegModule> = loadJpegModule
+  load: () => Promise<RonaJpegModule> = loadJpegModule
 ): StreamingEncoder {
-  let m: LumenJpegModule | null = null
+  let m: RonaJpegModule | null = null
   let rowBuf = 0
   let rowBufBytes = 0
   let width = 0

@@ -11,11 +11,11 @@
 ;(function () {
   try {
     // Must read the SAME localStorage key the Zustand persist store writes
-    // ('lumen-store' in src/app/stores/index.ts) — kept in lockstep. LUMEN ships
+    // ('rona-store' in src/app/stores/index.ts) — kept in lockstep. RONA ships
     // dark-first with only light/dark themes: dark unless the user explicitly
     // chose light (legacy 'system'/absent both resolve to dark, matching the
     // store default and normalizeTheme()).
-    var stored = localStorage.getItem("lumen-store")
+    var stored = localStorage.getItem("rona-store")
     var ui = stored ? (JSON.parse(stored).state || {}).ui : null
     // <html lang> before first paint (SRS-I18-004): the stored language, else the browser's first supported one.
     var lang = ui && (ui.locale === "id" || ui.locale === "en") ? ui.locale : null
@@ -32,10 +32,10 @@
     if (dark) document.documentElement.classList.add("dark")
     // Accent and density are applied here too — ThemeProvider re-applies them
     // on mount, but only after hydration, and the panels would jump.
-    // Only the four v2 accents are valid; a missing or retired id (e.g. v1.x "amber") keeps the default, blue
-    // (SRS-DSN-005 — mirrors normalizeAccent() in the store).
+    // Ember is the :root default; only the other accents set the attribute. A missing or retired id (e.g. v1.x
+    // "amber") keeps ember (SRS-DSN-005, ADR-0035 — mirrors normalizeAccent() in the store).
     var accent = ui ? ui.accentColor : null
-    if (accent === "violet" || accent === "emerald" || accent === "rose")
+    if (accent === "blue" || accent === "violet" || accent === "emerald" || accent === "rose")
       document.documentElement.dataset.accent = accent
     if (ui && ui.density) document.documentElement.dataset.density = ui.density
     // Reduce motion (Settings ▸ Appearance): set before first paint so nothing animates on the way in.

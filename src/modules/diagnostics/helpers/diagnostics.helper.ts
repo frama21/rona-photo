@@ -95,7 +95,7 @@ export async function buildDiagnostics(): Promise<DiagnosticsBundle> {
  */
 export function formatDiagnostics(b: DiagnosticsBundle): string {
   const lines = [
-    `LUMEN ${b.appVersion} (${b.appCommit})`,
+    `RONA ${b.appVersion} (${b.appCommit})`,
     `User agent: ${b.userAgent}`,
     `Platform: ${b.platform}`,
     `GPU backend preference: ${b.gpuBackendPreference} · WebGPU available: ${b.webgpuSupported}`,

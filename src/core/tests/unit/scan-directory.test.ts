@@ -26,9 +26,9 @@ describe("fileExtension", () => {
 describe("scanDirectory", () => {
   it("skips dot-entries, so the in-folder DB and its backup are never photos", async () => {
     const dir = dirHandle([
-      fileHandle(".lumen-db.json"),
+      fileHandle(".rona-db.json"),
       fileHandle(".hidden.jpg"),
-      { kind: "directory", name: ".lumen-db.v1.bak" },
+      { kind: "directory", name: ".rona-db.v1.bak" },
       fileHandle("a.JPG"),
       fileHandle("b.cr2"),
       fileHandle("notes.txt")

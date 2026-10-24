@@ -12,7 +12,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
   }
 }))
 
-const KEY = "lumen:linear-lru:p"
+const KEY = "rona:linear-lru:p"
 const ids = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `r${from + i}`)
 
 beforeEach(() => {

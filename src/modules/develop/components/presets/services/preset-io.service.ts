@@ -1,6 +1,6 @@
 /**
  * Preset import/export serialization (PRD FR-PRE-001/002).
- * File format: { app: 'LUMEN', type: 'presets', version, presets: Preset[] }.
+ * File format: { app: 'RONA', type: 'presets', version, presets: Preset[] }.
  * parsePresetFile also accepts a bare array of presets or a single preset object.
  */
 import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
@@ -17,12 +17,12 @@ import {
 } from "@/app/config/app.config"
 
 /**
- * Serialises presets in LUMEN's preset file format.
+ * Serialises presets in RONA's preset file format.
  * @param presets - The presets.
  * @returns The JSON text.
  */
 export function serializePresets(presets: Preset[]): string {
-  return JSON.stringify({ app: "LUMEN", type: "presets", version: "1.0.0", presets }, null, 2)
+  return JSON.stringify({ app: "RONA", type: "presets", version: "1.0.0", presets }, null, 2)
 }
 
 /**
@@ -51,7 +51,7 @@ function isValidPanelKey(value: unknown): value is PanelKey {
 }
 
 /**
- * Parses a preset file. Accepts the LUMEN wrapper format, a bare array of
+ * Parses a preset file. Accepts the RONA wrapper format, a bare array of
  * presets, or a single preset object. Each imported preset gets a fresh id,
  * category 'user', and a folder / panels fallback.
  * @throws {Error} With a descriptive message when the file is invalid.
@@ -149,7 +149,7 @@ function baseName(fileName: string): string {
 /**
  * Parses a preset import file, dispatching by extension:
  * .xmp → Adobe camera-raw sidecar, .lrtemplate → Lightroom develop preset,
- * anything else → LUMEN JSON (parsePresetFile).
+ * anything else → RONA JSON (parsePresetFile).
  * @throws {Error} With a descriptive message when the file is invalid.
  * @param fileName - The file name.
  * @param text - The file's text.

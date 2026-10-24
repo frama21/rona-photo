@@ -1,9 +1,9 @@
 # Engineering Principles
 
-**Product:** LUMEN v2 · **Document status:** 1.0 · 2026-09-23 · Owner: LUMEN maintainer (single-developer project, PRD A-03)
+**Product:** RONA v2 · **Document status:** 1.0 · 2026-09-23 · Owner: RONA maintainer (single-developer project, PRD A-03)
 **Related:** [README](README.md) · [SDD](SDD.md) · [Test Plan](Test-Plan-and-QA.md) · [UI/UX](UIUX-Spec-and-Design-System.md) · [Security](Security.md)
 
-> A principle that is not enforced is a wish. Every principle below has (a) a **LUMEN-specific meaning**, (b) a **concrete rule**, and (c) an **enforcement** — a lint rule, a CI gate, a checklist item, or a review question. Because one developer maintains this project, enforcement is automated wherever possible.
+> A principle that is not enforced is a wish. Every principle below has (a) a **RONA-specific meaning**, (b) a **concrete rule**, and (c) an **enforcement** — a lint rule, a CI gate, a checklist item, or a review question. Because one developer maintains this project, enforcement is automated wherever possible.
 
 ---
 
@@ -83,7 +83,7 @@ const c = clamp01(v)
 
 ## 6. SOLID (applied to TypeScript and React)
 
-| Letter                      | Meaning in LUMEN                                        | Example                                                                                                                                              | Anti-pattern to avoid                              |
+| Letter                      | Meaning in RONA                                         | Example                                                                                                                                              | Anti-pattern to avoid                              |
 | --------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | **S** Single responsibility | A module has one reason to change                       | `ImageViewer` split into viewer, crop overlay, mask gizmos, retouch overlay, input hook                                                              | 700-line component mixing input, drawing and state |
 | **O** Open/closed           | Extend by registering, not by editing callers           | Mask-kind registry; migration registry; panel-section registry; shortcut registry                                                                    | `switch (mask.kind)` repeated in five files        |
@@ -173,7 +173,7 @@ export function nextRetryDelayMs(attempt: number): number {
 
 | Item                          | Content                                                                                                                                                                 |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `README.md`                   | What LUMEN is, quick start, scripts, structure map, links                                                                                                               |
+| `README.md`                   | What RONA is, quick start, scripts, structure map, links                                                                                                                |
 | `CONTRIBUTING.md`             | Recipes: add a feature slice, add a UI component, add a mask kind, add a migration, update a model, add a locale key                                                    |
 | `docs/`                       | The eight documents + ADR log + runbooks                                                                                                                                |
 | `GOTCHAS.md` (from SRS-CON)   | The deliberately unusual behaviours and _why_ — e.g. document-scoped CSP, `MODEL_VERSIONS`                                                                              |

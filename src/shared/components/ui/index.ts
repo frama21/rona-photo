@@ -38,7 +38,7 @@ export { Progress } from "./progress"
 export { Skeleton } from "./skeleton"
 export { PanelFallback } from "./panel-fallback"
 export { ModalFallback } from "./modal-fallback"
-export { LumenMark, LumenWordmark } from "./lumen-mark"
+export { RonaMark, RonaWordmark } from "./rona-mark"
 
 export { Separator } from "./separator"
 export { Banner } from "./banner"

@@ -1,7 +1,7 @@
 /** The photo-match fit (ADR-0032) on synthetic blocks, where the right answer is known. */
 import { describe, expect, it } from "vitest"
 import type { PhotoMatch } from "@/shared/entities/edit-settings"
-import { LUMEN_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
+import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
 import { cameraProfileFor, finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helper"
 import { fitPhotoMatch, histogramDistance, toneTargets } from "@/core/color/profiles/helpers/photo-match.helper"
 
@@ -32,7 +32,7 @@ function sceneColours(): Float64Array {
  * @returns sRGB 0-255 per block.
  */
 function render(work: Float64Array, match: PhotoMatch | undefined): Float64Array {
-  const profile = cameraProfileFor(LUMEN_COLOR.id, match)
+  const profile = cameraProfileFor(RONA_COLOR.id, match)
   const out = new Float64Array(BLOCKS * 3)
   for (let b = 0; b < BLOCKS; b++) {
     const o = finishPv2([work[b * 3], work[b * 3 + 1], work[b * 3 + 2]], profile, 1)

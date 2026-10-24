@@ -39,7 +39,7 @@ export function notifyIfHidden(title: string, body: string): void {
   if (Notification.permission !== "granted") return
   if (typeof document !== "undefined" && !document.hidden) return
   try {
-    new Notification(title, { body, icon: "/icon-192.png", tag: "lumen-export" })
+    new Notification(title, { body, icon: "/icon-192.png", tag: "rona-export" })
   } catch {
     // ignore — a notification failure must never affect the operation
   }

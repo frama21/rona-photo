@@ -48,7 +48,7 @@ const ortDist = dirname(require.resolve("onnxruntime-web"))
  */
 function cspMetaPlugin(): Plugin {
   return {
-    name: "lumen-csp-meta",
+    name: "rona-csp-meta",
     apply: "build",
     transformIndexHtml() {
       return [
@@ -70,7 +70,7 @@ function cspMetaPlugin(): Plugin {
  */
 function preloadLocalePlugin(): Plugin {
   return {
-    name: "lumen-preload-locale",
+    name: "rona-preload-locale",
     apply: "build",
     transformIndexHtml: {
       order: "post",
@@ -102,7 +102,7 @@ function preloadLocalePlugin(): Plugin {
  */
 function previewCspHeaderPlugin(): Plugin {
   return {
-    name: "lumen-preview-csp-header",
+    name: "rona-preview-csp-header",
     configurePreviewServer(server) {
       const middleware: Connect.NextHandleFunction = (req, res, next) => {
         if (req.headers.accept?.includes("text/html")) {
@@ -150,14 +150,14 @@ export default defineConfig({
     preloadLocalePlugin(),
     previewCspHeaderPlugin(),
     react(),
-    // React Compiler (ADR-0014): auto-memoises components; LUMEN_REACT_COMPILER=0 builds without it for comparison.
-    ...(process.env.LUMEN_REACT_COMPILER === "0" ? [] : [babel({ presets: [reactCompilerPreset()] })]),
+    // React Compiler (ADR-0014): auto-memoises components; RONA_REACT_COMPILER=0 builds without it for comparison.
+    ...(process.env.RONA_REACT_COMPILER === "0" ? [] : [babel({ presets: [reactCompilerPreset()] })]),
     tailwindcss(),
     VitePWA({
       registerType: "prompt",
       workbox: {
         // The streaming JPEG encoder's wasm (≈300 KB) is precached so export works offline on first use (ADR-0026).
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}", "assets/lumen-jpeg-*.wasm"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}", "assets/rona-jpeg-*.wasm"],
         // The UI is Latin; don't bloat the offline precache with Cyrillic/Greek/
         // Vietnamese font subsets. They stay as regular assets the browser
         // fetches on demand (via unicode-range) if a filename/keyword needs them.
@@ -178,7 +178,7 @@ export default defineConfig({
             urlPattern: /\/(models|ort)\/.*\.(onnx|wasm|mjs)(\?.*)?$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "lumen-ai-assets",
+              cacheName: "rona-ai-assets",
               expiration: { maxEntries: 20, purgeOnQuotaError: true }
             }
           },
@@ -186,7 +186,7 @@ export default defineConfig({
             urlPattern: /\.wasm$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "lumen-wasm",
+              cacheName: "rona-wasm",
               expiration: { maxEntries: 10, purgeOnQuotaError: true }
             }
           }
@@ -194,8 +194,8 @@ export default defineConfig({
       },
       manifest: {
         id: "/",
-        name: "LUMEN Photo Editor",
-        short_name: "LUMEN",
+        name: "RONA Photo Editor",
+        short_name: "RONA",
         description:
           "Professional photo editor that runs entirely in your browser — RAW development, masks and AI tools, " +
           "offline. Your photos never leave your device.",
@@ -211,7 +211,7 @@ export default defineConfig({
         orientation: "any",
         categories: ["photo", "graphics", "productivity"],
         prefer_related_applications: false,
-        // One editor window: launching LUMEN again focuses the open one instead of racing it for the same project files.
+        // One editor window: launching RONA again focuses the open one instead of racing it for the same project files.
         launch_handler: { client_mode: "focus-existing" },
         screenshots: [
           {

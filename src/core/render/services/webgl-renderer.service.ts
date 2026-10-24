@@ -7,7 +7,8 @@
 
 import { coverScale } from "../helpers/cover-scale.helper"
 import { readPixelsAsync } from "../helpers/gl-readback.helper"
-import { setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helper"
+import { combineCode, halfToFloat } from "../helpers/gpu-codes.helper"
+import { reupload, setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helper"
 import { isLinearImage } from "../helpers/pv2-input.helper"
 import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
 import { degToRad, clamp } from "@/core/helpers"
@@ -34,39 +35,10 @@ import type { ParsedLUT } from "@/core/render/types/lut.types"
 import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
 import type { Target } from "@/core/render/types/webgl-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { COMBINE_CODES, QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
+import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
 import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
 
-/**
- * CombineMode → the FRAG_COVERAGE `uCombineMode` int.
- * @param mode - The combine mode.
- * @returns The shader's integer code.
- */
-function combineCode(mode: string): number {
-  return Object.hasOwn(COMBINE_CODES, mode) ? COMBINE_CODES[mode] : 0
-}
-
-/**
- * IEEE-754 half-precision (uint16 bits) → float32, for HALF_FLOAT readbacks.
- * @param h - The half-float bits.
- * @returns The float value.
- */
-function halfToFloat(h: number): number {
-  const sign = (h & 0x8000) >> 15
-  const exponent = (h & 0x7c00) >> 10
-  const fraction = h & 0x03ff
-  let value: number
-  if (exponent === 0) {
-    value = fraction / 1024 / 16384 // subnormal: 2^-24 scale
-  } else if (exponent === 0x1f) {
-    value = fraction ? Number.NaN : Infinity
-  } else {
-    value = (1 + fraction / 1024) * Math.pow(2, exponent - 15)
-  }
-  return sign ? -value : value
-}
-
-export class LumenRenderer implements Renderer {
+export class RonaRenderer implements Renderer {
   readonly backend = "webgl2" as const
   private gl: WebGL2RenderingContext | null = null
   private readonly canvas: HTMLCanvasElement | OffscreenCanvas
@@ -92,7 +64,7 @@ export class LumenRenderer implements Renderer {
   private linearColor: RawColor | null = null
   /** A linear source drawn as 8-bit (no float targets), and the camera match its texture was rendered with. */
   private displayLinear: LinearImage | null = null
-  private displayMatch: PhotoMatch | undefined = undefined
+  private displayMatch: PhotoMatch | undefined
   /**
    * Last rendered image WITHOUT the red mask-overlay tint. The histogram must
    * read this, never the canvas — the canvas may carry the overlay, which
@@ -141,12 +113,10 @@ export class LumenRenderer implements Renderer {
     this.sourceTex = gl.createTexture()
     gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT)
     gl.bindTexture(gl.TEXTURE_2D, this.sourceTex)
-    // No UNPACK_FLIP_Y here: it is ignored for ImageBitmap sources anyway, so
-    // the geometry pass flips the y coordinate at sample time instead — this
-    // keeps ImageBitmap and canvas (retouched) uploads consistent.
+    // No UNPACK_FLIP_Y: it is ignored for ImageBitmap sources, so the geometry pass flips y at sample time instead
+    // (keeps ImageBitmap and canvas uploads consistent).
     this.linearColor = uploadSourceTexture(gl, source, this.floatRenderable)
-    // Without float targets a linear source is uploaded as its 8-bit rendering, which must carry the photo's camera
-    // look (ADR-0032): kept, and uploaded again in `render` once the settings' match is known or changes.
+    // No float targets: the 8-bit rendering must carry the photo's camera look (ADR-0032); `render` re-uploads it.
     this.displayLinear = isLinearImage(source) && !this.floatRenderable ? source : null
     this.displayMatch = undefined
     this.sourceWidth = source.width
@@ -412,8 +382,7 @@ export class LumenRenderer implements Renderer {
     gl.uniform1i(this.loc(name, "uRotate90"), g.rotate90 / 90)
     gl.uniform2f(this.loc(name, "uPerspective"), g.vertical / 100, g.horizontal / 100)
     gl.uniform2f(this.loc(name, "uOffset"), g.xOffset / 100, -g.yOffset / 100)
-    const tu0 = this.tu
-    const cover = coverScale(settings, tu0.srcSize[0] / Math.max(tu0.srcSize[1], 1), applyCrop)
+    const cover = coverScale(settings, this.tu.srcSize[0] / Math.max(this.tu.srcSize[1], 1), applyCrop)
     gl.uniform1f(this.loc(name, "uScale"), (g.scale / 100) * cover)
     gl.uniform1f(this.loc(name, "uAspectSqueeze"), g.aspect / 100)
     // Optics switches gate their corrections: when a switch is off we feed the
@@ -752,9 +721,7 @@ export class LumenRenderer implements Renderer {
     if (width === 0 || height === 0) return
     const match = settings.cameraProfile.match
     if (this.displayLinear && match !== this.displayMatch) {
-      gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT)
-      gl.bindTexture(gl.TEXTURE_2D, this.sourceTex)
-      uploadSourceTexture(gl, this.displayLinear, false, match)
+      reupload(gl, this.sourceTex, this.displayLinear, match)
       this.displayMatch = match
     }
     this.tu = tileUniforms(opts.tile ?? null, width, height, true, this.sourceWidth, this.sourceHeight)
@@ -768,8 +735,7 @@ export class LumenRenderer implements Renderer {
     this.passGeometry(settings, t0, opts.applyCrop)
 
     if (opts.showOriginal) {
-      // PV2: the as-shot rendering in the photo's own camera look (ADR-0032), not raw camera data and not the bundled
-      // profile: "before" is the photo as it was opened, unedited.
+      // PV2: "before" is the as-shot rendering in the photo's own camera look (ADR-0032), not the bundled profile.
       if (this.linearColor) this.passAdjust(keepPhotoMatch(createDefaultEditSettings(), settings), t0, t1)
       this.lastCleanTarget = this.linearColor ? t1 : t0
       this.passCopy(this.lastCleanTarget, null)

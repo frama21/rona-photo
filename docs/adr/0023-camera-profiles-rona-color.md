@@ -1,11 +1,11 @@
-# ADR-0023 — Camera profiles: "LUMEN Color", "LUMEN Neutral", "Linear"
+# ADR-0023 — Camera profiles: "RONA Color", "RONA Neutral", "Linear"
 
 **Status:** Accepted, amended by ADR-0025 · 2026-09-26 (Batch 3 of the RAW rendering revamp; builds on ADR-0022). The Canon-fitted
 values below were replaced by a camera-neutral global standard in ADR-0025.
 
 **Context.** After ADR-0022, RAWs had correct colour and level, but no tone curve: mean ΔE2000 5.6 against the camera
 JPEG, and highlights clipped hard (up to 27% of blue pixels). Lightroom solves this with a camera profile (base curve
-and look). LUMEN needed one generic profile that works for every camera, with no network or per-camera data.
+and look). RONA needed one generic profile that works for every camera, with no network or per-camera data.
 
 **Decision.**
 
@@ -17,7 +17,7 @@ and look). LUMEN needed one generic profile that works for every camera, with no
 - **Math.** One helper, `finishPv2`, is the reference for the CPU, and the GLSL/WGSL `pv2Finish` mirror it. Amount
   blends the profile's encoded output with the profile-less one: 0 gives Linear, 100 the profile as designed, 200
   twice as strong.
-- **"LUMEN Color"** (default) is fitted to data. Its curve is a least-squares fit of the median tone response of 101
+- **"RONA Color"** (default) is fitted to data. Its curve is a least-squares fit of the median tone response of 101
   Canon 550D CR2 files against their embedded JPEGs: contrast 1.45, pivot 0.3896 (after the +1 EV baseline), white
   1.051, RMS 3.3/255. The look was also tuned on that data:
   - saturation 0.85, because the per-channel curve already adds chroma;
@@ -25,16 +25,16 @@ and look). LUMEN needed one generic profile that works for every camera, with no
   - a blue guard (−5°) that only acts on saturated blues, so the blue shadows, which already match the camera, stay
     untouched;
   - skin (35° ± 15°) excluded from the sectors.
-- **Other profiles.** "LUMEN Neutral" keeps the same midtone level with a flatter curve (contrast 1.2) and saturation
+- **Other profiles.** "RONA Neutral" keeps the same midtone level with a flatter curve (contrast 1.2) and saturation
   0.8. "Linear" has no curve and no look.
 - **Placement.** The profile runs in the ADJUST prologue, after white balance and exposure and before the sRGB
   encode. The existing tone, colour and grading sliders therefore act on top of the profile. Moving those sliders
   into the linear domain is Batch 4.
-- **Where it is stored.** `EditSettings.cameraProfile {id, amount}`, default LUMEN Color / 100. Undo, presets, Sync,
-  Reset and `.lumen.json` carry it for free. It is used only for PV2 RAW sources, and the UI shows it only for them,
+- **Where it is stored.** `EditSettings.cameraProfile {id, amount}`, default RONA Color / 100. Undo, presets, Sync,
+  Reset and `.rona.json` carry it for free. It is used only for PV2 RAW sources, and the UI shows it only for them,
   so non-RAW output is unchanged.
-- **XMP.** A PV2 RAW writes `crs:CameraProfile` ("LUMEN Color", "LUMEN Neutral", "LUMEN Linear"). On read, "Adobe
-  Color", "Adobe Standard" and "Adobe Neutral" map to the closest LUMEN profile.
+- **XMP.** A PV2 RAW writes `crs:CameraProfile` ("RONA Color", "RONA Neutral", "RONA Linear"). On read, "Adobe
+  Color", "Adobe Standard" and "Adobe Neutral" map to the closest RONA profile.
 - **Compatibility.** `cameraProfile` is the first EditSettings field added after v1.3.0. The compat oracle compares
   live and frozen hydrates without the listed post-v1.3.0 fields (`tests/compat/additive.ts`). A rollback test proves
   that v1.3.0 ignores the field and hydrates everything else identically. `frozen/` is untouched (ADR-0008 amendment).

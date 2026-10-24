@@ -63,9 +63,9 @@ export function pathStem(path: string): string {
  * @param path - The file name or path.
  * @returns The sidecar kind and stem, or null when it is not a sidecar.
  */
-export function sidecarInfo(path: string): { kind: "lumen" | "xmp"; stem: string } | null {
+export function sidecarInfo(path: string): { kind: "rona" | "xmp"; stem: string } | null {
   const lower = path.toLowerCase()
-  if (lower.endsWith(".lumen.json")) return { kind: "lumen", stem: lower.slice(0, -".lumen.json".length) }
+  if (lower.endsWith(".rona.json")) return { kind: "rona", stem: lower.slice(0, -".rona.json".length) }
   if (lower.endsWith(".xmp")) return { kind: "xmp", stem: lower.slice(0, -".xmp".length) }
   return null
 }
@@ -80,7 +80,7 @@ export async function pickDirectory(
 ): Promise<FileSystemDirectoryHandle | null> {
   if (!supportsFileSystemAccess()) return null
   try {
-    return await window.showDirectoryPicker!({ id: "lumen-project", mode })
+    return await window.showDirectoryPicker!({ id: "rona-project", mode })
   } catch {
     return null // user cancelled
   }
@@ -100,7 +100,7 @@ export async function scanDirectory(
 ): Promise<ScannedFile[]> {
   const results: ScannedFile[] = []
   const images: Array<{ file: File; relativePath: string; handle: FileSystemFileHandle; stem: string }> = []
-  const sidecars = new Map<string, { lumen?: File; xmp?: File }>()
+  const sidecars = new Map<string, { rona?: File; xmp?: File }>()
   const subdirs: FileSystemDirectoryHandle[] = []
 
   for await (const [name, handle] of dir.entries()) {

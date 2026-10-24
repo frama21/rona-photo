@@ -1,6 +1,6 @@
 import type { AccentColor, UISlice } from "@/app/stores/types/stores.types"
 
-export const ACCENTS: readonly AccentColor[] = ["blue", "violet", "emerald", "rose"]
+export const ACCENTS: readonly AccentColor[] = ["ember", "blue", "violet", "emerald", "rose"]
 
 /**
  * Shipped defaults for every preference the persist middleware writes.
@@ -10,7 +10,7 @@ export const ACCENTS: readonly AccentColor[] = ["blue", "violet", "emerald", "ro
 /** Exported for "Copy diagnostics" (SRS-FTR-040), which lists preferences that differ from these. */
 export const DEFAULT_PREFERENCES = {
   theme: "dark",
-  accentColor: "blue",
+  accentColor: "ember",
   defaultExportQuality: 85,
   cropGuide: "thirds",
   gpuBackend: "auto",

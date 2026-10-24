@@ -1,14 +1,14 @@
-# LUMEN — Product Knowledge
+# RONA — Product Knowledge
 
-A complete, self-contained description of the LUMEN project: what the product is, how it works, how the code is
+A complete, self-contained description of the RONA project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-10-22 (version 2.9.0).
+any other document. It reflects the code as of 2026-10-24 (version 2.10.0).
 
 ---
 
 ## 1. The product
 
-LUMEN is a professional photo editor that runs entirely in the browser, on desktop, tablet and phone. It is a
+RONA is a professional photo editor that runs entirely in the browser, on desktop, tablet and phone. It is a
 client-side alternative to Lightroom. It has:
 
 - a RAW-aware catalog;
@@ -41,7 +41,7 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 
 1. **Welcome.** Create a project in browser storage (works everywhere; the browser is asked to keep that storage
    permanently), or bind a real folder on disk. **Open folder** only appears where the browser has the File System
-   Access API (Chrome and Edge on desktop). A folder that already holds a LUMEN project (`.lumen-db.json`) is
+   Access API (Chrome and Edge on desktop). A folder that already holds a RONA project (`.rona-db.json`) is
    restored as it is, including when it was copied from another device: edits, history, presets and collections come
    back, photos gone from disk stay listed as missing, and only unknown files are imported. Recent projects reopen with one tap and are deleted from their menu.
 2. **Import.** Drop in photos or folders, or pick them. RAW files decode on-device with LibRaw compiled to
@@ -54,7 +54,7 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
    - reads EXIF;
    - builds thumbnails in three sizes;
    - hashes each photo for duplicate detection;
-   - reads back existing Lightroom `.xmp` and `.lumen.json` sidecars as one undo step.
+   - reads back existing Lightroom `.xmp` and `.rona.json` sidecars as one undo step.
 3. **Library.** Browse a virtualised grid (on desktop, **Import Photos** sits next to Export in the top bar):
    - rate, flag and colour-label photos;
    - add hierarchical keywords;
@@ -101,7 +101,7 @@ inside Presets.
 **Develop** (fully non-destructive)
 
 - **RAW rendering (Process Version 2):** RAWs open close to the camera's own look — linear 16-bit decode, camera
-  matrix, as-shot white balance and a camera **Profile** (LUMEN Color, LUMEN Neutral, Linear; Amount 0–200) at the
+  matrix, as-shot white balance and a camera **Profile** (RONA Color, RONA Neutral, Linear; Amount 0–200) at the
   top of the Light panel. Develop shows the photo's thumbnail instantly and crossfades to the full render. A RAW whose editing source is cached
   opens straight from it and can be edited at once (a small "Loading image…" / "Refining…" note, no blocking
   spinner); the next and previous photos are read ahead.
@@ -135,7 +135,7 @@ inside Presets.
   - Sync, Auto-Sync and Match Total Exposures across selected photos. The source is the active photo (the last one
     clicked or opened). Every target thumbnail re-renders at once with a status badge, and Library offers one-level
     Undo (toast button or Ctrl/Cmd+Z) that restores all targets.
-- **XMP sidecars:** in folder projects, Lightroom-compatible `.xmp` (plus `.lumen.json`) are written next to the
+- **XMP sidecars:** in folder projects, Lightroom-compatible `.xmp` (plus `.rona.json`) are written next to the
   originals.
 
 **Export**
@@ -161,7 +161,7 @@ inside Presets.
   - Installable, and offline after the first load.
   - An "Update now" notice appears but never reloads in the middle of an edit.
   - On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
-- **Appearance.** Light and dark themes, four accent colours.
+- **Appearance.** Light and dark themes, five accent colours (Ember, the brand colour, by default; ADR-0035).
 - **Input.**
   - Lightroom-style keyboard shortcuts, which can be rebound (for example G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q,
     K, M).
@@ -222,7 +222,7 @@ Vite build; only the exported `.onnx` ships.
 ## 3. Repository layout
 
 ```
-lumen-photo/
+rona/
 ├── src/
 │   ├── app/        orchestrator and app-wide configuration
 │   ├── modules/    one folder per page (route or modal)
@@ -377,7 +377,7 @@ body and footer components. State that several components share lives in the mod
 | Modal stores (`import`, `enhance`, `preset-sync`, `shortcuts-help`) | Each dialog's shared state                                                                                                                                               | No                                                      |
 | `modules/welcome/stores/welcome`                                    | Busy flag, recent projects                                                                                                                                               | No                                                      |
 
-- **Persisted preferences** are stored under the localStorage key `lumen-store`, currently at version 3. They are
+- **Persisted preferences** are stored under the localStorage key `rona-store`, currently at version 3. They are
   theme, accent colour, locale, default export quality, crop guide, GPU backend, notify-on-export, sidebar/panel
   visibility, filmstrip, open panels, shortcut overrides, and single-key shortcuts. The persisted shape is frozen
   byte-for-byte by a snapshot oracle test.
@@ -445,16 +445,16 @@ opens it on mount (resetting zoom and tools), and again whenever the active phot
 
 ### 6.1 Where things live
 
-- **Originals** stay in the user's own folder (folder projects) or in OPFS (browser-storage projects). LUMEN never
+- **Originals** stay in the user's own folder (folder projects) or in OPFS (browser-storage projects). RONA never
   modifies an original.
 - **The project database** holds every image record with its edit settings, masks, history, snapshots, ratings
   and keywords, plus collections, presets and the rest:
-  - `.lumen-db.json` inside the folder (folder projects);
+  - `.rona-db.json` inside the folder (folder projects);
   - OPFS (browser projects);
   - IndexedDB when OPFS is unavailable.
-- **Sidecars** (optional, folder projects): `.lumen.json` and Lightroom-compatible `.xmp` next to each original.
+- **Sidecars** (optional, folder projects): `.rona.json` and Lightroom-compatible `.xmp` next to each original.
 - **Thumbnails and previews** are cached per project, in three display sizes plus an editor preview.
-- **Preferences** live in localStorage (`lumen-store`, see §4.4).
+- **Preferences** live in localStorage (`rona-store`, see §4.4).
 
 ### 6.2 Saving
 
@@ -527,7 +527,7 @@ source ─▶ GEOMETRY (crop · rotate · keystone · distortion · CA)
    embedded JPEG. RAWs use Process Version 2 (ADR-0022): LibRaw returns 16-bit camera RGB, which `core/color/` turns
    into a linear half-float `LinearImage` with its camera matrix, as-shot white and baseline exposure; the renderer
    applies the matrix, white balance and exposure in linear light, then the photo's camera profile (ADR-0023:
-   LUMEN Color by default: one camera-neutral global profile anchored on middle grey, per-maker baseline exposure;
+   RONA Color by default: one camera-neutral global profile anchored on middle grey, per-maker baseline exposure;
    the data and math live in `core/color/profiles/`). For RAW, Highlights, Shadows, Whites,
    Blacks and Contrast are exposure gains in linear light before the profile, calibrated to behave like on a JPEG,
    with a per-maker baseline exposure (ADR-0024, ADR-0025);
@@ -655,7 +655,7 @@ guard that silently finds nothing passes everything.
 | ---------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
 | Unit                   | Vitest + Testing Library | Pure helpers first, then stores, hooks and components; in each unit's `tests/unit/` |
 | Compat                 | Vitest                   | Frozen v1.3.0 oracle: hydrate, snapshots, upgrade rehearsal                         |
-| Persisted-store oracle | Vitest                   | The exact `lumen-store` shape and strings for v1.3.0, v2 and first visit            |
+| Persisted-store oracle | Vitest                   | The exact `rona-store` shape and strings for v1.3.0, v2 and first visit             |
 | Fuzz                   | Vitest                   | TIFF, XMP, LUT, presets and masks parsers                                           |
 | Guards                 | `node:test`              | Every guard script fires on bad input                                               |
 | E2E flows              | Playwright               | User journeys on the dev server (`pnpm test:flows`, `pnpm test:e2e`)                |
@@ -818,7 +818,7 @@ The persisted-store oracle must stay green.
 | Edit settings   | The numeric develop parameters of one photo; the whole edit is these numbers                   |
 | Editing session | Develop's working copy of the edited photo (editor store), written back on every change        |
 | Active photo    | The catalog's current photo; Develop follows it                                                |
-| Sidecar         | A `.xmp` or `.lumen.json` file next to an original, holding its edits                          |
+| Sidecar         | A `.xmp` or `.rona.json` file next to an original, holding its edits                           |
 | OPFS            | Origin Private File System, the browser's private storage                                      |
 | Folder project  | A project bound to a real folder through the File System Access API                            |
 | Unit            | A module, component folder, core area or shared area, with its own kind folders                |

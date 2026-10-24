@@ -1,5 +1,5 @@
 /**
- * GLSL ES 3.0 shader sources for the LUMEN pipeline (TDD §5).
+ * GLSL ES 3.0 shader sources for the RONA pipeline (TDD §5).
  * Pass order: GEOMETRY → ADJUST → per-mask ADJUST → BLUR(H/V, half-res) → FINISH.
  */
 import { PV2_ADJUST_GLSL, PV2_DECODE_GLSL, PV2_ENCODE_GLSL } from "./pv2-shaders.constant"

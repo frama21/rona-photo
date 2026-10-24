@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest"
 import { hydrateEditSettings, readPhotoMatch, createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import { cameraProfileFor } from "@/core/color/profiles/helpers/camera-profile.helper"
-import { LUMEN_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
+import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
 
 const good = {
   curve: { contrast: 1.2, pivot: 0.6, white: 1.2 },
@@ -34,14 +34,14 @@ describe("hydrateEditSettings", () => {
     const stored = JSON.parse(
       JSON.stringify({
         ...createDefaultEditSettings(),
-        cameraProfile: { id: "lumen-color", amount: 100, match: good }
+        cameraProfile: { id: "rona-color", amount: 100, match: good }
       })
     )
     expect(hydrateEditSettings(stored).cameraProfile.match).toEqual(good)
   })
 
   it("drops an invalid one instead of sending it to the GPU", () => {
-    const stored = { cameraProfile: { id: "lumen-color", amount: 100, match: { ...good, saturation: 1e9 } } }
+    const stored = { cameraProfile: { id: "rona-color", amount: 100, match: { ...good, saturation: 1e9 } } }
     expect(hydrateEditSettings(stored).cameraProfile.match).toBeUndefined()
   })
 
@@ -52,10 +52,10 @@ describe("hydrateEditSettings", () => {
 
 describe("cameraProfileFor", () => {
   it("uses the match for the default profile only", () => {
-    expect(cameraProfileFor("lumen-color", good).curve).toEqual(good.curve)
-    expect(cameraProfileFor("lumen-color", good).sectors).toHaveLength(1)
-    expect(cameraProfileFor("lumen-neutral", good).curve).not.toEqual(good.curve)
+    expect(cameraProfileFor("rona-color", good).curve).toEqual(good.curve)
+    expect(cameraProfileFor("rona-color", good).sectors).toHaveLength(1)
+    expect(cameraProfileFor("rona-neutral", good).curve).not.toEqual(good.curve)
     expect(cameraProfileFor("linear", good).curve).toBeNull()
-    expect(cameraProfileFor("lumen-color")).toBe(LUMEN_COLOR)
+    expect(cameraProfileFor("rona-color")).toBe(RONA_COLOR)
   })
 })

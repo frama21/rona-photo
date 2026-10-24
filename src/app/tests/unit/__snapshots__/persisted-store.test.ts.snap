@@ -1,10 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`persisted lumen-store compatibility > first visit (nothing stored) 1`] = `
+exports[`persisted rona-store compatibility > first visit (nothing stored) 1`] = `
 {
   "gridThumbSize": "medium",
   "state": {
-    "accentColor": "blue",
+    "accentColor": "ember",
     "gpuBackend": "auto",
     "locale": "en",
     "openPanels": [
@@ -15,15 +15,15 @@ exports[`persisted lumen-store compatibility > first visit (nothing stored) 1`] 
     "singleKeyShortcuts": true,
     "theme": "dark",
   },
-  "written": "{"state":{"ui":{"theme":"dark","accentColor":"blue","locale":"en","defaultExportQuality":85,"cropGuide":"thirds","gpuBackend":"auto","notifyOnExport":false,"sidebarOpen":true,"panelOpen":true,"filmstripVisible":true,"openPanels":["light"],"shortcutOverrides":{},"singleKeyShortcuts":true,"reduceMotion":false,"mobileHistogram":true},"catalog":{"gridThumbSize":"medium"}},"version":3}",
+  "written": "{"state":{"ui":{"theme":"dark","accentColor":"ember","locale":"en","defaultExportQuality":85,"cropGuide":"thirds","gpuBackend":"auto","notifyOnExport":false,"sidebarOpen":true,"panelOpen":true,"filmstripVisible":true,"openPanels":["light"],"shortcutOverrides":{},"singleKeyShortcuts":true,"reduceMotion":false,"mobileHistogram":true},"catalog":{"gridThumbSize":"medium"}},"version":3}",
 }
 `;
 
-exports[`persisted lumen-store compatibility > v1.3.0 blob (unversioned) 1`] = `
+exports[`persisted rona-store compatibility > v1.3.0 blob (unversioned) 1`] = `
 {
   "gridThumbSize": "large",
   "state": {
-    "accentColor": "blue",
+    "accentColor": "ember",
     "gpuBackend": "auto",
     "locale": "en",
     "openPanels": [
@@ -36,11 +36,11 @@ exports[`persisted lumen-store compatibility > v1.3.0 blob (unversioned) 1`] = `
     "singleKeyShortcuts": true,
     "theme": "dark",
   },
-  "written": "{"state":{"ui":{"theme":"dark","accentColor":"blue","locale":"en","defaultExportQuality":92,"cropGuide":"thirds","gpuBackend":"auto","notifyOnExport":true,"sidebarOpen":false,"panelOpen":true,"filmstripVisible":true,"openPanels":["light"],"shortcutOverrides":{"undo":"ctrl+u"},"singleKeyShortcuts":true,"reduceMotion":false,"mobileHistogram":true},"catalog":{"gridThumbSize":"large"}},"version":3}",
+  "written": "{"state":{"ui":{"theme":"dark","accentColor":"ember","locale":"en","defaultExportQuality":92,"cropGuide":"thirds","gpuBackend":"auto","notifyOnExport":true,"sidebarOpen":false,"panelOpen":true,"filmstripVisible":true,"openPanels":["light"],"shortcutOverrides":{"undo":"ctrl+u"},"singleKeyShortcuts":true,"reduceMotion":false,"mobileHistogram":true},"catalog":{"gridThumbSize":"large"}},"version":3}",
 }
 `;
 
-exports[`persisted lumen-store compatibility > v2 blob (version 3) 1`] = `
+exports[`persisted rona-store compatibility > v2 blob (version 3) 1`] = `
 {
   "gridThumbSize": "small",
   "state": {

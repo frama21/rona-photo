@@ -21,7 +21,7 @@ function mergeOnto<T>(base: T, stored: unknown): T {
     // list replaces the default; anything absent keeps it.
     if (stored === undefined) return base
     // A number field must stay finite: a NaN/Infinity/wrong-type value from an
-    // older DB or an imported .lumen.json/.xmp sidecar otherwise reaches
+    // older DB or an imported .rona.json/.xmp sidecar otherwise reaches
     // gl.uniform1f and poisons the whole pass (a black/unchanged frame, no error).
     // Coerce; fall back to the default when it isn't a finite number.
     if (typeof base === "number") {

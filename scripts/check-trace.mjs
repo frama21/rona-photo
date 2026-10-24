@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Traceability check for the LUMEN documentation suite.
+// Traceability check for the RONA documentation suite.
 //  - Every SRS-* requirement defined in SRS.md must be cited by at least one TC-* row in Test-Plan-and-QA.md.
 //  - Every SRS-* cited by a TC must exist.
 //  - Every REQ-* defined in PRD.md must be cited in SRS.md.

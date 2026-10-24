@@ -18,7 +18,7 @@ from PIL import Image
 import augment
 from dataset import FiveKPairs, _split_key, filter_experts, split_stems, split_three
 from heuristic import _js_round, compute_auto_enhance
-from lumen_render import apply_light_color
+from rona_render import apply_light_color
 from model import PARAM_ORDER, AutoEnhanceNet, parse_active
 
 

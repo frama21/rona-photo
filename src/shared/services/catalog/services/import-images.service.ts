@@ -64,7 +64,7 @@ function clampRating(value: unknown): Rating {
 }
 
 /**
- * Lightroom Label ("Blue"/localized) → LUMEN ColorLabel, else "none".
+ * Lightroom Label ("Blue"/localized) → RONA ColorLabel, else "none".
  * @param label - The Lightroom label text.
  * @returns The colour label.
  */
@@ -83,11 +83,11 @@ function markEdited(record: ImageRecord): void {
 }
 
 /**
- * Applies a parsed LUMEN sidecar's fields to a record.
+ * Applies a parsed RONA sidecar's fields to a record.
  * @param record - The new photo record (mutated).
- * @param data - The parsed `.lumen.json` (app === "LUMEN").
+ * @param data - The parsed `.rona.json` (app === "RONA").
  */
-function applyLumenData(record: ImageRecord, data: Record<string, unknown>): void {
+function applyRonaData(record: ImageRecord, data: Record<string, unknown>): void {
   record.rating = clampRating(data.rating)
   if (isColorLabel(data.colorLabel)) {
     record.colorLabel = data.colorLabel as ColorLabel
@@ -105,22 +105,22 @@ function applyLumenData(record: ImageRecord, data: Record<string, unknown>): voi
 }
 
 /**
- * Applies a `.lumen.json` sidecar.
+ * Applies a `.rona.json` sidecar.
  * @param record - The new photo record (mutated).
  * @param file - The sidecar.
- * @returns True when it was a readable LUMEN sidecar (the XMP fallback is then skipped).
+ * @returns True when it was a readable RONA sidecar (the XMP fallback is then skipped).
  */
-async function applyLumenSidecar(record: ImageRecord, file: File): Promise<boolean> {
+async function applyRonaSidecar(record: ImageRecord, file: File): Promise<boolean> {
   try {
-    assertSize(file.size, MAX_PRESET_JSON_BYTES, ".lumen.json sidecar")
+    assertSize(file.size, MAX_PRESET_JSON_BYTES, ".rona.json sidecar")
     const data = JSON.parse(await file.text()) as Record<string, unknown>
     if (!isWithinJsonDepth(data, MAX_JSON_DEPTH))
-      throw new InputLimitError(".lumen.json sidecar is too deeply nested")
-    if (data?.app !== "LUMEN") return false
-    applyLumenData(record, data)
+      throw new InputLimitError(".rona.json sidecar is too deeply nested")
+    if (data?.app !== "RONA") return false
+    applyRonaData(record, data)
     return true
   } catch {
-    // corrupt/foreign LUMEN sidecar — fall through to the XMP fallback
+    // corrupt/foreign RONA sidecar — fall through to the XMP fallback
     return false
   }
 }
@@ -135,7 +135,7 @@ async function applyXmpSidecar(record: ImageRecord, file: File): Promise<void> {
     assertSize(file.size, MAX_XMP_BYTES, ".xmp sidecar")
     const { parseXmpString, pv2WhiteBalanceFromCrs, cameraProfileFromCrs } = await import("@/shared/entities/xmp")
     const { settings, rating, label, unmapped } = parseXmpString(await file.text())
-    // A packet with nothing LUMEN can read (a stray or empty .xmp) must not mark the photo edited
+    // A packet with nothing RONA can read (a stray or empty .xmp) must not mark the photo edited
     if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
     // PV2 RAW: Lightroom's absolute Kelvin/tint (or "As Shot") → shifts from this file's as-shot white.
     if (isPv2Raw(record) && record.asShot)
@@ -167,15 +167,15 @@ async function applyXmpSidecar(record: ImageRecord, file: File): Promise<void> {
 
 /**
  * Hydrates a freshly-built record from a sibling develop sidecar found at import
- * (FR-CAT-002 / §4.5). A LUMEN `.lumen.json` wins over a Lightroom `.xmp`; both
+ * (FR-CAT-002 / §4.5). A RONA `.rona.json` wins over a Lightroom `.xmp`; both
  * are best-effort — a malformed sidecar never fails the photo's import.
  * @param record - The new photo record (mutated).
- * @param sidecar - The `.lumen.json` and/or `.xmp` found next to the photo.
+ * @param sidecar - The `.rona.json` and/or `.xmp` found next to the photo.
  */
-export async function applySidecar(record: ImageRecord, sidecar: { lumen?: File; xmp?: File }): Promise<void> {
-  // The LUMEN parse is guarded on its own so a corrupt `.lumen.json` still lets
+export async function applySidecar(record: ImageRecord, sidecar: { rona?: File; xmp?: File }): Promise<void> {
+  // The RONA parse is guarded on its own so a corrupt `.rona.json` still lets
   // a valid sibling `.xmp` be applied (that fallback exists for exactly this).
-  if (sidecar.lumen && (await applyLumenSidecar(record, sidecar.lumen))) return
+  if (sidecar.rona && (await applyRonaSidecar(record, sidecar.rona))) return
   if (sidecar.xmp) await applyXmpSidecar(record, sidecar.xmp)
 }
 
@@ -271,7 +271,7 @@ async function processFile(
   }
 
   // Hydrate develop state from a sibling sidecar (edits/rating/label survive a
-  // Lightroom or prior-LUMEN session). Applied after decode so it wins over
+  // Lightroom or prior-RONA session). Applied after decode so it wins over
   // defaults but does not disturb dimensions/exif/phash.
   if (scanned.sidecar) await timedStage(file.name, "sidecar", () => applySidecar(record, scanned.sidecar!))
 
@@ -384,7 +384,7 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   // Dev-only switch for perf runs: skip the OPFS copy of the originals (a browser-storage project's only extra stage,
   // absent in folder projects), so a large set does not run into the profile's storage quota.
   const skipCopy =
-    import.meta.env.DEV && (globalThis as { __lumenSkipOriginalCopy?: boolean }).__lumenSkipOriginalCopy
+    import.meta.env.DEV && (globalThis as { __ronaSkipOriginalCopy?: boolean }).__ronaSkipOriginalCopy
   const copyOriginal = state.catalog.projectMode === "opfs" && !skipCopy
   const previewResolution = state.catalog.projectSettings.previewResolution || DEFAULT_PREVIEW_RESOLUTION
   const existingHashes = new Set(state.catalog.images.map(img => img.phash).filter(h => h.length > 0))
@@ -477,7 +477,7 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
  * @returns The image files with their sidecars attached.
  */
 export function attachSidecars(scanned: ScannedFile[]): ScannedFile[] {
-  const sidecars = new Map<string, { lumen?: File; xmp?: File }>()
+  const sidecars = new Map<string, { rona?: File; xmp?: File }>()
   for (const s of scanned) {
     const side = sidecarInfo(s.relativePath)
     if (side) {

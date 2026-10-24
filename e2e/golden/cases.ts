@@ -265,8 +265,8 @@ export const CASES: GoldenCase[] = [
     }
   },
   // PV2 RAW path (synthetic linear source, see harness makeLinearSource)
-  { id: "pv2-lumen-color", linear: true },
-  { id: "pv2-lumen-neutral", linear: true, settings: { cameraProfile: { id: "lumen-neutral", amount: 100 } } },
+  { id: "pv2-rona-color", linear: true },
+  { id: "pv2-rona-neutral", linear: true, settings: { cameraProfile: { id: "rona-neutral", amount: 100 } } },
   { id: "pv2-linear", linear: true, settings: { cameraProfile: { id: "linear", amount: 100 } } },
   {
     id: "pv2-edit-amount",
@@ -276,7 +276,7 @@ export const CASES: GoldenCase[] = [
       temp: 6500,
       tint: 10,
       contrast: 15,
-      cameraProfile: { id: "lumen-color", amount: 150 }
+      cameraProfile: { id: "rona-color", amount: 150 }
     }
   }
 ]

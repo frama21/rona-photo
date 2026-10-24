@@ -5,7 +5,7 @@
 import { test, expect, type Page } from "@playwright/test"
 import { createProjectWithPhoto } from "./helpers"
 
-const REDUCE_KEY = "lumen-store"
+const REDUCE_KEY = "rona-store"
 
 /**
  * Counts calls to `document.startViewTransition` from now on.

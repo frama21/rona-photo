@@ -1,12 +1,10 @@
 import type { StageSample } from "@/core/types/stage-timing.types"
-
-/** The most recent stage timings of this session, without file names (Diagnostics shows their summary). */
-const recent: { stage: string; ms: number }[] = []
-const RECENT_MAX = 600
+import { RECENT_MAX } from "@/core/constants/stage-timing.constant"
+import { recent } from "@/core/stores/stage-timing.store"
 
 /**
  * Runs `fn` and records how long it took, so an import can be profiled per stage on a real device (Help ▸ Copy
- * diagnostics). Dev builds also keep each sample, with its file, under `globalThis.__lumenImportPerf`. Worker-safe (no
+ * diagnostics). Dev builds also keep each sample, with its file, under `globalThis.__ronaImportPerf`. Worker-safe (no
  * `window`).
  * @param file - The file being imported.
  * @param stage - The stage's name.
@@ -25,8 +23,8 @@ export async function timedStage<T>(file: string, stage: string, fn: () => Promi
       if (recent.length > RECENT_MAX) recent.shift()
     }
     if (import.meta.env.DEV) {
-      const g = globalThis as unknown as { __lumenImportPerf?: StageSample[] }
-      ;(g.__lumenImportPerf ??= []).push({ file, stage, ms })
+      const g = globalThis as unknown as { __ronaImportPerf?: StageSample[] }
+      ;(g.__ronaImportPerf ??= []).push({ file, stage, ms })
     }
   }
 }

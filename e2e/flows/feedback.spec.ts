@@ -8,11 +8,11 @@ import { createProjectWithPhoto } from "./helpers"
 test("a screen change names the tab and moves focus into the new screen", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "ux-screen")
-  await expect(page).toHaveTitle("Photo library — LUMEN")
+  await expect(page).toHaveTitle("Photo library — RONA")
 
   await page.getByRole("gridcell").first().dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await expect(page).toHaveTitle("Develop — LUMEN")
+  await expect(page).toHaveTitle("Develop — RONA")
   await expect(page.locator("#main-content")).toBeFocused()
 })
 

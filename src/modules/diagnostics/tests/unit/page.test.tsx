@@ -20,12 +20,12 @@ describe("DiagnosticsDialog (SRS-FTR-041: shown for review, copied only on reque
 
     act(() => useAppStore.getState().ui.setDiagnosticsOpen(true))
     const dialog = await screen.findByRole("dialog")
-    await waitFor(() => expect(dialog.textContent).toContain("LUMEN"))
+    await waitFor(() => expect(dialog.textContent).toContain("RONA"))
     expect(writeText).not.toHaveBeenCalled() // review first, nothing sent automatically
 
     screen.getByRole("button", { name: "Copy" }).click()
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
-    expect(writeText.mock.calls[0][0]).toContain("LUMEN")
+    expect(writeText.mock.calls[0][0]).toContain("RONA")
     await screen.findByRole("button", { name: "Copied" })
   })
 })

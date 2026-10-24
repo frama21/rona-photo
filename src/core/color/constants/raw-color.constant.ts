@@ -17,7 +17,7 @@ export const DEFAULT_BASELINE_EV = 0
 /**
  * Baseline exposure (EV) per camera maker (keys: lower-case LibRaw `normalized_make`), added to
  * {@link DEFAULT_BASELINE_EV}. It places each maker's scene middle grey at the global standard (0.18, which every
- * bundled profile renders to L* 50); fitted jointly with the global LUMEN Color curve against each file's embedded
+ * bundled profile renders to L* 50); fitted jointly with the global RONA Color curve against each file's embedded
  * camera JPEG: Canon 17 CR2 (EOS 550D), Nikon 3 NEF (D3100), Sony 7 ARW (ILCE-6600), Panasonic 1 RW2 (DMC-LX7);
  * then the median best baseline over rawsamples.ch files: Fujifilm 26 RAF, Olympus 27 ORF, Pentax 21 PEF/DNG,
  * Samsung 6 SRW, Ricoh 1 DNG (GR). Fujifilm and Olympus spread in two clusters (older bodies ~0.4, X-series and
@@ -74,7 +74,7 @@ export const MAX_LINEAR_PIXELS = 120_000_000
 export const HALF_ONE = 0x3c00
 
 /** Magic prefix of the cached linear preview asset. */
-export const LINEAR_CACHE_MAGIC = "LUMENLIN1"
+export const LINEAR_CACHE_MAGIC = "RONA-LIN1"
 
 /** Largest header accepted from a cached linear preview, in bytes. */
 export const MAX_LINEAR_HEADER_BYTES = 4096

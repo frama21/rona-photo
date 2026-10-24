@@ -138,8 +138,8 @@ describe("parseLrtemplate", () => {
 })
 
 describe("unmapped crs key preservation (§4.5)", () => {
-  it("captures crs keys LUMEN doesn't model and re-emits them once, non-lossily", () => {
-    // A Lightroom sidecar carries keys LUMEN has no field for, incl. an escaped value.
+  it("captures crs keys RONA doesn't model and re-emits them once, non-lossily", () => {
+    // A Lightroom sidecar carries keys RONA has no field for, incl. an escaped value.
     const source = [
       '<x:xmpmeta xmlns:x="adobe:ns:meta/">',
       ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
@@ -161,7 +161,7 @@ describe("unmapped crs key preservation (§4.5)", () => {
     expect(parsed.unmapped?.ProcessVersion).toBe("11.0")
     expect(parsed.unmapped?.ToneCurveName2012).toBe("Custom & Bold")
     expect(parsed.unmapped?.PointColors).toBe("a,b,c")
-    // A key LUMEN DOES map must not leak into unmapped.
+    // A key RONA DOES map must not leak into unmapped.
     expect(parsed.unmapped?.Exposure2012).toBeUndefined()
 
     // Round-trip: the unmapped keys ride ImageRecord.xmpExtra back into the XMP.
@@ -173,7 +173,7 @@ describe("unmapped crs key preservation (§4.5)", () => {
     expect(out).not.toContain("&amp;amp;")
     // Re-parsing yields identical unmapped keys (stable round-trip).
     expect(parseXmpString(out).unmapped).toEqual(parsed.unmapped)
-    // LUMEN's own keys are never duplicated by the passthrough.
+    // RONA's own keys are never duplicated by the passthrough.
     expect(out.match(/crs:Exposure2012=/g)?.length).toBe(1)
   })
 })

@@ -1,4 +1,4 @@
-/** Parses XMP packets (Lightroom or LUMEN-written) into partial settings, rating, label and unmapped keys. */
+/** Parses XMP packets (Lightroom or RONA-written) into partial settings, rating, label and unmapped keys. */
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { COLOR_RANGES, createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import { capitalize } from "./crs-map.helper"
@@ -164,7 +164,7 @@ export function crsValuesToSettings(values: Record<string, string>): Partial<Edi
 }
 
 /**
- * Parses an XMP packet (Lightroom sidecar or LUMEN-written) back into a
+ * Parses an XMP packet (Lightroom sidecar or RONA-written) back into a
  * partial EditSettings plus rating/label. Tolerates missing keys and both
  * attribute form (crs:Key="v") and element form (<crs:Key>v</crs:Key>).
  * @param text - The XMP packet.
@@ -174,7 +174,7 @@ export function parseXmpString(text: string): {
   settings: Partial<EditSettings>
   rating?: number
   label?: string
-  /** crs keys LUMEN doesn't map, decoded, for lossless re-emit (`ImageRecord.xmpExtra`). */
+  /** crs keys RONA doesn't map, decoded, for lossless re-emit (`ImageRecord.xmpExtra`). */
   unmapped?: Record<string, string>
 } {
   const crs = collectNamespaceValues(text, "crs")

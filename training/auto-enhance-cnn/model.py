@@ -99,7 +99,7 @@ def decode_params(raw: Tensor) -> dict[str, Tensor]:
     Map the network's tanh outputs (B, 10) in [-1, 1] to app units.
 
     Returns a dict of (B, 1) tensors keyed by parameter name, ready for
-    ``lumen_render.apply_light_color``.
+    ``rona_render.apply_light_color``.
     """
     out: dict[str, Tensor] = {}
     for i, name in enumerate(PARAM_ORDER):

@@ -19,9 +19,9 @@ import { num, bool, escapeXml, isStructuredCrsValue } from "./xml.helper"
 import { COLOR_RANGES } from "@/shared/entities/edit-settings"
 
 /**
- * Re-emits the crs keys LUMEN doesn't model: structured values as child elements, the rest as attributes.
+ * Re-emits the crs keys RONA doesn't model: structured values as child elements, the rest as attributes.
  * @param extra - The captured crs keys.
- * @param hasWb - Whether LUMEN already wrote the PV2 white-balance keys (they win).
+ * @param hasWb - Whether RONA already wrote the PV2 white-balance keys (they win).
  * @param add - Adds one escaped attribute.
  * @returns The child element lines.
  */
@@ -126,8 +126,8 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   add("crs", "CropBottom", num(s.crop.rect.y + s.crop.rect.height))
   add("crs", "CropAngle", num(s.crop.angle))
 
-  // Re-emit any Lightroom crs keys LUMEN doesn't model, captured at import — so
-  // a Lightroom→LUMEN→Lightroom round-trip keeps them (LUMEN's own keys win).
+  // Re-emit any Lightroom crs keys RONA doesn't model, captured at import — so
+  // a Lightroom→RONA→Lightroom round-trip keeps them (RONA's own keys win).
   // Structured Seq/Bag values (they carry child tags) round-trip verbatim as
   // child elements; simple values as attributes.
   const children = emitExtras(image.xmpExtra ?? {}, wb !== null, add)
@@ -143,7 +143,7 @@ export function editSettingsToXmpString(image: ImageRecord): string {
 
   return [
     '<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>',
-    '<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="LUMEN">',
+    '<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="RONA">',
     ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
     ...description,
     " </rdf:RDF>",

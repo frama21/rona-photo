@@ -72,7 +72,7 @@ implementation punishes _confidence_, not _extremity_: a correct, large correcti
 penalised exactly as much as an incorrect one.
 
 This directly explains the shrinkage pattern, and it explains _which_ parameters were hit
-hardest. `apply_light_color` (`lumen_render.py`) computes tone weights from luma via
+hardest. `apply_light_color` (`rona_render.py`) computes tone weights from luma via
 overlapping `smoothstep` windows:
 
 ```
@@ -243,7 +243,7 @@ recording that a static report never would.
 
 ### 8.1 Two real bugs were caught by tests, not by inspection
 
-- **`tint` had zero gradient** (`lumen_render.py`, now documented in `test_render.py`).
+- **`tint` had zero gradient** (`rona_render.py`, now documented in `test_render.py`).
   `color.ts`'s tint formula computes `1 + abs(t) * 0.25`; PyTorch's `abs()` has subgradient
   0 at exactly `t=0` — which is precisely where training starts, since a zero-initialised
   final layer means `tanh(0) = 0`. Without the "every parameter gets a finite non-zero
@@ -341,7 +341,7 @@ show before anything ships.
   `decodeRawFull` in `src/engine/codec/decode/raw-decoder.ts`: camera WB, 8-bit, AHD,
   auto-bright on). The shipped ONNX model was run on both with onnxruntime.
 - The app's current shader (`src/engine/render/shaders.ts`) and colour code
-  (`src/engine/codec/color/conversions.ts`) were re-diffed against `lumen_render.py`.
+  (`src/engine/codec/color/conversions.ts`) were re-diffed against `rona_render.py`.
 - The app's heuristic (`computeAutoEnhance`) was run through vitest on the same pixel data as
   the new Python port (`heuristic.py`).
 
@@ -381,7 +381,7 @@ optimal without WB. The ONNX contract (10 outputs) is unchanged; `export_onnx.py
 
 The shader runs the HSL mixer even at defaults: `hsl2rgb(rgb2hsl(clamp(v, 0, 1)))` for every
 pixel with HSL saturation > 0.01 — i.e. chromatic pixels are clamped to [0, 1] before
-vibrance/saturation. `lumen_render.py` skipped it, so bright saturated pixels were rendered
+vibrance/saturation. `rona_render.py` skipped it, so bright saturated pixels were rendered
 differently in training than in the app. **Fix:** `_hsl_pass_clamp`, with a test for both the
 chromatic and achromatic case.
 
@@ -430,7 +430,7 @@ Re-exporting r2_big with onnxruntime 1.30, int8 drifts up to **0.69** in tanh un
 | `prepare_data.py`                      | `--input-render app\|flat` (default app), `cache_meta.json`, refuses to mix renders, C-always-plain naming                                                      | 1, 7    |
 | `augment.py` (new)                     | exposure / tone / saturation jitter on the input only, one draw for both resolutions                                                                            | 1, 5    |
 | `dataset.py`                           | photometric aug, `split_three`, `filter_experts`, cache meta; corrected comment                                                                                 | 4, 5    |
-| `lumen_render.py`                      | HSL-pass clamp; source paths updated to the v2 layout                                                                                                           | 3       |
+| `rona_render.py`                       | HSL-pass clamp; source paths updated to the v2 layout                                                                                                           | 3       |
 | `model.py`                             | statistics branch, avg+max pooling, parameter mask, `arch` in checkpoints (r2_big still loads)                                                                  | 2, 6    |
 | `train.py`                             | ΔE term, EMA (per step), backbone LR ×0.1, frozen-backbone warm start, warmup + cosine, selection on val ΔE, `--init` fine-tuning, `split.json` / `config.json` | 4, 5, 6 |
 | `metrics.py`                           | CIEDE2000, training-safe ΔE loss, reference fit over active params only                                                                                         | 2, 6    |

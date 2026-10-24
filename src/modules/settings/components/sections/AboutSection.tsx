@@ -37,7 +37,7 @@ export function AboutSection() {
         <p className="text-sm text-muted-foreground">{t("settings.general-section.no-project-open")}</p>
       )}
       <Separator />
-      <p className="text-sm text-foreground">{t("settings.about-section.lumen-is-a-fully")}</p>
+      <p className="text-sm text-foreground">{t("settings.about-section.rona-is-a-fully")}</p>
       <p className="text-sm text-muted-foreground">{t("settings.about-section.your-photos-never-leave")}</p>
     </div>
   )

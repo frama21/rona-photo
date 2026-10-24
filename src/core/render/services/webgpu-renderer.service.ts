@@ -44,32 +44,7 @@ import { webgpuRequiredLimits } from "../helpers/webgpu-limits.helper"
 import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
 import { finishUniforms } from "@/core/render/helpers/webgpu-finish-uniforms.helper"
 import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constant"
-import { COMBINE_CODES } from "@/core/render/constants/webgl-renderer.constant"
-
-/**
- * CombineMode → the MODULE_COVERAGE `uCombineMode` int.
- * @param mode - The combine mode.
- * @returns The shader's integer code.
- */
-function combineCode(mode: string): number {
-  return Object.hasOwn(COMBINE_CODES, mode) ? COMBINE_CODES[mode] : 0
-}
-
-/**
- * halfToFloat for reading back rgba16float export data.
- * @param h - The half-float bits.
- * @returns The float value.
- */
-function halfToFloat(h: number): number {
-  const sign = (h & 0x8000) >> 15
-  const exponent = (h & 0x7c00) >> 10
-  const fraction = h & 0x03ff
-  let value: number
-  if (exponent === 0) value = fraction / 1024 / 16384
-  else if (exponent === 0x1f) value = fraction ? Number.NaN : Infinity
-  else value = (1 + fraction / 1024) * Math.pow(2, exponent - 15)
-  return sign ? -value : value
-}
+import { combineCode, halfToFloat } from "@/core/render/helpers/gpu-codes.helper"
 
 export class WebGPURenderer implements Renderer {
   readonly backend = "webgpu" as const

@@ -32,8 +32,8 @@
     "develop.panel-registry.grading",
     "develop.panel.colorgrading",
     "develop.panel.hsl",
-    "develop.profile.lumen-color",
-    "develop.profile.lumen-neutral",
+    "develop.profile.rona-color",
+    "develop.profile.rona-neutral",
     "develop.retouch-panel.spot-field",
     "export.destination.folder",
     "export.image-settings-column.format",
@@ -61,6 +61,6 @@
     "settings.performance-section.webgl2",
     "settings.performance-section.webgpu",
     "shortcuts.group.rating",
-    "welcome.welcome-page.lumen"
+    "welcome.welcome-page.rona"
   ]
 }

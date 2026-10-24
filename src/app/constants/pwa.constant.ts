@@ -5,4 +5,4 @@ export const UPDATE_CHECK_MS = 60 * 60 * 1000
 export const VISIBLE_CHECK_MIN_MS = 5 * 60 * 1000
 
 /** Set just before an update reloads the page, so the new build can confirm it. */
-export const UPDATING_KEY = "lumen:updating"
+export const UPDATING_KEY = "rona:updating"

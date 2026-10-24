@@ -1,12 +1,13 @@
 /*
- * LUMEN design tokens — identity "Calm Light" (docs/revamp/03-UIUX-Spec-and-Design-System.md §3, SRS-UIK-006).
+ * RONA design tokens — identity "Calm Light" (docs/revamp/03-UIUX-Spec-and-Design-System.md §3, SRS-UIK-006).
  *
  * Neutral (R=G=B) chrome, one accent, a two-tone focus ring. Values are plain colours (no HSL triplets) so
  * `color-mix()` and opacity modifiers work everywhere. Components never carry colour literals — they use these tokens
  * (guard: `pnpm check:tokens`), and every text/graphic pair is re-checked in CI (`pnpm check:contrast`, SRS-A11-004).
  *
  * Theme is the `.dark` class on <html> (set pre-paint by public/theme-init.js); light is the :root default.
- * Accent is `data-accent` (blue | violet | emerald | rose); only --accent changes, never the neutrals.
+ * Accent is `data-accent` (ember | blue | violet | emerald | rose), ember by default (ADR-0035); only --accent changes,
+ * never the neutrals. --brand-* are the logo's fixed colours (docs/assets/brand), the same in both themes.
  */
 @layer base {
   :root {
@@ -27,8 +28,13 @@
     --fg-muted: #5a5a5a;
     --fg-subtle: #6b6b6b;
 
+    /* ---- Brand (ADR-0035): the logo's ink, ember light and paper; never themed ---- */
+    --brand-ink: #111111;
+    --brand-ember: #e5533d;
+    --brand-paper: #f4f4f5;
+
     /* ---- Accent and semantic colour (doc §3.2) ---- */
-    --accent: #1d63e0;
+    --accent: #b9471b;
     --accent-fg: #ffffff;
     --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--surface-1));
     --success: #1b7a4b;
@@ -40,6 +46,7 @@
     --focus-inner: #ffffff;
 
     /* Accent picker swatches (Settings ▸ Appearance reads these; [data-accent] copies one into --accent) */
+    --accent-ember: #b9471b;
     --accent-blue: #1d63e0;
     --accent-violet: #6a3fd6;
     --accent-emerald: #16794a;
@@ -114,7 +121,7 @@
     --fg-muted: #a8a8a8;
     --fg-subtle: #939393;
 
-    --accent: #6ea8ff;
+    --accent: #ff8f5e;
     --accent-fg: #0a1830;
     --accent-soft: color-mix(in oklab, var(--accent) 20%, var(--surface-1));
     --success: #4cc38a;
@@ -124,6 +131,7 @@
     --focus-outer: #ffffff;
     --focus-inner: #0b0b0b;
 
+    --accent-ember: #ff8f5e;
     --accent-blue: #6ea8ff;
     --accent-violet: #a78bfa;
     --accent-emerald: #4cc38a;
@@ -139,7 +147,10 @@
     --shadow-e2: 0 12px 32px rgb(0 0 0 / 0.4);
   }
 
-  /* Accent choice (SRS-DSN-005): a missing or unknown id keeps the default (blue). */
+  /* Accent choice (SRS-DSN-005): a missing or unknown id keeps the default (ember). */
+  :root[data-accent="blue"] {
+    --accent: var(--accent-blue);
+  }
   :root[data-accent="violet"] {
     --accent: var(--accent-violet);
   }
