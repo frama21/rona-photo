@@ -168,10 +168,10 @@ Ratios were calculated from the hex values above. Requirement: text ≥ 4.5:1, U
 | `--fg` on `--surface-1`                                 | 13.42              | 16.15              | ≥ 4.5 ✅ |
 | `--fg-muted` on `--surface-1` / `--surface-3`           | 6.61 / 5.08        | 6.61 / 5.89        | ≥ 4.5 ✅ |
 | `--fg-subtle` (placeholder) on `--surface-2`            | 4.55               | 5.33               | ≥ 4.5 ✅ |
-| `--accent` on `--surface-1` (text/icon)                 | 6.52               | 5.14               | ≥ 4.5 ✅ |
-| `--accent-fg` on `--accent` (button)                    | 7.34               | 5.37               | ≥ 4.5 ✅ |
+| `--accent` on `--surface-1` (text/icon)                 | 6.99               | 5.06               | ≥ 4.5 ✅ |
+| `--accent-fg` on `--accent` (button)                    | 7.88               | 5.28               | ≥ 4.5 ✅ |
 | `--border-strong` on `--surface-1` / `--surface-2`      | 3.66 / 3.25        | 3.22 / 3.36        | ≥ 3 ✅   |
-| `--accent` vs `--canvas` (selection ring)               | 7.64               | 4.30               | ≥ 3 ✅   |
+| `--accent` vs `--canvas` (selection ring)               | 8.20               | 4.23               | ≥ 3 ✅   |
 | `--success` / `--warning` / `--danger` on `--surface-1` | 7.10 / 7.96 / 6.20 | 5.12 / 5.68 / 5.37 | ≥ 4.5 ✅ |
 
 `--border` is deliberately faint (≈ 1.3–1.4:1) and **decorative only**: no control relies on it to be identifiable. Text on `--accent-soft` uses `--fg` (accent-coloured text there would fall below 4.5:1). The pipeline **shall** re-run these calculations in CI whenever tokens change (SRS-A11-004).
