@@ -1,5 +1,5 @@
 Contact: mailto:workofjar@gmail.com
 Expires: 2027-09-19T00:00:00Z
 Preferred-Languages: en, id
-Canonical: https://rona.sastrala.id/.well-known/security.txt
-Policy: https://rona.sastrala.id/security
+Canonical: https://rona.frama.my.id/.well-known/security.txt
+Policy: https://rona.frama.my.id/security

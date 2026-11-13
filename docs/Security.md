@@ -429,7 +429,7 @@ Scope: the RONA web app and its hosting configuration. Out of scope: social engi
 Contact: mailto:workofjar@gmail.com
 Expires: 2027-09-19T00:00:00Z
 Preferred-Languages: en, id
-Policy: https://rona.sastrala.id/security
+Policy: https://rona.frama.my.id/security
 ```
 
 ## Appendix C — install hardening (pnpm 12)
