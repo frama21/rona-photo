@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react"
 import { TooltipProvider } from "@/shared/components/ui/tooltip"
 import { Toaster } from "@/shared/components/ui/toast"
-import { ConfirmDialogHost } from "@/shared/components/ui/confirm-dialog"
+import { ConfirmDialogGate } from "@/shared/components/ui/confirm-dialog-gate"
 import { SkipLink } from "@/shared/components/ui/skip-link"
 import { AnnouncerRegions } from "@/shared/components/a11y"
 import { ActionHud } from "@/shared/components/action-hud"
@@ -67,7 +67,7 @@ function LightsOutLayer() {
   const toggleLightsOut = useAppStore(s => s.ui.toggleLightsOut)
   if (!lightsOut) return null
   return (
-    <div className="pointer-events-none fixed inset-0 z-750 flex items-start justify-center">
+    <div className="pointer-events-none fixed inset-0 z-(--z-toast) flex items-start justify-center">
       <button
         type="button"
         aria-label={t("app.app.turn-the-lights-back")}
@@ -101,7 +101,7 @@ export function App() {
           <ExportQueueSheet />
           <ActionHud />
           <Toaster />
-          <ConfirmDialogHost />
+          <ConfirmDialogGate />
         </TooltipProvider>
       </ThemeProvider>
     </GlobalErrorBoundary>

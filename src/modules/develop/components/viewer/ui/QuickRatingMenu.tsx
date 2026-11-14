@@ -74,7 +74,7 @@ export function QuickRatingMenu({
     <fieldset
       ref={panelRef}
       aria-label={t("develop.quick-rating-menu.quick-rating")}
-      className="min-w-0 fixed z-600 flex flex-col items-stretch gap-1 rounded-lg border border-panel-border bg-toolbar p-2 shadow-lg"
+      className="min-w-0 fixed z-(--z-popover) flex flex-col items-stretch gap-1 rounded-lg border border-panel-border bg-toolbar p-2 shadow-lg"
       style={{ left: pos.x, top: pos.y, transform: "translate(-50%, calc(-100% - 12px))" }}
     >
       <div className="flex justify-center">

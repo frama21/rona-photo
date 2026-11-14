@@ -18,15 +18,15 @@ test("single-key shortcuts can be turned off in the Keyboard Shortcuts dialog, a
   await createProjectWithPhoto(page, "keys")
   const photo = page.getByRole("gridcell").first()
   await photo.click()
-  await page.keyboard.press("3")
+  await page.keyboard.press("Shift+3")
   await expect(page.getByRole("gridcell", { name: /flow\.jpg, 3 stars/ })).toBeVisible()
 
   await openShortcuts(page)
   await page.getByRole("switch", { name: "Single-key shortcuts" }).click()
   await page.keyboard.press("Escape")
   await photo.click()
-  await page.keyboard.press("4")
-  await expect(page.getByRole("gridcell", { name: /flow\.jpg, 3 stars/ })).toBeVisible() // unchanged: 4 did nothing
+  await page.keyboard.press("Shift+4")
+  await expect(page.getByRole("gridcell", { name: /flow\.jpg, 3 stars/ })).toBeVisible() // unchanged: Shift+4 did nothing
   await page.keyboard.press("Control+a") // chords stay on
   await expect(photo).toHaveAttribute("aria-selected", "true")
 
@@ -34,7 +34,7 @@ test("single-key shortcuts can be turned off in the Keyboard Shortcuts dialog, a
   await page.getByRole("switch", { name: "Single-key shortcuts" }).click()
   await page.keyboard.press("Escape")
   await photo.click()
-  await page.keyboard.press("4")
+  await page.keyboard.press("Shift+4")
   await expect(page.getByRole("gridcell", { name: /flow\.jpg, 4 stars/ })).toBeVisible()
 
   await openShortcuts(page)

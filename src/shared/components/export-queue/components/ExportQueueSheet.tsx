@@ -41,7 +41,7 @@ export function ExportQueueSheet() {
     <section
       aria-labelledby="export-queue-title"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 flex max-h-[70dvh] flex-col gap-3 border-t border-panel-border bg-popover p-4 text-popover-foreground shadow-lg",
+        "fixed inset-x-0 bottom-0 z-(--z-sheet) flex max-h-[70dvh] flex-col gap-3 border-t border-panel-border bg-popover p-4 text-popover-foreground shadow-lg",
         "pb-[calc(1rem+env(safe-area-inset-bottom))] md:inset-x-auto md:bottom-8 md:right-4 md:w-96 md:rounded-lg md:border md:pb-4"
       )}
     >

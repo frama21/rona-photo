@@ -7,7 +7,7 @@
 <script>
   var C = window.CS, h = React.createElement;
   function apps(f){return h('div',{className:'cs-apps'},['nata','rona','kala'].map(function(a){return h('div',{key:a,'data-app':a},h('div',{className:'cs-app-label'},h(C.SelectionMark,{app:a,inline:true}),C.APPS[a].name),f(a));}));}
-  ReactDOM.createRoot(document.getElementById('root')).render(h(C.EmptyState,{icon:'folder',title:'Belum ada folder tujuan',action:h(C.Button,{variant:'primary',icon:'plus'},'Tambah folder')},'Tambah satu folder, lalu tekan angkanya untuk memindahkan foto ke sana.'));
+  ReactDOM.createRoot(document.getElementById('root')).render(h(C.EmptyState,{icon:'folder',title:'Belum ada folder tujuan',action:h(C.Button,{variant:'flat',color:'accent',prependIcon:'plus'},'Tambah folder')},'Tambah satu folder, lalu tekan angkanya untuk memindahkan foto ke sana.'));
 </script>
 </body>
 </html>

@@ -9,9 +9,11 @@ describe("shortcut conflicts (SRS-CTL-017, TC-072)", () => {
     expect(findShortcutConflict("flagReject", { key: "y" }, { flagPick: { key: "y" } })).toBe("flagPick")
   })
 
-  it("lets two actions in different views share a key (0 fits in Develop, labels purple in Library)", () => {
-    expect(findShortcutConflict("labelPurple", { key: "0" }, {})).toBeNull()
+  it("tells Shift+digit (catalogue marks) from the bare digit (Fit in Develop), by the physical key", () => {
     expect(findShortcutConflict("zoomFit", { key: "0" }, {})).toBeNull()
+    expect(findShortcutConflict("flagPick", { key: "1", code: "Digit1", shift: true }, {})).toBe("rate1")
+    // a binding recorded without a code (an old override) still collides with the same digit
+    expect(findShortcutConflict("flagPick", { key: "6", shift: true }, {})).toBe("labelRed")
   })
 
   it("distinguishes modifiers, and a free key passes", () => {

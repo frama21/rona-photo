@@ -13,7 +13,7 @@ export function OpenFailed({ onRetry }: Readonly<{ onRetry: () => void }>) {
   return (
     <div
       role="alert"
-      className="absolute left-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-status-error/50 bg-toolbar py-1 pl-3 pr-1 text-xs text-foreground"
+      className="absolute left-1/2 top-3 z-(--z-panel) flex -translate-x-1/2 items-center gap-2 rounded-full border border-status-error/50 bg-toolbar py-1 pl-3 pr-1 text-xs text-foreground"
     >
       <AlertTriangle className="size-3.5 shrink-0 text-status-error" aria-hidden="true" />
       <span>{t("develop.image-viewer.open-failed")}</span>

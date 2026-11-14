@@ -12,7 +12,7 @@ export function RetouchHint(): React.JSX.Element | null {
   const hasSpots = useEditorStore(s => s.editSettings.retouch.length > 0)
   if (hasSpots || !HEALING_TOOLS.includes(tool)) return null
   return (
-    <output className="animate-fade-in pointer-events-none fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-30 flex justify-center md:hidden">
+    <output className="animate-fade-in pointer-events-none fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-(--z-sheet) flex justify-center md:hidden">
       <span className="rounded-full bg-panel px-3 py-1.5 text-xs font-medium text-foreground shadow-sm">
         {tool === "redeye" ? t("develop.retouch-panel.hint-redeye") : t("develop.retouch-panel.hint-spot")}
       </span>

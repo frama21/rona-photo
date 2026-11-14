@@ -63,7 +63,7 @@ export function MaskKeyHandles({
   }
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20">
+    <div className="pointer-events-none absolute inset-0 z-(--z-panel)">
       {handles.map(({ handle, at }) => (
         <button
           key={handle}

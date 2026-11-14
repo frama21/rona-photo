@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CS","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Input"},{"name":"NumberField"},{"name":"Checkbox"},{"name":"Switch"},{"name":"SegmentedControl"},{"name":"Tabs"},{"name":"Slider"},{"name":"Select"},{"name":"Menu"},{"name":"Tooltip"},{"name":"Dialog"},{"name":"Toast"},{"name":"Badge"},{"name":"Kbd"},{"name":"Progress"},{"name":"Spinner"},{"name":"Skeleton"},{"name":"SelectionMark"},{"name":"SuiteMark"},{"name":"SuiteSwitcher"},{"name":"TopBar"},{"name":"StatusBar"},{"name":"AppShell"},{"name":"Launcher"},{"name":"MediaThumbnail"},{"name":"CatalogMarks"},{"name":"FilterBar"},{"name":"MetadataPanel"},{"name":"EmptyState"},{"name":"Banner"},{"name":"ConfirmDialog"},{"name":"ShortcutHelp"},{"name":"SettingsAppearance"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CS","components":[{"name":"Button"},{"name":"Input"},{"name":"NumberField"},{"name":"Checkbox"},{"name":"Switch"},{"name":"SegmentedControl"},{"name":"Tabs"},{"name":"Slider"},{"name":"Select"},{"name":"Menu"},{"name":"Tooltip"},{"name":"Dialog"},{"name":"Toast"},{"name":"Badge"},{"name":"Kbd"},{"name":"Progress"},{"name":"Spinner"},{"name":"Skeleton"},{"name":"SelectionMark"},{"name":"SuiteMark"},{"name":"SuiteSwitcher"},{"name":"TopBar"},{"name":"StatusBar"},{"name":"AppShell"},{"name":"Launcher"},{"name":"MediaThumbnail"},{"name":"CatalogMarks"},{"name":"FilterBar"},{"name":"MetadataPanel"},{"name":"EmptyState"},{"name":"Banner"},{"name":"ConfirmDialog"},{"name":"ShortcutHelp"},{"name":"SettingsAppearance"}]} */
 (function () {
   var LOGOS = {"rona":{"mark":"<svg viewBox=\"0 0 256 256\" aria-hidden=\"true\" focusable=\"false\"><path class=\"frame\" d=\"M57.22 88.45H92.61A74.94 74.94 0 0 0 167.55 163.39V198.78A31.22 31.22 0 0 1 136.33 230H57.22A31.22 31.22 0 0 1 26 198.78V119.67A31.22 31.22 0 0 1 57.22 88.45Z\"/><circle class=\"piece-rona\" cx=\"167.55\" cy=\"88.45\" r=\"62.45\"/></svg>","logo":"<svg viewBox=\"0 0 796 256\" aria-hidden=\"true\" focusable=\"false\"><path class=\"frame\" d=\"M57.22 88.45H92.61A74.94 74.94 0 0 0 167.55 163.39V198.78A31.22 31.22 0 0 1 136.33 230H57.22A31.22 31.22 0 0 1 26 198.78V119.67A31.22 31.22 0 0 1 57.22 88.45Z\"/><circle class=\"piece-rona\" cx=\"167.55\" cy=\"88.45\" r=\"62.45\"/><g transform=\"translate(292 65.5) scale(1.25)\"><g transform=\"translate(0 0)\"><path class=\"frame\" d=\"M0 8.5A9.5 9.5 0 0 1 19 8.5V91.5A9.5 9.5 0 0 1 0 91.5Z\"/><path class=\"frame\" d=\"M0 40.5A41.5 41.5 0 0 1 41.5 -1H52V18H41.5A22.5 22.5 0 0 0 19 40.5Z\"/><path class=\"frame\" d=\"M42.5 8.5A9.5 9.5 0 1 1 61.5 8.5A9.5 9.5 0 1 1 42.5 8.5Z\"/></g><g transform=\"translate(68.5 0)\"><path class=\"frame\" fill-rule=\"evenodd\" d=\"M0 50A51.5 51.5 0 1 1 103 50A51.5 51.5 0 1 1 0 50Z M19 50A32.5 32.5 0 1 1 84 50A32.5 32.5 0 1 1 19 50Z\"/></g><g transform=\"translate(184.5 0)\"><path class=\"frame\" d=\"M0 8.5A9.5 9.5 0 0 1 19 8.5V91.5A9.5 9.5 0 0 1 0 91.5Z\"/><path class=\"frame\" d=\"M0 39.5A40.5 40.5 0 0 1 81 39.5H62A21.5 21.5 0 0 0 19 39.5Z\"/><path class=\"frame\" d=\"M62 39.5H81V91.5A9.5 9.5 0 0 1 62 91.5Z\"/></g><g transform=\"translate(278.5 0)\"><path class=\"frame\" fill-rule=\"evenodd\" d=\"M0 50A51.5 51.5 0 1 1 103 50A51.5 51.5 0 1 1 0 50Z M19 50A32.5 32.5 0 1 1 84 50A32.5 32.5 0 1 1 19 50Z\"/><path class=\"frame\" d=\"M84 8.5A9.5 9.5 0 0 1 103 8.5V91.5A9.5 9.5 0 0 1 84 91.5Z\"/></g></g></svg>"},"nata":{"mark":"<svg viewBox=\"0 0 256 256\" aria-hidden=\"true\" focusable=\"false\"><g transform=\"translate(-6 2)\"><path d=\"M72 32 H124 A12 12 0 0 1 136 44 V108 A12 12 0 0 0 148 120 H212 A12 12 0 0 1 224 132 V184 A40 40 0 0 1 184 224 H72 A40 40 0 0 1 32 184 V72 A40 40 0 0 1 72 32 Z\" class=\"frame\"/><path d=\"M176 20 H224 A12 12 0 0 1 236 32 V80 A12 12 0 0 1 224 92 H176 A12 12 0 0 1 164 80 V32 A12 12 0 0 1 176 20 Z\" class=\"piece-nata\"/></g></svg>","logo":"<svg viewBox=\"0 0 752 256\" aria-hidden=\"true\" focusable=\"false\"><g transform=\"translate(-6 2)\"><path d=\"M72 32 H124 A12 12 0 0 1 136 44 V108 A12 12 0 0 0 148 120 H212 A12 12 0 0 1 224 132 V184 A40 40 0 0 1 184 224 H72 A40 40 0 0 1 32 184 V72 A40 40 0 0 1 72 32 Z\" class=\"frame\"/><path d=\"M176 20 H224 A12 12 0 0 1 236 32 V80 A12 12 0 0 1 224 92 H176 A12 12 0 0 1 164 80 V32 A12 12 0 0 1 176 20 Z\" class=\"piece-nata\"/></g><g transform=\"translate(296 0)\"><path d=\"M0 80 L24 80 L24 184 L0 184 Z\" class=\"frame\" fill-rule=\"evenodd\"/><path d=\"M0 184 V132 A52 52 0 0 1 104 132 V184 H80 V132 A28 28 0 0 0 24 132 V184 Z\" class=\"frame\" fill-rule=\"evenodd\"/><path d=\"M118 132 A54 54 0 1 0 226 132 A54 54 0 1 0 118 132 Z M142 132 A30 30 0 1 1 202 132 A30 30 0 1 1 142 132 Z\" class=\"frame\" fill-rule=\"evenodd\"/><path d=\"M202 80 L226 80 L226 184 L202 184 Z\" class=\"frame\" fill-rule=\"evenodd\"/><path d=\"M258 52 H282 V156 A4 4 0 0 0 286 160 H310 V184 H286 A28 28 0 0 1 258 156 Z\" class=\"frame\" fill-rule=\"evenodd\"/><path d=\"M238 80 L310 80 L310 102 L238 102 Z\" class=\"frame\" fill-rule=\"evenodd\"/><path d=\"M322 132 A54 54 0 1 0 430 132 A54 54 0 1 0 322 132 Z M346 132 A30 30 0 1 1 406 132 A30 30 0 1 1 346 132 Z\" class=\"frame\" fill-rule=\"evenodd\"/><path d=\"M406 80 L430 80 L430 184 L406 184 Z\" class=\"frame\" fill-rule=\"evenodd\"/></g></svg>"},"kala":{"mark":"<svg viewBox=\"0 0 256 256\" aria-hidden=\"true\" focusable=\"false\"><path class=\"frame\" d=\"M81 44H121A7 7 0 0 1 128 51V205A7 7 0 0 1 121 212H81A37 37 0 0 1 44 175V81A37 37 0 0 1 81 44ZM189 44H189A23 23 0 0 1 212 67V189A23 23 0 0 1 189 212H189A7 7 0 0 1 182 205V51A7 7 0 0 1 189 44Z\"/><path class=\"piece-kala\" d=\"M155 14H155A15 15 0 0 1 170 29V227A15 15 0 0 1 155 242H155A15 15 0 0 1 140 227V29A15 15 0 0 1 155 14Z\"/></svg>","logo":"<svg viewBox=\"0 0 752 256\" aria-hidden=\"true\" focusable=\"false\"><path class=\"frame\" d=\"M81 44H121A7 7 0 0 1 128 51V205A7 7 0 0 1 121 212H81A37 37 0 0 1 44 175V81A37 37 0 0 1 81 44ZM189 44H189A23 23 0 0 1 212 67V189A23 23 0 0 1 189 212H189A7 7 0 0 1 182 205V51A7 7 0 0 1 189 44Z\"/><path class=\"piece-kala\" d=\"M155 14H155A15 15 0 0 1 170 29V227A15 15 0 0 1 155 242H155A15 15 0 0 1 140 227V29A15 15 0 0 1 155 14Z\"/><g class=\"frame\" transform=\"translate(292 -30) scale(1)\"><rect x=\"-11.5\" y=\"-11.5\" width=\"180.00\" height=\"23\" rx=\"11.5\" transform=\"translate(11.50 47.50) rotate(90.00)\"/><rect x=\"-11.5\" y=\"-11.5\" width=\"108.56\" height=\"23\" rx=\"11.5\" transform=\"translate(15.50 168.00) rotate(-45.00)\"/><rect x=\"-11.5\" y=\"-11.5\" width=\"96.58\" height=\"23\" rx=\"11.5\" transform=\"translate(42.73 140.78) rotate(60.00)\"/><path fill-rule=\"evenodd\" d=\"M113.00 156a60 60 0 1 0 120 0a60 60 0 1 0 -120 0ZM136.00 156a37 37 0 1 0 74 0a37 37 0 1 0 -74 0Z\"/><rect x=\"-11.5\" y=\"-11.5\" width=\"120.00\" height=\"23\" rx=\"11.5\" transform=\"translate(221.50 107.50) rotate(90.00)\"/><rect x=\"-11.5\" y=\"-11.5\" width=\"180.00\" height=\"23\" rx=\"11.5\" transform=\"translate(264.50 47.50) rotate(90.00)\"/><path fill-rule=\"evenodd\" d=\"M296.00 156a60 60 0 1 0 120 0a60 60 0 1 0 -120 0ZM319.00 156a37 37 0 1 0 74 0a37 37 0 1 0 -74 0Z\"/><rect x=\"-11.5\" y=\"-11.5\" width=\"120.00\" height=\"23\" rx=\"11.5\" transform=\"translate(404.50 107.50) rotate(90.00)\"/></g></svg>"}};
   var R = window.React, h = R.createElement, useState = R.useState;
@@ -43,15 +43,28 @@
   };
 
   /* ---------- Primitif ---------- */
+  // variant: elevated | flat | tonal | outlined (default) | text | plain
+  // color: neutral (default) | accent | danger;  size: small | regular (default) | large
+  // icon: nama ikon untuk tombol ikon bulat (wajib label); prependIcon/appendIcon: ikon di kiri/kanan teks.
   function Button(p) {
-    var rest = Object.assign({}, p); ["variant", "size", "icon", "iconOnly", "children", "className"].forEach(function (k) { delete rest[k]; });
-    var v = p.variant || "secondary";
+    var rest = Object.assign({}, p);
+    ["variant", "color", "size", "icon", "prependIcon", "appendIcon", "block", "loading", "label", "children", "className"].forEach(function (k) { delete rest[k]; });
+    var size = p.size === "small" || p.size === "large" ? p.size : null;
+    var iconSize = p.size === "large" ? "lg" : undefined;
     return h("button", Object.assign({ type: "button" }, rest, {
-      className: cx("cs-btn", "cs-btn-" + v, p.size === "dense" && "cs-btn-dense", p.size === "large" && "cs-btn-large", p.iconOnly && "cs-btn-icon", p.className)
-    }), p.icon && h(Icon, { name: p.icon }), p.children);
-  }
-  function IconButton(p) {
-    return h(Button, { variant: p.variant || "ghost", size: p.size, icon: p.icon, iconOnly: true, "aria-label": p.label, title: p.label, onClick: p.onClick });
+      className: cx("cs-btn", "cs-btn-" + (p.variant || "outlined"), "cs-btn-" + (p.color || "neutral"), size && "cs-btn-" + size, p.block && "cs-btn-block", p.icon && "cs-btn-icon", p.className),
+      disabled: p.disabled || p.loading,
+      "aria-busy": p.loading ? "true" : undefined,
+      "aria-label": p.icon ? p.label : rest["aria-label"],
+      title: p.icon ? p.label : rest.title
+    }),
+      h("span", { className: "cs-btn-content" },
+        p.icon ? h(Icon, { name: p.icon, size: iconSize }) : [
+          p.prependIcon && h(Icon, { key: "p", name: p.prependIcon, size: iconSize }),
+          p.children,
+          p.appendIcon && h(Icon, { key: "a", name: p.appendIcon, size: iconSize })
+        ]),
+      p.loading && h("span", { className: "cs-spinner", "aria-hidden": "true" }));
   }
   function Kbd(p) { return h("kbd", { className: "cs-kbd" }, p.children); }
 
@@ -152,7 +165,7 @@
     }, [open]);
     if (!p.trigger) return h(MenuList, p);
     return h("span", { ref: ref, className: "cs-anchor" },
-      h(Button, { variant: "secondary", icon: p.icon, "aria-haspopup": "menu", "aria-expanded": String(open), onClick: function () { set(!open); } }, p.trigger),
+      h(Button, { prependIcon: p.icon, "aria-haspopup": "menu", "aria-expanded": String(open), onClick: function () { set(!open); } }, p.trigger),
       h("div", { className: "cs-pop", "data-open": String(open) }, h(MenuList, { label: p.label, items: p.items, onPick: function () { set(false); } })));
   }
   /* Tooltip (pola Base UI): jeda 300ms saat hover dengan pointer halus, langsung saat fokus keyboard.
@@ -229,7 +242,7 @@
       p.actions && h("div", { className: "cs-dialog-actions", onClick: p.trigger ? close : undefined }, p.actions));
     if (!p.trigger) return h("div", { className: "cs-scrim cs-scrim-static", "data-open": "true" }, panel);
     return h("div", { className: "cs-stagebox" },
-      h("div", { style: { padding: 16 } }, h(Button, { variant: "secondary", onClick: function () { set(true); } }, p.trigger)),
+      h("div", { style: { padding: 16 } }, h(Button, { onClick: function () { set(true); } }, p.trigger)),
       h("div", { className: cx("cs-scrim", p.sheet && "cs-scrim-sheet"), "data-open": String(open), onClick: close }, panel));
   }
   var TONE_ICON = { success: "done", warning: "alert", danger: "alert", info: "info" };
@@ -238,7 +251,7 @@
     return h("div", { role: "status", className: "cs-layer cs-toast", "data-open": p.open === false ? "false" : "true" },
       h("span", { className: "cs-tone-" + tone }, tone === "progress" ? h("span", { className: "cs-spinner" }) : h(Icon, { name: TONE_ICON[tone] })),
       h("span", { className: "cs-toast-text" }, p.children),
-      p.action && h(Button, { variant: "ghost", size: "dense", onClick: p.onAction }, p.action));
+      p.action && h(Button, { variant: "text", size: "small", onClick: p.onAction }, p.action));
   }
   /* Demo: toast masuk dari bawah dan keluar ke bawah (jalur sama), transition bukan keyframes, hilang setelah 4 detik. */
   function ToastDemo(p) {
@@ -249,7 +262,7 @@
       set(function (l) { return l.concat({ id: id, open: true, text: count + " foto dipindahkan ke Ceremony" }).slice(-3); });
       setTimeout(function () { hide(id); }, 4000); }
     return h("div", { className: "cs-stagebox" },
-      h("div", { style: { padding: 16 } }, h(Button, { variant: "primary", onClick: add }, "Pindahkan foto")),
+      h("div", { style: { padding: 16 } }, h(Button, { variant: "flat", color: "accent", onClick: add }, "Pindahkan foto")),
       h("div", { className: "cs-toasts" }, list.map(function (t) {
         return h(Toast, { key: t.id, tone: "success", open: t.open, action: "Urungkan", onAction: function () { hide(t.id); } }, t.text);
       })));
@@ -331,8 +344,8 @@
       h("div", { className: "cs-topbar-project" }, h("span", { className: "cs-topbar-name" }, p.project || "Wedding Dita & Raka"), h("span", { className: "cs-topbar-path" }, p.path || "D:/Proyek/2026-11-wedding")),
       h("div", { className: "cs-topbar-end" },
         p.switcher !== false && h(SuiteSwitcher, { current: app }),
-        h(IconButton, { icon: "help", label: "Pintasan dan bantuan" }),
-        h(IconButton, { icon: "settings", label: "Pengaturan" })));
+        h(Button, { variant: "text", size: "small", icon: "help", label: "Pintasan dan bantuan" }),
+        h(Button, { variant: "text", size: "small", icon: "settings", label: "Pengaturan" })));
   }
   function StatusBar(p) {
     return h("footer", { className: "cs-statusbar" },
@@ -386,7 +399,7 @@
       p.action);
   }
   function ConfirmDialog(p) {
-    return h(Dialog, { title: p.title, actions: [h(Button, { key: "c", variant: "ghost" }, p.cancelLabel || "Batal"), h(Button, { key: "o", variant: p.danger ? "danger" : "primary", icon: p.danger ? "trash" : undefined }, p.confirmLabel)] },
+    return h(Dialog, { title: p.title, actions: [h(Button, { key: "c", variant: "text" }, p.cancelLabel || "Batal"), h(Button, { key: "o", variant: "flat", color: p.danger ? "danger" : "accent", prependIcon: p.danger ? "trash" : undefined }, p.confirmLabel)] },
       h("p", { className: "cs-dialog-body" }, p.children));
   }
   function ShortcutHelp(p) {
@@ -430,7 +443,7 @@
     function open() { if (closing) return; setClosing(true); if (p.onOpen) setTimeout(p.onOpen, 200); else setTimeout(function () { setClosing(false); setRun(run + 1); }, 900); }
     var e = function (i) { return { className: "cs-enter", style: { "--i": i } }; };
     return h("div", { className: "cs-col" },
-      p.demo && h("div", { className: "cs-row" }, h(Button, { size: "dense", variant: "ghost", icon: "undo", onClick: function () { setClosing(false); setRun(run + 1); } }, "Putar ulang animasi masuk")),
+      p.demo && h("div", { className: "cs-row" }, h(Button, { size: "small", variant: "text", prependIcon: "undo", onClick: function () { setClosing(false); setRun(run + 1); } }, "Putar ulang animasi masuk")),
       h("div", { key: run, className: "cs-launcher", "data-app": app, "data-closing": String(closing) },
         h("div", { className: "cs-launcher-intro" },
           h("div", e(0), h(SuiteMark, { app: app, variant: "logo", size: 40 })),
@@ -441,7 +454,7 @@
             recent.map(function (r) {
               return h("div", { key: r[0], className: "cs-recent-item" }, h(Icon, { name: "folder", className: "cs-tone-info" }),
                 h("span", { className: "cs-recent-text" }, h("span", { className: "cs-recent-name" }, r[0]), h("span", { className: "cs-recent-meta" }, r[1])),
-                h(Button, { size: "dense", variant: "ghost", onClick: open }, "Buka"));
+                h(Button, { size: "small", variant: "text", onClick: open }, "Buka"));
             }))),
         h(DropTarget, { app: app, i: 3, onPick: open })));
   }
@@ -475,7 +488,7 @@
   }
 
   window.CS = {
-    Icon: Icon, Button: Button, IconButton: IconButton, Kbd: Kbd, Field: Field, Input: Input, NumberField: NumberField,
+    Icon: Icon, Button: Button, Kbd: Kbd, Field: Field, Input: Input, NumberField: NumberField,
     Checkbox: Checkbox, Switch: Switch, SegmentedControl: SegmentedControl, Tabs: Tabs, Slider: Slider, Select: Select,
     Menu: Menu, Tooltip: Tooltip, Dialog: Dialog, Toast: Toast, Badge: Badge, Progress: Progress, Spinner: Spinner,
     Skeleton: Skeleton, SelectionMark: SelectionMark,

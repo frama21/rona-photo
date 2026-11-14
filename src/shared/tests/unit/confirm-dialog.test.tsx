@@ -7,7 +7,8 @@ describe("confirmDialog / promptDialog (in-app modal, no window.confirm)", () =>
   it("resolves true on OK and false on Cancel", async () => {
     render(<ConfirmDialogHost />)
     const yes = confirmDialog({ title: "Delete it?", destructive: true })
-    fireEvent.click(await screen.findByRole("button", { name: "OK" }))
+    // A destructive confirm says what it does (a verb and the trash icon), not "OK".
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }))
     await expect(yes).resolves.toBe(true)
 
     const no = confirmDialog({ title: "Delete it?" })

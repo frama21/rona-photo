@@ -10,7 +10,7 @@ import { navigateBy } from "../helpers/navigate-by.helper"
 export function PhotoControls({ onRate }: Readonly<{ onRate: (anchor: { x: number; y: number }) => void }>) {
   const t = useT()
   return (
-    <div className="absolute bottom-3 left-3 z-20 flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1">
+    <div className="absolute bottom-3 left-3 z-(--z-panel) flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1">
       <IconTooltip label={t("develop.photo-controls.previous")} side="top">
         <Button
           variant="ghost"

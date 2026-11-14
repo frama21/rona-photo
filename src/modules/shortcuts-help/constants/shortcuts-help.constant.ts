@@ -25,6 +25,7 @@ export const GROUPS: Array<{ titleKey: MessageKey; actions: ShortcutAction[] }> 
   {
     titleKey: "shortcuts.group.rating",
     actions: [
+      "rate0",
       "rate1",
       "rate2",
       "rate3",
@@ -33,13 +34,12 @@ export const GROUPS: Array<{ titleKey: MessageKey; actions: ShortcutAction[] }> 
       "labelRed",
       "labelYellow",
       "labelGreen",
-      "labelBlue",
-      "labelPurple"
+      "labelBlue"
     ]
   },
   {
     titleKey: "shortcuts.group.flags",
-    actions: ["flagPick", "flagReject", "flagUnflag"]
+    actions: ["flagPick", "flagReject"]
   },
   {
     titleKey: "shortcuts.group.editing",

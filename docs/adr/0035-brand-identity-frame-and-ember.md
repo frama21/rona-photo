@@ -27,7 +27,7 @@ memorable logo. They picked direction "Frame + Light", variant L1 Soft Layer, wi
 3. **One generator** owns the geometry: `scripts/build-brand.mjs` (`pnpm brand`). It draws the SVG masters and renders the
    PNG icons (Playwright Chromium) into `docs/assets/brand`. `pnpm icons` copies them to `public/` as before. The React
    component (`rona-mark.constant.ts`) carries the same numbers.
-4. **Ember is the default accent**, and blue becomes one of five choices (ember, blue, violet, emerald, rose).
+4. (SUPERSEDED by ADR-0039: the picker is ember, teal and blue, and the fill and strong tokens replace the tuned UI accent.) **Ember is the default accent**, and blue becomes one of five choices (ember, blue, violet, emerald, rose).
    - The UI accent is a tuned ember, not the logo's: `#B9471B` light (5.1 : 1 on `--surface-1`) and `#FF8F5E` dark (7.0 : 1).
    - Both sit at a hue of about 17°, clearly apart from `--danger` (about 3°), so a primary button never reads as a
      destructive one.

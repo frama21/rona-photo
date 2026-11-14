@@ -23,7 +23,7 @@ export function ShortcutRow({ action }: Readonly<ShortcutRowProps>) {
           </span>
         )}
         {custom && (
-          <span className="ml-1.5 text-xs text-primary">{t("shortcuts.shortcuts-help-dialog.custom")}</span>
+          <span className="ml-1.5 text-xs text-accent-strong">{t("shortcuts.shortcuts-help-dialog.custom")}</span>
         )}
       </span>
       <button

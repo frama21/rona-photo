@@ -67,7 +67,7 @@ export function RetouchKeyHandles({
   }
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20">
+    <div className="pointer-events-none absolute inset-0 z-(--z-panel)">
       {spots.flatMap((spot, i) => {
         const rings: Array<{ ring: SpotRing; at: Point }> = [
           { ring: "dst", at: toDisplay({ x: spot.dstX, y: spot.dstY }) }

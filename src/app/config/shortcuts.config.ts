@@ -3,6 +3,8 @@
 /** A user-remappable key combination (FR-SYS-003 customization). */
 export interface ShortcutBinding {
   key: string
+  /** Physical key for digits (`Digit1`; the numpad maps onto it): Shift+1 types "!" on one layout and "1" on another. */
+  code?: string
   ctrlOrCmd?: boolean
   shift?: boolean
   alt?: boolean
@@ -11,6 +13,8 @@ export interface ShortcutBinding {
 export interface ShortcutDef {
   /** KeyboardEvent.key value (lowercase for letters). */
   key: string
+  /** KeyboardEvent.code for digit shortcuts (`Digit1`); when set it is matched instead of `key`, so Shift+1 works on every layout. */
+  code?: string
   /**
    * Characters that mean the same key on other layouts or the numpad — '+' is
    * Shift+'=' on US layouts but bare '+' on a numpad. Shift is not checked for
@@ -31,22 +35,20 @@ export const SHORTCUTS = {
   fullscreen: { key: "f" },
   lightsOut: { key: "l" },
   beforeAfter: { key: "\\", context: "develop" },
-  rate1: { key: "1" },
-  rate2: { key: "2" },
-  rate3: { key: "3" },
-  rate4: { key: "4" },
-  rate5: { key: "5" },
-  labelRed: { key: "6" },
-  labelYellow: { key: "7" },
-  labelGreen: { key: "8" },
-  labelBlue: { key: "9" },
-  // UID §11.1 gives the labels the whole '6-0' row, and separately gives
-  // Develop's '0' to Fit to Screen. Context beats global in the dispatcher, so
-  // both rows hold: '0' labels purple in Library and fits in Develop.
-  labelPurple: { key: "0", context: "library" },
+  // Catalogue marks (suite-wide, ADR-0039): Shift+1..5 rate, Shift+0 clears, Shift+6..9 label (purple through the menu),
+  // P / X flag; pressing the same one again removes it. Digits match the physical key (KeyboardEvent.code).
+  rate0: { key: "0", code: "Digit0", shift: true },
+  rate1: { key: "1", code: "Digit1", shift: true },
+  rate2: { key: "2", code: "Digit2", shift: true },
+  rate3: { key: "3", code: "Digit3", shift: true },
+  rate4: { key: "4", code: "Digit4", shift: true },
+  rate5: { key: "5", code: "Digit5", shift: true },
+  labelRed: { key: "6", code: "Digit6", shift: true },
+  labelYellow: { key: "7", code: "Digit7", shift: true },
+  labelGreen: { key: "8", code: "Digit8", shift: true },
+  labelBlue: { key: "9", code: "Digit9", shift: true },
   flagPick: { key: "p" },
   flagReject: { key: "x" },
-  flagUnflag: { key: "u" },
   undo: { key: "z", ctrlOrCmd: true },
   redo: { key: "z", ctrlOrCmd: true, shift: true },
   selectAll: { key: "a", ctrlOrCmd: true, context: "library" },
@@ -82,6 +84,7 @@ export function effectiveShortcut(def: ShortcutDef, override?: ShortcutBinding):
   if (!override) return def
   return {
     key: override.key,
+    code: override.code,
     ctrlOrCmd: override.ctrlOrCmd,
     shift: override.shift,
     alt: override.alt,
@@ -100,6 +103,7 @@ export function matchShortcut(e: KeyboardEvent, def: ShortcutDef): boolean {
   const cmd = e.metaKey || e.ctrlKey
   if (!!def.ctrlOrCmd !== cmd) return false
   if (!!def.alt !== e.altKey) return false
+  if (def.code) return !!def.shift === e.shiftKey && e.code.replace(/^Numpad(\d)$/, "Digit$1") === def.code
   if (key === def.key) return !!def.shift === e.shiftKey
   return def.altKeys?.includes(key) ?? false
 }
@@ -114,13 +118,21 @@ export function isCharacterShortcut(def: ShortcutDef): boolean {
 }
 
 /**
+ * The key a shortcut is matched on: the physical code for digits, the character otherwise.
+ * @param d - The shortcut or binding.
+ * @returns A comparable key id.
+ */
+const comboKey = (d: { key: string; code?: string }): string =>
+  d.code ?? (/^\d$/.test(d.key) ? `Digit${d.key}` : d.key)
+
+/**
  * Whether two shortcuts use the same key and modifiers.
  * @param a - One shortcut.
  * @param b - The other shortcut.
  * @returns True when they are the same combination.
  */
 const sameCombo = (a: ShortcutDef, b: ShortcutDef): boolean =>
-  a.key === b.key && !!a.ctrlOrCmd === !!b.ctrlOrCmd && !!a.shift === !!b.shift && !!a.alt === !!b.alt
+  comboKey(a) === comboKey(b) && !!a.ctrlOrCmd === !!b.ctrlOrCmd && !!a.shift === !!b.shift && !!a.alt === !!b.alt
 
 /**
  * The action that already uses `binding` in a context that overlaps `action`'s (a global shortcut overlaps every

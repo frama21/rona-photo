@@ -29,7 +29,7 @@ export function SaveStatusIndicator() {
     if (runningOp) {
       return (
         <span key="op" className="animate-fade-in flex min-w-0 items-center gap-1.5 text-muted-foreground">
-          <Loader2 className="size-3.5 shrink-0 animate-spin text-accent" aria-hidden="true" />
+          <Loader2 className="size-3.5 shrink-0 animate-spin text-accent-strong" aria-hidden="true" />
           <span className="max-w-32 truncate">{runningOp.label}</span>
           {runningOp.progress >= 0 && (
             <span className="shrink-0 tabular-nums text-foreground">{Math.round(runningOp.progress)}%</span>

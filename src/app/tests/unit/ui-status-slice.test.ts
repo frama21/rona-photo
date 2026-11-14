@@ -24,7 +24,7 @@ describe("ui slice", () => {
 
   it("preferences change and resetPreferences restores every shipped default, incl. transient modes", () => {
     ui().setTheme("light")
-    ui().setAccentColor("rose")
+    ui().setAccentColor("teal")
     ui().setGpuBackend("webgl2")
     ui().setOpenPanels(["light", "color"])
     ui().setShortcutOverride("undo" as never, { key: "u" } as never)
@@ -37,9 +37,10 @@ describe("ui slice", () => {
     expect([ui().lightsOut, ui().autoSync]).toEqual([false, false])
   })
 
-  it("accent ids: the five ids are kept; a missing or retired id (v1.x amber) resolves to ember", () => {
-    for (const id of ["ember", "blue", "violet", "emerald", "rose"]) expect(normalizeAccent(id)).toBe(id)
-    for (const bad of ["amber", "", "purple", undefined, null, 7]) expect(normalizeAccent(bad)).toBe("ember")
+  it("accent ids: the three suite ids are kept; a missing or retired id (v1.x amber) resolves to ember", () => {
+    for (const id of ["ember", "teal", "blue"]) expect(normalizeAccent(id)).toBe(id)
+    for (const bad of ["amber", "violet", "emerald", "rose", "", "purple", undefined, null, 7])
+      expect(normalizeAccent(bad)).toBe("ember")
   })
 
   it("locale: setLocale stores the choice and switches the runtime; unknown stored values resolve to the browser language", async () => {

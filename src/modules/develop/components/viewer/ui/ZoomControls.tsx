@@ -10,7 +10,7 @@ export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps
   const t = useT()
 
   return (
-    <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1">
+    <div className="absolute bottom-3 right-3 z-(--z-panel) flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1">
       <IconTooltip label={t("develop.zoom-controls.zoom-out")} side="top">
         <Button
           variant="ghost"

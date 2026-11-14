@@ -30,7 +30,7 @@ export function ReleaseCard({ release, latest }: { release: Release; latest: boo
           </time>
         )}
         {latest && !unreleased && (
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-on-soft">
             {t("settings.changelog.latest")}
           </span>
         )}

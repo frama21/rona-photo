@@ -186,5 +186,5 @@ export const LOCAL_STORAGE = {
     }
   },
   retiredSystemTheme: { state: { ui: { theme: "system", accentColor: "violet" } } },
-  unknownAccent: { state: { ui: { accentColor: "teal" } } }
+  unknownAccent: { state: { ui: { accentColor: "chartreuse" } } }
 }

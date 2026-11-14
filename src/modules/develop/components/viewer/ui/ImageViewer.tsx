@@ -100,7 +100,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
       </p>
       {/* GPU fallback notice */}
       {!pipeline.gpuAvailable && !gpuNoticeDismissed && (
-        <div className="absolute inset-x-0 top-0 z-40 flex items-center justify-center gap-2 border-b border-panel-border bg-panel/95 px-3 py-1.5">
+        <div className="absolute inset-x-0 top-0 z-(--z-sheet) flex items-center justify-center gap-2 border-b border-panel-border bg-panel/95 px-3 py-1.5">
           <span className="text-xs text-status-warning">
             {t("develop.image-viewer.gpu-unavailable-reduced-quality")}
           </span>
@@ -120,7 +120,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
 
       {/* Before badge */}
       {beforeAfter && !image.unsupported && (
-        <Badge variant="secondary" className="absolute left-3 top-3 z-30 font-mono text-xs">
+        <Badge variant="secondary" className="absolute left-3 top-3 z-(--z-sheet) font-mono text-xs">
           {t("develop.image-viewer.before")}
         </Badge>
       )}
@@ -180,7 +180,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
           </div>
 
           {/* Space+drag pan layer sits above all overlays */}
-          {spaceDown && <div className="absolute inset-0 z-30 cursor-grab" aria-hidden="true" />}
+          {spaceDown && <div className="absolute inset-0 z-(--z-sheet) cursor-grab" aria-hidden="true" />}
 
           <OpenPlaceholder image={image} loading={pipeline.loading} />
           <OpenStatus loading={pipeline.loading} refining={pipeline.refining} preview={rawPreview} />

@@ -156,9 +156,11 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
           className="h-6 px-1.5 text-xs text-status-error hover:text-status-error"
           disabled={masks.length === 0}
           onClick={() => {
-            void confirmDialog({ title: t("masking.masking-panel.confirm-clear"), destructive: true }).then(
-              ok => ok && clearMasks()
-            )
+            void confirmDialog({
+              title: t("masking.masking-panel.confirm-clear"),
+              confirmLabel: t("common.clear"),
+              destructive: true
+            }).then(ok => ok && clearMasks())
           }}
         >
           {t("masking.masking-panel.clear-all-masks")}

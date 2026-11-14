@@ -4,8 +4,7 @@ type IconName = "folder" | "check" | "x" | "undo" | "flag" | "search" | "setting
 type Tone = "info" | "success" | "warning" | "danger";
 type LabelColor = "red" | "yellow" | "green" | "blue" | "purple";
 
-export interface ButtonProps { variant?: "primary" | "secondary" | "ghost" | "danger"; size?: "dense" | "default" | "large"; icon?: IconName; disabled?: boolean; onClick?: () => void; children?: React.ReactNode; }
-export interface IconButtonProps { icon: IconName; label: string; size?: "dense" | "default"; variant?: "ghost" | "secondary"; onClick?: () => void; }
+export interface ButtonProps { variant?: "elevated" | "flat" | "tonal" | "outlined" | "text" | "plain"; color?: "neutral" | "accent" | "danger"; size?: "small" | "regular" | "large"; icon?: IconName; label?: string; prependIcon?: IconName; appendIcon?: IconName; block?: boolean; loading?: boolean; disabled?: boolean; onClick?: () => void; children?: React.ReactNode; }
 export interface InputProps { label?: string; hint?: string; error?: string; placeholder?: string; defaultValue?: string; }
 export interface NumberFieldProps { label?: string; hint?: string; defaultValue?: string; unit?: string; }
 export interface CheckboxProps { label: string; description?: string; tone?: "neutral" | "accent" | "danger"; defaultChecked?: boolean; disabled?: boolean; }

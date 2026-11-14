@@ -165,7 +165,7 @@ export function CropChrome({
       {/* Live angle readout next to the cursor */}
       {badge && (
         <div
-          className="pointer-events-none absolute z-20 rounded border border-panel-border bg-toolbar px-1.5 py-0.5 font-mono text-xs text-foreground"
+          className="pointer-events-none absolute z-(--z-panel) rounded border border-panel-border bg-toolbar px-1.5 py-0.5 font-mono text-xs text-foreground"
           style={{ left: badge.x + 14, top: badge.y + 14 }}
         >
           {formatAngle(badge.angle, locale)}

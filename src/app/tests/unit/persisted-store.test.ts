@@ -28,12 +28,12 @@ const V1_BLOB = {
   }
 }
 
-/** What the current release writes (version 3). */
+/** What the current release writes (version 4). */
 const V2_BLOB = {
   state: {
     ui: {
       theme: "light",
-      accentColor: "violet",
+      accentColor: "teal",
       locale: "id",
       defaultExportQuality: 80,
       cropGuide: "golden",
@@ -49,7 +49,7 @@ const V2_BLOB = {
     },
     catalog: { gridThumbSize: "small" }
   },
-  version: 3
+  version: 4
 }
 
 /**
@@ -99,7 +99,7 @@ describe("persisted rona-store compatibility", () => {
     expect(await roundTrip(V1_BLOB)).toMatchSnapshot()
   })
 
-  it("v2 blob (version 3)", async () => {
+  it("v2 blob (version 4)", async () => {
     expect(await roundTrip(V2_BLOB)).toMatchSnapshot()
   })
 

@@ -27,7 +27,7 @@ export function MobileHistogramOverlay(): React.JSX.Element | null {
     // A translucent black plate keeps the curves readable over any photo while the photo still shows through it.
     <div
       aria-hidden="true"
-      className="animate-fade-in pointer-events-none absolute left-3 top-[calc(3.5rem+env(safe-area-inset-top)+0.25rem)] z-20 rounded-md bg-black/45 p-1 md:hidden"
+      className="animate-fade-in pointer-events-none absolute left-3 top-[calc(3.5rem+env(safe-area-inset-top)+0.25rem)] z-(--z-panel) rounded-md bg-black/45 p-1 md:hidden"
     >
       <canvas ref={canvasRef} className="block h-10 w-24" />
     </div>

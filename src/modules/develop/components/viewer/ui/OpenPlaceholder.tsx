@@ -18,7 +18,7 @@ export function OpenPlaceholder({
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-canvas p-2 transition-opacity duration-(--dur-slow) motion-reduce:transition-none",
+        "pointer-events-none absolute inset-0 z-(--z-sticky) flex items-center justify-center bg-canvas p-2 transition-opacity duration-(--dur-slow) motion-reduce:transition-none",
         loading && url ? "opacity-100" : "opacity-0"
       )}
     >

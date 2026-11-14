@@ -29,9 +29,11 @@ function PanelFooter(): React.JSX.Element {
 
   /** Resets every develop setting after a confirmation. */
   const handleResetAll = (): void => {
-    void confirmDialog({ title: t("develop.adjustment-panel.confirm-reset"), destructive: true }).then(
-      ok => ok && useEditorStore.getState().resetAllSettings()
-    )
+    void confirmDialog({
+      title: t("develop.adjustment-panel.confirm-reset"),
+      confirmLabel: t("common.reset"),
+      destructive: true
+    }).then(ok => ok && useEditorStore.getState().resetAllSettings())
   }
 
   /** Creates a snapshot with a prompted name. */

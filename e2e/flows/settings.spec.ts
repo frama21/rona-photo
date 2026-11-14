@@ -18,11 +18,11 @@ test("settings sections render and preferences apply", async ({ page }) => {
   await section("Appearance").click()
   await expect(dialog.getByRole("combobox", { name: "Language" })).toBeVisible()
   await dialog.getByRole("button", { name: "Light theme" }).click()
-  await expect(page.locator("html")).not.toHaveClass(/dark/)
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light")
   await dialog.getByRole("button", { name: "Dark theme" }).click()
-  await expect(page.locator("html")).toHaveClass(/dark/)
-  await dialog.getByRole("radio", { name: "Rose" }).click()
-  await expect(page.locator("html")).toHaveAttribute("data-accent", "rose")
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
+  await dialog.getByRole("radio", { name: "Teal" }).click()
+  await expect(page.locator("html")).toHaveAttribute("data-accent", "teal")
 
   // Performance: dev block exists only in dev builds; GPU backend choice is offered
   await section("Performance").click()
@@ -53,5 +53,5 @@ test("settings sections render and preferences apply", async ({ page }) => {
   // Deep link state survives a reload: theme choice persisted
   await page.keyboard.press("Escape")
   await page.reload()
-  await expect(page.locator("html")).toHaveAttribute("data-accent", "rose")
+  await expect(page.locator("html")).toHaveAttribute("data-accent", "teal")
 })

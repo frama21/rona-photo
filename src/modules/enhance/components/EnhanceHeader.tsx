@@ -8,7 +8,7 @@ export function EnhanceHeader() {
   return (
     <DialogHeader>
       <DialogTitle className="flex items-center gap-2">
-        <ImageUpscale className="size-4 text-primary" aria-hidden="true" />
+        <ImageUpscale className="size-4 text-accent-strong" aria-hidden="true" />
         {t("ai.enhancement-dialog.enhancement")}
       </DialogTitle>
       <DialogDescription>{t("ai.enhancement-dialog.bake-one-ai-enhancement")}</DialogDescription>

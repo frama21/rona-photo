@@ -14,7 +14,7 @@ export function ActionHud() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-700 flex justify-center md:bottom-12"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-(--z-toast) flex justify-center md:bottom-12"
     >
       {/* Not keyed by message: rating or flagging in a row (a keyboard action done hundreds of times) only swaps the
           text; the entrance plays once, when the pill appears from nothing. */}

@@ -121,7 +121,7 @@ export function TopNavbar() {
         // black around the light icons of the dark theme. No border at all: a transparent border still showed the scrim
         // repeating under it as a line.
         view === "develop" &&
-          "absolute inset-x-0 top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-panel pt-[calc(0.5rem+env(safe-area-inset-top))] md:static md:h-12 md:border-b md:bg-toolbar  md:pt-0"
+          "absolute inset-x-0 top-0 z-(--z-sheet) h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-panel pt-[calc(0.5rem+env(safe-area-inset-top))] md:static md:h-12 md:border-b md:bg-toolbar  md:pt-0"
       )}
     >
       {/* Left: catalog drawer / sidebar toggle (Library) and the project menu (mark + name) */}

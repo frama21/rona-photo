@@ -6,7 +6,7 @@ import type { ContentProps } from "./types/popover.types"
 const PopoverContent = React.forwardRef<HTMLDivElement, ContentProps>(
   ({ className, side, align = "center", sideOffset = 4, children, ...props }, ref) => (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner side={side} align={align} sideOffset={sideOffset} className="z-600">
+      <PopoverPrimitive.Positioner side={side} align={align} sideOffset={sideOffset} className="z-(--z-popover)">
         <PopoverPrimitive.Popup
           ref={ref}
           className={cn(

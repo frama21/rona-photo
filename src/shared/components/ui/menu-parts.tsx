@@ -14,7 +14,7 @@ import type { PopupProps, ItemProps } from "./types/menu-parts.types"
 const MenuContent = React.forwardRef<HTMLDivElement, PopupProps>(
   ({ className, side, align, sideOffset = 4, children, ...props }, ref) => (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner side={side} align={align} sideOffset={sideOffset} className="z-600">
+      <MenuPrimitive.Positioner side={side} align={align} sideOffset={sideOffset} className="z-(--z-popover)">
         <MenuPrimitive.Popup ref={ref} className={cn(POPUP, className)} {...props}>
           {children}
         </MenuPrimitive.Popup>

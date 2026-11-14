@@ -203,7 +203,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: Readonly<CropOverlayP
     <div // NOSONAR: pointer-driven drawing surface; an <img> cannot host these handlers
       ref={overlayRef}
       role="presentation"
-      className="absolute inset-0 z-10 cursor-crosshair touch-none"
+      className="absolute inset-0 z-(--z-sticky) cursor-crosshair touch-none"
       onPointerDown={startStraighten}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

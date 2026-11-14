@@ -11,7 +11,7 @@ export function ModalFallback() {
   return (
     <output
       aria-label={t("ui.loading")}
-      className="animate-delayed-in fixed inset-0 z-400 flex items-center justify-center bg-black/40"
+      className="animate-delayed-in fixed inset-0 z-(--z-dialog) flex items-center justify-center bg-black/40"
     >
       <Loader2 className="size-6 animate-spin text-foreground motion-reduce:animate-none" aria-hidden="true" />
     </output>

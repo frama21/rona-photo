@@ -404,7 +404,7 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
         }, 20000)
       })
     })
-    await page.keyboard.press("3")
+    await page.keyboard.press("Shift+3")
     result.incrementalSave10kMs = Math.round(
       await page.evaluate(() => (window as never as { __save: Promise<number> }).__save)
     )

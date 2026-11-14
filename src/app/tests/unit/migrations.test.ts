@@ -32,8 +32,8 @@ describe("preference migration registry (TC-054, SRS-DAT-009)", () => {
     expect(out.catalog).toEqual(V1_STORE.catalog)
   })
 
-  it("keeps every valid v1.x accent and the light theme", () => {
-    for (const accent of ["blue", "violet", "emerald", "rose"]) {
+  it("keeps every accent the suite still offers and the light theme", () => {
+    for (const accent of ["blue", "teal"]) {
       expect(migratePrefs({ ui: { theme: "light", accentColor: accent } }, 0).ui).toMatchObject({
         theme: "light",
         accentColor: accent
@@ -41,7 +41,7 @@ describe("preference migration registry (TC-054, SRS-DAT-009)", () => {
     }
   })
 
-  it("maps an unknown accent to ember and an unknown language to a supported one", () => {
+  it("maps a retired or unknown accent (violet, emerald, rose, chartreuse) to ember and an unknown language to a supported one", () => {
     const out = migratePrefs({ ui: { accentColor: "chartreuse", locale: "fr" } }, 0)
     expect(out.ui?.accentColor).toBe("ember")
     expect(["en", "id"]).toContain(out.ui?.locale)

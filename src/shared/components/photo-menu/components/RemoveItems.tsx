@@ -17,6 +17,7 @@ export function RemoveItems({ image, targetIds }: Readonly<RemoveItemsProps>) {
               ids.length > 1
                 ? t("metadata.photo-menu-items.confirm-remove-many", { count: ids.length })
                 : t("metadata.photo-menu-items.confirm-remove-one", { name: image.fileName }),
+            confirmLabel: t("common.remove"),
             destructive: true
           }).then(ok => ok && removeWithUndo(ids))
         }}

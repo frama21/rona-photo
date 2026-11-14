@@ -145,7 +145,7 @@ export function RetouchOverlay({
         role="presentation"
         width={dispW}
         height={dispH}
-        className="absolute inset-0 z-10 cursor-crosshair touch-none overflow-visible"
+        className="absolute inset-0 z-(--z-sticky) cursor-crosshair touch-none overflow-visible"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

@@ -69,7 +69,7 @@ const SelectContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Popup>
 >(({ className, children, ...props }, ref) => (
   <SelectPrimitive.Portal>
-    <SelectPrimitive.Positioner sideOffset={4} alignItemWithTrigger={false} className="z-600">
+    <SelectPrimitive.Positioner sideOffset={4} alignItemWithTrigger={false} className="z-(--z-popover)">
       <SelectPrimitive.Popup
         ref={ref}
         className={cn(

@@ -65,7 +65,7 @@ function ActivityCard({ op }: Readonly<{ op: Operation }>) {
     >
       <div className="flex items-start gap-2">
         <Loader2
-          className="mt-0.5 size-3.5 shrink-0 animate-spin text-accent motion-reduce:animate-none"
+          className="mt-0.5 size-3.5 shrink-0 animate-spin text-accent-strong motion-reduce:animate-none"
           aria-hidden="true"
         />
         <p className="min-w-0 flex-1 font-medium text-foreground">{op.label}</p>
@@ -164,7 +164,7 @@ export function ActivityPanel() {
     <div
       role="region"
       aria-label={t("shell.activity.title")}
-      className="pointer-events-none fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex flex-col gap-2 md:inset-x-auto md:right-4 md:bottom-9 md:w-80"
+      className="pointer-events-none fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-(--z-sheet) flex flex-col gap-2 md:inset-x-auto md:right-4 md:bottom-9 md:w-80"
     >
       {shown.map(op =>
         op.state === "error" ? <FailedCard key={op.id} op={op} /> : <ActivityCard key={op.id} op={op} />

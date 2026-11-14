@@ -1,6 +1,6 @@
 import type { AccentColor, UISlice } from "@/app/stores/types/stores.types"
 
-export const ACCENTS: readonly AccentColor[] = ["ember", "blue", "violet", "emerald", "rose"]
+export const ACCENTS: readonly AccentColor[] = ["ember", "teal", "blue"]
 
 /**
  * Shipped defaults for every preference the persist middleware writes.

@@ -74,6 +74,7 @@ function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Elemen
   const confirmRemove = async (fileName: string): Promise<void> => {
     const ok = await confirmDialog({
       title: t("develop.lut-panel.confirm-remove", { file: fileName }),
+      confirmLabel: t("common.remove"),
       destructive: true
     })
     if (!ok) return

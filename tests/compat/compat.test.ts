@@ -208,7 +208,8 @@ describe("localStorage (rona-store)", () => {
   it("retired 'system' theme loads as dark (v1.3.0 behaviour; SRS-DSN-002 will change it)", async () => {
     const s = await openWith(C.LOCAL_STORAGE.retiredSystemTheme)
     expect(s.ui.theme).toBe("dark")
-    expect(s.ui.accentColor).toBe("violet")
+    // "violet" was retired with the suite picker (ADR-0039), so it loads as the default.
+    expect(s.ui.accentColor).toBe("ember")
   })
 
   it("empty storage yields shipped defaults", async () => {

@@ -33,7 +33,7 @@ export function InlineText({ nodes }: { nodes: Inline[] }) {
                 href={n.href}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="rounded-sm text-accent underline underline-offset-2"
+                className="rounded-sm text-accent-strong underline underline-offset-2"
               >
                 <InlineText nodes={n.children} />
               </a>

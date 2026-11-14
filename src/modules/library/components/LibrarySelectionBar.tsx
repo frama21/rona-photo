@@ -30,7 +30,7 @@ export function LibrarySelectionBar() {
       selectedImageIds.length > 1
         ? t("metadata.photo-menu-items.confirm-remove-many", { count: selectedImageIds.length })
         : t("metadata.photo-menu-items.confirm-remove-one", { name: selectedImages[0]?.fileName ?? "" })
-    if (!(await confirmDialog({ title: message, destructive: true }))) return
+    if (!(await confirmDialog({ title: message, confirmLabel: t("common.remove"), destructive: true }))) return
     const st = useAppStore.getState()
     removeWithUndo(selectedImageIds)
     st.catalog.clearSelection()

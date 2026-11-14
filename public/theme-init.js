@@ -35,8 +35,7 @@
     // Ember is the :root default; only the other accents set the attribute. A missing or retired id (e.g. v1.x
     // "amber") keeps ember (SRS-DSN-005, ADR-0035 — mirrors normalizeAccent() in the store).
     var accent = ui ? ui.accentColor : null
-    if (accent === "blue" || accent === "violet" || accent === "emerald" || accent === "rose")
-      document.documentElement.dataset.accent = accent
+    if (accent === "teal" || accent === "blue") document.documentElement.dataset.accent = accent
     if (ui && ui.density) document.documentElement.dataset.density = ui.density
     // Reduce motion (Settings ▸ Appearance): set before first paint so nothing animates on the way in.
     if (ui && ui.reduceMotion === true) document.documentElement.dataset.reduceMotion = "true"

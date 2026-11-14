@@ -93,7 +93,9 @@ export function setLabel(state: AppStore, label: Exclude<ColorLabel, "none">): v
 export function setFlag(state: AppStore, flag: Flag): void {
   const ids = targetIds(state)
   if (ids.length === 0) return
-  state.catalog.setFlag(ids, flag)
+  // Pressing the same flag again removes it (like the labels and the ratings).
+  const active = state.catalog.images.find(img => img.id === ids[0])
+  state.catalog.setFlag(ids, active?.flag === flag ? "none" : flag)
 }
 
 /**
@@ -150,6 +152,9 @@ export function runAction(action: ShortcutAction, state: AppStore): boolean {
     case "lightsOut":
       state.ui.toggleLightsOut()
       return true
+    case "rate0":
+      setRating(state, 0)
+      return true
     case "rate1":
       setRating(state, 1)
       return true
@@ -177,17 +182,11 @@ export function runAction(action: ShortcutAction, state: AppStore): boolean {
     case "labelBlue":
       setLabel(state, "blue")
       return true
-    case "labelPurple":
-      setLabel(state, "purple")
-      return true
     case "flagPick":
       setFlag(state, "pick")
       return true
     case "flagReject":
       setFlag(state, "reject")
-      return true
-    case "flagUnflag":
-      setFlag(state, "none")
       return true
     case "undo":
       if (!inDevelop) return undoLibraryAction() // Library: the last Remove from catalog, or Sync / Paste / Match Exposure

@@ -292,7 +292,7 @@ function OverlayCompare({ base, top }: Readonly<{ base: ImageRecord; top: ImageR
               aria-valuemax={100}
               aria-valuenow={Math.round(split)}
               aria-valuetext={`${Math.round(split)}%`}
-              className="group absolute inset-y-0 z-10 w-4 -translate-x-1/2 cursor-ew-resize touch-none focus-visible:outline-none"
+              className="group absolute inset-y-0 z-(--z-sticky) w-4 -translate-x-1/2 cursor-ew-resize touch-none focus-visible:outline-none"
               style={{ left: `${split}%` }}
               onKeyDown={onHandleKeyDown}
               onPointerDown={e => {

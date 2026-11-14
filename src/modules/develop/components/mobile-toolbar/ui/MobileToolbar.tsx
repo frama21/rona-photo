@@ -87,7 +87,7 @@ export function MobileToolbar({ activeSection, onSectionChange }: Readonly<Mobil
               title={iconOnly ? t(section.labelKey) : undefined}
               onClick={() => activate(section)}
               className={cn(
-                "focus-inset relative z-10 flex shrink-0 flex-col items-center justify-center rounded-lg text-xs font-medium transition-[width,height,color] duration-(--dur-base) ease-(--ease)",
+                "focus-inset relative z-(--z-sticky) flex shrink-0 flex-col items-center justify-center rounded-lg text-xs font-medium transition-[width,height,color] duration-(--dur-base) ease-(--ease)",
                 iconOnly ? "size-9" : "h-11 w-14",
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}

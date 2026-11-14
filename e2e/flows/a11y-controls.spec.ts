@@ -7,7 +7,7 @@ test("a rated photo is named with its rating in the grid and the filmstrip", asy
   await createProjectWithPhoto(page, "rated")
   const photo = page.getByRole("gridcell").first()
   await photo.click()
-  await page.keyboard.press("3")
+  await page.keyboard.press("Shift+3")
   await expect(page.getByRole("gridcell", { name: /flow\.jpg, 3 stars/ })).toBeVisible()
   await photo.dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })

@@ -306,7 +306,7 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
             type="button"
             aria-label={t("develop.filmstrip.show-filmstrip")}
             onClick={toggleFilmstrip}
-            className="absolute right-2 -top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
+            className="absolute right-2 -top-5 z-(--z-sticky) flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
           >
             <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -326,13 +326,13 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
         type="button"
         aria-label={t("develop.filmstrip.hide-filmstrip")}
         onClick={toggleFilmstrip}
-        className="absolute right-2 -top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
+        className="absolute right-2 -top-5 z-(--z-sticky) flex h-11 w-11 items-center justify-center rounded-full border border-panel-border bg-panel text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:-top-3 md:h-6 md:w-6"
       >
         <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
 
       {showSync && (
-        <div className="absolute left-2 -top-5 z-10 flex items-center gap-1 md:-top-3">
+        <div className="absolute left-2 -top-5 z-(--z-sticky) flex items-center gap-1 md:-top-3">
           <button
             type="button"
             onClick={() => openModal("preset-sync")}

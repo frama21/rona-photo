@@ -52,7 +52,7 @@ export function ToolRail(): React.JSX.Element {
                     if (id === "edit" || open === id) setOpenPanels(["light"])
                     else setOpenPanels([id])
                   }}
-                  className="relative z-10 size-9 p-0 data-pressed:bg-transparent"
+                  className="relative z-(--z-sticky) size-9 p-0 data-pressed:bg-transparent"
                 >
                   <Icon aria-hidden="true" />
                 </Toggle>

@@ -15,7 +15,7 @@ function TooltipProvider({
 const TooltipContent = React.forwardRef<HTMLDivElement, ContentProps>(
   ({ className, side, sideOffset = 4, children, ...props }, ref) => (
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} className="z-700">
+      <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} className="z-(--z-popover)">
         <TooltipPrimitive.Popup
           ref={ref}
           role="tooltip"

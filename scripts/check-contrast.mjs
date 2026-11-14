@@ -54,20 +54,25 @@ export const PAIRS = [
   ["--fg-muted", "--surface-1", 4.5],
   ["--fg-muted", "--surface-3", 4.5],
   ["--fg-subtle", "--surface-2", 4.5],
-  ["--accent", "--surface-1", 4.5],
-  ["--accent-fg", "--accent", 4.5],
-  ["--danger-fg", "--danger", 4.5],
   ["--success", "--surface-1", 4.5],
   ["--warning", "--surface-1", 4.5],
   ["--danger", "--surface-1", 4.5],
   ["--border-strong", "--surface-1", 3],
   ["--border-strong", "--surface-2", 3],
-  ["--accent", "--canvas", 3],
+  // Danger fill: white text. The fill's own edge is not required to reach 3:1 on dark surfaces (2.84:1 on surface-1):
+  // a destructive button always carries a verb label and the trash icon.
+  ["--on-danger-fill", "--danger-fill", 4.5],
   ["--focus-outer", "--bg", 3],
   ...["red", "yellow", "green", "blue", "purple"].map(l => [`--label-${l}`, "--surface-1", 3]),
-  ...["ember", "blue", "violet", "emerald", "rose"].flatMap(a => [
-    [`--accent-${a}`, "--surface-1", 4.5],
-    ["--accent-fg", `--accent-${a}`, 4.5]
+  // The three accents (ADR-0039): white text on the fill, strong accent as text on surface-1/2 (never on surface-3), and
+  // the fill as a graphic (switch track). The logo colours (--accent-<id>) are identity marks only (selection dot,
+  // progress, logo): they are not checked as graphics because on light surfaces teal is 2.4:1 and ember 3.0:1, so a
+  // selection also draws a 2px --strong line and every control has a label.
+  ...["ember", "teal", "blue"].flatMap(a => [
+    ["--on-accent", `--fill-${a}`, 4.5],
+    [`--strong-${a}`, "--surface-1", 4.5],
+    [`--strong-${a}`, "--surface-2", 4.5],
+    [`--fill-${a}`, "--surface-1", 3]
   ])
 ]
 

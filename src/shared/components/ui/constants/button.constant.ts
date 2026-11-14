@@ -5,12 +5,13 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-accent text-accent-foreground hover:bg-accent/90",
+        default: "bg-accent-fill text-on-accent hover:bg-[color-mix(in_srgb,var(--accent-fill)_92%,black)]",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-surface-hover hover:text-foreground",
         outline: "border border-border-strong bg-transparent hover:bg-surface-hover hover:text-foreground",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        link: "text-accent underline-offset-4 hover:underline"
+        destructive:
+          "bg-danger-fill text-on-danger-fill hover:bg-[color-mix(in_srgb,var(--danger-fill)_92%,black)]",
+        link: "text-accent-strong underline-offset-4 hover:underline"
       },
       size: {
         default: "h-8 px-3 pointer-coarse:h-11 pointer-coarse:px-4",

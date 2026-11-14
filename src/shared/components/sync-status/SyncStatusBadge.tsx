@@ -22,7 +22,7 @@ export function SyncStatusBadge({ imageId, compact = false }: Readonly<{ imageId
         "animate-fade-in absolute bottom-1 right-1 flex items-center gap-1 rounded-full bg-black/60 text-white",
         compact ? "p-0.5" : "px-1.5 py-0.5 text-xs",
         status === "done" && "bg-success text-white",
-        status === "failed" && "bg-destructive text-white"
+        status === "failed" && "bg-danger-fill text-on-danger-fill"
       )}
     >
       <Icon

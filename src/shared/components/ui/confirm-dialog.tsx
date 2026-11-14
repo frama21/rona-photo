@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Trash2 } from "lucide-react"
 import { useT } from "@/shared/i18n"
 import { Button } from "./button"
 import { Input } from "./input"
@@ -47,7 +48,8 @@ export function ConfirmDialogHost() {
               {t("common.cancel")}
             </Button>
             <Button type="submit" variant={destructive ? "destructive" : "default"}>
-              {request.confirmLabel ?? t("ui.confirm.ok")}
+              {destructive ? <Trash2 aria-hidden="true" /> : null}
+              {request.confirmLabel ?? t(destructive ? "ui.confirm.delete" : "ui.confirm.ok")}
             </Button>
           </DialogFooter>
         </form>

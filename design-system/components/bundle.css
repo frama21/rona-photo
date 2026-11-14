@@ -38,20 +38,40 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 .cs-icon-lg { width: 20px; height: 20px; }
 .cs-icon-xl { width: 40px; height: 40px; stroke-width: 1.5; }
 
-/* ---------- Button ---------- */
-.cs-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control); padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid transparent; font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap;
+/* ---------- Button ----------
+   Warna (neutral, accent, danger) mengisi variabel lokal; varian (elevated, flat, tonal, outlined, text, plain)
+   hanya memilih variabel mana yang dipakai. --b-ink lolos 4.6:1 di surface, soft, dan hover di dua tema. */
+.cs-btn { --b-fill: color-mix(in srgb, var(--fg) 16%, var(--surface-1)); --b-on: var(--fg); --b-ink: var(--fg); --b-line: var(--border-strong); --b-soft: color-mix(in srgb, var(--fg) 8%, var(--surface-1));
+  position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--control); padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid transparent; background: transparent; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.cs-btn-accent { --b-fill: var(--accent-fill); --b-on: var(--on-accent); --b-ink: color-mix(in srgb, var(--accent-strong) 75%, var(--fg)); --b-line: var(--accent); --b-soft: var(--accent-soft); }
+.cs-btn-danger { --b-fill: var(--danger-fill); --b-on: var(--on-danger-fill); --b-ink: color-mix(in srgb, var(--danger) 75%, var(--fg)); --b-line: var(--danger); --b-soft: color-mix(in srgb, var(--danger) 16%, var(--surface-1)); }
+.cs-btn-content { display: inline-flex; align-items: center; gap: var(--space-2); }
 .cs-btn:active:not(:disabled) { transform: scale(calc(1 - 0.03 * var(--motion))); }
 .cs-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.cs-btn-primary { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
-.cs-btn-secondary { background: var(--surface-2); color: var(--fg); border-color: var(--border-strong); }
-.cs-btn-ghost { background: transparent; color: var(--fg); }
-.cs-btn-danger { background: var(--danger-fill); color: var(--on-danger-fill); font-weight: 600; }
-.cs-btn-secondary:active:not(:disabled), .cs-btn-ghost:active:not(:disabled) { background: var(--surface-3); }
-.cs-btn-dense { height: var(--control-dense); padding: 0 var(--space-2); font-size: 13px; }
-.cs-btn-large { height: var(--control-touch); padding: 0 var(--space-4); }
-.cs-btn-icon { width: var(--control); padding: 0; }
-.cs-btn-icon.cs-btn-dense { width: var(--control-dense); }
+.cs-btn-elevated, .cs-btn-flat { background: var(--b-fill); color: var(--b-on); }
+.cs-btn-elevated { box-shadow: var(--shadow-e1); }
+.cs-btn-accent.cs-btn-elevated, .cs-btn-accent.cs-btn-flat, .cs-btn-danger.cs-btn-elevated, .cs-btn-danger.cs-btn-flat { font-weight: 600; }
+.cs-btn-tonal { background: var(--b-soft); color: var(--b-ink); }
+.cs-btn-outlined { color: var(--b-ink); border-color: var(--b-line); }
+.cs-btn-text { color: var(--b-ink); }
+.cs-btn-plain { color: var(--b-ink); }
+.cs-btn-plain.cs-btn-neutral { color: var(--fg-muted); }
+/* Ukuran: tinggi, padding kiri-kanan, jarak ikon, dan ukuran teks naik bersama. */
+.cs-btn-small { height: var(--control-sm); padding: 0 var(--space-3); font-size: 13px; }
+.cs-btn-small .cs-btn-content { gap: 6px; }
+.cs-btn-large { height: var(--control-lg); padding: 0 var(--space-6); font-size: 16px; }
+.cs-btn-large .cs-icon { width: 20px; height: 20px; }
+.cs-btn-block { display: flex; width: 100%; }
+/* Ikon saja: lingkaran, lebar = tinggi. */
+.cs-btn-icon { width: var(--control); padding: 0; border-radius: var(--radius-full); }
+.cs-btn-icon.cs-btn-small { width: var(--control-sm); }
+.cs-btn-icon.cs-btn-large { width: var(--control-lg); }
+/* Loader: isi disembunyikan tapi tetap memegang lebar, spinner di tengah memakai warna teks tombol. */
+.cs-btn[aria-busy="true"] { cursor: progress; opacity: 1; }
+.cs-btn[aria-busy="true"] .cs-btn-content { visibility: hidden; }
+.cs-btn > .cs-spinner { position: absolute; inset: 0; margin: auto; border-color: color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; }
+.cs-btn-text:active:not(:disabled), .cs-btn-outlined:active:not(:disabled) { background: color-mix(in srgb, var(--fg) 6%, transparent); }
 
 /* ---------- Field ---------- */
 .cs-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -119,7 +139,7 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 .cs-pop[data-open="true"] { transition-delay: 0s; }
 .cs-pop[data-open="false"] { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(calc(1 - 0.05 * var(--motion))); }
 .cs-menu { min-width: 220px; padding: var(--space-1); display: flex; flex-direction: column; }
-.cs-menu-item { display: flex; align-items: center; gap: var(--space-2); height: var(--control-dense); padding: 0 var(--space-2); border: 0; border-radius: 6px; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.cs-menu-item { display: flex; align-items: center; gap: var(--space-2); height: var(--control-sm); padding: 0 var(--space-2); border: 0; border-radius: 6px; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .cs-menu-item[data-active="true"] { background: var(--surface-3); }
 .cs-menu-item[aria-checked="true"] .cs-menu-check { color: var(--accent-strong); }
 .cs-menu-item .cs-kbd { margin-left: auto; }
@@ -275,7 +295,7 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 .cs-keys { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface-1); border: 1px solid var(--border); font-size: 12px; line-height: 16px; color: var(--fg-muted); }
 .cs-key { display: inline-flex; align-items: center; gap: var(--space-1); }
 .cs-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.cs-chip { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-dense); padding: 0 var(--space-2); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface-1); color: var(--fg-muted); font: inherit; font-size: 13px; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.cs-chip { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--control-sm); padding: 0 var(--space-2); border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface-1); color: var(--fg-muted); font: inherit; font-size: 13px; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 .cs-chip[aria-pressed="true"] { border-color: var(--accent-strong); color: var(--fg); background: var(--accent-soft); }
 .cs-filter-count { margin-left: auto; font-size: 12px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
 .cs-meta { display: flex; flex-direction: column; gap: var(--space-4); width: 248px; max-width: 100%; }
@@ -287,9 +307,12 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 
 /* ---------- Hover: hanya untuk pointer halus (touch memicu hover palsu) ---------- */
 @media (hover: hover) and (pointer: fine) {
-  .cs-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-fill) 92%, black); }
-  .cs-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger-fill) 92%, black); }
-  .cs-btn-secondary:hover:not(:disabled), .cs-btn-ghost:hover:not(:disabled) { background: var(--surface-3); }
+  .cs-btn-elevated:hover:not(:disabled), .cs-btn-flat:hover:not(:disabled) { background: color-mix(in srgb, var(--b-fill) 92%, black); }
+  .cs-btn-neutral.cs-btn-elevated:hover:not(:disabled), .cs-btn-neutral.cs-btn-flat:hover:not(:disabled) { background: color-mix(in srgb, var(--b-fill) 90%, var(--fg)); }
+  .cs-btn-tonal:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 6%, var(--b-soft)); }
+  .cs-btn-text:hover:not(:disabled), .cs-btn-outlined:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .cs-btn-plain:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+  .cs-btn-plain.cs-btn-neutral:hover:not(:disabled) { color: var(--fg); }
   .cs-menu-item:hover { background: var(--surface-3); }
   .cs-suite-item[href]:hover { color: var(--fg); background: var(--surface-1); }
   .cs-drop:hover { background: var(--surface-2); }
@@ -301,7 +324,7 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 @media (pointer: coarse) {
   .cs-input, select { font-size: 16px; }
   .cs-btn, .cs-input, .cs-select, .cs-seg-item, .cs-tab, .cs-swatch { min-height: var(--control-touch); }
-  .cs-btn-icon { width: var(--control-touch); }
+  .cs-btn-icon { min-width: var(--control-touch); }
   .cs-menu-item { height: var(--control-touch); }
 }
 

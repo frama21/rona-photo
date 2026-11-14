@@ -23,7 +23,7 @@ export function OpenStatus({
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute left-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-panel-border bg-toolbar px-2.5 py-1 text-xs text-muted-foreground"
+      className="pointer-events-none absolute left-1/2 top-3 z-(--z-panel) flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-panel-border bg-toolbar px-2.5 py-1 text-xs text-muted-foreground"
     >
       <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
       <span>{label}</span>
