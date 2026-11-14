@@ -64,6 +64,8 @@ export default defineConfig(
     "playwright-report",
     "test-results",
     "graphify-out",
+    // Read-only copy of the creative-suite design-system guide, synced from the workspace root (ADR-0037).
+    "design-system",
     // Build output of scripts/build-jpeg-wasm.sh and scripts/build-libraw-wasm.sh (Emscripten glue), vendored verbatim.
     "src/core/codecs/*/vendor"
   ]),

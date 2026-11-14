@@ -94,6 +94,9 @@ src/
                 #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime + shared words).
 tests/          # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
 e2e/            # cross-module Playwright suites
+design-system/  # read-only copy of the creative-suite design-system guide (ADR-0037). Not imported by the app and
+                #   excluded from lint, format and Tailwind. Never edit it here: change the source in the workspace
+                #   root, then run `node design-system/scripts/sync.mjs --only rona-photo` from the workspace root.
 ```
 
 Import rules (ESLint `boundaries`, `eslint.config.js`; `pnpm test:guards` proves each one fires):

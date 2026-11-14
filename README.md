@@ -173,6 +173,8 @@ tests/          # Vitest setup, factories, compat oracle, fixtures, fuzz
 training/       # standalone PyTorch project that trains the Auto-Enhance CNN
                 # (outside the Vite build; only the exported .onnx ships)
 e2e/            # Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy
+design-system/  # read-only copy of the creative-suite design-system guide (spec, tokens, component guides,
+                # logos, catalogue contract); synced from the workspace root, never edited here (ADR-0037)
 ```
 
 **Render pipeline**: runs per frame on WebGL2 or WebGPU behind one `Renderer` interface, with a CPU fallback.

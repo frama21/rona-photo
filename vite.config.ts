@@ -301,6 +301,9 @@ export default defineConfig({
     }
   },
   optimizeDeps: {
+    // Crawl only the app's entry; by default Vite crawls every *.html in the repo, including the design-system guide's
+    // previews (ADR-0037).
+    entries: ["index.html"],
     include: ["react", "react-dom", "zustand"],
     // WASM-backed packages must not be pre-bundled (TDD §10.1)
     exclude: ["onnxruntime-web"]

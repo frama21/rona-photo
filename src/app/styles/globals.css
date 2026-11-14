@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* The synced design-system guide (repo root, ADR-0037) is reference material, not app code: keep its previews and
+   bundle out of Tailwind's automatic class detection. */
+@source not "../../../design-system";
+
 /* `md` is the app's single mobile/desktop split: desktop = at least 1024px wide
    AND a mouse/trackpad as the primary pointer. Phones and touch tablets in
    either orientation (iPad Pro landscape is 1366px wide) get the mobile layout,
