@@ -44,10 +44,15 @@ export function ConfirmDialogHost() {
             <Input aria-label={request.label} value={text} onChange={e => setText(e.target.value)} />
           ) : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => settleDialog(isPrompt ? null : false)}>
+            <Button
+              variant="outlined"
+              size="small"
+              type="button"
+              onClick={() => settleDialog(isPrompt ? null : false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button type="submit" variant={destructive ? "destructive" : "default"}>
+            <Button type="submit" variant="flat" color={destructive ? "danger" : "accent"} size="regular">
               {destructive ? <Trash2 aria-hidden="true" /> : null}
               {request.confirmLabel ?? t(destructive ? "ui.confirm.delete" : "ui.confirm.ok")}
             </Button>

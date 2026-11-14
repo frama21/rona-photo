@@ -12,8 +12,9 @@ export function OpenFolderAction() {
   if (!supportsFileSystemAccess()) return null
   return (
     <Button
-      variant="outline"
-      className="h-11 w-80 md:h-9"
+      variant="outlined"
+      size="regular"
+      className="w-80"
       data-preload="routes"
       onClick={openFolderProject}
       disabled={busy}

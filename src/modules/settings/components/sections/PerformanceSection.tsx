@@ -178,7 +178,7 @@ export function PerformanceSection() {
       </div>
 
       <Separator />
-      <Button variant="outline" size="sm" onClick={handleReset}>
+      <Button variant="outlined" size="small" onClick={handleReset}>
         {t("settings.performance-section.reset-to-defaults")}
       </Button>
       <p className="text-xs text-muted-foreground">

@@ -229,8 +229,8 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
       </div>
       <div className="mt-2 flex gap-1.5">
         <Button
-          variant={flipH ? "secondary" : "outline"}
-          size="sm"
+          variant={flipH ? "tonal" : "outlined"}
+          size="small"
           className="h-7 flex-1 text-xs"
           onClick={() => toggleFlip("flipH", flipH)}
           aria-pressed={flipH}
@@ -239,8 +239,8 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
           {t("develop.geometry-panel.flip-h")}
         </Button>
         <Button
-          variant={flipV ? "secondary" : "outline"}
-          size="sm"
+          variant={flipV ? "tonal" : "outlined"}
+          size="small"
           className="h-7 flex-1 text-xs"
           onClick={() => toggleFlip("flipV", flipV)}
           aria-pressed={flipV}

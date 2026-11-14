@@ -90,8 +90,8 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
       >
         {!headless && <span className="text-xs font-semibold text-foreground">{t("common.snapshots")}</span>}
         <Button
-          variant="ghost"
-          size="sm"
+          variant="text"
+          size="small"
           className="h-6 gap-1 px-1.5 text-xs [&_svg]:size-3.5"
           onClick={() => setDialogOpen(true)}
         >
@@ -146,21 +146,20 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                 </button>
                 <IconTooltip label={t("history.snapshots-list.restore", { name: snap.name })}>
                   <Button
-                    variant="ghost"
-                    size="icon"
+                    variant="text"
+                    size="small"
                     className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-3.5"
-                    aria-label={t("history.snapshots-list.restore", { name: snap.name })}
+                    label={t("history.snapshots-list.restore", { name: snap.name })}
                     onClick={() => restoreSnapshot(snap.id)}
-                  >
-                    <RotateCcw aria-hidden="true" />
-                  </Button>
+                    icon={<RotateCcw aria-hidden="true" />}
+                  />
                 </IconTooltip>
                 <IconTooltip label={t("history.snapshots-list.delete", { name: snap.name })}>
                   <Button
-                    variant="ghost"
-                    size="icon"
+                    variant="text"
+                    size="small"
                     className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-3.5"
-                    aria-label={t("history.snapshots-list.delete", { name: snap.name })}
+                    label={t("history.snapshots-list.delete", { name: snap.name })}
                     onClick={() => {
                       void confirmDialog({
                         title: t("history.snapshots-list.confirm-delete", { name: snap.name }),
@@ -171,9 +170,8 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                         deleteSnapshot(snap.id)
                       })
                     }}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
+                    icon={<Trash2 aria-hidden="true" />}
+                  />
                 </IconTooltip>
               </li>
             ))}
@@ -203,10 +201,10 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
             />
           </div>
           <DialogFooter>
-            <Button variant="ghost" size="sm" onClick={() => setDialogOpen(false)}>
+            <Button variant="text" size="small" onClick={() => setDialogOpen(false)}>
               {t("common.cancel")}
             </Button>
-            <Button size="sm" onClick={create} disabled={!name.trim()}>
+            <Button variant="flat" color="accent" size="small" onClick={create} disabled={!name.trim()}>
               {t("common.create")}
             </Button>
           </DialogFooter>

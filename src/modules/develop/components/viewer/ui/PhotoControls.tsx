@@ -13,39 +13,36 @@ export function PhotoControls({ onRate }: Readonly<{ onRate: (anchor: { x: numbe
     <div className="absolute bottom-3 left-3 z-(--z-panel) flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1">
       <IconTooltip label={t("develop.photo-controls.previous")} side="top">
         <Button
-          variant="ghost"
-          size="icon"
+          variant="text"
+          size="small"
           className="h-7 w-7"
-          aria-label={t("develop.photo-controls.previous")}
+          label={t("develop.photo-controls.previous")}
           onClick={() => navigateBy(-1)}
-        >
-          <ChevronLeft aria-hidden="true" />
-        </Button>
+          icon={<ChevronLeft aria-hidden="true" />}
+        />
       </IconTooltip>
       <IconTooltip label={t("develop.photo-controls.next")} side="top">
         <Button
-          variant="ghost"
-          size="icon"
+          variant="text"
+          size="small"
           className="h-7 w-7"
-          aria-label={t("develop.photo-controls.next")}
+          label={t("develop.photo-controls.next")}
           onClick={() => navigateBy(1)}
-        >
-          <ChevronRight aria-hidden="true" />
-        </Button>
+          icon={<ChevronRight aria-hidden="true" />}
+        />
       </IconTooltip>
       <IconTooltip label={t("develop.photo-controls.rate")} side="top">
         <Button
-          variant="ghost"
-          size="icon"
+          variant="text"
+          size="small"
           className="h-7 w-7"
-          aria-label={t("develop.photo-controls.rate")}
+          label={t("develop.photo-controls.rate")}
           onClick={e => {
             const r = e.currentTarget.getBoundingClientRect()
             onRate({ x: r.left + r.width / 2, y: r.top })
           }}
-        >
-          <Star aria-hidden="true" />
-        </Button>
+          icon={<Star aria-hidden="true" />}
+        />
       </IconTooltip>
     </div>
   )

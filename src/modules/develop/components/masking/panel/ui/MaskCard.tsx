@@ -274,14 +274,13 @@ export function MaskCard({
         </Toggle>
         <IconTooltip label={t("masking.mask-card.delete", { name: mask.name })}>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="text"
+            size="small"
             className="h-6 w-6 shrink-0 [&_svg]:size-3.5"
-            aria-label={t("masking.mask-card.delete", { name: mask.name })}
+            label={t("masking.mask-card.delete", { name: mask.name })}
             onClick={() => deleteMask(mask.id)}
-          >
-            <Trash2 aria-hidden="true" />
-          </Button>
+            icon={<Trash2 aria-hidden="true" />}
+          />
         </IconTooltip>
       </div>
 

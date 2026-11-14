@@ -86,27 +86,25 @@ export function HistoryPanel({
         )}
         <IconTooltip label={t("common.undo")}>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="text"
+            size="small"
             className="h-6 w-6 [&_svg]:size-3.5"
-            aria-label={t("common.undo")}
+            label={t("common.undo")}
             disabled={!canUndo}
             onClick={undo}
-          >
-            <Undo2 aria-hidden="true" />
-          </Button>
+            icon={<Undo2 aria-hidden="true" />}
+          />
         </IconTooltip>
         <IconTooltip label={t("common.redo")}>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="text"
+            size="small"
             className="h-6 w-6 [&_svg]:size-3.5"
-            aria-label={t("common.redo")}
+            label={t("common.redo")}
             disabled={!canRedo}
             onClick={redo}
-          >
-            <Redo2 aria-hidden="true" />
-          </Button>
+            icon={<Redo2 aria-hidden="true" />}
+          />
         </IconTooltip>
       </div>
 

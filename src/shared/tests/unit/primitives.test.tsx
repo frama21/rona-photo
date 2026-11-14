@@ -182,11 +182,15 @@ describe("Select keeps the v1.x shape", () => {
 describe("Button", () => {
   it("is a native button, fires onClick and honours disabled", () => {
     const onClick = vi.fn()
-    const { rerender } = render(<Button onClick={onClick}>Go</Button>)
+    const { rerender } = render(
+      <Button variant="flat" color="accent" size="small" onClick={onClick}>
+        Go
+      </Button>
+    )
     fireEvent.click(screen.getByRole("button", { name: "Go" }))
     expect(onClick).toHaveBeenCalledTimes(1)
     rerender(
-      <Button onClick={onClick} disabled>
+      <Button variant="flat" color="accent" size="small" onClick={onClick} disabled>
         Go
       </Button>
     )
@@ -197,7 +201,7 @@ describe("Button", () => {
   it("loading: busy, ignores clicks, keeps focus, and shows a spinner instead of the icon", () => {
     const onClick = vi.fn()
     render(
-      <Button onClick={onClick} loading>
+      <Button variant="flat" color="accent" size="small" onClick={onClick} loading>
         <svg data-testid="icon" />
         Save
       </Button>

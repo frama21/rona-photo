@@ -45,15 +45,14 @@ export function KeywordSetsBlock({
         </span>
         <IconTooltip label={t("metadata.keyword-sets-block.save-current-keywords-as")} side="left">
           <Button
-            variant="ghost"
-            size="icon"
+            variant="text"
+            size="small"
             className="h-5 w-5"
-            aria-label={t("metadata.keyword-sets-block.save-current-keywords-as")}
+            label={t("metadata.keyword-sets-block.save-current-keywords-as")}
             disabled={image.keywords.length === 0}
             onClick={saveCurrent}
-          >
-            <Plus aria-hidden className="size-3.5!" />
-          </Button>
+            icon={<Plus aria-hidden className="size-3.5!" />}
+          />
         </IconTooltip>
       </div>
       {keywordSets.length === 0 ? (
@@ -97,8 +96,8 @@ export function KeywordSetsBlock({
               </div>
               <div className="flex items-center gap-2">
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="outlined"
+                  size="small"
                   className="h-6 text-xs"
                   onClick={() => apply(activeSet.keywords)}
                 >
@@ -106,10 +105,10 @@ export function KeywordSetsBlock({
                 </Button>
                 <IconTooltip label={t("metadata.keyword-sets-block.delete-set")} side="right">
                   <Button
-                    variant="ghost"
-                    size="icon"
+                    variant="text"
+                    size="small"
                     className="h-6 w-6 text-status-error"
-                    aria-label={t("metadata.keyword-sets-block.delete", { name: activeSet.name })}
+                    label={t("metadata.keyword-sets-block.delete", { name: activeSet.name })}
                     onClick={() => {
                       const id = activeSet.id
                       void confirmDialog({
@@ -117,9 +116,8 @@ export function KeywordSetsBlock({
                         destructive: true
                       }).then(ok => ok && useAppStore.getState().catalog.deleteKeywordSet(id))
                     }}
-                  >
-                    <Trash2 aria-hidden className="size-3.5!" />
-                  </Button>
+                    icon={<Trash2 aria-hidden className="size-3.5!" />}
+                  />
                 </IconTooltip>
               </div>
             </div>

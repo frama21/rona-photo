@@ -66,11 +66,16 @@ export function DeveloperSubsection() {
           className="w-28"
           aria-label="Number of demo photos to seed"
         />
-        <Button variant="outline" size="sm" onClick={() => void handleSeed()} disabled={!hasProject || seeding}>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => void handleSeed()}
+          disabled={!hasProject || seeding}
+        >
           {seeding ? "Seeding…" : "Seed demo catalog"}
         </Button>
       </div>
-      <Button variant="outline" size="sm" onClick={handleRemove} disabled={!hasProject || seeding}>
+      <Button variant="outlined" size="small" onClick={handleRemove} disabled={!hasProject || seeding}>
         Remove demo photos
       </Button>
       {!hasProject && <p className="text-xs text-muted-foreground">Open a project to seed demo photos.</p>}

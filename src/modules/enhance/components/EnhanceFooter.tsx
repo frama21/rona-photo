@@ -32,10 +32,16 @@ export function EnhanceFooter() {
 
   return (
     <DialogFooter>
-      <Button variant="ghost" onClick={closeDialog}>
+      <Button variant="text" size="small" onClick={closeDialog}>
         {t("common.cancel")}
       </Button>
-      <Button onClick={run} disabled={!selected || selectedModelMissing || rawCount === 0}>
+      <Button
+        variant="flat"
+        color="accent"
+        size="small"
+        onClick={run}
+        disabled={!selected || selectedModelMissing || rawCount === 0}
+      >
         {rawCount > 1 ? t("ai.enhancement-dialog.run-many", { count: rawCount }) : t("ai.enhancement-dialog.run")}
       </Button>
     </DialogFooter>

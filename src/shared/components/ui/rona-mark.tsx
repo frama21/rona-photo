@@ -4,10 +4,13 @@ import { LETTERS, MARK, MARK_SMALL, SMALL_MARK_BELOW, WORDMARK_WIDTH } from "./c
 export function RonaMark({
   size = 24,
   className,
+  pieceClassName,
   mono = false
 }: Readonly<{
   size?: number
   className?: string
+  /** Extra classes for the ember piece (the launcher animates it into its corner). */
+  pieceClassName?: string
   /** One colour (currentColor) instead of the ember light. */
   mono?: boolean
 }>) {
@@ -21,7 +24,12 @@ export function RonaMark({
       className={cn("text-foreground", className)}
     >
       <path d={m.frame} fill="currentColor" />
-      <circle cx={m.cx} cy={m.cy} r={m.r} className={mono ? "fill-current" : "fill-brand-ember"} />
+      <circle
+        cx={m.cx}
+        cy={m.cy}
+        r={m.r}
+        className={cn(mono ? "fill-current" : "fill-brand-ember", pieceClassName)}
+      />
     </svg>
   )
 }

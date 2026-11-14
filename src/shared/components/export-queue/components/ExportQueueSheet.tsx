@@ -50,20 +50,19 @@ export function ExportQueueSheet() {
           {q.running ? t("common.export-queue.title-running") : t("common.export-queue.title-done")}
         </h2>
         {q.running ? (
-          <Button variant="ghost" size="sm" onClick={cancelExportQueue}>
+          <Button variant="text" size="small" onClick={cancelExportQueue}>
             {t("common.cancel")}
           </Button>
         ) : (
           <IconTooltip label={t("common.export-queue.dismiss")}>
             <Button
+              variant="text"
+              size="small"
               ref={doneRef}
-              variant="ghost"
-              size="icon"
               onClick={dismissExportQueue}
-              aria-label={t("common.export-queue.dismiss")}
-            >
-              <X aria-hidden="true" />
-            </Button>
+              label={t("common.export-queue.dismiss")}
+              icon={<X aria-hidden="true" />}
+            />
           </IconTooltip>
         )}
       </div>
@@ -78,14 +77,20 @@ export function ExportQueueSheet() {
       )}
 
       {pending.length > 0 && (
-        <Button ref={nextRef} onClick={() => void deliver(pending[0].id, pending[0].fileName)}>
+        <Button
+          variant="flat"
+          color="accent"
+          size="small"
+          ref={nextRef}
+          onClick={() => void deliver(pending[0].id, pending[0].fileName)}
+        >
           <Share2 aria-hidden="true" />
           {t("common.export-queue.share-next", { count: pending.length })}
         </Button>
       )}
 
       {q.retryable && !q.running && q.failed.length > 0 && (
-        <Button variant="outline" onClick={retryExportQueue}>
+        <Button variant="outlined" size="small" onClick={retryExportQueue}>
           <RotateCw aria-hidden="true" />
           {t("common.export-queue.retry-failed")}
         </Button>
@@ -112,8 +117,8 @@ export function ExportQueueSheet() {
                 </span>
               ) : (
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="outlined"
+                  size="small"
                   onClick={() => void deliver(r.id, r.fileName)}
                   aria-label={t("common.export-queue.share-file", { name: r.fileName })}
                 >

@@ -29,7 +29,8 @@ export function useShownScreen(screen: AppView): AppView {
     }
     runViewTransition(
       () => flushSync(() => setShown(latest.current)),
-      VIEW_RANK[screen] > VIEW_RANK[shown] ? "forward" : "back"
+      VIEW_RANK[screen] > VIEW_RANK[shown] ? "forward" : "back",
+      shown
     )
   }, [screen, shown, animate])
 

@@ -16,7 +16,12 @@ export function DevelopGate({ children }: Readonly<DevelopGateProps>) {
       className="flex flex-1 flex-col items-center justify-center gap-3 bg-canvas"
     >
       <p className="text-sm text-muted-foreground">{t("develop.develop-page.no-image-selected-for")}</p>
-      <Button onClick={() => useAppStore.getState().ui.setView("library")}>
+      <Button
+        variant="flat"
+        color="accent"
+        size="small"
+        onClick={() => useAppStore.getState().ui.setView("library")}
+      >
         {t("develop.develop-page.back-to-library")}
       </Button>
     </main>

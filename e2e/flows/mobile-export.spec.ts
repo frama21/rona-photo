@@ -108,7 +108,8 @@ test("phone: batch of 3 → share each from the queue, one failure listed, batch
     .last()
     .click()
 
-  const queue = page.getByRole("region", { name: /Export/ })
+  // The queue sheet, by its title id (the activity card "Exporting 1 of 3…" is a region named Export… too).
+  const queue = page.locator("section[aria-labelledby=export-queue-title]")
   await queue.waitFor({ timeout: 60_000 })
   const list = queue.getByRole("list", { name: "Exported photos" })
   await expect(list).toContainText("could not be decoded", { timeout: 120_000 })

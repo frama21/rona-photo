@@ -122,49 +122,45 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
       <div className="mb-2 grid grid-cols-4 gap-1">
         <IconTooltip label={t("develop.crop-panel.rotate-left-90")} side="top">
           <Button
-            variant="outline"
-            size="icon"
+            variant="outlined"
+            size="small"
             className="h-7 w-full [&_svg]:size-3.5"
-            aria-label={t("develop.crop-panel.rotate-left-90")}
+            label={t("develop.crop-panel.rotate-left-90")}
             onClick={() => rotateQuarter(-1)}
-          >
-            <RotateCcw aria-hidden="true" />
-          </Button>
+            icon={<RotateCcw aria-hidden="true" />}
+          />
         </IconTooltip>
         <IconTooltip label={t("develop.crop-panel.rotate-right-90")} side="top">
           <Button
-            variant="outline"
-            size="icon"
+            variant="outlined"
+            size="small"
             className="h-7 w-full [&_svg]:size-3.5"
-            aria-label={t("develop.crop-panel.rotate-right-90")}
+            label={t("develop.crop-panel.rotate-right-90")}
             onClick={() => rotateQuarter(1)}
-          >
-            <RotateCw aria-hidden="true" />
-          </Button>
+            icon={<RotateCw aria-hidden="true" />}
+          />
         </IconTooltip>
         <IconTooltip label={t("develop.crop-panel.flip-horizontal")} side="top">
           <Button
-            variant={flipH ? "secondary" : "outline"}
-            size="icon"
-            className="h-7 w-full [&_svg]:size-3.5"
-            aria-label={t("develop.crop-panel.flip-horizontal")}
+            variant={flipH ? "tonal" : "outlined"}
+            size="small"
+            className="h-7 w-full rounded-md [&_svg]:size-3.5"
+            label={t("develop.crop-panel.flip-horizontal")}
             aria-pressed={flipH}
             onClick={() => toggleFlip("flipH", flipH)}
-          >
-            <FlipHorizontal2 aria-hidden="true" />
-          </Button>
+            icon={<FlipHorizontal2 aria-hidden="true" />}
+          />
         </IconTooltip>
         <IconTooltip label={t("develop.crop-panel.flip-vertical")} side="top">
           <Button
-            variant={flipV ? "secondary" : "outline"}
-            size="icon"
-            className="h-7 w-full [&_svg]:size-3.5"
-            aria-label={t("develop.crop-panel.flip-vertical")}
+            variant={flipV ? "tonal" : "outlined"}
+            size="small"
+            className="h-7 w-full rounded-md [&_svg]:size-3.5"
+            label={t("develop.crop-panel.flip-vertical")}
             aria-pressed={flipV}
             onClick={() => toggleFlip("flipV", flipV)}
-          >
-            <FlipVertical2 aria-hidden="true" />
-          </Button>
+            icon={<FlipVertical2 aria-hidden="true" />}
+          />
         </IconTooltip>
       </div>
       <div className="flex items-center gap-2">

@@ -15,7 +15,10 @@ export function NewProjectAction() {
   if (!namePromptOpen)
     return (
       <Button
-        className="h-11 w-80 md:h-9"
+        variant="flat"
+        color="accent"
+        size="regular"
+        className="w-80"
         data-preload="routes"
         onClick={() => setNamePromptOpen(true)}
         disabled={busy}
@@ -41,10 +44,10 @@ export function NewProjectAction() {
         placeholder={t("welcome.welcome-page.project-name")}
         className="h-9 flex-1"
       />
-      <Button type="submit" size="sm" disabled={busy}>
+      <Button variant="flat" color="accent" size="small" type="submit" disabled={busy}>
         {t("common.create")}
       </Button>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setNamePromptOpen(false)}>
+      <Button variant="text" size="small" type="button" onClick={() => setNamePromptOpen(false)}>
         {t("common.cancel")}
       </Button>
     </form>

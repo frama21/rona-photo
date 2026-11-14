@@ -66,14 +66,13 @@ export function CollectionsSection({
         action={
           <IconTooltip label={t("library.collections-section.new-collection")}>
             <Button
-              variant="ghost"
-              size="icon"
+              variant="text"
+              size="small"
               className="h-5 w-5"
-              aria-label={t("library.collections-section.new-collection")}
+              label={t("library.collections-section.new-collection")}
               onClick={() => setCreating(true)}
-            >
-              <Plus aria-hidden className="size-3.5!" />
-            </Button>
+              icon={<Plus aria-hidden className="size-3.5!" />}
+            />
           </IconTooltip>
         }
       />

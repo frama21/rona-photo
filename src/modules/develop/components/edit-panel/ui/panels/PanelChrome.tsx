@@ -26,14 +26,13 @@ export function ResetPanelButton(props: Readonly<{ panel: PanelKey; className?: 
       <TooltipTrigger
         render={
           <Button
-            variant="ghost"
-            size="icon"
+            variant="text"
+            size="small"
             className={cn("h-6 w-6", props.className)}
-            aria-label={t("develop.panel-chrome.reset", { panel: PANEL_LABELS[panel] })}
+            label={t("develop.panel-chrome.reset", { panel: PANEL_LABELS[panel] })}
             onClick={() => useEditorStore.getState().resetPanelSettings(panel)}
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
+            icon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
+          />
         }
       />
       <TooltipContent side="left" className="text-xs">

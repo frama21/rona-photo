@@ -33,14 +33,13 @@ export function MetadataPanel() {
       <div className="hidden shrink-0 border-l border-panel-border bg-panel md:block">
         <IconTooltip label={t("metadata.metadata-panel.show-metadata-panel")} side="left">
           <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("metadata.metadata-panel.show-metadata-panel")}
+            variant="text"
+            size="small"
+            label={t("metadata.metadata-panel.show-metadata-panel")}
             className="h-9 w-8 rounded-none"
             onClick={togglePanel}
-          >
-            <PanelRightOpen aria-hidden className="size-4!" />
-          </Button>
+            icon={<PanelRightOpen aria-hidden className="size-4!" />}
+          />
         </IconTooltip>
       </div>
     )
@@ -55,14 +54,13 @@ export function MetadataPanel() {
         <span className="text-xs font-semibold text-muted-foreground">{t("common.metadata")}</span>
         <IconTooltip label={t("metadata.metadata-panel.hide-metadata-panel")} side="left">
           <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("metadata.metadata-panel.hide-metadata-panel")}
+            variant="text"
+            size="small"
+            label={t("metadata.metadata-panel.hide-metadata-panel")}
             className="focus-inset h-7 w-7"
             onClick={togglePanel}
-          >
-            <PanelRightClose aria-hidden className="size-4!" />
-          </Button>
+            icon={<PanelRightClose aria-hidden className="size-4!" />}
+          />
         </IconTooltip>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">

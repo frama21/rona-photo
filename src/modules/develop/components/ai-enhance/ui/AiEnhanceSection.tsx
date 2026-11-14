@@ -180,6 +180,9 @@ export function AiEnhanceSection(): React.JSX.Element | null {
       )}
 
       <Button
+        variant="flat"
+        color="accent"
+        size="small"
         className="mt-2.5 w-full transition-transform active:scale-[.98]"
         disabled={!choice}
         loading={running}

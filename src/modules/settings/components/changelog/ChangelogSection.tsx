@@ -48,8 +48,8 @@ export default function ChangelogSection() {
       </div>
       {scrolled && (
         <Button
-          variant="outline"
-          size="sm"
+          variant="outlined"
+          size="small"
           className="animate-fade-in absolute right-5 bottom-3 shadow-md"
           onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
         >

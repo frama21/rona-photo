@@ -109,8 +109,8 @@ export function QuickRatingMenu({
       <div className="flex items-stretch gap-1">
         <Button
           type="button"
-          variant={image.flag === "pick" ? "secondary" : "ghost"}
-          size="sm"
+          variant={image.flag === "pick" ? "tonal" : "text"}
+          size="small"
           aria-pressed={image.flag === "pick"}
           className="h-11 flex-1 gap-1.5"
           onClick={() => catalog().setFlag([image.id], image.flag === "pick" ? "none" : "pick")}
@@ -123,8 +123,8 @@ export function QuickRatingMenu({
         </Button>
         <Button
           type="button"
-          variant={image.flag === "reject" ? "secondary" : "ghost"}
-          size="sm"
+          variant={image.flag === "reject" ? "tonal" : "text"}
+          size="small"
           aria-pressed={image.flag === "reject"}
           className="h-11 flex-1 gap-1.5"
           onClick={() => catalog().setFlag([image.id], image.flag === "reject" ? "none" : "reject")}

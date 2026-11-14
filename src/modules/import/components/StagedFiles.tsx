@@ -13,8 +13,8 @@ export function StagedFiles() {
     <div className="flex items-center justify-between rounded-md border border-panel-border bg-panel px-3 py-2">
       <p className="text-xs text-foreground">{t("import.import-dialog.ready", { count })}</p>
       <Button
-        variant="ghost"
-        size="sm"
+        variant="text"
+        size="small"
         aria-label={t("import.import-dialog.clear-staged-files")}
         onClick={() => useImportStore.getState().clearFiles()}
       >

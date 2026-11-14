@@ -57,8 +57,8 @@ export function LutPanel(): React.JSX.Element {
       />
       <div className="flex items-center gap-1">
         <Button
-          variant="outline"
-          size="sm"
+          variant="outlined"
+          size="small"
           className="h-7 min-w-0 flex-1 text-xs"
           onClick={() => fileInputRef.current?.click()}
         >

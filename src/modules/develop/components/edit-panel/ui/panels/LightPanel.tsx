@@ -53,8 +53,8 @@ export function LightPanel(): React.JSX.Element {
     <div>
       <PanelActions panel="light">
         <Button
-          variant="ghost"
-          size="sm"
+          variant="text"
+          size="small"
           className="h-6 px-1.5 text-xs"
           loading={busy}
           onClick={() => void handleAuto()}

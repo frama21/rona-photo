@@ -24,7 +24,10 @@ export function RecentProjects() {
   }
   if (recents.length === 0) return null
   return (
-    <section aria-label={t("welcome.welcome-page.recent-projects")} className="w-full max-w-md">
+    <section
+      aria-label={t("welcome.welcome-page.recent-projects")}
+      className="animate-rise w-full max-w-md [animation-delay:240ms]"
+    >
       <h2 className="mb-2 text-xs font-semibold text-muted-foreground">
         {t("welcome.welcome-page.recent-projects-2")}
       </h2>

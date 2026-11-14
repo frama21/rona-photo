@@ -19,7 +19,7 @@ export function WelcomePage() {
       <WelcomeTopBar />
       <WelcomeDropTarget />
       <WelcomeHero />
-      <div className="flex flex-col items-center gap-3 [animation-delay:240ms] animate-rise">
+      <div className="flex flex-col items-center gap-3 [animation-delay:180ms] animate-rise">
         <NewProjectAction />
         <OpenFolderAction />
         <PrivacyNote />

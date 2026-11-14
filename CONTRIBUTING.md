@@ -227,6 +227,7 @@ Code starts inside a module. It moves to `shared/` only once a second module act
 - Compose from `@/shared/components/ui` primitives (Base UI-backed: `Button`, `Dialog`, `Select`, `Switch`, …)
   rather than reaching for a new dependency — check `src/shared/components/ui/index.ts` before writing a
   primitive from scratch.
+- `Button` follows the design guide (ADR-0040): `variant` (`elevated`, `flat`, `tonal`, `outlined` default, `text`, `plain`), `color` (`neutral`, `accent`, `danger`), `size` (`small` 32 px in dense work panels, `regular` 40 px in dialogs, the launcher and Settings, `large`). One `flat` + `accent` button per screen. An icon-only button is `icon` + `label`; a delete is `color="danger"` with a verb and the trash icon.
 - Every user-visible string goes through `useT()` (`@/shared/i18n`), not a literal — `pnpm check:i18n`
   fails a build with an un-catalogued string. New keys go in the owning part's `i18n/en.ts` and
   `i18n/id.ts` (a module's `src/modules/<m>/i18n/`, `src/app/i18n/messages/` for the shell, or

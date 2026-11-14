@@ -17,7 +17,7 @@ export const WithAction: Story = {
   args: {
     tone: "warning",
     action: (
-      <Button size="sm" variant="outline">
+      <Button variant="outlined" size="small">
         Retry
       </Button>
     )

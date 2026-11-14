@@ -106,8 +106,8 @@ export function CompareView() {
           </ToggleGroupItem>
         </ToggleGroup>
         <Button
-          variant="ghost"
-          size="sm"
+          variant="text"
+          size="small"
           className="h-6"
           onClick={() => useAppStore.getState().catalog.setView("grid")}
         >
@@ -162,14 +162,13 @@ function CompareCell({ image }: Readonly<{ image: ImageRecord }>) {
         )}
         <IconTooltip label={t("compare.compare-view.eliminate", { name: image.fileName })}>
           <Button
-            variant="secondary"
-            size="icon"
-            aria-label={t("compare.compare-view.eliminate", { name: image.fileName })}
+            variant="tonal"
+            size="small"
+            label={t("compare.compare-view.eliminate", { name: image.fileName })}
             className="absolute right-1.5 top-1.5 h-7 w-7"
             onClick={() => useAppStore.getState().catalog.toggleSelection(image.id)}
-          >
-            <X aria-hidden className="size-4! text-status-error" />
-          </Button>
+            icon={<X aria-hidden className="size-4! text-status-error" />}
+          />
         </IconTooltip>
       </div>
       <div className="flex h-7 shrink-0 items-center gap-2 bg-panel px-2">

@@ -22,8 +22,8 @@ const PATHS: Path[] = [
   { tool: "Auto", steps: [], landmark: p => p.getByRole("button", { name: /^Auto$/ }) },
   { tool: "Color (Temp)", steps: [p => section(p, "Color").click()], landmark: p => slider(p, "Temp") },
   {
-    tool: "Color Mix (HSL)",
-    steps: [p => section(p, "Color").click(), p => section(p, "Color Mix").click()],
+    tool: "Color mix (HSL)",
+    steps: [p => section(p, "Color").click(), p => section(p, "Color mix").click()],
     landmark: p => p.getByRole("tab", { name: /hue/i }).first()
   },
   {
@@ -59,13 +59,13 @@ const PATHS: Path[] = [
     landmark: p =>
       p
         .getByRole("group", { name: "Retouch tool" })
-        .or(p.getByRole("button", { name: "Red Eye" }))
+        .or(p.getByRole("button", { name: "Red eye" }))
         .first()
   },
   {
     tool: "Masking (brush, gradients, AI)",
     steps: [p => rail(p, "Masking").click()],
-    landmark: p => p.getByRole("button", { name: "Create Mask" })
+    landmark: p => p.getByRole("button", { name: "Create mask" })
   },
   {
     tool: "Presets",
@@ -75,7 +75,7 @@ const PATHS: Path[] = [
   {
     tool: "Snapshots",
     steps: [p => p.getByRole("tab", { name: "Snapshots" }).click()],
-    landmark: p => p.getByRole("button", { name: /New Snapshot/ })
+    landmark: p => p.getByRole("button", { name: /New snapshot/ })
   },
   { tool: "History", steps: [], landmark: p => p.getByRole("tab", { name: "History", selected: true }) },
   {
@@ -86,7 +86,7 @@ const PATHS: Path[] = [
   {
     tool: "Collections",
     steps: [p => p.getByRole("tab", { name: "Sets" }).click()],
-    landmark: p => p.getByText(/All Photos/).first()
+    landmark: p => p.getByText(/All photos/).first()
   },
   { tool: "Export", steps: [], landmark: p => p.getByRole("button", { name: "Export" }).first() }
 ]

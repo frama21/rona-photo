@@ -17,22 +17,22 @@ test("export dialog shows the right fields for each option", async ({ page }) =>
 
   // JPEG: quality slider, no bit depth
   await expect(dialog.locator(`[aria-label="JPEG quality"]`)).toBeVisible()
-  await expect(dialog.getByRole("combobox", { name: "Bit Depth" })).toBeHidden()
+  await expect(dialog.getByRole("combobox", { name: "Bit depth" })).toBeHidden()
 
   // PNG: bit depth appears, quality goes; 16-bit explains itself
   await choose("Format", "PNG")
   await expect(dialog.locator(`[aria-label="JPEG quality"]`)).toBeHidden()
-  await pick("Bit Depth", "16-bit")
+  await pick("Bit depth", "16-bit")
   await expect(dialog.getByText(/Full 16-bit from the render pipeline/)).toBeVisible()
 
   // TIFF + non-sRGB warns that TIFF stays sRGB
   await choose("Format", "TIFF")
-  await pick("Color Space", "Adobe RGB")
+  await pick("Color space", "Adobe RGB")
   await expect(dialog.getByText(/TIFF exports stay sRGB/)).toBeVisible()
 
   // Resize: a value field appears with the right unit
   await expect(dialog.getByRole("spinbutton", { name: /Target size/ })).toBeHidden()
-  await pick("Resize", "Long Edge")
+  await pick("Resize", "Long edge")
   await expect(dialog.getByRole("spinbutton", { name: "Target size in pixels" })).toBeVisible()
   await pick("Resize", "Megapixels")
   await expect(dialog.getByRole("spinbutton", { name: "Target megapixels" })).toBeVisible()
@@ -48,10 +48,10 @@ test("export dialog shows the right fields for each option", async ({ page }) =>
   await expect(dialog.getByRole("textbox", { name: "Watermark text" })).toBeVisible()
   const grid = dialog.getByRole("radiogroup", { name: "Watermark position" })
   await expect(grid.getByRole("radio")).toHaveCount(9)
-  await grid.getByRole("radio", { name: "Top Left" }).click()
-  await expect(grid.getByRole("radio", { name: "Top Left" })).toBeChecked()
+  await grid.getByRole("radio", { name: "Top left" }).click()
+  await expect(grid.getByRole("radio", { name: "Top left" })).toBeChecked()
   await dialog.getByRole("button", { name: "Graphic" }).click()
-  await expect(dialog.getByRole("button", { name: "Choose Logo…" })).toBeVisible()
+  await expect(dialog.getByRole("button", { name: "Choose logo…" })).toBeVisible()
   await dialog.getByRole("button", { name: "Back" }).click()
   await expect(dialog.getByRole("button", { name: "Edit the watermark" })).toBeFocused()
 

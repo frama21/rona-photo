@@ -25,10 +25,16 @@ export function SyncFooter() {
 
   return (
     <DialogFooter>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+      <Button variant="text" size="small" onClick={() => setOpen(false)}>
         {t("common.cancel")}
       </Button>
-      <Button size="sm" onClick={handleApply} disabled={!source || targetIds.length === 0 || checked.length === 0}>
+      <Button
+        variant="flat"
+        color="accent"
+        size="small"
+        onClick={handleApply}
+        disabled={!source || targetIds.length === 0 || checked.length === 0}
+      >
         {targetIds.length > 0
           ? t("presets.sync-settings-dialog.sync-count", { count: targetIds.length })
           : t("presets.sync-settings-dialog.sync")}

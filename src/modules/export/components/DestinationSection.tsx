@@ -63,9 +63,9 @@ export function DestinationSection({
             {exportFolder ? exportFolder.name : t("export.destination-section.no-folder")}
           </span>
           <Button
+            variant="outlined"
+            size="small"
             type="button"
-            variant="outline"
-            size="sm"
             className="shrink-0"
             onClick={() => void chooseFolder()}
           >

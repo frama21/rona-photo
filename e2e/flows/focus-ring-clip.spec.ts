@@ -171,7 +171,7 @@ for (const viewport of [
     await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
 
-    await page.getByRole("button", { name: "Import Photos" }).first().click()
+    await page.getByRole("button", { name: "Import photos" }).first().click()
     await audit(page, all, `${v} Import`)
     await page.keyboard.press("Escape")
 

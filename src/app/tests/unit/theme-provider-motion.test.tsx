@@ -1,4 +1,4 @@
-/** ThemeProvider mirrors the Reduce motion preference on <html data-reduce-motion>; Reset to Defaults clears it. */
+/** ThemeProvider mirrors the Reduce animations preference on <html data-reduce-motion>; Reset to defaults clears it. */
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { act, cleanup, render } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 describe("ThemeProvider reduce motion", () => {
-  it("sets and removes the attribute with the preference, and Reset to Defaults turns it off", () => {
+  it("sets and removes the attribute with the preference, and Reset to defaults turns it off", () => {
     render(<ThemeProvider>{null}</ThemeProvider>)
     expect(document.documentElement.dataset.reduceMotion).toBeUndefined()
     act(() => useAppStore.getState().ui.setReduceMotion(true))

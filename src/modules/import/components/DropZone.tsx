@@ -101,8 +101,8 @@ export function DropZone() {
         <p className="hidden text-xs text-muted-foreground pointer-fine:block">{t("import.import-dialog.or")}</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button
-            size="sm"
-            variant="secondary"
+            variant="tonal"
+            size="small"
             onClick={e => {
               e.stopPropagation()
               fileInputRef.current?.click()
@@ -113,8 +113,8 @@ export function DropZone() {
           </Button>
           {supportsFileSystemAccess() && (
             <Button
-              size="sm"
-              variant="secondary"
+              variant="tonal"
+              size="small"
               onClick={e => {
                 e.stopPropagation()
                 void handlePickFolder()

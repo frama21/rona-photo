@@ -1,5 +1,5 @@
 /**
- * Visible feedback and motion (UX pass 2): the Reduce motion setting, the action HUD, Undo for Remove from catalog,
+ * Visible feedback and motion (UX pass 2): the Reduce animations setting, the action HUD, Undo for Remove from catalog,
  * and the View Transition between Library and Develop (which must not run under reduced motion).
  */
 import { test, expect, type Page } from "@playwright/test"
@@ -24,7 +24,7 @@ async function countViewTransitions(page: Page): Promise<void> {
   })
 }
 
-test("Settings ▸ Appearance ▸ Reduce motion is off by default, switches motion off, and is remembered", async ({
+test("Settings ▸ Appearance ▸ Reduce animations is off by default, switches motion off, and is remembered", async ({
   page
 }) => {
   test.setTimeout(120_000)
@@ -59,7 +59,7 @@ test("rating a photo is confirmed in the HUD; removing one offers Undo that brin
   await expect(page.getByText("Rated 4 stars").first()).toBeVisible()
 
   await cell.click({ button: "right" })
-  await page.getByRole("menuitem", { name: "Remove from Catalog" }).click()
+  await page.getByRole("menuitem", { name: "Remove from catalog" }).click()
   await page.getByRole("button", { name: /^(Remove|Delete|OK|Confirm)/ }).click()
   await expect(page.getByRole("gridcell")).toHaveCount(0)
   await page.getByRole("button", { name: "Undo" }).click()
@@ -67,7 +67,7 @@ test("rating a photo is confirmed in the HUD; removing one offers Undo that brin
   await expect(page.getByRole("gridcell").first()).toHaveAccessibleName(/4 stars/)
 })
 
-test("opening a photo runs one View Transition, and none under Reduce motion", async ({ page }) => {
+test("opening a photo runs one View Transition, and none under Reduce animations", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "ux-vt")
   const supported = await page.evaluate(() => "startViewTransition" in document)

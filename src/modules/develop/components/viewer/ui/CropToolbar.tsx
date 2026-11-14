@@ -53,14 +53,14 @@ export function CropToolbar({ imageAspect }: Readonly<{ imageAspect: number }>) 
         </SelectContent>
       </Select>
       <Button
-        variant="ghost"
-        size="sm"
+        variant="text"
+        size="small"
         className="h-7 px-2 text-xs"
         onClick={() => useEditorStore.getState().resetPanelSettings("crop")}
       >
         {t("common.reset")}
       </Button>
-      <Button variant="secondary" size="sm" className="h-7 px-2 text-xs" onClick={commitCrop}>
+      <Button variant="tonal" size="small" className="h-7 px-2 text-xs" onClick={commitCrop}>
         {t("common.done")}
       </Button>
     </div>

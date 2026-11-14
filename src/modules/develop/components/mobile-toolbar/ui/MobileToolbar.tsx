@@ -59,7 +59,7 @@ export function MobileToolbar({ activeSection, onSectionChange }: Readonly<Mobil
   return (
     <div
       className={cn(
-        "no-scrollbar flex shrink-0 items-center overflow-x-auto border-t border-panel-border/40 pb-[env(safe-area-inset-bottom)] transition-[height] duration-(--dur-base) ease-(--ease) md:hidden",
+        "no-scrollbar flex shrink-0 items-center overflow-x-auto border-t border-panel-border/40 pb-[env(safe-area-inset-bottom)] md:hidden",
         iconOnly ? "h-[calc(2.5rem+env(safe-area-inset-bottom))]" : "h-[calc(3rem+env(safe-area-inset-bottom))]"
       )}
     >
@@ -87,7 +87,7 @@ export function MobileToolbar({ activeSection, onSectionChange }: Readonly<Mobil
               title={iconOnly ? t(section.labelKey) : undefined}
               onClick={() => activate(section)}
               className={cn(
-                "focus-inset relative z-(--z-sticky) flex shrink-0 flex-col items-center justify-center rounded-lg text-xs font-medium transition-[width,height,color] duration-(--dur-base) ease-(--ease)",
+                "focus-inset relative z-(--z-sticky) flex shrink-0 flex-col items-center justify-center rounded-lg text-xs font-medium transition-colors duration-(--dur-base) ease-(--ease)",
                 iconOnly ? "size-9" : "h-11 w-14",
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
@@ -95,7 +95,8 @@ export function MobileToolbar({ activeSection, onSectionChange }: Readonly<Mobil
               <Icon className="size-4 shrink-0" aria-hidden="true" />
               <span
                 className={cn(
-                  "overflow-hidden whitespace-nowrap leading-none transition-[opacity,max-height,margin] duration-(--dur-base) ease-(--ease)",
+                  // The label fades; its height and margin change at once (never animated), so the bottom stack grows in one step.
+                  "overflow-hidden whitespace-nowrap leading-none transition-opacity duration-(--dur-base) ease-(--ease)",
                   iconOnly ? "mt-0 max-h-0 opacity-0" : "mt-1 max-h-4 opacity-100"
                 )}
               >

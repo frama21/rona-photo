@@ -51,8 +51,8 @@ function MobileGrading(props: Readonly<{ onDone: () => void }>): React.JSX.Eleme
     <>
       <ResetPanelButton panel="colorGrading" className="shrink-0 pointer-coarse:size-8" />
       <Button
-        variant="ghost"
-        size="sm"
+        variant="text"
+        size="small"
         className="shrink-0 font-medium pointer-coarse:px-1.5"
         onClick={props.onDone}
       >

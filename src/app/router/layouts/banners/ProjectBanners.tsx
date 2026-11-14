@@ -24,7 +24,7 @@ export function ProjectBanners(): React.JSX.Element | null {
           tone="info"
           title={t("shell.project-banners.update-ready")}
           action={
-            <Button size="sm" variant="outline" onClick={requestUpdateApply}>
+            <Button variant="outlined" size="small" onClick={requestUpdateApply}>
               {t("shell.project-banners.reload")}
             </Button>
           }
@@ -37,7 +37,7 @@ export function ProjectBanners(): React.JSX.Element | null {
           tone="error"
           title={t("shell.project-banners.changes-could-not-be")}
           action={
-            <Button size="sm" variant="outline" onClick={() => scheduleProjectSave(true)}>
+            <Button variant="outlined" size="small" onClick={() => scheduleProjectSave(true)}>
               {t("shell.project-banners.retry-save")}
             </Button>
           }

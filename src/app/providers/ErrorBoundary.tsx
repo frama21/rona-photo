@@ -63,11 +63,21 @@ export class GlobalErrorBoundary extends Component<Props, State> {
           </p>
           <div className="flex gap-2">
             {!chunkFailed && (
-              <Button onClick={() => this.setState({ hasError: false, error: null })}>
+              <Button
+                variant="flat"
+                color="accent"
+                size="small"
+                onClick={() => this.setState({ hasError: false, error: null })}
+              >
                 {t("app.error-boundary.try-again")}
               </Button>
             )}
-            <Button variant={chunkFailed ? "default" : "outline"} onClick={() => window.location.reload()}>
+            <Button
+              variant={chunkFailed ? "flat" : "outlined"}
+              color={chunkFailed ? "accent" : "neutral"}
+              size="small"
+              onClick={() => window.location.reload()}
+            >
               {t("app.error-boundary.reload-app")}
             </Button>
           </div>

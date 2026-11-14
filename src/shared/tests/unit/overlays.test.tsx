@@ -23,7 +23,13 @@ describe("DropdownMenu", () => {
     const onSelect = vi.fn()
     render(
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button>Actions</Button>} />
+        <DropdownMenuTrigger
+          render={
+            <Button variant="flat" color="accent" size="small">
+              Actions
+            </Button>
+          }
+        />
         <DropdownMenuContent>
           <DropdownMenuItem onSelect={onSelect}>Rename</DropdownMenuItem>
         </DropdownMenuContent>
@@ -76,7 +82,13 @@ describe("Popover", () => {
   it("opens on click and shows its content", async () => {
     render(
       <Popover>
-        <PopoverTrigger render={<Button>Info</Button>} />
+        <PopoverTrigger
+          render={
+            <Button variant="flat" color="accent" size="small">
+              Info
+            </Button>
+          }
+        />
         <PopoverContent>details</PopoverContent>
       </Popover>
     )

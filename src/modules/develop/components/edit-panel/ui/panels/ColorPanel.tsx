@@ -136,8 +136,8 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
             </Label>
           </div>
           <Button
-            variant="ghost"
-            size="sm"
+            variant="text"
+            size="small"
             className="h-6 px-1.5 text-xs"
             loading={busy}
             onClick={() => void handleAutoWB()}

@@ -41,13 +41,12 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
           <DropdownMenuTrigger
             render={
               <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t("welcome.welcome-page.project-actions", { name: project.name })}
+                variant="text"
+                size="small"
+                label={t("welcome.welcome-page.project-actions", { name: project.name })}
                 className="shrink-0"
-              >
-                <MoreVertical />
-              </Button>
+                icon={<MoreVertical />}
+              />
             }
           />
         </IconTooltip>

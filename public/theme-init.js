@@ -30,6 +30,9 @@
     var theme = ui ? ui.theme : null
     // Dark unless the user explicitly chose light; the attribute is the suite's theme switch (ADR-0038).
     document.documentElement.dataset.theme = theme === "light" ? "light" : "dark"
+    // The browser chrome follows the chosen theme before first paint (surface-1, mirrors ThemeProvider).
+    var bar = document.querySelectorAll('meta[name="theme-color"]')
+    for (var m = 0; m < bar.length; m++) bar[m].setAttribute("content", theme === "light" ? "#fafafa" : "#232323")
     // Accent and density are applied here too — ThemeProvider re-applies them
     // on mount, but only after hydration, and the panels would jump.
     // Ember is the :root default; only the other accents set the attribute. A missing or retired id (e.g. v1.x

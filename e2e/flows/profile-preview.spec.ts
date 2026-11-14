@@ -11,13 +11,13 @@ const RAW = fileURLToPath(new URL("../fixtures/raw/lx7.rw2", import.meta.url))
 const PROFILES = ["RONA Color", "RONA Neutral", "Linear"]
 
 /**
- * A profile's button: by its name, or that name with the "· matched to camera" note (ADR-0032).
+ * A profile's button: by its name, or that name with the ", matched to camera" note (ADR-0032).
  * @param page - The page.
  * @param name - The profile's name.
  * @returns The locator.
  */
 function profileButton(page: Page, name: string) {
-  return page.getByRole("button", { name: new RegExp(`^${name}( · matched to camera)?$`) })
+  return page.getByRole("button", { name: new RegExp(`^${name}(, matched to camera)?$`) })
 }
 
 /**

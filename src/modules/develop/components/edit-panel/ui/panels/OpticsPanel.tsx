@@ -101,8 +101,8 @@ export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>
       content: (
         <>
           <Button
-            variant="outline"
-            size="sm"
+            variant="outlined"
+            size="small"
             className="mb-2 h-7 w-full text-xs"
             loading={caBusy}
             onClick={() => void handleRemoveCa()}

@@ -8,8 +8,11 @@ import { createProjectWithPhoto } from "./helpers"
  */
 async function removeFirstPhoto(page: Page): Promise<void> {
   await page.getByRole("gridcell").first().click({ button: "right" })
-  await page.getByRole("menuitem", { name: "Remove from Catalog" }).click()
-  await page.getByRole("dialog").getByRole("button", { name: "OK" }).click()
+  await page.getByRole("menuitem", { name: "Remove from catalog" }).click()
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^(OK|Delete|Remove|Reset|Clear all)$/ })
+    .click()
   await expect(page.getByRole("gridcell")).toHaveCount(0)
 }
 

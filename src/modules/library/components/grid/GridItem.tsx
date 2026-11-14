@@ -1,5 +1,6 @@
+import { SelectionMark } from "@/shared/components/ui/selection-mark"
 import { memo, useRef, useState } from "react"
-import { Check, ImageOff } from "lucide-react"
+import { ImageOff } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { useThumbnail } from "@/shared/services/catalog"
 import { SyncStatusBadge } from "@/shared/components/sync-status"
@@ -113,7 +114,8 @@ export const GridItem = memo(function GridItem({
               "group flex h-full w-full flex-col overflow-hidden rounded-md transition-[scale,opacity] duration-(--dur-base) ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               reorderCollectionId ? "cursor-grab" : "cursor-pointer",
               isDragging && "opacity-40",
-              (selected || isActive) && "ring-2 ring-selection",
+              // A photo has its own colours, so the selection line is two layers: the page background inside, then 2 px strong accent.
+              (selected || isActive) && "shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent-strong)]",
               "active:scale-[0.97]"
             )}
             onClick={e => handleCellClick(e, image.id, visibleIds, isDesktop, openInDevelop)}
@@ -143,14 +145,7 @@ export const GridItem = memo(function GridItem({
               ) : (
                 thumb
               )}
-              {selected && (
-                <span
-                  aria-hidden
-                  className="animate-fade-in absolute left-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-selection text-primary-foreground"
-                >
-                  <Check className="h-3 w-3" />
-                </span>
-              )}
+              {selected && <SelectionMark />}
               <SyncStatusBadge imageId={image.id} />
             </div>
             {/* 28px meta strip — mobile keeps just the filename + a RAW badge (UID §8.1); rating/label/flag/enhanced stay desktop-only. */}

@@ -3,15 +3,15 @@ import { test, expect, type Page } from "@playwright/test"
 import { createProjectWithPhoto } from "./helpers"
 
 /**
- * Opens the Keyboard Shortcuts dialog from the Help menu.
+ * Opens the Keyboard shortcuts dialog from the Help menu.
  * @param page - The page.
  */
 async function openShortcuts(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Help" }).click()
-  await page.getByRole("menuitem", { name: "Keyboard Shortcuts" }).click()
+  await page.getByRole("menuitem", { name: "Keyboard shortcuts" }).click()
 }
 
-test("single-key shortcuts can be turned off in the Keyboard Shortcuts dialog, and a key already in use is refused", async ({
+test("single-key shortcuts can be turned off in the Keyboard shortcuts dialog, and a key already in use is refused", async ({
   page
 }) => {
   test.setTimeout(120_000)
@@ -38,7 +38,7 @@ test("single-key shortcuts can be turned off in the Keyboard Shortcuts dialog, a
   await expect(page.getByRole("gridcell", { name: /flow\.jpg, 4 stars/ })).toBeVisible()
 
   await openShortcuts(page)
-  await page.getByRole("button", { name: "Rebind Flag as Reject" }).click()
+  await page.getByRole("button", { name: "Rebind Flag as reject" }).click()
   await page.keyboard.press("p") // Pick already owns P
   await expect(page.getByRole("alert").filter({ hasText: "already belongs to" }).first()).toBeVisible()
 })

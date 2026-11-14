@@ -13,30 +13,28 @@ export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps
     <div className="absolute bottom-3 right-3 z-(--z-panel) flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1">
       <IconTooltip label={t("develop.zoom-controls.zoom-out")} side="top">
         <Button
-          variant="ghost"
-          size="icon"
+          variant="text"
+          size="small"
           className="h-7 w-7"
-          aria-label={t("develop.zoom-controls.zoom-out")}
+          label={t("develop.zoom-controls.zoom-out")}
           onClick={() => zoomTo(displayScale / 1.25)}
-        >
-          <Minus aria-hidden="true" />
-        </Button>
+          icon={<Minus aria-hidden="true" />}
+        />
       </IconTooltip>
       <IconTooltip label={t("develop.zoom-controls.fit-to-screen")} side="top">
         <Button
-          variant="ghost"
-          size="icon"
+          variant="text"
+          size="small"
           className="h-7 w-7"
-          aria-label={t("develop.zoom-controls.fit-to-screen")}
+          label={t("develop.zoom-controls.fit-to-screen")}
           onClick={() => zoomTo(0)}
-        >
-          <Maximize aria-hidden="true" />
-        </Button>
+          icon={<Maximize aria-hidden="true" />}
+        />
       </IconTooltip>
       <IconTooltip label={t("develop.zoom-controls.zoom-to-100")} side="top">
         <Button
-          variant="ghost"
-          size="sm"
+          variant="text"
+          size="small"
           className="h-7 px-1.5 font-mono text-xs"
           aria-label={t("develop.zoom-controls.zoom-to-100")}
           onClick={() => zoomTo(1)}
@@ -46,14 +44,13 @@ export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps
       </IconTooltip>
       <IconTooltip label={t("develop.zoom-controls.zoom-in")} side="top">
         <Button
-          variant="ghost"
-          size="icon"
+          variant="text"
+          size="small"
           className="h-7 w-7"
-          aria-label={t("develop.zoom-controls.zoom-in")}
+          label={t("develop.zoom-controls.zoom-in")}
           onClick={() => zoomTo(displayScale * 1.25)}
-        >
-          <Plus aria-hidden="true" />
-        </Button>
+          icon={<Plus aria-hidden="true" />}
+        />
       </IconTooltip>
       <span className="min-w-10 text-right font-mono text-xs text-muted-foreground">
         {isFit ? t("develop.zoom-controls.fit") : `${Math.round(displayScale * 100)}%`}

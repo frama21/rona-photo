@@ -234,22 +234,23 @@ export function ImageGrid() {
           }
         >
           <Button
-            variant="ghost"
-            size="icon"
+            variant="text"
+            size="small"
             className="h-6 w-6"
-            aria-label={
+            label={
               sort.direction === "asc"
                 ? t("library.image-grid.sort-ascending")
                 : t("library.image-grid.sort-descending")
             }
             onClick={() => setSort({ direction: sort.direction === "asc" ? "desc" : "asc" })}
-          >
-            {sort.direction === "asc" ? (
-              <ArrowUpNarrowWide aria-hidden className="size-3.5!" />
-            ) : (
-              <ArrowDownWideNarrow aria-hidden className="size-3.5!" />
-            )}
-          </Button>
+            icon={
+              sort.direction === "asc" ? (
+                <ArrowUpNarrowWide aria-hidden className="size-3.5!" />
+              ) : (
+                <ArrowDownWideNarrow aria-hidden className="size-3.5!" />
+              )
+            }
+          />
         </IconTooltip>
 
         <SearchField />
@@ -262,8 +263,8 @@ export function ImageGrid() {
               <span className="hidden sm:inline"> {t("library.image-grid.selected")}</span>
             </span>
             <Button
-              variant="ghost"
-              size="sm"
+              variant="text"
+              size="small"
               className="h-6"
               onClick={() => useAppStore.getState().catalog.clearSelection()}
             >
@@ -300,8 +301,8 @@ export function ImageGrid() {
           </ToggleGroup>
         </div>
         <Button
-          variant={librarySelectionMode ? "secondary" : "ghost"}
-          size="sm"
+          variant={librarySelectionMode ? "tonal" : "text"}
+          size="small"
           className="h-6 md:hidden"
           onClick={() => {
             const next = !librarySelectionMode
@@ -389,11 +390,13 @@ function EmptyState({ hasImages }: Readonly<{ hasImages: boolean }>) {
         {hasImages ? t("library.image-grid.no-match") : t("library.image-grid.get-started")}
       </p>
       {hasImages ? (
-        <Button variant="outline" onClick={() => resetFilter()}>
+        <Button variant="outlined" size="small" onClick={() => resetFilter()}>
           {t("library.filters-section.reset-filters")}
         </Button>
       ) : (
-        <Button onClick={() => openModal("import")}>{t("common.import-photos")}</Button>
+        <Button variant="flat" color="accent" size="small" onClick={() => openModal("import")}>
+          {t("common.import-photos")}
+        </Button>
       )}
     </div>
   )

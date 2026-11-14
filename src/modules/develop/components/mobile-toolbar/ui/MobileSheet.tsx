@@ -1,10 +1,8 @@
 /**
  * Mobile inline tool panel (<md; UID §8.3).
  *
- * Not an overlay: it's a normal flex child in the Develop column, so opening it
- * shrinks the viewer and pushes the filmstrip up instead of covering them —
- * there is no backdrop and nothing dims. The `animate-sheet-up` keyframe grows
- * its height from 0, so the push reads as a smooth reveal.
+ * A docked, non-modal sheet: the first child of the glass bottom stack over the photo, so there is no backdrop and
+ * nothing dims. The `animate-sheet-up` keyframe slides it up with the sheet curve (transform and opacity, never height).
  *
  * It has no header or close button: the bottom tabs and Edit tools that open it
  * also close it when tapped again, and chips replace any drill-down.
@@ -28,6 +26,8 @@ export function MobileSheet({ open, label, children, scrollKey, hidden = false }
     <section
       hidden={hidden}
       aria-label={label}
+      // A docked, non-modal sheet (design guide): no scrim, taps outside never close it, shortcuts keep working.
+      data-modal="false"
       className="mobile-dense animate-sheet-up flex h-(--sheet-h) shrink-0 [--sheet-h:clamp(9rem,22dvh,14rem)] flex-col overflow-hidden border-t border-panel-border/40 md:hidden"
     >
       <div

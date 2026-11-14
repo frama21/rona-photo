@@ -98,7 +98,7 @@ async function createProject(page: Page, name: string) {
   await page.getByRole("textbox").first().fill(name)
   await page.getByRole("button", { name: "Create" }).click()
   await page
-    .getByRole("button", { name: "Import Photos" })
+    .getByRole("button", { name: "Import photos" })
     .or(page.getByRole("button", { name: "Close" }))
     .first()
     .waitFor()

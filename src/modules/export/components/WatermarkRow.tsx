@@ -56,8 +56,8 @@ export function WatermarkRow({
             <p className="text-xs text-muted-foreground">{position ? t(position.labelKey) : ""}</p>
           </div>
           <Button
-            variant="outline"
-            size="sm"
+            variant="outlined"
+            size="small"
             onClick={() => setView("watermark")}
             aria-label={t("export.watermark.edit-label")}
             data-watermark-edit

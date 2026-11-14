@@ -83,14 +83,13 @@ export function SmartCollectionsSection({
           action={
             <IconTooltip label={t("library.smart-collections-section.new-smart-collection")}>
               <Button
-                variant="ghost"
-                size="icon"
+                variant="text"
+                size="small"
                 className="h-5 w-5"
-                aria-label={t("library.smart-collections-section.new-smart-collection")}
+                label={t("library.smart-collections-section.new-smart-collection")}
                 onClick={() => setDialogOpen(true)}
-              >
-                <Plus aria-hidden className="size-3.5!" />
-              </Button>
+                icon={<Plus aria-hidden className="size-3.5!" />}
+              />
             </IconTooltip>
           }
         />
@@ -245,8 +244,8 @@ export function SmartCollectionsSection({
             ))}
             {rules.length < 3 && (
               <Button
-                variant="ghost"
-                size="sm"
+                variant="text"
+                size="small"
                 className="self-start"
                 onClick={() => setRules(prev => [...prev, NEW_RULE])}
               >
@@ -256,10 +255,10 @@ export function SmartCollectionsSection({
             )}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDialogOpen(false)}>
+            <Button variant="text" size="small" onClick={() => setDialogOpen(false)}>
               {t("common.cancel")}
             </Button>
-            <Button onClick={create} disabled={!name.trim()}>
+            <Button variant="flat" color="accent" size="small" onClick={create} disabled={!name.trim()}>
               {t("common.create")}
             </Button>
           </DialogFooter>

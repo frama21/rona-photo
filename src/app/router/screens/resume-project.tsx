@@ -43,11 +43,11 @@ export function ResumeProject({
         <p className="text-sm text-muted-foreground">{t("app.router.resume-body")}</p>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <Button onClick={onResume} disabled={busy}>
+        <Button variant="flat" color="accent" size="small" onClick={onResume} disabled={busy}>
           <FolderOpen aria-hidden="true" />
           {t("app.router.resume-button")}
         </Button>
-        <Button variant="ghost" onClick={onCancel} disabled={busy}>
+        <Button variant="text" size="small" onClick={onCancel} disabled={busy}>
           {t("app.router.back-to-projects")}
         </Button>
       </div>

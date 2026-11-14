@@ -26,11 +26,7 @@ export function WelcomeTopBar() {
         <DropdownMenu>
           <IconTooltip label={t("common.help")}>
             <DropdownMenuTrigger
-              render={
-                <Button variant="ghost" size="icon" aria-label={t("common.help")}>
-                  <CircleHelp />
-                </Button>
-              }
+              render={<Button variant="text" size="small" label={t("common.help")} icon={<CircleHelp />} />}
             />
           </IconTooltip>
           <DropdownMenuContent align="end">
@@ -49,14 +45,13 @@ export function WelcomeTopBar() {
         </DropdownMenu>
         <IconTooltip label={t("common.settings")}>
           <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("common.settings")}
+            variant="text"
+            size="small"
+            label={t("common.settings")}
             data-preload="settings"
             onClick={() => openModal("settings")}
-          >
-            <Settings />
-          </Button>
+            icon={<Settings />}
+          />
         </IconTooltip>
       </div>
     </>

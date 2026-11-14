@@ -48,15 +48,15 @@ function PanelFooter(): React.JSX.Element {
   return (
     <div className="flex shrink-0 gap-2 border-t border-panel-border bg-panel p-2">
       <Button
-        variant="outline"
-        size="sm"
+        variant="outlined"
+        size="small"
         className="h-7 flex-1 text-xs text-status-error hover:text-status-error"
         onClick={handleResetAll}
       >
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
         {t("develop.adjustment-panel.reset-all")}
       </Button>
-      <Button variant="outline" size="sm" className="h-7 flex-1 text-xs" onClick={handleSnapshot}>
+      <Button variant="outlined" size="small" className="h-7 flex-1 text-xs" onClick={handleSnapshot}>
         <Camera className="h-3.5 w-3.5" aria-hidden="true" />
         {t("develop.adjustment-panel.snapshot")}
       </Button>

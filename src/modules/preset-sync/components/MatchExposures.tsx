@@ -42,8 +42,8 @@ export function MatchExposures() {
         </p>
       </div>
       <Button
-        variant="outline"
-        size="sm"
+        variant="outlined"
+        size="small"
         className="shrink-0"
         onClick={handleMatchExposures}
         disabled={!source || targetIds.length === 0}

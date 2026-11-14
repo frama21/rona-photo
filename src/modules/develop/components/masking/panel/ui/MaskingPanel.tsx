@@ -82,7 +82,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs" disabled={atCapacity}>
+            <Button variant="outlined" size="small" className="w-full gap-1.5 text-xs" disabled={atCapacity}>
               <Plus aria-hidden="true" />
               {t("masking.masking-panel.create-mask")}
             </Button>
@@ -151,8 +151,8 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
           </Label>
         </div>
         <Button
-          variant="ghost"
-          size="sm"
+          variant="text"
+          size="small"
           className="h-6 px-1.5 text-xs text-status-error hover:text-status-error"
           disabled={masks.length === 0}
           onClick={() => {

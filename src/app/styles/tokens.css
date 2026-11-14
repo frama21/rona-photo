@@ -74,6 +74,7 @@
     --label-purple: #7a3fd0;
 
     /* ---- Shape, elevation, motion (doc §3.5, §3.7) ---- */
+    --mark-piece: 10px;
     --radius-xs: 4px;
     --radius-sm: 6px;
     --radius-md: 8px;
@@ -129,7 +130,7 @@
     --status-success: var(--success);
     --status-warning: var(--warning);
     --status-error: var(--danger);
-    --status-info: var(--accent-strong);
+    --status-info: var(--accent-on-soft);
   }
 
   :root[data-theme="dark"] {

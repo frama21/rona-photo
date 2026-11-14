@@ -181,18 +181,25 @@ export function GuideUprightToolbar() {
       </span>
       <div className="flex items-center gap-2">
         <Button
-          variant="ghost"
-          size="sm"
+          variant="text"
+          size="small"
           className="h-7 px-2 text-xs"
           disabled={segments.length === 0}
           onClick={() => setSegments([])}
         >
           {t("common.reset")}
         </Button>
-        <Button size="sm" className="h-7 px-2 text-xs" disabled={!canApply} onClick={apply}>
+        <Button
+          variant="flat"
+          color="accent"
+          size="small"
+          className="h-7 px-2 text-xs"
+          disabled={!canApply}
+          onClick={apply}
+        >
           {t("develop.guide-upright-overlay.apply")}
         </Button>
-        <Button variant="secondary" size="sm" className="h-7 px-2 text-xs" onClick={done}>
+        <Button variant="tonal" size="small" className="h-7 px-2 text-xs" onClick={done}>
           {t("common.done")}
         </Button>
       </div>

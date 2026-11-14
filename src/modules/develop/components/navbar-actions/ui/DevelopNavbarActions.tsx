@@ -20,14 +20,24 @@ export function DevelopNavbarActions() {
   return (
     <>
       <IconTooltip label={t("common.undo")}>
-        <Button variant="ghost" size="icon" aria-label={t("common.undo")} disabled={!canUndo} onClick={undo}>
-          <Undo2 />
-        </Button>
+        <Button
+          variant="text"
+          size="small"
+          label={t("common.undo")}
+          disabled={!canUndo}
+          onClick={undo}
+          icon={<Undo2 />}
+        />
       </IconTooltip>
       <IconTooltip label={t("common.redo")}>
-        <Button variant="ghost" size="icon" aria-label={t("common.redo")} disabled={!canRedo} onClick={redo}>
-          <Redo2 />
-        </Button>
+        <Button
+          variant="text"
+          size="small"
+          label={t("common.redo")}
+          disabled={!canRedo}
+          onClick={redo}
+          icon={<Redo2 />}
+        />
       </IconTooltip>
       {/* Mobile has no separate toggle: holding the canvas already previews the original (UID §8.2). */}
       <IconTooltip label={t("shell.top-navbar.before-after-2")}>
@@ -42,14 +52,13 @@ export function DevelopNavbarActions() {
       </IconTooltip>
       <IconTooltip label={t("common.info")}>
         <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("common.info")}
+          variant="text"
+          size="small"
+          label={t("common.info")}
           className="md:hidden"
           onClick={() => useDevelopUiStore.getState().setMobilePhotoInfoOpen(true)}
-        >
-          <Info />
-        </Button>
+          icon={<Info />}
+        />
       </IconTooltip>
     </>
   )

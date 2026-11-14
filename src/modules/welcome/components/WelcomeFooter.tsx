@@ -10,8 +10,8 @@ export function WelcomeFooter() {
   return (
     <footer className="flex items-center gap-2 text-xs text-muted-foreground">
       <Button
-        variant="ghost"
-        size="sm"
+        variant="text"
+        size="small"
         onClick={() => useAppStore.getState().ui.openModal("settings", { section: "about" })}
         className="gap-1.5 text-xs text-muted-foreground"
       >

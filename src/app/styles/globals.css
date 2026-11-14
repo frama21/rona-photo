@@ -312,6 +312,10 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
+  /* A checkbox tick: fade and scale 0.8 to 1 (Reduce animations: fade only). */
+  .animate-check-in {
+    animation: check-in var(--dur-fast) var(--ease-out) both;
+  }
   /* Entrance animations for overlays/popovers (UID §10.1 standard durations) */
   .animate-fade-in {
     animation: fade-in var(--dur-base) var(--ease);
@@ -340,17 +344,17 @@
     animation: dialog-out var(--dur-fast) var(--ease) both;
   }
   .animate-dialog-in {
-    animation: dialog-in var(--dur-base) var(--ease);
+    animation: dialog-in var(--dur-slow) var(--ease-out);
   }
   /* Mobile catalog drawer slide-in from the left (UID §8.4). */
   .animate-drawer-in {
-    animation: drawer-in var(--dur-slow) var(--ease);
+    animation: drawer-in var(--dur-slow) var(--ease-sheet);
   }
   /* Mobile Develop tool panel: grows in place so the viewer/filmstrip get
      pushed up smoothly rather than jumping (UID §8.3). The `to` height must
      match the panel's h-[40vh] class in MobileSheet. */
   .animate-sheet-up {
-    animation: sheet-up var(--dur-slow) var(--ease) both;
+    animation: sheet-up var(--dur-slow) var(--ease-sheet) both;
   }
   /**
    * Page enter (doc §3.7): a 160 ms opacity fade with scale 0.985 → 1, so the image "settles in". Only opacity and
@@ -361,7 +365,13 @@
   }
   /* Staggered fade-up for hero clusters (Welcome). Pair with inline delays. */
   .animate-rise {
-    animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: rise 360ms var(--ease-out) both;
+  }
+  /* The launcher's logo piece settles into its corner (420 ms, after the rest has risen). */
+  .animate-piece-in {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: piece-in 420ms var(--ease-out) 240ms both;
   }
   /* Boot/logo mark fading in over the background — no rotation (doc §2.5). */
   .animate-iris {
@@ -378,7 +388,7 @@
   /* Mobile Library multi-select action bar: grows in like .animate-sheet-up, but
      to this bar's own fixed height instead of the tool sheet's 40vh (UID §8.1). */
   .animate-selectbar-up {
-    animation: selectbar-up var(--dur-slow) var(--ease);
+    animation: selectbar-up var(--dur-slow) var(--ease-sheet);
   }
   /* Mobile Develop "Edit" tool row: rises into place above the bottom toolbar (UID §8.2). */
   .animate-toolrow-in {
@@ -386,6 +396,32 @@
   }
 }
 
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes piece-in {
+  from {
+    opacity: 0;
+    transform: translate(14%, -14%) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes launcher-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -454,16 +490,15 @@
     transform: translateX(0);
   }
 }
-/* Grows to the sheet's own height (--sheet-h, set where the sheet is declared): a literal here once drifted from the
-   sheet's real height, so it grew past it and snapped back when the animation ended. */
+/* A docked sheet slides up from below (transform and opacity only; the height is never animated). */
 @keyframes sheet-up {
   from {
-    height: 0;
     opacity: 0;
+    transform: translateY(24px);
   }
   to {
-    height: var(--sheet-h);
     opacity: 1;
+    transform: none;
   }
 }
 @keyframes toolrow-in {
@@ -478,12 +513,12 @@
 }
 @keyframes selectbar-up {
   from {
-    height: 0;
     opacity: 0;
+    transform: translateY(24px);
   }
   to {
-    height: calc(3.5rem + env(safe-area-inset-bottom));
     opacity: 1;
+    transform: none;
   }
 }
 @keyframes develop {
@@ -499,7 +534,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -529,7 +564,7 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(100%);
   }
   to {
     opacity: 1;
@@ -539,18 +574,18 @@
 @keyframes toast-out {
   from {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
   }
   to {
     opacity: 0;
-    transform: translateX(64px);
+    transform: translateY(100%);
   }
 }
 .animate-toast-in {
-  animation: toast-in var(--dur-base) var(--ease) both;
+  animation: toast-in var(--dur-slow) var(--ease-out) both;
 }
 .animate-toast-out {
-  animation: toast-out var(--dur-base) var(--ease) both;
+  animation: toast-out var(--dur-base) var(--ease-out) both;
 }
 
 /* Reduce motion is the app's own switch (Settings ▸ Appearance ▸ Reduce animations, `<html data-reduce-motion>`, WCAG 2.3.3),
@@ -561,6 +596,8 @@
   :is(
     .animate-panel-in,
     .animate-hud-in,
+    .animate-check-in,
+    .animate-piece-in,
     .animate-rise,
     .animate-sub-in,
     .animate-toolrow-in,
@@ -629,6 +666,12 @@ html[data-vt-dir="back"]::view-transition-new(root) {
 ::view-transition-new(photo) {
   height: 100%;
   object-fit: contain;
+}
+html[data-vt-from="welcome"]::view-transition-old(root) {
+  animation: launcher-out 200ms var(--ease-out) both;
+}
+html[data-vt-from="welcome"]::view-transition-new(root) {
+  animation: none;
 }
 @keyframes vt-out-left {
   to {

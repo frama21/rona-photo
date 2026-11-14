@@ -158,7 +158,7 @@ test.describe("reduced motion", () => {
   }) => {
     test.setTimeout(120_000)
     await createProjectWithPhoto(page, "motion")
-    // Reduce motion is the app's own switch (the OS preference is not read, ADR-0038).
+    // Reduce animations is the app's own switch (the OS preference is not read, ADR-0038).
     await page.getByRole("button", { name: "Settings", exact: true }).click()
     await page.getByRole("button", { name: "Appearance" }).click()
     await page.getByRole("switch", { name: "Reduce animations" }).click()

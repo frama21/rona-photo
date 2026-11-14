@@ -132,29 +132,25 @@ export function TopNavbar() {
             label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
           >
             <Button
-              variant="ghost"
-              size="icon"
+              variant="text"
+              size="small"
               className="hidden md:inline-flex"
-              aria-label={
-                sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")
-              }
+              label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
               onClick={toggleSidebar}
-            >
-              {sidebarOpen ? <PanelLeftClose /> : <PanelLeft />}
-            </Button>
+              icon={sidebarOpen ? <PanelLeftClose /> : <PanelLeft />}
+            />
           </IconTooltip>
         )}
         {view === "develop" && (
           <IconTooltip label={t("common.back")}>
             <Button
-              variant="ghost"
-              size="icon"
+              variant="text"
+              size="small"
               className="md:hidden"
-              aria-label={t("common.back")}
+              label={t("common.back")}
               onClick={() => setView("library")}
-            >
-              <ArrowLeft />
-            </Button>
+              icon={<ArrowLeft />}
+            />
           </IconTooltip>
         )}
         <span className={view === "develop" ? "hidden md:inline-flex" : undefined}>
@@ -162,7 +158,8 @@ export function TopNavbar() {
             <DropdownMenuTrigger
               render={
                 <Button
-                  variant="ghost"
+                  variant="text"
+                  size="small"
                   className="min-w-0 gap-2 px-2"
                   aria-label={t("shell.top-navbar.project-menu")}
                 >
@@ -226,18 +223,17 @@ export function TopNavbar() {
               <DropdownMenuTrigger
                 render={
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("common.help")}
+                    variant="text"
+                    size="small"
+                    label={t("common.help")}
                     data-preload="shortcuts-help diagnostics"
-                  >
-                    <CircleHelp />
-                  </Button>
+                    icon={<CircleHelp />}
+                  />
                 }
               />
             </IconTooltip>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => openModal("shortcuts-help")}>
+              <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
                 {t("common.keyboard-shortcuts")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
@@ -252,45 +248,42 @@ export function TopNavbar() {
         </span>
         <IconTooltip label={t("common.settings")}>
           <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t("common.settings")}
+            variant="text"
+            size="small"
+            label={t("common.settings")}
             data-preload="settings"
             onClick={() => openModal("settings")}
-          >
-            <Settings />
-          </Button>
+            icon={<Settings />}
+          />
         </IconTooltip>
         {/* Mobile Library: import sits next to Export as an icon. */}
         {view === "library" && (
           <Button
-            variant="ghost"
-            size="icon"
+            variant="text"
+            size="small"
             className="md:hidden"
-            aria-label={t("common.import-photos")}
+            label={t("common.import-photos")}
             onClick={() => openModal("import")}
-          >
-            <ImagePlus />
-          </Button>
+            icon={<ImagePlus />}
+          />
         )}
         {/* Mobile: an icon like the other navbar buttons; desktop keeps the labelled primary button. */}
         <IconTooltip label={t("common.export")}>
           <Button
-            variant="ghost"
-            size="icon"
+            variant="text"
+            size="small"
             className="md:hidden"
-            aria-label={t("common.export")}
+            label={t("common.export")}
             onClick={() => openModal("export")}
             disabled={!hasSelection && !activeImageId}
-          >
-            <Download aria-hidden="true" />
-          </Button>
+            icon={<Download aria-hidden="true" />}
+          />
         </IconTooltip>
         {/* Desktop Library: a labelled Import right beside Export. */}
         {view === "library" && (
           <Button
-            variant="outline"
-            size="sm"
+            variant="outlined"
+            size="small"
             className="ml-1 hidden md:inline-flex"
             onClick={() => openModal("import")}
           >
@@ -299,7 +292,9 @@ export function TopNavbar() {
           </Button>
         )}
         <Button
-          size="sm"
+          variant="flat"
+          color="accent"
+          size="small"
           className="hidden md:inline-flex"
           onClick={() => openModal("export")}
           disabled={!hasSelection && !activeImageId}

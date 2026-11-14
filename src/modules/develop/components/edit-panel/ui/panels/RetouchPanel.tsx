@@ -206,7 +206,7 @@ function DesktopRetouchPanel(): React.JSX.Element {
         )}
       </div>
       {spots.length > 0 ? (
-        <Button variant="outline" size="sm" className="mt-2 h-7 w-full text-xs" onClick={clearAll}>
+        <Button variant="outlined" size="small" className="mt-2 h-7 w-full text-xs" onClick={clearAll}>
           {t("develop.retouch-panel.clear-all")}
         </Button>
       ) : null}

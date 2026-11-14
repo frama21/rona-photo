@@ -84,7 +84,7 @@ export function CatalogSidebar() {
           <button
             type="button"
             aria-label={t("library.catalog-sidebar.close-catalog")}
-            className="animate-fade-in fixed inset-0 z-(--z-sheet) bg-black/60"
+            className="animate-fade-in fixed inset-0 z-(--z-sheet) bg-(--scrim)"
             onClick={() => setMobileSidebarOpen(false)}
           />
           <aside className="animate-drawer-in fixed inset-y-0 left-0 z-(--z-sheet) flex w-[min(20rem,85vw)] flex-col border-r border-panel-border bg-panel shadow-xl">
@@ -92,13 +92,12 @@ export function CatalogSidebar() {
               <span className="text-sm font-semibold text-foreground">{t("common.catalog")}</span>
               <IconTooltip label={t("library.catalog-sidebar.close-catalog")}>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("library.catalog-sidebar.close-catalog")}
+                  variant="text"
+                  size="small"
+                  label={t("library.catalog-sidebar.close-catalog")}
                   onClick={() => setMobileSidebarOpen(false)}
-                >
-                  <X aria-hidden className="size-4!" />
-                </Button>
+                  icon={<X aria-hidden className="size-4!" />}
+                />
               </IconTooltip>
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">{sidebarBody}</div>

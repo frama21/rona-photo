@@ -32,7 +32,7 @@ async function projectWithTwoPhotos(page: Page): Promise<void> {
   await expect(page.getByRole("gridcell")).toHaveCount(2, { timeout: 60_000 })
 }
 
-test("the filmstrip's Sync button opens the Sync Settings modal; Escape closes it", async ({ page }) => {
+test("the filmstrip's Sync button opens the Sync settings modal; Escape closes it", async ({ page }) => {
   test.setTimeout(120_000)
   await projectWithTwoPhotos(page)
   // Select both in the Library, then open Develop with D (a double-click would select just one).
@@ -42,7 +42,7 @@ test("the filmstrip's Sync button opens the Sync Settings modal; Escape closes i
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
 
   await page.getByRole("button", { name: "Sync…" }).click()
-  const dialog = page.getByRole("dialog", { name: "Sync Settings" })
+  const dialog = page.getByRole("dialog", { name: "Sync settings" })
   await expect(dialog).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(dialog).toBeHidden()

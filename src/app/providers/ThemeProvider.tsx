@@ -24,11 +24,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const dark = theme === "dark"
     document.documentElement.dataset.theme = dark ? "dark" : "light"
-    // theme-color can't use var(), so these literals mirror --bg (tokens.css): keeping them aligned stops the browser
+    // theme-color can't use var(), so these literals mirror --surface-1 (tokens.css, as the design guide asks): keeping them aligned stops the browser
     // chrome from flashing on hydration. Both media-scoped metas from index.html follow the explicit choice.
     document
       .querySelectorAll('meta[name="theme-color"]')
-      .forEach(meta => meta.setAttribute("content", dark ? "#1c1c1c" : "#f3f3f3"))
+      .forEach(meta => meta.setAttribute("content", dark ? "#232323" : "#fafafa"))
   }, [theme])
 
   return children

@@ -33,7 +33,7 @@ export function NoProjectNotice() {
   return (
     <div className="flex items-center justify-between gap-3 rounded-md border border-panel-border bg-surface-hover p-3">
       <p className="text-xs text-muted-foreground">{t("import.import-dialog.no-project-is-open")}</p>
-      <Button size="sm" onClick={handleCreateProject} disabled={creatingProject}>
+      <Button variant="flat" color="accent" size="small" onClick={handleCreateProject} disabled={creatingProject}>
         <FolderPlus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
         {t("import.import-dialog.create-project")}
       </Button>

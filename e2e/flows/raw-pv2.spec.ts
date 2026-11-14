@@ -33,7 +33,7 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
   await page.getByRole("button", { name: "Profile", exact: true }).first().click()
   // The default profile reads "… · matched to camera" once its photo match is in (ADR-0032).
   const profile = (name: string) =>
-    page.getByRole("button", { name: new RegExp(`^${name}( · matched to camera)?$`) })
+    page.getByRole("button", { name: new RegExp(`^${name}(, matched to camera)?$`) })
   await profile("RONA Color").waitFor({ timeout: 90_000 })
   await expect(profile("RONA Color")).toHaveAttribute("aria-pressed", "true")
 

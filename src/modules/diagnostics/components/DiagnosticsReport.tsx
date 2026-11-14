@@ -48,10 +48,14 @@ export function DiagnosticsReport() {
         </pre>
       </ScrollArea>
       <DialogFooter>
-        <Button variant="outline" onClick={() => useAppStore.getState().ui.setDiagnosticsOpen(false)}>
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => useAppStore.getState().ui.setDiagnosticsOpen(false)}
+        >
           {t("ui.dialog.close")}
         </Button>
-        <Button onClick={() => void copy()} disabled={!text}>
+        <Button variant="flat" color="accent" size="small" onClick={() => void copy()} disabled={!text}>
           {copied ? (
             <>
               <Check aria-hidden="true" className="mr-1.5 size-3.5" />

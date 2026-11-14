@@ -7,8 +7,8 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
   await createProjectWithPhoto(page, "sidebar")
   const side = page.getByRole("complementary", { name: "Catalog sidebar" })
 
-  // All Photos row shows the count
-  await expect(side.getByRole("button", { name: /All Photos/ })).toContainText("1")
+  // All photos row shows the count
+  await expect(side.getByRole("button", { name: /All photos/ })).toContainText("1")
   await expect(side.getByText("No collections yet")).toBeVisible()
   await expect(side.getByText("No keywords yet")).toBeVisible()
 
@@ -21,7 +21,7 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
   await expect(best).toContainText("0")
 
   // Add the selected photo through the context menu
-  await side.getByRole("button", { name: /All Photos/ }).click()
+  await side.getByRole("button", { name: /All photos/ }).click()
   await page.getByRole("gridcell").first().click()
   await best.click({ button: "right" })
   await page.getByRole("menuitem", { name: /Add 1 selected/ }).click()
@@ -36,7 +36,7 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
 
   // Smart collection through its dialog
   await side.getByRole("button", { name: "New smart collection" }).click()
-  const dialog = page.getByRole("dialog", { name: "New Smart Collection" })
+  const dialog = page.getByRole("dialog", { name: "New smart collection" })
   await dialog.getByRole("textbox", { name: "Smart collection name" }).fill("Top")
   await dialog.getByRole("textbox", { name: "Rule 1 value" }).fill("5")
   await dialog.getByRole("button", { name: "Add rule" }).click()
@@ -47,7 +47,7 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
   await expect(side.getByRole("button", { name: /Top/ })).toHaveAttribute("aria-current", "true")
 
   // Filters: min rating hides the unrated photo, Reset brings it back
-  await side.getByRole("button", { name: /All Photos/ }).click()
+  await side.getByRole("button", { name: /All photos/ }).click()
   await side.getByRole("button", { name: "Rate 3 stars" }).click()
   await expect(page.getByRole("gridcell")).toHaveCount(0)
   await side.getByRole("button", { name: "Reset filters" }).click()
@@ -59,7 +59,10 @@ test("collections, smart collections and filters work in the sidebar", async ({ 
   // Delete a collection (confirm dialog)
   await side.getByRole("button", { name: /Keepers/ }).click({ button: "right" })
   await page.getByRole("menuitem", { name: "Delete" }).click()
-  await page.getByRole("dialog").getByRole("button", { name: "OK" }).click()
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^(OK|Delete|Remove|Reset|Clear all)$/ })
+    .click()
   await expect(side.getByText("No collections yet")).toBeVisible()
 })
 

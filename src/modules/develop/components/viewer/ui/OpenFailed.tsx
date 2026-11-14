@@ -17,7 +17,7 @@ export function OpenFailed({ onRetry }: Readonly<{ onRetry: () => void }>) {
     >
       <AlertTriangle className="size-3.5 shrink-0 text-status-error" aria-hidden="true" />
       <span>{t("develop.image-viewer.open-failed")}</span>
-      <Button size="sm" variant="outline" className="rounded-full" onClick={onRetry}>
+      <Button variant="outlined" size="small" className="rounded-full" onClick={onRetry}>
         {t("develop.image-viewer.retry")}
       </Button>
     </div>

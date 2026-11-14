@@ -19,7 +19,7 @@ test("the Project menu opens, an item opens Settings, Escape closes it; icon but
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "overlays2")
   await page.getByRole("button", { name: "Project menu" }).click()
-  await expect(page.getByRole("menuitem", { name: "Close Project" })).toBeVisible()
+  await expect(page.getByRole("menuitem", { name: "Close project" })).toBeVisible()
   await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible()

@@ -10,7 +10,7 @@ export function ResetShortcuts() {
   if (!hasOverrides) return null
   return (
     <div className="flex justify-end border-t border-panel-border pt-3">
-      <Button variant="outline" size="sm" onClick={() => useAppStore.getState().ui.resetShortcutOverrides()}>
+      <Button variant="outlined" size="small" onClick={() => useAppStore.getState().ui.resetShortcutOverrides()}>
         <RotateCcw aria-hidden className="mr-1.5 size-3.5" />
         {t("shortcuts.shortcuts-help-dialog.reset-shortcuts-to-defaults")}
       </Button>

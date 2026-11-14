@@ -37,14 +37,13 @@ export function FiltersSection() {
           hasSidebarFilters(filter) && (
             <IconTooltip label={t("library.filters-section.reset-filters")}>
               <Button
-                variant="ghost"
-                size="icon"
+                variant="text"
+                size="small"
                 className="animate-fade-in h-5 w-5 pointer-coarse:size-11"
-                aria-label={t("library.filters-section.reset-filters")}
+                label={t("library.filters-section.reset-filters")}
                 onClick={() => resetFilter()}
-              >
-                <RotateCcw aria-hidden className="size-3.5!" />
-              </Button>
+                icon={<RotateCcw aria-hidden className="size-3.5!" />}
+              />
             </IconTooltip>
           )
         }

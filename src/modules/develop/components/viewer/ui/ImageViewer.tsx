@@ -106,14 +106,13 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
           </span>
           <IconTooltip label={t("develop.image-viewer.dismiss-gpu-notice")}>
             <Button
-              variant="ghost"
-              size="icon"
+              variant="text"
+              size="small"
               className="h-11 w-11 md:h-5 md:w-5"
-              aria-label={t("develop.image-viewer.dismiss-gpu-notice")}
+              label={t("develop.image-viewer.dismiss-gpu-notice")}
               onClick={() => setGpuNoticeDismissed(true)}
-            >
-              <X className="h-3 w-3" aria-hidden="true" />
-            </Button>
+              icon={<X className="h-3 w-3" aria-hidden="true" />}
+            />
           </IconTooltip>
         </div>
       )}

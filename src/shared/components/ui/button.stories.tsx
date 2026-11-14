@@ -8,26 +8,21 @@ const meta = { title: "shared/Button", component: Button, args: { children: "Exp
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
-export const Secondary: Story = { args: { variant: "secondary" } }
-export const Outline: Story = { args: { variant: "outline" } }
-export const Ghost: Story = { args: { variant: "ghost" } }
+export const Outlined: Story = {}
+export const FlatAccent: Story = { args: { variant: "flat", color: "accent" } }
+export const FlatDanger: Story = { args: { variant: "flat", color: "danger" } }
+export const Elevated: Story = { args: { variant: "elevated" } }
+export const Tonal: Story = { args: { variant: "tonal", color: "accent" } }
+export const Text: Story = { args: { variant: "text" } }
+export const Plain: Story = { args: { variant: "plain", color: "accent" } }
+export const Small: Story = { args: { size: "small" } }
+export const Large: Story = { args: { size: "large" } }
+export const Block: Story = { args: { block: true } }
 export const Disabled: Story = { args: { disabled: true } }
-export const Loading: Story = {
-  args: { loading: true },
-  render: args => (
-    <Button {...args}>
-      <Download aria-hidden="true" /> Export
-    </Button>
-  )
-}
+export const Loading: Story = { args: { loading: true, variant: "flat", color: "accent" } }
 export const WithIcon: Story = {
-  render: args => (
-    <Button {...args}>
-      <Download aria-hidden="true" /> Export
-    </Button>
-  )
+  args: { variant: "flat", color: "accent", prependIcon: <Download aria-hidden="true" /> }
 }
 export const IconOnly: Story = {
-  args: { size: "icon", "aria-label": "Download", children: <Download aria-hidden="true" /> }
+  args: { icon: <Download aria-hidden="true" />, label: "Download", variant: "text" }
 }

@@ -203,7 +203,7 @@ export default defineConfig({
         dir: "ltr",
         start_url: "/",
         scope: "/",
-        theme_color: "#1c1c1c",
+        theme_color: "#232323",
         background_color: "#1c1c1c",
         display: "standalone",
         // Desktop install: the top bar becomes the title bar (window-controls-overlay; see titlebar-* in globals.css).
