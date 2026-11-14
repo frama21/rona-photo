@@ -4,7 +4,7 @@ Dialog di tengah (desktop) dan sheet bawah (mobile) dengan judul, isi, dan aksi.
 
 ## Aturan
 - Judul berupa pertanyaan atau aksi ("Ganti nama folder").
-- Aksi di kanan bawah: batal (ghost) lalu aksi utama (primary).
+- Aksi di kanan bawah: batal (`variant="text"`) lalu aksi utama (`variant="flat"` + `color="accent"`).
 - Scrim `scrim` tanpa blur. Panel `surface-2`, `radius-lg`, `shadow-e2`. Sheet memakai `radius-xl` di sudut atas.
 
 ## Gerak

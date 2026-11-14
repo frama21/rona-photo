@@ -1,6 +1,6 @@
 Satu sistem visual untuk tiga web app yang dipakai berurutan pada satu folder project: **NATA** menyortir (nata.frama.my.id), **RONA** mengedit foto (rona.frama.my.id), **KALA** mengedit video (kala.frama.my.id). Siapa pun yang pindah dari satu app ke app lain harus langsung mengenali tempatnya: permukaan, ukuran, kontrol, dan bahasa sama; hanya warna aksen yang berubah, mengikuti logo app.
 
-Status: v0.3, disetujui 2026-11-14. Panduan ini adalah acuan, bukan kode yang diimpor app; komponen dibuat sendiri oleh tiap app mengikuti panduan (migrasi E1-5 NATA, E1-6 RONA, E1-7 KALA di Notion hub creative-suite). Lihat semua token dan komponen di `showcase/index.html`. Sumber ada di `design-system/` root workspace; salinan di tiap repo diperbarui dengan `node design-system/scripts/sync.mjs` dan tidak diedit langsung.
+Status: v0.4, disetujui 2026-11-14. Panduan ini adalah acuan, bukan kode yang diimpor app; komponen dibuat sendiri oleh tiap app mengikuti panduan (migrasi E1-5 NATA, E1-6 RONA, E1-7 KALA di Notion hub creative-suite). Semua token, komponen, varian, dan props bisa dilihat di Storybook: dari `design-system/` root workspace jalankan `pnpm storybook`, lalu buka http://127.0.0.1:6006. Sumber ada di `design-system/` root workspace (TypeScript); salinan di tiap repo diperbarui dengan `pnpm sync` dan tidak diedit langsung.
 
 ## Ide: bingkai dan potongan
 
@@ -23,6 +23,7 @@ Pasang `data-app="nata"`, `"rona"`, atau `"kala"` di `<html>`: itu identitas app
 | `--on-accent` | Teks dan ikon di atas `--accent-fill` | `on-*-fill`, putih di ketiga app (4.6:1) |
 | `--accent-strong` | Aksen sebagai teks, ikon, garis tab aktif, garis pilihan | `*-accent-strong` (lolos 4.5:1 di kedua tema) |
 | `--accent-soft` | Latar baris atau chip terpilih | `*-accent-soft` |
+| `--accent-on-soft` | Teks dan ikon di atas `--accent-soft` (chip, baris terpilih, tombol tonal). Jangan pakai `--accent-strong` di sana: di tema terang hanya 4.0 sampai 4.3:1 | `color-mix(in srgb, var(--accent-strong) 75%, var(--fg))`, minimum 4.6:1 di soft dan saat hover, dua tema, tiga aksen |
 
 Tombol berisi warna accent (flat, elevated) di ketiga app bertuliskan putih. Warna logo asli terlalu terang untuk teks putih (ember 3.7:1, teal 2.5:1, biru 3.7:1), jadi isian tombol memakai versi yang lebih gelap dengan rona yang sama. Ketiga isian punya kecerahan yang hampir sama, sehingga tombol terasa setara di tiga app. Warna logo asli tetap dipakai untuk logo, SelectionMark, progres, dan playhead.
 

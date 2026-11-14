@@ -13,7 +13,7 @@ Varian mengatur bentuk; warna diatur terpisah lewat `color`.
 
 ## Warna
 - `neutral` (default): isian `fg` 16% di atas `surface-1` (tonal 8%), teks `fg`, garis `border-strong`.
-- `accent`: isian `--accent-fill` dengan teks putih `--on-accent` (4.6:1). Untuk tonal, outlined, text, dan plain, teks memakai `color-mix(in srgb, var(--accent-strong) 75%, var(--fg))`, lolos 4.6:1 di surface, soft, dan saat hover di dua tema dan tiga aksen. Garis outlined memakai `--accent` (warna logo).
+- `accent`: isian `--accent-fill` dengan teks putih `--on-accent` (4.6:1). Untuk tonal, outlined, text, dan plain, teks memakai `--accent-on-soft` (`color-mix(in srgb, var(--accent-strong) 75%, var(--fg))`), lolos 4.6:1 di surface, soft, dan saat hover di dua tema dan tiga aksen. Garis outlined memakai `--accent` (warna logo).
 - `danger`: isian `danger-fill` teks putih. Hanya untuk aksi yang menghapus file atau folder, selalu dengan kata kerja dan ikon tempat sampah: crimson dan ember RONA hanya berbeda 1.5:1, jadi jangan mengandalkan warna.
 
 ## Ukuran
@@ -23,7 +23,12 @@ Varian mengatur bentuk; warna diatur terpisah lewat `color`.
 | regular (default) | `control` 40px | 16px | 8px | 14px | 16px |
 | large | `control-lg` 48px | 24px | 8px | 16px | 20px |
 
-Di pointer kasar semua ukuran naik ke minimal 44px. Input, select, segmented, dan tab memakai tinggi yang sama dengan tombol regular agar sejajar dalam satu baris. Jarak antar tombol dalam satu baris 12px (`space-3`), antar baris 16px.
+Di pointer kasar semua ukuran naik ke minimal 44px.
+
+Implementasi `icon` di app boleh memakai boolean dengan ikon sebagai children (mis. lucide) selama `label` tetap jadi `aria-label` dan tooltip; DOM dan perilakunya sama.
+
+## Kepadatan
+Di panel kerja padat (panel Develop RONA, inspector KALA) semua kontrol memakai ukuran small 32px: tombol, input, select, segmented, dan field. Regular 40px dipakai di dialog, Launcher, Pengaturan, dan sheet. Slider dan field di panel tidak boleh lebih pendek dari 32px di pointer halus dan tetap 44px di pointer kasar. Input, select, segmented, dan tab memakai tinggi yang sama dengan tombol regular agar sejajar dalam satu baris. Jarak antar tombol dalam satu baris 12px (`space-3`), antar baris 16px.
 
 ## Mode
 - **Ikon bulat** (`icon`): ikon saja, lingkaran (`radius-full`), lebar sama dengan tinggi. `label` wajib; dipakai sebagai `aria-label` dan tooltip. Untuk top bar dan toolbar pakai `variant="text"` `size="small"`.

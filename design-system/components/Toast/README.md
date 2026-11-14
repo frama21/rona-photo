@@ -1,6 +1,7 @@
 # Toast
 
 Kabar singkat setelah aksi, muncul di kanan bawah (desktop) atau bawah tengah (HP), di atas bilah aksi atau sheet menempel. Di HP toast tidak boleh menutupi top bar dan toolbar.
+- Saat keyboard virtual terbuka, tinggi layar bisa tinggal sekitar 340px (diuji di HP 411x730). Susunan di atas bilah aksi dan sheet menempel lalu menimpa toolbar, jadi pada `(max-width: 767px) and (max-height: 500px)` toast turun ke tepi bawah layar, singkat, tepat di atas bilah aksi.
 
 ## Aturan
 - Kalimat memakai kata kerja yang sama dengan tombolnya: "Pindahkan" menghasilkan "dipindahkan".
