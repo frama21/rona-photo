@@ -1,6 +1,6 @@
 /**
- * The histogram's five tonal drag zones as keyboard-operable sliders (SRS-CTL-010): Blacks · Shadows · Exposure ·
- * Highlights · Whites, each adjusting the same Light-panel value the pointer drag does, through the shared slider
+ * The histogram's five tonal drag zones as keyboard-operable sliders (SRS-CTL-010): Blacks, Shadows, Exposure ·
+ * Highlights, Whites, each adjusting the same Light-panel value the pointer drag does, through the shared slider
  * model — so arrows/Shift/Page/Home/End behave like the panel sliders, Escape cancels, and one keypress run makes one
  * history entry. The zones are transparent and let pointer events through to the drag layer below.
  */

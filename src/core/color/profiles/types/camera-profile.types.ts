@@ -1,6 +1,6 @@
 import type { CameraProfileId } from "@/shared/entities/edit-settings"
 
-/** Base tone curve: a Hill function `y = white · xᵃ / (xᵃ + pivotᵃ)` on scene-linear input (baseline included). */
+/** Base tone curve: a Hill function `y = white, xᵃ / (xᵃ + pivotᵃ)` on scene-linear input (baseline included). */
 export interface ProfileCurve {
   /** Slope in log-log at the pivot (contrast). */
   contrast: number

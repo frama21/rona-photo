@@ -59,7 +59,7 @@ export function HoverPreview({
           </span>
         )}
         {hovered && (
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-1.5 pb-1 pt-4 text-xs font-medium text-white">
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-black/70 px-1.5 pb-1 pt-4 text-xs font-medium text-white">
             {hovered.name}
           </span>
         )}

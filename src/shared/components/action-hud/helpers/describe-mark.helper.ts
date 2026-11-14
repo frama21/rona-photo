@@ -20,5 +20,5 @@ export function describeMark(mark: AppEvents["photo-marked"], t: Translate): str
         ? t("ui.action-hud.label-cleared")
         : t("ui.action-hud.label", { color: t(`metadata.color-label.${mark.value}` as MessageKey) })
   }
-  return mark.ids.length > 1 ? `${text} · ${t("common.photo-count", { count: mark.ids.length })}` : text
+  return mark.ids.length > 1 ? `${text}, ${t("common.photo-count", { count: mark.ids.length })}` : text
 }

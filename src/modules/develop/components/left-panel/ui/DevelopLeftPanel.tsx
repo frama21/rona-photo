@@ -35,12 +35,10 @@ export function DevelopLeftPanel(): React.JSX.Element {
   return (
     <aside
       aria-label={t("develop.develop-left-panel.navigator-snapshots-history-and")}
-      className="stagger-in animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
+      className="animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
     >
       <div className="shrink-0 border-b border-panel-border">
-        <p className="px-2 pt-2.5 text-xs font-medium uppercase tracking-wide">
-          {t("develop.develop-left-panel.navigator")}
-        </p>
+        <p className="px-2 pt-2.5 text-xs font-medium">{t("develop.develop-left-panel.navigator")}</p>
         <NavigatorMini />
       </div>
       <Tabs defaultValue="info" className="flex min-h-0 flex-1 flex-col">

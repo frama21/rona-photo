@@ -7,31 +7,24 @@ afterEach(() => {
 })
 
 describe("prefersReducedMotion", () => {
-  it("is on for the OS preference, for the in-app switch, and off when neither is set", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+  it("follows only the in-app switch", () => {
     expect(prefersReducedMotion()).toBe(false)
     document.documentElement.dataset.reduceMotion = "true"
     expect(prefersReducedMotion()).toBe(true)
-    delete document.documentElement.dataset.reduceMotion
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }))
-    expect(prefersReducedMotion()).toBe(true)
+    document.documentElement.dataset.reduceMotion = "false"
+    expect(prefersReducedMotion()).toBe(false)
   })
 
-  it("the switch cannot turn the OS preference off", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true }))
-    document.documentElement.dataset.reduceMotion = "false"
-    expect(prefersReducedMotion()).toBe(true)
+  it("ignores the OS preference (owner decision, ADR-0038)", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }))
+    expect(prefersReducedMotion()).toBe(false)
   })
 })
 
 describe("scrollBehavior", () => {
-  it("is smooth normally and instant under prefers-reduced-motion or the switch", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+  it("is smooth normally and instant under the switch", () => {
     expect(scrollBehavior()).toBe("smooth")
     document.documentElement.dataset.reduceMotion = "true"
-    expect(scrollBehavior()).toBe("auto")
-    delete document.documentElement.dataset.reduceMotion
-    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }))
     expect(scrollBehavior()).toBe("auto")
   })
 })

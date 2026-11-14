@@ -5,12 +5,28 @@ import { prefersReducedMotion } from "@/shared/helpers/motion.helper"
 let current = 0
 
 /**
- * Whether the browser can animate a screen change as one transition (Chromium, Safari 18+) and the user wants motion.
- * Elsewhere, and under reduced motion, the change simply happens.
+ * Whether the latest input was the keyboard. Screen changes made from the keyboard (G, D, E, Enter on a photo) happen
+ * many times a session, so they skip the transition; a pointer or touch change keeps it.
+ */
+let lastInputWasKeyboard = false
+if (typeof document !== "undefined") {
+  document.addEventListener("keydown", () => (lastInputWasKeyboard = true), true)
+  document.addEventListener("pointerdown", () => (lastInputWasKeyboard = false), true)
+}
+
+/**
+ * Whether the browser can animate a screen change as one transition (Chromium, Safari 18+), the user wants motion, and
+ * the change was not made from the keyboard. Elsewhere, under reduced motion and from the keyboard, the change simply
+ * happens.
  * @returns True when `startViewTransition` should be used.
  */
 export function canViewTransition(): boolean {
-  return typeof document !== "undefined" && "startViewTransition" in document && !prefersReducedMotion()
+  return (
+    typeof document !== "undefined" &&
+    "startViewTransition" in document &&
+    !prefersReducedMotion() &&
+    !lastInputWasKeyboard
+  )
 }
 
 /**

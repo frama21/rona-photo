@@ -80,9 +80,7 @@ export function SaveStatusIndicator() {
           role="status"
           aria-label={t(info.labelKey)}
         >
-          <span aria-hidden="true" className={cn("text-[8px] leading-none", info.dotClass)}>
-            ●
-          </span>
+          <span aria-hidden="true" className={cn("size-1.5 rounded-full bg-current", info.dotClass)} />
           <span>{t(info.labelKey)}</span>
         </span>
       )}

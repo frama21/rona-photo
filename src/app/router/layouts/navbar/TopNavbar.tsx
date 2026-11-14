@@ -121,7 +121,7 @@ export function TopNavbar() {
         // black around the light icons of the dark theme. No border at all: a transparent border still showed the scrim
         // repeating under it as a line.
         view === "develop" &&
-          "absolute inset-x-0 top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-transparent bg-linear-to-b from-panel/70 to-transparent pt-[calc(0.5rem+env(safe-area-inset-top))] [&_svg]:[filter:drop-shadow(0_0_1px_var(--color-white))_drop-shadow(0_0_1px_var(--color-white))] dark:[&_svg]:[filter:drop-shadow(0_0_1px_var(--color-black))_drop-shadow(0_0_1px_var(--color-black))] md:static md:h-12 md:border-b md:bg-toolbar md:bg-none md:pt-0 md:[&_svg]:[filter:none] md:dark:[&_svg]:[filter:none]"
+          "absolute inset-x-0 top-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-panel pt-[calc(0.5rem+env(safe-area-inset-top))] md:static md:h-12 md:border-b md:bg-toolbar  md:pt-0"
       )}
     >
       {/* Left: catalog drawer / sidebar toggle (Library) and the project menu (mark + name) */}
@@ -210,7 +210,7 @@ export function TopNavbar() {
         </TabsList>
       </Tabs>
 
-      {/* Right: undo, redo, before/after (Develop) · help, settings (never move, WCAG 3.2.6) · Export */}
+      {/* Right: undo, redo, before/after (Develop), help, settings (never move, WCAG 3.2.6), Export */}
       <div className="flex flex-1 items-center justify-end gap-1">
         {NavbarActions && (
           <Suspense fallback={<NavbarActionsFallback />}>

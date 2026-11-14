@@ -120,7 +120,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
 
       {/* Before badge */}
       {beforeAfter && !image.unsupported && (
-        <Badge variant="secondary" className="absolute left-3 top-3 z-30 font-mono text-xs tracking-widest">
+        <Badge variant="secondary" className="absolute left-3 top-3 z-30 font-mono text-xs">
           {t("develop.image-viewer.before")}
         </Badge>
       )}

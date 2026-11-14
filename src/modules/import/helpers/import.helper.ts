@@ -35,5 +35,5 @@ export function summaryDescription(summary: ImportSummary, t: typeof Translate):
     // The first reason, so "1 failed" is not a dead end (a storage error, a corrupt file…)
     parts.push(t("import.import-dialog.failed-count", { count: summary.errors.length }), summary.errors[0].message)
   }
-  return parts.join(" · ")
+  return parts.join(", ")
 }

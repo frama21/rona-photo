@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs"
 
 /**
- * `--name: #rrggbb` declarations of a rule block (light: ":root {", dark: ":root.dark {").
+ * `--name: #rrggbb` declarations of a rule block (light: ":root {", dark: ":root[data-theme=\"dark\"] {").
  * @param css - The tokens.css source.
  * @param selector - The rule selector, e.g. `:root`.
  * @returns A map of token name to lowercase hex colour.
@@ -93,7 +93,7 @@ export function failures(tokens, theme) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const css = readFileSync("src/app/styles/tokens.css", "utf8")
   const light = tokensOf(css, ":root")
-  const dark = { ...light, ...tokensOf(css, ":root.dark") }
+  const dark = { ...light, ...tokensOf(css, ':root[data-theme="dark"]') }
   const bad = [...failures(light, "light"), ...failures(dark, "dark")]
   console.log(`contrast: ${PAIRS.length * 2} pairs checked, ${bad.length} failing`)
   if (bad.length) {

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { FolderPlus, Plus, Sparkles } from "lucide-react"
+import { FolderPlus, Plus, FolderCog } from "lucide-react"
 import type { SmartRule, SmartRuleField, SmartRuleOp } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -136,7 +136,7 @@ export function SmartCollectionsSection({
                     onClick={() => onFilter({ smartCollectionId: sc.id, collectionId: null })}
                   >
                     <span className="inline-flex items-center gap-2">
-                      <Sparkles aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                      <FolderCog aria-hidden className="h-3.5 w-3.5 shrink-0" />
                       {sc.name}
                     </span>
                   </RowButton>

@@ -11,7 +11,7 @@ export function EnhanceCount() {
     <div className="flex items-center gap-2 rounded-md border border-panel-border bg-panel/60 px-3 py-2 text-xs">
       <span className="font-medium text-foreground">{countLabel}</span>
       {skipped > 0 ? (
-        <span className="text-muted-foreground">· {t("ai.enhancement-dialog.skipped", { count: skipped })}</span>
+        <span className="text-muted-foreground">({t("ai.enhancement-dialog.skipped", { count: skipped })})</span>
       ) : null}
     </div>
   )

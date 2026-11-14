@@ -173,7 +173,7 @@ export function GuideUprightToolbar() {
 
   return (
     // Mobile: just above the bottom bar (toasts use the top), text over the buttons; desktop: one row, bottom centre.
-    <div className="animate-rise absolute bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg border border-panel-border bg-toolbar/90 px-3 py-2 backdrop-blur md:bottom-3 md:flex-row md:gap-2 md:py-1.5">
+    <div className="animate-rise absolute bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-col items-center gap-1.5 rounded-lg border border-panel-border bg-toolbar px-3 py-2 md:bottom-3 md:flex-row md:gap-2 md:py-1.5">
       <span className="text-center text-xs text-muted-foreground">
         {segments.length === 0
           ? t("develop.guide-upright.draw")

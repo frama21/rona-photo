@@ -20,8 +20,8 @@ export function EnhanceSettings() {
       <SourcePreview
         image={previewImage}
         caption={
-          (selected === "denoise" ? `Denoise · ${strength}%` : `Super-Resolution · ${scale}×`) +
-          (rawCount > 1 ? " · first of " + rawCount : "")
+          (selected === "denoise" ? `Denoise, ${strength}%` : `Super-Resolution, ${scale}×`) +
+          (rawCount > 1 ? ", first of " + rawCount : "")
         }
       />
       <div className="min-w-0 flex-1 space-y-3">

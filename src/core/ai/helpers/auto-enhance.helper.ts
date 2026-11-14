@@ -151,7 +151,7 @@ function caRegressionSums(
  * grows with radius, so at a high-contrast edge one channel "lags". Regressing
  * (R−G) and (B−G) against the radial green gradient × normalized radius recovers
  * that per-radius offset; the sign says which way the channel is shifted and the
- * magnitude maps to the shader's caRed/caBlue correction (uCA · 0.006 · r²).
+ * magnitude maps to the shader's caRed/caBlue correction (uCA, 0.006, r²).
  *
  * It is intentionally a *conservative starting point* — the map from an edge
  * regression to the shader's tiny radial scale can't be calibrated exactly

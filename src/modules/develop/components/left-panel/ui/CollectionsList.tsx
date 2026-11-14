@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import { Images, Layers, Sparkles } from "lucide-react"
+import { Images, Layers, FolderCog } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
@@ -31,11 +31,7 @@ function RowButton(
 }
 
 function GroupLabel({ children }: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
-  return (
-    <p className="px-2 pb-0.5 pt-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-      {children}
-    </p>
-  )
+  return <p className="px-2 pb-0.5 pt-2 text-xs font-medium text-muted-foreground">{children}</p>
 }
 
 /**
@@ -76,7 +72,7 @@ export function CollectionsList(): React.JSX.Element {
         <RowButton
           key={sc.id}
           active={filter.smartCollectionId === sc.id}
-          icon={Sparkles}
+          icon={FolderCog}
           label={sc.name}
           onClick={() => setFilter({ smartCollectionId: sc.id, collectionId: null })}
         />

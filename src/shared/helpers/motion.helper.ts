@@ -1,16 +1,13 @@
 /**
- * Whether the user wants less motion: the OS `prefers-reduced-motion` setting, or the app's own Reduce motion switch
- * (Settings ▸ Appearance, mirrored on `<html data-reduce-motion>` by `ThemeProvider`). The switch can only add to the OS
- * preference, never override it. CSS animations follow it through tokens.css/globals.css; JS-driven motion (WAAPI,
- * `scrollIntoView`, View Transitions, tweens) has to ask here.
+ * Whether the user wants less motion: the app's own Reduce animations switch (Settings ▸ Appearance, mirrored on
+ * `<html data-reduce-motion>` by `ThemeProvider`). The OS `prefers-reduced-motion` setting is deliberately not read
+ * (owner decision, ADR-0038). CSS follows the attribute through globals.css (fades stay, movement goes); JS-driven
+ * motion (WAAPI, `scrollIntoView`, View Transitions, tweens) has to ask here.
  * @returns True when motion should be minimal.
  */
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false
-  return (
-    document.documentElement.dataset.reduceMotion === "true" ||
-    !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  )
+  return document.documentElement.dataset.reduceMotion === "true"
 }
 
 /**
@@ -36,8 +33,8 @@ export function readMotionTokens(): { fast: number; base: number; easing: string
    */
   const ms = (name: string, fallback: number) => Number.parseFloat(style.getPropertyValue(name)) || fallback
   return {
-    fast: ms("--dur-fast", 100),
-    base: ms("--dur-base", 160),
-    easing: style.getPropertyValue("--ease").trim() || "cubic-bezier(0.2, 0, 0, 1)"
+    fast: ms("--dur-fast", 120),
+    base: ms("--dur-base", 180),
+    easing: style.getPropertyValue("--ease-out").trim() || "cubic-bezier(0.23, 1, 0.32, 1)"
   }
 }

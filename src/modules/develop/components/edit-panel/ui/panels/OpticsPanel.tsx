@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Wand2 } from "lucide-react"
+import { Zap } from "lucide-react"
 import { estimateChromaticAberration } from "@/core/ai/helpers/auto-enhance.helper"
 import { Button, Label, Switch, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -107,7 +107,7 @@ export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>
             loading={caBusy}
             onClick={() => void handleRemoveCa()}
           >
-            <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <Zap className="h-3.5 w-3.5" aria-hidden="true" />
             {t("develop.optics-panel.remove-ca")}
           </Button>
           <div className="flex items-center gap-2">

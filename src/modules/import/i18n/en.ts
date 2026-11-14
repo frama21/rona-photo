@@ -7,7 +7,7 @@ export const en = {
   "import.import-dialog.clear-staged-files": "Clear staged files",
   "import.import-dialog.could-not-read-some": "Could not read some dropped items",
   "import.import-dialog.could-not-read-the": "Could not read the selected folder",
-  "import.import-dialog.create-project": "Create Project",
+  "import.import-dialog.create-project": "Create project",
   "import.import-dialog.don-t-import-suspected": "Don't import suspected duplicates",
   "import.import-dialog.drag-drop-photos-or": "Drag & drop photos or folders here",
   "import.import-dialog.drop-photos-or-folders": "Drop photos or folders here, or press Enter to browse files",
@@ -19,8 +19,8 @@ export const en = {
   "import.import-dialog.import-failed": "Import failed",
   "import.import-dialog.imported-photos": "Imported {count, plural, one {# photo} other {# photos}}",
   "import.import-dialog.importing-progress": "Importing {done} of {total}…",
-  "import.import-dialog.importing-progress-seconds": "Importing {done} of {total} · about {seconds} s left",
-  "import.import-dialog.importing-progress-minutes": "Importing {done} of {total} · about {minutes} min left",
+  "import.import-dialog.importing-progress-seconds": "Importing {done} of {total}, about {seconds} s left",
+  "import.import-dialog.importing-progress-minutes": "Importing {done} of {total}, about {minutes} min left",
   "import.import-dialog.import-cancelled":
     "Import cancelled — {count, plural, one {# photo} other {# photos}} kept",
   "import.import-dialog.rebuilding-progress": "Rebuilding previews {done} of {total}…",
@@ -47,8 +47,8 @@ export const en = {
     "{count, plural, one {# RAW file cataloged} other {# RAW files cataloged}} — RAW decoding lands in Phase 3",
   "import.import-dialog.read-edits-from-xmp": "Read edits from .xmp / .rona.json sidecars",
   "import.import-dialog.ready": "{count, plural, one {# photo ready to import} other {# photos ready to import}}",
-  "import.import-dialog.select-folder": "Select Folder…",
-  "import.import-dialog.select-from-computer": "Select from Computer",
+  "import.import-dialog.select-folder": "Select folder…",
+  "import.import-dialog.select-from-computer": "Select from computer",
   "import.import-dialog.supported-jpeg-png-webp":
     "Supported: JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…)",
   "import.import-dialog.unsupported-files": "{count, plural, one {# unsupported file} other {# unsupported files}}"

@@ -257,7 +257,7 @@ export interface UISlice {
   shortcutOverrides: ShortcutOverrides
   /** Single-character shortcuts (G, P, 1…9…) fire; off keeps only chords and arrows (WCAG 2.1.4, SRS-CTL-017). */
   singleKeyShortcuts: boolean
-  /** Settings ▸ Appearance ▸ Reduce motion: cuts animation to the minimum. The OS preference applies on top of it, never below. */
+  /** Settings ▸ Appearance ▸ Reduce animations: removes movement and scaling, fades stay. The OS preference is not read (ADR-0038). */
   reduceMotion: boolean
   /** Mobile Develop: the small histogram over the photo, top-left (toggled in the Info dialog). */
   mobileHistogram: boolean

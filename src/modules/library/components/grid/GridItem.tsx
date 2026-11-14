@@ -110,7 +110,7 @@ export const GridItem = memo(function GridItem({
             draggable={!!reorderCollectionId}
             {...reorderDragHandlers(reorderCollectionId, image.id, setIsDragging)}
             className={cn(
-              "group flex h-full w-full flex-col overflow-hidden rounded-md transition duration-(--dur-base) ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "group flex h-full w-full flex-col overflow-hidden rounded-md transition-[scale,opacity] duration-(--dur-base) ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               reorderCollectionId ? "cursor-grab" : "cursor-pointer",
               isDragging && "opacity-40",
               (selected || isActive) && "ring-2 ring-selection",
@@ -122,9 +122,11 @@ export const GridItem = memo(function GridItem({
           >
             <div
               className={cn(
-                "relative min-h-0 flex-1 overflow-hidden bg-image-bg transition-[filter]",
-                "group-hover:brightness-110",
-                isActive && "brightness-105"
+                "relative min-h-0 flex-1 overflow-hidden bg-image-bg",
+                // A flat light veil on hover (opacity only), instead of a filter on the whole thumbnail.
+                "after:pointer-events-none after:absolute after:inset-0 after:bg-white after:opacity-0 after:transition-opacity after:duration-(--dur-fast)",
+                "group-hover:after:opacity-[0.06]",
+                isActive && "after:opacity-[0.04]"
               )}
             >
               {noPreview ? (
@@ -132,7 +134,7 @@ export const GridItem = memo(function GridItem({
                   className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-foreground"
                   title={image.decodeError}
                 >
-                  <span className="rounded bg-surface-hover px-1.5 py-0.5 text-xs font-semibold tracking-wide">
+                  <span className="rounded bg-surface-hover px-1.5 py-0.5 text-xs font-semibold">
                     {fileExtension(image.fileName)}
                   </span>
                   <ImageOff aria-hidden className="h-5 w-5" />
@@ -162,7 +164,7 @@ export const GridItem = memo(function GridItem({
                 </>
               )}
               {!isDesktop && image.isRaw && (
-                <span className="rounded bg-surface-hover px-1 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground">
+                <span className="rounded bg-surface-hover px-1 py-0.5 text-xs font-semibold text-muted-foreground">
                   {t("common.raw")}
                 </span>
               )}

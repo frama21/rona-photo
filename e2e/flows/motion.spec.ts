@@ -34,14 +34,14 @@ test("Settings ▸ Appearance ▸ Reduce motion is off by default, switches moti
 
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   await page.getByRole("button", { name: "Appearance" }).click()
-  const toggle = page.getByRole("switch", { name: "Reduce motion" })
+  const toggle = page.getByRole("switch", { name: "Reduce animations" })
   await expect(toggle).not.toBeChecked()
   await toggle.click()
   await expect(root).toHaveAttribute("data-reduce-motion", "true")
-  // Every animation duration collapses (the tokens and the global override).
+  // Movement and scaling are gone (an entrance becomes a fade); the duration tokens stay.
   expect(
     await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--dur-base").trim())
-  ).toBe("0.01ms")
+  ).toBe("180ms")
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).state.ui.reduceMotion, REDUCE_KEY)).toBe(
     true
   )
@@ -163,7 +163,7 @@ test("on a screen change the navbar and the side panels are held out of the page
             const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement
             if (pseudo) names.add(pseudo)
             const n = (a as CSSAnimation).animationName
-            if (n === "tab-in" || n === "panel-in") names.add(n)
+            if (n === "panel-in") names.add(n)
           }
           if (performance.now() < end) requestAnimationFrame(tick)
           else resolve([...names])
@@ -174,7 +174,6 @@ test("on a screen change the navbar and the side panels are held out of the page
   await page.getByRole("gridcell").first().dblclick()
   const names = await seen
   for (const n of ["navbar", "left-panel", "right-panel"]) expect(names.join()).toContain(`(${n})`)
-  // The panels' own entrance and their stacked blocks rise in.
+  // The panels' own entrance plays; their blocks no longer stagger in (a frequent surface, ADR-0038).
   expect(names).toContain("panel-in")
-  expect(names).toContain("tab-in")
 })

@@ -18,7 +18,7 @@ describe("describeMark", () => {
     expect(describeMark({ kind: "rating", ids: ["a"], value: 3 }, t)).toBe("Rated 3 stars")
     expect(describeMark({ kind: "rating", ids: ["a"], value: 0 }, t)).toBe("Rating cleared")
     expect(describeMark({ kind: "flag", ids: ["a"], value: "pick" }, t)).toBe("Picked")
-    expect(describeMark({ kind: "label", ids: ["a", "b"], value: "red" }, t)).toBe("Red label · 2 photos")
+    expect(describeMark({ kind: "label", ids: ["a", "b"], value: "red" }, t)).toBe("Red label, 2 photos")
   })
 })
 

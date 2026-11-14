@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react"
+import { ImageUpscale } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import type { EnhancedBadgeProps } from "@/shared/components/rating/types/enhanced-badge.types"
 import { labelFor } from "@/shared/components/rating/helpers/enhanced-badge.helper"
@@ -7,5 +7,5 @@ import { labelFor } from "@/shared/components/rating/helpers/enhanced-badge.help
 export function EnhancedBadge({ enhanced, className }: Readonly<EnhancedBadgeProps>) {
   if (!enhanced) return null
   const label = labelFor(enhanced)
-  return <Sparkles role="img" aria-label={label} className={cn("h-3 w-3 shrink-0 text-primary", className)} />
+  return <ImageUpscale role="img" aria-label={label} className={cn("h-3 w-3 shrink-0 text-primary", className)} />
 }

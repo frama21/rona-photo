@@ -38,7 +38,7 @@ export function CatalogSidebar() {
   }
 
   const sidebarBody = (
-    <div className="stagger-in flex flex-col gap-4 py-3">
+    <div className="flex flex-col gap-4 py-3">
       <section>
         <SectionHeader title={t("common.catalog")} />
         <RowButton
@@ -84,7 +84,7 @@ export function CatalogSidebar() {
           <button
             type="button"
             aria-label={t("library.catalog-sidebar.close-catalog")}
-            className="animate-fade-in fixed inset-0 z-299 bg-background/70 backdrop-blur-sm"
+            className="animate-fade-in fixed inset-0 z-299 bg-black/60"
             onClick={() => setMobileSidebarOpen(false)}
           />
           <aside className="animate-drawer-in fixed inset-y-0 left-0 z-300 flex w-[min(20rem,85vw)] flex-col border-r border-panel-border bg-panel shadow-xl">

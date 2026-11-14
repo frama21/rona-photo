@@ -52,9 +52,7 @@ export function MetadataPanel() {
       className="[view-transition-name:right-panel] hidden w-80 shrink-0 flex-col overflow-hidden border-l border-panel-border bg-panel md:flex"
     >
       <div className="flex h-9 shrink-0 items-center justify-between border-b border-panel-border pl-3 pr-1">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {t("common.metadata")}
-        </span>
+        <span className="text-xs font-semibold text-muted-foreground">{t("common.metadata")}</span>
         <IconTooltip label={t("metadata.metadata-panel.hide-metadata-panel")} side="left">
           <Button
             variant="ghost"
@@ -84,16 +82,14 @@ function PanelBody({ image }: Readonly<{ image: ImageRecord }>) {
   return (
     <Accordion type="multiple" defaultValue={["info", "exif", "keywords", "file"]}>
       <AccordionItem value="info">
-        <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          {t("common.info")}
-        </AccordionTrigger>
+        <AccordionTrigger className="px-4 py-2 text-xs font-semibold">{t("common.info")}</AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
           <InfoSection image={image} />
         </AccordionContent>
       </AccordionItem>
 
       <AccordionItem value="exif">
-        <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
+        <AccordionTrigger className="px-4 py-2 text-xs font-semibold">
           {t("metadata.metadata-panel.exif")}
         </AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
@@ -102,18 +98,14 @@ function PanelBody({ image }: Readonly<{ image: ImageRecord }>) {
       </AccordionItem>
 
       <AccordionItem value="keywords">
-        <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          {t("common.keywords")}
-        </AccordionTrigger>
+        <AccordionTrigger className="px-4 py-2 text-xs font-semibold">{t("common.keywords")}</AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
           <KeywordsSection image={image} />
         </AccordionContent>
       </AccordionItem>
 
       <AccordionItem value="file">
-        <AccordionTrigger className="px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          {t("common.file")}
-        </AccordionTrigger>
+        <AccordionTrigger className="px-4 py-2 text-xs font-semibold">{t("common.file")}</AccordionTrigger>
         <AccordionContent className="px-4 pb-3">
           <FileSection image={image} />
         </AccordionContent>

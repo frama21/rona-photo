@@ -31,7 +31,7 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-foreground">{project.name}</span>
           <span className="block text-xs text-muted-foreground">
-            {t("common.photo-count", { count: project.imageCount })} ·{" "}
+            {t("common.photo-count", { count: project.imageCount })},{" "}
             {formatRelative(project.lastOpenedAt, locale)}
           </span>
         </span>

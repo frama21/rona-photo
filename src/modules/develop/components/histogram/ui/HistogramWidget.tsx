@@ -172,8 +172,8 @@ export function HistogramWidget(
               onPointerCancel={onPointerUp}
               onPointerLeave={() => setHoverZone(null)}
             />
-            {/* Desktop hover: reveal the five tonal drag zones (Blacks · Shadows ·
-                Exposure · Highlights · Whites) so it's clear which part of the
+            {/* Desktop hover: reveal the five tonal drag zones (Blacks, Shadows ·
+                Exposure, Highlights, Whites) so it's clear which part of the
                 curve each drag moves. Hidden on the compact mobile histogram. */}
             {!compact && hoverZone && (
               <div aria-hidden className="pointer-events-none absolute inset-0 flex">

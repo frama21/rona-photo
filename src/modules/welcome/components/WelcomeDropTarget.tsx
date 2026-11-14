@@ -11,7 +11,7 @@ export function WelcomeDropTarget() {
   return (
     <div
       aria-hidden="true"
-      className="animate-fade-in pointer-events-none fixed inset-3 z-50 hidden flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-selection bg-background/85 text-center backdrop-blur-sm pointer-fine:flex"
+      className="animate-fade-in pointer-events-none fixed inset-3 z-50 hidden flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-selection bg-background text-center pointer-fine:flex"
     >
       <ImagePlus className="size-10 text-selection" />
       <p className="text-base font-medium">{t("welcome.welcome-page.drop-title")}</p>

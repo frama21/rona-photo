@@ -6,7 +6,7 @@ export const en = {
   "welcome.welcome-page.about": "About",
   "welcome.welcome-page.confirm-delete": 'Delete project "{name}"? This cannot be undone.',
   "welcome.welcome-page.could-not-open-project": "Could not open project folder",
-  "welcome.welcome-page.delete-project": "Delete Project",
+  "welcome.welcome-page.delete-project": "Delete project",
   "welcome.welcome-page.deleted-project": 'Deleted "{name}"',
   "welcome.welcome-page.failed-to-delete-project": "Failed to delete project",
   "welcome.welcome-page.failed-to-open-project": "Failed to open project",
@@ -33,7 +33,7 @@ export const en = {
     "Restored {restored, plural, one {# photo} other {# photos}} ({edited} with edits), {added} new, {missing} missing",
   "welcome.welcome-page.project-name": "Project name",
   "welcome.welcome-page.recent-projects": "Recent projects",
-  "welcome.welcome-page.recent-projects-2": "Recent Projects",
+  "welcome.welcome-page.recent-projects-2": "Recent projects",
   "welcome.welcome-page.welcome": "Welcome",
   "welcome.welcome-page.your-photos-never-leave": "Your photos never leave this device."
 } as const

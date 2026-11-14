@@ -12,8 +12,8 @@
    with DESKTOP_QUERY in shared/config/breakpoints.ts (the JS side). */
 @custom-variant md (@media (width >= 64rem) and (pointer: fine));
 
-/* Tailwind v4 dark variant driven by the .dark class (UID: light/dark/system theme) */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Tailwind v4 dark variant driven by `<html data-theme>` (light/dark; ADR-0038) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Map RONA tokens into the Tailwind v4 theme. New names first (doc §3.10: `accent` is the brand accent, `muted` the
    secondary text colour); the second block is the transitional v1.3.0 vocabulary (`primary`, `muted-foreground`,
@@ -87,6 +87,9 @@
   --text-xs: 12px;
   --text-xs--line-height: 16px;
 
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+
   --shadow-e1: var(--shadow-e1);
   --shadow-e2: var(--shadow-e2);
 }
@@ -113,6 +116,26 @@
   /* The View Transition root snapshot paints this, so it must never be transparent. */
   html {
     background-color: var(--background);
+    /* Mobile baseline: no grey tap flash (every control has its own :active), no font inflation in landscape, and no
+       pull-to-refresh or rubber band on the page itself. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+  /* A scrolling panel keeps its own bounce but never chains the scroll to the page behind it. */
+  .overflow-y-auto,
+  .overflow-auto {
+    overscroll-behavior: contain;
+  }
+  /* A control is not content: no text selection or callout on long-press, and no double-tap-zoom wait. */
+  button,
+  [role="button"],
+  [role="tab"],
+  .rona-chip {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
   body {
     background-color: var(--background);
@@ -259,16 +282,15 @@
   }
   /* Skeleton shimmer (UID §10.2) */
   .animate-shimmer {
-    background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-hi) 50%, var(--skeleton-base) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+    background: var(--skeleton-base);
+    animation: skeleton-pulse 1.2s var(--ease-in-out) infinite alternate;
   }
-  @keyframes shimmer {
-    0% {
-      background-position: 200% 0;
+  @keyframes skeleton-pulse {
+    from {
+      opacity: 0.6;
     }
-    100% {
-      background-position: -200% 0;
+    to {
+      opacity: 1;
     }
   }
   .no-scrollbar::-webkit-scrollbar {
@@ -277,40 +299,17 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
-  /* Radix accordion open/close (uses --radix-accordion-content-height) */
-  .animate-accordion-down {
-    animation: accordion-down var(--dur-base) var(--ease);
-  }
-  .animate-accordion-up {
-    animation: accordion-up var(--dur-base) var(--ease);
-  }
   /* Entrance animations for overlays/popovers (UID §10.1 standard durations) */
   .animate-fade-in {
     animation: fade-in var(--dur-base) var(--ease);
   }
-  /* The content of a tab or tool rises in as it is shown (opacity + 8 px), a little slower than a plain fade. */
+  /* The content of a tab or tool fades in. Switching sections is frequent, so there is no movement. */
   .animate-tab-in {
-    animation: tab-in var(--dur-slow) var(--ease) both;
-  }
-  /* The blocks of a side panel rise in one after another (the panel's own slide-in plays on the panel). */
-  .stagger-in > * {
-    animation: tab-in var(--dur-slow) var(--ease) both;
-  }
-  .stagger-in > :nth-child(2) {
-    animation-delay: 40ms;
-  }
-  .stagger-in > :nth-child(3) {
-    animation-delay: 80ms;
-  }
-  .stagger-in > :nth-child(4) {
-    animation-delay: 120ms;
-  }
-  .stagger-in > :nth-child(n + 5) {
-    animation-delay: 160ms;
+    animation: fade-in var(--dur-fast) var(--ease-out) both;
   }
   /* A side panel slides in from its edge when toggled on (the shift is set per side with --panel-shift). */
   .animate-panel-in {
-    animation: panel-in var(--dur-base) var(--ease) both;
+    animation: panel-in var(--dur-slow) var(--ease-out) both;
   }
   /* The action HUD pill: rises and settles (opacity + transform only). */
   .animate-hud-in {
@@ -374,22 +373,6 @@
   }
 }
 
-@keyframes accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-  }
-}
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-  }
-  to {
-    height: 0;
-  }
-}
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -405,19 +388,7 @@
 @keyframes panel-in {
   from {
     opacity: 0;
-    transform: translateX(var(--panel-shift, -12px));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-/* Rises DOWN into place from above: a shift toward the bottom would add scrollable overflow to the panel (and its
-   scrolling ancestors) for the length of the animation, flashing a scrollbar. */
-@keyframes tab-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
+    transform: translateX(var(--panel-shift, -8px));
   }
   to {
     opacity: 1;
@@ -427,7 +398,7 @@
 @keyframes hud-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.96);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -569,29 +540,37 @@
   animation: toast-out var(--dur-base) var(--ease) both;
 }
 
-/* Respect prefers-reduced-motion (UID §11.5) and the in-app Reduce motion switch (`[data-reduce-motion]`, WCAG 2.3.3). */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Reduce motion is the app's own switch (Settings ▸ Appearance ▸ Reduce animations, `<html data-reduce-motion>`, WCAG 2.3.3),
+   not the OS media query. It keeps fades and colour changes (they help comprehension) and removes movement and scale:
+   entrances become a plain fade, and transitions keep only opacity and colour. View Transitions are skipped in JS
+   (`prefersReducedMotion()`), so the rules below only cover CSS animations and transitions. */
+:root[data-reduce-motion="true"] {
+  :is(
+    .animate-panel-in,
+    .animate-hud-in,
+    .animate-rise,
+    .animate-sub-in,
+    .animate-toolrow-in,
+    .animate-develop,
+    .animate-dialog-in,
+    .animate-drawer-in,
+    .animate-sheet-up,
+    .animate-selectbar-up,
+    .animate-toast-in
+  ) {
+    animation-name: fade-in !important;
+    animation-delay: 0ms !important;
   }
-  /* View Transitions render in pseudo-elements that `*` does not match. */
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  :is(.animate-dialog-in[data-ending-style], .animate-toast-out) {
+    animation-name: fade-out !important;
+  }
+  :is(.animate-shimmer, .animate-meter) {
     animation: none !important;
   }
-}
-:root[data-reduce-motion="true"] {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: color, background-color, border-color, opacity, box-shadow, fill, stroke !important;
   }
   &::view-transition-group(*),
   &::view-transition-old(*),
@@ -660,6 +639,15 @@ html[data-vt-dir="back"]::view-transition-new(root) {
   from {
     opacity: 0;
     transform: translateX(-16px);
+  }
+}
+
+/* iOS zooms the page when a text field under 16 px is focused, and does not zoom back. Unlayered, so it also beats the
+   size utilities (`text-xs`) on touch devices; `.mobile-dense` below only shrinks heights, never this font. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  textarea {
+    font-size: 16px;
   }
 }
 

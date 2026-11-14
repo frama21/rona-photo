@@ -7,7 +7,7 @@
  */
 import { test, expect } from "@playwright/test"
 
-test.use({ baseURL: "http://localhost:4173" })
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}` })
 
 test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request", async ({ page }) => {
   test.setTimeout(240_000)
@@ -16,7 +16,8 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   page.on("request", req => {
     const url = req.url()
     if (url.startsWith("data:") || url.startsWith("blob:")) return
-    if (new URL(url).origin !== "http://localhost:4173") offOrigin.push(`${req.method()} ${url}`)
+    if (new URL(url).origin !== `http://localhost:${process.env.E2E_PORT ?? 4174}`)
+      offOrigin.push(`${req.method()} ${url}`)
   })
   // A CSP-blocked cross-origin request never reaches the "request" event at all (Chromium blocks it
   // before dispatch, verified against a deliberately injected fetch to a fake origin) — so this alone

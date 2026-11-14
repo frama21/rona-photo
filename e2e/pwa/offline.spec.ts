@@ -4,7 +4,7 @@
  */
 import { test, expect } from "@playwright/test"
 
-test.use({ baseURL: "http://localhost:4173", serviceWorkers: "allow" })
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}`, serviceWorkers: "allow" })
 
 test("after the first load: offline import -> edit -> export, no failed requests", async ({ page, context }) => {
   test.setTimeout(240_000)

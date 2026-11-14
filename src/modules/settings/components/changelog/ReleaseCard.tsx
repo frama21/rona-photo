@@ -6,7 +6,7 @@ import type { Release } from "../../types/changelog.types"
 import { BulletList } from "./BulletList"
 import { InlineText } from "./InlineText"
 
-/** One release on the timeline: a dot on the rail, "version · date", its intro and its groups. */
+/** One release on the timeline: a dot on the rail, "version, date", its intro and its groups. */
 export function ReleaseCard({ release, latest }: { release: Release; latest: boolean }) {
   const t = useT()
   const unreleased = release.date === null
@@ -30,7 +30,7 @@ export function ReleaseCard({ release, latest }: { release: Release; latest: boo
           </time>
         )}
         {latest && !unreleased && (
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
             {t("settings.changelog.latest")}
           </span>
         )}
@@ -44,7 +44,7 @@ export function ReleaseCard({ release, latest }: { release: Release; latest: boo
         <section key={g.title} className="mt-3">
           <h4
             className={cn(
-              "mb-1.5 inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase",
+              "mb-1.5 inline-block rounded-md px-2 py-0.5 text-xs font-semibold",
               GROUP_STYLE[g.title] ?? GROUP_STYLE_FALLBACK
             )}
           >

@@ -9,7 +9,7 @@ export const en = {
   "presets.sync-settings-dialog.exposure-matched":
     "Exposure matched on {count, plural, one {# photo} other {# photos}}",
   "presets.sync-settings-dialog.match": "Match",
-  "presets.sync-settings-dialog.match-total-exposures": "Match Total Exposures",
+  "presets.sync-settings-dialog.match-total-exposures": "Match total exposures",
   "presets.sync-settings-dialog.matching-reads-shutter-aperture":
     "Matching reads shutter, aperture and ISO from EXIF, and these photos have none.",
   "presets.sync-settings-dialog.no-active-photo-selected": "No active photo selected.",
@@ -22,7 +22,7 @@ export const en = {
   "presets.sync-settings-dialog.source-photo": "Source photo",
   "presets.sync-settings-dialog.sync": "Sync",
   "presets.sync-settings-dialog.sync-count": "{count, plural, one {Sync # Photo} other {Sync # Photos}}",
-  "presets.sync-settings-dialog.sync-settings": "Sync Settings",
+  "presets.sync-settings-dialog.sync-settings": "Sync settings",
   "presets.sync-settings-dialog.targets": "{count, plural, one {# selected photo} other {# selected photos}}"
 } as const
 

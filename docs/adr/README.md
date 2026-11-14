@@ -41,3 +41,4 @@ One page each: context, decision, consequences. Numbering follows [SDD §19](../
 | [0035](0035-brand-identity-frame-and-ember.md)                    | New brand identity: the frame and the ember light; Ember is the default accent                            | Accepted (wordmark superseded by 0036)   |
 | [0036](0036-lowercase-wordmark.md)                                | The wordmark is a soft lowercase "rona"                                                                   | Accepted                                 |
 | [0037](0037-design-system-guide-copy.md)                          | `design-system/` is a read-only copy of the creative-suite guide, excluded from lint, format and Tailwind | Accepted                                 |
+| [0038](0038-app-theme-attribute-and-reduce-motion-switch.md)      | Theme as `data-theme`, Reduce animations as the only motion switch, suite motion tokens                   | Accepted                                 |

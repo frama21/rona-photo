@@ -12,7 +12,7 @@ import { gpuMeta } from "./gpu-meta"
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 
-const BASE = "http://localhost:4173"
+const BASE = `http://localhost:${process.env.E2E_PORT ?? 4174}`
 const PROFILES = { desktop: { cpu: 1, slow4g: false }, "low-end": { cpu: 4, slow4g: true } } as const
 type Result = Record<string, unknown>
 

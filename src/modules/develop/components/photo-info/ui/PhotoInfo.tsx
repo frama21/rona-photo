@@ -24,7 +24,7 @@ function Row({ label, value }: Readonly<{ label: string; value: string }>): Reac
 function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>): React.JSX.Element {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">{title}</p>
+      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{title}</p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">{children}</dl>
     </div>
   )
@@ -44,7 +44,7 @@ export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JS
         <Row label={t("metadata.photo-info.path")} value={image.relativePath} />
         <Row
           label={t("metadata.photo-info.type")}
-          value={`${image.mimeType || "—"}${image.isRaw ? " · RAW" : ""}`}
+          value={`${image.mimeType || "—"}${image.isRaw ? ", RAW" : ""}`}
         />
         <Row label={t("common.size")} value={formatBytes(image.fileSize, locale)} />
         <Row label={t("common.dimensions")} value={`${dimensions.width} × ${dimensions.height}`} />

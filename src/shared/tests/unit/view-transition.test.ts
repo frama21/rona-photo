@@ -28,7 +28,7 @@ function stubTransitions() {
 }
 
 describe("canViewTransition", () => {
-  it("needs the browser API and no reduced-motion preference (OS or the in-app switch)", () => {
+  it("needs the browser API and the in-app Reduce animations switch off", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }))
     expect(canViewTransition()).toBe(false)
     stubTransitions()

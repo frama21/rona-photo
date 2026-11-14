@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from "react"
-import { ScanSearch, Sparkles, Wand2 } from "lucide-react"
+import { ScanSearch, ImageUpscale, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Button, CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
@@ -75,7 +75,7 @@ export function AiEnhanceSection(): React.JSX.Element | null {
   if (!image.isRaw) {
     return (
       <div className="animate-sub-in flex gap-2.5 rounded-lg border border-panel-border bg-surface-hover/40 p-3">
-        <Sparkles className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <ImageUpscale className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div>
           <p className="text-xs font-medium text-foreground">{t("ai.enhance-panel.raw-only-title")}</p>
           <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{t("ai.enhance-panel.raw-only")}</p>
@@ -103,7 +103,7 @@ export function AiEnhanceSection(): React.JSX.Element | null {
         <ChoiceCard
           selected={choice === "denoise"}
           disabled={!models.denoise || running}
-          icon={<Wand2 className="size-3.5" aria-hidden="true" />}
+          icon={<Zap className="size-3.5" aria-hidden="true" />}
           title={t("ai.enhancement-dialog.ai-denoise")}
           desc={models.denoise ? t("ai.enhance-panel.denoise-desc") : t("ai.enhance-panel.model-missing")}
           onSelect={() => setChoice("denoise")}
@@ -185,7 +185,7 @@ export function AiEnhanceSection(): React.JSX.Element | null {
         loading={running}
         onClick={run}
       >
-        <Sparkles className="size-4" aria-hidden="true" />
+        <ImageUpscale className="size-4" aria-hidden="true" />
         {runLabel}
       </Button>
     </div>

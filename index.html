@@ -17,7 +17,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="RONA" />
     <meta name="application-name" content="RONA" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <!-- Keep this private tool out of search engines (robots.txt blocks crawling; this blocks indexing of any linked URL). -->
     <meta name="robots" content="noindex, nofollow" />
     <meta
@@ -41,7 +44,7 @@
       html {
         background: #f3f3f3;
       }
-      html.dark {
+      html[data-theme="dark"] {
         background: #1c1c1c;
       }
       body {
@@ -57,7 +60,7 @@
         gap: 20px;
         color: #1d1d1d;
       }
-      html.dark .rona-boot {
+      html[data-theme="dark"] .rona-boot {
         color: #ededed;
       }
       .rona-boot__mark {
@@ -85,7 +88,7 @@
         background: #b9471b;
         animation: ronaSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
-      html.dark .rona-boot__seg {
+      html[data-theme="dark"] .rona-boot__seg {
         background: #ff8f5e;
       }
       @keyframes ronaFade {

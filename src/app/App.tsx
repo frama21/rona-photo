@@ -72,7 +72,7 @@ function LightsOutLayer() {
         type="button"
         aria-label={t("app.app.turn-the-lights-back")}
         onClick={toggleLightsOut}
-        className="pointer-events-auto mt-3 rounded-full border border-panel-border bg-toolbar/90 px-3 py-1 text-xs text-muted-foreground shadow-lg backdrop-blur transition-opacity hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="pointer-events-auto mt-3 rounded-full border border-panel-border bg-toolbar px-3 py-1 text-xs text-muted-foreground shadow-lg transition-opacity hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {t("app.app.lights-out-press-l")}
       </button>

@@ -1,7 +1,7 @@
 import { useT } from "@/shared/i18n"
 import { labelOf } from "../../../../helpers/labels.helper"
 import { useState } from "react"
-import { WandSparkles } from "lucide-react"
+import { Zap } from "lucide-react"
 import { LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import { computeAutoEnhance } from "@/core/ai/helpers/auto-enhance.helper"
 import {
@@ -59,7 +59,7 @@ export function LightPanel(): React.JSX.Element {
           loading={busy}
           onClick={() => void handleAuto()}
         >
-          <WandSparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <Zap className="h-3.5 w-3.5" aria-hidden="true" />
           {t("develop.light-panel.auto")}
         </Button>
       </PanelActions>

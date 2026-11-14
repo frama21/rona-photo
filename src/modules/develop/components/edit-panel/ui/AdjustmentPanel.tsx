@@ -179,7 +179,7 @@ export function AdjustmentPanel(
 
   return (
     <aside
-      className="stagger-in [view-transition-name:right-panel] flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel"
+      className="[view-transition-name:right-panel] flex w-80 shrink-0 flex-col border-l border-panel-border bg-panel"
       aria-label={t("develop.adjustment-panel.adjustments")}
     >
       <div className="shrink-0 border-b border-panel-border p-3">
@@ -193,7 +193,7 @@ export function AdjustmentPanel(
             // A tool opened from the rail replaces the edit sections; the rail's Edit button returns to them.
             <section aria-label={panelLabel(t, toolPanel)}>
               <div className="flex h-10 items-center gap-1 border-b border-panel-border px-3">
-                <h2 className="flex-1 text-xs font-medium uppercase tracking-wide">{panelLabel(t, toolPanel)}</h2>
+                <h2 className="flex-1 text-xs font-medium">{panelLabel(t, toolPanel)}</h2>
                 {toolPanel === "crop" ? <ResetPanelButton panel="crop" /> : null}
               </div>
               <div className="px-3 py-2">

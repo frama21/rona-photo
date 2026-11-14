@@ -3,7 +3,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 export function SectionHeader({ title, action }: Readonly<{ title: string; action?: React.ReactNode }>) {
   return (
     <div className="flex h-7 items-center justify-between px-3">
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</span>
+      <span className="text-xs font-semibold text-muted-foreground">{title}</span>
       {action}
     </div>
   )

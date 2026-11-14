@@ -5,7 +5,7 @@
  * `color-mix()` and opacity modifiers work everywhere. Components never carry colour literals — they use these tokens
  * (guard: `pnpm check:tokens`), and every text/graphic pair is re-checked in CI (`pnpm check:contrast`, SRS-A11-004).
  *
- * Theme is the `.dark` class on <html> (set pre-paint by public/theme-init.js); light is the :root default.
+ * Theme is `data-theme` on <html> (set pre-paint by public/theme-init.js); light is the :root default.
  * Accent is `data-accent` (ember | blue | violet | emerald | rose), ember by default (ADR-0035); only --accent changes,
  * never the neutrals. --brand-* are the logo's fixed colours (docs/assets/brand), the same in both themes.
  */
@@ -66,10 +66,13 @@
     --radius-xl: 16px;
     --shadow-e1: 0 4px 16px rgb(0 0 0 / 0.12);
     --shadow-e2: 0 12px 32px rgb(0 0 0 / 0.18);
-    --dur-fast: 100ms;
-    --dur-base: 160ms;
-    --dur-slow: 240ms;
-    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --dur-fast: 120ms;
+    --dur-base: 180ms;
+    --dur-slow: 280ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease: var(--ease-out);
 
     /* ---- Type (doc §3.4): one family; numbers use tabular-nums, so no monospace font ---- */
     --font-sans: "Inter Variable", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
@@ -105,7 +108,7 @@
     --status-info: var(--accent);
   }
 
-  :root.dark {
+  :root[data-theme="dark"] {
     color-scheme: dark;
 
     --bg: #1c1c1c;
@@ -159,19 +162,5 @@
   }
   :root[data-accent="rose"] {
     --accent: var(--accent-rose);
-  }
-
-  /* Reduce motion: the OS preference, or Settings ▸ Appearance ▸ Reduce motion (ThemeProvider sets the attribute). */
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      --dur-fast: 0.01ms;
-      --dur-base: 0.01ms;
-      --dur-slow: 0.01ms;
-    }
-  }
-  :root[data-reduce-motion="true"] {
-    --dur-fast: 0.01ms;
-    --dur-base: 0.01ms;
-    --dur-slow: 0.01ms;
   }
 }

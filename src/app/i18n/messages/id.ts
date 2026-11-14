@@ -12,7 +12,7 @@ export const id: Record<keyof typeof en, string> = {
   "app.router.resume-title": "Lanjutkan proyek",
   "app.export-crash.title": "Ekspor terakhir tidak selesai",
   "app.export-crash.note":
-    "RONA dimuat ulang saat ekspor berjalan (langkah terakhir: {phase}). Pengaturan → Salin diagnostik memuat detailnya jika kamu ingin melaporkannya.",
+    'RONA dimuat ulang saat ekspor berjalan (langkah terakhir: {phase}). Di Pengaturan, "Salin diagnostik" memuat detailnya jika kamu ingin melaporkannya.',
   "app.pwa.offline": "Kamu sedang offline",
   "app.pwa.offline-note": "Pengeditan tetap berjalan; fotomu memang tidak butuh jaringan.",
   "app.pwa.offline-ready": "Siap dipakai offline",
@@ -32,7 +32,7 @@ export const id: Record<keyof typeof en, string> = {
   "catalog.confirm-delete.confirm":
     "Hapus permanen {subject} dari disk?\n\nFile asli dihapus dari drive-mu beserta sidecar RONA-nya. Ini tidak bisa dibatalkan.",
   "catalog.batch-undo.synced": "{count} foto disamakan dari {name}",
-  "catalog.batch-undo.undone": "Dibatalkan · {count} foto dikembalikan",
+  "catalog.batch-undo.undone": "Dibatalkan, {count} foto dikembalikan",
   "catalog.confirm-delete.delete-failed": "Gagal menghapus",
   "catalog.remove-undo.removed": "{count, plural, other {# foto}} dihapus dari katalog",
   "catalog.remove-undo.restored": "{count, plural, other {# foto}} dipulihkan",

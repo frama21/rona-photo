@@ -61,7 +61,7 @@ const MenuSeparator = React.forwardRef<
 MenuSeparator.displayName = "MenuSeparator"
 
 function MenuShortcut({ className, ...props }: Readonly<React.HTMLAttributes<HTMLSpanElement>>) {
-  return <span className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)} {...props} />
+  return <span className={cn("ml-auto text-xs text-muted-foreground", className)} {...props} />
 }
 MenuShortcut.displayName = "MenuShortcut"
 

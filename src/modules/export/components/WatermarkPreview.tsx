@@ -29,7 +29,7 @@ export function WatermarkPreview({
           ref={canvasRef}
           role="img"
           aria-label={t("export.watermark.preview-alt", { name: record.fileName })}
-          className="block max-h-[45vh] max-w-full rounded-sm bg-surface-hover"
+          className="block max-h-[45dvh] max-w-full rounded-sm bg-surface-hover"
           width={640}
           height={427}
         />

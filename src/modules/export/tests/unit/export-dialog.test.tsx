@@ -18,7 +18,7 @@ describe("PositionGrid", () => {
     expect(group).toBeInTheDocument()
     const radios = screen.getAllByRole("radio")
     expect(radios).toHaveLength(9)
-    expect(screen.getByRole("radio", { name: "Bottom Right" })).toHaveAttribute("aria-checked", "true")
+    expect(screen.getByRole("radio", { name: "Bottom right" })).toHaveAttribute("aria-checked", "true")
     fireEvent.click(screen.getByRole("radio", { name: "Top center" }))
     expect(onChange).toHaveBeenCalledWith("top-center")
   })

@@ -15,7 +15,7 @@ import { gpuMeta } from "./gpu-meta"
 import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs"
 
-const BASE = "http://localhost:4173"
+const BASE = `http://localhost:${process.env.E2E_PORT ?? 4174}`
 const BUDGET_MB = 150
 const PHONE = { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true }
 const DESKTOP = { viewport: { width: 1440, height: 900 } }

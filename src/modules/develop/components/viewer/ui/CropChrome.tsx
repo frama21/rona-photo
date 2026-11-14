@@ -165,7 +165,7 @@ export function CropChrome({
       {/* Live angle readout next to the cursor */}
       {badge && (
         <div
-          className="pointer-events-none absolute z-20 rounded border border-panel-border bg-toolbar/90 px-1.5 py-0.5 font-mono text-xs text-foreground backdrop-blur"
+          className="pointer-events-none absolute z-20 rounded border border-panel-border bg-toolbar px-1.5 py-0.5 font-mono text-xs text-foreground"
           style={{ left: badge.x + 14, top: badge.y + 14 }}
         >
           {formatAngle(badge.angle, locale)}
@@ -175,7 +175,7 @@ export function CropChrome({
       {/* One-time hint */}
       <div
         className={cn(
-          "pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded bg-toolbar/80 px-2 py-0.5 text-xs text-muted-foreground backdrop-blur transition-opacity duration-500",
+          "pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded bg-toolbar px-2 py-0.5 text-xs text-muted-foreground transition-opacity duration-500",
           hintVisible ? "opacity-100" : "opacity-0"
         )}
       >

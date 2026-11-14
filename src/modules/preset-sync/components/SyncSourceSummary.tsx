@@ -22,7 +22,7 @@ export function SyncSourceSummary() {
         </p>
       )}
       <span className="shrink-0 text-xs text-muted-foreground">
-        → {t("presets.sync-settings-dialog.targets", { count: targetIds.length })}
+        {t("presets.sync-settings-dialog.targets", { count: targetIds.length })}
       </span>
     </div>
   )

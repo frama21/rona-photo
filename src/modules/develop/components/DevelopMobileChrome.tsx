@@ -39,10 +39,7 @@ export function DevelopMobileChrome() {
   useEffect(() => () => useDevelopUiStore.getState().resetMobileChrome(), [])
 
   return (
-    <div
-      ref={setBottomStack}
-      className="absolute inset-x-0 bottom-0 z-30 flex flex-col bg-panel/75 backdrop-blur-2xl backdrop-brightness-50 md:hidden"
-    >
+    <div ref={setBottomStack} className="absolute inset-x-0 bottom-0 z-30 flex flex-col bg-panel md:hidden">
       <MobileSheet
         open={sheetOpen && !panelHidden}
         // Guided Upright needs the whole photo to draw on: the sheet steps aside until Apply or Done.

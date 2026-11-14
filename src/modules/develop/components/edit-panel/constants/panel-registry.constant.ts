@@ -42,7 +42,7 @@ export const PANEL_SECTIONS: PanelSection[] = [
 
 /**
  * Desktop information architecture (UI/UX §5.2, SRS-DSN-008), mirroring mobile's Edit tool row: the accordion holds
- * Light · Color · Effects · Detail · Optics · Healing · Profile (render order follows PANEL_SECTIONS); Color carries
+ * Light, Color, Effects, Detail, Optics, Healing, Profile (render order follows PANEL_SECTIONS); Color carries
  * Color Mix and Grading. Crop (with Geometry), Masking and Presets (with LUT) are tool panels opened from the rail.
  */
 export const EDIT_SECTIONS = ["light", "color", "effects", "detail", "optics", "retouch", "profile"] as const

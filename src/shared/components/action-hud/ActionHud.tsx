@@ -16,11 +16,9 @@ export function ActionHud() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-700 flex justify-center md:bottom-12"
     >
-      {/* Keyed by id: a new message replays the pop instead of just swapping text. */}
-      <div
-        key={hud.id}
-        className="animate-hud-in rounded-full border border-panel-border bg-toolbar/95 px-3.5 py-1.5 text-sm font-medium text-foreground shadow-e1"
-      >
+      {/* Not keyed by message: rating or flagging in a row (a keyboard action done hundreds of times) only swaps the
+          text; the entrance plays once, when the pill appears from nothing. */}
+      <div className="animate-hud-in rounded-full border border-panel-border bg-toolbar/95 px-3.5 py-1.5 text-sm font-medium text-foreground shadow-e1">
         {hud.message}
       </div>
     </div>

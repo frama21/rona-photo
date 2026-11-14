@@ -6,7 +6,7 @@ import { useEditorStore } from "../../../stores/editor.store"
 
 /**
  * Exposure readout under the histogram (Design.md §3): the active photo's
- * ISO · Shutter · Aperture · focal length in instrument mono, like a light
+ * ISO, Shutter, Aperture, focal length in instrument mono, like a light
  * meter's LCD. Shows real values when the photo carries EXIF, and a muted
  * fallback when it doesn't (many delivered/exported photos have EXIF stripped),
  * so the readout is always visibly present while a photo is open.

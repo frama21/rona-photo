@@ -15,7 +15,7 @@ import { EXPOSURE_MIN, EXPOSURE_MAX } from "@/shared/entities/constants/exposure
  * How much light the sensor received, in stops. Larger = brighter frame.
  *
  * Brightness rises with shutter time and ISO, and falls with the square of the
- * f-number, so `log2(t · ISO / N²)` orders any two frames correctly. The scale
+ * f-number, so `log2(t, ISO / N²)` orders any two frames correctly. The scale
  * has no absolute zero, but only differences between frames are ever used.
  * @param exif - The photo's EXIF.
  * @returns log2 of the exposure, or null when shutter, aperture or ISO is missing.

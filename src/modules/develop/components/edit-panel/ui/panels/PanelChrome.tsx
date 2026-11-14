@@ -43,13 +43,9 @@ export function ResetPanelButton(props: Readonly<{ panel: PanelKey; className?: 
   )
 }
 
-/** Small uppercase group heading inside a panel. */
+/** Small group heading inside a panel. */
 function GroupHeading(props: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
-  return (
-    <p className="mb-1 mt-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-      {props.children}
-    </p>
-  )
+  return <p className="mb-1 mt-2.5 text-xs font-medium text-muted-foreground">{props.children}</p>
 }
 
 /**

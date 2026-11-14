@@ -19,9 +19,9 @@ export const en = {
   "settings.appearance-section.dark-theme": "Dark theme",
   "settings.appearance-section.light": "Light",
   "settings.appearance-section.light-theme": "Light theme",
-  "settings.appearance-section.reduce-motion": "Reduce motion",
+  "settings.appearance-section.reduce-motion": "Reduce animations",
   "settings.appearance-section.reduce-motion-hint":
-    "Turns off animations and smooth scrolling. RONA also follows your device's reduced-motion setting.",
+    "Turns off movement and scaling; fades stay. Also turns off smooth scrolling and screen transitions.",
   "settings.appearance-section.theme": "Theme",
   "settings.appearance-section.tints-selection-rings-the":
     "Tints selection rings, the active sidebar row, and drop targets.",
@@ -49,7 +49,7 @@ export const en = {
   "settings.performance-section.reset-note": "Restores theme, accent, export quality and panel layout.",
   "settings.performance-section.reset-note-project":
     "Restores theme, accent, export quality and panel layout, plus this project's preview resolution.",
-  "settings.performance-section.reset-to-defaults": "Reset to Defaults",
+  "settings.performance-section.reset-to-defaults": "Reset to defaults",
   "settings.performance-section.settings-reset-to-defaults": "Settings reset to defaults",
   "settings.performance-section.takes-effect-the-next": "Takes effect the next time an image opens in Develop.",
   "settings.performance-section.webgl2": "WebGL2",

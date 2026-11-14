@@ -40,7 +40,7 @@ export function KeywordSetsBlock({
   return (
     <div className="mt-1 border-t border-panel-border pt-2">
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="text-xs font-semibold text-muted-foreground">
           {t("metadata.keyword-sets-block.keyword-sets")}
         </span>
         <IconTooltip label={t("metadata.keyword-sets-block.save-current-keywords-as")} side="left">

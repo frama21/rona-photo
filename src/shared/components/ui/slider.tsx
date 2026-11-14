@@ -50,8 +50,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     const fillStart = Math.min(originFraction, fraction)
     const fillEnd = Math.max(originFraction, fraction)
     const showTick = origin !== undefined && origin > min && origin < max
-    // Position changes animate (reset, keys, typed values) except under a finger or mouse, which must track 1:1.
-    const [dragging, setDragging] = React.useState(false)
+    // The thumb and fill move instantly: keys, typed values and drags all track 1:1 (a keyboard action done often must not lag).
 
     /**
      * Slider value under a pointer position.
@@ -83,7 +82,6 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
       if (v === null) return
       e.currentTarget.setPointerCapture?.(e.pointerId)
       e.currentTarget.focus()
-      setDragging(true)
       gesture.dispatch({ type: "drag-start", value: v })
     }
     /**
@@ -136,7 +134,6 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
     const endDrag = () => {
       touchStart.current = null // the browser took the touch for scrolling
       touchDrag.current = null
-      setDragging(false)
       gesture.dispatch({ type: "drag-end" })
     }
 
@@ -253,10 +250,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
           {fill ? (
             <div
               aria-hidden="true"
-              className={cn(
-                "absolute top-1/2 h-0.75 -translate-y-1/2 rounded-full bg-accent",
-                !dragging && "transition-[left,width] duration-(--dur-base) ease-out"
-              )}
+              className="absolute top-1/2 h-0.75 -translate-y-1/2 rounded-full bg-accent"
               style={{ left: `${fillStart * 100}%`, width: `${(fillEnd - fillStart) * 100}%` }}
             />
           ) : null}
@@ -266,7 +260,6 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
             className={cn(
               "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.45)] pointer-coarse:size-5",
               "transition-[scale] duration-(--dur-base) ease-out group-active:scale-115",
-              !dragging && "transition-[left,scale]",
               "group-focus-visible:shadow-[0_0_0_2px_var(--focus-inner),0_0_0_4px_var(--focus-outer)]"
             )}
             style={{ left: `${fraction * 100}%` }}

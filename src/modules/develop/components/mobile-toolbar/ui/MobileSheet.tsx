@@ -10,7 +10,7 @@
  * also close it when tapped again, and chips replace any drill-down.
  *
  * It floats over the full-screen photo inside DevelopPage's glass bottom stack, so it
- * has no background of its own and stays short (22vh, 9-14 rem) and compact.
+ * has no background of its own and stays short (22dvh, 9-14 rem) and compact.
  */
 
 import { useEffect, useRef } from "react"
@@ -28,7 +28,7 @@ export function MobileSheet({ open, label, children, scrollKey, hidden = false }
     <section
       hidden={hidden}
       aria-label={label}
-      className="mobile-dense animate-sheet-up flex h-(--sheet-h) shrink-0 [--sheet-h:clamp(9rem,22vh,14rem)] flex-col overflow-hidden border-t border-panel-border/40 md:hidden"
+      className="mobile-dense animate-sheet-up flex h-(--sheet-h) shrink-0 [--sheet-h:clamp(9rem,22dvh,14rem)] flex-col overflow-hidden border-t border-panel-border/40 md:hidden"
     >
       <div
         ref={scrollRef}

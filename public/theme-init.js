@@ -28,8 +28,8 @@
     }
     document.documentElement.lang = lang || "en"
     var theme = ui ? ui.theme : null
-    var dark = theme !== "light"
-    if (dark) document.documentElement.classList.add("dark")
+    // Dark unless the user explicitly chose light; the attribute is the suite's theme switch (ADR-0038).
+    document.documentElement.dataset.theme = theme === "light" ? "light" : "dark"
     // Accent and density are applied here too — ThemeProvider re-applies them
     // on mount, but only after hydration, and the panels would jump.
     // Ember is the :root default; only the other accents set the attribute. A missing or retired id (e.g. v1.x

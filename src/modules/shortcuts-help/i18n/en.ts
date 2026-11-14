@@ -6,8 +6,8 @@ export const en = {
   "shortcuts.shortcuts-help-dialog.click-a-shortcut-to":
     "Click a shortcut to rebind it, then press the new keys. Develop-only shortcuts apply in the Develop view.",
   "shortcuts.shortcuts-help-dialog.conflict": "“{action}” cannot use that key: it already belongs to “{other}”.",
-  "shortcuts.shortcuts-help-dialog.custom": "· custom",
-  "shortcuts.shortcuts-help-dialog.keyboard-shortcuts": "Keyboard Shortcuts",
+  "shortcuts.shortcuts-help-dialog.custom": "(custom)",
+  "shortcuts.shortcuts-help-dialog.keyboard-shortcuts": "Keyboard shortcuts",
   "shortcuts.shortcuts-help-dialog.single-key": "Single-key shortcuts",
   "shortcuts.shortcuts-help-dialog.single-key-note":
     "Letters and digits such as G, P or 3. Turn off if they trigger by accident (for example with speech input); Ctrl/Cmd shortcuts and arrows stay.",

@@ -22,7 +22,7 @@ export function CropToolbar({ imageAspect }: Readonly<{ imageAspect: number }>) 
     // Desktop only: on mobile the crop controls live in the bottom-sheet
     // CropPanel (one surface per tool, like every other section), so this
     // floating bar would just duplicate them and crowd the viewer.
-    <div className="absolute bottom-14 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-1 rounded-lg border border-panel-border bg-toolbar/90 px-2 py-1 backdrop-blur md:flex">
+    <div className="absolute bottom-14 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-1 rounded-lg border border-panel-border bg-toolbar px-2 py-1 md:flex">
       <Select value={aspectRatio} onValueChange={v => applyCropAspect(v as CropAspect, imageAspect)}>
         <SelectTrigger className="h-7 w-28 text-xs" aria-label={t("common.crop-aspect-ratio")}>
           <SelectValue placeholder={t("common.aspect")} />

@@ -1,4 +1,4 @@
-/** Settings ▸ Appearance ▸ Reduce motion: a labelled switch, off by default, bound to the preference. */
+/** Settings ▸ Appearance ▸ Reduce animations: a labelled switch, off by default, bound to the preference. */
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
@@ -10,7 +10,7 @@ afterEach(cleanup)
 describe("Reduce motion switch", () => {
   it("is off by default and flips the preference", () => {
     render(<AppearanceSection />)
-    const toggle = screen.getByRole("switch", { name: "Reduce motion" })
+    const toggle = screen.getByRole("switch", { name: "Reduce animations" })
     expect(toggle).not.toBeChecked()
     fireEvent.click(toggle)
     expect(useAppStore.getState().ui.reduceMotion).toBe(true)

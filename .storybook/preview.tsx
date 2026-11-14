@@ -24,7 +24,7 @@ const preview: Preview = {
     (Story, ctx) => {
       const [ready, setReady] = React.useState<string | null>(null)
       const { theme, locale } = ctx.globals as { theme: "dark" | "light"; locale: Locale }
-      document.documentElement.classList.toggle("dark", theme === "dark")
+      document.documentElement.dataset.theme = theme
       React.useEffect(() => {
         void setLocale(locale).then(() => setReady(locale))
       }, [locale])

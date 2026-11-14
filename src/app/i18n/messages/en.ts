@@ -13,7 +13,7 @@ export const en = {
   "app.router.resume-title": "Resume project",
   "app.export-crash.title": "The last export did not finish",
   "app.export-crash.note":
-    "RONA reloaded during an export (last step: {phase}). Settings → Copy diagnostics includes what happened, if you want to report it.",
+    'RONA reloaded during an export (last step: {phase}). In Settings, "Copy diagnostics" includes what happened, if you want to report it.',
   "app.pwa.offline": "You're offline",
   "app.pwa.offline-note": "Editing keeps working; your photos never needed the network.",
   "app.pwa.offline-ready": "Ready to work offline",
@@ -32,7 +32,7 @@ export const en = {
   "catalog.confirm-delete.confirm":
     "Permanently delete {subject} from disk?\n\nThe original file is erased from your drive along with its RONA sidecars. This cannot be undone.",
   "catalog.batch-undo.synced": "Synced {count, plural, one {# photo} other {# photos}} from {name}",
-  "catalog.batch-undo.undone": "Undone · {count, plural, one {# photo} other {# photos}} restored",
+  "catalog.batch-undo.undone": "Undone, {count, plural, one {# photo} other {# photos}} restored",
   "catalog.confirm-delete.delete-failed": "Delete failed",
   "catalog.remove-undo.removed": "Removed {count, plural, one {# photo} other {# photos}} from the catalog",
   "catalog.remove-undo.restored": "Restored {count, plural, one {# photo} other {# photos}}",
@@ -73,10 +73,10 @@ export const en = {
   "shell.top-navbar.available-for-folder-bound": "Available for folder-bound projects",
   "shell.top-navbar.before-after": "Before / After",
   "shell.top-navbar.before-after-2": "Before / After (\\)", // NOSONAR: catalogue guards read quoted strings only
-  "shell.top-navbar.close-project": "Close Project",
+  "shell.top-navbar.close-project": "Close project",
   "shell.top-navbar.collapse-sidebar": "Collapse sidebar",
   "shell.top-navbar.expand-sidebar": "Expand sidebar",
-  "shell.top-navbar.import-photos": "Import Photos…",
+  "shell.top-navbar.import-photos": "Import photos…",
   "shell.top-navbar.library": "Library",
   "shell.top-navbar.no-photos-selected": "No photos selected",
   "shell.top-navbar.no-sidecars-written": "No sidecars written",

@@ -5,7 +5,7 @@ export const id: Record<keyof typeof en, string> = {
   "shortcuts.shortcuts-help-dialog.click-a-shortcut-to":
     "Klik sebuah pintasan untuk mengubahnya, lalu tekan tombol barunya. Pintasan khusus Edit hanya berlaku di tampilan Edit.",
   "shortcuts.shortcuts-help-dialog.conflict": "“{action}” tidak bisa memakai tombol itu: sudah dipakai “{other}”.",
-  "shortcuts.shortcuts-help-dialog.custom": "· kustom",
+  "shortcuts.shortcuts-help-dialog.custom": "(kustom)",
   "shortcuts.shortcuts-help-dialog.keyboard-shortcuts": "Pintasan keyboard",
   "shortcuts.shortcuts-help-dialog.single-key": "Pintasan satu tombol",
   "shortcuts.shortcuts-help-dialog.single-key-note":

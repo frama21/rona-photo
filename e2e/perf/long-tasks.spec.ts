@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test"
 import { createProjectWithPhoto } from "../flows/helpers"
 
-test.use({ baseURL: "http://localhost:4173" }) // production build
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}` }) // production build
 
 /**
  * SRS-ENG-010 / TC-104: an AI operation must not block the main thread. ONNX inference runs in ORT's proxy worker, so what

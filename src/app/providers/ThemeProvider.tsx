@@ -1,7 +1,7 @@
 /**
- * Applies the light/dark theme class, and mirrors the accent colour preference
+ * Applies the light/dark theme as `<html data-theme>`, and mirrors the accent colour preference
  * (UID §14.4) onto the root element, where tokens.css picks it up as a
- * `[data-accent]` override, and the Reduce motion preference as `[data-reduce-motion]`.
+ * `[data-accent]` override, and the Reduce animations preference as `[data-reduce-motion]`.
  */
 import { useEffect, type ReactNode } from "react"
 import { useAppStore } from "@/app/stores"
@@ -23,7 +23,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const dark = theme === "dark"
-    document.documentElement.classList.toggle("dark", dark)
+    document.documentElement.dataset.theme = dark ? "dark" : "light"
     // theme-color can't use var(), so these literals mirror --bg (tokens.css): keeping them aligned stops the browser
     // chrome from flashing on hydration. Both media-scoped metas from index.html follow the explicit choice.
     document

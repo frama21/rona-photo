@@ -23,7 +23,7 @@ export function FormSection({
     <section className={cn("flex flex-col gap-2.5", className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+          <h3 className="text-xs font-semibold text-muted-foreground">{title}</h3>
           {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
         </div>
         {action}

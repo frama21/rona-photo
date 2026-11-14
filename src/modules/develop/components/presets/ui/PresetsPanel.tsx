@@ -94,9 +94,7 @@ function FolderGroup({
 }>): React.JSX.Element {
   return (
     <div>
-      <p className="px-2 pb-0.5 pt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {folder}
-      </p>
+      <p className="px-2 pb-0.5 pt-2 text-xs font-medium text-muted-foreground">{folder}</p>
       {presets.map(preset => (
         <PresetRow key={preset.id} preset={preset} deletable={deletable} />
       ))}
@@ -335,14 +333,14 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
       {!compact && (
         <PreviewHoverContext.Provider value={setHovered}>
           <div className="px-1 pb-2">
-            <p className="px-1 pt-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="px-1 pt-2 text-xs font-semibold text-muted-foreground">
               {t("presets.presets-panel.built-in")}
             </p>
             {builtInGroups.map(([folder, presets]) => (
               <FolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
             ))}
 
-            <p className="px-1 pt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="px-1 pt-3 text-xs font-semibold text-muted-foreground">
               {t("presets.presets-panel.user-presets")}
             </p>
             {userGroups.length === 0 ? (
@@ -361,9 +359,7 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
       {/* Desktop: LUTs live under Presets, like mobile's Presets ▸ LUT. */}
       {!compact && (
         <section className="border-t border-panel-border px-2 py-2" aria-label={t("common.lut")}>
-          <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("common.lut")}
-          </p>
+          <p className="px-1 pb-1 text-xs font-semibold text-muted-foreground">{t("common.lut")}</p>
           <LutPanel />
         </section>
       )}

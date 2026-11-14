@@ -18,7 +18,7 @@ import {
 } from "@/core/color/constants/raw-color.constant"
 
 /**
- * Row-major 3×3 product `a · b`.
+ * Row-major 3×3 product `a, b`.
  * @param a - Left matrix.
  * @param b - Right matrix.
  * @returns The product.

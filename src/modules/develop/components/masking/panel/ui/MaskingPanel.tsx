@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Circle, Image as ImageIcon, MoveVertical, Paintbrush, Plus, Sparkles } from "lucide-react"
+import { Circle, Image as ImageIcon, MoveVertical, Paintbrush, Plus, ScanSearch } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { MAX_MASKS_PER_IMAGE } from "@/app/config/app.config"
 import {
@@ -105,7 +105,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
             <DropdownMenuShortcut>{t("masking.masking-panel.shift-m")}</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel className="text-xs font-normal uppercase tracking-wider text-muted-foreground">
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
             {t("masking.masking-panel.ai-masks-on-device")}
           </DropdownMenuLabel>
           <DropdownMenuItem
@@ -113,7 +113,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
             disabled={aiBusy}
             title={t("masking.masking-panel.detects-and-segments-the")}
           >
-            <Sparkles className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
+            <ScanSearch className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
             {t("masking.masking-panel.select-subject")}
             <Badge variant="secondary" className="ml-auto text-xs">
               {t("masking.masking-panel.ai")}
