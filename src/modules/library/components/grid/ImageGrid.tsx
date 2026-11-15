@@ -1,3 +1,4 @@
+import { useShortcutKey } from "@/shared/components/shortcut-key"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
@@ -38,6 +39,7 @@ import {
 /** Virtualized library grid with toolbar (UID §6.2, PRD FR-CAT-004). */
 export function ImageGrid() {
   const t = useT()
+  const gridKey = useShortcutKey("gridView")
 
   const images = useAppStore(s => s.catalog.images)
   const filter = useAppStore(s => s.catalog.filter)
@@ -283,7 +285,7 @@ export function ImageGrid() {
               if (v === "grid" || v === "compare") setView(v)
             }}
           >
-            <IconTooltip label={t("library.image-grid.grid-view")}>
+            <IconTooltip label={t("library.image-grid.grid-view")} kbd={gridKey}>
               <ToggleGroupItem value="grid" aria-label={t("library.image-grid.grid-view")} className="h-6 w-6 p-0">
                 <LayoutGrid aria-hidden className="h-3.5 w-3.5" />
               </ToggleGroupItem>

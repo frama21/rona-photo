@@ -1,5 +1,6 @@
 /** Edit history panel for the active develop image (PRD FR-HIS-001/002). */
 
+import { useShortcutKey } from "@/shared/components/shortcut-key"
 import * as React from "react"
 import { Redo2, Undo2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
@@ -23,6 +24,8 @@ export function HistoryPanel({
   headless = false
 }: { showSnapshots?: boolean; headless?: boolean } = {}): React.JSX.Element {
   const t = useT()
+  const undoKey = useShortcutKey("undo")
+  const redoKey = useShortcutKey("redo")
   const locale = useLocale()
 
   const editingId = useEditorStore(s => s.editingImageId)
@@ -84,7 +87,7 @@ export function HistoryPanel({
         ) : (
           <span className="flex-1 text-xs font-semibold text-foreground">{t("common.history")}</span>
         )}
-        <IconTooltip label={t("common.undo")}>
+        <IconTooltip label={t("common.undo")} kbd={undoKey}>
           <Button
             variant="text"
             size="small"
@@ -95,7 +98,7 @@ export function HistoryPanel({
             icon={<Undo2 aria-hidden="true" />}
           />
         </IconTooltip>
-        <IconTooltip label={t("common.redo")}>
+        <IconTooltip label={t("common.redo")} kbd={redoKey}>
           <Button
             variant="text"
             size="small"

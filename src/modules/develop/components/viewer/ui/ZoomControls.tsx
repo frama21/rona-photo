@@ -1,5 +1,6 @@
 /** Floating zoom controls, bottom-right of the viewer (UID §7.2). */
 
+import { useShortcutKey } from "@/shared/components/shortcut-key"
 import { Maximize, Minus, Plus } from "lucide-react"
 import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
@@ -8,10 +9,13 @@ import { zoomTo } from "@/modules/develop/components/viewer/helpers/zoom-control
 
 export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps>) {
   const t = useT()
+  const zoomOutKey = useShortcutKey("zoomOut")
+  const zoomFitKey = useShortcutKey("zoomFit")
+  const zoomInKey = useShortcutKey("zoomIn")
 
   return (
     <div className="absolute bottom-3 right-3 z-(--z-panel) flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1">
-      <IconTooltip label={t("develop.zoom-controls.zoom-out")} side="top">
+      <IconTooltip label={t("develop.zoom-controls.zoom-out")} kbd={zoomOutKey} side="top">
         <Button
           variant="text"
           size="small"
@@ -21,7 +25,7 @@ export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps
           icon={<Minus aria-hidden="true" />}
         />
       </IconTooltip>
-      <IconTooltip label={t("develop.zoom-controls.fit-to-screen")} side="top">
+      <IconTooltip label={t("develop.zoom-controls.fit-to-screen")} kbd={zoomFitKey} side="top">
         <Button
           variant="text"
           size="small"
@@ -42,7 +46,7 @@ export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps
           1:1
         </Button>
       </IconTooltip>
-      <IconTooltip label={t("develop.zoom-controls.zoom-in")} side="top">
+      <IconTooltip label={t("develop.zoom-controls.zoom-in")} kbd={zoomInKey} side="top">
         <Button
           variant="text"
           size="small"
