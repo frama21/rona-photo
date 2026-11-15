@@ -1,6 +1,6 @@
 /** Bottom status bar (UID §5.2, §13.1; design guide StatusBar). Hidden on mobile. */
 
-import { useEffect, useMemo } from "react"
+import { useEffect } from "react"
 import { Check, TriangleAlert, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
@@ -16,20 +16,22 @@ import { SAVE_LABEL } from "./constants/status-bar.constant"
 export function StatusBar() {
   const t = useT()
 
-  const images = useAppStore(s => s.catalog.images)
-  const filter = useAppStore(s => s.catalog.filter)
-  const sort = useAppStore(s => s.catalog.sort)
-  const collections = useAppStore(s => s.catalog.collections)
-  const smartCollections = useAppStore(s => s.catalog.smartCollections)
+  // The count, not the list: a slider drag rewrites the photo's record on every tick, and the bar only re-renders when
+  // the number changes.
+  const visibleCount = useAppStore(
+    s =>
+      visibleImages(
+        s.catalog.images,
+        s.catalog.filter,
+        s.catalog.sort,
+        s.catalog.collections,
+        s.catalog.smartCollections
+      ).length
+  )
   const selectedCount = useAppStore(s => s.catalog.selectedImageIds.length)
   const operations = useAppStore(s => s.status.operations)
   const cancelOperation = useAppStore(s => s.status.cancelOperation)
   const dbSaveStatus = useAppStore(s => s.status.dbSaveStatus)
-
-  const visibleCount = useMemo(
-    () => visibleImages(images, filter, sort, collections, smartCollections).length,
-    [images, filter, sort, collections, smartCollections]
-  )
 
   const runningOp = operations.find(op => op.state === "running")
 
