@@ -13,7 +13,12 @@ const ChangelogSection = lazy(() => import("./changelog/ChangelogSection"))
 export function SettingsContent() {
   const section = useAppStore(s => s.ui.settingsSection)
   return (
-    <div className="min-w-0 flex-1 py-1">
+    <div
+      role="tabpanel"
+      id="settings-panel"
+      aria-labelledby={`settings-tab-${section}`}
+      className="min-w-0 flex-1 overflow-y-auto p-4 sm:px-6 sm:pt-2 sm:pb-6"
+    >
       {section === "appearance" && <AppearanceSection />}
       {section === "performance" && <PerformanceSection />}
       {section === "storage" && <StorageSection />}

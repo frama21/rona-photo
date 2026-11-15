@@ -136,7 +136,7 @@ async function auditSettings(page: Page, all: string[], prefix: string): Promise
   const dialog = page.getByRole("dialog", { name: "Settings" })
   await dialog.waitFor()
   for (const name of SETTINGS_SECTIONS) {
-    const item = dialog.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name })
+    const item = dialog.getByRole("tablist", { name: "Settings sections" }).getByRole("tab", { name })
     if (await item.count()) {
       await item.click()
       await audit(page, all, `${prefix} Settings > ${name}`)

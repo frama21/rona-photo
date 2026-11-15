@@ -1,41 +1,67 @@
+import type { KeyboardEvent } from "react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { SECTIONS } from "../constants/settings.constant"
 
 /**
- * The section list. The section lives in the store so callers can deep-link into it — the Welcome footer's About
- * link opens this dialog already on About.
+ * The section list, a vertical tablist (a row of tabs on a phone). The section lives in the store so callers can
+ * deep-link into it — the Welcome footer's About link opens this dialog already on About.
  */
 export function SettingsNav() {
   const t = useT()
   const section = useAppStore(s => s.ui.settingsSection)
   const setSection = useAppStore(s => s.ui.setSettingsSection)
+
+  /**
+   * Arrows move the section and focus; Home and End jump to the ends. Only the selected tab is in the Tab order.
+   * @param e - The key event.
+   */
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const last = SECTIONS.length - 1
+    const i = SECTIONS.findIndex(s => s.id === section)
+    const step =
+      e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0
+    if (!step && e.key !== "Home" && e.key !== "End") return
+    const next = e.key === "Home" ? 0 : e.key === "End" ? last : (i + step + last + 1) % (last + 1)
+    e.preventDefault()
+    setSection(SECTIONS[next].id)
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus()
+  }
+
   return (
-    <nav
+    // The tabs inside are the focusable parts; the list only receives their key presses.
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
+    <div
+      role="tablist"
+      aria-orientation="vertical"
       aria-label={t("settings.settings-dialog.settings-sections")}
-      className="min-w-0 shrink-0 border-b border-panel-border pb-2 sm:w-36 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-2"
+      onKeyDown={onKeyDown}
+      className="no-scrollbar flex min-w-0 shrink-0 gap-1 overflow-x-auto border-b border-border px-4 pb-2 sm:flex-col sm:overflow-x-visible sm:border-b-0 sm:border-r sm:py-2 sm:pr-3"
     >
-      {/* -m-1 p-1: the 4 px focus ring of the first/last item must fit inside the scrolling list, not be cut by it. */}
-      <ul className="no-scrollbar -m-1 flex gap-1 overflow-x-auto p-1 sm:block sm:space-y-1">
-        {SECTIONS.map(s => (
-          <li key={s.id}>
-            <button
-              type="button"
-              onClick={() => setSection(s.id)}
-              aria-current={section === s.id ? "true" : undefined}
-              className={cn(
-                "w-full rounded-md px-2.5 py-1.5 text-left text-sm whitespace-nowrap transition-colors pointer-coarse:min-h-11",
-                section === s.id
-                  ? "bg-surface-hover text-foreground"
-                  : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
-              )}
-            >
-              {t(s.labelKey)}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </nav>
+      {SECTIONS.map(s => {
+        const selected = section === s.id
+        return (
+          <button
+            key={s.id}
+            type="button"
+            role="tab"
+            id={`settings-tab-${s.id}`}
+            aria-selected={selected}
+            aria-controls="settings-panel"
+            tabIndex={selected ? 0 : -1}
+            onClick={() => setSection(s.id)}
+            className={cn(
+              "flex h-10 shrink-0 items-center rounded-md px-3 text-left text-sm font-medium whitespace-nowrap transition-colors duration-(--dur-fast) pointer-coarse:min-h-11",
+              selected
+                ? "bg-surface-3 text-foreground"
+                : "text-muted-foreground pointer-fine:hover:bg-surface-1 pointer-fine:hover:text-foreground"
+            )}
+          >
+            {t(s.labelKey)}
+          </button>
+        )
+      })}
+    </div>
   )
 }

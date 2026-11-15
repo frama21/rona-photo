@@ -5,7 +5,7 @@ import { useT } from "@/shared/i18n"
 export function SettingsHeader() {
   const t = useT()
   return (
-    <DialogHeader>
+    <DialogHeader className="px-6 pt-4 pb-2">
       <DialogTitle>{t("common.settings")}</DialogTitle>
       <DialogDescription className="sr-only">
         {t("settings.settings-dialog.application-settings-and-preferences")}

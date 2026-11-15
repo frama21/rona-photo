@@ -70,8 +70,8 @@ test("the accessibility tree carries the names, roles and values of the AT scrip
   // Language lives under Appearance (Settings opens on About).
   const settings = page.getByRole("dialog", { name: "Settings" })
   await settings
-    .getByRole("navigation", { name: "Settings sections" })
-    .getByRole("button", { name: "Appearance" })
+    .getByRole("tablist", { name: "Settings sections" })
+    .getByRole("tab", { name: "Appearance" })
     .click()
   await settings.getByRole("combobox", { name: "Language" }).click()
   await page.getByRole("option", { name: "Bahasa Indonesia" }).click()

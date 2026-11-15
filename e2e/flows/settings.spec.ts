@@ -6,10 +6,10 @@ test("settings sections render and preferences apply", async ({ page }) => {
   await page.getByRole("button", { name: "Settings" }).first().click()
   const dialog = page.getByRole("dialog", { name: "Settings" })
   const section = (name: string) =>
-    dialog.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name })
+    dialog.getByRole("tablist", { name: "Settings sections" }).getByRole("tab", { name })
 
   // Settings opens on About (first in the list), with the app details; General and Shortcuts no longer exist
-  await expect(section("About")).toHaveAttribute("aria-current", "true")
+  await expect(section("About")).toHaveAttribute("aria-selected", "true")
   await expect(dialog.getByText("Version", { exact: true })).toBeVisible()
   await expect(section("General")).toHaveCount(0)
   await expect(section("Shortcuts")).toHaveCount(0)
