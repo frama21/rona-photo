@@ -33,7 +33,7 @@ export function ToolRail(): React.JSX.Element {
       {indicator && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-2 h-9 rounded-md bg-accent-soft transition-[left,width] duration-(--dur-slow) ease-(--ease)"
+          className="pointer-events-none absolute top-2 h-9 rounded-md bg-surface-3 transition-[left,width] duration-(--dur-slow) ease-(--ease)"
           style={{ left: indicator.left, width: indicator.width }}
         />
       )}
