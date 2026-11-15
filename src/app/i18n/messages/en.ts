@@ -13,7 +13,7 @@ export const en = {
   "app.router.resume-title": "Resume project",
   "app.export-crash.title": "The last export did not finish",
   "app.export-crash.note":
-    'RONA reloaded during an export (last step: {phase}). In Settings, "Copy diagnostics" includes what happened, if you want to report it.',
+    'RONA reloaded during an export (last step: {phase}). In Settings, "Copy diagnostic info" (About) includes what happened, if you want to report it.',
   "app.pwa.offline": "You're offline",
   "app.pwa.offline-note": "Editing keeps working; your photos never needed the network.",
   "app.pwa.offline-ready": "Ready to work offline",

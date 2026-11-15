@@ -5,7 +5,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
   IconTooltip
 } from "@/shared/components/ui"
@@ -33,13 +33,10 @@ export function WelcomeTopBar() {
             {/* Keyboard shortcuts mean nothing on a phone or touch tablet: desktop only. */}
             <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
               {t("common.keyboard-shortcuts")}
+              <DropdownMenuShortcut>?</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
-              {t("common.copy-diagnostics")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
-              {t("welcome.welcome-page.about")}
+              {t("common.about-app")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

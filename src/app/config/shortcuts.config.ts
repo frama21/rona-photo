@@ -33,6 +33,8 @@ export const SHORTCUTS = {
   developView: { key: "d" },
   loupeView: { key: "e" },
   fullscreen: { key: "f" },
+  // Opens the shortcuts reference (design system: ShortcutHelp, the General group always carries "?").
+  shortcutsHelp: { key: "?", shift: true },
   lightsOut: { key: "l" },
   beforeAfter: { key: "\\", context: "develop" },
   // Catalogue marks (suite-wide, ADR-0039): Shift+1..5 rate, Shift+0 clears, Shift+6..9 label (purple through the menu),

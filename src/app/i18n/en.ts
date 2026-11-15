@@ -11,7 +11,6 @@ import { en as develop } from "@/modules/develop/i18n/en"
 import { en as settings } from "@/modules/settings/i18n/en"
 import { en as importPhotos } from "@/modules/import/i18n/en"
 import { en as exportPhotos } from "@/modules/export/i18n/en"
-import { en as diagnostics } from "@/modules/diagnostics/i18n/en"
 import { en as shortcutsHelp } from "@/modules/shortcuts-help/i18n/en"
 import { en as enhance } from "@/modules/enhance/i18n/en"
 import { en as presetSync } from "@/modules/preset-sync/i18n/en"
@@ -25,7 +24,6 @@ export const en: Catalogue = {
   ...settings,
   ...importPhotos,
   ...exportPhotos,
-  ...diagnostics,
   ...shortcutsHelp,
   ...enhance,
   ...presetSync

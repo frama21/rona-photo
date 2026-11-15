@@ -1,6 +1,8 @@
 import { useAppStore } from "@/app/stores"
 import { APP_NAME, APP_VERSION, DB_VERSION } from "@/app/config/app.config"
-import { Separator } from "@/shared/components/ui"
+import { Copy } from "lucide-react"
+import { buildDiagnostics, formatDiagnostics } from "@/shared/services/diagnostics"
+import { Button, Separator, toast } from "@/shared/components/ui"
 import { formatNumber } from "@/shared/helpers/format.helper"
 import { useT } from "@/shared/i18n"
 import { Row } from "./parts"
@@ -13,6 +15,16 @@ export function AboutSection() {
   const imageCount = useAppStore(s => s.catalog.images.length)
   const hasProject = useAppStore(s => s.catalog.projectId !== null)
   const locale = useAppStore(s => s.ui.locale)
+
+  /** Builds the diagnostic text and copies it, on this click only; it is never sent anywhere (SRS-FTR-040). */
+  const copyDiagnostics = async () => {
+    try {
+      await navigator.clipboard.writeText(formatDiagnostics(await buildDiagnostics()))
+      toast({ type: "success", title: t("settings.about-section.diagnostics-copied") })
+    } catch {
+      toast({ type: "error", title: t("settings.about-section.diagnostics-failed") })
+    }
+  }
 
   return (
     <div className="space-y-3">
@@ -39,6 +51,14 @@ export function AboutSection() {
       <Separator />
       <p className="text-sm text-foreground">{t("settings.about-section.rona-is-a-fully")}</p>
       <p className="text-sm text-muted-foreground">{t("settings.about-section.your-photos-never-leave")}</p>
+      <Button
+        variant="outlined"
+        size="small"
+        prependIcon={<Copy aria-hidden="true" />}
+        onClick={() => void copyDiagnostics()}
+      >
+        {t("settings.about-section.copy-diagnostics")}
+      </Button>
     </div>
   )
 }

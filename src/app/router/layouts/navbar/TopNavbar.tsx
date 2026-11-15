@@ -20,6 +20,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
   IconTooltip,
   Skeleton,
@@ -226,7 +227,7 @@ export function TopNavbar() {
                     variant="text"
                     size="small"
                     label={t("common.help")}
-                    data-preload="shortcuts-help diagnostics"
+                    data-preload="shortcuts-help"
                     icon={<CircleHelp />}
                   />
                 }
@@ -235,13 +236,10 @@ export function TopNavbar() {
             <DropdownMenuContent align="end">
               <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
                 {t("common.keyboard-shortcuts")}
+                <DropdownMenuShortcut>?</DropdownMenuShortcut>
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
-                {t("common.copy-diagnostics")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
-                {t("welcome.welcome-page.about")}
+                {t("common.about-app")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

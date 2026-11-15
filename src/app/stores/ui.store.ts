@@ -32,7 +32,6 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   settingsOpen: false,
   settingsSection: "about",
   shortcutsHelpOpen: false,
-  diagnosticsOpen: false,
   presetSyncOpen: false,
   updateReady: false,
   updateApplyRequested: false,
@@ -96,10 +95,6 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   closeModal: id =>
     set(s => {
       s.ui[MODAL_FLAG[id]] = false
-    }),
-  setDiagnosticsOpen: open =>
-    set(s => {
-      s.ui.diagnosticsOpen = open
     }),
   setUpdateReady: ready =>
     set(s => {

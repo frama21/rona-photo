@@ -149,6 +149,9 @@ export function runAction(action: ShortcutAction, state: AppStore): boolean {
     case "fullscreen":
       toggleFullscreen()
       return true
+    case "shortcutsHelp":
+      state.ui.openModal("shortcuts-help")
+      return true
     case "lightsOut":
       state.ui.toggleLightsOut()
       return true

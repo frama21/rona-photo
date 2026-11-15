@@ -5,7 +5,6 @@ export const MODAL_FLAG = {
   settings: "settingsOpen",
   import: "importDialogOpen",
   export: "exportDialogOpen",
-  diagnostics: "diagnosticsOpen",
   "shortcuts-help": "shortcutsHelpOpen",
   enhance: "enhanceDialogOpen",
   "preset-sync": "presetSyncOpen"

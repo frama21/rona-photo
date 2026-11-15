@@ -13,6 +13,7 @@ export const GROUPS: Array<{ titleKey: MessageKey; actions: ShortcutAction[] }> 
       "developView",
       "loupeView",
       "fullscreen",
+      "shortcutsHelp",
       "lightsOut",
       "beforeAfter",
       "prevImage",

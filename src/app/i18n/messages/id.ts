@@ -12,7 +12,7 @@ export const id: Record<keyof typeof en, string> = {
   "app.router.resume-title": "Lanjutkan proyek",
   "app.export-crash.title": "Ekspor terakhir tidak selesai",
   "app.export-crash.note":
-    'RONA dimuat ulang saat ekspor berjalan (langkah terakhir: {phase}). Di Pengaturan, "Salin diagnostik" memuat detailnya jika kamu ingin melaporkannya.',
+    'RONA dimuat ulang saat ekspor berjalan (langkah terakhir: {phase}). Di Pengaturan, "Salin info diagnostik" (Tentang) memuat detailnya jika kamu ingin melaporkannya.',
   "app.pwa.offline": "Kamu sedang offline",
   "app.pwa.offline-note": "Pengeditan tetap berjalan; fotomu memang tidak butuh jaringan.",
   "app.pwa.offline-ready": "Siap dipakai offline",
