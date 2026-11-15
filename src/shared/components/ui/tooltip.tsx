@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "@/shared/helpers/cn.helper"
+import { Kbd } from "./kbd"
 import { Tooltip, TooltipTrigger } from "./constants/tooltip.constant"
 import type { ContentProps } from "./types/tooltip.types"
 
@@ -15,7 +16,15 @@ function TooltipProvider({
 const TooltipContent = React.forwardRef<HTMLDivElement, ContentProps>(
   ({ className, side, sideOffset = 8, children, ...props }, ref) => (
     <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} className="z-(--z-popover)">
+      {/* Flips to the opposite side when the asked one does not fit, and shifts to stay 8 px inside the edge of whatever clips
+          the trigger (a scrolling panel, the Crop panel) or the screen; the arrow keeps pointing at the trigger's centre. */}
+      <TooltipPrimitive.Positioner
+        side={side}
+        sideOffset={sideOffset}
+        collisionBoundary="clipping-ancestors"
+        collisionPadding={8}
+        className="z-(--z-popover)"
+      >
         <TooltipPrimitive.Popup
           ref={ref}
           role="tooltip"
@@ -43,16 +52,22 @@ TooltipContent.displayName = "TooltipContent"
 function IconTooltip({
   label,
   side = "bottom",
+  kbd,
   children
 }: Readonly<{
   label: string
   side?: "top" | "bottom" | "left" | "right"
+  /** The shortcut, when there is one (design system: always include it; it is how people learn shortcuts). */
+  kbd?: string
   children: React.ReactElement
 }>) {
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
-      <TooltipContent side={side}>{label}</TooltipContent>
+      <TooltipContent side={side}>
+        {label}
+        {kbd ? <Kbd className="ml-2 h-4 px-1 text-[11px]">{kbd}</Kbd> : null}
+      </TooltipContent>
     </Tooltip>
   )
 }

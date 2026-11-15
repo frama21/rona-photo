@@ -10,7 +10,7 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 - Warna sama: latar halaman `bg` (#1c1c1c gelap, sama di tiga app, bukan kanvas yang lebih gelap), bingkai `surface-1`, ubin `surface-3` netral (bukan berwarna aksen), tombol utama `flat` `accent`. Satu-satunya warna aksen di layar: tombol utama dan potongan logo.
 
 ## Bilah atas (sama di tiga app, mengikuti RONA)
-- Di kanan atas layar Launcher hanya ada dua tombol ikon: **Bantuan** (ikon `help`, membuka menu bantuan) lalu **Pengaturan** (ikon `gear`, membuka SettingsDialog). Button `text`, `small` (32 px), jarak 4 px, 8 px dari atas dan 12 px dari kanan.
+- Di kanan atas layar Launcher hanya ada dua tombol ikon: **Bantuan** (ikon `help`, membuka menu Pintasan keyboard dan Tentang, lihat README TopBar) lalu **Pengaturan** (ikon `gear`, membuka SettingsDialog). Button `text`, `small` (32 px), jarak 4 px, 8 px dari atas dan 12 px dari kanan.
 - Tidak ada SuiteSwitcher, nama project, atau tombol lain di Launcher. SuiteSwitcher hanya di TopBar layar kerja.
 - Di komponen: `fullscreen` dengan `onHelp` dan `onSettings`.
 

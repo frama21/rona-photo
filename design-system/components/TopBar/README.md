@@ -4,4 +4,11 @@ Bilah atas yang sama di tiga app: logo, nama project dan path, SuiteSwitcher, ba
 
 ## Aturan
 - Tinggi `topbar` 48px, `surface-1`, garis bawah `border`. Tanpa gradient atau blur.
-- Area tengah boleh berisi alat khusus app, kiri dan kanan tetap.
+- Urutan tetap, kiri ke kanan: logo 24 px, nama project (500) dengan path redup 12 px, [alat tengah], lalu di kanan: [indikator aktivitas, HP saja], **Tutup project** (Button `text` `small`, ikon `x`, hanya saat project terbuka), SuiteSwitcher, Bantuan, Pengaturan.
+- **Alat tengah** (`center`): satu kelompok alat khusus app, dipusatkan di bilah, mis. SegmentedControl tampilan "Satu | Grid" (NATA) atau "Library | Develop" (RONA). Bukan tombol aksi. Di HP disembunyikan; pindah ke bilah aksi bawah.
+- Tidak ada tombol lain di TopBar. Aksi layar (ekspor, pilih semua, dst.) berada di panel atau bilah aksi, bukan TopBar.
+
+## Tombol Bantuan dan Pengaturan (sama di Launcher dan layar kerja)
+- **Bantuan** (ikon `help`, label "Pintasan dan bantuan") membuka Menu dengan dua item, urut: **Pintasan keyboard** (Kbd `?`, membuka panduan ShortcutHelp berkelompok) dan **Tentang <App>** (membuka Pengaturan di tab Tentang). Tidak ada item lain.
+- **Pengaturan** (ikon `gear`) membuka SettingsDialog di tab terakhir yang dibuka, bawaan Tentang.
+- Indikator aktivitas tidak di TopBar desktop (lihat StatusBar); di HP ada di kanan sebelum kedua tombol ini.
