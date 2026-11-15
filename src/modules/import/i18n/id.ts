@@ -8,6 +8,7 @@ export const id: Record<keyof typeof en, string> = {
   "import.import-dialog.could-not-read-the": "Folder yang dipilih tidak bisa dibaca",
   "import.import-dialog.create-project": "Buat proyek",
   "import.import-dialog.don-t-import-suspected": "Jangan impor yang diduga duplikat",
+  "import.import-dialog.don-t-import-suspected.hint": "Foto yang mirip dengan yang sudah ada di project dilewati.",
   "import.import-dialog.drag-drop-photos-or": "Tarik & lepas foto atau folder ke sini",
   "import.import-dialog.drop-photos-or-folders":
     "Tarik foto atau folder ke sini, atau tekan Enter untuk memilih file",
@@ -37,6 +38,7 @@ export const id: Record<keyof typeof en, string> = {
     "Thumbnail dan pratinjau disimpan di browser ini, bukan di folder proyek, jadi dibangun ulang dari file aslimu.",
   "import.import-dialog.importing": "Mengimpor…",
   "import.import-dialog.include-subfolders": "Sertakan subfolder",
+  "import.import-dialog.include-subfolders.hint": "Foto dari folder di dalam folder pilihanmu ikut ditambahkan.",
   "import.import-dialog.no-importable-photos-found": "Tidak ada foto yang bisa diimpor di folder itu",
   "import.import-dialog.no-project-is-open": "Belum ada proyek yang dibuka. Buat satu untuk mulai mengimpor.",
   "import.import-dialog.or": "— atau —",
@@ -44,6 +46,7 @@ export const id: Record<keyof typeof en, string> = {
   "import.import-dialog.raw-cataloged":
     "{count, plural, other {# file RAW dikatalogkan}} — dekode RAW menyusul di Fase 3",
   "import.import-dialog.read-edits-from-xmp": "Baca edit dari sidecar .xmp / .rona.json",
+  "import.import-dialog.read-edits-from-xmp.hint": "Edit yang tersimpan di samping tiap foto dikembalikan.",
   "import.import-dialog.ready": "{count} foto siap diimpor",
   "import.import-dialog.select-folder": "Pilih folder…",
   "import.import-dialog.select-from-computer": "Pilih dari komputer",

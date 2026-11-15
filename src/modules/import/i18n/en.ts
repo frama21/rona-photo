@@ -9,6 +9,7 @@ export const en = {
   "import.import-dialog.could-not-read-the": "Could not read the selected folder",
   "import.import-dialog.create-project": "Create project",
   "import.import-dialog.don-t-import-suspected": "Don't import suspected duplicates",
+  "import.import-dialog.don-t-import-suspected.hint": "Skips photos that look like ones already in the project.",
   "import.import-dialog.drag-drop-photos-or": "Drag & drop photos or folders here",
   "import.import-dialog.drop-photos-or-folders": "Drop photos or folders here, or press Enter to browse files",
   "import.import-dialog.duplicates-skipped":
@@ -39,6 +40,7 @@ export const en = {
     "Thumbnails and previews are kept in this browser, not in the project folder, so they are rebuilt from your originals.",
   "import.import-dialog.importing": "Importing…",
   "import.import-dialog.include-subfolders": "Include subfolders",
+  "import.import-dialog.include-subfolders.hint": "Also adds photos from folders inside the one you picked.",
   "import.import-dialog.no-importable-photos-found": "No importable photos found in that folder",
   "import.import-dialog.no-project-is-open": "No project is open. Create one to start importing.",
   "import.import-dialog.or": "— or —",
@@ -46,6 +48,7 @@ export const en = {
   "import.import-dialog.raw-cataloged":
     "{count, plural, one {# RAW file cataloged} other {# RAW files cataloged}} — RAW decoding lands in Phase 3",
   "import.import-dialog.read-edits-from-xmp": "Read edits from .xmp / .rona.json sidecars",
+  "import.import-dialog.read-edits-from-xmp.hint": "Brings back edits saved next to each photo.",
   "import.import-dialog.ready": "{count, plural, one {# photo ready to import} other {# photos ready to import}}",
   "import.import-dialog.select-folder": "Select folder…",
   "import.import-dialog.select-from-computer": "Select from computer",
