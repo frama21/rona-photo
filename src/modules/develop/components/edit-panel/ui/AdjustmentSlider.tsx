@@ -1,4 +1,4 @@
-import { memo } from "react"
+import { memo, useMemo } from "react"
 import { NumberField, Slider, SliderField } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { formatSigned } from "@/shared/helpers/format.helper"
@@ -20,6 +20,9 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
    */
   const shown = (v: number): number => (display ? display.toDisplay(v) : v)
   const modified = value !== meta.defaultValue
+  // The row re-renders on every tick of a drag; the labels only depend on the language and the row, so format them once.
+  const resetLabel = useMemo(() => t("develop.adjustment-slider.reset", { label }), [t, label])
+  const valueLabel = useMemo(() => t("develop.adjustment-slider.value", { label }), [t, label])
   const commitLabel = historyLabel ?? label
 
   /**
@@ -51,10 +54,10 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
       leading={leading}
       modified={modified}
       onReset={reset}
-      resetLabel={t("develop.adjustment-slider.reset", { label })}
+      resetLabel={resetLabel}
       value={
         <NumberField
-          aria-label={t("develop.adjustment-slider.value", { label })}
+          aria-label={valueLabel}
           value={shown(value)}
           min={display?.min ?? meta.min}
           max={display?.max ?? meta.max}

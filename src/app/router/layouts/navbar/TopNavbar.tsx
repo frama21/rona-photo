@@ -126,7 +126,7 @@ export function TopNavbar() {
       )}
     >
       {/* Left: the project menu (logo + name): Import photos, Write sidecars, Close project. */}
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2 max-md:flex-1 max-md:overflow-hidden">
         {/* The catalog panel's toggle (desktop Library). A phone opens the catalog with the edge swipe. */}
         {view !== "develop" && (
           <IconTooltip
@@ -161,7 +161,7 @@ export function TopNavbar() {
               <Button
                 variant="text"
                 size="small"
-                className="min-w-0 gap-2 px-2"
+                className="min-w-0 max-w-full justify-start gap-2 overflow-hidden px-2"
                 aria-label={t("shell.top-navbar.project-menu")}
               >
                 <RonaMark size={24} className="shrink-0" />
@@ -206,7 +206,7 @@ export function TopNavbar() {
 
       {/* Right, in the design guide's order: phone activity, undo/redo (Develop), Close project, the suite switcher, Help,
           Settings (they never move, WCAG 3.2.6), then the one primary action. */}
-      <div className="flex shrink-0 items-center justify-end gap-1 max-md:flex-1">
+      <div className="flex shrink-0 items-center justify-end gap-1">
         <SaveStatusIndicator />
         {NavbarActions && (
           <Suspense fallback={<NavbarActionsFallback />}>
