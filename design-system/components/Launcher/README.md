@@ -7,7 +7,7 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 - Footer (kalimat privasi, Tentang, versi) satu baris rata tengah, **menempel di dasar layar**, terpisah dari blok Launcher (bukan tepat di bawah bingkai). Di layar pendek footer ikut turun, tidak menimpa Launcher.
 - Blok Launcher selebar maksimal 1000px dengan margin samping minimal 16px. Bingkai kanan selalu selebar setengah blok dikurangi jarak (sama di tiga app), bukan lebar tetap yang berbeda per app.
 - Prop `fullscreen` (tinggi `100dvh`, bisa diubah lewat `--screen-h`) dan `footer` menyediakan posisi ini; app tidak menyusun tengahnya sendiri.
-- Warna sama: latar halaman `bg`, bingkai `surface-1`, ubin `surface-3` netral (bukan berwarna aksen), tombol utama `flat` `accent`. Satu-satunya warna aksen di layar: tombol utama dan potongan logo.
+- Warna sama: latar halaman `bg` (#1c1c1c gelap, sama di tiga app, bukan kanvas yang lebih gelap), bingkai `surface-1`, ubin `surface-3` netral (bukan berwarna aksen), tombol utama `flat` `accent`. Satu-satunya warna aksen di layar: tombol utama dan potongan logo.
 
 ## Susunan
 - Komponen mengikuti lebar wadahnya (container query 800px), bukan lebar layar, jadi sama benar di Storybook, jendela sempit, dan HP.
@@ -24,7 +24,7 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 - Hover (pointer halus): latar `surface-2` dan garis sedikit lebih terang. Tanpa glow radial atau gradient.
 
 ## Kartu "Terakhir dibuka"
-- Kartu `surface-1` bergaris tipis, sudut 12px. Judul 13px di dalam kartu. Tiap project satu baris penuh yang bisa ditekan (tinggi minimal 56px): ubin folder 32px, nama (14px, tebal sedang, terpotong dengan elipsis), keterangan 12px di bawahnya (tanpa kata "Dibuka": "2 jam lalu, 1.284 file", agar tidak terpotong di HP), panah kecil di kanan. Tidak ada tombol "Buka" terpisah.
+- Kartu `surface-1` bergaris tipis, sudut 12px. Judul 13px di dalam kartu. Tiap project satu baris penuh yang bisa ditekan (tinggi minimal 56px): ubin folder 32px, nama (14px, tebal sedang, terpotong dengan elipsis), keterangan 12px di bawahnya (tanpa kata "Dibuka": "2 jam lalu, 1.284 file", agar tidak terpotong di HP), satu penanda di kanan: panah kecil, atau menu ⋮ (hapus dari daftar) bila app menyediakannya, tidak keduanya. Tidak ada tombol "Buka" terpisah.
 - Hover: latar `surface-2` dan panah menjadi `fg`. Fokus keyboard: cincin dua lapis di dalam baris.
 - Tanpa project terakhir, kartu dan judulnya tidak ditampilkan sama sekali.
 
