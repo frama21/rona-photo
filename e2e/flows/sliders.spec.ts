@@ -40,12 +40,10 @@ test("Exposure: keys, Shift+key, typed value, Escape mid-drag and reset", async 
   await page.mouse.up()
   await expect(slider).toHaveAttribute("aria-valuenow", "1.5")
 
-  // the reset control is visible and restores the default
-  const reset = page.getByRole("button", { name: "Reset Exposure", exact: true })
-  await expect(reset).toBeEnabled()
-  await reset.click()
+  // a double-click on the row restores the default (the row has no reset button; the section header resets all)
+  await expect(page.getByRole("button", { name: "Reset Exposure", exact: true })).toHaveCount(0)
+  await slider.dblclick()
   await expect(slider).toHaveAttribute("aria-valuenow", "0")
-  await expect(reset).toBeDisabled()
 })
 
 test("histogram: text summary and keyboard-operable tonal zones drive the same values", async ({ page }) => {

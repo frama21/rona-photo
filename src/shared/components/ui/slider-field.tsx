@@ -21,15 +21,15 @@ export function SliderField({
   className
 }: Readonly<SliderFieldProps>): React.JSX.Element {
   return (
-    <div className={cn("flex flex-col py-1 pointer-coarse:py-0.5", className)} onDoubleClick={onReset}>
+    <div className={cn("flex flex-col py-2 pointer-coarse:py-0.5", className)} onDoubleClick={onReset}>
       {/* Fixed 24 px: on touch the value field (36 px) and reset button (40 px) overflow it evenly instead of
           stretching the row. */}
-      <div className="flex h-6 items-center gap-1.5">
+      <div className="flex h-5 items-center gap-1.5 pointer-coarse:h-6">
         {leading}
-        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={label}>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground" title={label}>
           {labelNode ?? label}
         </span>
-        {onReset ? (
+        {onReset && resetLabel ? (
           <IconTooltip label={resetLabel ?? ""}>
             <button
               type="button"
@@ -49,7 +49,9 @@ export function SliderField({
       </div>
       {/* Touch: the reset button's 40 px and the track's 32 px hit areas overlap the 24 px label row instead of
           stacking under it, so a row is ~50 px instead of ~92 px (compact sheet) without shrinking the targets. */}
-      <div className="pointer-coarse:-mt-2">{children}</div>
+      <div className="-mx-1.5 -mt-1 -mb-2 pointer-coarse:-mt-2 pointer-coarse:mb-0 [&_[role=slider]]:px-1.5">
+        {children}
+      </div>
     </div>
   )
 }

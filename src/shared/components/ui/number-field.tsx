@@ -21,6 +21,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       max,
       step,
       decimals = 0,
+      signed = false,
       disabled,
       className,
       onValueChange,
@@ -45,7 +46,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
      * @param v - The value.
      * @returns The display text.
      */
-    const fmt = (v: number) => formatNumber(v, locale, decimals, false)
+    const fmt = (v: number) => (signed && v > 0 ? "+" : "") + formatNumber(v, locale, decimals, false)
     const shown = text ?? fmt(gesture.value)
 
     /**

@@ -6,6 +6,8 @@ export interface NumberFieldProps extends FieldAddonProps {
   max: number
   step: number
   decimals?: number
+  /** Shows a "+" before a positive value (bipolar adjustments). */
+  signed?: boolean
   disabled?: boolean
   className?: string
   id?: string

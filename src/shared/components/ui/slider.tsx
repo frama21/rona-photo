@@ -238,19 +238,19 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
         onKeyUp={onKeyUp}
         onBlur={() => gesture.dispatch({ type: "settle" })}
       >
-        {/* Lightroom-style (UIUX §4.2): hairline track, thicker accent fill from the neutral point, white thumb. */}
+        {/* Design guide (Slider): a 2 px track, the accent fill from the neutral point, a 1 px tick at zero, a neutral thumb ringed in the background. */}
         <div ref={trackRef} className={cn("relative h-0.5 w-full rounded-full bg-border-strong", trackClassName)}>
           {showTick ? (
             <div
               aria-hidden="true"
-              className="absolute top-1/2 h-2 w-px -translate-x-1/2 -translate-y-1/2 bg-muted-foreground/70"
+              className="absolute top-1/2 h-2 w-px -translate-x-1/2 -translate-y-1/2 bg-border-strong"
               style={{ left: `${originFraction * 100}%` }}
             />
           ) : null}
           {fill ? (
             <div
               aria-hidden="true"
-              className="absolute top-1/2 h-0.75 -translate-y-1/2 rounded-full bg-accent"
+              className="absolute top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-accent-strong"
               style={{ left: `${fillStart * 100}%`, width: `${(fillEnd - fillStart) * 100}%` }}
             />
           ) : null}
@@ -258,7 +258,7 @@ const Slider = React.forwardRef<HTMLDivElement, SliderProps>(
             aria-hidden="true"
             data-slider-thumb=""
             className={cn(
-              "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.12),0_1px_3px_rgb(0_0_0/0.45)] pointer-coarse:size-5",
+              "absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg shadow-[0_0_0_2px_var(--bg)] pointer-coarse:size-5",
               "transition-[scale] duration-(--dur-base) ease-out group-active:scale-115",
               "group-focus-visible:shadow-[0_0_0_2px_var(--focus-inner),0_0_0_4px_var(--focus-outer)]"
             )}

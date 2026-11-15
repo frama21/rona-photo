@@ -51,7 +51,6 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
       leading={leading}
       modified={modified}
       onReset={reset}
-      resetLabel={t("develop.adjustment-slider.reset", { label })}
       value={
         <NumberField
           aria-label={t("develop.adjustment-slider.value", { label })}
@@ -60,9 +59,10 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
           max={display?.max ?? meta.max}
           step={meta.step}
           decimals={meta.decimals}
+          signed={meta.min < 0}
           className={cn(
-            "transition-colors duration-(--dur-base)",
-            modified ? "font-medium text-foreground" : "text-muted-foreground"
+            "relative z-10 w-14 text-[13px] transition-colors duration-(--dur-base)",
+            modified ? "text-foreground" : "text-muted-foreground"
           )}
           onValueChange={d => setAdjustment(display ? display.fromDisplay(d) : d)}
           onValueCommit={d => commit(display ? display.fromDisplay(d) : d)}
