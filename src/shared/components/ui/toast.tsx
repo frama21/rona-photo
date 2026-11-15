@@ -37,7 +37,7 @@ function ToastCard({ item, leaving = false }: Readonly<{ item: ToastItem; leavin
         {item.description ? <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p> : null}
         {item.action ? (
           <Button
-            variant="flat"
+            variant="tonal"
             color="accent"
             size="small"
             className="mt-2"
@@ -109,7 +109,7 @@ export function Toaster() {
     <section
       aria-label={t("ui.toast.notifications")}
       // Phones/tablets: bottom centre, above the action bar (never over the top bar or toolbar); desktop: bottom right.
-      className="pointer-events-none fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-(--z-toast) flex flex-col items-center gap-2 md:inset-x-auto md:right-4 md:bottom-4 md:items-end"
+      className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--toast-lift,4.5rem)+env(safe-area-inset-bottom))] z-(--z-toast) flex flex-col items-center gap-2 md:inset-x-auto md:right-4 md:bottom-4 md:items-end"
     >
       {/* Two live regions that are always mounted (a live region inserted together with its text is announced
           unreliably): errors interrupt, everything else waits its turn. The cards inside are plain. */}

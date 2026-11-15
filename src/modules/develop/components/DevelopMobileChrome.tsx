@@ -26,13 +26,18 @@ export function DevelopMobileChrome() {
   // The stack's height lifts the photo above it (see photoLift); measured, so any panel height works.
   useEffect(() => {
     if (!bottomStack) return
-    const ro = new ResizeObserver(() =>
-      useDevelopUiStore
-        .getState()
-        .setMobileChrome({ mobileStackHeight: bottomStack.getBoundingClientRect().height })
-    )
+    const root = document.documentElement
+    const ro = new ResizeObserver(() => {
+      const height = bottomStack.getBoundingClientRect().height
+      useDevelopUiStore.getState().setMobileChrome({ mobileStackHeight: height })
+      // Toasts and the action pill rise above the whole docked stack, however tall it is.
+      root.style.setProperty("--toast-lift", `${height + 8}px`)
+    })
     ro.observe(bottomStack)
-    return () => ro.disconnect()
+    return () => {
+      ro.disconnect()
+      root.style.removeProperty("--toast-lift")
+    }
   }, [bottomStack])
 
   // Fresh each time Develop opens, as when this lived in the page's state.
@@ -49,6 +54,7 @@ export function DevelopMobileChrome() {
         hidden={guiding}
         label={t("develop.adjustment-panel.adjustments")}
         scrollKey={sheetSection}
+        onClose={() => setMobileChrome({ mobilePanelHidden: true })}
       >
         <AdjustmentPanel compact activeSection={sheetSection} />
       </MobileSheet>
