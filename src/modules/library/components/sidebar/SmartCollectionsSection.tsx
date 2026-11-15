@@ -258,7 +258,7 @@ export function SmartCollectionsSection({
             <Button variant="text" size="small" onClick={() => setDialogOpen(false)}>
               {t("common.cancel")}
             </Button>
-            <Button variant="flat" color="accent" size="small" onClick={create} disabled={!name.trim()}>
+            <Button variant="tonal" color="accent" size="small" onClick={create} disabled={!name.trim()}>
               {t("common.create")}
             </Button>
           </DialogFooter>

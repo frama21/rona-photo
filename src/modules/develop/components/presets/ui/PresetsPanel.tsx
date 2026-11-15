@@ -204,7 +204,7 @@ function SavePresetDialog({
             {t("common.cancel")}
           </Button>
           <Button
-            variant="flat"
+            variant="tonal"
             color="accent"
             size="small"
             onClick={save}
