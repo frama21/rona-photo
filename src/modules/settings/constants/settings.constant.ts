@@ -5,6 +5,7 @@ import type { MessageKey } from "@/shared/i18n"
 export const SECTIONS: Array<{ id: SettingsSection; labelKey: MessageKey }> = [
   { id: "about", labelKey: "settings.section.about" },
   { id: "appearance", labelKey: "settings.section.appearance" },
+  { id: "shortcuts", labelKey: "settings.section.shortcuts" },
   { id: "performance", labelKey: "settings.section.performance" },
   { id: "storage", labelKey: "settings.section.storage" },
   { id: "changelog", labelKey: "settings.section.changelog" }

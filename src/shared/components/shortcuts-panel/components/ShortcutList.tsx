@@ -1,15 +1,16 @@
 import { ScrollArea } from "@/shared/components/ui"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { GROUPS } from "../constants/shortcuts-help.constant"
 import { useShortcutCapture } from "../hooks/use-shortcut-capture.hook"
 import { ShortcutRow } from "./ShortcutRow"
 
 /** Every shortcut by group; listens for the new key while one is being rebound. */
-export function ShortcutList() {
+export function ShortcutList({ className }: Readonly<{ className?: string }>) {
   const t = useT()
   useShortcutCapture()
   return (
-    <ScrollArea className="max-h-[60dvh] pr-3">
+    <ScrollArea className={cn("max-h-[60dvh] pr-3", className)}>
       <div className="space-y-5">
         {GROUPS.map(group => (
           <section key={group.titleKey} aria-label={t(group.titleKey)}>

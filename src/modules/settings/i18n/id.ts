@@ -70,6 +70,7 @@ export const id: Record<keyof typeof en, string> = {
   "settings.resolution.3840": "3840 px — layar 4K",
   "settings.section.about": "Tentang",
   "settings.section.appearance": "Tampilan",
+  "settings.section.shortcuts": "Pintasan",
   "settings.section.performance": "Performa",
   "settings.section.storage": "Penyimpanan",
   "settings.section.changelog": "Catatan perubahan",

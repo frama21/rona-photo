@@ -71,6 +71,7 @@ export const en = {
   "settings.resolution.3840": "3840 px — 4K displays",
   "settings.section.about": "About",
   "settings.section.appearance": "Appearance",
+  "settings.section.shortcuts": "Shortcuts",
   "settings.section.performance": "Performance",
   "settings.section.storage": "Storage",
   "settings.section.changelog": "Changelog",

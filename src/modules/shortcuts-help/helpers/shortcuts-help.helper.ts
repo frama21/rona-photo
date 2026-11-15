@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import { useShortcutsHelpStore } from "../stores/shortcuts-help.store"
+import { useShortcutsHelpStore } from "@/shared/components/shortcuts-panel/stores/shortcuts-help.store"
 
 /**
  * Opens or closes the dialog; closing stops any rebinding in progress.

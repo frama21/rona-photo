@@ -8,11 +8,12 @@ test("settings sections render and preferences apply", async ({ page }) => {
   const section = (name: string) =>
     dialog.getByRole("tablist", { name: "Settings sections" }).getByRole("tab", { name })
 
-  // Settings opens on About (first in the list), with the app details; General and Shortcuts no longer exist
+  // Settings opens on About (first in the list), with the app details; General no longer exists; Shortcuts is a second path to the shortcut guide
   await expect(section("About")).toHaveAttribute("aria-selected", "true")
   await expect(dialog.getByText("Version", { exact: true })).toBeVisible()
   await expect(section("General")).toHaveCount(0)
-  await expect(section("Shortcuts")).toHaveCount(0)
+  await section("Shortcuts").click()
+  await expect(dialog.getByRole("switch", { name: "Single-key shortcuts" })).toBeVisible()
 
   // Appearance: language lives here now, then theme + accent reach the document ("Interface density" was removed in v2)
   await section("Appearance").click()

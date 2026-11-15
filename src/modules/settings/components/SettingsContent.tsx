@@ -4,6 +4,7 @@ import { PanelFallback } from "@/shared/components/ui"
 import { AboutSection } from "./sections/AboutSection"
 import { AppearanceSection } from "./sections/AppearanceSection"
 import { PerformanceSection } from "./sections/PerformanceSection"
+import { ShortcutsPanel } from "@/shared/components/shortcuts-panel/ShortcutsPanel"
 import { StorageSection } from "./sections/StorageSection"
 
 // The changelog text and its parser stay out of the Settings chunk until the section is opened.
@@ -20,6 +21,7 @@ export function SettingsContent() {
       className="min-w-0 flex-1 scroll-py-4 overflow-y-auto p-4 sm:px-6 sm:pt-2 sm:pb-6"
     >
       {section === "appearance" && <AppearanceSection />}
+      {section === "shortcuts" && <ShortcutsPanel listClassName="max-h-none overflow-visible pr-0" />}
       {section === "performance" && <PerformanceSection />}
       {section === "storage" && <StorageSection />}
       {section === "changelog" && (

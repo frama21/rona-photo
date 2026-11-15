@@ -55,68 +55,76 @@ export function AppearanceSection() {
       </div>
       <Separator />
 
-      <span id="settings-theme-label" className="text-sm font-medium leading-none">
-        {t("settings.appearance-section.theme")}
-      </span>
-      <ToggleGroup
-        type="single"
-        value={theme}
-        onValueChange={v => {
-          if (v) setTheme(v as Theme)
-        }}
-        aria-label={t("settings.appearance-section.theme")}
-        className="justify-start"
-      >
-        <ToggleGroupItem
-          value="light"
-          aria-label={t("settings.appearance-section.light-theme")}
-          className="gap-1.5 text-xs"
+      <div className="space-y-2">
+        <span id="settings-theme-label" className="text-sm font-medium leading-none">
+          {t("settings.appearance-section.theme")}
+        </span>
+        <ToggleGroup
+          type="single"
+          value={theme}
+          onValueChange={v => {
+            if (v) setTheme(v as Theme)
+          }}
+          aria-label={t("settings.appearance-section.theme")}
+          className="w-fit justify-start gap-0.5 rounded-md border border-border p-0.5"
         >
-          <Sun className="size-4" /> {t("settings.appearance-section.light")}
-        </ToggleGroupItem>
-        <ToggleGroupItem
-          value="dark"
-          aria-label={t("settings.appearance-section.dark-theme")}
-          className="gap-1.5 text-xs"
-        >
-          <Moon className="size-4" /> {t("settings.appearance-section.dark")}
-        </ToggleGroupItem>
-      </ToggleGroup>
-
-      <span className="block pt-1 text-sm font-medium leading-none">
-        {t("settings.appearance-section.accent-color")}
-      </span>
-      <div
-        role="radiogroup"
-        aria-label={t("settings.appearance-section.accent-color")}
-        className="flex items-center gap-2"
-      >
-        {ACCENTS.map(accent => {
-          const selected = accent.id === accentColor
-          return (
-            <button
-              key={accent.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              aria-label={t(accent.labelKey)}
-              title={t(accent.labelKey)}
-              onClick={() => setAccentColor(accent.id)}
-              className={cn(
-                "flex size-7 items-center justify-center rounded-full transition-shadow",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                selected && "ring-2 ring-foreground ring-offset-2 ring-offset-background"
-              )}
-              style={{ backgroundColor: `var(--accent-${accent.id})` }}
-            >
-              {selected && <Check className="size-4 text-white" aria-hidden="true" />}
-            </button>
-          )
-        })}
+          <ToggleGroupItem
+            value="light"
+            aria-label={t("settings.appearance-section.light-theme")}
+            className="gap-1.5 text-xs data-pressed:bg-surface-3"
+          >
+            <Sun className="size-4" /> {t("settings.appearance-section.light")}
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="dark"
+            aria-label={t("settings.appearance-section.dark-theme")}
+            className="gap-1.5 text-xs data-pressed:bg-surface-3"
+          >
+            <Moon className="size-4" /> {t("settings.appearance-section.dark")}
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
-      <p className="text-xs text-muted-foreground">{t("settings.appearance-section.tints-selection-rings-the")}</p>
+      <Separator />
 
-      <div className="flex items-center justify-between gap-3 pt-1">
+      <div className="space-y-2">
+        <span className="block text-sm font-medium leading-none">
+          {t("settings.appearance-section.accent-color")}
+        </span>
+        <div
+          role="radiogroup"
+          aria-label={t("settings.appearance-section.accent-color")}
+          className="flex items-center gap-2"
+        >
+          {ACCENTS.map(accent => {
+            const selected = accent.id === accentColor
+            return (
+              <button
+                key={accent.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={t(accent.labelKey)}
+                title={t(accent.labelKey)}
+                onClick={() => setAccentColor(accent.id)}
+                className={cn(
+                  "flex size-7 items-center justify-center rounded-full transition-shadow",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  selected && "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+                )}
+                style={{ backgroundColor: `var(--accent-${accent.id})` }}
+              >
+                {selected && <Check className="size-4 text-brand-ink" aria-hidden="true" />}
+              </button>
+            )
+          })}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {t("settings.appearance-section.tints-selection-rings-the")}
+        </p>
+      </div>
+      <Separator />
+
+      <div className="flex items-center justify-between gap-3">
         <div>
           <Label htmlFor="reduce-motion" className="text-sm">
             {t("settings.appearance-section.reduce-motion")}
@@ -127,7 +135,8 @@ export function AppearanceSection() {
       </div>
 
       {/* Desktop only: a phone has no keyboard, so the legend never shows there. */}
-      <div className="flex items-center justify-between gap-3 pt-1 [@media(pointer:coarse)_and_(hover:none)]:hidden">
+      <Separator className="[@media(pointer:coarse)_and_(hover:none)]:hidden" />
+      <div className="flex items-center justify-between gap-3 [@media(pointer:coarse)_and_(hover:none)]:hidden">
         <div>
           <Label htmlFor="shortcut-hints" className="text-sm">
             {t("settings.appearance-section.shortcut-hints")}

@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach } from "vitest"
 import { act, renderHook } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
-import { useShortcutCapture } from "../../hooks/use-shortcut-capture.hook"
-import { useShortcutsHelpStore } from "../../stores/shortcuts-help.store"
+import { useShortcutCapture } from "@/shared/components/shortcuts-panel/hooks/use-shortcut-capture.hook"
+import { useShortcutsHelpStore } from "@/shared/components/shortcuts-panel/stores/shortcuts-help.store"
 import { onShortcutsHelpOpenChange } from "../../helpers/shortcuts-help.helper"
-import { keyLabel } from "../../helpers/key-label.helper"
+import { keyLabel } from "@/shared/components/shortcuts-panel/helpers/key-label.helper"
 
 const press = (key: string, init: KeyboardEventInit = {}) =>
   act(
