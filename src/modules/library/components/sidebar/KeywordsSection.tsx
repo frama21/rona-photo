@@ -93,7 +93,7 @@ export function KeywordsSection() {
     <section>
       <SectionHeader title={t("common.keywords")} />
       {keywordTree.length === 0 && (
-        <p className="px-3 py-1 text-xs text-muted-foreground">{t("library.keywords-section.no-keywords-yet")}</p>
+        <p className="px-4 py-1 text-xs text-muted-foreground">{t("library.keywords-section.no-keywords-yet")}</p>
       )}
       {keywordTree.map(node => (
         <KeywordTreeRow

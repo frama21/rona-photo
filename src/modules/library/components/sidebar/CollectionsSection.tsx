@@ -77,7 +77,7 @@ export function CollectionsSection({
         }
       />
       {collections.length === 0 && !creating && (
-        <p className="px-3 py-1 text-xs text-muted-foreground">
+        <p className="px-4 py-1 text-xs text-muted-foreground">
           {t("library.collections-section.no-collections-yet")}
         </p>
       )}

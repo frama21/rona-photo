@@ -1,7 +1,7 @@
 import { HistoryPanel, SnapshotsList } from "@/modules/develop/components/history"
 import { PhotoInfo } from "@/modules/develop/components/photo-info"
 import { useAppStore } from "@/app/stores"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui"
+import { PanelSectionHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { CollectionsList } from "./CollectionsList"
 import { NavigatorMini } from "./NavigatorMini"
 import { useT } from "@/shared/i18n"
@@ -35,10 +35,10 @@ export function DevelopLeftPanel(): React.JSX.Element {
   return (
     <aside
       aria-label={t("develop.develop-left-panel.navigator-snapshots-history-and")}
-      className="animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-panel-border bg-panel md:flex"
+      className="animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface md:flex"
     >
-      <div className="shrink-0 border-b border-panel-border">
-        <p className="px-2 pt-2.5 text-xs font-medium">{t("develop.develop-left-panel.navigator")}</p>
+      <div className="shrink-0 border-b border-border py-3">
+        <PanelSectionHeader title={t("develop.develop-left-panel.navigator")} />
         <NavigatorMini />
       </div>
       <Tabs defaultValue="info" className="flex min-h-0 flex-1 flex-col">

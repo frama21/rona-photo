@@ -48,7 +48,7 @@ export function FiltersSection() {
           )
         }
       />
-      <div className="flex flex-col gap-3 px-3">
+      <div className="flex flex-col gap-3 px-4">
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">{t("library.filters-section.min-rating")}</span>
           <RatingStars rating={filter.minRating as Rating} size="sm" onChange={r => setFilter({ minRating: r })} />

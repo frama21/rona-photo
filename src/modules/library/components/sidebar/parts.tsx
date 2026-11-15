@@ -1,12 +1,8 @@
+import { PanelSectionHeader } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 
 export function SectionHeader({ title, action }: Readonly<{ title: string; action?: React.ReactNode }>) {
-  return (
-    <div className="flex h-7 items-center justify-between px-3">
-      <span className="text-xs font-semibold text-muted-foreground">{title}</span>
-      {action}
-    </div>
-  )
+  return <PanelSectionHeader title={title} trailing={action} />
 }
 
 export function RowButton({
@@ -28,9 +24,9 @@ export function RowButton({
       onClick={onClick}
       onKeyDown={onKeyDown}
       className={cn(
-        "flex h-11 w-full min-w-0 items-center gap-2 px-3 text-left text-sm md:h-7 md:text-xs",
+        "flex h-11 w-full min-w-0 items-center gap-2 px-4 text-left text-sm md:h-8",
         "transition-[color,background-color,scale] duration-(--dur-base) active:scale-[.98] hover:bg-surface-hover hover:text-foreground focus-inset focus-visible:outline-none",
-        active ? "bg-selection/20 text-foreground" : "text-muted-foreground"
+        active ? "bg-surface-3 text-foreground" : "text-muted-foreground"
       )}
       aria-current={active ? "true" : undefined}
     >

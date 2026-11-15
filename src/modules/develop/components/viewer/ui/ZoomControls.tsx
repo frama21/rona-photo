@@ -26,7 +26,7 @@ export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps
       className={cn(
         "absolute bottom-3 right-3 z-(--z-panel) flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1",
         // The floating panel covers the right edge: the toolbar (with its toggle) stays in the visible canvas.
-        floating && "md:right-[calc(20rem+0.75rem)] wide:right-3"
+        floating && "md:right-[calc(17.5rem+0.75rem)] wide:right-3"
       )}
     >
       <PanelToggle />

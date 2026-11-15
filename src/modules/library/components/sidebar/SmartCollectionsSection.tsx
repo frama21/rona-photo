@@ -94,7 +94,7 @@ export function SmartCollectionsSection({
           }
         />
         {smartCollections.length === 0 && (
-          <p className="px-3 py-1 text-xs text-muted-foreground">
+          <p className="px-4 py-1 text-xs text-muted-foreground">
             {t("library.smart-collections-section.no-smart-collections")}
           </p>
         )}
