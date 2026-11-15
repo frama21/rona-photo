@@ -15,5 +15,5 @@ Pengatur nilai kontinu dengan label dan nilai tabular di kanan.
 - Thumb netral `fg` dengan cincin `bg`; tanpa warna aksen di thumb.
 
 ### Reset dan trek fungsional
-- Reset satu slider hanya lewat klik ganda pada slider atau nilainya; tidak ada tombol reset per baris. Reset satu bagian lewat aksi ikon di kepala Accordion.
+- Reset satu slider: klik ganda pada slider atau nilainya, dan tombol reset kecil (Button `text` `small` ikon, 24 px) yang muncul di kiri nilai hanya saat nilai berubah dari bawaan. Reset satu bagian lewat aksi ikon di kepala Accordion.
 - Slider yang nilainya berupa warna (Suhu, Tint, Hue) memakai trek gradien fungsional selebar trek, tanpa isian aksen; thumb tetap netral.
