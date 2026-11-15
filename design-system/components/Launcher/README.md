@@ -28,6 +28,12 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 | Kartu daftar terakhir | sudut 12 px, `surface-1`, garis `border`; judul 13 px `fg-muted`; baris minimal 56 px, nama 14 px, keterangan 12 px |
 | Footer | teks 12 px `fg-muted`, satu baris rata tengah, 16 px dari dasar |
 
+## Tata letak dua kolom (desktop)
+- Kolom kiri **rata atas dengan bingkai**: tepi atas logo sejajar tepi atas bingkai. Kolom kiri tidak dipusatkan terhadap bingkai.
+- Kartu "Terakhir dibuka" menempel **32 px di bawah kalimat tujuan** dan **setinggi isinya** (judul + baris). Kartu tidak diregangkan dan tidak didorong ke dasar bingkai.
+- Bingkai setinggi kolom kiri, minimal 320 px. Dengan satu baris recent, bingkai tetap 320 px dan dasar kartu berada di atas dasar bingkai.
+- Tanpa project terakhir: kolom kiri di tengah tinggi bingkai (satu-satunya kasus dipusatkan).
+
 ## Susunan
 - Komponen mengikuti lebar wadahnya (container query 800px), bukan lebar layar, jadi sama benar di Storybook, jendela sempit, dan HP.
 - **Desktop (wadah di atas 800px):** dua kolom setara dengan jarak 48px, tepi kiri dan kanan rata dengan konten app. Kolom kiri: logo `SuiteMark` varian `logo` 40px, judul "Buka folder untuk mulai", kalimat tujuan app (maksimal 44 karakter per baris), lalu kartu "Terakhir dibuka". Kolom kanan: bingkai "Buka folder" setinggi kolom kiri (minimal 320px). Tanpa project terakhir, kolom kiri berada di tengah tinggi bingkai.
@@ -43,8 +49,8 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 - Hover (pointer halus): latar `surface-2` dan garis sedikit lebih terang. Tanpa glow radial atau gradient.
 
 ## Kartu "Terakhir dibuka"
-- Kartu `surface-1` bergaris tipis, sudut 12px. Judul 13px di dalam kartu. Tiap project satu baris penuh yang bisa ditekan (tinggi minimal 56px): ubin folder 32px, nama (14px, tebal sedang, terpotong dengan elipsis), keterangan 12px di bawahnya (tanpa kata "Dibuka": "2 jam lalu, 1.284 file", agar tidak terpotong di HP), satu penanda di kanan: panah kecil, atau menu ⋮ (hapus dari daftar) bila app menyediakannya, tidak keduanya. Tidak ada tombol "Buka" terpisah.
-- Hover: latar `surface-2` dan panah menjadi `fg`. Fokus keyboard: cincin dua lapis di dalam baris.
+- Kartu `surface-1` bergaris tipis, sudut 12px. Judul 13px di dalam kartu. Tiap project satu baris penuh yang bisa ditekan (tinggi minimal 56px): ubin folder 32px, nama (14px, tebal sedang, terpotong dengan elipsis), keterangan 12px di bawahnya (tanpa kata "Dibuka": "2 jam lalu, 1.284 file", agar tidak terpotong di HP), di kanan tombol menu ⋮ (Button `text` `small`, ikon `more`) berisi "Hapus dari daftar"; tanpa panah. Mengetuk baris membuka project. Tidak ada tombol "Buka" terpisah.
+- Hover: latar baris `surface-2`. Fokus keyboard: cincin dua lapis di dalam baris.
 - Tanpa project terakhir, kartu dan judulnya tidak ditampilkan sama sekali.
 
 ## Aturan

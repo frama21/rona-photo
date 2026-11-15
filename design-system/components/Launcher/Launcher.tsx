@@ -117,14 +117,16 @@ export function Launcher({ app = "rona", recent = DEFAULT_RECENT, demo, onOpen, 
           <section className="cs-recent cs-enter" style={enter(4)} aria-label="Terakhir dibuka">
             <span className="cs-recent-head">Terakhir dibuka</span>
             {recent.map(([name, meta]) => (
-              <button key={name} type="button" className="cs-recent-item" onClick={open} aria-label={`Buka ${name}`}>
-                <span className="cs-recent-tile" aria-hidden="true"><Icon name="folder" /></span>
-                <span className="cs-recent-text">
-                  <span className="cs-recent-name">{name}</span>
-                  <span className="cs-recent-meta">{meta}</span>
-                </span>
-                <Icon name="chevron" className="cs-recent-go" />
-              </button>
+              <div key={name} className="cs-recent-item">
+                <button type="button" className="cs-recent-open" onClick={open} aria-label={`Buka ${name}`}>
+                  <span className="cs-recent-tile" aria-hidden="true"><Icon name="folder" /></span>
+                  <span className="cs-recent-text">
+                    <span className="cs-recent-name">{name}</span>
+                    <span className="cs-recent-meta">{meta}</span>
+                  </span>
+                </button>
+                <Button variant="text" size="small" icon="more" label={`Aksi untuk ${name}`} aria-haspopup="menu" />
+              </div>
             ))}
           </section>
         )}

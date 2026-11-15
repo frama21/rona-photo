@@ -95,3 +95,18 @@ export const Fullscreen: Story = {
     )
   }
 }
+
+/** Layar penuh dengan satu project terakhir: kolom kiri rata atas dengan bingkai, kartu menempel 32 px di bawah kalimat dan setinggi isinya, bingkai tetap 320 px. */
+export const FullscreenOneRecent: Story = {
+  name: "Layar penuh, satu project",
+  parameters: { suite: { stack: false } },
+  args: { recent: [["Wedding Dita & Raka", "2 jam lalu, 1.284 file"]] },
+  render: function Render(args) {
+    const app = useSuiteApp()
+    return (
+      <div style={{ ["--screen-h" as string]: "640px", height: 640, overflow: "hidden", border: "1px solid var(--border)", borderRadius: 12 }}>
+        <Launcher {...args} app={args.app ?? app} fullscreen footer={<><span>Fotomu tidak keluar dari perangkat ini.</span><span>Tentang</span><span>v2.10.0</span></>} />
+      </div>
+    )
+  }
+}
