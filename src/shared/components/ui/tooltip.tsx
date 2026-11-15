@@ -2,6 +2,8 @@ import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Kbd } from "./kbd"
+import { clippingRect } from "./helpers/tooltip-boundary.helper"
+import type { BoundaryRect } from "./types/tooltip-boundary.types"
 import { Tooltip, TooltipTrigger } from "./constants/tooltip.constant"
 import type { ContentProps } from "./types/tooltip.types"
 
@@ -14,14 +16,14 @@ function TooltipProvider({
 }
 
 const TooltipContent = React.forwardRef<HTMLDivElement, ContentProps>(
-  ({ className, side, sideOffset = 8, children, ...props }, ref) => (
+  ({ className, side, sideOffset = 8, boundary = "clipping-ancestors", children, ...props }, ref) => (
     <TooltipPrimitive.Portal>
       {/* Flips to the opposite side when the asked one does not fit, and shifts to stay 8 px inside the edge of whatever clips
           the trigger (a scrolling panel, the Crop panel) or the screen; the arrow keeps pointing at the trigger's centre. */}
       <TooltipPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
-        collisionBoundary="clipping-ancestors"
+        collisionBoundary={boundary}
         collisionPadding={8}
         className="z-(--z-popover)"
       >
@@ -61,10 +63,17 @@ function IconTooltip({
   kbd?: string
   children: React.ReactElement
 }>) {
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null)
+  const [boundary, setBoundary] = React.useState<BoundaryRect | "clipping-ancestors">("clipping-ancestors")
   return (
-    <Tooltip>
-      <TooltipTrigger render={children} />
-      <TooltipContent side={side}>
+    <Tooltip
+      onOpenChange={open => {
+        // Measured when it opens: a panel may have been resized or scrolled since the last time.
+        if (open && triggerRef.current) setBoundary(clippingRect(triggerRef.current))
+      }}
+    >
+      <TooltipTrigger ref={triggerRef} render={children} />
+      <TooltipContent side={side} boundary={boundary}>
         {label}
         {kbd ? <Kbd className="ml-2 h-4 px-1 text-[11px]">{kbd}</Kbd> : null}
       </TooltipContent>
