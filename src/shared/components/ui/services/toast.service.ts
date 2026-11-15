@@ -60,12 +60,6 @@ export function toast(opts: ToastOptions): number {
       action: opts.action
     }
   ]
-  // At most 3 on screen (design system: Toast): the oldest that can go does; errors stay until dismissed.
-  while (toastItems.length > 3) {
-    const oldest = toastItems.find(item => item.type !== "error")
-    if (!oldest) break
-    toastItems = toastItems.filter(item => item !== oldest)
-  }
   emitChange()
   return id
 }
