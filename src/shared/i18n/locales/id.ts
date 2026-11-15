@@ -45,6 +45,8 @@ export const id: Record<keyof typeof en, string> = {
   "common.gps": "GPS",
   "common.healing": "Perbaikan",
   "common.help": "Bantuan",
+  "common.show-side-panel": "Tampilkan panel samping",
+  "common.hide-side-panel": "Sembunyikan panel samping",
   "common.about-app": "Tentang RONA",
   "common.shortcut-legend.label": "Pintasan",
   "common.shortcut-legend.or": "atau",

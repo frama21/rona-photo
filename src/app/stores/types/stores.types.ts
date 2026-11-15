@@ -232,6 +232,8 @@ export interface UISlice {
   /** Desktop catalog sidebar expanded (persisted preference). */
   sidebarOpen: boolean
   panelOpen: boolean
+  /** 720–1079 px: the right panel floats over the canvas while this is on (transient, never persisted). */
+  rightPanelFloating: boolean
   filmstripVisible: boolean
   importDialogOpen: boolean
   exportDialogOpen: boolean
@@ -272,6 +274,8 @@ export interface UISlice {
   setAutoSync: (on: boolean) => void
   /** Restores every persisted UI preference to its shipped default. */
   resetPreferences: () => void
+  toggleRightPanelFloating: () => void
+  setRightPanelFloating: (open: boolean) => void
   toggleLightsOut: () => void
   toggleSidebar: () => void
   togglePanel: () => void

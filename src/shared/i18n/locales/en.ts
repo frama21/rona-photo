@@ -46,6 +46,8 @@ export const en = {
   "common.gps": "GPS",
   "common.healing": "Healing",
   "common.help": "Help",
+  "common.show-side-panel": "Show side panel",
+  "common.hide-side-panel": "Hide side panel",
   "common.about-app": "About RONA",
   "common.shortcut-legend.label": "Shortcuts",
   "common.shortcut-legend.or": "or",

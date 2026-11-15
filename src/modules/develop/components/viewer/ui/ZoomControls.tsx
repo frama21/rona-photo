@@ -1,7 +1,10 @@
 /** Floating zoom controls, bottom-right of the viewer (UID §7.2). */
 
 import { useShortcutKey } from "@/shared/components/shortcut-key"
+import { useAppStore } from "@/app/stores"
+import { cn } from "@/shared/helpers/cn.helper"
 import { Maximize, Minus, Plus } from "lucide-react"
+import { PanelToggle } from "@/shared/components/panel-toggle/PanelToggle"
 import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { ZoomControlsProps } from "@/modules/develop/components/viewer/types/zoom-controls.types"
@@ -9,12 +12,20 @@ import { zoomTo } from "@/modules/develop/components/viewer/helpers/zoom-control
 
 export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps>) {
   const t = useT()
+  const floating = useAppStore(s => s.ui.rightPanelFloating)
   const zoomOutKey = useShortcutKey("zoomOut")
   const zoomFitKey = useShortcutKey("zoomFit")
   const zoomInKey = useShortcutKey("zoomIn")
 
   return (
-    <div className="absolute bottom-3 right-3 z-(--z-panel) flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1">
+    <div
+      className={cn(
+        "absolute bottom-3 right-3 z-(--z-panel) flex items-center gap-1 rounded-md border border-panel-border bg-toolbar px-2 py-1",
+        // The floating panel covers the right edge: the toolbar (with its toggle) stays in the visible canvas.
+        floating && "md:right-[calc(20rem+0.75rem)] wide:right-3"
+      )}
+    >
+      <PanelToggle />
       <IconTooltip label={t("develop.zoom-controls.zoom-out")} kbd={zoomOutKey} side="top">
         <Button
           variant="text"

@@ -1,4 +1,5 @@
 import { useShortcutKey } from "@/shared/components/shortcut-key"
+import { PanelToggle } from "@/shared/components/panel-toggle/PanelToggle"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
@@ -302,6 +303,8 @@ export function ImageGrid() {
             </IconTooltip>
           </ToggleGroup>
         </div>
+        {/* 720–1079 px: the metadata panel is hidden and floats over the grid from here. */}
+        <PanelToggle />
         <Button
           variant={librarySelectionMode ? "tonal" : "text"}
           size="small"

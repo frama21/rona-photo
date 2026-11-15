@@ -27,6 +27,7 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   ...createPreferences(set),
   lightsOut: false,
   autoSync: false,
+  rightPanelFloating: false,
   importDialogOpen: false,
   exportDialogOpen: false,
   settingsOpen: false,
@@ -45,6 +46,14 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   setAutoSync: on =>
     set(s => {
       s.ui.autoSync = on
+    }),
+  toggleRightPanelFloating: () =>
+    set(s => {
+      s.ui.rightPanelFloating = !s.ui.rightPanelFloating
+    }),
+  setRightPanelFloating: open =>
+    set(s => {
+      s.ui.rightPanelFloating = open
     }),
   toggleLightsOut: () =>
     set(s => {
