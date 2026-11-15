@@ -4,26 +4,29 @@ import { createProjectWithPhoto } from "./helpers"
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
-test("tier-1 bar drops its names and the stack shrinks while a panel is open", async ({ page }) => {
+test("the action bar keeps its names and its height while a panel is open; the open action is accent-strong", async ({
+  page
+}) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "mob-bar")
   await page.getByRole("gridcell").first().click()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   const edit = page.getByRole("button", { name: "Edit", exact: true }).first()
-  await expect(edit).toContainText("Edit") // closed: icon + name
-  const closedHeight = await edit.evaluate(e => e.parentElement!.parentElement!.getBoundingClientRect().height)
+  await expect(edit).toContainText("Edit")
+  const bar = edit.locator("..")
+  const closedHeight = await bar.evaluate(e => e.getBoundingClientRect().height)
+  expect(closedHeight).toBeGreaterThanOrEqual(56)
+  const closedColor = await edit.evaluate(e => getComputedStyle(e).color)
 
   await edit.click()
   await expect(page.getByRole("region", { name: "Adjustments" })).toBeVisible()
-  await expect(edit.getByText("Edit")).toBeHidden() // open: icon only (name collapsed), still named for assistive tech
-  await expect(edit).toHaveAttribute("aria-label", "Edit")
+  await expect(edit.getByText("Edit")).toBeVisible() // the name stays when a panel is open (design guide, ActionBar)
+  await expect(edit).toHaveAttribute("aria-pressed", "true")
   await page.waitForTimeout(400)
-  const openHeight = await edit.evaluate(e => e.parentElement!.parentElement!.getBoundingClientRect().height)
-  expect(openHeight).toBeLessThan(closedHeight)
-  const stack = await page
-    .getByRole("region", { name: "Adjustments" })
-    .evaluate(e => e.parentElement!.getBoundingClientRect().height)
-  expect(stack).toBeLessThan(290) // was 315 at 390x844
+  expect(await bar.evaluate(e => e.getBoundingClientRect().height)).toBe(closedHeight)
+  expect(await edit.evaluate(e => getComputedStyle(e).color)).not.toBe(closedColor)
+  const box = (await edit.boundingBox())!
+  expect(box.height).toBeGreaterThanOrEqual(44) // a touch target
 })
 
 test("the histogram overlay sits top-left over the photo and is toggled in the Info dialog", async ({ page }) => {
@@ -81,9 +84,7 @@ test("opening a panel grows the bottom stack once, to its final height, without 
   for (let i = 1; i < heights.length; i++) expect(heights[i]).toBeGreaterThanOrEqual(heights[i - 1] - 1)
 })
 
-test("tier-1 buttons are squares while open, tier-2 keeps room around icon and name, and the highlights slide", async ({
-  page
-}) => {
+test("tier-2 (the tool row) keeps room around icon and name, and its highlight slides", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "mob-shape")
   await page.getByRole("gridcell").first().click()
@@ -91,10 +92,6 @@ test("tier-1 buttons are squares while open, tier-2 keeps room around icon and n
   await page.getByRole("button", { name: "Edit", exact: true }).first().click()
   await expect(page.getByRole("region", { name: "Adjustments" })).toBeVisible()
   await page.waitForTimeout(600)
-
-  const masks = page.getByRole("button", { name: "Masks", exact: true })
-  const box = (await masks.boundingBox())!
-  expect(Math.abs(box.width - box.height)).toBeLessThan(1.5)
 
   // Tier-2: the icon and its name never touch (>= 4 px apart) and the button has side padding.
   const gap = await page.getByRole("button", { name: "Color", exact: true }).evaluate(b => {

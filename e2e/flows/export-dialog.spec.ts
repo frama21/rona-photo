@@ -5,7 +5,7 @@ import { createProjectWithPhoto } from "./helpers"
 test("export dialog shows the right fields for each option", async ({ page }) => {
   test.setTimeout(90_000)
   await createProjectWithPhoto(page, "export-ui")
-  await page.getByRole("button", { name: "Export" }).click()
+  await page.getByRole("button", { name: "Export" }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
   const choose = (group: string, option: string | RegExp) =>

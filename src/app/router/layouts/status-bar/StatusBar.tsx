@@ -63,12 +63,12 @@ export function StatusBar() {
         ) : dbSaveStatus === "saving" ? (
           <>
             <Spinner />
-            {t("shell.save-status.saving")}
+            <span>{t("shell.save-status.saving")}</span>
           </>
         ) : (
           <>
             <Check className="size-3.5 text-status-success" aria-hidden="true" />
-            {t("shell.save-status.saved")}
+            <span>{t("shell.save-status.saved")}</span>
           </>
         )}
       </span>

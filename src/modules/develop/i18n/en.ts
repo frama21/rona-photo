@@ -230,7 +230,6 @@ export const en = {
   "develop.panel.optics": "Optics",
   "develop.photo-controls.next": "Next photo",
   "develop.photo-controls.previous": "Previous photo",
-  "develop.photo-controls.rate": "Rate, label and flag",
   "develop.quick-rating-menu.quick-rating": "Quick rating",
   "develop.retouch-handles.destination": "Spot {number}, destination ring",
   "develop.retouch-handles.moved-destination": "Spot {number} destination {x}%, {y}%",

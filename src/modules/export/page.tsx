@@ -8,7 +8,7 @@ import { ExportForm } from "./components/ExportForm"
 
 export function ExportDialog() {
   return (
-    <ModalFrame id="export" className="max-w-3xl">
+    <ModalFrame id="export" className="max-w-3xl scroll-pb-24">
       <ExportForm />
     </ModalFrame>
   )

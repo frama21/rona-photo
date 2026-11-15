@@ -30,9 +30,13 @@ test("top bar: Help then Settings, in the same row and order on Library and Deve
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await expect(page.getByRole("banner").getByRole("button", { name: "Undo" })).toBeVisible()
   await expect(page.getByRole("banner").getByRole("button", { name: "Redo" })).toBeVisible()
-  await expect(page.getByRole("banner").getByRole("button", { name: "Before / After" })).toBeVisible()
-  // Consistent help (WCAG 3.2.6) is the same relative order, not the same pixel: Library's Import button sits beside
-  // Export, so the cluster shifts sideways. Same row, Help immediately before Settings. The page-enter animation
+  // Before/after is in the canvas toolbar, not the top bar (design guide)
+  await expect(page.getByRole("banner").getByRole("button", { name: "Before / After" })).toHaveCount(0)
+  await expect(
+    page.getByRole("application", { name: "Image viewer" }).getByRole("button", { name: "Before / After" })
+  ).toBeVisible()
+  // Consistent help (WCAG 3.2.6) is the same relative order, not the same pixel: the Library and Develop bars differ by the Undo/Redo
+  // buttons, so the cluster shifts sideways. Same row, Help immediately before Settings. The page-enter animation
   // (160 ms) must have finished first.
   await expect
     .poll(async () => {
@@ -46,7 +50,7 @@ test("top bar: Help then Settings, in the same row and order on Library and Deve
 test("export dialog: a live summary line says what will be produced", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "export-summary")
-  await page.getByRole("button", { name: "Export", exact: true }).click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog", { name: "Export" })
   await expect(dialog.getByText(/^JPEG, quality \d+, .*, sRGB, 1 photo$/)).toBeVisible()
   await dialog.getByRole("group", { name: "Format" }).getByRole("button", { name: "PNG" }).click()

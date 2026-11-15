@@ -9,7 +9,7 @@ export function SettingsDialog() {
     <ModalFrame id="settings" className="max-w-180 gap-0 overflow-hidden p-0">
       <SettingsHeader />
       {/* A fixed height, so the dialog does not jump when the section changes; the pane scrolls on its own. */}
-      <div className="flex h-[min(408px,70dvh)] min-w-0 flex-col sm:grid sm:grid-cols-[176px_minmax(0,1fr)]">
+      <div className="mb-2 flex h-[min(408px,70dvh)] min-w-0 flex-col sm:grid sm:grid-cols-[176px_minmax(0,1fr)]">
         <SettingsNav />
         <SettingsContent />
       </div>

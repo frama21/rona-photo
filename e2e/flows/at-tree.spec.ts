@@ -45,7 +45,7 @@ test("the accessibility tree carries the names, roles and values of the AT scrip
 
   // (5) export and hear completion
   await page.getByRole("tab", { name: /library/i }).click()
-  await page.getByRole("button", { name: "Export", exact: true }).click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog", { name: "Export" })
   await expect(dialog).toMatchAriaSnapshot(`
     - dialog "Export":

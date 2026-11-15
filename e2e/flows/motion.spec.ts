@@ -60,7 +60,10 @@ test("rating a photo is confirmed in the HUD; removing one offers Undo that brin
 
   await cell.click({ button: "right" })
   await page.getByRole("menuitem", { name: "Remove from catalog" }).click()
-  await page.getByRole("button", { name: /^(Remove|Delete|OK|Confirm)/ }).click()
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^(Remove|Delete|OK|Confirm)/ })
+    .click()
   await expect(page.getByRole("gridcell")).toHaveCount(0)
   await page.getByRole("button", { name: "Undo" }).click()
   await expect(page.getByRole("gridcell")).toHaveCount(1)

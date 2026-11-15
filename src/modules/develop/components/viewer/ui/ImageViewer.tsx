@@ -55,7 +55,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
 
   const geometry = useViewerGeometry(stageRef, wrapperRef, pipeline.outputSize)
   const { outW, outH, hasOutput, displayScale, dispW, dispH, fullDispW, fullDispH, toImage, toDisplay } = geometry
-  const { spaceDown, viewRotation, rotateEaseBack, quickMenu, closeQuickMenu, openQuickMenu } = useViewerInput({
+  const { spaceDown, viewRotation, rotateEaseBack, quickMenu, closeQuickMenu } = useViewerInput({
     stageRef,
     canvasPulseRef,
     geometry,
@@ -190,7 +190,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
 
           <div className="hidden md:contents">
             <ZoomControls displayScale={displayScale} isFit={zoom === 0} />
-            <PhotoControls onRate={openQuickMenu} />
+            <PhotoControls />
           </div>
 
           {quickMenu && activeTool === "none" && (

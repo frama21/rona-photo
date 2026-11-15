@@ -18,7 +18,7 @@ export function LibraryMain() {
       {/* The grid area, relative so the selection bar floats at its bottom centre, above the legend. */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         {catalogView === "compare" ? <CompareView /> : <ImageGrid />}
-        <LibraryDesktopSelectionBar />
+        {catalogView !== "compare" && <LibraryDesktopSelectionBar />}
       </div>
       <ShortcutLegend screen="library" />
     </main>

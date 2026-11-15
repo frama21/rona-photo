@@ -35,7 +35,7 @@ export function ExportFooter({
             : t("export.export-dialog.progress-and-cancel-appear")}
         </p>
       </div>
-      <div className="flex flex-col-reverse gap-2 md:flex-row">
+      <div className="flex gap-2 max-md:[&>*]:flex-1 md:flex-row">
         <Button variant="text" size="regular" onClick={onCancel}>
           {t("common.cancel")}
         </Button>

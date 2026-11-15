@@ -16,7 +16,7 @@ test("a rated photo is named with its rating in the grid and the filmstrip", asy
   ).toBeVisible()
 })
 
-test("touch gestures have visible alternatives: zoom, previous/next photo, and a rating menu button (SRS-CTL-015)", async ({
+test("touch gestures have visible alternatives: zoom, and previous/next photo for a fine pointer; rating by shortcut (SRS-CTL-015)", async ({
   page
 }) => {
   test.setTimeout(120_000)
@@ -29,13 +29,10 @@ test("touch gestures have visible alternatives: zoom, previous/next photo, and a
   for (const name of ["Zoom in", "Zoom out", "Fit to screen", "Previous photo", "Next photo"])
     await expect(viewer.getByRole("button", { name })).toBeVisible()
 
-  await viewer.getByRole("button", { name: "Rate, label and flag" }).click()
-  const menu = page.getByRole("group", { name: "Quick rating" })
-  await expect(menu).toBeVisible()
-  await menu.getByRole("button", { name: "Rate 3 stars" }).click()
+  // Rating has no on-canvas button (design guide): it is a shortcut (Shift+1…5) and the photo menu.
+  await expect(viewer.getByRole("button", { name: /Rate, label/ })).toHaveCount(0)
+  await page.keyboard.press("Shift+3")
   await expect(
     page.getByRole("listbox", { name: "Filmstrip" }).getByRole("option", { name: /3 stars/ })
   ).toBeVisible()
-  await page.keyboard.press("Escape")
-  await expect(menu).toBeHidden()
 })

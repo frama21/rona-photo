@@ -107,7 +107,7 @@ for (const [size, viewport] of [
         await createProjectWithPhoto(page, `axe-${theme}`)
         await expectClean(page, "Library")
 
-        await page.getByRole("button", { name: "Export" }).click()
+        await page.getByRole("button", { name: "Export" }).first().click()
         await expect(page.getByRole("dialog")).toBeVisible()
         await expectClean(page, "Export dialog")
         await page.keyboard.press("Escape")

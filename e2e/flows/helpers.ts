@@ -33,6 +33,7 @@ export async function createProjectWithPhoto(page: Page, name: string): Promise<
   // The mobile layout has no status bar to read "Saved" from: there the immediate save just gets a moment to land.
   const saved = await page
     .getByText("Saved", { exact: true })
+    .locator("visible=true")
     .first()
     .waitFor({ timeout: page.viewportSize()!.width < 1024 ? 1_500 : 15_000 })
     .then(

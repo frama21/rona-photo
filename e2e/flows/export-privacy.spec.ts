@@ -13,7 +13,7 @@ test("include location defaults off and warns when a photo has location", async 
   await panel.locator("#meta-location").blur()
   await expect(panel.locator("#meta-location")).toHaveValue(/-8\.4095/)
 
-  await page.getByRole("button", { name: "Export" }).click()
+  await page.getByRole("button", { name: "Export" }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
 

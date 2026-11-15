@@ -8,6 +8,8 @@ import {
   formatMegapixels,
   formatShutter
 } from "@/shared/helpers/format.helper"
+import { useAppStore } from "@/app/stores"
+import { RatingStars } from "@/shared/components/rating"
 import { KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { FLAG_LABEL } from "@/modules/develop/components/photo-info/constants/photo-info.constant"
@@ -63,7 +65,13 @@ export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JS
       </Section>
 
       <Section title={t("common.catalog")}>
-        <KeyValueRow label={t("common.rating")} value={image.rating > 0 ? "★".repeat(image.rating) : "—"} />
+        <dt className="self-center text-muted-foreground">{t("common.rating")}</dt>
+        <dd className="-ml-1">
+          <RatingStars
+            rating={image.rating}
+            onChange={r => useAppStore.getState().catalog.setRating([image.id], r)}
+          />
+        </dd>
         <KeyValueRow label={t("common.color-label-2")} value={cap(image.colorLabel)} />
         <KeyValueRow label={t("common.flag")} value={FLAG_LABEL[image.flag] ?? "—"} />
         <KeyValueRow

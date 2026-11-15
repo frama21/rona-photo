@@ -30,7 +30,9 @@ export function SaveStatusIndicator() {
       return (
         <span key="op" className="animate-fade-in flex min-w-0 items-center gap-1.5 text-muted-foreground">
           <Spinner />
-          <span className="max-w-32 truncate">{runningOp.label}</span>
+          <span className="sr-only min-[430px]:not-sr-only min-[430px]:max-w-32 min-[430px]:truncate">
+            {runningOp.label}
+          </span>
           {runningOp.progress >= 0 && (
             <span className="shrink-0 tabular-nums text-foreground">{Math.round(runningOp.progress)}%</span>
           )}
@@ -41,7 +43,7 @@ export function SaveStatusIndicator() {
       return (
         <span key="saving" className="animate-fade-in flex items-center gap-1.5 text-muted-foreground">
           <Spinner />
-          {t("shell.save-status.saving")}
+          <span className="sr-only min-[430px]:not-sr-only">{t("shell.save-status.saving")}</span>
         </span>
       )
     }
@@ -52,6 +54,7 @@ export function SaveStatusIndicator() {
           <span
             className={cn(
               "overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-(--dur-slow) ease-out",
+              "max-[429px]:sr-only",
               savedTextVisible ? "max-w-20 opacity-100" : "max-w-0 opacity-0"
             )}
           >
@@ -64,7 +67,7 @@ export function SaveStatusIndicator() {
       return (
         <span key="error" className="animate-fade-in flex items-center gap-1 text-status-error">
           <TriangleAlert className="size-3.5" aria-hidden="true" />
-          {t("shell.save-status.failed")}
+          <span className="sr-only min-[430px]:not-sr-only">{t("shell.save-status.failed")}</span>
         </span>
       )
     }

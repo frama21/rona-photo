@@ -79,7 +79,7 @@ test("open an OPFS project, import, edit in Develop and export a JPEG", async ({
   await expect(page.locator('[aria-label="Image viewer"] canvas').first()).toBeVisible()
 
   await page.getByRole("tab", { name: /library/i }).click()
-  await page.getByRole("button", { name: "Export", exact: true }).click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("combobox", { name: "Destination" }).click()
   await page.getByRole("option", { name: /download/i }).click()

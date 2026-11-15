@@ -66,7 +66,7 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   await expect(auto).toBeEnabled({ timeout: 30_000 })
 
   await page.getByRole("tab", { name: /library/i }).click()
-  await page.getByRole("button", { name: "Export" }).click()
+  await page.getByRole("button", { name: "Export" }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("combobox", { name: "Destination" }).click()
   await page.getByRole("option", { name: /download/i }).click()

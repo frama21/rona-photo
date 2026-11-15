@@ -16,6 +16,7 @@ export function DevelopViewerMain() {
   const pipeline = useRenderPipeline(image)
   const lift = useDevelopUiStore(photoLift)
   if (!image) return null
+  const format = image.isRaw ? "RAW" : (image.mimeType.split("/")[1] ?? "image").toUpperCase() // i18n-ignore: a file format
   return (
     <main
       id="main-content"
@@ -28,9 +29,7 @@ export function DevelopViewerMain() {
         <span className="min-w-0 truncate text-sm font-medium" title={image.fileName}>
           {image.fileName}
         </span>
-        <Badge variant={image.isRaw ? "secondary" : "default"}>
-          {image.isRaw ? "RAW" : (image.mimeType.split("/")[1] ?? "image").toUpperCase()}
-        </Badge>
+        <Badge variant={image.isRaw ? "secondary" : "default"}>{format}</Badge>
       </div>
       <DevelopPhotoContextMenu image={image}>
         <div className="relative flex min-h-0 flex-1 flex-col">

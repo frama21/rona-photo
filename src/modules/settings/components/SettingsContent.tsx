@@ -17,7 +17,7 @@ export function SettingsContent() {
       role="tabpanel"
       id="settings-panel"
       aria-labelledby={`settings-tab-${section}`}
-      className="min-w-0 flex-1 overflow-y-auto p-4 sm:px-6 sm:pt-2 sm:pb-6"
+      className="min-w-0 flex-1 scroll-py-4 overflow-y-auto p-4 sm:px-6 sm:pt-2 sm:pb-6"
     >
       {section === "appearance" && <AppearanceSection />}
       {section === "performance" && <PerformanceSection />}
