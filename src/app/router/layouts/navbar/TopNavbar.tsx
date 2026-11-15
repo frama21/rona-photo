@@ -126,7 +126,7 @@ export function TopNavbar() {
       )}
     >
       {/* Left: the project menu (logo + name): Import photos, Write sidecars, Close project. */}
-      <div className="flex min-w-0 items-center gap-2 max-md:flex-1 max-md:overflow-hidden">
+      <div className="flex min-w-0 items-center gap-2 max-md:flex-1">
         {/* The catalog panel's toggle (desktop Library). A phone opens the catalog with the edge swipe. */}
         {view !== "develop" && (
           <IconTooltip
