@@ -1,4 +1,4 @@
-import { FolderOpen, MoreVertical, Trash2 } from "lucide-react"
+import { ChevronRight, FolderOpen, MoreVertical, Trash2 } from "lucide-react"
 import {
   Button,
   DropdownMenu,
@@ -19,7 +19,7 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
   const locale = useLocale()
   const busy = useWelcomeStore(s => s.busy)
   return (
-    <li className="flex items-center gap-2 rounded-lg border border-panel-border bg-panel px-3 py-2 transition-[background-color,scale] duration-(--dur-base) hover:bg-surface-hover has-[button:active]:scale-[.99]">
+    <li className="group flex min-h-14 items-center gap-1 rounded-lg px-2 transition-colors duration-(--dur-fast) pointer-fine:hover:bg-surface-2">
       <button
         type="button"
         data-preload="routes"
@@ -27,7 +27,12 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
         onClick={() => void openRecentProject(project.id)}
         disabled={busy}
       >
-        <FolderOpen className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-3"
+        >
+          <FolderOpen className="size-4 text-muted-foreground" />
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-foreground">{project.name}</span>
           <span className="block text-xs text-muted-foreground">
@@ -35,6 +40,10 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
             {formatRelative(project.lastOpenedAt, locale)}
           </span>
         </span>
+        <ChevronRight
+          className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
+          aria-hidden="true"
+        />
       </button>
       <DropdownMenu>
         <IconTooltip label={t("welcome.welcome-page.project-actions", { name: project.name })}>

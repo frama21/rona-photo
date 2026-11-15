@@ -5,21 +5,22 @@ import { useT } from "@/shared/i18n"
 import { openFolderProject } from "../services/welcome-actions.service"
 import { useWelcomeStore } from "../stores/welcome.store"
 
-/** "Open folder" — a folder-bound project; not shown at all where the browser has no File System Access API. */
+/** "Open folder", the primary action: a folder-bound project; not shown where the browser has no File System Access API. */
 export function OpenFolderAction() {
   const t = useT()
   const busy = useWelcomeStore(s => s.busy)
   if (!supportsFileSystemAccess()) return null
   return (
     <Button
-      variant="outlined"
-      size="regular"
-      className="w-80"
+      variant="flat"
+      color="accent"
+      size="large"
       data-preload="routes"
-      onClick={openFolderProject}
+      onClick={() => void openFolderProject()}
       disabled={busy}
+      prependIcon={<FolderOpen aria-hidden="true" />}
     >
-      <FolderOpen aria-hidden="true" /> {t("welcome.welcome-page.open-folder")}
+      {t("welcome.welcome-page.open-folder")}
     </Button>
   )
 }

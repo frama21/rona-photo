@@ -16,8 +16,12 @@ export const id: Record<keyof typeof en, string> = {
   "welcome.welcome-page.drop-hint": "Foto diimpor ke proyek baru bernama “My Photos”.",
   "welcome.welcome-page.no-photos-in-drop": "Tidak ada foto di yang kamu lepas",
   "welcome.welcome-page.new-project": "Proyek baru",
+  "welcome.welcome-page.title": "Buka folder untuk mulai",
+  "welcome.welcome-page.title-no-folder": "Buat proyek untuk mulai",
   "welcome.welcome-page.no-photos-found-in": "Tidak ada foto di folder ini",
   "welcome.welcome-page.open-folder": "Buka folder",
+  "welcome.welcome-page.open-folder-hint":
+    "Atau seret folder project ke sini. Subfolder hasil sortir ikut terbaca.",
   "welcome.welcome-page.opening-project": "Membuka proyek…",
   "welcome.welcome-page.professional-photo-editing-in":
     "Edit foto profesional, langsung di browser. Fotomu tetap di perangkatmu.",

@@ -1,17 +1,22 @@
+import { supportsFileSystemAccess } from "@/core/storage/helpers/filesystem-api.helper"
 import { RonaMark, RonaWordmark } from "@/shared/components/ui"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 
-/** The mark, the wordmark heading and the tagline. */
-export function WelcomeHero() {
+/** The logo, the title and the one-sentence purpose; the left column on a wide screen, the top block on a phone. */
+export function WelcomeHero({ className }: Readonly<{ className?: string }>) {
   const t = useT()
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <RonaMark size={64} className="animate-rise" pieceClassName="animate-piece-in" />
-      <h1 className="animate-rise [animation-delay:60ms]">
-        <span className="sr-only">{t("welcome.welcome-page.rona")}</span>
-        <RonaWordmark height={23} decorative />
+    <div className={cn("flex flex-col gap-4", className)}>
+      <div className="animate-rise flex items-center gap-3" aria-hidden="true">
+        <RonaMark size={40} pieceClassName="animate-piece-in" />
+        <RonaWordmark height={20} decorative />
+      </div>
+      <h1 className="animate-rise font-display text-2xl leading-tight @[800px]:text-[28px] font-semibold [animation-delay:60ms]">
+        <span className="sr-only">{t("welcome.welcome-page.rona")}: </span>
+        {t(supportsFileSystemAccess() ? "welcome.welcome-page.title" : "welcome.welcome-page.title-no-folder")}
       </h1>
-      <p className="animate-rise max-w-md text-sm text-muted-foreground [animation-delay:120ms]">
+      <p className="animate-rise max-w-[44ch] text-sm text-muted-foreground [animation-delay:120ms]">
         {t("welcome.welcome-page.professional-photo-editing-in")}
       </p>
     </div>

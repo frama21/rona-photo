@@ -18,8 +18,12 @@ export const en = {
   "welcome.welcome-page.drop-hint": "They are imported into a new project called “My Photos”.",
   "welcome.welcome-page.no-photos-in-drop": "No photos found in what you dropped",
   "welcome.welcome-page.new-project": "New project",
+  "welcome.welcome-page.title": "Open a folder to start",
+  "welcome.welcome-page.title-no-folder": "Create a project to start",
   "welcome.welcome-page.no-photos-found-in": "No photos found in this folder",
   "welcome.welcome-page.open-folder": "Open folder",
+  "welcome.welcome-page.open-folder-hint":
+    "Or drag a project folder here. Subfolders sorted by NATA are read too.",
   "welcome.welcome-page.opening-project": "Opening project…",
   "welcome.welcome-page.professional-photo-editing-in":
     "Professional photo editing. In your browser. Nothing leaves your device.",

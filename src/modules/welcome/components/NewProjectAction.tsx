@@ -1,12 +1,12 @@
 import { useState } from "react"
-import { ImagePlus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { Button, Input } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { createBrowserProject } from "../services/welcome-actions.service"
 import { useWelcomeStore } from "../stores/welcome.store"
 
-/** "New project", which turns into a name prompt and creates a browser-storage project. */
-export function NewProjectAction() {
+/** "New project", which turns into a name prompt and creates a browser-storage project; the main action only where folders cannot be opened. */
+export function NewProjectAction({ primary = false }: Readonly<{ primary?: boolean }>) {
   const t = useT()
   const busy = useWelcomeStore(s => s.busy)
   const [namePromptOpen, setNamePromptOpen] = useState(false)
@@ -15,20 +15,20 @@ export function NewProjectAction() {
   if (!namePromptOpen)
     return (
       <Button
-        variant="flat"
-        color="accent"
-        size="regular"
-        className="w-80"
+        variant={primary ? "flat" : "outlined"}
+        color={primary ? "accent" : "neutral"}
+        size="large"
         data-preload="routes"
         onClick={() => setNamePromptOpen(true)}
         disabled={busy}
+        prependIcon={<Plus aria-hidden="true" />}
       >
-        <ImagePlus aria-hidden="true" /> {t("welcome.welcome-page.new-project")}
+        {t("welcome.welcome-page.new-project")}
       </Button>
     )
   return (
     <form
-      className="flex w-80 items-center gap-2"
+      className="flex w-full max-w-sm items-center gap-2"
       onSubmit={e => {
         e.preventDefault()
         void createBrowserProject(projectName)

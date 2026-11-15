@@ -13,7 +13,7 @@ export function WelcomeMain({ children }: Readonly<WelcomeMainProps>) {
       <main
         id="main-content"
         aria-label={t("welcome.welcome-page.welcome")}
-        className="relative flex min-h-full flex-col items-center justify-center gap-8 bg-canvas px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
+        className="relative flex min-h-full flex-col items-center gap-6 bg-canvas px-4 pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] [@media(min-height:600px)]:pb-[calc(5rem+env(safe-area-inset-bottom))] sm:[@media(min-height:600px)]:pb-[calc(3rem+env(safe-area-inset-bottom))]"
       >
         {children}
       </main>

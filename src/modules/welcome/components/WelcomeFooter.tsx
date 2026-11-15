@@ -1,21 +1,22 @@
-import { Info } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { APP_VERSION } from "@/app/config/app.config"
 import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+import { PrivacyNote } from "./PrivacyNote"
 
 /** UID §14.1: "Footer: Links to help, settings, about" — About and the version. */
 export function WelcomeFooter() {
   const t = useT()
   return (
-    <footer className="flex items-center gap-2 text-xs text-muted-foreground">
+    <footer className="mt-2 [@media(min-height:600px)]:absolute [@media(min-height:600px)]:inset-x-4 [@media(min-height:600px)]:bottom-[calc(0.75rem+env(safe-area-inset-bottom))] [@media(min-height:600px)]:mt-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      <PrivacyNote />
       <Button
         variant="text"
         size="small"
         onClick={() => useAppStore.getState().ui.openModal("settings", { section: "about" })}
         className="gap-1.5 text-xs text-muted-foreground"
       >
-        <Info aria-hidden="true" /> {t("welcome.welcome-page.about")}
+        {t("welcome.welcome-page.about")}
       </Button>
       <span>v{APP_VERSION}</span>
     </footer>

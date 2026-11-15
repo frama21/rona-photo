@@ -1,11 +1,12 @@
 import { useEffect } from "react"
 import { Skeleton } from "@/shared/components/ui"
+import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { useWelcomeStore } from "../stores/welcome.store"
 import { RecentProjectItem } from "./RecentProjectItem"
 
 /** The recent projects (loaded when Welcome shows); hidden when there are none. */
-export function RecentProjects() {
+export function RecentProjects({ className }: Readonly<{ className?: string }>) {
   const t = useT()
   const recents = useWelcomeStore(s => s.recents)
   const loaded = useWelcomeStore(s => s.recentsLoaded)
@@ -17,7 +18,7 @@ export function RecentProjects() {
   if (!loaded) {
     // The list reads from storage: say so (after 150 ms) instead of letting it pop in under the buttons.
     return (
-      <div className="w-full max-w-md" aria-hidden="true">
+      <div className={cn("w-full", className)} aria-hidden="true">
         <Skeleton className="animate-delayed-in h-12 w-full" />
       </div>
     )
@@ -26,12 +27,15 @@ export function RecentProjects() {
   return (
     <section
       aria-label={t("welcome.welcome-page.recent-projects")}
-      className="animate-rise w-full max-w-md [animation-delay:240ms]"
+      className={cn(
+        "animate-rise w-full rounded-xl border border-panel-border bg-surface-1 p-2 [animation-delay:240ms]",
+        className
+      )}
     >
-      <h2 className="mb-2 text-xs font-semibold text-muted-foreground">
+      <h2 className="px-2 pt-1 pb-2 text-[13px] font-semibold text-muted-foreground">
         {t("welcome.welcome-page.recent-projects-2")}
       </h2>
-      <ul className="space-y-1.5">
+      <ul className="space-y-0.5">
         {recents.map(project => (
           <RecentProjectItem key={project.id} project={project} />
         ))}

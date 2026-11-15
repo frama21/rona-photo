@@ -37,7 +37,7 @@ export function SettingsNav() {
       aria-orientation="vertical"
       aria-label={t("settings.settings-dialog.settings-sections")}
       onKeyDown={onKeyDown}
-      className="no-scrollbar flex min-w-0 shrink-0 gap-1 overflow-x-auto border-b border-border px-4 pb-2 sm:flex-col sm:overflow-x-visible sm:border-b-0 sm:border-r sm:py-2 sm:pr-3"
+      className="no-scrollbar flex min-w-0 shrink-0 scroll-px-4 gap-1 overflow-x-auto border-b border-border px-4 py-1.5 sm:flex-col sm:overflow-x-visible sm:border-b-0 sm:border-r sm:py-2 sm:pr-3"
     >
       {SECTIONS.map(s => {
         const selected = section === s.id

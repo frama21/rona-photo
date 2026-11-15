@@ -1,13 +1,9 @@
 /** Welcome / onboarding screen (UID §14.1). Composition only. */
 import { BusyIndicator } from "./components/BusyIndicator"
 import { ImportProgress } from "./components/ImportProgress"
-import { NewProjectAction } from "./components/NewProjectAction"
-import { OpenFolderAction } from "./components/OpenFolderAction"
-import { PrivacyNote } from "./components/PrivacyNote"
-import { RecentProjects } from "./components/RecentProjects"
 import { WelcomeDropTarget } from "./components/WelcomeDropTarget"
 import { WelcomeFooter } from "./components/WelcomeFooter"
-import { WelcomeHero } from "./components/WelcomeHero"
+import { WelcomeLauncher } from "./components/WelcomeLauncher"
 import { WelcomeMain } from "./components/WelcomeMain"
 import { WelcomeTopBar } from "./components/WelcomeTopBar"
 
@@ -18,15 +14,14 @@ export function WelcomePage() {
     <WelcomeMain>
       <WelcomeTopBar />
       <WelcomeDropTarget />
-      <WelcomeHero />
-      <div className="flex flex-col items-center gap-3 [animation-delay:180ms] animate-rise">
-        <NewProjectAction />
-        <OpenFolderAction />
-        <PrivacyNote />
+      {/* The launcher sits at the middle of the screen below the top bar; the footer stays at the bottom edge. */}
+      <div className="flex w-full flex-1 items-center justify-center">
+        <WelcomeLauncher />
+      </div>
+      <div className="flex flex-col items-center gap-3 empty:hidden">
         <ImportProgress />
         <BusyIndicator />
       </div>
-      <RecentProjects />
       <WelcomeFooter />
     </WelcomeMain>
   )

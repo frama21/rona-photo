@@ -20,6 +20,9 @@
    `panel`, `selection`, …) that components still use until WP-2.3…2.7 rebuild them; it is removed at the end of P2. */
 @theme inline {
   --color-surface: var(--surface-1);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-surface-raised: var(--surface-2);
   --color-surface-hover: var(--surface-3);
   --color-border-strong: var(--border-strong);
