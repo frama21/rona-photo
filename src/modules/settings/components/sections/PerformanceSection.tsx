@@ -91,6 +91,7 @@ export function PerformanceSection() {
         disabled={!projectId}
       >
         <SelectTrigger
+          size="regular"
           id="preview-resolution"
           className="w-48"
           aria-label={t("settings.performance-section.preview-resolution")}
@@ -116,6 +117,7 @@ export function PerformanceSection() {
       </Label>
       <Select value={String(defaultExportQuality)} onValueChange={v => setDefaultExportQuality(Number(v))}>
         <SelectTrigger
+          size="regular"
           id="default-export-quality"
           className="w-48"
           aria-label={t("settings.performance-section.default-export-quality")}
@@ -137,6 +139,7 @@ export function PerformanceSection() {
       </Label>
       <Select value={gpuBackend} onValueChange={v => setGpuBackend(v as GpuBackend)}>
         <SelectTrigger
+          size="regular"
           id="gpu-backend"
           className="w-48"
           aria-label={t("settings.performance-section.gpu-rendering-backend")}

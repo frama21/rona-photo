@@ -57,6 +57,7 @@ export function DeveloperSubsection() {
       </p>
       <div className="flex items-center gap-2">
         <Input
+          size="regular"
           id="seed-demo-count"
           type="number"
           min={1}

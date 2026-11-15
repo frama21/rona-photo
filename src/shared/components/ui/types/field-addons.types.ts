@@ -13,3 +13,6 @@ export interface FieldAddonProps {
   /** A process is running (searching): a 16 px spinner on the inner right and `aria-busy`. Typing stays possible. */
   loading?: boolean
 }
+
+/** Same names as Button's size: small is the dense work-panel field (32 px), regular is for dialogs, Settings and the Launcher (40 px). */
+export type FieldSize = "small" | "regular"

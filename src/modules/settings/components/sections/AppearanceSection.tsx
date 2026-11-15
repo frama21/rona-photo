@@ -41,7 +41,7 @@ export function AppearanceSection() {
           <p className="mt-1 text-xs text-muted-foreground">{t("language.description")}</p>
         </div>
         <Select value={locale} onValueChange={v => setLocale(v as Locale)}>
-          <SelectTrigger aria-labelledby="settings-language" className="w-44">
+          <SelectTrigger size="regular" aria-labelledby="settings-language" className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

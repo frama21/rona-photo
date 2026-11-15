@@ -5,12 +5,12 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { FieldBox } from "./field-box"
 import { splitFieldAddons } from "./helpers/field-addons.helper"
 import { OuterIcons } from "./outer-icons"
-import type { FieldAddonProps } from "./types/field-addons.types"
+import type { FieldAddonProps, FieldSize } from "./types/field-addons.types"
 
 const Input = React.forwardRef<
   HTMLInputElement,
-  React.ComponentPropsWithoutRef<typeof InputPrimitive> & FieldAddonProps
->(({ className, disabled, ...all }, ref) => {
+  Omit<React.ComponentPropsWithoutRef<typeof InputPrimitive>, "size"> & FieldAddonProps & { size?: FieldSize }
+>(({ className, disabled, size = "small", ...all }, ref) => {
   const { addons, rest, outer, inner } = splitFieldAddons(all)
   // The wrappers take a plain class string; Base UI also allows a state function, which only the bare input can use.
   const boxClass = typeof className === "string" ? className : undefined
@@ -23,7 +23,10 @@ const Input = React.forwardRef<
       className={cn(
         inner
           ? "min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-subtle pointer-coarse:text-base disabled:cursor-not-allowed"
-          : "flex h-8 pointer-coarse:h-11 pointer-coarse:text-base w-full rounded-md border border-border-strong bg-transparent px-2.5 py-1 text-sm transition-colors duration-(--dur-base) placeholder:text-subtle file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          : cn(
+              size === "regular" ? "h-10" : "h-8",
+              "flex pointer-coarse:h-11 pointer-coarse:text-base w-full rounded-md border border-border-strong bg-surface-2 px-3 py-1 text-sm transition-colors duration-(--dur-base) placeholder:text-subtle file:border-0 file:bg-transparent file:text-sm file:font-medium focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            ),
         !inner && !outer && className
       )}
       {...rest}
@@ -35,6 +38,7 @@ const Input = React.forwardRef<
       appendInner={addons.appendInnerIcon}
       loading={addons.loading}
       disabled={disabled}
+      size={size}
       className={outer ? undefined : boxClass}
     >
       {input}

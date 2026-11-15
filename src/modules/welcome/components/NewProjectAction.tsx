@@ -42,7 +42,8 @@ export function NewProjectAction({ primary = false }: Readonly<{ primary?: boole
         onChange={e => setProjectName(e.target.value)}
         aria-label={t("welcome.welcome-page.project-name")}
         placeholder={t("welcome.welcome-page.project-name")}
-        className="h-9 flex-1"
+        size="regular"
+        className="flex-1"
       />
       <Button variant="flat" color="accent" size="small" type="submit" disabled={busy}>
         {t("common.create")}

@@ -23,7 +23,7 @@ describe("field icons and loading (Input, NumberField, Select)", () => {
     expect(screen.getByLabelText("Search")).toHaveAttribute("aria-busy", "true")
     expect(screen.getByTestId("lens").closest("[aria-hidden]")).not.toBeNull()
     expect(screen.queryByTestId("end")).toBeNull()
-    expect(container.querySelector(".animate-spin")).not.toBeNull()
+    expect(container.querySelector('[class*="border-t-accent-strong"]')).not.toBeNull()
   })
 
   it("Input without icons renders the bare input (no wrapper)", () => {
@@ -51,6 +51,6 @@ describe("field icons and loading (Input, NumberField, Select)", () => {
       </Select>
     )
     expect(screen.getByLabelText("Pick")).toHaveAttribute("aria-busy", "true")
-    expect(container.querySelector(".animate-spin")).not.toBeNull()
+    expect(container.querySelector('[class*="border-t-accent-strong"]')).not.toBeNull()
   })
 })
