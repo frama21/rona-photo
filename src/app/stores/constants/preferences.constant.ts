@@ -22,5 +22,6 @@ export const DEFAULT_PREFERENCES = {
   shortcutOverrides: {},
   singleKeyShortcuts: true,
   reduceMotion: false,
-  showShortcutHints: true
+  showShortcutHints: true,
+  mobileHistogram: true
 } as const satisfies Partial<UISlice>

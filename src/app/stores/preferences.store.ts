@@ -92,6 +92,10 @@ export function createPreferences(set: Set): Pick<UISlice, PreferenceKey> {
       set(s => {
         s.ui.singleKeyShortcuts = on
       }),
+    setMobileHistogram: on =>
+      set(s => {
+        s.ui.mobileHistogram = on
+      }),
     setShowShortcutHints: on =>
       set(s => {
         s.ui.showShortcutHints = on
