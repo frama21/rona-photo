@@ -1,14 +1,16 @@
-/** Bottom status bar (UID §5.2, §13.1). Hidden on mobile. */
+/** Bottom status bar (UID §5.2, §13.1; design guide StatusBar). Hidden on mobile. */
 
-import { useMemo } from "react"
-import { X } from "lucide-react"
+import { useEffect, useMemo } from "react"
+import { Check, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
-import { storageBackend } from "@/core/storage/services/storage.service"
-import { Badge, IconTooltip, Progress } from "@/shared/components/ui"
+import { IconTooltip, Spinner, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { SAVE_LABEL } from "./constants/status-bar.constant"
 
+/**
+ * Activity at the left (the only place for the save state and running work on a desktop: a check and "Saved" when
+ * idle, a spinner and the message while busy), the counts at the right. A failed save is a toast, not a status here.
+ */
 export function StatusBar() {
   const t = useT()
 
@@ -28,23 +30,23 @@ export function StatusBar() {
   )
 
   const runningOp = operations.find(op => op.state === "running")
-  const backend = storageBackend()
+
+  useEffect(() => {
+    if (dbSaveStatus === "error") toast({ type: "error", title: t("shell.save-status.failed") })
+  }, [dbSaveStatus, t])
 
   return (
     <footer
       className="hidden h-6 shrink-0 items-center gap-4 border-t border-panel-border bg-toolbar px-3 text-xs text-muted-foreground md:flex"
       aria-label={t("shell.status-bar.status-bar")}
     >
-      <span>{t("common.photo-count", { count: visibleCount })}</span>
-      {selectedCount > 0 && <span>{t("shell.status-bar.selected-count", { count: selectedCount })}</span>}
-      {/* Always mounted so aria-live announcements fire when an operation starts */}
+      {/* Always mounted so aria-live announcements fire when the state changes */}
       <span role="status" aria-live="polite" className="flex items-center gap-2">
-        {runningOp && (
+        {runningOp ? (
           <>
-            <span className="max-w-56 truncate">{runningOp.label}</span>
-            {runningOp.progress >= 0 && (
-              <Progress value={runningOp.progress} className="w-24" aria-label={runningOp.label} />
-            )}
+            <Spinner />
+            <span className="max-w-72 truncate">{runningOp.label}</span>
+            {runningOp.progress >= 0 && <span className="tabular-nums">{Math.round(runningOp.progress)}%</span>}
             {runningOp.cancellable && (
               <IconTooltip label={t("common.cancel")}>
                 <button
@@ -58,13 +60,21 @@ export function StatusBar() {
               </IconTooltip>
             )}
           </>
+        ) : dbSaveStatus === "saving" ? (
+          <>
+            <Spinner />
+            {t("shell.save-status.saving")}
+          </>
+        ) : (
+          <>
+            <Check className="size-3.5 text-status-success" aria-hidden="true" />
+            {t("shell.save-status.saved")}
+          </>
         )}
       </span>
-      <span className="ml-auto flex items-center gap-2">
-        <Badge variant="outline" className="h-4 px-1.5 text-xs font-normal">
-          {backend === "opfs" ? "OPFS" : "IndexedDB"}
-        </Badge>
-        <span>{t(SAVE_LABEL[dbSaveStatus])}</span>
+      <span className="ml-auto flex items-center gap-4 tabular-nums">
+        <span>{t("common.photo-count", { count: visibleCount })}</span>
+        {selectedCount > 0 && <span>{t("shell.status-bar.selected-count", { count: selectedCount })}</span>}
       </span>
     </footer>
   )
