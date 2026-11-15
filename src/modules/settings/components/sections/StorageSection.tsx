@@ -34,8 +34,9 @@ export function StorageSection() {
     }
   }, [])
 
-  let persistedLabel = "Checking…"
-  if (persisted !== null) persistedLabel = persisted ? "Granted" : "Not granted"
+  let persistedLabel = t("settings.storage-section.checking")
+  if (persisted !== null)
+    persistedLabel = persisted ? t("settings.storage-section.allowed") : t("settings.storage-section.not-allowed")
 
   return (
     <div className="space-y-3">

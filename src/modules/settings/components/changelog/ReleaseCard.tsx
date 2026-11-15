@@ -1,6 +1,6 @@
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
-import { GROUP_STYLE, GROUP_STYLE_FALLBACK } from "../../constants/changelog.constant"
+import { GROUP_LABEL_KEY, GROUP_STYLE, GROUP_STYLE_FALLBACK } from "../../constants/changelog.constant"
 import { formatReleaseDate } from "../../helpers/changelog.helper"
 import type { Release } from "../../types/changelog.types"
 import { BulletList } from "./BulletList"
@@ -48,7 +48,7 @@ export function ReleaseCard({ release, latest }: { release: Release; latest: boo
               GROUP_STYLE[g.title] ?? GROUP_STYLE_FALLBACK
             )}
           >
-            {g.title}
+            {GROUP_LABEL_KEY[g.title] ? t(GROUP_LABEL_KEY[g.title]) : g.title}
           </h4>
           <BulletList bullets={g.bullets} />
         </section>
