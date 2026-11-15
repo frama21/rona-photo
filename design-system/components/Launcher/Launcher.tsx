@@ -64,6 +64,10 @@ export interface LauncherProps {
   fullscreen?: boolean
   /** Baris kaki layar penuh: kalimat privasi, Tentang, dan versi, rata tengah. */
   footer?: ReactNode
+  /** Layar penuh: tombol Bantuan di bilah atas kanan (membuka menu bantuan). */
+  onHelp?: () => void
+  /** Layar penuh: tombol Pengaturan di bilah atas kanan (membuka SettingsDialog). */
+  onSettings?: () => void
   /** Tampilkan "Proyek baru". Bawaan: RONA dan KALA ya (project disimpan di penyimpanan browser), NATA tidak (NATA hanya menyortir folder yang ada). */
   canCreate?: boolean
 }
@@ -73,7 +77,7 @@ export interface LauncherProps {
  * jeda 60ms antar elemen; potongan logo di bingkai "Buka folder" masuk ke sudutnya. Menutup saat project dibuka:
  * fade + scale 0.98, 200ms (keluar lebih cepat dari masuk). Kurangi animasi: fade saja.
  */
-export function Launcher({ app = "rona", recent = DEFAULT_RECENT, demo, onOpen, onCreate, canOpenFolder = true, canCreate = app !== "nata", canDrop = true, fullscreen, footer }: LauncherProps) {
+export function Launcher({ app = "rona", recent = DEFAULT_RECENT, demo, onOpen, onCreate, canOpenFolder = true, canCreate = app !== "nata", canDrop = true, fullscreen, footer, onHelp, onSettings }: LauncherProps) {
   const [run, setRun] = useState(0)
   const [closing, setClosing] = useState(false)
   const replay = () => { setClosing(false); setRun((r) => r + 1) }
@@ -88,6 +92,12 @@ export function Launcher({ app = "rona", recent = DEFAULT_RECENT, demo, onOpen, 
   const enter = (i: number) => cssVars({ "--i": i })
   return (
     <div className={fullscreen ? "cs-col cs-launcher-box cs-launcher-screen" : "cs-col cs-launcher-box"}>
+      {fullscreen && (
+        <div className="cs-launcher-top">
+          <Button variant="text" size="small" icon="help" label="Bantuan" aria-haspopup="menu" onClick={onHelp} />
+          <Button variant="text" size="small" icon="gear" label="Pengaturan" onClick={onSettings} />
+        </div>
+      )}
       {demo && (
         <div className="cs-row">
           <Button size="small" variant="text" prependIcon="undo" onClick={replay}>Putar ulang animasi masuk</Button>
@@ -96,7 +106,7 @@ export function Launcher({ app = "rona", recent = DEFAULT_RECENT, demo, onOpen, 
       {/* key berganti memasang ulang elemen sehingga animasi masuk diputar lagi */}
       <div key={run} className="cs-launcher" data-app={app} data-empty={String(recent.length === 0)} data-closing={String(closing)}>
         <div className="cs-launcher-head">
-          <div className="cs-enter" style={enter(0)}><SuiteMark app={app} variant="logo" size={40} /></div>
+          <div className="cs-enter cs-launcher-logo" style={enter(0)}><SuiteMark app={app} variant="logo" size={40} /></div>
           <div className="cs-launcher-copy">
             <h1 className="display cs-enter" style={cssVars({ "--i": 1 }, { margin: 0 })}>{canOpenFolder ? "Buka folder untuk mulai" : "Buat proyek untuk mulai"}</h1>
             <p className="cs-enter" style={cssVars({ "--i": 2 }, { margin: 0, color: "var(--fg-muted)", maxWidth: "44ch" })}>{APPS[app].intro}</p>

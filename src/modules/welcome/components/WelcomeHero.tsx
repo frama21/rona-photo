@@ -12,13 +12,15 @@ export function WelcomeHero({ className }: Readonly<{ className?: string }>) {
         <RonaMark size={40} pieceClassName="animate-piece-in" />
         <RonaWordmark height={20} decorative />
       </div>
-      <h1 className="animate-rise font-display text-2xl leading-tight @[800px]:text-[28px] font-semibold [animation-delay:60ms]">
-        <span className="sr-only">{t("welcome.welcome-page.rona")}: </span>
-        {t(supportsFileSystemAccess() ? "welcome.welcome-page.title" : "welcome.welcome-page.title-no-folder")}
-      </h1>
-      <p className="animate-rise max-w-[44ch] text-sm text-muted-foreground [animation-delay:120ms]">
-        {t("welcome.welcome-page.professional-photo-editing-in")}
-      </p>
+      <div className="flex flex-col gap-3">
+        <h1 className="animate-rise font-display text-2xl leading-[30px] @[800px]:text-[28px] @[800px]:leading-8 font-semibold [animation-delay:60ms]">
+          <span className="sr-only">{t("welcome.welcome-page.rona")}: </span>
+          {t(supportsFileSystemAccess() ? "welcome.welcome-page.title" : "welcome.welcome-page.title-no-folder")}
+        </h1>
+        <p className="animate-rise max-w-[44ch] text-sm text-muted-foreground [animation-delay:120ms]">
+          {t("welcome.welcome-page.professional-photo-editing-in")}
+        </p>
+      </div>
     </div>
   )
 }

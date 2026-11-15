@@ -9,6 +9,25 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 - Prop `fullscreen` (tinggi `100dvh`, bisa diubah lewat `--screen-h`) dan `footer` menyediakan posisi ini; app tidak menyusun tengahnya sendiri.
 - Warna sama: latar halaman `bg` (#1c1c1c gelap, sama di tiga app, bukan kanvas yang lebih gelap), bingkai `surface-1`, ubin `surface-3` netral (bukan berwarna aksen), tombol utama `flat` `accent`. Satu-satunya warna aksen di layar: tombol utama dan potongan logo.
 
+## Bilah atas (sama di tiga app, mengikuti RONA)
+- Di kanan atas layar Launcher hanya ada dua tombol ikon: **Bantuan** (ikon `help`, membuka menu bantuan) lalu **Pengaturan** (ikon `gear`, membuka SettingsDialog). Button `text`, `small` (32 px), jarak 4 px, 8 px dari atas dan 12 px dari kanan.
+- Tidak ada SuiteSwitcher, nama project, atau tombol lain di Launcher. SuiteSwitcher hanya di TopBar layar kerja.
+- Di komponen: `fullscreen` dengan `onHelp` dan `onSettings`.
+
+## Ukuran pasti (desktop | HP)
+| Bagian | Nilai |
+|---|---|
+| Logo (`SuiteMark` varian logo) | tinggi 40 px; jarak ke judul 16 px |
+| Judul | 28 px, tinggi baris 32 px, berat 600, `fg` \| 24 px, tinggi baris 30 px |
+| Kalimat tujuan | 14 px, tinggi baris 20 px, `fg-muted`, maksimal 44 karakter per baris; jarak ke judul 12 px |
+| Blok | maks 1000 px, dua kolom setara, jarak kolom 48 px, jarak baris 32 px \| satu kolom, jarak 24 px |
+| Bingkai | lebar (1000 − 48) / 2 = 476 px, tinggi minimal 320 px, sudut 28 px, padding 32 px atas-bawah dan 24 px samping, latar `surface-1`, garis 1 px putus-putus `border-strong` (garis penuh `border` bila tidak bisa seret) \| setinggi isi, padding atas cukup agar potongan tidak menyentuh tombol |
+| Ubin folder | 64 px, sudut 20 px, `surface-3`, ikon 28 px \| tidak ada |
+| Tombol di bingkai | `large` (48 px, teks 16 px, sudut 8 px), jarak antartombol 12 px \| selebar bingkai, bertumpuk |
+| Petunjuk seret | 13 px, tinggi baris 18 px, `fg-muted`, maksimal 32 karakter per baris \| tidak ada |
+| Kartu daftar terakhir | sudut 12 px, `surface-1`, garis `border`; judul 13 px `fg-muted`; baris minimal 56 px, nama 14 px, keterangan 12 px |
+| Footer | teks 12 px `fg-muted`, satu baris rata tengah, 16 px dari dasar |
+
 ## Susunan
 - Komponen mengikuti lebar wadahnya (container query 800px), bukan lebar layar, jadi sama benar di Storybook, jendela sempit, dan HP.
 - **Desktop (wadah di atas 800px):** dua kolom setara dengan jarak 48px, tepi kiri dan kanan rata dengan konten app. Kolom kiri: logo `SuiteMark` varian `logo` 40px, judul "Buka folder untuk mulai", kalimat tujuan app (maksimal 44 karakter per baris), lalu kartu "Terakhir dibuka". Kolom kanan: bingkai "Buka folder" setinggi kolom kiri (minimal 320px). Tanpa project terakhir, kolom kiri berada di tengah tinggi bingkai.

@@ -289,8 +289,11 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 /* Launcher: kepala (logo, judul, kalimat), target lepas folder, daftar terakhir. Desktop dua kolom, target setinggi kolom kiri; HP satu kolom dengan target sebelum daftar. */
 .cs-launcher { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head drop" "recent drop"; grid-template-rows: auto 1fr; gap: var(--space-8) calc(var(--space-6) * 2); align-items: start; max-width: 1000px; }
 .cs-launcher-box { container-type: inline-size; }
-.cs-launcher-screen { min-height: var(--screen-h, 100dvh); box-sizing: border-box; display: grid; grid-template-rows: 1fr auto; padding: var(--space-6) var(--space-6) var(--space-4); }
+.cs-launcher-screen { position: relative; min-height: var(--screen-h, 100dvh); box-sizing: border-box; display: grid; grid-template-rows: 1fr auto; padding: var(--space-6) var(--space-6) var(--space-4); }
 .cs-launcher-screen > .cs-launcher { align-self: center; justify-self: center; width: 100%; }
+.cs-launcher-top { position: absolute; top: var(--space-2); right: var(--space-3); display: flex; gap: var(--space-1); z-index: 1; }
+.cs-launcher-logo { display: flex; line-height: 0; }
+.cs-launcher .display { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
 .cs-launcher-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-4); color: var(--fg-muted); font-size: 12px; line-height: 16px; text-align: center; }
 .cs-launcher[data-empty="true"] { grid-template-areas: "head drop"; grid-template-rows: auto; align-items: center; }
 .cs-launcher-head { grid-area: head; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }

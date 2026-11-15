@@ -26,7 +26,7 @@ export function LauncherFrame({ className }: Readonly<{ className?: string }>) {
         if (canOpenFolder && !busy) void openFolderProject()
       }}
       className={cn(
-        "animate-rise relative flex flex-col items-center justify-center gap-4 rounded-[28px] border border-dashed border-border-strong [@media(pointer:coarse)_and_(hover:none)]:border-solid [@media(pointer:coarse)_and_(hover:none)]:border-border bg-surface-1 p-6 pt-14 @[800px]:pt-6 text-center transition-colors duration-(--dur-fast) [animation-delay:180ms] @[800px]:min-h-80 pointer-fine:hover:border-foreground/30 pointer-fine:hover:bg-surface-2",
+        "animate-rise relative flex flex-col items-center justify-center gap-4 rounded-[28px] border border-dashed border-border-strong [@media(pointer:coarse)_and_(hover:none)]:border-solid [@media(pointer:coarse)_and_(hover:none)]:border-border bg-surface-1 px-6 py-8 pt-14 @[800px]:pt-8 text-center transition-colors duration-(--dur-fast) [animation-delay:180ms] @[800px]:min-h-80 pointer-fine:hover:border-foreground/30 pointer-fine:hover:bg-surface-2",
         canOpenFolder && "cursor-pointer",
         className
       )}
@@ -40,17 +40,17 @@ export function LauncherFrame({ className }: Readonly<{ className?: string }>) {
       {canOpenFolder && (
         <span
           aria-hidden="true"
-          className="hidden size-16 items-center justify-center rounded-2xl bg-surface-3 text-muted-foreground @[800px]:flex"
+          className="hidden size-16 items-center justify-center rounded-[20px] bg-surface-3 text-muted-foreground @[800px]:flex"
         >
-          <FolderOpen className="size-8" />
+          <FolderOpen className="size-7" />
         </span>
       )}
-      <div className="flex w-full flex-col items-stretch justify-center gap-2 @[800px]:flex-row @[800px]:items-center">
+      <div className="flex w-full flex-col items-stretch justify-center gap-3 @[800px]:flex-row @[800px]:items-center">
         <OpenFolderAction />
         <NewProjectAction primary={!canOpenFolder} />
       </div>
       {canOpenFolder && (
-        <p className="max-w-[34ch] text-xs text-muted-foreground [@media(pointer:coarse)_and_(hover:none)]:hidden">
+        <p className="max-w-[32ch] text-[13px] leading-[18px] text-muted-foreground [@media(pointer:coarse)_and_(hover:none)]:hidden">
           {t("welcome.welcome-page.open-folder-hint")}
         </p>
       )}

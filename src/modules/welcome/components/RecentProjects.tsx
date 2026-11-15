@@ -28,7 +28,7 @@ export function RecentProjects({ className }: Readonly<{ className?: string }>) 
     <section
       aria-label={t("welcome.welcome-page.recent-projects")}
       className={cn(
-        "animate-rise w-full rounded-xl border border-panel-border bg-surface-1 p-2 [animation-delay:240ms]",
+        "animate-rise w-full rounded-[12px] border border-panel-border bg-surface-1 p-2 [animation-delay:240ms]",
         className
       )}
     >
