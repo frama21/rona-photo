@@ -29,28 +29,17 @@ test("the action bar keeps its names and its height while a panel is open; the o
   expect(box.height).toBeGreaterThanOrEqual(44) // a touch target
 })
 
-test("the histogram overlay sits top-left over the photo and is toggled in the Info dialog", async ({ page }) => {
+test("the phone canvas carries no histogram; the Info dialog has it", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "mob-hist")
   await page.getByRole("gridcell").first().click()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  const overlay = page.locator("canvas.w-24")
-  await expect(overlay).toBeVisible({ timeout: 20_000 })
-  const box = (await overlay.boundingBox())!
-  expect(box.x).toBeLessThan(20)
-  expect(box.y).toBeLessThan(100)
-  await page.screenshot({
-    path: "/tmp/claude-1000/-home-frama-frama-lumen-photo/c6f95de1-9b3a-45da-8eb4-fef0b99e1929/scratchpad/mob-hist.png"
-  })
+  await page.waitForTimeout(1500)
+  await expect(page.locator("canvas.w-24")).toHaveCount(0)
 
   await page.getByRole("button", { name: "Edit", exact: true }).first().click() // the sheet carries Undo, Redo and Info
   await page.getByRole("button", { name: "Info" }).click()
-  const toggle = page.getByRole("switch", { name: "Show histogram on the photo" })
-  await expect(toggle).toBeChecked()
-  await toggle.click()
-  await expect(overlay).toHaveCount(0)
-  await toggle.click()
-  await expect(overlay).toBeVisible()
+  await expect(page.getByRole("dialog", { name: "Info" }).getByRole("group", { name: "Histogram" })).toBeVisible()
 })
 
 test("opening a panel grows the bottom stack once, to its final height, without overshoot or a late shrink", async ({
