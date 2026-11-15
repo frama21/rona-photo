@@ -79,7 +79,7 @@ export const en = {
   "develop.effects-panel.grain": "Grain",
   "develop.effects-panel.vignette": "Vignette",
   "develop.exif-readout.exposure-of-the-active": "Exposure of the active photo",
-  "develop.exif-readout.no-exposure-exif": "No exposure data",
+  "develop.exif-readout.no-exposure-exif": "No exposure EXIF",
   "develop.filmstrip.auto-sync": "Auto sync",
   "develop.filmstrip.auto-sync-apply-each": "Auto-Sync: apply each edit to every selected photo",
   "develop.filmstrip.filmstrip": "Filmstrip",

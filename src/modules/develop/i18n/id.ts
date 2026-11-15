@@ -78,7 +78,7 @@ export const id: Record<keyof typeof en, string> = {
   "develop.effects-panel.grain": "Grain",
   "develop.effects-panel.vignette": "Vinyet",
   "develop.exif-readout.exposure-of-the-active": "Eksposur foto aktif",
-  "develop.exif-readout.no-exposure-exif": "Tanpa data eksposur",
+  "develop.exif-readout.no-exposure-exif": "Tidak ada EXIF eksposur",
   "develop.filmstrip.auto-sync": "Sinkron otomatis",
   "develop.filmstrip.auto-sync-apply-each": "Auto-Sync: terapkan setiap edit ke semua foto yang dipilih",
   "develop.filmstrip.filmstrip": "Filmstrip",

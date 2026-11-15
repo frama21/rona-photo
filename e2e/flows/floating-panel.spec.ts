@@ -9,7 +9,7 @@ test("the right panel floats between 720 and 1079 px (toggle or Escape) and sits
   await page.setViewportSize({ width: 1280, height: 800 })
   await createProjectWithPhoto(page, "floating")
   await page.getByRole("gridcell").first().dblclick()
-  const histogramHint = page.getByText("No exposure data")
+  const histogramHint = page.getByText("No exposure EXIF")
   await expect(histogramHint).toBeVisible()
   await expect(page.getByRole("button", { name: /side panel/i })).toBeHidden()
 
