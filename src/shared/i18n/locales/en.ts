@@ -46,6 +46,7 @@ export const en = {
   "common.gps": "GPS",
   "common.healing": "Healing",
   "common.help": "Help",
+  "common.copy-diagnostics": "Copy diagnostics",
   "common.clear-selection": "Clear selection",
   "common.selection-actions": "Actions for the selection",
   "common.none": "None",

@@ -1,7 +1,10 @@
-# ADR-0041 — "Copy diagnostic info" moves to Settings ▸ About; the Help menu has two items
+# ADR-0041 — "Copy diagnostic info" also in Settings ▸ About (amended: the review dialog is back)
 
-**Status:** Accepted · 2026-11-15 (owner decision relayed from the creative-suite design guide, TopBar and SettingsDialog
-READMEs). Supersedes the review dialog of SRS-FTR-040/041 (the text is no longer shown for review before it is copied).
+**Status:** Amended · 2026-11-15. The first version removed the review dialog of SRS-FTR-040/041; a feature that existed
+before is not removed, so the dialog (module `diagnostics`, modal id `diagnostics`, store flag `diagnosticsOpen`) is back.
+The Help menu has "Keyboard shortcuts", "Copy diagnostics" and "About RONA" (the suite's two items plus this one), and the
+Settings ▸ About "Copy diagnostic info" button opens the same dialog (a second path). The text below is the first
+decision, kept as history.
 
 **Context.** RONA's Help menu held "Keyboard shortcuts", "Copy diagnostics" (a dialog that showed the bundle, copied on a
 second click) and "About". The suite's TopBar has exactly two Help items, "Keyboard shortcuts" and "About RONA", and the

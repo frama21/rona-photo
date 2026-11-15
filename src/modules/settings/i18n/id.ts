@@ -6,9 +6,6 @@ export const id: Record<keyof typeof en, string> = {
   "settings.about-section.storage-opfs": "Penyimpanan browser (OPFS)",
   "settings.about-section.database-format": "Format database",
   "settings.about-section.copy-diagnostics": "Salin info diagnostik",
-  "settings.about-section.diagnostics-copied": "Info diagnostik tersalin",
-  "settings.about-section.diagnostics-failed":
-    "Gagal menyalin. Coba lagi, atau pakai browser yang mengizinkan akses papan klip.",
   "settings.about-section.rona-is-a-fully": "RONA adalah editor foto yang sepenuhnya berjalan di sisi klien.",
   "settings.about-section.your-photos-never-leave":
     "Fotomu tetap di perangkatmu — semua proses dekode, edit, dan penyimpanan terjadi lokal di browser.",

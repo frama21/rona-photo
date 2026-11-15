@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest"
 import { useAppStore } from "@/app/stores"
 import { clearErrorLog, recordError } from "@/shared/services/error-log.service"
-import { buildDiagnostics, formatDiagnostics, sanitiseForDiagnostics } from "../../index"
+import { buildDiagnostics, formatDiagnostics, sanitiseForDiagnostics } from "../../helpers/diagnostics.helper"
 
 beforeEach(() => {
   useAppStore.setState(useAppStore.getInitialState(), true)

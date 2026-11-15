@@ -1,6 +1,6 @@
 /**
  * "Copy diagnostics" (SRS-FTR-040/041, TC-134): a local, user-initiated text bundle for bug reports. Never sent by the
- * app — Settings ▸ About copies it to the clipboard only on an explicit click on "Copy diagnostic info". Every field is an allowed one
+ * app — `DiagnosticsDialog` shows it for review and copies only on an explicit click. Every field is an allowed one
  * (app version/commit, browser/platform, GPU backend and renderer, CPU cores, memory, cross-origin isolation, storage estimate, locale, the
  * preferences that differ from default, and the last few *sanitised* error messages); nothing here is a file name,
  * path, photo or metadata value.
@@ -14,8 +14,8 @@ import { getLocale } from "@/shared/i18n"
 import { recentErrors } from "@/shared/services/error-log.service"
 import { formatExportTraces, recentExportTraces } from "@/shared/services/export-trace.service"
 import { stageTimingSummary } from "@/core/helpers/stage-timing.helper"
-import type { DiagnosticsBundle } from "../types/diagnostics.types"
-import { REDACTED_EXTENSIONS } from "../constants/diagnostics.constant"
+import type { DiagnosticsBundle } from "@/modules/diagnostics/types/diagnostics.types"
+import { REDACTED_EXTENSIONS } from "@/modules/diagnostics/constants/diagnostics.constant"
 
 /**
  * Best-effort redaction of anything that could be a file name, path or other free-text value a user typed (a project

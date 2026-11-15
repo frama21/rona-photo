@@ -195,7 +195,8 @@ export type AccentColor = "ember" | "teal" | "blue"
 export type SettingsSection = "appearance" | "performance" | "storage" | "changelog" | "about"
 
 /** Modal modules (ADR-0020): opened through `ui.openModal(id)`, rendered by app/modals/modal-host.tsx. */
-export type ModalId = "settings" | "import" | "export" | "shortcuts-help" | "enhance" | "preset-sync"
+export type ModalId =
+  "settings" | "import" | "export" | "diagnostics" | "shortcuts-help" | "enhance" | "preset-sync"
 
 /** What a modal module's `index.ts` exports. */
 export interface ModalEntry {
@@ -240,6 +241,8 @@ export interface UISlice {
   settingsOpen: boolean
   settingsSection: SettingsSection
   shortcutsHelpOpen: boolean
+  /** "Copy diagnostics" dialog (SRS-FTR-040) — transient, never persisted. */
+  diagnosticsOpen: boolean
   presetSyncOpen: boolean
   /** Mobile Develop's "i" info dialog (photo EXIF + histogram) — transient, never persisted. */
   /** A new service worker is waiting (SRS-PWA-002) — transient. The update controller applies it; never during editing. */
@@ -289,6 +292,7 @@ export interface UISlice {
   setSettingsOpen: (open: boolean, section?: SettingsSection) => void
   setSettingsSection: (section: SettingsSection) => void
   setShortcutsHelpOpen: (open: boolean) => void
+  setDiagnosticsOpen: (open: boolean) => void
   /** Preset Sync dialog (Develop filmstrip) — transient, never persisted. */
   setPresetSyncOpen: (open: boolean) => void
   /** Opens a modal module; `section` picks the Settings page, `imageIds` the photos to enhance. */

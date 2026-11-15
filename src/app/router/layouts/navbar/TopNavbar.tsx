@@ -230,7 +230,7 @@ export function TopNavbar() {
                     variant="text"
                     size="small"
                     label={t("common.help")}
-                    data-preload="shortcuts-help"
+                    data-preload="shortcuts-help diagnostics"
                     icon={<CircleHelp />}
                   />
                 }
@@ -240,6 +240,9 @@ export function TopNavbar() {
               <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
                 {t("common.keyboard-shortcuts")}
                 <DropdownMenuShortcut>?</DropdownMenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
+                {t("common.copy-diagnostics")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
                 {t("common.about-app")}

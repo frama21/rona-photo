@@ -1,37 +1,52 @@
 /**
- * "Copy diagnostic info" (SRS-FTR-040/041, TC-134): Settings > About, on request only — never automatically.
- * The Help menu carries just "Keyboard shortcuts" and "About RONA".
+ * "Copy diagnostics" (SRS-FTR-040/041, TC-134): reachable from the Help menu on Welcome and Library, shown for
+ * review, and copied to the clipboard only on request — never automatically.
  */
-import { test, expect } from "@playwright/test"
+import { test, expect, type Page } from "@playwright/test"
 import { createProjectWithPhoto } from "./helpers"
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] })
 
-test("Welcome: Help has two items; About copies the bundle only when the button is pressed", async ({ page }) => {
-  await page.goto("/")
+async function openDiagnostics(page: Page) {
   await page.getByRole("button", { name: "Help" }).click()
-  await expect(page.getByRole("menuitem")).toHaveText([/Keyboard shortcuts/, /About RONA/])
-  await page.getByRole("menuitem", { name: "About RONA" }).click()
+  await page.getByRole("menuitem", { name: "Copy diagnostics" }).click()
+  return page.getByRole("dialog", { name: "Copy diagnostics" })
+}
 
-  const dialog = page.getByRole("dialog", { name: "Settings" })
+test("Welcome: shows a bundle for review and copies only when Copy is pressed", async ({ page }) => {
+  await page.goto("/")
+  const dialog = await openDiagnostics(page)
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText("RONA")
+  await expect(dialog).toContainText("User agent:")
+  await expect(dialog).toContainText("Locale:")
+
+  // nothing is on the clipboard until the button is pressed
   const before = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""))
-  expect(before).not.toContain("User agent:")
+  expect(before).not.toContain("RONA")
 
-  await dialog.getByRole("button", { name: "Copy diagnostic info" }).click()
-  await expect(page.getByText("Diagnostic info copied")).toBeVisible()
+  await dialog.getByRole("button", { name: "Copy" }).click()
+  await expect(dialog.getByRole("button", { name: "Copied" })).toBeVisible()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied).toContain("RONA")
-  expect(copied).toContain("User agent:")
-  expect(copied).toContain("Locale:")
+
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
 })
 
-test("Library: the same button, from Settings > About", async ({ page }) => {
+test("Library: reachable the same way, from the shared top bar", async ({ page }) => {
   test.setTimeout(60_000)
   await createProjectWithPhoto(page, "diagnostics")
-  await page.getByRole("button", { name: "Settings", exact: true }).click()
-  await page
-    .getByRole("dialog", { name: "Settings" })
-    .getByRole("button", { name: "Copy diagnostic info" })
-    .click()
-  await expect(page.getByText("Diagnostic info copied")).toBeVisible()
+  const dialog = await openDiagnostics(page)
+  await expect(dialog).toContainText("RONA")
+  await dialog.getByRole("button", { name: "Copy" }).click()
+  await expect(dialog.getByRole("button", { name: "Copied" })).toBeVisible()
+})
+
+test("Settings ▸ About: its Copy diagnostic info button opens the same review dialog", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Settings" }).click()
+  await page.getByRole("button", { name: "Copy diagnostic info" }).click()
+  const dialog = page.getByRole("dialog", { name: "Copy diagnostics" })
+  await expect(dialog).toContainText("User agent:")
 })

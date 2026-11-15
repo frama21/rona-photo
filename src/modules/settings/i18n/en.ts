@@ -7,9 +7,6 @@ export const en = {
   "settings.about-section.storage-opfs": "Browser storage (OPFS)",
   "settings.about-section.database-format": "Database format",
   "settings.about-section.copy-diagnostics": "Copy diagnostic info",
-  "settings.about-section.diagnostics-copied": "Diagnostic info copied",
-  "settings.about-section.diagnostics-failed":
-    "Could not copy. Try again, or use a browser that allows clipboard access.",
   "settings.about-section.rona-is-a-fully": "RONA is a fully client-side photo editor.",
   "settings.about-section.your-photos-never-leave":
     "Your photos never leave this device — all decoding, editing, and storage happens locally in your browser.",

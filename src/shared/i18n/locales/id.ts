@@ -45,6 +45,7 @@ export const id: Record<keyof typeof en, string> = {
   "common.gps": "GPS",
   "common.healing": "Perbaikan",
   "common.help": "Bantuan",
+  "common.copy-diagnostics": "Salin diagnostik",
   "common.clear-selection": "Batalkan pilihan",
   "common.selection-actions": "Aksi untuk pilihan",
   "common.none": "Tidak ada",
