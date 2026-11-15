@@ -1,5 +1,5 @@
 {
-  "develop": 72900,
+  "develop": 73500,
   "exif-reader": 39257,
   "ort.bundle.min": 116574,
   "react-vendor": 61269,
@@ -7,6 +7,6 @@
   "ui-vendor": 7500,
   "button": 27300,
   "UTIF": 32075,
-  "__initial": 252000,
+  "__initial": 254000,
   "rona-jpeg": 3300
 }

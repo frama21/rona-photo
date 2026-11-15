@@ -160,21 +160,21 @@ test("every chip in the sheet has one size, whether it switches a section or act
   expect([...sizes]).toEqual(["32/12px"]) // action chips (Grading, Heal…) were 36/14px next to 32/12px tab chips
 })
 
-test("a phone's Develop has Back to Library beside the logo; the tool sheet follows its content up to 40dvh", async ({
+test("a phone's Develop has Back beside the logo; the tool sheet follows its content up to 40dvh", async ({
   page
 }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "mob-back")
-  await expect(page.getByRole("button", { name: "Back to Library" })).toHaveCount(0) // Library has none
+  await expect(page.getByRole("button", { name: "Back", exact: true })).toHaveCount(0) // Library has none
   await page.getByRole("gridcell").first().click()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
-  await expect(page.getByRole("button", { name: "Back to Library" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Back", exact: true })).toBeVisible()
   await page.getByRole("button", { name: "Edit", exact: true }).first().click()
   const sheet = page.getByRole("region", { name: "Adjustments" })
   await expect(sheet).toBeVisible()
   await page.waitForTimeout(500)
   const viewport = page.viewportSize()!
   expect((await sheet.boundingBox())!.height).toBeLessThanOrEqual(viewport.height * 0.4 + 1)
-  await page.getByRole("button", { name: "Back to Library" }).click()
+  await page.getByRole("button", { name: "Back", exact: true }).click()
   await expect(page.getByRole("gridcell").first()).toBeVisible()
 })

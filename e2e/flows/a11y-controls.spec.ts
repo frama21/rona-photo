@@ -27,10 +27,10 @@ test("touch gestures have visible alternatives: zoom, and previous/next photo fo
   const viewer = page.getByRole("application", { name: "Image viewer" })
   await viewer.waitFor({ timeout: 60_000 })
   for (const name of ["Zoom in", "Zoom out", "Fit to screen", "Previous photo", "Next photo"])
-    await expect(viewer.getByRole("button", { name })).toBeVisible()
+    await expect(viewer.getByRole("button", { name }).first()).toBeVisible()
 
-  // Rating has no on-canvas button (design guide): it is a shortcut (Shift+1…5) and the photo menu.
-  await expect(viewer.getByRole("button", { name: /Rate, label/ })).toHaveCount(0)
+  // Rating has an on-canvas button in the canvas pill (SRS-CTL-015); the shortcut is 1…5 (Shift+1…5 too).
+  await expect(viewer.getByRole("button", { name: /Rate, label/ })).toBeVisible()
   await page.keyboard.press("Shift+3")
   await expect(
     page.getByRole("listbox", { name: "Filmstrip" }).getByRole("option", { name: /3 stars/ })

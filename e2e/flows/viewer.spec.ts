@@ -64,9 +64,9 @@ test("zoom, fit, before/after, tools and gizmos in the Develop viewer", async ({
   await page.getByRole("button", { name: "Fit to screen" }).click()
 
   // Before / After badge
-  await page.getByRole("button", { name: "Before / After" }).click()
+  await viewer(page).getByRole("button", { name: "Before / After" }).click()
   await expect(viewer(page).getByText("BEFORE")).toBeVisible()
-  await page.getByRole("button", { name: "Before / After" }).click()
+  await viewer(page).getByRole("button", { name: "Before / After" }).click()
   await expect(viewer(page).getByText("BEFORE")).toBeHidden()
 
   // Crop tool: toolbar appears, Escape leaves it

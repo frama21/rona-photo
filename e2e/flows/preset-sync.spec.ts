@@ -41,7 +41,7 @@ test("the filmstrip's Sync button opens the Sync settings modal; Escape closes i
   await page.keyboard.press("d")
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
 
-  await page.getByRole("button", { name: "Sync…" }).click()
+  await page.getByRole("button", { name: "Sync…" }).first().click()
   const dialog = page.getByRole("dialog", { name: "Sync settings" })
   await expect(dialog).toBeVisible()
   await page.keyboard.press("Escape")

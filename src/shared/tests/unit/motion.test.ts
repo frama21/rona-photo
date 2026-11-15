@@ -15,9 +15,9 @@ describe("prefersReducedMotion", () => {
     expect(prefersReducedMotion()).toBe(false)
   })
 
-  it("ignores the OS preference (owner decision, ADR-0038)", () => {
+  it("follows the OS preference too; the switch only adds to it", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }))
-    expect(prefersReducedMotion()).toBe(false)
+    expect(prefersReducedMotion()).toBe(true)
   })
 })
 

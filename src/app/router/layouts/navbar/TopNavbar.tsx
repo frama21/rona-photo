@@ -13,7 +13,6 @@ import {
   X
 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { writeSidecar } from "@/shared/services/catalog"
 import {
   RonaMark,
   Button,
@@ -98,6 +97,8 @@ export function TopNavbar() {
       toast({ type: "info", title: t("shell.top-navbar.no-photos-selected") })
       return
     }
+    // Loaded on demand: the sidecar writer is not needed to draw the top bar.
+    const { writeSidecar } = await import("@/shared/services/catalog")
     let written = 0
     for (const record of records) {
       if (await writeSidecar(record)) written++

@@ -30,8 +30,8 @@ test("top bar: Help then Settings, in the same row and order on Library and Deve
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await expect(page.getByRole("banner").getByRole("button", { name: "Undo" })).toBeVisible()
   await expect(page.getByRole("banner").getByRole("button", { name: "Redo" })).toBeVisible()
-  // Before/after is in the canvas toolbar, not the top bar (design guide)
-  await expect(page.getByRole("banner").getByRole("button", { name: "Before / After" })).toHaveCount(0)
+  // Before/after is in the top bar and in the canvas toolbar
+  await expect(page.getByRole("banner").getByRole("button", { name: "Before / After" })).toBeVisible()
   await expect(
     page.getByRole("application", { name: "Image viewer" }).getByRole("button", { name: "Before / After" })
   ).toBeVisible()
