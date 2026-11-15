@@ -63,25 +63,20 @@ export const en = {
   "shell.project-banners.your-edits-are-still":
     "Your edits are still on screen. Keep this tab open and check that the project folder is reachable.",
   "shell.save-status.failed": "Save failed",
-  "shell.save-status.ready": "Ready",
   "shell.save-status.saved": "Saved",
   "shell.save-status.saving": "Saving…",
   "shell.status-bar.cancel-operation": "Cancel {operation}",
   "shell.status-bar.selected-count": "{count} selected",
   "shell.status-bar.status-bar": "Status bar",
   "shell.top-navbar.application-mode": "Application mode",
-  "shell.top-navbar.available-for-folder-bound": "Available for folder-bound projects",
   "shell.top-navbar.before-after": "Before / After",
   "shell.top-navbar.before-after-2": "Before / After (\\)", // NOSONAR: catalogue guards read quoted strings only
   "shell.top-navbar.close-project": "Close project",
   "shell.top-navbar.collapse-sidebar": "Collapse sidebar",
   "shell.top-navbar.expand-sidebar": "Expand sidebar",
-  "shell.top-navbar.import-photos": "Import photos…",
   "shell.top-navbar.library": "Library",
   "shell.top-navbar.no-photos-selected": "No photos selected",
   "shell.top-navbar.no-sidecars-written": "No sidecars written",
-  "shell.top-navbar.project-menu": "Project menu",
-  "shell.top-navbar.sidecars-unavailable": "Sidecars unavailable",
   "shell.top-navbar.sidecars-written": "Sidecars written for {count, plural, one {# photo} other {# photos}}",
   "shell.top-navbar.write-sidecars-json-xmp": "Write Sidecars (JSON + XMP)"
 } as const

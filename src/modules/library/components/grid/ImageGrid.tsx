@@ -2,7 +2,16 @@ import { useShortcutKey } from "@/shared/components/shortcut-key"
 import { PanelToggle } from "@/shared/components/panel-toggle/PanelToggle"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
+import {
+  ArrowDownWideNarrow,
+  ArrowUpNarrowWide,
+  Columns2,
+  ImageOff,
+  LayoutGrid,
+  PanelLeft,
+  PanelLeftClose,
+  ImagePlus
+} from "lucide-react"
 import { useAppStore, type SortField } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
 import {
@@ -41,6 +50,8 @@ import {
 export function ImageGrid() {
   const t = useT()
   const gridKey = useShortcutKey("gridView")
+  const sidebarOpen = useAppStore(s => s.ui.sidebarOpen)
+  const toggleSidebar = useAppStore(s => s.ui.toggleSidebar)
 
   const images = useAppStore(s => s.catalog.images)
   const filter = useAppStore(s => s.catalog.filter)
@@ -201,6 +212,19 @@ export function ImageGrid() {
           on the smallest screens so the essential sort/selection/view controls
           never overflow. */}
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-panel-border bg-toolbar px-2 sm:px-3 pointer-coarse:h-12 pointer-coarse:gap-1">
+        {/* The catalog panel's toggle lives in the canvas toolbar, not the top bar (design guide). Phones use the edge swipe. */}
+        <IconTooltip
+          label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
+        >
+          <Button
+            variant="text"
+            size="small"
+            className="hidden h-7 w-7 md:inline-flex"
+            label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
+            onClick={toggleSidebar}
+            icon={sidebarOpen ? <PanelLeftClose aria-hidden="true" /> : <PanelLeft aria-hidden="true" />}
+          />
+        </IconTooltip>
         <div className="hidden w-24 items-center md:flex">
           <Slider
             aria-label={t("library.image-grid.thumbnail-size")}
@@ -303,6 +327,15 @@ export function ImageGrid() {
             </IconTooltip>
           </ToggleGroup>
         </div>
+        <Button
+          variant="text"
+          size="small"
+          className="hidden md:inline-flex"
+          prependIcon={<ImagePlus aria-hidden="true" />}
+          onClick={() => useAppStore.getState().ui.openModal("import")}
+        >
+          {t("common.import-photos")}
+        </Button>
         {/* 720–1079 px: the metadata panel is hidden and floats over the grid from here. */}
         <PanelToggle />
         <Button

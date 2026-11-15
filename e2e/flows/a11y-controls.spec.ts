@@ -21,10 +21,8 @@ test("touch gestures have visible alternatives: zoom, previous/next photo, and a
 }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "alternatives")
-  // Import has a menu entry, so it never depends on dropping files onto the window
-  await page.getByRole("button", { name: "Project menu" }).click()
-  await expect(page.getByRole("menuitem", { name: /Import/ })).toBeVisible()
-  await page.keyboard.press("Escape")
+  // Import is a button in the grid toolbar, so it never depends on dropping files onto the window
+  await expect(page.getByRole("button", { name: "Import photos" }).first()).toBeVisible()
   await page.getByRole("gridcell").first().dblclick()
   const viewer = page.getByRole("application", { name: "Image viewer" })
   await viewer.waitFor({ timeout: 60_000 })

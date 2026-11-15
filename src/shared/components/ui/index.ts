@@ -9,6 +9,7 @@ export { Checkbox } from "./checkbox"
 export { CheckboxField } from "./checkbox-field"
 export { Switch } from "./switch"
 export { Spinner } from "./spinner"
+export { SuiteSwitcher } from "./suite-switcher"
 export { Select, SelectValue, SelectTrigger, SelectContent, SelectItem } from "./select"
 export { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "./dialog"
 export {

@@ -8,3 +8,8 @@ Bagian di panel samping kiri atau kanan layar kerja (Folder sortir, Info foto, L
 - Padding bagian 12 px atas-bawah, 16 px samping; jarak kepala ke isi 8 px; isi memakai komponen DS (Input, SegmentedControl, MetadataPanel, Progress, daftar Menu item).
 - Lebar panel: kiri 240 px, kanan 280 px di desktop; di HP panel menjadi sheet bawah menempel (README Dialog).
 - Kosong: satu kalimat `fg-muted` 13 px rata tengah di isi bagian, tanpa ilustrasi.
+
+## Isi umum
+- **Statistik**: Progress (label + persen) lalu `KeyValue` (Total, Tersortir, Sisa) dengan angka tabular. Tanpa ubin angka bergaris dan tanpa baris status tambahan.
+- **Log terbaru**: daftar maks 3 baris, tiap baris ikon 16 `fg-muted` + kalimat 13 px ("12 foto dipindahkan ke Ceremony") + waktu 12 px `fg-muted` di kanan; baris dipisah garis `border`. Kosong: satu kalimat rata tengah.
+- **Daftar folder/aset**: baris Menu item (ikon, nama, Kbd atau hitungan di kanan), terpilih `surface-3`.

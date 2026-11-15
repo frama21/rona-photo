@@ -28,7 +28,7 @@ test("Welcome: dropping photos shows the overlay and starts a project with them"
   await expect(page.getByText("Drop photos to start a project")).toBeVisible()
   await drop
   await expect(page.getByRole("gridcell")).toHaveCount(1, { timeout: 60_000 })
-  await expect(page.getByRole("button", { name: "Project menu" })).toContainText("My Photos")
+  await expect(page.getByRole("banner").getByText("My Photos")).toBeVisible()
 })
 
 test("Library: the Filters title lines up with the other sections, and Reset is an icon shown only while filtering", async ({

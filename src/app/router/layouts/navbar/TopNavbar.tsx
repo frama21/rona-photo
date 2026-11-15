@@ -1,33 +1,21 @@
-/** Top navigation bar (UID §5.2): logo, mode switcher, search, status, actions. */
+/** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, suite switcher, Help, Settings, Export. */
 import { Suspense } from "react"
-import {
-  ArrowLeft,
-  ChevronDown,
-  CircleHelp,
-  Download,
-  FileDown,
-  ImagePlus,
-  PanelLeft,
-  PanelLeftClose,
-  Settings
-} from "lucide-react"
+import { ArrowLeft, CircleHelp, Download, ImagePlus, Settings, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { writeSidecar } from "@/shared/services/catalog"
 import {
   RonaMark,
   Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
   IconTooltip,
   Skeleton,
+  SuiteSwitcher,
   Tabs,
   TabsList,
-  TabsTrigger,
-  toast
+  TabsTrigger
 } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
@@ -49,10 +37,7 @@ export function TopNavbar() {
 
   const view = useAppStore(s => s.ui.view)
   const setView = useAppStore(s => s.ui.setView)
-  const sidebarOpen = useAppStore(s => s.ui.sidebarOpen)
-  const toggleSidebar = useAppStore(s => s.ui.toggleSidebar)
   const projectName = useAppStore(s => s.catalog.projectName)
-  const projectMode = useAppStore(s => s.catalog.projectMode)
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
   const hasSelection = useAppStore(s => s.catalog.selectedImageIds.length > 0)
   const openModal = useAppStore(s => s.ui.openModal)
@@ -68,38 +53,6 @@ export function TopNavbar() {
       setView("develop")
     } else if (mode === "library") {
       setView("library")
-    }
-  }
-
-  /** Writes sidecars for the selected (or active) photos; folder-bound projects only. */
-  const handleWriteSidecars = async () => {
-    if (projectMode !== "directory") {
-      toast({
-        type: "error",
-        title: t("shell.top-navbar.sidecars-unavailable"),
-        description: t("shell.top-navbar.available-for-folder-bound")
-      })
-      return
-    }
-    const catalog = useAppStore.getState().catalog
-    const activeIds = catalog.activeImageId ? [catalog.activeImageId] : []
-    const ids = catalog.selectedImageIds.length > 0 ? catalog.selectedImageIds : activeIds
-    const records = catalog.images.filter(img => ids.includes(img.id))
-    if (records.length === 0) {
-      toast({ type: "info", title: t("shell.top-navbar.no-photos-selected") })
-      return
-    }
-    let written = 0
-    for (const record of records) {
-      if (await writeSidecar(record)) written++
-    }
-    if (written > 0) {
-      toast({
-        type: "success",
-        title: t("shell.top-navbar.sidecars-written", { count: written })
-      })
-    } else {
-      toast({ type: "error", title: t("shell.top-navbar.no-sidecars-written") })
     }
   }
 
@@ -125,23 +78,8 @@ export function TopNavbar() {
           "absolute inset-x-0 top-0 z-(--z-sheet) h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-panel pt-[calc(0.5rem+env(safe-area-inset-top))] md:static md:h-12 md:border-b md:bg-toolbar  md:pt-0"
       )}
     >
-      {/* Left: catalog drawer / sidebar toggle (Library) and the project menu (mark + name) */}
-      <div className="flex min-w-0 flex-1 items-center gap-1">
-        {/* Mobile Library has no hamburger — the catalog drawer is still reachable via edge-swipe (UID §8.4). */}
-        {view !== "develop" && (
-          <IconTooltip
-            label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
-          >
-            <Button
-              variant="text"
-              size="small"
-              className="hidden md:inline-flex"
-              label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
-              onClick={toggleSidebar}
-              icon={sidebarOpen ? <PanelLeftClose /> : <PanelLeft />}
-            />
-          </IconTooltip>
-        )}
+      {/* Left: Back (phone Develop), the logo and the project: its name and, when known, its path. The name is not a menu. */}
+      <div className="flex min-w-0 items-center gap-2">
         {view === "develop" && (
           <IconTooltip label={t("common.back")}>
             <Button
@@ -154,40 +92,14 @@ export function TopNavbar() {
             />
           </IconTooltip>
         )}
-        <span className={view === "develop" ? "hidden md:inline-flex" : undefined}>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="text"
-                  size="small"
-                  className="min-w-0 gap-2 px-2"
-                  aria-label={t("shell.top-navbar.project-menu")}
-                >
-                  <RonaMark size={22} className="hidden shrink-0 md:block" />
-                  {projectName && (
-                    <span className="min-w-0 truncate text-xs font-normal text-muted-foreground">
-                      {projectName}
-                    </span>
-                  )}
-                  <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                </Button>
-              }
-            />
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem onSelect={() => openModal("import")}>
-                {t("shell.top-navbar.import-photos")}
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled={projectMode !== "directory"} onSelect={() => void handleWriteSidecars()}>
-                <FileDown className="mr-2 size-4" aria-hidden="true" />
-                {t("shell.top-navbar.write-sidecars-json-xmp")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={closeProject}>{t("shell.top-navbar.close-project")}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </span>
-        <SaveStatusIndicator />
+        <div className={cn("min-w-0 items-center gap-2", view === "develop" ? "hidden md:flex" : "flex")}>
+          <RonaMark size={24} className="hidden shrink-0 md:block" />
+          {projectName && (
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-medium leading-5">{projectName}</span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Centre: Library | Develop — desktop only. Mobile Develop has a back
@@ -196,7 +108,7 @@ export function TopNavbar() {
       <Tabs
         value={view === "develop" ? "develop" : "library"}
         onValueChange={handleModeChange}
-        className="hidden md:block"
+        className="mx-auto hidden shrink-0 md:block"
       >
         <TabsList aria-label={t("shell.top-navbar.application-mode")}>
           <TabsTrigger value="library" className="text-xs">
@@ -208,8 +120,10 @@ export function TopNavbar() {
         </TabsList>
       </Tabs>
 
-      {/* Right: undo, redo, before/after (Develop), help, settings (never move, WCAG 3.2.6), Export */}
-      <div className="flex flex-1 items-center justify-end gap-1">
+      {/* Right, in the design guide's order: phone activity, undo/redo (Develop), Close project, the suite switcher, Help,
+          Settings (they never move, WCAG 3.2.6), then the one primary action. */}
+      <div className="flex shrink-0 items-center justify-end gap-1 max-md:flex-1">
+        <SaveStatusIndicator />
         {NavbarActions && (
           <Suspense fallback={<NavbarActionsFallback />}>
             {/* Loaded on demand: fades in instead of popping in when its code arrives. */}
@@ -218,6 +132,12 @@ export function TopNavbar() {
             </span>
           </Suspense>
         )}
+        {projectName && (
+          <Button variant="text" size="small" prependIcon={<X aria-hidden="true" />} onClick={closeProject}>
+            <span className="sr-only md:not-sr-only">{t("shell.top-navbar.close-project")}</span>
+          </Button>
+        )}
+        <SuiteSwitcher current="rona" className="hidden md:inline-flex" />
         <span className="hidden md:inline-flex">
           <DropdownMenu>
             <IconTooltip label={t("common.help")}>
@@ -254,7 +174,7 @@ export function TopNavbar() {
             icon={<Settings />}
           />
         </IconTooltip>
-        {/* Mobile Library: import sits next to Export as an icon. */}
+        {/* Mobile Library: import sits next to Export as an icon (desktop has it in the grid toolbar). */}
         {view === "library" && (
           <Button
             variant="text"
@@ -265,7 +185,7 @@ export function TopNavbar() {
             icon={<ImagePlus />}
           />
         )}
-        {/* Mobile: an icon like the other navbar buttons; desktop keeps the labelled primary button. */}
+        {/* Mobile: an icon like the other buttons; desktop: the one primary action, the only coloured button. */}
         <IconTooltip label={t("common.export")}>
           <Button
             variant="text"
@@ -277,28 +197,16 @@ export function TopNavbar() {
             icon={<Download aria-hidden="true" />}
           />
         </IconTooltip>
-        {/* Desktop Library: a labelled Import right beside Export. */}
-        {view === "library" && (
-          <Button
-            variant="outlined"
-            size="small"
-            className="ml-1 hidden md:inline-flex"
-            onClick={() => openModal("import")}
-          >
-            <ImagePlus aria-hidden="true" />
-            {t("common.import-photos")}
-          </Button>
-        )}
         <Button
           variant="flat"
           color="accent"
           size="small"
-          className="hidden md:inline-flex"
+          className="ml-2 hidden md:inline-flex"
           onClick={() => openModal("export")}
           disabled={!hasSelection && !activeImageId}
+          prependIcon={<Download aria-hidden="true" />}
         >
-          <Download aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only">{t("common.export")}</span>
+          {t("common.export")}
         </Button>
       </div>
     </header>

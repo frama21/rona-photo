@@ -62,25 +62,20 @@ export const id: Record<keyof typeof en, string> = {
   "shell.project-banners.your-edits-are-still":
     "Editanmu masih ada di layar. Biarkan tab ini tetap terbuka dan pastikan folder proyek bisa diakses.",
   "shell.save-status.failed": "Gagal menyimpan",
-  "shell.save-status.ready": "Siap",
   "shell.save-status.saved": "Tersimpan",
   "shell.save-status.saving": "Menyimpan…",
   "shell.status-bar.cancel-operation": "Batalkan {operation}",
   "shell.status-bar.selected-count": "{count} dipilih",
   "shell.status-bar.status-bar": "Bilah status",
   "shell.top-navbar.application-mode": "Mode aplikasi",
-  "shell.top-navbar.available-for-folder-bound": "Hanya untuk proyek terikat folder",
   "shell.top-navbar.before-after": "Sebelum / Sesudah",
   "shell.top-navbar.before-after-2": "Sebelum / Sesudah (\\)", // NOSONAR: catalogue guards read quoted strings only
   "shell.top-navbar.close-project": "Tutup proyek",
   "shell.top-navbar.collapse-sidebar": "Ciutkan bilah samping",
   "shell.top-navbar.expand-sidebar": "Bentangkan bilah samping",
-  "shell.top-navbar.import-photos": "Impor foto…",
   "shell.top-navbar.library": "Pustaka",
   "shell.top-navbar.no-photos-selected": "Belum ada foto yang dipilih",
   "shell.top-navbar.no-sidecars-written": "Tidak ada sidecar yang ditulis",
-  "shell.top-navbar.project-menu": "Menu proyek",
-  "shell.top-navbar.sidecars-unavailable": "Sidecar tidak tersedia",
   "shell.top-navbar.sidecars-written": "Sidecar ditulis untuk {count, plural, other {# foto}}",
   "shell.top-navbar.write-sidecars-json-xmp": "Tulis sidecar (JSON + XMP)"
 }

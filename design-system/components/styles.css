@@ -477,3 +477,18 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 
 .cs-flip-x .cs-icon { transform: scaleX(-1); }
 .cs-topbar-primary { margin-left: var(--space-2); display: inline-flex; }
+
+/* ---------- CanvasToolbar, SelectionBar, ActionBar ---------- */
+.cs-canvas-demo { position: relative; height: 240px; border-radius: var(--radius-lg); background: var(--canvas); border: 1px solid var(--border); }
+.cs-canvasbar { position: absolute; right: var(--space-3); bottom: var(--space-3); display: flex; align-items: center; gap: 2px; height: 40px; box-sizing: border-box; padding: var(--space-1); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-e1); }
+.cs-canvasbar-zoom { min-width: 44px; text-align: center; font-size: 12px; color: var(--fg-muted); }
+.cs-canvasbar-sep { width: 1px; height: 20px; background: var(--border); margin: 0 var(--space-1); }
+.cs-selbar { display: inline-flex; align-items: center; gap: var(--space-3); max-width: 640px; box-sizing: border-box; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-e1); }
+.cs-selbar-count { font-weight: 500; white-space: nowrap; }
+.cs-selbar-actions { display: flex; gap: var(--space-2); }
+.cs-actionbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-height: 56px; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--surface-1); border-top: 1px solid var(--border); }
+.cs-actionbar-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; border: 0; background: none; color: var(--fg-muted); font: inherit; font-size: 12px; line-height: 16px; cursor: pointer; }
+.cs-actionbar-item .cs-icon { width: 20px; height: 20px; }
+.cs-actionbar-item[data-primary="true"] { color: var(--accent-strong); }
+.cs-actionbar-item:active { color: var(--fg); }
+.cs-actionbar-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus-inner), inset 0 0 0 4px var(--focus-outer); }

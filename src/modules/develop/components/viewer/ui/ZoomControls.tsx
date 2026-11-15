@@ -3,9 +3,10 @@
 import { useShortcutKey } from "@/shared/components/shortcut-key"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
-import { Maximize, Minus, Plus } from "lucide-react"
+import { Maximize, Minus, Plus, SplitSquareHorizontal } from "lucide-react"
 import { PanelToggle } from "@/shared/components/panel-toggle/PanelToggle"
-import { Button, IconTooltip } from "@/shared/components/ui"
+import { Button, IconTooltip, Toggle } from "@/shared/components/ui"
+import { useEditorStore } from "@/modules/develop/stores/editor.store"
 import { useT } from "@/shared/i18n"
 import type { ZoomControlsProps } from "@/modules/develop/components/viewer/types/zoom-controls.types"
 import { zoomTo } from "@/modules/develop/components/viewer/helpers/zoom-controls.helper"
@@ -14,6 +15,9 @@ export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps
   const t = useT()
   const floating = useAppStore(s => s.ui.rightPanelFloating)
   const zoomOutKey = useShortcutKey("zoomOut")
+  const beforeAfterKey = useShortcutKey("beforeAfter")
+  const beforeAfter = useEditorStore(s => s.beforeAfter)
+  const setBeforeAfter = useEditorStore(s => s.setBeforeAfter)
   const zoomFitKey = useShortcutKey("zoomFit")
   const zoomInKey = useShortcutKey("zoomIn")
 
@@ -26,6 +30,16 @@ export function ZoomControls({ displayScale, isFit }: Readonly<ZoomControlsProps
       )}
     >
       <PanelToggle />
+      <IconTooltip label={t("shell.top-navbar.before-after-2")} kbd={beforeAfterKey} side="top">
+        <Toggle
+          aria-label={t("shell.top-navbar.before-after")}
+          pressed={beforeAfter}
+          onPressedChange={setBeforeAfter}
+          className="hidden size-7 p-0 md:inline-flex"
+        >
+          <SplitSquareHorizontal aria-hidden="true" />
+        </Toggle>
+      </IconTooltip>
       <IconTooltip label={t("develop.zoom-controls.zoom-out")} kbd={zoomOutKey} side="top">
         <Button
           variant="text"
