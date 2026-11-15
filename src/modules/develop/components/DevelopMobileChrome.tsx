@@ -4,7 +4,7 @@ import { isEditOpen, isSheetOpen, sheetSectionOf } from "../helpers/mobile-chrom
 import { useDevelopUiStore } from "../stores/develop-ui.store"
 import { useEditorStore } from "../stores/editor.store"
 import { AdjustmentPanel } from "./edit-panel"
-import { MobileEditTools, MobileSheet, MobileToolbar } from "./mobile-toolbar"
+import { MobileSheet, MobileToolGrid, MobileToolbar } from "./mobile-toolbar"
 
 /**
  * Mobile chrome: one frosted (matte) glass stack floating over the bottom of the photo - panel, Edit tool row, bottom
@@ -43,6 +43,16 @@ export function DevelopMobileChrome() {
   // Fresh each time Develop opens, as when this lived in the page's state.
   useEffect(() => () => useDevelopUiStore.getState().resetMobileChrome(), [])
 
+  /**
+   * Opens one Edit tool in the sheet, or the grid of tools ("").
+   * @param tool - The tool id, or "" for the grid.
+   */
+  const pickTool = (tool: string) => {
+    // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
+    useEditorStore.getState().setActiveTool("none")
+    setMobileChrome({ mobileEditTool: tool, mobilePanelHidden: false })
+  }
+
   return (
     <div
       ref={setBottomStack}
@@ -55,24 +65,14 @@ export function DevelopMobileChrome() {
         label={t("develop.adjustment-panel.adjustments")}
         scrollKey={sheetSection}
         onClose={() => setMobileChrome({ mobilePanelHidden: true })}
+        onBack={editOpen && editTool !== "" ? () => pickTool("") : undefined}
       >
-        <AdjustmentPanel compact activeSection={sheetSection} />
+        {sheetSection === "" ? (
+          <MobileToolGrid onPick={pickTool} />
+        ) : (
+          <AdjustmentPanel compact activeSection={sheetSection} />
+        )}
       </MobileSheet>
-      {editOpen && (
-        <MobileEditTools
-          active={editTool}
-          collapsed={panelHidden}
-          onChange={tool => {
-            // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
-            useEditorStore.getState().setActiveTool("none")
-            if (tool === editTool) {
-              setMobileChrome({ mobilePanelHidden: !panelHidden })
-              return
-            }
-            setMobileChrome({ mobileEditTool: tool, mobilePanelHidden: false })
-          }}
-        />
-      )}
       <MobileToolbar
         activeSection={section}
         onSectionChange={next => setMobileChrome({ mobileSection: next, mobilePanelHidden: false })}

@@ -398,10 +398,6 @@
   .animate-pill-in {
     animation: pill-in var(--dur-base) var(--ease-out) both;
   }
-  /* Mobile Develop "Edit" tool row: rises into place above the bottom toolbar (UID §8.2). */
-  .animate-toolrow-in {
-    animation: toolrow-in var(--dur-base) var(--ease);
-  }
 }
 
 @keyframes check-in {
@@ -507,16 +503,6 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes toolrow-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 @keyframes pill-in {
@@ -666,7 +652,6 @@
     .animate-piece-in,
     .animate-rise,
     .animate-sub-in,
-    .animate-toolrow-in,
     .animate-develop,
     .animate-dialog-in,
     .animate-drawer-in,

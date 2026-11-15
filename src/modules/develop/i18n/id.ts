@@ -16,6 +16,7 @@ export const id: Record<keyof typeof en, string> = {
   "ai.enhance-panel.run-denoise": "Kurangi noise",
   "ai.enhance-panel.run-superres": "Perbesar {scale}×",
   "ai.enhance-panel.running": "Sedang diproses… lihat progresnya di atas",
+  "develop.mobile-sheet.all-tools": "Semua alat",
   "develop.mobile-sheet.close": "Tutup panel",
   "develop.adjustment-panel.adjustments": "Penyesuaian",
   "develop.adjustment-panel.confirm-reset": "Atur ulang semua pengaturan untuk foto ini?",

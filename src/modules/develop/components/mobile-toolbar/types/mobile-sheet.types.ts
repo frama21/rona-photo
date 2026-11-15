@@ -11,4 +11,6 @@ export interface MobileSheetProps {
   hidden?: boolean
   /** Closes the panel: the handle and Escape (the tabs and tools toggle it too). */
   onClose: () => void
+  /** Back to the grid of Edit tools; shown at the left of the head while one tool is open. */
+  onBack?: () => void
 }

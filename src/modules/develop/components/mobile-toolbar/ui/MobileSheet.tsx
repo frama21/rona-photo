@@ -12,7 +12,11 @@
  */
 
 import { useEffect, useRef } from "react"
+import { ChevronLeft, Info } from "lucide-react"
+import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+import { useDevelopUiStore } from "../../../stores/develop-ui.store"
+import { UndoRedoButtons } from "../../navbar-actions/ui/UndoRedoButtons"
 import type { MobileSheetProps } from "@/modules/develop/components/mobile-toolbar/types/mobile-sheet.types"
 
 export function MobileSheet({
@@ -21,7 +25,8 @@ export function MobileSheet({
   children,
   scrollKey,
   hidden = false,
-  onClose
+  onClose,
+  onBack
 }: Readonly<MobileSheetProps>) {
   const t = useT()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -53,14 +58,42 @@ export function MobileSheet({
       data-modal="false"
       className="mobile-dense animate-sheet-up flex h-(--sheet-h) shrink-0 [--sheet-h:clamp(9rem,22dvh,14rem)] flex-col overflow-hidden rounded-t-xl border-t border-panel-border/40 md:hidden"
     >
-      <button
-        type="button"
-        aria-label={t("develop.mobile-sheet.close")}
-        onClick={onClose}
-        className="flex h-4 w-full shrink-0 items-center justify-center pointer-coarse:h-5"
-      >
-        <span aria-hidden="true" className="h-1 w-9 rounded-full bg-muted-foreground/50" />
-      </button>
+      {/* The sheet's head: the handle in the middle; Undo, Redo and the photo's info (phone top bar has none) at the right. */}
+      <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center">
+        {onBack ? (
+          <Button
+            variant="text"
+            size="small"
+            className="justify-self-start"
+            prependIcon={<ChevronLeft aria-hidden="true" />}
+            onClick={onBack}
+          >
+            {t("develop.mobile-sheet.all-tools")}
+          </Button>
+        ) : (
+          <span aria-hidden="true" />
+        )}
+        <button
+          type="button"
+          aria-label={t("develop.mobile-sheet.close")}
+          onClick={onClose}
+          className="flex h-5 w-16 items-center justify-center"
+        >
+          <span aria-hidden="true" className="h-1 w-9 rounded-full bg-muted-foreground/50" />
+        </button>
+        <span className="flex items-center justify-end gap-0.5 pr-1">
+          <UndoRedoButtons />
+          <IconTooltip label={t("common.info")}>
+            <Button
+              variant="text"
+              size="small"
+              label={t("common.info")}
+              onClick={() => useDevelopUiStore.getState().setMobilePhotoInfoOpen(true)}
+              icon={<Info />}
+            />
+          </IconTooltip>
+        </span>
+      </div>
       <div
         ref={scrollRef}
         className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pt-0.5 pb-0.5"

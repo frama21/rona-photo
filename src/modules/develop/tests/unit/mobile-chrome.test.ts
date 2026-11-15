@@ -45,7 +45,7 @@ describe("Develop mobile chrome", () => {
     s().resetMobileChrome()
     expect([s().mobileSection, s().mobileEditTool, s().mobilePanelHidden, s().mobileStackHeight]).toEqual([
       "edit",
-      "light",
+      "",
       false,
       0
     ])

@@ -1,6 +1,6 @@
 /** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, suite switcher, Help, Settings, Export. */
 import { Suspense } from "react"
-import { ArrowLeft, CircleHelp, Download, ImagePlus, Settings, X } from "lucide-react"
+import { CircleHelp, Download, Settings, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import {
   RonaMark,
@@ -78,22 +78,10 @@ export function TopNavbar() {
           "absolute inset-x-0 top-0 z-(--z-sheet) h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-panel pt-[calc(0.5rem+env(safe-area-inset-top))] md:static md:h-12 md:border-b md:bg-toolbar  md:pt-0"
       )}
     >
-      {/* Left: Back (phone Develop), the logo and the project: its name and, when known, its path. The name is not a menu. */}
+      {/* Left: the logo and the project name (ellipsis). The name is not a menu. */}
       <div className="flex min-w-0 items-center gap-2">
-        {view === "develop" && (
-          <IconTooltip label={t("common.back")}>
-            <Button
-              variant="text"
-              size="small"
-              className="md:hidden"
-              label={t("common.back")}
-              onClick={() => setView("library")}
-              icon={<ArrowLeft />}
-            />
-          </IconTooltip>
-        )}
-        <div className={cn("min-w-0 items-center gap-2", view === "develop" ? "hidden md:flex" : "flex")}>
-          <RonaMark size={24} className="hidden shrink-0 md:block" />
+        <div className="flex min-w-0 items-center gap-2">
+          <RonaMark size={24} className="shrink-0" />
           {projectName && (
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium leading-5">{projectName}</span>
@@ -138,7 +126,7 @@ export function TopNavbar() {
           </Button>
         )}
         <SuiteSwitcher current="rona" className="hidden md:inline-flex" />
-        <span className="hidden md:inline-flex">
+        <span className="inline-flex">
           <DropdownMenu>
             <IconTooltip label={t("common.help")}>
               <DropdownMenuTrigger
@@ -174,39 +162,16 @@ export function TopNavbar() {
             icon={<Settings />}
           />
         </IconTooltip>
-        {/* Mobile Library: import sits next to Export as an icon (desktop has it in the grid toolbar). */}
-        {view === "library" && (
-          <Button
-            variant="text"
-            size="small"
-            className="md:hidden"
-            label={t("common.import-photos")}
-            onClick={() => openModal("import")}
-            icon={<ImagePlus />}
-          />
-        )}
-        {/* Mobile: an icon like the other buttons; desktop: the one primary action, the only coloured button. */}
-        <IconTooltip label={t("common.export")}>
-          <Button
-            variant="text"
-            size="small"
-            className="md:hidden"
-            label={t("common.export")}
-            onClick={() => openModal("export")}
-            disabled={!hasSelection && !activeImageId}
-            icon={<Download aria-hidden="true" />}
-          />
-        </IconTooltip>
         <Button
           variant="flat"
           color="accent"
           size="small"
-          className="ml-2 hidden md:inline-flex"
+          className="ml-1 md:ml-2"
           onClick={() => openModal("export")}
           disabled={!hasSelection && !activeImageId}
           prependIcon={<Download aria-hidden="true" />}
         >
-          {t("common.export")}
+          <span className="max-[479px]:sr-only">{t("common.export")}</span>
         </Button>
       </div>
     </header>

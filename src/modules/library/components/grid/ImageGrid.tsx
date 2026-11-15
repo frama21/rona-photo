@@ -331,11 +331,10 @@ export function ImageGrid() {
         <Button
           variant="text"
           size="small"
-          className="hidden md:inline-flex"
           prependIcon={<ImagePlus aria-hidden="true" />}
           onClick={() => useAppStore.getState().ui.openModal("import")}
         >
-          {t("common.import-photos")}
+          <span className="sr-only md:not-sr-only">{t("common.import-photos")}</span>
         </Button>
         {/* 720–1079 px: the metadata panel is hidden and floats over the grid from here. */}
         <PanelToggle />

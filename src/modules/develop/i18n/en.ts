@@ -17,6 +17,7 @@ export const en = {
   "ai.enhance-panel.run-denoise": "Denoise",
   "ai.enhance-panel.run-superres": "Enlarge {scale}×",
   "ai.enhance-panel.running": "Enhancing… progress is shown at the top",
+  "develop.mobile-sheet.all-tools": "All tools",
   "develop.mobile-sheet.close": "Close panel",
   "develop.adjustment-panel.adjustments": "Adjustments",
   "develop.adjustment-panel.confirm-reset": "Reset all settings for this photo?",
