@@ -7,13 +7,15 @@
  * yellow, R+B magenta, G+B cyan, and all three an even neutral gray (equal
  * R=G=B) — then a thin bright outline per channel on top.
  */
-export const CHANNELS: Array<{ key: "r" | "g" | "b"; fill: string; line: string }> = [
-  { key: "r", fill: "rgba(255, 0, 0, 0.4)", line: "rgba(255, 82, 82, 0.95)" },
-  { key: "g", fill: "rgba(0, 255, 0, 0.4)", line: "rgba(96, 230, 96, 0.95)" },
-  { key: "b", fill: "rgba(0, 0, 255, 0.4)", line: "rgba(80, 110, 255, 0.95)" }
+/** The three channels as areas in the chart versions of the danger, success and blue tokens (design guide, Histogram). */
+export const CHANNELS: Array<{ key: "r" | "g" | "b"; token: string }> = [
+  { key: "r", token: "--danger" },
+  { key: "g", token: "--success" },
+  { key: "b", token: "--accent-blue" }
 ]
 
-export const LINE_WIDTH = 1.5
+/** Opacity of each channel's area; where they overlap the `screen` blend lightens them. */
+export const AREA_OPACITY = 0.55
 
 /** Moving-average radius: enough to settle single-bin noise, not flatten peaks. */
 export const SMOOTH_RADIUS = 2

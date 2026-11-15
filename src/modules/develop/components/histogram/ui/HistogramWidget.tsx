@@ -149,9 +149,12 @@ export function HistogramWidget(
   }
 
   return (
-    <div className={cn("flex flex-col overflow-hidden rounded-md", className)}>
+    <div className={cn("flex flex-col", className)}>
       <fieldset
-        className={cn("min-w-0 relative w-full shrink-0 overflow-hidden bg-canvas", compact ? "h-12" : "h-30")}
+        className={cn(
+          "min-w-0 relative w-full shrink-0 overflow-hidden rounded-md bg-canvas",
+          compact ? "h-12" : "h-20"
+        )}
         aria-label={t("develop.histogram-widget.histogram")}
         aria-describedby={summaryId}
       >
@@ -222,7 +225,7 @@ export function HistogramWidget(
           </div>
         )}
       </fieldset>
-      <ExifReadout className="shrink-0 px-1.5 py-1" />
+      <ExifReadout className="shrink-0 pt-2" />
     </div>
   )
 }

@@ -3,7 +3,7 @@ import {
   SMOOTH_RADIUS,
   HEADROOM,
   CHANNELS,
-  LINE_WIDTH,
+  AREA_OPACITY,
   DRAG_ZONES
 } from "@/modules/develop/components/histogram/constants/histogram-widget.constant"
 import type { HistogramData, ChannelFlags } from "@/core/render/types/histogram.types"
@@ -108,29 +108,21 @@ export function draw(canvas: HTMLCanvasElement, data: HistogramData): void {
 
   const curves = CHANNELS.map(({ key }) => curvePoints(data[key], max, w, h))
 
-  // R/G/B fills (RGB is the primary histogram, not luma), each closed along the
-  // baseline. `lighter` adds the channels like light — the browser's own color
-  // math, not a hand-made overlap table.
-  ctx.globalCompositeOperation = "lighter"
+  // R/G/B areas (RGB is the primary histogram, not luma), each closed along the baseline: semi-transparent and blended
+  // with `screen`, so where channels overlap they lighten like light does. No outlines, no axes (design guide).
+  const style = getComputedStyle(canvas)
+  ctx.globalCompositeOperation = "screen"
+  ctx.globalAlpha = AREA_OPACITY
   curves.forEach((points, i) => {
     ctx.beginPath()
     ctx.moveTo(0, h)
     traceCurve(ctx, points)
     ctx.lineTo(w, h)
     ctx.closePath()
-    ctx.fillStyle = CHANNELS[i].fill
+    ctx.fillStyle = style.getPropertyValue(CHANNELS[i].token).trim()
     ctx.fill()
   })
-
-  // Thin bright outline per channel; where outlines coincide they add up too.
-  ctx.lineWidth = LINE_WIDTH
-  curves.forEach((points, i) => {
-    ctx.beginPath()
-    ctx.moveTo(points[0].x, points[0].y)
-    traceCurve(ctx, points)
-    ctx.strokeStyle = CHANNELS[i].line
-    ctx.stroke()
-  })
+  ctx.globalAlpha = 1
   ctx.globalCompositeOperation = "source-over"
 }
 
