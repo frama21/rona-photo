@@ -127,7 +127,7 @@ export function AppearanceSection() {
       </div>
 
       {/* Desktop only: a phone has no keyboard, so the legend never shows there. */}
-      <div className="hidden items-center justify-between gap-3 pt-1 pointer-fine:flex">
+      <div className="flex items-center justify-between gap-3 pt-1 [@media(pointer:coarse)_and_(hover:none)]:hidden">
         <div>
           <Label htmlFor="shortcut-hints" className="text-sm">
             {t("settings.appearance-section.shortcut-hints")}

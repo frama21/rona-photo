@@ -47,6 +47,7 @@ export const id: Record<keyof typeof en, string> = {
   "common.healing": "Perbaikan",
   "common.help": "Bantuan",
   "common.shortcut-legend.label": "Pintasan",
+  "common.shortcut-legend.or": "atau",
   "common.shortcut-legend.rate": "Beri bintang",
   "common.shortcut-legend.flag": "Tandai",
   "common.shortcut-legend.loupe": "Tampilan loupe",

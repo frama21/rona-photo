@@ -48,6 +48,7 @@ export const en = {
   "common.healing": "Healing",
   "common.help": "Help",
   "common.shortcut-legend.label": "Shortcuts",
+  "common.shortcut-legend.or": "or",
   "common.shortcut-legend.rate": "Rate",
   "common.shortcut-legend.flag": "Flag",
   "common.shortcut-legend.loupe": "Loupe",
