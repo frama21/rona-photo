@@ -1,3 +1,7 @@
+/** Where the stack sits (design system: Toast, `data-position`). Without one: bottom right on a desktop, bottom centre on a phone. */
+export type ToastPosition =
+  "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
+
 export type ToastType = "success" | "error" | "info" | "warning"
 
 export interface ToastOptions {

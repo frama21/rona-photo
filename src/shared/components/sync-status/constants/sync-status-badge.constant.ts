@@ -1,3 +1,4 @@
-import { Clock, Loader2, Check, AlertTriangle } from "lucide-react"
+import { Clock, Check, AlertTriangle } from "lucide-react"
 
-export const ICONS = { pending: Clock, working: Loader2, done: Check, failed: AlertTriangle } as const
+/** The status icons; "working" is the suite Spinner (SyncStatusBadge), so it has no entry here. */
+export const ICONS = { pending: Clock, done: Check, failed: AlertTriangle } as const

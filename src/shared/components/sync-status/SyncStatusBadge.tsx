@@ -1,6 +1,7 @@
 import { useSyncRefreshStore } from "@/shared/services/processing"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
+import { Spinner } from "@/shared/components/ui"
 import { ICONS } from "./constants/sync-status-badge.constant"
 
 /**
@@ -13,7 +14,7 @@ export function SyncStatusBadge({ imageId, compact = false }: Readonly<{ imageId
   const t = useT()
   const status = useSyncRefreshStore(s => s.status[imageId])
   if (!status) return null
-  const Icon = ICONS[status]
+  const Icon = status === "working" ? null : ICONS[status]
   return (
     <output
       aria-label={t(`common.sync-status.${status}`)}
@@ -25,10 +26,11 @@ export function SyncStatusBadge({ imageId, compact = false }: Readonly<{ imageId
         status === "failed" && "bg-danger-fill text-on-danger-fill"
       )}
     >
-      <Icon
-        aria-hidden="true"
-        className={cn(compact ? "size-2.5" : "size-3", status === "working" && "animate-spin")}
-      />
+      {Icon ? (
+        <Icon aria-hidden="true" className={compact ? "size-2.5" : "size-3"} />
+      ) : (
+        <Spinner className={cn("border-white/30 border-t-white", compact ? "size-2.5" : "size-3")} />
+      )}
       {compact ? null : t(`common.sync-status.${status}`)}
     </output>
   )

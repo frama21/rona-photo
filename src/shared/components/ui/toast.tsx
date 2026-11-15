@@ -3,7 +3,7 @@ import { X } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { Button } from "./button"
-import type { ToastItem } from "./types/toast.types"
+import type { ToastItem, ToastPosition } from "./types/toast.types"
 import { subscribe, getSnapshot, dismissToast } from "./services/toast.service"
 import { toastIcons } from "./constants/toast.constant"
 
@@ -63,7 +63,7 @@ function ToastCard({ item, leaving = false }: Readonly<{ item: ToastItem; leavin
 }
 
 /** Fixed bottom-right toast stack. Mount once at the app root. */
-export function Toaster() {
+export function Toaster({ position }: Readonly<{ position?: ToastPosition }> = {}) {
   const t = useT()
 
   const items = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
@@ -108,8 +108,11 @@ export function Toaster() {
   return (
     <section
       aria-label={t("ui.toast.notifications")}
-      // Phones/tablets: bottom centre, above the action bar (never over the top bar or toolbar); desktop: bottom right.
-      className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--toast-lift,4.5rem)+env(safe-area-inset-bottom))] z-(--z-toast) flex flex-col items-center gap-2 md:inset-x-auto md:right-4 md:bottom-4 md:items-end"
+      // The position comes from `data-position` (globals.css): without one a phone gets bottom centre above the action
+      // bar (never over the top bar or toolbar) and a desktop bottom right.
+      data-toasts=""
+      data-position={position}
+      className="z-(--z-toast)"
     >
       {/* Two live regions that are always mounted (a live region inserted together with its text is announced
           unreliably): errors interrupt, everything else waits its turn. The cards inside are plain. */}
@@ -119,7 +122,7 @@ export function Toaster() {
           role={kind === "error" ? "alert" : "status"}
           aria-live={kind === "error" ? "assertive" : "polite"}
           aria-relevant="additions"
-          className="flex flex-col items-center gap-2 md:items-end"
+          className="flex flex-col gap-2 [align-items:inherit]"
         >
           {shown
             .filter(({ item }) => (item.type === "error") === (kind === "error"))

@@ -567,7 +567,7 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(100%);
+    transform: translateY(var(--toast-from, 100%));
   }
   to {
     opacity: 1;
@@ -581,7 +581,55 @@
   }
   to {
     opacity: 0;
-    transform: translateY(100%);
+    transform: translateY(var(--toast-from, 100%));
+  }
+}
+/* The toast stack (design system: Toast). 16 px from the edges plus the safe area; top positions enter and leave by the
+   top, bottom ones by the bottom. A phone's bottom offset rises above the docked sheet stack (--toast-lift). */
+[data-toasts] {
+  --toast-inset: 1rem;
+  --toast-from: 100%;
+  position: fixed;
+  right: var(--toast-inset);
+  bottom: calc(var(--toast-lift, 4.5rem) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-end;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  [data-toasts] {
+    bottom: calc(var(--toast-inset) + env(safe-area-inset-bottom));
+  }
+}
+[data-toasts][data-position^="top"] {
+  --toast-from: -100%;
+  top: calc(var(--toast-inset) + env(safe-area-inset-top));
+  bottom: auto;
+}
+[data-toasts][data-position$="left"] {
+  left: var(--toast-inset);
+  right: auto;
+  align-items: flex-start;
+}
+[data-toasts][data-position$="center"],
+[data-toasts]:not([data-position]) {
+  /* centred (the phone default): as wide as its content, at most 420 px and 16 px from each side */
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(420px, calc(100% - 2 * var(--toast-inset)));
+  align-items: center;
+}
+@media (min-width: 768px) {
+  [data-toasts]:not([data-position]) {
+    left: auto;
+    right: var(--toast-inset);
+    transform: none;
+    width: auto;
+    align-items: flex-end;
   }
 }
 .animate-toast-in {
