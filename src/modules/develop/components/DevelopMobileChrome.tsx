@@ -4,12 +4,11 @@ import { isEditOpen, isSheetOpen, sheetSectionOf } from "../helpers/mobile-chrom
 import { useDevelopUiStore } from "../stores/develop-ui.store"
 import { useEditorStore } from "../stores/editor.store"
 import { AdjustmentPanel } from "./edit-panel"
-import { MobileSheet, MobileToolGrid, MobileToolbar } from "./mobile-toolbar"
+import { MobileEditTools, MobileSheet, MobileToolGrid, MobileToolbar } from "./mobile-toolbar"
 
 /**
- * Mobile chrome: one frosted (matte) glass stack floating over the bottom of the photo - panel, Edit tool row, bottom
- * bar - with no header or close button (the tabs and tools toggle it, UID §8.2). The backdrop is dimmed and heavily
- * blurred, not saturated, so the controls stay readable over a very bright photo.
+ * Mobile chrome: the panel, the Edit tool row (a scrolling row of tools, Light selected when Edit opens) and the bottom
+ * bar over the bottom of the photo (UID §8.2). "All tools" in the sheet's head opens the grid of tools, a second path.
  */
 export function DevelopMobileChrome() {
   const t = useT()
@@ -73,6 +72,21 @@ export function DevelopMobileChrome() {
           <AdjustmentPanel compact activeSection={sheetSection} />
         )}
       </MobileSheet>
+      {editOpen && (
+        <MobileEditTools
+          active={editTool}
+          collapsed={panelHidden}
+          onChange={tool => {
+            // Re-tapping the open tool tucks its sliders away (or brings them back).
+            if (tool === editTool && editTool !== "") {
+              useEditorStore.getState().setActiveTool("none")
+              setMobileChrome({ mobilePanelHidden: !panelHidden })
+              return
+            }
+            pickTool(tool)
+          }}
+        />
+      )}
       <MobileToolbar
         activeSection={section}
         onSectionChange={next => setMobileChrome({ mobileSection: next, mobilePanelHidden: false })}

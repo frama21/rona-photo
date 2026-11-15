@@ -43,7 +43,6 @@ test("the histogram overlay sits top-left over the photo and is toggled in the I
     path: "/tmp/claude-1000/-home-frama-frama-lumen-photo/c6f95de1-9b3a-45da-8eb4-fef0b99e1929/scratchpad/mob-hist.png"
   })
 
-  await page.getByRole("button", { name: "Edit", exact: true }).first().click() // the sheet carries Undo, Redo and Info
   await page.getByRole("button", { name: "Info" }).click()
   const toggle = page.getByRole("switch", { name: "Show histogram on the photo" })
   await expect(toggle).toBeChecked()
@@ -85,7 +84,42 @@ test("opening a panel grows the bottom stack once, to its final height, without 
   for (let i = 1; i < heights.length; i++) expect(heights[i]).toBeGreaterThanOrEqual(heights[i - 1] - 1)
 })
 
-test("the Edit sheet opens on a grid of 72 x 64 tool tiles; a tile opens its controls and All tools comes back", async ({
+test("tier-2 (the tool row) keeps room around icon and name, and its highlight slides", async ({ page }) => {
+  test.setTimeout(120_000)
+  await createProjectWithPhoto(page, "mob-shape")
+  await page.getByRole("gridcell").first().click()
+  await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
+  await page.getByRole("button", { name: "Edit", exact: true }).first().click()
+  await expect(page.getByRole("region", { name: "Adjustments" })).toBeVisible()
+  await page.waitForTimeout(600)
+
+  // Tier-2: the icon and its name never touch (>= 4 px apart) and the button has side padding.
+  const gap = await page.getByRole("button", { name: "Color", exact: true }).evaluate(b => {
+    const text = document.createRange()
+    text.selectNodeContents(b.lastChild!)
+    return text.getBoundingClientRect().top - b.querySelector("svg")!.getBoundingClientRect().bottom
+  })
+  expect(gap).toBeGreaterThanOrEqual(4)
+
+  // Choosing another tool slides the highlight (a running transition on the row) and the content comes in.
+  const animating = page.evaluate(
+    () =>
+      new Promise<boolean>(resolve => {
+        const end = performance.now() + 600
+        const tick = () => {
+          const row = document.querySelector("[role=toolbar][aria-label=Edit]")!
+          if (row.getAnimations({ subtree: true }).some(a => a.playState === "running")) return resolve(true)
+          if (performance.now() < end) requestAnimationFrame(tick)
+          else resolve(false)
+        }
+        requestAnimationFrame(tick)
+      })
+  )
+  await page.getByRole("button", { name: "Effects", exact: true }).click()
+  expect(await animating).toBe(true)
+})
+
+test("Edit opens on Light with the scrolling tool row; All tools opens a grid of 72 x 64 tiles, a second path", async ({
   page
 }) => {
   test.setTimeout(120_000)
@@ -93,16 +127,14 @@ test("the Edit sheet opens on a grid of 72 x 64 tool tiles; a tile opens its con
   await page.getByRole("gridcell").first().click()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
   await page.getByRole("button", { name: "Edit", exact: true }).first().click()
-  const tiles = page.getByRole("toolbar", { name: "Edit" })
-  await expect(tiles).toBeVisible()
+  await expect(page.getByRole("region", { name: "Adjustments" }).getByText("Exposure").first()).toBeVisible()
+  await page.getByRole("button", { name: "All tools" }).click()
+  const tiles = page.getByRole("toolbar", { name: "Edit" }).first()
   const box = (await tiles.getByRole("button", { name: "Color", exact: true }).boundingBox())!
   expect(box.height).toBeCloseTo(64, 0)
   expect(box.width).toBeGreaterThanOrEqual(72)
-
   await tiles.getByRole("button", { name: "Effects", exact: true }).click()
   await expect(page.getByRole("region", { name: "Adjustments" }).getByText("Vignette").first()).toBeVisible()
-  await page.getByRole("button", { name: "All tools" }).click()
-  await expect(tiles).toBeVisible()
 })
 
 test("every chip in the sheet has one size, whether it switches a section or acts (Color, Healing, Effects)", async ({
@@ -124,7 +156,6 @@ test("every chip in the sheet has one size, whether it switches a section or act
       els.map(e => `${Math.round(e.getBoundingClientRect().height)}/${getComputedStyle(e).fontSize}`)
     ))
       sizes.add(s)
-    await page.getByRole("button", { name: "All tools" }).click()
   }
   expect([...sizes]).toEqual(["32/12px"]) // action chips (Grading, Heal…) were 36/14px next to 32/12px tab chips
 })
