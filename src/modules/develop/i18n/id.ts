@@ -83,8 +83,6 @@ export const id: Record<keyof typeof en, string> = {
   "develop.filmstrip.filmstrip": "Filmstrip",
   "develop.filmstrip.hide-filmstrip": "Sembunyikan filmstrip",
   "develop.filmstrip.no-photos-match-the": "Tidak ada foto yang cocok dengan filter saat ini",
-  "develop.filmstrip.scroll-filmstrip-left": "Geser filmstrip ke kiri",
-  "develop.filmstrip.scroll-filmstrip-right": "Geser filmstrip ke kanan",
   "develop.filmstrip.show-filmstrip": "Tampilkan filmstrip",
   "develop.filmstrip.sync": "Samakan…",
   "develop.geometry-panel.auto-and-level-detect":

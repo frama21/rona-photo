@@ -18,7 +18,7 @@ export function DevelopViewerMain() {
     <main
       id="main-content"
       aria-label={t("common.develop")}
-      className="relative flex min-w-0 flex-1 flex-col transition-transform duration-(--dur-slow) ease-out motion-reduce:transition-none"
+      className="relative flex min-h-0 min-w-0 flex-1 flex-col transition-transform duration-(--dur-slow) ease-out motion-reduce:transition-none"
       style={lift ? { transform: `translateY(${-lift}px)` } : undefined}
     >
       <DevelopPhotoContextMenu image={image}>

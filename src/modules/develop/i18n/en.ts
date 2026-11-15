@@ -84,8 +84,6 @@ export const en = {
   "develop.filmstrip.filmstrip": "Filmstrip",
   "develop.filmstrip.hide-filmstrip": "Hide filmstrip",
   "develop.filmstrip.no-photos-match-the": "No photos match the current filter",
-  "develop.filmstrip.scroll-filmstrip-left": "Scroll filmstrip left",
-  "develop.filmstrip.scroll-filmstrip-right": "Scroll filmstrip right",
   "develop.filmstrip.show-filmstrip": "Show filmstrip",
   "develop.filmstrip.sync": "Sync…",
   "develop.geometry-panel.auto-and-level-detect":

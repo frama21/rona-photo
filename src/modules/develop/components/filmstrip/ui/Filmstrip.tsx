@@ -3,11 +3,10 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 
-import { scrollBehavior } from "@/shared/helpers/motion.helper"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
+import { ChevronDown, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail, visibleImages } from "@/shared/services/catalog"
@@ -47,15 +46,23 @@ function FilmstripCell({
       onDoubleClick={onDoubleClick}
       aria-label={describePhoto(image, t)}
       className={cn(
-        "relative h-full w-full overflow-hidden rounded bg-surface-hover transition-[transform,box-shadow] duration-(--dur-base) ease-out active:scale-95",
+        "relative h-full w-full overflow-hidden rounded-lg border border-border bg-canvas",
         "focus-inset focus-visible:outline-none",
-        active && "ring-2 ring-selection scale-[1.02]"
+        // The one being viewed: a 2 px accent-strong line inside the item (design guide, Filmstrip).
+        active && "border-transparent"
       )}
     >
       {url ? (
-        <img src={url} alt="" draggable={false} className="h-full w-full select-none rounded object-cover" />
+        <img src={url} alt="" draggable={false} className="h-full w-full select-none object-cover" />
       ) : (
-        <Skeleton className="h-full w-full rounded" />
+        <Skeleton className="h-full w-full" />
+      )}
+      {/* The ring is drawn over the picture: an inset shadow on the button would sit under the image. */}
+      {active && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-accent-strong ring-inset"
+        />
       )}
       <SyncStatusBadge imageId={image.id} compact />
       {image.enhanced && (
@@ -115,7 +122,9 @@ function FilmstripContent() {
     mq.addEventListener("change", onChange)
     return () => mq.removeEventListener("change", onChange)
   }, [])
-  const cellSize = isDesktop ? 88 : 56
+  // Design guide: 72 px high items in a 88 px strip (48 in 64 on a phone), 3:2.
+  const cellHeight = isDesktop ? 72 : 48
+  const cellWidth = cellHeight * 1.5
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const {
@@ -125,7 +134,7 @@ function FilmstripContent() {
   } = useVirtualRange({
     scrollRef,
     count: items.length,
-    itemSize: cellSize + GAP,
+    itemSize: cellWidth + GAP,
     overscan: 10,
     horizontal: true
   })
@@ -165,7 +174,7 @@ function FilmstripContent() {
   const mountedCells =
     tabIndex < 0 || cells.some(c => c.index === tabIndex)
       ? cells
-      : [...cells, { index: tabIndex, start: tabIndex * (cellSize + GAP) }]
+      : [...cells, { index: tabIndex, start: tabIndex * (cellWidth + GAP) }]
 
   // ---- Keyboard (SRS-CTL-018): one tab stop; ←/→ move to (and open) the neighbour, Home/End the ends ----------------
   const tabId = items.some(i => i.id === activeImageId) ? activeImageId : (items[0]?.id ?? null)
@@ -203,29 +212,8 @@ function FilmstripContent() {
     }
   })
 
-  /**
-   * Scrolls the strip by about one screen.
-   * @param direction - -1 left, 1 right.
-   */
-  const scrollByPage = (direction: -1 | 1) => {
-    const el = scrollRef.current
-    if (!el) return
-    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: scrollBehavior() })
-  }
-
   return (
-    <div className="flex h-full items-stretch">
-      <IconTooltip label={t("develop.filmstrip.hide-filmstrip")}>
-        <button
-          type="button"
-          aria-label={t("develop.filmstrip.scroll-filmstrip-left")}
-          onClick={() => scrollByPage(-1)}
-          className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-inset focus-visible:outline-none md:w-8"
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </IconTooltip>
-
+    <div className="flex h-full items-stretch px-2">
       <div // NOSONAR: virtualised thumbnail strip; a native <select> cannot render images
         ref={scrollRef}
         className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
@@ -249,8 +237,8 @@ function FilmstripContent() {
                   role="presentation"
                   className="absolute top-1/2"
                   style={{
-                    width: `${cellSize}px`,
-                    height: `${cellSize}px`,
+                    width: `${cellWidth}px`,
+                    height: `${cellHeight}px`,
                     transform: `translateX(${vi.start + GAP / 2}px) translateY(-50%)`
                   }}
                 >
@@ -267,15 +255,6 @@ function FilmstripContent() {
           </div>
         )}
       </div>
-
-      <button
-        type="button"
-        aria-label={t("develop.filmstrip.scroll-filmstrip-right")}
-        onClick={() => scrollByPage(1)}
-        className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-inset focus-visible:outline-none md:w-8"
-      >
-        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-      </button>
     </div>
   )
 }
@@ -297,7 +276,7 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
     return (
       <div
         className={cn(
-          "relative border-t border-panel-border bg-panel",
+          "relative border-t border-border bg-surface",
           safeAreaBottom ? "h-[calc(0.75rem+env(safe-area-inset-bottom))] md:h-3" : "h-3"
         )}
       >
@@ -318,8 +297,8 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
   return (
     <div
       className={cn(
-        "relative border-t border-panel-border bg-panel md:h-30 md:pb-0",
-        safeAreaBottom ? "h-[calc(5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]" : "h-20"
+        "relative border-t border-border bg-surface md:h-22 md:pb-0",
+        safeAreaBottom ? "h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]" : "h-16"
       )}
     >
       <button

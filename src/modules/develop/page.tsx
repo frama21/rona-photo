@@ -18,14 +18,15 @@ export function DevelopPage() {
       <DevelopGate>
         <div className="relative flex min-h-0 flex-1">
           <DevelopLeftPanel />
-          <DevelopViewerMain />
+          {/* The canvas column: the viewer, then the filmstrip at its foot, as wide as the column (design guide). */}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <DevelopViewerMain />
+            {/* Desktop only: mobile hides the filmstrip entirely (UID §8.2); MobileToolbar below pads the inset. */}
+            <div className="hidden md:block">
+              <Filmstrip safeAreaBottom={false} />
+            </div>
+          </div>
           <DesktopAdjustmentPanel />
-        </div>
-
-        {/* Desktop only: mobile hides the filmstrip entirely (UID §8.2);
-            MobileToolbar below already pads the safe-area inset on <md. */}
-        <div className="hidden md:block">
-          <Filmstrip safeAreaBottom={false} />
         </div>
 
         <MobileHistogramOverlay />
