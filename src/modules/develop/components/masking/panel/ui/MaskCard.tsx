@@ -232,7 +232,8 @@ export function MaskCard({
   const partTone = isActive
     ? "shadow-[inset_2px_0_0_var(--accent-strong)]"
     : "shadow-[inset_2px_0_0_var(--border-strong)]"
-  const iconBtn = "h-7 min-w-7 shrink-0 px-0 pointer-coarse:size-11 [&_svg]:size-3.5"
+  const iconBtn =
+    "h-7 min-w-7 shrink-0 px-0 pointer-coarse:size-11 bg-transparent data-pressed:bg-transparent [&_svg]:size-3.5"
 
   return (
     <li className={`list-none rounded-sm ${rowTone} ${isComponent ? `ml-3 ${partTone}` : ""}`}>
@@ -248,7 +249,7 @@ export function MaskCard({
           pressed={mask.enabled}
           onPressedChange={on => updateMask(mask.id, { enabled: on })}
           size="sm"
-          className={`${iconBtn} ${mask.enabled ? "" : "text-fg-subtle"}`}
+          className={`${iconBtn} ${mask.enabled ? "text-foreground" : "text-fg-subtle"}`}
           aria-label={
             mask.enabled
               ? t("masking.mask-card.hide", { name: mask.name })
@@ -270,7 +271,7 @@ export function MaskCard({
           pressed={mask.invert}
           onPressedChange={on => updateMask(mask.id, { invert: on })}
           size="sm"
-          className={`${iconBtn} ${mask.invert ? "text-foreground" : "text-fg-muted"}`}
+          className={`${iconBtn} ${mask.invert ? "text-foreground" : "text-fg-subtle"}`}
           aria-label={t("masking.mask-card.invert", { name: mask.name })}
         >
           <FlipHorizontal2 aria-hidden="true" />
