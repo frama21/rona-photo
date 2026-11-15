@@ -69,6 +69,7 @@ export const en = {
   "shell.status-bar.selected-count": "{count} selected",
   "shell.status-bar.status-bar": "Status bar",
   "shell.top-navbar.application-mode": "Application mode",
+  "shell.top-navbar.back-to-library": "Back to Library",
   "shell.top-navbar.before-after": "Before / After",
   "shell.top-navbar.before-after-2": "Before / After (\\)", // NOSONAR: catalogue guards read quoted strings only
   "shell.top-navbar.close-project": "Close project",

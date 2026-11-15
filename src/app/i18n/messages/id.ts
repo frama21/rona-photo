@@ -68,6 +68,7 @@ export const id: Record<keyof typeof en, string> = {
   "shell.status-bar.selected-count": "{count} dipilih",
   "shell.status-bar.status-bar": "Bilah status",
   "shell.top-navbar.application-mode": "Mode aplikasi",
+  "shell.top-navbar.back-to-library": "Kembali ke Pustaka",
   "shell.top-navbar.before-after": "Sebelum / Sesudah",
   "shell.top-navbar.before-after-2": "Sebelum / Sesudah (\\)", // NOSONAR: catalogue guards read quoted strings only
   "shell.top-navbar.close-project": "Tutup proyek",

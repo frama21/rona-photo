@@ -56,7 +56,7 @@ export function MobileSheet({
       aria-label={label}
       // A docked, non-modal sheet (design guide): no scrim, taps outside never close it, shortcuts keep working.
       data-modal="false"
-      className="mobile-dense animate-sheet-up flex h-(--sheet-h) shrink-0 [--sheet-h:clamp(9rem,22dvh,14rem)] flex-col overflow-hidden rounded-t-xl border-t border-panel-border/40 md:hidden"
+      className="mobile-dense animate-sheet-up flex max-h-[40dvh] shrink-0 flex-col [@media(max-height:759px)]:max-h-[35dvh] overflow-hidden rounded-t-xl border-t border-panel-border/40 md:hidden"
     >
       {/* The sheet's head: the handle in the middle; Undo, Redo and the photo's info (phone top bar has none) at the right. */}
       <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center">

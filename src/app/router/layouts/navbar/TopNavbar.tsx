@@ -1,6 +1,6 @@
 /** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, suite switcher, Help, Settings, Export. */
 import { Suspense } from "react"
-import { CircleHelp, Download, Settings, X } from "lucide-react"
+import { ChevronLeft, CircleHelp, Download, Settings, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import {
   RonaMark,
@@ -80,6 +80,19 @@ export function TopNavbar() {
     >
       {/* Left: the logo and the project name (ellipsis). The name is not a menu. */}
       <div className="flex min-w-0 items-center gap-2">
+        {/* A phone's child screen (Develop) has a way back to Library to the left of the logo; Library has none. */}
+        {view === "develop" && (
+          <IconTooltip label={t("shell.top-navbar.back-to-library")}>
+            <Button
+              variant="text"
+              size="small"
+              className="-ml-1 md:hidden"
+              label={t("shell.top-navbar.back-to-library")}
+              onClick={() => setView("library")}
+              icon={<ChevronLeft aria-hidden="true" />}
+            />
+          </IconTooltip>
+        )}
         <div className="flex min-w-0 items-center gap-2">
           <RonaMark size={24} className="shrink-0" />
           {projectName && (
