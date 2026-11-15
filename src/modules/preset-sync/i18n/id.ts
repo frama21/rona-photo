@@ -12,7 +12,7 @@ export const id: Record<keyof typeof en, string> = {
     "Penyamaan membaca rana, apertur, dan ISO dari EXIF, dan foto-foto ini tidak punya.",
   "presets.sync-settings-dialog.no-active-photo-selected": "Belum ada foto aktif yang dipilih.",
   "presets.sync-settings-dialog.offsets-exposure-so-every":
-    "Menggeser Eksposur agar setiap foto sama terangnya dengan foto sumber, berdasarkan rana, apertur, dan ISO saat masing-masing diambil.",
+    "Menggeser eksposur agar setiap foto sama terangnya dengan foto sumber, berdasarkan rana, apertur, dan ISO saat masing-masing diambil.",
   "presets.sync-settings-dialog.panels-applied":
     "{panels, plural, other {# panel}} diterapkan ke {photos, plural, other {# foto}}.",
   "presets.sync-settings-dialog.settings-synchronized": "Pengaturan disamakan",

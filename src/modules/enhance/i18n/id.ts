@@ -3,9 +3,9 @@ import type { en } from "./en"
 /** Indonesian for the same keys: a missing or extra key fails typecheck (SRS-I18-005). Style: UI/UX §8. */
 export const id: Record<keyof typeof en, string> = {
   "ai.enhancement-dialog.add-model": "Tambahkan {model}.onnx ke /models/ untuk mengaktifkan enhancement ini.",
-  "ai.enhancement-dialog.ai-denoise": "Pengurang Noise AI",
+  "ai.enhancement-dialog.ai-denoise": "Pengurang noise AI",
   "ai.enhancement-dialog.ai-model-not-installed": "Model AI belum terpasang",
-  "ai.enhancement-dialog.ai-super-resolution": "Resolusi Super AI",
+  "ai.enhancement-dialog.ai-super-resolution": "Resolusi super AI",
   "ai.enhancement-dialog.applied-to-the-raw":
     "Diterapkan ke piksel RAW; edit yang sudah ada tetap dipertahankan di atasnya.",
   "ai.enhancement-dialog.bake-one-ai-enhancement":
