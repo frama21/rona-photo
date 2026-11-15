@@ -69,7 +69,7 @@ test("desktop: hovering or focusing a profile previews the photo with it, and ad
   await page.getByRole("button", { name: "Profile", exact: true }).first().click()
   const profile = (name: string) => profileButton(page, name)
   await profile("RONA Color").waitFor({ timeout: 90_000 })
-  await expect(profile("RONA Color")).toHaveAttribute("aria-pressed", "true") // the active profile is marked
+  await expect(profile("RONA Color")).toHaveAttribute("aria-current", "true") // the active profile is marked
 
   const previewSrc = async (): Promise<string> => {
     await expect(page.getByText("Rendering preview…")).toHaveCount(0, { timeout: 60_000 })
@@ -92,7 +92,7 @@ test("desktop: hovering or focusing a profile previews the photo with it, and ad
   // Leaving reverts to the idle hint, nothing was applied, and no history step was created.
   await page.getByRole("heading").first().hover()
   await page.locator("body").click({ position: { x: 5, y: 5 } })
-  await expect(profile("RONA Color")).toHaveAttribute("aria-pressed", "true")
+  await expect(profile("RONA Color")).toHaveAttribute("aria-current", "true")
   await page.getByRole("tab", { name: "History" }).click()
   await expect(page.getByRole("button", { name: /^Profile RONA/ })).toHaveCount(0)
 })

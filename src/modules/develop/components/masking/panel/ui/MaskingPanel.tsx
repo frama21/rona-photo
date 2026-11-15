@@ -78,11 +78,11 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
   )
 
   return (
-    <div className={compact ? "flex flex-col gap-1.5 p-0.5" : "flex flex-col gap-2 p-2"}>
+    <div className={compact ? "flex flex-col gap-1.5 p-1" : "flex flex-col gap-2 p-2"}>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="outlined" size="small" className="w-full gap-1.5 text-xs" disabled={atCapacity}>
+            <Button variant="outlined" size="small" block disabled={atCapacity}>
               <Plus aria-hidden="true" />
               {t("masking.masking-panel.create-mask")}
             </Button>
@@ -134,16 +134,18 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
       </DropdownMenu>
 
       {masks.length === 0 ? (
-        <p className="px-1 py-2 text-xs text-muted-foreground">{t("masking.masking-panel.no-masks-yet-create")}</p>
+        <p className="px-1 py-2 text-center text-[13px] leading-[18px] text-fg-muted">
+          {t("masking.masking-panel.no-masks-yet-create")}
+        </p>
       ) : (
-        <div className={compact ? "flex flex-col gap-1" : "flex flex-col gap-2"}>
+        <ul className="flex flex-col gap-0.5">
           {masks.map((mask, index) => (
             <MaskCard key={mask.id} mask={mask} index={index} compact={compact} />
           ))}
-        </div>
+        </ul>
       )}
 
-      <div className="flex items-center justify-between border-t border-panel-border pt-2">
+      <div className="flex items-center justify-between border-t border-border pt-2">
         <div className="flex items-center gap-2">
           <Switch id="mask-overlay-switch" checked={showMaskOverlay} onCheckedChange={setShowMaskOverlay} />
           <Label htmlFor="mask-overlay-switch" className="text-xs">
@@ -153,7 +155,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
         <Button
           variant="text"
           size="small"
-          className="h-6 px-1.5 text-xs text-status-error hover:text-status-error"
+          className="text-status-error hover:text-status-error"
           disabled={masks.length === 0}
           onClick={() => {
             void confirmDialog({

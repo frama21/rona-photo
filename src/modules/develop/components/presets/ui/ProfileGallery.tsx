@@ -8,6 +8,7 @@ import { useAppStore } from "@/app/stores"
 import { CAMERA_PROFILE_IDS, type CameraProfileId } from "@/shared/entities/edit-settings"
 import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
 import { useT } from "@/shared/i18n"
+import { LookStrip } from "@/shared/components/ui"
 import { LookTile } from "./PresetGallery"
 import { usePresetPreviews } from "@/modules/develop/components/presets/hooks/use-preset-previews.hook"
 import type { Look } from "@/modules/develop/components/presets/types/preset-gallery.types"
@@ -54,7 +55,7 @@ function ProfileStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.El
 
   return (
     <div>
-      <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto p-1">
+      <LookStrip label={t("develop.profile.label")}>
         {looks.map(look => (
           <LookTile
             key={look.id}
@@ -64,7 +65,7 @@ function ProfileStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.El
             onApply={() => choose(look.id as CameraProfileId)}
           />
         ))}
-      </div>
+      </LookStrip>
       <div className="mt-1">
         <AdjustmentSlider
           label={t("develop.profile.amount")}

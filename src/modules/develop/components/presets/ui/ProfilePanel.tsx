@@ -7,7 +7,7 @@ import * as React from "react"
 import { useAppStore } from "@/app/stores"
 import { CAMERA_PROFILE_IDS, type CameraProfileId } from "@/shared/entities/edit-settings"
 import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
-import { cn } from "@/shared/helpers/cn.helper"
+import { ListRow } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { Look } from "@/modules/develop/components/presets/types/preset-gallery.types"
 import { useEditorStore } from "../../../stores/editor.store"
@@ -57,24 +57,17 @@ function ProfileList({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Ele
       <div className="-mx-2">
         <HoverPreview image={image} hovered={hovered} idleText={t("develop.profile.hover")} />
       </div>
-      <div className="flex flex-col py-1" onMouseLeave={() => setHovered(null)}>
+      <ul className="flex flex-col py-1">
         {looks.map(look => (
-          <button
+          <ListRow
             key={look.id}
-            type="button"
-            aria-pressed={look.id === current.id}
-            onClick={() => choose(look.id as CameraProfileId)}
-            onMouseEnter={() => setHovered(look)}
-            onFocus={() => setHovered(look)}
-            className={cn(
-              "min-h-7 truncate rounded px-2 py-1 text-left text-xs hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              look.id === current.id ? "bg-surface-hover font-medium text-foreground" : "text-foreground"
-            )}
-          >
-            {look.name}
-          </button>
+            label={look.name}
+            selected={look.id === current.id}
+            onSelect={() => choose(look.id as CameraProfileId)}
+            onHover={on => setHovered(on ? look : null)}
+          />
         ))}
-      </div>
+      </ul>
       <AdjustmentSlider
         label={t("develop.profile.amount")}
         historyLabel="Profile Amount"

@@ -131,8 +131,8 @@ export function MaskCard({
       )}
 
       {mask.kind === "brush" && (
-        <div className={compact ? "flex flex-col gap-1" : "flex flex-col gap-2 rounded bg-surface-hover/50 p-2"}>
-          <p className="text-xs text-muted-foreground">{t("masking.mask-card.paint-with-k")}</p>
+        <div className={compact ? "flex flex-col gap-1" : "flex flex-col gap-2 rounded-md bg-surface-3 p-2"}>
+          <p className="text-xs leading-4 text-fg-muted">{t("masking.mask-card.paint-with-k")}</p>
           <div className="flex items-center justify-between">
             <Label htmlFor={`mask-erase-${mask.id}`} className="text-xs">
               {t("masking.mask-card.erase")}
@@ -194,14 +194,12 @@ export function MaskCard({
     ))
 
   const componentNote = (
-    <p className="border-t border-panel-border pt-2 text-xs text-muted-foreground">
-      {t("masking.mask-card.adjustments-come-from-the")}
-    </p>
+    <p className="text-xs leading-4 text-fg-muted">{t("masking.mask-card.adjustments-come-from-the")}</p>
   )
 
   // One group at a time behind chips (Lightroom's grouping) instead of a ~20-control scroll, on desktop and mobile.
   const body = (
-    <div className="mt-1">
+    <div className="flex flex-col gap-2 pt-1 pr-2 pb-3 pl-3">
       <ChipTabs
         aria-label={mask.name}
         tabs={[
@@ -228,25 +226,29 @@ export function MaskCard({
     </div>
   )
 
+  const rowTone = isActive
+    ? "bg-surface-2 shadow-[inset_2px_0_0_var(--accent-strong)]"
+    : "shadow-[inset_2px_0_0_transparent] hover:bg-surface-2"
+  const partTone = isActive
+    ? "shadow-[inset_2px_0_0_var(--accent-strong)]"
+    : "shadow-[inset_2px_0_0_var(--border-strong)]"
+  const iconBtn = "h-7 min-w-7 shrink-0 px-0 pointer-coarse:size-11 [&_svg]:size-3.5"
+
   return (
-    <div
-      className={`rounded-md border border-panel-border ${compact ? "bg-transparent p-1.5" : "bg-panel p-2"} ${isActive ? "ring-1 ring-selection" : ""} ${isComponent ? "ml-3 border-l-2 border-l-selection/60" : ""}`}
-    >
-      <div className="flex items-center gap-1">
+    <li className={`list-none rounded-sm ${rowTone} ${isComponent ? `ml-3 ${partTone}` : ""}`}>
+      <div className="flex min-h-8 items-center gap-0.5 pr-1 pl-2 pointer-coarse:min-h-11">
         {isComponent && (
-          <span
-            className="shrink-0 font-mono text-xs font-semibold text-selection"
-            title={t("masking.mask-card.combines-into-group", { mode: combineMode })}
-            aria-hidden="true"
-          >
-            {COMBINE_GLYPH[combineMode]}
-          </span>
+          <IconTooltip label={t("masking.mask-card.combines-into-group", { mode: combineMode })}>
+            <span className="w-3 shrink-0 text-center text-xs tabular-nums text-fg-muted" aria-hidden="true">
+              {COMBINE_GLYPH[combineMode]}
+            </span>
+          </IconTooltip>
         )}
         <Toggle
           pressed={mask.enabled}
           onPressedChange={on => updateMask(mask.id, { enabled: on })}
           size="sm"
-          className="h-6 min-w-6 shrink-0 px-0 [&_svg]:size-3.5"
+          className={`${iconBtn} ${mask.enabled ? "" : "text-fg-subtle"}`}
           aria-label={
             mask.enabled
               ? t("masking.mask-card.hide", { name: mask.name })
@@ -258,7 +260,8 @@ export function MaskCard({
         <button
           type="button"
           onClick={selectMask}
-          className="min-w-0 flex-1 truncate rounded px-1 py-0.5 text-left text-xs pointer-coarse:min-h-10 pointer-coarse:text-sm text-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-current={isActive ? "true" : undefined}
+          className={`h-7 min-w-0 flex-1 truncate rounded-sm px-2 text-left text-[13px] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 ${isActive ? "font-medium" : ""}`}
           title={mask.name}
         >
           {mask.name}
@@ -267,7 +270,7 @@ export function MaskCard({
           pressed={mask.invert}
           onPressedChange={on => updateMask(mask.id, { invert: on })}
           size="sm"
-          className="h-6 min-w-6 shrink-0 px-0 [&_svg]:size-3.5"
+          className={`${iconBtn} ${mask.invert ? "text-foreground" : "text-fg-muted"}`}
           aria-label={t("masking.mask-card.invert", { name: mask.name })}
         >
           <FlipHorizontal2 aria-hidden="true" />
@@ -276,7 +279,7 @@ export function MaskCard({
           <Button
             variant="text"
             size="small"
-            className="h-6 w-6 shrink-0 [&_svg]:size-3.5"
+            className="h-7 w-7 shrink-0 text-status-error hover:text-status-error pointer-coarse:size-11 [&_svg]:size-3.5"
             label={t("masking.mask-card.delete", { name: mask.name })}
             onClick={() => deleteMask(mask.id)}
             icon={<Trash2 aria-hidden="true" />}
@@ -285,6 +288,6 @@ export function MaskCard({
       </div>
 
       {isActive && body}
-    </div>
+    </li>
   )
 }

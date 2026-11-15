@@ -8,12 +8,12 @@ import { useEditorStore } from "../../../../stores/editor.store"
  * the only hint it needs; no one has to be told to hover it first.
  */
 function HintLabel({ text, hint }: Readonly<{ text: string; hint?: string }>): React.JSX.Element {
-  if (!hint) return <span className="text-xs text-muted-foreground">{text}</span>
+  if (!hint) return <span className="text-xs text-fg-muted">{text}</span>
   return (
     <Tooltip>
       <TooltipTrigger
         render={
-          <span className="cursor-help text-xs text-muted-foreground underline decoration-dotted underline-offset-2">
+          <span className="cursor-help text-xs text-fg-muted underline decoration-fg-subtle decoration-dotted underline-offset-2">
             {text}
           </span>
         }

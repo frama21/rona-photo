@@ -35,7 +35,7 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
   const profile = (name: string) =>
     page.getByRole("button", { name: new RegExp(`^${name}(, matched to camera)?$`) })
   await profile("RONA Color").waitFor({ timeout: 90_000 })
-  await expect(profile("RONA Color")).toHaveAttribute("aria-pressed", "true")
+  await expect(profile("RONA Color")).toHaveAttribute("aria-current", "true")
 
   const canvasShot = () => page.locator('[aria-label="Image viewer"] canvas').first().screenshot()
   const untouched = await expect
@@ -44,7 +44,7 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
     .then(canvasShot)
 
   await profile("RONA Neutral").click()
-  await expect(profile("RONA Neutral")).toHaveAttribute("aria-pressed", "true")
+  await expect(profile("RONA Neutral")).toHaveAttribute("aria-current", "true")
   await expect
     .poll(async () => !(await canvasShot()).equals(untouched), {
       timeout: 15_000,

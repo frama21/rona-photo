@@ -36,6 +36,9 @@ export {
   ContextMenuSubContent,
   ContextMenuSubTrigger
 } from "./context-menu"
+export { ListRow, ListGroup } from "./list-row"
+export { PreviewPane } from "./preview-pane"
+export { LookStrip } from "./look-strip"
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, IconTooltip } from "./tooltip"
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./tabs"
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "./accordion"

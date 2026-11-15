@@ -8,7 +8,7 @@ import * as React from "react"
 import { Plus } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { importLutFile } from "@/shared/services/catalog"
-import { confirmDialog, Slider, SliderField, toast } from "@/shared/components/ui"
+import { confirmDialog, LookStrip, Slider, SliderField, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { LookTile } from "./PresetGallery"
@@ -97,7 +97,7 @@ function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Elemen
           e.target.value = ""
         }}
       />
-      <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto p-1">
+      <LookStrip label={t("common.lut")}>
         {looks.map(look => (
           <div key={look.id} className="animate-fade-in shrink-0">
             <LookTile
@@ -114,14 +114,14 @@ function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Elemen
           onClick={() => fileInputRef.current?.click()}
           className="group flex w-21 shrink-0 flex-col items-center gap-1 rounded-md focus-visible:outline-none"
         >
-          <span className="flex size-21 items-center justify-center rounded-md border border-dashed border-panel-border text-muted-foreground transition-[border-color,color,scale] duration-(--dur-base) group-hover:border-foreground/40 group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95">
+          <span className="flex size-21 items-center justify-center rounded-md border border-dashed border-border-strong text-fg-muted transition-[border-color,color,scale] duration-(--dur-base) group-hover:text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring group-active:scale-95">
             <Plus className="size-5" aria-hidden="true" />
           </span>
           <span className="w-full truncate text-center text-xs text-muted-foreground">
             {t("develop.lut-panel.import")}
           </span>
         </button>
-      </div>
+      </LookStrip>
       {luts.length === 0 && (
         <p className="mt-1 text-xs text-muted-foreground">{t("develop.lut-panel.no-lut-imported")}</p>
       )}

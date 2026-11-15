@@ -17,7 +17,8 @@ import {
   DialogTitle,
   Input,
   Label,
-  IconTooltip
+  ListRow,
+  PreviewPane
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
@@ -104,63 +105,34 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
         <p className="px-2 py-2 text-xs text-muted-foreground">{t("history.snapshots-list.no-snapshots-yet")}</p>
       ) : (
         <>
-          {/* Fixed-ratio box, so the list below cannot shift under the cursor (same as the History panel). */}
-          <div className="px-2 py-2">
-            <div className="relative flex aspect-3/2 w-full items-center justify-center overflow-hidden rounded bg-black/40">
-              {previewUrl ? (
-                <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
-              ) : (
-                <span className="px-2 text-center text-xs text-muted-foreground">
-                  {hovered
-                    ? t("history.history-panel.rendering-preview")
-                    : t("history.snapshots-list.hover-snapshot")}
-                </span>
-              )}
-              {hovered && (
-                <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-black/70 px-1.5 pb-1 pt-4 text-xs font-medium text-white">
-                  {hovered.name}
-                </span>
-              )}
-            </div>
-          </div>
+          <PreviewPane
+            url={previewUrl}
+            message={
+              hovered ? t("history.history-panel.rendering-preview") : t("history.snapshots-list.hover-snapshot")
+            }
+            caption={hovered?.name}
+          />
           <ul className="py-1">
             {snapshots.map(snap => (
-              <li
+              <ListRow
                 key={snap.id}
-                className="group flex min-h-11 items-center gap-1 px-2 md:min-h-7"
-                onMouseEnter={() => setHovered(snap)}
-                onMouseLeave={() => setHovered(null)}
-                onFocus={() => setHovered(snap)}
-                onBlur={() => setHovered(null)}
-              >
-                {/* A touch screen has no hover: tapping the name previews the snapshot instead. */}
-                <button
-                  type="button"
-                  className="focus-inset min-w-0 flex-1 py-0.5 text-left focus-visible:outline-none"
-                  onClick={() => setHovered(snap)}
-                >
-                  <span className="block truncate text-xs text-foreground">{snap.name}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {formatDate(snap.createdAt, locale)}
-                  </span>
-                </button>
-                <IconTooltip label={t("history.snapshots-list.restore", { name: snap.name })}>
-                  <Button
-                    variant="text"
-                    size="small"
-                    className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-3.5"
-                    label={t("history.snapshots-list.restore", { name: snap.name })}
-                    onClick={() => restoreSnapshot(snap.id)}
-                    icon={<RotateCcw aria-hidden="true" />}
-                  />
-                </IconTooltip>
-                <IconTooltip label={t("history.snapshots-list.delete", { name: snap.name })}>
-                  <Button
-                    variant="text"
-                    size="small"
-                    className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 [&_svg]:size-3.5"
-                    label={t("history.snapshots-list.delete", { name: snap.name })}
-                    onClick={() => {
+                label={snap.name}
+                meta={formatDate(snap.createdAt, locale)}
+                twoLine
+                // A touch screen has no hover: tapping the name previews the snapshot instead.
+                onSelect={() => setHovered(snap)}
+                onHover={on => setHovered(on ? snap : null)}
+                actions={[
+                  {
+                    label: t("history.snapshots-list.restore", { name: snap.name }),
+                    icon: <RotateCcw aria-hidden="true" />,
+                    onClick: () => restoreSnapshot(snap.id)
+                  },
+                  {
+                    label: t("history.snapshots-list.delete", { name: snap.name }),
+                    icon: <Trash2 aria-hidden="true" />,
+                    danger: true,
+                    onClick: () => {
                       void confirmDialog({
                         title: t("history.snapshots-list.confirm-delete", { name: snap.name }),
                         destructive: true
@@ -169,11 +141,10 @@ export function SnapshotsList({ headless = false }: { headless?: boolean } = {})
                         previewCache.current.delete(`snapshot:${editingId}:${snap.id}`)
                         deleteSnapshot(snap.id)
                       })
-                    }}
-                    icon={<Trash2 aria-hidden="true" />}
-                  />
-                </IconTooltip>
-              </li>
+                    }
+                  }
+                ]}
+              />
             ))}
           </ul>
         </>

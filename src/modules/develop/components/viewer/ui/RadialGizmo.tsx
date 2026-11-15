@@ -22,7 +22,7 @@ export function RadialGizmo({
   const ryPx = mask.ry * fullDispH
   const rotateY = c.y - ryPx - ROTATE_HANDLE_GAP
   return (
-    <g className="text-status-info" transform={mask.angle ? `rotate(${mask.angle} ${c.x} ${c.y})` : undefined}>
+    <g className="text-white" transform={mask.angle ? `rotate(${mask.angle} ${c.x} ${c.y})` : undefined}>
       <ellipse cx={c.x} cy={c.y} rx={rxPx} ry={ryPx} fill="none" stroke="currentColor" strokeWidth={1.5} />
       <circle cx={c.x} cy={c.y} r={3} fill="currentColor" />
       <circle cx={c.x + rxPx} cy={c.y} r={6} fill="none" stroke="currentColor" strokeWidth={2} />

@@ -4,6 +4,7 @@ import * as React from "react"
 import { applyPartialSettings } from "@/shared/entities/edit-settings"
 import { renderSignature, type ImageRecord } from "@/shared/entities/image-record"
 import { renderSettingsPreview } from "@/shared/services/catalog"
+import { PreviewPane } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { Look } from "@/modules/develop/components/presets/types/preset-gallery.types"
 
@@ -47,23 +48,10 @@ export function HoverPreview({
   }, [hovered, image])
 
   return (
-    <div className="border-b border-panel-border px-2 py-2">
-      {/* Fixed-ratio box + overlaid caption: nothing here changes height on
-          hover, so the list below never shifts under the cursor. */}
-      <div className="relative flex aspect-3/2 w-full items-center justify-center overflow-hidden rounded bg-black/40">
-        {previewUrl ? (
-          <img src={previewUrl} alt="" className="h-full w-full object-contain" draggable={false} />
-        ) : (
-          <span className="px-2 text-center text-xs text-muted-foreground">
-            {hovered ? t("history.history-panel.rendering-preview") : idleText}
-          </span>
-        )}
-        {hovered && (
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-black/70 px-1.5 pb-1 pt-4 text-xs font-medium text-white">
-            {hovered.name}
-          </span>
-        )}
-      </div>
-    </div>
+    <PreviewPane
+      url={previewUrl}
+      message={hovered ? t("history.history-panel.rendering-preview") : idleText}
+      caption={hovered?.name}
+    />
   )
 }

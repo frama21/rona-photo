@@ -20,6 +20,8 @@ import {
   DialogTitle,
   Input,
   Label,
+  ListGroup,
+  ListRow,
   toast,
   IconTooltip
 } from "@/shared/components/ui"
@@ -44,41 +46,36 @@ function PresetRow({ preset, deletable }: Readonly<PresetRowProps>): React.JSX.E
   const onHover = React.useContext(PreviewHoverContext)
 
   return (
-    <div className="group flex min-h-11 items-center gap-1 md:min-h-7">
-      <button
-        type="button"
-        onClick={() => applyPreset(preset.id)}
-        onMouseEnter={() => onHover(preset)}
-        onMouseLeave={() => onHover(null)}
-        onFocus={() => onHover(preset)}
-        onBlur={() => onHover(null)}
-        className="min-w-0 flex-1 truncate rounded px-2 py-1 text-left text-xs text-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        title={preset.name}
-      >
-        {preset.name}
-      </button>
-      {deletable && (
-        <IconTooltip label={t("presets.presets-panel.delete-preset", { name: preset.name })}>
-          <Button
-            variant="text"
-            size="small"
-            className="h-6 w-6 shrink-0 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [&_svg]:size-3.5"
-            label={t("presets.presets-panel.delete-preset", { name: preset.name })}
-            onClick={() => {
-              void confirmDialog({
-                title: t("presets.presets-panel.confirm-delete", { name: preset.name }),
-                destructive: true
-              }).then(ok => {
-                if (!ok) return
-                deletePreset(preset.id)
-                toast({ type: "info", title: t("presets.presets-panel.preset-deleted", { name: preset.name }) })
-              })
-            }}
-            icon={<Trash2 aria-hidden="true" />}
-          />
-        </IconTooltip>
-      )}
-    </div>
+    <ListRow
+      label={preset.name}
+      title={preset.name}
+      onSelect={() => applyPreset(preset.id)}
+      onHover={on => onHover(on ? preset : null)}
+      actions={
+        deletable
+          ? [
+              {
+                label: t("presets.presets-panel.delete-preset", { name: preset.name }),
+                icon: <Trash2 aria-hidden="true" />,
+                danger: true,
+                onClick: () => {
+                  void confirmDialog({
+                    title: t("presets.presets-panel.confirm-delete", { name: preset.name }),
+                    destructive: true
+                  }).then(ok => {
+                    if (!ok) return
+                    deletePreset(preset.id)
+                    toast({
+                      type: "info",
+                      title: t("presets.presets-panel.preset-deleted", { name: preset.name })
+                    })
+                  })
+                }
+              }
+            ]
+          : undefined
+      }
+    />
   )
 }
 
@@ -92,12 +89,11 @@ function FolderGroup({
   deletable: boolean
 }>): React.JSX.Element {
   return (
-    <div>
-      <p className="px-2 pb-0.5 pt-2 text-xs font-medium text-muted-foreground">{folder}</p>
+    <ListGroup title={folder}>
       {presets.map(preset => (
         <PresetRow key={preset.id} preset={preset} deletable={deletable} />
       ))}
-    </div>
+    </ListGroup>
   )
 }
 

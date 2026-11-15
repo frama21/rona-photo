@@ -85,9 +85,8 @@ export function BrushLayer({
             r={Math.max(2, brush.size / 2)}
             fill="none"
             stroke="currentColor"
-            strokeWidth={1}
-            className="text-foreground"
-            opacity={0.4}
+            strokeWidth={1.5}
+            className="text-white"
           />
           {/* Inner ring: the hard, full-strength core — same falloff math as
               the real stamp in brush-raster.ts, so the cursor never lies
@@ -98,9 +97,9 @@ export function BrushLayer({
             r={Math.max(1, (brush.size / 2) * (1 - brush.feather / 100) * 0.9)}
             fill="none"
             stroke="currentColor"
-            strokeWidth={1.5}
-            className="text-foreground"
-            opacity={0.9}
+            strokeWidth={1}
+            strokeDasharray="3 3"
+            className="text-white"
           />
         </>
       )}

@@ -10,7 +10,7 @@ export function LinearGizmo({ mask, toDisplay }: Readonly<{ mask: LinearMask; to
   const ny = len > 0 ? (p1.x - p0.x) / len : 0
   const G = 4000
   return (
-    <g className="text-status-info">
+    <g className="text-white">
       {len > 0 && (
         <>
           <line

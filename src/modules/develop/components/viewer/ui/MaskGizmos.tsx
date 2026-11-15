@@ -214,7 +214,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
         role="presentation"
         width={dispW}
         height={dispH}
-        className={`absolute inset-0 z-(--z-sticky) overflow-visible touch-none ${svgCursor}`}
+        className={`absolute inset-0 z-(--z-sticky) overflow-visible touch-none text-white [filter:drop-shadow(0_0_1px_rgb(0_0_0/0.8))] ${svgCursor}`}
         style={{ pointerEvents: interactive ? "auto" : "none" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -249,7 +249,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
       )}
       {angleBadge && (
         <div
-          className="pointer-events-none absolute z-(--z-panel) rounded border border-panel-border bg-toolbar px-1.5 py-0.5 font-mono text-xs text-foreground"
+          className="pointer-events-none absolute z-(--z-panel) rounded-sm border border-border bg-surface-2/90 px-1.5 py-0.5 text-xs tabular-nums text-foreground"
           style={{ left: angleBadge.x + 14, top: angleBadge.y + 14 }}
         >
           {formatSigned(angleBadge.angle, 0, locale)}°

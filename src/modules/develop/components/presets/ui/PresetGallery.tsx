@@ -6,7 +6,7 @@ import { renderSignature, type ImageRecord } from "@/shared/entities/image-recor
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useImageGestures } from "@/shared/hooks/use-image-gestures.hook"
-import { ChipTabs } from "@/shared/components/ui"
+import { ChipTabs, LookStrip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 import {
@@ -63,20 +63,20 @@ export function LookTile({
     >
       <span
         className={cn(
-          "relative block size-21 overflow-hidden rounded-md bg-black/40 ring-2 ring-transparent transition-[box-shadow,scale] duration-(--dur-base) ease-out group-focus-visible:ring-ring group-active:scale-95",
-          applied && "ring-accent"
+          "relative block size-21 overflow-hidden rounded-md bg-canvas ring-2 ring-transparent transition-[box-shadow,scale] duration-(--dur-base) ease-out group-focus-visible:ring-ring group-active:scale-95",
+          applied && "ring-accent-strong"
         )}
       >
         {url ? (
           <img src={url} alt="" draggable={false} className="animate-fade-in size-full object-cover" />
         ) : (
-          <span className="absolute inset-0 animate-pulse bg-surface-hover" aria-hidden="true" />
+          <span className="absolute inset-0 animate-pulse bg-surface-3" aria-hidden="true" />
         )}
       </span>
       <span
         className={cn(
           "w-full truncate text-center text-xs",
-          applied ? "font-medium text-foreground" : "text-muted-foreground"
+          applied ? "font-medium text-foreground" : "text-fg-muted"
         )}
       >
         {name}
@@ -99,7 +99,7 @@ function PresetStrip({
   const t = useT()
   const urls = usePresetPreviews(image, presets)
   return (
-    <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto p-1">
+    <LookStrip label={t("common.presets")}>
       {presets.map(p => (
         <LookTile
           key={p.id}
@@ -110,7 +110,7 @@ function PresetStrip({
           onLongPress={p.category === "user" ? () => confirmDeletePreset(p, t) : undefined}
         />
       ))}
-    </div>
+    </LookStrip>
   )
 }
 
