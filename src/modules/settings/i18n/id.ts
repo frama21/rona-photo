@@ -17,6 +17,8 @@ export const id: Record<keyof typeof en, string> = {
   "settings.appearance-section.light": "Terang",
   "settings.appearance-section.light-theme": "Tema terang",
   "settings.appearance-section.reduce-motion": "Kurangi animasi",
+  "settings.appearance-section.shortcut-hints": "Tampilkan petunjuk pintasan",
+  "settings.appearance-section.shortcut-hints-hint": "Legenda tombol singkat di bawah foto.",
   "settings.appearance-section.reduce-motion-hint":
     "Mematikan gerak geser dan skala; fade tetap ada. Scroll halus dan transisi layar juga mati.",
   "settings.appearance-section.theme": "Tema",

@@ -18,6 +18,8 @@ export const en = {
   "settings.appearance-section.light": "Light",
   "settings.appearance-section.light-theme": "Light theme",
   "settings.appearance-section.reduce-motion": "Reduce animations",
+  "settings.appearance-section.shortcut-hints": "Show shortcut hints",
+  "settings.appearance-section.shortcut-hints-hint": "A short legend of keys under the photos.",
   "settings.appearance-section.reduce-motion-hint":
     "Turns off movement and scaling; fades stay. Also turns off smooth scrolling and screen transitions.",
   "settings.appearance-section.theme": "Theme",

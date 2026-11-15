@@ -26,6 +26,8 @@ export function AppearanceSection() {
   const setAccentColor = useAppStore(s => s.ui.setAccentColor)
   const reduceMotion = useAppStore(s => s.ui.reduceMotion)
   const setReduceMotion = useAppStore(s => s.ui.setReduceMotion)
+  const showHints = useAppStore(s => s.ui.showShortcutHints)
+  const setShowHints = useAppStore(s => s.ui.setShowShortcutHints)
   const locale = useAppStore(s => s.ui.locale)
   const setLocale = useAppStore(s => s.ui.setLocale)
 
@@ -122,6 +124,17 @@ export function AppearanceSection() {
           <p className="text-xs text-muted-foreground">{t("settings.appearance-section.reduce-motion-hint")}</p>
         </div>
         <Switch id="reduce-motion" checked={reduceMotion} onCheckedChange={setReduceMotion} />
+      </div>
+
+      {/* Desktop only: a phone has no keyboard, so the legend never shows there. */}
+      <div className="hidden items-center justify-between gap-3 pt-1 pointer-fine:flex">
+        <div>
+          <Label htmlFor="shortcut-hints" className="text-sm">
+            {t("settings.appearance-section.shortcut-hints")}
+          </Label>
+          <p className="text-xs text-muted-foreground">{t("settings.appearance-section.shortcut-hints-hint")}</p>
+        </div>
+        <Switch id="shortcut-hints" checked={showHints} onCheckedChange={setShowHints} />
       </div>
     </div>
   )

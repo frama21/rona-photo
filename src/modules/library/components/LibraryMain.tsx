@@ -1,5 +1,6 @@
 import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
+import { ShortcutLegend } from "@/shared/components/shortcut-legend/ShortcutLegend"
 import { CompareView } from "./compare/CompareView"
 import { ImageGrid } from "./grid/ImageGrid"
 
@@ -14,6 +15,7 @@ export function LibraryMain() {
       aria-label={t("library.library-page.photo-library")}
     >
       {catalogView === "compare" ? <CompareView /> : <ImageGrid />}
+      <ShortcutLegend screen="library" />
     </main>
   )
 }

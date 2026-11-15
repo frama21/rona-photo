@@ -259,6 +259,8 @@ export interface UISlice {
   singleKeyShortcuts: boolean
   /** Settings ▸ Appearance ▸ Reduce animations: removes movement and scaling, fades stay. The OS preference is not read (ADR-0038). */
   reduceMotion: boolean
+  /** The shortcut legend under the work area (fine pointers only; the legend is hidden on touch). */
+  showShortcutHints: boolean
   /** Mobile Develop: the small histogram over the photo, top-left (toggled in the Info dialog). */
   mobileHistogram: boolean
 
@@ -300,6 +302,7 @@ export interface UISlice {
   resetShortcutOverrides: () => void
   setSingleKeyShortcuts: (on: boolean) => void
   setReduceMotion: (on: boolean) => void
+  setShowShortcutHints: (on: boolean) => void
   setMobileHistogram: (on: boolean) => void
 }
 

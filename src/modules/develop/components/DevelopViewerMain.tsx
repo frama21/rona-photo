@@ -1,3 +1,4 @@
+import { ShortcutLegend } from "@/shared/components/shortcut-legend/ShortcutLegend"
 import { useT } from "@/shared/i18n"
 import { photoLift } from "../helpers/mobile-chrome.helper"
 import { useEditingImage } from "../hooks/use-editing-image.hook"
@@ -25,6 +26,7 @@ export function DevelopViewerMain() {
           <ImageViewer image={image} pipeline={pipeline} />
         </div>
       </DevelopPhotoContextMenu>
+      <ShortcutLegend screen="develop" />
     </main>
   )
 }

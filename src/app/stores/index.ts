@@ -37,6 +37,7 @@ export const useAppStore = create<AppStore>()(
             shortcutOverrides: state.ui.shortcutOverrides,
             singleKeyShortcuts: state.ui.singleKeyShortcuts,
             reduceMotion: state.ui.reduceMotion,
+            showShortcutHints: state.ui.showShortcutHints,
             mobileHistogram: state.ui.mobileHistogram
           },
           catalog: {
