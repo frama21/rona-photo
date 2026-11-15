@@ -1,13 +1,15 @@
 /** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, suite switcher, Help, Settings, Export. */
 import { Suspense } from "react"
-import { ChevronLeft, CircleHelp, Download, Settings, X } from "lucide-react"
+import { ArrowLeft, ChevronDown, CircleHelp, Download, FileDown, Settings, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
+import { writeSidecar } from "@/shared/services/catalog"
 import {
   RonaMark,
   Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
   IconTooltip,
@@ -15,7 +17,8 @@ import {
   SuiteSwitcher,
   Tabs,
   TabsList,
-  TabsTrigger
+  TabsTrigger,
+  toast
 } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
@@ -41,6 +44,7 @@ export function TopNavbar() {
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
   const hasSelection = useAppStore(s => s.catalog.selectedImageIds.length > 0)
   const openModal = useAppStore(s => s.ui.openModal)
+  const projectMode = useAppStore(s => s.catalog.projectMode)
   const NavbarActions = routeForView(view).navbarActions
 
   /**
@@ -63,6 +67,35 @@ export function TopNavbar() {
     setView("welcome")
   }
 
+  /** Writes sidecars for the selected (or active) photos; folder-bound projects only. */
+  const handleWriteSidecars = async () => {
+    if (projectMode !== "directory") {
+      toast({
+        type: "error",
+        title: t("shell.top-navbar.sidecars-unavailable"),
+        description: t("shell.top-navbar.available-for-folder-bound")
+      })
+      return
+    }
+    const catalog = useAppStore.getState().catalog
+    const activeIds = catalog.activeImageId ? [catalog.activeImageId] : []
+    const ids = catalog.selectedImageIds.length > 0 ? catalog.selectedImageIds : activeIds
+    const records = catalog.images.filter(img => ids.includes(img.id))
+    if (records.length === 0) {
+      toast({ type: "info", title: t("shell.top-navbar.no-photos-selected") })
+      return
+    }
+    let written = 0
+    for (const record of records) {
+      if (await writeSidecar(record)) written++
+    }
+    if (written > 0) {
+      toast({ type: "success", title: t("shell.top-navbar.sidecars-written", { count: written }) })
+    } else {
+      toast({ type: "error", title: t("shell.top-navbar.no-sidecars-written") })
+    }
+  }
+
   return (
     <header
       className={cn(
@@ -78,29 +111,50 @@ export function TopNavbar() {
           "absolute inset-x-0 top-0 z-(--z-sheet) h-[calc(3.5rem+env(safe-area-inset-top))] border-b-0 bg-panel pt-[calc(0.5rem+env(safe-area-inset-top))] md:static md:h-12 md:border-b md:bg-toolbar  md:pt-0"
       )}
     >
-      {/* Left: the logo and the project name (ellipsis). The name is not a menu. */}
+      {/* Left: the project menu (logo + name): Import photos, Write sidecars, Close project. */}
       <div className="flex min-w-0 items-center gap-2">
         {/* A phone's child screen (Develop) has a way back to Library to the left of the logo; Library has none. */}
         {view === "develop" && (
-          <IconTooltip label={t("shell.top-navbar.back-to-library")}>
+          <IconTooltip label={t("common.back")}>
             <Button
               variant="text"
               size="small"
               className="-ml-1 md:hidden"
-              label={t("shell.top-navbar.back-to-library")}
+              label={t("common.back")}
               onClick={() => setView("library")}
-              icon={<ChevronLeft aria-hidden="true" />}
+              icon={<ArrowLeft aria-hidden="true" />}
             />
           </IconTooltip>
         )}
-        <div className="flex min-w-0 items-center gap-2">
-          <RonaMark size={24} className="shrink-0" />
-          {projectName && (
-            <div className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-medium leading-5">{projectName}</span>
-            </div>
-          )}
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="text"
+                size="small"
+                className="min-w-0 gap-2 px-2"
+                aria-label={t("shell.top-navbar.project-menu")}
+              >
+                <RonaMark size={24} className="shrink-0" />
+                {projectName && (
+                  <span className="min-w-0 truncate text-sm font-medium leading-5">{projectName}</span>
+                )}
+                <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Button>
+            }
+          />
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem onSelect={() => openModal("import")}>
+              {t("shell.top-navbar.import-photos")}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={projectMode !== "directory"} onSelect={() => void handleWriteSidecars()}>
+              <FileDown className="mr-2 size-4" aria-hidden="true" />
+              {t("shell.top-navbar.write-sidecars-json-xmp")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={closeProject}>{t("shell.top-navbar.close-project")}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Centre: Library | Develop — desktop only. Mobile Develop has a back
