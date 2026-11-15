@@ -102,31 +102,29 @@ function PanelBody({ image }: Readonly<{ image: ImageRecord }>) {
   return (
     <Accordion type="multiple" defaultValue={["info", "exif", "keywords", "file"]}>
       <AccordionItem value="info">
-        <AccordionTrigger className="px-4 py-2 text-sm font-medium">{t("common.info")}</AccordionTrigger>
-        <AccordionContent className="px-4 pb-3">
+        <AccordionTrigger>{t("common.info")}</AccordionTrigger>
+        <AccordionContent>
           <InfoSection image={image} />
         </AccordionContent>
       </AccordionItem>
 
       <AccordionItem value="exif">
-        <AccordionTrigger className="px-4 py-2 text-sm font-medium">
-          {t("metadata.metadata-panel.exif")}
-        </AccordionTrigger>
-        <AccordionContent className="px-4 pb-3">
+        <AccordionTrigger>{t("metadata.metadata-panel.exif")}</AccordionTrigger>
+        <AccordionContent>
           <ExifSection image={image} />
         </AccordionContent>
       </AccordionItem>
 
       <AccordionItem value="keywords">
-        <AccordionTrigger className="px-4 py-2 text-sm font-medium">{t("common.keywords")}</AccordionTrigger>
-        <AccordionContent className="px-4 pb-3">
+        <AccordionTrigger>{t("common.keywords")}</AccordionTrigger>
+        <AccordionContent>
           <KeywordsSection image={image} />
         </AccordionContent>
       </AccordionItem>
 
       <AccordionItem value="file">
-        <AccordionTrigger className="px-4 py-2 text-sm font-medium">{t("common.file")}</AccordionTrigger>
-        <AccordionContent className="px-4 pb-3">
+        <AccordionTrigger>{t("common.file")}</AccordionTrigger>
+        <AccordionContent>
           <FileSection image={image} />
         </AccordionContent>
       </AccordionItem>

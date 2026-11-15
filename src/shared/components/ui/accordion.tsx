@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
-import { ChevronDown } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import type { RootProps } from "./types/accordion.types"
 
@@ -44,10 +44,14 @@ const AccordionItem = React.forwardRef<
   HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
 >(({ className, ...props }, ref) => (
-  <AccordionPrimitive.Item ref={ref} className={cn("border-b border-panel-border", className)} {...props} />
+  <AccordionPrimitive.Item ref={ref} className={cn("border-b border-border", className)} {...props} />
 ))
 AccordionItem.displayName = "AccordionItem"
 
+/**
+ * The flat head of a panel section (design system: Accordion): 40 px high, the chevron at the LEFT (pointing right when
+ * closed, down when open), the title 14 px / 500. Not a pill or a box; sections are told apart by a 1 px line.
+ */
 const AccordionTrigger = React.forwardRef<
   HTMLButtonElement,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
@@ -56,16 +60,16 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "focus-inset flex flex-1 items-center justify-between py-2.5 text-xs font-medium transition-colors duration-(--dur-base) focus-visible:outline-none [&[data-panel-open]>svg]:rotate-180",
+        "focus-inset flex min-h-10 flex-1 items-center gap-2 px-4 text-left text-sm font-medium transition-colors duration-(--dur-fast) focus-visible:outline-none [&[data-panel-open]>svg]:rotate-90",
         className
       )}
       {...props}
     >
-      {children}
-      <ChevronDown
-        className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-base)"
+      <ChevronRight
+        className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-fast)"
         aria-hidden="true"
       />
+      {children}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ))
@@ -77,12 +81,11 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Panel
     ref={ref}
-    // -mx-1 px-1 / pt-1: the panel clips its content while it animates open, so the 4 px focus rings of the controls
-    // at its edges need room inside it.
-    className="-mx-1 h-(--accordion-panel-height) overflow-hidden px-1 text-sm transition-[height] duration-(--dur-base) ease-(--ease) data-ending-style:h-0 data-starting-style:h-0"
+    // No height animation beyond 180 ms (the suite's one exception for RONA); the content has 16 px at the sides.
+    className="h-(--accordion-panel-height) overflow-hidden text-sm transition-[height] duration-(--dur-base) ease-(--ease) data-ending-style:h-0 data-starting-style:h-0"
     {...props}
   >
-    <div className={cn("pb-3 pt-1", className)}>{children}</div>
+    <div className={cn("px-4 pt-1 pb-3", className)}>{children}</div>
   </AccordionPrimitive.Panel>
 ))
 AccordionContent.displayName = "AccordionContent"

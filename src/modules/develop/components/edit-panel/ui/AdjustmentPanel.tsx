@@ -184,7 +184,7 @@ export function AdjustmentPanel(
       className="[view-transition-name:right-panel] flex w-70 shrink-0 flex-col border-l border-border bg-surface"
       aria-label={t("develop.adjustment-panel.adjustments")}
     >
-      <div className="shrink-0 border-b border-panel-border p-3">
+      <div className="shrink-0 border-b border-border px-4 py-3">
         <HistogramWidget />
       </div>
       <ToolRail />
@@ -206,6 +206,7 @@ export function AdjustmentPanel(
                     collapsible
                     value={geometryOpen ? "geometry" : ""}
                     onValueChange={toggleGeometry}
+                    className="-mx-3"
                   >
                     <AccordionItem value="geometry" className="border-b-0">
                       <AccordionTrigger>{panelLabel(t, "geometry")}</AccordionTrigger>
@@ -223,7 +224,6 @@ export function AdjustmentPanel(
               collapsible
               value={(EDIT_SECTIONS as readonly string[]).includes(openValue) ? openValue : ""}
               onValueChange={handleValueChange}
-              className="px-3"
             >
               {PANEL_SECTIONS.filter(section => (EDIT_SECTIONS as readonly string[]).includes(section.value)).map(
                 section => (

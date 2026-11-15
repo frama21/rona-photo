@@ -11,7 +11,7 @@ export function ColorSection(): React.JSX.Element {
   return (
     <div className="flex flex-col gap-1">
       <ColorPanel />
-      <Accordion type="multiple">
+      <Accordion type="multiple" className="-mx-4">
         <AccordionItem value="mix">
           <AccordionTrigger className="normal-case">{t("develop.panel-registry.color-mix")}</AccordionTrigger>
           <AccordionContent>
