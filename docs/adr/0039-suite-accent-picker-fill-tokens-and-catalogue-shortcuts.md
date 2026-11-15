@@ -25,9 +25,10 @@ partly, with a separate dark-on-light accent.
   (`color-mix(in srgb, <fill> 92%, black)`); no `filter`, so the white text keeps its contrast.
 - **Other tokens.** `--radius-xs` 4 px, the `--z-*` stacking scale (base 0, sticky 10, panel 20, sheet 30, dialog 40,
   popover 50, toast 60), Inter feature `cv11`, and one lucide stroke weight of 1.75.
-- **Catalogue shortcuts**, the same in all three apps: Shift+1–5 rate, Shift+0 clears, Shift+6–9 label red, yellow,
-  green and blue (purple through the menu), P picks and X rejects. Pressing the same mark again removes it. Digits are
-  matched by `KeyboardEvent.code` (the numpad counts as the same key). The purple-label key `0` and the unflag key `U` are gone.
+- **Catalogue shortcuts**: the suite's Shift+1–5 rate, Shift+0 clears and Shift+6–9 label red, yellow, green and blue,
+  P picks and X rejects, and pressing the same mark again removes it. RONA keeps its bare 1–5 and 6–9 as well (the same
+  actions, a second path), `0` for the purple label in Library and `U` to unflag; features that existed before are not
+  removed. Digits are matched by `KeyboardEvent.code` (the numpad counts as the same key).
 
 **Consequences.**
 

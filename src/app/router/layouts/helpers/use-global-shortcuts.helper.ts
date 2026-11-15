@@ -185,11 +185,17 @@ export function runAction(action: ShortcutAction, state: AppStore): boolean {
     case "labelBlue":
       setLabel(state, "blue")
       return true
+    case "labelPurple":
+      setLabel(state, "purple")
+      return true
     case "flagPick":
       setFlag(state, "pick")
       return true
     case "flagReject":
       setFlag(state, "reject")
+      return true
+    case "flagUnflag":
+      setFlag(state, "none")
       return true
     case "undo":
       if (!inDevelop) return undoLibraryAction() // Library: the last Remove from catalog, or Sync / Paste / Match Exposure

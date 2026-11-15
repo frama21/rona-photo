@@ -163,7 +163,7 @@ inside Presets.
   - On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
 - **Appearance.** Light and dark themes, five accent colours (Ember, the brand colour, by default; ADR-0035).
 - **Input.**
-  - Lightroom-style keyboard shortcuts, which can be rebound (for example G, D, F, L, Shift+1–5, Shift+0, Shift+6–9, P/X, `\`, R, Q,
+  - Lightroom-style keyboard shortcuts, which can be rebound (for example G, D, F, L, 1–5 or Shift+1–5, Shift+0, 6–9 or Shift+6–9, P/X/U, `\`, R, Q,
     K, M).
   - Touch gestures: pinch zoom, swipe, edge-swipe drawer, long-press, hold to see the original.
 - **Copy diagnostics.** An allow-listed, reviewed-before-copy text bundle for bug reports; nothing is collected

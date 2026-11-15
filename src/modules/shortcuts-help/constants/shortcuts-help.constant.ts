@@ -35,12 +35,13 @@ export const GROUPS: Array<{ titleKey: MessageKey; actions: ShortcutAction[] }> 
       "labelRed",
       "labelYellow",
       "labelGreen",
-      "labelBlue"
+      "labelBlue",
+      "labelPurple"
     ]
   },
   {
     titleKey: "shortcuts.group.flags",
-    actions: ["flagPick", "flagReject"]
+    actions: ["flagPick", "flagReject", "flagUnflag"]
   },
   {
     titleKey: "shortcuts.group.editing",

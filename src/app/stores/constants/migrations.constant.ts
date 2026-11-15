@@ -32,15 +32,13 @@ export const MIGRATIONS: Record<number, (prefs: PersistedPrefs) => PersistedPref
     return { ...prefs, ui }
   },
   // Catalogue shortcuts of the suite (ADR-0039): digit shortcuts are matched by the physical key. A remapped digit gets its
-  // `code`, a shifted US symbol ("!" for Shift+1) becomes that digit, and a remap of an action that no longer exists
-  // (purple label, remove flag) is dropped.
+  // `code` and a shifted US symbol ("!" for Shift+1) becomes that digit; every other remap is kept as it is.
   3: prefs => {
     const ui = { ...prefs.ui }
     const overrides = ui.shortcutOverrides as Record<string, Record<string, unknown>> | undefined
     if (overrides && typeof overrides === "object") {
       const next: Record<string, Record<string, unknown>> = {}
       for (const [action, binding] of Object.entries(overrides)) {
-        if (action === "labelPurple" || action === "flagUnflag") continue
         // v1.x stored bindings as strings ("ctrl+u"); anything that is not a binding object is kept untouched.
         if (!binding || typeof binding !== "object" || typeof binding.key !== "string") {
           next[action] = binding

@@ -12,7 +12,7 @@ SelectionBar, Filmstrip, PanelSection and TopBar READMEs). Supersedes the phone 
 - **Canvas toolbar (desktop).** One pill at the bottom right of the canvas: before/after, zoom out, the zoom percentage
   (click for 100 %), zoom in, fit, and (720–1079 px) the side-panel toggle. Previous/next photo are round buttons at the
   canvas edges for a fine pointer; on touch the photo changes by swiping. The "Rate, label and flag" button is gone:
-  rating is Shift+1…5, the Info panel's catalog group and the photo menu.
+  rating is 1…5 (Shift+1…5 too), the Info panel's catalog group and the photo menu.
 - **Selection bar.** A pill at the bottom centre of the grid (Library: Export, Copy edit, Remove) and of the Develop
   canvas (Sync…, Auto sync) while photos are selected; Ctrl/⌘ and Shift + click in the filmstrip add to the selection
   and the viewed photo keeps its accent line. The sync pills of the filmstrip are removed.

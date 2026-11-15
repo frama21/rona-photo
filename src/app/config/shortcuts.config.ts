@@ -23,6 +23,8 @@ export interface ShortcutDef {
   altKeys?: readonly string[]
   ctrlOrCmd?: boolean
   shift?: boolean
+  /** With `code`: the key also works with Shift held (the old bare digits and the suite's Shift+digits both rate and label). */
+  anyShift?: boolean
   alt?: boolean
   /** Views where the shortcut applies; omit = global. */
   context?: "library" | "develop"
@@ -37,20 +39,22 @@ export const SHORTCUTS = {
   shortcutsHelp: { key: "?", shift: true },
   lightsOut: { key: "l" },
   beforeAfter: { key: "\\", context: "develop" },
-  // Catalogue marks (suite-wide, ADR-0039): Shift+1..5 rate, Shift+0 clears, Shift+6..9 label (purple through the menu),
-  // P / X flag; pressing the same one again removes it. Digits match the physical key (KeyboardEvent.code).
+  // Catalogue marks: the bare digits 1-5 rate and 6-9 label (as before); the suite's Shift+digits (ADR-0039) work too,
+  // Shift+0 clears. In Library 0 labels purple; in Develop it fits. Digits match the physical key (KeyboardEvent.code).
   rate0: { key: "0", code: "Digit0", shift: true },
-  rate1: { key: "1", code: "Digit1", shift: true },
-  rate2: { key: "2", code: "Digit2", shift: true },
-  rate3: { key: "3", code: "Digit3", shift: true },
-  rate4: { key: "4", code: "Digit4", shift: true },
-  rate5: { key: "5", code: "Digit5", shift: true },
-  labelRed: { key: "6", code: "Digit6", shift: true },
-  labelYellow: { key: "7", code: "Digit7", shift: true },
-  labelGreen: { key: "8", code: "Digit8", shift: true },
-  labelBlue: { key: "9", code: "Digit9", shift: true },
+  rate1: { key: "1", code: "Digit1", anyShift: true },
+  rate2: { key: "2", code: "Digit2", anyShift: true },
+  rate3: { key: "3", code: "Digit3", anyShift: true },
+  rate4: { key: "4", code: "Digit4", anyShift: true },
+  rate5: { key: "5", code: "Digit5", anyShift: true },
+  labelRed: { key: "6", code: "Digit6", anyShift: true },
+  labelYellow: { key: "7", code: "Digit7", anyShift: true },
+  labelGreen: { key: "8", code: "Digit8", anyShift: true },
+  labelBlue: { key: "9", code: "Digit9", anyShift: true },
+  labelPurple: { key: "0", code: "Digit0", context: "library" },
   flagPick: { key: "p" },
   flagReject: { key: "x" },
+  flagUnflag: { key: "u" },
   undo: { key: "z", ctrlOrCmd: true },
   redo: { key: "z", ctrlOrCmd: true, shift: true },
   selectAll: { key: "a", ctrlOrCmd: true, context: "library" },
@@ -105,7 +109,8 @@ export function matchShortcut(e: KeyboardEvent, def: ShortcutDef): boolean {
   const cmd = e.metaKey || e.ctrlKey
   if (!!def.ctrlOrCmd !== cmd) return false
   if (!!def.alt !== e.altKey) return false
-  if (def.code) return !!def.shift === e.shiftKey && e.code.replace(/^Numpad(\d)$/, "Digit$1") === def.code
+  if (def.code)
+    return (def.anyShift || !!def.shift === e.shiftKey) && e.code.replace(/^Numpad(\d)$/, "Digit$1") === def.code
   if (key === def.key) return !!def.shift === e.shiftKey
   return def.altKeys?.includes(key) ?? false
 }
@@ -134,7 +139,10 @@ const comboKey = (d: { key: string; code?: string }): string =>
  * @returns True when they are the same combination.
  */
 const sameCombo = (a: ShortcutDef, b: ShortcutDef): boolean =>
-  comboKey(a) === comboKey(b) && !!a.ctrlOrCmd === !!b.ctrlOrCmd && !!a.shift === !!b.shift && !!a.alt === !!b.alt
+  comboKey(a) === comboKey(b) &&
+  !!a.ctrlOrCmd === !!b.ctrlOrCmd &&
+  (a.anyShift || b.anyShift || !!a.shift === !!b.shift) &&
+  !!a.alt === !!b.alt
 
 /**
  * The action that already uses `binding` in a context that overlaps `action`'s (a global shortcut overlaps every
