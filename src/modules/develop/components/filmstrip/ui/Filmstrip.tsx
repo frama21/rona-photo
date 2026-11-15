@@ -3,10 +3,11 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 
+import { scrollBehavior } from "@/shared/helpers/motion.helper"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
-import { ChevronDown, ChevronUp, Star } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail, visibleImages } from "@/shared/services/catalog"
@@ -234,8 +235,29 @@ function FilmstripContent() {
     }
   })
 
+  /**
+   * Scrolls the strip by about one screen.
+   * @param direction - -1 left, 1 right.
+   */
+  const scrollByPage = (direction: -1 | 1) => {
+    const el = scrollRef.current
+    if (!el) return
+    el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: scrollBehavior() })
+  }
+
   return (
-    <div className="flex h-full items-stretch px-2">
+    <div className="flex h-full items-stretch">
+      <IconTooltip label={t("develop.filmstrip.hide-filmstrip")}>
+        <button
+          type="button"
+          aria-label={t("develop.filmstrip.scroll-filmstrip-left")}
+          onClick={() => scrollByPage(-1)}
+          className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-inset focus-visible:outline-none md:w-8"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </IconTooltip>
+
       <div // NOSONAR: virtualised thumbnail strip; a native <select> cannot render images
         ref={scrollRef}
         className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden"
@@ -278,6 +300,14 @@ function FilmstripContent() {
           </div>
         )}
       </div>
+      <button
+        type="button"
+        aria-label={t("develop.filmstrip.scroll-filmstrip-right")}
+        onClick={() => scrollByPage(1)}
+        className="flex w-11 shrink-0 items-center justify-center text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-inset focus-visible:outline-none md:w-8"
+      >
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </button>
     </div>
   )
 }
@@ -287,6 +317,13 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
 
   const filmstripVisible = useAppStore(s => s.ui.filmstripVisible)
   const toggleFilmstrip = useAppStore(s => s.ui.toggleFilmstrip)
+  const view = useAppStore(s => s.ui.view)
+  const selectedCount = useAppStore(s => s.catalog.selectedImageIds.length)
+  const openModal = useAppStore(s => s.ui.openModal)
+  const autoSync = useAppStore(s => s.ui.autoSync)
+  const setAutoSync = useAppStore(s => s.ui.setAutoSync)
+
+  const showSync = view === "develop" && selectedCount > 1
 
   if (!filmstripVisible) {
     return (
@@ -325,6 +362,36 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
       >
         <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
+
+      {showSync && (
+        <div className="absolute left-2 -top-5 z-10 flex items-center gap-1 md:-top-3">
+          <button
+            type="button"
+            onClick={() => openModal("preset-sync")}
+            className="flex h-11 items-center gap-1 rounded-full border border-panel-border bg-panel px-3 text-xs text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2"
+          >
+            <RefreshCw className="h-3 w-3" aria-hidden="true" />
+            {t("develop.filmstrip.sync")}
+          </button>
+          {/* Auto-Sync (PRD FR-PRE-003). Lit while armed, because every edit
+              you make from here lands on the whole selection. */}
+          <button
+            type="button"
+            aria-pressed={autoSync}
+            title={t("develop.filmstrip.auto-sync-apply-each")}
+            onClick={() => setAutoSync(!autoSync)}
+            className={cn(
+              "flex h-11 items-center gap-1 rounded-full border px-3 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2",
+              autoSync
+                ? "border-selection bg-selection/20 text-foreground"
+                : "border-panel-border bg-panel text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Zap className="h-3 w-3" aria-hidden="true" />
+            {t("develop.filmstrip.auto-sync")}
+          </button>
+        </div>
+      )}
 
       <FilmstripContent />
     </div>
