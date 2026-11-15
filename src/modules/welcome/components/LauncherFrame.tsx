@@ -26,7 +26,7 @@ export function LauncherFrame({ className }: Readonly<{ className?: string }>) {
         if (canOpenFolder && !busy) void openFolderProject()
       }}
       className={cn(
-        "animate-rise relative flex flex-col items-center justify-center gap-4 rounded-[28px] border border-dashed border-border-strong [@media(pointer:coarse)_and_(hover:none)]:border-solid [@media(pointer:coarse)_and_(hover:none)]:border-border bg-surface-1 p-6 text-center transition-colors duration-(--dur-fast) [animation-delay:180ms] @[800px]:min-h-80 pointer-fine:hover:border-foreground/30 pointer-fine:hover:bg-surface-2",
+        "animate-rise relative flex flex-col items-center justify-center gap-4 rounded-[28px] border border-dashed border-border-strong [@media(pointer:coarse)_and_(hover:none)]:border-solid [@media(pointer:coarse)_and_(hover:none)]:border-border bg-surface-1 p-6 pt-14 @[800px]:pt-6 text-center transition-colors duration-(--dur-fast) [animation-delay:180ms] @[800px]:min-h-80 pointer-fine:hover:border-foreground/30 pointer-fine:hover:bg-surface-2",
         canOpenFolder && "cursor-pointer",
         className
       )}
@@ -34,7 +34,7 @@ export function LauncherFrame({ className }: Readonly<{ className?: string }>) {
       {/* The logo's piece sits on the frame's corner, ringed in the background colour so it cuts the dashed line. */}
       <span
         aria-hidden="true"
-        className="animate-piece-in pointer-events-none absolute -top-2 -right-2 size-11 rounded-full @[800px]:-top-3.5 @[800px]:-right-3.5 @[800px]:size-14 bg-accent ring-4 ring-canvas"
+        className="animate-piece-in pointer-events-none absolute -top-2 -right-2 size-11 rounded-full @[800px]:-top-3.5 @[800px]:-right-3.5 @[800px]:size-14 bg-accent ring-4 ring-background"
       />
       {/* The big folder tile is for the desktop frame when a folder can be opened; the buttons carry their own icons. */}
       {canOpenFolder && (

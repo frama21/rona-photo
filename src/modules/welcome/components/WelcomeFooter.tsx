@@ -14,7 +14,7 @@ export function WelcomeFooter() {
         variant="text"
         size="small"
         onClick={() => useAppStore.getState().ui.openModal("settings", { section: "about" })}
-        className="gap-1.5 text-xs text-muted-foreground"
+        className="h-auto px-0 text-xs font-normal text-muted-foreground hover:bg-transparent pointer-fine:hover:text-foreground"
       >
         {t("welcome.welcome-page.about")}
       </Button>

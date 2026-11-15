@@ -1,4 +1,4 @@
-import { ChevronRight, FolderOpen, MoreVertical, Trash2 } from "lucide-react"
+import { FolderOpen, MoreVertical, Trash2 } from "lucide-react"
 import {
   Button,
   DropdownMenu,
@@ -40,10 +40,6 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
             {formatRelative(project.lastOpenedAt, locale)}
           </span>
         </span>
-        <ChevronRight
-          className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
-          aria-hidden="true"
-        />
       </button>
       <DropdownMenu>
         <IconTooltip label={t("welcome.welcome-page.project-actions", { name: project.name })}>
