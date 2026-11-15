@@ -1,13 +1,16 @@
 /**
  * Whether the user wants less motion: the app's own Reduce animations switch (Settings ▸ Appearance, mirrored on
- * `<html data-reduce-motion>` by `ThemeProvider`). The OS `prefers-reduced-motion` setting is deliberately not read
- * (owner decision, ADR-0038). CSS follows the attribute through globals.css (fades stay, movement goes); JS-driven
+ * `<html data-reduce-motion>` by `ThemeProvider`) or the OS `prefers-reduced-motion` setting (the switch only adds to
+ * the OS preference, never overrides it; ThemeProvider mirrors both onto the attribute). CSS follows the attribute through globals.css (fades stay, movement goes); JS-driven
  * motion (WAAPI, `scrollIntoView`, View Transitions, tweens) has to ask here.
  * @returns True when motion should be minimal.
  */
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false
-  return document.documentElement.dataset.reduceMotion === "true"
+  return (
+    document.documentElement.dataset.reduceMotion === "true" ||
+    !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  )
 }
 
 /**

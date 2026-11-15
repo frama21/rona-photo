@@ -17,7 +17,8 @@ did differently:
   `:root[data-theme="dark"]` and Tailwind's `dark:` variant follows it. The stored `ui.theme` value (`"dark"` or
   `"light"`) does not change, so no data migration is needed.
 - **Reduce animations.** Settings ▸ Appearance has one switch, off by default, mirrored on `<html data-reduce-motion>`.
-  It is the only trigger: the OS `prefers-reduced-motion` setting is not read, in CSS or in JS. When on, movement and
+  The OS `prefers-reduced-motion` setting triggers it too (amended: the OS setting is read again; `ThemeProvider`
+  mirrors the switch and the OS setting on the attribute, and the switch only adds to the OS setting). When on, movement and
   scaling are removed and fades stay (an entrance becomes a plain fade; transitions keep only opacity and colour); View
   Transitions, smooth scrolling and the pulse on rotate are skipped.
 - **Motion tokens.** `--dur-fast/base/slow` are 120/180/280 ms. `--ease-out` is `cubic-bezier(0.23, 1, 0.32, 1)`,
@@ -29,8 +30,8 @@ did differently:
 
 **Consequences.**
 
-- **Accessibility.** A user who relies on the OS setting no longer gets less motion automatically and must turn the
-  switch on. WCAG 2.3.3 is a guidance criterion; the switch is in Settings and persists.
+- **Accessibility.** A user who relies on the OS setting gets less motion automatically, as before; the switch in
+  Settings adds to it and persists.
 - **Guards and tests.** `scripts/check-contrast.mjs` reads the dark block by its new selector. The reduced-motion e2e
   asserts that no animation moves or scales, instead of that every duration collapses.
 - **Docs.** SRS-DSN-002, SRS-DSN-004, SRS-A11-016, REQ-DSN-004 and TC-053 describe the new behaviour.

@@ -15,10 +15,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.accent = accentColor
   }, [accentColor])
 
-  // CSS (`:root[data-reduce-motion]`) and `prefersReducedMotion()` both read this one attribute.
+  // CSS (`:root[data-reduce-motion]`) and `prefersReducedMotion()` both read this one attribute. It is set by the app's
+  // switch and also whenever the OS asks for reduced motion (`prefers-reduced-motion`); the switch can only add to it.
   useEffect(() => {
-    if (reduceMotion) document.documentElement.dataset.reduceMotion = "true"
-    else delete document.documentElement.dataset.reduceMotion
+    const os = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    /** Mirrors the switch and the OS setting onto the root element. */
+    const apply = () => {
+      if (reduceMotion || os?.matches) document.documentElement.dataset.reduceMotion = "true"
+      else delete document.documentElement.dataset.reduceMotion
+    }
+    apply()
+    os?.addEventListener("change", apply)
+    return () => os?.removeEventListener("change", apply)
   }, [reduceMotion])
 
   useEffect(() => {

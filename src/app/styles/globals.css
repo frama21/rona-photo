@@ -640,8 +640,8 @@
   animation: toast-out var(--dur-base) var(--ease-out) both;
 }
 
-/* Reduce motion is the app's own switch (Settings ▸ Appearance ▸ Reduce animations, `<html data-reduce-motion>`, WCAG 2.3.3),
-   not the OS media query. It keeps fades and colour changes (they help comprehension) and removes movement and scale:
+/* Reduce motion is the app's own switch (Settings ▸ Appearance ▸ Reduce animations) or the OS setting, both mirrored on `<html data-reduce-motion>` (WCAG 2.3.3).
+   It keeps fades and colour changes (they help comprehension) and removes movement and scale:
    entrances become a plain fade, and transitions keep only opacity and colour. View Transitions are skipped in JS
    (`prefersReducedMotion()`), so the rules below only cover CSS animations and transitions. */
 :root[data-reduce-motion="true"] {
