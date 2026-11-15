@@ -1,6 +1,17 @@
 /** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, suite switcher, Help, Settings, Export. */
 import { Suspense } from "react"
-import { ArrowLeft, ChevronDown, CircleHelp, Download, FileDown, Settings, X } from "lucide-react"
+import {
+  ArrowLeft,
+  ChevronDown,
+  CircleHelp,
+  Download,
+  FileDown,
+  ImagePlus,
+  PanelLeft,
+  PanelLeftClose,
+  Settings,
+  X
+} from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { writeSidecar } from "@/shared/services/catalog"
 import {
@@ -44,6 +55,8 @@ export function TopNavbar() {
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
   const hasSelection = useAppStore(s => s.catalog.selectedImageIds.length > 0)
   const openModal = useAppStore(s => s.ui.openModal)
+  const sidebarOpen = useAppStore(s => s.ui.sidebarOpen)
+  const toggleSidebar = useAppStore(s => s.ui.toggleSidebar)
   const projectMode = useAppStore(s => s.catalog.projectMode)
   const NavbarActions = routeForView(view).navbarActions
 
@@ -113,6 +126,21 @@ export function TopNavbar() {
     >
       {/* Left: the project menu (logo + name): Import photos, Write sidecars, Close project. */}
       <div className="flex min-w-0 items-center gap-2">
+        {/* The catalog panel's toggle (desktop Library). A phone opens the catalog with the edge swipe. */}
+        {view !== "develop" && (
+          <IconTooltip
+            label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
+          >
+            <Button
+              variant="text"
+              size="small"
+              className="hidden md:inline-flex"
+              label={sidebarOpen ? t("shell.top-navbar.collapse-sidebar") : t("shell.top-navbar.expand-sidebar")}
+              onClick={toggleSidebar}
+              icon={sidebarOpen ? <PanelLeftClose aria-hidden="true" /> : <PanelLeft aria-hidden="true" />}
+            />
+          </IconTooltip>
+        )}
         {/* A phone's child screen (Develop) has a way back to Library to the left of the logo; Library has none. */}
         {view === "develop" && (
           <IconTooltip label={t("common.back")}>
@@ -229,16 +257,52 @@ export function TopNavbar() {
             icon={<Settings />}
           />
         </IconTooltip>
+        {/* Phone Library: import sits next to Export as an icon; a desktop has the labelled button. */}
+        {view === "library" && (
+          <>
+            <IconTooltip label={t("common.import-photos")}>
+              <Button
+                variant="text"
+                size="small"
+                className="md:hidden"
+                label={t("common.import-photos")}
+                onClick={() => openModal("import")}
+                icon={<ImagePlus aria-hidden="true" />}
+              />
+            </IconTooltip>
+            <Button
+              variant="outlined"
+              size="small"
+              className="ml-1 hidden md:inline-flex"
+              onClick={() => openModal("import")}
+              prependIcon={<ImagePlus aria-hidden="true" />}
+            >
+              {t("common.import-photos")}
+            </Button>
+          </>
+        )}
+        {/* Phone: an icon like the other buttons; the desktop keeps the labelled primary button. */}
+        <IconTooltip label={t("common.export")}>
+          <Button
+            variant="text"
+            size="small"
+            className="md:hidden"
+            label={t("common.export")}
+            onClick={() => openModal("export")}
+            disabled={!hasSelection && !activeImageId}
+            icon={<Download aria-hidden="true" />}
+          />
+        </IconTooltip>
         <Button
           variant="flat"
           color="accent"
           size="small"
-          className="ml-1 md:ml-2"
+          className="ml-2 hidden md:inline-flex"
           onClick={() => openModal("export")}
           disabled={!hasSelection && !activeImageId}
           prependIcon={<Download aria-hidden="true" />}
         >
-          <span className="max-[479px]:sr-only">{t("common.export")}</span>
+          {t("common.export")}
         </Button>
       </div>
     </header>
