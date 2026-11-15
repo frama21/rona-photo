@@ -62,6 +62,7 @@ export const id: Record<keyof typeof en, string> = {
   "shell.project-banners.your-edits-are-still":
     "Editanmu masih ada di layar. Biarkan tab ini tetap terbuka dan pastikan folder proyek bisa diakses.",
   "shell.save-status.failed": "Gagal menyimpan",
+  "shell.save-status.ready": "Siap",
   "shell.save-status.saved": "Tersimpan",
   "shell.save-status.saving": "Menyimpan…",
   "shell.status-bar.cancel-operation": "Batalkan {operation}",

@@ -1,11 +1,13 @@
 /** Bottom status bar (UID §5.2, §13.1; design guide StatusBar). Hidden on mobile. */
 
 import { useEffect, useMemo } from "react"
-import { Check, X } from "lucide-react"
+import { Check, TriangleAlert, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
-import { IconTooltip, Spinner, toast } from "@/shared/components/ui"
+import { storageBackend } from "@/core/storage/services/storage.service"
+import { Badge, IconTooltip, Spinner, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+import { SAVE_LABEL } from "./constants/status-bar.constant"
 
 /**
  * Activity at the left (the only place for the save state and running work on a desktop: a check and "Saved" when
@@ -67,12 +69,21 @@ export function StatusBar() {
           </>
         ) : (
           <>
-            <Check className="size-3.5 text-status-success" aria-hidden="true" />
-            <span>{t("shell.save-status.saved")}</span>
+            {dbSaveStatus === "error" ? (
+              <TriangleAlert className="size-3.5 text-status-error" aria-hidden="true" />
+            ) : dbSaveStatus === "saved" ? (
+              <Check className="size-3.5 text-status-success" aria-hidden="true" />
+            ) : null}
+            <span className={dbSaveStatus === "error" ? "text-status-error" : undefined}>
+              {t(SAVE_LABEL[dbSaveStatus])}
+            </span>
           </>
         )}
       </span>
       <span className="ml-auto flex items-center gap-4 tabular-nums">
+        <Badge variant="outline" className="h-4 px-1.5 text-xs font-normal">
+          {storageBackend() === "opfs" ? "OPFS" : "IndexedDB"}
+        </Badge>
         <span>{t("common.photo-count", { count: visibleCount })}</span>
         {selectedCount > 0 && <span>{t("shell.status-bar.selected-count", { count: selectedCount })}</span>}
       </span>

@@ -63,6 +63,7 @@ export const en = {
   "shell.project-banners.your-edits-are-still":
     "Your edits are still on screen. Keep this tab open and check that the project folder is reachable.",
   "shell.save-status.failed": "Save failed",
+  "shell.save-status.ready": "Ready",
   "shell.save-status.saved": "Saved",
   "shell.save-status.saving": "Saving…",
   "shell.status-bar.cancel-operation": "Cancel {operation}",
