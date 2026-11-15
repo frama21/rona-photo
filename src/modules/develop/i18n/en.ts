@@ -25,6 +25,7 @@ export const en = {
   "develop.adjustment-panel.snapshot": "Snapshot",
   "develop.adjustment-panel.snapshot-created": 'Snapshot "{name}" created',
   "develop.adjustment-panel.snapshot-name": "Snapshot name",
+  "develop.adjustment-slider.reset": "Reset {label}",
   "develop.adjustment-slider.value": "{label} value",
   "develop.color-panel.auto-wb": "Auto WB",
   "develop.color-panel.auto-wb-unavailable": "Auto WB unavailable",

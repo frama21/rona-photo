@@ -24,6 +24,7 @@ export const id: Record<keyof typeof en, string> = {
   "develop.adjustment-panel.snapshot": "Snapshot",
   "develop.adjustment-panel.snapshot-created": 'Snapshot "{name}" dibuat',
   "develop.adjustment-panel.snapshot-name": "Nama snapshot",
+  "develop.adjustment-slider.reset": "Atur ulang {label}",
   "develop.adjustment-slider.value": "Nilai {label}",
   "develop.color-panel.auto-wb": "WB Otomatis",
   "develop.color-panel.auto-wb-unavailable": "Auto WB tidak tersedia",

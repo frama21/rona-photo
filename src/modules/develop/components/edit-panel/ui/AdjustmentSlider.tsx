@@ -51,6 +51,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
       leading={leading}
       modified={modified}
       onReset={reset}
+      resetLabel={t("develop.adjustment-slider.reset", { label })}
       value={
         <NumberField
           aria-label={t("develop.adjustment-slider.value", { label })}
