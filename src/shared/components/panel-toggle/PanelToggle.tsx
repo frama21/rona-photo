@@ -4,7 +4,7 @@ import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 
 /**
- * Opens and closes the floating right panel (design guide, AppShell): only between 720 and 1079 px, where the panel is
+ * Opens and closes the floating right panel (design guide, AppShell): only between 1024 and 1079 px, where the panel is
  * not beside the canvas. Place it in the canvas toolbar.
  */
 export function PanelToggle({ className }: Readonly<{ className?: string }>) {

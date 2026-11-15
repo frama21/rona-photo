@@ -79,7 +79,7 @@ export function ZoomControls({ displayScale }: Readonly<ZoomControlsProps>) {
           icon={<Maximize aria-hidden="true" />}
         />
       </IconTooltip>
-      {/* 720–1079 px: the right panel is hidden and floats from here. */}
+      {/* 1024–1079 px: the right panel is hidden and floats from here. */}
       <PanelToggle className="hidden items-center md:inline-flex wide:hidden" />
     </div>
   )

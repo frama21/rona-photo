@@ -5,7 +5,7 @@ import { AdjustmentPanel } from "./edit-panel"
 
 /**
  * The right panel on desktop (design guide, AppShell). From 1080 px it sits beside the canvas (when the panel is open);
- * between 720 and 1079 px it is hidden and floats over the canvas from the right while the canvas toolbar's toggle is
+ * between 1024 and 1079 px it is hidden and floats over the canvas from the right while the canvas toolbar's toggle is
  * on (no scrim; the same button or Escape closes it). `flex` (not `block`) so the aside stretches to the row height; as
  * a block child it sized to content and its flex-1 scroll area could never overflow.
  */

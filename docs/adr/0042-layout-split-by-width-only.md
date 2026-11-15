@@ -1,7 +1,9 @@
-# ADR-0042 — The phone / desktop layout split is the width alone (720 px)
+# ADR-0042 — The phone / desktop layout split (amended: the old pointer rule is back)
 
-**Status:** Accepted · 2026-11-15 (owner decision relayed from the creative-suite design guide, AppShell README).
-Supersedes the pointer rule of UID §5.4 ("desktop = at least 1024 px AND a fine pointer").
+**Status:** Amended · 2026-11-15. The first version (width alone, 720 px) is withdrawn: a layout that existed before is not
+changed, so the UID §5.4 rule is back ("desktop = at least 1024 px AND a fine pointer"). What stays from this ADR is the
+floating right panel between 1024 and 1079 px (`wide` from 1080 px) and the pointer-driven hover, drag hint and legend.
+The text below is the withdrawn decision, kept as history.
 
 **Context.** RONA chose the phone layout for any touch tablet and for any browser that reports no hover, because width
 alone cannot tell a landscape tablet from a laptop. A headless browser at 1440 px (no hover) therefore showed the phone

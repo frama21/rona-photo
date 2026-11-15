@@ -232,7 +232,7 @@ export interface UISlice {
   /** Desktop catalog sidebar expanded (persisted preference). */
   sidebarOpen: boolean
   panelOpen: boolean
-  /** 720–1079 px: the right panel floats over the canvas while this is on (transient, never persisted). */
+  /** 1024–1079 px: the right panel floats over the canvas while this is on (transient, never persisted). */
   rightPanelFloating: boolean
   filmstripVisible: boolean
   importDialogOpen: boolean

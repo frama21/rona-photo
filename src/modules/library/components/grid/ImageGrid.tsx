@@ -303,7 +303,7 @@ export function ImageGrid() {
             </IconTooltip>
           </ToggleGroup>
         </div>
-        {/* 720–1079 px: the metadata panel is hidden and floats over the grid from here. */}
+        {/* 1024–1079 px: the metadata panel is hidden and floats over the grid from here. */}
         <PanelToggle />
         <Button
           variant={librarySelectionMode ? "tonal" : "text"}

@@ -30,7 +30,7 @@ export function MetadataPanel() {
     s.catalog.activeImageId ? s.catalog.images.find(img => img.id === s.catalog.activeImageId) : undefined
   )
 
-  // Escape closes the floating panel (720–1079 px) unless something inside already used the key.
+  // Escape closes the floating panel (1024–1079 px) unless something inside already used the key.
   useEffect(() => {
     if (!floating) return
     /**
@@ -45,7 +45,7 @@ export function MetadataPanel() {
   }, [floating])
 
   // Collapsed from 1080 px: a thin in-flow reopen rail on the right edge — no absolute button floating over the
-  // grid. Between 720 and 1079 px the panel is hidden unless the grid toolbar's toggle floats it over the grid.
+  // grid. Between 1024 and 1079 px the panel is hidden unless the grid toolbar's toggle floats it over the grid.
   if (!panelOpen && !floating) {
     return (
       <div className="hidden shrink-0 border-l border-panel-border bg-panel wide:block">
