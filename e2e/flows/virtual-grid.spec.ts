@@ -8,7 +8,7 @@ async function seed(page: Page, count: number) {
   await page.getByRole("button", { name: "Create" }).click()
   await page.getByRole("button", { name: "Close" }).click()
   await page.getByRole("button", { name: "Settings", exact: true }).click()
-  await page.getByRole("button", { name: "Performance" }).click()
+  await page.getByRole("tab", { name: "Performance" }).click()
   await page.getByLabel("Number of demo photos to seed").fill(String(count))
   await page.getByRole("button", { name: "Seed demo catalog" }).click()
   await expect(page.getByText(`Seeded ${count.toLocaleString()} demo photos`)).toBeVisible({ timeout: 90_000 })

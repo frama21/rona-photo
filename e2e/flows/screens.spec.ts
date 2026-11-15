@@ -2,7 +2,7 @@
 import { test, expect } from "@playwright/test"
 import { createProjectWithPhoto } from "./helpers"
 
-test("Welcome: New project is the primary action, the privacy line and Help/Settings are present", async ({
+test("Welcome: Open folder is the primary action, New project sits beside it, the privacy line and Help/Settings are present", async ({
   page
 }) => {
   await page.goto("/")
@@ -11,7 +11,7 @@ test("Welcome: New project is the primary action, the privacy line and Help/Sett
   await expect(newProject).toBeVisible()
   await expect(open).toBeVisible()
   const [a, b] = [await newProject.boundingBox(), await open.boundingBox()]
-  expect(a!.y).toBeLessThan(b!.y) // primary first
+  expect(b!.x).toBeLessThan(a!.x) // Open folder (primary) comes first, New project beside it
   await expect(page.getByText("Your photos never leave this device.")).toBeVisible()
   await expect(page.getByRole("button", { name: "Help" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible()

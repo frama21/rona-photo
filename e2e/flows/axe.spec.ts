@@ -137,7 +137,7 @@ for (const [size, viewport] of [
         await page.getByRole("button", { name: "Close" }).click()
 
         await page.getByRole("button", { name: "Settings", exact: true }).click()
-        await page.getByRole("button", { name: "Performance" }).click()
+        await page.getByRole("tab", { name: "Performance" }).click()
         await page.getByLabel("Number of demo photos to seed").fill("6")
         await page.getByRole("button", { name: "Seed demo catalog" }).click()
         await expect(page.getByText("Seeded 6 demo photos")).toBeVisible({ timeout: 90_000 })

@@ -33,7 +33,7 @@ test("Settings ▸ Appearance ▸ Reduce animations is off by default, switches 
   await expect(root).not.toHaveAttribute("data-reduce-motion", "true")
 
   await page.getByRole("button", { name: "Settings", exact: true }).click()
-  await page.getByRole("button", { name: "Appearance" }).click()
+  await page.getByRole("tab", { name: "Appearance" }).click()
   const toggle = page.getByRole("switch", { name: "Reduce animations" })
   await expect(toggle).not.toBeChecked()
   await toggle.click()

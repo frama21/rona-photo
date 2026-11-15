@@ -12,7 +12,7 @@ test("Settings ▸ General ▸ Language switches the UI to Indonesian without a 
 
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Settings" })
-  await dialog.getByRole("button", { name: "Appearance" }).click()
+  await dialog.getByRole("tab", { name: "Appearance" }).click()
   await dialog.getByRole("combobox", { name: "Language" }).click()
   await page.getByRole("option", { name: "Bahasa Indonesia" }).click()
 

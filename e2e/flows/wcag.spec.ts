@@ -160,7 +160,7 @@ test.describe("reduced motion", () => {
     await createProjectWithPhoto(page, "motion")
     // Reduce animations is the app's own switch (the OS preference is not read, ADR-0038).
     await page.getByRole("button", { name: "Settings", exact: true }).click()
-    await page.getByRole("button", { name: "Appearance" }).click()
+    await page.getByRole("tab", { name: "Appearance" }).click()
     await page.getByRole("switch", { name: "Reduce animations" }).click()
     await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "true")
     await page.getByRole("button", { name: "Close" }).click()
