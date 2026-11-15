@@ -5,7 +5,7 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-transparent bg-accent-fill text-on-accent",
+        default: "border-transparent bg-surface-3 text-fg",
         secondary: "border-transparent bg-secondary text-secondary-foreground",
         outline: "border-border text-foreground",
         destructive: "border-transparent bg-danger-fill text-on-danger-fill"
