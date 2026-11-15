@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react"
+import { Spinner } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 
 /**
@@ -25,7 +25,7 @@ export function OpenStatus({
       aria-live="polite"
       className="pointer-events-none absolute left-1/2 top-3 z-(--z-panel) flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-panel-border bg-toolbar px-2.5 py-1 text-xs text-muted-foreground"
     >
-      <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+      <Spinner />
       <span>{label}</span>
     </div>
   )

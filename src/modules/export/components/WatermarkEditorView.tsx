@@ -32,7 +32,7 @@ export function WatermarkEditorView({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <Button variant="text" size="small" ref={back} onClick={() => setView("main")}>
+        <Button variant="text" size="regular" ref={back} onClick={() => setView("main")}>
           <ChevronLeft aria-hidden="true" />
           {t("common.back")}
         </Button>
@@ -70,13 +70,14 @@ export function WatermarkEditorView({
 
         {watermarkKind === "text" ? (
           <Input
+            size="regular"
             id="export-wm-text"
             name="export-wm-text"
             aria-label={t("export.watermark-section.watermark-text")}
             placeholder={t("export.watermark-section.your-name")}
             value={wm.text}
             onChange={e => updateWatermark("text", e.target.value)}
-            className="h-8 text-xs"
+            className="text-xs"
           />
         ) : (
           <div className="flex flex-col gap-2">
@@ -103,13 +104,13 @@ export function WatermarkEditorView({
                   if (file) void handleLogoUpload(file)
                 }}
               />
-              <Button variant="outlined" size="small" type="button" onClick={() => logoInput.current?.click()}>
+              <Button variant="outlined" size="regular" type="button" onClick={() => logoInput.current?.click()}>
                 {wm.imageRef ? t("export.watermark-section.replace") : t("export.watermark-section.choose-logo")}
               </Button>
               {wm.imageRef && (
                 <Button
                   variant="text"
-                  size="small"
+                  size="regular"
                   type="button"
                   onClick={() => updateWatermark("imageRef", null)}
                 >

@@ -12,7 +12,7 @@ export function SelectField<T extends string>({
 }: Readonly<SelectFieldProps<T>>) {
   return (
     <Select value={value} onValueChange={v => onChange(v as T)}>
-      <SelectTrigger id={id} className={`h-8 ${triggerClass} text-xs`}>
+      <SelectTrigger id={id} size="regular" className={`${triggerClass} text-xs`}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

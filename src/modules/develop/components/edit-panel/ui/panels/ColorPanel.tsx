@@ -1,9 +1,9 @@
 import { useState } from "react"
-import { Droplets, Loader2 } from "lucide-react"
+import { Droplets } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import { COLOR_PARAMS } from "@/shared/entities/edit-settings"
 import { estimateAutoWB } from "@/core/ai/helpers/auto-enhance.helper"
-import { Button, CHIP_CLASS, Label, Switch, toast } from "@/shared/components/ui"
+import { Button, CHIP_CLASS, Label, Switch, toast, Spinner } from "@/shared/components/ui"
 import { sampleActiveImageData } from "../../helpers/sample-image-data.helper"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, ResetPanelButton } from "./PanelChrome"
@@ -121,7 +121,7 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
               className={cn(CHIP_CLASS, PILL_TIGHT, "inline-flex items-center gap-1 disabled:opacity-60")}
               onClick={() => void handleAutoWB()}
             >
-              {busy && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
+              {busy && <Spinner />}
               {t("develop.color-panel.auto-wb")}
             </button>
           </div>

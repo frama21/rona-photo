@@ -31,6 +31,7 @@ export function SizeSection({ form }: Readonly<{ form: Pick<ExportForm, "setting
       {settings.resizeMode !== "original" && (
         <div className="flex items-center justify-end gap-2">
           <Input
+            size="regular"
             id="export-resize-value"
             name="export-resize-value"
             type="number"
@@ -45,7 +46,7 @@ export function SizeSection({ form }: Readonly<{ form: Pick<ExportForm, "setting
               if (!Number.isFinite(n)) return
               update("resizeValue", isMp ? Math.round(n * 100) : Math.round(n))
             }}
-            className="h-8 w-24 text-xs"
+            className="w-24 text-xs"
           />
           <span className="text-xs text-muted-foreground">
             {isMp ? t("export.image-settings-column.unit-mp") : t("export.image-settings-column.unit-px")}

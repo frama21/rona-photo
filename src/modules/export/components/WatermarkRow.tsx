@@ -57,7 +57,7 @@ export function WatermarkRow({
           </div>
           <Button
             variant="outlined"
-            size="small"
+            size="regular"
             onClick={() => setView("watermark")}
             aria-label={t("export.watermark.edit-label")}
             data-watermark-edit

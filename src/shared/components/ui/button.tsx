@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Loader2 } from "lucide-react"
+import { Spinner } from "./spinner"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cn } from "@/shared/helpers/cn.helper"
 import { buttonVariants } from "./constants/button.constant"
@@ -51,7 +51,12 @@ const Button = React.forwardRef<HTMLElement, ButtonProps>(
           </>
         )}
       </span>
-      {loading && <Loader2 data-spinner className="absolute size-4 animate-spin" aria-hidden="true" />}
+      {loading && (
+        <Spinner
+          data-spinner
+          className="absolute inset-0 m-auto border-[color-mix(in_srgb,currentColor_30%,transparent)] border-t-current"
+        />
+      )}
     </ButtonPrimitive>
   )
 )

@@ -1,9 +1,10 @@
 /** Save / running-operation status next to the project name (desktop) or the Back button (mobile, UID §8.2). */
 
 import { useEffect, useState } from "react"
-import { Check, Loader2, TriangleAlert } from "lucide-react"
+import { Check, TriangleAlert } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
+import { Spinner } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { SAVE_STATUS, SAVED_TEXT_MS } from "./constants/save-status-indicator.constant"
 
@@ -29,7 +30,7 @@ export function SaveStatusIndicator() {
     if (runningOp) {
       return (
         <span key="op" className="animate-fade-in flex min-w-0 items-center gap-1.5 text-muted-foreground">
-          <Loader2 className="size-3.5 shrink-0 animate-spin text-accent-strong" aria-hidden="true" />
+          <Spinner />
           <span className="max-w-32 truncate">{runningOp.label}</span>
           {runningOp.progress >= 0 && (
             <span className="shrink-0 tabular-nums text-foreground">{Math.round(runningOp.progress)}%</span>
@@ -40,7 +41,7 @@ export function SaveStatusIndicator() {
     if (status === "saving") {
       return (
         <span key="saving" className="animate-fade-in flex items-center gap-1.5 text-muted-foreground">
-          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+          <Spinner />
           {t("shell.save-status.saving")}
         </span>
       )

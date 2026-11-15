@@ -39,12 +39,13 @@ export function FileNameSection({
   return (
     <FormSection title={t("export.section.file-name")} hint={t("export.section.file-name-hint")}>
       <Input
+        size="regular"
         ref={input}
         id="export-naming"
         aria-label={t("export.section.file-name")}
         value={template}
         onChange={e => onChange(e.target.value)}
-        className="h-8 font-mono text-xs"
+        className="font-mono text-xs"
       />
       <div // NOSONAR: a wrapping row of token chips; <fieldset> brings its own border and padding
         className="flex flex-wrap gap-1.5"

@@ -1,6 +1,6 @@
 import { labelOf } from "../../../../helpers/labels.helper"
 import { useState } from "react"
-import { FlipHorizontal2, FlipVertical2, Loader2 } from "lucide-react"
+import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
 import { detectHorizonAngle } from "../../../../crop"
@@ -12,7 +12,8 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  toast
+  toast,
+  Spinner
 } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, ResetPanelButton } from "./PanelChrome"
@@ -139,7 +140,7 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
                 className={cn(CHIP_CLASS, "inline-flex items-center gap-1 active:scale-95 disabled:opacity-60")}
                 onClick={() => setUpright(m.value)}
               >
-                {uprightBusy === m.value && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
+                {uprightBusy === m.value && <Spinner />}
                 {labelOf(t, m.label)}
               </button>
             ))}

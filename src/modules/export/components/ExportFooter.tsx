@@ -36,13 +36,13 @@ export function ExportFooter({
         </p>
       </div>
       <div className="flex flex-col-reverse gap-2 md:flex-row">
-        <Button variant="text" size="small" onClick={onCancel}>
+        <Button variant="text" size="regular" onClick={onCancel}>
           {t("common.cancel")}
         </Button>
         <Button
           variant="flat"
           color="accent"
-          size="small"
+          size="regular"
           onClick={onExport}
           disabled={records.length === 0}
           loading={starting}

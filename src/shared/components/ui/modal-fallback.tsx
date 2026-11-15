@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react"
+import { Spinner } from "./spinner"
 import { useT } from "@/shared/i18n"
 
 /**
@@ -13,7 +13,7 @@ export function ModalFallback() {
       aria-label={t("ui.loading")}
       className="animate-delayed-in fixed inset-0 z-(--z-dialog) flex items-center justify-center bg-(--scrim)"
     >
-      <Loader2 className="size-6 animate-spin text-foreground motion-reduce:animate-none" aria-hidden="true" />
+      <Spinner />
     </output>
   )
 }

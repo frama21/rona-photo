@@ -64,7 +64,7 @@ export function DestinationSection({
           </span>
           <Button
             variant="outlined"
-            size="small"
+            size="regular"
             type="button"
             className="shrink-0"
             onClick={() => void chooseFolder()}

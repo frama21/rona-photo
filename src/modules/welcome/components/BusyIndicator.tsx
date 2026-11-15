@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react"
+import { Spinner } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useWelcomeStore } from "../stores/welcome.store"
 
@@ -9,7 +9,7 @@ export function BusyIndicator() {
   if (!busy) return null
   return (
     <output className="flex w-80 items-center gap-2 text-xs text-muted-foreground">
-      <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+      <Spinner />
       <span>{t("welcome.welcome-page.opening-project")}</span>
     </output>
   )
