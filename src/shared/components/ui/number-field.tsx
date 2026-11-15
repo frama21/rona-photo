@@ -4,6 +4,9 @@ import { valueForKey } from "@/shared/helpers/slider-model.helper"
 import { useSliderGesture } from "@/shared/hooks/use-slider-gesture.hook"
 import { useLocale } from "@/shared/i18n"
 import { formatNumber } from "@/shared/helpers/format-intl.helper"
+import { FieldBox } from "./field-box"
+import { splitFieldAddons } from "./helpers/field-addons.helper"
+import { OuterIcons } from "./outer-icons"
 import type { NumberFieldProps } from "./types/number-field.types"
 
 /**
@@ -23,10 +26,11 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       onValueChange,
       onValueCommit,
       onScrubChange,
-      ...aria
+      ...ariaAndAddons
     },
     ref
   ) => {
+    const { addons, rest: aria, outer, inner } = splitFieldAddons(ariaAndAddons)
     const range = { min, max, step }
     const gesture = useSliderGesture(value, range, {
       onLive: onValueChange,
@@ -53,7 +57,7 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       setText(null)
     }
 
-    return (
+    const field = (
       <input
         ref={ref}
         type="text"
@@ -61,11 +65,16 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         autoComplete="off"
         disabled={disabled}
         value={shown}
+        aria-busy={addons.loading ? true : undefined}
         {...aria}
-        className={cn(
-          "h-6 w-14 pointer-coarse:h-9 pointer-coarse:text-base rounded-sm border border-transparent bg-transparent px-1 text-right text-xs tabular-nums hover:border-border focus-visible:border-border-strong focus-visible:outline-none disabled:opacity-50",
-          className
-        )}
+        className={
+          inner
+            ? "h-full min-w-0 flex-1 bg-transparent text-right text-xs tabular-nums outline-none pointer-coarse:text-base"
+            : cn(
+                "h-6 w-14 pointer-coarse:h-9 pointer-coarse:text-base rounded-sm border border-transparent bg-transparent px-1 text-right text-xs tabular-nums hover:border-border focus-visible:border-border-strong focus-visible:outline-none disabled:opacity-50",
+                !outer && className
+              )
+        }
         onFocus={e => {
           setText(fmt(gesture.value))
           e.currentTarget.select()
@@ -98,6 +107,25 @@ const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         }}
         onBlur={() => finish("settle")}
       />
+    )
+    const box = inner ? (
+      <FieldBox
+        prependInner={addons.prependInnerIcon}
+        appendInner={addons.appendInnerIcon}
+        loading={addons.loading}
+        disabled={disabled}
+        className={cn("h-6 w-auto pointer-coarse:h-9 px-1.5", !outer && className)}
+      >
+        {field}
+      </FieldBox>
+    ) : (
+      field
+    )
+    if (!outer) return box
+    return (
+      <OuterIcons prepend={addons.prependIcon} append={addons.appendIcon} className={className}>
+        {box}
+      </OuterIcons>
     )
   }
 )

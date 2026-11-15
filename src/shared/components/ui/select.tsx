@@ -2,7 +2,11 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
+import { Loader2 } from "lucide-react"
 import { collectItems } from "./helpers/select.helper"
+import { splitFieldAddons } from "./helpers/field-addons.helper"
+import { OuterIcons } from "./outer-icons"
+import type { FieldAddonProps } from "./types/field-addons.types"
 import type { RootProps } from "./types/select.types"
 
 function Select({ children, onValueChange, items, ...props }: RootProps) {
@@ -20,20 +24,49 @@ function Select({ children, onValueChange, items, ...props }: RootProps) {
 
 const SelectTrigger = React.forwardRef<
   HTMLButtonElement,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "flex h-8 pointer-coarse:h-11 w-full items-center justify-between gap-1 whitespace-nowrap rounded-md border border-border-strong bg-transparent px-2.5 py-1 text-sm transition-[color,background-color,border-color,scale] duration-(--dur-base) ease-out active:scale-[.98] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-subtle [&>span]:line-clamp-1",
-      className
-    )}
-    {...props}
-  >
-    {children}
-    <SelectPrimitive.Icon render={<ChevronDown className="size-4 shrink-0 opacity-60" aria-hidden="true" />} />
-  </SelectPrimitive.Trigger>
-))
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & FieldAddonProps
+>(({ className, children, ...all }, ref) => {
+  const { addons, rest, outer } = splitFieldAddons(all)
+  const marker = "flex shrink-0 items-center text-muted-foreground [&_svg]:size-4"
+  const trigger = (
+    <SelectPrimitive.Trigger
+      ref={ref}
+      aria-busy={addons.loading ? true : undefined}
+      className={cn(
+        "flex h-8 pointer-coarse:h-11 w-full items-center justify-between gap-1 whitespace-nowrap rounded-md border border-border-strong bg-transparent px-2.5 py-1 text-sm transition-[color,background-color,border-color,scale] duration-(--dur-base) ease-out active:scale-[.98] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-subtle [&>span]:line-clamp-1",
+        !outer && typeof className === "string" && className
+      )}
+      {...rest}
+    >
+      {addons.prependInnerIcon ? (
+        <span aria-hidden="true" className={cn(marker, "mr-1")}>
+          {addons.prependInnerIcon}
+        </span>
+      ) : null}
+      {children}
+      {addons.loading ? (
+        <span aria-hidden="true" className={marker}>
+          <Loader2 className="animate-spin" />
+        </span>
+      ) : addons.appendInnerIcon ? (
+        <span aria-hidden="true" className={marker}>
+          {addons.appendInnerIcon}
+        </span>
+      ) : null}
+      <SelectPrimitive.Icon render={<ChevronDown className="size-4 shrink-0 opacity-60" aria-hidden="true" />} />
+    </SelectPrimitive.Trigger>
+  )
+  if (!outer) return trigger
+  return (
+    <OuterIcons
+      prepend={addons.prependIcon}
+      append={addons.appendIcon}
+      className={typeof className === "string" ? className : undefined}
+    >
+      {trigger}
+    </OuterIcons>
+  )
+})
 SelectTrigger.displayName = "SelectTrigger"
 
 const SelectScrollUpButton = React.forwardRef<

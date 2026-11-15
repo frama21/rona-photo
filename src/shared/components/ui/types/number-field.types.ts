@@ -1,4 +1,6 @@
-export interface NumberFieldProps {
+import type { FieldAddonProps } from "./field-addons.types"
+
+export interface NumberFieldProps extends FieldAddonProps {
   value: number
   min: number
   max: number
