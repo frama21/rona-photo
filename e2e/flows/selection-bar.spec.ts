@@ -36,7 +36,7 @@ test("Library: the selection bar floats over the grid; Develop: Ctrl+click in th
   await page.getByRole("gridcell").first().click()
   await expect(bar).toBeVisible()
   await expect(bar.getByText("1 selected")).toBeVisible()
-  await expect(bar.getByRole("button", { name: "Export" })).toBeVisible()
+  await expect(bar.getByRole("button", { name: "Export" })).toHaveCount(0) // Export is the top bar's
   await expect(bar.getByRole("button", { name: "Copy Edit" })).toBeDisabled()
   await bar.getByRole("button", { name: "Clear selection" }).click()
   await expect(bar).toBeHidden()

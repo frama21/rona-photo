@@ -1,16 +1,15 @@
-import { Copy, Download, Trash2 } from "lucide-react"
+import { Copy, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { Button, SelectionBar, confirmDialog } from "@/shared/components/ui"
 import { showAction } from "@/shared/components/action-hud"
 import { removeWithUndo } from "@/shared/services/catalog"
 import { useT } from "@/shared/i18n"
 
-/** Desktop: the selection bar over the grid (design guide, SelectionBar): Export, Copy edit and Remove. Phones use the bottom action bar. */
+/** Desktop: the selection bar over the grid (design guide, SelectionBar): Copy edit and Remove (Export is the top bar's: it exports the selection). Phones use the bottom action bar. */
 export function LibraryDesktopSelectionBar() {
   const t = useT()
   const selectedIds = useAppStore(s => s.catalog.selectedImageIds)
   const images = useAppStore(s => s.catalog.images)
-  const openModal = useAppStore(s => s.ui.openModal)
   if (selectedIds.length === 0) return null
 
   const selected = images.filter(img => selectedIds.includes(img.id))
@@ -34,14 +33,6 @@ export function LibraryDesktopSelectionBar() {
         <Button
           variant="tonal"
           color="accent"
-          size="small"
-          prependIcon={<Download aria-hidden="true" />}
-          onClick={() => openModal("export")}
-        >
-          {t("common.export")}
-        </Button>
-        <Button
-          variant="outlined"
           size="small"
           disabled={!canCopy}
           prependIcon={<Copy aria-hidden="true" />}
