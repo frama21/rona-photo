@@ -4,19 +4,20 @@
  */
 
 import { scrollBehavior } from "@/shared/helpers/motion.helper"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useThumbnail, visibleImages } from "@/shared/services/catalog"
+import { useThumbnail } from "@/shared/services/catalog"
 import { SyncStatusBadge } from "@/shared/components/sync-status"
 import { EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Skeleton, IconTooltip } from "@/shared/components/ui"
 import { useEditorStore } from "../../../stores/editor.store"
+import { useVisibleImages } from "../../../hooks/use-visible-images.hook"
 import { LABEL_BG, GAP } from "@/modules/develop/components/filmstrip/constants/filmstrip.constant"
 import type { FilmstripProps } from "@/modules/develop/components/filmstrip/types/filmstrip.types"
 
@@ -103,18 +104,9 @@ function FilmstripCell({
 function FilmstripContent() {
   const t = useT()
 
-  const images = useAppStore(s => s.catalog.images)
-  const filter = useAppStore(s => s.catalog.filter)
-  const sort = useAppStore(s => s.catalog.sort)
-  const collections = useAppStore(s => s.catalog.collections)
-  const smartCollections = useAppStore(s => s.catalog.smartCollections)
+  const items = useVisibleImages()
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
   const selectedIds = useAppStore(s => s.catalog.selectedImageIds)
-
-  const items = useMemo(
-    () => visibleImages(images, filter, sort, collections, smartCollections),
-    [images, filter, sort, collections, smartCollections]
-  )
 
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== "undefined" && window.matchMedia(DESKTOP_QUERY).matches
