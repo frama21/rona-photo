@@ -5,12 +5,11 @@
    bundle out of Tailwind's automatic class detection. */
 @source not "../../../design-system";
 
-/* `md` is the app's single mobile/desktop split: desktop = at least 1024px wide
-   AND a mouse/trackpad as the primary pointer. Phones and touch tablets in
-   either orientation (iPad Pro landscape is 1366px wide) get the mobile layout,
-   since width alone can't tell a landscape tablet from a laptop. Keep in sync
-   with DESKTOP_QUERY in shared/config/breakpoints.ts (the JS side). */
-@custom-variant md (@media (width >= 64rem) and (pointer: fine));
+/* `md` is the app's single mobile/desktop split, and the design guide (AppShell) makes it the WIDTH alone: the work
+   screen is the desktop layout from 720 px up and the phone layout below, whatever the pointer (a laptop without a
+   mouse, or a headless browser at 1440 px, still gets the desktop layout). The pointer only drives hover effects, the
+   drag hint and the shortcut legend. Keep in sync with DESKTOP_QUERY in app/config/breakpoints.config.ts (ADR-0042). */
+@custom-variant md (@media (width >= 45rem));
 
 /* Tailwind v4 dark variant driven by `<html data-theme>` (light/dark; ADR-0038) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

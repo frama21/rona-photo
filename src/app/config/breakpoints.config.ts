@@ -1,16 +1,6 @@
-/** Responsive breakpoints (UID §5.4). */
-const BREAKPOINTS = {
-  xs: 0,
-  sm: 640,
-  md: 768,
-  lg: 1024,
-  xl: 1280,
-  "2xl": 1536
-} as const
-
 /**
- * Desktop layout needs at least this width AND a fine primary pointer; phones and touch tablets (any orientation) get
- * the mobile layout. Mirrors the `md` variant in globals.css.
+ * The app's one responsive split (UID §5.4, ADR-0042). The work screen is the desktop layout from this width up and the phone layout below it (design guide, AppShell):
+ * the width alone decides, never the pointer. Mirrors the `md` variant in globals.css.
  */
-const MOBILE_MAX = BREAKPOINTS.lg
-export const DESKTOP_QUERY = `(min-width: ${MOBILE_MAX}px) and (pointer: fine)`
+const WORK_SCREEN_MIN = 720
+export const DESKTOP_QUERY = `(min-width: ${WORK_SCREEN_MIN}px)`

@@ -11,3 +11,6 @@ Kerangka layar kerja: TopBar, panel kiri, kanvas, panel kanan, StatusBar.
 - Saat project dibuka (sekali), panel kiri dan kanan masuk dari sisinya: geser 8px + fade, 280ms `ease-out`. Kanvas dan isi tidak beranimasi. Sama di tiga app.
 - Saat project ditutup: workspace memudar 200ms `ease-out`, lalu Launcher masuk. Tidak ada `ease-in`.
 - Kurangi animasi: fade saja.
+
+## Titik henti tata letak
+- Tata letak HP vs desktop ditentukan oleh **lebar** (layar kerja: 720 px; Launcher: container 800 px), bukan oleh `(hover)` atau `(pointer)`. Kemampuan pointer hanya mengatur efek hover, petunjuk seret, dan legenda pintasan. Laptop tanpa mouse atau browser headless pada 1440 px tetap memakai tata letak desktop.

@@ -1,3 +1,4 @@
+import { Button } from "../Button/Button.tsx"
 import { SegmentedControl } from "../SegmentedControl/SegmentedControl.tsx"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { APP_IDS } from "../../lib/apps.ts"
@@ -51,6 +52,23 @@ export const WithProjectTools: Story = {
       center={<SegmentedControl label="Tampilan" options={[{ value: "single", label: "Satu", icon: "image" }, { value: "grid", label: "Grid", icon: "film" }]} />}
       activity={<><span className="cs-spinner" aria-hidden="true" />Menyimpan…</>}
     />
+    )
+  }
+}
+
+/** Layar edit (RONA Develop, KALA editor): Urungkan, Ulangi, dan satu aksi utama "Ekspor" di ujung kanan. */
+export const EditScreen: Story = {
+  name: "Layar edit dengan aksi utama",
+  render: function Render(args) {
+    const app = useSuiteApp()
+    return (
+      <TopBar
+        {...args}
+        app={args.app ?? app}
+        center={<SegmentedControl label="Mode" options={[{ value: "lib", label: "Library" }, { value: "dev", label: "Develop" }]} defaultValue="dev" />}
+        history={{ canRedo: false }}
+        primary={<Button variant="flat" color="accent" size="small" prependIcon="download">Ekspor</Button>}
+      />
     )
   }
 }

@@ -4,9 +4,11 @@ Bilah atas yang sama di tiga app: logo, nama project dan path, SuiteSwitcher, ba
 
 ## Aturan
 - Tinggi `topbar` 48px, `surface-1`, garis bawah `border`. Tanpa gradient atau blur.
-- Urutan tetap, kiri ke kanan: logo 24 px, nama project (500) dengan path redup 12 px, [alat tengah], lalu di kanan: [indikator aktivitas, HP saja], **Tutup project** (Button `text` `small`, ikon `x`, hanya saat project terbuka), SuiteSwitcher, Bantuan, Pengaturan.
-- **Alat tengah** (`center`): satu kelompok alat khusus app, dipusatkan di bilah, mis. SegmentedControl tampilan "Satu | Grid" (NATA) atau "Library | Develop" (RONA). Bukan tombol aksi. Di HP disembunyikan; pindah ke bilah aksi bawah.
-- Tidak ada tombol lain di TopBar. Aksi layar (ekspor, pilih semua, dst.) berada di panel atau bilah aksi, bukan TopBar.
+- Urutan tetap, kiri ke kanan: logo 24 px, nama project (500) dengan path redup 12 px (path hanya bila diketahui; di browser tanpa path tampil nama saja), [alat tengah], lalu di kanan: [indikator aktivitas, HP saja], **Tutup project** (Button `text` `small`, ikon `x`, hanya saat project terbuka), SuiteSwitcher, Bantuan, Pengaturan.
+- **Alat tengah** (`center`): satu kelompok alat khusus app, di tengah ruang antara nama project dan grup kanan (tidak pernah menimpa keduanya), mis. SegmentedControl tampilan "Satu | Grid" (NATA) atau "Library | Develop" (RONA). Bukan tombol aksi. Di HP disembunyikan; pindah ke bilah aksi bawah.
+- Grup kanan, urutan tetap: [indikator aktivitas, HP saja], [Urungkan, Ulangi: layar edit saja], [Tutup project], SuiteSwitcher, Bantuan, Pengaturan, [aksi utama layar].
+- **Aksi utama layar** (`primary`): maksimal satu, di ujung kanan, Button `flat` `accent` `small` berikon (mis. RONA dan KALA "Ekspor"). Satu-satunya tombol berwarna di TopBar.
+- Tidak ada tombol lain di TopBar. Status simpan tidak di TopBar desktop (StatusBar). Alat tampilan kanvas (sebelum/sesudah, zoom, pas layar) ada di bilah alat kanvas, bukan TopBar. Nama project tidak berupa menu tarik.
 
 ## Tombol Bantuan dan Pengaturan (sama di Launcher dan layar kerja)
 - **Bantuan** (ikon `help`, label "Pintasan dan bantuan") membuka Menu dengan dua item, urut: **Pintasan keyboard** (Kbd `?`, membuka panduan ShortcutHelp berkelompok) dan **Tentang <App>** (membuka Pengaturan di tab Tentang). Tidak ada item lain.
