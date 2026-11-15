@@ -1,9 +1,9 @@
-import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 import { MAX_W, MAX_H } from "@/modules/develop/components/left-panel/constants/navigator-mini.constant"
+import { useEditingImage } from "@/modules/develop/hooks/use-editing-image.hook"
 
 function NavigatorInner({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
   const t = useT()
@@ -59,9 +59,7 @@ function NavigatorInner({ image }: Readonly<{ image: ImageRecord }>): React.JSX.
 export function NavigatorMini(): React.JSX.Element {
   const t = useT()
 
-  const editingId = useEditorStore(s => s.editingImageId)
-
-  const image = useAppStore(s => s.catalog.images.find(i => i.id === editingId) ?? null)
+  const image = useEditingImage()
   if (!image) {
     return <p className="px-2 py-2 text-xs text-muted-foreground">{t("develop.navigator-mini.no-image-open")}</p>
   }

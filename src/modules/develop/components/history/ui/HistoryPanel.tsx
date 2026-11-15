@@ -3,7 +3,6 @@
 import { useShortcutKey } from "@/shared/components/shortcut-key"
 import * as React from "react"
 import { Redo2, Undo2 } from "lucide-react"
-import { useAppStore } from "@/app/stores"
 import { renderSettingsPreview } from "@/shared/services/catalog"
 import type { HistoryState } from "@/shared/entities/image-record"
 import { Button, IconTooltip, Separator } from "@/shared/components/ui"
@@ -13,6 +12,7 @@ import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 import { MAX_DISPLAYED } from "@/modules/develop/components/history/constants/history-panel.constant"
 import { timeOf } from "@/modules/develop/components/history/helpers/history-panel.helper"
+import { useEditingImage } from "@/modules/develop/hooks/use-editing-image.hook"
 
 /**
  * The labelled edit history with undo/redo. `showSnapshots` appends the Snapshots list below (standalone use);
@@ -28,9 +28,7 @@ export function HistoryPanel({
   const redoKey = useShortcutKey("redo")
   const locale = useLocale()
 
-  const editingId = useEditorStore(s => s.editingImageId)
-
-  const img = useAppStore(s => s.catalog.images.find(i => i.id === editingId))
+  const img = useEditingImage() ?? undefined
   const undo = useEditorStore(s => s.undo)
   const redo = useEditorStore(s => s.redo)
   const jumpToHistory = useEditorStore(s => s.jumpToHistory)

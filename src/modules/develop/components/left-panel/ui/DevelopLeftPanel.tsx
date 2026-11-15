@@ -1,21 +1,16 @@
 import { HistoryPanel, SnapshotsList } from "@/modules/develop/components/history"
 import { PhotoInfo } from "@/modules/develop/components/photo-info"
-import { useAppStore } from "@/app/stores"
 import { PanelSectionHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui"
 import { CollectionsList } from "./CollectionsList"
 import { NavigatorMini } from "./NavigatorMini"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditingImage } from "@/modules/develop/hooks/use-editing-image.hook"
 
 /** Info tab: read-only details of the photo being edited. */
 function InfoTab(): React.JSX.Element {
   const t = useT()
 
-  const id = useEditorStore(s => s.editingImageId)
-
-  const image = useAppStore(s => {
-    return id ? (s.catalog.images.find(i => i.id === id) ?? null) : null
-  })
+  const image = useEditingImage()
   return image ? (
     <div className="p-2">
       <PhotoInfo image={image} />
