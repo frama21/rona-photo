@@ -235,6 +235,7 @@ export const id: Record<keyof typeof en, string> = {
   "develop.panel.optics": "Optik",
   "develop.photo-controls.next": "Foto berikutnya",
   "develop.photo-controls.previous": "Foto sebelumnya",
+  "develop.photo-controls.rate": "Beri rating, label, dan tanda",
   "develop.quick-rating-menu.quick-rating": "Rating cepat",
   "develop.retouch-handles.destination": "Titik {number}, cincin tujuan",
   "develop.retouch-handles.moved-destination": "Tujuan titik {number} {x}%, {y}%",
