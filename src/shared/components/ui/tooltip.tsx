@@ -5,14 +5,49 @@ import { Kbd } from "./kbd"
 import { clippingRect } from "./helpers/tooltip-boundary.helper"
 import type { BoundaryRect } from "./types/tooltip-boundary.types"
 import { Tooltip, TooltipTrigger } from "./constants/tooltip.constant"
-import type { ContentProps } from "./types/tooltip.types"
+import { iconTipHandle } from "./helpers/tooltip-handle.helper"
+import { HostedContext } from "./constants/tooltip-hosted.constant"
+import type { ContentProps, TipPayload } from "./types/tooltip.types"
 
-/** Tooltip provider with the UID-specified 300 ms open delay by default. */
+/**
+ * The one tooltip root behind every IconTooltip. A page has hundreds of icon buttons and they re-render together; a root, a
+ * positioner and a popup for each of them was the costliest part of a slider drag. Only the open tooltip renders content.
+ */
+function SharedTooltip() {
+  const [boundary, setBoundary] = React.useState<BoundaryRect | "clipping-ancestors">("clipping-ancestors")
+  return (
+    <TooltipPrimitive.Root
+      handle={iconTipHandle()}
+      onOpenChange={(open, details) => {
+        // Measured when it opens: a panel may have been resized or scrolled since the last time.
+        if (open && details.trigger instanceof HTMLElement) setBoundary(clippingRect(details.trigger))
+      }}
+    >
+      {({ payload }: { payload: TipPayload | undefined }) =>
+        payload ? (
+          <TooltipContent side={payload.side} boundary={boundary}>
+            {payload.label}
+            {payload.kbd ? <Kbd className="ml-2 h-4 px-1 text-[11px]">{payload.kbd}</Kbd> : null}
+          </TooltipContent>
+        ) : null
+      }
+    </TooltipPrimitive.Root>
+  )
+}
+
+/** Tooltip provider with the UID-specified 300 ms open delay by default; it also hosts the shared icon tooltip. */
 function TooltipProvider({
   delay = 300,
+  children,
   ...props
 }: Readonly<React.ComponentProps<typeof TooltipPrimitive.Provider>>) {
-  return <TooltipPrimitive.Provider delay={delay} {...props} />
+  const hosted = React.useContext(HostedContext)
+  return (
+    <TooltipPrimitive.Provider delay={delay} {...props}>
+      <HostedContext.Provider value={true}>{children}</HostedContext.Provider>
+      {hosted ? null : <SharedTooltip />}
+    </TooltipPrimitive.Provider>
+  )
 }
 
 const TooltipContent = React.forwardRef<HTMLDivElement, ContentProps>(
@@ -63,22 +98,9 @@ function IconTooltip({
   kbd?: string
   children: React.ReactElement
 }>) {
-  const triggerRef = React.useRef<HTMLButtonElement | null>(null)
-  const [boundary, setBoundary] = React.useState<BoundaryRect | "clipping-ancestors">("clipping-ancestors")
-  return (
-    <Tooltip
-      onOpenChange={open => {
-        // Measured when it opens: a panel may have been resized or scrolled since the last time.
-        if (open && triggerRef.current) setBoundary(clippingRect(triggerRef.current))
-      }}
-    >
-      <TooltipTrigger ref={triggerRef} render={children} />
-      <TooltipContent side={side} boundary={boundary}>
-        {label}
-        {kbd ? <Kbd className="ml-2 h-4 px-1 text-[11px]">{kbd}</Kbd> : null}
-      </TooltipContent>
-    </Tooltip>
-  )
+  const payload = React.useMemo<TipPayload>(() => ({ label, side, kbd }), [label, side, kbd])
+  // A detached trigger: no root, positioner or popup of its own (they live once in `SharedTooltip`).
+  return <TooltipPrimitive.Trigger handle={iconTipHandle()} payload={payload} render={children} />
 }
 
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, IconTooltip }

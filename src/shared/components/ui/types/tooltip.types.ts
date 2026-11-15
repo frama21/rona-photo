@@ -10,3 +10,10 @@ export type ContentProps = Omit<React.ComponentPropsWithoutRef<typeof TooltipPri
   boundary?: BoundaryRect | "clipping-ancestors"
   children?: React.ReactNode
 }
+
+/** What a shared tooltip shows: each IconTooltip trigger hands this over when it is hovered or focused. */
+export interface TipPayload {
+  label: string
+  side: "top" | "bottom" | "left" | "right"
+  kbd?: string
+}
