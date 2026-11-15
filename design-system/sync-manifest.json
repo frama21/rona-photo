@@ -1,7 +1,7 @@
 {
   "note": "Salinan otomatis. Jangan edit di sini; ubah sumber di design-system/ root workspace lalu jalankan sync.",
   "files": {
-    "README.md": "91cccdae4256937b45cd20a3e25f6213b51025bf36ab39edf24c9d64c5d769d0",
+    "README.md": "fa82ca73d3481881b0d0d2238fcb044ae363d7c0ee39ce041e321ae97f5700b4",
     "assets/Logos/README.md": "1443597135ebd3cf529a06cb20d435379fe3ea4298989a6260f2fd56c0a57a1f",
     "assets/Logos/kala-horizontal-color.svg": "3ada9e0d62fe28ea39f8a50329f67c95d921a6e43fbad5fb04eb35b9f38a31a3",
     "assets/Logos/kala-horizontal-reversed.svg": "69a237620484a6714b6023ff3352c204a3ee39aff079448d79e75cd20c63c684",
@@ -50,7 +50,7 @@
     "components/EmptyState/README.md": "11b3589a3b9e7c875c10b17ba5170b08c72b448392b7007edbf45922de07a49b",
     "components/Filmstrip/Filmstrip.stories.tsx": "04138a7d1ffcdb3e333085126c43fbe41055264aab03faaab078218ac96ace91",
     "components/Filmstrip/Filmstrip.tsx": "77b3630b47019450a1521627989800f04993893077e881f15a66ced76dd2e063",
-    "components/Filmstrip/README.md": "62d1bf1cb9032db00cbb2e802fe21c99fa9b2d34175f8d0dfd714b0dd41419ec",
+    "components/Filmstrip/README.md": "4c609dc1d7992b024f32348eeca6aee4342f34919aa4e76ef1a2081bfc35af81",
     "components/FilterBar/FilterBar.stories.tsx": "efd42310af42923262c7c96627e63fc4f62827b0e578fa8a7c246aa1f4b9fb01",
     "components/FilterBar/FilterBar.tsx": "81565e30066f04b5590d0bd0269bf616512134e7a0ce8a1c39f5566df698b300",
     "components/FilterBar/README.md": "62607d8485de88f59006d2c2e022cb30769ea6ca5ce6dd72da39cc36155dd49d",
@@ -62,7 +62,7 @@
     "components/Kbd/README.md": "7005c50e6896ad904a4d8937a6295e12af4ed090d6b4a6962f15d958b6fd088a",
     "components/Launcher/Launcher.stories.tsx": "f5be4f7242890cb10d43bba2b4fd04c6ac1696eb7bef58e349b8e0d309bd68a6",
     "components/Launcher/Launcher.tsx": "91d56d1d88658448ad8bc79361a2ab4fa9b6b3a3b03c270590d00e8999392e7b",
-    "components/Launcher/README.md": "6e8b8c7a50489fda5e8501000ea8d4e8bad7ed0c62c3da17ab8a7c18a2d3f26c",
+    "components/Launcher/README.md": "92d1ebdfc8acf0ed9c3006f2d4fa8138cf33a7ef15e56107271c8fb6196340c3",
     "components/MediaThumbnail/MediaThumbnail.stories.tsx": "da7795c0f8591941421cc55b4403cf866aa3642b5f82b1baab6f9c1b9851e974",
     "components/MediaThumbnail/MediaThumbnail.tsx": "7c68293b988e9c4fa0ce6abb9a383789fcc5699add9209d3e4bf1642a2a956b9",
     "components/MediaThumbnail/README.md": "0c4b2b5ccb5ec93a14642f41ccb28f982506fd846155f2a150c8870361661006",
@@ -77,7 +77,7 @@
     "components/NumberField/README.md": "9f3d01240338cf4ab0f4a80760f4130d47b4a94776e71d040ea4420cabfdae8e",
     "components/PanelSection/PanelSection.stories.tsx": "6a6cbbd2c58ce6936832418e73e79cf1971d4ad60e72ea64cb3bc4bab78893dd",
     "components/PanelSection/PanelSection.tsx": "ce988d5a9cbe62e08a4dda5c5b91df141315005e3847ad3dbe1c96aadc6d65f4",
-    "components/PanelSection/README.md": "2d5b8bd32be2d3ccf5b55be99934a7ae1bdfd6c0433fc2fa59a44ad8a0d1ddda",
+    "components/PanelSection/README.md": "917c2f4fc0bb5c1b3b9b7e852f54d9fca2118f12c8ad34a10ad82f36d1f19a26",
     "components/Progress/Progress.stories.tsx": "611d9edeedf2572b276aeae05d385408514c646bfff81121b54d819160dd2a19",
     "components/Progress/Progress.tsx": "be6003925ef356606570f3db8cce770b7bc42b349b8c8cd7e7b2ab3fc78fae11",
     "components/Progress/README.md": "70c1f3fa9bd8d62dc611ffbba515bf4ca662e0551858041e591cbecdef552779",
@@ -87,7 +87,7 @@
     "components/Select/README.md": "0f7ab6814c78f1183a6f3cfb532393989738ae925be73bb86765790ce4d911b4",
     "components/Select/Select.stories.tsx": "2557831b92f8aa5e6c8837de9bb80d3bf1245ce38c2185f5a4b8775073e33a6c",
     "components/Select/Select.tsx": "4f3723cbd4694436951a7f7026ef5ba9b93d7f7a77ba5cf1a0b151bb9a527516",
-    "components/SelectionBar/README.md": "30ddcc2f385c78cbf7ea93a0b3a2d80368c156a7987d5caa0a63a028913f3003",
+    "components/SelectionBar/README.md": "ae006e5c3b17d9a9bceeb5920995849818ef16b0cb181b558d1c5b51cea3a3cf",
     "components/SelectionBar/SelectionBar.stories.tsx": "0b36033242609b473627bd390ce20785556e57e3f94517fe89c3afcb6149543a",
     "components/SelectionBar/SelectionBar.tsx": "5caf4dad64d562785fbe0fa8597b94fb2cea21a066209241606e0d7afa3e9fdf",
     "components/SelectionMark/README.md": "b7b5cb2e5c36dd2a6bd5a24d2a9d419e840e45e5d71b9b59984bb429a53145d6",
@@ -97,7 +97,7 @@
     "components/SettingsDialog/README.md": "883c0401d51235aee0229d29a83769536425c5b4017e8c32d28c3273a604035a",
     "components/SettingsDialog/SettingsDialog.stories.tsx": "2a03d8914d81f16e93b33ccadddc927900863b7664f5ea7720dc70482c330cf5",
     "components/SettingsDialog/SettingsDialog.tsx": "e60ed73519fa38bdb09477fe23a1ae1d904644c500ff8b330e9527d127941cbb",
-    "components/ShortcutHelp/README.md": "a9a49c1aecf9b67dc90f6a5ae9e6d701aa5da94374fec13b1c8ac2ee8b6852cb",
+    "components/ShortcutHelp/README.md": "2391da614b64843c1e61148a507b452d5ce681ccf504fe95b114a9a6d420c2a2",
     "components/ShortcutHelp/ShortcutHelp.stories.tsx": "acf534a95feaee44fbdec0822961a91a6831aee04039c7d2ec2a718af3fd5b2b",
     "components/ShortcutHelp/ShortcutHelp.tsx": "ad6be0d08cdf8cbd83e9c29e53da54ba6334f31c389d833ec443eed22a2e67db",
     "components/Skeleton/README.md": "34de39e7813843a62acf8e3c90e329a0a2535d75b11bf640a4aa437bddbe7a85",
@@ -152,7 +152,7 @@
     "lib/story.tsx": "e7805ac821b02d950a4341f04d5472ec19d82e232e1054fde9c2fec3f566a7c7",
     "lib/token-schema.ts": "e24f73dffc94ba15f4b30bc9518de7693e8c020c1788ace499967a56dbaa5bb4",
     "lib/utils.ts": "bfde4bed69df57f11348eebd74e27e60d48c505e568ce353833340af60498ead",
-    "tokens.css": "3a6d0d82642343a255c371b5e087f054a47b528afd0809008be50d1cc0acac75",
-    "tokens.json": "996c234d8c4b744dde6717da284be5f3c3172421571305a5ab75c26cdaa096bb"
+    "tokens.css": "c640d9f9d5988507ab996c0f508d181a7dba59c066a3b9826468cd7caba58d2f",
+    "tokens.json": "ec30c86170ea879f79c223c7f82f42c7a79a760b7ad36a8e1a591b78be1d92be"
   }
 }

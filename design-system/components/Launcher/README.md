@@ -65,3 +65,6 @@ Layar pertama tiap app: logo, satu kalimat tujuan, bingkai logo tempat "Buka fol
 - Potongan logo di sudut bingkai masuk ke tempatnya (420ms, mulai 240ms): satu momen identitas.
 - Saat project dibuka, Launcher keluar dengan fade + `scale(0.98)` 200ms, lalu layar kerja tampil tanpa animasi.
 - Animasi tidak menahan klik. Kurangi animasi: fade saja.
+
+## Splash sebelum app siap
+- Latar `bg` penuh, `SuiteMark` varian tanda 48 px di tengah layar, tanpa teks, tanpa spinner, tanpa progres. Hilang dengan fade 200 ms begitu Launcher atau layar kerja siap. Kurangi animasi: langsung hilang. Tidak tampil lebih dari yang diperlukan (tanpa durasi minimum).
