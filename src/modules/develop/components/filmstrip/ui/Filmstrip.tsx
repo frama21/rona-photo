@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
-import { ChevronDown, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
+import { ChevronDown, ChevronUp, Star } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail, visibleImages } from "@/shared/services/catalog"
@@ -22,15 +22,18 @@ import type { FilmstripProps } from "@/modules/develop/components/filmstrip/type
 function FilmstripCell({
   image,
   active,
+  selected,
   tabbable,
   onClick,
   onDoubleClick
 }: Readonly<{
   image: ImageRecord
   active: boolean
+  /** In the selection (for Sync) without being the one viewed: a 2 px `border-strong` line. */
+  selected: boolean
   /** The one cell in the tab order (roving tabindex): the active photo. */
   tabbable: boolean
-  onClick: () => void
+  onClick: (e: React.MouseEvent) => void
   onDoubleClick: () => void
 }>) {
   const t = useT()
@@ -58,10 +61,13 @@ function FilmstripCell({
         <Skeleton className="h-full w-full" />
       )}
       {/* The ring is drawn over the picture: an inset shadow on the button would sit under the image. */}
-      {active && (
+      {(active || selected) && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-accent-strong ring-inset"
+          className={cn(
+            "pointer-events-none absolute inset-0 rounded-lg ring-2 ring-inset",
+            active ? "ring-accent-strong" : "ring-border-strong"
+          )}
         />
       )}
       <SyncStatusBadge imageId={image.id} compact />
@@ -102,6 +108,7 @@ function FilmstripContent() {
   const collections = useAppStore(s => s.catalog.collections)
   const smartCollections = useAppStore(s => s.catalog.smartCollections)
   const activeImageId = useAppStore(s => s.catalog.activeImageId)
+  const selectedIds = useAppStore(s => s.catalog.selectedImageIds)
 
   const items = useMemo(
     () => visibleImages(images, filter, sort, collections, smartCollections),
@@ -148,11 +155,26 @@ function FilmstripContent() {
   }, [activeImageId, items])
 
   /**
-   * Makes a photo active (and opens it in Develop when there).
+   * Makes a photo active (and opens it in Develop when there); with Ctrl/⌘ or Shift it adds to the selection instead.
    * @param id - The photo id.
+   * @param e - The click, for its modifier keys.
    */
-  const handleClick = (id: string) => {
+  const handleClick = (id: string, e?: React.MouseEvent) => {
     const s = useAppStore.getState()
+    // Ctrl/⌘ + click and Shift + click add to the selection for Sync; the photo being edited does not change.
+    if (e && (e.ctrlKey || e.metaKey)) {
+      const viewing = s.catalog.activeImageId
+      s.catalog.toggleSelection(id)
+      if (viewing) s.catalog.focusImage(viewing)
+      return
+    }
+    if (e?.shiftKey) {
+      s.catalog.rangeSelectTo(
+        id,
+        items.map(i => i.id)
+      )
+      return
+    }
     s.catalog.setActiveImage(id)
     if (s.ui.view === "develop") useEditorStore.getState().openInEditor(id)
   }
@@ -245,8 +267,9 @@ function FilmstripContent() {
                   <FilmstripCell
                     image={image}
                     active={image.id === activeImageId}
+                    selected={selectedIds.includes(image.id)}
                     tabbable={image.id === tabId}
-                    onClick={() => handleClick(image.id)}
+                    onClick={e => handleClick(image.id, e)}
                     onDoubleClick={() => handleDoubleClick(image.id)}
                   />
                 </div>
@@ -264,13 +287,6 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
 
   const filmstripVisible = useAppStore(s => s.ui.filmstripVisible)
   const toggleFilmstrip = useAppStore(s => s.ui.toggleFilmstrip)
-  const view = useAppStore(s => s.ui.view)
-  const selectedCount = useAppStore(s => s.catalog.selectedImageIds.length)
-  const openModal = useAppStore(s => s.ui.openModal)
-  const autoSync = useAppStore(s => s.ui.autoSync)
-  const setAutoSync = useAppStore(s => s.ui.setAutoSync)
-
-  const showSync = view === "develop" && selectedCount > 1
 
   if (!filmstripVisible) {
     return (
@@ -309,36 +325,6 @@ export function Filmstrip({ safeAreaBottom = true }: Readonly<FilmstripProps>) {
       >
         <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
-
-      {showSync && (
-        <div className="absolute left-2 -top-5 z-(--z-sticky) flex items-center gap-1 md:-top-3">
-          <button
-            type="button"
-            onClick={() => openModal("preset-sync")}
-            className="flex h-11 items-center gap-1 rounded-full border border-panel-border bg-panel px-3 text-xs text-muted-foreground shadow-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2"
-          >
-            <RefreshCw className="h-3 w-3" aria-hidden="true" />
-            {t("develop.filmstrip.sync")}
-          </button>
-          {/* Auto-Sync (PRD FR-PRE-003). Lit while armed, because every edit
-              you make from here lands on the whole selection. */}
-          <button
-            type="button"
-            aria-pressed={autoSync}
-            title={t("develop.filmstrip.auto-sync-apply-each")}
-            onClick={() => setAutoSync(!autoSync)}
-            className={cn(
-              "flex h-11 items-center gap-1 rounded-full border px-3 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-6 md:px-2",
-              autoSync
-                ? "border-selection bg-selection/20 text-foreground"
-                : "border-panel-border bg-panel text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Zap className="h-3 w-3" aria-hidden="true" />
-            {t("develop.filmstrip.auto-sync")}
-          </button>
-        </div>
-      )}
 
       <FilmstripContent />
     </div>

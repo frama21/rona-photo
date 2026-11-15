@@ -394,6 +394,10 @@
   .animate-selectbar-up {
     animation: selectbar-up var(--dur-slow) var(--ease-sheet);
   }
+  /* The floating selection bar (design guide, SelectionBar): fade and rise 8 px in 180 ms. */
+  .animate-pill-in {
+    animation: pill-in var(--dur-base) var(--ease-out) both;
+  }
   /* Mobile Develop "Edit" tool row: rises into place above the bottom toolbar (UID §8.2). */
   .animate-toolrow-in {
     animation: toolrow-in var(--dur-base) var(--ease);
@@ -513,6 +517,16 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes selectbar-up {
@@ -658,6 +672,7 @@
     .animate-drawer-in,
     .animate-sheet-up,
     .animate-selectbar-up,
+    .animate-pill-in,
     .animate-toast-in
   ) {
     animation-name: fade-in !important;

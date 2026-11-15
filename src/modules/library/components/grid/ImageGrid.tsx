@@ -283,8 +283,9 @@ export function ImageGrid() {
         <SearchField />
         <div className="flex-1" />
 
+        {/* The desktop's selection bar floats over the grid (design guide); this count is for phones. */}
         {selectedCount > 0 && (
-          <>
+          <div className="contents md:hidden">
             <span className="whitespace-nowrap text-xs text-muted-foreground">
               {selectedCount}
               <span className="hidden sm:inline"> {t("library.image-grid.selected")}</span>
@@ -297,7 +298,7 @@ export function ImageGrid() {
             >
               {t("library.image-grid.clear")}
             </Button>
-          </>
+          </div>
         )}
 
         <div className="hidden md:block">

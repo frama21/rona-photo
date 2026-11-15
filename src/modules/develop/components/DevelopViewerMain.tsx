@@ -1,4 +1,6 @@
+import { DevelopSelectionBar } from "./DevelopSelectionBar"
 import { ShortcutLegend } from "@/shared/components/shortcut-legend/ShortcutLegend"
+import { Badge } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { photoLift } from "../helpers/mobile-chrome.helper"
 import { useEditingImage } from "../hooks/use-editing-image.hook"
@@ -21,9 +23,20 @@ export function DevelopViewerMain() {
       className="relative flex min-h-0 min-w-0 flex-1 flex-col transition-transform duration-(--dur-slow) ease-out motion-reduce:transition-none"
       style={lift ? { transform: `translateY(${-lift}px)` } : undefined}
     >
+      {/* The canvas column's head, outside the canvas and not a card: the file name and its format. */}
+      <div className="hidden h-10 shrink-0 items-center justify-between gap-3 px-4 md:flex">
+        <span className="min-w-0 truncate text-sm font-medium" title={image.fileName}>
+          {image.fileName}
+        </span>
+        <Badge variant={image.isRaw ? "secondary" : "default"}>
+          {image.isRaw ? "RAW" : (image.mimeType.split("/")[1] ?? "image").toUpperCase()}
+        </Badge>
+      </div>
       <DevelopPhotoContextMenu image={image}>
-        <div className="flex min-h-0 flex-1 flex-col">
+        <div className="relative flex min-h-0 flex-1 flex-col">
           <ImageViewer image={image} pipeline={pipeline} />
+          {/* Floats at the canvas's bottom centre, above the legend and the filmstrip. */}
+          <DevelopSelectionBar />
         </div>
       </DevelopPhotoContextMenu>
       <ShortcutLegend screen="develop" />
