@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Shared catalog** (ADR-0045): a folder project reads and writes `.creative-suite.json`, so ratings, colour labels,
+  flags, keywords and collections set in NATA show in RONA and the other way round. An older project (only
+  `.rona-db.json`, `.rona.json` or XMP) opens as before and its data is copied into the catalog; the database, sidecars
+  and XMP are still written. A catalog from a newer version or one that cannot be read is shown but never overwritten.
+
 ## [2.10.0] - 2026-10-24
 
 The product is now called RONA, with a new logo and Ember as its colour: a soft-cornered frame, the

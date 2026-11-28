@@ -27,6 +27,8 @@ export type OpenFolderOutcome =
       handle: FileSystemDirectoryHandle
       readOnly: boolean
       reconcile: ReconcileResult
+      /** The shared catalog: `none` when absent; `readonly`/`corrupt` mean it is shown but never written. */
+      catalog: "none" | "valid" | "readonly" | "corrupt"
     }
   /** A database file exists but neither it nor its backup can be read: nothing was opened or written. */
   | { kind: "corrupt" }

@@ -1,0 +1,33 @@
+# ADR-0045 — The shared catalog is read first; `.rona-db.json` stays a mirror
+
+**Status:** Accepted · 2026-11-28 (E2-4; contract: `design-system/foundations/Katalog.mdx`, ADR-0027 still holds)
+
+**Context.** RONA, NATA and KALA share `.creative-suite.json` in a project folder: rating, colour label, flag, keywords
+and collections per file. Until now RONA kept them only in `.rona-db.json` (`images[]`, `collections`), in `.rona.json`
+and in the XMP Rating/Label, so a rating set in NATA never showed in RONA. Older RONA versions must keep working.
+
+**Decision.**
+
+1. **Read.** On opening a folder project, a photo with a catalog entry (matched by folder-relative path) takes rating,
+   label, flag and keywords from the catalog; catalog collections replace or join the project's (ids are shared). A photo
+   with no entry keeps `images[]` (one-time migration, below).
+2. **Write (mirror).** On every project save, rating/label/flag/keywords/collections go to the catalog **and** stay in
+   `images[]`; `.rona.json` and the XMP Rating/Label are written exactly as before. The catalog write runs after the
+   database write and never fails the save.
+3. **Lazy entries.** An entry is created (with its fingerprint, size and mtime) the first time a photo has data worth
+   sharing (non-default rating/label/flag/keywords) or belongs to a collection. At open, such photos with no entry are
+   migrated at once. Only photos whose data changed since the last sync are written, so a stale RONA never overwrites a
+   newer value NATA wrote meanwhile; the three-way `mergeCatalog` handles the rest.
+4. **Mapping.** `none` ↔ `null` for flag and colour label; collection `imageIds` ↔ catalog `fileIds`; file identity is
+   `relativePath` ↔ `path` (+ `fp`). Collection members the RONA folder does not hold are kept; a collection is deleted
+   from the catalog only when RONA itself had seen it. Unknown top-level keys and `ext` are preserved.
+5. **Safety.** Write = re-read, merge, `revision + 1`, previous valid file kept as `.creative-suite.json.bak`, one write at
+   a time. A `corrupt` or `readonly` (newer schema) catalog is shown as far as it can be read, never written, and the
+   user gets one info toast. OPFS-mode projects are unchanged (E2-10).
+
+**Not in this decision.** Matching moved files by fingerprint on open and the ambiguity dialog (Katalog.mdx) are a
+follow-up; until then RONA's own name+size reconcile (ADR-0027) is the only re-linking, and a catalog path that no longer
+exists is simply not applied.
+
+**Consequences.** `images[]` and the catalog can differ only transiently; on open the catalog wins. The fingerprint code
+is a copy of NATA's (the contract is `fingerprint-cases.json`). Tests: `src/shared/tests/unit/catalog-sync.test.ts`.

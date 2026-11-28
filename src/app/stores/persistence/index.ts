@@ -2,5 +2,6 @@ export {
   startPersistence,
   flushProjectSave,
   scheduleProjectSave,
-  registerDirHandleResolver
+  registerDirHandleResolver,
+  registerCatalogSync
 } from "./db-sync.service"

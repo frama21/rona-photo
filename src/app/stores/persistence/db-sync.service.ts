@@ -17,6 +17,23 @@ let writing: Promise<void> = Promise.resolve()
 /** Resolves a directory-mode project's folder handle (registered by the catalog). */
 let dirHandleResolver: ((projectId: string) => FileSystemDirectoryHandle | null) | null = null
 
+/** Mirrors rating/label/flag/keywords/collections into the shared catalog after a folder save (ADR-0045). */
+let catalogSync:
+  | ((
+      handle: FileSystemDirectoryHandle,
+      images: AppStore["catalog"]["images"],
+      collections: AppStore["catalog"]["collections"]
+    ) => Promise<unknown>)
+  | null = null
+
+/**
+ * Lets the catalog register its mirror without persistence importing it back.
+ * @param fn - Writes the shared data of the open project into the catalog; it never throws.
+ */
+export function registerCatalogSync(fn: NonNullable<typeof catalogSync>): void {
+  catalogSync = fn
+}
+
 /**
  * Lets the catalog supply the folder handle for directory-mode projects without persistence importing it back.
  * @param fn - Maps a project id to its bound folder handle, or null when it is not reachable.
@@ -102,6 +119,7 @@ async function writeNow(state: AppStore | undefined): Promise<void> {
   state.status.setDbSaveStatus("saving")
   try {
     await storage.writeProjectDB(db.id, db, handle)
+    if (handle) await catalogSync?.(handle, state.catalog.images, state.catalog.collections)
     store.getState().status.setDbSaveStatus("saved")
   } catch (err) {
     console.error("Project DB save failed:", err)

@@ -27,6 +27,8 @@ export const id: Record<keyof typeof en, string> = {
     "Edit foto profesional, langsung di browser. Fotomu tetap di perangkatmu.",
   "welcome.welcome-page.project-actions": "Tindakan untuk {name}",
   "welcome.welcome-page.project-could-not-be": "Proyek tidak bisa dibuka",
+  "welcome.welcome-page.catalog-read-only":
+    "Katalog bersama hanya baca: ditulis versi yang lebih baru atau tidak terbaca. Rating dan label tidak akan disimpan ke sana.",
   "welcome.welcome-page.project-read-only": "Dibuka read-only: proyek ini disimpan RONA versi yang lebih baru",
   "welcome.welcome-page.project-unreadable": "Database proyek di folder ini tidak bisa dibaca",
   "welcome.welcome-page.project-unreadable-hint":

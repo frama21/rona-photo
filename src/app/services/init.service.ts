@@ -1,6 +1,6 @@
 /** Application bootstrap (TDD §3.1 app/init). */
 import { initStorage } from "@/core/storage/services/storage.service"
-import { getProjectDirHandle } from "@/shared/services/catalog"
+import { getProjectDirHandle, syncCatalog } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { catalogues } from "../i18n"
@@ -8,7 +8,12 @@ import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helper"
 import { startPwa } from "./pwa.service"
 import { watchRuntimeErrors } from "./runtime-errors.service"
 import { startRouteSync } from "../router/services/route-sync.service"
-import { flushProjectSave, registerDirHandleResolver, startPersistence } from "../stores/persistence"
+import {
+  flushProjectSave,
+  registerCatalogSync,
+  registerDirHandleResolver,
+  startPersistence
+} from "../stores/persistence"
 import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helper"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import { setOperationReporter } from "@/core/ai/services/operation-reporter.service"
@@ -45,6 +50,7 @@ export function initApp(): Promise<void> {
 
   // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
   registerDirHandleResolver(getProjectDirHandle)
+  registerCatalogSync(syncCatalog)
   startPersistence(useAppStore)
   startRouteSync(useAppStore)
 

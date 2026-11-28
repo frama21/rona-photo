@@ -29,6 +29,8 @@ export const en = {
     "Professional photo editing. In your browser. Nothing leaves your device.",
   "welcome.welcome-page.project-actions": "Actions for {name}",
   "welcome.welcome-page.project-could-not-be": "Project could not be opened",
+  "welcome.welcome-page.catalog-read-only":
+    "Shared catalog is read-only: it was written by a newer version or is unreadable. Ratings and labels will not be saved to it.",
   "welcome.welcome-page.project-read-only": "Opened read-only: this project was saved by a newer version of RONA",
   "welcome.welcome-page.project-unreadable": "This folder's project database can't be read",
   "welcome.welcome-page.project-unreadable-hint":

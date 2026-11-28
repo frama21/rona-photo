@@ -88,6 +88,9 @@ export function openFolderProject(): Promise<void> {
  * @returns When done.
  */
 async function finishRestore(outcome: Extract<OpenFolderOutcome, { kind: "restored" }>): Promise<void> {
+  // A readonly or corrupt shared catalog is shown as far as it can be read and never written (Katalog.mdx).
+  if (outcome.catalog === "readonly" || outcome.catalog === "corrupt")
+    toast({ type: "info", title: t("welcome.welcome-page.catalog-read-only") })
   if (outcome.readOnly) {
     toast({ type: "info", title: t("welcome.welcome-page.project-read-only") })
     return

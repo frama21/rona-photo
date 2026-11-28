@@ -1,0 +1,164 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import { beforeEach, describe, expect, it } from "vitest"
+import { fingerprint, fingerprintOffsets, fullHash, type Catalog } from "@/shared/entities/catalog"
+import { applyCatalogOnOpen, syncCatalog } from "@/shared/services/catalog/services/catalog-sync.service"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import type { Collection } from "@/shared/entities/project-db"
+import { makeImageRecord } from "../../../../tests/factories"
+
+const DIR = join(process.cwd(), "design-system/lib/catalog-fixtures")
+const fixture = (f: string) => readFileSync(join(DIR, f), "utf8")
+const CATALOG = ".creative-suite.json"
+
+/** In-memory folder: flat names only, enough for the catalog and root-level photos. */
+function mockDir(initial: Record<string, string | Blob> = {}) {
+  const files = new Map<string, string | Blob>(Object.entries(initial))
+  const dir = {
+    async getFileHandle(name: string, opts?: { create?: boolean }) {
+      if (!files.has(name)) {
+        if (!opts?.create) throw new DOMException("not found", "NotFoundError")
+        files.set(name, "")
+      }
+      return {
+        async getFile() {
+          const v = files.get(name)!
+          return v instanceof Blob ? new File([v], name) : new File([v], name)
+        },
+        async createWritable() {
+          return {
+            async write(data: string) {
+              files.set(name, data)
+            },
+            async close() {}
+          }
+        }
+      }
+    },
+    files
+  }
+  return dir as unknown as FileSystemDirectoryHandle & { files: Map<string, string | Blob> }
+}
+
+const photo = (id: string, path: string, over: Partial<ImageRecord> = {}): ImageRecord =>
+  ({ ...makeImageRecord(id), relativePath: path, fileName: path, ...over }) as ImageRecord
+const cat = (d: { files: Map<string, string | Blob> }) => JSON.parse(d.files.get(CATALOG) as string) as Catalog
+
+describe("fingerprint (design-system fixtures)", () => {
+  const { cases } = JSON.parse(fixture("fingerprint-cases.json")) as {
+    cases: { size: number; seed: number; flipByte?: number; fp: string; fullHash: string }[]
+  }
+  for (const c of cases) {
+    it(`${c.size} B ${c.flipByte ?? ""}`, async () => {
+      const b = new Uint8Array(c.size)
+      for (let i = 0; i < c.size; i++) b[i] = (i * 31 + c.seed * 7 + (i >> 8)) & 255
+      if (c.flipByte !== undefined) b[c.flipByte] ^= 1
+      expect(await fingerprint(new Blob([b]))).toBe(c.fp)
+      expect(await fullHash(new Blob([b]))).toBe(c.fullHash)
+    })
+  }
+  it("offsets", () => expect(fingerprintOffsets(500000)).toEqual([0, 217232, 434464]))
+})
+
+describe("catalog + mirror", () => {
+  beforeEach(async () => {
+    await applyCatalogOnOpen(mockDir(), { images: [], collections: [] }) // resets the sync state
+  })
+
+  it("migrates an old project (database only) into the catalog and keeps images[]", async () => {
+    const dir = mockDir({ "a.jpg": "aaaa", "b.jpg": "bbbbbb", "c.jpg": "c" })
+    const images = [
+      photo("1", "a.jpg", { rating: 4, colorLabel: "red", flag: "pick", keywords: ["x", "y"] }),
+      photo("2", "b.jpg"),
+      photo("3", "c.jpg")
+    ]
+    const collections: Collection[] = [{ id: "k1", name: "Best", imageIds: ["2"], createdAt: "t" }]
+    const db = { images, collections }
+    expect(await applyCatalogOnOpen(dir, db)).toBe("none")
+    expect(await syncCatalog(dir, db.images, db.collections)).toBe("written")
+    const c = cat(dir)
+    const byPath = Object.fromEntries(Object.values(c.files).map(f => [f.path, f]))
+    expect(byPath["a.jpg"]).toMatchObject({
+      rating: 4,
+      colorLabel: "red",
+      flag: "pick",
+      keywords: ["x", "y"],
+      size: 4
+    })
+    expect(byPath["a.jpg"].fp).toMatch(/^4:/)
+    expect(byPath["b.jpg"]).toMatchObject({ rating: 0, colorLabel: null, flag: null }) // in a collection
+    expect(byPath["c.jpg"]).toBeUndefined() // lazy: default photo, no collection
+    expect(c.collections).toHaveLength(1)
+    expect(c.collections[0].fileIds).toEqual([Object.keys(c.files).find(k => c.files[k].path === "b.jpg")])
+    expect(c.writer.app).toBe("rona-photo")
+    // images[] untouched
+    expect(images[0]).toMatchObject({ rating: 4, colorLabel: "red", flag: "pick", keywords: ["x", "y"] })
+    // a second sync of the same data writes nothing
+    expect(await syncCatalog(dir, db.images, db.collections)).toBe("unchanged")
+  })
+
+  it("shows a catalog written by NATA (valid-full) and prefers it over images[]", async () => {
+    const dir = mockDir({ [CATALOG]: fixture("valid-full.json") })
+    const c = JSON.parse(fixture("valid-full.json")) as Catalog
+    const first = Object.values(c.files)[0]
+    const images = [photo("1", first.path, { rating: 1, colorLabel: "none", flag: "none", keywords: [] })]
+    const collections: Collection[] = []
+    expect(await applyCatalogOnOpen(dir, { images, collections })).toBe("valid")
+    expect(images[0]).toMatchObject({
+      rating: first.rating,
+      colorLabel: first.colorLabel ?? "none",
+      flag: first.flag ?? "none",
+      keywords: first.keywords
+    })
+    expect(collections.map(k => k.name)).toEqual(c.collections.map(k => k.name))
+  })
+
+  it("mirrors a change into the catalog and merges a concurrent disk change", async () => {
+    const dir = mockDir({ "a.jpg": "aaaa", "b.jpg": "bbbb" })
+    const images = [photo("1", "a.jpg", { rating: 2 }), photo("2", "b.jpg", { rating: 3 })]
+    const db = { images, collections: [] as Collection[] }
+    await applyCatalogOnOpen(dir, db)
+    await syncCatalog(dir, db.images, db.collections)
+    // NATA changes b.jpg's rating on disk while RONA is open
+    const c = cat(dir)
+    const bId = Object.keys(c.files).find(k => c.files[k].path === "b.jpg")!
+    c.files[bId].rating = 5
+    c.revision += 1
+    c.writer = { app: "nata-sort", version: "1" }
+    dir.files.set(CATALOG, JSON.stringify(c))
+    // RONA changes a.jpg only
+    images[0] = { ...images[0], rating: 5, colorLabel: "blue" }
+    expect(await syncCatalog(dir, images, db.collections)).toBe("written")
+    const out = cat(dir)
+    const byPath = Object.fromEntries(Object.values(out.files).map(f => [f.path, f]))
+    expect(byPath["a.jpg"]).toMatchObject({ rating: 5, colorLabel: "blue" })
+    expect(byPath["b.jpg"].rating).toBe(5) // NATA's value survived
+    expect(out.revision).toBe(c.revision + 1)
+    expect(dir.files.get(".creative-suite.json.bak")).toBeTruthy()
+  })
+
+  it("never writes a corrupt or readonly catalog", async () => {
+    for (const f of ["corrupt-truncated.json", "readonly-future-version.json"]) {
+      const text = fixture(f)
+      const dir = mockDir({ [CATALOG]: text, "a.jpg": "aaaa" })
+      const images = [photo("1", "a.jpg", { rating: 3 })]
+      const status = await applyCatalogOnOpen(dir, { images, collections: [] })
+      expect(status).toBe(f.startsWith("corrupt") ? "corrupt" : "readonly")
+      expect(await syncCatalog(dir, images, [])).toBe(status)
+      expect(dir.files.get(CATALOG)).toBe(text)
+      expect(dir.files.has(".creative-suite.json.bak")).toBe(false)
+    }
+  })
+
+  it("keeps unknown keys and ext", async () => {
+    const full = JSON.parse(fixture("valid-full.json")) as Catalog
+    full.ext = { "nata-sort": { keep: true } }
+    const dir = mockDir({ [CATALOG]: JSON.stringify(full), "n.jpg": "nnnn" })
+    const images = [photo("1", "n.jpg", { rating: 1 })]
+    await applyCatalogOnOpen(dir, { images, collections: [] })
+    await syncCatalog(dir, images, [])
+    expect(cat(dir).ext).toEqual({ "nata-sort": { keep: true } })
+    expect(Object.keys(cat(dir).files)).toHaveLength(Object.keys(full.files).length + 1)
+  })
+})

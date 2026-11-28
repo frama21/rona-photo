@@ -23,6 +23,7 @@ import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/pro
 import { useAppStore } from "@/app/stores"
 import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constant"
 import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helper"
+import { applyCatalogOnOpen, syncCatalog } from "./catalog-sync.service"
 import type { OpenFolderOutcome } from "@/shared/services/catalog/types/reconcile.types"
 
 /**
@@ -204,10 +205,13 @@ export async function openProjectFromDirectory(): Promise<OpenFolderOutcome> {
 
   const scanned = await scanDirectory(handle, true)
   const reconcile = reconcileWithFolder(db.images, scanned)
+  // Catalog first (ADR-0045): the shared catalog's data wins; a photo it does not know is migrated from the database.
+  const catalog = await applyCatalogOnOpen(handle, db)
 
   dirHandles.set(projectId, handle)
   await persistDirectoryHandle(projectId, handle)
   loadIntoStore(db, { readOnly })
+  if (!readOnly) await syncCatalog(handle, db.images, db.collections)
   await updateRecents({
     id: projectId,
     name: db.name,
@@ -215,7 +219,7 @@ export async function openProjectFromDirectory(): Promise<OpenFolderOutcome> {
     imageCount: db.images.length,
     lastOpenedAt: new Date().toISOString()
   })
-  return { kind: "restored", projectId, handle, readOnly, reconcile }
+  return { kind: "restored", projectId, handle, readOnly, reconcile, catalog }
 }
 
 /**
@@ -304,8 +308,11 @@ export async function openProject(projectId: string): Promise<boolean> {
   }
 
   if (db.settings.mode === "directory") await reconnectFolder(projectId, db, handle, readOnly)
+  const folder = db.settings.mode === "directory" ? handle : null
+  if (folder) await applyCatalogOnOpen(folder, db)
 
   loadIntoStore(db, { readOnly })
+  if (folder && !readOnly) await syncCatalog(folder, db.images, db.collections)
   await updateRecents({
     id: db.id,
     name: db.name,

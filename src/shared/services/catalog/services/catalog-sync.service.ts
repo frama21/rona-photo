@@ -1,0 +1,95 @@
+/**
+ * Catalog + mirror (ADR-0045): on open, the shared catalog is read first and a photo without catalog data is migrated
+ * from `images[]`; on every save, rating/label/flag/keywords/collections go to the catalog as well as `images[]`.
+ * A readonly or corrupt catalog is never written. Failing to write the catalog never fails the main save.
+ */
+import { fingerprint, type CatalogStatus } from "@/shared/entities/catalog"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import type { Collection } from "@/shared/entities/project-db"
+import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helper"
+import {
+  applyCatalog,
+  collectionSignature,
+  hasSharedData,
+  mirrorToCatalog,
+  sharedSignature
+} from "../helpers/catalog-mirror.helper"
+import { readCatalog, updateCatalog } from "./catalog-file.service"
+import type { CatalogWrite, FileInfo } from "../types/catalog-file.types"
+
+/** The last synced signature per photo or collection id, and the collection ids seen in the catalog. */
+let last = new Map<string, string>()
+let known = new Set<string>()
+
+/**
+ * Applies the catalog to a database that is about to be loaded, and resets the sync state.
+ * @param handle - The project folder.
+ * @param db - The database as read (its photos and collections are mutated).
+ * @returns The catalog status (`none` when the folder has no catalog yet).
+ */
+export async function applyCatalogOnOpen(
+  handle: FileSystemDirectoryHandle,
+  db: { images: ImageRecord[]; collections: Collection[] }
+): Promise<"none" | CatalogStatus> {
+  last = new Map()
+  known = new Set()
+  try {
+    const read = await readCatalog(handle)
+    if (read.catalog) {
+      applyCatalog(db.images, db.collections, read.catalog)
+      known = new Set(read.catalog.collections.map(k => k.id))
+    }
+    return read.status
+  } catch (err) {
+    console.warn("[Catalog] could not read the catalog:", err)
+    return "none"
+  }
+}
+
+/**
+ * Mirrors the project's shared data into the catalog (creating it when absent). Never throws.
+ * @param handle - The project folder.
+ * @param images - The photos.
+ * @param collections - The collections.
+ * @returns What happened to the catalog, or `failed`.
+ */
+export async function syncCatalog(
+  handle: FileSystemDirectoryHandle,
+  images: ImageRecord[],
+  collections: Collection[]
+): Promise<CatalogWrite | "failed"> {
+  try {
+    const sigs = new Map<string, string>([
+      ...images.map(i => [i.id, sharedSignature(i)] as const),
+      ...collections.map(k => [k.id, collectionSignature(k)] as const)
+    ])
+    /**
+     * Whether an id's data changed since the last sync.
+     * @param id - A photo or collection id.
+     * @returns True when changed.
+     */
+    const changed = (id: string) => sigs.get(id) !== last.get(id)
+    const read = await readCatalog(handle)
+    if (read.status === "readonly" || read.status === "corrupt") return read.status
+    // Photos that need a new entry get their fingerprint now (only those: it reads three samples of each file).
+    const have = new Set(Object.values(read.catalog?.files ?? {}).map(f => f.path))
+    const inCollection = new Set(collections.flatMap(k => k.imageIds))
+    const info = new Map<string, FileInfo>()
+    for (const img of images) {
+      if (img.enhanced || img.missing || have.has(img.relativePath) || !changed(img.id)) continue
+      if (!hasSharedData(img) && !inCollection.has(img.id)) continue
+      const file = await getFileFromPath(handle, img.relativePath)
+      if (file)
+        info.set(img.relativePath, { size: file.size, mtime: file.lastModified, fp: await fingerprint(file) })
+    }
+    const result = await updateCatalog(handle, c => mirrorToCatalog(c, images, collections, changed, info, known))
+    if (result === "written" || result === "unchanged") {
+      last = sigs
+      known = new Set(collections.map(k => k.id))
+    }
+    return result
+  } catch (err) {
+    console.warn("[Catalog] could not update the catalog:", err)
+    return "failed"
+  }
+}
