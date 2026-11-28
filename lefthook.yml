@@ -5,7 +5,7 @@ pre-commit:
   commands:
     lint:
       glob: "*.{ts,tsx,js,jsx,mjs}"
-      run: pnpm oxlint --deny-warnings --report-unused-disable-directives {staged_files}
+      run: pnpm oxlint --deny-warnings --report-unused-disable-directives --no-error-on-unmatched-pattern {staged_files}
     format-check:
       glob: "*.{ts,tsx,js,jsx,css,md,json}"
       run: pnpm prettier --check {staged_files}
