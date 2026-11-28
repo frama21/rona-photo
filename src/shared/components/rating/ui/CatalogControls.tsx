@@ -1,3 +1,4 @@
+import { Flag, X } from "lucide-react"
 import type { ImageRecord, Rating } from "@/shared/entities/image-record"
 import { COLOR_LABELS } from "@/shared/entities/image-record"
 import { SegmentedControl, SwatchPicker } from "@/shared/components/ui"
@@ -40,9 +41,9 @@ export function CatalogControls({
         </span>
       </div>
       <div className={field}>
-        <span className="text-muted-foreground">{t("common.color-label-2")}</span>
+        <span className="text-muted-foreground">{t("common.label")}</span>
         <SwatchPicker
-          label={t("common.color-label-2")}
+          label={t("common.label")}
           disabled={locked}
           value={image.colorLabel}
           onChange={v => onLabel(v as ImageRecord["colorLabel"])}
@@ -65,8 +66,8 @@ export function CatalogControls({
           onChange={v => onFlag(v as ImageRecord["flag"])}
           options={[
             { value: "none", label: t("catalog.flag-none") },
-            { value: "pick", label: t("common.picked") },
-            { value: "reject", label: t("common.rejected") }
+            { value: "pick", label: t("common.picked"), icon: <Flag size={14} aria-hidden /> },
+            { value: "reject", label: t("common.rejected"), icon: <X size={14} aria-hidden /> }
           ]}
         />
       </div>

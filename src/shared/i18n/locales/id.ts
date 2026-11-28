@@ -103,6 +103,7 @@ export const id: Record<keyof typeof en, string> = {
   "common.iso": "ISO",
   "common.keyboard-shortcuts": "Pintasan keyboard",
   "common.keywords": "Kata kunci",
+  "common.label": "Label",
   "common.label-with-unit": "{label} ({unit})",
   "common.lens": "Lensa",
   "common.lut": "LUT",

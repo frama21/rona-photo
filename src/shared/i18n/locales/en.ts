@@ -104,6 +104,7 @@ export const en = {
   "common.iso": "ISO",
   "common.keyboard-shortcuts": "Keyboard shortcuts",
   "common.keywords": "Keywords",
+  "common.label": "Label",
   "common.label-with-unit": "{label} ({unit})",
   "common.lens": "Lens",
   "common.lut": "LUT",

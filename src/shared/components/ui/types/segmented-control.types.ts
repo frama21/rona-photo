@@ -1,6 +1,8 @@
 export interface SegmentedOption {
   value: string
   label: string
+  /** Optional icon before the label (decorative). */
+  icon?: React.ReactNode
 }
 
 export interface SegmentedControlProps {

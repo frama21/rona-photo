@@ -43,10 +43,11 @@ export function SegmentedControl({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "relative inline-flex h-7 items-center rounded-[6px] px-3 text-sm font-medium transition-colors duration-(--dur-base) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:min-h-11",
+            "relative inline-flex h-7 items-center gap-1 rounded-[6px] px-2 text-sm font-medium transition-colors duration-(--dur-base) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:min-h-11",
             o.value === value ? "text-foreground" : "text-muted-foreground"
           )}
         >
+          {o.icon}
           {o.label}
         </button>
       ))}

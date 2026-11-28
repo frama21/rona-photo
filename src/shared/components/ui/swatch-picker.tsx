@@ -4,8 +4,8 @@ import { NO_COLOR } from "./constants/swatch-picker.constant"
 import type { SwatchPickerProps } from "./types/swatch-picker.types"
 
 /**
- * A colour choice in a radio group (design-system/components/SwatchPicker): 32 px circles with a 44 px touch target,
- * 4 px apart, wrapping. Chosen: a two-layer ring (2 px page background, 2 px foreground), not the accent.
+ * A colour choice in a radio group (design-system/components/SwatchPicker): 32 px circles 4 px apart with a 44 px touch target
+ * (the input reaches 6 px past the circle, so the gap stays 4 px), wrapping. Chosen: a two-layer ring (2 px page background, 2 px foreground), not the accent.
  * @param props - The group name, swatches, chosen value and change callback.
  * @returns The picker.
  */
@@ -20,7 +20,7 @@ export function SwatchPicker({
   return (
     <fieldset aria-label={label} className="m-0 flex min-w-0 flex-wrap items-center gap-1 border-0 p-0">
       {options.map(o => (
-        <label key={o.value} className="relative inline-flex size-11 flex-none items-center justify-center">
+        <label key={o.value} className="relative inline-flex size-8 flex-none items-center justify-center">
           <input
             type="radio"
             name={name}
@@ -29,7 +29,7 @@ export function SwatchPicker({
             disabled={disabled}
             aria-label={o.label}
             onChange={() => onChange(o.value)}
-            className="peer absolute inset-0 m-0 cursor-pointer opacity-0 disabled:cursor-default"
+            className="peer absolute -inset-1.5 m-0 cursor-pointer opacity-0 disabled:cursor-default"
           />
           <span
             aria-hidden

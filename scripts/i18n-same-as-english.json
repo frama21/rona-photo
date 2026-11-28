@@ -8,6 +8,7 @@
     "common.gps",
     "common.info",
     "common.iso",
+    "common.label",
     "common.label-with-unit",
     "common.lut",
     "common.metadata",
