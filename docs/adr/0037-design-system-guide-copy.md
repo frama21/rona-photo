@@ -17,7 +17,7 @@ is tracked in the workspace's Notion hub, row E1-6).
 
 Several repo-wide tools would otherwise treat the copy as RONA source:
 
-- `eslint .`;
+- `oxlint`;
 - `prettier --write .` and the lefthook `prettier --check`;
 - Tailwind v4's automatic source detection, which would add the previews' classes to RONA's CSS;
 - Vite's dependency scan, which by default crawls every `*.html` in the repo;
@@ -30,7 +30,7 @@ Several repo-wide tools would otherwise treat the copy as RONA source:
   - `node design-system/scripts/sync.mjs --only rona-photo` refreshes the copy;
   - `node design-system/scripts/sync.mjs --only rona-photo --check` fails when the copy drifts from its source.
 - **Not app code.** Nothing under `src/` imports it, and it is excluded from:
-  - ESLint (`globalIgnores` in `eslint.config.js`);
+  - oxlint (`ignorePatterns` in `.oxlintrc.json`);
   - Prettier (`.prettierignore`);
   - Tailwind class detection (`@source not "../../../design-system"` in `src/app/styles/globals.css`);
   - Vite's dependency scan (`optimizeDeps.entries: ["index.html"]` in `vite.config.ts`);

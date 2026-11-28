@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Linting moved from ESLint to oxlint. Rules oxlint does not ship (layer boundaries, module entry points, `require-jsdoc`,
+  `require-param`, `require-returns`, `check-param-names`, no `{types}` in JSDoc) are local rules in `oxlint/`, tested by
+  `pnpm test:lint` (part of `pnpm check`). `pnpm lint` now fails on any report.
+- Catalog group of the metadata panel matches the design system: field "Label", flag options with icons, label swatches
+  on one row.
+
 ### Fixed
 
 - A fresh project opened in a folder that already has a shared catalog no longer overwrites the catalog with default

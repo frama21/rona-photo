@@ -164,7 +164,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       clearTimeout(refineTimer)
       useDevelopUiStore.getState().setRawPreview(false)
     }
-  }, [image?.id, controller, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [image?.id, controller, attempt]) // oxlint-disable-line react-hooks/exhaustive-deps
 
   // Render on every relevant store change, coalesced to animation frames by the controller. The subscription lives
   // outside React (SRS-NFR-003/008): a slider tick bumps `renderVersion` and schedules a frame without re-rendering

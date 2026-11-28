@@ -27,7 +27,7 @@ export default function ChangelogSection() {
         ref={scrollRef}
         role="region"
         // A scroll area must be reachable by keyboard (WCAG 2.1.1).
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         aria-label={t("settings.changelog.region")}
         onScroll={e => setScrolled(e.currentTarget.scrollTop > 240)}

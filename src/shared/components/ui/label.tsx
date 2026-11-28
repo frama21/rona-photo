@@ -6,7 +6,7 @@ import { cn } from "@/shared/helpers/cn.helper"
 const Label = React.forwardRef<HTMLLabelElement, React.LabelHTMLAttributes<HTMLLabelElement>>(
   ({ className, ...props }, ref) => (
     // The control is associated by the caller (htmlFor) or by nesting it.
-    // eslint-disable-next-line jsx-a11y/label-has-associated-control
+    // oxlint-disable-next-line jsx-a11y/label-has-associated-control
     <label
       ref={ref}
       className={cn(

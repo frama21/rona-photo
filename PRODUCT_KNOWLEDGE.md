@@ -196,7 +196,7 @@ Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjust
 | AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                           |
 | Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                            |
 | Tests     | Vitest, Testing Library, Playwright, Storybook                                                    |
-| Tooling   | pnpm (pinned through corepack), ESLint 9 flat config, Prettier, lefthook pre-commit               |
+| Tooling   | pnpm (pinned through corepack), oxlint, Prettier, lefthook pre-commit                             |
 
 **Deliberately forbidden dependencies:** Radix (and its forks), TanStack (Router, Query, Form, Table, Store,
 Virtual), and the `asChild` prop. A guard fails the build if any of them returns. Virtualisation is an in-repo core
@@ -694,7 +694,7 @@ guard that silently finds nothing passes everything.
 | ------------------------------------------------------------- | -------------------------------------------------------------------- |
 | `pnpm dev` / `build` / `preview`                              | Dev server / production build / serve the build (CSP validated here) |
 | `pnpm test` / `test:watch`                                    | Unit tests                                                           |
-| `pnpm lint` / `lint:fix` / `format`                           | ESLint / Prettier                                                    |
+| `pnpm lint` / `lint:fix` / `format`                           | oxlint / Prettier                                                    |
 | `pnpm typecheck`                                              | TypeScript                                                           |
 | `pnpm check`                                                  | All guards                                                           |
 | `pnpm run ci`                                                 | The whole gate (`pnpm ci` alone is a pnpm built-in)                  |

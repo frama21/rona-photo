@@ -132,7 +132,7 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `pnpm preview`                                   | Serve the production build locally (this is where the CSP is validated)                                                                                                       |
 | `pnpm test`                                      | Vitest unit tests                                                                                                                                                             |
 | `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                 |
-| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. the layer and module boundary rules (ADR-0020)                                                                                                     |
+| `pnpm lint` / `lint:fix`                         | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `pnpm test:lint` tests them                                      |
 | `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                |
 | `pnpm format`                                    | Prettier                                                                                                                                                                      |
 | `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests                 |
@@ -154,7 +154,7 @@ Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ## Architecture
 
-Four top-level folders with import rules enforced by ESLint `boundaries` (ADR-0020), one kind of code per file and
+Four top-level folders with import rules enforced by oxlint (`rona/element-types`, `rona/entry-point`) (ADR-0020), one kind of code per file and
 composition-only pages (ADR-0021):
 
 ```text

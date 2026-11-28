@@ -22,7 +22,7 @@
 | YAGNI                       | Build only what a requirement asks for now                                 | Requirement-linked PRs, dependency ADRs, "no speculative options" review question             |
 | KISS                        | Prefer the simplest correct design                                         | `complexity`, `max-lines`, `max-params`, `no-nested-ternary`; route table over router library |
 | SOLID                       | Small responsibilities, extensible by registration, depend on abstractions | Layer/feature boundaries, registries, ports/adapters, interface segregation reviews           |
-| Clean code                  | Names explain, functions do one thing, comments say _why_                  | ESLint, Prettier, naming conventions, TSDoc on public APIs                                    |
+| Clean code                  | Names explain, functions do one thing, comments say _why_                  | oxlint, Prettier, naming conventions, TSDoc on public APIs                                    |
 | Reusable                    | Extract at the third use, not the first; keep reuse behind public APIs     | Rule of three, `shared/` promotion checklist, Storybook for shared UI                         |
 | Semantic                    | Use elements, tokens, names and versions that mean what they say           | `jsx-a11y`, semantic tokens only, Conventional Commits, SemVer                                |
 | Well documented             | Docs live with code and change with code                                   | Docs-as-code, ADRs, per-feature README, doc ownership check                                   |
@@ -79,7 +79,7 @@ const c = clamp01(v)
 4. Prefer composition over inheritance; prefer functions over classes unless state and lifecycle are the point (e.g. `RenderController`).
 5. No clever code: if it needs a comment to be understood, rename or restructure first.
 
-**Enforcement.** ESLint `complexity`, `max-lines`, `max-lines-per-function`, `max-params`, `max-depth`, `no-nested-ternary`; waivers must cite an ADR (SRS-ARC-009).
+**Enforcement.** oxlint `complexity`, `max-lines`, `max-lines-per-function`, `max-params`, `max-depth`, `no-nested-ternary`; waivers must cite an ADR (SRS-ARC-009).
 
 ## 6. SOLID (applied to TypeScript and React)
 
@@ -116,7 +116,7 @@ export function nextRetryDelayMs(attempt: number): number {
 }
 ```
 
-**Enforcement.** ESLint + `typescript-eslint` (`no-explicit-any`, `no-floating-promises`, `no-unused-vars`), Prettier check, lefthook, JSDoc lint (`eslint-plugin-jsdoc`, warnings: every non-component function in `src/` and `scripts/` documents itself with `@param`/`@returns`, types stay in TypeScript), review checklist.
+**Enforcement.** oxlint (`typescript`, `react`, `jsx-a11y`, `jsdoc` plugins and the local `rona/*` rules; ESLint is removed) (`no-explicit-any`, `no-floating-promises`, `no-unused-vars`), Prettier check, lefthook, JSDoc lint (oxlint `jsdoc` + `rona/*`, fails the build: every non-component function in `src/` and `scripts/` documents itself with `@param`/`@returns`, types stay in TypeScript), review checklist.
 
 ## 8. Reusable
 
@@ -207,7 +207,7 @@ export function nextRetryDelayMs(attempt: number): number {
 </button>
 ```
 
-**Enforcement.** `eslint-plugin-jsx-a11y`; axe on every screen/state (SRS-NFR-024); token-contrast script (SRS-A11-004); target-size and focus-obscured geometry tests; manual audit checklist and AT matrix (doc 06 §10); accessibility defects are S2 when they block the core flow.
+**Enforcement.** oxlint `jsx-a11y`; axe on every screen/state (SRS-NFR-024); token-contrast script (SRS-A11-004); target-size and focus-obscured geometry tests; manual audit checklist and AT matrix (doc 06 §10); accessibility defects are S2 when they block the core flow.
 
 ## 13. Review checklist (self-review before merge)
 

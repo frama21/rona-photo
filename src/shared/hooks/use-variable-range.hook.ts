@@ -78,7 +78,7 @@ export function useVariableRange(opts: {
         gap
       ),
     // `version` is the signal that a measurement changed (the map is a ref).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     [count, estimate, gap, version]
   )
   const range = useMemo(

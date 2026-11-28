@@ -11,7 +11,7 @@
 - `core/`: the React-free, worker-safe engine (render, codecs, color, storage, ai, workers).
 - `shared/`: code used by 2+ modules: pure prop-driven `components/`, `entities/` (data model and trust-boundary guards), `hooks/`, `lib/`, `i18n/`.
 
-All four are enforced by `eslint-plugin-boundaries`.
+All four are enforced by the custom oxlint rules `rona/element-types` and `rona/entry-point` (`oxlint/`).
 
 **Consequences.** `shared/entities` (ex `engine/domain`) is imported by the engine and its workers, so it keeps the engine's React/DOM ban (ADR-0002). The guards `applyPartialSettings` and `hydrateMasks` moved unchanged. Path-keyed baselines are regenerated when the restructure ends.
 

@@ -126,7 +126,7 @@ function FilmstripContent() {
     if (!activeImageId) return
     const index = items.findIndex(i => i.id === activeImageId)
     if (index >= 0) scrollToIndex(index, "auto")
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [activeImageId, items])
 
   /**

@@ -45,7 +45,7 @@ export function useWatermarkPreview(imageUrl: string | null, settings: ExportSet
       cancelled = true
     }
     // The watermark fields are what the drawing depends on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [imageUrl, wm.kind, wm.text, wm.imageRef, wm.position, wm.opacity, wm.scale])
   return canvasRef
 }

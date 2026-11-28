@@ -31,7 +31,7 @@ export function SettingsNav() {
 
   return (
     // The tabs inside are the focusable parts; the list only receives their key presses.
-    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
+    // oxlint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
       role="tablist"
       aria-orientation="vertical"

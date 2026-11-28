@@ -18,6 +18,6 @@ export function useLocale(): LocaleOrPseudo {
  */
 export function useT(): typeof t {
   const locale = useLocale()
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `locale` is the dependency that must change the identity
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- `locale` is the dependency that must change the identity
   return useCallback<typeof t>((key, params) => t(key, params), [locale])
 }

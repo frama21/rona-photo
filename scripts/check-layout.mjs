@@ -1,5 +1,5 @@
 // Source layout guard (SRS-ARC-001, ADR-0020/0021): src/ holds only app, modules, core and shared, and every module
-// has an entry: routes.ts (a page) or index.ts (a modal). Dependency rules between them live in eslint.config.js (boundaries).
+// has an entry: routes.ts (a page) or index.ts (a modal). Dependency rules between them live in .oxlintrc.json + oxlint/ (rona/element-types).
 import { existsSync, readdirSync } from "node:fs"
 
 export const TOP_LEVEL = ["app", "modules", "core", "shared"]

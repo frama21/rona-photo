@@ -35,7 +35,7 @@ Defines the test strategy, levels, environments, data, test cases, gates, defect
 
 | Level               | Code | What it proves                                                               | Tools                                                                 |
 | ------------------- | ---- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Static / inspection | IN   | Structure, dependencies, tokens, i18n keys, licences, config                 | ESLint (boundaries, a11y, i18n), `madge`, `jscpd`, custom scripts     |
+| Static / inspection | IN   | Structure, dependencies, tokens, i18n keys, licences, config                 | oxlint (boundaries, a11y, i18n), `madge`, `jscpd`, custom scripts     |
 | Unit                | UT   | Pure logic (engine domain, math, mappers, migrations, formatters)            | Vitest                                                                |
 | Property-based      | PT   | Invariants over many random inputs (slider commit, virtual grid, parsers)    | Vitest + `fast-check`                                                 |
 | Component           | CT   | Behaviour and a11y of UI components in isolation, both themes/locales        | Vitest + Testing Library; Storybook interaction checks                |
@@ -83,7 +83,7 @@ Engine and `shared/lib` ≥ 90% · stores ≥ 80% · hooks ≥ 70% · UI compone
 
 | Gate            | When              | Checks                                                                                                       | Blocks        |
 | --------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ | ------------- |
-| **Pre-commit**  | Every commit      | ESLint (staged), Prettier check, typecheck                                                                   | Commit        |
+| **Pre-commit**  | Every commit      | oxlint (staged), Prettier check, typecheck                                                                   | Commit        |
 | **Fast (CI)**   | Every push        | Lint, typecheck, unit/property/component, i18n completeness, forbidden deps, cycles, token literals/contrast | Merge         |
 | **Slow (CI)**   | PR and nightly    | Golden (both backends), e2e + axe, visual regression, size budgets, perf on low-end profile, audit + SBOM    | Merge (PR)    |
 | **Phase exit**  | End of P0…P4      | Gate table in PRD §9.2 plus the phase-specific checks in §4.1                                                | Release train |

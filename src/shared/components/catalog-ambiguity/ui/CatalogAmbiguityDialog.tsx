@@ -53,7 +53,7 @@ export function CatalogAmbiguityDialog(): React.JSX.Element | null {
             {list.length > 1 ? ` ${t("catalog.ambiguous-more", { count: list.length })}` : ""}
           </DialogDescription>
         </DialogHeader>
-        {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus -- the focusable radios inside own focus */}
+        {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- the focusable radios inside own focus */}
         <div ref={rows} role="radiogroup" aria-label={title} onKeyDown={onKeyDown} className="flex flex-col">
           {current.candidates.map(c => (
             <button

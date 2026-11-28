@@ -254,10 +254,10 @@ test("ADR/doc ownership guard (SRS-ARC-018): a structural change needs a docs/AD
   assert.deepEqual(adrProblems(["README.md", "docs/adr/0019-new-thing.md"]), [])
   assert.deepEqual(adrProblems(["src/modules/export/services/export.service.ts"]), []) // not structural, no doc needed
 
-  const bad = adrProblems(["src/shared/entities/masks/helpers/hydrate.helper.ts", "eslint.config.js"])
+  const bad = adrProblems(["src/shared/entities/masks/helpers/hydrate.helper.ts", "oxlint/plugin.js"])
   assert.equal(bad.length, 1)
   assert.match(bad[0], /src\/shared\/entities\/masks\/helpers\/hydrate\.helper\.ts/)
-  assert.match(bad[0], /eslint\.config\.js/)
+  assert.match(bad[0], /oxlint\/plugin\.js/)
 })
 
 test("separation: a file's role comes from its name, and it may only hold that role's kinds (ADR-0021)", () => {

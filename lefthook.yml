@@ -4,8 +4,8 @@ pre-commit:
   parallel: true
   commands:
     lint:
-      glob: "*.{ts,tsx,js,jsx}"
-      run: pnpm eslint {staged_files}
+      glob: "*.{ts,tsx,js,jsx,mjs}"
+      run: pnpm oxlint --deny-warnings --report-unused-disable-directives {staged_files}
     format-check:
       glob: "*.{ts,tsx,js,jsx,css,md,json}"
       run: pnpm prettier --check {staged_files}

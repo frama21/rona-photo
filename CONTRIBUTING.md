@@ -59,7 +59,7 @@ WASM toolchains and SonarQube are services of the same profile (README §Docker)
 | `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                                   |
 | `pnpm test`                             | Vitest unit tests                                                                                                                                                 |
 | `pnpm test:watch`                       | Vitest in watch mode                                                                                                                                              |
-| `pnpm lint` / `lint:fix`                | ESLint 9 flat config, incl. the layer and module boundary rules ([§2](#2-project-structure))                                                                      |
+| `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`, local rules in `oxlint/`), incl. the layer and module boundary rules ([§2](#2-project-structure))                                       |
 | `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                                                 |
 | `pnpm format`                           | Prettier                                                                                                                                                          |
 | `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
@@ -99,7 +99,7 @@ design-system/  # read-only copy of the creative-suite design-system guide (ADR-
                 #   root, then run `node design-system/scripts/sync.mjs --only rona-photo` from the workspace root.
 ```
 
-Import rules (ESLint `boundaries`, `eslint.config.js`; `pnpm test:guards` proves each one fires):
+Import rules (custom oxlint rules `rona/element-types` and `rona/entry-point`, `oxlint/` + `.oxlintrc.json`; `pnpm test:lint` proves each one fires):
 
 | From                          | May import                                                                    |
 | ----------------------------- | ----------------------------------------------------------------------------- |
@@ -186,7 +186,7 @@ feature or concern touched. No attribution footers.
 - `pnpm sonar` stays at **0 issues**. Fix a finding in code; when a rule is genuinely wrong for the case (an ARIA
   role on a canvas or drawing surface, a deliberate wait in a perf test, `!(x > 0)` kept to reject NaN), put
   `// NOSONAR: <reason>` on the exact line Sonar reports — in JSX that is the opening-tag line (`<div // NOSONAR: …`).
-- New or changed functions carry a JSDoc comment (`eslint-plugin-jsdoc`, reported as warnings):
+- New or changed functions carry a JSDoc comment (oxlint `jsdoc` plus the custom `rona/require-jsdoc`, `rona/require-param`, `rona/require-returns`, `rona/check-param-names`; any report fails `pnpm lint`):
   a description, `@param` for each parameter and `@returns` when it returns a value. Leave types
   to TypeScript; don't repeat them as `{type}`. React components (PascalCase) and inline callbacks
   are exempt. Existing code is being backfilled, so don't add new warnings in files you touch.
@@ -384,7 +384,7 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   `scripts/build-jpeg-wasm.sh` (Docker, pinned emsdk image, SHA-256-checked libjpeg-turbo source) plus
   `scripts/jpeg-wasm/rona_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the
   vendor folder.
-- **`core/` may only import `core/` and `shared/entities`.** Not a style guideline — an ESLint boundary rule
+- **`core/` may only import `core/` and `shared/entities`.** Not a style guideline — an oxlint boundary rule
   (ADR-0002, ADR-0020): no React, no DOM, no store. A constant the engine needs (e.g. `RAW_EXTENSIONS`,
   `MAX_LUT_CUBE_SIZE`) is defined in `core/` and _re-exported_ from `app/config/app.config.ts` for everyone else —
   never the other way around. Model-load progress reaches the status bar through an injected reporter.

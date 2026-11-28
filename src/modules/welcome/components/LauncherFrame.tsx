@@ -18,7 +18,7 @@ export function LauncherFrame({ className }: Readonly<{ className?: string }>) {
   const canOpenFolder = supportsFileSystemAccess()
   return (
     // The click on the bare frame is a pointer shortcut; keyboard users have the buttons inside.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
     <div
       onClick={e => {
         // Only the bare frame: its buttons and the name field do their own thing.

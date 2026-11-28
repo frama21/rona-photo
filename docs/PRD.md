@@ -30,7 +30,7 @@ The revamp is delivered **incrementally** on the live product. Existing user dat
 | Area         | v1.3.0 fact                                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | Stack        | React 19, TypeScript strict, Tailwind 4, Zustand 5, Radix primitives (16 packages), Vite 8, Vite PWA, Vitest, Playwright |
-| Architecture | Feature-Sliced Design, 7 layers, ESLint boundary rules; no import cycles                                                 |
+| Architecture | Feature-Sliced Design, 7 layers, oxlint boundary rules (custom rules); no import cycles                                  |
 | Engine       | WebGL2 and WebGPU renderers behind one `Renderer` interface; Canvas 2D fallback; LibRaw WASM; ONNX Runtime Web; workers  |
 | Quality      | ≈ 200 unit tests in 28 files; one Playwright smoke test; **no visual-regression suite**                                  |
 | Measured     | LCP 807 ms · CLS 0.00 · entry chunk 105 KB (32 KB gzip) · 10k-catalog open 337 ms · 26 MP ARW full demosaic ≈ 3.7 s      |
@@ -251,7 +251,7 @@ _Not applicable:_ 3.3.8 Accessible Authentication (no login exists). Criterion 4
 | REQ-TST-005 | Performance checks in CI on the low-end profile (Lighthouse CI plus a trace-based interaction test).                                                                                                       | Should | 🆕     |
 | REQ-DEV-001 | `pnpm install && pnpm dev` works on a clean machine; a contributor guide covers structure, "add a feature slice", "add a UI component", "update a model", and the gotchas list.                            | Must   | 🔧     |
 | REQ-DEV-002 | Every structural decision is an ADR; documents in `docs/` have owners and are updated in the same PR as the change.                                                                                        | Must   | 🆕     |
-| REQ-DEV-003 | Keep Conventional Commits, lefthook pre-commit (ESLint, Prettier, typecheck) and `pnpm ci`.                                                                                                                | Should | ✅     |
+| REQ-DEV-003 | Keep Conventional Commits, lefthook pre-commit (oxlint, Prettier, typecheck) and `pnpm ci`.                                                                                                                | Should | ✅     |
 | REQ-I18-001 | **i18n architecture:** all user-facing strings come from typed message catalogues (no literals in components); locale chunks are lazy-loaded and cached for offline use.                                   | Must   | 🆕     |
 | REQ-I18-002 | **Two locales at launch: English (default fallback) and Indonesian.** Initial locale comes from the browser language; switchable in Settings without reload; the choice persists.                          | Must   | 🆕     |
 | REQ-I18-003 | Correct language metadata: `<html lang>` follows the active locale and mixed-language content is marked (WCAG 3.1.1, 3.1.2).                                                                               | Must   | 🆕     |

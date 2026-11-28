@@ -65,7 +65,7 @@ function ProjectGate({ children }: Readonly<{ children: ReactNode }>) {
       live = false
     }
     // Boot-time only: the gate never re-restores after the first result.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (!projectId) return <Redirect to={paths.welcome()} replace />
