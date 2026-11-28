@@ -1,4 +1,4 @@
-/** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, suite switcher, Help, Settings, Export. */
+/** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, Help, Settings, Export. */
 import { Suspense } from "react"
 import {
   ArrowLeft,
@@ -24,7 +24,6 @@ import {
   DropdownMenuTrigger,
   IconTooltip,
   Skeleton,
-  SuiteSwitcher,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -204,7 +203,7 @@ export function TopNavbar() {
         </TabsList>
       </Tabs>
 
-      {/* Right, in the design guide's order: phone activity, undo/redo (Develop), Close project, the suite switcher, Help,
+      {/* Right, in the design guide's order: phone activity, undo/redo (Develop), Close project, Help,
           Settings (they never move, WCAG 3.2.6), then the one primary action. */}
       <div className="flex shrink-0 items-center justify-end gap-1">
         <SaveStatusIndicator />
@@ -221,7 +220,6 @@ export function TopNavbar() {
             <span className="sr-only md:not-sr-only">{t("shell.top-navbar.close-project")}</span>
           </Button>
         )}
-        <SuiteSwitcher current="rona" className="hidden md:inline-flex" />
         <span className="inline-flex">
           <DropdownMenu>
             <IconTooltip label={t("common.help")}>

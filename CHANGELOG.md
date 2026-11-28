@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Removed
+
+- The NATA / RONA / KALA switch is gone from the top bar (design system TopBar: no app switch).
+
 ### Changed
 
 - Linting moved from ESLint to oxlint. Rules oxlint does not ship (layer boundaries, module entry points, `require-jsdoc`,

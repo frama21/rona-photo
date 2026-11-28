@@ -14,7 +14,6 @@ export { SelectionBar } from "./selection-bar"
 export { KeyValueList } from "./key-value-list"
 export { KeyValueRow } from "./key-value-row"
 export { PanelSectionHeader } from "./panel-section-header"
-export { SuiteSwitcher } from "./suite-switcher"
 export { Select, SelectValue, SelectTrigger, SelectContent, SelectItem } from "./select"
 export { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "./dialog"
 export {
