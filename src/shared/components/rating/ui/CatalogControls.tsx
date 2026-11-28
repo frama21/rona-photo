@@ -1,41 +1,42 @@
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord, Rating } from "@/shared/entities/image-record"
 import { COLOR_LABELS } from "@/shared/entities/image-record"
-import { useAppStore } from "@/app/stores"
-import { RatingStars } from "@/shared/components/rating"
 import { SegmentedControl, SwatchPicker } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+import { RatingStars } from "./RatingStars"
 
 /**
  * The "Catalog" group of the metadata panel (design-system/components/MetadataPanel): three stacked fields, Rating
- * (editable stars), Label (swatches) and Flag (segmented). A change saves at once and applies to every selected
- * photo when this one is part of the selection. A readonly or corrupt shared catalog disables all three.
- * @param props - The photo being shown.
+ * (editable stars), Label (swatches) and Flag (segmented). The caller saves a change at once; a readonly or corrupt
+ * shared catalog disables all three and still shows the values.
+ * @param props - The photo and what to do on a change.
  * @param props.image - The photo.
+ * @param props.locked - The catalog cannot be written.
+ * @param props.onRating - Called with the new rating.
+ * @param props.onLabel - Called with the new label.
+ * @param props.onFlag - Called with the new flag.
  * @returns The three fields.
  */
-export function CatalogControls({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
+export function CatalogControls({
+  image,
+  locked,
+  onRating,
+  onLabel,
+  onFlag
+}: Readonly<{
+  image: ImageRecord
+  locked: boolean
+  onRating: (r: Rating) => void
+  onLabel: (l: ImageRecord["colorLabel"]) => void
+  onFlag: (f: ImageRecord["flag"]) => void
+}>): React.JSX.Element {
   const t = useT()
-  const locked = useAppStore(s => s.catalog.catalogStatus === "readonly" || s.catalog.catalogStatus === "corrupt")
-  /**
-   * The photos a change applies to.
-   * @returns The selection when it holds this photo, else this photo.
-   */
-  const ids = (): string[] => {
-    const { selectedImageIds } = useAppStore.getState().catalog
-    return selectedImageIds.includes(image.id) && selectedImageIds.length > 1 ? selectedImageIds : [image.id]
-  }
-  /**
-   * The catalog slice (read at call time).
-   * @returns Its actions.
-   */
-  const catalog = () => useAppStore.getState().catalog
   const field = "flex flex-col gap-1 text-[13px] leading-[18px]"
   return (
     <div className="flex flex-col gap-2">
       <div className={field}>
         <span className="text-muted-foreground">{t("common.rating")}</span>
         <span className="-ml-1">
-          <RatingStars rating={image.rating} onChange={r => catalog().setRating(ids(), r)} readOnly={locked} />
+          <RatingStars plain rating={image.rating} onChange={onRating} readOnly={locked} />
         </span>
       </div>
       <div className={field}>
@@ -44,7 +45,7 @@ export function CatalogControls({ image }: Readonly<{ image: ImageRecord }>): Re
           label={t("common.color-label-2")}
           disabled={locked}
           value={image.colorLabel}
-          onChange={v => catalog().setColorLabel(ids(), v as ImageRecord["colorLabel"])}
+          onChange={v => onLabel(v as ImageRecord["colorLabel"])}
           options={[
             { value: "none", label: t("catalog.no-label") },
             ...COLOR_LABELS.map(l => ({
@@ -61,7 +62,7 @@ export function CatalogControls({ image }: Readonly<{ image: ImageRecord }>): Re
           label={t("common.flag")}
           disabled={locked}
           value={image.flag}
-          onChange={v => catalog().setFlag(ids(), v as ImageRecord["flag"])}
+          onChange={v => onFlag(v as ImageRecord["flag"])}
           options={[
             { value: "none", label: t("catalog.flag-none") },
             { value: "pick", label: t("common.picked") },

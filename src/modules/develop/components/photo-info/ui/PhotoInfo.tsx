@@ -10,7 +10,8 @@ import {
 } from "@/shared/helpers/format.helper"
 import { KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
-import { CatalogControls } from "./CatalogControls"
+import { CatalogControls } from "@/shared/components/rating"
+import { useCatalogMarks } from "@/shared/services/catalog"
 
 function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>): React.JSX.Element {
   return (
@@ -25,6 +26,7 @@ function Section({ title, children }: Readonly<{ title: string; children: React.
 export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
   const t = useT()
   const locale = useLocale()
+  const marks = useCatalogMarks(image)
 
   const { exif, dimensions, metadata } = image
   const location = metadata.location ?? exif.gps
@@ -32,7 +34,7 @@ export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JS
     <div className="flex flex-col gap-4">
       <div>
         <p className="mb-2 text-sm font-medium text-foreground">{t("common.catalog")}</p>
-        <CatalogControls image={image} />
+        <CatalogControls image={image} {...marks} />
         <KeyValueList>
           <KeyValueRow
             label={t("common.keywords")}

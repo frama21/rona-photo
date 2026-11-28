@@ -9,6 +9,7 @@ import { useAppStore } from "@/app/stores"
 import type { Collection } from "@/shared/entities/project-db"
 import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helper"
 import {
+  adoptFromCatalog,
   applyCatalog,
   collectionSignature,
   hasSharedData,
@@ -60,6 +61,28 @@ export async function syncCatalog(
   collections: Collection[]
 ): Promise<CatalogWrite | "failed"> {
   try {
+    const read = await readCatalog(handle)
+    if (read.status === "readonly" || read.status === "corrupt") {
+      useAppStore.getState().catalog.setCatalogStatus(read.status)
+      return read.status
+    }
+    // Catalog first: what RONA has not changed follows the catalog, so defaults never overwrite another app's data.
+    if (read.catalog) {
+      const adoption = adoptFromCatalog(read.catalog, images, collections, last, known)
+      if (adoption.images.size + adoption.collections.size + adoption.added.length > 0) {
+        const { catalog } = useAppStore.getState()
+        for (const [id, patch] of adoption.images) catalog.updateImage(id, patch)
+        useAppStore.setState(s => {
+          for (const [id, k] of adoption.collections) {
+            const at = s.catalog.collections.findIndex(x => x.id === id)
+            if (at >= 0) s.catalog.collections[at] = k
+          }
+          s.catalog.collections.push(...adoption.added)
+        })
+        images = images.map(i => (adoption.images.has(i.id) ? { ...i, ...adoption.images.get(i.id) } : i))
+        collections = [...collections.map(k => adoption.collections.get(k.id) ?? k), ...adoption.added]
+      }
+    }
     const sigs = new Map<string, string>([
       ...images.map(i => [i.id, sharedSignature(i)] as const),
       ...collections.map(k => [k.id, collectionSignature(k)] as const)
@@ -70,11 +93,6 @@ export async function syncCatalog(
      * @returns True when changed.
      */
     const changed = (id: string) => sigs.get(id) !== last.get(id)
-    const read = await readCatalog(handle)
-    if (read.status === "readonly" || read.status === "corrupt") {
-      useAppStore.getState().catalog.setCatalogStatus(read.status)
-      return read.status
-    }
     // Photos that need a new entry get their fingerprint now (only those: it reads three samples of each file).
     const have = new Set(Object.values(read.catalog?.files ?? {}).map(f => f.path))
     const inCollection = new Set(collections.flatMap(k => k.imageIds))

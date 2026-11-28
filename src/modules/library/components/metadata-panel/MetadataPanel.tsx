@@ -11,6 +11,8 @@ import {
   Button,
   IconTooltip
 } from "@/shared/components/ui"
+import { CatalogControls } from "@/shared/components/rating"
+import { useCatalogMarks } from "@/shared/services/catalog"
 import { ExifSection } from "./ExifSection"
 import { FileSection } from "./FileSection"
 import { InfoSection } from "./InfoSection"
@@ -98,9 +100,17 @@ export function MetadataPanel() {
 
 function PanelBody({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
+  const marks = useCatalogMarks(image)
 
   return (
-    <Accordion type="multiple" defaultValue={["info", "exif", "keywords", "file"]}>
+    <Accordion type="multiple" defaultValue={["catalog", "info", "exif", "keywords", "file"]}>
+      <AccordionItem value="catalog">
+        <AccordionTrigger>{t("common.catalog")}</AccordionTrigger>
+        <AccordionContent>
+          <CatalogControls image={image} {...marks} />
+        </AccordionContent>
+      </AccordionItem>
+
       <AccordionItem value="info">
         <AccordionTrigger>{t("common.info")}</AccordionTrigger>
         <AccordionContent>

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- A fresh project opened in a folder that already has a shared catalog no longer overwrites the catalog with default
+  ratings: photos take rating, label, flag and keywords from it, and files moved outside RONA are found again.
+
 ### Added
 
 - **Shared catalog** (ADR-0045): a folder project reads and writes `.creative-suite.json`, so ratings, colour labels,

@@ -2,7 +2,7 @@ import type { Catalog, CatalogFile } from "@/shared/entities/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { Collection } from "@/shared/entities/project-db"
 import { CATALOG_COLORS as COLORS } from "../constants/catalog-file.constant"
-import type { FileInfo } from "../types/catalog-file.types"
+import type { Adoption, FileInfo } from "../types/catalog-file.types"
 import { uuid } from "@/shared/helpers/uuid.helper"
 
 /**
@@ -140,4 +140,56 @@ export function mirrorToCatalog(
   const before = c.collections.length
   c.collections = c.collections.filter(k => alive.has(k.id) || !known.has(k.id))
   return dirty || c.collections.length !== before
+}
+
+/**
+ * Catalog first, at every sync: a photo or collection RONA has not changed since the last sync (or has not seen yet,
+ * as after importing a fresh folder) follows the catalog, so the app's defaults never overwrite an entry written by
+ * another app. Only what RONA itself changed is mirrored afterwards.
+ * @param c - The catalog.
+ * @param images - The project's photos.
+ * @param collections - The project's collections.
+ * @param last - The signatures at the last sync, by photo or collection id.
+ * @param known - Ids of collections RONA has seen in the catalog (a deleted one is not brought back).
+ * @returns The patches to apply to the project.
+ */
+export function adoptFromCatalog(
+  c: Catalog,
+  images: readonly ImageRecord[],
+  collections: readonly Collection[],
+  last: ReadonlyMap<string, string>,
+  known: ReadonlySet<string>
+): Adoption {
+  const out: Adoption = { images: new Map(), collections: new Map(), added: [] }
+  const idByPath = new Map(Object.entries(c.files).map(([id, f]) => [f.path, id]))
+  const imageByFile = new Map<string, string>()
+  for (const img of images) {
+    const fid = idByPath.get(img.relativePath)
+    const e = fid ? c.files[fid] : undefined
+    if (!fid || !e) continue
+    imageByFile.set(fid, img.id)
+    if (last.has(img.id) && sharedSignature(img) !== last.get(img.id)) continue // RONA changed it: mirror
+    const have = shared(img)
+    const same =
+      JSON.stringify([have.rating, have.colorLabel, have.flag, have.keywords]) ===
+      JSON.stringify([e.rating, e.colorLabel, e.flag, e.keywords])
+    if (!same)
+      out.images.set(img.id, {
+        rating: e.rating,
+        colorLabel: e.colorLabel ?? "none",
+        flag: e.flag ?? "none",
+        keywords: [...e.keywords]
+      })
+  }
+  for (const k of c.collections) {
+    const imageIds = k.fileIds.map(f => imageByFile.get(f)).filter((x): x is string => !!x)
+    const mine = collections.find(x => x.id === k.id)
+    if (!mine) {
+      if (!known.has(k.id)) out.added.push({ id: k.id, name: k.name, imageIds, createdAt: k.createdAt })
+    } else if (!last.has(k.id) || collectionSignature(mine) === last.get(k.id)) {
+      if (mine.name !== k.name || JSON.stringify(mine.imageIds) !== JSON.stringify(imageIds))
+        out.collections.set(k.id, { ...mine, name: k.name, imageIds })
+    }
+  }
+  return out
 }

@@ -154,7 +154,12 @@ async function createEmptyFolderProject(handle: FileSystemDirectoryHandle): Prom
   dirHandles.set(projectId, handle)
   await persistDirectoryHandle(projectId, handle)
   await storage.writeProjectDB(projectId, db, handle)
-  loadIntoStore(db)
+  // A folder that came with a shared catalog (written by NATA, say): moved files are found again by their
+  // fingerprint, and the photos imported next take their marks from it (ADR-0045).
+  const ambiguous = await reconcileCatalog(handle, () => scanDirectory(handle, true))
+  const catalog = await applyCatalogOnOpen(handle, db)
+  loadIntoStore(db, { catalogStatus: catalog })
+  setAmbiguities(handle, ambiguous)
   await updateRecents({
     id: projectId,
     name: db.name,

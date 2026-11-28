@@ -1,5 +1,6 @@
 import { useId } from "react"
 import { cn } from "@/shared/helpers/cn.helper"
+import { NO_COLOR } from "./constants/swatch-picker.constant"
 import type { SwatchPickerProps } from "./types/swatch-picker.types"
 
 /**
@@ -32,11 +33,9 @@ export function SwatchPicker({
           />
           <span
             aria-hidden
-            style={o.color ? { background: o.color } : undefined}
+            style={{ background: o.color ?? NO_COLOR }}
             className={cn(
-              "pointer-events-none size-8 rounded-full shadow-[inset_0_0_0_1px_var(--border)] peer-checked:shadow-[inset_0_0_0_1px_var(--border),0_0_0_2px_var(--bg),0_0_0_4px_var(--fg)] peer-focus-visible:shadow-[0_0_0_2px_var(--focus-inner),0_0_0_4px_var(--focus-outer)] peer-disabled:opacity-50",
-              !o.color &&
-                "bg-[linear-gradient(to_top_right,transparent_calc(50%-0.75px),var(--danger)_50%,transparent_calc(50%+0.75px)),var(--surface-3)]"
+              "pointer-events-none size-8 rounded-full shadow-[inset_0_0_0_1px_var(--border)] peer-checked:shadow-[inset_0_0_0_1px_var(--border),0_0_0_2px_var(--bg),0_0_0_4px_var(--fg)] peer-focus-visible:shadow-[0_0_0_2px_var(--focus-inner),0_0_0_4px_var(--focus-outer)] peer-disabled:opacity-50"
             )}
           />
         </label>

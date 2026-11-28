@@ -1,4 +1,6 @@
 import type { Catalog, CatalogStatus } from "@/shared/entities/catalog"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import type { Collection } from "@/shared/entities/project-db"
 
 /** The facts a new catalog entry needs from the file on disk. */
 export interface FileInfo {
@@ -26,4 +28,11 @@ export interface Ambiguity {
   id: string
   path: string
   candidates: CatalogCandidate[]
+}
+
+/** What the catalog changes in the project before a sync: photos and collections to patch, collections to add. */
+export interface Adoption {
+  images: Map<string, Pick<ImageRecord, "rating" | "colorLabel" | "flag" | "keywords">>
+  collections: Map<string, Collection>
+  added: Collection[]
 }

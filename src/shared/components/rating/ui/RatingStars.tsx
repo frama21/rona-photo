@@ -9,7 +9,13 @@ import { STARS } from "@/shared/components/rating/constants/rating-stars.constan
  * Star rating control (PRD L2). Click star n to set rating n; clicking the
  * current rating again clears it to 0.
  */
-export function RatingStars({ rating, onChange, size = "md", readOnly = false }: Readonly<RatingStarsProps>) {
+export function RatingStars({
+  rating,
+  onChange,
+  size = "md",
+  readOnly = false,
+  plain = false
+}: Readonly<RatingStarsProps>) {
   const t = useT()
 
   const iconClass = size === "sm" ? "h-3 w-3" : "h-4 w-4"
@@ -26,7 +32,12 @@ export function RatingStars({ rating, onChange, size = "md", readOnly = false }:
           <Star
             key={n}
             aria-hidden
-            className={cn(iconClass, n <= rating ? "fill-current text-rating-star" : "text-muted-foreground/40")}
+            className={cn(
+              iconClass,
+              n <= rating
+                ? cn("fill-current", plain ? "text-foreground" : "text-rating-star")
+                : "text-muted-foreground/40"
+            )}
           />
         ))}
       </span>
@@ -47,8 +58,8 @@ export function RatingStars({ rating, onChange, size = "md", readOnly = false }:
           aria-pressed={n <= rating}
           className={cn(
             "inline-flex size-6 items-center justify-center rounded-sm transition-[color,scale] duration-(--dur-base) ease-out active:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-            "hover:text-rating-star",
-            n <= rating ? "text-rating-star" : "text-muted-foreground/40"
+            plain ? "hover:text-foreground" : "hover:text-rating-star",
+            n <= rating ? (plain ? "text-foreground" : "text-rating-star") : "text-muted-foreground/40"
           )}
           onClick={e => {
             e.stopPropagation()

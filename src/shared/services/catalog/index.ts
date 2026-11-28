@@ -30,6 +30,7 @@ export {
 export type { ImportSummary } from "./types/import-images.types"
 export { visibleImages } from "./helpers/filtering.helper"
 
+export { useCatalogMarks } from "./hooks/use-catalog-marks.hook"
 export { useThumbnail } from "./hooks/use-thumbnail.hook"
 export * from "../processing"
 export type { Ambiguity } from "./types/catalog-file.types"

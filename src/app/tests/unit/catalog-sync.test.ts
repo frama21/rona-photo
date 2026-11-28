@@ -7,6 +7,7 @@ import { fingerprint, fingerprintOffsets, fullHash, type Catalog } from "@/share
 import { applyCatalogOnOpen, syncCatalog } from "@/shared/services/catalog/services/catalog-sync.service"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { Collection } from "@/shared/entities/project-db"
+import { resetStore } from "../../../../tests/store-test-utils"
 import { makeImageRecord } from "../../../../tests/factories"
 
 const DIR = join(process.cwd(), "design-system/lib/catalog-fixtures")
@@ -221,5 +222,80 @@ describe("matching on open", () => {
     expect(cat(dir).files["id-a.jpg"].path).toBe("S2/a.jpg")
     await resolveAmbiguity(dir, "id-a.jpg", null)
     expect(cat(dir).files["id-a.jpg"].missing).toBe(true)
+  })
+})
+
+describe("a fresh project in a folder that already has a NATA catalog", () => {
+  it("keeps NATA's data, follows the moved file and shows both in the project", async () => {
+    const files = { "photo_1.jpg": "one-one", "photo_2.jpg": "two-two-two" }
+    const full = JSON.parse(fixture("valid-minimal.json")) as Catalog
+    full.revision = 1
+    full.writer = { app: "nata-sort", version: "1" }
+    full.files = {
+      a1: {
+        path: "photo_1.jpg",
+        size: files["photo_1.jpg"].length,
+        mtime: 1,
+        fp: await fingerprint(new Blob([files["photo_1.jpg"]])),
+        rating: 4,
+        colorLabel: "blue",
+        flag: "pick",
+        keywords: []
+      },
+      a2: {
+        path: "photo_2.jpg",
+        size: files["photo_2.jpg"].length,
+        mtime: 1,
+        fp: await fingerprint(new Blob([files["photo_2.jpg"]])),
+        rating: 2,
+        colorLabel: "purple",
+        flag: "reject",
+        keywords: ["x"]
+      }
+    }
+    const dir = mockDir({ [CATALOG]: JSON.stringify(full), "photo_2.jpg": files["photo_2.jpg"] })
+    // photo_1.jpg now lives in Sorted/ (outside RONA): the scan finds it there.
+    const scan = async () =>
+      [
+        { relativePath: "photo_2.jpg", file: new File([files["photo_2.jpg"]], "photo_2.jpg") },
+        { relativePath: "Sorted/photo_1.jpg", file: new File([files["photo_1.jpg"]], "photo_1.jpg") }
+      ] as never
+    expect(await reconcileCatalog(dir, scan)).toEqual([])
+    await applyCatalogOnOpen(dir, { images: [], collections: [] })
+
+    // The import then creates photos with RONA's defaults.
+    const store = resetStore([])
+    store.getState().catalog.setProject({
+      id: "p1",
+      name: "Fresh",
+      mode: "directory",
+      createdAt: "x",
+      settings: { mode: "directory", previewResolution: 1920, writeSidecars: true },
+      images: [photo("i1", "Sorted/photo_1.jpg"), photo("i2", "photo_2.jpg")],
+      collections: [],
+      smartCollections: [],
+      presets: [],
+      exportPresets: [],
+      thumbSigs: {}
+    })
+    const state = () => store.getState().catalog
+    await syncCatalog(dir, state().images, state().collections)
+
+    const c = cat(dir)
+    expect(c.files.a1).toMatchObject({ path: "Sorted/photo_1.jpg", rating: 4, colorLabel: "blue", flag: "pick" })
+    expect(c.files.a2).toMatchObject({ rating: 2, colorLabel: "purple", flag: "reject", keywords: ["x"] })
+    expect(state().images.find(i => i.id === "i2")).toMatchObject({
+      rating: 2,
+      colorLabel: "purple",
+      flag: "reject",
+      keywords: ["x"]
+    })
+    expect(state().images.find(i => i.id === "i1")).toMatchObject({ rating: 4, colorLabel: "blue", flag: "pick" })
+
+    // A later change in RONA is still mirrored.
+    state().setRating(["i2"], 5)
+    await syncCatalog(dir, state().images, state().collections)
+    expect(cat(dir).files.a2.rating).toBe(5)
+    expect(cat(dir).files.a1.rating).toBe(4)
   })
 })
