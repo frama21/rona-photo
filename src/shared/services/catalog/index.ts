@@ -8,6 +8,12 @@ export {
   getProjectDirHandle,
   writeSidecar
 } from "./services/project.service"
+export {
+  subscribeAmbiguities,
+  getAmbiguities,
+  decideLater,
+  answerAmbiguity
+} from "./services/catalog-ambiguity.service"
 export { syncCatalog } from "./services/catalog-sync.service"
 export { rebuildMissingAssets } from "./services/rebuild-assets.service"
 export { importFiles, toScannedFiles, attachSidecars } from "./services/import-images.service"
@@ -26,4 +32,5 @@ export { visibleImages } from "./helpers/filtering.helper"
 
 export { useThumbnail } from "./hooks/use-thumbnail.hook"
 export * from "../processing"
+export type { Ambiguity } from "./types/catalog-file.types"
 export type { OpenFolderOutcome, ReconcileResult } from "./types/reconcile.types"

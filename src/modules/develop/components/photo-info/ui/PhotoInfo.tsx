@@ -8,12 +8,9 @@ import {
   formatMegapixels,
   formatShutter
 } from "@/shared/helpers/format.helper"
-import { useAppStore } from "@/app/stores"
-import { RatingStars } from "@/shared/components/rating"
 import { KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
-import { FLAG_LABEL } from "@/modules/develop/components/photo-info/constants/photo-info.constant"
-import { cap } from "@/modules/develop/components/photo-info/helpers/photo-info.helper"
+import { CatalogControls } from "./CatalogControls"
 
 function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>): React.JSX.Element {
   return (
@@ -33,6 +30,17 @@ export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JS
   const location = metadata.location ?? exif.gps
   return (
     <div className="flex flex-col gap-4">
+      <div>
+        <p className="mb-2 text-sm font-medium text-foreground">{t("common.catalog")}</p>
+        <CatalogControls image={image} />
+        <KeyValueList>
+          <KeyValueRow
+            label={t("common.keywords")}
+            value={image.keywords.length > 0 ? image.keywords.join(", ") : "—"}
+          />
+        </KeyValueList>
+      </div>
+
       <Section title={t("common.file")}>
         <KeyValueRow label={t("common.name")} value={image.fileName} />
         <KeyValueRow label={t("metadata.photo-info.path")} value={image.relativePath} />
@@ -62,22 +70,6 @@ export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JS
           value={isPv2Raw(image) ? t("common.color-space-raw") : (exif.colorSpace ?? "—")}
         />
         <KeyValueRow label={t("common.gps")} value={formatCoordinates(location)} />
-      </Section>
-
-      <Section title={t("common.catalog")}>
-        <dt className="self-center text-muted-foreground">{t("common.rating")}</dt>
-        <dd className="-ml-1">
-          <RatingStars
-            rating={image.rating}
-            onChange={r => useAppStore.getState().catalog.setRating([image.id], r)}
-          />
-        </dd>
-        <KeyValueRow label={t("common.color-label-2")} value={cap(image.colorLabel)} />
-        <KeyValueRow label={t("common.flag")} value={FLAG_LABEL[image.flag] ?? "—"} />
-        <KeyValueRow
-          label={t("common.keywords")}
-          value={image.keywords.length > 0 ? image.keywords.join(", ") : "—"}
-        />
       </Section>
 
       {(metadata.title || metadata.caption || metadata.copyright) && (

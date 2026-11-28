@@ -54,6 +54,14 @@ export function initApp(): Promise<void> {
   startPersistence(useAppStore)
   startRouteSync(useAppStore)
 
+  // A shared catalog that is newer or damaged is shown but never written: one info toast, whichever way the project
+  // was opened (Katalog.mdx).
+  useAppStore.subscribe((state, prev) => {
+    const s = state.catalog.catalogStatus
+    if (s !== prev.catalog.catalogStatus && (s === "readonly" || s === "corrupt"))
+      toast({ type: "info", title: t("catalog.read-only-toast") })
+  })
+
   // Flush pending project writes when the tab closes (TDD §4.3); ask first when work would still be lost.
   window.addEventListener("beforeunload", e => {
     flushProjectSave()

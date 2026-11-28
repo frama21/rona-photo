@@ -3,6 +3,16 @@
  * the catalogue is merged in app/i18n and typed through `MessageCatalog` (ADR-0020).
  */
 export const en = {
+  "catalog.read-only-toast":
+    "Shared catalog is read-only: it was written by a newer version or is unreadable. Ratings and labels will not be saved to it.",
+  "catalog.ambiguous-title": "Which file is {path}?",
+  "catalog.ambiguous-body": "Several files look the same. Pick the one this entry belongs to.",
+  "catalog.ambiguous-more": "{count, plural, one {# question is waiting} other {# questions are waiting}}",
+  "catalog.none-of-these": "None of these",
+  "catalog.decide-later": "Decide later",
+  "catalog.use-file": "Use this file",
+  "catalog.no-label": "No color",
+  "catalog.flag-none": "None",
   "common.all-photos": "All photos",
   "common.amount": "Amount",
   "common.angle": "Angle",

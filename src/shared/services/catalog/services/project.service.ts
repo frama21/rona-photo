@@ -24,6 +24,8 @@ import { useAppStore } from "@/app/stores"
 import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constant"
 import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helper"
 import { applyCatalogOnOpen, syncCatalog } from "./catalog-sync.service"
+import { reconcileCatalog } from "./catalog-reconcile.service"
+import { setAmbiguities } from "./catalog-ambiguity.service"
 import type { OpenFolderOutcome } from "@/shared/services/catalog/types/reconcile.types"
 
 /**
@@ -99,7 +101,10 @@ export function onProjectSwitch(hook: () => void): void {
  * @param db - The project database.
  * @param opts - Open the project read-only.
  */
-function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
+function loadIntoStore(
+  db: ProjectDB,
+  opts: { readOnly?: boolean; catalogStatus?: "none" | "valid" | "readonly" | "corrupt" } = {}
+): void {
   // Opening a project (possibly switching from another) must not leak the
   // previous one's object URLs or reuse its offscreen thumbnail renderer.
   storage.releaseUrls()
@@ -129,7 +134,8 @@ function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
     keywordSets: db.keywordSets,
     luts: db.luts,
     thumbSigs: db.thumbSigs ?? {},
-    readOnly: opts.readOnly
+    readOnly: opts.readOnly,
+    catalogStatus: opts.catalogStatus
   })
   useAppStore.getState().ui.setView("library")
 }
@@ -206,12 +212,14 @@ export async function openProjectFromDirectory(): Promise<OpenFolderOutcome> {
   const scanned = await scanDirectory(handle, true)
   const reconcile = reconcileWithFolder(db.images, scanned)
   // Catalog first (ADR-0045): the shared catalog's data wins; a photo it does not know is migrated from the database.
+  const ambiguous = readOnly ? [] : await reconcileCatalog(handle, async () => scanned)
   const catalog = await applyCatalogOnOpen(handle, db)
 
   dirHandles.set(projectId, handle)
   await persistDirectoryHandle(projectId, handle)
-  loadIntoStore(db, { readOnly })
+  loadIntoStore(db, { readOnly, catalogStatus: catalog })
   if (!readOnly) await syncCatalog(handle, db.images, db.collections)
+  setAmbiguities(handle, ambiguous)
   await updateRecents({
     id: projectId,
     name: db.name,
@@ -219,7 +227,7 @@ export async function openProjectFromDirectory(): Promise<OpenFolderOutcome> {
     imageCount: db.images.length,
     lastOpenedAt: new Date().toISOString()
   })
-  return { kind: "restored", projectId, handle, readOnly, reconcile, catalog }
+  return { kind: "restored", projectId, handle, readOnly, reconcile }
 }
 
 /**
@@ -309,10 +317,12 @@ export async function openProject(projectId: string): Promise<boolean> {
 
   if (db.settings.mode === "directory") await reconnectFolder(projectId, db, handle, readOnly)
   const folder = db.settings.mode === "directory" ? handle : null
-  if (folder) await applyCatalogOnOpen(folder, db)
+  const ambiguous = folder && !readOnly ? await reconcileCatalog(folder, () => scanDirectory(folder, true)) : []
+  const catalog = folder ? await applyCatalogOnOpen(folder, db) : "none"
 
-  loadIntoStore(db, { readOnly })
+  loadIntoStore(db, { readOnly, catalogStatus: catalog })
   if (folder && !readOnly) await syncCatalog(folder, db.images, db.collections)
+  if (folder) setAmbiguities(folder, ambiguous)
   await updateRecents({
     id: db.id,
     name: db.name,

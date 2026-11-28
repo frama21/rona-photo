@@ -13,3 +13,17 @@ export type CatalogRead =
 
 /** Why a write did not happen, or that it did. `unchanged`: nothing to write. */
 export type CatalogWrite = "written" | "unchanged" | "readonly" | "corrupt"
+
+/** A file on disk that an entry with several candidates may have moved to. */
+export interface CatalogCandidate {
+  path: string
+  size: number
+  modified: number
+}
+
+/** An entry whose file has more than one candidate: the user is asked which one it is. */
+export interface Ambiguity {
+  id: string
+  path: string
+  candidates: CatalogCandidate[]
+}

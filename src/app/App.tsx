@@ -1,3 +1,4 @@
+import { CatalogAmbiguityDialog } from "@/shared/components/catalog-ambiguity"
 import { lazy, Suspense } from "react"
 import { TooltipProvider } from "@/shared/components/ui/tooltip"
 import { Toaster } from "@/shared/components/ui/toast"
@@ -102,6 +103,7 @@ export function App() {
           <ActionHud />
           <Toaster />
           <ConfirmDialogGate />
+          <CatalogAmbiguityDialog />
         </TooltipProvider>
       </ThemeProvider>
     </GlobalErrorBoundary>

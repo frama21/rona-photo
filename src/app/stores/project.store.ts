@@ -25,6 +25,8 @@ export const createProjectPart: CatalogPart<
   | "addLut"
   | "removeLut"
   | "readOnly"
+  | "catalogStatus"
+  | "setCatalogStatus"
   | "thumbSigs"
   | "setProject"
   | "updateProjectSettings"
@@ -62,6 +64,13 @@ export const createProjectPart: CatalogPart<
 
   readOnly: false,
 
+  catalogStatus: "none",
+
+  setCatalogStatus: status =>
+    set(s => {
+      s.catalog.catalogStatus = status
+    }),
+
   thumbSigs: {},
 
   setProject: db =>
@@ -83,6 +92,7 @@ export const createProjectPart: CatalogPart<
         ...new Set(db.images.map(img => img.editSettings.lut?.fileName).filter((f): f is string => !!f))
       ]
       s.catalog.readOnly = db.readOnly ?? false
+      s.catalog.catalogStatus = db.catalogStatus ?? "none"
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = db.images[0]?.id ?? null
       s.catalog.filter = { ...DEFAULT_FILTER }
@@ -106,6 +116,7 @@ export const createProjectPart: CatalogPart<
       s.catalog.keywordSets = []
       s.catalog.luts = []
       s.catalog.readOnly = false
+      s.catalog.catalogStatus = "none"
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = null
       s.catalog.thumbSigs = {}

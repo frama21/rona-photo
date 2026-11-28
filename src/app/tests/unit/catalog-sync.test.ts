@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { reconcileCatalog, resolveAmbiguity } from "@/shared/services/catalog/services/catalog-reconcile.service"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { beforeEach, describe, expect, it } from "vitest"
@@ -160,5 +161,65 @@ describe("catalog + mirror", () => {
     await syncCatalog(dir, images, [])
     expect(cat(dir).ext).toEqual({ "nata-sort": { keep: true } })
     expect(Object.keys(cat(dir).files)).toHaveLength(Object.keys(full.files).length + 1)
+  })
+})
+
+describe("matching on open", () => {
+  /** A catalog with one entry per `[path, content]`, fingerprinted from that content. */
+  async function setup(entries: Record<string, string>, onDisk: Record<string, string>) {
+    const full = JSON.parse(fixture("valid-minimal.json")) as Catalog
+    full.files = {}
+    for (const [path, content] of Object.entries(entries))
+      full.files[`id-${path}`] = {
+        path,
+        size: content.length,
+        mtime: 1,
+        fp: await fingerprint(new Blob([content])),
+        rating: 3,
+        colorLabel: null,
+        flag: null,
+        keywords: []
+      }
+    const dir = mockDir({ [CATALOG]: JSON.stringify(full) })
+    for (const [path, content] of Object.entries(onDisk)) if (!path.includes("/")) dir.files.set(path, content)
+    const scanned = Object.entries(onDisk).map(([relativePath, content]) => ({
+      relativePath,
+      file: new File([content], relativePath.split("/").pop()!)
+    }))
+    return { dir, scan: async () => scanned as never }
+  }
+
+  it("keeps an entry whose path still exists and clears its missing mark", async () => {
+    const { dir, scan } = await setup({ "a.jpg": "aaaa" }, { "a.jpg": "aaaa" })
+    const c = cat(dir)
+    c.files["id-a.jpg"].missing = true
+    dir.files.set(CATALOG, JSON.stringify(c))
+    expect(await reconcileCatalog(dir, scan)).toEqual([])
+    expect(cat(dir).files["id-a.jpg"].missing).toBeUndefined()
+  })
+
+  it("follows one candidate with the same fingerprint", async () => {
+    const { dir, scan } = await setup({ "a.jpg": "aaaa" }, { "Sorted/a.jpg": "aaaa" })
+    expect(await reconcileCatalog(dir, scan)).toEqual([])
+    expect(cat(dir).files["id-a.jpg"]).toMatchObject({ path: "Sorted/a.jpg", rating: 3 })
+  })
+
+  it("marks the entry missing, metadata kept, when nothing matches", async () => {
+    const { dir, scan } = await setup({ "a.jpg": "aaaa" }, { "x.jpg": "xxxx" })
+    expect(await reconcileCatalog(dir, scan)).toEqual([])
+    expect(cat(dir).files["id-a.jpg"]).toMatchObject({ path: "a.jpg", missing: true, rating: 3 })
+  })
+
+  it("returns an ambiguity, changes nothing, and resolves to the chosen file or to missing", async () => {
+    const { dir, scan } = await setup({ "a.jpg": "aaaa" }, { "S1/a.jpg": "aaaa", "S2/a.jpg": "aaaa" })
+    const asked = await reconcileCatalog(dir, scan)
+    expect(asked).toHaveLength(1)
+    expect(asked[0].candidates.map(c => c.path).sort()).toEqual(["S1/a.jpg", "S2/a.jpg"])
+    expect(cat(dir).files["id-a.jpg"]).toMatchObject({ path: "a.jpg" })
+    expect(cat(dir).files["id-a.jpg"].missing).toBeUndefined()
+    await resolveAmbiguity(dir, "id-a.jpg", "S2/a.jpg")
+    expect(cat(dir).files["id-a.jpg"].path).toBe("S2/a.jpg")
+    await resolveAmbiguity(dir, "id-a.jpg", null)
+    expect(cat(dir).files["id-a.jpg"].missing).toBe(true)
   })
 })

@@ -2,6 +2,16 @@ import type { en } from "./en"
 
 /** Indonesian for the same keys: a missing or extra key fails typecheck (SRS-I18-005). Style: UI/UX §8. */
 export const id: Record<keyof typeof en, string> = {
+  "catalog.read-only-toast":
+    "Katalog bersama hanya baca: ditulis versi yang lebih baru atau tidak terbaca. Rating dan label tidak akan disimpan ke sana.",
+  "catalog.ambiguous-title": "File mana yang dimaksud {path}?",
+  "catalog.ambiguous-body": "Beberapa file tampak sama. Pilih file yang dimaksud entri ini.",
+  "catalog.ambiguous-more": "{count, plural, other {# pertanyaan menunggu}}",
+  "catalog.none-of-these": "Tidak satu pun",
+  "catalog.decide-later": "Putuskan nanti",
+  "catalog.use-file": "Pakai file ini",
+  "catalog.no-label": "Tanpa warna",
+  "catalog.flag-none": "Tidak ada",
   "common.all-photos": "Semua foto",
   "common.amount": "Jumlah",
   "common.angle": "Sudut",

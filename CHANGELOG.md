@@ -11,7 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Shared catalog** (ADR-0045): a folder project reads and writes `.creative-suite.json`, so ratings, colour labels,
   flags, keywords and collections set in NATA show in RONA and the other way round. An older project (only
   `.rona-db.json`, `.rona.json` or XMP) opens as before and its data is copied into the catalog; the database, sidecars
-  and XMP are still written. A catalog from a newer version or one that cannot be read is shown but never overwritten.
+  and XMP are still written. Files moved outside RONA (for example into NATA's sort folders) are found again by their
+  fingerprint and keep their rating; when several files look the same, a dialog asks which one it is. The Info panel's
+  Catalog group now has stars, colour swatches and a None/Picked/Rejected control, and thumbnails show their marks as
+  chips on the picture. A read-only reader for the project database of NATA, RONA and KALA (`readProjectDb`) is
+  added, without UI (E3-1). A catalog from a newer version or one that cannot be read is shown but never overwritten.
 
 ## [2.10.0] - 2026-10-24
 

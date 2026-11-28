@@ -5,7 +5,7 @@ import { useAppStore } from "@/app/stores"
 import { useThumbnail } from "@/shared/services/catalog"
 import { SyncStatusBadge } from "@/shared/components/sync-status"
 import { PhotoMenuItems } from "@/shared/components/photo-menu"
-import { ColorLabelDot, EnhancedBadge, FlagIcon, RatingStars, describePhoto } from "@/shared/components/rating"
+import { CatalogChips, EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { ContextMenu, ContextMenuTrigger, Skeleton } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useImageGestures } from "@/shared/hooks/use-image-gestures.hook"
@@ -146,15 +146,13 @@ export const GridItem = memo(function GridItem({
                 thumb
               )}
               {selected && <SelectionMark />}
+              <CatalogChips rating={image.rating} colorLabel={image.colorLabel} flag={image.flag} />
               <SyncStatusBadge imageId={image.id} />
             </div>
             {/* 28px meta strip — mobile keeps just the filename + a RAW badge (UID §8.1); rating/label/flag/enhanced stay desktop-only. */}
             <div className="flex h-7 shrink-0 items-center gap-1 bg-panel px-1.5">
               {isDesktop && (
                 <>
-                  <RatingStars rating={image.rating} size="sm" readOnly />
-                  <ColorLabelDot label={image.colorLabel} size={7} />
-                  <FlagIcon flag={image.flag} />
                   <EnhancedBadge enhanced={image.enhanced} />
                 </>
               )}

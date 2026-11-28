@@ -25,9 +25,10 @@ and in the XMP Rating/Label, so a rating set in NATA never showed in RONA. Older
    a time. A `corrupt` or `readonly` (newer schema) catalog is shown as far as it can be read, never written, and the
    user gets one info toast. OPFS-mode projects are unchanged (E2-10).
 
-**Not in this decision.** Matching moved files by fingerprint on open and the ambiguity dialog (Katalog.mdx) are a
-follow-up; until then RONA's own name+size reconcile (ADR-0027) is the only re-linking, and a catalog path that no longer
-exists is simply not applied.
+**Matching on open.** A catalog path that still exists stays (a `missing` mark is cleared); a lost path is looked up by
+fingerprint among the folder tree's media files (only files of the same size are read): one match updates the path, none
+marks the entry `missing` (metadata kept), several open the ambiguity dialog (one at a time; "Decide later" asks again at
+the next open). A `readonly` or `corrupt` catalog gives one info toast, however the project was opened.
 
 **Consequences.** `images[]` and the catalog can differ only transiently; on open the catalog wins. The fingerprint code
 is a copy of NATA's (the contract is `fingerprint-cases.json`). Tests: `src/shared/tests/unit/catalog-sync.test.ts`.

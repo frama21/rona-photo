@@ -61,6 +61,8 @@ export interface CatalogSlice {
   luts: string[]
   /** The database was written by a newer build: edits stay in memory and are never saved (SRS-DAT-004). */
   readOnly: boolean
+  /** The shared catalog `.creative-suite.json`: `readonly`/`corrupt` is shown but never written (ADR-0045). */
+  catalogStatus: "none" | "valid" | "readonly" | "corrupt"
 
   selectedImageIds: string[]
   activeImageId: string | null
@@ -102,7 +104,9 @@ export interface CatalogSlice {
     luts?: string[]
     thumbSigs: Record<string, string>
     readOnly?: boolean
+    catalogStatus?: "none" | "valid" | "readonly" | "corrupt"
   }) => void
+  setCatalogStatus: (status: "none" | "valid" | "readonly" | "corrupt") => void
   closeProject: () => void
 
   // Images

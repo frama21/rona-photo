@@ -7,18 +7,18 @@ import { scrollBehavior } from "@/shared/helpers/motion.helper"
 import { useEffect, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
 import { useVirtualRange } from "@/shared/hooks/use-virtual-range.hook"
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Star, Zap } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
 import { SyncStatusBadge } from "@/shared/components/sync-status"
-import { EnhancedBadge, describePhoto } from "@/shared/components/rating"
+import { CatalogChips, EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
 import { cn } from "@/shared/helpers/cn.helper"
 import { Skeleton, IconTooltip } from "@/shared/components/ui"
 import { useEditorStore } from "../../../stores/editor.store"
 import { useVisibleImages } from "../../../hooks/use-visible-images.hook"
-import { LABEL_BG, GAP } from "@/modules/develop/components/filmstrip/constants/filmstrip.constant"
+import { GAP } from "@/modules/develop/components/filmstrip/constants/filmstrip.constant"
 import type { FilmstripProps } from "@/modules/develop/components/filmstrip/types/filmstrip.types"
 
 function FilmstripCell({
@@ -78,25 +78,7 @@ function FilmstripCell({
           <EnhancedBadge enhanced={image.enhanced} />
         </span>
       )}
-      {(image.rating > 0 || image.colorLabel !== "none") && (
-        <span className="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-black/60 px-1 pb-0.5 pt-2">
-          {image.rating > 0 && (
-            <span className="flex" aria-label={t("metadata.describe-photo.stars", { count: image.rating })}>
-              {Array.from({ length: image.rating }, (_, i) => (
-                <Star key={i} className="h-2 w-2 text-rating-star" fill="currentColor" aria-hidden="true" />
-              ))}
-            </span>
-          )}
-          {image.colorLabel !== "none" && (
-            <span
-              className={cn("ml-auto h-2 w-2 rounded-full", LABEL_BG[image.colorLabel])}
-              aria-label={t("metadata.describe-photo.label", {
-                color: t(`metadata.color-label.${image.colorLabel}`)
-              })}
-            />
-          )}
-        </span>
-      )}
+      <CatalogChips rating={image.rating} colorLabel={image.colorLabel} flag={image.flag} />
     </button>
   )
 }

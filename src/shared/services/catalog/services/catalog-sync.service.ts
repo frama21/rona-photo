@@ -5,6 +5,7 @@
  */
 import { fingerprint, type CatalogStatus } from "@/shared/entities/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
+import { useAppStore } from "@/app/stores"
 import type { Collection } from "@/shared/entities/project-db"
 import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helper"
 import {
@@ -70,7 +71,10 @@ export async function syncCatalog(
      */
     const changed = (id: string) => sigs.get(id) !== last.get(id)
     const read = await readCatalog(handle)
-    if (read.status === "readonly" || read.status === "corrupt") return read.status
+    if (read.status === "readonly" || read.status === "corrupt") {
+      useAppStore.getState().catalog.setCatalogStatus(read.status)
+      return read.status
+    }
     // Photos that need a new entry get their fingerprint now (only those: it reads three samples of each file).
     const have = new Set(Object.values(read.catalog?.files ?? {}).map(f => f.path))
     const inCollection = new Set(collections.flatMap(k => k.imageIds))
@@ -83,6 +87,7 @@ export async function syncCatalog(
         info.set(img.relativePath, { size: file.size, mtime: file.lastModified, fp: await fingerprint(file) })
     }
     const result = await updateCatalog(handle, c => mirrorToCatalog(c, images, collections, changed, info, known))
+    if (result === "readonly" || result === "corrupt") useAppStore.getState().catalog.setCatalogStatus(result)
     if (result === "written" || result === "unchanged") {
       last = sigs
       known = new Set(collections.map(k => k.id))
