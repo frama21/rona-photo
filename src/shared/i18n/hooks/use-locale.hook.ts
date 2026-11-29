@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react"
-import { getLocale, subscribeLocale, t } from "../services/runtime.service"
+import { getLocale, subscribeLocale, translateIn, type t } from "../services/runtime.service"
 import type { LocaleOrPseudo } from "../types/i18n.types"
 
 /**
@@ -18,6 +18,5 @@ export function useLocale(): LocaleOrPseudo {
  */
 export function useT(): typeof t {
   const locale = useLocale()
-  // oxlint-disable-next-line react-hooks/exhaustive-deps -- `locale` is the dependency that must change the identity
-  return useCallback<typeof t>((key, params) => t(key, params), [locale])
+  return useCallback<typeof t>((key, params) => translateIn(locale, key, params), [locale])
 }

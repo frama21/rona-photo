@@ -59,12 +59,15 @@
     "metadata.photo-menu-items.subject-one",
     "presets.presets-panel.folder",
     "settings.appearance-section.normal",
+    "settings.claude-code.port",
+    "settings.claude-code.status",
     "settings.performance-section.webgl2",
     "settings.performance-section.webgpu",
-    "shortcuts.group.rating",
-    "welcome.welcome-page.rona",
     "settings.section.claude-code",
-    "settings.claude-code.status",
-    "settings.claude-code.port"
+    "shortcuts.group.rating",
+    "suite.workflow-dialog.kala-title",
+    "suite.workflow-dialog.nata-title",
+    "suite.workflow-dialog.rona-title",
+    "welcome.welcome-page.rona"
   ]
 }

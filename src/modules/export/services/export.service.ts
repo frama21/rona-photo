@@ -50,6 +50,7 @@ import {
 } from "@/shared/components/export-queue"
 import { holdScreenAwake, releaseScreenAwake } from "@/shared/services/wake-lock.service"
 import { effectiveExportSettings } from "@/modules/export/helpers/export-limits.helper"
+import { safeName } from "@/modules/export/helpers/naming-token.helper"
 import { advanceCheckpoint, writeExportCheckpoint } from "./export-checkpoint.service"
 import type { ExportCheckpoint } from "@/modules/export/types/export-checkpoint.types"
 import { useAppStore } from "@/app/stores"
@@ -183,16 +184,6 @@ async function removeOpfsOutput(jobId: string, fileName: string): Promise<void> 
   } catch {
     // Already gone; startup cleanup catches anything left.
   }
-}
-
-/**
- * Keeps a name to one path segment: separators and NUL become `_`, and `.` or `..` can never be the whole name.
- * @param name - A file name.
- * @returns The name, safe to create in a folder.
- */
-const safeName = (name: string): string => {
-  const flat = name.replace(/[\\/\0]/g, "_")
-  return /^\.+$/.test(flat) ? "_" : flat
 }
 
 /**

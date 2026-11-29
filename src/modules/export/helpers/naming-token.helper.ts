@@ -16,3 +16,13 @@ export function insertAtCursor(
   const b = end ?? a
   return { value: value.slice(0, a) + token + value.slice(b), caret: a + token.length }
 }
+
+/**
+ * Keeps a name to one path segment: separators and NUL become `_`, and `.` or `..` can never be the whole name.
+ * @param name - A file name.
+ * @returns The name, safe to create in a folder.
+ */
+export const safeName = (name: string): string => {
+  const flat = name.replace(/[\\/\0]/g, "_")
+  return /^\.+$/.test(flat) ? "_" : flat
+}

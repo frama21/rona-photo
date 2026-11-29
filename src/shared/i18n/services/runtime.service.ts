@@ -102,8 +102,19 @@ export function setLocale(locale: LocaleOrPseudo): Promise<void> {
  * @returns The translated text.
  */
 export function t(key: MessageKey, params?: Params): string {
+  return translateIn(active, key, params)
+}
+
+/**
+ * Translates `key` in a given language (what `useT` binds, so the function it returns really depends on the language).
+ * @param locale - The language.
+ * @param key - The message key.
+ * @param params - Values for the message's placeholders.
+ * @returns The translated text.
+ */
+export function translateIn(locale: LocaleOrPseudo, key: MessageKey, params?: Params): string {
   const english = catalogues.en
-  if (active === "pseudo") return pseudo ? pseudo(formatMessage(english?.[key] ?? key, params, "en")) : key
-  const template = catalogues[active]?.[key] ?? english?.[key] ?? key
-  return formatMessage(template, params, active)
+  if (locale === "pseudo") return pseudo ? pseudo(formatMessage(english?.[key] ?? key, params, "en")) : key
+  const template = catalogues[locale]?.[key] ?? english?.[key] ?? key
+  return formatMessage(template, params, locale)
 }

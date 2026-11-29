@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest"
 import { formatMessage } from "@/shared/i18n/helpers/format.helper"
 import { pseudo } from "@/shared/i18n/pseudo"
-import { detectLocale, getLocale, setLocale, t } from "@/shared/i18n/services/runtime.service"
+import { detectLocale, getLocale, setLocale, t, translateIn } from "@/shared/i18n/services/runtime.service"
 import { en } from "@/app/i18n/en"
 import { id } from "@/app/i18n/id"
 
@@ -78,5 +78,14 @@ describe("runtime", () => {
 describe("catalogue completeness (SRS-I18-005)", () => {
   it("id has exactly the keys of en", () => {
     expect(Object.keys(id).sort()).toEqual(Object.keys(en).sort())
+  })
+})
+
+describe("translateIn (what useT binds)", () => {
+  it("translates in the given language whatever is active, so useT's function depends on it", async () => {
+    await setLocale("id")
+    expect(translateIn("en", "common.settings")).toBe(en["common.settings"])
+    expect(translateIn("id", "common.settings")).toBe(id["common.settings"])
+    expect(t("common.settings")).toBe(id["common.settings"])
   })
 })
