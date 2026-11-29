@@ -14,7 +14,7 @@ import {
   CONTENT_SECURITY_POLICY,
   documentHeaders,
   securityHeaders
-} from "./src/app/config/security-headers.config"
+} from "./src/app/config/security-headers.config.ts"
 
 export { CONTENT_SECURITY_POLICY, securityHeaders }
 
