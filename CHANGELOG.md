@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A collection another app deleted while RONA is open now leaves at the next sync, and a collection created while a
   sync runs is no longer marked synced (it was lost on reopen).
 - A photo added to a collection now gets its catalog entry even when its rating, label and flag are unchanged.
+- Renaming a collection from its row menu works on phones: the closing menu no longer takes focus back from the rename
+  input (its blur used to end the rename at once, so the name never changed).
 
 ### Removed
 

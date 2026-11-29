@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Layers, Plus } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
@@ -36,6 +36,8 @@ export function CollectionsSection({
   const [creating, setCreating] = useState(false)
   const [newName, setNewName] = useState("")
   const [renamingId, setRenamingId] = useState<string | null>(null)
+  /** Rename was chosen in the row menu: the closing menu leaves focus to the input that replaces the row. */
+  const renameChosen = useRef(false)
   const [renameValue, setRenameValue] = useState("")
   const [dragId, setDragId] = useState<string | null>(null)
 
@@ -144,10 +146,19 @@ export function CollectionsSection({
                 </div>
               }
             />
-            <ContextMenuContent className="w-52">
+            {/* Rename swaps this row for an input: the closing menu must hand focus to it, or its blur ends the rename. */}
+            <ContextMenuContent
+              className="w-52"
+              finalFocus={() => {
+                const keep = !renameChosen.current
+                renameChosen.current = false
+                return keep
+              }}
+            >
               <MoveMenuItems onMove={dir => moveCollection("collection", c.id, dir)} />
               <ContextMenuItem
                 onSelect={() => {
+                  renameChosen.current = true
                   setRenameValue(c.name)
                   setRenamingId(c.id)
                 }}
