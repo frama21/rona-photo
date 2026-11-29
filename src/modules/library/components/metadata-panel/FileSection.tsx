@@ -2,9 +2,7 @@ import { AlertTriangle } from "lucide-react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { Badge, KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-
-/** The short app names shown in the "From" row. */
-const APP_SHORT_NAMES: Record<string, string> = { "rona-photo": "RONA", "nata-sort": "NATA", "kala-video": "KALA" }
+import { APP_SHORT_NAMES } from "../../constants/app-short-names.constant"
 
 export function FileSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()

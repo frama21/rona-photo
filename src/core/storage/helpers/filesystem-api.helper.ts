@@ -9,7 +9,7 @@ import { fileExtension } from "@/core/codecs/decode/helpers/formats.helper"
 import { idbKV } from "../services/idb-client.service"
 import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
 import type { FolderJSONRead, ScannedFile } from "@/core/storage/types/filesystem-api.types"
-import { HANDLE_KEY_PREFIX } from "@/core/storage/constants/filesystem-api.constant"
+import { HANDLE_KEY_PREFIX, SCAN_YIELD_EVERY } from "@/core/storage/constants/filesystem-api.constant"
 
 /**
  * Whether a filename/path is a RAW format (its .xmp sidecar owns the pair).
@@ -85,9 +85,6 @@ export async function pickDirectory(
     return null // user cancelled
   }
 }
-
-/** Entries read between two yields to the event loop while scanning (keeps a huge folder from freezing the UI). */
-const SCAN_YIELD_EVERY = 200
 
 /**
  * Lets the event loop run input and paint before the scan continues.
