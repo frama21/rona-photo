@@ -9,6 +9,14 @@ export const id: Record<keyof typeof en, string> = {
   "catalog.fresh-toast": "Katalog baru dimulai",
   "catalog.recover-failed-toast": "Katalog tidak bisa dipulihkan.",
   "catalog.updated-by-toast": "Katalog diperbarui oleh {app}",
+  "project.updated-outside-toast": "Project diperbarui di luar {app}",
+  "project.changed-outside-title": "Project diubah di luar {app}",
+  "project.changed-outside-note":
+    "Ada perubahan di sini yang belum tersimpan. Muat ulang untuk memakai versi lain, atau pertahankan punyamu dan simpan di atasnya.",
+  "project.reload": "Muat ulang",
+  "project.keep-mine": "Pertahankan punyaku",
+  "mcp.connected-toast": "Claude Code tersambung",
+  "mcp.disconnected-toast": "Claude Code terputus",
   "catalog.damaged-title": "Katalog bersama rusak",
   "catalog.damaged-note":
     "Tanda dan koleksi hanya dibaca sampai dipulihkan. File rusak disimpan sebagai salinan, tidak dihapus.",

@@ -175,6 +175,17 @@ export interface CatalogSlice {
    */
   matchTotalExposures: (fromId: string, toIds: string[]) => { matched: number; skipped: number }
 
+  /**
+   * One edit applied to many photos as a single undoable batch (the MCP bridge: apply a preset, adjust, reset). `build`
+   * gets each target and returns its new settings (and masks, when they change); every target gets a history step.
+   * Returns how many photos changed.
+   */
+  editBatch: (
+    ids: string[],
+    label: string,
+    build: (img: ImageRecord) => { settings: EditSettings; masks?: ImageRecord["masks"] }
+  ) => number
+
   /** Records which thumbnail generation now exists on disk (regeneration done). */
   setThumbSig: (imageId: string, sig: string) => void
 
@@ -196,7 +207,8 @@ export type Theme = "light" | "dark"
 export type GpuBackend = GpuPreference
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
 export type AccentColor = "ember" | "teal" | "blue"
-export type SettingsSection = "appearance" | "shortcuts" | "performance" | "storage" | "changelog" | "about"
+export type SettingsSection =
+  "appearance" | "shortcuts" | "performance" | "storage" | "claude-code" | "changelog" | "about"
 
 /** Modal modules (ADR-0020): opened through `ui.openModal(id)`, rendered by app/modals/modal-host.tsx. */
 export type ModalId =
@@ -340,6 +352,8 @@ export type DbSaveStatus = "idle" | "saving" | "saved" | "error"
 export interface StatusSlice {
   operations: Operation[]
   dbSaveStatus: DbSaveStatus
+  /** The folder's `.rona-db.json` changed outside RONA while this tab has unsaved changes (the "changed outside" banner). */
+  externalDbChange: boolean
 
   startOperation: (id: string, label: string) => void
   /** `label` re-labels the running operation (e.g. batch progress with an ETA); `detail` is its second line. */
@@ -355,6 +369,25 @@ export interface StatusSlice {
   /** Requests cancellation of an op (invokes its registered canceller). */
   cancelOperation: (id: string) => void
   setDbSaveStatus: (status: DbSaveStatus) => void
+  setExternalDbChange: (changed: boolean) => void
+}
+
+// ---------------------------------------------------------------------------
+// MCP slice: the loopback bridge to Claude Code (ADR-0050)
+// ---------------------------------------------------------------------------
+
+/** Settings > Claude Code status: off, waiting for the MCP server, connected, or another tab holds the bridge. */
+export type McpBridgeStatus = "off" | "waiting" | "connected" | "another-tab"
+
+export interface McpSlice {
+  /** Opt-in, off by default; persisted per origin. While off the app opens no connection at all. */
+  enabled: boolean
+  /** The MCP server's WebSocket port on 127.0.0.1 (1024-65535). */
+  port: number
+  status: McpBridgeStatus
+  setEnabled: (on: boolean) => void
+  setPort: (port: number) => void
+  setStatus: (status: McpBridgeStatus) => void
 }
 
 // ---------------------------------------------------------------------------
@@ -363,4 +396,5 @@ export interface AppStore {
   catalog: CatalogSlice
   ui: UISlice
   status: StatusSlice
+  mcp: McpSlice
 }

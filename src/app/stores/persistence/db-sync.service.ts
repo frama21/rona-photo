@@ -17,6 +17,28 @@ let writing: Promise<void> = Promise.resolve()
 /** Resolves a directory-mode project's folder handle (registered by the catalog). */
 let dirHandleResolver: ((projectId: string) => FileSystemDirectoryHandle | null) | null = null
 
+/** Notes the folder database's modified time after a write (registered by the catalog's db-watch). */
+let stampDb: ((projectId: string, handle: FileSystemDirectoryHandle) => Promise<void>) | null = null
+
+/**
+ * Lets the catalog register how a database write is noted, without persistence importing it back.
+ * @param fn - Records the database file's modified time for a project.
+ */
+export function registerDbStamp(fn: NonNullable<typeof stampDb>): void {
+  stampDb = fn
+}
+
+/** While true (the "changed outside RONA" banner is up) nothing is written: the other version must not be lost silently. */
+let autosaveHeld = false
+
+/**
+ * Stops or resumes saving the open project (the external-change banner holds it until the user chooses).
+ * @param held - True to hold every write.
+ */
+export function holdAutosave(held: boolean): void {
+  autosaveHeld = held
+}
+
 /** Mirrors rating/label/flag/keywords/collections into the shared catalog after a folder save (ADR-0045). */
 let catalogSync:
   | ((
@@ -105,7 +127,7 @@ function persistNow(state: AppStore | undefined = store?.getState()): Promise<vo
 async function writeNow(state: AppStore | undefined): Promise<void> {
   if (!store || !state) return
   const db = buildProjectDB(state.catalog, new Date().toISOString())
-  if (!db || state.catalog.readOnly) return // newer-schema projects are never written
+  if (!db || state.catalog.readOnly || autosaveHeld) return // newer-schema projects are never written
 
   // Directory-mode writes into the project folder. If the folder is unreachable
   // (permission denied / drive removed), the project is read-only — do NOT fall
@@ -119,6 +141,7 @@ async function writeNow(state: AppStore | undefined): Promise<void> {
   state.status.setDbSaveStatus("saving")
   try {
     await storage.writeProjectDB(db.id, db, handle)
+    if (handle) await stampDb?.(db.id, handle) // our own write is not an outside change
     // An OPFS project keeps its catalog in its OPFS folder.
     const catalogDir = handle ?? (db.settings.mode === "opfs" ? await storage.opfsProjectDir(db.id) : null)
     if (catalogDir) await catalogSync?.(catalogDir, state.catalog.images, state.catalog.collections)

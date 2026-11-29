@@ -19,3 +19,28 @@ export { pendingExportJobId } from "./services/export-checkpoint.service"
  */
 export const watchExportResume = (): Promise<void> =>
   import("./services/export-resume.service").then(m => m.watchExportResume())
+
+/**
+ * Plans an MCP export: where each file would land and whether something is there already. The export engine loads on
+ * the first call.
+ * @param images - The photos to export.
+ * @param params - The call's validated params.
+ * @returns The plan.
+ */
+export const planBridgeExport = (
+  images: import("@/shared/entities/image-record").ImageRecord[],
+  params: import("@/shared/entities/mcp-bridge").McpExportParams
+): Promise<import("./types/export-bridge.types").BridgeExportPlan> =>
+  import("./services/export-bridge.service").then(m => m.planBridgeExport(images, params))
+
+/**
+ * Runs an MCP export into the project folder (no picker).
+ * @param images - The photos to export.
+ * @param params - The call's validated params.
+ * @returns What was written and what failed.
+ */
+export const runBridgeExport = (
+  images: import("@/shared/entities/image-record").ImageRecord[],
+  params: import("@/shared/entities/mcp-bridge").McpExportParams
+): Promise<import("./types/export-bridge.types").BridgeExportSummary> =>
+  import("./services/export-bridge.service").then(m => m.runBridgeExport(images, params))

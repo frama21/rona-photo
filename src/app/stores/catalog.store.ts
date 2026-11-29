@@ -1,4 +1,5 @@
 import { createCollectionsPart } from "./catalog/collections.store"
+import { createEditBatchPart } from "./catalog/edit-batch.store"
 import { createOrganisationPart } from "./catalog/organisation.store"
 import { createPresetsPart } from "./catalog/presets.store"
 import { createProjectPart } from "./project.store"
@@ -24,5 +25,6 @@ export const createCatalogSlice: SliceCreator<CatalogSlice> = (set, get, api) =>
   ...createCollectionsPart(set, get, api),
   ...createPresetsPart(set, get, api),
   ...createSyncPart(set, get, api),
+  ...createEditBatchPart(set, get, api),
   ...createViewPart(set, get, api)
 })

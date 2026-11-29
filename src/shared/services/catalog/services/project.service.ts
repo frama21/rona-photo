@@ -24,6 +24,7 @@ import { useAppStore } from "@/app/stores"
 import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constant"
 import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helper"
 import { dirHandles } from "./project-registry.service"
+import { stampProjectDb } from "./db-watch.service"
 import { applyCatalogOnOpen, syncCatalog } from "./catalog-sync.service"
 import { reconcileCatalog } from "./catalog-reconcile.service"
 import { setAmbiguities } from "./catalog-ambiguity.service"
@@ -98,7 +99,7 @@ export function onProjectSwitch(hook: () => void): void {
  */
 function loadIntoStore(
   db: ProjectDB,
-  opts: { readOnly?: boolean; catalogStatus?: "none" | "valid" | "readonly" | "corrupt" } = {}
+  opts: { readOnly?: boolean; catalogStatus?: "none" | "valid" | "readonly" | "corrupt"; inPlace?: boolean } = {}
 ): void {
   // Opening a project (possibly switching from another) must not leak the
   // previous one's object URLs or reuse its offscreen thumbnail renderer.
@@ -132,7 +133,11 @@ function loadIntoStore(
     readOnly: opts.readOnly,
     catalogStatus: opts.catalogStatus
   })
-  useAppStore.getState().ui.setView("library")
+  // A reload in place keeps the screen the user is on.
+  if (!opts.inPlace) useAppStore.getState().ui.setView("library")
+  // The folder's database as it is now: a later change by someone else is told apart from our own writes.
+  const folder = db.settings.mode === "directory" ? dirHandles.get(db.id) : undefined
+  if (folder) void stampProjectDb(db.id, folder)
 }
 
 /**
@@ -298,9 +303,10 @@ async function reconnectFolder(
 /**
  * Opens a recent project, reconnecting its folder when it has one; a project written by a newer build opens read-only.
  * @param projectId - The project id.
+ * @param opts - `inPlace`: reload the project the user has open without leaving the current screen.
  * @returns True when the project opened.
  */
-export async function openProject(projectId: string): Promise<boolean> {
+export async function openProject(projectId: string, opts: { inPlace?: boolean } = {}): Promise<boolean> {
   // Reconnect the folder handle first (directory-mode; null for OPFS or when
   // permission is denied), so the DB is read from the folder when present.
   let handle = await loadDirectoryHandle(projectId)
@@ -331,7 +337,7 @@ export async function openProject(projectId: string): Promise<boolean> {
   const catalogDir = folder ?? (db.settings.mode === "opfs" ? await storage.opfsProjectDir(projectId) : null)
   const catalog = catalogDir ? await applyCatalogOnOpen(catalogDir, db) : "none"
 
-  loadIntoStore(db, { readOnly, catalogStatus: catalog })
+  loadIntoStore(db, { readOnly, catalogStatus: catalog, inPlace: opts.inPlace })
   if (catalogDir && !readOnly) await syncCatalog(catalogDir, db.images, db.collections)
   if (folder) setAmbiguities(folder, ambiguous)
   if (toImport.length > 0)

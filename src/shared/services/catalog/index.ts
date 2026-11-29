@@ -19,6 +19,7 @@ export { hasValidBackup } from "./services/catalog-file.service"
 export { recoverFromBanner } from "./services/catalog-recovery.service"
 export { rebuildMissingAssets } from "./services/rebuild-assets.service"
 export { importFiles, toScannedFiles, attachSidecars } from "./services/import-images.service"
+export { checkExternalChange, keepMine, reloadFromDisk } from "./services/external-change.service"
 export { recordExportedFile } from "./services/export-source.service"
 export { rejectedImageIds } from "./services/delete-images.service"
 

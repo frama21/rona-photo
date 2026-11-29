@@ -11,6 +11,14 @@ export const en = {
   "catalog.fresh-toast": "New catalog started",
   "catalog.recover-failed-toast": "The catalog could not be restored.",
   "catalog.updated-by-toast": "Catalog updated by {app}",
+  "project.updated-outside-toast": "Project updated outside {app}",
+  "project.changed-outside-title": "Project changed outside {app}",
+  "project.changed-outside-note":
+    "You have unsaved changes here. Reload to take the other version, or keep yours and save over it.",
+  "project.reload": "Reload",
+  "project.keep-mine": "Keep mine",
+  "mcp.connected-toast": "Claude Code connected",
+  "mcp.disconnected-toast": "Claude Code disconnected",
   "catalog.damaged-title": "Shared catalog is damaged",
   "catalog.damaged-note":
     "Marks and collections are read-only until it is restored. The damaged file is kept as a copy, not deleted.",

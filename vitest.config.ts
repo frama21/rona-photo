@@ -24,7 +24,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./tests/setup.ts"],
     // `__tests__` is the old layout; `tests/{unit,integration}` the new one (restructure B0–B14). E2E specs never run here.
-    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}", "mcp/**/*.test.ts"],
     exclude: ["**/node_modules/**", "**/tests/e2e/**", "e2e/**"],
     coverage: {
       provider: "v8",

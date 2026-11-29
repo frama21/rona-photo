@@ -8,5 +8,6 @@ export const SECTIONS: Array<{ id: SettingsSection; labelKey: MessageKey }> = [
   { id: "shortcuts", labelKey: "settings.section.shortcuts" },
   { id: "performance", labelKey: "settings.section.performance" },
   { id: "storage", labelKey: "settings.section.storage" },
+  { id: "claude-code", labelKey: "settings.section.claude-code" },
   { id: "changelog", labelKey: "settings.section.changelog" }
 ]

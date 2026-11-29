@@ -2,7 +2,8 @@ import type { KeyboardEvent } from "react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-import { SECTIONS } from "../constants/settings.constant"
+import { SECTIONS as ALL_SECTIONS } from "../constants/settings.constant"
+import { useFinePointer } from "../hooks/use-fine-pointer.hook"
 
 /**
  * The section list, a vertical tablist (a row of tabs on a phone). The section lives in the store so callers can
@@ -12,20 +13,23 @@ export function SettingsNav() {
   const t = useT()
   const section = useAppStore(s => s.ui.settingsSection)
   const setSection = useAppStore(s => s.ui.setSettingsSection)
+  const fine = useFinePointer()
+  // Claude Code controls RONA from a computer: no section on a phone.
+  const sections = fine ? ALL_SECTIONS : ALL_SECTIONS.filter(s => s.id !== "claude-code")
 
   /**
    * Arrows move the section and focus; Home and End jump to the ends. Only the selected tab is in the Tab order.
    * @param e - The key event.
    */
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const last = SECTIONS.length - 1
-    const i = SECTIONS.findIndex(s => s.id === section)
+    const last = sections.length - 1
+    const i = sections.findIndex(s => s.id === section)
     const step =
       e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0
     if (!step && e.key !== "Home" && e.key !== "End") return
     const next = e.key === "Home" ? 0 : e.key === "End" ? last : (i + step + last + 1) % (last + 1)
     e.preventDefault()
-    setSection(SECTIONS[next].id)
+    setSection(sections[next].id)
     e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus()
   }
 
@@ -39,7 +43,7 @@ export function SettingsNav() {
       onKeyDown={onKeyDown}
       className="no-scrollbar flex min-w-0 shrink-0 scroll-px-4 gap-1 overflow-x-auto border-b border-border px-4 py-1.5 sm:flex-col sm:overflow-x-visible sm:border-b-0 sm:border-r sm:py-2 sm:pr-3"
     >
-      {SECTIONS.map(s => {
+      {sections.map(s => {
         const selected = section === s.id
         return (
           <button

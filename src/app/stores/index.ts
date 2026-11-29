@@ -4,6 +4,7 @@ import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./catalog.store"
 import { createUISlice, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 import { createStatusSlice } from "./status.store"
+import { createMcpSlice } from "./mcp.store"
 import { migratePrefs } from "./helpers/migrations.helper"
 import { PREFS_VERSION } from "./constants/migrations.constant"
 import type { AppStore } from "./types/stores.types"
@@ -14,7 +15,8 @@ export const useAppStore = create<AppStore>()(
       immer((set, get, api) => ({
         catalog: createCatalogSlice(set, get, api),
         ui: createUISlice(set, get, api),
-        status: createStatusSlice(set, get, api)
+        status: createStatusSlice(set, get, api),
+        mcp: createMcpSlice(set, get, api)
       })),
       {
         name: "rona-store",
@@ -42,7 +44,9 @@ export const useAppStore = create<AppStore>()(
           },
           catalog: {
             gridThumbSize: state.catalog.gridThumbSize
-          }
+          },
+          // The Claude Code bridge: opt-in and the port, per origin; the status is live, never stored.
+          mcp: { enabled: state.mcp.enabled, port: state.mcp.port }
         }),
         merge: (persisted, current) => {
           const p = persisted as Partial<AppStore> | undefined
@@ -58,7 +62,8 @@ export const useAppStore = create<AppStore>()(
           return {
             ...current,
             ui,
-            catalog: { ...current.catalog, ...p.catalog }
+            catalog: { ...current.catalog, ...p.catalog },
+            mcp: { ...current.mcp, ...p.mcp, status: p.mcp?.enabled ? "waiting" : "off" }
           }
         }
       }

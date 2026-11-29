@@ -11,6 +11,7 @@ import type { StatusSlice } from "./types/stores.types"
 export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
   operations: [],
   dbSaveStatus: "idle",
+  externalDbChange: false,
 
   startOperation: (id, label) =>
     set(s => {
@@ -89,5 +90,10 @@ export const createStatusSlice: SliceCreator<StatusSlice> = set => ({
   setDbSaveStatus: status =>
     set(s => {
       s.status.dbSaveStatus = status
+    }),
+
+  setExternalDbChange: changed =>
+    set(s => {
+      s.status.externalDbChange = changed
     })
 })

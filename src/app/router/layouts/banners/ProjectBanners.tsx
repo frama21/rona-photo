@@ -1,7 +1,13 @@
 /** Project-level states that must be explained, not hidden (UI/UX §5.4): read-only and save failure. */
 import * as React from "react"
 import { X } from "lucide-react"
-import { catalogRoot, hasValidBackup, recoverFromBanner } from "@/shared/services/catalog"
+import {
+  catalogRoot,
+  hasValidBackup,
+  keepMine,
+  recoverFromBanner,
+  reloadFromDisk
+} from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import { Banner, Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
@@ -63,9 +69,28 @@ export function ProjectBanners(): React.JSX.Element | null {
   const updateReady = useAppStore(s => s.ui.updateReady)
   const requestUpdateApply = useAppStore(s => s.ui.requestUpdateApply)
   const corrupt = useAppStore(s => s.catalog.catalogStatus === "corrupt")
-  if (!readOnly && !saveFailed && !updateReady && !corrupt) return null
+  const changedOutside = useAppStore(s => s.status.externalDbChange)
+  if (!readOnly && !saveFailed && !updateReady && !corrupt && !changedOutside) return null
   return (
     <>
+      {changedOutside && (
+        <Banner
+          tone="warning"
+          title={t("project.changed-outside-title", { app: "RONA" })}
+          action={
+            <>
+              <Button variant="outlined" size="small" onClick={() => void reloadFromDisk()}>
+                {t("project.reload")}
+              </Button>
+              <Button variant="text" size="small" onClick={() => void keepMine()}>
+                {t("project.keep-mine")}
+              </Button>
+            </>
+          }
+        >
+          {t("project.changed-outside-note")}
+        </Banner>
+      )}
       {corrupt && <DamagedCatalogBanner />}
       {readOnly && (
         <Banner tone="warning" title={t("shell.project-banners.read-only-project")}>

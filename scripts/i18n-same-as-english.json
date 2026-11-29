@@ -62,6 +62,9 @@
     "settings.performance-section.webgl2",
     "settings.performance-section.webgpu",
     "shortcuts.group.rating",
-    "welcome.welcome-page.rona"
+    "welcome.welcome-page.rona",
+    "settings.section.claude-code",
+    "settings.claude-code.status",
+    "settings.claude-code.port"
   ]
 }

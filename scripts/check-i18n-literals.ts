@@ -44,6 +44,7 @@ export const EXCLUDED = [
   /\.stories\.tsx$/, // component docs, not shipped
   /^src\/shared\/services\/catalog\/dev\//,
   /^src\/(core\/(?!storage\/)|shared\/entities\/)/, // data labels are English by design; the UI maps them with labelOf (develop/helpers/labels.helper.ts)
+  /^src\/app\/services\/mcp-bridge\//, // error and result text for the MCP caller (Claude Code), English by design; the user sees only the toasts
   /^src\/app\/stores\//, // history entry names are stored project data, English by design
   /^src\/app\/main\.tsx$/,
   /DeveloperSubsection\.tsx$/

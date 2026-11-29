@@ -1,16 +1,19 @@
 /** Application bootstrap (TDD §3.1 app/init). */
 import { initStorage } from "@/core/storage/services/storage.service"
 import { getProjectDirHandle } from "@/shared/services/catalog/services/project-registry.service"
+import { stampProjectDb } from "@/shared/services/catalog/services/db-watch.service"
 import { useAppStore } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { catalogues } from "../i18n"
 import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helper"
 import { startPwa } from "./pwa.service"
+import { startMcpBridge } from "./mcp-start.service"
 import { watchRuntimeErrors } from "./runtime-errors.service"
 import { startRouteSync } from "../router/services/route-sync.service"
 import {
   flushProjectSave,
   registerCatalogSync,
+  registerDbStamp,
   registerDirHandleResolver,
   startPersistence
 } from "../stores/persistence"
@@ -50,11 +53,14 @@ export function initApp(): Promise<void> {
 
   // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
   registerDirHandleResolver(getProjectDirHandle)
+  registerDbStamp(stampProjectDb)
   // The catalog code (import pipeline, mirror) loads with the first project, not with Welcome.
   registerCatalogSync((handle, images, collections) =>
     import("@/shared/services/catalog").then(m => m.syncCatalog(handle, images, collections))
   )
   startPersistence(useAppStore)
+  // Claude Code bridge: opt-in; nothing loads or connects until the user turns it on (ADR-0050).
+  startMcpBridge()
   startRouteSync(useAppStore)
 
   // A shared catalog that is newer is shown but never written: one info toast per project. A damaged one gets the
@@ -75,6 +81,8 @@ export function initApp(): Promise<void> {
     void import("@/shared/services/catalog").then(async m => {
       const app = await m.refreshCatalog()
       if (app) toast({ type: "info", title: t("catalog.updated-by-toast", { app: appName(app) }) })
+      // The project's own database may have been written by another app or tool too (Mcp.mdx).
+      await m.checkExternalChange()
     })
   })
 

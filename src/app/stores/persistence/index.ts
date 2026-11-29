@@ -3,5 +3,7 @@ export {
   flushProjectSave,
   scheduleProjectSave,
   registerDirHandleResolver,
-  registerCatalogSync
+  registerCatalogSync,
+  holdAutosave,
+  registerDbStamp
 } from "./db-sync.service"
