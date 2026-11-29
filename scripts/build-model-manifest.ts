@@ -13,8 +13,33 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 export const DIR = "public/models"
 export const MANIFEST = "src/core/ai/model-manifest.data.json"
 
+/** One model's licence facts. */
+export interface ModelInfo {
+  name: string
+  purpose: string
+  licence: string
+  attribution: string
+  credit?: string
+  source: string
+}
+
+/** A manifest entry: the licence facts plus what the file on disk says. */
+export interface ManifestEntry extends Omit<ModelInfo, "name" | "credit"> {
+  file: string
+  version: number
+  size: number
+  sha256: string
+  credit?: string
+}
+
+/** The manifest file. */
+export interface Manifest {
+  schema?: number
+  models: Record<string, ManifestEntry>
+}
+
 /** Licence facts are people's decisions, not derivable from bytes — they live here. */
-export const MODELS = [
+export const MODELS: ModelInfo[] = [
   {
     name: "superres-x4",
     purpose: "AI Super-Resolution",
@@ -58,7 +83,7 @@ export const MODELS = [
  * @param bytes - The file contents.
  * @returns The lowercase hex digest.
  */
-export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex")
+export const sha256 = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex")
 
 /**
  * The manifest as it should be, given the files on disk and the previous manifest (for version bumps).
@@ -66,8 +91,11 @@ export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex")
  * @param read - Reads a model file (injectable for tests).
  * @returns The manifest object to write.
  */
-export function buildManifest(previous, read = f => readFileSync(f)) {
-  const models = {}
+export function buildManifest(
+  previous: Manifest | undefined,
+  read: (file: string) => Uint8Array = f => readFileSync(f)
+): Manifest {
+  const models: Record<string, ManifestEntry> = {}
   for (const m of MODELS) {
     const bytes = read(`${DIR}/${m.name}.onnx`)
     const hash = sha256(bytes)
@@ -90,7 +118,7 @@ export function buildManifest(previous, read = f => readFileSync(f)) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const previous = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : { models: {} }
+  const previous: Manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : { models: {} }
   const next = buildManifest(previous)
   writeFileSync(MANIFEST, JSON.stringify(next, null, 2) + "\n")
   for (const [name, m] of Object.entries(next.models))

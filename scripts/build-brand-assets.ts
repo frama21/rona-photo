@@ -27,7 +27,7 @@ export const ASSETS = [
  * @param svg - The SVG source.
  * @returns The SVG without metadata.
  */
-export const stripMetadata = svg => svg.replace(/<metadata>[\s\S]*?<\/metadata>/g, "")
+export const stripMetadata = (svg: string): string => svg.replace(/<metadata>[\s\S]*?<\/metadata>/g, "")
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(pub, { recursive: true })

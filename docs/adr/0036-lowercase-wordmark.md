@@ -24,7 +24,7 @@ A was picked.
 - **Geometry:** x-height 100 and a monoline stroke of 19.
 - **Terminals:** round, matching the frame's soft corners. The stems are capsules and the r's arm ends in a ball.
 - **Bowls:** the o and the a's bowl are rings of radius 51.5, overshooting by 1.5.
-- **Where it lives:** `LETTERS` and `WORDMARK_WIDTH` (386) in `scripts/build-brand.mjs`, copied into
+- **Where it lives:** `LETTERS` and `WORDMARK_WIDTH` (386) in `scripts/build-brand.ts`, copied into
   `rona-mark.constant.ts`.
 - **Lockups:** the horizontal lockup sets the x-height at 125 beside the 256 mark (`LOCK_K` 1.25); the stacked lockup
   at 100 (`STACK_K` 1).

@@ -337,7 +337,7 @@ area.
 | services  | `services/x.service.ts`   | Classes, facades, I/O, module-level state and its module-load setup                |
 | stores    | `stores/x.store.ts`       | Zustand stores                                                                     |
 
-The classifier behind these rules (`scripts/check-separation.mjs`) reads every top-level declaration with the
+The classifier behind these rules (`scripts/check-separation.ts`) reads every top-level declaration with the
 TypeScript compiler API:
 
 - A `.tsx` file may hold only components.
@@ -349,7 +349,7 @@ TypeScript compiler API:
 **Files that keep their own role:** `index.ts`, `routes.ts`, `i18n/{en,id}.ts`, `*.config.ts`, `*.worker.ts`,
 `*.d.ts`, `app/router/paths.ts` (a boundaries element), tests and stories.
 
-The baseline is **zero violations**, so any new mixed file fails the build. `node scripts/split.mjs <file>` moves
+The baseline is **zero violations**, so any new mixed file fails the build. `node scripts/split.ts <file>` moves
 misplaced declarations into their kind files and rewrites every importer.
 
 ### 4.3 Composition-only pages

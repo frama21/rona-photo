@@ -20,7 +20,8 @@ export const EXCLUDED = [
   /^src\/(core|shared\/entities)\//,
   /^tests\//,
   /\/(__tests__|tests)\//,
-  /^src\/app\/styles\/tokens\.css$/
+  /^src\/app\/styles\/tokens\.css$/,
+  /^src\/app\/theme-init\.ts$/ // mirrors the surface-1 colours in the browser chrome before the CSS loads
 ]
 
 /**
@@ -28,7 +29,7 @@ export const EXCLUDED = [
  * @param text - The file's text.
  * @returns The number of literals.
  */
-export function countLiterals(text) {
+export function countLiterals(text: string): number {
   return (text.match(LITERAL) ?? []).length
 }
 
@@ -38,7 +39,7 @@ export function countLiterals(text) {
  * @param baseline - Allowed count per file.
  * @returns One message per regressed file.
  */
-export function regressions(counts, baseline) {
+export function regressions(counts: Record<string, number>, baseline: Record<string, number>): string[] {
   return Object.entries(counts)
     .filter(([file, n]) => n > (baseline[file] ?? 0))
     .map(([file, n]) => `${file}: ${n} colour literal(s), baseline ${baseline[file] ?? 0}`)
@@ -50,7 +51,7 @@ export function regressions(counts, baseline) {
  * @param out - Accumulator for the recursion.
  * @returns The file paths.
  */
-function walk(dir, out = []) {
+function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
@@ -60,7 +61,7 @@ function walk(dir, out = []) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const counts = {}
+  const counts: Record<string, number> = {}
   for (const file of walk("src")) {
     if (EXCLUDED.some(re => re.test(file))) continue
     const n = countLiterals(readFileSync(file, "utf8"))

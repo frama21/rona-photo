@@ -8,11 +8,11 @@ import { readFileSync } from "node:fs"
  * @param selector - The rule selector, e.g. `:root`.
  * @returns A map of token name to lowercase hex colour.
  */
-export function tokensOf(css, selector) {
+export function tokensOf(css: string, selector: string): Record<string, string> {
   const start = css.indexOf(`${selector} {`)
   if (start < 0) throw new Error(`no ${selector} block in tokens.css`)
   const block = css.slice(start, css.indexOf("\n  }", start))
-  const out = {}
+  const out: Record<string, string> = {}
   for (const m of block.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)) out[m[1]] = m[2].toLowerCase() // NOSONAR: one trusted repo CSS block
   return out
 }
@@ -22,7 +22,7 @@ export function tokensOf(css, selector) {
  * @param v - The channel value, 0-255.
  * @returns The linear value, 0-1.
  */
-const channel = v => {
+const channel = (v: number): number => {
   const c = v / 255
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
 }
@@ -31,7 +31,7 @@ const channel = v => {
  * @param hex - A `#rrggbb` colour.
  * @returns The luminance, 0-1.
  */
-const luminance = hex => {
+const luminance = (hex: string): number => {
   const n = Number.parseInt(hex.slice(1), 16)
   return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
 }
@@ -41,13 +41,13 @@ const luminance = hex => {
  * @param b - The other `#rrggbb` colour.
  * @returns The ratio, 1-21.
  */
-export function contrast(a, b) {
+export function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (hi + 0.05) / (lo + 0.05)
 }
 
 /** [foreground token, background token, minimum ratio] */
-export const PAIRS = [
+export const PAIRS: [string, string, number][] = [
   ["--fg", "--surface-1", 4.5],
   ["--fg", "--surface-2", 4.5],
   ["--fg", "--surface-3", 4.5],
@@ -63,12 +63,16 @@ export const PAIRS = [
   // a destructive button always carries a verb label and the trash icon.
   ["--on-danger-fill", "--danger-fill", 4.5],
   ["--focus-outer", "--bg", 3],
-  ...["red", "yellow", "green", "blue", "purple"].map(l => [`--label-${l}`, "--surface-1", 3]),
+  ...["red", "yellow", "green", "blue", "purple"].map((l): [string, string, number] => [
+    `--label-${l}`,
+    "--surface-1",
+    3
+  ]),
   // The three accents (ADR-0039): white text on the fill, strong accent as text on surface-1/2 (never on surface-3), and
   // the fill as a graphic (switch track). The logo colours (--accent-<id>) are identity marks only (selection dot,
   // progress, logo): they are not checked as graphics because on light surfaces teal is 2.4:1 and ember 3.0:1, so a
   // selection also draws a 2px --strong line and every control has a label.
-  ...["ember", "teal", "blue"].flatMap(a => [
+  ...["ember", "teal", "blue"].flatMap((a): [string, string, number][] => [
     ["--on-accent", `--fill-${a}`, 4.5],
     [`--strong-${a}`, "--surface-1", 4.5],
     [`--strong-${a}`, "--surface-2", 4.5],
@@ -82,8 +86,8 @@ export const PAIRS = [
  * @param theme - The theme name, used in the messages.
  * @returns One message per failing pair.
  */
-export function failures(tokens, theme) {
-  const bad = []
+export function failures(tokens: Record<string, string>, theme: string): string[] {
+  const bad: string[] = []
   for (const [fg, bg, min] of PAIRS) {
     if (!tokens[fg] || !tokens[bg]) {
       bad.push(`${theme}: ${fg} or ${bg} is not a #rrggbb token`)

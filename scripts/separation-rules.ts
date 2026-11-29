@@ -1,9 +1,9 @@
-// One kind per file (owner rule, ADR-0021): the classifier shared by check-separation.mjs and split.mjs.
+// One kind per file (owner rule, ADR-0021): the classifier shared by check-separation.ts and split.ts.
 // A file's role comes from its name; each top-level declaration gets a kind; a file may only hold its role's kinds.
 import ts from "typescript"
 
 /** File roles and the declaration kinds each may hold. `view` is composition only (no hooks, no functions). */
-export const ROLES = {
+export const ROLES: Record<string, string[]> = {
   view: ["component"],
   component: ["component"],
   constant: ["constant"],
@@ -26,6 +26,7 @@ export const EXEMPT = [
   /\/tests?\//,
   /\.(test|spec|stories)\.tsx?$/,
   /^src\/app\/main\.tsx$/,
+  /^src\/app\/theme-init\.ts$/, // the pre-paint classic script (compiled by the classicScript plugin)
   /^src\/app\/router\/paths\.ts$/ // the typed-paths registry (the `app-paths` boundaries element)
 ]
 
@@ -34,7 +35,7 @@ export const EXEMPT = [
  * @param file - Repo-relative path.
  * @returns The role, or null when the file is exempt or not yet classified.
  */
-export function roleOf(file) {
+export function roleOf(file: string): string | null {
   if (EXEMPT.some(re => re.test(file))) return null
   if (file.endsWith("/page.tsx")) return "view"
   if (file.endsWith(".tsx")) return "component"
@@ -47,26 +48,26 @@ export function roleOf(file) {
  * @param name - The identifier.
  * @returns True for PascalCase.
  */
-const isPascal = name => /^[A-Z][A-Za-z0-9]*$/.test(name) && !/^[A-Z0-9_]+$/.test(name)
+const isPascal = (name: string): boolean => /^[A-Z][A-Za-z0-9]*$/.test(name) && !/^[A-Z0-9_]+$/.test(name)
 /**
  * A React hook name (`useX`).
  * @param name - The identifier.
  * @returns True for hooks.
  */
-const isHook = name => /^use[A-Z0-9]/.test(name)
+const isHook = (name: string): boolean => /^use[A-Z0-9]/.test(name)
 /**
  * SCREAMING_CASE (a constant).
  * @param name - The identifier.
  * @returns True for constants.
  */
-const isUpper = name => /^[A-Z][A-Z0-9_]*$/.test(name)
+const isUpper = (name: string): boolean => /^[A-Z][A-Z0-9_]*$/.test(name)
 
 /**
  * Whether an expression is a function (arrow or function expression), possibly wrapped (memo, forwardRef, lazy).
  * @param node - The initializer.
  * @returns True for function-like values.
  */
-function isFunctionLike(node) {
+function isFunctionLike(node: ts.Node | undefined): boolean {
   if (!node) return false
   if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return true
   if (ts.isCallExpression(node)) {
@@ -81,7 +82,7 @@ function isFunctionLike(node) {
  * @param node - The initializer.
  * @returns True when the value is a component.
  */
-function isComponentCall(node) {
+function isComponentCall(node: ts.Node | undefined): boolean {
   return (
     !!node && ts.isCallExpression(node) && /^(React\.)?(lazy|memo|forwardRef)$/.test(node.expression.getText())
   )
@@ -93,7 +94,7 @@ function isComponentCall(node) {
  * @param isTsx - Whether the file is TSX (PascalCase functions are components there).
  * @returns `[{ name, kind }]`; `kind` is one of component, constant, type, helper, hook, service, store, state, other.
  */
-export function kindsOf(stmt, isTsx) {
+export function kindsOf(stmt: ts.Statement, isTsx: boolean): { name: string; kind: string }[] {
   if (ts.isImportDeclaration(stmt) || ts.isImportEqualsDeclaration(stmt)) return []
   if (ts.isExportDeclaration(stmt) || ts.isExportAssignment(stmt)) return []
   if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt))
@@ -129,7 +130,7 @@ export function kindsOf(stmt, isTsx) {
  * @param isTsx - Whether the file is TSX.
  * @returns The kind.
  */
-function functionKind(name, isTsx) {
+function functionKind(name: string, isTsx: boolean): string {
   if (isHook(name)) return "hook"
   if (isTsx && isPascal(name)) return "component"
   return "helper"
@@ -140,7 +141,7 @@ function functionKind(name, isTsx) {
  * @param init - The initializer.
  * @returns The kind, or null when the call is not one of those.
  */
-function callKind(init) {
+function callKind(init: ts.Expression | undefined): string | null {
   if (!init || !ts.isCallExpression(init)) return null
   const callee = init.expression.getText()
   if (/^create$|^create</.test(callee)) return "store"
@@ -159,7 +160,7 @@ function callKind(init) {
  * @param isTsx - Whether the file is TSX.
  * @returns The kind.
  */
-function variableKind(name, init, mutable, isTsx) {
+function variableKind(name: string, init: ts.Expression | undefined, mutable: boolean, isTsx: boolean): string {
   if (isFunctionLike(init)) return functionKind(name, isTsx)
   if (isTsx && isPascal(name) && isComponentCall(init)) return "component"
   const byCall = callKind(init)
@@ -179,7 +180,7 @@ function variableKind(name, init, mutable, isTsx) {
  * @param node - The initializer.
  * @returns True for data.
  */
-function isLiteralish(node) {
+function isLiteralish(node: ts.Node): boolean {
   if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))
     return isLiteralish(node.expression)
   if (
@@ -208,7 +209,7 @@ function isLiteralish(node) {
  * @param source - The text.
  * @returns The source file node.
  */
-export function parse(file, source) {
+export function parse(file: string, source: string): ts.SourceFile {
   return ts.createSourceFile(
     file,
     source,
@@ -224,25 +225,25 @@ export function parse(file, source) {
  * @param source - The text.
  * @returns One message per violation (empty when clean or exempt).
  */
-export function violations(file, source) {
+export function violations(file: string, source: string): string[] {
   const role = roleOf(file)
   if (role === null) return []
   if (role === "unclassified")
     return [`${file}: no kind suffix (.constant/.types/.helper/.hook/.service/.store.ts)`]
   const sf = parse(file, source)
   const allowed = ROLES[role]
-  const out = []
+  const out: string[] = []
   for (const stmt of sf.statements)
     for (const { name, kind } of kindsOf(stmt, file.endsWith(".tsx")))
       if (!allowed.includes(kind)) out.push(`${file}: ${kind} "${name}" in a ${role} file`)
   if (role === "view") {
     // Composition only: no hook calls inside the view's components either.
-    const calls = []
+    const calls: string[] = []
     /**
      * Collects hook calls.
      * @param n - Current node.
      */
-    const visit = n => {
+    const visit = (n: ts.Node): void => {
       if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && isHook(n.expression.text))
         calls.push(n.expression.text)
       ts.forEachChild(n, visit)
@@ -259,7 +260,7 @@ export function violations(file, source) {
  * @param node - The initializer.
  * @returns True for `{}` and `[]`.
  */
-function isEmptyLiteral(node) {
+function isEmptyLiteral(node: ts.Node): boolean {
   if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))
     return isEmptyLiteral(node.expression)
   return (
@@ -273,7 +274,7 @@ function isEmptyLiteral(node) {
  * @param node - The initializer.
  * @returns True for `{ read() {…} }`, `{ read: () => … }`.
  */
-function isFacade(node) {
+function isFacade(node: ts.Node): boolean {
   if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))
     return isFacade(node.expression)
   return (

@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process"
  * @param baseline - Known cycles, as strings.
  * @returns The new cycles.
  */
-export function newCycles(cycles, baseline) {
+export function newCycles(cycles: string[][], baseline: string[]): string[] {
   return cycles.map(c => c.join(" > ")).filter(c => !baseline.includes(c))
 }
 
@@ -19,7 +19,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     out = execFileSync("npx", ["madge", "--circular", "--json", "src"], { encoding: "utf8" }) // NOSONAR: dev/CI script, npx resolved from PATH
   } catch (e) {
-    out = e.stdout || "[]" // madge exits 1 when it finds cycles
+    out = (e as { stdout?: string }).stdout || "[]" // madge exits 1 when it finds cycles
   }
   const cycles = JSON.parse(out)
   const bad = newCycles(cycles, baseline)

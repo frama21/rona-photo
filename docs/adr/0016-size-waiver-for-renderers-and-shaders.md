@@ -10,4 +10,4 @@
 
 **Amendment (P2, WP-2.8).** The i18n message catalogues (`src/shared/i18n/locales/{en,id}.ts`) are exempt from the 400-line guideline: they are flat data, one key per entry, and grow with the product's copy. They are checked by `check:i18n` instead.
 
-**Amendment (2026-09-24, JSDoc lint).** Lines are counted as lines of code: blank and comment-only lines are excluded (`codeLines` in `scripts/check-file-size.mjs`), because every function now carries a required JSDoc block and documentation must not push a file over the limit. The baseline was re-recorded in that measure (shaders 482, webgl-renderer 611, webgpu-renderer 666, webgpu-shaders 526); the ratchet is unchanged: no new oversized file, no growth.
+**Amendment (2026-09-24, JSDoc lint).** Lines are counted as lines of code: blank and comment-only lines are excluded (`codeLines` in `scripts/check-file-size.ts`), because every function now carries a required JSDoc block and documentation must not push a file over the limit. The baseline was re-recorded in that measure (shaders 482, webgl-renderer 611, webgpu-renderer 666, webgpu-shaders 526); the ratchet is unchanged: no new oversized file, no growth.

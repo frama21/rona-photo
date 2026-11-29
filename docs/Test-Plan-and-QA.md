@@ -483,7 +483,7 @@ Solo project: the developer acts as author, reviewer and tester; **`pnpm run ci`
 
 ## 14. Traceability check
 
-A script (`scripts/check-trace.mjs`) parses `SRS.md` for `SRS-*` IDs and this file for TC citations and **fails if any SRS ID has no test case**; it also fails on a TC that cites an unknown ID. The same script emits the requirement-to-test matrix for each release.
+A script (`scripts/check-trace.ts`) parses `SRS.md` for `SRS-*` IDs and this file for TC citations and **fails if any SRS ID has no test case**; it also fails on a TC that cites an unknown ID. The same script emits the requirement-to-test matrix for each release.
 
 ## Appendix A — Golden set (30 cases)
 

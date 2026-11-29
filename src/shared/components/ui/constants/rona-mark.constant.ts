@@ -1,7 +1,7 @@
 /**
  * The RONA brand (ADR-0035, UI/UX §2): a soft-cornered frame — the untouched original — with the ember light on its
  * top-right corner, a clear gap between them: the edit, the _rona_. Geometry on a 256-unit canvas, copied from
- * `markGeometry()` in scripts/build-brand.mjs (which also draws docs/assets/brand); change both together.
+ * `markGeometry()` in scripts/build-brand.ts (which also draws docs/assets/brand); change both together.
  */
 export const MARK = {
   frame:

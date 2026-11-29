@@ -4,15 +4,15 @@
 //     (scripts/i18n-same-as-english.json): proper names, units and terms photographers keep in English. A new
 //     untranslated message therefore fails the build until someone decides it is meant to be that way.
 import { readFileSync } from "node:fs"
-import { catalogueSource } from "./i18n-catalogue.mjs"
+import { catalogueSource } from "./i18n-catalogue.ts"
 
 /**
  * Messages of a catalogue file: { key: value } (values may be double- or single-quoted, on the next line).
  * @param source - The catalogue file's text.
  * @returns The messages by key.
  */
-export function messagesOf(source) {
-  const out = {}
+export function messagesOf(source: string): Record<string, string> {
+  const out: Record<string, string> = {}
   for (const m of source.matchAll(/^[ \t]*"([^"]+)":\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/gm))
     out[m[1]] = JSON.parse(
       m[2].startsWith("'")
@@ -32,7 +32,7 @@ export function messagesOf(source) {
  * @param s - The raw text.
  * @returns The escaped text.
  */
-const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
 /**
  * Messages whose Indonesian text lacks the glossary term for an English term they contain.
@@ -41,8 +41,12 @@ const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
  * @param terms - Glossary pairs.
  * @returns One message per violation.
  */
-export function glossaryViolations(en, id, terms) {
-  const bad = []
+export function glossaryViolations(
+  en: Record<string, string>,
+  id: Record<string, string>,
+  terms: { en: string; id: string }[]
+): string[] {
+  const bad: string[] = []
   for (const [key, text] of Object.entries(en)) {
     const translated = id[key]
     if (translated === undefined) continue
@@ -57,7 +61,7 @@ export function glossaryViolations(en, id, terms) {
 }
 
 /** Style rules of UI/UX §8.1: "kamu", never "Anda"; no slang. */
-export const FORBIDDEN = [
+export const FORBIDDEN: [RegExp, string][] = [
   [/\bAnda\b/, 'use "kamu", not "Anda"'],
   [/\b(nggak|gak|udah|banget|gimana)\b/i, "no slang in the UI"]
 ]
@@ -67,8 +71,8 @@ export const FORBIDDEN = [
  * @param id - Indonesian messages by key.
  * @returns One message per violation.
  */
-export function styleViolations(id) {
-  const bad = []
+export function styleViolations(id: Record<string, string>): string[] {
+  const bad: string[] = []
   for (const [key, text] of Object.entries(id))
     for (const [re, why] of FORBIDDEN) if (re.test(text)) bad.push(`"${key}": ${why}: "${text}"`)
   return bad
@@ -81,7 +85,7 @@ export function styleViolations(id) {
  * @param allowed - Keys allowed to stay identical.
  * @returns The untranslated keys.
  */
-export function untranslated(en, id, allowed) {
+export function untranslated(en: Record<string, string>, id: Record<string, string>, allowed: string[]): string[] {
   const ok = new Set(allowed)
   return Object.keys(en).filter(k => id[k] === en[k] && /\p{L}{3,}/u.test(en[k]) && !ok.has(k))
 }

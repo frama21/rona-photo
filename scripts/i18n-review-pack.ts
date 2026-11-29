@@ -1,12 +1,14 @@
 // Owner review pack for the Indonesian strings (A-16, Q-16, TC-123): every message, English beside Indonesian, grouped by
 // feature, with the glossary and the style rules on top. Regenerate after any change: `pnpm i18n:review`.
 import { readFileSync, writeFileSync } from "node:fs"
-import { catalogueSource } from "./i18n-catalogue.mjs"
-import { messagesOf } from "./check-i18n-glossary.mjs"
+import { catalogueSource } from "./i18n-catalogue.ts"
+import { messagesOf } from "./check-i18n-glossary.ts"
 
-const en = messagesOf(catalogueSource("en"))
-const id = messagesOf(catalogueSource("id"))
-const { terms } = JSON.parse(readFileSync("scripts/glossary-id.json", "utf8"))
+const en: Record<string, string> = messagesOf(catalogueSource("en"))
+const id: Record<string, string> = messagesOf(catalogueSource("id"))
+const { terms } = JSON.parse(readFileSync("scripts/glossary-id.json", "utf8")) as {
+  terms: { en: string; id: string; keep?: boolean }[]
+}
 const same = new Set(JSON.parse(readFileSync("scripts/i18n-same-as-english.json", "utf8")).keys)
 
 /**
@@ -14,15 +16,15 @@ const same = new Set(JSON.parse(readFileSync("scripts/i18n-same-as-english.json"
  * @param s - The value.
  * @returns The cell text.
  */
-const cell = s =>
+const cell = (s: unknown): string =>
   String(s)
     .replaceAll("|", String.raw`\|`)
     .replaceAll("\n", " ⏎ ")
-const groups = new Map()
+const groups = new Map<string, string[]>()
 for (const key of Object.keys(en).sort((a, b) => (a < b ? -1 : Number(a > b)))) {
   const group = key.split(".")[0]
   if (!groups.has(group)) groups.set(group, [])
-  groups.get(group).push(key)
+  groups.get(group)!.push(key)
 }
 
 let out = `# Indonesian review pack (A-16 / Q-16)

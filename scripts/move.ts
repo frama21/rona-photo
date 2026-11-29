@@ -1,5 +1,5 @@
 /**
- * Restructure codemod (dev-only): `node scripts/move.mjs <from> <to> [<from> <to> …] [--dry]`.
+ * Restructure codemod (dev-only): `node scripts/move.ts <from> <to> [<from> <to> …] [--dry]`.
  * `git mv`s each path, then rewrites every specifier that pointed into a moved path: `@/…` and the legacy
  * `@app|@features|@shared|@engine` aliases become `@/<new>`, relative specifiers ("./", "../", incl. `vi.mock` and
  * `new URL(…, import.meta.url)`) are recomputed from the new locations, and plain `src/<old>` path strings in
@@ -36,10 +36,10 @@ const args = process.argv.slice(2)
 const dry = args.includes("--dry")
 const pairs = args.filter(a => a !== "--dry")
 if (pairs.length === 0 || pairs.length % 2) {
-  console.error("usage: node scripts/move.mjs <from> <to> [<from> <to> …] [--dry]")
+  console.error("usage: node scripts/move.ts <from> <to> [<from> <to> …] [--dry]")
   process.exit(1)
 }
-const moves = []
+const moves: [string, string][] = []
 for (let i = 0; i < pairs.length; i += 2)
   moves.push([pairs[i].replace(/\/$/, ""), pairs[i + 1].replace(/\/$/, "")])
 
@@ -48,13 +48,13 @@ for (let i = 0; i < pairs.length; i += 2)
  * @param re - File-name filter.
  * @returns The matching paths.
  */
-function walk(re) {
-  const out = []
+function walk(re: RegExp): string[] {
+  const out: string[] = []
   /**
    * Collects matching files below `dir`.
    * @param dir - Repo-relative directory ("" for the root).
    */
-  const visit = dir => {
+  const visit = (dir: string): void => {
     for (const name of readdirSync(join(ROOT, dir))) {
       if (SKIP.has(name)) continue
       const rel = dir ? `${dir}/${name}` : name
@@ -71,7 +71,7 @@ function walk(re) {
  * @param p - Old repo-relative path.
  * @returns The new path (unchanged when not moved).
  */
-function mapPath(p) {
+function mapPath(p: string): string {
   // Extension-less specifier of a moved file (`…/keyword-tree` → `…/keyword-tree.ts`); checked before directory
   // prefixes so a file moved out of a directory that also moves wins over the directory.
   for (const [from, to] of moves) {
@@ -93,7 +93,7 @@ function mapPath(p) {
  * @param spec - The specifier.
  * @returns The resolved stem, or null when it names no existing file.
  */
-function resolveStem(base, spec) {
+function resolveStem(base: string, spec: string): string | null {
   const stem = posix.normalize(posix.join(base, spec))
   return PROBE.some(ext => existsSync(join(ROOT, stem + ext))) ? stem : null
 }
@@ -106,13 +106,13 @@ const PATH_SPEC = String.raw`(?:@(?:app|features|shared|engine)?\/|\.{1,2}\/)[^"
 const DOT_SPEC = String.raw`(?<=(?:\bfrom\s+|\bimport\(\s*|\bmock\(\s*)["'\x60])\.{1,2}(?=["'\x60])`
 const SPECIFIER = new RegExp(String.raw`(["'\x60])(${PATH_SPEC}|${DOT_SPEC})\1`, "g")
 
-for (const file of files.filter(f => !["scripts/move.mjs", "scripts/arch-rules.test.mjs"].includes(f))) {
+for (const file of files.filter(f => !["scripts/move.ts", "scripts/arch-rules.test.mjs"].includes(f))) {
   const src = readFileSync(join(ROOT, file), "utf8")
   const newFile = mapPath(file)
   let out = src
   if (CODE.test(file)) {
-    out = out.replace(SPECIFIER, (whole, q, spec) => {
-      const alias = Object.keys(ALIASES).find(a => spec.startsWith(a))
+    out = out.replace(SPECIFIER, (whole: string, q: string, spec: string) => {
+      const alias = (Object.keys(ALIASES) as (keyof typeof ALIASES)[]).find(a => spec.startsWith(a))
       if (alias) {
         const stem = ALIASES[alias] + spec.slice(alias.length)
         const moved = mapPath(stem)
@@ -138,7 +138,7 @@ for (const file of files.filter(f => !["scripts/move.mjs", "scripts/arch-rules.t
    * @param p - Repo-relative path.
    * @returns The escaped path.
    */
-  const esc = p => p.replaceAll(".", String.raw`\.`).replaceAll("/", String.raw`\/`)
+  const esc = (p: string): string => p.replaceAll(".", String.raw`\.`).replaceAll("/", String.raw`\/`)
   for (const [from, to] of moves) out = out.split(esc(from)).join(esc(to))
   if (out !== src) edits.set(file, out)
 }

@@ -40,7 +40,7 @@ ENV APP_COMMIT=${APP_COMMIT}
 # "JavaScript heap out of memory". Give Docker at least 3 GB of memory for builds.
 ARG NODE_MAX_OLD_SPACE=2048
 RUN --mount=type=bind,from=git,target=/app/.git \
-  NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE}" pnpm build && node scripts/check-dist.mjs
+  NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE}" pnpm build && node scripts/check-dist.ts
 
 # ---- runtime: static files on nginx with the headers the app needs --------------------------------------------------
 # The nginx config lives here (a heredoc), not in a separate file. Same headers as firebase.json: cross-origin isolation

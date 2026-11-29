@@ -26,7 +26,6 @@
     "playwright.config.ts",
     "scripts/**/*.ts",
     "oxlint/**/*.ts",
-    "src/app/theme-init.ts",
     "src/app/config/security-headers.config.ts"
   ]
 }

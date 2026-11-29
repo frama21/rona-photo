@@ -1,14 +1,21 @@
 // Compares the last `pnpm test:perf` run (perf/baseline.json) with the accepted gates (perf/thresholds.json).
 import { readFileSync } from "node:fs"
 
+interface PerfResult {
+  coldLoad: { lcpMs: number; clsMax: number }
+  open10kToGridMs: number
+  gridScroll: { frameP95: number; maxItemNodes: number }
+  heapMB: number
+}
+
 /**
  * Metrics of one profile that exceed their gate.
  * @param result - One profile's measured results.
  * @param gate - The limits for that profile.
  * @returns One message per metric over its gate.
  */
-export function overGate(result, gate) {
-  const got = {
+export function overGate(result: PerfResult, gate: Record<string, number>): string[] {
+  const got: Record<string, number> = {
     lcpMs: result.coldLoad.lcpMs,
     cls: result.coldLoad.clsMax,
     open10kToGridMs: result.open10kToGridMs,

@@ -3,7 +3,7 @@
 // or a higher count fails. `--update` rewrites the baseline (it may only shrink, by review). The goal is an empty one.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { violations } from "./separation-rules.mjs"
+import { violations } from "./separation-rules.ts"
 
 const BASELINE = "scripts/separation-baseline.json"
 
@@ -13,7 +13,7 @@ const BASELINE = "scripts/separation-baseline.json"
  * @param out - Accumulator.
  * @returns Repo-relative paths.
  */
-function walk(dir, out = []) {
+function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
@@ -26,9 +26,9 @@ function walk(dir, out = []) {
  * Violation counts per file.
  * @returns `{ file: count }` for files with at least one violation, plus every message.
  */
-export function scan() {
-  const counts = {}
-  const messages = []
+export function scan(): { counts: Record<string, number>; messages: string[] } {
+  const counts: Record<string, number> = {}
+  const messages: string[] = []
   for (const f of walk("src").sort((a, b) => (a < b ? -1 : Number(a > b)))) {
     const v = violations(f, readFileSync(f, "utf8"))
     if (v.length) {
@@ -45,7 +45,7 @@ export function scan() {
  * @param baseline - Allowed counts.
  * @returns One message per regression.
  */
-export function regressions(counts, baseline) {
+export function regressions(counts: Record<string, number>, baseline: Record<string, number>): string[] {
   return Object.entries(counts)
     .filter(([f, n]) => n > (baseline[f] ?? 0))
     .map(([f, n]) => `${f}: ${n} violation(s), baseline ${baseline[f] ?? 0}`)
@@ -67,7 +67,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     )
     if (bad.length) {
       console.error(
-        "FAIL one kind per file (ADR-0021): split with `node scripts/split.mjs <file>`\n  " + bad.join("\n  ")
+        "FAIL one kind per file (ADR-0021): split with `node scripts/split.ts <file>`\n  " + bad.join("\n  ")
       )
       process.exit(1)
     }

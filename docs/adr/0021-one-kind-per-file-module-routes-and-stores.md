@@ -52,9 +52,9 @@ listed the pages by hand.
 
 **Enforcement.**
 
-- `scripts/check-separation.mjs` (in `pnpm check`) classifies every top-level declaration with the TypeScript API.
+- `scripts/check-separation.ts` (in `pnpm check`) classifies every top-level declaration with the TypeScript API.
   It fails on a declaration outside its file's role, and on any hook call in a view. The baseline is empty.
-- `scripts/split.mjs` is the codemod that moved the declarations and rewrote their importers.
+- `scripts/split.ts` is the codemod that moved the declarations and rewrote their importers.
 - `check-layout` requires a `routes.ts` or `index.ts` per module.
 
 **Consequences.**

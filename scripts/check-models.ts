@@ -1,7 +1,16 @@
 // Guard (SRS-FTR-050/052, SRS-NFR-016): every model file has a manifest entry whose size and SHA-256 match, every entry
 // has a licence and an attribution, and a CC-BY model's attribution is in the README. Fails on drift.
 import { existsSync, readFileSync } from "node:fs"
-import { DIR, MANIFEST, MODELS, sha256 } from "./build-model-manifest.mjs"
+import { DIR, MANIFEST, MODELS, sha256 } from "./build-model-manifest.ts"
+
+interface ModelEntry {
+  size: number
+  sha256: string
+  licence: string
+  attribution: string
+  version: number
+  credit?: string
+}
 
 /**
  * Checks each bundled model against the manifest (size, SHA-256) and its README entry.
@@ -10,8 +19,12 @@ import { DIR, MANIFEST, MODELS, sha256 } from "./build-model-manifest.mjs"
  * @param readmeText - public/models/README.md.
  * @returns One message per problem.
  */
-export function modelProblems(manifest, read, readmeText) {
-  const bad = []
+export function modelProblems(
+  manifest: { models?: Record<string, ModelEntry> },
+  read: (file: string) => Uint8Array,
+  readmeText: string
+): string[] {
+  const bad: string[] = []
   for (const m of MODELS) {
     const e = manifest.models?.[m.name]
     if (!e) {
@@ -37,7 +50,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const bad = modelProblems(
     JSON.parse(readFileSync(MANIFEST, "utf8")),
-    f => readFileSync(f),
+    (f: string) => readFileSync(f),
     readFileSync(`${DIR}/README.md`, "utf8")
   )
   console.log(`models: ${MODELS.length} in manifest, ${bad.length} problem(s)`)

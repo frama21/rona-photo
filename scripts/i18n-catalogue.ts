@@ -12,7 +12,7 @@ export const CATALOGUE_FILE = /\/i18n\/(?:locales\/|messages\/)?(?:en|id)\.ts$/
  * @param out - Accumulator.
  * @returns The file paths.
  */
-function walk(dir, out = []) {
+function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
@@ -26,7 +26,7 @@ function walk(dir, out = []) {
  * @param locale - `en` or `id`.
  * @returns Their paths.
  */
-export function catalogueFiles(locale) {
+export function catalogueFiles(locale: string): string[] {
   return walk("src")
     .filter(f => CATALOGUE_FILE.test(f) && f.endsWith(`/${locale}.ts`))
     .sort((a, b) => (a < b ? -1 : Number(a > b)))
@@ -37,7 +37,7 @@ export function catalogueFiles(locale) {
  * @param locale - `en` or `id`.
  * @returns The concatenated sources.
  */
-export function catalogueSource(locale) {
+export function catalogueSource(locale: string): string {
   return catalogueFiles(locale)
     .map(f => readFileSync(f, "utf8"))
     .join("\n")

@@ -10,7 +10,10 @@ export const DEV_MARKERS = ["DEMO_", "Seed demo catalog", "Seeding "]
  * @param markers - Strings that only appear in dev code.
  * @returns Names of the files that leak.
  */
-export function findLeaks(files, markers = DEV_MARKERS) {
+export function findLeaks(
+  files: { name: string; text: string }[],
+  markers: readonly string[] = DEV_MARKERS
+): string[] {
   return files.filter(({ text }) => markers.some(m => text.includes(m))).map(f => f.name)
 }
 
@@ -19,8 +22,8 @@ export function findLeaks(files, markers = DEV_MARKERS) {
  * @param sw - The built service worker source.
  * @returns One message per broken rule.
  */
-export function swProblems(sw) {
-  const out = []
+export function swProblems(sw: string): string[] {
+  const out: string[] = []
   for (const need of ["rona-ai-assets", "rona-wasm", "cleanupOutdatedCaches", "SKIP_WAITING"])
     if (!sw.includes(need)) out.push(`missing ${need}`)
   if (sw.includes("clientsClaim")) out.push("claims clients on activate (would take over an open editing session)")

@@ -9,7 +9,7 @@ import { gzipSync } from "node:zlib"
  * @param budgets - Budget per chunk prefix.
  * @returns One message per chunk over budget.
  */
-export function overBudget(sizes, budgets) {
+export function overBudget(sizes: Record<string, number>, budgets: Record<string, number>): string[] {
   return Object.entries(budgets)
     .filter(([prefix, max]) => (sizes[prefix] ?? 0) > max)
     .map(([prefix, max]) => `${prefix}: ${sizes[prefix]} B gzip > ${max} B`)
@@ -20,7 +20,7 @@ export function overBudget(sizes, budgets) {
  * @param distDir - The build output directory.
  * @returns The total gzip size in bytes.
  */
-export function initialJsGzip(distDir) {
+export function initialJsGzip(distDir: string): number {
   const html = readFileSync(`${distDir}/index.html`, "utf8")
   const files = new Set([...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map(m => m[1]))
   return [...files].reduce((sum, f) => sum + gzipSync(readFileSync(`${distDir}/${f}`)).length, 0)
@@ -32,8 +32,8 @@ export function initialJsGzip(distDir) {
  * @param prefixes - Chunk name prefixes.
  * @returns Gzip bytes per prefix.
  */
-export function measure(dir, prefixes) {
-  const sizes = {}
+export function measure(dir: string, prefixes: string[]): Record<string, number> {
+  const sizes: Record<string, number> = {}
   for (const f of readdirSync(dir)) {
     const p = prefixes.find(x => f.startsWith(x + "-") && f.endsWith(".js"))
     if (p) sizes[p] = Math.max(sizes[p] ?? 0, gzipSync(readFileSync(`${dir}/${f}`)).length)
@@ -47,14 +47,14 @@ export function measure(dir, prefixes) {
  * @param budgets - Budget per chunk prefix.
  * @returns One message per missing chunk.
  */
-export function missingChunks(sizes, budgets) {
+export function missingChunks(sizes: Record<string, number>, budgets: Record<string, number>): string[] {
   return Object.keys(budgets)
     .filter(k => !(k in sizes))
     .map(k => `${k}: no chunk named ${k}-*.js (renamed? update scripts/size-budget.json)`)
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const budgets = JSON.parse(readFileSync("scripts/size-budget.json", "utf8"))
+  const budgets: Record<string, number> = JSON.parse(readFileSync("scripts/size-budget.json", "utf8"))
   const { __initial, ...chunkBudgets } = budgets
   const sizes = measure("dist/assets", Object.keys(chunkBudgets))
   sizes.__initial = initialJsGzip("dist")

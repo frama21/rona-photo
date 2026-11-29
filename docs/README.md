@@ -41,7 +41,7 @@ PRD (REQ-*)  ──►  User Journey (UJ-*, FL-*)  ──►  UI/UX (component &
 
 `REQ` areas: `ARC` architecture · `UIK` UI kit · `DSN` design · `A11Y` accessibility · `PRF` performance · `SEC` security · `DAT` data & compatibility · `TST` testing · `DEV` developer experience · `I18` internationalisation · `PWA` offline/update · `FTR` new features.
 
-Priority uses **MoSCoW** (Must / Should / Could / Won't for this cycle). Traceability coverage (every `SRS-*` cited by a `TC-*`, every PRD `REQ-*` cited in SRS) is checked by `pnpm run check:trace` (`scripts/check-trace.mjs`).
+Priority uses **MoSCoW** (Must / Should / Could / Won't for this cycle). Traceability coverage (every `SRS-*` cited by a `TC-*`, every PRD `REQ-*` cited in SRS) is checked by `pnpm run check:trace` (`scripts/check-trace.ts`).
 
 ## Locked decisions
 

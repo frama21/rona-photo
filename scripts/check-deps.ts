@@ -11,7 +11,7 @@ export const FORBIDDEN = [/^radix-ui$/, /^@radix-ui\//, /^@tanstack\//, /^reka-u
  * @param spec - The import specifier.
  * @returns The package name, or null.
  */
-export function pkgName(spec) {
+export function pkgName(spec: string): string | null {
   if (spec.startsWith(".") || spec.startsWith("@/") || spec.startsWith("@app") || spec.startsWith("@features"))
     return null
   const p = spec.split("/")
@@ -27,7 +27,7 @@ const AS_CHILD = new RegExp(String.raw`<[A-Za-z][\w.]*(?:${JSX_ATTR})*\s+asChild
  * @param source - A source file's text.
  * @returns How many JSX elements use `asChild`.
  */
-export function asChildUses(source) {
+export function asChildUses(source: string): number {
   return (source.match(AS_CHILD) ?? []).length
 }
 
@@ -37,7 +37,7 @@ export function asChildUses(source) {
  * @param baseline - Names allowed for now.
  * @returns The violating names.
  */
-export function findViolations(names, baseline) {
+export function findViolations(names: string[], baseline: string[]): string[] {
   return [...new Set(names)]
     .filter(n => FORBIDDEN.some(r => r.test(n)) && !baseline.includes(n))
     .sort((a, b) => (a < b ? -1 : Number(a > b)))
@@ -46,9 +46,9 @@ export function findViolations(names, baseline) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const pkg = JSON.parse(readFileSync("package.json", "utf8"))
   const baseline = JSON.parse(readFileSync("scripts/guards-baseline.json", "utf8")).forbiddenDeps
-  const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
-  const asChild = []
-  for (const f of readdirSync("src", { recursive: true })) {
+  const names: string[] = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })
+  const asChild: string[] = []
+  for (const f of readdirSync("src", { recursive: true, encoding: "utf8" })) {
     if (!/\.(ts|tsx)$/.test(f)) continue
     const src = readFileSync(`src/${f}`, "utf8")
     if (asChildUses(src)) asChild.push(`src/${f}`)

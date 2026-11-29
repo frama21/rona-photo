@@ -1,21 +1,21 @@
 // One check per guard: each must fail on a deliberate violation (SRS-ARC-013, -005, NFR-005).
 import test from "node:test"
 import assert from "node:assert/strict"
-import { asChildUses, findViolations, pkgName } from "./check-deps.mjs"
-import { newCycles } from "./check-cycles.mjs"
-import { missingChunks, overBudget } from "./check-size.mjs"
-import { layoutProblems } from "./check-layout.mjs"
-import { roleOf, violations } from "./separation-rules.mjs"
-import { regressions as separationRegressions } from "./check-separation.mjs"
-import { countLiterals, regressions as tokenRegressions } from "./check-tokens.mjs"
-import { contrast, failures, tokensOf } from "./check-contrast.mjs"
-import { findLiterals, regressions as i18nRegressions } from "./check-i18n-literals.mjs"
-import { glossaryViolations, messagesOf, styleViolations, untranslated } from "./check-i18n-glossary.mjs"
-import { modelProblems } from "./check-models.mjs"
-import { MODELS, sha256 } from "./build-model-manifest.mjs"
-import { checkHeaders, checkCrossOriginIsolation, checkModelBytes } from "./verify-deployment.mjs"
-import { adrProblems } from "./check-adr.mjs"
-import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.mjs"
+import { asChildUses, findViolations, pkgName } from "./check-deps.ts"
+import { newCycles } from "./check-cycles.ts"
+import { missingChunks, overBudget } from "./check-size.ts"
+import { layoutProblems } from "./check-layout.ts"
+import { roleOf, violations } from "./separation-rules.ts"
+import { regressions as separationRegressions } from "./check-separation.ts"
+import { countLiterals, regressions as tokenRegressions } from "./check-tokens.ts"
+import { contrast, failures, tokensOf } from "./check-contrast.ts"
+import { findLiterals, regressions as i18nRegressions } from "./check-i18n-literals.ts"
+import { glossaryViolations, messagesOf, styleViolations, untranslated } from "./check-i18n-glossary.ts"
+import { modelProblems } from "./check-models.ts"
+import { MODELS, sha256 } from "./build-model-manifest.ts"
+import { checkHeaders, checkCrossOriginIsolation, checkModelBytes } from "./verify-deployment.ts"
+import { adrProblems } from "./check-adr.ts"
+import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.ts"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
   const base = ["@radix-ui/react-dialog"]
@@ -56,7 +56,7 @@ test("size: chunk over budget is reported", () => {
   assert.equal(missingChunks({}, { develop: 100 }).length, 1)
 })
 
-import { overGate } from "./check-perf.mjs"
+import { overGate } from "./check-perf.ts"
 test("perf: a metric over its gate is reported", () => {
   const r = {
     coldLoad: { lcpMs: 3000, clsMax: 0 },
@@ -68,7 +68,7 @@ test("perf: a metric over its gate is reported", () => {
   assert.deepEqual(overGate(r, { lcpMs: 3500 }), [])
 })
 
-import { findLeaks, swProblems } from "./check-dist.mjs"
+import { findLeaks, swProblems } from "./check-dist.ts"
 test("dist: a bundle containing dev-only markers is reported", () => {
   const files = [
     { name: "ok.js", text: "console.log('fine')" },
@@ -77,7 +77,7 @@ test("dist: a bundle containing dev-only markers is reported", () => {
   assert.deepEqual(findLeaks(files), ["leak.js"])
 })
 
-import { codeLines, sizeViolations, resolved } from "./check-file-size.mjs"
+import { codeLines, sizeViolations, resolved } from "./check-file-size.ts"
 test("file size: new oversized files and growth of baselined ones fail; shrunk ones are reported", () => {
   const baseline = { "a.ts": 500 }
   assert.deepEqual(sizeViolations({ "a.ts": 500, "b.ts": 300 }, baseline), [])
@@ -185,7 +185,7 @@ test("glossary guard: a term must keep its Indonesian word; untranslated message
 
 test("model manifest guard: green on a correct manifest; flags a size/hash mismatch, a missing entry, missing licence, and a CC-BY model without its README credit (SRS-FTR-050/052)", () => {
   const bytesOf = Object.fromEntries(MODELS.map((m, i) => [`${m.name}.onnx`, Buffer.from(`content-${i}`)]))
-  const read = f => bytesOf[f.split("/").pop()]
+  const read = (f: string) => bytesOf[f.split("/").pop()!]
   const goodManifest = {
     models: Object.fromEntries(
       MODELS.map(m => [
@@ -204,7 +204,7 @@ test("model manifest guard: green on a correct manifest; flags a size/hash misma
   const readme = MODELS.map(m => m.credit ?? "").join(" ")
   assert.deepEqual(modelProblems(goodManifest, read, readme), [])
 
-  const ccModel = MODELS.find(m => m.licence.startsWith("CC-BY"))
+  const ccModel = MODELS.find(m => m.licence.startsWith("CC-BY"))!
   const badManifest = globalThis.structuredClone(goodManifest)
   delete badManifest.models[MODELS[0].name]
   badManifest.models[MODELS[1].name].size = 999999

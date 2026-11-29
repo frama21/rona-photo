@@ -13,7 +13,7 @@ did differently:
 **Decision.**
 
 - **Theme.** `<html data-theme="dark|light">` replaces the `.dark` class. Dark is the default; only Dark and Light
-  exist. `public/theme-init.js` sets it before first paint, `ThemeProvider` keeps it in sync, `tokens.css` uses
+  exist. `src/app/theme-init.ts` sets it before first paint, `ThemeProvider` keeps it in sync, `tokens.css` uses
   `:root[data-theme="dark"]` and Tailwind's `dark:` variant follows it. The stored `ui.theme` value (`"dark"` or
   `"light"`) does not change, so no data migration is needed.
 - **Reduce animations.** Settings ▸ Appearance has one switch, off by default, mirrored on `<html data-reduce-motion>`.
@@ -32,6 +32,6 @@ did differently:
 
 - **Accessibility.** A user who relies on the OS setting gets less motion automatically, as before; the switch in
   Settings adds to it and persists.
-- **Guards and tests.** `scripts/check-contrast.mjs` reads the dark block by its new selector. The reduced-motion e2e
+- **Guards and tests.** `scripts/check-contrast.ts` reads the dark block by its new selector. The reduced-motion e2e
   asserts that no animation moves or scales, instead of that every duration collapses.
 - **Docs.** SRS-DSN-002, SRS-DSN-004, SRS-A11-016, REQ-DSN-004 and TC-053 describe the new behaviour.

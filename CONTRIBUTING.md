@@ -143,7 +143,7 @@ core area, a shared area) keeps its declarations in kind folders:
 | stores    | `stores/x.store.ts`       | zustand stores                                                               |
 
 `index.ts`, `routes.ts`, `i18n/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts`, tests and
-stories keep their own role. `node scripts/split.mjs <file>` moves misplaced declarations and rewrites their importers.
+stories keep their own role. `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
 
 **Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
 preferences in `rona-store`). State only one module reads lives in that module's `stores/` and is never persisted —
@@ -315,7 +315,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
   the rendered output — not implementation details. Fake timers for anything driven by
   `requestAnimationFrame` (drag/gesture handling).
 - **Scripts and guards** (`scripts/*.mjs`) are tested with Node's built-in test runner, not Vitest —
-  see `scripts/guards.test.mjs`, run via `pnpm run check`'s `test:guards` step.
+  see `scripts/guards.test.ts`, run via `pnpm run check`'s `test:guards` step.
 - **e2e** (Playwright, `e2e/`) has several projects (`flows`, `golden`, `pwa`, `visual`, `xbrowser`,
   `deploy`) — `pnpm test:flows` is the one you'll run most; the others need a production build
   first (`pnpm build`) and are documented at the top of `playwright.config.ts`.

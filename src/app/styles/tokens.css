@@ -5,7 +5,7 @@
  * `color-mix()` and opacity modifiers work everywhere. Components never carry colour literals — they use these tokens
  * (guard: `pnpm check:tokens`), and every text/graphic pair is re-checked in CI (`pnpm check:contrast`, SRS-A11-004).
  *
- * Theme is `data-theme` on <html> (set pre-paint by public/theme-init.js); light is the :root default.
+ * Theme is `data-theme` on <html> (set pre-paint by src/app/theme-init.ts); light is the :root default.
  * Accent is `data-accent` (ember | teal | blue), ember by default (ADR-0039); only the accent tokens change,
  * never the neutrals. --brand-* are the logo's fixed colours (docs/assets/brand), the same in both themes.
  */

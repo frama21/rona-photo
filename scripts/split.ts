@@ -1,5 +1,5 @@
 /**
- * One-kind-per-file codemod (dev-only, ADR-0021): `node scripts/split.mjs <file> [<file> …] [--dry]`.
+ * One-kind-per-file codemod (dev-only, ADR-0021): `node scripts/split.ts <file> [<file> …] [--dry]`.
  * Moves every top-level declaration that does not belong to the file's role into its kind file inside the same unit —
  * constants/<base>.constant.ts, types/<base>.types.ts, helpers/<base>.helper.ts, hooks/<use-name>.hook.ts,
  * services/<base>.service.ts, stores/<base>.store.ts — exports it there, imports it back where it is still used,
@@ -9,11 +9,11 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
 import ts from "typescript"
-import { kindsOf, parse, ROLES, roleOf } from "./separation-rules.mjs"
+import { kindsOf, parse, ROLES, roleOf } from "./separation-rules.ts"
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..")
 const SCAN = ["src", "tests", "e2e"]
-const FOLDER = {
+const FOLDER: Record<string, string> = {
   constant: "constants",
   type: "types",
   helper: "helpers",
@@ -21,7 +21,7 @@ const FOLDER = {
   service: "services",
   store: "stores"
 }
-const SUFFIX = {
+const SUFFIX: Record<string, string> = {
   constant: "constant",
   type: "types",
   helper: "helper",
@@ -29,13 +29,27 @@ const SUFFIX = {
   service: "service",
   store: "store"
 }
+/** One name an extracted piece of code needs imported. */
+interface Need {
+  spec: string
+  imported: string
+  local: string
+  typeOnly: boolean
+  kind: string
+}
+/** The bindings one specifier contributes to an import list. */
+interface SpecGroup {
+  named: Map<string, Need>
+  def: string | null
+  ns: string | null
+}
 const PROBE = [".ts", ".tsx", "/index.ts", "/index.tsx"]
 
 const args = process.argv.slice(2)
 const dry = args.includes("--dry")
 const inputs = args.filter(a => !a.startsWith("--"))
 if (!inputs.length) {
-  console.error("usage: node scripts/split.mjs <file> [<file> …] [--dry]")
+  console.error("usage: node scripts/split.ts <file> [<file> …] [--dry]")
   process.exit(1)
 }
 
@@ -43,13 +57,13 @@ if (!inputs.length) {
  * Every TypeScript file to scan for importers.
  * @returns Repo-relative paths.
  */
-function allFiles() {
-  const out = []
+function allFiles(): string[] {
+  const out: string[] = []
   /**
    * Collects files below a directory.
    * @param dir - Repo-relative directory.
    */
-  const visit = dir => {
+  const visit = (dir: string): void => {
     for (const name of readdirSync(join(ROOT, dir))) {
       if (name === "node_modules") continue
       const rel = `${dir}/${name}`
@@ -68,7 +82,7 @@ function allFiles() {
  * @param s - The identifier.
  * @returns The kebab-case name.
  */
-const kebab = s =>
+const kebab = (s: string): string =>
   s
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
@@ -78,14 +92,14 @@ const kebab = s =>
  * @param f - The path.
  * @returns The stem.
  */
-const stem = f => f.replace(/\.(tsx?)$/, "")
+const stem = (f: string): string => f.replace(/\.(tsx?)$/, "")
 
 /**
  * The unit folder and base name of a source file (legacy `ui/` and `lib/` folders belong to their parent unit).
  * @param file - Repo-relative path.
  * @returns `{ unit, base }`.
  */
-function unitOf(file) {
+function unitOf(file: string): { unit: string; base: string } {
   let dir = posix.dirname(file)
   // A component's legacy ui/ lib/ api/ folders belong to it; shared/components/ui is itself a unit (the primitives).
   // A file already in a kind folder (helpers/x.helper.ts) splits into its unit's sibling kind folders.
@@ -105,8 +119,8 @@ function unitOf(file) {
  * @param spec - The specifier.
  * @returns The target stem (no extension), or null.
  */
-function resolveSpec(from, spec) {
-  let p
+function resolveSpec(from: string, spec: string): string | null {
+  let p: string
   if (spec.startsWith("@/")) p = "src/" + spec.slice(2)
   else if (spec.startsWith(".")) p = posix.normalize(posix.join(posix.dirname(from), spec))
   else return null
@@ -120,7 +134,7 @@ function resolveSpec(from, spec) {
  * @param target - The target file (repo-relative, with extension).
  * @returns The specifier.
  */
-function specFor(from, target) {
+function specFor(from: string, target: string): string {
   const withExt = /\.tsx?$/.test(target) ? target : target + ".ts"
   // Relative from the full file path (with its extension): `types/x.types.ts` → `types.ts` is "../types", not "./".
   const rel = stem(posix.relative(posix.dirname(from), withExt))
@@ -134,13 +148,13 @@ function specFor(from, target) {
  * @param node - The node.
  * @returns The names.
  */
-function referenced(node) {
-  const names = new Set()
+function referenced(node: ts.Node): Set<string> {
+  const names = new Set<string>()
   /**
    * Walks the tree.
    * @param n - Current node.
    */
-  const visit = n => {
+  const visit = (n: ts.Node): void => {
     if (ts.isIdentifier(n)) {
       const p = n.parent
       const isProp =
@@ -164,11 +178,11 @@ function referenced(node) {
  * @param sf - The source file.
  * @returns Map local → `{ spec, imported, typeOnly, kind: "named"|"default"|"namespace" }`.
  */
-function importsOf(sf) {
-  const map = new Map()
+function importsOf(sf: { statements: readonly ts.Statement[] }): Map<string, Omit<Need, "local">> {
+  const map = new Map<string, Omit<Need, "local">>()
   for (const st of sf.statements) {
     if (!ts.isImportDeclaration(st) || !st.importClause) continue
-    const spec = st.moduleSpecifier.text
+    const spec = (st.moduleSpecifier as ts.StringLiteral).text
     const clause = st.importClause
     if (clause.name)
       map.set(clause.name.text, { spec, imported: "default", typeOnly: clause.isTypeOnly, kind: "default" })
@@ -192,8 +206,8 @@ function importsOf(sf) {
  * @param needs - `[{ spec, imported, local, typeOnly, kind }]`.
  * @returns The import statements.
  */
-function renderImports(needs) {
-  const lines = []
+function renderImports(needs: Need[]): string[] {
+  const lines: string[] = []
   for (const [spec, g] of groupBySpec(needs)) lines.push(...renderSpecImports(spec, g))
   return lines
 }
@@ -203,10 +217,10 @@ function renderImports(needs) {
  * @param needs - `[{ spec, imported, local, typeOnly, kind }]`.
  * @returns Map of specifier to `{ named, def, ns }`.
  */
-function groupBySpec(needs) {
-  const bySpec = new Map()
+function groupBySpec(needs: Need[]): Map<string, SpecGroup> {
+  const bySpec = new Map<string, SpecGroup>()
   for (const n of needs) {
-    const g = bySpec.get(n.spec) ?? { named: new Map(), def: null, ns: null }
+    const g: SpecGroup = bySpec.get(n.spec) ?? { named: new Map(), def: null, ns: null }
     if (n.kind === "default") g.def = n.local
     else if (n.kind === "namespace") g.ns = n.local
     else g.named.set(n.local, n)
@@ -221,8 +235,8 @@ function groupBySpec(needs) {
  * @param g - `{ named, def, ns }` from {@link groupBySpec}.
  * @returns The import statements.
  */
-function renderSpecImports(spec, g) {
-  const lines = []
+function renderSpecImports(spec: string, g: SpecGroup): string[] {
+  const lines: string[] = []
   if (g.ns) lines.push(`import * as ${g.ns} from "${spec}"`)
   const named = [...g.named.values()]
   const allTypes = named.length > 0 && named.every(n => n.typeOnly) && !g.def
@@ -243,9 +257,10 @@ function renderSpecImports(spec, g) {
  * @param sf - Its source file.
  * @returns The text.
  */
-function exported(st, sf) {
+function exported(st: ts.Statement, sf: ts.SourceFile): string {
   const full = st.getFullText(sf).replace(/^\s*\n/, "")
-  const isExported = st.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)
+  const isExported =
+    ts.canHaveModifiers(st) && ts.getModifiers(st)?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)
   if (isExported) return full.trim()
   const lead = full.slice(0, full.length - st.getText(sf).length)
   return (lead + "export " + st.getText(sf)).trim()
@@ -256,7 +271,7 @@ function exported(st, sf) {
  * @param found - Kinds found in the file.
  * @returns The role.
  */
-function inferRole(found) {
+function inferRole(found: Set<string>): string {
   if (found.has("service")) return "service"
   if (found.has("store")) return "store"
   if (found.has("helper")) return "helper"
@@ -266,17 +281,18 @@ function inferRole(found) {
 }
 
 const writes = new Map() // file → new text
-const manual = []
+const manual: string[] = []
 
 /**
  * A file's current text, pending writes first.
  * @param f - Repo-relative path.
  * @returns The text, or null when it does not exist.
  */
-const read = f => writes.get(f) ?? (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : null)
+const read = (f: string): string | null =>
+  writes.get(f) ?? (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : null)
 
 for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
-  const text = read(file)
+  const text = read(file)!
   const sf = parse(file, text)
   const isTsx = file.endsWith(".tsx")
   const decls = sf.statements.map(st => ({ st, kinds: kindsOf(st, isTsx) }))
@@ -291,7 +307,7 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
   const { unit, base } = unitOf(file)
 
   // Decide each statement's destination.
-  const moves = [] // { st, kind, names, target }
+  const moves: { st: ts.Statement; kind: string; names: string[]; target: string }[] = []
   for (const { st, kinds } of decls) {
     if (!kinds.length) continue
     const kind = kinds[0].kind
@@ -325,20 +341,20 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
    * @param owner - The file they will live in.
    * @returns Import needs.
    */
-  const needsFor = (nodes, owner) => {
-    const refs = new Set()
+  const needsFor = (nodes: ts.Node[], owner: string): Need[] => {
+    const refs = new Set<string>()
     for (const n of nodes) for (const r of referenced(n)) refs.add(r)
-    const needs = []
+    const needs: Need[] = []
     for (const r of refs) {
       if (imports.has(r)) {
-        const i = imports.get(r)
+        const i = imports.get(r)!
         const target = resolveSpec(file, i.spec)
         const spec = target
           ? specFor(owner, PROBE.map(e => target + e).find(p => existsSync(join(ROOT, p))) ?? target + ".ts")
           : i.spec
         needs.push({ spec, imported: i.imported, local: r, typeOnly: i.typeOnly, kind: i.kind })
       } else if (topNames.has(r) && topNames.get(r) !== owner) {
-        const dest = topNames.get(r)
+        const dest = topNames.get(r)!
         if (dest === file) manual.push(`${file}: ${r} stays here but is used by ${owner} (check for a cycle)`)
         needs.push({
           spec: specFor(owner, dest),
@@ -353,7 +369,7 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
   }
 
   // Build each target file.
-  const byTarget = new Map()
+  const byTarget = new Map<string, typeof moves>()
   for (const m of moves) byTarget.set(m.target, [...(byTarget.get(m.target) ?? []), m])
   for (const [target, ms] of byTarget) {
     const body = ms.map(m => exported(m.st, sf)).join("\n\n")
@@ -375,22 +391,22 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
   const movedSet = new Set(moves.map(m => m.st))
   const keep = sf.statements.filter(st => !movedSet.has(st) && !ts.isImportDeclaration(st))
   const keptText = keep.map(st => st.getFullText(sf)).join("")
-  const stillUsed = new Set()
+  const stillUsed = new Set<string>()
   for (const st of keep) for (const r of referenced(st)) stillUsed.add(r)
-  const imp = []
+  const imp: string[] = []
   for (const st of sf.statements) {
     if (!ts.isImportDeclaration(st)) continue
     if (!st.importClause) {
       imp.push(st.getText(sf))
       continue
     }
-    const spec = st.moduleSpecifier.text
-    const needs = [...importsOf({ statements: [st] }).entries()]
+    const spec = (st.moduleSpecifier as ts.StringLiteral).text
+    const needs: Need[] = [...importsOf({ statements: [st] }).entries()]
       .filter(([local]) => stillUsed.has(local))
       .map(([local, i]) => ({ spec, imported: i.imported, local, typeOnly: i.typeOnly, kind: i.kind }))
     imp.push(...renderImports(needs))
   }
-  const back = []
+  const back: Need[] = []
   for (const m of moves)
     for (const n of m.names)
       if (stillUsed.has(n))
@@ -413,25 +429,25 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
   writes.set(file, newSource.trimEnd() + "\n")
 
   // Rewrite every importer of a moved, exported symbol.
-  const exportedMoved = new Map() // name → target
+  const exportedMoved = new Map<string, (typeof moves)[number]>() // name → target
   for (const m of moves)
-    if (m.st.modifiers?.some(x => x.kind === ts.SyntaxKind.ExportKeyword))
+    if (ts.canHaveModifiers(m.st) && ts.getModifiers(m.st)?.some(x => x.kind === ts.SyntaxKind.ExportKeyword))
       for (const n of m.names) exportedMoved.set(n, m)
   if (!exportedMoved.size) continue
   const fileStem = stem(file)
   for (const other of allFiles()) {
     if (other === file || byTarget.has(other)) continue
-    const otext = read(other)
+    const otext = read(other)!
     if (!otext.includes(posix.basename(fileStem)) && !otext.includes(posix.basename(posix.dirname(fileStem))))
       continue
     const osf = parse(other, otext)
     let changed = otext
-    const edits = []
+    const edits: [ts.Statement, string][] = []
     for (const st of osf.statements) {
       const isImp = ts.isImportDeclaration(st)
       const isExp = ts.isExportDeclaration(st) && st.moduleSpecifier
       if (!isImp && !isExp) continue
-      const spec = st.moduleSpecifier.text
+      const spec = (st.moduleSpecifier as ts.StringLiteral).text
       if (resolveSpec(other, spec) !== fileStem) continue
       if (isExp && !st.exportClause) {
         // `export * from "./file"`: re-export each target too.
@@ -443,25 +459,32 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
         edits.push([st, [st.getText(osf), ...extra].join("\n")])
         continue
       }
-      let elements = st.exportClause?.elements
+      const ec = isImp ? undefined : (st as ts.ExportDeclaration).exportClause
+      let elements: readonly (ts.ImportSpecifier | ts.ExportSpecifier)[] =
+        ec && ts.isNamedExports(ec) ? ec.elements : []
       if (isImp) {
         const nb = st.importClause?.namedBindings
         elements = nb && ts.isNamedImports(nb) ? nb.elements : []
       }
-      const stay = []
-      const go = new Map()
+      const stay: string[] = []
+      const go = new Map<string, { el: ts.ImportSpecifier | ts.ExportSpecifier; m: (typeof moves)[number] }[]>()
       for (const el of elements) {
         const name = (el.propertyName ?? el.name).text
         if (exportedMoved.has(name)) {
-          const m = exportedMoved.get(name)
+          const m = exportedMoved.get(name)!
           go.set(m.target, [...(go.get(m.target) ?? []), { el, m }])
         } else stay.push(el.getText(osf))
       }
       if (!go.size) continue
-      const typeOnlyStmt = isImp ? st.importClause.isTypeOnly : st.isTypeOnly
+      const typeOnlyStmt = isImp
+        ? (st as ts.ImportDeclaration).importClause!.isTypeOnly
+        : (st as ts.ExportDeclaration).isTypeOnly
       const kw = isImp ? "import" : "export"
-      const lines = []
-      const def = isImp && st.importClause.name ? st.importClause.name.text : null
+      const lines: string[] = []
+      const def =
+        isImp && (st as ts.ImportDeclaration).importClause?.name
+          ? (st as ts.ImportDeclaration).importClause!.name!.text
+          : null
       if (stay.length || def) {
         const braces = stay.length ? "{ " + stay.join(", ") + " }" : null
         lines.push(

@@ -6,6 +6,9 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import ts from "typescript"
 
+/** A user-visible literal candidate: the node holding it and its text. */
+type Copy = [ts.Node, string]
+
 /** Attributes whose string value a user reads or hears. */
 export const TEXT_ATTRS = new Set([
   "aria-label",
@@ -62,12 +65,12 @@ export const UNTRANSLATED = new Set([
 ])
 
 /** English keys of `develop/constants/labels.constant.ts`: engine data labels that a file renders through `labelOf` are translated. */
-let engineLabels = null
+let engineLabels: Set<string> | null = null
 /**
  * Engine labels translated through `labelOf` (read once from labels.ts), which are not raw copy.
  * @returns The label keys.
  */
-function engineLabelKeys() {
+function engineLabelKeys(): Set<string> {
   if (engineLabels) return engineLabels
   // No try/catch: a moved label table must fail this guard loudly, not silently flag every translated label.
   const src = readFileSync("src/modules/develop/constants/labels.constant.ts", "utf8")
@@ -81,7 +84,7 @@ function engineLabelKeys() {
  * @param init - The attribute's initializer.
  * @returns `[node, text]` pairs (at most one).
  */
-function attributeCopy(init) {
+function attributeCopy(init: ts.JsxAttributeValue): Copy[] {
   if (ts.isStringLiteral(init)) return hasLetters(init.text) ? [[init, init.text]] : []
   if (!ts.isJsxExpression(init) || !init.expression) return []
   const e = init.expression
@@ -96,7 +99,7 @@ function attributeCopy(init) {
  * @param v - The property's initializer.
  * @returns `[node, text]` pairs (at most one).
  */
-function propertyCopy(v) {
+function propertyCopy(v: ts.Expression): Copy[] {
   if ((ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) && hasLetters(v.text)) return [[v, v.text]]
   if (ts.isTemplateExpression(v) && templateHasLetters(v)) return [[v, v.getText()]]
   return []
@@ -107,9 +110,9 @@ function propertyCopy(v) {
  * @param node - The conditional or template expression.
  * @returns True when its strings are user-visible.
  */
-function isJsxCopyRoot(node) {
+function isJsxCopyRoot(node: ts.Node): boolean {
   // climb to the root of a conditional chain / parentheses, then require a JSX expression container
-  let root = node
+  let root: ts.Node = node
   while (
     root.parent &&
     (ts.isParenthesizedExpression(root.parent) ||
@@ -130,7 +133,7 @@ function isJsxCopyRoot(node) {
  * @param strings - Receives `[node, text]` pairs.
  * @returns The same `strings` array.
  */
-function branchStrings(n, strings = []) {
+function branchStrings(n: ts.Expression, strings: Copy[] = []): Copy[] {
   if (ts.isConditionalExpression(n)) {
     branchStrings(n.whenTrue, strings)
     branchStrings(n.whenFalse, strings)
@@ -146,7 +149,7 @@ function branchStrings(n, strings = []) {
  * @param node - The node to inspect.
  * @returns `[node, text]` pairs to record.
  */
-function copyIn(node) {
+function copyIn(node: ts.Node): Copy[] {
   if (ts.isJsxText(node)) {
     const text = node.getText().replace(/\s+/g, " ").trim()
     // entities and punctuation-only fragments are not copy
@@ -167,14 +170,15 @@ function copyIn(node) {
  * @param n - The template expression.
  * @returns True when its fixed text contains words.
  */
-const templateHasLetters = n => hasLetters([n.head.text, ...n.templateSpans.map(sp => sp.literal.text)].join(" "))
+const templateHasLetters = (n: ts.TemplateExpression): boolean =>
+  hasLetters([n.head.text, ...n.templateSpans.map(sp => sp.literal.text)].join(" "))
 
 /**
  * Whether a text contains a word (two or more letters).
  * @param s - The text.
  * @returns True when it does.
  */
-const hasLetters = s => /\p{L}{2,}/u.test(s)
+const hasLetters = (s: string): boolean => /\p{L}{2,}/u.test(s)
 
 /**
  * Literals in one source text: [{ line, text }].
@@ -182,11 +186,11 @@ const hasLetters = s => /\p{L}{2,}/u.test(s)
  * @param fileName - Its name, for the parser.
  * @returns The untranslated literals found.
  */
-export function findLiterals(source, fileName = "x.tsx") {
+export function findLiterals(source: string, fileName = "x.tsx"): { line: number; text: string }[] {
   // Parse .ts as TS: in TSX mode a generic arrow (`<T>(x: T) => …`) reads as JSX text.
   const kind = fileName.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.TSX
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind)
-  const out = []
+  const out: { line: number; text: string }[] = []
   // A label table split out of its component (ADR-0021: `*.constant.ts`) is rendered through that component's labelOf.
   const usesLabelOf = /\blabelOf\(/.test(source) || fileName.endsWith(".constant.ts")
   const lines = source.split("\n")
@@ -195,7 +199,7 @@ export function findLiterals(source, fileName = "x.tsx") {
    * @param node - The node holding the text.
    * @param text - The literal text.
    */
-  const push = (node, text) => {
+  const push = (node: ts.Node, text: string) => {
     const clean = text.trim()
     if (UNTRANSLATED.has(clean) || (usesLabelOf && engineLabelKeys().has(clean))) return
     const { line } = sf.getLineAndCharacterOfPosition(node.getStart())
@@ -206,7 +210,7 @@ export function findLiterals(source, fileName = "x.tsx") {
    * Walks the tree and records user-visible literals (JSX text, text attributes, toast/label strings).
    * @param node - The node to inspect.
    */
-  const visit = node => {
+  const visit = (node: ts.Node): void => {
     for (const [n, text] of copyIn(node)) push(n, text)
     ts.forEachChild(node, visit)
   }
@@ -220,7 +224,7 @@ export function findLiterals(source, fileName = "x.tsx") {
  * @param baseline - Allowed count per file.
  * @returns One message per regressed file.
  */
-export function regressions(counts, baseline) {
+export function regressions(counts: Record<string, number>, baseline: Record<string, number>): string[] {
   return Object.entries(counts)
     .filter(([file, n]) => n > (baseline[file] ?? 0))
     .map(([file, n]) => `${file}: ${n} literal(s), baseline ${baseline[file] ?? 0}`)
@@ -232,7 +236,7 @@ export function regressions(counts, baseline) {
  * @param out - Accumulator for the recursion.
  * @returns The file paths.
  */
-function walk(dir, out = []) {
+function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
@@ -242,7 +246,7 @@ function walk(dir, out = []) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const counts = {}
+  const counts: Record<string, number> = {}
   for (const file of walk("src")) {
     if (EXCLUDED.some(re => re.test(file))) continue
     const n = findLiterals(readFileSync(file, "utf8"), file).length

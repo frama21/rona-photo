@@ -74,7 +74,7 @@ Source SVGs are beside each PNG. The renders were produced from the tokens in §
 
 | Part             | Specification                                                                                                                                           |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Geometry         | 256-unit canvas, fitted into a centred 204-unit box; frame and light from `markGeometry()` in `scripts/build-brand.mjs` (`MAIN`)                        |
+| Geometry         | 256-unit canvas, fitted into a centred 204-unit box; frame and light from `markGeometry()` in `scripts/build-brand.ts` (`MAIN`)                         |
 | Small cut        | Below 32 px (`SMALL`): wider gap so the light never merges into the frame; `RonaMark` switches automatically                                            |
 | Colour (primary) | Frame in text colour (Ink `#111111` on light, Paper `#F4F4F5` on dark); light always **Ember** `#E5533D` (`--brand-*` tokens, never themed)             |
 | Monochrome       | Frame and light in one colour (`rona-mark-mono.svg`, uses `currentColor`; `RonaMark mono`)                                                              |
@@ -97,7 +97,7 @@ The wordmark is an **outlined** soft lowercase "rona" (ADR-0036: x-height 100, m
 | Favicon          | `rona-favicon.svg`, `png/favicon-16.png`, `-32.png`, `-48.png`                                                        | Ink tile with the small cut, so it reads on light and dark tabs            |
 | Logo files       | `rona-mark*.svg`, `rona-mark-small*.svg`, `rona-wordmark*.svg`, `rona-logo-horizontal*.svg`, `rona-logo-stacked*.svg` | `-on-dark` variants for dark surfaces; `brand-overview.png` shows them all |
 
-Manifest and meta: `background_color` = `#1C1C1C`; `theme_color` = `#1C1C1C`; add `<meta name="theme-color">` twice with `media="(prefers-color-scheme: light)"` → `#F3F3F3` and `dark` → `#1C1C1C`. **`pnpm brand`** (`scripts/build-brand.mjs`) draws every file above from one geometry; **`pnpm icons`** copies the icons into `public/` (REQ-DSN-006).
+Manifest and meta: `background_color` = `#1C1C1C`; `theme_color` = `#1C1C1C`; add `<meta name="theme-color">` twice with `media="(prefers-color-scheme: light)"` → `#F3F3F3` and `dark` → `#1C1C1C`. **`pnpm brand`** (`scripts/build-brand.ts`) draws every file above from one geometry; **`pnpm icons`** copies the icons into `public/` (REQ-DSN-006).
 
 ### 2.5 Boot and loading
 

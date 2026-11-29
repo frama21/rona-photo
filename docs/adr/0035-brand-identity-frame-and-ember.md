@@ -24,7 +24,7 @@ memorable logo. They picked direction "Frame + Light", variant L1 Soft Layer, wi
      nudged up-right.
 2. **The palette:** Ink `#111111`, Ember `#E5533D` and Paper `#F4F4F5`, as the `--brand-*` tokens. They are not themed:
    the frame takes the text colour, and the light is always ember.
-3. **One generator** owns the geometry: `scripts/build-brand.mjs` (`pnpm brand`). It draws the SVG masters and renders the
+3. **One generator** owns the geometry: `scripts/build-brand.ts` (`pnpm brand`). It draws the SVG masters and renders the
    PNG icons (Playwright Chromium) into `docs/assets/brand`. `pnpm icons` copies them to `public/` as before. The React
    component (`rona-mark.constant.ts`) carries the same numbers.
 4. (SUPERSEDED by ADR-0039: the picker is ember, teal and blue, and the fill and strong tokens replace the tuned UI accent.) **Ember is the default accent**, and blue becomes one of five choices (ember, blue, violet, emerald, rose).

@@ -34,7 +34,7 @@ partly, with a separate dark-on-light accent.
 
 - **Preferences.** `PREFS_VERSION` is 4. The migration gives a remapped digit its `code`, turns a US shifted symbol back into
   its digit and drops remaps of the two removed actions; legacy string overrides are kept as they were.
-- **Contrast guard.** `scripts/check-contrast.mjs` checks white on every fill, strong on surface-1 and surface-2, the fill as a
+- **Contrast guard.** `scripts/check-contrast.ts` checks white on every fill, strong on surface-1 and surface-2, the fill as a
   graphic and white on the danger fill. The logo colours are not checked as graphics: on light surfaces teal is 2.4:1
   and ember 3.0:1, so a selection also draws a 2 px strong line and every control has a label. A danger fill on dark
   surfaces is 2.8:1 as a shape, which its label and icon cover.

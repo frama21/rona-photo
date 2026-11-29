@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 
 /** First matching area wins, so order matters (hooks before UI, stores before everything else). */
-export const AREAS = [
+export const AREAS: [string, RegExp][] = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
   // app/stores minus the catalog services, which are feature logic that happens to live beside the store (ADR-0020).
   ["stores", /^src\/app\/stores\//],
@@ -27,7 +27,7 @@ export const AREAS = [
   ],
   ["feature-logic", /^src\/(modules|shared\/services)\//]
 ]
-export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
+export const FLOORS: Record<string, number> = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
 
 /**
  * Aggregates a vitest json-summary into { area: { lines, covered, total } } percentages.
@@ -35,8 +35,11 @@ export const FLOORS = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui:
  * @param root - The repo root, stripped from file paths.
  * @returns Line coverage per area.
  */
-export function byArea(summary, root = process.cwd()) {
-  const acc = {}
+export function byArea(
+  summary: Record<string, { lines: { covered: number; total: number } }>,
+  root = process.cwd()
+): Record<string, number> {
+  const acc: Record<string, { covered: number; total: number }> = {}
   for (const [file, s] of Object.entries(summary)) {
     if (file === "total") continue
     const rel = file.replace(root + "/", "")
@@ -57,7 +60,11 @@ export function byArea(summary, root = process.cwd()) {
  * @param slack - Allowed drop in percentage points.
  * @returns One message per regressed area.
  */
-export function regressions(current, baseline, slack = 0.3) {
+export function regressions(
+  current: Record<string, number>,
+  baseline: Record<string, number>,
+  slack = 0.3
+): string[] {
   return Object.entries(baseline)
     .filter(([k, b]) => (current[k] ?? 0) < b - slack)
     .map(([k, b]) => `${k}: ${current[k] ?? 0}% < baseline ${b}%`)

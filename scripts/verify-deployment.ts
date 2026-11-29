@@ -5,20 +5,25 @@
  * bytes matching the committed manifest. RAW-decode smoke lives separately as a Playwright spec
  * (`e2e/deploy/raw-smoke.spec.ts`) since it needs a real browser, not just HTTP checks.
  *
- * Usage: node scripts/verify-deployment.mjs <deployed-url>
+ * Usage: node scripts/verify-deployment.ts <deployed-url>
  */
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { documentHeaders, securityHeaders } from "../src/app/config/security-headers.config.ts"
-import { MODELS } from "./build-model-manifest.mjs"
+import { MODELS } from "./build-model-manifest.ts"
+
+/** A response-headers lookup (`Headers`, or a Map in tests). */
+interface HeaderSource {
+  get(key: string): string | null | undefined
+}
 
 /**
  * Every production header must be present with the exact value; case-insensitive header lookup is the caller's job.
  * @param got - The response headers.
  * @returns One message per missing or wrong header.
  */
-export function checkHeaders(got) {
-  const problems = []
+export function checkHeaders(got: HeaderSource): string[] {
+  const problems: string[] = []
   // The deployed root URL is the document, so it carries the document-only headers as well.
   for (const [key, value] of Object.entries({ ...securityHeaders, ...documentHeaders })) {
     const actual = got.get(key)
@@ -37,7 +42,7 @@ export function checkHeaders(got) {
  * @param got - The response headers.
  * @returns An empty array, or one message when isolation is not set.
  */
-export function checkCrossOriginIsolation(got) {
+export function checkCrossOriginIsolation(got: HeaderSource): string[] {
   const coop = got.get("Cross-Origin-Opener-Policy") === "same-origin"
   const coep = got.get("Cross-Origin-Embedder-Policy") === "require-corp"
   return coop && coep ? [] : ["cross-origin isolation: COOP and/or COEP not set for require-corp isolation"]
@@ -50,9 +55,13 @@ export function checkCrossOriginIsolation(got) {
  * @param manifestEntry - Its manifest entry.
  * @returns One message per mismatch.
  */
-export function checkModelBytes(name, bytes, manifestEntry) {
+export function checkModelBytes(
+  name: string,
+  bytes: Uint8Array,
+  manifestEntry: { size: number; sha256: string } | undefined
+): string[] {
   if (!manifestEntry) return [`model ${name}: no manifest entry`]
-  const problems = []
+  const problems: string[] = []
   if (bytes.length !== manifestEntry.size) {
     problems.push(`model ${name}: deployed size ${bytes.length} != manifest ${manifestEntry.size}`)
   }
@@ -65,7 +74,7 @@ export function checkModelBytes(name, bytes, manifestEntry) {
 async function main() {
   const base = process.argv[2]
   if (!base) {
-    console.error("Usage: node scripts/verify-deployment.mjs <deployed-url>")
+    console.error("Usage: node scripts/verify-deployment.ts <deployed-url>")
     process.exit(1)
   }
   const root = base.replace(/\/$/, "")
@@ -94,7 +103,7 @@ async function main() {
   console.log(`Post-deploy verification passed for ${root} (headers, isolation, ${MODELS.length} model hashes).`)
 }
 
-// Only run when invoked directly (`node scripts/verify-deployment.mjs <url>`), not when imported for its exports.
+// Only run when invoked directly (`node scripts/verify-deployment.ts <url>`), not when imported for its exports.
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     await main()

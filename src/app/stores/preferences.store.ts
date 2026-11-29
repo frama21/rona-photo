@@ -11,7 +11,7 @@ import { ACCENTS, DEFAULT_PREFERENCES } from "./constants/preferences.constant"
 /**
  * RONA offers only light/dark and ships dark-first. Older persisted stores may
  * still hold the retired 'system' value — resolve anything unexpected to dark,
- * deterministically, so the pre-paint theme-init.js and this agree in every
+ * deterministically, so the pre-paint theme-init.ts and this agree in every
  * case (avoids a light↔dark flash on load).
  * @param value - The stored theme.
  * @returns `light` or `dark`.

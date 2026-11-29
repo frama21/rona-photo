@@ -28,10 +28,10 @@ const DOC_PATTERNS = [/^docs\//, /^README\.md$/]
  * @param changedFiles - Paths changed in the diff.
  * @returns An empty array, or one message explaining what is missing.
  */
-export function adrProblems(changedFiles) {
-  const structural = changedFiles.filter(f => STRUCTURAL_PATTERNS.some(p => p.test(f)))
+export function adrProblems(changedFiles: string[]): string[] {
+  const structural = changedFiles.filter((f: string) => STRUCTURAL_PATTERNS.some(p => p.test(f)))
   if (structural.length === 0) return []
-  const hasDocChange = changedFiles.some(f => DOC_PATTERNS.some(p => p.test(f)))
+  const hasDocChange = changedFiles.some((f: string) => DOC_PATTERNS.some(p => p.test(f)))
   if (hasDocChange) return []
   return [
     `Structural path(s) changed with no docs/ or README.md change in the same diff: ${structural.join(", ")}. ` +
@@ -44,7 +44,7 @@ export function adrProblems(changedFiles) {
  * @param baseRef - The branch or commit to diff against.
  * @returns The changed paths.
  */
-function changedFilesAgainst(baseRef) {
+function changedFilesAgainst(baseRef: string): string[] {
   const merged = execFileSync("git", ["merge-base", baseRef, "HEAD"], { encoding: "utf8" }).trim() // NOSONAR: dev/CI script, git resolved from PATH
   return execFileSync("git", ["diff", "--name-only", `${merged}..HEAD`], { encoding: "utf8" }) // NOSONAR: dev/CI script, git resolved from PATH
     .split("\n")
@@ -53,11 +53,11 @@ function changedFilesAgainst(baseRef) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const baseRef = process.argv[2] ?? "main"
-  let files
+  let files: string[]
   try {
     files = changedFilesAgainst(baseRef)
   } catch (err) {
-    console.error(`Could not diff against "${baseRef}": ${err.message}`)
+    console.error(`Could not diff against "${baseRef}": ${err instanceof Error ? err.message : String(err)}`)
     process.exit(2)
   }
   const problems = adrProblems(files)

@@ -196,7 +196,7 @@
       }
     },
     {
-      "files": ["scripts/**/*.mjs"],
+      "files": ["scripts/**/*.ts"],
       "rules": {
         "jsdoc/check-access": "error",
         "jsdoc/check-property-names": "error",
@@ -223,7 +223,7 @@
       "files": [
         "**/__tests__/**",
         "**/tests/**",
-        "**/*.test.{ts,tsx,mjs}",
+        "**/*.test.{ts,tsx}",
         "**/*.spec.{ts,tsx}",
         "**/*.stories.{ts,tsx}",
         "tests/**"
@@ -343,7 +343,7 @@
       }
     },
     {
-      "files": ["scripts/**", "public/**", "docs/**/*.mjs", "*.config.{js,ts}"],
+      "files": ["scripts/**", "src/app/theme-init.ts", "*.config.{js,ts}"],
       "rules": {
         "no-console": "off",
         "no-var": "off",

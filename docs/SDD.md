@@ -194,7 +194,7 @@ Direction is `modules → app/stores, app/config, app/router/paths, shared, core
 | Rule                                                                        | Tool                                                                                                                              | SRS                      |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | Layer direction (`core ← shared ← modules ← app`), module entry points only | custom oxlint rules `rona/element-types`, `rona/entry-point`                                                                      | SRS-ARC-003/004          |
-| One kind per file; composition-only views (ADR-0021)                        | `scripts/check-separation.mjs` (TypeScript API, baseline 0)                                                                       | SRS-ARC-002              |
+| One kind per file; composition-only views (ADR-0021)                        | `scripts/check-separation.ts` (TypeScript API, baseline 0)                                                                        | SRS-ARC-002              |
 | No cycles                                                                   | `import/no-cycle` + `madge --circular` in CI                                                                                      | SRS-ARC-005              |
 | No `radix-ui`, `@radix-ui/*`, `@tanstack/*`, `asChild`                      | `no-restricted-imports`, `no-restricted-syntax`, CI script on lockfile                                                            | SRS-ARC-013, SRS-UIK-003 |
 | No `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`           | oxlint rules                                                                                                                      | SRS-ARC-015              |
@@ -570,7 +570,7 @@ The reader is the existing regex-based parser (no DOM/XML parser, so no XXE) wit
 
 ### 10.2 Theming and styling
 
-Tokens in `app/styles/tokens.css`; Tailwind 4 `@theme inline` mapping (doc 03 §3.10); `data-theme` on `<html>` set pre-paint by `public/theme-init.js`; `normalizeTheme()` shares the resolution logic (SRS-CON-016). No colour literals in components. One font (Inter Variable). No `backdrop-filter`, no animated shadows.
+Tokens in `app/styles/tokens.css`; Tailwind 4 `@theme inline` mapping (doc 03 §3.10); `data-theme` on `<html>` set pre-paint by `src/app/theme-init.ts`; `normalizeTheme()` shares the resolution logic (SRS-CON-016). No colour literals in components. One font (Inter Variable). No `backdrop-filter`, no animated shadows.
 
 ### 10.3 Internationalisation runtime
 

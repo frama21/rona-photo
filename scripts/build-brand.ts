@@ -4,6 +4,10 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import type { Page } from "@playwright/test"
+
+/** [frame side, light radius, gap, light inset, corner radius]. */
+type Params = [number, number, number, number, number]
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const brand = join(root, "docs/assets/brand")
@@ -12,32 +16,32 @@ export const INK = "#111111"
 export const EMBER = "#E5533D"
 export const PAPER = "#F4F4F5"
 /** [frame side, light radius, gap, light inset, corner radius] before fitting. */
-export const MAIN = [136, 60, 12, 0, 30]
+export const MAIN: Params = [136, 60, 12, 0, 30]
 /** The 16–31 px cut: a wider gap so the light never merges into the frame. */
-export const SMALL = [136, 58, 18, 0, 26]
+export const SMALL: Params = [136, 58, 18, 0, 26]
 /** Width of the wordmark's 108-unit-high viewBox (x-height 100, room for the 1.5 overshoot). */
 export const WORDMARK_WIDTH = 386
 
 /**
  * Formats a coordinate with at most two decimals.
- * @param {number} v - The value.
- * @returns {string} The shortest exact-to-0.01 form.
+ * @param v - The value.
+ * @returns The shortest exact-to-0.01 form.
  */
-const f = v => String(Math.round(v * 100) / 100)
+const f = (v: number): string => String(Math.round(v * 100) / 100)
 
 /**
  * The mark's geometry fitted into a centred `box` on a 256-unit canvas.
- * @param {number[]} params - MAIN or SMALL.
- * @param {number} [box] - Side of the fitted square.
- * @returns {{ frame: string, cx: number, cy: number, r: number }} Frame path (three soft corners, its top-right
+ * @param params - MAIN or SMALL.
+ * @param box - Side of the fitted square.
+ * @returns Frame path (three soft corners, its top-right
  *   bitten by the light plus the gap) and the light circle.
  */
-export function markGeometry(params, box = 204) {
+export function markGeometry(params: Params, box = 204): { frame: string; cx: number; cy: number; r: number } {
   const [s0, r0, , d0] = params
   const x1 = Math.max(s0, s0 - d0 + r0)
   const y0 = Math.min(0, d0 - r0)
   const k = box / Math.max(x1, s0 - y0)
-  const [s, r, gap, d, rc] = params.map(v => v * k)
+  const [s, r, gap, d, rc] = params.map(v => v * k) as Params
   const x = 128 - (x1 * k) / 2
   const y = 128 - (y0 * k + s) / 2
   const cx = x + s - d
@@ -55,7 +59,7 @@ export function markGeometry(params, box = 204) {
  * r, o, n, a outlines (ADR-0036): [x offset, [path, evenodd][]]. x-height 100, monoline stroke 19, round terminals
  * (capsule stems, a ball on the r's arm), rings of radius 51.5 (1.5 overshoot) for the o and the a's bowl.
  */
-export const LETTERS = [
+export const LETTERS: [number, [string, boolean][]][] = [
   [
     0,
     [
@@ -95,47 +99,47 @@ export const LETTERS = [
 
 /**
  * An SVG document.
- * @param {number} w - viewBox width.
- * @param {number} h - viewBox height.
- * @param {string} body - Inner markup.
- * @param {string} label - Accessible name.
- * @returns {string} The SVG source.
+ * @param w - viewBox width.
+ * @param h - viewBox height.
+ * @param body - Inner markup.
+ * @param label - Accessible name.
+ * @returns The SVG source.
  */
-const svg = (w, h, body, label) =>
+const svg = (w: number, h: number, body: string, label: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(w)} ${f(h)}" role="img" aria-label="${label}">` +
   `<title>${label}</title>${body}</svg>\n`
 
 /**
  * One filled path.
- * @param {string} d - Path data.
- * @param {string} fill - Paint.
- * @param {boolean} [evenodd] - Use the even-odd rule (letters with counters).
- * @returns {string} The path element.
+ * @param d - Path data.
+ * @param fill - Paint.
+ * @param evenodd - Use the even-odd rule (letters with counters).
+ * @returns The path element.
  */
-const path = (d, fill, evenodd = false) =>
+const path = (d: string, fill: string, evenodd = false): string =>
   `<path fill="${fill}"${evenodd ? ' fill-rule="evenodd"' : ""} d="${d}"/>`
 
 /**
  * The mark's markup.
- * @param {number[]} params - MAIN or SMALL.
- * @param {string} frame - Frame paint.
- * @param {string} light - Light paint.
- * @returns {string} Two paths.
+ * @param params - MAIN or SMALL.
+ * @param frame - Frame paint.
+ * @param light - Light paint.
+ * @returns Two paths.
  */
-function mark(params, frame, light) {
+function mark(params: Params, frame: string, light: string): string {
   const g = markGeometry(params)
   return `${path(g.frame, frame)}<circle fill="${light}" cx="${g.cx}" cy="${g.cy}" r="${g.r}"/>`
 }
 
 /**
  * The wordmark's markup, placed and scaled.
- * @param {string} fill - Paint.
- * @param {number} x - Left edge.
- * @param {number} y - Cap top.
- * @param {number} k - Scale (1 = cap height 100).
- * @returns {string} A group of letter paths.
+ * @param fill - Paint.
+ * @param x - Left edge.
+ * @param y - Cap top.
+ * @param k - Scale (1 = cap height 100).
+ * @returns A group of letter paths.
  */
-function wordmark(fill, x, y, k) {
+function wordmark(fill: string, x: number, y: number, k: number): string {
   const letters = LETTERS.map(
     ([lx, parts]) => `<g transform="translate(${lx} 0)">${parts.map(([d, eo]) => path(d, fill, eo)).join("")}</g>`
   ).join("")
@@ -144,12 +148,12 @@ function wordmark(fill, x, y, k) {
 
 /**
  * A mark on an ink tile (app icon, favicon).
- * @param {number[]} params - MAIN or SMALL.
- * @param {number} scale - Mark size on the tile.
- * @param {number} radius - Tile corner radius (0 = full bleed, for maskable and Apple touch icons).
- * @returns {string} Tile markup on a 256 canvas.
+ * @param params - MAIN or SMALL.
+ * @param scale - Mark size on the tile.
+ * @param radius - Tile corner radius (0 = full bleed, for maskable and Apple touch icons).
+ * @returns Tile markup on a 256 canvas.
  */
-const tile = (params, scale, radius) =>
+const tile = (params: Params, scale: number, radius: number): string =>
   `<rect width="256" height="256" rx="${radius}" fill="${INK}"/>` +
   `<g transform="translate(128 128) scale(${scale}) translate(-128 -128)">${mark(params, PAPER, EMBER)}</g>`
 
@@ -161,10 +165,10 @@ const STACK_H = Math.ceil(256 + 30 + 100 * STACK_K + 26)
 
 /**
  * Every SVG master, by file name.
- * @returns {Record<string, string>} File name to SVG source.
+ * @returns File name to SVG source.
  */
-export function brandSvgs() {
-  const out = {}
+export function brandSvgs(): Record<string, string> {
+  const out: Record<string, string> = {}
   for (const [suffix, frame, light, word] of [
     ["", INK, EMBER, INK],
     ["-on-dark", PAPER, EMBER, PAPER]
@@ -194,7 +198,7 @@ export function brandSvgs() {
 }
 
 /** [png/ file, SVG master, width, height] */
-export const PNGS = [
+export const PNGS: [string, string, number, number][] = [
   ["icon-192.png", "rona-app-icon.svg", 192, 192],
   ["icon-512.png", "rona-app-icon.svg", 512, 512],
   ["icon-maskable-192.png", "rona-app-icon-maskable.svg", 192, 192],
@@ -211,37 +215,37 @@ export const PNGS = [
 
 /**
  * The identity overview sheet (docs/assets/brand/brand-overview.png): lockups, icons and palette on light and dark.
- * @param {Record<string, string>} svgs - The masters from brandSvgs().
- * @returns {string} An HTML page, 1400 × 660.
+ * @param svgs - The masters from brandSvgs().
+ * @returns An HTML page, 1400 × 660.
  */
-function overviewHtml(svgs) {
+function overviewHtml(svgs: Record<string, string>): string {
   /**
-   * @param {string} name - Master file name.
-   * @param {string} style - Inline CSS.
-   * @returns {string} An inline image.
+   * @param name - Master file name.
+   * @param style - Inline CSS.
+   * @returns An inline image.
    */
-  const img = (name, style) =>
+  const img = (name: string, style: string): string =>
     `<img style="${style}" src="data:image/svg+xml;base64,${Buffer.from(svgs[name]).toString("base64")}">`
   /**
-   * @param {boolean} dark - Dark panel.
-   * @param {string} title - Heading.
-   * @returns {string} One half of the sheet.
+   * @param dark - Dark panel.
+   * @param title - Heading.
+   * @returns One half of the sheet.
    */
-  const panel = (dark, title) => {
+  const panel = (dark: boolean, title: string): string => {
     const s = dark ? "-on-dark" : ""
     const fg = dark ? PAPER : INK
     const muted = dark ? "#a8a8a8" : "#5a5a5a"
     /**
-     * @param {string} t - Caption.
-     * @returns {string} A caption block.
+     * @param t - Caption.
+     * @returns A caption block.
      */
-    const label = t => `<div style="font-size:13px;color:${muted};margin-top:8px">${t}</div>`
+    const label = (t: string): string => `<div style="font-size:13px;color:${muted};margin-top:8px">${t}</div>`
     /**
-     * @param {string} hex - Colour.
-     * @param {string} name - Colour name.
-     * @returns {string} A palette chip.
+     * @param hex - Colour.
+     * @param name - Colour name.
+     * @returns A palette chip.
      */
-    const swatch = (hex, name) =>
+    const swatch = (hex: string, name: string): string =>
       `<div><div style="width:120px;height:52px;border-radius:10px;background:${hex};border:1px solid #8884"></div>` +
       label(`${name}<br>${hex}`) +
       "</div>"
@@ -271,14 +275,14 @@ function overviewHtml(svgs) {
 
 /**
  * Renders an SVG master into a PNG of exactly w × h, contained and transparent.
- * @param {import("@playwright/test").Page} page - A Chromium page.
- * @param {string} source - SVG source.
- * @param {number} w - Width in px.
- * @param {number} h - Height in px.
- * @param {string} out - Output path.
- * @returns {Promise<void>} Resolves once written.
+ * @param page - A Chromium page.
+ * @param source - SVG source.
+ * @param w - Width in px.
+ * @param h - Height in px.
+ * @param out - Output path.
+ * @returns Resolves once written.
  */
-async function renderPng(page, source, w, h, out) {
+async function renderPng(page: Page, source: string, w: number, h: number, out: string): Promise<void> {
   await page.setViewportSize({ width: w, height: h })
   const sized = source.replace("<svg ", `<svg width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" `)
   await page.setContent(`<html><body style="margin:0;background:transparent">${sized}</body></html>`)

@@ -10,7 +10,7 @@ export const MAX_LINES = 400
  * @param text - The file's text.
  * @returns The number of code lines.
  */
-export function codeLines(text) {
+export function codeLines(text: string): number {
   return text.split("\n").filter(line => {
     const t = line.trim()
     return t !== "" && !t.startsWith("//") && !t.startsWith("/*") && !t.startsWith("*")
@@ -24,8 +24,12 @@ export function codeLines(text) {
  * @param max - The line limit.
  * @returns One message per violation, sorted.
  */
-export function sizeViolations(counts, baseline, max = MAX_LINES) {
-  const out = []
+export function sizeViolations(
+  counts: Record<string, number>,
+  baseline: Record<string, number>,
+  max = MAX_LINES
+): string[] {
+  const out: string[] = []
   for (const [file, n] of Object.entries(counts)) {
     if (n <= max) continue
     if (!(file in baseline)) out.push(`${file}: ${n} lines (limit ${max}, not baselined)`)
@@ -41,13 +45,17 @@ export function sizeViolations(counts, baseline, max = MAX_LINES) {
  * @param max - The line limit.
  * @returns The files whose baseline entry is no longer needed.
  */
-export function resolved(counts, baseline, max = MAX_LINES) {
+export function resolved(
+  counts: Record<string, number>,
+  baseline: Record<string, number>,
+  max = MAX_LINES
+): string[] {
   return Object.keys(baseline).filter(f => (counts[f] ?? 0) <= max)
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const counts = {}
-  for (const f of readdirSync("src", { recursive: true })) {
+  const counts: Record<string, number> = {}
+  for (const f of readdirSync("src", { recursive: true, encoding: "utf8" })) {
     if (
       !/\.(ts|tsx)$/.test(f) ||
       /\.test\.|__tests__|\/tests\/|\.d\.ts$|^test\/|\/i18n\/(?:locales\/|messages\/)?(?:en|id)\.ts$/.test(f)

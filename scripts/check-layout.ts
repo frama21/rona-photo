@@ -9,8 +9,14 @@ export const TOP_LEVEL = ["app", "modules", "core", "shared"]
  * @param layout - `topLevel`: the directories in src/; `modules`: module name → whether it has an index.ts.
  * @returns One message per problem.
  */
-export function layoutProblems({ topLevel, modules }) {
-  const problems = []
+export function layoutProblems({
+  topLevel,
+  modules
+}: {
+  topLevel: string[]
+  modules: Record<string, boolean>
+}): string[] {
+  const problems: string[] = []
   for (const d of topLevel)
     if (!TOP_LEVEL.includes(d)) problems.push(`src/${d}: not an allowed top-level directory (ADR-0020)`)
   for (const [name, hasEntry] of Object.entries(modules))
@@ -24,7 +30,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
    * @param p - The directory path.
    * @returns The directory names.
    */
-  const dirs = p =>
+  const dirs = (p: string): string[] =>
     readdirSync(p, { withFileTypes: true })
       .filter(e => e.isDirectory())
       .map(e => e.name)

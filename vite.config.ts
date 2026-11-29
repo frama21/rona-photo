@@ -1,4 +1,4 @@
-import { defineConfig, type Connect, type Plugin } from "vite"
+import { defineConfig, transformWithOxc, type Connect, type Plugin } from "vite"
 import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import babel from "@rolldown/plugin-babel"
 import tailwindcss from "@tailwindcss/vite"
@@ -7,6 +7,7 @@ import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { createRequire } from "node:module"
 import { execSync } from "node:child_process"
+import { readFile } from "node:fs/promises"
 // Single source of truth (also imported by tests/csp-snapshot.test.ts, SRS-NFR-010) — see that
 // file's header comment for why this lives outside vite.config.ts's own composite TS project.
 import {
@@ -35,6 +36,39 @@ const workboxWindow = resolve(
 // onnxruntime-web's exports map hides ./dist/*, but the app imports the wasm
 // backend assets with ?url for same-origin serving — alias to the real files.
 const ortDist = dirname(require.resolve("onnxruntime-web"))
+
+/**
+ * Serves a TypeScript file as a classic (non-module) script at `url`, in dev and in the build. For `theme-init`,
+ * which must run before first paint: a module script is deferred, and the CSP forbids inline scripts. The file has
+ * no imports, so compiling it alone is enough.
+ * @param url - Where the script is served, e.g. "/theme-init.js".
+ * @param source - The TypeScript file.
+ * @returns The plugin.
+ */
+const classicScript = (url: string, source: string): Plugin => {
+  /**
+   * Compiles the source file to plain JavaScript.
+   * @returns The compiled code.
+   */
+  const compile = async (): Promise<string> =>
+    (await transformWithOxc(await readFile(source, "utf8"), source, { lang: "ts" })).code
+  return {
+    name: "rona-classic-script",
+    configureServer(server) {
+      server.middlewares.use(url, (_req, res, next) => {
+        compile()
+          .then(code => {
+            res.setHeader("Content-Type", "text/javascript")
+            res.end(code)
+          })
+          .catch(next)
+      })
+    },
+    async generateBundle() {
+      this.emitFile({ type: "asset", fileName: url.slice(1), source: await compile() })
+    }
+  }
+}
 
 /**
  * Ships the CSP with the built app, as a <meta> tag in index.html.
@@ -147,6 +181,7 @@ export default defineConfig({
   },
   plugins: [
     cspMetaPlugin(),
+    classicScript("/theme-init.js", "src/app/theme-init.ts"),
     preloadLocalePlugin(),
     previewCspHeaderPlugin(),
     react(),

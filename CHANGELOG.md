@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Tooling is TypeScript only: the check scripts (`scripts/*.ts`, run with `node scripts/x.ts`), the oxlint plugin, its
+  rules and rule tests, and the pre-paint theme script (`src/app/theme-init.ts`, compiled to the classic
+  `/theme-init.js` by a small Vite plugin, same output in dev and build; CSP unchanged). Only the vendored Emscripten
+  outputs under `src/core/codecs/*/vendor` stay JavaScript. `pnpm typecheck` now also checks the scripts and configs.
+
 ### Added
 
 - Damaged shared catalog (E2-8): a danger banner "Shared catalog is damaged" with one action, "Restore from backup" when
