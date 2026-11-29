@@ -46,15 +46,6 @@ async function resume(cp: ExportCheckpoint): Promise<void> {
 }
 
 /**
- * The checkpoint of a batch interrupted by a reload or a killed tab, if any (its finished outputs are kept by the
- * startup cleanup).
- * @returns The batch id, or null.
- */
-export function pendingExportJobId(): string | null {
-  return readExportCheckpoint()?.jobId ?? null
-}
-
-/**
  * Offers to resume an interrupted batch once its project is open again (once per page load). The notice includes
  * the last recorded phase, which Copy diagnostics can explain.
  */

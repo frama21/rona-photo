@@ -38,3 +38,12 @@ export function advanceCheckpoint(cp: ExportCheckpoint, imageId: string): Export
   const remaining = cp.remaining.filter(id => id !== imageId)
   return remaining.length > 0 ? { ...cp, remaining } : null
 }
+
+/**
+ * The checkpoint of a batch interrupted by a reload or a killed tab, if any (its finished outputs are kept by the
+ * startup cleanup).
+ * @returns The batch id, or null.
+ */
+export function pendingExportJobId(): string | null {
+  return readExportCheckpoint()?.jobId ?? null
+}

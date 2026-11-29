@@ -66,8 +66,35 @@ export function resolutionPpi(xRes: unknown, unit: unknown): number | undefined 
 export async function extractExif(file: File): Promise<ExifData> {
   try {
     // Lazy: exifreader only loads when an import actually runs (bundle budget)
-    const { default: ExifReader } = await import("exifreader")
-    const tags = await ExifReader.load(file, { async: true })
+    // Composable build: the formats we decode and only the tags read below (a whole Exif group is 25 KB gzip).
+    const [{ createReader }, formats, T] = await Promise.all([
+      import("exifreader/core"),
+      import("exifreader/formats"),
+      import("exifreader/tags/exif")
+    ])
+    const tags = await createReader({
+      formats: [formats.jpeg, formats.png, formats.tiff, formats.webp, formats.heic, formats.avif],
+      tags: [
+        T.Make,
+        T.Model,
+        T.LensModel,
+        T.Lens,
+        T.ISOSpeedRatings,
+        T.FNumber,
+        T.ExposureTime,
+        T.FocalLength,
+        T.DateTimeOriginal,
+        T.DateTime,
+        T.ColorSpace,
+        T.Orientation,
+        T.XResolution,
+        T.ResolutionUnit,
+        T.GPSLatitude,
+        T.GPSLatitudeRef,
+        T.GPSLongitude,
+        T.GPSLongitudeRef
+      ]
+    }).load(file, { expanded: false })
 
     const make = tags.Make?.description?.trim()
     const model = tags.Model?.description?.trim()

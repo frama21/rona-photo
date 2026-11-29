@@ -321,6 +321,7 @@ export default defineConfig({
             return "ui-vendor"
           }
           if (/[\\/](zustand|immer)[\\/]/.test(id)) return "state"
+          if (/[\\/]node_modules[\\/]exifreader[\\/]/.test(id)) return "exif-reader"
           return undefined
         }
       }
