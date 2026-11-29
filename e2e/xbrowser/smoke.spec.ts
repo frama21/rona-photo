@@ -103,8 +103,13 @@ test("Welcome, Help, Settings and the language switch work without storage", asy
   await page.getByRole("menuitem", { name: "Keyboard shortcuts" }).click()
   await expect(page.getByRole("dialog")).toBeVisible()
   await page.keyboard.press("Escape")
+  await page.getByRole("button", { name: "Help" }).click()
+  await page.getByRole("menuitem", { name: "Suite workflow" }).click()
+  await expect(page.getByRole("dialog", { name: "Suite workflow" })).toBeVisible()
+  await page.keyboard.press("Escape")
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Settings" })
+  await dialog.getByRole("tab", { name: "Appearance" }).click() // Settings opens on About
   await dialog.getByRole("combobox", { name: "Language" }).click()
   await page.getByRole("option", { name: "Bahasa Indonesia" }).click()
   await expect(page.getByRole("dialog", { name: "Pengaturan" })).toBeVisible()
