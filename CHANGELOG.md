@@ -35,8 +35,9 @@ RONA now shares one project folder with NATA and KALA, and Claude Code can drive
   resource `rona://project`; the prompt "Cull and export picks". Edits use the app's own actions, so history and undo
   apply. Resetting edits and replacing a file ask the person through MCP elicitation (no support, decline or cancel =
   `DENIED`); every call is logged to `.rona-mcp-log.jsonl`. Without a tab the server reads a project folder and writes
-  marks to the shared catalog. Settings gets a Claude Code section (switch, status, port). README "Using with Claude
-  Code".
+  marks to the shared catalog. Settings gets an MCP section (switch, status, port) whose copyable config is always
+  `npx -y <RONA address>/mcp`: `pnpm build` packs the server as `dist/mcp`, and `pnpm dev` serves the same package at
+  `/mcp`, so the config never points into the repo. README "Using with Claude Code".
 - **Help > Suite workflow**: a dialog with the four steps (NATA, RONA, KALA, Claude Code), English and Indonesian, loaded
   on demand.
 - A contract test opens the shared suite fixture folder through the catalog path and matches its `expect.json`;

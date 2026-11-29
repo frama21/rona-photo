@@ -27,6 +27,7 @@
     "playwright.config.ts",
     "scripts/**/*.ts",
     "oxlint/**/*.ts",
-    "src/app/config/security-headers.config.ts"
+    "src/app/config/security-headers.config.ts",
+    "design-system/lib/mcp-dev-route.ts"
   ]
 }

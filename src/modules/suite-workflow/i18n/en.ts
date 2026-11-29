@@ -13,8 +13,7 @@ export const en = {
   "suite.workflow-dialog.kala-text":
     "Open the same folder; folders become bins with their marks. Build the timeline and export.",
   "suite.workflow-dialog.claude-title": "Claude Code (optional)",
-  "suite.workflow-dialog.claude-text":
-    "Let Claude sort, edit and export through Settings > Claude Code on a computer.",
+  "suite.workflow-dialog.claude-text": "Let Claude sort, edit and export through Settings > MCP on a computer.",
   "suite.workflow-dialog.you-are-here": "You are here",
   "suite.workflow-dialog.close": "Close"
 } as const

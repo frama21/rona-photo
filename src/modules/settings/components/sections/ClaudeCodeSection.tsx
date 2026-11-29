@@ -1,11 +1,13 @@
 import { useAppStore } from "@/app/stores"
-import { Input, Label, Separator, Spinner, Switch } from "@/shared/components/ui"
+import { Copy } from "lucide-react"
+import { Button, Input, Label, Separator, Spinner, Switch, toast } from "@/shared/components/ui"
+import { MCP_BRIDGE_PORTS } from "@/shared/entities/mcp-bridge"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
-import { statusTone } from "./helpers/claude-code-section.helper"
-import { MCP_STATUS_KEY } from "./constants/claude-code-section.constant"
+import { mcpConfigSnippet, statusTone } from "./helpers/claude-code-section.helper"
+import { MCP_EXAMPLE_PROMPT, MCP_STATUS_KEY } from "./constants/claude-code-section.constant"
 
-/** Settings > Claude Code (Mcp.mdx): the opt-in switch, the connection status and the port. Desktop only. */
+/** Settings > MCP (Mcp.mdx): the opt-in switch, the connection status and the port. Desktop only. */
 export function ClaudeCodeSection() {
   const t = useT()
   const enabled = useAppStore(s => s.mcp.enabled)
@@ -21,6 +23,32 @@ export function ClaudeCodeSection() {
     const n = Number(text)
     if (Number.isInteger(n) && n >= 1024 && n <= 65535 && n !== port) setPort(n)
   }
+
+  const snippet = mcpConfigSnippet({ origin: location.origin }, port, MCP_BRIDGE_PORTS["rona-photo"])
+  /** Copies the config to the clipboard and confirms it. */
+  const copyConfig = async () => {
+    try {
+      await navigator.clipboard.writeText(snippet)
+      toast({ type: "success", title: t("settings.claude-code.copied") })
+    } catch {
+      toast({ type: "error", title: t("settings.claude-code.copy-failed") })
+    }
+  }
+  /**
+   * Renders the `code` spans of a message.
+   * @param text - The message, with code between backticks.
+   * @returns The text and `<code>` nodes.
+   */
+  const withCode = (text: string) =>
+    text.split("`").map((part, i) =>
+      i % 2 ? (
+        <code key={i} className="font-mono text-xs">
+          {part}
+        </code>
+      ) : (
+        part
+      )
+    )
 
   return (
     <div className="space-y-3">
@@ -71,7 +99,33 @@ export function ClaudeCodeSection() {
         />
       </div>
       <Separator />
-      <p className="text-xs text-muted-foreground">{t("settings.claude-code.how-to")}</p>
+      <div className="min-w-0 space-y-2">
+        <h3 className="text-sm font-medium">{t("settings.claude-code.connect")}</h3>
+        <p className="text-xs text-muted-foreground">{t("settings.claude-code.connect-hint")}</p>
+        <ol className="min-w-0 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+          <li className="min-w-0">
+            {withCode(t("settings.claude-code.step-config"))}
+            <div className="relative mt-2 min-w-0 max-w-full">
+              <pre
+                dir="ltr"
+                className="max-w-full overflow-x-auto rounded-md border border-border bg-surface-2 p-3 font-mono text-xs text-foreground"
+              >
+                {snippet}
+              </pre>
+              <Button
+                variant="text"
+                size="small"
+                icon={<Copy aria-hidden="true" />}
+                label={t("settings.claude-code.copy-config")}
+                onClick={copyConfig}
+                className="absolute top-1 right-1"
+              />
+            </div>
+          </li>
+          <li>{t("settings.claude-code.step-enable")}</li>
+          <li>{t("settings.claude-code.step-ask", { example: MCP_EXAMPLE_PROMPT })}</li>
+        </ol>
+      </div>
     </div>
   )
 }

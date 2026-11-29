@@ -13,7 +13,7 @@ zero-egress test (TC-143) fails on any request that is not a same-origin static 
 
 **Decision.**
 
-1. **Opt-in, off by default.** Settings > Claude Code, stored per origin (`mcp.enabled`). While it is off the bridge code is
+1. **Opt-in, off by default.** Settings > MCP, stored per origin (`mcp.enabled`). While it is off the bridge code is
    not even loaded (`mcp-start.service.ts` imports it on the first "on"), no socket is opened, and the zero-egress e2e
    passes with the bridge off, unchanged.
 2. **CSP.** Production `connect-src` becomes `'self' ws://127.0.0.1:41173 ws://localhost:41173`, nothing else: no wildcard

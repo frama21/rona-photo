@@ -84,7 +84,7 @@ inside Presets.
 
 **Claude Code (desktop, opt-in)**
 
-- Settings > Claude Code lets a local MCP server mark, apply presets, adjust, reset, undo and export in the open
+- Settings > MCP lets a local MCP server mark, apply presets, adjust, reset, undo and export in the open
   tab (destructive actions are confirmed through MCP elicitation; every call is logged to `.rona-mcp-log.jsonl`).
   README "Using with Claude Code", ADR-0047.
 
@@ -562,7 +562,7 @@ The dialog closes immediately and the batch runs in the background, with progres
 
 - **Zero egress.** No image data or telemetry ever leaves the device. An e2e test proves it, and it pairs the
   network check with a CSP-violation listener, because a CSP-blocked request never reaches Playwright's request
-  event. The one exception is opt-in: Settings > Claude Code opens a WebSocket to `127.0.0.1:41173` (the CSP allows
+  event. The one exception is opt-in: Settings > MCP opens a WebSocket to `127.0.0.1:41173` (the CSP allows
   exactly `ws://127.0.0.1:41173` and `ws://localhost:41173`) so the local MCP server (`mcp/`, ADR-0047) can drive the
   open tab; while it is off the app opens no socket at all.
 - **Content Security Policy.**

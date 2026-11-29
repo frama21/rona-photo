@@ -73,7 +73,7 @@ export const id: Record<keyof typeof en, string> = {
   "settings.section.shortcuts": "Pintasan",
   "settings.section.performance": "Performa",
   "settings.section.storage": "Penyimpanan",
-  "settings.section.claude-code": "Claude Code",
+  "settings.section.claude-code": "MCP",
   "settings.claude-code.allow": "Izinkan Claude Code mengendalikan RONA",
   "settings.claude-code.allow-hint":
     "Claude Code tersambung ke tab ini di komputer ini saja. Tidak ada yang keluar dari perangkatmu.",
@@ -84,8 +84,16 @@ export const id: Record<keyof typeof en, string> = {
   "settings.claude-code.status-another-tab": "Tab lain sudah tersambung",
   "settings.claude-code.port": "Port",
   "settings.claude-code.port-hint": "Ubah hanya bila server MCP memakai port lain.",
-  "settings.claude-code.how-to":
-    "Tambahkan server rona ke Claude Code (lihat README), buka project di sini, lalu minta Claude.",
+  "settings.claude-code.connect": "Hubungkan ke AI agent",
+  "settings.claude-code.connect-hint":
+    "Bisa dengan klien MCP apa pun, seperti Claude Code, Claude Desktop, Cursor, atau Codex. Butuh Node 24 di komputer ini.",
+  "settings.claude-code.step-config":
+    "Tambahkan server rona ke konfigurasi MCP agent (Claude Code: `.mcp.json` di workspace).",
+  "settings.claude-code.step-enable": "Nyalakan switch di atas dan buka project di sini.",
+  "settings.claude-code.step-ask": "Minta agent, misalnya: “{example}”",
+  "settings.claude-code.copy-config": "Salin konfigurasi",
+  "settings.claude-code.copy-failed": "Tidak bisa disalin. Pilih teksnya lalu salin secara manual.",
+  "settings.claude-code.copied": "Konfigurasi disalin",
   "settings.section.changelog": "Catatan perubahan",
   "settings.changelog.unreleased": "Belum dirilis",
   "settings.changelog.latest": "Terbaru",

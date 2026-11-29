@@ -74,7 +74,7 @@ export const en = {
   "settings.section.shortcuts": "Shortcuts",
   "settings.section.performance": "Performance",
   "settings.section.storage": "Storage",
-  "settings.section.claude-code": "Claude Code",
+  "settings.section.claude-code": "MCP",
   "settings.claude-code.allow": "Allow Claude Code to control RONA",
   "settings.claude-code.allow-hint":
     "Claude Code connects to this tab on this computer only. Nothing leaves your device.",
@@ -85,8 +85,16 @@ export const en = {
   "settings.claude-code.status-another-tab": "Another tab is connected",
   "settings.claude-code.port": "Port",
   "settings.claude-code.port-hint": "Change only if the MCP server uses another port.",
-  "settings.claude-code.how-to":
-    "Add the rona server to Claude Code (see the README), open a project here, then ask Claude.",
+  "settings.claude-code.connect": "Connect an AI agent",
+  "settings.claude-code.connect-hint":
+    "Works with any MCP client, such as Claude Code, Claude Desktop, Cursor or Codex. Needs Node 24 on this computer.",
+  "settings.claude-code.step-config":
+    "Add the rona server to your agent's MCP config (Claude Code: `.mcp.json` in your workspace).",
+  "settings.claude-code.step-enable": "Turn on the switch above and open a project here.",
+  "settings.claude-code.step-ask": "Ask the agent, for example: “{example}”",
+  "settings.claude-code.copy-config": "Copy config",
+  "settings.claude-code.copy-failed": "Could not copy. Select the text and copy it manually.",
+  "settings.claude-code.copied": "Config copied",
   "settings.section.changelog": "Changelog",
   "settings.changelog.unreleased": "Unreleased",
   "settings.changelog.latest": "Latest",

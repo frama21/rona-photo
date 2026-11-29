@@ -106,11 +106,14 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
 
     await openFolderProject(page, 3)
 
-    // Settings > Claude Code: off by default; port, then the switch.
+    // Settings > MCP: off by default; port, then the switch.
     await page.getByRole("button", { name: "Settings" }).first().click()
     const dialog = page.getByRole("dialog", { name: "Settings" })
-    await dialog.getByRole("tab", { name: "Claude Code" }).click()
+    await dialog.getByRole("tab", { name: "MCP" }).click()
     await expect(dialog.getByTestId("claude-code-status")).toHaveText("Off")
+    // The config block scrolls on its own; it never widens the pane (rows and the copy button stay visible).
+    const noOverflow = await dialog.getByRole("tabpanel").evaluate(el => el.scrollWidth <= el.clientWidth)
+    expect(noOverflow).toBe(true)
     await dialog.getByRole("spinbutton", { name: "Port" }).fill(PORT)
     await page.keyboard.press("Enter")
     await dialog.getByRole("switch", { name: /Allow Claude Code/ }).click()
@@ -207,7 +210,7 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
 
     // Turning it off disconnects.
     await page.getByRole("button", { name: "Settings" }).first().click()
-    await page.getByRole("dialog", { name: "Settings" }).getByRole("tab", { name: "Claude Code" }).click()
+    await page.getByRole("dialog", { name: "Settings" }).getByRole("tab", { name: "MCP" }).click()
     await page.getByRole("switch", { name: /Allow Claude Code/ }).click()
     await expect(page.getByTestId("claude-code-status")).toHaveText("Off")
     await expect(page.getByText("Claude Code disconnected")).toBeVisible()

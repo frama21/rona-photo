@@ -92,6 +92,15 @@ server {
     try_files $uri =404;
   }
 
+  # The packed MCP server (`npx -y <origin>/mcp`, Settings > MCP): a tarball with no extension, always revalidated.
+  location = /mcp {
+    default_type application/gzip;
+    add_header Cache-Control "no-cache" always;
+    add_header Cross-Origin-Resource-Policy "cross-origin" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    try_files $uri =404;
+  }
+
   # Everything else, SPA fallback to index.html (documents get the Trusted Types report-only trial).
   location / {
     add_header Cache-Control "no-cache" always;

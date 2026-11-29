@@ -215,7 +215,9 @@ computer ([ADR-0047](docs/adr/0047-loopback-mcp-bridge-opt-in.md)). Desktop only
    { "mcpServers": { "rona": { "command": "node", "args": ["rona-photo/mcp/server.ts"] } } }
    ```
 
-2. Open RONA, open a folder project, then **Settings > Claude Code > Allow Claude Code to control RONA**. The status
+Without the repo (Node 24 only), copy the config from **Settings > MCP** (copy button) instead. It runs `npx -y <your RONA address>/mcp`: `pnpm build` packs the server as the file `dist/mcp`, and its launcher re-downloads it on every start, so it stays current. `RONA_MCP_PORT` is added when you change the port. The block is the same in dev: `pnpm dev` serves the same package at `/mcp` (e.g. `npx -y http://localhost:5173/mcp`), so it never points into this folder.
+
+2. Open RONA, open a folder project, then **Settings > MCP > Allow Claude Code to control RONA**. The status
    reads _Connected_ once Claude Code has started the server.
 3. Ask, for example: _"Apply the Warm Sunset preset to every photo rated 4 or more and export them as JPEG next to the
    originals."_ The prompt **Cull and export picks** does the whole round.
@@ -364,7 +366,7 @@ The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, a
 
 ## Privacy
 
-RONA makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine. The one exception is opt-in: if you turn on Settings > Claude Code, the tab opens a WebSocket to `127.0.0.1` (your own computer) to talk to the MCP server you started.
+RONA makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine. The one exception is opt-in: if you turn on Settings > MCP, the tab opens a WebSocket to `127.0.0.1` (your own computer) to talk to the MCP server you started.
 
 ## License
 

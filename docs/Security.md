@@ -372,17 +372,18 @@ Published: the policy page `public/security/index.html` (served at `/security`, 
 
 ## 14. Residual risks (accepted or tracked)
 
-| Risk                                                                                        | Rating | Treatment                                                                                        |
-| ------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------ |
-| Zero-days in browser engines or in LibRaw/ONNX WASM                                         | Medium | Isolation in workers, timeouts, pinned versions, CVE watch; cannot be eliminated                 |
-| Worker scripts are not covered by the document CSP / Trusted Types                          | Low    | Same-origin, hashed, versioned; no user string reaches dynamic-code paths                        |
-| Host or CI compromise can replace code and manifests together                               | Medium | Account hardening, provenance, post-deploy checks, external review                               |
-| Users can share files or exports containing private data by choice                          | Low    | Export privacy default and warning; user responsibility beyond that                              |
-| Solo maintainer (no independent human review)                                               | Medium | CI as reviewer, checklists, external review before launch                                        |
-| `style-src 'unsafe-inline'`                                                                 | Low    | Evaluate `style-src-elem`/`style-src-attr` split (§6.1)                                          |
-| Claude Code bridge port taken by another local process (MCP-1)                              | Low    | See "Audit 2026-11-29" below: needs local code execution as a user on the same machine; accepted |
-| A project folder's `.rona-db.json` or catalog is untrusted input                            | Low    | Shape checks, `safeName`, path rules (see audit); the browser refuses `..` in handle names       |
-| WebKit/iOS: no folder picker, so OPFS projects only (no shared catalog with the other apps) | Info   | Platform limit, documented in README "Browser support"                                           |
+| Risk                                                                                                       | Rating | Treatment                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Zero-days in browser engines or in LibRaw/ONNX WASM                                                        | Medium | Isolation in workers, timeouts, pinned versions, CVE watch; cannot be eliminated                                                 |
+| Worker scripts are not covered by the document CSP / Trusted Types                                         | Low    | Same-origin, hashed, versioned; no user string reaches dynamic-code paths                                                        |
+| Host or CI compromise can replace code and manifests together                                              | Medium | Account hardening, provenance, post-deploy checks, external review                                                               |
+| Users can share files or exports containing private data by choice                                         | Low    | Export privacy default and warning; user responsibility beyond that                                                              |
+| Solo maintainer (no independent human review)                                                              | Medium | CI as reviewer, checklists, external review before launch                                                                        |
+| `style-src 'unsafe-inline'`                                                                                | Low    | Evaluate `style-src-elem`/`style-src-attr` split (§6.1)                                                                          |
+| Claude Code bridge port taken by another local process (MCP-1)                                             | Low    | See "Audit 2026-11-29" below: needs local code execution as a user on the same machine; accepted                                 |
+| The MCP launcher runs code downloaded from the app's origin (`npx -y <origin>/mcp`) on every start (MCP-2) | Low    | Needs the app's host to be compromised (same trust as the app code itself); https only (or loopback http); accepted by the owner |
+| A project folder's `.rona-db.json` or catalog is untrusted input                                           | Low    | Shape checks, `safeName`, path rules (see audit); the browser refuses `..` in handle names                                       |
+| WebKit/iOS: no folder picker, so OPFS projects only (no shared catalog with the other apps)                | Info   | Platform limit, documented in README "Browser support"                                                                           |
 
 ### Audit 2026-11-29 (E5-6, solo, focused: folder access, MCP bridge, headers, untrusted input, secrets, dependencies)
 

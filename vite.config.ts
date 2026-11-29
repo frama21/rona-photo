@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url"
 import { createRequire } from "node:module"
 import { execSync } from "node:child_process"
 import { readFile } from "node:fs/promises"
+import { mcpDevRoute } from "./design-system/lib/mcp-dev-route.ts"
 // Single source of truth (also imported by tests/csp-snapshot.test.ts, SRS-NFR-010) — see that
 // file's header comment for why this lives outside vite.config.ts's own composite TS project.
 import {
@@ -175,11 +176,13 @@ function commitHash(): string {
   }
 }
 
-export default defineConfig({
+export default defineConfig(() => ({
   define: {
     __APP_COMMIT__: JSON.stringify(commitHash())
   },
   plugins: [
+    // Dev: /mcp serves the same package as production, so Settings > MCP only ever points at <origin>/mcp.
+    mcpDevRoute(__dirname, "scripts/build-mcp.ts"),
     cspMetaPlugin(),
     classicScript("/theme-init.js", "src/app/theme-init.ts"),
     preloadLocalePlugin(),
@@ -344,4 +347,4 @@ export default defineConfig({
     // WASM-backed packages must not be pre-bundled (TDD §10.1)
     exclude: ["onnxruntime-web"]
   }
-})
+}))

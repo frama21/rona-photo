@@ -16,7 +16,7 @@ export const id: Record<keyof typeof en, string> = {
     "Buka folder yang sama; folder menjadi bin beserta tandanya. Susun timeline lalu ekspor.",
   "suite.workflow-dialog.claude-title": "Claude Code (opsional)",
   "suite.workflow-dialog.claude-text":
-    "Biarkan Claude menyortir, mengedit, dan mengekspor lewat Pengaturan > Claude Code di komputer.",
+    "Biarkan Claude menyortir, mengedit, dan mengekspor lewat Pengaturan > MCP di komputer.",
   "suite.workflow-dialog.you-are-here": "Kamu di sini",
   "suite.workflow-dialog.close": "Tutup"
 } as const
