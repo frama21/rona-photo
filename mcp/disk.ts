@@ -2,7 +2,7 @@
 // catalog `.creative-suite.json` under the catalog's write rules (Katalog.mdx): re-read, three-way merge, `revision + 1`,
 // a `.bak` of the previous file, `writer.app` = rona-photo, every entry validated before it is written.
 import { randomUUID } from "node:crypto"
-import { appendFile, readFile, rename, stat, writeFile } from "node:fs/promises"
+import { appendFile, readdir, readFile, rename, stat, writeFile } from "node:fs/promises"
 import { isAbsolute, join, resolve, sep } from "node:path"
 import {
   CATALOG_SCHEMA_VERSION,
@@ -19,9 +19,12 @@ import {
   type McpPhotoLike,
   type McpSetMarksParams
 } from "../src/shared/entities/mcp-bridge/index.ts"
+import { IMPORTABLE_EXTENSIONS } from "../src/core/codecs/decode/constants/formats.constant.ts"
 import { BridgeError } from "./bridge.ts"
 import { VERSION } from "./version.ts"
 
+/** The app's catalog limit (MAX_CATALOG_SIZE): a folder scan stops here, like an import. */
+const MAX_SCAN = 10_000
 const DB_FILE = ".rona-db.json"
 const CATALOG_FILE = ".creative-suite.json"
 const CATALOG_BAK = ".creative-suite.json.bak"
@@ -36,6 +39,8 @@ export interface DiskProject {
   id: string
   name: string
   photos: DiskPhoto[]
+  /** `db`: read from `.rona-db.json`; `disk-scan`: the folder was never opened in RONA, so its images were scanned. */
+  source: "db" | "disk-scan"
   catalog: { status: "none" | "valid" | "readonly" | "corrupt"; data: Catalog | null; text: string | null }
 }
 
@@ -80,15 +85,15 @@ async function readCatalog(root: string): Promise<DiskProject["catalog"]> {
  */
 export async function readProject(projectPath: string): Promise<DiskProject> {
   const root = await projectRoot(projectPath)
-  let db: Record<string, unknown>
+  let db: Record<string, unknown> | null = null
   try {
     db = obj(JSON.parse(await readFile(join(root, DB_FILE), "utf8")))
   } catch {
-    throw new BridgeError("NOT_FOUND", `No readable ${DB_FILE} in ${root}: open the folder in RONA first`)
+    db = null
   }
-  if (!Array.isArray(db.images)) throw new BridgeError("FAILED", `${DB_FILE} has no photo list`)
   const catalog = await readCatalog(root)
   const byPath = new Map(Object.values(catalog.data?.files ?? {}).map(f => [f.path, f]))
+  if (!db || !Array.isArray(db.images)) return scanProject(root, catalog, byPath)
   const photos = (db.images as unknown[]).map((raw): DiskPhoto => {
     const i = obj(raw)
     const e = obj(i.exif)
@@ -119,7 +124,54 @@ export async function readProject(projectPath: string): Promise<DiskProject> {
       processed: i.processed === true
     }
   })
-  return { root, id: str(db.id), name: str(db.name, root.split(sep).at(-1)), photos, catalog }
+  return { root, id: str(db.id), name: str(db.name, root.split(sep).at(-1)), photos, source: "db", catalog }
+}
+
+/**
+ * A folder RONA never opened: its importable images (the app's extensions, subfolders, dot-names skipped, at most
+ * `MAX_SCAN`), with marks from the shared catalog joined by path. No EXIF or edits (reduced info).
+ * @param root - The project folder.
+ * @param catalog - Its catalog.
+ * @param byPath - Catalog entries by path.
+ * @returns The project.
+ */
+async function scanProject(
+  root: string,
+  catalog: DiskProject["catalog"],
+  byPath: Map<string, CatalogFile>
+): Promise<DiskProject> {
+  const photos: DiskPhoto[] = []
+  /** Walks one folder. */
+  const walk = async (rel: string): Promise<void> => {
+    const entries = (await readdir(join(root, rel), { withFileTypes: true })).sort((a, b) =>
+      a.name.localeCompare(b.name)
+    )
+    for (const e of entries) {
+      if (photos.length >= MAX_SCAN) return
+      if (e.name.startsWith(".")) continue
+      const path = rel ? `${rel}/${e.name}` : e.name
+      if (e.isDirectory()) await walk(path)
+      else if (e.isFile() && IMPORTABLE_EXTENSIONS.has(e.name.slice(e.name.lastIndexOf(".") + 1).toLowerCase())) {
+        const c = byPath.get(path)
+        photos.push({
+          id: path,
+          fileName: e.name,
+          relativePath: path,
+          rating: c?.rating ?? 0,
+          colorLabel: c?.colorLabel ?? "none",
+          flag: c?.flag ?? "none",
+          keywords: c ? [...c.keywords] : [],
+          dimensions: { width: 0, height: 0 },
+          captureDate: "",
+          exif: {},
+          source: c?.source,
+          processed: false
+        })
+      }
+    }
+  }
+  await walk("")
+  return { root, id: "", name: root.split(sep).at(-1) ?? root, photos, source: "disk-scan", catalog }
 }
 
 /**

@@ -101,7 +101,12 @@ export function registerReadTools(ctx: ToolContext): void {
           project: { name: project.name, path: project.root, photos: project.photos.length }
         })
         return {
-          data: { total: all.length, offset: f.offset, photos: page.map(i => summarizePhoto(i, i.processed)) },
+          data: {
+            source: project.source,
+            total: all.length,
+            offset: f.offset,
+            photos: page.map(i => summarizePhoto(i, i.processed))
+          },
           summary: `${page.length} of ${all.length} photos`,
           auditRoot: project.root
         }
@@ -129,7 +134,14 @@ export function registerReadTools(ctx: ToolContext): void {
         const project = await readProject(place.root)
         const img = resolvePhotos(project.photos, [photo]).found[0]
         if (!img) throw new BridgeError("NOT_FOUND", `No photo matches: ${photo}`)
-        return { data: summarizePhoto(img, img.processed), summary: img.relativePath, auditRoot: project.root }
+        return {
+          data: {
+            ...summarizePhoto(img, img.processed),
+            ...(project.source === "disk-scan" ? { source: "disk-scan" } : {})
+          },
+          summary: img.relativePath,
+          auditRoot: project.root
+        }
       })
   )
 }

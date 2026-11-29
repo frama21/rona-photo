@@ -48,6 +48,7 @@ const marks = (over: object = {}) =>
 describe("disk.ts without a tab", () => {
   it("reads the project database defensively", async () => {
     const p = await readProject(dir)
+    expect(p.source).toBe("db")
     expect(p.name).toBe("Shoot")
     expect(p.photos.map(i => i.id)).toEqual(["a", "b", "c"])
     expect(p.photos[0]).toMatchObject({ rating: 2, exif: { camera: "X100", iso: 200 } })
@@ -55,13 +56,40 @@ describe("disk.ts without a tab", () => {
     expect(p.catalog.status).toBe("none")
   })
 
-  it("rejects a relative path, a file and a database that is missing or broken", async () => {
+  it("rejects a relative path and a file", async () => {
     await expect(projectRoot("relative/path")).rejects.toMatchObject({ code: "INVALID" })
     await expect(projectRoot(join(dir, "one.jpg"))).rejects.toMatchObject({ code: "NOT_FOUND" })
+  })
+
+  it("a folder RONA never opened is scanned: images only, subfolders, no dot names, marks joined from the catalog", async () => {
+    await rm(join(dir, ".rona-db.json"))
+    await writeFile(join(dir, "notes.txt"), "x")
+    await writeFile(join(dir, ".hidden.jpg"), "x")
+    await mkdir(join(dir, ".trash"))
+    await writeFile(join(dir, ".trash", "t.jpg"), "x")
+    await writeFile(join(dir, "Venue", "raw1.CR2"), Buffer.alloc(900, 3))
+    let p = await readProject(dir)
+    expect(p.source).toBe("disk-scan")
+    expect(p.photos.map(i => i.relativePath)).toEqual(["one.jpg", "Venue/raw1.CR2", "Venue/two.jpg"])
+    expect(p.photos[0]).toMatchObject({ id: "one.jpg", rating: 0, flag: "none", exif: {} })
+    const r = await writeMarks(
+      p,
+      [p.photos[0], p.photos[2]],
+      marks({ rating: 4, flag: "pick", addKeywords: ["k"] })
+    )
+    expect(r.changed).toBe(2)
+    const text = await readFile(join(dir, ".creative-suite.json"), "utf8")
+    expect(catalogStatus(text)).toBe("valid")
+    expect(JSON.parse(text).writer.app).toBe("rona-photo")
+    p = await readProject(dir)
+    expect(p.photos.map(i => [i.relativePath, i.rating, i.flag])).toEqual([
+      ["one.jpg", 4, "pick"],
+      ["Venue/raw1.CR2", 0, "none"],
+      ["Venue/two.jpg", 4, "pick"]
+    ])
+    // a damaged database falls back to the scan too
     await writeFile(join(dir, ".rona-db.json"), "{ nope")
-    await expect(readProject(dir)).rejects.toMatchObject({ code: "NOT_FOUND" })
-    await writeFile(join(dir, ".rona-db.json"), JSON.stringify({ id: "x" }))
-    await expect(readProject(dir)).rejects.toMatchObject({ code: "FAILED" })
+    expect((await readProject(dir)).source).toBe("disk-scan")
   })
 
   it("writes marks to a new catalog as rona-photo, valid, with a fingerprint", async () => {
