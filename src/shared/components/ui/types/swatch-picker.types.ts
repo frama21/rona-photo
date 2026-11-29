@@ -1,4 +1,4 @@
-export interface SwatchOption {
+interface SwatchOption {
   value: string
   /** Accessible name. */
   label: string

@@ -2,7 +2,7 @@
 
 export type ColorRange = "red" | "orange" | "yellow" | "green" | "aqua" | "blue" | "purple" | "magenta"
 
-export interface HSLAdjustment {
+interface HSLAdjustment {
   hue: number // -100..100
   sat: number // -100..100
   lum: number // -100..100

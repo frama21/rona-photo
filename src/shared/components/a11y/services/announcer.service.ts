@@ -20,7 +20,7 @@ export function getAnnouncerState(): State {
  * Replaces the live-region state and notifies subscribers.
  * @param next - The new state.
  */
-export function set(next: State) {
+function set(next: State) {
   state = next
   listeners.forEach(l => l())
 }
@@ -44,7 +44,7 @@ export function announce(message: string, politeness: Politeness = "polite"): vo
  * @param message - The text to announce.
  * @param politeness - Which live region to use.
  */
-export function emit(message: string, politeness: Politeness): void {
+function emit(message: string, politeness: Politeness): void {
   if (politeness === "polite") lastPolite = Date.now()
   const current = state[politeness]
   // A repeated identical message is not re-read unless the text node changes.

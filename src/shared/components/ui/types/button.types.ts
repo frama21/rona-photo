@@ -3,9 +3,9 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import type { VariantProps } from "class-variance-authority"
 import { buttonVariants } from "@/shared/components/ui/constants/button.constant"
 
-export type ButtonVariant = "elevated" | "flat" | "tonal" | "outlined" | "text" | "plain"
-export type ButtonColor = "neutral" | "accent" | "danger"
-export type ButtonSize = "small" | "regular" | "large"
+type ButtonVariant = "elevated" | "flat" | "tonal" | "outlined" | "text" | "plain"
+type ButtonColor = "neutral" | "accent" | "danger"
+type ButtonSize = "small" | "regular" | "large"
 
 export interface ButtonProps
   extends

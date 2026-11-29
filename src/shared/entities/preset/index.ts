@@ -5,7 +5,6 @@ export type {
   ExportColorSpace,
   ResizeMode,
   SharpenTarget,
-  MetadataMode,
   WatermarkKind,
   WatermarkSettings,
   ExportSettings

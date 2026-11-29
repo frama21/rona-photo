@@ -37,15 +37,10 @@ export const HISTORY_LIMIT = 200 // PRD FR-HIS-001
 export const AUTOSAVE_DEBOUNCE_MS = 1000 // TDD §4.3
 
 // ponytail: single definition lives in the engine (decoders and core/storage need it); re-exported so import code keeps its import.
-export { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
+export { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
 
 // ponytail: single definition lives with the storage layer (engine → core/storage in B4); re-exported for callers.
-export {
-  PROJECT_DB_BACKUP_FILENAME,
-  PROJECT_DB_BACKUP_FOLDER_FILENAME,
-  PROJECT_DB_FILENAME,
-  PROJECT_DB_FOLDER_FILENAME
-} from "@/core/storage/constants/storage-names.constant"
+export { PROJECT_DB_FOLDER_FILENAME } from "@/core/storage/constants/storage-names.constant"
 export const SIDECAR_EXTENSION = ".rona.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
 export { DB_VERSION } from "@/shared/entities/project-db/constants/build.constant"
@@ -67,8 +62,6 @@ export const MAX_JSON_DEPTH = 16
 export const MAX_LUT_BYTES = 16 * 1024 * 1024
 // ponytail: single definition lives in the engine (the LUT parser needs it); re-exported so import code keeps its import.
 
-export { MAX_DRAG_DROP_ENTRIES, MAX_DRAG_DROP_DEPTH } from "@/shared/constants/drag-drop.constant"
-
 export const EXPORT_DEFAULTS = {
   format: "jpeg" as const,
   bitDepth: 8 as const,
@@ -84,6 +77,3 @@ export const EXPORT_DEFAULTS = {
   includeLocation: false,
   namingTemplate: "{OriginalName}"
 }
-
-// ponytail: single definition lives with the gesture recogniser (shared/lib); re-exported for config readers.
-export { GESTURE_CONFIG } from "@/shared/constants/gestures.constant"

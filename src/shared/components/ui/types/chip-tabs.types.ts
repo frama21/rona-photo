@@ -1,6 +1,6 @@
 import * as React from "react"
 
-export interface ChipTab {
+interface ChipTab {
   value: string
   label: string
   content: React.ReactNode

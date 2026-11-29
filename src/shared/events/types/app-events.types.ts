@@ -1,5 +1,5 @@
 /** Shortcut actions the global keydown hands to Develop (see app/config/shortcuts). */
-export type EditorShortcut =
+type EditorShortcut =
   | "beforeAfter"
   | "undo"
   | "redo"

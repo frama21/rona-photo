@@ -1,7 +1,7 @@
 import type * as React from "react"
 
 /** An icon button at the right of a list row (delete, restore). */
-export interface RowAction {
+interface RowAction {
   label: string
   icon: React.ReactNode
   onClick: () => void

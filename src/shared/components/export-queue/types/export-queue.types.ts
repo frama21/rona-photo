@@ -1,5 +1,5 @@
 /** A finished export waiting to be shared or saved (the file itself stays in the queue service, never in state). */
-export interface ReadyExport {
+interface ReadyExport {
   id: string
   fileName: string
   /** Shared or downloaded at least once. */
@@ -7,7 +7,7 @@ export interface ReadyExport {
 }
 
 /** A photo that failed, with its translated reason. */
-export interface FailedExport {
+interface FailedExport {
   fileName: string
   reason: string
   /** The photo, so the batch can be retried. */

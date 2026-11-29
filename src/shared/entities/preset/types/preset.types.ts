@@ -1,6 +1,6 @@
 import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
 
-export type PresetCategory = "user" | "favorites" | "built-in"
+type PresetCategory = "user" | "favorites" | "built-in"
 
 export interface Preset {
   id: string
@@ -23,12 +23,12 @@ export interface ExportPreset {
 
 export type ExportFormat = "jpeg" | "png" | "tiff"
 /** Bits per channel for PNG/TIFF output (JPEG is always 8). */
-export type BitDepth = 8 | 16
+type BitDepth = 8 | 16
 export type ExportColorSpace = "srgb" | "adobe-rgb" | "display-p3"
 export type ResizeMode = "original" | "long-edge" | "short-edge" | "width" | "height" | "megapixels"
 export type SharpenTarget = "none" | "screen" | "matte" | "glossy"
 /** "all" = copyright plus camera info; "copyright" = copyright only. "none" only exists in older saved settings. */
-export type MetadataMode = "all" | "copyright" | "none"
+type MetadataMode = "all" | "copyright" | "none"
 
 export type WatermarkKind = "text" | "image"
 

@@ -4,7 +4,7 @@ import type { Mask } from "@/shared/entities/masks"
 export type ToolType =
   "none" | "crop" | "brush" | "linear" | "radial" | "heal" | "clone" | "redeye" | "guided-upright"
 
-export interface BrushToolSettings {
+interface BrushToolSettings {
   size: number // px in screen space
   feather: number // 0..100
   flow: number // 0..100

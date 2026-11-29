@@ -15,7 +15,7 @@ import { useT } from "@/shared/i18n/index"
  * @param radius - Bins on each side to average.
  * @returns The smoothed bins.
  */
-export function smoothBins(bins: Uint32Array, radius: number): Float32Array {
+function smoothBins(bins: Uint32Array, radius: number): Float32Array {
   const out = new Float32Array(256)
   for (let i = 0; i < 256; i++) {
     let sum = 0
@@ -39,7 +39,7 @@ export function smoothBins(bins: Uint32Array, radius: number): Float32Array {
  * @param h - Canvas height.
  * @returns The points.
  */
-export function curvePoints(bins: Uint32Array, max: number, w: number, h: number): Point[] {
+function curvePoints(bins: Uint32Array, max: number, w: number, h: number): Point[] {
   const smooth = smoothBins(bins, SMOOTH_RADIUS)
   // Linear, like Lightroom: bar height is proportional to pixel count, so a
   // peak reads as a peak and a sparse tail sits near the floor. `maxCount`
@@ -62,7 +62,7 @@ export function curvePoints(bins: Uint32Array, max: number, w: number, h: number
  * @param ctx - The canvas context.
  * @param points - The curve's points.
  */
-export function traceCurve(ctx: CanvasRenderingContext2D, points: Point[]): void {
+function traceCurve(ctx: CanvasRenderingContext2D, points: Point[]): void {
   ctx.lineTo(points[0].x, points[0].y)
   for (let i = 1; i < points.length - 1; i++) {
     const mid = {

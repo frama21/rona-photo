@@ -3,7 +3,7 @@ export type DbApp = "nata" | "rona" | "kala"
 export type DbLabel = "red" | "yellow" | "green" | "blue" | "purple"
 
 /** valid = readable; readonly = written by a newer version (a view is given when it is still readable); corrupt = unusable. */
-export type DbStatus = "valid" | "readonly" | "corrupt"
+type DbStatus = "valid" | "readonly" | "corrupt"
 
 export interface ViewFolder {
   id: string

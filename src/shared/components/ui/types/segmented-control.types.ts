@@ -1,4 +1,4 @@
-export interface SegmentedOption {
+interface SegmentedOption {
   value: string
   label: string
   /** Optional icon before the label (decorative). */

@@ -11,7 +11,7 @@ export interface ProfileCurve {
 }
 
 /** A hue sector of the look: hue in degrees of the opponent plane around grey (0 red, 120 green, 240 blue). */
-export interface ProfileSector {
+interface ProfileSector {
   center: number
   /** Gaussian width in degrees. */
   width: number

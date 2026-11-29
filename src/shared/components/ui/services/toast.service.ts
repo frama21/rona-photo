@@ -7,7 +7,7 @@ let nextToastId = 0
 const listeners = new Set<() => void>()
 
 /** Notifies every subscriber that the toast list changed. */
-export function emitChange(): void {
+function emitChange(): void {
   for (const listener of listeners) {
     listener()
   }

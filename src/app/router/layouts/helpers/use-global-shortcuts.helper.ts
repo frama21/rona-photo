@@ -39,7 +39,7 @@ export function isEditableTarget(target: EventTarget | null): boolean {
  * @param state - The store state.
  * @returns The selection, else the active photo.
  */
-export function targetIds(state: AppStore): string[] {
+function targetIds(state: AppStore): string[] {
   const { selectedImageIds, activeImageId } = state.catalog
   if (selectedImageIds.length > 0) return selectedImageIds
   return activeImageId ? [activeImageId] : []
@@ -50,7 +50,7 @@ export function targetIds(state: AppStore): string[] {
  * @param state - The store state.
  * @returns Their ids.
  */
-export function visibleIds(state: AppStore): string[] {
+function visibleIds(state: AppStore): string[] {
   const c = state.catalog
   return visibleImages(c.images, c.filter, c.sort, c.collections, c.smartCollections).map(img => img.id)
 }
@@ -91,7 +91,7 @@ function setLabel(state: AppStore, label: Exclude<ColorLabel, "none">): void {
  * @param state - The store state.
  * @param flag - The flag.
  */
-export function setFlag(state: AppStore, flag: Flag): void {
+function setFlag(state: AppStore, flag: Flag): void {
   const ids = targetIds(state)
   if (ids.length === 0) return
   // Pressing the same flag again removes it (like the labels and the ratings).
@@ -107,7 +107,7 @@ export function setFlag(state: AppStore, flag: Flag): void {
  * @param state - The store state.
  * @param rating - The star count.
  */
-export function setRating(state: AppStore, rating: Rating): void {
+function setRating(state: AppStore, rating: Rating): void {
   const ids = targetIds(state)
   if (ids.length === 0) return
   const active = state.catalog.images.find(img => img.id === ids[0])

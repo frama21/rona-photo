@@ -2,7 +2,7 @@ import type * as React from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { EnhanceMode } from "@/shared/services/enhance/types/enhance-image.types"
 
-export type OptionType = "denoise" | "superres"
+type OptionType = "denoise" | "superres"
 
 /** The Enhancement dialog's choices, shared by its parts. Reset each time it opens. */
 export interface EnhanceState {

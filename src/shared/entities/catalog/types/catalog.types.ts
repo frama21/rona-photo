@@ -1,7 +1,7 @@
 /** Shared catalogue `.creative-suite.json` v1 (E2): the types of the contract kept in design-system/lib/catalog-schema.ts. */
-export type CatalogRating = 0 | 1 | 2 | 3 | 4 | 5
+type CatalogRating = 0 | 1 | 2 | 3 | 4 | 5
 export type CatalogLabel = "red" | "yellow" | "green" | "blue" | "purple"
-export type CatalogFlag = "pick" | "reject" | null
+type CatalogFlag = "pick" | "reject" | null
 export type CatalogStatus = "valid" | "readonly" | "corrupt"
 
 /** Where an exported file came from (E3-5): the source's path and fingerprint at export time, and the exporting app. */
@@ -25,7 +25,7 @@ export interface CatalogFile {
   source?: CatalogSource
 }
 
-export interface CatalogCollection {
+interface CatalogCollection {
   id: string
   name: string
   fileIds: string[]

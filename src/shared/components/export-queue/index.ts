@@ -9,7 +9,6 @@ export {
   beginExportQueue,
   dismissExportQueue,
   finishExportQueue,
-  retryExportQueue,
   setExportRetry,
   updateExportQueue
 } from "./services/export-queue.service"
