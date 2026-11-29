@@ -1,5 +1,5 @@
 /** One file an MCP export would write. */
-export interface BridgeExportFile {
+interface BridgeExportFile {
   imageId: string
   /** Path inside the project folder. */
   path: string

@@ -7,7 +7,7 @@ export type McpApp = "nata-sort" | "rona-photo" | "kala-video"
 
 export type McpErrorCode = "NO_TAB" | "NO_PROJECT" | "NOT_FOUND" | "INVALID" | "BUSY" | "DENIED" | "FAILED"
 
-export interface McpProjectRef {
+interface McpProjectRef {
   /** RONA `db.id`. */
   id: string
   /** The project folder's name. */

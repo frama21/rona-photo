@@ -1,5 +1,3 @@
-import type { McpErrorCode } from "@/shared/entities/mcp-bridge"
-
 /** What a tool handler gets from the bridge. */
 export interface McpToolContext {
   /** Reports progress (0..1) of a long call; the server resets its timeout. */
@@ -13,8 +11,3 @@ export interface McpToolOutcome {
 }
 
 export type McpToolHandler = (params: Record<string, unknown>, ctx: McpToolContext) => Promise<McpToolOutcome>
-
-export interface McpToolFailure {
-  code: McpErrorCode
-  message: string
-}

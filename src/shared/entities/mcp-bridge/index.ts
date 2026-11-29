@@ -13,19 +13,12 @@ export { compactParams, matchesPhotoFilter, resolvePhotos, summarizePhoto } from
 export {
   MCP_ANOTHER_TAB_CODE,
   MCP_ANOTHER_TAB_REASON,
-  MCP_APPS,
   MCP_BRIDGE_ORIGINS,
   MCP_BRIDGE_PORTS,
   MCP_BRIDGE_PROTOCOL,
   MCP_CALL_TIMEOUT_MS,
   MCP_ERROR_CODES,
-  MCP_EXPORT_FORMATS,
-  MCP_FLAGS,
-  MCP_LABELS,
-  MCP_LIST_LIMIT_DEFAULT,
-  MCP_LIST_LIMIT_MAX,
   MCP_LOG_FILENAME,
-  MCP_LOG_MAX_LINES,
-  MCP_MAX_PHOTOS
+  MCP_LOG_MAX_LINES
 } from "./constants/mcp-bridge.constant"
 export type * from "./types/mcp-bridge.types"

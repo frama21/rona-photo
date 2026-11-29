@@ -27,14 +27,14 @@ export interface ToolExtra {
  * @param data - What to return.
  * @returns The MCP result.
  */
-export const ok = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data) }] })
+const ok = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data) }] })
 
 /**
  * A tool failure as `{code, message}`.
  * @param err - What was thrown.
  * @returns The MCP error result.
  */
-export function fail(err: unknown) {
+function fail(err: unknown) {
   const code = err instanceof BridgeError ? err.code : "FAILED"
   const message = err instanceof Error ? err.message : String(err)
   return { isError: true as const, content: [{ type: "text" as const, text: JSON.stringify({ code, message }) }] }

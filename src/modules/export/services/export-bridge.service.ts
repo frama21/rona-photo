@@ -14,7 +14,7 @@ import type { ExportDestination } from "@/modules/export/types/export.types"
 import { buildFileName, exportImages } from "./export.service"
 
 /** A call's problem the bridge reports to the caller as `INVALID` or `FAILED`. */
-export class BridgeExportError extends Error {
+class BridgeExportError extends Error {
   code: "INVALID" | "FAILED"
 
   /**
