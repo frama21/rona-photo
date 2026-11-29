@@ -1,7 +1,7 @@
 {
   "name": "RONA",
   "private": true,
-  "version": "2.10.0",
+  "version": "2.11.0",
   "description": "RONA — Client-side photo editor & Lightroom alternative (PWA)",
   "type": "module",
   "engines": {

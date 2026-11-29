@@ -4,116 +4,73 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.11.0] - 2026-11-29
 
-### Security
-
-- Audit 2026-11-29 (docs/Security.md §14). The bridge tab drops frames over 8 MiB or not text and answers `BUSY` beyond 20 waiting calls; the export `folder` param refuses empty path segments; export file names never carry a path, whatever the project database holds.
+RONA now shares one project folder with NATA and KALA, and Claude Code can drive it.
 
 ### Added
 
-- Help menu item "Suite workflow": a dialog with the four-step suite flow (NATA, RONA, KALA, Claude Code), English and
-  Indonesian, loaded on demand. A contract test opens the shared suite fixture folder through the catalog path.
-- Claude Code can control RONA (opt-in, desktop). A local MCP server (`mcp/server.ts`, stdio) and the open tab talk over
-  a WebSocket on `127.0.0.1`: tools to list and mark photos (rating, color label, flag, keywords), list and apply presets,
-  set adjustments (clamped), reset edits and undo, and export (next to the original or into a folder in the project, with
-  the catalog `source` link); the resource `rona://project`; the prompt "Cull and export picks". Edits use the app's own
-  actions, so the screen changes and history and undo apply. Resetting edits and replacing a file ask the person through
-  MCP elicitation (no client support, decline or cancel = `DENIED`); every call is logged to `.rona-mcp-log.jsonl`.
-  Without a tab the server reads a project folder and writes marks to the shared catalog under its write rules.
-  Settings gets a Claude Code section (switch, status, port). Production `connect-src` adds the two loopback
-  WebSocket sources only; the zero-egress test still passes with the bridge off. ADR-0047, README "Using with Claude Code".
-- When the folder's `.rona-db.json` is changed outside RONA (MCP, another app, an editor) and the window becomes visible
-  again: with nothing unsaved the project reloads in place with an info toast; with unsaved changes a banner offers
-  Reload or Keep mine and nothing is saved until you choose.
-- File source (E3-5): an export written inside the project folder gets a catalog entry whose `source` links back to the
-  original (path, fingerprint, app) and which starts with the original's rating, label, flag and keywords; a re-export
-  updates the entry and keeps marks changed on it. The info panel shows a "From" row (`IMG_0001.jpg · RONA`) for files
-  that have a source. ADR-0045.
-- Dropping one folder on Welcome opens it as a project folder, exactly like Open folder (catalog read, NATA subfolders
-  included); loose files still copy into a browser-storage project. Files above the catalog limit are no longer cut
-  silently: one info toast says how many were not imported.
-- Large folders (E3-7): the folder scan yields to the event loop every 200 entries; e2e `large-folder` opens 2,000 files.
-
-### Changed
-
-- Tooling is TypeScript only: the check scripts (`scripts/*.ts`, run with `node scripts/x.ts`), the oxlint plugin, its
-  rules and rule tests, and the pre-paint theme script (`src/app/theme-init.ts`, compiled to the classic
-  `/theme-init.js` by a small Vite plugin, same output in dev and build; CSP unchanged). Only the vendored Emscripten
-  outputs under `src/core/codecs/*/vendor` stay JavaScript. `pnpm typecheck` now also checks the scripts and configs.
-
-- Every dependency is on its latest version, including TypeScript 7 (the native compiler, which has no JavaScript
-  compiler API: the scripts that parse TypeScript use `@typescript/typescript6`, and `check:cycles` hands madge the
-  parsed tsconfig), Vite 8.4, Vitest 5, React 19.3, jsdom 31 and Playwright 1.65. `ImageData` pixel buffers are typed
-  `Uint8ClampedArray<ArrayBuffer>`, jest-dom loads through `@testing-library/jest-dom/vitest`, and the `@/` path alias
-  is relative (no `baseUrl`). `pnpm audit` is clean (glob and minimatch pinned to patched releases).
-- Bundle: the initial JS of Welcome went from 279,990 to 231,905 B gzip (the catalog pipeline, export engine and
-  ambiguity dialog load on demand) and EXIF reading uses exifreader's composable build (48,818 to 33,857 B). Budgets:
-  `__initial` 239,000 and `exif-reader` 34,900 (lowered), `react-vendor` 69,600 and `ui-vendor` 8,950 (React 19.3 and
-  lucide-react 1.82 grew; ADR-0046).
-
-- Dead code from a `knip` pass: `writeU16` removed, and helpers only used inside their own file are no longer exported.
-
-### Added
-
-- Damaged shared catalog (E2-8): a danger banner "Shared catalog is damaged" with one action, "Restore from backup" when
-  `.creative-suite.json.bak` is valid, else "Start a new catalog". Both first copy the damaged file to
-  `.creative-suite.corrupt-<time>.json` (never deleted), reopen the catalog and show a toast; a failure shows an error
-  toast and keeps the banner, and the close button hides it for the session. A newer-schema (read-only) catalog shows one
-  info toast per project; a damaged one no longer shows a toast.
-- RONA follows other apps while open: when the window becomes visible again the catalog is read and synced, and one toast
-  "Catalog updated by {app}" appears when another app wrote a newer revision.
-- OPFS-mode projects keep a shared catalog in their OPFS folder with the same read, sync and mirror rules (only RONA sees it).
-- Tests for version compatibility (E2-9): unknown keys at the top level, in files and in collections survive a rewrite,
-  and a newer schema (or its `.bak`) is never written.
-
-### Fixed
-
-- A collection another app deleted from the shared catalog is no longer pushed back by RONA: collections seen in the
-  catalog carry `catalogSynced` in `.rona-db.json`, and one that is flagged but gone from the catalog is removed on open.
-- Catalog collection members that live in files imported right after opening a folder (for example `Good/`) are now
-  mapped into the collection, so a later edit no longer removes them from the catalog.
-- Opening a folder NATA had sorted no longer empties its sort-folder collections in the shared catalog. A save queued
-  before the catalog's members were joined handed RONA an outdated copy of the collection, which was taken for the user
-  taking every member out. Catalog syncs now run one at a time, an outdated copy is left for the next sync, and a
-  collection is merged three ways against how it was at the last sync: RONA's rename and members added or taken out
-  are sent, another app's changes are taken, and members whose files RONA has not imported are never dropped.
-- A new project opened in a folder with a catalog joins the catalog's collection members right after the import.
-- Reopening a recent project re-links files another app moved (same name and size) and imports the files the folder
-  gained since (for example copies NATA sorted into `Good/`), so their collection memberships show.
-- A collection another app deleted while RONA is open now leaves at the next sync, and a collection created while a
-  sync runs is no longer marked synced (it was lost on reopen).
-- A photo added to a collection now gets its catalog entry even when its rating, label and flag are unchanged.
-- Renaming a collection from its row menu works on phones: the closing menu no longer takes focus back from the rename
-  input (its blur used to end the rename at once, so the name never changed).
-
-### Removed
-
-- The NATA / RONA / KALA switch is gone from the top bar (design system TopBar: no app switch).
-
-### Changed
-
-- Linting moved from ESLint to oxlint. Rules oxlint does not ship (layer boundaries, module entry points, `require-jsdoc`,
-  `require-param`, `require-returns`, `check-param-names`, no `{types}` in JSDoc) are local rules in `oxlint/`, tested by
-  `pnpm test:lint` (part of `pnpm check`). `pnpm lint` now fails on any report.
-- Catalog group of the metadata panel matches the design system: field "Label", flag options with icons, label swatches
-  on one row.
-
-### Fixed
-
-- A fresh project opened in a folder that already has a shared catalog no longer overwrites the catalog with default
-  ratings: photos take rating, label, flag and keywords from it, and files moved outside RONA are found again.
-
-### Added
-
-- **Shared catalog** (ADR-0045): a folder project reads and writes `.creative-suite.json`, so ratings, colour labels,
+- **Shared catalog** (ADR-0045). A folder project reads and writes `.creative-suite.json`, so ratings, colour labels,
   flags, keywords and collections set in NATA show in RONA and the other way round. An older project (only
   `.rona-db.json`, `.rona.json` or XMP) opens as before and its data is copied into the catalog; the database, sidecars
   and XMP are still written. Files moved outside RONA (for example into NATA's sort folders) are found again by their
-  fingerprint and keep their rating; when several files look the same, a dialog asks which one it is. The Info panel's
-  Catalog group now has stars, colour swatches and a None/Picked/Rejected control, and thumbnails show their marks as
-  chips on the picture. A read-only reader for the project database of NATA, RONA and KALA (`readProjectDb`) is
-  added, without UI (E3-1). A catalog from a newer version or one that cannot be read is shown but never overwritten.
+  fingerprint and keep their rating; when several files look the same, a dialog asks which one it is. A catalog from a
+  newer version or one that cannot be read is shown but never overwritten. The Info panel's Catalog group has stars,
+  colour swatches and a None/Picked/Rejected control (label, flag icons and swatches as in the design system), and
+  thumbnails show their marks as chips. A read-only reader for the NATA, RONA and KALA project databases
+  (`readProjectDb`) exists, without UI.
+- **Staying in step.** RONA follows other apps while open: when the window becomes visible again the catalog is read and
+  synced, with one toast "Catalog updated by {app}"; a project database changed outside RONA reloads in place (or asks
+  Reload or Keep mine when there are unsaved changes). A damaged catalog shows a banner with "Restore from backup" or
+  "Start a new catalog" (the damaged file is kept as `.creative-suite.corrupt-<time>.json`). OPFS projects keep a
+  catalog in their own folder. Unknown keys and newer schemas survive a rewrite (tested).
+- **File source** (E3-5). An export written inside the project folder gets a catalog entry whose `source` links back to
+  the original (path, fingerprint, app) and starts with the original's marks; the info panel shows a "From" row.
+- **Folders.** Dropping one folder on Welcome opens it as a project folder like Open folder; files above the catalog
+  limit are reported in one toast instead of being cut silently; the folder scan yields every 200 entries (e2e opens
+  2,000 files).
+- **Claude Code** (opt-in, desktop; ADR-0047). A local MCP server (`mcp/server.ts`, stdio) and the open tab talk over a
+  WebSocket on `127.0.0.1`: tools to list and mark photos, list and apply presets, set adjustments (clamped), reset
+  edits and undo, and export (next to the original or into a folder in the project, with the catalog `source` link); the
+  resource `rona://project`; the prompt "Cull and export picks". Edits use the app's own actions, so history and undo
+  apply. Resetting edits and replacing a file ask the person through MCP elicitation (no support, decline or cancel =
+  `DENIED`); every call is logged to `.rona-mcp-log.jsonl`. Without a tab the server reads a project folder and writes
+  marks to the shared catalog. Settings gets a Claude Code section (switch, status, port). README "Using with Claude
+  Code".
+- **Help > Suite workflow**: a dialog with the four steps (NATA, RONA, KALA, Claude Code), English and Indonesian, loaded
+  on demand.
+- A contract test opens the shared suite fixture folder through the catalog path and matches its `expect.json`;
+  WebKit/iOS limits are documented in README "Browser support".
+
+### Changed
+
+- The NATA / RONA / KALA switch is gone from the top bar (design system TopBar).
+- Tooling is TypeScript only (check scripts, oxlint plugin and rules, the pre-paint theme script), linting moved from
+  ESLint to oxlint, and every dependency is on its latest version, including TypeScript 7, Vite 8.4, Vitest 5, React
+  19.3 and Playwright 1.65. `pnpm audit` is clean.
+- Bundle: the initial JS of Welcome went from 279,990 to 231,905 B gzip (the catalog pipeline, export engine and
+  ambiguity dialog load on demand) and EXIF reading uses exifreader's composable build (48,818 to 33,857 B). Budgets
+  are in ADR-0046. Dead code from a `knip` pass was removed.
+
+### Fixed
+
+- Catalog and collections. A fresh project opened in a folder that already has a catalog no longer overwrites it with
+  default ratings. Opening a folder NATA had sorted no longer empties its sort-folder collections: syncs run one at a
+  time, an outdated copy is left for the next sync, and a collection is merged three ways against its last synced state,
+  so another app's changes are taken, RONA's are sent and members not yet imported are never dropped. A collection
+  another app deleted is no longer pushed back (and leaves at the next sync); a collection created during a sync is not
+  marked synced early; a photo added to a collection gets its catalog entry; members in files imported right after
+  opening a folder are mapped; reopening a recent project re-links moved files and imports the new ones.
+- Renaming a collection from its row menu works on phones.
+- **i18n:** after switching the language, screens that were already open stayed in the old one (the React Compiler kept
+  `useT`'s function stable); they now re-render in place.
+- The cross-browser smoke test opens Settings on its Appearance tab (Settings opens on About).
+
+### Security
+
+- Audit 2026-11-29 (docs/Security.md section 14). The bridge tab drops frames over 8 MiB or not text and answers `BUSY`
+  beyond 20 waiting calls; the export `folder` param refuses empty path segments; export file names never carry a path,
+  whatever the project database holds. One accepted low risk: no pairing code for the local bridge port.
 
 ## [2.10.0] - 2026-10-24
 
