@@ -37,7 +37,7 @@ describe("Settings > Claude Code", () => {
     useAppStore.getState().mcp.setPort(80)
     expect(useAppStore.getState().mcp.port).toBe(1024)
     useAppStore.getState().mcp.setPort(41173)
-    expect(screen.getByRole("textbox", { name: "Port" })).toBeInTheDocument()
+    expect(screen.getByRole("spinbutton", { name: "Port" })).toBeInTheDocument()
   })
 
   it("is in the section list with a fine pointer and hidden without one", () => {

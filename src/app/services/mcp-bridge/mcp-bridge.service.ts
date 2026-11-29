@@ -69,15 +69,16 @@ async function runCall(call: McpCall): Promise<void> {
     const out = await tool(call.params, {
       progress: (progress, text) => send({ type: "progress", id: call.id, progress, message: text })
     })
-    send({ type: "result", id: call.id, ok: true, data: { ...out.data, summary: out.summary } })
+    // Logged before answering, so the log is complete as soon as Claude sees the result.
     await auditLog({ tool: call.method, params: call.params, ok: true, text: out.summary })
+    send({ type: "result", id: call.id, ok: true, data: { ...out.data, summary: out.summary } })
     return
   } catch (err) {
     message = errorMessage(err)
     if (err instanceof McpToolError) code = err.code
   }
-  send({ type: "result", id: call.id, ok: false, error: { code, message } })
   await auditLog({ tool: call.method, params: call.params, ok: false, text: `${code}: ${message}` })
+  send({ type: "result", id: call.id, ok: false, error: { code, message } })
 }
 
 /** Runs the queued calls one after another. */

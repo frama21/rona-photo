@@ -2,6 +2,7 @@
  *  and an SDK client drive a folder project in the open tab. Run on the dev server: E2E_DEV_PORT=5173. */
 import { existsSync } from "node:fs"
 import { resolve } from "node:path"
+import { connect } from "node:net"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js"
@@ -13,7 +14,8 @@ test.skip(!existsSync(CHROME), `needs Google Chrome at ${CHROME} (set CHROME_PAT
 test.use({ launchOptions: { executablePath: CHROME } })
 
 const ROOT = "e2e-mcp"
-const PORT = process.env.E2E_MCP_PORT ?? "41183"
+// One port per Playwright worker: parallel runs (or --repeat-each) must not share the bridge.
+const PORT = String(Number(process.env.E2E_MCP_PORT ?? 41183) + Number(process.env.TEST_PARALLEL_INDEX ?? 0))
 const ORIGIN = `http://localhost:${process.env.E2E_DEV_PORT ?? 5174}`
 
 /** Runs `body` against the test folder inside the page. */
@@ -109,7 +111,7 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
     const dialog = page.getByRole("dialog", { name: "Settings" })
     await dialog.getByRole("tab", { name: "Claude Code" }).click()
     await expect(dialog.getByTestId("claude-code-status")).toHaveText("Off")
-    await dialog.getByRole("textbox", { name: "Port" }).fill(PORT)
+    await dialog.getByRole("spinbutton", { name: "Port" }).fill(PORT)
     await page.keyboard.press("Enter")
     await dialog.getByRole("switch", { name: /Allow Claude Code/ }).click()
     await expect(dialog.getByTestId("claude-code-status")).toHaveText("Connected", { timeout: 20_000 })
@@ -212,8 +214,26 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
     expect((await call("list_photos")).body.code).toBe("NO_TAB")
   } finally {
     await client.close()
+    await portFreed(Number(PORT))
   }
 })
+
+/**
+ * Waits until nothing listens on the port any more, so the next test's server can bind it (the old one closes its
+ * bridge asynchronously after stdin closes).
+ * @param port - The bridge port.
+ */
+async function portFreed(port: number): Promise<void> {
+  for (let i = 0; i < 50; i++) {
+    const open = await new Promise<boolean>(done => {
+      const s = connect(port, "127.0.0.1")
+      s.once("connect", () => (s.destroy(), done(true)))
+      s.once("error", () => done(false))
+    })
+    if (!open) return
+    await new Promise(r => setTimeout(r, 100))
+  }
+}
 
 /** Writes `.rona-db.json` the way another app would. */
 const editDb = (page: Page, change: string) =>

@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import { Label, NumberField, Separator, Spinner, Switch } from "@/shared/components/ui"
+import { Input, Label, Separator, Spinner, Switch } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { statusTone } from "./helpers/claude-code-section.helper"
@@ -13,6 +13,14 @@ export function ClaudeCodeSection() {
   const status = useAppStore(s => s.mcp.status)
   const port = useAppStore(s => s.mcp.port)
   const setPort = useAppStore(s => s.mcp.setPort)
+  /**
+   * Keeps a typed port when it is a whole number in range; anything else snaps back to the current one.
+   * @param text - The field's text.
+   */
+  const commitPort = (text: string) => {
+    const n = Number(text)
+    if (Number.isInteger(n) && n >= 1024 && n <= 65535 && n !== port) setPort(n)
+  }
 
   return (
     <div className="space-y-3">
@@ -46,15 +54,20 @@ export function ClaudeCodeSection() {
           </Label>
           <p className="text-xs text-muted-foreground">{t("settings.claude-code.port-hint")}</p>
         </div>
-        <NumberField
+        <Input
+          key={port}
           id="claude-code-port"
-          aria-label={t("settings.claude-code.port")}
-          value={port}
+          type="number"
+          inputMode="numeric"
           min={1024}
           max={65535}
           step={1}
-          onValueCommit={setPort}
-          className="w-28"
+          defaultValue={port}
+          onBlur={e => commitPort(e.currentTarget.value)}
+          onKeyDown={e => {
+            if (e.key === "Enter") commitPort(e.currentTarget.value)
+          }}
+          className="w-28 text-xs"
         />
       </div>
       <Separator />
