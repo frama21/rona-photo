@@ -13,6 +13,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `/theme-init.js` by a small Vite plugin, same output in dev and build; CSP unchanged). Only the vendored Emscripten
   outputs under `src/core/codecs/*/vendor` stay JavaScript. `pnpm typecheck` now also checks the scripts and configs.
 
+- Every dependency is on its latest version, including TypeScript 7 (the native compiler, which has no JavaScript
+  compiler API: the scripts that parse TypeScript use `@typescript/typescript6`, and `check:cycles` hands madge the
+  parsed tsconfig), Vite 8.4, Vitest 5, React 19.3, jsdom 31 and Playwright 1.65. `ImageData` pixel buffers are typed
+  `Uint8ClampedArray<ArrayBuffer>`, jest-dom loads through `@testing-library/jest-dom/vitest`, and the `@/` path alias
+  is relative (no `baseUrl`). `pnpm audit` is clean (glob and minimatch pinned to patched releases).
+- Known: the bundle budgets of `check:size` are exceeded after the upgrade (`exif-reader`, `react-vendor`,
+  `ui-vendor`) on top of the existing initial-JS overshoot; the budgets were not raised.
+
 ### Added
 
 - Damaged shared catalog (E2-8): a danger banner "Shared catalog is damaged" with one action, "Restore from backup" when

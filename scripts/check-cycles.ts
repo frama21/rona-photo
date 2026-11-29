@@ -1,7 +1,8 @@
 // Import-cycle guard (SRS-ARC-005). Type-only imports are ignored (.madgerc).
 // ponytail: ratchet — cycles already in guards-baseline.json are tolerated until P1 fixes them.
 import { readFileSync } from "node:fs"
-import { execFileSync } from "node:child_process"
+import ts from "@typescript/typescript6"
+import madge from "madge"
 
 /**
  * Cycles (as "a > b" strings) that are not in the baseline.
@@ -15,13 +16,23 @@ export function newCycles(cycles: string[][], baseline: string[]): string[] {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const baseline = JSON.parse(readFileSync("scripts/guards-baseline.json", "utf8")).cycles
-  let out = "[]"
-  try {
-    out = execFileSync("npx", ["madge", "--circular", "--json", "src"], { encoding: "utf8" }) // NOSONAR: dev/CI script, npx resolved from PATH
-  } catch (e) {
-    out = (e as { stdout?: string }).stdout || "[]" // madge exits 1 when it finds cycles
-  }
-  const cycles = JSON.parse(out)
+  // madge needs the JavaScript compiler API (TypeScript 7 has none), so it gets the parsed tsconfig as an object.
+  const parsed = ts.getParsedCommandLineOfConfigFile(
+    "tsconfig.app.json",
+    {},
+    {
+      ...ts.sys,
+      onUnRecoverableConfigFileDiagnostic: d => {
+        throw new Error(ts.flattenDiagnosticMessageText(d.messageText, "\n"))
+      }
+    }
+  )
+  const graph = await madge("src", {
+    fileExtensions: ["ts", "tsx"],
+    tsConfig: { compilerOptions: parsed?.options },
+    detectiveOptions: { ts: { skipTypeImports: true }, tsx: { skipTypeImports: true } }
+  })
+  const cycles = graph.circular()
   const bad = newCycles(cycles, baseline)
   console.log(`import cycles: ${cycles.length} total, ${cycles.length - bad.length} baselined, ${bad.length} new`)
   if (bad.length) {

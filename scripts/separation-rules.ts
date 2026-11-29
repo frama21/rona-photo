@@ -1,6 +1,6 @@
 // One kind per file (owner rule, ADR-0021): the classifier shared by check-separation.ts and split.ts.
 // A file's role comes from its name; each top-level declaration gets a kind; a file may only hold its role's kinds.
-import ts from "typescript"
+import ts from "@typescript/typescript6"
 
 /** File roles and the declaration kinds each may hold. `view` is composition only (no hooks, no functions). */
 export const ROLES: Record<string, string[]> = {

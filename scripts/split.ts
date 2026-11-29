@@ -8,7 +8,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
-import ts from "typescript"
+import ts from "@typescript/typescript6"
 import { kindsOf, parse, ROLES, roleOf } from "./separation-rules.ts"
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..")

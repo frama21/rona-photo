@@ -4,7 +4,7 @@
 // extracted (WP-2.8) and reaches zero before R2 ships. `--update` may only lower it.
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import ts from "typescript"
+import ts from "@typescript/typescript6"
 
 /** A user-visible literal candidate: the node holding it and its text. */
 type Copy = [ts.Node, string]

@@ -113,7 +113,11 @@ async function decodeTiff(file: File): Promise<ImageBitmap> {
 
   UTIF.decodeImage(buffer, page)
   const rgba = UTIF.toRGBA8(page)
-  const imageData = new ImageData(new Uint8ClampedArray(rgba.buffer), width, height)
+  const imageData = new ImageData(
+    new Uint8ClampedArray(rgba.buffer) as Uint8ClampedArray<ArrayBuffer>,
+    width,
+    height
+  )
   return createImageBitmap(imageData)
 }
 

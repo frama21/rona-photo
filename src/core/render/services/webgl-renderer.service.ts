@@ -808,7 +808,7 @@ export class RonaRenderer implements Renderer {
 
     // Non-blocking readback: a plain readPixels would stall the main thread for the whole frame (gl-readback.ts).
     const pixels = await readPixelsAsync(gl, w, h, this.histTarget.fbo, { isDead: () => this.gl !== gl })
-    return pixels ? new ImageData(pixels, w, h) : null
+    return pixels ? new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, w, h) : null
   }
 
   /**

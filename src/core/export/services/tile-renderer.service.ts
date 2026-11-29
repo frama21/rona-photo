@@ -45,7 +45,11 @@ class GpuTileRenderer implements TileRenderer {
       })
       return
     }
-    const clamped = new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
+    const clamped = new Uint8ClampedArray(
+      pixels.buffer,
+      pixels.byteOffset,
+      rect.width * rect.height * 4
+    ) as Uint8ClampedArray<ArrayBuffer>
     this.renderer.setImage(new ImageData(clamped, rect.width, rect.height))
   }
 
@@ -126,7 +130,11 @@ class CpuTileRenderer implements TileRenderer {
         : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
     this.region.width = rect.width
     this.region.height = rect.height
-    this.region2d.putImageData(new ImageData(rgba, rect.width, rect.height), 0, 0)
+    this.region2d.putImageData(
+      new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, rect.width, rect.height),
+      0,
+      0
+    )
   }
 
   /**
