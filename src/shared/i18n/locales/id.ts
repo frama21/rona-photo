@@ -81,6 +81,7 @@ export const id: Record<keyof typeof en, string> = {
   "common.show-side-panel": "Tampilkan panel samping",
   "common.hide-side-panel": "Sembunyikan panel samping",
   "common.about-app": "Tentang RONA",
+  "common.suite-workflow": "Alur kerja suite",
   "common.shortcut-legend.label": "Pintasan",
   "common.shortcut-legend.or": "atau",
   "common.shortcut-legend.rate": "Beri bintang",

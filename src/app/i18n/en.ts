@@ -13,6 +13,7 @@ import { en as importPhotos } from "@/modules/import/i18n/en"
 import { en as exportPhotos } from "@/modules/export/i18n/en"
 import { en as diagnostics } from "@/modules/diagnostics/i18n/en"
 import { en as shortcutsHelp } from "@/modules/shortcuts-help/i18n/en"
+import { en as suiteWorkflow } from "@/modules/suite-workflow/i18n/en"
 import { en as enhance } from "@/modules/enhance/i18n/en"
 import { en as presetSync } from "@/modules/preset-sync/i18n/en"
 
@@ -27,6 +28,7 @@ export const en: Catalogue = {
   ...exportPhotos,
   ...diagnostics,
   ...shortcutsHelp,
+  ...suiteWorkflow,
   ...enhance,
   ...presetSync
 }

@@ -83,6 +83,7 @@ export const en = {
   "common.show-side-panel": "Show side panel",
   "common.hide-side-panel": "Hide side panel",
   "common.about-app": "About RONA",
+  "common.suite-workflow": "Suite workflow",
   "common.shortcut-legend.label": "Shortcuts",
   "common.shortcut-legend.or": "or",
   "common.shortcut-legend.rate": "Rate",

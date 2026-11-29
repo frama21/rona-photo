@@ -13,6 +13,7 @@ import { id as importPhotos } from "@/modules/import/i18n/id"
 import { id as exportPhotos } from "@/modules/export/i18n/id"
 import { id as diagnostics } from "@/modules/diagnostics/i18n/id"
 import { id as shortcutsHelp } from "@/modules/shortcuts-help/i18n/id"
+import { id as suiteWorkflow } from "@/modules/suite-workflow/i18n/id"
 import { id as enhance } from "@/modules/enhance/i18n/id"
 import { id as presetSync } from "@/modules/preset-sync/i18n/id"
 
@@ -27,6 +28,7 @@ export const id: Catalogue = {
   ...exportPhotos,
   ...diagnostics,
   ...shortcutsHelp,
+  ...suiteWorkflow,
   ...enhance,
   ...presetSync
 }

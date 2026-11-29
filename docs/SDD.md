@@ -138,7 +138,7 @@ src/
 │   └── tests/unit/
 ├── modules/
 │   ├── welcome/  library/  develop/                          (pages: routes.ts exports `routes`)
-│   ├── settings/  import/  export/  diagnostics/  shortcuts-help/  enhance/  preset-sync/   (modals: index.ts `modal`)
+│   ├── settings/  import/  export/  diagnostics/  shortcuts-help/  enhance/  preset-sync/  suite-workflow/   (modals: index.ts `modal`)
 │   └── <module>/  routes.ts|index.ts  page.tsx  components/  constants/ types/ helpers/ hooks/ services/ stores/
 │                  i18n/{en,id}.ts  tests/unit/
 ├── core/              render/  codecs/{decode,encode,exif}/  color/  ai/  export/  workers/  storage/  helpers/

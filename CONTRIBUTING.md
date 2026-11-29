@@ -88,7 +88,7 @@ src/
 │               #   modals/modal-host.tsx, stores/ (app-wide state only: one zustand store, one file per slice,
 │               #   persistence/), config/, i18n/ (merges the catalogue parts), styles/, tests/
 ├── modules/    # One folder per page. Routes: welcome, library, develop. Modals: settings, import, export,
-│               #   diagnostics, shortcuts-help, enhance, preset-sync.
+│               #   diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow.
 ├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, helpers.
 └── shared/     # Code used by two or more modules: components/ (ui/ primitives + complex components),
                 #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime + shared words).

@@ -162,7 +162,7 @@ src/
 ├── app/        # bootstrap, providers, router (wouter path URLs, collects each module's routes.ts, restore on
 │               # refresh), AppShell, modal host, app-wide stores (+ persistence), config, i18n merge, styles
 ├── modules/    # one folder per page: welcome, library, develop (routes); settings, import, export,
-│               # diagnostics, shortcuts-help, enhance, preset-sync (modals); each owns its screen state
+│               # diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow (modals); each owns its screen state
 ├── core/       # React-free, worker-safe engine: render (WebGL2/WebGPU/CPU), codecs (RAW/HEIC/TIFF,
 │               # encoders, EXIF), color, ai (ONNX), export, workers, storage (OPFS/IDB/File System Access)
 └── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
@@ -243,6 +243,14 @@ originals.
 - Chrome may ask once for "Local Network Access" when the production site first connects to localhost.
 
 ---
+
+## Suite workflow
+
+RONA is one of three apps (NATA sorts, RONA edits, KALA cuts video) that open the same project folder; ratings, labels,
+flags, keywords and collections travel with it in the shared catalog `.creative-suite.json`. **Help > Suite workflow**
+(English and Indonesian) opens a dialog with the four steps (NATA Sort, RONA Edit, KALA Video, Claude Code optional)
+and marks the app you are in. It has no links out and loads only when opened. The dialog follows the design system
+README, "Alur kerja suite".
 
 ## Browser support
 

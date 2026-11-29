@@ -8,5 +8,6 @@ export const MODAL_FLAG = {
   diagnostics: "diagnosticsOpen",
   "shortcuts-help": "shortcutsHelpOpen",
   enhance: "enhanceDialogOpen",
-  "preset-sync": "presetSyncOpen"
+  "preset-sync": "presetSyncOpen",
+  "suite-workflow": "suiteWorkflowOpen"
 } as const satisfies Record<ModalId, keyof UISlice>

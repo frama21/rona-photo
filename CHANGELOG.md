@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Help menu item "Suite workflow": a dialog with the four-step suite flow (NATA, RONA, KALA, Claude Code), English and
+  Indonesian, loaded on demand. A contract test opens the shared suite fixture folder through the catalog path.
 - Claude Code can control RONA (opt-in, desktop). A local MCP server (`mcp/server.ts`, stdio) and the open tab talk over
   a WebSocket on `127.0.0.1`: tools to list and mark photos (rating, color label, flag, keywords), list and apply presets,
   set adjustments (clamped), reset edits and undo, and export (next to the original or into a folder in the project, with

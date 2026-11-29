@@ -35,6 +35,9 @@ export function WelcomeTopBar() {
               {t("common.keyboard-shortcuts")}
               <DropdownMenuShortcut>?</DropdownMenuShortcut>
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => openModal("suite-workflow")}>
+              {t("common.suite-workflow")}
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
               {t("common.copy-diagnostics")}
             </DropdownMenuItem>

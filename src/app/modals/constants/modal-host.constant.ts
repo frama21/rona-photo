@@ -6,6 +6,7 @@ import { modal as diagnostics } from "@/modules/diagnostics/index"
 import { modal as shortcutsHelp } from "@/modules/shortcuts-help/index"
 import { modal as enhance } from "@/modules/enhance/index"
 import { modal as presetSync } from "@/modules/preset-sync/index"
+import { modal as suiteWorkflow } from "@/modules/suite-workflow/index"
 
 export const MODALS: ModalEntry[] = [
   settings,
@@ -14,5 +15,6 @@ export const MODALS: ModalEntry[] = [
   diagnostics,
   shortcutsHelp,
   enhance,
-  presetSync
+  presetSync,
+  suiteWorkflow
 ]

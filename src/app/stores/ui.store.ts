@@ -35,6 +35,7 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   shortcutsHelpOpen: false,
   diagnosticsOpen: false,
   presetSyncOpen: false,
+  suiteWorkflowOpen: false,
   updateReady: false,
   updateApplyRequested: false,
   enhanceDialogOpen: false,

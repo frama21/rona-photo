@@ -212,7 +212,14 @@ export type SettingsSection =
 
 /** Modal modules (ADR-0020): opened through `ui.openModal(id)`, rendered by app/modals/modal-host.tsx. */
 export type ModalId =
-  "settings" | "import" | "export" | "diagnostics" | "shortcuts-help" | "enhance" | "preset-sync"
+  | "settings"
+  | "import"
+  | "export"
+  | "diagnostics"
+  | "shortcuts-help"
+  | "enhance"
+  | "preset-sync"
+  | "suite-workflow"
 
 /** What a modal module's `index.ts` exports. */
 export interface ModalEntry {
@@ -260,6 +267,8 @@ export interface UISlice {
   /** "Copy diagnostics" dialog (SRS-FTR-040) — transient, never persisted. */
   diagnosticsOpen: boolean
   presetSyncOpen: boolean
+  /** "Suite workflow" dialog (Help menu) — transient. */
+  suiteWorkflowOpen: boolean
   /** Mobile Develop's "i" info dialog (photo EXIF + histogram) — transient, never persisted. */
   /** A new service worker is waiting (SRS-PWA-002) — transient. The update controller applies it; never during editing. */
   updateReady: boolean
