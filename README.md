@@ -261,6 +261,13 @@ README, "Alur kerja suite".
 | Safari 17+ (macOS/iOS)       | 🟡 browser storage    | ✅ WebGL2        | ✅ native  | ✅ Add to Home Screen |
 | Chrome Android 120+ / iPadOS | 🟡 browser storage    | ✅ WebGL2        | ✅         | ✅                    |
 
+**WebKit and iOS (checked 2026-11-29 with Playwright WebKit, desktop Safari and iPhone 14 profiles).** Safari has no folder
+picker, so a project is always an OPFS project (the originals live in the app's own storage) and the shared catalog
+`.creative-suite.json` is not shared with NATA or KALA on iOS; exports go to Share or a download. Playwright's WebKit runs
+in a private context where IndexedDB refuses Blobs and OPFS is missing, so the phone export flow (`mobile-webkit`) skips
+there and only runs on a real device or a persistent WebKit profile; the `webkit` smoke (Welcome, Help, Settings,
+language switch, Suite workflow) passes. The Claude Code bridge is desktop Chrome/Edge only.
+
 Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjustments. Where LibRaw can't run (for example, no shared WebAssembly memory), RAW files open from their embedded preview.
 
 ---
