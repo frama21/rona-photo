@@ -28,6 +28,10 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
     if (msg.text().includes("Content Security Policy")) cspViolations.push(msg.text())
   })
 
+  // The Claude Code bridge is opt-in (ADR-0047): with it off, the page never opens a socket of any kind.
+  const sockets: string[] = []
+  page.on("websocket", ws => sockets.push(ws.url()))
+
   await page.goto("/")
   await page.getByRole("button", { name: /new project/i }).click()
   await page.getByRole("textbox").first().fill("zero-egress")
@@ -68,8 +72,10 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   await page.getByRole("tab", { name: /library/i }).click()
   await page.getByRole("button", { name: "Export" }).first().click()
   const dialog = page.getByRole("dialog")
-  await dialog.getByRole("combobox", { name: "Destination" }).click()
-  await page.getByRole("option", { name: /download/i }).click()
+  await dialog
+    .getByRole("group", { name: "Save to" })
+    .getByRole("button", { name: /Downloads/ })
+    .click()
   const download = page.waitForEvent("download", { timeout: 90_000 })
   await dialog
     .getByRole("button", { name: /^Export/ })
@@ -78,5 +84,6 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   expect((await download).suggestedFilename()).toMatch(/\.jpe?g$/i)
 
   expect(offOrigin).toEqual([])
+  expect(sockets).toEqual([])
   expect(cspViolations).toEqual([])
 })
