@@ -23,6 +23,8 @@ export async function recordExportedFile(
   path: string,
   image: ImageRecord
 ): Promise<CatalogWrite | "failed"> {
+  // The export replaced the original itself (same name next to it): there is no new file to link.
+  if (path === image.relativePath) return "unchanged"
   try {
     const [out, original] = await Promise.all([
       getFileFromPath(root, path),

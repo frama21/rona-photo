@@ -74,6 +74,7 @@ test("an export next to the original links back to it, inherits its marks, and s
     .getByRole("group", { name: "Save to" })
     .getByRole("button", { name: /Same as source/ })
     .click()
+  await dialog.locator("#export-naming").fill("{OriginalName}-edit")
   await dialog
     .getByRole("button", { name: /^Export/ })
     .last()
