@@ -4,7 +4,11 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { beforeEach, describe, expect, it } from "vitest"
 import { fingerprint, fingerprintOffsets, fullHash, type Catalog } from "@/shared/entities/catalog"
-import { applyCatalogOnOpen, syncCatalog } from "@/shared/services/catalog/services/catalog-sync.service"
+import {
+  adoptCatalogAfterImport,
+  applyCatalogOnOpen,
+  syncCatalog
+} from "@/shared/services/catalog/services/catalog-sync.service"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { Collection } from "@/shared/entities/project-db"
 import { resetStore } from "../../../../tests/store-test-utils"
@@ -297,5 +301,85 @@ describe("a fresh project in a folder that already has a NATA catalog", () => {
     await syncCatalog(dir, state().images, state().collections)
     expect(cat(dir).files.a2.rating).toBe(5)
     expect(cat(dir).files.a1.rating).toBe(4)
+  })
+
+  const baseCatalog = (collections: Catalog["collections"]) =>
+    JSON.stringify({
+      app: "creative-suite",
+      schemaVersion: 1,
+      revision: 1,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      writer: { app: "nata-sort", version: "1" },
+      files: {
+        f1: {
+          path: "Good/a.jpg",
+          size: 1,
+          mtime: 1,
+          fp: "1:a:b:c",
+          rating: 0,
+          colorLabel: null,
+          flag: null,
+          keywords: []
+        }
+      },
+      collections,
+      ext: {}
+    })
+  const load = (images: ImageRecord[], collections: Collection[]) => {
+    const store = resetStore([])
+    store.getState().catalog.setProject({
+      id: "p1",
+      name: "P",
+      mode: "directory",
+      createdAt: "x",
+      settings: { mode: "directory", previewResolution: 1920, writeSidecars: true },
+      images,
+      collections,
+      smartCollections: [],
+      presets: [],
+      exportPresets: [],
+      thumbSigs: {}
+    })
+    return store
+  }
+
+  it("does not bring back a collection another app deleted, but still pushes a new RONA one", async () => {
+    const dir = mockDir({ [CATALOG]: baseCatalog([{ id: "n1", name: "Good", fileIds: ["f1"], createdAt: "t" }]) })
+    const db = { images: [photo("i1", "Good/a.jpg")], collections: [] as Collection[] }
+    await applyCatalogOnOpen(dir, db)
+    const store = load(db.images, db.collections)
+    await syncCatalog(dir, store.getState().catalog.images, store.getState().catalog.collections)
+    expect(store.getState().catalog.collections[0].catalogSynced).toBe(true)
+    // RONA saved the flag in .rona-db.json; NATA deletes n1; RONA has a new collection never synced.
+    const saved = [
+      ...store.getState().catalog.collections,
+      { id: "r1", name: "Mine", imageIds: ["i1"], createdAt: "t" }
+    ]
+    const c = cat(dir)
+    c.collections = []
+    dir.files.set(CATALOG, JSON.stringify(c))
+    const reopened = { images: [photo("i1", "Good/a.jpg")], collections: saved as Collection[] }
+    await applyCatalogOnOpen(dir, reopened)
+    expect(reopened.collections.map(k => k.id)).toEqual(["r1"])
+    const s2 = load(reopened.images, reopened.collections)
+    await syncCatalog(dir, s2.getState().catalog.images, s2.getState().catalog.collections)
+    expect(cat(dir).collections.map(k => k.id)).toEqual(["r1"])
+  })
+
+  it("keeps members whose files are imported after open when the collection is edited", async () => {
+    const dir = mockDir({ [CATALOG]: baseCatalog([{ id: "n1", name: "Good", fileIds: ["f1"], createdAt: "t" }]) })
+    const db = { images: [] as ImageRecord[], collections: [] as Collection[] }
+    await applyCatalogOnOpen(dir, db) // Good/a.jpg is not a photo yet: the member is dropped
+    const store = load(db.images, db.collections)
+    await syncCatalog(dir, [], store.getState().catalog.collections)
+    // the unknown file is imported, then the user renames the collection
+    store.setState(s => {
+      s.catalog.images.push(photo("i1", "Good/a.jpg"))
+    })
+    await adoptCatalogAfterImport(dir)
+    expect(store.getState().catalog.collections[0].imageIds).toEqual(["i1"])
+    store.getState().catalog.renameCollection("n1", "Better")
+    await syncCatalog(dir, store.getState().catalog.images, store.getState().catalog.collections)
+    expect(cat(dir).collections[0]).toMatchObject({ name: "Better", fileIds: ["f1"] })
   })
 })

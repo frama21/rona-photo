@@ -3,6 +3,7 @@ import {
   attachSidecars,
   createOpfsProject,
   deleteProjectById,
+  adoptCatalogAfterImport,
   importFiles,
   openProject,
   openProjectFromDirectory,
@@ -94,6 +95,7 @@ async function finishRestore(outcome: Extract<OpenFolderOutcome, { kind: "restor
   }
   const { toImport, restored, edited, missing } = outcome.reconcile
   const summary = toImport.length > 0 ? await importFiles(toImport) : { imported: 0, errors: [] as unknown[] }
+  if (toImport.length > 0) await adoptCatalogAfterImport(outcome.handle) // members in the new files join their collections
   // The database came with the folder, but thumbnails and previews live in this browser: make the ones it lacks.
   void rebuildMissingAssets()
   toast({

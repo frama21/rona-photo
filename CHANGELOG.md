@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- A collection another app deleted from the shared catalog is no longer pushed back by RONA: collections seen in the
+  catalog carry `catalogSynced` in `.rona-db.json`, and one that is flagged but gone from the catalog is removed on open.
+- Catalog collection members that live in files imported right after opening a folder (for example `Good/`) are now
+  mapped into the collection, so a later edit no longer removes them from the catalog.
+
 ### Removed
 
 - The NATA / RONA / KALA switch is gone from the top bar (design system TopBar: no app switch).

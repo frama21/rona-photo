@@ -63,13 +63,18 @@ export function applyCatalog(images: ImageRecord[], collections: Collection[], c
     img.flag = e.flag ?? "none"
     img.keywords = [...e.keywords]
   }
+  // Synced before but gone from the catalog: another app deleted it.
+  const inCatalog = new Set(c.collections.map(k => k.id))
+  for (let i = collections.length - 1; i >= 0; i--)
+    if (collections[i].catalogSynced && !inCatalog.has(collections[i].id)) collections.splice(i, 1)
   for (const k of c.collections) {
     const imageIds = k.fileIds.map(f => imageByFile.get(f)).filter((x): x is string => !!x)
     const mine = collections.find(x => x.id === k.id)
     if (mine) {
       mine.name = k.name
       mine.imageIds = imageIds
-    } else collections.push({ id: k.id, name: k.name, imageIds, createdAt: k.createdAt })
+      mine.catalogSynced = true
+    } else collections.push({ id: k.id, name: k.name, imageIds, createdAt: k.createdAt, catalogSynced: true })
   }
 }
 
@@ -122,6 +127,7 @@ export function mirrorToCatalog(
   for (const k of collections) {
     const existing = c.collections.find(x => x.id === k.id)
     if (existing && !changed(k.id)) continue
+    if (!existing && k.catalogSynced) continue // deleted by another app since: not pushed back
     const kept = existing ? existing.fileIds.filter(f => !mine.has(f)) : []
     const fileIds = [...k.imageIds.map(i => fileOf.get(i)).filter((x): x is string => !!x), ...kept]
     if (!existing) {

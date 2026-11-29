@@ -5,6 +5,7 @@ const catalog = vi.hoisted(() => ({
   openProjectFromDirectory: vi.fn(async () => null as unknown),
   deleteProjectById: vi.fn(async () => undefined),
   importFiles: vi.fn(async () => ({ imported: 2, errors: [] as unknown[] })),
+  adoptCatalogAfterImport: vi.fn(async () => "unchanged"),
   openProject: vi.fn(async () => true),
   rebuildMissingAssets: vi.fn(async () => 0),
   getRecentProjects: vi.fn(async () => [] as unknown[])

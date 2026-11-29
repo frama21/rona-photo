@@ -109,10 +109,26 @@ export async function syncCatalog(
     if (result === "written" || result === "unchanged") {
       last = sigs
       known = new Set(collections.map(k => k.id))
+      // Everything now in the catalog is remembered, so a later delete by another app is told from a new collection.
+      if (useAppStore.getState().catalog.collections.some(k => !k.catalogSynced))
+        useAppStore.setState(s => {
+          for (const k of s.catalog.collections) k.catalogSynced = true
+        })
     }
     return result
   } catch (err) {
     console.warn("[Catalog] could not update the catalog:", err)
     return "failed"
   }
+}
+
+/**
+ * Re-applies the catalog's collection membership after unknown files were imported (on open they were not photos yet,
+ * so their collection memberships were dropped; a later edit would then remove them from the catalog).
+ * @param handle - The project folder.
+ * @returns What happened to the catalog, or `failed`.
+ */
+export function adoptCatalogAfterImport(handle: FileSystemDirectoryHandle): Promise<CatalogWrite | "failed"> {
+  const { images, collections } = useAppStore.getState().catalog
+  return syncCatalog(handle, images, collections)
 }

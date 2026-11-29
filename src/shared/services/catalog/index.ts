@@ -14,7 +14,7 @@ export {
   decideLater,
   answerAmbiguity
 } from "./services/catalog-ambiguity.service"
-export { syncCatalog } from "./services/catalog-sync.service"
+export { adoptCatalogAfterImport, syncCatalog } from "./services/catalog-sync.service"
 export { rebuildMissingAssets } from "./services/rebuild-assets.service"
 export { importFiles, toScannedFiles, attachSidecars } from "./services/import-images.service"
 export { rejectedImageIds } from "./services/delete-images.service"

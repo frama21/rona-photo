@@ -25,6 +25,14 @@ and in the XMP Rating/Label, so a rating set in NATA never showed in RONA. Older
    a time. A `corrupt` or `readonly` (newer schema) catalog is shown as far as it can be read, never written, and the
    user gets one info toast. OPFS-mode projects are unchanged (E2-10).
 
+**Deleted elsewhere.** A RONA collection gets `catalogSynced: true` (additive, optional, in `.rona-db.json`) once it is
+in the catalog. On open, a flagged collection that the catalog no longer has was deleted by another app and is removed
+from RONA; it is not pushed back. A collection RONA created that was never synced has no flag and is pushed as usual.
+
+**Members imported after open.** Catalog members whose files are unknown on open (for example new files in `Good/`) are
+mapped only once those files are imported, so right after importing them on open RONA re-runs the catalog adoption
+(`adoptCatalogAfterImport`) before the user can edit the collection; otherwise the edit would drop them from the catalog.
+
 **Matching on open.** A catalog path that still exists stays (a `missing` mark is cleared); a lost path is looked up by
 fingerprint among the folder tree's media files (only files of the same size are read): one match updates the path, none
 marks the entry `missing` (metadata kept), several open the ambiguity dialog (one at a time; "Decide later" asks again at
