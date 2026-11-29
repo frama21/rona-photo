@@ -2,7 +2,7 @@ import { AlertTriangle } from "lucide-react"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { Badge, KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { APP_SHORT_NAMES } from "../../constants/app-short-names.constant"
+import { APP_SHORT_NAMES } from "@/shared/constants/app-short-names.constant"
 
 export function FileSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()

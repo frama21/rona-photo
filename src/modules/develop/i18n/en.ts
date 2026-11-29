@@ -330,6 +330,7 @@ export const en = {
   "metadata.photo-info.camera-exposure": "Camera & Exposure",
   "metadata.photo-info.description": "Description",
   "metadata.photo-info.imported": "Imported",
+  "metadata.photo-info.from": "From",
   "metadata.photo-info.path": "Path",
   "metadata.photo-info.type": "Type",
   "presets.presets-panel.all": "All",

@@ -109,4 +109,11 @@ test("an export next to the original links back to it, inherits its marks, and s
   const info = page.getByRole("complementary", { name: /info|metadata/i })
   await expect(info.getByText("From", { exact: true })).toBeVisible({ timeout: 30_000 })
   await expect(info.getByText("IMG_0001.jpg · RONA")).toBeVisible()
+
+  // Develop's Info tab (also the phone Info sheet) has its own File group with the same row.
+  await exported.first().dblclick()
+  await page.getByRole("tab", { name: "Info", exact: true }).click()
+  await expect(page.getByRole("tabpanel", { name: "Info" }).getByText("IMG_0001.jpg · RONA")).toBeVisible({
+    timeout: 30_000
+  })
 })

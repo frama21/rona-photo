@@ -12,6 +12,7 @@ import { KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { CatalogControls } from "@/shared/components/rating"
 import { useCatalogMarks } from "@/shared/services/catalog"
+import { APP_SHORT_NAMES } from "@/shared/constants/app-short-names.constant"
 
 function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>): React.JSX.Element {
   return (
@@ -57,6 +58,13 @@ export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JS
           value={formatMegapixels(dimensions.width, dimensions.height, locale)}
         />
         <KeyValueRow label={t("metadata.photo-info.imported")} value={formatDate(image.importDate, locale)} />
+        {image.source && (
+          <KeyValueRow
+            label={t("metadata.photo-info.from")}
+            value={`${image.source.path.split("/").at(-1)} · ${APP_SHORT_NAMES[image.source.app] ?? image.source.app}`}
+            title={image.source.path}
+          />
+        )}
       </Section>
 
       <Section title={t("metadata.photo-info.camera-exposure")}>

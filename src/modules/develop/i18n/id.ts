@@ -332,6 +332,7 @@ export const id: Record<keyof typeof en, string> = {
   "metadata.photo-info.camera-exposure": "Kamera & eksposur",
   "metadata.photo-info.description": "Deskripsi",
   "metadata.photo-info.imported": "Diimpor",
+  "metadata.photo-info.from": "Dari",
   "metadata.photo-info.path": "Lokasi file",
   "metadata.photo-info.type": "Jenis",
   "presets.presets-panel.all": "Semua",
