@@ -82,6 +82,12 @@ inside Presets.
 
 ### 1.2 Features
 
+**Claude Code (desktop, opt-in)**
+
+- Settings > Claude Code lets a local MCP server mark, apply presets, adjust, reset, undo and export in the open
+  tab (destructive actions are confirmed through MCP elicitation; every call is logged to `.rona-mcp-log.jsonl`).
+  README "Using with Claude Code", ADR-0047.
+
 **Library**
 
 - **Two project kinds.** A real folder (originals stay where they are), or browser storage (OPFS, with an
@@ -228,6 +234,7 @@ rona/
 │   ├── modules/    one folder per page (route or modal)
 │   ├── core/       React-free, worker-safe engine
 │   └── shared/     code used by two or more modules
+├── mcp/            the Claude Code MCP server (Node, stdio, outside src and the bundle) and its tests
 ├── tests/          Vitest setup, factories, store test utils, compat oracle (frozen v1.3.0), fixtures, fuzz
 ├── e2e/            Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy
 ├── scripts/        guard scripts, codemods, generators (Node, tested with node:test)
@@ -555,7 +562,9 @@ The dialog closes immediately and the batch runs in the background, with progres
 
 - **Zero egress.** No image data or telemetry ever leaves the device. An e2e test proves it, and it pairs the
   network check with a CSP-violation listener, because a CSP-blocked request never reaches Playwright's request
-  event.
+  event. The one exception is opt-in: Settings > Claude Code opens a WebSocket to `127.0.0.1:41173` (the CSP allows
+  exactly `ws://127.0.0.1:41173` and `ws://localhost:41173`) so the local MCP server (`mcp/`, ADR-0047) can drive the
+  open tab; while it is off the app opens no socket at all.
 - **Content Security Policy.**
   - A strict CSP is injected into `index.html` at build time as a `<meta http-equiv>` tag, so it applies on any
     host. It is absent in `pnpm dev` (React Refresh needs an inline preamble); validate it with `pnpm preview`.

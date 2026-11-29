@@ -25,7 +25,7 @@ No enterprise or regulatory client. Target: **ASVS 5.0 Level 1 for all applicabl
 
 ## 2. Security principles
 
-1. **Zero egress by construction** — `connect-src 'self'`, no third-party assets, no analytics; verified by a network test.
+1. **Zero egress by construction** — `connect-src` is `'self'` plus the loopback WebSocket of the opt-in Claude Code bridge (ADR-0047), no third-party assets, no analytics; verified by a network test (with the bridge off there is no request at all).
 2. **Defence in depth** — CSP + isolation headers + input validation + bounded resources + safe APIs; no single control is load-bearing.
 3. **Fail closed** — unknown formats, bad hashes, newer schemas and malformed data are rejected or opened read-only, never "best effort" with write access.
 4. **Least privilege** — request File System Access only for the chosen folder; deny unused browser features by policy.
@@ -152,20 +152,20 @@ OWASP Cheat Sheets: Content Security Policy, DOM-based XSS Prevention, HTML5 Sec
 
 Delivered only in the HTML document (SRS-CON-002). **Never** as a site-wide header, because worker scripts inherit no CSP from the document but _do_ take their own response headers; a site-wide CSP would block LibRaw's dynamic-code glue and every RAW would silently fail.
 
-| Directive         | Value                       | Rationale / hardening notes                                                                                                              |
-| ----------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `default-src`     | `'self'`                    | Deny by default                                                                                                                          |
-| `script-src`      | `'self' 'wasm-unsafe-eval'` | No inline, no `eval`; `wasm-unsafe-eval` only for WebAssembly compilation                                                                |
-| `style-src`       | `'self' 'unsafe-inline'`    | Needed for inline `style` attributes. **Evaluate** `style-src-elem 'self'` + `style-src-attr 'unsafe-inline'` to remove inline `<style>` |
-| `img-src`         | `'self' blob: data:`        | Thumbnails and previews are blobs/data URLs                                                                                              |
-| `connect-src`     | `'self'`                    | **Backbone of zero egress**                                                                                                              |
-| `font-src`        | `'self'`                    | Self-hosted Inter only                                                                                                                   |
-| `worker-src`      | `'self' blob:`              | **Evaluate** removing `blob:` if ONNX Runtime does not need it                                                                           |
-| `manifest-src`    | `'self'`                    | —                                                                                                                                        |
-| `object-src`      | `'none'`                    | No plugins                                                                                                                               |
-| `base-uri`        | `'self'`                    | Blocks `<base>` injection                                                                                                                |
-| `form-action`     | `'none'`                    | No form posts                                                                                                                            |
-| `frame-ancestors` | _(header only)_             | Ignored in `<meta>`; use `X-Frame-Options: DENY` and, on HTML responses only, a header CSP with `frame-ancestors 'none'`                 |
+| Directive         | Value                                              | Rationale / hardening notes                                                                                                              |
+| ----------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `default-src`     | `'self'`                                           | Deny by default                                                                                                                          |
+| `script-src`      | `'self' 'wasm-unsafe-eval'`                        | No inline, no `eval`; `wasm-unsafe-eval` only for WebAssembly compilation                                                                |
+| `style-src`       | `'self' 'unsafe-inline'`                           | Needed for inline `style` attributes. **Evaluate** `style-src-elem 'self'` + `style-src-attr 'unsafe-inline'` to remove inline `<style>` |
+| `img-src`         | `'self' blob: data:`                               | Thumbnails and previews are blobs/data URLs                                                                                              |
+| `connect-src`     | `'self' ws://127.0.0.1:41173 ws://localhost:41173` | **Backbone of zero egress.** The two loopback WebSocket sources are the opt-in Claude Code bridge (ADR-0047); nothing else               |
+| `font-src`        | `'self'`                                           | Self-hosted Inter only                                                                                                                   |
+| `worker-src`      | `'self' blob:`                                     | **Evaluate** removing `blob:` if ONNX Runtime does not need it                                                                           |
+| `manifest-src`    | `'self'`                                           | —                                                                                                                                        |
+| `object-src`      | `'none'`                                           | No plugins                                                                                                                               |
+| `base-uri`        | `'self'`                                           | Blocks `<base>` injection                                                                                                                |
+| `form-action`     | `'none'`                                           | No form posts                                                                                                                            |
+| `frame-ancestors` | _(header only)_                                    | Ignored in `<meta>`; use `X-Frame-Options: DENY` and, on HTML responses only, a header CSP with `frame-ancestors 'none'`                 |
 
 ### 6.2 Response headers (production)
 

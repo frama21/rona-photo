@@ -17,7 +17,7 @@ const APPROVED_CSP = [
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
-  "connect-src 'self'",
+  "connect-src 'self' ws://127.0.0.1:41173 ws://localhost:41173",
   "font-src 'self'",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

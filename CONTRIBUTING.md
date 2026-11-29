@@ -93,6 +93,7 @@ src/
 └── shared/     # Code used by two or more modules: components/ (ui/ primitives + complex components),
                 #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime + shared words).
 tests/          # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
+mcp/            # the Claude Code MCP server (Node, stdio, outside src: never in the app bundle); its tests are mcp/tests
 e2e/            # cross-module Playwright suites
 design-system/  # read-only copy of the creative-suite design-system guide (ADR-0037). Not imported by the app and
                 #   excluded from lint, format and Tailwind. Never edit it here: change the source in the workspace
@@ -428,3 +429,12 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   pointer, hover capable); `emulate` cannot set these, and a CDP `Emulation.setEmulatedMedia` override is dropped when
   its session closes. Playwright's Desktop Chrome profile already sets them. The desktop layout also needs the
   viewport to be at least the `MOBILE_MAX` width.
+- **The MCP server (`mcp/`) is plain Node, outside the bundle.** Run it with `node mcp/server.ts` (Node type stripping: no
+  enums, no parameter properties; `tsconfig.mcp.json` is in `tsc -b`). It reuses pure helpers from
+  `src/shared/entities/{catalog,mcp-bridge}`, whose relative imports have no extension: `mcp/resolve-hook.ts` adds it, so
+  those two folders must stay free of `@/` aliases, React and DOM. `ws`, `zod` and `@modelcontextprotocol/sdk` are imported
+  from `mcp/` only. The tab's side is `src/app/services/mcp-bridge/` (lazy: nothing loads or connects while Settings >
+  Claude Code is off; a change that makes it connect with the switch off breaks the zero-egress test). A new tool: its
+  params parser in `shared/entities/mcp-bridge`, the handler in `mcp-tools.service.ts` (through an existing store action),
+  the registration in `mcp/tools/`, and a row in `design-system/foundations/Mcp.mdx` (edit it in the workspace root, not here).
+  The e2e `e2e/flows/mcp.spec.ts` spawns the real server against the dev server (`E2E_DEV_PORT=5173`).

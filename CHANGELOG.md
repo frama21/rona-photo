@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Claude Code can control RONA (opt-in, desktop). A local MCP server (`mcp/server.ts`, stdio) and the open tab talk over
+  a WebSocket on `127.0.0.1`: tools to list and mark photos (rating, color label, flag, keywords), list and apply presets,
+  set adjustments (clamped), reset edits and undo, and export (next to the original or into a folder in the project, with
+  the catalog `source` link); the resource `rona://project`; the prompt "Cull and export picks". Edits use the app's own
+  actions, so the screen changes and history and undo apply. Resetting edits and replacing a file ask the person through
+  MCP elicitation (no client support, decline or cancel = `DENIED`); every call is logged to `.rona-mcp-log.jsonl`.
+  Without a tab the server reads a project folder and writes marks to the shared catalog under its write rules.
+  Settings gets a Claude Code section (switch, status, port). Production `connect-src` adds the two loopback
+  WebSocket sources only; the zero-egress test still passes with the bridge off. ADR-0047, README "Using with Claude Code".
+- When the folder's `.rona-db.json` is changed outside RONA (MCP, another app, an editor) and the window becomes visible
+  again: with nothing unsaved the project reloads in place with an info toast; with unsaved changes a banner offers
+  Reload or Keep mine and nothing is saved until you choose.
 - File source (E3-5): an export written inside the project folder gets a catalog entry whose `source` links back to the
   original (path, fingerprint, app) and which starts with the original's rating, label, flag and keywords; a re-export
   updates the entry and keeps marks changed on it. The info panel shows a "From" row (`IMG_0001.jpg · RONA`) for files

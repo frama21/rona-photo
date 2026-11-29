@@ -851,6 +851,7 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are i
 | ADR-0019 | HEIC decoding via libheif-js, lazy-loaded                                                           |
 | ADR-0020 | `app / modules / core / shared` structure (supersedes 0001, 0004, 0017)                             |
 | ADR-0021 | One kind per file, module routes, module stores (amends 0020)                                       |
+| ADR-0047 | Loopback MCP bridge to Claude Code, opt-in: the one exception to zero egress                        |
 
 ## 20. Risks and open items
 

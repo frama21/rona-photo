@@ -203,6 +203,47 @@ Architecture decisions are recorded in [docs/adr/](docs/adr/README.md).
 
 ---
 
+## Using with Claude Code
+
+RONA ships a local MCP server (`mcp/server.ts`, Node 22+) so Claude Code can cull, mark, edit and export in the tab you
+have open. It is off until you turn it on, it talks to your browser over `127.0.0.1` only, and nothing leaves your
+computer ([ADR-0047](docs/adr/0047-loopback-mcp-bridge-opt-in.md)). Desktop only.
+
+1. `pnpm install`, then add the server to Claude Code (`.mcp.json` at the workspace root):
+
+   ```json
+   { "mcpServers": { "rona": { "command": "node", "args": ["rona-photo/mcp/server.ts"] } } }
+   ```
+
+2. Open RONA, open a folder project, then **Settings > Claude Code > Allow Claude Code to control RONA**. The status
+   reads _Connected_ once Claude Code has started the server.
+3. Ask, for example: _"Apply the Warm Sunset preset to every photo rated 4 or more and export them as JPEG next to the
+   originals."_ The prompt **Cull and export picks** does the whole round.
+
+| Tool                                              | What it does                                                                                                                                              | Asks you first               |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `get_status`, `list_photos`, `get_photo`          | Project, photos with marks, short EXIF and whether they have edits                                                                                        |                              |
+| `set_marks`                                       | Rating, color label, flag, keywords. Without a tab, give `project_path` and it writes the shared catalog on disk instead                                  |                              |
+| `list_presets`, `apply_preset`, `set_adjustments` | Edits go through the app's own actions: the screen changes, history gets a step, values are clamped                                                       |                              |
+| `undo`                                            | Takes back the last change Claude made                                                                                                                    |                              |
+| `reset_edits`                                     | Back to the untouched look                                                                                                                                | yes                          |
+| `export_photos`                                   | JPEG/PNG/TIFF, quality, long edge; `<name>-edit` next to each original, or a folder inside the project; recorded in the catalog with a link to its source | when it would replace a file |
+
+Every tool that changes something takes `dry_run` to preview. Calls are logged to `.rona-mcp-log.jsonl` in the project
+folder (last 1,000 lines). A client that cannot show the confirmation (for example `claude -p`) gets `DENIED` for the
+destructive actions. Exports need the tab open with a folder project; a browser-storage project cannot export next to the
+originals.
+
+- **Port.** `RONA_MCP_PORT` (default 41173) on the server and the same number in Settings. The production CSP only allows
+  `ws://127.0.0.1:41173` and `ws://localhost:41173`, so another port works on the dev server only. `RONA_MCP_ORIGINS`
+  (comma separated) adds tab origins for testing; the defaults are the production site and ports 5173.
+- **One tab.** A second tab sees _Another tab is connected_.
+- **If the folder changes under RONA** (the server wrote marks, another app, a text editor): when you come back to the
+  window RONA reloads the project in place with a toast, or, if you have unsaved changes, asks you to _Reload_ or _Keep mine_.
+- Chrome may ask once for "Local Network Access" when the production site first connects to localhost.
+
+---
+
 ## Browser support
 
 | Browser                      | Folder binding        | Editing          | HEIC       | PWA                   |
@@ -308,7 +349,7 @@ The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, a
 
 ## Privacy
 
-RONA makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine.
+RONA makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine. The one exception is opt-in: if you turn on Settings > Claude Code, the tab opens a WebSocket to `127.0.0.1` (your own computer) to talk to the MCP server you started.
 
 ## License
 
