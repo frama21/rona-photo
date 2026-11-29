@@ -47,5 +47,13 @@ fingerprint among the folder tree's media files (only files of the same size are
 marks the entry `missing` (metadata kept), several open the ambiguity dialog (one at a time; "Decide later" asks again at
 the next open). A `readonly` or `corrupt` catalog gives one info toast, however the project was opened.
 
+**Damaged catalog, other apps, OPFS (2026-11-29, E2-8, E2-9, E2-10).** A `corrupt` catalog is never written; the banner
+action quarantines the file as `.creative-suite.corrupt-<time>.json`, then restores a valid `.bak` or removes the file so
+the next sync writes a new one (`recoverCatalog`, serialised with catalog writes). A `visibilitychange` to visible runs
+`refreshCatalog`: a sync that adopts other apps' changes, and a toast when the revision moved and the writer is another
+app. An OPFS project's catalog lives in its OPFS folder (`storage.opfsProjectDir`), photos are fingerprinted from
+`originals/`. `FileSystemHandle.move()` is not used anywhere in RONA; if it is ever needed, Chrome Android throws
+`InvalidStateError`, so fall back to copy-then-delete.
+
 **Consequences.** `images[]` and the catalog can differ only transiently; on open the catalog wins. The fingerprint code
 is a copy of NATA's (the contract is `fingerprint-cases.json`). Tests: `src/shared/tests/unit/catalog-sync.test.ts`.

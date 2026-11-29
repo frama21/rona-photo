@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Damaged shared catalog (E2-8): a danger banner "Shared catalog is damaged" with one action, "Restore from backup" when
+  `.creative-suite.json.bak` is valid, else "Start a new catalog". Both first copy the damaged file to
+  `.creative-suite.corrupt-<time>.json` (never deleted), reopen the catalog and show a toast; a failure shows an error
+  toast and keeps the banner, and the close button hides it for the session. A newer-schema (read-only) catalog shows one
+  info toast per project; a damaged one no longer shows a toast.
+- RONA follows other apps while open: when the window becomes visible again the catalog is read and synced, and one toast
+  "Catalog updated by {app}" appears when another app wrote a newer revision.
+- OPFS-mode projects keep a shared catalog in their OPFS folder with the same read, sync and mirror rules (only RONA sees it).
+- Tests for version compatibility (E2-9): unknown keys at the top level, in files and in collections survive a rewrite,
+  and a newer schema (or its `.bak`) is never written.
+
 ### Fixed
 
 - A collection another app deleted from the shared catalog is no longer pushed back by RONA: collections seen in the

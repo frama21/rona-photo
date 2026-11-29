@@ -172,6 +172,16 @@ async function deleteChunkFile(projectId: string, chunkName: string): Promise<bo
 }
 
 export const storage = {
+  /**
+   * The OPFS folder of a project, or null on the IndexedDB fallback.
+   * @param projectId - The project id.
+   * @returns The folder handle.
+   */
+  async opfsProjectDir(projectId: string): Promise<FileSystemDirectoryHandle | null> {
+    await initStorage()
+    return backend === "opfs" ? opfs.projectDir(projectId) : null
+  },
+
   // ---- Project database -------------------------------------------------
   async writeProjectDB(
     projectId: string,

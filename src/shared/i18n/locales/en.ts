@@ -5,6 +5,16 @@
 export const en = {
   "catalog.read-only-toast":
     "Shared catalog is read-only: it was written by a newer version or is unreadable. Ratings and labels will not be saved to it.",
+  "catalog.recovered-toast": "Catalog restored",
+  "catalog.fresh-toast": "New catalog started",
+  "catalog.recover-failed-toast": "The catalog could not be restored.",
+  "catalog.updated-by-toast": "Catalog updated by {app}",
+  "catalog.damaged-title": "Shared catalog is damaged",
+  "catalog.damaged-note":
+    "Marks and collections are read-only until it is restored. The damaged file is kept as a copy, not deleted.",
+  "catalog.restore-backup": "Restore from backup",
+  "catalog.start-new": "Start a new catalog",
+  "catalog.damaged-hide": "Hide for this session",
   "catalog.ambiguous-title": "Which file is {path}?",
   "catalog.ambiguous-body": "Several files look the same. Pick the one this entry belongs to.",
   "catalog.ambiguous-more": "{count, plural, one {# question is waiting} other {# questions are waiting}}",

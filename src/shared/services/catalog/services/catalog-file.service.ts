@@ -59,6 +59,20 @@ async function writeText(root: FileSystemDirectoryHandle, name: string, text: st
   await writable.close()
 }
 
+/**
+ * Whether `.creative-suite.json.bak` holds a valid catalog.
+ * @param root - The project folder.
+ * @returns True when a recovery from the backup is possible.
+ */
+export async function hasValidBackup(root: FileSystemDirectoryHandle): Promise<boolean> {
+  try {
+    const text = await (await (await root.getFileHandle(CATALOG_BACKUP_FILENAME)).getFile()).text()
+    return catalogStatus(text) === "valid"
+  } catch {
+    return false
+  }
+}
+
 // One write at a time: two quick saves must not interleave read-merge-write.
 let chain: Promise<unknown> = Promise.resolve()
 
@@ -91,6 +105,38 @@ export function updateCatalog(
     if (again.text !== null) await writeText(root, CATALOG_BACKUP_FILENAME, again.text)
     await writeText(root, CATALOG_FILENAME, JSON.stringify(merged, null, 2) + "\n")
     return "written"
+  }
+  const result = chain.then(run, run)
+  chain = result.catch(() => undefined)
+  return result
+}
+
+/**
+ * Recovers from a corrupt catalog: the damaged file is first copied to `.creative-suite.corrupt-<ISO time>.json`
+ * (quarantine, never deleted), then the valid `.bak` becomes the catalog (`backup`) or the file is removed so the
+ * next write starts a new one (`fresh`). Runs between writes; throws when it could not finish (nothing is lost).
+ * @param root - The project folder.
+ * @param mode - `backup` or `fresh`.
+ * @returns Resolves when recovered.
+ */
+export function recoverCatalog(root: FileSystemDirectoryHandle, mode: "backup" | "fresh"): Promise<void> {
+  /**
+   * One recovery.
+   * @returns Nothing; throws when it could not finish.
+   */
+  const run = async (): Promise<void> => {
+    const now = await readCatalog(root)
+    if (now.status !== "corrupt") return // fixed meanwhile (another app, or a retry): nothing to recover
+    const backup = mode === "backup" ? await (await root.getFileHandle(CATALOG_BACKUP_FILENAME)).getFile() : null
+    const restored = backup ? await backup.text() : null
+    if (restored !== null && catalogStatus(restored) !== "valid") throw new Error("backup is not valid")
+    await writeText(
+      root,
+      `.creative-suite.corrupt-${new Date().toISOString().replaceAll(/[:.]/g, "-")}.json`,
+      now.text
+    )
+    if (restored === null) await root.removeEntry(CATALOG_FILENAME)
+    else await writeText(root, CATALOG_FILENAME, restored)
   }
   const result = chain.then(run, run)
   chain = result.catch(() => undefined)

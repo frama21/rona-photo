@@ -119,7 +119,9 @@ async function writeNow(state: AppStore | undefined): Promise<void> {
   state.status.setDbSaveStatus("saving")
   try {
     await storage.writeProjectDB(db.id, db, handle)
-    if (handle) await catalogSync?.(handle, state.catalog.images, state.catalog.collections)
+    // An OPFS project keeps its catalog in its OPFS folder.
+    const catalogDir = handle ?? (db.settings.mode === "opfs" ? await storage.opfsProjectDir(db.id) : null)
+    if (catalogDir) await catalogSync?.(catalogDir, state.catalog.images, state.catalog.collections)
     store.getState().status.setDbSaveStatus("saved")
   } catch (err) {
     console.error("Project DB save failed:", err)

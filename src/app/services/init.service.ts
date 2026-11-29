@@ -1,6 +1,6 @@
 /** Application bootstrap (TDD §3.1 app/init). */
 import { initStorage } from "@/core/storage/services/storage.service"
-import { getProjectDirHandle, syncCatalog } from "@/shared/services/catalog"
+import { getProjectDirHandle, refreshCatalog, syncCatalog } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { catalogues } from "../i18n"
@@ -54,12 +54,23 @@ export function initApp(): Promise<void> {
   startPersistence(useAppStore)
   startRouteSync(useAppStore)
 
-  // A shared catalog that is newer or damaged is shown but never written: one info toast, whichever way the project
-  // was opened (Katalog.mdx).
+  // A shared catalog that is newer is shown but never written: one info toast per project. A damaged one gets the
+  // banner instead (ProjectBanners), not a toast (Katalog.mdx).
+  let toasted: string | null = null
   useAppStore.subscribe((state, prev) => {
-    const s = state.catalog.catalogStatus
-    if (s !== prev.catalog.catalogStatus && (s === "readonly" || s === "corrupt"))
+    const { catalogStatus, projectId } = state.catalog
+    if (catalogStatus === "readonly" && catalogStatus !== prev.catalog.catalogStatus && projectId !== toasted) {
+      toasted = projectId
       toast({ type: "info", title: t("catalog.read-only-toast") })
+    }
+  })
+
+  // Back in the window: another app may have changed the shared catalog meanwhile.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return
+    void refreshCatalog().then(app => {
+      if (app) toast({ type: "info", title: t("catalog.updated-by-toast", { app: appName(app) }) })
+    })
   })
 
   // Flush pending project writes when the tab closes (TDD §4.3); ask first when work would still be lost.
@@ -87,6 +98,13 @@ export function initApp(): Promise<void> {
   void cleanupExportScratch(undefined, resumable)
   return ready
 }
+
+/**
+ * The name an app goes by in messages.
+ * @param app - The catalog writer's id.
+ * @returns RONA, KALA or NATA.
+ */
+const appName = (app: string): string => app.split("-")[0].toUpperCase()
 
 /** After a reload that interrupted an export: say so once, pointing at Copy diagnostics. */
 function announceUnfinishedExport(): void {

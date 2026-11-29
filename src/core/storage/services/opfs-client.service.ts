@@ -55,6 +55,15 @@ export class OPFSClient {
   }
 
   /**
+   * The folder of a project (created when missing): where an OPFS project keeps its shared catalog.
+   * @param projectId - The project id.
+   * @returns The folder, or null when OPFS is unavailable.
+   */
+  projectDir(projectId: string): Promise<FileSystemDirectoryHandle | null> {
+    return this.getDir([projectId], true)
+  }
+
+  /**
    * Writes a file, creating its directories.
    * @param pathSegments - Directory names from the root.
    * @param fileName - The file name.

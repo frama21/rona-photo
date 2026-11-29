@@ -28,6 +28,8 @@ let last = new Map<string, string>()
 let known = new Set<string>()
 let base = new Map<string, CollectionBase>()
 let project: FileSystemDirectoryHandle | null = null
+/** The revision of the catalog as last seen here: a newer one written by another app is a change to report. */
+let seen = 0
 /** One sync at a time: each starts from the project as the previous one left it. */
 let chain: Promise<unknown> = Promise.resolve()
 
@@ -53,8 +55,10 @@ export async function applyCatalogOnOpen(
   known = new Set()
   base = new Map()
   project = handle
+  seen = 0
   try {
     const read = await readCatalog(handle)
+    seen = read.catalog?.revision ?? 0
     if (read.catalog) {
       applyCatalog(db.images, db.collections, read.catalog)
       known = new Set(read.catalog.collections.map(k => k.id))
@@ -104,6 +108,7 @@ async function syncOnce(
   collections: Collection[]
 ): Promise<CatalogWrite | "failed"> {
   const owner = project
+  const opfs = useAppStore.getState().catalog.projectMode === "opfs"
   try {
     // Outdated copies: the project's collection differs from the one handed to this sync.
     const live = useAppStore.getState().catalog.collections
@@ -120,6 +125,10 @@ async function syncOnce(
       useAppStore.getState().catalog.setCatalogStatus(read.status)
       return read.status
     }
+    // Another app repaired it (or it was never damaged): the marks unlock.
+    if (read.status === "valid" && useAppStore.getState().catalog.catalogStatus !== "valid" && project === owner)
+      useAppStore.getState().catalog.setCatalogStatus("valid")
+    if (read.catalog?.writer.app === "rona-photo") seen = read.catalog.revision
     // Catalog first: what RONA has not changed follows the catalog, so defaults never overwrite another app's data.
     if (read.catalog) {
       const adoption = adoptFromCatalog(read.catalog, images, collections, last, known, base, keep)
@@ -162,7 +171,10 @@ async function syncOnce(
       if (img.enhanced || img.missing || have.has(img.relativePath)) continue
       // A photo joins the catalog when its data changed or when it is in a collection (its membership needs an entry).
       if (!inCollection.has(img.id) && (!changed(img.id) || !hasSharedData(img))) continue
-      const file = await getFileFromPath(handle, img.relativePath)
+      // An OPFS project keeps its photos under `originals/`, the catalog path stays the project-relative one.
+      const file =
+        (await getFileFromPath(handle, img.relativePath)) ??
+        (opfs ? await getFileFromPath(handle, "originals/" + img.relativePath) : null)
       if (file)
         info.set(img.relativePath, { size: file.size, mtime: file.lastModified, fp: await fingerprint(file) })
     }
@@ -203,4 +215,32 @@ async function syncOnce(
 export function adoptCatalogAfterImport(handle: FileSystemDirectoryHandle): Promise<CatalogWrite | "failed"> {
   const { images, collections } = useAppStore.getState().catalog
   return syncCatalog(handle, images, collections)
+}
+
+/**
+ * The folder the shared catalog of the open project lives in (its folder, or the OPFS folder of an OPFS project).
+ * @returns The folder, or null when no project is open.
+ */
+export const catalogRoot = (): FileSystemDirectoryHandle | null => project
+
+/**
+ * The window came back: reads the catalog again so another app's changes apply (the sync adopts them), and says so
+ * once when another app wrote a newer revision since this one last looked.
+ * @returns The name of the other app when it changed the catalog, else null.
+ */
+export async function refreshCatalog(): Promise<string | null> {
+  const root = project
+  const { images, collections, readOnly } = useAppStore.getState().catalog
+  if (!root || readOnly) return null
+  let by: string | null = null
+  try {
+    const read = await readCatalog(root)
+    const c = read.catalog
+    if (c && c.revision > seen && c.writer.app !== "rona-photo") by = c.writer.app
+    if (c) seen = c.revision
+  } catch (err) {
+    console.warn("[Catalog] could not read the catalog:", err)
+  }
+  await syncCatalog(root, images, collections)
+  return by
 }

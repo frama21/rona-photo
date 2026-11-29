@@ -6,6 +6,7 @@ import { makeImageRecord } from "./factories"
 export const writeProjectDB = vi.fn(async () => undefined)
 vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
+    opfsProjectDir: async () => null,
     get writeProjectDB() {
       return writeProjectDB
     }

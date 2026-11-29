@@ -1,8 +1,59 @@
 /** Project-level states that must be explained, not hidden (UI/UX §5.4): read-only and save failure. */
+import * as React from "react"
+import { X } from "lucide-react"
+import { catalogRoot, hasValidBackup, recoverFromBanner } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import { Banner, Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { scheduleProjectSave } from "@/app/stores/persistence"
+
+/** Shared catalog damaged (Katalog.mdx, E2-8): one action, restore from the backup when it is valid, else start new. */
+function DamagedCatalogBanner(): React.JSX.Element | null {
+  const t = useT()
+  const projectId = useAppStore(s => s.catalog.projectId)
+  const [hidden, setHidden] = React.useState<string | null | undefined>(undefined)
+  const [backup, setBackup] = React.useState<boolean | null>(null)
+  const [busy, setBusy] = React.useState(false)
+  React.useEffect(() => {
+    let live = true
+    const root = catalogRoot()
+    void (root ? hasValidBackup(root) : Promise.resolve(false)).then(ok => live && setBackup(ok))
+    return () => {
+      live = false
+    }
+  }, [projectId])
+  if (hidden === projectId || backup === null) return null
+  return (
+    <Banner
+      tone="error"
+      title={t("catalog.damaged-title")}
+      action={
+        <>
+          <Button
+            variant="outlined"
+            size="small"
+            loading={busy}
+            onClick={() => {
+              setBusy(true)
+              void recoverFromBanner(backup ? "backup" : "fresh").finally(() => setBusy(false))
+            }}
+          >
+            {t(backup ? "catalog.restore-backup" : "catalog.start-new")}
+          </Button>
+          <Button
+            variant="text"
+            size="small"
+            label={t("catalog.damaged-hide")}
+            icon={<X aria-hidden className="size-4!" />}
+            onClick={() => setHidden(projectId)}
+          />
+        </>
+      }
+    >
+      {t("catalog.damaged-note")}
+    </Banner>
+  )
+}
 
 export function ProjectBanners(): React.JSX.Element | null {
   const t = useT()
@@ -11,9 +62,11 @@ export function ProjectBanners(): React.JSX.Element | null {
   const saveFailed = useAppStore(s => s.status.dbSaveStatus === "error")
   const updateReady = useAppStore(s => s.ui.updateReady)
   const requestUpdateApply = useAppStore(s => s.ui.requestUpdateApply)
-  if (!readOnly && !saveFailed && !updateReady) return null
+  const corrupt = useAppStore(s => s.catalog.catalogStatus === "corrupt")
+  if (!readOnly && !saveFailed && !updateReady && !corrupt) return null
   return (
     <>
+      {corrupt && <DamagedCatalogBanner />}
       {readOnly && (
         <Banner tone="warning" title={t("shell.project-banners.read-only-project")}>
           {t("shell.project-banners.this-project-was-saved")}

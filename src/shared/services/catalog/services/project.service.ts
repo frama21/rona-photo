@@ -259,7 +259,10 @@ export async function createOpfsProject(name: string): Promise<string> {
   const projectId = uuid()
   const db = emptyDB(projectId, name, "opfs")
   await storage.writeProjectDB(projectId, db)
-  loadIntoStore(db)
+  // The catalog of an OPFS project lives in its OPFS folder (only RONA sees it): sync state starts for this folder.
+  const root = await storage.opfsProjectDir(projectId)
+  const catalog = root ? await applyCatalogOnOpen(root, db) : "none"
+  loadIntoStore(db, { catalogStatus: catalog })
   await updateRecents({
     id: projectId,
     name,
@@ -342,10 +345,12 @@ export async function openProject(projectId: string): Promise<boolean> {
   const scanned = folder && !readOnly ? await scanDirectory(folder, true) : []
   const toImport = folder && !readOnly ? reconcileWithFolder(db.images, scanned).toImport : []
   const ambiguous = folder && !readOnly ? await reconcileCatalog(folder, async () => scanned) : []
-  const catalog = folder ? await applyCatalogOnOpen(folder, db) : "none"
+  // An OPFS project keeps its catalog in its OPFS folder: same read, sync and mirror rules, no folder scan.
+  const catalogDir = folder ?? (db.settings.mode === "opfs" ? await storage.opfsProjectDir(projectId) : null)
+  const catalog = catalogDir ? await applyCatalogOnOpen(catalogDir, db) : "none"
 
   loadIntoStore(db, { readOnly, catalogStatus: catalog })
-  if (folder && !readOnly) await syncCatalog(folder, db.images, db.collections)
+  if (catalogDir && !readOnly) await syncCatalog(catalogDir, db.images, db.collections)
   if (folder) setAmbiguities(folder, ambiguous)
   if (toImport.length > 0)
     newFiles.set(projectId, toImport) // imported by `openProjectWithNewFiles`

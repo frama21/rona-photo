@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 
 vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
+    opfsProjectDir: async () => null,
     writeProjectDB: vi.fn(async () => undefined),
     releaseUrls: vi.fn(),
     kv: { get: vi.fn(async () => []), set: vi.fn(async () => undefined) }

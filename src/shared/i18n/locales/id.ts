@@ -4,6 +4,16 @@ import type { en } from "./en"
 export const id: Record<keyof typeof en, string> = {
   "catalog.read-only-toast":
     "Katalog bersama hanya baca: ditulis versi yang lebih baru atau tidak terbaca. Rating dan label tidak akan disimpan ke sana.",
+  "catalog.recovered-toast": "Katalog dipulihkan",
+  "catalog.fresh-toast": "Katalog baru dimulai",
+  "catalog.recover-failed-toast": "Katalog tidak bisa dipulihkan.",
+  "catalog.updated-by-toast": "Katalog diperbarui oleh {app}",
+  "catalog.damaged-title": "Katalog bersama rusak",
+  "catalog.damaged-note":
+    "Tanda dan koleksi hanya dibaca sampai dipulihkan. File rusak disimpan sebagai salinan, tidak dihapus.",
+  "catalog.restore-backup": "Pulihkan dari cadangan",
+  "catalog.start-new": "Mulai katalog baru",
+  "catalog.damaged-hide": "Sembunyikan untuk sesi ini",
   "catalog.ambiguous-title": "File mana yang dimaksud {path}?",
   "catalog.ambiguous-body": "Beberapa file tampak sama. Pilih file yang dimaksud entri ini.",
   "catalog.ambiguous-more": "{count, plural, other {# pertanyaan menunggu}}",
