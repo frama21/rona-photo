@@ -113,6 +113,22 @@ describe("bridge client", () => {
     expect(status()).toBe("waiting")
   })
 
+  it("drops an oversized or binary frame and answers BUSY when too many calls wait", async () => {
+    mod.syncBridge(true, 41173)
+    last().open()
+    let release!: () => void
+    tool.mockImplementation(() => new Promise(r => (release = () => r({ data: {}, summary: "" }))))
+    last().receive("x".repeat(8 * 1024 * 1024 + 1))
+    last().onmessage?.({ data: new ArrayBuffer(4) as never })
+    expect(tool).not.toHaveBeenCalled()
+    for (let i = 0; i < 22; i++) last().receive({ type: "call", id: `c${i}`, method: "list_photos", params: {} })
+    await vi.advanceTimersByTimeAsync(0)
+    // c0 runs, c1..c20 wait, c21 is refused
+    expect(last().sent.at(-1)).toMatchObject({ id: "c21", ok: false, error: { code: "BUSY" } })
+    tool.mockReset()
+    release()
+  })
+
   it("runs a call and sends its result with the summary; a failure carries its code", async () => {
     mod.syncBridge(true, 41173)
     last().open()

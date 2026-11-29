@@ -74,6 +74,9 @@ describe("tool params (untrusted)", () => {
     expect(isSafeRelativePath("a/b")).toBe(true)
     expect(isSafeRelativePath("a/../b")).toBe(false)
     expect(isSafeRelativePath("a\0b")).toBe(false)
+    for (const bad of ["/etc", "a//b", "a/", "../x", "a/./b", "a\\b", "C:/x", "C:x", "", "a/".repeat(600)])
+      expect(isSafeRelativePath(bad), bad).toBe(false)
+    expect(parseExport({ photos: ["a"], target: "folder", folder: "../out" }).ok).toBe(false)
   })
 })
 

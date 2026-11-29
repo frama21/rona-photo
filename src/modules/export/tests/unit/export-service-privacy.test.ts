@@ -1,7 +1,8 @@
 /** Export privacy defaults (SRS-NFR-017): location is copied verbatim only when explicitly allowed. */
 import { describe, it, expect } from "vitest"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ExportSettings } from "@/shared/entities/preset"
-import { canCopyOriginalExif } from "../../services/export.service"
+import { buildFileName, canCopyOriginalExif } from "../../services/export.service"
 
 const s = (over: Partial<ExportSettings> = {}) =>
   ({ format: "jpeg", metadata: "all", includeLocation: true, ...over }) as ExportSettings
@@ -20,5 +21,18 @@ describe("canCopyOriginalExif", () => {
     expect(canCopyOriginalExif(s({ metadata: "none" }), "image/jpeg")).toBe(false)
     expect(canCopyOriginalExif(s({ format: "png" }), "image/jpeg")).toBe(false)
     expect(canCopyOriginalExif(s(), "image/x-canon-cr2")).toBe(false)
+  })
+})
+
+describe("buildFileName", () => {
+  const img = (fileName: string) => ({ fileName }) as ImageRecord
+  it("never yields a path, whatever the (untrusted) photo name or template holds", () => {
+    expect(buildFileName("{OriginalName}", img("../../evil.jpg"), 1, "jpeg")).toBe(
+      ".._.._evil.jpeg".replace("jpeg", "jpg")
+    )
+    expect(buildFileName("{OriginalName}-edit", img("a/b.jpg"), 1, "jpeg")).toBe("a_b-edit.jpg")
+    expect(buildFileName("..", img("a.jpg"), 1, "jpeg")).toBe("_.jpg")
+    for (const t of ["x/{OriginalName}", "{OriginalName}\\y"])
+      expect(buildFileName(t, img("a.jpg"), 1, "jpeg")).not.toMatch(/[\\/]/)
   })
 })

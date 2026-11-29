@@ -11,6 +11,8 @@ import { errorMessage } from "@/core/helpers/error-message.helper"
 import {
   MCP_ANOTHER_TAB_CODE,
   MCP_BRIDGE_PROTOCOL,
+  MCP_MAX_MESSAGE_BYTES,
+  MCP_MAX_QUEUED_CALLS,
   parseServerMessage,
   type McpCall,
   type McpErrorCode,
@@ -97,14 +99,25 @@ async function drain(): Promise<void> {
  * @param ev - The WebSocket message.
  */
 function onMessage(ev: MessageEvent): void {
+  // Anything but a text frame within the limit is dropped before it is parsed.
+  if (typeof ev.data !== "string" || ev.data.length > MCP_MAX_MESSAGE_BYTES) return
   let raw: unknown
   try {
-    raw = JSON.parse(String(ev.data))
+    raw = JSON.parse(ev.data)
   } catch {
     return
   }
   const call = parseServerMessage(raw)
   if (!call) return
+  if (queue.length >= MCP_MAX_QUEUED_CALLS) {
+    send({
+      type: "result",
+      id: call.id,
+      ok: false,
+      error: { code: "BUSY", message: "Too many calls are waiting" }
+    })
+    return
+  }
   queue.push(call)
   void drain()
 }

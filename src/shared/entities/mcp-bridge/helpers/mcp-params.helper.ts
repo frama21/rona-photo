@@ -81,7 +81,7 @@ export function isSafeRelativePath(path: string): boolean {
     !path.startsWith("/") &&
     !/[\\\0]/.test(path) &&
     !/^[a-zA-Z]:/.test(path) &&
-    !path.split("/").some(seg => seg === ".." || seg === ".")
+    !path.split("/").some(seg => seg === "" || seg === ".." || seg === ".")
   )
 }
 

@@ -6,6 +6,7 @@ import {
   MCP_ANOTHER_TAB_REASON,
   MCP_BRIDGE_ORIGINS,
   MCP_BRIDGE_PROTOCOL,
+  MCP_MAX_MESSAGE_BYTES,
   MCP_CALL_TIMEOUT_MS,
   parseTabMessage,
   type McpErrorCode,
@@ -75,7 +76,7 @@ export function startBridge(opts: BridgeOptions): Bridge {
     port: opts.port,
     // A page of any other site may try to reach a local port: only the app's own origins get in.
     verifyClient: ({ origin }: { origin: string }) => origins.has(origin),
-    maxPayload: 8 * 1024 * 1024
+    maxPayload: MCP_MAX_MESSAGE_BYTES
   })
   const ready = new Promise<void>((resolve, reject) => {
     wss.once("listening", () => resolve())

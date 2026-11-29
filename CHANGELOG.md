@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- Audit 2026-11-29 (docs/Security.md §14). The bridge tab drops frames over 8 MiB or not text and answers `BUSY` beyond 20 waiting calls; the export `folder` param refuses empty path segments; export file names never carry a path, whatever the project database holds.
+
 ### Added
 
 - Help menu item "Suite workflow": a dialog with the four-step suite flow (NATA, RONA, KALA, Claude Code), English and
