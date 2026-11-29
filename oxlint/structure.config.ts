@@ -1,6 +1,7 @@
 // Data for the local oxlint rules (ADR-0020: app / modules / core / shared). Rule logic lives in `rules/`.
 import { existsSync, statSync } from "node:fs"
 import { dirname, relative, resolve, sep } from "node:path"
+import type { AstNode } from "./types.ts"
 
 /** Repository root (this file lives in `<root>/oxlint/`). */
 export const ROOT = resolve(import.meta.dirname, "..")
@@ -9,7 +10,7 @@ export const ROOT = resolve(import.meta.dirname, "..")
  * Element types, first match wins (specific patterns first). `re` runs on the repo-relative posix path; the capture
  * groups become `captures` (`module` for src/modules/<module>).
  */
-export const ELEMENTS = [
+export const ELEMENTS: { type: string; re: RegExp; captures?: string[] }[] = [
   { type: "app-stores", re: /^src\/app\/(stores|config)(\/|$)/ },
   { type: "app-paths", re: /^src\/app\/router\/paths(\/index|\.ts)?$/ },
   { type: "app", re: /^src\/app(\/|$)/ },
@@ -30,7 +31,7 @@ export const ELEMENTS = [
  * app/stores, app/config, app/router/paths, core and shared; core and shared never reach app or modules;
  * app/stores and app/config never reach modules. `"module:same"` is a module importing its own module only.
  */
-export const ALLOWED = {
+export const ALLOWED: Record<string, string[]> = {
   app: [
     "app",
     "app-stores",
@@ -90,14 +91,14 @@ export const MODULE_ENTRIES = [/^index\.ts$/, /^routes\.ts$/, /^i18n\/[^/]+\.ts$
  * @param filename - Absolute path from `context.filename`.
  * @returns The path relative to the repository root.
  */
-export const relPath = filename => relative(ROOT, filename).split(sep).join("/")
+export const relPath = (filename: string): string => relative(ROOT, filename).split(sep).join("/")
 
 /**
  * The element a repo-relative path belongs to.
  * @param rel - Repo-relative posix path.
  * @returns `{ type, module?, ... }` or undefined when the path is not an element.
  */
-export const elementOf = rel => {
+export const elementOf = (rel: string): { type: string; module?: string } | undefined => {
   for (const { type, re, captures = [] } of ELEMENTS) {
     const m = re.exec(rel)
     if (m) return { type, ...Object.fromEntries(captures.map((c, i) => [c, m[i + 1]])) }
@@ -111,7 +112,7 @@ export const elementOf = rel => {
  * @param filename - Absolute path of the importing file.
  * @returns The repo-relative posix path, or undefined for a package.
  */
-export const resolveSpecifier = (source, filename) => {
+export const resolveSpecifier = (source: string, filename: string): string | undefined => {
   const abs = source.startsWith("@/")
     ? resolve(ROOT, "src", source.slice(2))
     : source.startsWith(".")
@@ -126,10 +127,10 @@ export const resolveSpecifier = (source, filename) => {
  * @param abs - Absolute path without extension handling.
  * @returns True for a folder import.
  */
-const isFolder = abs => {
+const isFolder = (abs: string): boolean => {
   if (existsSync(abs)) return statSync(abs).isDirectory()
   if ([".ts", ".tsx", ".js", ".mjs"].some(ext => existsSync(abs + ext))) return false
-  return !abs.split("/").at(-1).includes(".")
+  return !abs.split("/").at(-1)?.includes(".")
 }
 
 /**
@@ -137,4 +138,5 @@ const isFolder = abs => {
  * @param node - ImportDeclaration, Export*Declaration or ImportExpression.
  * @returns The specifier string, or undefined when the node has no static source.
  */
-export const sourceOf = node => (typeof node.source?.value === "string" ? node.source.value : undefined)
+export const sourceOf = (node: AstNode): string | undefined =>
+  typeof node.source?.value === "string" ? node.source.value : undefined

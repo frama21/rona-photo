@@ -298,7 +298,7 @@ The model manifest (`src/core/ai/helpers/model-manifest.helper.ts`/`model-manife
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Threat-model review triggers | New file format or parser, new dependency, new browser API, change to CSP/headers/service worker/persistence, any new outbound request (should be none)              |
 | Security requirements in PRs | Security section of the PR checklist (doc 06 Appendix B): bounded input, no egress, no unsafe sink, no new dependency without ADR                                    |
-| Static analysis              | ESLint (security-relevant rules, `no-unsanitized`-style sink rules), `typescript-eslint` strictness, Semgrep OSS rules for JS/TS/React; CodeQL where available       |
+| Static analysis              | oxlint (security-relevant rules, sink rules), TypeScript strictness, Semgrep OSS rules for JS/TS/React; CodeQL where available                                       |
 | Secure defaults              | Export privacy, read-only on unknown schema, fail-closed integrity checks                                                                                            |
 | Code review                  | Solo project: the developer self-reviews with the checklist and CI acts as independent reviewer; **an external security review before the v2 launch is recommended** |
 | Knowledge                    | Keep the gotchas list (SRS-CON) and this document current                                                                                                            |

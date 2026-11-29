@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y", "jsdoc"],
-  "jsPlugins": ["./oxlint/plugin.js"],
+  "jsPlugins": ["./oxlint/plugin.ts"],
   "categories": {
     "correctness": "off"
   },

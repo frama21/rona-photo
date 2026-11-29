@@ -10,14 +10,14 @@ import { after, describe, it } from "node:test"
 
 const root = join(import.meta.dirname, "../..")
 const oxlint = join(root, "node_modules/.bin/oxlint")
-const dirs = []
+const dirs: string[] = []
 
 /**
  * Lint fixture files in a temp project that shares this repo's config and custom rules.
  * @param files - Map of repo-relative path to file content.
  * @returns Map of path to the sorted rule codes reported, e.g. `rona(element-types)`.
  */
-function lint(files) {
+function lint(files: Record<string, string>): Record<string, string[]> {
   const dir = mkdtempSync(join(tmpdir(), "oxlint-rules-"))
   dirs.push(dir)
   cpSync(join(root, "oxlint"), join(dir, "oxlint"), { recursive: true, filter: s => !s.includes("/tests") })
@@ -30,19 +30,20 @@ function lint(files) {
     cwd: dir,
     encoding: "utf8"
   })
-  const found = Object.fromEntries(Object.keys(files).map(p => [p, []]))
-  for (const d of JSON.parse(run.stdout).diagnostics) found[d.filename]?.push(d.code)
+  const found = Object.fromEntries(Object.keys(files).map(p => [p, [] as string[]]))
+  for (const d of JSON.parse(run.stdout).diagnostics as { filename: string; code: string }[])
+    found[d.filename]?.push(d.code)
   return Object.fromEntries(Object.entries(found).map(([p, codes]) => [p, [...new Set(codes)].sort()]))
 }
 
-const imp = spec => `import * as x from "${spec}"\nexport const a = x\n`
+const imp = (spec: string) => `import * as x from "${spec}"\nexport const a = x\n`
 const BOUNDARY = "rona(element-types)"
 const ENTRY = "rona(entry-point)"
 const RESTRICTED_IMPORT = "eslint(no-restricted-imports)"
 const RESTRICTED_GLOBAL = "eslint(no-restricted-globals)"
 
 // [file, code, expected codes (only those listed here are compared)]
-const cases = [
+const cases: [string, string, string[]][] = [
   // rona/element-types
   ["src/shared/lib/bad-up.ts", imp("@/modules/export"), [BOUNDARY]],
   ["src/shared/lib/ok-down.ts", imp("@/core/lib"), []],

@@ -1,20 +1,21 @@
 // Replaces `boundaries/element-types` and `boundaries/entry-point` (ADR-0020): layer direction and module entries.
-import { ALLOWED, MODULE_ENTRIES, elementOf, relPath, resolveSpecifier, sourceOf } from "../structure.config.js"
+import { ALLOWED, MODULE_ENTRIES, elementOf, relPath, resolveSpecifier, sourceOf } from "../structure.config.ts"
+import type { AstNode, Rule, RuleContext, Visitors } from "../types.ts"
 
 /**
  * Visitors that run `check` on every static import / re-export (dynamic `import()` is not checked, as with the old eslint-plugin-boundaries setup).
  * @param check - Called with the node.
  * @returns The visitor map.
  */
-const onImports = check => ({
+const onImports = (check: (node: AstNode) => void): Visitors => ({
   ImportDeclaration: check,
   ExportNamedDeclaration: check,
   ExportAllDeclaration: check
 })
 
-export const elementTypes = {
+export const elementTypes: Rule = {
   meta: { type: "problem", docs: { description: "Dependency direction between app, modules, core and shared." } },
-  create(context) {
+  create(context: RuleContext) {
     const from = elementOf(relPath(context.filename))
     if (!from) return {}
     return onImports(node => {
@@ -33,19 +34,19 @@ export const elementTypes = {
   }
 }
 
-export const entryPoint = {
+export const entryPoint: Rule = {
   meta: {
     type: "problem",
     docs: { description: "A module is reached only through index.ts, routes.ts or i18n/*.ts." }
   },
-  create(context) {
+  create(context: RuleContext) {
     const from = elementOf(relPath(context.filename))
     return onImports(node => {
       const source = sourceOf(node)
       const target = source === undefined ? undefined : resolveSpecifier(source, context.filename)
       const to = target === undefined ? undefined : elementOf(target)
       if (!from || to?.type !== "module" || (from?.type === "module" && from.module === to.module)) return
-      const base = target
+      const base = (target ?? "")
         .split("/")
         .slice(3)
         .join("/")

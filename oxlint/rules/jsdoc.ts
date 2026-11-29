@@ -1,18 +1,19 @@
 // Replaces the `jsdoc/require-jsdoc`, `jsdoc/check-param-names` and `jsdoc/no-types` rules that oxlint does not ship.
 // Parameter documentation itself (`require-param`, `require-returns`, ...) is oxlint's native `jsdoc` plugin.
-import { relPath } from "../structure.config.js"
+import { relPath } from "../structure.config.ts"
+import type { AstNode, Comment, Rule, RuleContext, SourceCode, Visitors } from "../types.ts"
 
 /**
  * The statement a JSDoc block is attached to for a function node.
  * @param fn - Function node.
  * @returns The node whose leading comment documents the function.
  */
-const anchor = fn => {
-  let node = fn
+const anchor = (fn: AstNode): AstNode => {
+  let node: AstNode = fn
   if (fn.type !== "FunctionDeclaration") {
     const parent = fn.parent
-    if (parent?.type === "VariableDeclarator") node = parent.parent
-    else if (["Property", "MethodDefinition", "PropertyDefinition"].includes(parent?.type)) node = parent
+    if (parent?.type === "VariableDeclarator") node = parent.parent ?? node
+    else if (parent && ["Property", "MethodDefinition", "PropertyDefinition"].includes(parent.type)) node = parent
   }
   const outer = node.parent
   return outer?.type === "ExportNamedDeclaration" || outer?.type === "ExportDefaultDeclaration" ? outer : node
@@ -24,7 +25,7 @@ const anchor = fn => {
  * @param fn - Function node.
  * @returns The `/** ... *\/` comment right before the function, if any.
  */
-const docOf = (sourceCode, fn) => {
+const docOf = (sourceCode: SourceCode, fn: AstNode): Comment | undefined => {
   // Line comments in between (`// prettier-ignore`, `// NOSONAR`) do not detach the block.
   return sourceCode.getCommentsBefore(anchor(fn)).findLast(c => c.type === "Block" && c.value.startsWith("*"))
 }
@@ -34,11 +35,11 @@ const docOf = (sourceCode, fn) => {
  * @param param - Parameter node.
  * @returns The name, or undefined for a destructured parameter.
  */
-const paramName = param => {
+const paramName = (param: AstNode): string | undefined => {
   if (param.type === "Identifier") return param.name
-  if (param.type === "AssignmentPattern") return paramName(param.left)
-  if (param.type === "RestElement") return paramName(param.argument)
-  if (param.type === "TSParameterProperty") return paramName(param.parameter)
+  if (param.type === "AssignmentPattern") return param.left && paramName(param.left)
+  if (param.type === "RestElement") return param.argument && paramName(param.argument)
+  if (param.type === "TSParameterProperty") return param.parameter && paramName(param.parameter)
   return undefined // destructured: any root name is fine (checkDestructured: false)
 }
 
@@ -47,7 +48,7 @@ const paramName = param => {
  * @param comment - JSDoc comment.
  * @returns Documented parameter names in order.
  */
-const documentedNames = comment =>
+const documentedNames = (comment: Comment): string[] =>
   [...comment.value.matchAll(/@param\s+(?:\{[^}]*\}\s+)?(\[[^\]]*\]|\S+)/g)]
     .map(m =>
       m[1]
@@ -58,7 +59,7 @@ const documentedNames = comment =>
     .filter(name => !name.includes("."))
 
 /** Names starting with a capital are React components: exempt, like in the old ESLint contexts. */
-const isComponent = name => /^[A-Z]/.test(name ?? "")
+const isComponent = (name: string | undefined): boolean => /^[A-Z]/.test(name ?? "")
 
 /**
  * Whether a function node is one the rule applies to: named non-component declarations, non-component variables
@@ -66,11 +67,11 @@ const isComponent = name => /^[A-Z]/.test(name ?? "")
  * @param fn - Function node.
  * @returns True when it needs a JSDoc block.
  */
-const needsDoc = fn => {
+const needsDoc = (fn: AstNode): boolean => {
   const parent = fn.parent
   if (fn.type === "FunctionDeclaration") return !isComponent(fn.id?.name)
   if (parent?.type === "VariableDeclarator") return !isComponent(parent.id?.name)
-  return parent?.type === "MethodDefinition" && !["constructor", "get", "set"].includes(parent.kind)
+  return parent?.type === "MethodDefinition" && !["constructor", "get", "set"].includes(parent.kind ?? "")
 }
 
 const FUNCTIONS = ["FunctionDeclaration", "ArrowFunctionExpression", "FunctionExpression"]
@@ -81,28 +82,34 @@ const FUNCTIONS = ["FunctionDeclaration", "ArrowFunctionExpression", "FunctionEx
  * @param check - Called per documented function; `returnsValue` is true for `return x` or an expression body.
  * @returns The visitor map.
  */
-const onDocumented = (context, check) => {
+const onDocumented = (
+  context: RuleContext,
+  check: (fn: AstNode, doc: Comment, returns: boolean) => void
+): Visitors => {
   const rel = relPath(context.filename)
-  if (!/\.(ts|tsx|mjs|js)$/.test(rel) || rel.endsWith(".d.ts")) return {}
-  const stack = []
-  const visitors = { ReturnStatement: node => node.argument && stack.length && (stack.at(-1).returns = true) }
+  if (!/\.(ts|tsx|mjs|js)$/.test(rel) || rel.endsWith(".d.ts")) return {} as Visitors
+  const stack: { fn: AstNode; returns: boolean }[] = []
+  const visitors: Visitors = {
+    ReturnStatement: node => node.argument && stack.length && (stack[stack.length - 1].returns = true)
+  }
   for (const type of FUNCTIONS) {
-    visitors[type] = fn => stack.push({ fn, returns: fn.type === "ArrowFunctionExpression" && fn.expression })
+    visitors[type] = fn =>
+      stack.push({ fn, returns: fn.type === "ArrowFunctionExpression" && fn.expression === true })
     visitors[`${type}:exit`] = () => {
-      const { fn, returns } = stack.pop()
-      const doc = fn.body && needsDoc(fn) && docOf(context.sourceCode, fn)
+      const { fn, returns } = stack.pop()!
+      const doc = fn.body && needsDoc(fn) ? docOf(context.sourceCode, fn) : undefined
       if (doc) check(fn, doc, returns)
     }
   }
   return visitors
 }
 
-export const requireParam = {
+export const requireParam: Rule = {
   meta: {
     type: "suggestion",
     docs: { description: "Every named parameter has a @param tag (destructured roots excepted)." }
   },
-  create: context =>
+  create: (context: RuleContext) =>
     onDocumented(context, (fn, doc) => {
       const documented = documentedNames(doc)
       for (const param of fn.params) {
@@ -113,24 +120,24 @@ export const requireParam = {
     })
 }
 
-export const requireReturns = {
+export const requireReturns: Rule = {
   meta: { type: "suggestion", docs: { description: "A function that returns a value has a @returns tag." } },
-  create: context =>
+  create: (context: RuleContext) =>
     onDocumented(context, (fn, doc, returns) => {
       if (returns && !/@returns?\b/.test(doc.value))
         context.report({ node: fn.id ?? fn, message: "Missing JSDoc @returns declaration." })
     })
 }
 
-export const requireJsdoc = {
+export const requireJsdoc: Rule = {
   meta: {
     type: "suggestion",
     docs: { description: "Named non-component functions and methods have a JSDoc block." }
   },
-  create(context) {
+  create(context: RuleContext) {
     const rel = relPath(context.filename)
-    if (!/\.(ts|tsx|mjs|js)$/.test(rel) || rel.endsWith(".d.ts")) return {}
-    const check = node => {
+    if (!/\.(ts|tsx|mjs|js)$/.test(rel) || rel.endsWith(".d.ts")) return {} as Visitors
+    const check = (node: AstNode) => {
       if (!node.body || !needsDoc(node) || docOf(context.sourceCode, node)) return
       context.report({ node: node.id ?? node, message: "Missing JSDoc comment." })
     }
@@ -139,12 +146,12 @@ export const requireJsdoc = {
 }
 
 /** `jsdoc/no-types`: types stay in TypeScript, so `@param {T}` / `@returns {T}` are not written. */
-export const noJsdocTypes = {
+export const noJsdocTypes: Rule = {
   meta: {
     type: "suggestion",
     docs: { description: "No {types} in @param / @returns tags (TypeScript owns types)." }
   },
-  create(context) {
+  create(context: RuleContext) {
     return {
       Program() {
         for (const c of context.sourceCode.getAllComments())
@@ -158,10 +165,10 @@ export const noJsdocTypes = {
   }
 }
 
-export const checkParamNames = {
+export const checkParamNames: Rule = {
   meta: { type: "problem", docs: { description: "@param names match the signature." } },
-  create(context) {
-    const check = node => {
+  create(context: RuleContext) {
+    const check = (node: AstNode) => {
       const comment = docOf(context.sourceCode, node)
       if (!comment) return
       const documented = documentedNames(comment)
