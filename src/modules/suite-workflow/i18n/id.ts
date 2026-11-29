@@ -17,5 +17,6 @@ export const id: Record<keyof typeof en, string> = {
   "suite.workflow-dialog.claude-title": "Claude Code (opsional)",
   "suite.workflow-dialog.claude-text":
     "Biarkan Claude menyortir, mengedit, dan mengekspor lewat Pengaturan > Claude Code di komputer.",
-  "suite.workflow-dialog.you-are-here": "Kamu di sini"
+  "suite.workflow-dialog.you-are-here": "Kamu di sini",
+  "suite.workflow-dialog.close": "Tutup"
 } as const

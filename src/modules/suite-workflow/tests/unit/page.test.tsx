@@ -23,7 +23,7 @@ describe("SuiteWorkflowDialog", () => {
     expect(steps[1].textContent).toMatch(/You are here/)
     expect(screen.getAllByText("You are here")).toHaveLength(1)
     expect(screen.queryAllByRole("link")).toHaveLength(0)
-    act(() => screen.getByRole("button", { name: "Close" }).click())
+    act(() => screen.getAllByRole("button", { name: "Close" }).at(-1)!.click())
     expect(useAppStore.getState().ui.suiteWorkflowOpen).toBe(false)
   })
 })

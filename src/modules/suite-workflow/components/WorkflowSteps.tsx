@@ -10,13 +10,13 @@ export function WorkflowSteps() {
       {STEPS.map((s, i) => (
         <li key={s.key} className="flex items-start gap-3">
           <span
-            className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium text-on-accent ${s.fill}`}
+            className={`flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-medium text-on-accent ${s.fill}`}
             aria-hidden="true"
           >
             {i + 1}
           </span>
-          <span className="min-w-0 flex-1 text-[13px] leading-[18px]">
-            <span className="font-medium">{t(`suite.workflow-dialog.${s.key}-title`)}</span>
+          <span className="min-w-0 flex-1 text-sm leading-5">
+            <span className="text-sm font-medium">{t(`suite.workflow-dialog.${s.key}-title`)}</span>
             <span className="block text-fg-muted">{t(`suite.workflow-dialog.${s.key}-text`)}</span>
           </span>
           {s.here && <Badge variant="outline">{t("suite.workflow-dialog.you-are-here")}</Badge>}

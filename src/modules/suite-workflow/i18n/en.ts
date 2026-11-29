@@ -15,7 +15,8 @@ export const en = {
   "suite.workflow-dialog.claude-title": "Claude Code (optional)",
   "suite.workflow-dialog.claude-text":
     "Let Claude sort, edit and export through Settings > Claude Code on a computer.",
-  "suite.workflow-dialog.you-are-here": "You are here"
+  "suite.workflow-dialog.you-are-here": "You are here",
+  "suite.workflow-dialog.close": "Close"
 } as const
 
 declare module "@/shared/i18n/types/i18n.types" {
