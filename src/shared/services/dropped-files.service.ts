@@ -47,7 +47,7 @@ export async function collectDropped(
  * @param reader - The directory reader.
  * @returns All entries.
  */
-export function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
+function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
   return new Promise((resolve, reject) => {
     const all: FileSystemEntry[] = []
     /** Reads the next batch until the reader returns an empty one. */

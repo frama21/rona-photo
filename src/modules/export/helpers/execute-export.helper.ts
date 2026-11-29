@@ -95,7 +95,7 @@ export async function executeExport(
  * Continues a batch that paused because the folder's permission lapsed: asks for it again (inside the button's
  * gesture), then exports the remaining photos into the same batch.
  */
-export async function resumeAfterPause(): Promise<void> {
+async function resumeAfterPause(): Promise<void> {
   const cp = readExportCheckpoint()
   const directory = await getLastExportFolder()
   if (!cp || !directory || !(await ensureHandlePermission(directory, "readwrite"))) return
@@ -112,7 +112,7 @@ export async function resumeAfterPause(): Promise<void> {
  * @param settings - The export settings of the batch.
  * @param destination - Where the batch went.
  */
-export async function retryFailed(
+async function retryFailed(
   failed: ExportResult["failed"],
   settings: ExportSettings,
   destination: ExportDestination

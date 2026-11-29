@@ -12,17 +12,6 @@ export function u16(bytes: Uint8Array, offset: number): number {
 }
 
 /**
- * Writes a big-endian 16-bit unsigned integer.
- * @param bytes - The buffer.
- * @param offset - Byte offset of the high byte.
- * @param value - The value to write.
- */
-export function writeU16(bytes: Uint8Array, offset: number, value: number): void {
-  bytes[offset] = (value >> 8) & 0xff
-  bytes[offset + 1] = value & 0xff
-}
-
-/**
  * Writes a big-endian 32-bit unsigned integer.
  * @param bytes - The buffer.
  * @param offset - Byte offset of the highest byte.

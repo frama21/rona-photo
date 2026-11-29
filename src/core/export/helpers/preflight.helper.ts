@@ -52,7 +52,7 @@ export function estimateExportMemory(input: PreflightInput, tileSize: number, ba
  * @param input - Output/source size and formats.
  * @returns The storage estimate.
  */
-export function estimateExportStorage(input: PreflightInput): number {
+function estimateExportStorage(input: PreflightInput): number {
   const cols = Math.ceil(input.sourceWidth / SOURCE_TILE)
   const rows = Math.ceil(input.sourceHeight / SOURCE_TILE)
   const cache = cols * rows * SOURCE_TILE * SOURCE_TILE * input.sourceBytesPerPixel

@@ -42,7 +42,7 @@ import type { Lab, Params, ToneTargets, PhotoMatchResult } from "@/core/color/pr
  * @param gy - Blocks down.
  * @returns Red, green, blue per block, row by row.
  */
-export function blockWork(img: LinearImage, gx = GRID_X, gy = GRID_Y): Float64Array {
+function blockWork(img: LinearImage, gx = GRID_X, gy = GRID_Y): Float64Array {
   const half = buildHalfToFloatTable()
   const m = cameraToWorking(img.color)
   const gain = 2 ** img.color.baselineExposure
@@ -74,7 +74,7 @@ export function blockWork(img: LinearImage, gx = GRID_X, gy = GRID_Y): Float64Ar
  * @param sub - Pixels per block side.
  * @returns sRGB 0-255 per block, row by row.
  */
-export function blockSrgb(rgba: ArrayLike<number>, gx = GRID_X, gy = GRID_Y, sub = SUBSAMPLE): Float64Array {
+function blockSrgb(rgba: ArrayLike<number>, gx = GRID_X, gy = GRID_Y, sub = SUBSAMPLE): Float64Array {
   const w = gx * sub
   const h = gy * sub
   /**

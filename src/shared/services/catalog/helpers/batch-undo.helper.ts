@@ -11,7 +11,7 @@ import { REMOVE_UNDO_MS } from "../constants/batch-undo.constant"
  * Brings back the photos the last "Remove from catalog" dropped and says so.
  * @returns True when there was something to bring back.
  */
-export function undoLastRemoval(): boolean {
+function undoLastRemoval(): boolean {
   const count = useAppStore.getState().catalog.restoreRemoved()
   if (count === 0) return false
   toast({ type: "info", title: t("catalog.remove-undo.restored", { count }) })

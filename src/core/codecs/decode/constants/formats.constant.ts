@@ -21,7 +21,7 @@ export const RAW_EXTENSIONS = new Set([
 ])
 
 /** Formats the browser can typically decode natively or with bundled decoders. */
-export const EDITABLE_EXTENSIONS = new Set([
+const EDITABLE_EXTENSIONS = new Set([
   "jpg",
   "jpeg",
   "png",

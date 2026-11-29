@@ -56,7 +56,7 @@ export async function opfsTileBacking(
  * @param prefix - Key prefix unique to the photo.
  * @returns The backing.
  */
-export function idbTileBacking(prefix: string): TileBacking {
+function idbTileBacking(prefix: string): TileBacking {
   return {
     kind: "idb",
     write: (i, bytes) => guarded(() => idbFiles.write(`${prefix}/${i}`, new Blob([bytes.slice()]))),

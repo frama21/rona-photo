@@ -24,7 +24,7 @@ import type { PhotoMatch } from "@/shared/entities/edit-settings"
  * @param height - Height in pixels.
  * @returns True when both sides and the pixel count are within the caps.
  */
-export function linearSizeOk(width: number, height: number): boolean {
+function linearSizeOk(width: number, height: number): boolean {
   return (
     Number.isInteger(width) &&
     Number.isInteger(height) &&

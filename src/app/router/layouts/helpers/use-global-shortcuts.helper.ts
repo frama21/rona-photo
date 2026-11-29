@@ -59,7 +59,7 @@ export function visibleIds(state: AppStore): string[] {
  * @param state - The store state.
  * @param delta - 1 for next, -1 for previous.
  */
-export function stepImage(state: AppStore, delta: 1 | -1): void {
+function stepImage(state: AppStore, delta: 1 | -1): void {
   const ids = visibleIds(state)
   if (ids.length === 0) return
   const current = state.catalog.activeImageId
@@ -76,7 +76,7 @@ export function stepImage(state: AppStore, delta: 1 | -1): void {
  * @param state - The store state.
  * @param label - The label.
  */
-export function setLabel(state: AppStore, label: Exclude<ColorLabel, "none">): void {
+function setLabel(state: AppStore, label: Exclude<ColorLabel, "none">): void {
   const ids = targetIds(state)
   if (ids.length === 0) return
   const active = state.catalog.images.find(img => img.id === ids[0])
@@ -115,7 +115,7 @@ export function setRating(state: AppStore, rating: Rating): void {
 }
 
 /** Enters or leaves browser fullscreen. */
-export function toggleFullscreen(): void {
+function toggleFullscreen(): void {
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => undefined)
   } else {

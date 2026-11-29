@@ -2,7 +2,7 @@ import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } 
 import type { SelectFieldProps } from "@/modules/export/types/select-row.types"
 
 /** Just the Select (no label), for rows that pair it with other controls. */
-export function SelectField<T extends string>({
+function SelectField<T extends string>({
   id,
   value,
   options,

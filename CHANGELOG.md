@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Known: the bundle budgets of `check:size` are exceeded after the upgrade (`exif-reader`, `react-vendor`,
   `ui-vendor`) on top of the existing initial-JS overshoot; the budgets were not raised.
 
+- Dead code from a `knip` pass: `writeU16` removed, and helpers only used inside their own file are no longer exported.
+
 ### Added
 
 - Damaged shared catalog (E2-8): a danger banner "Shared catalog is damaged" with one action, "Restore from backup" when
