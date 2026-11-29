@@ -33,6 +33,15 @@ from RONA; it is not pushed back. A collection RONA created that was never synce
 mapped only once those files are imported, so right after importing them on open RONA re-runs the catalog adoption
 (`adoptCatalogAfterImport`) before the user can edit the collection; otherwise the edit would drop them from the catalog.
 
+**Collections are merged three ways (2026-11-29).** RONA keeps, per collection, its name and members as they were at
+the last sync (the base). A sync takes another app's changes (rename, members added or taken out, a deleted collection)
+into the project and sends only what RONA changed since the base; a member RONA does not hold as a photo is never
+dropped. Syncs run one at a time, and a collection whose copy handed to a sync differs from the project's (edited while
+the save waited) is left for the next sync, so an outdated copy is never read as the user taking members out. Sync state
+belongs to the folder it was opened for: a sync that ends after another project was opened leaves it alone. A recent
+project re-links moved files and imports the files its folder gained (`openProjectWithNewFiles`), then adopts the
+catalog again.
+
 **Matching on open.** A catalog path that still exists stays (a `missing` mark is cleared); a lost path is looked up by
 fingerprint among the folder tree's media files (only files of the same size are read): one match updates the path, none
 marks the entry `missing` (metadata kept), several open the ambiguity dialog (one at a time; "Decide later" asks again at

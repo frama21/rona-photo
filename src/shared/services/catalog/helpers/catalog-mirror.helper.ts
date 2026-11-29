@@ -2,7 +2,7 @@ import type { Catalog, CatalogFile } from "@/shared/entities/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { Collection } from "@/shared/entities/project-db"
 import { CATALOG_COLORS as COLORS } from "../constants/catalog-file.constant"
-import type { Adoption, FileInfo } from "../types/catalog-file.types"
+import type { Adoption, CollectionBase, FileInfo } from "../types/catalog-file.types"
 import { uuid } from "@/shared/helpers/uuid.helper"
 
 /**
@@ -80,13 +80,17 @@ export function applyCatalog(images: ImageRecord[], collections: Collection[], c
 
 /**
  * Mirrors RONA's data into the catalog. Only photos whose `changed` is true are touched (so a stale RONA never
- * overwrites what NATA wrote since); an entry is created the first time a photo has data worth sharing.
+ * overwrites what NATA wrote since); an entry is created the first time a photo has data worth sharing. A collection
+ * sends only what RONA changed since its base (renamed, members added or taken out): members RONA does not hold as
+ * photos (not imported yet) are never dropped.
  * @param c - The catalog copy (mutated).
  * @param images - The project's photos.
  * @param collections - The project's collections.
- * @param changed - Whether a photo's/collection's data changed since the last sync, by id.
+ * @param changed - Whether a photo's data changed since the last sync, by id.
  * @param info - Fingerprint data for photos that need a new entry, by relative path.
  * @param known - Ids of collections RONA has seen in the catalog (only those can be deleted by RONA).
+ * @param base - Each collection as it was at the last sync.
+ * @param keep - Collection ids to leave alone this time (RONA's copy is older than the project's).
  * @returns True when the catalog copy differs now.
  */
 export function mirrorToCatalog(
@@ -95,7 +99,9 @@ export function mirrorToCatalog(
   collections: Collection[],
   changed: (id: string) => boolean,
   info: ReadonlyMap<string, FileInfo>,
-  known: ReadonlySet<string>
+  known: ReadonlySet<string>,
+  base: ReadonlyMap<string, CollectionBase> = new Map(),
+  keep: ReadonlySet<string> = new Set()
 ): boolean {
   let dirty = false
   const idByPath = new Map(Object.entries(c.files).map(([id, f]) => [f.path, id]))
@@ -123,40 +129,54 @@ export function mirrorToCatalog(
     }
     if (fid) fileOf.set(img.id, fid)
   }
-  const mine = new Set(fileOf.values())
+  /**
+   * The catalog file ids of photos (those without an entry are left out).
+   * @param ids - Photo ids.
+   * @returns File ids.
+   */
+  const filesOf = (ids: readonly string[]) => ids.map(i => fileOf.get(i)).filter((x): x is string => !!x)
   for (const k of collections) {
+    if (keep.has(k.id)) continue
     const existing = c.collections.find(x => x.id === k.id)
-    if (existing && !changed(k.id)) continue
-    if (!existing && k.catalogSynced) continue // deleted by another app since: not pushed back
-    const kept = existing ? existing.fileIds.filter(f => !mine.has(f)) : []
-    const fileIds = [...k.imageIds.map(i => fileOf.get(i)).filter((x): x is string => !!x), ...kept]
     if (!existing) {
-      c.collections.push({ id: k.id, name: k.name, fileIds, createdAt: k.createdAt })
+      if (k.catalogSynced) continue // deleted by another app since: not pushed back
+      c.collections.push({ id: k.id, name: k.name, fileIds: filesOf(k.imageIds), createdAt: k.createdAt })
       dirty = true
-    } else if (
-      existing.name !== k.name ||
-      JSON.stringify([...existing.fileIds].sort()) !== JSON.stringify([...fileIds].sort())
-    ) {
-      existing.name = k.name
+      continue
+    }
+    // What RONA changed since the base: without a base, nothing (the catalog's members all stay).
+    const b = base.get(k.id) ?? { name: existing.name, imageIds: k.imageIds }
+    const now = new Set(k.imageIds)
+    const was = new Set(b.imageIds)
+    const out = new Set(filesOf(b.imageIds.filter(i => !now.has(i))))
+    const fileIds = [...existing.fileIds.filter(f => !out.has(f))]
+    for (const f of filesOf(k.imageIds.filter(i => !was.has(i)))) if (!fileIds.includes(f)) fileIds.push(f)
+    const name = k.name !== b.name ? k.name : existing.name
+    if (existing.name !== name || JSON.stringify(existing.fileIds) !== JSON.stringify(fileIds)) {
+      existing.name = name
       existing.fileIds = fileIds
       dirty = true
     }
   }
-  const alive = new Set(collections.map(k => k.id))
+  const alive = new Set([...collections.map(k => k.id), ...keep])
   const before = c.collections.length
   c.collections = c.collections.filter(k => alive.has(k.id) || !known.has(k.id))
   return dirty || c.collections.length !== before
 }
 
 /**
- * Catalog first, at every sync: a photo or collection RONA has not changed since the last sync (or has not seen yet,
- * as after importing a fresh folder) follows the catalog, so the app's defaults never overwrite an entry written by
- * another app. Only what RONA itself changed is mirrored afterwards.
+ * Catalog first, at every sync: a photo RONA has not changed since the last sync (or has not seen yet, as after
+ * importing a fresh folder) follows the catalog, so the app's defaults never overwrite an entry written by another
+ * app. A collection is merged three ways against its base: the name and members another app changed are taken, what
+ * RONA changed stays; a member whose photo is not imported yet is simply not shown until it is. A collection synced
+ * before and now gone from the catalog was deleted by another app.
  * @param c - The catalog.
  * @param images - The project's photos.
  * @param collections - The project's collections.
- * @param last - The signatures at the last sync, by photo or collection id.
+ * @param last - The photo signatures at the last sync.
  * @param known - Ids of collections RONA has seen in the catalog (a deleted one is not brought back).
+ * @param base - Each collection as it was at the last sync.
+ * @param keep - Collection ids to leave alone this time (RONA's copy is older than the project's).
  * @returns The patches to apply to the project.
  */
 export function adoptFromCatalog(
@@ -164,9 +184,11 @@ export function adoptFromCatalog(
   images: readonly ImageRecord[],
   collections: readonly Collection[],
   last: ReadonlyMap<string, string>,
-  known: ReadonlySet<string>
+  known: ReadonlySet<string>,
+  base: ReadonlyMap<string, CollectionBase> = new Map(),
+  keep: ReadonlySet<string> = new Set()
 ): Adoption {
-  const out: Adoption = { images: new Map(), collections: new Map(), added: [] }
+  const out: Adoption = { images: new Map(), collections: new Map(), added: [], removed: [] }
   const idByPath = new Map(Object.entries(c.files).map(([id, f]) => [f.path, id]))
   const imageByFile = new Map<string, string>()
   for (const img of images) {
@@ -187,15 +209,35 @@ export function adoptFromCatalog(
         keywords: [...e.keywords]
       })
   }
+  const mapped = new Set(imageByFile.values())
   for (const k of c.collections) {
-    const imageIds = k.fileIds.map(f => imageByFile.get(f)).filter((x): x is string => !!x)
+    if (keep.has(k.id)) continue
+    const inCatalog = k.fileIds.map(f => imageByFile.get(f)).filter((x): x is string => !!x)
     const mine = collections.find(x => x.id === k.id)
     if (!mine) {
-      if (!known.has(k.id)) out.added.push({ id: k.id, name: k.name, imageIds, createdAt: k.createdAt })
-    } else if (!last.has(k.id) || collectionSignature(mine) === last.get(k.id)) {
-      if (mine.name !== k.name || JSON.stringify(mine.imageIds) !== JSON.stringify(imageIds))
-        out.collections.set(k.id, { ...mine, name: k.name, imageIds })
+      if (!known.has(k.id))
+        out.added.push({
+          id: k.id,
+          name: k.name,
+          imageIds: inCatalog,
+          createdAt: k.createdAt,
+          catalogSynced: true
+        })
+      continue
     }
+    const b = base.get(k.id) ?? { name: mine.name, imageIds: mine.imageIds }
+    const was = new Set(b.imageIds)
+    const there = new Set(inCatalog)
+    // Taken out by another app: was a member, its photo has an entry, the catalog no longer lists it.
+    const gone = new Set(b.imageIds.filter(i => mapped.has(i) && !there.has(i)))
+    const imageIds = mine.imageIds.filter(i => !gone.has(i))
+    for (const i of inCatalog) if (!was.has(i) && !imageIds.includes(i)) imageIds.push(i)
+    const name = mine.name !== b.name ? mine.name : k.name
+    if (mine.name !== name || JSON.stringify(mine.imageIds) !== JSON.stringify(imageIds))
+      out.collections.set(k.id, { ...mine, name, imageIds })
   }
+  const inCatalog = new Set(c.collections.map(k => k.id))
+  for (const k of collections)
+    if (k.catalogSynced && known.has(k.id) && !inCatalog.has(k.id) && !keep.has(k.id)) out.removed.push(k.id)
   return out
 }

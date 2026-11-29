@@ -65,6 +65,8 @@ export function openFolderProject(): Promise<void> {
         return
       }
       const summary = await importFiles(files)
+      // The folder may already have a catalog (NATA's sort folders): its collections now find their photos.
+      await adoptCatalogAfterImport(outcome.handle)
       toast({
         type: "success",
         title: t("welcome.welcome-page.imported-photos", { count: summary.imported }),

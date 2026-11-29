@@ -30,9 +30,17 @@ export interface Ambiguity {
   candidates: CatalogCandidate[]
 }
 
-/** What the catalog changes in the project before a sync: photos and collections to patch, collections to add. */
+/** What the catalog changes in the project before a sync: photos and collections to patch, add, or remove. */
 export interface Adoption {
   images: Map<string, Pick<ImageRecord, "rating" | "colorLabel" | "flag" | "keywords">>
   collections: Map<string, Collection>
   added: Collection[]
+  /** Collections synced before that another app deleted from the catalog since. */
+  removed: string[]
+}
+
+/** A collection as it was at the last sync (name and members): the base of a three-way merge with the catalog. */
+export interface CollectionBase {
+  name: string
+  imageIds: string[]
 }

@@ -1,13 +1,14 @@
 export {
   openProjectFromDirectory,
   createOpfsProject,
-  openProject,
   deleteProjectById,
   getRecentProjects,
   getOriginalBlob,
   getProjectDirHandle,
   writeSidecar
 } from "./services/project.service"
+// Opening a recent project also imports what its folder gained since.
+export { openProjectWithNewFiles as openProject } from "./services/open-project.service"
 export {
   subscribeAmbiguities,
   getAmbiguities,

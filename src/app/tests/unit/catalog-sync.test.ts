@@ -382,4 +382,93 @@ describe("a fresh project in a folder that already has a NATA catalog", () => {
     await syncCatalog(dir, store.getState().catalog.images, store.getState().catalog.collections)
     expect(cat(dir).collections[0]).toMatchObject({ name: "Better", fileIds: ["f1"] })
   })
+
+  // NATA writes a sort folder as a collection whose members are files in a subfolder; RONA meets it on open.
+  const sortedCatalog = (fileIds = ["f1", "f2"], name = "Good") =>
+    JSON.stringify({
+      ...JSON.parse(baseCatalog([{ id: "n1", name, fileIds, createdAt: "t" }])),
+      files: Object.fromEntries(
+        ["a", "b", "c"].map((x, i) => [
+          `f${i + 1}`,
+          {
+            path: `Good/${x}.jpg`,
+            size: 1,
+            mtime: 1,
+            fp: "1:a:b:c",
+            rating: 0,
+            colorLabel: null,
+            flag: null,
+            keywords: []
+          }
+        ])
+      )
+    })
+  /** A fresh project: the catalog is read before any photo exists, then the folder's files are imported. */
+  const openFresh = async (dir: ReturnType<typeof mockDir>, paths: string[]) => {
+    const db = { images: [] as ImageRecord[], collections: [] as Collection[] }
+    await applyCatalogOnOpen(dir, db)
+    const store = load(db.images, db.collections)
+    store.setState(s => {
+      for (const [i, p] of paths.entries()) s.catalog.images.push(photo(`i${i + 1}`, p))
+    })
+    return store
+  }
+
+  it("an outdated copy of a collection handed to a sync is not taken for members taken out", async () => {
+    const dir = mockDir({ [CATALOG]: sortedCatalog() })
+    const store = await openFresh(dir, ["Good/a.jpg", "Good/b.jpg"])
+    // The save after the import copied the project before the catalog's members were joined to it.
+    const outdated = structuredClone(store.getState().catalog.collections)
+    await adoptCatalogAfterImport(dir)
+    expect(store.getState().catalog.collections[0].imageIds).toEqual(["i1", "i2"])
+    await syncCatalog(dir, store.getState().catalog.images, outdated)
+    expect(cat(dir).collections[0].fileIds).toEqual(["f1", "f2"])
+    expect(store.getState().catalog.collections[0].imageIds).toEqual(["i1", "i2"])
+  })
+
+  it("merges three ways: RONA's rename and additions stay, another app's removals follow, unimported members stay", async () => {
+    const dir = mockDir({ [CATALOG]: sortedCatalog(["f1", "f2", "f3"]) })
+    // Good/c.jpg (f3) is not a photo in RONA (not imported): it must never be dropped from the catalog.
+    const store = await openFresh(dir, ["Good/a.jpg", "Good/b.jpg", "x.jpg"])
+    store.getState().catalog.renameCollection("n1", "Best") // before the first sync after the import
+    await adoptCatalogAfterImport(dir)
+    expect(store.getState().catalog.collections[0]).toMatchObject({ name: "Best", imageIds: ["i1", "i2"] })
+    expect(cat(dir).collections[0]).toMatchObject({ name: "Best", fileIds: ["f1", "f2", "f3"] })
+
+    // Another app takes b out; RONA adds x.jpg.
+    const c = cat(dir)
+    c.collections[0].fileIds = ["f1", "f3"]
+    dir.files.set(CATALOG, JSON.stringify(c))
+    store.getState().catalog.addToCollection(["i3"], "n1")
+    dir.files.set("x.jpg", new Blob(["x"]))
+    await syncCatalog(dir, store.getState().catalog.images, store.getState().catalog.collections)
+    expect(store.getState().catalog.collections[0].imageIds).toEqual(["i1", "i3"])
+    const after = cat(dir)
+    const x = Object.entries(after.files).find(([, f]) => f.path === "x.jpg")?.[0]
+    expect(after.collections[0].fileIds).toEqual(["f1", "f3", x])
+  })
+
+  it("a synced collection another app deletes while RONA is open leaves at the next sync", async () => {
+    const dir = mockDir({ [CATALOG]: sortedCatalog() })
+    const store = await openFresh(dir, ["Good/a.jpg"])
+    await adoptCatalogAfterImport(dir)
+    const c = cat(dir)
+    c.collections = []
+    dir.files.set(CATALOG, JSON.stringify(c))
+    await syncCatalog(dir, store.getState().catalog.images, store.getState().catalog.collections)
+    expect(store.getState().catalog.collections).toEqual([])
+    expect(cat(dir).collections).toEqual([])
+  })
+
+  it("a collection created while a sync runs is not marked synced, so it is still pushed", async () => {
+    const dir = mockDir({ [CATALOG]: sortedCatalog() })
+    const store = await openFresh(dir, ["Good/a.jpg"])
+    const before = store.getState().catalog.collections // the copy the sync was handed
+    store.getState().catalog.createCollection("Later")
+    await syncCatalog(dir, store.getState().catalog.images, before)
+    const later = store.getState().catalog.collections.find(k => k.name === "Later")!
+    expect(later.catalogSynced).toBeFalsy()
+    await syncCatalog(dir, store.getState().catalog.images, store.getState().catalog.collections)
+    expect(cat(dir).collections.map(k => k.name)).toEqual(["Good", "Later"])
+  })
 })

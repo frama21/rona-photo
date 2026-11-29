@@ -27,6 +27,7 @@ import { applyCatalogOnOpen, syncCatalog } from "./catalog-sync.service"
 import { reconcileCatalog } from "./catalog-reconcile.service"
 import { setAmbiguities } from "./catalog-ambiguity.service"
 import type { OpenFolderOutcome } from "@/shared/services/catalog/types/reconcile.types"
+import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
 
 /**
  * Callbacks run whenever a project is (re)loaded, before its state lands in the store. Rendering registers
@@ -36,6 +37,20 @@ const projectSwitchHooks: Array<() => void> = []
 
 /** Directory handles for open directory-mode projects (module state, not serializable). */
 const dirHandles = new Map<string, FileSystemDirectoryHandle>()
+
+/** Files a recent project's folder gained since it was last open, waiting to be imported, by project id. */
+const newFiles = new Map<string, ScannedFile[]>()
+
+/**
+ * Hands out (once) the files `openProject` found new in the project's folder.
+ * @param projectId - The project id.
+ * @returns The files, or none.
+ */
+export function takeNewFiles(projectId: string): ScannedFile[] {
+  const files = newFiles.get(projectId) ?? []
+  newFiles.delete(projectId)
+  return files
+}
 
 /**
  * The folder handle of an open directory-mode project.
@@ -322,12 +337,19 @@ export async function openProject(projectId: string): Promise<boolean> {
 
   if (db.settings.mode === "directory") await reconnectFolder(projectId, db, handle, readOnly)
   const folder = db.settings.mode === "directory" ? handle : null
-  const ambiguous = folder && !readOnly ? await reconcileCatalog(folder, () => scanDirectory(folder, true)) : []
+  // The folder is scanned once: files another app moved (NATA's sort folders) are re-linked like a restored project,
+  // files added since are imported below.
+  const scanned = folder && !readOnly ? await scanDirectory(folder, true) : []
+  const toImport = folder && !readOnly ? reconcileWithFolder(db.images, scanned).toImport : []
+  const ambiguous = folder && !readOnly ? await reconcileCatalog(folder, async () => scanned) : []
   const catalog = folder ? await applyCatalogOnOpen(folder, db) : "none"
 
   loadIntoStore(db, { readOnly, catalogStatus: catalog })
   if (folder && !readOnly) await syncCatalog(folder, db.images, db.collections)
   if (folder) setAmbiguities(folder, ambiguous)
+  if (toImport.length > 0)
+    newFiles.set(projectId, toImport) // imported by `openProjectWithNewFiles`
+  else newFiles.delete(projectId)
   await updateRecents({
     id: db.id,
     name: db.name,

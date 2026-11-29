@@ -12,6 +12,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   catalog carry `catalogSynced` in `.rona-db.json`, and one that is flagged but gone from the catalog is removed on open.
 - Catalog collection members that live in files imported right after opening a folder (for example `Good/`) are now
   mapped into the collection, so a later edit no longer removes them from the catalog.
+- Opening a folder NATA had sorted no longer empties its sort-folder collections in the shared catalog. A save queued
+  before the catalog's members were joined handed RONA an outdated copy of the collection, which was taken for the user
+  taking every member out. Catalog syncs now run one at a time, an outdated copy is left for the next sync, and a
+  collection is merged three ways against how it was at the last sync: RONA's rename and members added or taken out
+  are sent, another app's changes are taken, and members whose files RONA has not imported are never dropped.
+- A new project opened in a folder with a catalog joins the catalog's collection members right after the import.
+- Reopening a recent project re-links files another app moved (same name and size) and imports the files the folder
+  gained since (for example copies NATA sorted into `Good/`), so their collection memberships show.
+- A collection another app deleted while RONA is open now leaves at the next sync, and a collection created while a
+  sync runs is no longer marked synced (it was lost on reopen).
+- A photo added to a collection now gets its catalog entry even when its rating, label and flag are unchanged.
 
 ### Removed
 
