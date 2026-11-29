@@ -449,10 +449,8 @@ async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
     const deliverStart = performance.now()
     deliverOutput(batch, out.file, fileName, resolved.target)
     // Written inside the project folder: its catalog entry links back to the original (best effort, never throws).
-    if (resolved.inProject) {
-      const current = useAppStore.getState().catalog.images.find(x => x.id === image.id) ?? image
-      await recordExportedFile(resolved.inProject.root, resolved.inProject.path, current)
-    }
+    const live = useAppStore.getState().catalog.images.find(x => x.id === image.id) ?? image
+    if (resolved.inProject) await recordExportedFile(resolved.inProject.root, resolved.inProject.path, live)
     recordExportPhase(trace, { phase: "deliver", at: 0, durationMs: performance.now() - deliverStart })
     if (out.fromEmbeddedPreview) result.embeddedPreview = (result.embeddedPreview ?? 0) + 1
     finishExportTrace(trace, "ok")
