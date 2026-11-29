@@ -6,7 +6,7 @@ import { dropPhotosAsProject } from "../services/welcome-actions.service"
 /** Drag photos or folders onto Welcome: a full-window drop overlay that starts a new project with them. Pointer devices only. */
 export function WelcomeDropTarget() {
   const t = useT()
-  const dragging = useFileDrag(entries => void dropPhotosAsProject(entries))
+  const dragging = useFileDrag((entries, handles) => void dropPhotosAsProject(entries, handles))
   if (!dragging) return null
   return (
     <div

@@ -4,7 +4,6 @@
  * (`requestPermission()` needs a user gesture), and an unknown project goes back to Welcome.
  */
 
-import { openProject } from "@/shared/services/catalog"
 import { loadDirectoryHandle } from "@/core/storage/helpers/filesystem-api.helper"
 import type { RestoreResult } from "@/app/router/types/guards.types"
 
@@ -18,5 +17,5 @@ export async function restoreProject(projectId: string): Promise<RestoreResult> 
   if (handle && typeof handle.queryPermission === "function") {
     if ((await handle.queryPermission({ mode: "readwrite" })) !== "granted") return "needs-permission"
   }
-  return (await openProject(projectId)) ? "ok" : "not-found"
+  return (await (await import("@/shared/services/catalog")).openProject(projectId)) ? "ok" : "not-found"
 }

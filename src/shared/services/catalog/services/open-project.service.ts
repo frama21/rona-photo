@@ -1,4 +1,5 @@
-import { getProjectDirHandle, openProject, takeNewFiles } from "./project.service"
+import { openProject, takeNewFiles } from "./project.service"
+import { getProjectDirHandle } from "./project-registry.service"
 import { importFiles } from "./import-images.service"
 import { adoptCatalogAfterImport } from "./catalog-sync.service"
 

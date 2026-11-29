@@ -14,5 +14,6 @@ export const CATALOG_SHARED_FIELDS: readonly (keyof CatalogFile)[] = [
   "colorLabel",
   "flag",
   "keywords",
-  "missing"
+  "missing",
+  "source"
 ]

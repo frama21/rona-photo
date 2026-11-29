@@ -8,11 +8,19 @@ const catalog = vi.hoisted(() => ({
   adoptCatalogAfterImport: vi.fn(async () => "unchanged"),
   openProject: vi.fn(async () => true),
   rebuildMissingAssets: vi.fn(async () => 0),
-  getRecentProjects: vi.fn(async () => [] as unknown[])
+  getRecentProjects: vi.fn(async () => [] as unknown[]),
+  attachSidecars: vi.fn((f: unknown[]) => f)
 }))
 const toast = vi.hoisted(() => vi.fn())
 vi.mock("@/shared/services/catalog", () => catalog)
-vi.mock("@/core/storage/helpers/filesystem-api.helper", () => ({ scanDirectory: vi.fn(async () => ["a.jpg"]) }))
+vi.mock("@/shared/services/catalog/services/project-registry.service", () => ({
+  getRecentProjects: catalog.getRecentProjects
+}))
+vi.mock("@/core/storage/helpers/filesystem-api.helper", () => ({
+  scanDirectory: vi.fn(async () => ["a.jpg"]),
+  fileExtension: (n: string) => n.split(".").pop()?.toLowerCase() ?? "",
+  sidecarInfo: () => null
+}))
 const confirmDialog = vi.hoisted(() => vi.fn(async () => true))
 vi.mock("@/shared/components/ui", () => ({ toast, confirmDialog }))
 
@@ -21,6 +29,7 @@ import { useWelcomeStore } from "../../stores/welcome.store"
 import {
   createBrowserProject,
   deleteRecentProject,
+  dropPhotosAsProject,
   openFolderProject,
   openRecentProject
 } from "../../services/welcome-actions.service"
@@ -93,5 +102,43 @@ describe("Welcome project actions", () => {
     await deleteRecentProject(project)
     expect(catalog.deleteProjectById).toHaveBeenCalledWith("p1")
     expect(catalog.getRecentProjects).toHaveBeenCalled()
+  })
+
+  it("one dropped folder opens as a project folder, like Open folder (no copy into browser storage)", async () => {
+    const dir = { kind: "directory", name: "Trip" } as unknown as FileSystemDirectoryHandle
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "new", handle: dir })
+    await dropPhotosAsProject([{ isDirectory: true } as unknown as FileSystemEntry], [Promise.resolve(dir)])
+    expect(catalog.openProjectFromDirectory).toHaveBeenCalledWith(dir)
+    expect(catalog.importFiles).toHaveBeenCalledTimes(1)
+    expect(catalog.createOpfsProject).not.toHaveBeenCalled()
+  })
+
+  it("a dropped folder with a catalog goes through the restore path", async () => {
+    const dir = { kind: "directory", name: "Sorted" } as unknown as FileSystemDirectoryHandle
+    const reconcile = { toImport: ["n.jpg"], restored: 1, edited: 0, relinked: 0, missing: 0 }
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({
+      kind: "restored",
+      handle: dir,
+      readOnly: false,
+      reconcile
+    })
+    await dropPhotosAsProject([{} as FileSystemEntry], [Promise.resolve(dir)])
+    expect(catalog.importFiles).toHaveBeenCalledWith(["n.jpg"])
+    expect(catalog.adoptCatalogAfterImport).toHaveBeenCalledWith(dir)
+  })
+
+  it("a dropped file handle (loose files) keeps the browser-storage copy", async () => {
+    const file = new File(["x"], "a.jpg", { type: "image/jpeg" })
+    const handle = { kind: "file" } as unknown as FileSystemHandle
+    await dropPhotosAsProject([file], [Promise.resolve(handle)])
+    expect(catalog.openProjectFromDirectory).not.toHaveBeenCalled()
+    expect(catalog.createOpfsProject).toHaveBeenCalledWith("My Photos")
+  })
+
+  it("without the handle API the drop keeps the browser-storage copy", async () => {
+    const file = new File(["x"], "a.jpg", { type: "image/jpeg" })
+    await dropPhotosAsProject([file], [Promise.resolve(null)])
+    expect(catalog.openProjectFromDirectory).not.toHaveBeenCalled()
+    expect(catalog.createOpfsProject).toHaveBeenCalledWith("My Photos")
   })
 })

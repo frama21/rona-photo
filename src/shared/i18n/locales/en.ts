@@ -5,6 +5,8 @@
 export const en = {
   "catalog.read-only-toast":
     "Shared catalog is read-only: it was written by a newer version or is unreadable. Ratings and labels will not be saved to it.",
+  "catalog.limit-toast":
+    "{count, plural, one {# file was not imported} other {# files were not imported}} (limit {limit})",
   "catalog.recovered-toast": "Catalog restored",
   "catalog.fresh-toast": "New catalog started",
   "catalog.recover-failed-toast": "The catalog could not be restored.",

@@ -86,6 +86,18 @@ export async function pickDirectory(
   }
 }
 
+/** Entries read between two yields to the event loop while scanning (keeps a huge folder from freezing the UI). */
+const SCAN_YIELD_EVERY = 200
+
+/**
+ * Lets the event loop run input and paint before the scan continues.
+ * @returns A promise that resolves on a later task.
+ */
+function yieldToEventLoop(): Promise<void> {
+  const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler
+  return scheduler?.yield ? scheduler.yield() : new Promise(resolve => setTimeout(resolve, 0))
+}
+
 /**
  * Recursively scans a directory handle for importable image files.
  * @param dir - The folder to scan.
@@ -103,7 +115,9 @@ export async function scanDirectory(
   const sidecars = new Map<string, { rona?: File; xmp?: File }>()
   const subdirs: FileSystemDirectoryHandle[] = []
 
+  let seen = 0
   for await (const [name, handle] of dir.entries()) {
+    if (++seen % SCAN_YIELD_EVERY === 0) await yieldToEventLoop()
     if (name.startsWith(".")) continue
     if (handle.kind === "file") {
       const fileHandle = handle as FileSystemFileHandle

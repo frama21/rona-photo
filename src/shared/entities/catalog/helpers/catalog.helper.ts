@@ -35,6 +35,19 @@ const isStr = (v: unknown) => typeof v === "string"
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /**
+ * Whether a `source` link has the shape of the contract (E3-5): path, non-empty fp and app.
+ * @param s - The parsed value.
+ * @returns True when valid.
+ */
+const sourceOk = (s: unknown): boolean =>
+  isObj(s) &&
+  isStr(s.path) &&
+  isStr(s.fp) &&
+  (s.fp as string).length > 0 &&
+  isStr(s.app) &&
+  (s.app as string).length > 0
+
+/**
  * Whether one file entry has the shape of the contract.
  * @param f - The parsed entry.
  * @returns True when every field is valid.
@@ -54,7 +67,8 @@ function fileOk(f: unknown): boolean {
     (f.flag === null || f.flag === "pick" || f.flag === "reject") &&
     Array.isArray(f.keywords) &&
     f.keywords.every(isStr) &&
-    (f.missing === undefined || typeof f.missing === "boolean")
+    (f.missing === undefined || typeof f.missing === "boolean") &&
+    (f.source === undefined || sourceOk(f.source))
   )
 }
 

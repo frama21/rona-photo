@@ -6,7 +6,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Redirect, Route, Switch } from "wouter"
 import { useAppStore } from "@/app/stores"
-import { openProject } from "@/shared/services/catalog"
 import { toast } from "@/shared/components/ui"
 import { RouteLoader } from "@/shared/components/ui/route-loader"
 import { useT } from "@/shared/i18n"
@@ -79,7 +78,7 @@ function ProjectGate({ children }: Readonly<{ children: ReactNode }>) {
           setBusy(true)
           try {
             // A click: openProject may now requestPermission() (same path as opening a recent project on Welcome).
-            finish(await openProject(projectId))
+            finish(await (await import("@/shared/services/catalog")).openProject(projectId))
           } catch (err) {
             toast({
               type: "error",

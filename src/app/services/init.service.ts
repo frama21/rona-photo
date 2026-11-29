@@ -1,6 +1,6 @@
 /** Application bootstrap (TDD §3.1 app/init). */
 import { initStorage } from "@/core/storage/services/storage.service"
-import { getProjectDirHandle, refreshCatalog, syncCatalog } from "@/shared/services/catalog"
+import { getProjectDirHandle } from "@/shared/services/catalog/services/project-registry.service"
 import { useAppStore } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { catalogues } from "../i18n"
@@ -50,7 +50,10 @@ export function initApp(): Promise<void> {
 
   // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
   registerDirHandleResolver(getProjectDirHandle)
-  registerCatalogSync(syncCatalog)
+  // The catalog code (import pipeline, mirror) loads with the first project, not with Welcome.
+  registerCatalogSync((handle, images, collections) =>
+    import("@/shared/services/catalog").then(m => m.syncCatalog(handle, images, collections))
+  )
   startPersistence(useAppStore)
   startRouteSync(useAppStore)
 
@@ -68,7 +71,9 @@ export function initApp(): Promise<void> {
   // Back in the window: another app may have changed the shared catalog meanwhile.
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return
-    void refreshCatalog().then(app => {
+    if (!useAppStore.getState().catalog.projectId) return
+    void import("@/shared/services/catalog").then(async m => {
+      const app = await m.refreshCatalog()
       if (app) toast({ type: "info", title: t("catalog.updated-by-toast", { app: appName(app) }) })
     })
   })

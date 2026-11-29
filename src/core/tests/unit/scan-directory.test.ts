@@ -1,5 +1,5 @@
 /** Folder scan: dot-entries (the project DB and its backup) are never imported as photos (FR-CAT-001). */
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import { fileExtension, scanDirectory } from "@/core/storage/helpers/filesystem-api.helper"
 
 function fileHandle(name: string) {
@@ -35,5 +35,15 @@ describe("scanDirectory", () => {
     ])
     const found = await scanDirectory(dir, true)
     expect(found.map(f => f.file.name).sort()).toEqual(["a.JPG", "b.cr2"])
+  })
+
+  it("yields to the event loop every 200 entries and returns the same files", async () => {
+    const yielded = vi.fn(async () => {})
+    vi.stubGlobal("scheduler", { yield: yielded })
+    const dir = dirHandle(Array.from({ length: 450 }, (_, i) => fileHandle(`p${i}.jpg`)))
+    const found = await scanDirectory(dir, true)
+    vi.unstubAllGlobals()
+    expect(found).toHaveLength(450)
+    expect(yielded).toHaveBeenCalledTimes(2)
   })
 })

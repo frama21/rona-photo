@@ -32,7 +32,7 @@ export interface Ambiguity {
 
 /** What the catalog changes in the project before a sync: photos and collections to patch, add, or remove. */
 export interface Adoption {
-  images: Map<string, Pick<ImageRecord, "rating" | "colorLabel" | "flag" | "keywords">>
+  images: Map<string, Partial<Pick<ImageRecord, "rating" | "colorLabel" | "flag" | "keywords" | "source">>>
   collections: Map<string, Collection>
   added: Collection[]
   /** Collections synced before that another app deleted from the catalog since. */

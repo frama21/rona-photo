@@ -1,7 +1,10 @@
 import { AlertTriangle } from "lucide-react"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { Badge } from "@/shared/components/ui"
+import { Badge, KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
+
+/** The short app names shown in the "From" row. */
+const APP_SHORT_NAMES: Record<string, string> = { "rona-photo": "RONA", "nata-sort": "NATA", "kala-video": "KALA" }
 
 export function FileSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()
@@ -23,6 +26,15 @@ export function FileSection({ image }: Readonly<{ image: ImageRecord }>) {
           <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
           {t("metadata.file-section.source-file-is-missing")}
         </p>
+      )}
+      {image.source && (
+        <KeyValueList>
+          <KeyValueRow
+            label={t("metadata.file-section.from")}
+            value={`${image.source.path.split("/").at(-1)} · ${APP_SHORT_NAMES[image.source.app] ?? image.source.app}`}
+            title={image.source.path}
+          />
+        </KeyValueList>
       )}
       {image.unsupported && (
         <p className="flex items-start gap-1.5 text-status-warning">

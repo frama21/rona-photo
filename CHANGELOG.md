@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- File source (E3-5): an export written inside the project folder gets a catalog entry whose `source` links back to the
+  original (path, fingerprint, app) and which starts with the original's rating, label, flag and keywords; a re-export
+  updates the entry and keeps marks changed on it. The info panel shows a "From" row (`IMG_0001.jpg · RONA`) for files
+  that have a source. ADR-0045.
+- Dropping one folder on Welcome opens it as a project folder, exactly like Open folder (catalog read, NATA subfolders
+  included); loose files still copy into a browser-storage project. Files above the catalog limit are no longer cut
+  silently: one info toast says how many were not imported.
+- Large folders (E3-7): the folder scan yields to the event loop every 200 entries; e2e `large-folder` opens 2,000 files.
+
 ### Changed
 
 - Tooling is TypeScript only: the check scripts (`scripts/*.ts`, run with `node scripts/x.ts`), the oxlint plugin, its
@@ -18,8 +29,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   parsed tsconfig), Vite 8.4, Vitest 5, React 19.3, jsdom 31 and Playwright 1.65. `ImageData` pixel buffers are typed
   `Uint8ClampedArray<ArrayBuffer>`, jest-dom loads through `@testing-library/jest-dom/vitest`, and the `@/` path alias
   is relative (no `baseUrl`). `pnpm audit` is clean (glob and minimatch pinned to patched releases).
-- Known: the bundle budgets of `check:size` are exceeded after the upgrade (`exif-reader`, `react-vendor`,
-  `ui-vendor`) on top of the existing initial-JS overshoot; the budgets were not raised.
+- Bundle: the initial JS of Welcome went from 279,990 to 231,905 B gzip (the catalog pipeline, export engine and
+  ambiguity dialog load on demand) and EXIF reading uses exifreader's composable build (48,818 to 33,857 B). Budgets:
+  `__initial` 239,000 and `exif-reader` 34,900 (lowered), `react-vendor` 69,600 and `ui-vendor` 8,950 (React 19.3 and
+  lucide-react 1.82 grew; ADR-0046).
 
 - Dead code from a `knip` pass: `writeU16` removed, and helpers only used inside their own file are no longer exported.
 

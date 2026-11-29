@@ -1,4 +1,3 @@
-import { CatalogAmbiguityDialog } from "@/shared/components/catalog-ambiguity"
 import { lazy, Suspense } from "react"
 import { TooltipProvider } from "@/shared/components/ui/tooltip"
 import { Toaster } from "@/shared/components/ui/toast"
@@ -25,6 +24,10 @@ import { ModalHost } from "./modals/modal-host"
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
 // The project chrome (navbar, banners, status bar) ships with those screens, not with Welcome.
 const AppShell = lazy(loadAppShell)
+// Ambiguities only exist once a project is open, so the dialog (and the catalog code behind it) loads with it.
+const CatalogAmbiguityDialog = lazy(() =>
+  import("@/shared/components/catalog-ambiguity").then(m => ({ default: m.CatalogAmbiguityDialog }))
+)
 
 function CurrentPage() {
   const t = useT()
@@ -83,6 +86,7 @@ function LightsOutLayer() {
 
 export function App() {
   const lightsOut = useAppStore(s => s.ui.lightsOut)
+  const projectOpen = useAppStore(s => s.catalog.projectId !== null)
   return (
     <GlobalErrorBoundary>
       <ThemeProvider>
@@ -103,7 +107,11 @@ export function App() {
           <ActionHud />
           <Toaster />
           <ConfirmDialogGate />
-          <CatalogAmbiguityDialog />
+          {projectOpen && (
+            <Suspense fallback={null}>
+              <CatalogAmbiguityDialog />
+            </Suspense>
+          )}
         </TooltipProvider>
       </ThemeProvider>
     </GlobalErrorBoundary>

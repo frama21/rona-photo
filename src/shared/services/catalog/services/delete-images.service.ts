@@ -13,7 +13,7 @@ import { deleteFileInDirectory } from "@/core/storage/helpers/filesystem-api.hel
 import { SIDECAR_EXTENSION } from "@/app/config/app.config"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
-import { getProjectDirHandle } from "./project.service"
+import { getProjectDirHandle } from "./project-registry.service"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import type { DeleteFromDiskResult } from "@/shared/services/catalog/types/delete-images.types"

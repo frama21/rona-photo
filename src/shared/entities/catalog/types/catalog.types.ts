@@ -4,6 +4,13 @@ export type CatalogLabel = "red" | "yellow" | "green" | "blue" | "purple"
 export type CatalogFlag = "pick" | "reject" | null
 export type CatalogStatus = "valid" | "readonly" | "corrupt"
 
+/** Where an exported file came from (E3-5): the source's path and fingerprint at export time, and the exporting app. */
+export interface CatalogSource {
+  path: string
+  fp: string
+  app: string
+}
+
 /** The data every app shares about one media file; app-specific data (edits, timeline) never goes here. */
 export interface CatalogFile {
   path: string
@@ -15,6 +22,7 @@ export interface CatalogFile {
   flag: CatalogFlag
   keywords: string[]
   missing?: boolean
+  source?: CatalogSource
 }
 
 export interface CatalogCollection {

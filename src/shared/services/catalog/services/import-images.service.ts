@@ -44,6 +44,7 @@ import { timedStage, markImport } from "@/core/helpers/stage-timing.helper"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
 import { t } from "@/shared/i18n"
+import { toast } from "@/shared/components/ui"
 import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helper"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
 import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helper"
@@ -352,6 +353,12 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   const existingCount = state.catalog.images.length
   const capacity = MAX_CATALOG_SIZE - existingCount
   const queue = files.slice(0, Math.max(capacity, 0))
+  // Never cut silently: one info toast says how many were left out.
+  if (queue.length < files.length)
+    toast({
+      type: "info",
+      title: t("catalog.limit-toast", { count: files.length - queue.length, limit: MAX_CATALOG_SIZE })
+    })
   if (queue.length === 0) return summary
 
   markImport("start")

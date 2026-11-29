@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { getRecentProjects } from "@/shared/services/catalog"
+import { getRecentProjects } from "@/shared/services/catalog/services/project-registry.service"
 import type { WelcomeState } from "../types/welcome.types"
 
 /** Welcome's state, shared by its actions, the busy line and the recent list. Never persisted. */

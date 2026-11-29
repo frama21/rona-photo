@@ -2,12 +2,11 @@ export {
   openProjectFromDirectory,
   createOpfsProject,
   deleteProjectById,
-  getRecentProjects,
   getOriginalBlob,
-  getProjectDirHandle,
   writeSidecar
 } from "./services/project.service"
 // Opening a recent project also imports what its folder gained since.
+export { getProjectDirHandle, getRecentProjects } from "./services/project-registry.service"
 export { openProjectWithNewFiles as openProject } from "./services/open-project.service"
 export {
   subscribeAmbiguities,
@@ -20,6 +19,7 @@ export { hasValidBackup } from "./services/catalog-file.service"
 export { recoverFromBanner } from "./services/catalog-recovery.service"
 export { rebuildMissingAssets } from "./services/rebuild-assets.service"
 export { importFiles, toScannedFiles, attachSidecars } from "./services/import-images.service"
+export { recordExportedFile } from "./services/export-source.service"
 export { rejectedImageIds } from "./services/delete-images.service"
 
 export { confirmDeleteFromDisk } from "./helpers/confirm-delete.helper"

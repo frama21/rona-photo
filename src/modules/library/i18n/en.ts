@@ -108,6 +108,7 @@ export const en = {
   "library.smart-rules.op-lt": "<",
   "library.smart-rules.op-lte": "≤",
   "library.smart-rules.op-neq": "is not",
+  "metadata.file-section.from": "From",
   "metadata.file-section.source-file-is-missing": "Source file is missing",
   "metadata.info-section.format-hint": "Latitude, longitude in decimal degrees.",
   "metadata.info-section.from-camera": "From the camera. Editing overrides it; clearing restores it.",

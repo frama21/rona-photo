@@ -55,5 +55,17 @@ app. An OPFS project's catalog lives in its OPFS folder (`storage.opfsProjectDir
 `originals/`. `FileSystemHandle.move()` is not used anywhere in RONA; if it is ever needed, Chrome Android throws
 `InvalidStateError`, so fall back to copy-then-delete.
 
+**File source (2026-11-29, E3-5).** A catalog file entry may carry `source: { path, fp, app }`: the file was made from
+another file by `app`; `path` and `fp` are the source's at that time, and the link is kept even when the source is gone.
+It is additive in schema 1 (validated like the design-system reference, merged per field like the others). RONA writes it
+when an export lands inside the project folder ("Same as source", or a chosen folder `resolve()`d inside the project
+root): `recordExportedFile` goes through `updateCatalog` (the one serialized writer) and creates an entry for the new file
+(project-relative path, its fingerprint, size, mtime, `source` = the original's path and fingerprint with `rona-photo`),
+copying the original's rating, label, flag and keywords once. A re-export to the same path updates `fp`, size, mtime and
+`source` and leaves the marks alone, so what the user changed on the export stays. Downloads and folders outside the
+project write nothing. When the export is imported (it shows up as a new file on the next open), it takes its marks from
+that entry like any file, and `source` is mirrored into `ImageRecord.source` (always following the catalog, never edited in
+RONA) for the "From" row of the info panel (`name.jpg · RONA`, title = the full path).
+
 **Consequences.** `images[]` and the catalog can differ only transiently; on open the catalog wins. The fingerprint code
 is a copy of NATA's (the contract is `fingerprint-cases.json`). Tests: `src/shared/tests/unit/catalog-sync.test.ts`.

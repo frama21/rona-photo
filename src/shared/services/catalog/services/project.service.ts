@@ -3,7 +3,7 @@
  * original-file access, sidecar writing (PRD FR-CAT-001, FR-SYS-002).
  */
 
-import { storage, initStorage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services/storage.service"
 import {
   pickDirectory,
   persistDirectoryHandle,
@@ -23,6 +23,7 @@ import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/pro
 import { useAppStore } from "@/app/stores"
 import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constant"
 import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helper"
+import { dirHandles } from "./project-registry.service"
 import { applyCatalogOnOpen, syncCatalog } from "./catalog-sync.service"
 import { reconcileCatalog } from "./catalog-reconcile.service"
 import { setAmbiguities } from "./catalog-ambiguity.service"
@@ -34,9 +35,6 @@ import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
  * its renderer disposal here so the catalog never imports rendering (dependency inversion, ADR-0001).
  */
 const projectSwitchHooks: Array<() => void> = []
-
-/** Directory handles for open directory-mode projects (module state, not serializable). */
-const dirHandles = new Map<string, FileSystemDirectoryHandle>()
 
 /** Files a recent project's folder gained since it was last open, waiting to be imported, by project id. */
 const newFiles = new Map<string, ScannedFile[]>()
@@ -53,15 +51,6 @@ export function takeNewFiles(projectId: string): ScannedFile[] {
 }
 
 /**
- * The folder handle of an open directory-mode project.
- * @param projectId - The project id.
- * @returns The handle, or null.
- */
-export function getProjectDirHandle(projectId: string): FileSystemDirectoryHandle | null {
-  return dirHandles.get(projectId) ?? null
-}
-
-/**
  * Moves a project to the top of the recent list (at most 10).
  * @param entry - The project's recent entry.
  */
@@ -69,15 +58,6 @@ async function updateRecents(entry: RecentProject): Promise<void> {
   const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
   const next = [entry, ...recents.filter(r => r.id !== entry.id)].slice(0, 10)
   await storage.kv.set(RECENTS_KEY, next)
-}
-
-/**
- * The recently opened projects, newest first.
- * @returns The recent projects.
- */
-export async function getRecentProjects(): Promise<RecentProject[]> {
-  await initStorage()
-  return (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
 }
 
 /**
@@ -201,11 +181,13 @@ async function backupForeignDB(handle: FileSystemDirectoryHandle, raw: unknown):
  * "Open folder": binds a project to a user-picked folder. A `.rona-db.json` already in the folder is the source of
  * truth — it is loaded (never rebuilt) and only reconciled with the files on disk (FL-01, ADR-0027). A folder with
  * no database becomes a new project. A database that cannot be read is left untouched and nothing is opened.
- * @returns What happened, or null when the picker was cancelled.
+ * @param dropped - A folder handle from a drop; without it the folder picker opens.
+ * @returns What happened, or null when the picker was cancelled (or write access to a dropped folder was refused).
  */
-export async function openProjectFromDirectory(): Promise<OpenFolderOutcome> {
-  const handle = await pickDirectory("readwrite")
-  if (!handle) return null
+export async function openProjectFromDirectory(dropped?: FileSystemDirectoryHandle): Promise<OpenFolderOutcome> {
+  // A folder dropped on Welcome is the same as a picked one, once it can be written to.
+  const handle = dropped ?? (await pickDirectory("readwrite"))
+  if (!handle || (dropped && !(await ensureHandlePermission(handle, "readwrite")))) return null
 
   const found = await readJSONFromDirectoryStatus<ProjectDB>(handle, PROJECT_DB_FOLDER_FILENAME)
   if (found.status === "corrupt") return { kind: "corrupt" }

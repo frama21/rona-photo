@@ -21,6 +21,23 @@ export function droppedEntries(items: DataTransferItemList): Array<FileSystemEnt
 }
 
 /**
+ * Starts reading the handle of every dropped file item (a folder comes back as a directory handle, which a project
+ * can be bound to). Must run synchronously in the drop event: the items go stale after an await.
+ * @param items - The drop's data transfer items.
+ * @returns One promise per file item, in the order of `droppedEntries`; null where the browser has no handle.
+ */
+export function droppedHandles(items: DataTransferItemList): Array<Promise<FileSystemHandle | null>> {
+  const handles: Array<Promise<FileSystemHandle | null>> = []
+  for (const item of Array.from(items)) {
+    if (item.kind !== "file") continue
+    const get = (item as DataTransferItem & { getAsFileSystemHandle?: () => Promise<FileSystemHandle | null> })
+      .getAsFileSystemHandle
+    handles.push(get ? get.call(item).catch(() => null) : Promise.resolve(null))
+  }
+  return handles
+}
+
+/**
  * Collects the importable files (and sidecars) among dropped entries, walking folders.
  * @param entries - The dropped entries.
  * @param includeSubfolders - Whether to descend into subfolders.

@@ -30,7 +30,8 @@ import {
   getLutForSettings,
   grainSeedFor,
   getOriginalBlob,
-  getProjectDirHandle
+  getProjectDirHandle,
+  recordExportedFile
 } from "@/shared/services/catalog"
 import type { PhotoExportJob, SourceFormat } from "@/core/export/types/export-job.types"
 import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constant"
@@ -118,7 +119,8 @@ export function canPickExportFolder(): boolean {
 
 /**
  * Where one photo's file goes: a file handle in the chosen folder or next to the original (the worker streams into
- * it), or OPFS for downloads. Also returns how to delete a partial file if the photo fails.
+ * it), or OPFS for downloads. Also returns how to delete a partial file if the photo fails, and, when the file lands
+ * inside the project folder, that folder and the file's path in it (its catalog entry, E3-5).
  * @param fileName - The file name.
  * @param image - The photo (for next-to-original writes).
  * @param destination - Downloads, a folder, or next to the originals.
@@ -128,25 +130,37 @@ async function resolveTarget(
   fileName: string,
   image: ImageRecord,
   destination: ExportDestination
-): Promise<{ target: PhotoExportJob["target"]; remove: () => Promise<void> }> {
+): Promise<{
+  target: PhotoExportJob["target"]
+  remove: () => Promise<void>
+  inProject: { root: FileSystemDirectoryHandle; path: string } | null
+}> {
   let root: FileSystemDirectoryHandle | null = null
   let path = fileName
-  if (destination.kind === "folder" && destination.directory) root = destination.directory
-  else if (destination.kind === "source") {
-    const projectId = useAppStore.getState().catalog.projectId
-    root = projectId ? getProjectDirHandle(projectId) : null
+  const projectId = useAppStore.getState().catalog.projectId
+  const projectRoot = projectId ? getProjectDirHandle(projectId) : null
+  let inProject: { root: FileSystemDirectoryHandle; path: string } | null = null
+  if (destination.kind === "folder" && destination.directory) {
+    root = destination.directory
+    // A chosen folder inside the project folder counts as in the project.
+    const within = projectRoot ? await projectRoot.resolve(root).catch(() => null) : null
+    if (projectRoot && within) inProject = { root: projectRoot, path: [...within, fileName].join("/") }
+  } else if (destination.kind === "source") {
+    root = projectRoot
     if (!root) throw new ExportPhotoError("write")
     // Land next to the original, keeping its subfolder
     const parent = image.relativePath.split("/").slice(0, -1).join("/")
     path = parent ? `${parent}/${fileName}` : fileName
+    inProject = { root, path }
   }
-  if (!root) return { target: { kind: "opfs", fileName }, remove: async () => undefined }
+  if (!root) return { target: { kind: "opfs", fileName }, remove: async () => undefined, inProject: null }
   const dirRoot = root
   const handle = await fileHandleInDirectory(dirRoot, path).catch((cause: unknown) => {
     throw new ExportPhotoError("write", { cause })
   })
   return {
     target: { kind: "handle", handle },
+    inProject,
     remove: async () => {
       const parts = path.split("/")
       let dir = dirRoot
@@ -434,6 +448,11 @@ async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
     const out = await run.done
     const deliverStart = performance.now()
     deliverOutput(batch, out.file, fileName, resolved.target)
+    // Written inside the project folder: its catalog entry links back to the original (best effort, never throws).
+    if (resolved.inProject) {
+      const current = useAppStore.getState().catalog.images.find(x => x.id === image.id) ?? image
+      await recordExportedFile(resolved.inProject.root, resolved.inProject.path, current)
+    }
     recordExportPhase(trace, { phase: "deliver", at: 0, durationMs: performance.now() - deliverStart })
     if (out.fromEmbeddedPreview) result.embeddedPreview = (result.embeddedPreview ?? 0) + 1
     finishExportTrace(trace, "ok")

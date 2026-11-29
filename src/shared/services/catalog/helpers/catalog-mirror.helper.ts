@@ -10,7 +10,7 @@ import { uuid } from "@/shared/helpers/uuid.helper"
  * @param img - The photo.
  * @returns The rating, label, flag and keywords.
  */
-function shared(img: ImageRecord): Pick<CatalogFile, "rating" | "colorLabel" | "flag" | "keywords"> {
+export function shared(img: ImageRecord): Pick<CatalogFile, "rating" | "colorLabel" | "flag" | "keywords"> {
   return {
     rating: img.rating,
     colorLabel: COLORS.has(img.colorLabel) ? (img.colorLabel as CatalogFile["colorLabel"]) : null,
@@ -62,6 +62,7 @@ export function applyCatalog(images: ImageRecord[], collections: Collection[], c
     img.colorLabel = e.colorLabel ?? "none"
     img.flag = e.flag ?? "none"
     img.keywords = [...e.keywords]
+    img.source = e.source ? { ...e.source } : undefined
   }
   // Synced before but gone from the catalog: another app deleted it.
   const inCatalog = new Set(c.collections.map(k => k.id))
@@ -196,7 +197,13 @@ export function adoptFromCatalog(
     const e = fid ? c.files[fid] : undefined
     if (!fid || !e) continue
     imageByFile.set(fid, img.id)
-    if (last.has(img.id) && sharedSignature(img) !== last.get(img.id)) continue // RONA changed it: mirror
+    // The link to the source file is never edited here: it always follows the catalog.
+    const source = JSON.stringify(img.source) === JSON.stringify(e.source) ? undefined : { source: e.source }
+    if (last.has(img.id) && sharedSignature(img) !== last.get(img.id)) {
+      // RONA changed the marks: mirror them; only the source link is taken.
+      if (source) out.images.set(img.id, source)
+      continue
+    }
     const have = shared(img)
     const same =
       JSON.stringify([have.rating, have.colorLabel, have.flag, have.keywords]) ===
@@ -206,8 +213,10 @@ export function adoptFromCatalog(
         rating: e.rating,
         colorLabel: e.colorLabel ?? "none",
         flag: e.flag ?? "none",
-        keywords: [...e.keywords]
+        keywords: [...e.keywords],
+        ...source
       })
+    else if (source) out.images.set(img.id, source)
   }
   const mapped = new Set(imageByFile.values())
   for (const k of c.collections) {

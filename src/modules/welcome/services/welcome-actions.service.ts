@@ -1,14 +1,4 @@
 import { useAppStore } from "@/app/stores"
-import {
-  attachSidecars,
-  createOpfsProject,
-  deleteProjectById,
-  adoptCatalogAfterImport,
-  importFiles,
-  openProject,
-  openProjectFromDirectory,
-  rebuildMissingAssets
-} from "@/shared/services/catalog"
 import { fileExtension, scanDirectory } from "@/core/storage/helpers/filesystem-api.helper"
 import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
 import { IMPORTABLE_EXTENSIONS } from "@/app/config/app.config"
@@ -20,6 +10,12 @@ import { confirmDialog, toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers/error-message.helper"
 import { useWelcomeStore } from "../stores/welcome.store"
+
+/**
+ * The catalog code loads on the first action, not with Welcome (it is warmed while Welcome is idle).
+ * @returns The catalog module.
+ */
+const catalog = () => import("@/shared/services/catalog")
 
 /**
  * Runs a project action unless one is already running, flagging Welcome busy meanwhile.
@@ -43,46 +39,53 @@ async function whileBusy(action: () => Promise<void>): Promise<void> {
  * @returns When done.
  */
 export function openFolderProject(): Promise<void> {
-  return whileBusy(async () => {
-    try {
-      const outcome = await openProjectFromDirectory()
-      if (!outcome) return // cancelled
-      if (outcome.kind === "corrupt") {
-        toast({
-          type: "error",
-          title: t("welcome.welcome-page.project-unreadable"),
-          description: t("welcome.welcome-page.project-unreadable-hint")
-        })
-        return
-      }
-      if (outcome.kind === "restored") {
-        await finishRestore(outcome)
-        return
-      }
-      const files = await scanDirectory(outcome.handle, true)
-      if (files.length === 0) {
-        toast({ type: "info", title: t("welcome.welcome-page.no-photos-found-in") })
-        return
-      }
-      const summary = await importFiles(files)
-      // The folder may already have a catalog (NATA's sort folders): its collections now find their photos.
-      await adoptCatalogAfterImport(outcome.handle)
-      toast({
-        type: "success",
-        title: t("welcome.welcome-page.imported-photos", { count: summary.imported }),
-        description:
-          summary.errors.length > 0
-            ? t("welcome.welcome-page.files-failed", { count: summary.errors.length })
-            : undefined
-      })
-    } catch (err) {
+  return whileBusy(() => openFolderOutcome())
+}
+
+/**
+ * Opens a folder as a project and reports the result: the picked one, or a dropped folder handle.
+ * @param dropped - A folder handle from a drop; without it the folder picker opens.
+ * @returns When done.
+ */
+async function openFolderOutcome(dropped?: FileSystemDirectoryHandle): Promise<void> {
+  try {
+    const outcome = await (await catalog()).openProjectFromDirectory(dropped)
+    if (!outcome) return // cancelled
+    if (outcome.kind === "corrupt") {
       toast({
         type: "error",
-        title: t("welcome.welcome-page.could-not-open-project"),
-        description: errorMessage(err)
+        title: t("welcome.welcome-page.project-unreadable"),
+        description: t("welcome.welcome-page.project-unreadable-hint")
       })
+      return
     }
-  })
+    if (outcome.kind === "restored") {
+      await finishRestore(outcome)
+      return
+    }
+    const files = await scanDirectory(outcome.handle, true)
+    if (files.length === 0) {
+      toast({ type: "info", title: t("welcome.welcome-page.no-photos-found-in") })
+      return
+    }
+    const summary = await (await catalog()).importFiles(files)
+    // The folder may already have a catalog (NATA's sort folders): its collections now find their photos.
+    await (await catalog()).adoptCatalogAfterImport(outcome.handle)
+    toast({
+      type: "success",
+      title: t("welcome.welcome-page.imported-photos", { count: summary.imported }),
+      description:
+        summary.errors.length > 0
+          ? t("welcome.welcome-page.files-failed", { count: summary.errors.length })
+          : undefined
+    })
+  } catch (err) {
+    toast({
+      type: "error",
+      title: t("welcome.welcome-page.could-not-open-project"),
+      description: errorMessage(err)
+    })
+  }
 }
 
 /**
@@ -96,10 +99,11 @@ async function finishRestore(outcome: Extract<OpenFolderOutcome, { kind: "restor
     return
   }
   const { toImport, restored, edited, missing } = outcome.reconcile
-  const summary = toImport.length > 0 ? await importFiles(toImport) : { imported: 0, errors: [] as unknown[] }
-  if (toImport.length > 0) await adoptCatalogAfterImport(outcome.handle) // members in the new files join their collections
+  const summary =
+    toImport.length > 0 ? await (await catalog()).importFiles(toImport) : { imported: 0, errors: [] as unknown[] }
+  if (toImport.length > 0) await (await catalog()).adoptCatalogAfterImport(outcome.handle) // members in the new files join their collections
   // The database came with the folder, but thumbnails and previews live in this browser: make the ones it lacks.
-  void rebuildMissingAssets()
+  void (await catalog()).rebuildMissingAssets()
   toast({
     type: "success",
     title: t("welcome.welcome-page.restored-summary", { restored, edited, added: summary.imported, missing }),
@@ -122,7 +126,7 @@ export function createBrowserProject(name: string): Promise<void> {
   void requestPersistentStorage()
   return whileBusy(async () => {
     try {
-      await createOpfsProject(name.trim() || "My Photos")
+      await (await catalog()).createOpfsProject(name.trim() || "My Photos")
       useAppStore.getState().ui.openModal("import")
     } catch (err) {
       toast({
@@ -142,8 +146,8 @@ export function createBrowserProject(name: string): Promise<void> {
 export function openRecentProject(id: string): Promise<void> {
   return whileBusy(async () => {
     try {
-      const ok = await openProject(id)
-      if (ok) void rebuildMissingAssets() // e.g. the browser's storage was cleared since this project was last open
+      const ok = await (await catalog()).openProject(id)
+      if (ok) void (await catalog()).rebuildMissingAssets() // e.g. the browser's storage was cleared since this project was last open
       if (!ok) {
         toast({ type: "error", title: t("welcome.welcome-page.project-could-not-be") })
         useWelcomeStore.getState().refreshRecents()
@@ -170,7 +174,7 @@ export async function deleteRecentProject(project: RecentProject): Promise<void>
   })
   if (!ok) return
   try {
-    await deleteProjectById(project.id)
+    await (await catalog()).deleteProjectById(project.id)
     toast({ type: "success", title: t("welcome.welcome-page.deleted-project", { name: project.name }) })
   } catch (err) {
     toast({
@@ -183,24 +187,37 @@ export async function deleteRecentProject(project: RecentProject): Promise<void>
 }
 
 /**
- * Photos dropped on Welcome: a new browser-storage project ("My Photos") is created for them and they are imported into
+ * Items dropped on Welcome. One folder opens as a project folder (like Open folder); anything else: a new browser-storage project ("My Photos") is created for them and they are imported into
  * it; the import's progress shows in the status bar of the Library it opens.
  * @param entries - The dropped entries, read synchronously from the drop event (they go stale after an await).
+ * @param handles - The dropped items' handle promises, collected synchronously in the same event.
  * @returns When the import has finished.
  */
-export function dropPhotosAsProject(entries: Array<FileSystemEntry | File>): Promise<void> {
+export function dropPhotosAsProject(
+  entries: Array<FileSystemEntry | File>,
+  handles: Array<Promise<FileSystemHandle | null>> = []
+): Promise<void> {
   void requestPersistentStorage() // still inside the drop gesture, as for "New project"
   return whileBusy(async () => {
+    // One dropped folder is a project folder, exactly like "Open folder" (catalog read, NATA subfolders included).
+    // Loose files, several items, or a browser without drop handles keep the copy into a browser-storage project.
+    const only = handles.length === 1 && entries.length === 1 ? await handles[0] : null
+    if (only?.kind === "directory") {
+      await openFolderOutcome(only as FileSystemDirectoryHandle)
+      return
+    }
     try {
       const collected: ScannedFile[] = []
       await collectDropped(entries, true, collected)
-      const files = attachSidecars(collected).filter(f => IMPORTABLE_EXTENSIONS.has(fileExtension(f.file.name)))
+      const files = (await catalog())
+        .attachSidecars(collected)
+        .filter(f => IMPORTABLE_EXTENSIONS.has(fileExtension(f.file.name)))
       if (files.length === 0) {
         toast({ type: "info", title: t("welcome.welcome-page.no-photos-in-drop") })
         return
       }
-      await createOpfsProject("My Photos")
-      const summary = await importFiles(files)
+      await (await catalog()).createOpfsProject("My Photos")
+      const summary = await (await catalog()).importFiles(files)
       toast({
         type: "success",
         title: t("welcome.welcome-page.imported-photos", { count: summary.imported }),

@@ -10,6 +10,7 @@ export type {
   CatalogFlag,
   CatalogLabel,
   CatalogRating,
+  CatalogSource,
   CatalogStatus,
   MatchCandidate,
   MatchResult

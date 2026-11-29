@@ -4,6 +4,7 @@ import type { en } from "./en"
 export const id: Record<keyof typeof en, string> = {
   "catalog.read-only-toast":
     "Katalog bersama hanya baca: ditulis versi yang lebih baru atau tidak terbaca. Rating dan label tidak akan disimpan ke sana.",
+  "catalog.limit-toast": "{count, plural, other {# file tidak diimpor}} (batas {limit})",
   "catalog.recovered-toast": "Katalog dipulihkan",
   "catalog.fresh-toast": "Katalog baru dimulai",
   "catalog.recover-failed-toast": "Katalog tidak bisa dipulihkan.",

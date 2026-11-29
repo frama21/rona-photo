@@ -107,6 +107,7 @@ export const id: Record<keyof typeof en, string> = {
   "library.smart-rules.op-lt": "<",
   "library.smart-rules.op-lte": "≤",
   "library.smart-rules.op-neq": "bukan",
+  "metadata.file-section.from": "Dari",
   "metadata.file-section.source-file-is-missing": "File sumber tidak ditemukan",
   "metadata.info-section.format-hint": "Lintang, bujur dalam derajat desimal.",
   "metadata.info-section.from-camera": "Dari kamera. Menyunting akan menimpanya; mengosongkan memulihkannya.",

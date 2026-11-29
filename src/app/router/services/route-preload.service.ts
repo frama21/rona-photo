@@ -17,7 +17,11 @@ export const loadAppShell = () => import("../layouts/app-shell").then(m => ({ de
  * @returns A promise that settles when the chunks are in (failures are ignored: the real navigation will retry).
  */
 export function preloadRoutes(): Promise<unknown> {
-  return Promise.allSettled([loadAppShell(), ...ROUTES.map(r => r.preload?.())]).then(results => {
+  return Promise.allSettled([
+    loadAppShell(),
+    import("@/shared/services/catalog"),
+    ...ROUTES.map(r => r.preload?.())
+  ]).then(results => {
     loaded = results.every(r => r.status === "fulfilled")
     return results
   })
