@@ -116,9 +116,9 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
     expect(noOverflow).toBe(true)
     await dialog.getByRole("spinbutton", { name: "Port" }).fill(PORT)
     await page.keyboard.press("Enter")
-    await dialog.getByRole("switch", { name: /Allow Claude Code/ }).click()
+    await dialog.getByRole("switch", { name: /Allow AI agents/ }).click()
     await expect(dialog.getByTestId("claude-code-status")).toHaveText("Connected", { timeout: 20_000 })
-    await expect(page.getByText("Claude Code connected")).toBeVisible()
+    await expect(page.getByText("AI agent connected")).toBeVisible()
     await page.keyboard.press("Escape")
 
     const status = await call("get_status")
@@ -211,9 +211,9 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
     // Turning it off disconnects.
     await page.getByRole("button", { name: "Settings" }).first().click()
     await page.getByRole("dialog", { name: "Settings" }).getByRole("tab", { name: "MCP" }).click()
-    await page.getByRole("switch", { name: /Allow Claude Code/ }).click()
+    await page.getByRole("switch", { name: /Allow AI agents/ }).click()
     await expect(page.getByTestId("claude-code-status")).toHaveText("Off")
-    await expect(page.getByText("Claude Code disconnected")).toBeVisible()
+    await expect(page.getByText("AI agent disconnected")).toBeVisible()
     expect((await call("list_photos")).body.code).toBe("NO_TAB")
   } finally {
     await client.close()

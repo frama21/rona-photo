@@ -218,7 +218,7 @@ const applyPreset: McpToolHandler = async params => {
     }
   assertIdle()
   const n = batch(
-    `Applied Preset "${preset.name}" (Claude Code)`,
+    `Applied Preset "${preset.name}" (AI agent)`,
     found.map(i => i.id),
     img => ({
       settings: applyPartialSettings(img.editSettings, preset.settings)
@@ -244,7 +244,7 @@ const setAdjustments: McpToolHandler = async params => {
     }
   assertIdle()
   const n = batch(
-    "Adjusted (Claude Code)",
+    "Adjusted (AI agent)",
     found.map(i => i.id),
     img => ({
       settings: applyPartialSettings(img.editSettings, valid(checkSettingsPatch(img.editSettings, p.settings)))
@@ -272,7 +272,7 @@ const resetEdits: McpToolHandler = async params => {
     }
   assertIdle()
   const n = batch(
-    "Reset All (Claude Code)",
+    "Reset All (AI agent)",
     found.map(i => i.id),
     img => ({
       settings: keepPhotoMatch(createDefaultEditSettings(), img.editSettings),
@@ -290,7 +290,7 @@ const undo: McpToolHandler = async () => {
   assertIdle()
   const catalog = useAppStore.getState().catalog
   if (!lastMcpLabel || catalog.lastBatch?.label !== lastMcpLabel)
-    throw new McpToolError("NOT_FOUND", "Nothing from Claude Code to undo")
+    throw new McpToolError("NOT_FOUND", "Nothing from the AI agent to undo")
   const label = lastMcpLabel
   lastMcpLabel = null
   const n = catalog.undoLastBatch()

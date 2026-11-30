@@ -15,8 +15,8 @@ export const id: Record<keyof typeof en, string> = {
     "Ada perubahan di sini yang belum tersimpan. Muat ulang untuk memakai versi lain, atau pertahankan punyamu dan simpan di atasnya.",
   "project.reload": "Muat ulang",
   "project.keep-mine": "Pertahankan punyaku",
-  "mcp.connected-toast": "Claude Code tersambung",
-  "mcp.disconnected-toast": "Claude Code terputus",
+  "mcp.connected-toast": "AI agent tersambung",
+  "mcp.disconnected-toast": "AI agent terputus",
   "catalog.damaged-title": "Katalog bersama rusak",
   "catalog.damaged-note":
     "Tanda dan koleksi hanya dibaca sampai dipulihkan. File rusak disimpan sebagai salinan, tidak dihapus.",

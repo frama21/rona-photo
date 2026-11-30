@@ -385,7 +385,7 @@ export interface StatusSlice {
 // MCP slice: the loopback bridge to Claude Code (ADR-0050)
 // ---------------------------------------------------------------------------
 
-/** Settings > Claude Code status: off, waiting for the MCP server, connected, or another tab holds the bridge. */
+/** Settings > MCP status: off, waiting for the MCP server, connected, or another tab holds the bridge. */
 export type McpBridgeStatus = "off" | "waiting" | "connected" | "another-tab"
 
 export interface McpSlice {

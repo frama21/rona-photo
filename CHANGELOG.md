@@ -37,7 +37,9 @@ RONA now shares one project folder with NATA and KALA, and Claude Code can drive
   `DENIED`); every call is logged to `.rona-mcp-log.jsonl`. Without a tab the server reads a project folder and writes
   marks to the shared catalog. Settings gets an MCP section (switch, status, port) whose copyable config is always
   `npx -y <RONA address>/mcp`: `pnpm build` packs the server as `dist/mcp`, and `pnpm dev` serves the same package at
-  `/mcp`, so the config never points into the repo. README "Using with Claude Code".
+  `/mcp`, so the config never points into the repo. The section, the connect toasts, the Suite workflow step and
+  the history labels of MCP edits say "AI agent", not a product name, since any agent that supports MCP can connect.
+  README "Using with Claude Code".
 - **Help > Suite workflow**: a dialog with the four steps (NATA, RONA, KALA, Claude Code), English and Indonesian, loaded
   on demand.
 - A contract test opens the shared suite fixture folder through the catalog path and matches its `expect.json`;

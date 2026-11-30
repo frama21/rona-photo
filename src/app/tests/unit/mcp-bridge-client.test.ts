@@ -84,10 +84,10 @@ describe("bridge client", () => {
     vi.advanceTimersByTime(500)
     expect(status()).toBe("connected")
     expect(toast).toHaveBeenCalledTimes(1)
-    expect(toast.mock.calls[0][0]).toMatchObject({ type: "info", title: "Claude Code connected" })
+    expect(toast.mock.calls[0][0]).toMatchObject({ type: "info", title: "AI agent connected" })
     last().drop()
     expect(status()).toBe("waiting")
-    expect(toast.mock.calls[1][0]).toMatchObject({ title: "Claude Code disconnected" })
+    expect(toast.mock.calls[1][0]).toMatchObject({ title: "AI agent disconnected" })
   })
 
   it("a second tab (4001) shows another-tab, no toast, and keeps trying", () => {

@@ -90,7 +90,7 @@ describe("without a tab", () => {
     const r = await call("list_photos")
     expect(r.isError).toBe(true)
     expect(r.body).toMatchObject({ code: "NO_TAB" })
-    expect(String(r.body.message)).toContain("Settings > Claude Code")
+    expect(String(r.body.message)).toContain("Settings > MCP")
     expect((await call("export_photos", { photos: ["a"] })).body.code).toBe("NO_TAB")
     expect((await call("apply_preset", { photos: ["a"], preset: "x" })).body.code).toBe("NO_TAB")
   })

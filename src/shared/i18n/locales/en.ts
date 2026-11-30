@@ -17,8 +17,8 @@ export const en = {
     "You have unsaved changes here. Reload to take the other version, or keep yours and save over it.",
   "project.reload": "Reload",
   "project.keep-mine": "Keep mine",
-  "mcp.connected-toast": "Claude Code connected",
-  "mcp.disconnected-toast": "Claude Code disconnected",
+  "mcp.connected-toast": "AI agent connected",
+  "mcp.disconnected-toast": "AI agent disconnected",
   "catalog.damaged-title": "Shared catalog is damaged",
   "catalog.damaged-note":
     "Marks and collections are read-only until it is restored. The damaged file is kept as a copy, not deleted.",

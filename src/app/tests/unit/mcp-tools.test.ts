@@ -62,7 +62,7 @@ describe("reads", () => {
     }
     expect(r.has_edits).toBe(true)
     expect(Object.keys(r.adjustments)).toEqual(["exposure"])
-    expect(r.history).toEqual(["Adjusted (Claude Code)"])
+    expect(r.history).toEqual(["Adjusted (AI agent)"])
     expect((await call("get_photo", { photo: "zzz" })).error?.code).toBe("NOT_FOUND")
   })
 })
@@ -116,7 +116,7 @@ describe("edits", () => {
     const r = await call("apply_preset", { photos: ["a", "b"], preset: "warm sunset" })
     expect(r.data).toMatchObject({ applied: 2, preset: "Warm Sunset" })
     expect(img("a").editSettings.contrast).toBe(12)
-    expect(img("a").history.at(-1)?.label).toBe('Applied Preset "Warm Sunset" (Claude Code)')
+    expect(img("a").history.at(-1)?.label).toBe('Applied Preset "Warm Sunset" (AI agent)')
     expect(img("c").editSettings.contrast).toBe(0)
     expect((await call("undo")).data).toMatchObject({ photos: 2 })
     expect(img("a").editSettings.contrast).toBe(0)
@@ -157,7 +157,7 @@ describe("edits", () => {
     expect(img("a").editSettings.exposure).toBe(1)
     await call("reset_edits", { photos: ["a"] })
     expect(img("a").editSettings.exposure).toBe(0)
-    expect(img("a").history.at(-1)?.label).toBe("Reset All (Claude Code)")
+    expect(img("a").history.at(-1)?.label).toBe("Reset All (AI agent)")
     expect(img("b").editSettings.exposure).toBe(1)
   })
 

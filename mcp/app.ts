@@ -24,7 +24,7 @@ export function createRonaServer(opts: RonaServerOptions): { mcp: McpServer; bri
   const bridge = startBridge({ ...opts, log: line => console.error(`[rona-mcp] ${line}`) })
   let problem: string | null = null
   bridge.ready.catch((err: Error) => {
-    problem = `The bridge could not listen on 127.0.0.1:${opts.port} (${err.message}). Another RONA MCP server may be running; set RONA_MCP_PORT and the same port in RONA Settings > Claude Code.`
+    problem = `The bridge could not listen on 127.0.0.1:${opts.port} (${err.message}). Another RONA MCP server may be running; set RONA_MCP_PORT and the same port in RONA Settings > MCP.`
     console.error(`[rona-mcp] ${problem}`)
   })
   const mcp = new McpServer({ name: "rona", version: VERSION })

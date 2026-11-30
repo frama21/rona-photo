@@ -145,8 +145,7 @@ export function startBridge(opts: BridgeOptions): Bridge {
   ): Promise<unknown> =>
     new Promise((resolve, reject) => {
       const ws = tab
-      if (!ws)
-        return reject(new BridgeError("NO_TAB", "Open RONA, open the project, and turn on Settings > Claude Code"))
+      if (!ws) return reject(new BridgeError("NO_TAB", "Open RONA, open the project, and turn on Settings > MCP"))
       const id = crypto.randomUUID()
       const fire = (): void => {
         pending.delete(id)

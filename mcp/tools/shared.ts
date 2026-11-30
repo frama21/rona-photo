@@ -61,7 +61,7 @@ export async function placeOf(
   throw new BridgeError(
     "NO_TAB",
     ctx.bridgeProblem() ??
-      "Open RONA, open the project, and turn on Settings > Claude Code (or pass project_path for a folder on disk)"
+      "Open RONA, open the project, and turn on Settings > MCP (or pass project_path for a folder on disk)"
   )
 }
 

@@ -3,7 +3,7 @@ import type { SliceCreator } from "./types/slice.types"
 import type { McpSlice } from "./types/stores.types"
 
 /**
- * The MCP slice: the opt-in switch, the bridge port, and the connection status shown in Settings > Claude Code.
+ * The MCP slice: the opt-in switch, the bridge port, and the connection status shown in Settings > MCP.
  * @param set - Zustand (immer) state setter.
  * @returns The MCP slice.
  */

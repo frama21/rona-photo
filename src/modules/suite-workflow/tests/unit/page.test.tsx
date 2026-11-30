@@ -18,7 +18,7 @@ describe("SuiteWorkflowDialog", () => {
       expect.stringContaining("NATA — Sort"),
       expect.stringContaining("RONA — Edit"),
       expect.stringContaining("KALA — Video"),
-      expect.stringContaining("Claude Code (optional)")
+      expect.stringContaining("AI agent (optional)")
     ])
     expect(steps[1].textContent).toMatch(/You are here/)
     expect(screen.getAllByText("You are here")).toHaveLength(1)

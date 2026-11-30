@@ -1,6 +1,6 @@
 /**
  * The tab's side of the Claude Code bridge (design-system/foundations/Mcp.mdx). Loaded only when the user turns it on in
- * Settings > Claude Code; while it is off the app opens no connection. The tab connects to the local MCP server on
+ * Settings > MCP; while it is off the app opens no connection. The tab connects to the local MCP server on
  * 127.0.0.1, says which project is open, and runs the calls the server sends, one at a time.
  */
 import { useAppStore } from "@/app/stores"
