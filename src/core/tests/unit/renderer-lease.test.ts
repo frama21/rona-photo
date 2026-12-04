@@ -6,6 +6,8 @@ vi.mock("@/core/render/services/renderer.service", () => ({
   createRenderer: (...a: unknown[]) => createRenderer(...(a as []))
 }))
 
+import { RENDERER_RETRY_MS } from "@/core/render/constants/renderer-lease.constant"
+
 class FakeCanvas {
   constructor(
     public width: number,
@@ -57,12 +59,24 @@ describe("createRendererLease", () => {
     expect(createRenderer).not.toHaveBeenCalled()
   })
 
-  it("caches a failed creation as null (callers stay on the CPU path)", async () => {
-    createRenderer.mockResolvedValueOnce(null as never)
-    const lease = await make()
-    expect(await lease.acquire()).toBeNull()
-    expect(await lease.acquire()).toBeNull()
-    expect(createRenderer).toHaveBeenCalledTimes(1)
+  it("does not cache a failed creation forever: null or rejected is retried after the backoff", async () => {
+    vi.useFakeTimers()
+    try {
+      createRenderer.mockResolvedValueOnce(null as never)
+      createRenderer.mockRejectedValueOnce(new Error("lost"))
+      const lease = await make()
+      expect(await lease.acquire()).toBeNull()
+      expect(await lease.acquire()).toBeNull() // inside the backoff: no new attempt
+      expect(createRenderer).toHaveBeenCalledTimes(1)
+      vi.advanceTimersByTime(RENDERER_RETRY_MS)
+      expect(await lease.acquire()).toBeNull() // second attempt rejects
+      expect(createRenderer).toHaveBeenCalledTimes(2)
+      vi.advanceTimersByTime(RENDERER_RETRY_MS)
+      expect(await lease.acquire()).not.toBeNull()
+      expect(createRenderer).toHaveBeenCalledTimes(3)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("dispose frees the renderer and lets the next acquire start fresh", async () => {

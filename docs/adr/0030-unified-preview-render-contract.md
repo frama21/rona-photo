@@ -44,6 +44,8 @@ Retouch, LUT, masks (including AI-mask bitmaps) and crop were already applied by
    same file name with other content rewrites `lut.hash` on every photo that uses the name (`refreshLutHash`), and the
    renderer reloads the LUT when the hash changes. A photo whose LUT was applied before this has no hash and keeps its old
    signature (no forced regeneration); it only goes stale if that LUT is re-imported under the same name and not re-applied.
+   _Amended 2026-12-03 by ADR-0048:_ a changed signature no longer waits for a cell on screen. The freshness service
+   enqueues every record whose signature differs from `thumbSigs[id]`, mounted or not, and a failed render is retried.
    The default settings carry the `hash` key (undefined, so absent from JSON) because hydration drops unknown keys.
    An AI-mask bitmap is not hashed: `saveMaskBitmap` is the only writer and mints a fresh `uuid` ref per mask, so a ref
    is **immutable**; code that ever refines a mask bitmap in place must mint a new ref (the renderer also caches a mask

@@ -4,4 +4,6 @@ import type { ImageRecord } from "@/shared/entities/image-record/index"
 export interface Job {
   image: ImageRecord
   refs: number
+  /** Wanted regardless of cells (freshness, retries): scrolling away does not drop it. */
+  pinned: boolean
 }

@@ -1,8 +1,12 @@
 /** A project opened from a moved folder has photos and edits but no thumbnails here (ADR-0027): they are rebuilt. */
 import { describe, it, expect, vi, beforeEach } from "vitest"
+import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 
 const files = new Map<string, Blob>()
 const key = (kind: string, size: string | undefined, name: string) => `${kind}/${size ?? ""}/${name}`
+vi.mock("@/shared/services/processing/services/thumbnail-freshness.service", () => ({
+  requestStaleThumbnails: vi.fn()
+}))
 vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
     readAsset: async (_p: string, kind: string, name: string, size?: string) =>
@@ -50,7 +54,7 @@ const img = (id: string, over: Record<string, unknown> = {}) => ({
   isRaw: true,
   missing: false,
   unsupported: false,
-  editSettings: {},
+  editSettings: createDefaultEditSettings(),
   masks: [],
   ...over
 })

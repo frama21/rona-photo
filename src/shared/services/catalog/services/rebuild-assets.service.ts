@@ -17,6 +17,7 @@ import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-gener
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
 import { isThumbnailCurrent } from "@/shared/services/processing/services/thumbnail.service"
+import { requestStaleThumbnails } from "@/shared/services/processing/services/thumbnail-freshness.service"
 import { trimLinearCache } from "@/shared/services/processing/services/linear-cache.service"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
 import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helper"
@@ -82,7 +83,7 @@ async function rebuildOne(projectId: string, image: ImageRecord, previewResoluti
         thumb.name as "sm" | "md" | "lg" | "preview"
       )
     }
-    // The unedited generation now exists; the lazy regeneration paints the edits over it.
+    // The unedited generation now exists; requestStaleThumbnails then paints the edits over it.
     useAppStore.getState().catalog.setThumbSig(image.id, SOURCE_SIG)
     return true
   } catch {
@@ -104,6 +105,7 @@ export async function rebuildMissingAssets(): Promise<number> {
   void trimLinearCache(projectId) // a project opened from before ADR-0033 may hold a linear cache for every RAW
   const missing = await findMissing(projectId, controller.signal)
   if (missing.length === 0) {
+    requestStaleThumbnails()
     warmRaws(projectId)
     return 0
   }
@@ -145,6 +147,8 @@ export async function rebuildMissingAssets(): Promise<number> {
     throw err
   }
   unregisterOperationCancel(opId)
+  // Rebuilt photos sit on the unedited generation: edited ones get a real regeneration (ADR-0048).
+  requestStaleThumbnails()
   // Carry on into the background preparation as the last step of the same job, or end it when there is none.
   if (!warmRaws(projectId, opId)) useAppStore.getState().status.completeOperation(opId)
   return rebuilt

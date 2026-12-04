@@ -23,6 +23,11 @@ const linear = vi.hoisted(() => ({ value: null as unknown }))
 vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
   loadCachedLinear: async () => linear.value
 }))
+const warmEditSource = vi.hoisted(() => vi.fn(async () => true))
+vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({ warmEditSource }))
+vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({
+  importProfile: () => ({ concurrency: 2 })
+}))
 const renderer = { isAvailable: true, snapshot: async () => ({ close: vi.fn() }), hasMaskBitmap: () => false }
 vi.mock("@/core/render/helpers/renderer-lease.helper", () => ({
   createRendererLease: () => ({
@@ -99,14 +104,62 @@ describe("thumbnail of a RAW and its camera match", () => {
     const { renderThumbnailNow } = await load()
     expect(await renderThumbnailNow(state.catalog.images[0] as never)).toBe(false)
     expect(rendered).toHaveLength(0)
+    expect(warmEditSource).not.toHaveBeenCalled() // ADR-0033: an unedited RAW is never decoded for a thumbnail
   })
 
-  it("keeps an edited RAW's thumbnail when its linear source was dropped by the cache limit (no 8-bit render)", async () => {
+  it("keeps an edited RAW's thumbnail when its linear source was dropped by the cache limit (no 8-bit render), and decodes it again", async () => {
     linear.value = null
     state.catalog.images = [{ ...(await raw()), photoMatchVersion: 1, processed: true }]
     const { renderThumbnailNow } = await load()
     expect(await renderThumbnailNow(state.catalog.images[0] as never)).toBe(false)
     expect(rendered).toHaveLength(0)
+    expect(warmEditSource).toHaveBeenCalledTimes(1)
+  })
+
+  /**
+   * An unmatched PV2 RAW whose settings differ from the import (so its signature is not the source's) and no linear cache.
+   * @param processed - Whether the photo was edited.
+   * @returns The record.
+   */
+  async function queued(processed: boolean) {
+    const image = await raw()
+    ;(image.editSettings as { exposure: number }).exposure = 0.7
+    image.processed = processed
+    const { renderSignature, SOURCE_SIG } = await import("@/shared/entities/image-record")
+    expect(renderSignature(image as never)).not.toBe(SOURCE_SIG)
+    linear.value = null
+    state.catalog.images = [image]
+    return image
+  }
+
+  it("an unedited unmatched RAW with a mounted cell is skipped: no decode, no failure, no retry", async () => {
+    vi.useFakeTimers()
+    try {
+      const image = await queued(false)
+      const { requestThumbnail } = await load()
+      requestThumbnail(image as never)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(warmEditSource).not.toHaveBeenCalled()
+      expect(vi.getTimerCount()).toBe(0) // no backoff timer was armed
+      requestThumbnail(image as never) // not queued again until invalidateThumbnail
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("an edited RAW whose linear source was evicted is decoded once, at background priority (warmEditSource)", async () => {
+    vi.useFakeTimers()
+    try {
+      const image = await queued(true)
+      const { requestThumbnail } = await load()
+      requestThumbnail(image as never, true)
+      await vi.advanceTimersByTimeAsync(100)
+      expect(warmEditSource).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("calls a thumbnail rendered before the match stale, though its signature is the record's", async () => {

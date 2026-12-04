@@ -1,3 +1,4 @@
+import { startThumbnailFreshness } from "./services/thumbnail-freshness.service"
 import "./services/project-switch.service"
 import "./services/sync-refresh.service"
 export {
@@ -17,3 +18,5 @@ export { importLutFile, getLutForSettings, lutHashOf } from "./services/lut-stor
 export { loadMaskBitmap } from "./services/mask-bitmap.service"
 export { useSyncRefreshStore } from "./stores/sync-refresh.store"
 export type { SyncRefreshStatus } from "./types/sync-refresh.types"
+
+startThumbnailFreshness()

@@ -49,6 +49,9 @@ it. Export is unaffected either way: it decodes the original at full size itself
    the limit can drop its linear source again — a lazily rendered thumbnail would wait for its cell to be on screen.
 5. **A thumbnail never falls back to the 8-bit preview for a PV2 RAW** (with a GPU): with its linear source dropped, the
    thumbnail on disk stays until the RAW is decoded again (the 8-bit path would draw the edits with the other maths).
+   _Amended 2026-12-03 by ADR-0048:_ the thumbnail no longer waits for the RAW to be opened. The freshness service enqueues
+   it, and the queue decodes the RAW again at background priority (not on a constrained device, unless its cell is on
+   screen) and renders through `renderThumbnailNow`; the 8-bit preview is still never used.
 
 **Results** (LX7, DevTools MCP): after an import the job has one step ("Importing photos"), 0 linear files, 0 long tasks,
 the thumbnail is the camera JPEG. Opening the photo: the preview stage, then the RAW in and matched (6.3 s on

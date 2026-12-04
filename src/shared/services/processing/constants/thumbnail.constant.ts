@@ -10,3 +10,8 @@ export const DISPLAY_SIZES = [
 
 /** Render once at the largest display size, then downscale the rest. */
 export const CAPTURE_MAX = 1280
+
+/** Definite render failures of one `id:sig` before it is left alone (ADR-0048). */
+export const MAX_FAILURES = 3
+/** Wait before the retry after the 1st, 2nd failure (ms). */
+export const FAILURE_BACKOFF_MS = [2000, 8000, 30000] as const
