@@ -3,6 +3,12 @@ import type { ToolType } from "./editor.types"
 /** Which mobile bottom sheet is open in Develop. */
 export type MobileSheet = "none" | "tools" | "presets" | "export" | "masks"
 
+/**
+ * Where a cold RAW's open is (ADR-0050): `jpeg` shows the camera preview, view-only; `interim` is editable on the
+ * half-size decode while the full one refines it; `none` is the RAW's own final pixels (or not a cold open).
+ */
+export type RawPreviewStage = "none" | "jpeg" | "interim"
+
 /** Develop screen state that no other screen reads: transient, never persisted. */
 export interface DevelopUiState {
   mobileBottomSheet: MobileSheet
@@ -10,8 +16,8 @@ export interface DevelopUiState {
   mobilePhotoInfoOpen: boolean
   /** The spot tool (heal, clone, red-eye) the phone Retouch panel reopens with. */
   lastSpotTool: ToolType
-  /** The open RAW is shown from its camera preview while the real decode runs (ADR-0030): not yet RAW pixels. */
-  rawPreview: boolean
+  /** How far the open RAW's cold open has come (ADR-0050). Editing is off while it is `jpeg`. */
+  rawPreview: RawPreviewStage
   /** The crop straighten hint shows once per session. */
   straightenHintSeen: boolean
   /** Mobile bottom-nav tab (edit | masks | presets | crop). */
@@ -26,7 +32,7 @@ export interface DevelopUiState {
   setMobileBottomSheet: (sheet: MobileSheet) => void
   setMobilePhotoInfoOpen: (open: boolean) => void
   setLastSpotTool: (tool: ToolType) => void
-  setRawPreview: (on: boolean) => void
+  setRawPreview: (stage: RawPreviewStage) => void
   markStraightenHintSeen: () => void
   setMobileChrome: (
     patch: Partial<

@@ -6,8 +6,9 @@ import { useEditorStore } from "../stores/editor.store"
 
 /**
  * Gets the photos next to the one being edited ready while it is on screen, so paging through the filmstrip opens
- * each one from memory: the next photo first, then the previous. Waits for the open photo to settle, and does at most
- * two photos per open (see `prefetchEditSource`, which also respects the device class).
+ * each one from memory: the next photo first, then the previous, one at a time. Waits for the open photo to settle, and
+ * does at most two photos per open (see `prefetchEditSource`: it reads the cache, and on a device that is not
+ * constrained decodes a missing one in the background, ADR-0050).
  */
 export function usePrefetchNeighbours(): void {
   const editingId = useEditorStore(s => s.editingImageId)

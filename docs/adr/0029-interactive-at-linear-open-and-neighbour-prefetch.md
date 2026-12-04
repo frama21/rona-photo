@@ -1,6 +1,7 @@
 # ADR-0029 — Develop opens from the linear source alone; neighbours are read ahead; superseded decodes are dropped
 
-**Status:** Accepted · 2026-09-30 (SRS-ENG-013). _Amended 2026-10-22:_ the cold open is now two-stage, see [ADR-0031](0031-two-stage-raw-open.md). **Partly SUPERSEDED 2026-10-22** by
+**Status:** Accepted · 2026-09-30 (SRS-ENG-013). _Amended 2026-10-22:_ the cold open is now two-stage, see [ADR-0031](0031-two-stage-raw-open.md). _Superseded in part by [ADR-0050](0050-smart-preview.md) (2026-12-03):_ decision 5 (read-ahead decodes) is restored for non-constrained devices, at background priority.
+**Partly SUPERSEDED 2026-10-22** by
 [ADR-0033](0033-raw-on-demand.md): a neighbour is read ahead only from its cached linear source, never decoded.
 
 **Context.** Opening a RAW in Develop showed the photo (its Library thumbnail) with a spinner over it for a long time,

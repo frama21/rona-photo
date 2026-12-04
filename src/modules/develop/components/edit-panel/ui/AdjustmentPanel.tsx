@@ -22,7 +22,10 @@ import { RegistryPanel } from "./RegistryPanel"
 import { ResetPanelButton } from "./panels/PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
+import { useDevelopUiStore } from "../../../stores/develop-ui.store"
 import { scrollBehavior } from "@/shared/helpers/motion.helper"
+import { cn } from "@/shared/helpers/cn.helper"
+import { LOCK_CLASS, LOCKED_CLASS } from "../constants/panel-lock.constant"
 
 function PanelFooter(): React.JSX.Element {
   const t = useT()
@@ -72,6 +75,9 @@ export function AdjustmentPanel(
   const { compact, activeSection } = props
   const openPanels = useAppStore(s => s.ui.openPanels)
   const setOpenPanels = useAppStore(s => s.ui.setOpenPanels)
+  // A cold RAW shows its camera preview view-only until the half-size decode lands (ADR-0050): the panel is locked
+  // (design system: PanelSection "Terkunci sementara" — inert, dimmed to 0.5, fade, no extra chrome).
+  const viewOnly = useDevelopUiStore(s => s.rawPreview === "jpeg")
 
   // Single-open accordion: openPanels holds 0..1 entries (older persisted state
   // may hold more, so read the first and normalize on the next change).
@@ -168,7 +174,7 @@ export function AdjustmentPanel(
     // Mobile: a grouped, drill-down navigator that exposes every panel (the
     // histogram lives pinned top-right over the viewer, not here).
     return (
-      <div className="p-3">
+      <div className={cn("p-3", LOCK_CLASS, viewOnly && LOCKED_CLASS)} inert={viewOnly}>
         {/* Keyed by section: switching tools replays the fade instead of swapping silently. */}
         <div key={activeSection ?? "light"} className="animate-tab-in">
           <MobileToolPanel activeSection={activeSection ?? "light"} />
@@ -181,7 +187,12 @@ export function AdjustmentPanel(
 
   return (
     <aside
-      className="[view-transition-name:right-panel] flex w-70 shrink-0 flex-col border-l border-border bg-surface"
+      className={cn(
+        "[view-transition-name:right-panel] flex w-70 shrink-0 flex-col border-l border-border bg-surface",
+        LOCK_CLASS,
+        viewOnly && LOCKED_CLASS
+      )}
+      inert={viewOnly}
       aria-label={t("develop.adjustment-panel.adjustments")}
     >
       <div className="shrink-0 border-b border-border px-4 py-3">

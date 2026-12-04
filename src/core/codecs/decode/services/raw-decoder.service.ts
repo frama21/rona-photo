@@ -349,6 +349,42 @@ export async function decodeRawFull(
 }
 
 /**
+ * Half-size demosaic as an interim editable source while the AHD decode runs: linear, no display render, no
+ * embedded-JPEG shortcut. The final source stays {@link decodeRawFull}. Rejects when LibRaw fails; the caller keeps
+ * whatever view-only preview it has.
+ * @param file - The RAW file.
+ * @param maxDim - Longest side of the result.
+ * @param opts - A signal aborted when the result is no longer needed and the decode's priority.
+ * @returns The linear image and the sensor size.
+ */
+export async function decodeRawHalfLinear(
+  file: File,
+  maxDim: number,
+  opts: DecodeOptions = {}
+): Promise<{ linear: LinearImage; fullWidth: number; fullHeight: number }> {
+  const { meta, pixels } = await enqueueDecode(async abort => {
+    const buffer = await timedStage(file.name, "raw-half:read-file", () => file.arrayBuffer())
+    return withInstance(
+      buffer,
+      { ...LINEAR_DECODE_SETTINGS, halfSize: true },
+      IMPORT_TIMEOUT_MS,
+      async raw => ({
+        meta: (await timedStage(file.name, "raw-half:metadata", () => raw.metadata(true))) as
+          Record<string, unknown> | undefined,
+        pixels: await timedStage(file.name, "raw-half:demosaic", () => readPixels(raw))
+      }),
+      abort
+    )
+  }, opts)
+  const linear = await timedStage(file.name, "raw-half:to-linear", () => toLinear(pixels, meta, maxDim))
+  return {
+    linear,
+    fullWidth: Number(meta?.width ?? 0) || pixels.width * 2,
+    fullHeight: Number(meta?.height ?? 0) || pixels.height * 2
+  }
+}
+
+/**
  * Full demosaic for the tiled export (ADR-0026), streamed: LibRaw keeps the demosaiced image inside its own worker and
  * hands it over 1024-row strips at a time (16-bit camera RGB, the same values `imageData()` returns), so neither the
  * full 16-bit output nor a linear image is ever built. The LibRaw worker is terminated when the last strip is out

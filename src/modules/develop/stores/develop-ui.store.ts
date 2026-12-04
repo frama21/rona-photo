@@ -6,7 +6,7 @@ export const useDevelopUiStore = create<DevelopUiState>()(set => ({
   mobileBottomSheet: "none",
   mobilePhotoInfoOpen: false,
   lastSpotTool: "heal",
-  rawPreview: false,
+  rawPreview: "none",
   straightenHintSeen: false,
   mobileSection: "edit",
   mobileEditTool: "light",
@@ -15,7 +15,7 @@ export const useDevelopUiStore = create<DevelopUiState>()(set => ({
   setMobileBottomSheet: sheet => set({ mobileBottomSheet: sheet }),
   setMobilePhotoInfoOpen: open => set({ mobilePhotoInfoOpen: open }),
   setLastSpotTool: tool => set({ lastSpotTool: tool }),
-  setRawPreview: on => set({ rawPreview: on }),
+  setRawPreview: stage => set({ rawPreview: stage }),
   markStraightenHintSeen: () => set({ straightenHintSeen: true }),
   setMobileChrome: patch => set(patch),
   resetMobileChrome: () =>

@@ -103,7 +103,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
     const abort = new AbortController()
     let refineTimer: ReturnType<typeof setTimeout> | undefined
     controller.setSource(null)
-    useDevelopUiStore.getState().setRawPreview(false)
+    useDevelopUiStore.getState().setRawPreview("none")
     setHistogram(null)
     setRefining(false)
     setFailed(false)
@@ -115,26 +115,39 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       controller.setSource(opened?.bitmap ?? null, opened?.linear ?? null)
       bumpRenderVersion()
       if (opened?.preview) {
-        // A cold RAW opened from its camera preview (ADR-0030): editable now, swapped for the real decode when it lands.
-        // Settings, masks, history and the view are not touched; only the pixels underneath change.
+        // A cold RAW (ADR-0050): its camera preview is on screen, view-only. The half-size decode makes it editable
+        // (same PV2 maths as the final source, so nothing jumps), the full decode swaps in. Settings, masks, history
+        // and the view are not touched; only the pixels underneath change.
         setLoading(false)
-        useDevelopUiStore.getState().setRawPreview(true)
+        useDevelopUiStore.getState().setRawPreview("jpeg")
         const previewBitmap = opened.bitmap
+        let fitted = false // the colour match was fitted on the half-size source: the final one keeps it
+        let finished = false
+        void opened.interim?.then(async linear => {
+          if (disposed || finished || !linear) return
+          // The match is fitted before editing starts, so the final decode brings no colour change.
+          const look = await matchFor(image, linear, previewBitmap)
+          if (disposed || finished) return
+          fitted = true
+          if (look !== undefined) useEditorStore.getState().applyPhotoMatch(image.id, look)
+          controller.setSource(previewBitmap, linear)
+          useDevelopUiStore.getState().setRawPreview("interim")
+          bumpRenderVersion()
+        })
         void opened.complete.then(async source => {
           if (disposed) return
           if (!source) {
             setFailed(true)
             return
           }
-          // One change at the swap, not two: the match is fitted first, so the real decode appears already in the
-          // preview's colour (the preview stays up until then).
-          if (source.linear) {
+          if (source.linear && !fitted) {
             const look = await matchFor(image, source.linear, previewBitmap)
             if (disposed) return
             if (look !== undefined) useEditorStore.getState().applyPhotoMatch(image.id, look)
           }
+          finished = true
           controller.setSource(source.bitmap, source.linear ?? null)
-          useDevelopUiStore.getState().setRawPreview(false)
+          useDevelopUiStore.getState().setRawPreview("none")
           bumpRenderVersion()
           previewBitmap?.close()
         })
@@ -162,7 +175,7 @@ export function useRenderPipeline(image: ImageRecord | null): PipelineState {
       disposed = true
       abort.abort()
       clearTimeout(refineTimer)
-      useDevelopUiStore.getState().setRawPreview(false)
+      useDevelopUiStore.getState().setRawPreview("none")
     }
   }, [image?.id, controller, attempt]) // oxlint-disable-line react-hooks/exhaustive-deps
 

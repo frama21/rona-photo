@@ -21,6 +21,11 @@ export interface LinearImage {
   /** IEEE 754 half-float bits, 4 per pixel, top-down rows. */
   data: Uint16Array
   color: RawColor
+  /** Set when read from a v2 cache: `ahd` is the final decode, `half` the interim half-size one. */
+  source?: "ahd" | "half"
+  /** Set when read from a v2 cache that knew them: the sensor size. */
+  fullW?: number
+  fullH?: number
 }
 
 /** The subset of LibRaw's `color_data` the input transform reads (every field untrusted). */

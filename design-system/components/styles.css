@@ -291,6 +291,9 @@ button, a, [role="button"], [role="tab"], [role="switch"], label.cs-choice, .cs-
 .cs-panel { background: var(--surface-1); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); overflow: auto; overscroll-behavior: contain; min-width: 0; }
 .cs-panel-left { border-right: 1px solid var(--border); } .cs-panel-right { border-left: 1px solid var(--border); }
 .cs-panel-title { font-weight: 500; }
+/* Panel terkunci sementara (README PanelSection): inert + redup seperti kontrol nonaktif. */
+[data-locked] { transition: opacity var(--dur-base) var(--ease-out); }
+[data-locked="true"] { opacity: 0.5; cursor: not-allowed; }
 .cs-stage { background: var(--canvas); display: grid; place-items: center; padding: var(--space-4); min-width: 0; }
 [data-app="kala"] .cs-stage { background: var(--stage); }
 @media (max-width: 720px) { .cs-shell-body { grid-template-columns: 1fr; } .cs-panel-left, .cs-panel-right { display: none; } .cs-shell > .cs-statusbar { display: none; } }

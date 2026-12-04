@@ -28,7 +28,7 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
   const [busy, setBusy] = useState(false)
   const [view, setView] = useState<"base" | "grading" | "mix">("base")
   const monochrome = useEditorStore(s => s.editSettings.monochrome)
-  const rawPreview = useDevelopUiStore(s => s.rawPreview)
+  const rawPreview = useDevelopUiStore(s => s.rawPreview === "jpeg")
   const image = useEditingImage()
   const asShot = image && isPv2Raw(image) ? image.asShot : undefined
   const wb = asShot ? asShotWbDisplays(asShot) : null

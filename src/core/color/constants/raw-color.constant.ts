@@ -76,5 +76,8 @@ export const HALF_ONE = 0x3c00
 /** Magic prefix of the cached linear preview asset. */
 export const LINEAR_CACHE_MAGIC = "RONA-LIN1"
 
+/** Magic of the v2 cache: RGB half floats, byte-shuffled and deflated, with the source tag in the header. */
+export const LINEAR_CACHE_MAGIC_V2 = "RONALIN2"
+
 /** Largest header accepted from a cached linear preview, in bytes. */
 export const MAX_LINEAR_HEADER_BYTES = 4096

@@ -182,7 +182,11 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
           {spaceDown && <div className="absolute inset-0 z-(--z-sheet) cursor-grab" aria-hidden="true" />}
 
           <OpenPlaceholder image={image} loading={pipeline.loading} />
-          <OpenStatus loading={pipeline.loading} refining={pipeline.refining} preview={rawPreview} />
+          <OpenStatus
+            loading={pipeline.loading}
+            refining={pipeline.refining || rawPreview === "interim"}
+            preview={rawPreview === "jpeg"}
+          />
           {pipeline.failed && <OpenFailed onRetry={pipeline.retry} />}
 
           {activeTool === "crop" && hasOutput && <CropToolbar imageAspect={outW / outH} />}

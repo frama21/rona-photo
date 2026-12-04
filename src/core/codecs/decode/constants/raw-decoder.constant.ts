@@ -5,8 +5,9 @@ export const FULL_TIMEOUT_MS = 120_000
 
 /**
  * LibRaw settings of the PV2 decode (ADR-0022): camera RGB (`outputColor` 0, the matrix is applied on the GPU),
- * as-shot white balance, 16 bits and no auto-brightening. libraw-wasm ignores `gamm`, so LibRaw's BT.709 curve is
- * still applied and undone in `buildLibRawLinearLut`.
+ * as-shot white balance, 16 bits and no auto-brightening. RONA's own LibRaw build does honour `gamm` (a linear
+ * output would be valid), but it is not used: LibRaw's BT.709 curve is still applied and the LUT in
+ * `buildLibRawLinearLut` undoes it, on purpose.
  */
 export const LINEAR_DECODE_SETTINGS = {
   useCameraWb: true,

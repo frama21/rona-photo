@@ -22,9 +22,13 @@ vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
   loadCachedLinear: (p: string, i: unknown) => loadCachedLinear(p, i)
 }))
 const decode = vi.fn()
+const interim = vi.fn()
 vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
-  decodeImageFile: (...a: unknown[]) => decode(...a)
+  decodeImageFile: (...a: unknown[]) => decode(...a),
+  decodeRawInterim: (...a: unknown[]) => interim(...a)
 }))
+const profile = vi.hoisted(() => ({ concurrency: 2 }))
+vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({ importProfile: () => profile }))
 vi.mock("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: async () => new Blob(["raw"])
 }))
@@ -48,6 +52,8 @@ beforeEach(() => {
   vi.resetModules()
   vi.clearAllMocks()
   decode.mockReset() // a test's never-settling decode must not leak into the next one
+  interim.mockReset().mockRejectedValue(new Error("no half-size decode")) // opt in per test
+  profile.concurrency = 2
   Object.keys(images).forEach(k => delete images[k])
   loadCachedLinear.mockResolvedValue(null)
   readAsset.mockResolvedValue(null)
@@ -130,15 +136,17 @@ describe("openEditSource", () => {
   })
 })
 
-describe("openEditSource — cold RAW from its import preview (ADR-0030)", () => {
+describe("openEditSource — cold RAW: camera preview, half-size source, then AHD (ADR-0050)", () => {
   /** The import-time JPEG of photo `r`, 1920 × 1440 (a Blob the stubbed createImageBitmap can size). */
   const previewBlob = (w = 1920, h = 1440) => Object.assign(new Blob(["jpg"]), { width: w, height: h })
   const rawWithSize = (w: number, h: number) => ({ ...raw("r"), dimensions: { width: w, height: h } })
   const onlyImportPreview = (blob: Blob) =>
     readAsset.mockImplementation(async (...a: unknown[]) => (a[2] === "r.jpg" ? blob : null))
 
-  it("edits from the preview at once and swaps in the decoded RAW when it lands", async () => {
+  it("shows the preview view-only, offers the half-size source, then swaps in the AHD decode", async () => {
     onlyImportPreview(previewBlob())
+    const half = linearOf(2, 1)
+    interim.mockResolvedValue({ linear: half, fullWidth: 4000, fullHeight: 3000 })
     let finish!: (v: unknown) => void
     decode.mockImplementation(() => new Promise(res => (finish = res)))
     const { openEditSource } = await load()
@@ -146,11 +154,45 @@ describe("openEditSource — cold RAW from its import preview (ADR-0030)", () =>
     expect(opened?.preview).toBe(true)
     expect(opened?.linear).toBeNull()
     expect(opened?.bitmap?.width).toBe(1920)
-    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(1)) // the real decode is already running
+    expect(await opened!.interim).toBe(half)
+    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(1)) // the AHD decode follows the half-size one
     const linear = linearOf()
     finish({ bitmap: { width: 1920, height: 1440, close: vi.fn() }, linear })
     const full = await opened!.complete
     expect(full?.linear).toBe(linear)
+  })
+
+  it("runs the AHD decode only after the half-size one (one LibRaw at a time)", async () => {
+    onlyImportPreview(previewBlob())
+    let release!: (v: unknown) => void
+    interim.mockImplementation(() => new Promise(res => (release = res)))
+    decode.mockResolvedValue({ bitmap: { width: 8, height: 6, close: vi.fn() }, linear: linearOf() })
+    const { openEditSource } = await load()
+    const opened = await openEditSource(rawWithSize(4000, 3000) as never)
+    await vi.waitFor(() => expect(interim).toHaveBeenCalledTimes(1))
+    await Promise.resolve()
+    expect(decode).not.toHaveBeenCalled()
+    release({ linear: linearOf(2, 1), fullWidth: 4000, fullHeight: 3000 })
+    await opened!.complete
+    expect(decode).toHaveBeenCalledTimes(1)
+  })
+
+  it("stays view-only until AHD when the half-size decode fails", async () => {
+    onlyImportPreview(previewBlob())
+    decode.mockResolvedValue({ bitmap: { width: 8, height: 6, close: vi.fn() }, linear: linearOf() })
+    const { openEditSource } = await load()
+    const opened = await openEditSource(rawWithSize(4000, 3000) as never)
+    expect(await opened!.interim).toBeNull()
+    expect((await opened!.complete)?.linear).toBeDefined()
+  })
+
+  it("decodes the half-size source once for two callers", async () => {
+    onlyImportPreview(previewBlob())
+    interim.mockImplementation(() => new Promise(() => undefined))
+    const { openEditSource } = await load()
+    await openEditSource(rawWithSize(4000, 3000) as never)
+    await openEditSource(rawWithSize(4000, 3000) as never)
+    await vi.waitFor(() => expect(interim).toHaveBeenCalledTimes(1))
   })
 
   it("does not use a preview whose shape differs from the photo's (a crop would land elsewhere)", async () => {
@@ -172,6 +214,11 @@ describe("openEditSource — cold RAW from its import preview (ADR-0030)", () =>
   it("still aborts the decode when the user moves on during the preview stage", async () => {
     onlyImportPreview(previewBlob())
     let signal: AbortSignal | undefined
+    let interimSignal: AbortSignal | undefined
+    interim.mockImplementation((_f: unknown, _m: unknown, o: { signal: AbortSignal }) => {
+      interimSignal = o.signal
+      return Promise.reject(new Error("stopped"))
+    })
     decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: { signal: AbortSignal }) => {
       signal = o.signal
       return new Promise(() => undefined)
@@ -183,6 +230,7 @@ describe("openEditSource — cold RAW from its import preview (ADR-0030)", () =>
     await vi.waitFor(() => expect(signal).toBeDefined())
     controller.abort()
     expect(signal!.aborted).toBe(true)
+    expect(interimSignal).toBeDefined()
   })
 })
 
@@ -200,12 +248,45 @@ describe("prefetchEditSource", () => {
     expect(loadCachedLinear).toHaveBeenCalledTimes(1) // the oldest was let go (bounded memory)
   })
 
-  it("never decodes a neighbour without a cache: it opens on its camera JPEG and decodes then (ADR-0033)", async () => {
+  it("decodes an uncached neighbour in full at background priority, and a foreground open promotes it", async () => {
+    let opts: { priority: { level: number } } | undefined
+    let finish!: (v: unknown) => void
+    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: typeof opts) => {
+      opts = o
+      return new Promise(res => (finish = res))
+    })
+    const { prefetchEditSource, loadEditSource } = await load()
+    const prefetch = prefetchEditSource(raw("nb") as never)
+    await vi.waitFor(() => expect(opts).toBeDefined())
+    expect(opts!.priority.level).toBe(1)
+    const open = loadEditSource(raw("nb") as never) // joins the running decode
+    expect(opts!.priority.level).toBe(0)
+    finish({ bitmap: { width: 8, height: 4, close: vi.fn() }, linear: linearOf() })
+    await Promise.all([prefetch, open])
+    expect(decode).toHaveBeenCalledTimes(1)
+  })
+
+  it("never decodes a neighbour on a constrained device: only from the cache", async () => {
+    profile.concurrency = 1
     decode.mockResolvedValue({ bitmap: { width: 8, height: 4, close: vi.fn() }, linear: linearOf() })
     const { prefetchEditSource } = await load()
     await prefetchEditSource(raw("cold") as never)
     expect(loadCachedLinear).toHaveBeenCalledTimes(1)
     expect(decode).not.toHaveBeenCalled()
+  })
+
+  it("stops a neighbour's decode when the user moves on", async () => {
+    let signal: AbortSignal | undefined
+    decode.mockImplementation((_f: unknown, _q: unknown, _m: unknown, o: { signal: AbortSignal }) => {
+      signal = o.signal
+      return new Promise(() => undefined)
+    })
+    const { prefetchEditSource } = await load()
+    const controller = new AbortController()
+    void prefetchEditSource(raw("nb") as never, controller.signal)
+    await vi.waitFor(() => expect(signal).toBeDefined())
+    controller.abort()
+    expect(signal!.aborted).toBe(true)
   })
 
   it("ignores photos that have no linear source", async () => {

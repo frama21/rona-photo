@@ -35,7 +35,7 @@ import {
   REC2020_TO_SRGB,
   SRGB_TO_REC2020
 } from "../../color/constants/raw-color.constant"
-import type { Mat3, RawColor } from "../../color/types/raw-color.types"
+import type { LinearImage, Mat3, RawColor } from "../../color/types/raw-color.types"
 import { finishPv2 } from "../../color/profiles/helpers/camera-profile.helper"
 import { RONA_COLOR } from "../../color/profiles/constants/camera-profiles.constant"
 
@@ -274,36 +274,70 @@ describe("linear cache", () => {
     parseRawColor(CANON_550D)
   )
 
-  it("round-trips", async () => {
-    const back = decodeLinearCache(await encodeLinearCache(img).arrayBuffer())!
-    expect(back.width).toBe(3)
-    expect(back.height).toBe(2)
+  /** A v1 file: magic, header length, JSON header, pad, raw RGBA halves. */
+  const v1File = (i: LinearImage) => {
+    const json = new TextEncoder().encode(JSON.stringify({ width: i.width, height: i.height, color: i.color }))
+    const pad = new Uint8Array((9 + 4 + json.length) % 2)
+    return new Blob([
+      "RONA-LIN1",
+      new Uint32Array([json.length]),
+      json,
+      pad,
+      i.data as Uint16Array<ArrayBuffer>
+    ]).arrayBuffer()
+  }
+
+  it("round-trips v2 bit-exact, with the source tag and sensor size", async () => {
+    const rich = buildLinearImage(
+      Uint16Array.from({ length: 5 * 4 * 3 }, (_, i) => (i * 2749) & 0xffff),
+      5,
+      4,
+      3,
+      buildLibRawLinearLut(),
+      parseRawColor(CANON_550D)
+    )
+    const back = (await decodeLinearCache(
+      await (await encodeLinearCache(rich, { source: "half", fullW: 5202, fullH: 3464 })).arrayBuffer()
+    ))!
+    expect(back.width).toBe(5)
+    expect(back.height).toBe(4)
+    expect([...back.data]).toEqual([...rich.data])
+    expect(back.source).toBe("half")
+    expect([back.fullW, back.fullH]).toEqual([5202, 3464])
+    expect(back.color.asShotKelvin).toBe(rich.color.asShotKelvin)
+    back.color.camToSrgb.forEach((v, i) => expect(v).toBeCloseTo(rich.color.camToSrgb[i], 10))
+  })
+
+  it("still reads the v1 cache", async () => {
+    const back = (await decodeLinearCache(await v1File(img)))!
     expect([...back.data]).toEqual([...img.data])
-    expect(back.color.asShotKelvin).toBe(img.color.asShotKelvin)
-    back.color.camToSrgb.forEach((v, i) => expect(v).toBeCloseTo(img.color.camToSrgb[i], 10))
+    expect(back.source).toBeUndefined()
   })
 
   it("returns null for garbage, truncation, bad headers and oversize claims (never throws)", async () => {
-    const good = new Uint8Array(await encodeLinearCache(img).arrayBuffer())
-    expect(decodeLinearCache(new ArrayBuffer(0))).toBeNull()
-    expect(decodeLinearCache(new TextEncoder().encode("NOTRONA").buffer)).toBeNull()
-    expect(decodeLinearCache(good.slice(0, good.length - 4).buffer)).toBeNull()
-    const header = (h: object) => {
-      const json = new TextEncoder().encode(JSON.stringify(h))
-      return new Blob(["RONA-LIN1", new Uint32Array([json.length]), json]).arrayBuffer()
+    const good = new Uint8Array(await (await encodeLinearCache(img, { source: "ahd" })).arrayBuffer())
+    expect(await decodeLinearCache(new ArrayBuffer(0))).toBeNull()
+    expect(await decodeLinearCache(new TextEncoder().encode("NOTRONA").buffer)).toBeNull()
+    expect(await decodeLinearCache(good.slice(0, good.length - 4).buffer)).toBeNull()
+    expect(await decodeLinearCache((await v1File(img)).slice(0, 60))).toBeNull()
+    for (const magic of ["RONA-LIN1", "RONALIN2"]) {
+      const header = (h: object) => {
+        const json = new TextEncoder().encode(JSON.stringify(h))
+        return new Blob([magic, new Uint32Array([json.length]), json]).arrayBuffer()
+      }
+      expect(await decodeLinearCache(await header({ width: 1e9, height: 1, color: img.color }))).toBeNull()
+      expect(
+        await decodeLinearCache(await header({ width: 1, height: 1, color: { ...img.color, asShotKelvin: -1 } }))
+      ).toBeNull()
+      expect(await decodeLinearCache(await header({ width: 1, height: 1 }))).toBeNull()
     }
-    expect(decodeLinearCache(await header({ width: 1e9, height: 1, color: img.color }))).toBeNull()
-    expect(
-      decodeLinearCache(await header({ width: 1, height: 1, color: { ...img.color, asShotKelvin: -1 } }))
-    ).toBeNull()
-    expect(decodeLinearCache(await header({ width: 1, height: 1 }))).toBeNull()
     const huge = new Uint8Array(good)
-    new DataView(huge.buffer).setUint32(9, 1e9, true)
-    expect(decodeLinearCache(huge.buffer)).toBeNull()
+    new DataView(huge.buffer).setUint32(8, 1e9, true)
+    expect(await decodeLinearCache(huge.buffer)).toBeNull()
     for (let i = 0; i < 200; i++) {
       const fuzz = new Uint8Array(good)
-      fuzz[9 + Math.floor(Math.random() * 60)] = Math.floor(Math.random() * 256)
-      expect(() => decodeLinearCache(fuzz.buffer)).not.toThrow()
+      fuzz[8 + Math.floor(Math.random() * 60)] = Math.floor(Math.random() * 256)
+      await expect(decodeLinearCache(fuzz.buffer)).resolves.toBeDefined()
     }
   })
 })

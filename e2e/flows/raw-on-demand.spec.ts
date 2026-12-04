@@ -1,7 +1,8 @@
 /**
  * RAW on demand (ADR-0033) with the photo match (ADR-0032): an import decodes no RAW in the background, so the Library
- * shows the camera JPEG and no linear cache is written; opening the photo in Develop decodes it, fits the camera look,
- * and the Library thumbnail then follows that look. Uses the committed Panasonic LX7 fixture on SwiftShader.
+ * shows the camera JPEG and no linear cache is written; opening the photo in Develop shows the camera JPEG view-only,
+ * fits the camera look on the half-size source (ADR-0050), swaps in the AHD decode (the only one cached), and the
+ * Library thumbnail then follows that look. Uses the committed Panasonic LX7 fixture on SwiftShader.
  */
 import { test, expect, type Page } from "@playwright/test"
 import { fileURLToPath } from "node:url"
@@ -80,6 +81,8 @@ test("an import decodes no RAW; opening one fits the camera look, and the Librar
   // Develop decodes this photo, fits its match, and caches its linear source.
   await cell.dblclick()
   await expect.poll(async () => (await state(page)).tried, { timeout: 120_000, intervals: [500] }).toBe(true)
+  // The match is tried on the half-size source; wait for the AHD swap before sampling pixels.
+  await expect(page.getByText(/Refining…|Preview — loading the RAW…/)).toHaveCount(0, { timeout: 120_000 })
 
   // Before / After of an unedited photo shows the same picture: "before" is the camera look too, not the bundled profile.
   const histogramWith = (before: boolean) =>
@@ -98,7 +101,11 @@ test("an import decodes no RAW; opening one fits the camera look, and the Librar
   const after = await histogramWith(false)
   const before = await histogramWith(true)
   await histogramWith(false)
-  expect(before).toEqual(after)
+  // "Before" skips the finishing pass that "after" runs at its defaults: measured, 8 of 2.09 M pixels differ by 1 LSB.
+  // The same camera look either way means the histograms agree to within a few counts, not a different picture.
+  const total = after.reduce((n, v) => n + v, 0)
+  const distance = after.reduce((n, v, i) => n + Math.abs(v - before[i]), 0)
+  expect(distance, `histogram L1 distance ${distance} of ${total}`).toBeLessThanOrEqual(total * 0.002)
 
   await page.getByRole("tab", { name: "Library" }).click()
   await expect

@@ -7,19 +7,21 @@
  * to a linear half-float image at the preview resolution) and caches both that
  * linear source and a display JPEG.
  *
- * One deliberate exception (ADR-0031): while that first decode runs, a cold RAW is
- * shown and edited from the preview import stored (the camera's embedded JPEG,
- * with its tone curve), so the photo is not locked for seconds. It is replaced by
- * the real decode as soon as it lands, and the viewer says so meanwhile.
+ * A cold RAW (ADR-0050, which supersedes ADR-0031's stage-1 editing) opens in three steps: the preview import
+ * stored (the camera's embedded JPEG) shows at once, view-only; the half-size linear decode makes it editable
+ * (about 0.8-0.9 s for 24 MP, the same PV2 maths as the final source); the full AHD decode then swaps in and is
+ * the only thing ever cached. Thumbnails, the Smart Preview cache and export always come from AHD.
  */
 
 import { storage } from "@/core/storage/services/storage.service"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config/app.config"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { decodeImageFile } from "@/core/codecs/decode/services/decode-image.service"
+import { decodeImageFile, decodeRawInterim } from "@/core/codecs/decode/services/decode-image.service"
 import { getOriginalBlob } from "../../catalog/services/project.service"
 import { useAppStore } from "@/app/stores"
 import { linearPreviewAssetName, previewAssetName } from "./preview-asset.service"
+import { decodePriorityChanged } from "@/core/codecs/decode/services/decode-queue.service"
+import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
 import { loadCachedLinear, trimLinearCache } from "./linear-cache.service"
 import { encodeLinearCache, linearToDisplayRgbaAsync } from "@/core/color/helpers/linear-image.helper"
 import { storePhotoLook } from "./photo-match.service"
@@ -36,7 +38,18 @@ const sourceCache = new Map<string, EditSource>()
 const matchedBitmaps = new Map<string, { key: string; bitmap: Promise<ImageBitmap> }>()
 
 /** Loads in progress by photo id: a second caller joins instead of decoding the same file again. */
-const inflight = new Map<string, { promise: Promise<EditSource | null>; users: number; abort: AbortController }>()
+const inflight = new Map<string, Inflight<EditSource | null>>()
+
+/** Half-size (interim) decodes in progress by photo id, joined the same way. */
+const interimInflight = new Map<string, Inflight<LinearImage | null>>()
+
+/** A load in progress: its result, how many callers wait for it, how to stop it, and how urgent it is. */
+interface Inflight<T> {
+  promise: Promise<T>
+  users: number
+  abort: AbortController
+  priority: DecodePriority
+}
 
 /** Linear images read ahead for the photos next to the open one, taken by their open. */
 const prefetched = new Map<string, LinearImage>()
@@ -89,10 +102,10 @@ async function cachePreview(
         projectId,
         "previews",
         linearPreviewAssetName(image),
-        encodeLinearCache(linear),
+        await encodeLinearCache(linear, { source: "ahd" }),
         "preview"
       )
-      await trimLinearCache(projectId, image.id) // at most LINEAR_CACHE_MAX on disk (ADR-0033)
+      await trimLinearCache(projectId, image.id) // within the byte budget on disk (ADR-0050)
     }
     await storage.writeAsset(projectId, "previews", previewAssetName(image), blob, "preview")
     // The RAW now has a demosaic to render thumbnails from; let a cold-RAW
@@ -248,7 +261,7 @@ function remember(image: ImageRecord, source: EditSource): void {
 export async function loadEditSource(image: ImageRecord): Promise<EditSource | null> {
   const cached = sourceCache.get(image.id)
   if (cached) return cached
-  return join(image, undefined, (abort, priority) => resolveSource(image, { signal: abort, priority }))
+  return join(inflight, image, undefined, (abort, priority) => resolveSource(image, { signal: abort, priority }))
 }
 
 /**
@@ -273,24 +286,32 @@ async function resolveSource(
 
 /**
  * Runs `start` for a photo unless a load of it is already in progress, in which case it joins that one. A caller
- * with a signal takes part only while it is interested: when every caller has walked away the load is aborted.
- * Every caller is in the foreground (nothing is read ahead by decoding any more, ADR-0033), so loads run at priority 0.
+ * with a signal takes part only while it is interested: when every caller has walked away the load is aborted. A
+ * foreground caller (level 0) promotes a background load it joins, so the decode queue ranks it first.
+ * @param loads - The loads in progress of this kind.
  * @param image - The photo.
  * @param signal - Aborted when the caller no longer needs the result (omit for a caller that always does).
  * @param start - Starts the load with its abort signal and priority.
+ * @param level - 0 (default) when someone waits for the result; 1 for a read-ahead.
  * @returns The load's result.
  */
-function join(
+function join<T>(
+  loads: Map<string, Inflight<T>>,
   image: ImageRecord,
   signal: AbortSignal | undefined,
-  start: (abort: AbortSignal, priority: DecodePriority) => Promise<EditSource | null>
-): Promise<EditSource | null> {
-  let entry = inflight.get(image.id)
+  start: (abort: AbortSignal, priority: DecodePriority) => Promise<T>,
+  level = 0
+): Promise<T> {
+  let entry = loads.get(image.id)
   if (!entry) {
     const abort = new AbortController()
-    const promise = start(abort.signal, { level: 0 }).finally(() => inflight.delete(image.id))
-    entry = { promise, users: 0, abort }
-    inflight.set(image.id, entry)
+    const priority = { level }
+    const promise = start(abort.signal, priority).finally(() => loads.delete(image.id))
+    entry = { promise, users: 0, abort, priority }
+    loads.set(image.id, entry)
+  } else if (level === 0 && entry.priority.level > 0) {
+    entry.priority.level = 0
+    decodePriorityChanged()
   }
   const joined = entry
   if (signal) {
@@ -306,6 +327,26 @@ function join(
     joined.users = Number.POSITIVE_INFINITY // someone always needs it: never abort
   }
   return joined.promise
+}
+
+/**
+ * Decodes a RAW at half size to an editable linear image (ADR-0050); null when it can't (the photo stays view-only
+ * until the final decode).
+ * @param image - The photo.
+ * @param signal - Aborted when the open is superseded.
+ * @returns The interim linear image, or null.
+ */
+function decodeInterim(image: ImageRecord, signal?: AbortSignal): Promise<LinearImage | null> {
+  return join(interimInflight, image, signal, async (abort, priority) => {
+    try {
+      const original = await getOriginalBlob(image)
+      if (!original) return null
+      const file = new File([original], image.fileName, { type: image.mimeType })
+      return (await decodeRawInterim(file, previewMaxDimension(), { signal: abort, priority })).linear
+    } catch {
+      return null
+    }
+  })
 }
 
 /**
@@ -330,7 +371,7 @@ export async function openEditSource(image: ImageRecord, signal?: AbortSignal): 
     if (signal?.aborted) return null
     if (linear) {
       prefetched.delete(image.id)
-      const complete = join(image, undefined, async () => {
+      const complete = join(inflight, image, undefined, async () => {
         const source = { bitmap: await displayBitmapOf(linear), linear }
         remember(image, source)
         return source
@@ -339,8 +380,8 @@ export async function openEditSource(image: ImageRecord, signal?: AbortSignal): 
     }
     checkedLinear = true
   }
-  // A cold RAW: edit from the import-time preview at once while the real decode runs (ADR-0030). Same load as below,
-  // so it is joined, aborted and prioritised like any other.
+  // A cold RAW: the import-time preview shows at once, view-only (ADR-0050); the half-size decode makes it editable
+  // and the full decode (the same load as below, so it is joined, aborted and prioritised like any other) follows.
   if (hasLinearSource(image)) {
     const preview = await readImportPreview(projectId, image)
     if (signal?.aborted) {
@@ -348,13 +389,17 @@ export async function openEditSource(image: ImageRecord, signal?: AbortSignal): 
       return null
     }
     if (preview) {
-      const complete = join(image, signal, (abort, priority) =>
-        resolveSource(image, { signal: abort, priority }, checkedLinear)
-      ).catch(() => null)
-      return { linear: null, bitmap: preview, preview: true, complete }
+      // A decode already running for this photo (a read-ahead) is the final one: it was promoted, and a half-size
+      // decode would only queue behind it, so the photo stays view-only until it lands.
+      const interim = inflight.has(image.id) ? Promise.resolve(null) : decodeInterim(image, signal)
+      const complete = join(inflight, image, signal, async (abort, priority) => {
+        await interim // one LibRaw at a time: the half-size result first, so the photo is editable sooner
+        return resolveSource(image, { signal: abort, priority }, checkedLinear)
+      }).catch(() => null)
+      return { linear: null, bitmap: preview, preview: true, interim, complete }
     }
   }
-  const source = await join(image, signal, (abort, priority) =>
+  const source = await join(inflight, image, signal, (abort, priority) =>
     resolveSource(image, { signal: abort, priority }, checkedLinear)
   )
   return source
@@ -363,8 +408,10 @@ export async function openEditSource(image: ImageRecord, signal?: AbortSignal): 
 }
 
 /**
- * Gets a photo next to the open one ready so its open is quick: a RAW's cached linear image is read into memory. A RAW
- * without one is not decoded ahead (ADR-0033): it opens on its camera JPEG and decodes then. Bounded to a few photos.
+ * Gets a photo next to the open one ready so its open is quick (ADR-0050): a RAW's cached linear image is read into
+ * memory; one without a cache is decoded in full (AHD) at background priority, unless the device is constrained
+ * (importProfile), where neighbours are only read from the cache. A foreground open of the photo promotes the decode
+ * and joins it; a decode of another photo stops it.
  * @param image - The neighbouring photo.
  * @param signal - Aborted when the user has moved on and the photo is no longer a neighbour.
  * @returns When done.
@@ -378,7 +425,16 @@ export async function prefetchEditSource(image: ImageRecord, signal?: AbortSigna
   if (linear) {
     prefetched.set(image.id, linear)
     while (prefetched.size > MAX_PREFETCHED) prefetched.delete(prefetched.keys().next().value as string)
+    return
   }
+  if (importProfile().concurrency === 1 || inflight.has(image.id)) return
+  await join(
+    inflight,
+    image,
+    signal,
+    (abort, priority) => resolveSource(image, { signal: abort, priority }, true),
+    1
+  ).catch(() => null)
 }
 
 /**

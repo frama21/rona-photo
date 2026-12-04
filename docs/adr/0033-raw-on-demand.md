@@ -2,6 +2,7 @@
 
 **Status:** Accepted · 2026-10-22 (SRS-ENG-013, SRS-PRF). Supersedes ADR-0028 decision 4 (warm every RAW after an import)
 and ADR-0029's read-ahead decode of the neighbours (reading a neighbour's _cached_ linear source stays).
+_Superseded in part by [ADR-0050](0050-smart-preview.md) (2026-12-03):_ decision 2 (neighbours are never decoded; editing on the camera JPEG) — on a device that is not constrained the two neighbours are decoded in the background, and the JPEG is view-only; decision 3 (20 linear sources) — a byte budget replaces the count.
 
 **Context.** With the photo match (ADR-0032) the camera's embedded JPEG and the decoded RAW look alike, and the owner
 asked for a lighter app: every preview on the JPEG, the RAW decoded only for the export. Measured before deciding

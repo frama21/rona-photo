@@ -48,13 +48,14 @@ describe("PV2 readers under hostile input (fuzz)", () => {
     expect(Math.abs(g - b)).toBeLessThan(1e-6)
   })
 
-  it("decodeLinearCache never throws on random bytes", () => {
+  it("decodeLinearCache never throws on random bytes", async () => {
     const r = rng(11)
     for (let i = 0; i < 500; i++) {
       const bytes = new Uint8Array(Math.floor(r() * 200))
       for (let j = 0; j < bytes.length; j++) bytes[j] = Math.floor(r() * 256)
-      if (r() < 0.5) bytes.set(new TextEncoder().encode("RONA-LIN1").subarray(0, Math.min(9, bytes.length)))
-      expect(() => decodeLinearCache(bytes.buffer)).not.toThrow()
+      const tag = r() < 0.5 ? "RONA-LIN1" : "RONALIN2"
+      if (r() < 0.7) bytes.set(new TextEncoder().encode(tag).subarray(0, Math.min(tag.length, bytes.length)))
+      await expect(decodeLinearCache(bytes.buffer)).resolves.toBeDefined()
     }
   })
 

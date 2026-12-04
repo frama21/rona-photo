@@ -1,6 +1,7 @@
 # ADR-0031 — Two-stage RAW open: edit from the camera preview at once, swap in the real decode when it lands
 
 **Status:** Accepted · 2026-10-22 (SRS-ENG-013). Supersedes ADR-0029's "no second source" and "cold open unchanged".
+_Superseded in part by [ADR-0050](0050-smart-preview.md) (2026-12-03):_ decision 1 (stage 1 is editable) — the camera preview is now view-only and editing starts on the half-size linear source; decision 4 (the White Balance note) — it shows only in the view-only JPEG stage. The rest stands.
 
 **Context.** A RAW opened for the first time (no linear cache yet) could not be edited until LibRaw, the area-average to
 the preview size and the display render had all finished. ADR-0029 left that wait alone on purpose ("not shortened at the
