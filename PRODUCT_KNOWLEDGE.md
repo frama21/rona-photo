@@ -108,9 +108,12 @@ inside Presets.
 
 - **RAW rendering (Process Version 2):** RAWs open close to the camera's own look — linear 16-bit decode, camera
   matrix, as-shot white balance and a camera **Profile** (RONA Color, RONA Neutral, Linear; Amount 0–200) at the
-  top of the Light panel. Develop shows the photo's thumbnail instantly and crossfades to the full render. A RAW whose editing source is cached
-  opens straight from it and can be edited at once (a small "Loading image…" / "Refining…" note, no blocking
-  spinner); the next and previous photos are read ahead.
+  top of the Light panel. Develop shows the photo's thumbnail instantly and crossfades to the full render. A RAW whose
+  editing source (Smart Preview, stored lossless in the browser) is cached opens straight from it and can be edited at
+  once. A RAW opened for the first time shows its camera picture with the edit panel locked ("Preview — loading the
+  RAW…"), becomes editable on a half-size decode ("Refining…") and switches to the full decode without a colour jump;
+  on desktop the next and previous photos are prepared in the background. Zooming past the preview shows full-resolution
+  detail drawn like the export (phones: up to 24 MP with 6 GB of memory; otherwise a "Preview detail" label).
 - **Light:**
   - Exposure, Contrast, Highlights, Shadows, Whites, Blacks (on RAW they act in linear light, before the profile);
   - a live RGB histogram with clipping indicators and keyboard-operable tonal zones;

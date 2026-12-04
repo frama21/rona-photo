@@ -4,6 +4,35 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Faster RAW opening, thumbnails that always show the edit, and exports that match Develop.
+
+### Added
+
+- **Smart Preview** (ADR-0050). A RAW's editing source (1920 px linear) is stored lossless in the browser at about half
+  the old size (8.3–8.7 MB for a 24 MP CR2) and opens in about 80 ms. A RAW opened for the first time shows its camera
+  picture at once with the edit panel locked, becomes editable on a half-size decode (about 0.9 s on desktop for a 24 MP
+  CR2) and switches to the full-quality decode without a colour jump. On desktop the photos next to the open one are
+  prepared in the background. The cache is limited by size (2 GB or 10% of the storage quota) instead of 20 photos, and
+  edited photos are kept longest.
+- **Full-resolution zoom** (ADR-0051). Zooming past the preview's resolution draws the visible region from the original
+  with the same pipeline as the export. On phones only for photos up to 24 MP on devices with 6 GB of memory or more;
+  otherwise a "Preview detail" label says the view is the preview.
+
+### Changed
+
+- **Exports match Develop** (ADR-0049). Sharpening radius, Clarity, Noise Reduction, Grain and mask refinement are scaled
+  to the output size, so a full-resolution export looks like Develop. **Exports of existing photos that use these
+  settings change** to match what Develop always showed. Output sharpening stays in output pixels. An export now fits
+  the photo's camera look first, and warns when it had to use the embedded preview, the CPU renderer or no camera look.
+
+### Fixed
+
+- **Thumbnails follow every edit** (ADR-0048). Library and filmstrip thumbnails update within a few seconds after a
+  slider, undo, paste, sync, preset or AI-agent edit, also when the cell is not on screen and after a project is
+  reopened; a failed render is retried instead of leaving the import preview.
+
 ## [2.11.0] - 2026-11-29
 
 RONA now shares one project folder with NATA and KALA, and Claude Code can drive it.
