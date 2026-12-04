@@ -13,6 +13,8 @@ export interface RenderFrame {
   showOriginal: boolean
   maskOverlayId: string | null
   grainSeed: number
+  /** Long edge of the uncropped original, for the detail scale (ADR-0049); defaults to the working source's. */
+  fullLongEdge?: number
 }
 
 export interface RenderControllerDeps {

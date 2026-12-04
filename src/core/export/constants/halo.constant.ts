@@ -7,7 +7,8 @@ export const HALO_PASSES = ["GEOMETRY", "ADJUST", "COVERAGE", "MASK", "BLUR", "F
 
 /**
  * Reach of the half-resolution blur in full-resolution pixels: 4 taps × 1.5 half-res texels × 2 per axis (12 px),
- * plus the bilinear footprint of reading the half-res result back at full resolution.
+ * plus the bilinear footprint of reading the half-res result back at full resolution. At a detail scale above 1 the
+ * blur is a wider Gaussian (2 × ceil(2.5 × 2.534 s) px, always within 14 s); the reach is `ceil(14 × max(1, s))` (ADR-0049).
  */
 export const BLUR_REACH_PX = 14
 

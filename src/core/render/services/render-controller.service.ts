@@ -11,6 +11,7 @@ import type { Mask } from "@/shared/entities/masks"
 import { throttle } from "@/core/helpers"
 import { applyAdjustmentsCPU } from "../helpers/cpu-renderer.helper"
 import { croppedDimensions } from "../helpers/crop-math.helper"
+import { detailScaleFor } from "../helpers/detail-scale.helper"
 import { computeHistogram, samplePixels } from "../helpers/histogram.helper"
 import { createRenderer } from "./renderer.service"
 import type { GpuPreference, Renderer } from "@/core/render/types/renderer.types"
@@ -160,7 +161,8 @@ export class RenderController {
         showOriginal,
         maskOverlayId: frame.maskOverlayId,
         // Same seed as export and the thumbnail regenerator: a shared grain pattern is part of WYSIWYG.
-        grainSeed: frame.grainSeed
+        grainSeed: frame.grainSeed,
+        detailScale: detailScaleFor(dims, size, settings, applyCrop, frame.fullLongEdge)
       })
     } else if (!renderer) {
       // Renderer still initialising (async WebGPU): skip; `invalidate` on ready re-renders.

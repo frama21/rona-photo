@@ -77,11 +77,14 @@ export async function executeExport(
         title: t("export.execute-export.exported", { count: result.exported })
       })
     }
-    if (result.embeddedPreview)
-      toast({
-        type: "info",
-        title: t("export.execute-export.embedded-preview", { count: result.embeddedPreview })
-      })
+    // Photos that differ from what Develop shows are never exported silently.
+    const notices = [
+      ["embedded-preview", result.embeddedPreview],
+      ["cpu-fallback", result.cpuFallback],
+      ["match-missing", result.matchMissing]
+    ] as const
+    for (const [key, count] of notices)
+      if (count) toast({ type: "warning", title: t(`export.execute-export.${key}`, { count }) })
   } catch (err) {
     toast({
       type: "error",

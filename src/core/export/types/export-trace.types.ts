@@ -23,6 +23,8 @@ export interface ExportPhaseEvent {
   tileSize?: number
   /** For `render-band`: band index and band count. */
   band?: { n: number; of: number }
+  /** Short code of a silent difference from Develop (`match-missing`, `embedded-preview-source`, `cpu-fallback`). */
+  warning?: string
   /** Short error code on failure; never a file name. */
   error?: string
 }

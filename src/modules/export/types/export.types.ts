@@ -17,6 +17,10 @@ export interface ExportResult {
   cancelled: boolean
   /** RAW photos exported at their embedded preview's resolution (LibRaw could not run). */
   embeddedPreview?: number
+  /** Photos exported by the CPU fallback (no GPU backend worked in the worker): crop and core adjustments only. */
+  cpuFallback?: number
+  /** RAW photos whose camera-look match (ADR-0032) could not be fitted before export, so they lack it. */
+  matchMissing?: number
   /** Stopped because the folder's write permission lapsed; the checkpoint allows resuming. */
   paused?: boolean
 }

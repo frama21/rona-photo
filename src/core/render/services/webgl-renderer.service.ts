@@ -37,6 +37,7 @@ import type { Target } from "@/core/render/types/webgl-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
 import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
 import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
+import { sharpenTerms } from "@/core/render/helpers/detail-scale.helper"
 
 export class RonaRenderer implements Renderer {
   readonly backend = "webgl2" as const
@@ -50,6 +51,10 @@ export class RonaRenderer implements Renderer {
   private sourceHeight = 0
   /** Full-frame placement of the current render's target (`RenderOptions.tile`; identity for a normal render). */
   private tu = tileUniforms(null, 1, 1, true)
+  /** Scale of the detail parameters for the current render (ADR-0049). */
+  private detailScale = 1
+  /** Output sharpening (percent) of the current render. */
+  private outputSharpen = 0
   private targets: Target[] = []
   private blurTargets: Target[] = []
   /** Two ping-pong targets that accumulate a mask group's combined coverage. */
@@ -497,7 +502,11 @@ export class RonaRenderer implements Renderer {
     gl.uniform1f(this.loc(name, "uRefineSmooth"), (mask.refineSmooth ?? 0) / 100)
     // Shapes, refine radius and aspect are in full-frame units, even when the target is one tile.
     const tu = this.tu
-    gl.uniform2f(this.loc(name, "uMaskTexel"), 1 / tu.outputWidth, 1 / tu.outputHeight)
+    gl.uniform2f(
+      this.loc(name, "uMaskTexel"),
+      this.detailScale / tu.outputWidth,
+      this.detailScale / tu.outputHeight
+    )
     gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
     if (mask.kind === "linear") {
       gl.uniform4f(this.loc(name, "uLinear"), mask.x0, 1 - mask.y0, mask.x1, 1 - mask.y1)
@@ -627,6 +636,7 @@ export class RonaRenderer implements Renderer {
     this.bindTex(0, source.texture)
     gl.uniform1i(this.loc(name, "uSource"), 0)
     gl.uniform2f(this.loc(name, "uDirection"), 1 / bA.width, 0)
+    gl.uniform1f(this.loc(name, "uScale"), this.detailScale)
     this.drawTo(bA)
     // Vertical
     this.bindTex(0, bA.texture)
@@ -659,8 +669,12 @@ export class RonaRenderer implements Renderer {
     gl.uniform1i(this.loc(name, "uBlur"), 1)
     gl.uniform2f(this.loc(name, "uTexel"), 1 / source.width, 1 / source.height)
     gl.uniform1f(this.loc(name, "uClarity"), settings.clarity / 100)
-    gl.uniform1f(this.loc(name, "uSharpenAmount"), settings.sharpening.amount / 100)
-    gl.uniform1f(this.loc(name, "uSharpenRadius"), settings.sharpening.radius)
+    const sharp = sharpenTerms(settings.sharpening, this.detailScale, this.outputSharpen)
+    gl.uniform1f(this.loc(name, "uSharpenAmount"), sharp.amount)
+    gl.uniform1f(this.loc(name, "uSharpenRadius"), sharp.radius)
+    gl.uniform1f(this.loc(name, "uOutSharpen"), sharp.outAmount)
+    gl.uniform1f(this.loc(name, "uOutRadius"), sharp.outRadius)
+    gl.uniform1f(this.loc(name, "uDetailScale"), this.detailScale)
     gl.uniform1f(this.loc(name, "uSharpenDetail"), settings.sharpening.detail / 100)
     gl.uniform1f(this.loc(name, "uSharpenMasking"), settings.sharpening.masking / 100)
     gl.uniform1f(this.loc(name, "uNRLum"), settings.noiseReduction.luminance / 100)
@@ -725,6 +739,8 @@ export class RonaRenderer implements Renderer {
       this.displayMatch = match
     }
     this.tu = tileUniforms(opts.tile ?? null, width, height, true, this.sourceWidth, this.sourceHeight)
+    this.detailScale = opts.detailScale ?? 1
+    this.outputSharpen = opts.outputSharpen ?? 0
     this.ensureTargets(width, height)
     gl.bindVertexArray(this.vao)
     gl.disable(gl.BLEND)

@@ -23,6 +23,13 @@ export interface RenderOptions {
    * region it reads; position-dependent effects use full-frame coordinates.
    */
   tile?: TileSpec
+  /**
+   * Scale of the detail parameters (ADR-0049): sharpening radius, grain size, clarity / noise-reduction blur and
+   * mask-refine radius are authored at Develop's 1920 px and multiplied by this. Default 1 (nothing changes).
+   */
+  detailScale?: number
+  /** Output sharpening in percent (export): its own unsharp term whose radius is never scaled. Default 0. */
+  outputSharpen?: number
 }
 
 export interface Renderer {

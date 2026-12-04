@@ -19,6 +19,8 @@ interface GoldenCase {
   lut?: boolean | number
   /** Render from a synthetic PV2 linear RAW source instead of the sRGB bitmap (ADR-0022/0023). */
   linear?: boolean
+  /** Detail scale for this render (ADR-0049); absent = 1, Develop's own scale. */
+  detailScale?: number
   /** Backends on which the v1.3.0 output is a known defect: recorded, not blessed (found during the P0 audit). */
   knownDefect?: Partial<Record<"webgl2" | "webgpu", string>>
 }
@@ -277,6 +279,27 @@ export const CASES: GoldenCase[] = [
       tint: 10,
       contrast: 15,
       cameraProfile: { id: "rona-color", amount: 150 }
+    }
+  },
+  // ADR-0049: the scaled detail path (Gaussian blur, scaled radius and grain cell) at a thumbnail-like and an export-like scale.
+  {
+    id: "detail-scale-half",
+    detailScale: 0.5,
+    settings: {
+      sharpening: { amount: 90, radius: 1.2, detail: 40, masking: 0 },
+      clarity: 60,
+      grain: { amount: 50, size: 40, roughness: 50 },
+      noiseReduction: { luminance: 60, luminanceDetail: 50, luminanceContrast: 0, color: 50, colorDetail: 50 }
+    }
+  },
+  {
+    id: "detail-scale-3",
+    detailScale: 3,
+    settings: {
+      sharpening: { amount: 90, radius: 1.2, detail: 40, masking: 0 },
+      clarity: 60,
+      grain: { amount: 50, size: 40, roughness: 50 },
+      noiseReduction: { luminance: 60, luminanceDetail: 50, luminanceContrast: 0, color: 50, colorDetail: 50 }
     }
   }
 ]

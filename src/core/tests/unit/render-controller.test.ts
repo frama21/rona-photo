@@ -167,7 +167,8 @@ describe("frames", () => {
       applyCrop: true,
       showOriginal: true,
       maskOverlayId: "m1",
-      grainSeed: 42
+      grainSeed: 42,
+      detailScale: 1
     })
   })
 

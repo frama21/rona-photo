@@ -38,6 +38,7 @@ import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constant
 import { exportPhotoInWorker, disposeExportWorker } from "./export-worker-client.service"
 import { ExportPhotoError } from "./export-photo-error.service"
 import { recordPhotoFailure } from "./export-failure.service"
+import { ensurePhotoMatch } from "@/modules/export/helpers/export-match.helper"
 import { exportDeviceLimits, readMainThreadHints } from "@/modules/export/helpers/export-hints.helper"
 import { etaLabel } from "@/modules/export/helpers/export-eta.helper"
 import { t } from "@/shared/i18n"
@@ -441,7 +442,14 @@ async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
   try {
     const resolved = await resolveTarget(fileName, image, batch.destination)
     remove = resolved.remove
-    const { job, transfer } = await buildPhotoJob(image, settings, jobId, resolved.target)
+    // Guard (ADR-0032): the camera-look match is fitted first, so the file carries what Develop shows.
+    const matched = await ensurePhotoMatch(image, () => cancelRequested)
+    if (cancelRequested) throw new ExportPhotoError("cancelled")
+    if (matched.missing) {
+      result.matchMissing = (result.matchMissing ?? 0) + 1
+      recordExportPhase(trace, { phase: "prepare", at: 0, durationMs: 0, warning: "match-missing" })
+    }
+    const { job, transfer } = await buildPhotoJob(matched.image, settings, jobId, resolved.target)
     const run = exportPhotoInWorker(job, transfer, {
       onProgress: p => reportProgress(batch, i, p.band / p.bands),
       onPhase: e => recordExportPhase(trace, e)
@@ -454,7 +462,20 @@ async function exportOnePhoto(batch: ExportBatch, i: number): Promise<boolean> {
     const live = useAppStore.getState().catalog.images.find(x => x.id === image.id) ?? image
     if (resolved.inProject) await recordExportedFile(resolved.inProject.root, resolved.inProject.path, live)
     recordExportPhase(trace, { phase: "deliver", at: 0, durationMs: performance.now() - deliverStart })
-    if (out.fromEmbeddedPreview) result.embeddedPreview = (result.embeddedPreview ?? 0) + 1
+    if (out.fromEmbeddedPreview) {
+      result.embeddedPreview = (result.embeddedPreview ?? 0) + 1
+      recordExportPhase(trace, { phase: "decode", at: 0, durationMs: 0, warning: "embedded-preview-source" })
+    }
+    if (out.backend === "cpu") {
+      result.cpuFallback = (result.cpuFallback ?? 0) + 1
+      recordExportPhase(trace, {
+        phase: "render-band",
+        at: 0,
+        durationMs: 0,
+        backend: "cpu",
+        warning: "cpu-fallback"
+      })
+    }
     finishExportTrace(trace, "ok")
     result.exported++
     announce(t("export.announce.photo-done", { current: i + 1, total: images.length }))

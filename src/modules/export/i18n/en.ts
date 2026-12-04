@@ -90,7 +90,11 @@ export const en = {
   "export.execute-export.exported-before-cancel":
     "{count, plural, one {# photo} other {# photos}} exported before cancelling.",
   "export.execute-export.embedded-preview":
-    "{count, plural, one {# RAW photo was} other {# RAW photos were}} exported at the embedded preview’s resolution: this device cannot decode the full RAW.",
+    "{count, plural, one {# RAW photo was} other {# RAW photos were}} exported from the embedded preview: this device cannot decode the full RAW, so the resolution and look differ from Develop.",
+  "export.execute-export.cpu-fallback":
+    "{count, plural, one {# photo was} other {# photos were}} exported with basic adjustments only: no graphics acceleration worked for export, so the result can differ from Develop.",
+  "export.execute-export.match-missing":
+    "{count, plural, one {# RAW photo was} other {# RAW photos were}} exported without the camera look: it could not be matched, so the colours can differ from Develop.",
   "export.notify.title": "Export complete",
   "export.notify.body":
     "{count, plural, one {# photo} other {# photos}} exported{failed, plural, =0 {} other {, # failed}}.",

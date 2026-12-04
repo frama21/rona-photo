@@ -10,7 +10,7 @@ export {
 } from "./services/preview-loader.service"
 export { loadImportPreview } from "./services/import-preview.service"
 export type { EditSource } from "./types/preview-loader.types"
-export { fitPhotoLook, applyPhotoLookToRecord, shouldMatch } from "./services/photo-match.service"
+export { fitPhotoLook, applyPhotoLookToRecord, shouldMatch, storePhotoLook } from "./services/photo-match.service"
 export { requestThumbnail, releaseThumbnail, isThumbnailCurrent } from "./services/thumbnail.service"
 export { renderSettingsPreview } from "./services/preview-render.service"
 export { grainSeedFor } from "./services/render-image.service"

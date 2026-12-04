@@ -4,7 +4,8 @@
  * file sink. Peak memory is set by the device profile's tile and band size, never by the photo's megapixels.
  * Everything is released when the photo ends, whatever the outcome.
  */
-import { clamp, deepClone } from "@/core/helpers"
+import { deepClone } from "@/core/helpers"
+import { detailScaleFor } from "@/core/render/helpers/detail-scale.helper"
 import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
 import { OUTPUT_SHARPEN } from "@/core/export/constants/export-render.constant"
 import { targetDimensions } from "@/core/export/helpers/export-dimensions.helper"
@@ -199,12 +200,11 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
   const settings = job.settings.format === "tiff" ? { ...job.settings, colorSpace: "srgb" as const } : job.settings
   const profile = resolveExportProfile(await detectExportCapabilities(job.hints))
   const exportSettings = deepClone(editSettings)
-  exportSettings.sharpening.amount = clamp(
-    exportSettings.sharpening.amount + OUTPUT_SHARPEN[settings.sharpenFor],
-    0,
-    150
-  )
-  const haloPx = computeHaloPx(exportSettings)
+  // Output sharpening is its own unsharp term (radius in output pixels), not merged into the user's Amount (ADR-0049).
+  const detail = {
+    outputSharpen: OUTPUT_SHARPEN[settings.sharpenFor],
+    fullLongEdge: Math.max(job.sourceWidth, job.sourceHeight) || undefined
+  }
   const wants16 = settings.format !== "jpeg" && settings.bitDepth === 16 && profile.maxBitDepth === 16
 
   /**
@@ -218,6 +218,11 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     const crop = croppedDimensions(sw, sh, exportSettings, true)
     const out = targetDimensions(crop.width, crop.height, settings)
     const est = await navigator.storage?.estimate?.().catch(() => undefined)
+    // Blur and sharpening reach grow with the detail scale, so the halo (and the tile memory estimate) do too.
+    const haloPx = computeHaloPx(
+      exportSettings,
+      detailScaleFor(out, { width: sw, height: sh }, exportSettings, true, detail.fullLongEdge)
+    )
     const input: PreflightInput = {
       outputWidth: out.width,
       outputHeight: out.height,
@@ -233,7 +238,7 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     if (!result.ok) throw new ExportJobError(result.reason)
     live = result.estimate.total
     tileSize = result.tileSize
-    return { out, result }
+    return { out, result, haloPx }
   }
 
   let source: DecodedSource | null = null
@@ -252,7 +257,7 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     const { cache } = source
     await bakeRetouchIntoCache(cache, exportSettings.retouch, source.color)
     // Re-plan with the decoded size (an embedded preview is smaller than the catalogued size).
-    const { out, result } = await plan(cache.width, cache.height, cache.bytesPerPixel)
+    const { out, result, haloPx } = await plan(cache.width, cache.height, cache.bytesPerPixel)
     // Frozen globals: every whole-image statistic the pass graph uses (Auto, dehaze) is already baked into the
     // settings, so tiles share them by construction; this phase only marks where a future one would be computed.
     endPhase("globals")
@@ -266,7 +271,8 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     }
     const backends = backendsFor(profile, job.gpuBackend)
     let bi = 0
-    for (; bi < backends.length && !renderer; bi++) renderer = await createTileRenderer(backends[bi], setup)
+    for (; bi < backends.length && !renderer; bi++)
+      renderer = await createTileRenderer(backends[bi], setup, detail)
     if (!renderer) throw new ExportJobError("unavailable")
     backend = renderer.backend
     const bitDepth: 8 | 16 = wants16 && renderer.highBitDepth ? 16 : 8
@@ -320,8 +326,8 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
         recover: async failed => {
           failed.dispose()
           let next: TileRenderer | null = null
-          if (!retried) next = await createTileRenderer(failed.backend, setup)
-          else if (bi < backends.length) next = await createTileRenderer(backends[bi++], setup)
+          if (!retried) next = await createTileRenderer(failed.backend, setup, detail)
+          else if (bi < backends.length) next = await createTileRenderer(backends[bi++], setup, detail)
           retried = true
           if (next) backend = next.backend
           return next

@@ -101,7 +101,12 @@ export function formatExportTraces(list: readonly ExportTrace[]): string[] {
     for (const e of t.events) {
       const band = e.band ? ` ${e.band.n}/${e.band.of}` : ""
       const mb = e.liveBytes != null ? ` ${Math.round(e.liveBytes / 1048576)} MB` : ""
-      const extra = [e.backend, e.tileSize ? `tile ${e.tileSize}` : "", e.error ? `error ${e.error}` : ""]
+      const extra = [
+        e.backend,
+        e.tileSize ? `tile ${e.tileSize}` : "",
+        e.warning ? `warning ${e.warning}` : "",
+        e.error ? `error ${e.error}` : ""
+      ]
         .filter(Boolean)
         .join(" ")
       lines.push(

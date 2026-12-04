@@ -65,6 +65,8 @@ export class WebGPURenderer implements Renderer {
   private sourceH = 0
   /** Full-frame placement of the current render's target (`RenderOptions.tile`; identity for a normal render). */
   private tu = tileUniforms(null, 1, 1, false)
+  /** Scale of the detail parameters for the current render (ADR-0049). */
+  private detailScale = 1
   private targets: GpuTarget[] = []
   private blurTargets: GpuTarget[] = []
   private coverageTargets: GpuTarget[] = []
@@ -528,7 +530,12 @@ export class WebGPURenderer implements Renderer {
       d.set([0, 0.5], 12)
     }
     d.set(
-      [(mask.refineExpand ?? 0) / 100, (mask.refineSmooth ?? 0) / 100, 1 / tu.outputWidth, 1 / tu.outputHeight],
+      [
+        (mask.refineExpand ?? 0) / 100,
+        (mask.refineSmooth ?? 0) / 100,
+        this.detailScale / tu.outputWidth,
+        this.detailScale / tu.outputHeight
+      ],
       24
     )
     return d
@@ -649,6 +656,7 @@ export class WebGPURenderer implements Renderer {
     const height = this.canvas.height
     if (width === 0 || height === 0) return
     this.tu = tileUniforms(opts.tile ?? null, width, height, false, this.sourceW, this.sourceH)
+    this.detailScale = opts.detailScale ?? 1
     this.ensureTargets(width, height)
     // A crop resizes the canvas. Safari keeps showing the previous frame under the new one (a ghost of the uncropped
     // photo) unless the context is configured again for the new size.
@@ -708,7 +716,7 @@ export class WebGPURenderer implements Renderer {
       MODULE_FINISH,
       spare.view,
       F16,
-      finishUniforms(settings, current, grainSeed, this.tu),
+      finishUniforms(settings, current, grainSeed, this.tu, this.detailScale, opts.outputSharpen ?? 0),
       current.view,
       blur.view
     )
@@ -765,9 +773,9 @@ export class WebGPURenderer implements Renderer {
    */
   private passBlur(encoder: GPUCommandEncoder, source: GpuTarget): GpuTarget {
     const [bA, bB] = this.blurTargets
-    const h = new Float32Array([1 / bA.width, 0, 0, 0])
+    const h = new Float32Array([1 / bA.width, 0, this.detailScale, 0])
     this.drawPass(encoder, "blur", MODULE_BLUR, bA.view, U8, h, source.view)
-    const vDir = new Float32Array([0, 1 / bA.height, 0, 0])
+    const vDir = new Float32Array([0, 1 / bA.height, this.detailScale, 0])
     this.drawPass(encoder, "blur", MODULE_BLUR, bB.view, U8, vDir, bA.view)
     return bB
   }

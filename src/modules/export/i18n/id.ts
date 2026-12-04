@@ -89,7 +89,11 @@ export const id: Record<keyof typeof en, string> = {
   "export.execute-export.exported-before-cancel":
     "{count, plural, other {# foto}} sudah diekspor sebelum dibatalkan.",
   "export.execute-export.embedded-preview":
-    "{count, plural, other {# foto RAW}} diekspor dengan resolusi pratinjau bawaan: perangkat ini tidak bisa membaca RAW penuh.",
+    "{count, plural, other {# foto RAW}} diekspor dari pratinjau bawaan: perangkat ini tidak bisa membaca RAW penuh, jadi resolusi dan tampilannya beda dari Develop.",
+  "export.execute-export.cpu-fallback":
+    "{count, plural, other {# foto}} diekspor hanya dengan penyesuaian dasar: akselerasi grafis tidak berfungsi untuk ekspor, jadi hasilnya bisa beda dari Develop.",
+  "export.execute-export.match-missing":
+    "{count, plural, other {# foto RAW}} diekspor tanpa tampilan kamera: pencocokannya gagal, jadi warnanya bisa beda dari Develop.",
   "export.notify.title": "Ekspor selesai",
   "export.notify.body": "{count, plural, other {# foto}} diekspor{failed, plural, =0 {} other {, # gagal}}.",
   "export.announce.started": "Ekspor dimulai: {count, plural, other {# foto}}",

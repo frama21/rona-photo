@@ -1,10 +1,14 @@
 import { describe, it, expect } from "vitest"
 import {
   renderSignature,
+  fnv1a,
   isThumbStale,
   displayThumbName
 } from "@/shared/entities/image-record/services/render-signature.service"
-import { SOURCE_SIG } from "@/shared/entities/image-record/constants/render-signature.constant"
+import {
+  SOURCE_SIG,
+  THUMB_ENGINE_VERSION
+} from "@/shared/entities/image-record/constants/render-signature.constant"
 import type { ImageRecord } from "@/shared/entities/image-record/types/image-record.types"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 
@@ -53,6 +57,35 @@ describe("renderSignature", () => {
     edited.exposure = 1.5
     const after = renderSignature(record({ processed: true, editSettings: edited }))
     expect(after).not.toBe(before)
+  })
+
+  it("signs detail parameters in use with ds:1 and leaves every other signature alone (ADR-0049)", () => {
+    const withEdit = (mutate: (e: ReturnType<typeof createDefaultEditSettings>) => void) => {
+      const e = createDefaultEditSettings()
+      e.sharpening.amount = 0
+      mutate(e)
+      return e
+    }
+    const plain = withEdit(e => {
+      e.exposure = 1
+    })
+    const sig = (e: typeof plain) => renderSignature(record({ processed: true, editSettings: e }))
+    // The expected value is today's formula without the ds term: a byte-identical signature.
+    const legacy = fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: plain, masks: [] }))
+    expect(sig(plain)).toBe(legacy)
+    for (const e of [
+      withEdit(x => (x.sharpening.amount = 20)),
+      withEdit(x => (x.clarity = 10)),
+      withEdit(x => (x.noiseReduction.luminance = 10)),
+      withEdit(x => (x.noiseReduction.color = 10)),
+      withEdit(x => (x.grain.amount = 10))
+    ]) {
+      const base = fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: e, masks: [] }))
+      expect(sig(e)).not.toBe(base)
+      expect(sig(e)).toBe(
+        fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: e, masks: [], ds: 1 }))
+      )
+    }
   })
 
   it("is stable for identical settings across two record identities", () => {

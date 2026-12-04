@@ -21,6 +21,9 @@ export (ADR-0026). So there is no second source to swap in, and nothing about re
 source texels, blur reach of ~14 px, grain per output pixel) changes between "preview" and "full" in Develop: they already
 run at preview size, exactly as before. Export is untouched.
 
+_Amended 2026-12-03 by ADR-0049:_ the statement that nothing changes with resolution no longer holds for those tools. They are
+scaled by the render's size relative to Develop's 1920 px, so a full-resolution export now matches Develop.
+
 **Decision.**
 
 1. **Open from the linear image alone.** `openEditSource` returns as soon as a RAW's linear image is available — from the

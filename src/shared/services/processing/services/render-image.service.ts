@@ -18,6 +18,7 @@ import { applyRetouch } from "@/core/render/helpers/retouch.helper"
 import { applyRetouchLinear } from "@/core/render/helpers/retouch-linear.helper"
 import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
 import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
+import { detailScaleFor } from "@/core/render/helpers/detail-scale.helper"
 import { getLutForSettings } from "./lut-store.service"
 import type { AnyCanvas, RenderRecordOptions } from "@/shared/services/processing/types/render-image.types"
 
@@ -121,7 +122,15 @@ export async function renderRecordToCanvas(
       applyCrop,
       showOriginal: opts.showOriginal ?? false,
       maskOverlayId: opts.maskOverlayId ?? null,
-      grainSeed: grainSeedFor(image)
+      grainSeed: grainSeedFor(image),
+      // Same scale rule as Develop and export, from this render's size: a thumbnail looks like Develop, scaled down.
+      detailScale: detailScaleFor(
+        dims,
+        size,
+        settings,
+        applyCrop,
+        Math.max(image.dimensions.width, image.dimensions.height) || undefined
+      )
     })
     return
   }

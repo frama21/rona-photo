@@ -4,6 +4,7 @@
  */
 import { PV2_ADJUST_GLSL, PV2_DECODE_GLSL, PV2_ENCODE_GLSL } from "./pv2-shaders.constant"
 import { COMMON } from "./shader-common.constant"
+import { BLUR_MAX_TAPS, BLUR_SIGMA_TEXELS } from "./detail-scale.constant"
 
 export const VERT_QUAD = /* glsl */ `#version 300 es
 precision highp float;
@@ -316,7 +317,7 @@ uniform vec4 uRadial;         // cx,cy,rx,ry
 uniform vec2 uRadialParams;   // angleRad, feather 0..1
 uniform float uRefineExpand;  // [-1,1] dilate(+)/erode(-) the mask coverage
 uniform float uRefineSmooth;  // [0,1] blur (soften) the mask coverage
-uniform vec2 uMaskTexel;      // 1/width, 1/height of the full output (not the tile)
+uniform vec2 uMaskTexel;      // detailScale/width, detailScale/height of the full output (not the tile): refine radius scales with it
 uniform vec4 uTile;           // target's first pixel in the full output (xy) + full output size (zw)
 
 float maskValue(vec2 uv) {
@@ -474,23 +475,43 @@ void main() {
   outColor = vec4(mix(src.rgb, v, m), src.a);
 }`
 
-/** Separable gaussian blur (9-tap), run twice (H then V) at half resolution. */
+/**
+ * Separable gaussian blur, run twice (H then V) at half resolution. At scale 1 the original 5-tap kernel (exact, so
+ * Develop is unchanged); otherwise a true Gaussian whose sigma and tap count grow with the detail scale (ADR-0049).
+ */
 export const FRAG_BLUR = /* glsl */ `#version 300 es
 precision highp float;
 in vec2 vUV;
 out vec4 outColor;
 uniform sampler2D uSource;
 uniform vec2 uDirection; // (1/w, 0) or (0, 1/h)
+uniform float uScale;    // detail scale
 
 void main() {
-  float weights[5] = float[5](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
-  vec3 acc = texture(uSource, vUV).rgb * weights[0];
-  for (int i = 1; i < 5; i++) {
-    vec2 off = uDirection * float(i) * 1.5;
-    acc += texture(uSource, vUV + off).rgb * weights[i];
-    acc += texture(uSource, vUV - off).rgb * weights[i];
+  if (uScale == 1.0) {
+    float weights[5] = float[5](0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+    vec3 acc = texture(uSource, vUV).rgb * weights[0];
+    for (int i = 1; i < 5; i++) {
+      vec2 off = uDirection * float(i) * 1.5;
+      acc += texture(uSource, vUV + off).rgb * weights[i];
+      acc += texture(uSource, vUV - off).rgb * weights[i];
+    }
+    outColor = vec4(acc, 1.0);
+  } else {
+    float sigma = ${BLUR_SIGMA_TEXELS.toFixed(3)} * uScale;
+    int taps = min(int(ceil(2.5 * sigma)), ${BLUR_MAX_TAPS});
+    float k = -0.5 / (sigma * sigma);
+    vec3 acc = texture(uSource, vUV).rgb;
+    float wsum = 1.0;
+    for (int i = 1; i <= ${BLUR_MAX_TAPS}; i++) {
+      if (i > taps) break;
+      float w = exp(k * float(i * i));
+      vec2 off = uDirection * float(i);
+      acc += (texture(uSource, vUV + off).rgb + texture(uSource, vUV - off).rgb) * w;
+      wsum += 2.0 * w;
+    }
+    outColor = vec4(acc / wsum, 1.0);
   }
-  outColor = vec4(acc, 1.0);
 }`
 
 /**
@@ -511,6 +532,9 @@ uniform float uSharpenAmount;// 0..1.5
 uniform float uSharpenRadius;// 0.5..3.0
 uniform float uSharpenDetail;// 0..1
 uniform float uSharpenMasking; // 0..1
+uniform float uOutSharpen;    // output sharpening amount; its own term, radius in output pixels
+uniform float uOutRadius;
+uniform float uDetailScale;   // grain cell scale (the other detail scales are folded into their uniforms)
 uniform float uNRLum;        // 0..1
 uniform float uNRLumDetail;  // 0..1
 uniform float uNRLumContrast;// 0..1
@@ -522,6 +546,22 @@ uniform float uGrainSeed;
 uniform float uAspect;        // full output width / height
 uniform int uFlipY;
 uniform vec4 uTile;           // target's first pixel in the full output (xy) + full output size (zw)
+
+// Unsharp delta: 4-neighbour Laplacian at radius output pixels, gated by edge strength.
+vec3 sharpenDelta(vec2 uv, vec3 v, float radius, float amount) {
+  vec2 texel = uTexel * radius;
+  vec3 nb = texture(uSource, uv + vec2(texel.x, 0.0)).rgb
+          + texture(uSource, uv - vec2(texel.x, 0.0)).rgb
+          + texture(uSource, uv + vec2(0.0, texel.y)).rgb
+          + texture(uSource, uv - vec2(0.0, texel.y)).rgb;
+  vec3 lap = v - nb * 0.25;
+  float edgeMag = clamp(length(lap) * 6.0, 0.0, 1.0);
+  // Detail = threshold between fine and coarse edges. At 0 only pronounced
+  // edges are sharpened (halo-free); at 1 fine texture rides along too.
+  float detailW = mix(smoothstep(0.12, 0.55, edgeMag), 1.0, uSharpenDetail);
+  float maskW = mix(1.0, edgeMag, uSharpenMasking);
+  return lap * amount * maskW * detailW;
+}
 
 void main() {
   vec2 uv = uFlipY == 1 ? vec2(vUV.x, 1.0 - vUV.y) : vUV;
@@ -559,21 +599,10 @@ void main() {
     v += (v - blur) * uClarity * 0.9 * mw;
   }
 
-  // --- Sharpening: small-radius unsharp with edge masking ---
-  if (uSharpenAmount > 0.001) {
-    vec2 texel = uTexel * uSharpenRadius;
-    vec3 nb = texture(uSource, uv + vec2(texel.x, 0.0)).rgb
-            + texture(uSource, uv - vec2(texel.x, 0.0)).rgb
-            + texture(uSource, uv + vec2(0.0, texel.y)).rgb
-            + texture(uSource, uv - vec2(0.0, texel.y)).rgb;
-    vec3 lap = v - nb * 0.25;
-    float edgeMag = clamp(length(lap) * 6.0, 0.0, 1.0);
-    // Detail = threshold between fine and coarse edges. At 0 only pronounced
-    // edges are sharpened (halo-free); at 1 fine texture rides along too.
-    float detailW = mix(smoothstep(0.12, 0.55, edgeMag), 1.0, uSharpenDetail);
-    float maskW = mix(1.0, edgeMag, uSharpenMasking);
-    v += lap * uSharpenAmount * maskW * detailW;
-  }
+  // --- Sharpening: small-radius unsharp with edge masking (the user's term, then output sharpening) ---
+  vec3 sharpBase = v;
+  if (uSharpenAmount > 0.001) v += sharpenDelta(uv, sharpBase, uSharpenRadius, uSharpenAmount);
+  if (uOutSharpen > 0.001) v += sharpenDelta(uv, sharpBase, uOutRadius, uOutSharpen);
 
   // --- Vignette ---
   if (abs(uVignette.x) > 0.001) {
@@ -594,7 +623,7 @@ void main() {
 
   // --- Film grain ---
   if (uGrain.x > 0.001) {
-    float cell = mix(1.0, 4.0, uGrain.y);
+    float cell = mix(1.0, 4.0, uGrain.y) * uDetailScale;
     // Absolute output pixel centre (exact in float), so a tile draws the same grain as the whole frame.
     vec2 gp = (gl_FragCoord.xy + uTile.xy) / cell;
     float n1 = hash21(floor(gp) + uGrainSeed);

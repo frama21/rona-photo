@@ -227,7 +227,7 @@ async function render(caseId: string, backend: "webgl2" | "webgpu") {
         m.id,
         await createImageBitmap(await makeAiMaskBitmap().convertToBlob({ type: "image/png" }))
       )
-  renderer.render(settings, masks, { applyCrop: true, grainSeed: GRAIN_SEED })
+  renderer.render(settings, masks, { applyCrop: true, grainSeed: GRAIN_SEED, detailScale: spec.detailScale ?? 1 })
 
   const snap = await renderer.snapshot()
   renderer.dispose()
@@ -280,7 +280,11 @@ async function renderTiledCase(caseId: string, backend: "webgl2" | "webgpu", til
     lut: spec.lut ? parseCubeLUT(makeCube(typeof spec.lut === "number" ? spec.lut : 16)) : null,
     aiMaskBitmaps
   }
-  const renderer = await createTileRenderer(backend, setup)
+  // A case's detail scale is reproduced in tiles through the original's long edge: s = W / fullLongEdge (ADR-0049).
+  const renderer = await createTileRenderer(backend, setup, {
+    outputSharpen: 0,
+    fullLongEdge: spec.detailScale ? W / spec.detailScale : undefined
+  })
   if (!renderer) return { unavailable: true as const, got: null }
   const out = new OffscreenCanvas(dims.width, dims.height)
   const ctx = out.getContext("2d")!
@@ -294,7 +298,7 @@ async function renderTiledCase(caseId: string, backend: "webgl2" | "webgpu", til
       outputHeight: dims.height,
       tileSize,
       bandHeight,
-      haloPx: computeHaloPx(settings),
+      haloPx: computeHaloPx(settings, spec.detailScale ?? 1),
       bitDepth: 8,
       maxTextureSize: 4096,
       onBand: async (rows, y, count) => {

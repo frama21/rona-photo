@@ -13,6 +13,7 @@
 
 import { ADJUST_UNIFORM_VEC4, PV2_ADJUST_WGSL } from "./pv2-shaders.constant"
 import { COMMON } from "./webgpu-shader-common.constant"
+import { BLUR_MAX_TAPS, BLUR_SIGMA_TEXELS } from "./detail-scale.constant"
 
 const VERTEX = /* wgsl */ `
 struct VSOut {
@@ -464,7 +465,7 @@ fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -
 `
 
 // -------------------------------------------------------------------- BLUR
-// Slots: 0=(dirX,dirY,0,0)
+// Slots: 0=(dirX,dirY,detailScale,0). Scale 1 keeps the original 5-tap kernel; otherwise a true Gaussian (ADR-0049).
 export const MODULE_BLUR =
   HEADER +
   /* wgsl */ `
@@ -476,14 +477,29 @@ struct U { d: array<vec4<f32>, 1> };
 @fragment
 fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let uDirection = vec2<f32>(u.d[0].x, u.d[0].y);
-  var weights = array<f32, 5>(0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
-  var acc = textureSampleLevel(tex0, samp, vUV, 0.0).rgb * weights[0];
-  for (var i = 1; i < 5; i = i + 1) {
-    let off = uDirection * f32(i) * 1.5;
-    acc = acc + textureSampleLevel(tex0, samp, vUV + off, 0.0).rgb * weights[i];
-    acc = acc + textureSampleLevel(tex0, samp, vUV - off, 0.0).rgb * weights[i];
+  let uScale = u.d[0].z;
+  if (uScale == 1.0) {
+    var weights = array<f32, 5>(0.227027, 0.1945946, 0.1216216, 0.054054, 0.016216);
+    var acc = textureSampleLevel(tex0, samp, vUV, 0.0).rgb * weights[0];
+    for (var i = 1; i < 5; i = i + 1) {
+      let off = uDirection * f32(i) * 1.5;
+      acc = acc + textureSampleLevel(tex0, samp, vUV + off, 0.0).rgb * weights[i];
+      acc = acc + textureSampleLevel(tex0, samp, vUV - off, 0.0).rgb * weights[i];
+    }
+    return vec4<f32>(acc, 1.0);
   }
-  return vec4<f32>(acc, 1.0);
+  let sigma = ${BLUR_SIGMA_TEXELS.toFixed(3)} * uScale;
+  let taps = min(i32(ceil(2.5 * sigma)), ${BLUR_MAX_TAPS});
+  let k = -0.5 / (sigma * sigma);
+  var acc = textureSampleLevel(tex0, samp, vUV, 0.0).rgb;
+  var wsum = 1.0;
+  for (var i = 1; i <= taps; i = i + 1) {
+    let w = exp(k * f32(i * i));
+    let off = uDirection * f32(i);
+    acc = acc + (textureSampleLevel(tex0, samp, vUV + off, 0.0).rgb + textureSampleLevel(tex0, samp, vUV - off, 0.0).rgb) * w;
+    wsum = wsum + 2.0 * w;
+  }
+  return vec4<f32>(acc / wsum, 1.0);
 }
 `
 
@@ -492,16 +508,30 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
 //        1=(sharpenRadius,sharpenDetail,sharpenMasking,nrLum)
 //        2=(nrLumDetail,nrLumContrast,nrColor,nrColorDetail)
 //        3=uVignette(amount,midpoint,feather,roundness)
-//        4=(grain.xyz,grainSeed) 5=(aspect of the full output,flipY,0,0)
-//        6=tile (first pixel xy + full output size zw)
+//        4=(grain.xyz,grainSeed) 5=(aspect of the full output,flipY,detailScale,0)
+//        6=tile (first pixel xy + full output size zw) 7=(outputSharpen,outputRadius,0,0)
 export const MODULE_FINISH =
   HEADER +
   /* wgsl */ `
-struct U { d: array<vec4<f32>, 7> };
+struct U { d: array<vec4<f32>, 8> };
 @group(0) @binding(0) var<uniform> u: U;
 @group(0) @binding(1) var samp: sampler;
 @group(0) @binding(2) var tex0: texture_2d<f32>;
 @group(0) @binding(3) var blurTex: texture_2d<f32>;
+
+// Unsharp delta: 4-neighbour Laplacian at radius output pixels, gated by edge strength.
+fn sharpenDelta(t: texture_2d<f32>, uv: vec2<f32>, v: vec3<f32>, radius: f32, amount: f32, uTexel: vec2<f32>, detail: f32, masking: f32) -> vec3<f32> {
+  let texel = uTexel * radius;
+  let nb = textureSampleLevel(t, samp, uv + vec2<f32>(texel.x, 0.0), 0.0).rgb
+         + textureSampleLevel(t, samp, uv - vec2<f32>(texel.x, 0.0), 0.0).rgb
+         + textureSampleLevel(t, samp, uv + vec2<f32>(0.0, texel.y), 0.0).rgb
+         + textureSampleLevel(t, samp, uv - vec2<f32>(0.0, texel.y), 0.0).rgb;
+  let lap = v - nb * 0.25;
+  let edgeMag = clamp(length(lap) * 6.0, 0.0, 1.0);
+  let detailW = mix(smoothstep(0.12, 0.55, edgeMag), 1.0, detail);
+  let maskW = mix(1.0, edgeMag, masking);
+  return lap * amount * maskW * detailW;
+}
 
 @fragment
 fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
@@ -551,18 +581,9 @@ fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -
     v = v + (v - blur) * uClarity * 0.9 * mw;
   }
 
-  if (uSharpenAmount > 0.001) {
-    let texel = uTexel * uSharpenRadius;
-    let nb = textureSampleLevel(tex0, samp, uv + vec2<f32>(texel.x, 0.0), 0.0).rgb
-           + textureSampleLevel(tex0, samp, uv - vec2<f32>(texel.x, 0.0), 0.0).rgb
-           + textureSampleLevel(tex0, samp, uv + vec2<f32>(0.0, texel.y), 0.0).rgb
-           + textureSampleLevel(tex0, samp, uv - vec2<f32>(0.0, texel.y), 0.0).rgb;
-    let lap = v - nb * 0.25;
-    let edgeMag = clamp(length(lap) * 6.0, 0.0, 1.0);
-    let detailW = mix(smoothstep(0.12, 0.55, edgeMag), 1.0, uSharpenDetail);
-    let maskW = mix(1.0, edgeMag, uSharpenMasking);
-    v = v + lap * uSharpenAmount * maskW * detailW;
-  }
+  let sharpBase = v;
+  if (uSharpenAmount > 0.001) { v = v + sharpenDelta(tex0, uv, sharpBase, uSharpenRadius, uSharpenAmount, uTexel, uSharpenDetail, uSharpenMasking); }
+  if (u.d[7].x > 0.001) { v = v + sharpenDelta(tex0, uv, sharpBase, u.d[7].y, u.d[7].x, uTexel, uSharpenDetail, uSharpenMasking); }
 
   if (abs(uVignette.x) > 0.001) {
     let roundness = clamp(uVignette.w, -1.0, 1.0);
@@ -577,7 +598,7 @@ fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -
   }
 
   if (uGrain.x > 0.001) {
-    let cell = mix(1.0, 4.0, uGrain.y);
+    let cell = mix(1.0, 4.0, uGrain.y) * u.d[5].z;
     // Absolute output pixel centre (exact in float), so a tile draws the same grain as the whole frame.
     let gp = (fragPos.xy + u.d[6].xy) / cell;
     let n1 = hash21(floor(gp) + uGrainSeed);

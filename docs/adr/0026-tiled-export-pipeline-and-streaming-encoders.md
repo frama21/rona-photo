@@ -67,6 +67,8 @@ Only its parameters differ per device.
   - The uploaded source region is mapped in source pixels.
   - The halo is the widest reach of any pass that reads intermediates: blur ≈ 14 px, sharpening radius + 1, plus a
     2 px margin, rounded to even. A per-pass registry makes a test fail when a new pass has no halo entry.
+    _Amended 2026-12-03 by ADR-0049:_ blur and sharpening reach are `ceil(reach × max(1, detailScale))` (the detail scale
+    is about 3 for a 6000 px export), and the preflight estimate uses that halo.
   - Tiles are padded to an even origin and size, so the half-resolution blur grid matches the whole frame.
   - Each tile's source region comes from mapping its edges (not only its corners) back through the geometry.
   - A tile whose source exceeds the texture limit is split.
