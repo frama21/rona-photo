@@ -47,7 +47,10 @@ async function bitmapIntoCache(
  * @param memoryBudgetBytes - Budget for the in-memory cache fallback.
  * @returns The cached source.
  */
-export async function decodeIntoCache(job: PhotoExportJob, memoryBudgetBytes: number): Promise<DecodedSource> {
+export async function decodeIntoCache(
+  job: Pick<PhotoExportJob, "jobId" | "imageId" | "source" | "sourceName" | "sourceFormat">,
+  memoryBudgetBytes: number
+): Promise<DecodedSource> {
   const init = { jobId: job.jobId, imageId: job.imageId, memoryBudgetBytes }
   const file = new File([job.source], job.sourceName, { type: job.source.type })
   if (job.sourceFormat === "enhanced-dng") {

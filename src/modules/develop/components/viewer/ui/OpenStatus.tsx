@@ -6,26 +6,32 @@ import { useT } from "@/shared/i18n"
  * 8-bit rendering finishes in the background (sliders already work). A RAW shown from its camera preview says so
  * ("Preview — loading the RAW…") until its own pixels are in (ADR-0030). It sits at the top edge, never over the photo,
  * does not take pointer events, and does not spin under reduced motion.
- * @param props - Whether the photo is still loading, shown from its camera preview, or editable but refining.
+ * When the view is zoomed past the preview and full resolution is not available on this device, it says "Preview
+ * detail" (no spinner) so the user knows what they see is not the photo's full resolution (ADR-0051).
+ * @param props - Whether the photo is still loading, shown from its camera preview, or editable but refining, and
+ * whether the zoomed view is only preview detail.
  * @returns The note, or nothing.
  */
 export function OpenStatus({
   loading,
   refining,
-  preview
-}: Readonly<{ loading: boolean; refining: boolean; preview: boolean }>) {
+  preview,
+  previewDetail = false
+}: Readonly<{ loading: boolean; refining: boolean; preview: boolean; previewDetail?: boolean }>) {
   const t = useT()
-  if (!loading && !refining && !preview) return null
+  const busy = loading || refining || preview
+  if (!busy && !previewDetail) return null
   let label = t("develop.image-viewer.refining")
   if (loading) label = t("develop.image-viewer.loading-image")
   else if (preview) label = t("develop.image-viewer.raw-preview")
+  else if (!refining) label = t("develop.image-viewer.preview-detail")
   return (
     <div
       role="status"
       aria-live="polite"
       className="pointer-events-none absolute left-1/2 top-3 z-(--z-panel) flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-panel-border bg-toolbar px-2.5 py-1 text-xs text-muted-foreground"
     >
-      <Spinner />
+      {busy && <Spinner />}
       <span>{label}</span>
     </div>
   )

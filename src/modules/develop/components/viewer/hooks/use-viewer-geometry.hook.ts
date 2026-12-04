@@ -181,6 +181,8 @@ export function useViewerGeometry(
     displayScale,
     dispW,
     dispH,
+    containerW: containerSize.width,
+    containerH: containerSize.height,
     fullDispW,
     fullDispH,
     viewRef,

@@ -2,6 +2,8 @@
 
 **Status:** Accepted · 2026-09-27 (REQ-FTR-004; replaces the whole-frame export path of §6.5)
 
+Extended by ADR-0051 (2026-12-03): Develop reuses this tiling (source cache, `padTile`, halo, tile renderer) to draw full-resolution zoom tiles.
+
 **Context.** Exporting large RAWs crashed on phones and tablets.
 
 - **Android, verified.** `IMG_7572.DNG` (48.8 MP, 8064 × 6048) on a tablet: Chrome grew to ~1.4 GB, then died. WebGPU

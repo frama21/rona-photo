@@ -8,6 +8,9 @@ export interface ViewerGeometry {
   /** On-screen size of the rendered (cropped) output. */
   dispW: number
   dispH: number
+  /** Size of the viewer stage (the visible window onto the frame). */
+  containerW: number
+  containerH: number
   /** On-screen size of the FULL uncropped frame (overlays that map full-image coordinates). */
   fullDispW: number
   fullDispH: number

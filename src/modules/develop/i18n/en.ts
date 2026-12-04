@@ -141,6 +141,7 @@ export const en = {
   "develop.history.redid": "Redid: {label}",
   "develop.image-viewer.loading-image": "Loading image…",
   "develop.image-viewer.refining": "Refining…",
+  "develop.image-viewer.preview-detail": "Preview detail",
   "develop.image-viewer.raw-preview": "Preview — loading the RAW…",
   "develop.image-viewer.open-failed": "This photo could not be opened.",
   "develop.image-viewer.retry": "Retry",

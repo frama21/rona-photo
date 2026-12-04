@@ -11,6 +11,8 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { Badge, Button, IconTooltip } from "@/shared/components/ui"
 import { useViewerGeometry } from "../hooks/use-viewer-geometry.hook"
 import { useViewerInput } from "../hooks/use-viewer-input.hook"
+import { useZoomTiles } from "../hooks/use-zoom-tiles.hook"
+import { ZoomTilesOverlay } from "./ZoomTilesOverlay"
 import { CropOverlay } from "./CropOverlay"
 import { CropToolbar } from "./CropToolbar"
 import { GuideUprightOverlay, GuideUprightToolbar } from "./GuideUprightOverlay"
@@ -55,6 +57,18 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
 
   const geometry = useViewerGeometry(stageRef, wrapperRef, pipeline.outputSize)
   const { outW, outH, hasOutput, displayScale, dispW, dispH, fullDispW, fullDispH, toImage, toDisplay } = geometry
+  const showMaskOverlay = useEditorStore(s => s.showMaskOverlay)
+  // The tiles show the edited photo only: hide them where the normal canvas shows something else.
+  const zoomTiles = useZoomTiles({
+    image,
+    pipeline,
+    geometry,
+    suppressed:
+      beforeAfter ||
+      activeTool === "crop" ||
+      activeTool === "guided-upright" ||
+      (showMaskOverlay && isMaskingPanelOpen && activeMaskId !== null)
+  })
   const { spaceDown, viewRotation, rotateEaseBack, quickMenu, closeQuickMenu, openQuickMenu } = useViewerInput({
     stageRef,
     canvasPulseRef,
@@ -152,6 +166,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
                 }
               />
             </div>
+            <ZoomTilesOverlay {...zoomTiles} />
             {activeTool === "crop" && hasOutput && (
               <CropOverlay dispW={dispW} dispH={dispH} imageAspect={outW / outH} />
             )}
@@ -186,6 +201,7 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
             loading={pipeline.loading}
             refining={pipeline.refining || rawPreview === "interim"}
             preview={rawPreview === "jpeg"}
+            previewDetail={zoomTiles.previewDetail}
           />
           {pipeline.failed && <OpenFailed onRetry={pipeline.retry} />}
 

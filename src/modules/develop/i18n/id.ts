@@ -142,6 +142,7 @@ export const id: Record<keyof typeof en, string> = {
   "develop.history.redid": "Diulang: {label}",
   "develop.image-viewer.loading-image": "Memuat gambar…",
   "develop.image-viewer.refining": "Menyempurnakan…",
+  "develop.image-viewer.preview-detail": "Detail pratinjau",
   "develop.image-viewer.raw-preview": "Pratinjau — memuat RAW…",
   "develop.image-viewer.open-failed": "Foto ini tidak bisa dibuka.",
   "develop.image-viewer.retry": "Coba lagi",

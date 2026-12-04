@@ -66,7 +66,7 @@ function asJobError(err: unknown, fallback: ExportFailureCode): ExportJobError {
  * @param pref - Settings ▸ Performance GPU backend.
  * @returns Backends, best first.
  */
-function backendsFor(profile: ExportProfile, pref: PhotoExportJob["gpuBackend"]): ExportBackend[] {
+export function backendsFor(profile: ExportProfile, pref: PhotoExportJob["gpuBackend"]): ExportBackend[] {
   return pref === "webgl2" ? profile.backends.filter(b => b !== "webgpu") : profile.backends
 }
 
