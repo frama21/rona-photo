@@ -10,7 +10,7 @@ export function ShortcutList({ className }: Readonly<{ className?: string }>) {
   const t = useT()
   useShortcutCapture()
   return (
-    <ScrollArea className={cn("max-h-[60dvh] pr-3", className)}>
+    <ScrollArea className={cn("-mr-3 max-h-[60dvh] pr-3", className)}>
       <div className="space-y-5">
         {GROUPS.map(group => (
           <section key={group.titleKey} aria-label={t(group.titleKey)}>

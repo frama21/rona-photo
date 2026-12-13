@@ -45,8 +45,8 @@ export function ConfirmDialogHost() {
           ) : null}
           <DialogFooter>
             <Button
-              variant="outlined"
-              size="small"
+              variant="text"
+              size="regular"
               type="button"
               onClick={() => settleDialog(isPrompt ? null : false)}
             >

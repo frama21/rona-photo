@@ -12,6 +12,7 @@ import type { CatalogPart } from "./types/slice.types"
 export const createProjectPart: CatalogPart<
   | "projectId"
   | "projectName"
+  | "renameProject"
   | "projectMode"
   | "projectSettings"
   | "projectCreatedAt"
@@ -104,6 +105,14 @@ export const createProjectPart: CatalogPart<
     })
   },
 
+  renameProject: name => {
+    const next = name.trim()
+    if (!next) return
+    set(s => {
+      if (!s.catalog.projectId || s.catalog.readOnly) return
+      s.catalog.projectName = next
+    })
+  },
   closeProject: () => {
     set(s => {
       s.catalog.projectId = null

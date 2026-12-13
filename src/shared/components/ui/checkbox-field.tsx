@@ -13,7 +13,7 @@ export function CheckboxField({
   return (
     <div className="flex items-start gap-2">
       <Checkbox id={id} aria-describedby={description ? descId : undefined} className="mt-0.5" {...props} />
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <Label htmlFor={id} className="cursor-pointer text-xs">
           {label}
         </Label>

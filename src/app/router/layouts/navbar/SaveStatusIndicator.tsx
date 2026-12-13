@@ -30,11 +30,11 @@ export function SaveStatusIndicator() {
       return (
         <span key="op" className="animate-fade-in flex min-w-0 items-center gap-1.5 text-muted-foreground">
           <Spinner />
-          <span className="sr-only min-[480px]:not-sr-only min-[480px]:max-w-32 min-[480px]:truncate">
-            {runningOp.label}
-          </span>
+          <span className="sr-only">{runningOp.label}</span>
           {runningOp.progress >= 0 && (
-            <span className="shrink-0 tabular-nums text-foreground">{Math.round(runningOp.progress)}%</span>
+            <span className="sr-only shrink-0 tabular-nums text-foreground min-[480px]:not-sr-only">
+              {Math.round(runningOp.progress)}%
+            </span>
           )}
         </span>
       )
@@ -77,7 +77,13 @@ export function SaveStatusIndicator() {
   return (
     <>
       {/* Mobile has no status bar: a running operation (export, import, AI) wins, then the save state. */}
-      <span className="flex min-w-0 items-center text-xs md:hidden" role="status" aria-live="polite">
+      {/* A fixed-width slot: the state changing (a spinner, a check, "Saved" sliding in) never moves the buttons beside it
+          (design guide TopBar). Icon only on a narrow phone; a wider one has room for the short word or percentage. */}
+      <span
+        className="flex w-6 shrink-0 items-center justify-center overflow-hidden text-xs min-[480px]:w-24 min-[480px]:justify-end min-[480px]:pr-1 md:hidden"
+        role="status"
+        aria-live="polite"
+      >
         {mobileStatus()}
       </span>
     </>

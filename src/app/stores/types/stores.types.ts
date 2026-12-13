@@ -48,6 +48,8 @@ export interface RemovalSnapshot {
 export interface CatalogSlice {
   projectId: string | null
   projectName: string
+  /** Renames the open project (trimmed; ignored when empty or read-only). Persistence saves it like any edit. */
+  renameProject: (name: string) => void
   projectMode: ProjectMode
   projectSettings: ProjectSettings
   projectCreatedAt: string

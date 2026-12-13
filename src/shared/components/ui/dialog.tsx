@@ -5,6 +5,8 @@ import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
 import { DialogPortal } from "./constants/dialog.constant"
 import { lastFocusOutsideDialogs } from "./services/focus-return.service"
+import type { DialogLayout } from "./types/dialog.types"
+import { CENTERED, SHEET_OR_CENTERED } from "./constants/dialog.constant"
 
 const DialogOverlay = React.forwardRef<
   HTMLDivElement,
@@ -18,14 +20,10 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = "DialogOverlay"
 
-/**
- * Base UI modal dialog. It replaced the Radix one together with Select (WP-2.2): a Base UI popup portaled out of a
- * Radix modal dialog is inert, so the two libraries cannot share an overlay stack.
- */
 const DialogContent = React.forwardRef<
   HTMLDivElement,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Popup>
->(({ className, children, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Popup> & { layout?: DialogLayout }
+>(({ className, children, layout = "auto", ...props }, ref) => {
   const t = useT()
   const openerRef = React.useRef<HTMLElement | null>(null)
   // A dialog that mounts already open (a lazy-loaded one) is not focused by the primitive: put focus inside so Tab is
@@ -63,15 +61,22 @@ const DialogContent = React.forwardRef<
         data-modal="true"
         ref={setRefs}
         className={cn(
-          "fixed left-1/2 top-1/2 z-(--z-dialog) grid max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border border-border bg-surface-raised p-6 shadow-e2 animate-dialog-in",
+          "fixed z-(--z-dialog) grid max-h-[85dvh] max-w-lg gap-4 overflow-y-auto border border-border bg-surface-raised shadow-e2",
+          layout === "center" ? CENTERED : SHEET_OR_CENTERED,
           className
         )}
         {...props}
       >
+        {layout === "auto" ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full bg-border-strong md:hidden"
+          />
+        ) : null}
         {children}
         <DialogPrimitive.Close
           aria-label={t("ui.dialog.close")}
-          className="absolute right-3 top-3 flex items-center justify-center rounded-sm opacity-70 pointer-coarse:right-1 pointer-coarse:top-1 pointer-coarse:size-11 transition-opacity duration-(--dur-base) hover:opacity-100 focus-visible:outline-none disabled:pointer-events-none"
+          className="absolute right-4 top-[19px] inline-flex size-8 items-center justify-center rounded-md text-fg-muted transition-colors duration-(--dur-fast) hover:bg-[color-mix(in_srgb,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-none disabled:pointer-events-none pointer-coarse:right-2 pointer-coarse:top-[13px] pointer-coarse:size-11"
         >
           <X className="size-4" aria-hidden="true" />
         </DialogPrimitive.Close>
@@ -82,12 +87,14 @@ const DialogContent = React.forwardRef<
 DialogContent.displayName = "DialogContent"
 
 function DialogHeader({ className, ...props }: Readonly<React.HTMLAttributes<HTMLDivElement>>) {
-  return <div className={cn("flex flex-col space-y-1.5 text-center sm:text-left", className)} {...props} />
+  // Left-aligned on every layout (design guide Dialog, SettingsDialog); the right padding keeps the title clear of the close button.
+  return <div className={cn("flex flex-col gap-1.5 pr-8 text-left", className)} {...props} />
 }
 DialogHeader.displayName = "DialogHeader"
 
 function DialogFooter({ className, ...props }: Readonly<React.HTMLAttributes<HTMLDivElement>>) {
-  return <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
+  // One row, right-aligned, on every layout: cancel (text) then the primary action; never stacked (design guide Dialog).
+  return <div className={cn("flex flex-row flex-nowrap items-center justify-end gap-2", className)} {...props} />
 }
 DialogFooter.displayName = "DialogFooter"
 
@@ -97,7 +104,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-base font-semibold leading-none tracking-tight", className)}
+    className={cn("text-base leading-[22px] font-semibold", className)}
     {...props}
   />
 ))

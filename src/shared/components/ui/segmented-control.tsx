@@ -13,21 +13,33 @@ export function SegmentedControl({
   options,
   value,
   onChange,
-  disabled
+  disabled,
+  fill
 }: Readonly<SegmentedControlProps>): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
-    const on = box.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(value)}"]`)
-    if (!on || !thumb.current) return
-    thumb.current.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`
+    /** Moves the thumb under the chosen option. */
+    const place = (): void => {
+      const on = box.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(value)}"]`)
+      if (!on || !thumb.current) return
+      thumb.current.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`
+    }
+    place()
+    // The options resize with the container (fill, a panel resize, a language switch): keep the thumb on the choice.
+    const ro = box.current && typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null
+    if (box.current) ro?.observe(box.current)
+    return () => ro?.disconnect()
   }, [value, options])
   return (
     <div
       ref={box}
       role="group"
       aria-label={label}
-      className="relative inline-flex gap-0.5 rounded-md border border-border bg-surface-1 p-0.5"
+      className={cn(
+        "relative max-w-full gap-0.5 rounded-md border border-border bg-surface-1 p-0.5",
+        fill ? "@container flex w-full" : "inline-flex"
+      )}
     >
       <span
         ref={thumb}
@@ -43,12 +55,15 @@ export function SegmentedControl({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "relative inline-flex h-7 items-center gap-1 rounded-[6px] px-2 text-sm font-medium transition-colors duration-(--dur-base) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:min-h-11",
+            "relative inline-flex h-7 min-w-0 items-center gap-1 whitespace-nowrap rounded-[6px] px-2 text-sm font-medium transition-colors duration-(--dur-base) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:min-h-11",
+            fill && "flex-1 basis-0 justify-center px-1",
             o.value === value ? "text-foreground" : "text-muted-foreground"
           )}
+          title={o.label}
         >
-          {o.icon}
-          {o.label}
+          {/* In a narrow filled control (under 16rem, e.g. the 240 px Info panel) the label needs the room more than the icon. */}
+          {fill && o.icon ? <span className="hidden shrink-0 @min-[16rem]:inline-flex">{o.icon}</span> : o.icon}
+          <span className="min-w-0 truncate">{o.label}</span>
         </button>
       ))}
     </div>

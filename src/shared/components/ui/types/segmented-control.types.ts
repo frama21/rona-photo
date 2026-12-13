@@ -13,4 +13,6 @@ export interface SegmentedControlProps {
   value: string
   onChange: (value: string) => void
   disabled?: boolean
+  /** Fill the container: equal-width options, one-line labels with an ellipsis (narrow panels and sheets). */
+  fill?: boolean
 }

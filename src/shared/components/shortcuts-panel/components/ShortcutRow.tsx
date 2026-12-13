@@ -33,10 +33,11 @@ export function ShortcutRow({ action }: Readonly<ShortcutRowProps>) {
           "rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           isCapturing ? "ring-2 ring-selection" : "hover:bg-surface-hover"
         )}
-        aria-label={t("shortcuts.shortcuts-help-dialog.rebind", {
-          action: t(`shortcuts.action.${action}`)
-        })}
       >
+        {/* The name keeps the visible keys (WCAG 2.5.3 label in name): the purpose is read first, then the keys. */}
+        <span className="sr-only">
+          {t("shortcuts.shortcuts-help-dialog.rebind", { action: t(`shortcuts.action.${action}`) })}{" "}
+        </span>
         {isCapturing ? (
           <span className="text-xs italic text-muted-foreground">
             {t("shortcuts.shortcuts-help-dialog.press-keys-esc")}

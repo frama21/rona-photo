@@ -33,7 +33,7 @@ export function CatalogControls({
   const t = useT()
   const field = "flex flex-col gap-1 text-[13px] leading-[18px]"
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <div className={field}>
         <span className="text-muted-foreground">{t("common.rating")}</span>
         <span className="-ml-1">
@@ -60,6 +60,7 @@ export function CatalogControls({
       <div className={field}>
         <span className="text-muted-foreground">{t("common.flag")}</span>
         <SegmentedControl
+          fill
           label={t("common.flag")}
           disabled={locked}
           value={image.flag}

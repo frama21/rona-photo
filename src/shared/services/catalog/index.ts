@@ -3,6 +3,7 @@ export {
   createOpfsProject,
   deleteProjectById,
   getOriginalBlob,
+  refreshRecentCount,
   writeSidecar
 } from "./services/project.service"
 // Opening a recent project also imports what its folder gained since.

@@ -19,6 +19,7 @@ export async function confirmDeleteFromDisk(ids: string[], subject: string): Pro
 
   const confirmed = await confirmDialog({
     title: t("catalog.confirm-delete.confirm", { subject }),
+    description: t("catalog.confirm-delete.description"),
     destructive: true
   })
   if (!confirmed) return 0

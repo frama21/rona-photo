@@ -1,5 +1,7 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { SmartCollection, SmartRule } from "../types/project-db.types"
+import type { BuiltinSmartKey } from "@/shared/entities/project-db/types/smart-collection.types"
+import { BUILTIN_SMART } from "@/shared/entities/project-db/constants/smart-collection.constant"
 
 /**
  * The value of a rule's field on a photo.
@@ -111,4 +113,22 @@ export function defaultSmartCollections(makeId: () => string): SmartCollection[]
       rules: [{ field: "processed", op: "eq", value: true }]
     }
   ]
+}
+
+/**
+ * Finds which built-in a stored smart collection is, so the UI can show it translated. Derived from the stored name
+ * and rule (no schema change), so collections saved before this existed are recognised too.
+ * @param collection - The stored smart collection.
+ * @returns The built-in key (translated as `library.smart-builtin.<key>`), or null for a user's own collection.
+ */
+export function builtinSmartKey(collection: SmartCollection): BuiltinSmartKey | null {
+  const hit = BUILTIN_SMART.find(
+    b =>
+      b.name === collection.name &&
+      collection.rules.length === 1 &&
+      collection.rules[0].field === b.rule.field &&
+      collection.rules[0].op === b.rule.op &&
+      collection.rules[0].value === b.rule.value
+  )
+  return hit?.key ?? null
 }

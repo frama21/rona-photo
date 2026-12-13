@@ -1,7 +1,8 @@
 /** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, Help, Settings, Export. */
-import { Suspense } from "react"
+import { Suspense, useState } from "react"
 import {
   ArrowLeft,
+  ArrowLeftRight,
   ChevronDown,
   CircleHelp,
   Download,
@@ -9,6 +10,7 @@ import {
   ImagePlus,
   PanelLeft,
   PanelLeftClose,
+  PencilLine,
   Settings,
   X
 } from "lucide-react"
@@ -21,9 +23,13 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   IconTooltip,
   Skeleton,
+  promptDialog,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -31,6 +37,7 @@ import {
 } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
+import type { RecentProject } from "@/shared/entities/project-db"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"
 
 /** Holds the place of the screen's navbar actions (Develop: undo, redo, before/after) while their chunk loads. */
@@ -56,6 +63,10 @@ export function TopNavbar() {
   const sidebarOpen = useAppStore(s => s.ui.sidebarOpen)
   const toggleSidebar = useAppStore(s => s.ui.toggleSidebar)
   const projectMode = useAppStore(s => s.catalog.projectMode)
+  const projectId = useAppStore(s => s.catalog.projectId)
+  const readOnly = useAppStore(s => s.catalog.readOnly)
+  /** The other recent projects, read when the project menu opens (Switch project). */
+  const [otherProjects, setOtherProjects] = useState<RecentProject[]>([])
   const NavbarActions = routeForView(view).navbarActions
 
   /**
@@ -76,6 +87,41 @@ export function TopNavbar() {
   const closeProject = () => {
     useAppStore.getState().catalog.closeProject()
     setView("welcome")
+  }
+
+  /** Asks for a new project name and saves it (the recent list follows). */
+  const renameProject = async () => {
+    const name = await promptDialog({
+      title: t("shell.top-navbar.rename-project-title"),
+      label: t("shell.top-navbar.project-name"),
+      defaultValue: projectName,
+      confirmLabel: t("shell.top-navbar.rename")
+    })
+    if (!name || name === projectName) return
+    useAppStore.getState().catalog.renameProject(name)
+    const { refreshRecentCount } = await import("@/shared/services/catalog")
+    await refreshRecentCount()
+  }
+
+  /**
+   * Opens another recent project in place of this one.
+   * @param id - The project to open.
+   */
+  const switchProject = async (id: string) => {
+    const { openRecentProject } = await import("@/modules/welcome/services/welcome-actions.service")
+    await openRecentProject(id)
+  }
+
+  /**
+   * Refreshes the Switch project list when the project menu opens.
+   * @param open - Whether the menu is opening.
+   */
+  const onProjectMenuOpen = (open: boolean) => {
+    if (!open) return
+    void import("@/shared/services/catalog")
+      .then(({ getRecentProjects }) => getRecentProjects())
+      .then(recents => setOtherProjects(recents.filter(r => r.id !== projectId)))
+      .catch(() => setOtherProjects([]))
   }
 
   /** Writes sidecars for the selected (or active) photos; folder-bound projects only. */
@@ -114,7 +160,7 @@ export function TopNavbar() {
       className={cn(
         // The iOS home-screen app draws under the status bar (black-translucent), so every navbar starts below it, plus a little breathing room.
         // Installed on desktop with Window Controls Overlay, it is also the window's title bar (globals.css).
-        "[view-transition-name:navbar] flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-3 border-b border-panel-border bg-toolbar pt-[calc(0.5rem+env(safe-area-inset-top))] titlebar-inset titlebar-drag md:h-12 md:pt-0",
+        "[view-transition-name:navbar] flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-2 border-b border-panel-border bg-toolbar pt-[calc(0.5rem+env(safe-area-inset-top))] titlebar-inset titlebar-drag md:grid md:h-12 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-3 md:pt-0",
         // Mobile Develop: transparent, floating over the full-screen photo, with a soft scrim and a thin outline around
         // every icon so they read on any image; below the status bar in a home-screen install (UID §8.2). The outline is
         // the icon's opposite: white around the dark icons of the light theme (a black one thickened and blurred them),
@@ -154,14 +200,23 @@ export function TopNavbar() {
             />
           </IconTooltip>
         )}
-        <DropdownMenu>
+        {/* Phone Develop shows only the way back (design guide TopBar, user decision 2026-12-13): the icons need the room. */}
+        <DropdownMenu onOpenChange={onProjectMenuOpen}>
           <DropdownMenuTrigger
             render={
               <Button
                 variant="text"
                 size="small"
-                className="min-w-0 max-w-full justify-start gap-2 overflow-hidden px-2"
-                aria-label={t("shell.top-navbar.project-menu")}
+                className={cn(
+                  "min-w-0 max-w-full justify-start gap-2 overflow-hidden px-2",
+                  view === "develop" && "max-md:hidden"
+                )}
+                // The visible project name stays in the accessible name (WCAG 2.5.3 label in name).
+                aria-label={
+                  projectName
+                    ? `${projectName}, ${t("shell.top-navbar.project-menu")}`
+                    : t("shell.top-navbar.project-menu")
+                }
               >
                 <RonaMark size={24} className="shrink-0" />
                 {projectName && (
@@ -173,14 +228,39 @@ export function TopNavbar() {
           />
           <DropdownMenuContent align="start">
             <DropdownMenuItem onSelect={() => openModal("import")}>
+              <ImagePlus aria-hidden="true" />
               {t("shell.top-navbar.import-photos")}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={projectMode !== "directory"} onSelect={() => void handleWriteSidecars()}>
-              <FileDown className="mr-2 size-4" aria-hidden="true" />
+              <FileDown aria-hidden="true" />
               {t("shell.top-navbar.write-sidecars-json-xmp")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={closeProject}>{t("shell.top-navbar.close-project")}</DropdownMenuItem>
+            <DropdownMenuItem disabled={readOnly} onSelect={() => void renameProject()}>
+              <PencilLine aria-hidden="true" />
+              {t("shell.top-navbar.rename-project")}
+            </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <ArrowLeftRight aria-hidden="true" />
+                {t("shell.top-navbar.switch-project")}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {otherProjects.length === 0 ? (
+                  <DropdownMenuItem disabled>{t("shell.top-navbar.no-other-projects")}</DropdownMenuItem>
+                ) : (
+                  otherProjects.map(p => (
+                    <DropdownMenuItem key={p.id} onSelect={() => void switchProject(p.id)}>
+                      <span className="min-w-0 max-w-56 truncate">{p.name}</span>
+                    </DropdownMenuItem>
+                  ))
+                )}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuItem onSelect={closeProject}>
+              <X aria-hidden="true" />
+              {t("shell.top-navbar.close-project")}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -191,7 +271,7 @@ export function TopNavbar() {
       <Tabs
         value={view === "develop" ? "develop" : "library"}
         onValueChange={handleModeChange}
-        className="mx-auto hidden shrink-0 md:block"
+        className="hidden shrink-0 md:block"
       >
         <TabsList aria-label={t("shell.top-navbar.application-mode")}>
           <TabsTrigger value="library" className="text-xs">
@@ -205,18 +285,25 @@ export function TopNavbar() {
 
       {/* Right, in the design guide's order: phone activity, undo/redo (Develop), Close project, Help,
           Settings (they never move, WCAG 3.2.6), then the one primary action. */}
-      <div className="flex shrink-0 items-center justify-end gap-1">
+      <div className="flex shrink-0 items-center justify-end max-md:ml-auto md:justify-self-end md:gap-1">
         <SaveStatusIndicator />
         {NavbarActions && (
           <Suspense fallback={<NavbarActionsFallback />}>
             {/* Loaded on demand: fades in instead of popping in when its code arrives. */}
-            <span className="animate-fade-in flex items-center gap-1">
+            <span className="animate-fade-in flex items-center md:gap-1">
               <NavbarActions />
             </span>
           </Suspense>
         )}
+        {/* On a very narrow phone Develop (< 390 px) the icons do not fit: Close project stays in Library's bar and menu. */}
         {projectName && (
-          <Button variant="text" size="small" prependIcon={<X aria-hidden="true" />} onClick={closeProject}>
+          <Button
+            variant="text"
+            size="small"
+            className={cn(view === "develop" && "max-[389px]:hidden")}
+            prependIcon={<X aria-hidden="true" />}
+            onClick={closeProject}
+          >
             <span className="sr-only md:not-sr-only">{t("shell.top-navbar.close-project")}</span>
           </Button>
         )}

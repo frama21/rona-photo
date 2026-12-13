@@ -51,7 +51,7 @@ export function ChipTabs({
           ref={listRef}
           activateOnFocus
           aria-label={ariaLabel}
-          className="no-scrollbar relative -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5"
+          className="no-scrollbar scroll-fade-x relative -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5"
         >
           {tabs.map(tab => (
             <TabsPrimitive.Tab key={tab.value} value={tab.value} className={CHIP_CLASS}>

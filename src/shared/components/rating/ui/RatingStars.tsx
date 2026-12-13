@@ -57,7 +57,7 @@ export function RatingStars({
           aria-label={t("metadata.rating-stars.rate", { count: n })}
           aria-pressed={n <= rating}
           className={cn(
-            "inline-flex size-6 items-center justify-center rounded-sm transition-[color,scale] duration-(--dur-base) ease-out active:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            "relative inline-flex size-6 items-center justify-center rounded-sm transition-[color,scale] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5 duration-(--dur-base) ease-out active:scale-125 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
             plain ? "hover:text-foreground" : "hover:text-rating-star",
             n <= rating ? (plain ? "text-foreground" : "text-rating-star") : "text-muted-foreground/40"
           )}

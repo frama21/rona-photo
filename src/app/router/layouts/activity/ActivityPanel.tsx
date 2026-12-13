@@ -158,7 +158,7 @@ export function ActivityPanel() {
     <div
       role="region"
       aria-label={t("shell.activity.title")}
-      className="pointer-events-none fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-(--z-sheet) flex flex-col gap-2 md:inset-x-auto md:right-4 md:bottom-9 md:w-80"
+      className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--toast-lift,1rem)+env(safe-area-inset-bottom))] z-(--z-sheet) flex flex-col gap-2 md:inset-x-auto md:right-4 md:bottom-9 md:w-80"
     >
       {shown.map(op =>
         op.state === "error" ? <FailedCard key={op.id} op={op} /> : <ActivityCard key={op.id} op={op} />

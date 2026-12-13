@@ -42,7 +42,12 @@ const Button = React.forwardRef<HTMLElement, ButtonProps>(
       )}
       {...props}
     >
-      <span className={cn("inline-flex items-center justify-center gap-[inherit]", loading && "invisible")}>
+      <span
+        className={cn(
+          "inline-flex min-w-0 max-w-full items-center justify-center gap-[inherit]",
+          loading && "invisible"
+        )}
+      >
         {icon ?? (
           <>
             {prependIcon}

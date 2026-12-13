@@ -15,6 +15,7 @@ export { KeyValueRow } from "./key-value-row"
 export { PanelSectionHeader } from "./panel-section-header"
 export { Select, SelectValue, SelectTrigger, SelectContent, SelectItem } from "./select"
 export { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "./dialog"
+export type { DialogLayout } from "./types/dialog.types"
 export {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -22,7 +23,10 @@ export {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
 } from "./dropdown-menu"
 export {
   ContextMenu,

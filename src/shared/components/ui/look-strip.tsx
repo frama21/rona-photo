@@ -34,7 +34,7 @@ export function LookStrip({
       aria-label={label}
       onScroll={measure}
       style={{ maskImage: mask, WebkitMaskImage: mask }}
-      className={"no-scrollbar flex gap-2 overflow-x-auto p-0.5"}
+      className={"no-scrollbar -mx-0.5 flex gap-2 overflow-x-auto p-0.5"}
     >
       {children}
     </div>

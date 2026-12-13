@@ -31,9 +31,9 @@ function ToastCard({ item, leaving = false }: Readonly<{ item: ToastItem; leavin
         leaving ? "animate-toast-out" : "animate-toast-in"
       )}
     >
-      <Icon className={`h-4 w-4 shrink-0 ${tone}`} aria-hidden="true" />
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${tone}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium leading-tight">{item.title}</p>
+        <p className="text-sm leading-5 font-medium">{item.title}</p>
         {item.description ? <p className="mt-0.5 text-xs text-muted-foreground">{item.description}</p> : null}
         {item.action ? (
           <Button
@@ -54,7 +54,7 @@ function ToastCard({ item, leaving = false }: Readonly<{ item: ToastItem; leavin
         type="button"
         aria-label={t("ui.toast.dismiss-notification")}
         onClick={() => dismissToast(item.id)}
-        className="flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity duration-150 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
+        className="-my-0.5 -mr-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--dur-fast) hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:-my-3 pointer-coarse:-mr-3 pointer-coarse:size-11"
       >
         <X className="h-4 w-4" />
       </button>

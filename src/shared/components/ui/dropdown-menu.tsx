@@ -4,5 +4,8 @@ export {
   MenuItem as DropdownMenuItem,
   MenuLabel as DropdownMenuLabel,
   MenuSeparator as DropdownMenuSeparator,
-  MenuShortcut as DropdownMenuShortcut
+  MenuShortcut as DropdownMenuShortcut,
+  MenuSub as DropdownMenuSub,
+  MenuSubContent as DropdownMenuSubContent,
+  MenuSubTrigger as DropdownMenuSubTrigger
 } from "./menu-parts"

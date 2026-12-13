@@ -10,6 +10,9 @@
    since width alone can't tell a landscape tablet from a laptop. Keep in sync with DESKTOP_QUERY in
    app/config/breakpoints.config.ts (the JS side; ADR-0042 as amended). */
 @custom-variant md (@media (width >= 64rem) and (pointer: fine));
+/* `max-md` is the exact complement of `md` (the phone layout), not Tailwind's default `width < 48rem`: tablets and
+   phones in landscape are phone layout too. */
+@custom-variant max-md (@media not all and (width >= 64rem) and (pointer: fine));
 /* `wide` (1080 px and up): both side panels sit beside the canvas; between 1024 and 1079 px the right panel floats over it. */
 @custom-variant wide (@media (width >= 67.5rem));
 
@@ -316,6 +319,21 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
+  /**
+   * A horizontally scrolling row fades 24 px at an edge only while content is hidden past it (design guide Tabs and
+   * ToolStrip), so the row reads as scrollable. Scroll-driven: a row that does not overflow has no timeline, so no fade.
+   */
+  .scroll-fade-x {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start),
+      black calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: scroll-fade-x linear both;
+    animation-timeline: scroll(self inline);
+  }
   /* A checkbox tick: fade and scale 0.8 to 1 (Reduce animations: fade only). */
   .animate-check-in {
     animation: check-in var(--dur-fast) var(--ease-out) both;
@@ -349,6 +367,20 @@
   }
   .animate-dialog-in {
     animation: dialog-in var(--dur-slow) var(--ease-out);
+  }
+  /* A dialog with layout "auto" (design guide Dialog): a bottom sheet that slides up on the phone layout, the centred
+     scale-in on desktop. */
+  .animate-dialog-auto {
+    animation: sheet-in var(--dur-slow) var(--ease-sheet);
+    &[data-ending-style] {
+      animation: sheet-out var(--dur-fast) var(--ease) both;
+    }
+    @variant md {
+      animation: dialog-in var(--dur-slow) var(--ease-out);
+      &[data-ending-style] {
+        animation: dialog-out var(--dur-fast) var(--ease) both;
+      }
+    }
   }
   /* Mobile catalog drawer slide-in from the left (UID §8.4). */
   .animate-drawer-in {
@@ -488,6 +520,45 @@
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-fade-x {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 24px;
+  }
+  8% {
+    --fade-start: 24px;
+  }
+  92% {
+    --fade-end: 24px;
+  }
+  100% {
+    --fade-start: 24px;
+    --fade-end: 0px;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
   }
 }
 @keyframes drawer-in {
@@ -669,6 +740,7 @@
     .animate-toolrow-in,
     .animate-develop,
     .animate-dialog-in,
+    .animate-dialog-auto,
     .animate-drawer-in,
     .animate-sheet-up,
     .animate-selectbar-up,
@@ -678,7 +750,7 @@
     animation-name: fade-in !important;
     animation-delay: 0ms !important;
   }
-  :is(.animate-dialog-in[data-ending-style], .animate-toast-out) {
+  :is(.animate-dialog-in[data-ending-style], .animate-dialog-auto[data-ending-style], .animate-toast-out) {
     animation-name: fade-out !important;
   }
   :is(.animate-shimmer, .animate-meter) {
