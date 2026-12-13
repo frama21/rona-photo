@@ -6,4 +6,4 @@ export {
   registerCatalogSync,
   holdAutosave,
   registerDbStamp
-} from "./db-sync.service"
+} from "./services"

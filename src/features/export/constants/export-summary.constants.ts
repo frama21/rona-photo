@@ -1,4 +1,4 @@
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MessageKey } from "@/shared/i18n"
 
 export const RESIZE: Record<string, MessageKey> = {
   original: "export.summary.original",

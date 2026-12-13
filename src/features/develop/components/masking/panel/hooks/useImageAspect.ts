@@ -1,5 +1,5 @@
 import { useEditorStore } from "@/features/develop/stores"
-import { useAppStore } from "@/app/stores/index"
+import { useAppStore } from "@/app/stores"
 
 /**
  * Width / height of the photo being edited (the gradient's x and y are normalised, so they differ in length).

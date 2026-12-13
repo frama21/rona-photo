@@ -15,3 +15,9 @@ export const CAPTURE_MAX = 1280
 export const MAX_FAILURES = 3
 /** Wait before the retry after the 1st, 2nd failure (ms). */
 export const FAILURE_BACKOFF_MS = [2000, 8000, 30000] as const
+
+/** `regenerate` result: the RAW's linear source must be decoded again (evicted by the cache limit, or never built). */
+export const NEEDS_LINEAR = Symbol("needs-linear")
+
+/** `refresh` result: nothing to do and nothing failed (an unedited RAW without a linear source). */
+export const SKIPPED = Symbol("skipped")

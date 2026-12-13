@@ -1,4 +1,4 @@
-import { type ParamMeta, LIGHT_PARAMS, COLOR_PARAMS } from "@/shared/entities/edit-settings/index"
+import { type ParamMeta, LIGHT_PARAMS, COLOR_PARAMS } from "@/shared/entities/edit-settings"
 
 /** Lightroom's Auto scope: every Light slider plus Vibrance and Saturation — never white balance or other panels. */
 export const AUTO_PARAMS: Record<string, ParamMeta> = {

@@ -1,7 +1,7 @@
-import type { AppStore } from "@/app/stores/index"
+import type { AppStore } from "@/app/stores"
 import { undoLibraryAction } from "@/shared/services/catalog/helpers/batch-undo.helpers"
 import { visibleImages } from "@/shared/services/catalog/helpers/filtering.helpers"
-import type { ColorLabel, Flag, Rating } from "@/shared/entities/image-record/index"
+import type { ColorLabel, Flag, Rating } from "@/shared/entities/image-record"
 import {
   effectiveShortcut,
   isCharacterShortcut,
@@ -10,7 +10,7 @@ import {
   type ShortcutDef,
   SHORTCUTS
 } from "@/app/config"
-import { request } from "@/shared/events/index"
+import { request } from "@/shared/events"
 
 /**
  * A dialog or menu owns the keyboard while focus is inside it (SRS-CTL-017: no shortcuts while an overlay captures keys).

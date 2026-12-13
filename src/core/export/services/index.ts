@@ -15,5 +15,4 @@ export {
 export { createTileRenderer } from "./tile-renderer.service"
 export { TileRenderError, padTile, renderTiled } from "./tiled-render.service"
 export { ZoomTileCache } from "./zoom-tile-cache.service"
-export type { ZoomTile } from "./zoom-tile-cache.service"
 export { ZoomSession } from "./zoom-tiles.service"

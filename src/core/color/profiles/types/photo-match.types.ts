@@ -1,4 +1,4 @@
-import type { PhotoMatch } from "@/shared/entities/edit-settings/index"
+import type { PhotoMatch } from "@/shared/entities/edit-settings"
 
 export type Lab = [number, number, number]
 

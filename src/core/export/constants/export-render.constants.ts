@@ -1,4 +1,4 @@
-import type { ExportSettings } from "@/shared/entities/preset/index"
+import type { ExportSettings } from "@/shared/entities/preset"
 
 /** Output sharpening offsets (PRD FR-EXP-002 Sharpen For). */
 export const OUTPUT_SHARPEN: Record<ExportSettings["sharpenFor"], number> = {

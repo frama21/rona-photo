@@ -1,6 +1,6 @@
 import type React from "react"
 import { useAppStore } from "@/app/stores"
-import type { ThumbSizeSetting } from "@/app/stores/index"
+import type { ThumbSizeSetting } from "@/app/stores"
 import { moveDirectionForKey, movePhotoInCollection } from "../../../helpers"
 import { useLibraryUiStore } from "../../../stores"
 import { getDraggedPhoto, setDraggedPhoto } from "../../../services"

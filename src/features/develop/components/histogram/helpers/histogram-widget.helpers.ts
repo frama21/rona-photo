@@ -7,7 +7,7 @@ import {
   SMOOTH_RADIUS
 } from "@/features/develop/components/histogram/constants"
 import type { ChannelFlags, HistogramData } from "@/core/render/types"
-import { useT } from "@/shared/i18n/index"
+import { useT } from "@/shared/i18n"
 
 /**
  * Moving average — single-bin noise is what made the curve look frayed.

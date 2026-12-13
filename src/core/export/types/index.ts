@@ -21,6 +21,7 @@ export type { ExportPhase, ExportPhaseEvent, ExportTrace, UnfinishedExportMarker
 export type { HaloPass } from "./halo.types"
 export type { PixelRect, SourceTileCacheInit, TileBacking } from "./source-tile-cache.types"
 export type { SourceKind, TileRenderer, TileRendererSetup, TiledRenderJob } from "./tiled-render.types"
+export type { ZoomTile } from "./zoom-tile-cache.types"
 export type {
   ZoomGateInput,
   ZoomOpenJob,

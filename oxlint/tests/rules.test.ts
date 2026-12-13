@@ -11,6 +11,7 @@ import { after, describe, it } from "node:test"
 const root = join(import.meta.dirname, "../..")
 const oxlint = join(root, "node_modules/.bin/oxlint")
 const dirs: string[] = []
+const STRUCTURE_CODES = /^rona\((no-export-all|no-deep-import|filename-convention|max-lines|locales-import)\)$/
 
 /**
  * Lint fixture files in a temp project that shares this repo's config and custom rules.
@@ -32,7 +33,7 @@ function lint(files: Record<string, string>): Record<string, string[]> {
   })
   const found = Object.fromEntries(Object.keys(files).map(p => [p, [] as string[]]))
   for (const d of JSON.parse(run.stdout).diagnostics as { filename: string; code: string }[])
-    found[d.filename]?.push(d.code)
+    if (!STRUCTURE_CODES.test(d.code)) found[d.filename]?.push(d.code) // structure rules: see structure.test.ts
   return Object.fromEntries(Object.entries(found).map(([p, codes]) => [p, [...new Set(codes)].sort()]))
 }
 

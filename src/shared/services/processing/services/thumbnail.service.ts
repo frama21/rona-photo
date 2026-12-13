@@ -33,7 +33,7 @@ import { createRendererLease } from "@/core/render/helpers"
 import { previewAssetName } from "./preview-asset.service"
 import { generateThumbnails } from "@/core/codecs/decode/helpers"
 import { renderRecordToCanvas } from "./render-image.service"
-import { CAPTURE_MAX, DISPLAY_SIZES } from "@/shared/services/processing/constants"
+import { CAPTURE_MAX, DISPLAY_SIZES, NEEDS_LINEAR, SKIPPED } from "@/shared/services/processing/constants"
 import type { Job } from "@/shared/services/processing/types"
 import type { LinearImage } from "@/core/color/types"
 import { shouldMatch, storePhotoLook } from "./photo-match.service"
@@ -43,10 +43,6 @@ import { importProfile } from "@/shared/services/catalog/helpers/import-profile.
 import { FAILURE_BACKOFF_MS, MAX_FAILURES } from "../constants"
 
 const stack: string[] = []
-/** `regenerate` result: the RAW's linear source must be decoded again (evicted by the cache limit, or never built). */
-const NEEDS_LINEAR = Symbol("needs-linear")
-/** `refresh` result: nothing to do and nothing failed (an unedited RAW without a linear source). */
-const SKIPPED = Symbol("skipped")
 /** `${id}:${sig}` left on its camera JPEG; not queued again until `invalidateThumbnail` (first Develop open). */
 const skipped = new Set<string>()
 

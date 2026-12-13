@@ -1,4 +1,4 @@
-import type { RetouchSpot } from "@/shared/entities/edit-settings/index"
+import type { RetouchSpot } from "@/shared/entities/edit-settings"
 
 export type SpotField = "x" | "y" | "offsetX" | "offsetY"
 

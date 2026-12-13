@@ -23,3 +23,5 @@ export interface ZoomTilesView {
   /** The view is zoomed past the preview and full resolution is not available: say so. */
   previewDetail: boolean
 }
+
+export type Status = "idle" | "opening" | "ready" | "failed"

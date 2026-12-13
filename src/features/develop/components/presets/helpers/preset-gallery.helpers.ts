@@ -1,8 +1,8 @@
 import { confirmDialog } from "@/shared/components/ui"
-import type { Preset } from "@/shared/entities/preset/index"
-import { useT } from "@/shared/i18n/index"
-import { useAppStore } from "@/app/stores/index"
-import { toast } from "@/shared/components/ui/index"
+import type { Preset } from "@/shared/entities/preset"
+import { useT } from "@/shared/i18n"
+import { useAppStore } from "@/app/stores"
+import { toast } from "@/shared/components/ui"
 
 /**
  * Groups presets by folder, in first-seen order.

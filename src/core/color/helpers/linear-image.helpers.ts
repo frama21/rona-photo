@@ -3,7 +3,7 @@
  * cache format are checked because both come from outside (a decoder, an OPFS file).
  */
 
-import type { LinearImage, RawColor } from "@/core/color/types"
+import type { LinearCacheMeta, LinearImage, RawColor } from "@/core/color/types"
 import {
   HALF_ONE,
   LINEAR_CACHE_MAGIC,
@@ -277,13 +277,6 @@ export async function linearToDisplayRgbaAsync(
     if ((p & 0x3fff) === 0) await tick()
   }
   return out
-}
-
-/** Where a cached linear image came from, and the sensor size when known (see {@link encodeLinearCache}). */
-export interface LinearCacheMeta {
-  source: "ahd" | "half"
-  fullW?: number
-  fullH?: number
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { Rating } from "@/shared/entities/image-record/index"
+import type { Rating } from "@/shared/entities/image-record"
 
 export interface RatingStarsProps {
   rating: Rating

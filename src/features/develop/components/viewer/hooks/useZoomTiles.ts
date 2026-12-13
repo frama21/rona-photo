@@ -3,6 +3,7 @@
  * worker for tiles of the visible region, at the display's resolution, and draws them over the normal canvas: the
  * normal render stays underneath, panning keeps the tiles it has, and any edit drops them until the edit settles.
  */
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { getOriginalBlob } from "@/shared/services/catalog"
 import { deviceHints } from "@/shared/services/catalog/helpers/import-profile.helpers"
@@ -16,8 +17,7 @@ import { useEditorStore } from "../../../stores"
 import { closeZoomSession, openZoomSession, requestZoomTiles } from "../../../services"
 import { loadZoomSetup, zoomSetupKey, zoomSourceFormat } from "../helpers"
 import type { UseZoomTilesInput, ZoomTilesView } from "../types"
-
-type Status = "idle" | "opening" | "ready" | "failed"
+import type { Status } from "@/features/develop/components/viewer/types"
 
 /**
  * Drives the zoom tiles of the open photo: the worker session, the requests and the overlay canvas.

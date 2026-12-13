@@ -1,4 +1,5 @@
 import type { LinearImage } from "@/core/color/types"
+import type { DecodePriority } from "@/core/codecs/decode/types"
 
 /** What Develop renders a photo from (see `loadEditSource`). */
 export interface EditSource {
@@ -27,4 +28,12 @@ export interface OpenedSource {
   interim?: Promise<LinearImage | null>
   /** Resolves with the full (AHD) edit source (8-bit rendering built and cached); null when it can't be built. */
   complete: Promise<EditSource | null>
+}
+
+/** A load in progress: its result, how many callers wait for it, how to stop it, and how urgent it is. */
+export interface Inflight<T> {
+  promise: Promise<T>
+  users: number
+  abort: AbortController
+  priority: DecodePriority
 }

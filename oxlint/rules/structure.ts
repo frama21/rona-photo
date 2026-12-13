@@ -4,6 +4,7 @@ import { existsSync, statSync } from "node:fs"
 import { basename, dirname, resolve } from "node:path"
 import {
   DATA_EXEMPT,
+  DEEP_IMPORT_BASELINE,
   KIND_FOLDERS,
   MAX_LINES,
   MAX_PAGE_LINES,
@@ -84,9 +85,6 @@ export const noExportAll: Rule = {
   }
 }
 
-/** Alias targets that count as a public barrel: `@/features/<x>`, `@/shared|core/<area>[/<sub>]`, `@/app/<area>`. */
-const ALIAS_BARREL = /^@\/(features\/[^/]+|(shared|core)\/[^/]+(\/[^/]+)?|app\/[^/]+)$/
-
 export const noDeepImport: Rule = {
   meta: {
     type: "problem",
@@ -97,12 +95,20 @@ export const noDeepImport: Rule = {
     if (isExempt(rel) || rel.startsWith("src/core/workers/")) return {}
     return onSources((node, source, dynamic) => {
       if (!source.startsWith(".") && !source.startsWith("@/")) return
-      if (/\.css(\?.*)?$/.test(source) || /(\.worker(\.[tj]s)?|\?worker.*|\?url)$/.test(source)) return
+      if (/\.css(\?.*)?$/.test(source) || /(\.worker(\.[tj]s)?|\?worker.*|\?(url|raw))$/.test(source)) return
       if (/\/locales\/(en|id)$/.test(source)) return // owned by rona/locales-import (src/app/i18n reads them)
       if (dynamic && /\/pages\/[A-Z][A-Za-z0-9]*Page$/.test(source)) return
+      if (DEEP_IMPORT_BASELINE[rel]?.includes(source)) return // predates the rule; the baseline only shrinks
       const target = resolveOnDisk(source, context.filename)
       if (target?.kind === "file" && dirname(target.abs) === dirname(context.filename)) return // same folder
-      if (target?.kind === "barrel" && (source.startsWith(".") || ALIAS_BARREL.test(source))) return
+      // A barrel gathers its own subtree, so an index file may name files below it.
+      if (
+        target &&
+        /^index\.tsx?$/.test(basename(context.filename)) &&
+        target.abs.startsWith(`${dirname(context.filename)}/`)
+      )
+        return
+      if (target?.kind === "barrel") return // any folder with an index.ts is a public entry
       context.report({
         node,
         message: `Import "${source}" reaches past a folder boundary; import the folder's barrel instead (e.g. "../helpers" or "@/shared/<area>").`
@@ -126,8 +132,10 @@ const nameProblem = (rel: string): string | undefined => {
   if (/^index\.tsx?$/.test(file) || rel === "src/app/main.tsx" || /\/locales\/(en|id)\.ts$/.test(rel))
     return undefined
   const suffixed = new RegExp(`^${KEBAB}\\.(${SUFFIX_OF_KIND.join("|")})\\.ts$`).exec(file)
-  if (suffixed && KIND_BY_SUFFIX[suffixed[1]] !== folder)
+  // A kind folder may group its files in topic subfolders (`services/mcp-bridge/x.service.ts`).
+  if (suffixed && !dirname(rel).split("/").includes(KIND_BY_SUFFIX[suffixed[1]]))
     return `"${file}" belongs in a "${KIND_BY_SUFFIX[suffixed[1]]}/" folder, not "${folder}/".`
+  if (suffixed && !(folder in KIND_FOLDERS)) return undefined // in a topic subfolder of its kind folder
   if (folder in KIND_FOLDERS) {
     const suffix = KIND_FOLDERS[folder]
     if (!new RegExp(`^${KEBAB}\\.${suffix}\\.ts$`).test(file) && !/^routes\.ts$|\.worker\.ts$/.test(file))

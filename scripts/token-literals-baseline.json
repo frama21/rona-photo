@@ -5,5 +5,5 @@
   "src/features/develop/components/edit-panel/constants/hsl-panel.constants.ts": 9,
   "src/features/develop/components/histogram/constants/histogram-widget.constants.ts": 6,
   "src/features/develop/components/viewer/components/BrushLayer.tsx": 1,
-  "src/shared/services/catalog/dev/seed-demo.helpers.ts": 2
+  "src/shared/services/catalog/dev/helpers/seed-demo.helpers.ts": 2
 }

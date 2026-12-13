@@ -4,7 +4,7 @@ import {
   type EditSettings,
   type ToneCurve,
   COLOR_RANGES
-} from "@/shared/entities/edit-settings/index"
+} from "@/shared/entities/edit-settings"
 import { capitalize } from "@/shared/entities/xmp/helpers/crs-map.helpers"
 
 export const CRS_NS = "http://ns.adobe.com/camera-raw-settings/1.0/"

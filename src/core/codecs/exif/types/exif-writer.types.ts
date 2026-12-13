@@ -1,4 +1,4 @@
-import type { ExifData, EditableMetadata } from "@/shared/entities/image-record/index"
+import type { ExifData, EditableMetadata } from "@/shared/entities/image-record"
 
 type ExifWriteMode = "all" | "copyright"
 

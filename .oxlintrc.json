@@ -168,11 +168,11 @@
     ],
     "rona/element-types": "error",
     "rona/entry-point": "error",
-    "rona/no-export-all": "off",
-    "rona/no-deep-import": "off",
-    "rona/filename-convention": "off",
-    "rona/max-lines": "off",
-    "rona/locales-import": "off"
+    "rona/no-export-all": "error",
+    "rona/no-deep-import": "error",
+    "rona/filename-convention": "error",
+    "rona/max-lines": "error",
+    "rona/locales-import": "error"
   },
   "overrides": [
     {

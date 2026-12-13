@@ -1,4 +1,4 @@
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MessageKey } from "@/shared/i18n"
 import { Trash2 } from "lucide-react"
 
 export interface ActionDef {

@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/shared/entities/image-record/index"
+import type { ImageRecord } from "@/shared/entities/image-record"
 
 // -- Lazy, visible-only, idle-drained queue ----------------------------------
 export interface Job {

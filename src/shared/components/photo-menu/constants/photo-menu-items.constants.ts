@@ -1,5 +1,5 @@
-import type { ColorLabel } from "@/shared/entities/image-record/index"
-import type { MessageKey } from "@/shared/i18n/index"
+import type { ColorLabel } from "@/shared/entities/image-record"
+import type { MessageKey } from "@/shared/i18n"
 
 export const LABEL_MENU: { value: ColorLabel; labelKey: MessageKey }[] = [
   { value: "none", labelKey: "metadata.color-label.none" },

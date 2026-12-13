@@ -1,5 +1,5 @@
-import type { ImageRecord } from "@/shared/entities/image-record/index"
-import type { ThumbSizeSetting } from "@/app/stores/index"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ThumbSizeSetting } from "@/app/stores"
 
 export interface GridItemProps {
   image: ImageRecord

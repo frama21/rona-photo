@@ -1,4 +1,4 @@
-import type { EnhancementInfo } from "@/shared/entities/image-record/index"
+import type { EnhancementInfo } from "@/shared/entities/image-record"
 
 /**
  * The badge's tooltip text.

@@ -1,4 +1,4 @@
-import type { RetouchSpot } from "@/shared/entities/edit-settings/index"
+import type { RetouchSpot } from "@/shared/entities/edit-settings"
 
 export interface Point {
   x: number

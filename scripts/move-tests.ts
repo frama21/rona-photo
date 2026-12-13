@@ -91,8 +91,7 @@ const E2E_FEATURE: Record<string, string> = {
   "virtual-grid": "library",
   "preset-sync": "preset-sync",
   settings: "settings",
-  shortcuts: "shortcuts-help",
-  catalog: "suite-workflow"
+  shortcuts: "shortcuts-help"
 }
 
 const args = process.argv.slice(2)

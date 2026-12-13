@@ -1,4 +1,4 @@
-import type { ModalEntry } from "@/app/stores/index"
+import type { ModalEntry } from "@/app/stores"
 
 /**
  * Modal registry (ADR-0020): every feature `index.ts` that exports a `modal`, collected at build time. Removing a

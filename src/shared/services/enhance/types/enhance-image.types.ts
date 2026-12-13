@@ -1,4 +1,4 @@
-import type { EnhancementType } from "@/shared/entities/image-record/index"
+import type { EnhancementType } from "@/shared/entities/image-record"
 
 export type EnhanceMode = "duplicate" | "replace"
 

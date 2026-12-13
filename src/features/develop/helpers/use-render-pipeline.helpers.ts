@@ -1,14 +1,14 @@
 import { useEditorStore } from "@/features/develop/stores/editor.store"
-import type { ImageRecord } from "@/shared/entities/image-record/index"
+import type { ImageRecord } from "@/shared/entities/image-record"
 import type { LinearImage } from "@/core/color/types"
-import type { PhotoLook } from "@/shared/entities/edit-settings/index"
-import { useAppStore } from "@/app/stores/index"
-import { shouldMatch, loadImportPreview, fitPhotoLook } from "@/shared/services/catalog/index"
+import type { PhotoLook } from "@/shared/entities/edit-settings"
+import { useAppStore } from "@/app/stores"
+import { shouldMatch, loadImportPreview, fitPhotoLook } from "@/shared/services/catalog"
 import type { EditorState } from "@/features/develop/types"
-import type { AppStore } from "@/app/stores/index"
+import type { AppStore } from "@/app/stores"
 import { isMaskingPanelOpen } from "@/features/develop/helpers/masking-panel.helpers"
 import { useDevelopUiStore } from "@/features/develop/stores/develop-ui.store"
-import { grainSeedFor } from "@/shared/services/catalog/index"
+import { grainSeedFor } from "@/shared/services/catalog"
 
 /** Tells the render effect a new frame is due (renderer ready, mask bitmap uploaded, source loaded). */
 export function bumpRenderVersion(): void {

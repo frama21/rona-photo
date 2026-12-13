@@ -1,6 +1,6 @@
-import type { PanelKey } from "@/shared/entities/edit-settings/index"
+import type { PanelKey } from "@/shared/entities/edit-settings"
 import * as React from "react"
-import type { Preset } from "@/shared/entities/preset/index"
+import type { Preset } from "@/shared/entities/preset"
 
 export const DEFAULT_SAVE_PANELS: PanelKey[] = ["light", "color", "colorGrading", "hsl", "effects", "detail"]
 

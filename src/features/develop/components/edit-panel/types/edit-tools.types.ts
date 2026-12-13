@@ -1,4 +1,4 @@
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MessageKey } from "@/shared/i18n"
 import type { LucideIcon } from "lucide-react"
 
 export interface EditTool {

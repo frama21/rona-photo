@@ -1,4 +1,4 @@
-import type { CropAspect, CropGuide } from "@/shared/entities/edit-settings/index"
+import type { CropAspect, CropGuide } from "@/shared/entities/edit-settings"
 
 export const ASPECT_PRESETS: Array<{ value: CropAspect; label: string }> = [
   { value: "free", label: "Free" },

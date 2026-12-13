@@ -1,4 +1,4 @@
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MessageKey } from "@/shared/i18n"
 
 /**
  * `{ jpeg: "export.key" }` + `t` → options in the active language.

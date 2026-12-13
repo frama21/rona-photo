@@ -29,7 +29,7 @@ import { hasLinearSource, readImportPreview } from "./import-preview.service"
 import type { LinearImage } from "@/core/color/types"
 import { renderDisplayBitmap } from "@/core/render/services"
 import type { DecodeOptions, DecodePriority } from "@/core/codecs/decode/types"
-import type { EditSource, OpenedSource } from "@/shared/services/processing/types"
+import type { EditSource, Inflight, OpenedSource } from "@/shared/services/processing/types"
 import { MAX_CACHED, MAX_PREFETCHED } from "@/shared/services/processing/constants"
 
 const sourceCache = new Map<string, EditSource>()
@@ -42,14 +42,6 @@ const inflight = new Map<string, Inflight<EditSource | null>>()
 
 /** Half-size (interim) decodes in progress by photo id, joined the same way. */
 const interimInflight = new Map<string, Inflight<LinearImage | null>>()
-
-/** A load in progress: its result, how many callers wait for it, how to stop it, and how urgent it is. */
-interface Inflight<T> {
-  promise: Promise<T>
-  users: number
-  abort: AbortController
-  priority: DecodePriority
-}
 
 /** Linear images read ahead for the photos next to the open one, taken by their open. */
 const prefetched = new Map<string, LinearImage>()

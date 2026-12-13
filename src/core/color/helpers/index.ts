@@ -10,7 +10,6 @@ export {
   linearToDisplayRgba,
   linearToDisplayRgbaAsync
 } from "./linear-image.helpers"
-export type { LinearCacheMeta } from "./linear-image.helpers"
 export { applyPv2Tone, pv2ToneEv } from "./pv2-tone.helpers"
 export {
   applyMat3,

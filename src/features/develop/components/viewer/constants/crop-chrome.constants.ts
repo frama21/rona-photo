@@ -1,5 +1,5 @@
 import type { DragMode } from "@/features/develop/components/viewer/types"
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MessageKey } from "@/shared/i18n"
 
 export const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {
   nw: "cursor-nwse-resize",

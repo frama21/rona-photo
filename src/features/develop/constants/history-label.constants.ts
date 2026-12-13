@@ -1,4 +1,4 @@
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MessageKey } from "@/shared/i18n"
 import { LABELS } from "./labels.constants"
 import { HISTORY_PHRASES } from "./history-labels.constants"
 

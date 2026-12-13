@@ -1,5 +1,5 @@
-import type { ThumbSizeSetting, SortField } from "@/app/stores/index"
-import type { MessageKey } from "@/shared/i18n/index"
+import type { ThumbSizeSetting, SortField } from "@/app/stores"
+import type { MessageKey } from "@/shared/i18n"
 
 export const TARGET_CELL_WIDTH: Record<ThumbSizeSetting, number> = {
   small: 160,

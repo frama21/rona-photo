@@ -1,7 +1,7 @@
 import type { LinearImage } from "@/core/color/types"
 import type { ParsedLUT } from "./lut.types"
-import type { EditSettings } from "@/shared/entities/edit-settings/index"
-import type { Mask } from "@/shared/entities/masks/index"
+import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { Mask } from "@/shared/entities/masks"
 import type { TileSpec } from "./tile.types"
 
 /** GPU backend preference (Settings ▸ Performance): auto-detect, or forced. */

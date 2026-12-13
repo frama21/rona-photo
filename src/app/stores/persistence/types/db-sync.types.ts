@@ -1,4 +1,4 @@
-import type { AppStore } from "@/app/stores/index"
+import type { AppStore } from "@/app/stores"
 
 /** The slice of a Zustand store this module needs (the app store satisfies it, tests can fake it). */
 export interface PersistedStore {

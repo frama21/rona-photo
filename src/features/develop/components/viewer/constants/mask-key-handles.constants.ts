@@ -1,5 +1,5 @@
-import type { MaskHandle } from "@/shared/entities/masks/index"
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MaskHandle } from "@/shared/entities/masks"
+import type { MessageKey } from "@/shared/i18n"
 
 export const LABELS: Record<MaskHandle, MessageKey> = {
   start: "develop.mask-handles.start",

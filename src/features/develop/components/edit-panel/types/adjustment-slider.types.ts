@@ -1,4 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings/index"
+import type { ParamMeta } from "@/shared/entities/edit-settings"
 import type { ReactNode } from "react"
 
 export interface AdjustmentSliderProps {

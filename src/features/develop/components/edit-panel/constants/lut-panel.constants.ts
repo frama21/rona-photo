@@ -1,4 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings/index"
+import type { ParamMeta } from "@/shared/entities/edit-settings"
 
 export const INTENSITY_META: ParamMeta = {
   label: "Intensity", // i18n-ignore: engine meta; the field is labelled with t("common.intensity") below

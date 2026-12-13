@@ -1,4 +1,4 @@
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MessageKey } from "@/shared/i18n"
 
 /** Quality presets for the export dialog's starting value (UID §14.4). */
 export const EXPORT_QUALITY_CHOICES: Array<{ value: number; labelKey: MessageKey }> = [

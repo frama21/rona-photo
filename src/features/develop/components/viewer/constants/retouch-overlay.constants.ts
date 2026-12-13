@@ -1,4 +1,4 @@
-import type { RetouchSpot } from "@/shared/entities/edit-settings/index"
+import type { RetouchSpot } from "@/shared/entities/edit-settings"
 
 export const SPOT_HISTORY_LABEL: Record<RetouchSpot["mode"], string> = {
   heal: "Heal spot",

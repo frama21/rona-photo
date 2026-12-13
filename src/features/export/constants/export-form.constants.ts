@@ -4,8 +4,8 @@ import type {
   ExportColorSpace,
   ResizeMode,
   SharpenTarget
-} from "@/shared/entities/preset/index"
-import type { MessageKey } from "@/shared/i18n/index"
+} from "@/shared/entities/preset"
+import type { MessageKey } from "@/shared/i18n"
 
 export const DEFAULT_WATERMARK: WatermarkSettings = {
   enabled: false,

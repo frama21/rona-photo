@@ -16,4 +16,11 @@ export {
 export { CAPTURE, SMALL_SOURCE } from "./preview-render.constants"
 export { SYNC_DONE_BADGE_MS } from "./sync-refresh.constants"
 export { FRESHNESS_DEBOUNCE_MS } from "./thumbnail-freshness.constants"
-export { CAPTURE_MAX, DISPLAY_SIZES, FAILURE_BACKOFF_MS, MAX_FAILURES } from "./thumbnail.constants"
+export {
+  CAPTURE_MAX,
+  DISPLAY_SIZES,
+  FAILURE_BACKOFF_MS,
+  MAX_FAILURES,
+  NEEDS_LINEAR,
+  SKIPPED
+} from "./thumbnail.constants"

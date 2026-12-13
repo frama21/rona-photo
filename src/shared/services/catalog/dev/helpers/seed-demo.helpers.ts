@@ -28,7 +28,7 @@ import {
   THUMB_LIMIT,
   THUMB_SKIP_THRESHOLD,
   TWO_YEARS_MS
-} from "./constants"
+} from "../constants"
 
 /**
  * A uniform random number in [0, 1).

@@ -1,7 +1,7 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings/index"
-import { useAppStore } from "@/app/stores/index"
+import type { ParamMeta } from "@/shared/entities/edit-settings"
+import { useAppStore } from "@/app/stores"
 import { useEditorStore } from "@/features/develop/stores"
-import { loadEditBitmap } from "@/shared/services/catalog/index"
+import { loadEditBitmap } from "@/shared/services/catalog"
 import { samplePixels } from "@/core/render/helpers"
 
 /**

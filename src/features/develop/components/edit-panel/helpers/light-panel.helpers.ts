@@ -1,7 +1,7 @@
-import type { EditSettings } from "@/shared/entities/edit-settings/index"
+import type { EditSettings } from "@/shared/entities/edit-settings"
 import { AUTO_PARAMS } from "@/features/develop/components/edit-panel/constants/light-panel.constants"
 import { snap } from "@/shared/helpers"
-import { useAppStore } from "@/app/stores/index"
+import { useAppStore } from "@/app/stores"
 import { useEditorStore } from "@/features/develop/stores"
 
 /**

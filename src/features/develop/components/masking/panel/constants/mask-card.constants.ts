@@ -1,5 +1,5 @@
-import type { MessageKey } from "@/shared/i18n/index"
-import type { CombineMode } from "@/shared/entities/masks/index"
+import type { MessageKey } from "@/shared/i18n"
+import type { CombineMode } from "@/shared/entities/masks"
 
 /** Lightroom's mask adjustment groups, as chips on mobile. */
 export const MASK_GROUPS: Array<{ id: string; labelKey: MessageKey; keys: readonly string[] }> = [

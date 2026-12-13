@@ -28,4 +28,23 @@ export {
   MCP_MAX_MESSAGE_BYTES,
   MCP_MAX_QUEUED_CALLS
 } from "./constants"
-export type * from "./types/mcp-bridge.types"
+export type {
+  McpApp,
+  McpErrorCode,
+  McpHello,
+  McpCall,
+  McpResult,
+  McpProgress,
+  McpTabMessage,
+  McpServerMessage,
+  McpParsed,
+  McpLabel,
+  McpFlag,
+  McpListPhotosParams,
+  McpSetMarksParams,
+  McpPhotosParams,
+  McpApplyPresetParams,
+  McpAdjustParams,
+  McpExportParams,
+  McpPhotoLike
+} from "./types"

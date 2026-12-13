@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/shared/entities/image-record/index"
+import type { ImageRecord } from "@/shared/entities/image-record"
 
 /**
  * The location shown for a photo: the user's override, else the camera's GPS.

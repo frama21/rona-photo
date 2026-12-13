@@ -1,5 +1,5 @@
 // Data for the local oxlint rules (ADR-0020: app / modules / core / shared). Rule logic lives in `rules/`.
-import { existsSync, statSync } from "node:fs"
+import { existsSync, readFileSync, statSync } from "node:fs"
 import { dirname, relative, resolve, sep } from "node:path"
 import type { AstNode } from "./types.ts"
 
@@ -203,3 +203,13 @@ export const PENDING: string[] = [
   "ai-mask",
   "source-tile-cache"
 ]
+
+const DEEP_BASELINE_FILE = resolve(ROOT, "oxlint/deep-import-baseline.json")
+/**
+ * Deep imports that predate `rona/no-deep-import` (file -> specifiers): name clashes, worker-safe paths, names a unit
+ * entry does not export yet, imports kept direct to avoid a cycle. `node scripts/deep-import-baseline.ts` rewrites it
+ * and refuses to add entries, so the list only shrinks.
+ */
+export const DEEP_IMPORT_BASELINE: Record<string, string[]> = existsSync(DEEP_BASELINE_FILE)
+  ? (JSON.parse(readFileSync(DEEP_BASELINE_FILE, "utf8")) as Record<string, string[]>)
+  : {}

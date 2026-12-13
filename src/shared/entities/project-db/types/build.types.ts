@@ -1,6 +1,6 @@
 import type { ProjectSettings, Collection, SmartCollection, KeywordSet } from "./project-db.types"
-import type { ImageRecord } from "@/shared/entities/image-record/index"
-import type { Preset, ExportPreset } from "@/shared/entities/preset/index"
+import type { ImageRecord } from "@/shared/entities/image-record"
+import type { Preset, ExportPreset } from "@/shared/entities/preset"
 
 /** The catalog fields that make up the persisted project, as the store exposes them (structural, so the engine never imports the store). */
 export interface ProjectDbSource {

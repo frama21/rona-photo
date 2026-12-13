@@ -1,5 +1,5 @@
 import type { StoreApi } from "zustand"
-import type { AppStore } from "@/app/stores/index"
+import type { AppStore } from "@/app/stores"
 
 export interface UpdateHost {
   getState: StoreApi<AppStore>["getState"]

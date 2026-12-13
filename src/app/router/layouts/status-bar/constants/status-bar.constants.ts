@@ -1,5 +1,5 @@
-import type { DbSaveStatus } from "@/app/stores/index"
-import type { MessageKey } from "@/shared/i18n/index"
+import type { DbSaveStatus } from "@/app/stores"
+import type { MessageKey } from "@/shared/i18n"
 
 export const SAVE_LABEL: Record<DbSaveStatus, MessageKey> = {
   idle: "shell.save-status.ready",

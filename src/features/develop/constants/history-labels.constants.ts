@@ -1,4 +1,4 @@
-import type { MessageKey } from "@/shared/i18n/index"
+import type { MessageKey } from "@/shared/i18n"
 
 /** English words that open a history label ("Reset Tint", "Mask Clarity +10") → their translations. */
 export const HISTORY_QUALIFIERS: Record<string, MessageKey> = {

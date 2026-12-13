@@ -1,13 +1,5 @@
 import { ZOOM_TILE_BUDGET_BYTES } from "@/core/export/constants"
-import type { TileRect } from "@/core/render/types"
-
-/** One rendered tile held by the viewer. */
-export interface ZoomTile {
-  /** The frame width (output pixels) the tile was rendered for. */
-  outputWidth: number
-  rect: TileRect
-  bitmap: ImageBitmap
-}
+import type { ZoomTile } from "@/core/export/types"
 
 /**
  * The viewer's tile store: a least-recently-used cache with a byte budget (RGBA8), tied to an epoch. A new epoch (the
