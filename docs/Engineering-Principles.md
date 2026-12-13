@@ -149,7 +149,7 @@ export function nextRetryDelayMs(attempt: number): number {
 | Layer          | What exists                                                                                                       | Updated when                     |
 | -------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Product/design | This documentation suite (PRD, journeys, UI/UX, SRS, SDD, Test Plan, Principles, Security)                        | Requirement or design changes    |
-| Decisions      | **ADR log** (`docs/adr/NNNN-title.md`, one page each: context, decision, consequences, status)                    | Any structural/dependency change |
+| Decisions      | **ADR log** (decision log outside the repo, one page each: context, decision, consequences, status)               | Any structural/dependency change |
 | Code           | TSDoc on public exports; comments for _why_; per-feature `README.md` (purpose, public API, dependencies, gotchas) | With the code                    |
 | UI             | Storybook docs per component (props, states, a11y notes)                                                          | With the component               |
 | Operations     | Runbooks: release, rollback, model update, header verification, incident response                                 | With the process                 |

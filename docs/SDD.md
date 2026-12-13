@@ -845,7 +845,7 @@ Branching: trunk-based, short-lived branches, flags for unfinished work; each WP
 
 ## 19. Architecture decision records (index)
 
-ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are in [`docs/adr/`](../adr/README.md). Amendments from measurement: ADR-0003 (slice stays `ui`), 0006 (CLI command, `cn`, Base UI behaviour differences), 0008 (`version` string exists), 0009 (per-backend goldens), 0013 (ratchet). ADR-0016–0018 were added later, in P1/P4, as that work landed.
+ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are kept in the project's decision log, outside this repository. Amendments from measurement: ADR-0003 (slice stays `ui`), 0006 (CLI command, `cn`, Base UI behaviour differences), 0008 (`version` string exists), 0009 (per-backend goldens), 0013 (ratchet). ADR-0016–0018 were added later, in P1/P4, as that work landed.
 
 | ADR      | Decision                                                                                                                          |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------- |

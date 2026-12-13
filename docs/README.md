@@ -15,7 +15,6 @@
 | [Real-Device-Perf-Checklist.md](Real-Device-Perf-Checklist.md)   | Manual procedure and results table for measuring on real devices (F-17)         |
 | [Engineering-Principles.md](Engineering-Principles.md)           | Engineering principles — Clean Code, YAGNI, DRY, KISS, a11y                     |
 | [Security.md](Security.md)                                       | Security model, threat model, headers/CSP, ASVS/Top-10 mapping, vuln reporting  |
-| [adr/](adr/README.md)                                            | Architecture decision records (0001–0030)                                       |
 
 Read order for a newcomer: this file → PRD → User Journey → UI/UX → SRS → SDD → Test Plan → Principles → Security.
 

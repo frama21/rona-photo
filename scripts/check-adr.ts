@@ -35,7 +35,7 @@ export function adrProblems(changedFiles: string[]): string[] {
   if (hasDocChange) return []
   return [
     `Structural path(s) changed with no docs/ or README.md change in the same diff: ${structural.join(", ")}. ` +
-      `Add an ADR under docs/adr/ (or update the relevant doc), or note why this one doesn't need one.`
+      `Record an ADR in the decision log and update the relevant doc, or note why this one doesn't need one.`
   ]
 }
 

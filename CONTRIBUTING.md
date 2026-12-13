@@ -193,7 +193,7 @@ feature or concern touched. No attribution footers.
 
 - `pnpm run ci` green.
 - If you touched a structural path (new feature, new cross-feature edge, a locked decision), add
-  or update an ADR under `docs/adr/` (see `docs/adr/README.md`). `pnpm check:adr` (SRS-ARC-018)
+  or update an ADR in the project's decision log (kept outside this repository) and the docs it affects. `pnpm check:adr` (SRS-ARC-018)
   diffs your branch against `main` and flags a structural change with no `docs/`/README touch in
   the same diff — run it before opening the PR, not as a CI gate (it's a reviewer aid, not a hard
   block: some structural diffs genuinely don't need a new ADR, and the script can't judge that).

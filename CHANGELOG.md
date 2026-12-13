@@ -39,6 +39,8 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 
 ### Changed
 
+- **Decision records moved out of the repository.** The ADRs (0001–0053) now live in the project's decision
+  log; `docs/adr/` is gone and the docs refer to ADRs by number.
 - **Feature-based layout** (ADR-0053). `src/modules/` is now `src/features/`; files follow the rulebook names
   (`x.constants.ts`, `x.helpers.ts`, `hooks/useX.ts`, `pages/<Name>Page.tsx`, PascalCase components), and every kind
   folder and component folder has an `index.ts` barrel with named exports. Messages moved from one hand-listed catalogue

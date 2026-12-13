@@ -208,7 +208,7 @@ The large WASM decoders load only when a file needs them.
 
 **Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `pnpm test:unit`, `pnpm test:integration` and `pnpm test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
 
-Architecture decisions are recorded in [docs/adr/](docs/adr/README.md).
+Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0053) in the project's decision log, which is kept outside this repository.
 
 ---
 
@@ -216,7 +216,7 @@ Architecture decisions are recorded in [docs/adr/](docs/adr/README.md).
 
 RONA ships a local MCP server (`mcp/server.ts`, Node 22+) so Claude Code can cull, mark, edit and export in the tab you
 have open. It is off until you turn it on, it talks to your browser over `127.0.0.1` only, and nothing leaves your
-computer ([ADR-0047](docs/adr/0047-loopback-mcp-bridge-opt-in.md)). Desktop only.
+computer (ADR-0047). Desktop only.
 
 1. `pnpm install`, then add the server to Claude Code (`.mcp.json` at the workspace root):
 
@@ -356,7 +356,6 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 | [docs/Engineering-Principles.md](docs/Engineering-Principles.md)           | Engineering principles: Clean Code, YAGNI, DRY, KISS, a11y                             |
 | [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP/Trusted Types, ASVS/Top-10 mapping           |
 | [docs/i18n-review-id.md](docs/i18n-review-id.md)                           | Indonesian translation review and glossary                                             |
-| [docs/adr/](docs/adr/README.md)                                            | Architecture decision records                                                          |
 | [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                  |
 | [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licences/attribution, model-update procedure                      |
 | [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                              |
