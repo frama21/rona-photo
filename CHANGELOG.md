@@ -39,6 +39,7 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
   be opened".
 
 ### Changed
+- **Storybook removed.** The component docs are the suite design system's Storybook; RONA's own `.storybook`, its 15 stories and `pnpm storybook` / `test:stories` are gone (a11y stays covered by `e2e/flows/axe.spec.ts`). The one-off restructure codemods in `scripts/` are removed too.
 
 - **Licence.** RONA is licensed under the Apache License 2.0 (`LICENSE`); `NOTICE` lists the copyright and licence of
   the bundled components and run-time npm packages whose licence asks for a notice (BSD, CC-BY, OFL, LGPL, MPL, IJG).

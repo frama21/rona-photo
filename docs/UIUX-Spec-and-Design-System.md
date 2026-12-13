@@ -339,7 +339,7 @@ The pre-paint script and `normalizeTheme()` keep resolving the same theme (SRS-C
 
 ## 4. Component specification
 
-Every component has: **anatomy**, **states** (default, hover, focus-visible, active, disabled, loading, error where relevant), **keyboard**, **ARIA**, **i18n rules**, and a **Storybook story** in both themes and both locales (SRS-UIK-005). "Source" follows the ownership matrix (REQ-UIK-002, SRS Appendix A); the availability of each Base UI part is verified in P0.
+Every component has: **anatomy**, **states** (default, hover, focus-visible, active, disabled, loading, error where relevant), **keyboard**, **ARIA**, **i18n rules**, and its reference in the suite design system's Storybook (SRS-UIK-005). "Source" follows the ownership matrix (REQ-UIK-002, SRS Appendix A); the availability of each Base UI part is verified in P0.
 
 ### 4.1 Ownership matrix
 
@@ -409,7 +409,7 @@ Every component has: **anatomy**, **states** (default, hover, focus-visible, act
 - [ ] Keyboard behaviour matches the WAI-ARIA pattern; no keyboard trap; focus returns correctly.
 - [ ] Accessible name, role, value; localised strings; live announcement where values change.
 - [ ] Pointer target ≥ 24×24 CSS px (44 px on touch layouts); drag has a non-drag alternative.
-- [ ] Storybook story + axe check + screenshot baseline (theme × locale × breakpoint).
+- [ ] Matches the design system's Storybook + axe check + screenshot baseline (theme × locale × breakpoint).
 - [ ] No `asChild`; composition via `render` or wrappers; no Radix/TanStack imports.
 
 ## 5. Layout and screens

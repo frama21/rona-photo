@@ -191,7 +191,7 @@ A feature **exports only from its entry** (`rona/entry-point`; only `app/i18n` m
 - Code used by a second feature moves to `shared/`. A complex shared component gets its own `shared/components/<name>/`
   folder, laid out like a feature, which may use the global store (ADR-0020).
 - Tests live in `<unit>/tests/unit-test/<kind>/`, `<unit>/tests/integration-test/` and (features) `tests/e2e-test/`;
-  stories live next to their component. `pnpm test:unit`, `test:integration`, `test:all`.
+  component docs live in the suite design system's Storybook, outside this repository. `pnpm test:unit`, `test:integration`, `test:all`.
 - One path alias: `@/` → `src/`.
 
 ### 3.3 Naming and conventions
@@ -863,7 +863,7 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are k
 | ADR-0012 | Trusted Types in report-only mode first                                                                                           |
 | ADR-0013 | Forbidden-dependency guard (Radix, TanStack) in CI                                                                                |
 | ADR-0014 | React Compiler adopted only after P1 measurement                                                                                  |
-| ADR-0015 | Storybook (narrowed) for component docs and interaction checks; screenshot baselines via Playwright                               |
+| ADR-0015 | Storybook (narrowed); superseded by ADR-0054 (RONA's Storybook removed, the design system's is the reference)                     |
 | ADR-0016 | Size waiver for renderers and shaders                                                                                             |
 | ADR-0017 | Feature directory map and graph amendments                                                                                        |
 | ADR-0018 | Long tasks already in workers: measure, do not move                                                                               |
@@ -871,6 +871,7 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are k
 | ADR-0020 | `app / modules / core / shared` structure (supersedes 0001, 0004, 0017)                                                           |
 | ADR-0021 | One kind per file, module routes, module stores (amends 0020)                                                                     |
 | ADR-0053 | Feature-based structure rulebook (`modules/` → `features/`, barrels, `locales/` per owner, tests beside units; amends 0020, 0021) |
+| ADR-0054 | RONA's own Storybook removed; the suite design system's Storybook is the component reference (supersedes 0015)                    |
 | ADR-0047 | Loopback MCP bridge to Claude Code, opt-in: the one exception to zero egress                                                      |
 
 ## 20. Risks and open items

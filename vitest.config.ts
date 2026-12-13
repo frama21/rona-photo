@@ -41,7 +41,6 @@ export default defineConfig({
         "src/**/tests/**",
         "src/test/**",
         "src/**/*.d.ts",
-        "src/**/*.stories.tsx",
         "src/**/index.ts"
       ],
       reporter: ["json-summary", "text-summary", "lcov"],

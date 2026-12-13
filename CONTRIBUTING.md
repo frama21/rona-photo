@@ -157,8 +157,8 @@ core area, a shared area) keeps its declarations in kind folders:
 | services  | `services/x.service.ts`    | Classes, facades, I/O, module-level state and its setup                      |
 | stores    | `stores/x.store.ts`        | zustand stores                                                               |
 
-`index.ts`, `routes.ts`, `locales/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts`, tests and
-stories keep their own role. `rona/filename-convention` checks the names: PascalCase for component files and for component folders that have a same-named entry, `kebab-case` plus the kind suffix elsewhere. `rona/max-lines` caps a file at 300 lines (a page at 120; the unsplit exceptions are listed in `PENDING` in `oxlint/structure.config.ts`). `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
+`index.ts`, `routes.ts`, `locales/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts` and tests
+keep their own role. `rona/filename-convention` checks the names: PascalCase for component files and for component folders that have a same-named entry, `kebab-case` plus the kind suffix elsewhere. `rona/max-lines` caps a file at 300 lines (a page at 120; the unsplit exceptions are listed in `PENDING` in `oxlint/structure.config.ts`). `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
 
 **Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
 preferences in `rona-store`). State only one feature reads lives in that feature's `stores/` and is never persisted —

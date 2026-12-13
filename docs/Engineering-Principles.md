@@ -129,7 +129,7 @@ export function nextRetryDelayMs(attempt: number): number {
 5. Promotion path: feature-local → `shared/` only after a second feature needs it; engine code never depends on shared UI.
 6. Prefer **composition** (slots, `render` prop, children) over configuration flags.
 
-**Enforcement.** Boundaries (shared cannot import features); Storybook coverage (SRS-UIK-005); reuse review question in the PR checklist.
+**Enforcement.** Boundaries (shared cannot import features); components match the design system and axe passes on every screen (SRS-UIK-005); reuse review question in the PR checklist.
 
 ## 9. Semantic
 
@@ -164,7 +164,7 @@ export function nextRetryDelayMs(attempt: number): number {
 ### 11.1 Easy to understand
 
 - **One structure, one vocabulary.** `app / features / shared / engine`; glossary in the README; the same word means the same thing everywhere.
-- **Predictable layout.** Every feature has `components / hooks / api / lib / model / index.ts`; tests and stories sit next to code.
+- **Predictable layout.** Every feature has `components / hooks / api / lib / model / index.ts`; tests sit next to code.
 - **Small units.** Size and complexity limits (§5); flows read top-down.
 - **Explicit boundaries.** A reader can tell where a module may and may not reach (§2 of the SDD).
 - **Self-explaining errors and logs.** Typed codes with meaning.

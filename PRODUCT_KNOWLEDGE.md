@@ -208,7 +208,7 @@ Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjust
 | Decoding  | Native `createImageBitmap`, libraw-wasm (RAW), libheif-js (HEIC), UTIF (TIFF), exifreader (EXIF)  |
 | AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                           |
 | Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                            |
-| Tests     | Vitest, Testing Library, Playwright, Storybook                                                    |
+| Tests     | Vitest, Testing Library, Playwright                                                               |
 | Tooling   | pnpm (pinned through corepack), oxlint, Prettier, lefthook pre-commit                             |
 
 **Deliberately forbidden dependencies:** Radix (and its forks), TanStack (Router, Query, Form, Table, Store,
@@ -365,7 +365,7 @@ TypeScript compiler API:
 - A view (`pages/XPage.tsx`) may not call any hook.
 
 **Files that keep their own role:** `index.ts`, `routes.ts`, `locales/{en,id}.ts`, `*.config.ts`, `*.worker.ts`,
-`*.d.ts`, `app/router/paths.ts` (a boundaries element), tests and stories.
+`*.d.ts`, `app/router/paths.ts` (a boundaries element) and tests.
 
 The baseline is **zero violations**, so any new mixed file fails the build. `node scripts/split.ts <file>` moves
 misplaced declarations into their kind files and rewrites every importer.
@@ -623,7 +623,7 @@ The dialog closes immediately and the batch runs in the background, with progres
   - histogram tonal zones are keyboard-operable.
 - The grid has one tab stop with roving focus. Screen-reader announcements go through two live regions (polite and
   assertive).
-- axe runs in e2e on every screen and over every Storybook story. Contrast and target sizes are checked.
+- axe runs in e2e on every screen. Contrast and target sizes are checked.
 
 ---
 
@@ -682,7 +682,6 @@ guard that silently finds nothing passes everything.
 | Golden                 | Playwright + SwiftShader | Deterministic render output per backend                                                                                                             |
 | Perf                   | Playwright               | Production performance baseline and main-thread long tasks                                                                                          |
 | Visual                 | Playwright               | 24 screenshots: 3 widths × 2 themes × 2 languages                                                                                                   |
-| Stories                | Storybook                | axe over every story                                                                                                                                |
 | Cross-browser          | Playwright               | Firefox and WebKit                                                                                                                                  |
 | Deploy                 | `pnpm verify:deploy`     | Live headers, isolation, model hashes                                                                                                               |
 

@@ -167,7 +167,7 @@ Engine and `shared/lib` ≥ 90% · stores ≥ 80% · hooks ≥ 70% · UI compone
 | TC-046 | shadcn/Base UI configuration        | IN     | SRS-UIK-001              | R2  | P1  | `components.json` style is `base-*`; components live in `shared/components/ui`; ADR records the pinned CLI version                                       |
 | TC-047 | Ownership matrix complete           | IN     | SRS-UIK-002              | R2  | P1  | Script lists every former Radix primitive and wrapper; each has a source and rationale                                                                   |
 | TC-048 | Domain controls contracts           | CT, PT | SRS-UIK-004              | R2  | P1  | Slider, colour wheel, histogram zones, handles satisfy §5.4 tests                                                                                        |
-| TC-049 | Story coverage and states           | CT     | SRS-UIK-005              | R2  | P2  | Every exported `shared/components/ui` component and domain control has a story with all states × themes × locales; a11y check passes                     |
+| TC-049 | Component states and a11y           | E2E    | SRS-UIK-005              | R2  | P2  | `e2e/flows/axe.spec.ts`: every screen axe-clean in both themes and both locales; component states follow the design system's Storybook                   |
 | TC-050 | Token literals and mapping          | IN     | SRS-UIK-006              | R2  | P1  | No colour literals in `*.tsx/*.css` outside tokens; `@theme inline` maps every token                                                                     |
 | TC-051 | Identity conformance                | MN     | SRS-DSN-001, SRS-DSN-009 | R2  | P2  | Walk all screens against doc 03: neutral chrome, single accent, focus token pair, brand assets, fixed help position                                      |
 | TC-052 | Layout per breakpoint (visual)      | VR     | SRS-DSN-003              | R2  | P1  | Screenshots 3 widths × 2 themes × 2 locales × primary screens match approved baselines                                                                   |
@@ -375,7 +375,7 @@ Automated: axe on every screen/state, jsx-a11y lint, token contrast script, targ
 
 ### 6.5 Visual regression design
 
-Screenshots per breakpoint × theme × locale for primary screens, with animations disabled and fonts loaded; baselines approved in PRs; diff threshold small (anti-aliasing tolerant). Storybook stories provide component-level screenshots.
+Screenshots per breakpoint × theme × locale for primary screens, with animations disabled and fonts loaded; baselines approved in PRs; diff threshold small (anti-aliasing tolerant). Component-level docs and screenshots live in the suite design system's Storybook.
 
 ### 6.6 Security test design
 
