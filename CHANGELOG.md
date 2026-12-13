@@ -19,9 +19,23 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 - **Full-resolution zoom** (ADR-0051). Zooming past the preview's resolution draws the visible region from the original
   with the same pipeline as the export. On phones only for photos up to 24 MP on devices with 6 GB of memory or more;
   otherwise a "Preview detail" label says the view is the preview.
+- **Project menu: Rename project and Switch project.** Every item has an icon; Switch project lists the other recent
+  projects.
+- **Settings ▸ Storage: Request persistent storage**, shown while the browser has not granted it yet.
+- **Phone Library: an Open catalog button** at the start of the sort strip (the edge swipe still works); Escape closes
+  the drawer.
+- **Detail: AI Denoise and Super-resolution buttons** that open the Enhancement dialog (the context menu keeps its entry).
 
 ### Changed
 
+- **UI polish pass (design guide).** Dialogs open as bottom sheets on phones (Settings stays a centred dialog), with the
+  title left, a 32 px (44 px touch) close button on the title row and the actions in one row. The Develop top bar on
+  phones shows only Back and 44 px icons, which no longer overlap. Segmented controls fit narrow panels (the Info Flag
+  control), scrolling chip and tab rows fade at the hidden edge, the save indicator no longer moves the buttons beside
+  it, and the Library | Develop tabs are centred. Library, Export, Import, Enhance, Settings, Welcome and Develop panels
+  got consistent control heights, insets and spacing; the Temp slider uses a logarithmic track; Indonesian now covers
+  history entries, built-in smart collections and the Enhance and Save preset dialogs. Right-click on an unselected
+  photo selects it first.
 - **Exports match Develop** (ADR-0049). Sharpening radius, Clarity, Noise Reduction, Grain and mask refinement are scaled
   to the output size, so a full-resolution export looks like Develop. **Exports of existing photos that use these
   settings change** to match what Develop always showed. Output sharpening stays in output pixels. An export now fits

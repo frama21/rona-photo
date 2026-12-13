@@ -22,6 +22,7 @@
     "develop.filmstrip.filmstrip",
     "develop.geometry-panel.horizontal",
     "develop.histogram-widget.histogram",
+    "develop.history-label.snapshot",
     "develop.label.blacks",
     "develop.label.clarity",
     "develop.label.dehaze",
