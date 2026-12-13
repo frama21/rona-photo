@@ -12,7 +12,13 @@ export {
 } from "./crop-math.helpers"
 export { detailScaleFor, scaledReach, sharpenTerms } from "./detail-scale.helpers"
 export { readPixelsAsync } from "./gl-readback.helpers"
-export { reupload, setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "./gl-texture.helpers"
+export {
+  reupload,
+  setLinearClamp,
+  setMaskShapeUniforms,
+  setPv2AdjustUniforms,
+  uploadSourceTexture
+} from "./gl-texture.helpers"
 export { combineCode, halfToFloat } from "./gpu-codes.helpers"
 export { gpuInfo, isSoftwareRenderer } from "./gpu-info.helpers"
 export { computeHistogram, samplePixels, summarizeHistogram } from "./histogram.helpers"

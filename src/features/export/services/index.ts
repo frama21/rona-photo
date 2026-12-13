@@ -10,6 +10,12 @@ export {
 export { recordPhotoFailure } from "./export-failure.service"
 export { ExportPhotoError } from "./export-photo-error.service"
 export { watchExportResume } from "./export-resume.service"
+export {
+  loadWatermarkBlob,
+  saveWatermarkImage,
+  watermarkImageUrl,
+  watermarkLogo
+} from "./export-watermark.service"
 export { disposeExportWorker, exportPhotoInWorker } from "./export-worker-client.service"
 export {
   buildFileName,
@@ -18,8 +24,5 @@ export {
   exportImages,
   getLastExportFolder,
   getLastExportSettings,
-  pickExportFolder,
-  saveWatermarkImage,
-  watermarkImageUrl,
-  watermarkLogo
+  pickExportFolder
 } from "./export.service"

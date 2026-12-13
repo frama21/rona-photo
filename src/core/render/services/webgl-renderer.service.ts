@@ -8,7 +8,13 @@
 import { coverScale } from "../helpers/cover-scale.helpers"
 import { readPixelsAsync } from "../helpers/gl-readback.helpers"
 import { combineCode, halfToFloat } from "../helpers/gpu-codes.helpers"
-import { reupload, setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helpers"
+import {
+  reupload,
+  setLinearClamp,
+  setMaskShapeUniforms,
+  setPv2AdjustUniforms,
+  uploadSourceTexture
+} from "../helpers/gl-texture.helpers"
 import { isLinearImage } from "../helpers/pv2-input.helpers"
 import { hslToRgb, whiteBalanceGains } from "@/core/color/helpers"
 import { degToRad, clamp } from "@/core/helpers"
@@ -486,47 +492,6 @@ export class RonaRenderer implements Renderer {
   }
 
   /**
-   * Binds the shape + refine uniforms shared by the coverage and mask programs.
-   * @param name - The program's cache key.
-   * @param mask - The mask.
-   */
-  private setShapeUniforms(name: string, mask: Mask): void {
-    const gl = this.gl!
-    let kind = 0 // texture-driven (brush + AI masks)
-    if (mask.kind === "linear") kind = 1
-    else if (mask.kind === "radial") kind = 2
-    gl.uniform1i(this.loc(name, "uMaskKind"), kind)
-    gl.uniform1i(this.loc(name, "uInvert"), mask.invert ? 1 : 0)
-    gl.uniform1f(this.loc(name, "uDensity"), mask.density / 100)
-    gl.uniform1f(this.loc(name, "uRefineExpand"), (mask.refineExpand ?? 0) / 100)
-    gl.uniform1f(this.loc(name, "uRefineSmooth"), (mask.refineSmooth ?? 0) / 100)
-    // Shapes, refine radius and aspect are in full-frame units, even when the target is one tile.
-    const tu = this.tu
-    gl.uniform2f(
-      this.loc(name, "uMaskTexel"),
-      this.detailScale / tu.outputWidth,
-      this.detailScale / tu.outputHeight
-    )
-    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
-    if (mask.kind === "linear") {
-      gl.uniform4f(this.loc(name, "uLinear"), mask.x0, 1 - mask.y0, mask.x1, 1 - mask.y1)
-    } else {
-      gl.uniform4f(this.loc(name, "uLinear"), 0, 0, 0, 1)
-    }
-    if (mask.kind === "radial") {
-      gl.uniform4f(this.loc(name, "uRadial"), mask.cx, 1 - mask.cy, mask.rx, mask.ry)
-      // The 1 - mask.cy above mirrors Y (WebGL's fragment-shader v-space is
-      // bottom-up); negate the angle to match, so a positive mask.angle spins
-      // the same direction here as it does in WebGPU and the SVG gizmo, both
-      // of which operate in un-flipped mask space.
-      gl.uniform2f(this.loc(name, "uRadialParams"), degToRad(-mask.angle), mask.feather / 100)
-    } else {
-      gl.uniform4f(this.loc(name, "uRadial"), 0.5, 0.5, 0.3, 0.3)
-      gl.uniform2f(this.loc(name, "uRadialParams"), 0, 0.5)
-    }
-  }
-
-  /**
    * Folds one component's coverage into prevCov via combineMode → target.
    * @param mask - The component mask.
    * @param prevCov - Coverage so far.
@@ -543,7 +508,7 @@ export class RonaRenderer implements Renderer {
     this.bindTex(1, maskTexture)
     gl.uniform1i(this.loc(name, "uMaskTex"), 1)
     gl.uniform1i(this.loc(name, "uCombineMode"), combineMode)
-    this.setShapeUniforms(name, mask)
+    setMaskShapeUniforms(this.gl!, u => this.loc(name, u), mask, this.tu, this.detailScale)
     this.drawTo(target)
   }
 

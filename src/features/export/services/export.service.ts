@@ -38,6 +38,7 @@ import {
 import type { PhotoExportJob, SourceFormat } from "@/core/export/types"
 import { EXPORT_OUT_DIR } from "@/core/storage/constants"
 import { exportPhotoInWorker, disposeExportWorker } from "./export-worker-client.service"
+import { loadWatermarkBlob } from "./export-watermark.service"
 import { ExportPhotoError } from "./export-photo-error.service"
 import { recordPhotoFailure } from "./export-failure.service"
 import { ensurePhotoMatch } from "@/features/export/helpers/export-match.helpers"
@@ -56,13 +57,7 @@ import { safeName } from "@/features/export/helpers/naming-token.helpers"
 import { advanceCheckpoint, writeExportCheckpoint } from "./export-checkpoint.service"
 import type { ExportBatch, ExportCheckpoint, ExportDestination, ExportResult } from "@/features/export/types"
 import { useAppStore } from "@/app/stores"
-import {
-  DOWNLOADS,
-  FILE_EXTENSIONS,
-  LAST_EXPORT_DIR_KEY,
-  LAST_SETTINGS_KEY,
-  WATERMARK_ASSET_KIND
-} from "@/features/export/constants"
+import { DOWNLOADS, FILE_EXTENSIONS, LAST_EXPORT_DIR_KEY, LAST_SETTINGS_KEY } from "@/features/export/constants"
 
 /**
  * Whether the original file's Exif/APP1 bytes can be copied into the export verbatim, instead of synthesising a fresh
@@ -213,57 +208,6 @@ export function buildFileName(
   return `${safeName(name)}.${FILE_EXTENSIONS[format] ?? "png"}`
 }
 
-/** Session fallback when no project is open (logo can't be persisted then). */
-const sessionWatermarks = new Map<string, Blob>()
-
-/**
- * Stores an uploaded logo and returns the ref to keep in WatermarkSettings.
- * @param file - The logo image.
- * @returns The logo's reference.
- */
-export async function saveWatermarkImage(file: Blob): Promise<string> {
-  const ref = `watermark-${uuid()}.png`
-  const projectId = useAppStore.getState().catalog.projectId
-  if (projectId) {
-    await storage.writeAsset(projectId, WATERMARK_ASSET_KIND, ref, file)
-  } else {
-    sessionWatermarks.set(ref, file)
-  }
-  return ref
-}
-
-/**
- * Loads a watermark logo from this session or the project.
- * @param ref - The logo's reference.
- * @returns The logo, or null.
- */
-async function loadWatermarkImage(ref: string): Promise<Blob | null> {
-  const session = sessionWatermarks.get(ref)
-  if (session) return session
-  const projectId = useAppStore.getState().catalog.projectId
-  if (!projectId) return null
-  return storage.readAsset(projectId, WATERMARK_ASSET_KIND, ref)
-}
-
-/**
- * Object URL for previewing the chosen logo in the export dialog.
- * @param ref - The logo's reference.
- * @returns The URL, or null.
- */
-export async function watermarkImageUrl(ref: string): Promise<string | null> {
-  const blob = await loadWatermarkImage(ref)
-  return blob ? URL.createObjectURL(blob) : null
-}
-
-/**
- * The chosen logo itself, for the watermark preview (the preview draws it with the export's own code).
- * @param ref - The logo's reference.
- * @returns The logo, or null.
- */
-export async function watermarkLogo(ref: string): Promise<Blob | null> {
-  return loadWatermarkImage(ref)
-}
-
 /**
  * The cached preview used when the original is unreachable — for RAW the demosaiced one the Develop view showed, so
  * the export still matches what the user saw (just at preview resolution).
@@ -305,16 +249,6 @@ async function loadAiMaskBitmaps(image: ImageRecord): Promise<Array<{ id: string
     }
   }
   return bitmaps
-}
-
-/**
- * The logo of an enabled image watermark.
- * @param wm - The watermark settings.
- * @returns The logo, or null.
- */
-async function loadWatermarkBlob(wm: ExportSettings["watermark"]): Promise<Blob | null> {
-  if (!wm.enabled || (wm.kind ?? "text") !== "image" || !wm.imageRef) return null
-  return loadWatermarkImage(wm.imageRef)
 }
 
 /**

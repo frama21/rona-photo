@@ -4,6 +4,9 @@ import { linearToDisplayRgba } from "@/core/color/helpers"
 import { SCRATCH_UNIT } from "@/core/render/constants"
 import { isLinearImage, packProfile, pv2AdjustInputs, pv2Tone } from "./pv2-input.helpers"
 import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { Mask } from "@/shared/entities/masks"
+import { degToRad } from "@/core/helpers"
+import type { TileUniforms } from "../types"
 
 /**
  * Sets the bound 2D texture to bilinear filtering with edge clamping (every WebGL2 texture RONA samples).
@@ -88,4 +91,43 @@ export function reupload(
   gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT)
   gl.bindTexture(gl.TEXTURE_2D, tex)
   uploadSourceTexture(gl, source, false, match)
+}
+
+/**
+ * Sets the WebGL2 shape and refine uniforms shared by the coverage and mask programs. Shapes, refine radius and aspect
+ * are in full-frame units, even when the target is one tile.
+ * @param gl - The context, with the program in use.
+ * @param loc - Looks a uniform location up by name.
+ * @param mask - The mask.
+ * @param tu - The current tile's uniforms.
+ * @param detailScale - Output pixels per preview pixel.
+ */
+export function setMaskShapeUniforms(
+  gl: WebGL2RenderingContext,
+  loc: (name: string) => WebGLUniformLocation | null,
+  mask: Mask,
+  tu: TileUniforms,
+  detailScale: number
+): void {
+  let kind = 0 // texture-driven (brush + AI masks)
+  if (mask.kind === "linear") kind = 1
+  else if (mask.kind === "radial") kind = 2
+  gl.uniform1i(loc("uMaskKind"), kind)
+  gl.uniform1i(loc("uInvert"), mask.invert ? 1 : 0)
+  gl.uniform1f(loc("uDensity"), mask.density / 100)
+  gl.uniform1f(loc("uRefineExpand"), (mask.refineExpand ?? 0) / 100)
+  gl.uniform1f(loc("uRefineSmooth"), (mask.refineSmooth ?? 0) / 100)
+  gl.uniform2f(loc("uMaskTexel"), detailScale / tu.outputWidth, detailScale / tu.outputHeight)
+  gl.uniform4f(loc("uTile"), ...tu.tile)
+  if (mask.kind === "linear") gl.uniform4f(loc("uLinear"), mask.x0, 1 - mask.y0, mask.x1, 1 - mask.y1)
+  else gl.uniform4f(loc("uLinear"), 0, 0, 0, 1)
+  if (mask.kind === "radial") {
+    gl.uniform4f(loc("uRadial"), mask.cx, 1 - mask.cy, mask.rx, mask.ry)
+    // 1 - cy mirrors Y (WebGL's fragment v-space is bottom-up); negate the angle to match, so a positive angle spins
+    // the same way here as in WebGPU and the SVG gizmo, which work in un-flipped mask space.
+    gl.uniform2f(loc("uRadialParams"), degToRad(-mask.angle), mask.feather / 100)
+  } else {
+    gl.uniform4f(loc("uRadial"), 0.5, 0.5, 0.3, 0.3)
+    gl.uniform2f(loc("uRadialParams"), 0, 0.5)
+  }
 }
