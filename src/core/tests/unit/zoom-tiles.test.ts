@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
-import { canZoomFullRes } from "@/core/export/helpers/zoom-gate.helper"
-import { onlyAddsSpots, planZoomTiles, zoomHaloPx, zoomTileKey } from "@/core/export/helpers/zoom-plan.helper"
-import { computeHaloPx } from "@/core/export/helpers/halo.helper"
+import { canZoomFullRes } from "@/core/export/helpers/zoom-gate.helpers"
+import { onlyAddsSpots, planZoomTiles, zoomHaloPx, zoomTileKey } from "@/core/export/helpers/zoom-plan.helpers"
+import { computeHaloPx } from "@/core/export/helpers/halo.helpers"
 import { ZoomTileCache } from "@/core/export/services/zoom-tile-cache.service"
-import { ZOOM_TILE_PX } from "@/core/export/constants/zoom-tiles.constant"
+import { ZOOM_TILE_PX } from "@/core/export/constants/zoom-tiles.constants"
 import type { ZoomGateInput, ZoomViewport } from "@/core/export/types/zoom-tiles.types"
 
 const desktop: ZoomGateInput = { touch: false, width: 6000, height: 4000, deviceMemoryGB: undefined, gpu: true }

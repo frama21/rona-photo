@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
-import { detailScaleFor, scaledReach, sharpenTerms } from "@/core/render/helpers/detail-scale.helper"
-import { computeHaloPx, haloForPass } from "@/core/export/helpers/halo.helper"
+import { detailScaleFor, scaledReach, sharpenTerms } from "@/core/render/helpers/detail-scale.helpers"
+import { computeHaloPx, haloForPass } from "@/core/export/helpers/halo.helpers"
 
 const settings = () => createDefaultEditSettings()
 

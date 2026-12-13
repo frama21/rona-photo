@@ -6,9 +6,9 @@ import { createJpegEncoder } from "@/core/codecs/encode/services/streaming-jpeg.
 import { memorySink } from "@/core/storage/services/byte-sink.service"
 import { streamJpegIntoCache } from "@/core/export/services/jpeg-source.service"
 import { SourceTileCache, memoryTileBacking } from "@/core/export/services/source-tile-cache.service"
-import { orientStrip, orientedSize } from "@/core/export/helpers/orientation.helper"
-import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
-import { isSrgbProfile, jpegIccProfile } from "@/core/export/helpers/jpeg-icc.helper"
+import { orientStrip, orientedSize } from "@/core/export/helpers/orientation.helpers"
+import { SOURCE_TILE } from "@/core/export/constants/export-profile.constants"
+import { isSrgbProfile, jpegIccProfile } from "@/core/export/helpers/jpeg-icc.helpers"
 import { iccProfileFor } from "@/core/codecs/encode/services/icc-profiles.service"
 
 const wasm = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.wasm")

@@ -14,9 +14,9 @@
  *   - Readbacks map a GPU buffer (async), matching the interface's promises.
  */
 
-import { coverScale } from "../helpers/cover-scale.helper"
+import { coverScale } from "../helpers/cover-scale.helpers"
 import { degToRad, clamp } from "@/core/helpers"
-import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
+import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helpers"
 import {
   COLOR_RANGES,
   createDefaultEditSettings,
@@ -24,11 +24,11 @@ import {
   toneCurveTable,
   type EditSettings
 } from "@/shared/entities/edit-settings"
-import { ADJUST_CURVE_SLOT } from "../constants/pv2-shaders.constant"
+import { ADJUST_CURVE_SLOT } from "../constants/pv2-shaders.constants"
 import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
-import { rasterizeBrushMask } from "../helpers/brush-raster.helper"
+import { rasterizeBrushMask } from "../helpers/brush-raster.helpers"
 import {
   MODULE_GEOMETRY,
   MODULE_ADJUST,
@@ -37,16 +37,16 @@ import {
   MODULE_BLUR,
   MODULE_FINISH,
   MODULE_COPY
-} from "../constants/webgpu-shaders.constant"
+} from "../constants/webgpu-shaders.constants"
 import type { GpuTarget } from "@/core/render/types/webgpu-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { clearDisplayTone, isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helper"
-import { createSourceTexture } from "../helpers/webgpu-source.helper"
-import { webgpuRequiredLimits } from "../helpers/webgpu-limits.helper"
-import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
-import { finishUniforms } from "@/core/render/helpers/webgpu-finish-uniforms.helper"
-import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constant"
-import { combineCode, halfToFloat } from "@/core/render/helpers/gpu-codes.helper"
+import { clearDisplayTone, isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helpers"
+import { createSourceTexture } from "../helpers/webgpu-source.helpers"
+import { webgpuRequiredLimits } from "../helpers/webgpu-limits.helpers"
+import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helpers"
+import { finishUniforms } from "@/core/render/helpers/webgpu-finish-uniforms.helpers"
+import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constants"
+import { combineCode, halfToFloat } from "@/core/render/helpers/gpu-codes.helpers"
 
 export class WebGPURenderer implements Renderer {
   readonly backend = "webgpu" as const

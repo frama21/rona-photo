@@ -8,7 +8,7 @@ vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
 
 import { useAppStore } from "@/app/stores"
 import { warmLinearCaches, stopWarmup } from "@/shared/services/processing/services/warmup.service"
-import { WARMUP_BUSY_RETRY_MS } from "@/shared/services/processing/constants/preview-loader.constant"
+import { WARMUP_BUSY_RETRY_MS } from "@/shared/services/processing/constants/preview-loader.constants"
 
 let visibility: DocumentVisibilityState = "visible"
 

@@ -7,7 +7,7 @@ import {
   profileLook,
   profileUniforms,
   srgbToWorking
-} from "../../color/profiles/helpers/camera-profile.helper"
+} from "../../color/profiles/helpers/camera-profile.helpers"
 import {
   CAMERA_PROFILES,
   LINEAR_PROFILE,
@@ -15,8 +15,8 @@ import {
   RONA_NEUTRAL,
   PROFILE_UNIFORM_FLOATS,
   DISPLAY_MID_GREY
-} from "../../color/profiles/constants/camera-profiles.constant"
-import { linearToSrgb } from "../../color/helpers/raw-transfer.helper"
+} from "../../color/profiles/constants/camera-profiles.constants"
+import { linearToSrgb } from "../../color/helpers/raw-transfer.helpers"
 
 const grey = (v: number): [number, number, number] => [v, v, v]
 const chroma = ([r, g, b]: number[]) => Math.hypot((2 * r - g - b) / Math.sqrt(6), (g - b) / Math.SQRT2)

@@ -1,4 +1,4 @@
-import { sourceRegionForTile } from "@/core/export/helpers/tile-region.helper"
+import { sourceRegionForTile } from "@/core/export/helpers/tile-region.helpers"
 import type { TileRect, TileSpec } from "@/core/render/types/tile.types"
 import type { TileRenderer, TiledRenderJob } from "@/core/export/types/tiled-render.types"
 

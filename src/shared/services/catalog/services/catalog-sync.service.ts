@@ -7,7 +7,7 @@ import { fingerprint, type CatalogStatus } from "@/shared/entities/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import type { Collection } from "@/shared/entities/project-db"
-import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helper"
+import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helpers"
 import {
   adoptFromCatalog,
   applyCatalog,
@@ -15,7 +15,7 @@ import {
   hasSharedData,
   mirrorToCatalog,
   sharedSignature
-} from "../helpers/catalog-mirror.helper"
+} from "../helpers/catalog-mirror.helpers"
 import { readCatalog, updateCatalog } from "./catalog-file.service"
 import type { CatalogWrite, CollectionBase, FileInfo } from "../types/catalog-file.types"
 

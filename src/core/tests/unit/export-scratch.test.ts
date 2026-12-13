@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { cleanupExportScratch } from "@/core/storage/services/export-scratch.service"
-import { EXPORT_OUT_DIR, EXPORT_TMP_DIR } from "@/core/storage/constants/export-scratch.constant"
+import { EXPORT_OUT_DIR, EXPORT_TMP_DIR } from "@/core/storage/constants/export-scratch.constants"
 
 describe("cleanupExportScratch", () => {
   it("removes leftover export folders recursively and ignores missing ones", async () => {

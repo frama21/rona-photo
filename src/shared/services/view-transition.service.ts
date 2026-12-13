@@ -1,5 +1,5 @@
 import type { TransitionDirection } from "@/shared/types/view-transition.types"
-import { prefersReducedMotion } from "@/shared/helpers/motion.helper"
+import { prefersReducedMotion } from "@/shared/helpers/motion.helpers"
 
 /** Which transition is the latest, so an older one finishing (or being skipped) cannot clear the markers of a newer one. */
 let current = 0

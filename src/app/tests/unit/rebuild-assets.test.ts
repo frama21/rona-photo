@@ -20,7 +20,7 @@ const decode = vi.fn(async (..._a: unknown[]) => ({ bitmap: { close: vi.fn(), wi
 vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
   decodeImageFile: (...a: unknown[]) => decode(...a)
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helper", () => ({
+vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [
     { name: "sm", blob: new Blob(["s"]), width: 1, height: 1 },
     { name: "md", blob: new Blob(["m"]), width: 1, height: 1 },
@@ -36,7 +36,7 @@ const warm = vi.fn()
 vi.mock("@/shared/services/processing/services/warmup.service", () => ({
   warmLinearCaches: (...a: unknown[]) => warm(...a)
 }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({
+vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: 2 })
 }))
 const trim = vi.fn(async (..._a: unknown[]) => undefined)

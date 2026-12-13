@@ -5,7 +5,7 @@ import { stampProjectDb } from "@/shared/services/catalog/services/db-watch.serv
 import { useAppStore } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { catalogues } from "../i18n"
-import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helper"
+import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helpers"
 import { startPwa } from "./pwa.service"
 import { startMcpBridge } from "./mcp-start.service"
 import { watchRuntimeErrors } from "./runtime-errors.service"
@@ -17,13 +17,13 @@ import {
   registerDirHandleResolver,
   startPersistence
 } from "../stores/persistence"
-import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helper"
-import { errorMessage } from "@/core/helpers/error-message.helper"
+import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helpers"
+import { errorMessage } from "@/core/helpers/error-message.helpers"
 import { setOperationReporter } from "@/core/ai/services/operation-reporter.service"
 import { toast } from "@/shared/components/ui"
 import { clearExportRunning, readUnfinishedExport } from "@/shared/services/export-trace.service"
 import { cleanupExportScratch } from "@/core/storage/services/export-scratch.service"
-import { pendingExportJobId, watchExportResume } from "@/modules/export"
+import { pendingExportJobId, watchExportResume } from "@/features/export"
 
 /**
  * Resolves once the interface language is loaded, so the first render already shows real copy, not keys.

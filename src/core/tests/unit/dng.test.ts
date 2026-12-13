@@ -2,7 +2,7 @@
 // Node's Blob implements arrayBuffer() and UTIF works here; jsdom's Blob
 // polyfill does not, and this encoder is DOM-independent.
 import { describe, it, expect } from "vitest"
-import { encodeDngBestEffort } from "@/core/codecs/encode/helpers/dng.helper"
+import { encodeDngBestEffort } from "@/core/codecs/encode/helpers/dng.helpers"
 
 /** A 2×2 top-down RGBA8 image (canvas getImageData order). */
 function sample(): Uint8ClampedArray {

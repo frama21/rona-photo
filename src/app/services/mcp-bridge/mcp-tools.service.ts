@@ -27,10 +27,10 @@ import {
   summarizePhoto,
   type McpParsed
 } from "@/shared/entities/mcp-bridge"
-import { planBridgeExport, runBridgeExport } from "@/modules/export"
-import { checkSettingsPatch } from "./helpers/mcp-settings.helper"
+import { planBridgeExport, runBridgeExport } from "@/features/export"
+import { checkSettingsPatch } from "./helpers/mcp-settings.helpers"
 import { McpToolError } from "./mcp-tool-error.service"
-import { isBusy, whatIsBusy } from "./helpers/mcp-busy.helper"
+import { isBusy, whatIsBusy } from "./helpers/mcp-busy.helpers"
 import type { McpToolContext, McpToolHandler, McpToolOutcome } from "./types/mcp-client.types"
 
 /** The label of the last batch this bridge made, so `undo` only takes back what Claude did. */

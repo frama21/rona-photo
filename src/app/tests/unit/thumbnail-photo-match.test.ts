@@ -25,11 +25,11 @@ vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
 }))
 const warmEditSource = vi.hoisted(() => vi.fn(async () => true))
 vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({ warmEditSource }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({
+vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: 2 })
 }))
 const renderer = { isAvailable: true, snapshot: async () => ({ close: vi.fn() }), hasMaskBitmap: () => false }
-vi.mock("@/core/render/helpers/renderer-lease.helper", () => ({
+vi.mock("@/core/render/helpers/renderer-lease.helpers", () => ({
   createRendererLease: () => ({
     acquire: async () => renderer,
     peek: () => renderer,
@@ -43,7 +43,7 @@ vi.mock("@/shared/services/processing/services/render-image.service", () => ({
     rendered.push(structuredClone(image))
   }
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helper", () => ({
+vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [{ name: "sm", blob: new Blob(["t"]) }]
 }))
 const MATCH = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1, sectors: [] }

@@ -312,7 +312,9 @@ export default defineConfig(() => ({
       output: {
         // A module page chunk carries its module name (`develop-…`, not `page-…`): the size budgets match by name.
         chunkFileNames(chunk) {
-          const page = /[\\/]src[\\/]modules[\\/]([^\\/]+)[\\/]page\.tsx$/.exec(chunk.facadeModuleId ?? "")
+          const page = /[\\/]src[\\/]features[\\/]([^\\/]+)[\\/]pages[\\/][A-Za-z0-9]+Page\.tsx$/.exec(
+            chunk.facadeModuleId ?? ""
+          )
           return `assets/${page ? page[1] : "[name]"}-[hash].js`
         },
         manualChunks(id: string) {

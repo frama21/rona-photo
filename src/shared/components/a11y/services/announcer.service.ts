@@ -1,5 +1,5 @@
 import type { State, Politeness } from "../types/announcer.types"
-import { POLITE_GAP_MS, CLEAR_AFTER_MS } from "../constants/announcer.constant"
+import { POLITE_GAP_MS, CLEAR_AFTER_MS } from "../constants/announcer.constants"
 
 /** The live regions' text; `AnnouncerRegions` renders it. */
 let state: State = { polite: "", assertive: "" }

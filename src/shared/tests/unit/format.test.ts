@@ -11,7 +11,7 @@ import {
   formatShutter,
   formatSigned,
   parseCoordinates
-} from "@/shared/helpers/format.helper"
+} from "@/shared/helpers/format.helpers"
 
 describe("parseCoordinates", () => {
   it("parses a comma-separated decimal pair", () => {

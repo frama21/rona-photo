@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { computeHistogram, summarizeHistogram } from "@/core/render/helpers/histogram.helper"
+import { computeHistogram, summarizeHistogram } from "@/core/render/helpers/histogram.helpers"
 
 function image(values: number[]): ImageData {
   const data = new Uint8ClampedArray(values.length * 4)

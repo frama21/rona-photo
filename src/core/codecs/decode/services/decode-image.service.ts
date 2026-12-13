@@ -5,12 +5,12 @@
  */
 
 import type { IFD } from "utif"
-import { fileExtension } from "../helpers/formats.helper"
-import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
+import { fileExtension } from "../helpers/formats.helpers"
+import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constants"
 import type { DecodeResult } from "@/core/codecs/decode/types/decode-image.types"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
 import type { DecodeOptions } from "@/core/codecs/decode/types/decode-queue.types"
-import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS } from "@/core/codecs/decode/constants/decode-image.constant"
+import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS } from "@/core/codecs/decode/constants/decode-image.constants"
 
 export class UnsupportedFormatError extends Error {
   constructor(
@@ -155,8 +155,8 @@ async function decodeRaw(
     // LibRaw could not run or crashed (typically a phone browser): use the camera's own
     // embedded JPEG preview so the photo still imports and opens, instead of failing.
     try {
-      const { decodeEmbeddedPreview } = await import("../helpers/embedded-preview.helper")
-      const { extractExif } = await import("../../exif/helpers/extract-exif.helper")
+      const { decodeEmbeddedPreview } = await import("../helpers/embedded-preview.helpers")
+      const { extractExif } = await import("../../exif/helpers/extract-exif.helpers")
       const orientation = (await extractExif(file).catch(() => undefined))?.orientation
       const bitmap = await decodeEmbeddedPreview(await file.arrayBuffer(), orientation)
       console.warn(`RONA: "${file.name}" uses its embedded preview - ${(err as Error).message}`)

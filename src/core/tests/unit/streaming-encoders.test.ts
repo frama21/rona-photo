@@ -10,7 +10,7 @@ import { createTiffEncoder } from "@/core/codecs/encode/services/streaming-tiff.
 import { createPngEncoder } from "@/core/codecs/encode/services/streaming-png.service"
 import { memorySink } from "@/core/storage/services/byte-sink.service"
 import { ExportStorageError } from "@/core/storage/services/export-storage-error.service"
-import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helper"
+import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helpers"
 import { iccProfileFor } from "@/core/codecs/encode/services/icc-profiles.service"
 import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
 import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"

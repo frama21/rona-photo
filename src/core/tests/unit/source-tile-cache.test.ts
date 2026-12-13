@@ -4,7 +4,7 @@ import {
   SourceTileCache,
   memoryTileBacking
 } from "@/core/export/services/source-tile-cache.service"
-import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
+import { SOURCE_TILE } from "@/core/export/constants/export-profile.constants"
 import type { TileBacking } from "@/core/export/types/source-tile-cache.types"
 
 /**

@@ -5,12 +5,12 @@
  * renderer when WebGL2 is missing (TDD §14.1 GPU error strategy).
  */
 
-import { coverScale } from "../helpers/cover-scale.helper"
-import { readPixelsAsync } from "../helpers/gl-readback.helper"
-import { combineCode, halfToFloat } from "../helpers/gpu-codes.helper"
-import { reupload, setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helper"
-import { isLinearImage } from "../helpers/pv2-input.helper"
-import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
+import { coverScale } from "../helpers/cover-scale.helpers"
+import { readPixelsAsync } from "../helpers/gl-readback.helpers"
+import { combineCode, halfToFloat } from "../helpers/gpu-codes.helpers"
+import { reupload, setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helpers"
+import { isLinearImage } from "../helpers/pv2-input.helpers"
+import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helpers"
 import { degToRad, clamp } from "@/core/helpers"
 import {
   COLOR_RANGES,
@@ -19,7 +19,7 @@ import {
   type EditSettings,
   type PhotoMatch
 } from "@/shared/entities/edit-settings"
-import { setToneCurveUniforms } from "../helpers/tone-curve-uniforms.helper"
+import { setToneCurveUniforms } from "../helpers/tone-curve-uniforms.helpers"
 import { groupMasks, combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import {
   VERT_QUAD,
@@ -30,15 +30,15 @@ import {
   FRAG_BLUR,
   FRAG_FINISH,
   FRAG_COPY
-} from "../constants/shaders.constant"
-import { rasterizeBrushMask } from "../helpers/brush-raster.helper"
+} from "../constants/shaders.constants"
+import { rasterizeBrushMask } from "../helpers/brush-raster.helpers"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
 import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
 import type { Target } from "@/core/render/types/webgl-renderer.types"
 import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
-import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
-import { sharpenTerms } from "@/core/render/helpers/detail-scale.helper"
+import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constants"
+import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helpers"
+import { sharpenTerms } from "@/core/render/helpers/detail-scale.helpers"
 
 export class RonaRenderer implements Renderer {
   readonly backend = "webgl2" as const

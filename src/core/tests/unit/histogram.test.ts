@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { computeHistogram } from "@/core/render/helpers/histogram.helper"
+import { computeHistogram } from "@/core/render/helpers/histogram.helpers"
 
 /** Builds an ImageData-like object (computeHistogram only reads data/length). */
 function image(fill: (i: number) => [number, number, number, number], count = 64): ImageData {

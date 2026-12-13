@@ -6,16 +6,16 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import { isPv2Raw } from "@/shared/entities/image-record"
 import { DEFAULT_CAMERA_PROFILE, type PhotoLook } from "@/shared/entities/edit-settings"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
-import { matchPhotoLook } from "@/core/color/profiles/helpers/photo-match.helper"
+import { matchPhotoLook } from "@/core/color/profiles/helpers/photo-match.helpers"
 import { HISTORY_LIMIT } from "@/app/config/app.config"
 import { useAppStore } from "@/app/stores"
 import { loadImportPreview } from "./import-preview.service"
 import { deepClone } from "@/core/helpers"
-import { uuid } from "@/shared/helpers/uuid.helper"
+import { uuid } from "@/shared/helpers/uuid.helpers"
 import {
   MONOCHROME_FROM_CAMERA,
   PHOTO_MATCH_VERSION
-} from "@/shared/services/processing/constants/photo-match.constant"
+} from "@/shared/services/processing/constants/photo-match.constants"
 
 /** Fits running per photo: the warm-up and the thumbnails may ask for the same one. */
 const inflight = new Map<string, Promise<boolean>>()

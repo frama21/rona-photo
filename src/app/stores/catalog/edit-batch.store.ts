@@ -1,6 +1,6 @@
 import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
-import { pushHistory } from "../helpers/push-history.helper"
+import { pushHistory } from "../helpers/push-history.helpers"
 import type { CatalogPart } from "../types/slice.types"
 
 /**

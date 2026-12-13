@@ -43,7 +43,7 @@ export const EXCLUDED = [
   /^src\/shared\/i18n\//,
   /\.stories\.tsx$/, // component docs, not shipped
   /^src\/shared\/services\/catalog\/dev\//,
-  /^src\/(core\/(?!storage\/)|shared\/entities\/)/, // data labels are English by design; the UI maps them with labelOf (develop/helpers/labels.helper.ts)
+  /^src\/(core\/(?!storage\/)|shared\/entities\/)/, // data labels are English by design; the UI maps them with labelOf (develop/helpers/labels.helpers.ts)
   /^src\/app\/services\/mcp-bridge\//, // error and result text for the MCP caller (Claude Code), English by design; the user sees only the toasts
   /^src\/app\/stores\//, // history entry names are stored project data, English by design
   /^src\/app\/main\.tsx$/,
@@ -65,7 +65,7 @@ export const UNTRANSLATED = new Set([
   "WebGL2"
 ])
 
-/** English keys of `develop/constants/labels.constant.ts`: engine data labels that a file renders through `labelOf` are translated. */
+/** English keys of `develop/constants/labels.constants.ts`: engine data labels that a file renders through `labelOf` are translated. */
 let engineLabels: Set<string> | null = null
 /**
  * Engine labels translated through `labelOf` (read once from labels.ts), which are not raw copy.
@@ -74,9 +74,9 @@ let engineLabels: Set<string> | null = null
 function engineLabelKeys(): Set<string> {
   if (engineLabels) return engineLabels
   // No try/catch: a moved label table must fail this guard loudly, not silently flag every translated label.
-  const src = readFileSync("src/modules/develop/constants/labels.constant.ts", "utf8")
+  const src = readFileSync("src/features/develop/constants/labels.constants.ts", "utf8")
   engineLabels = new Set([...src.matchAll(/^\s*"?([A-Za-z][A-Za-z &'-]*)"?:\s*"[a-z]/gm)].map(m => m[1])) // NOSONAR: one trusted repo file, no nested quantifiers
-  if (engineLabels.size === 0) throw new Error("check-i18n-literals: no engine labels in labels.constant.ts")
+  if (engineLabels.size === 0) throw new Error("check-i18n-literals: no engine labels in labels.constants.ts")
   return engineLabels
 }
 
@@ -192,8 +192,8 @@ export function findLiterals(source: string, fileName = "x.tsx"): { line: number
   const kind = fileName.endsWith(".ts") ? ts.ScriptKind.TS : ts.ScriptKind.TSX
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind)
   const out: { line: number; text: string }[] = []
-  // A label table split out of its component (ADR-0021: `*.constant.ts`) is rendered through that component's labelOf.
-  const usesLabelOf = /\blabelOf\(/.test(source) || fileName.endsWith(".constant.ts")
+  // A label table split out of its component (ADR-0021: `*.constants.ts`) is rendered through that component's labelOf.
+  const usesLabelOf = /\blabelOf\(/.test(source) || fileName.endsWith(".constants.ts")
   const lines = source.split("\n")
   /**
    * Records a literal unless it is allowed or marked `i18n-ignore` on its line.

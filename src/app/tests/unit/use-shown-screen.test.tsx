@@ -1,7 +1,7 @@
 /** The screen follows the app at once without View Transitions or before the chunks are loaded, and swaps inside one otherwise. */
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
-import { useShownScreen } from "../../router/hooks/use-shown-screen.hook"
+import { useShownScreen } from "../../router/hooks/useShownScreen"
 import type { AppView } from "@/app/stores"
 
 const preload = vi.hoisted(() => ({ loaded: false, preloadRoutes: vi.fn(() => Promise.resolve()) }))

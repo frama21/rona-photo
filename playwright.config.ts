@@ -15,10 +15,10 @@ export default defineConfig({
     trace: "on-first-retry"
   },
   projects: [
-    // Module-local E2E specs (src/modules/<name>/tests/e2e); cross-module journeys stay in e2e/.
+    // Module-local E2E specs (src/features/<name>/tests/e2e); cross-module journeys stay in e2e/.
     {
-      name: "modules",
-      testDir: "./src/modules",
+      name: "features",
+      testDir: "./src/features",
       testMatch: "**/tests/e2e/**/*.spec.ts",
       use: { ...devices["Desktop Chrome"] }
     },

@@ -10,19 +10,19 @@ import {
   PROJECT_DB_BACKUP_FOLDER_FILENAME,
   PROJECT_DB_FILENAME,
   PROJECT_DB_FOLDER_FILENAME
-} from "../constants/storage-names.constant"
+} from "../constants/storage-names.constants"
 import {
   atomicWriteJSONInDirectory,
   readJSONFromDirectory,
   writeFileInDirectory
-} from "../helpers/filesystem-api.helper"
+} from "../helpers/filesystem-api.helpers"
 import type { AssetKind, ThumbSize, ShardedDBMeta } from "@/core/storage/types/storage.types"
 import {
   MAX_URL_CACHE,
   SHARD_THRESHOLD,
   SHARD_SIZE,
   IMAGES_SHARDED_MARKER
-} from "@/core/storage/constants/storage.constant"
+} from "@/core/storage/constants/storage.constants"
 
 const opfs = new OPFSClient()
 let backend: "opfs" | "idb" = "idb"

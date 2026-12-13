@@ -5,8 +5,8 @@ import { createCatalogSlice } from "./catalog.store"
 import { createUISlice, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 import { createStatusSlice } from "./status.store"
 import { createMcpSlice } from "./mcp.store"
-import { migratePrefs } from "./helpers/migrations.helper"
-import { PREFS_VERSION } from "./constants/migrations.constant"
+import { migratePrefs } from "./helpers/migrations.helpers"
+import { PREFS_VERSION } from "./constants/migrations.constants"
 import type { AppStore } from "./types/stores.types"
 
 export const useAppStore = create<AppStore>()(

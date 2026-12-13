@@ -4,7 +4,7 @@
  * match updates the path, none marks the entry `missing` (metadata kept), several are returned to ask the user.
  */
 import { fingerprint, matchCatalog, unresolved, type MatchCandidate } from "@/shared/entities/catalog"
-import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helper"
+import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helpers"
 import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
 import { readCatalog, updateCatalog } from "./catalog-file.service"
 import type { Ambiguity, CatalogWrite } from "../types/catalog-file.types"

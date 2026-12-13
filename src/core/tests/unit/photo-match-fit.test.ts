@@ -1,9 +1,9 @@
 /** The photo-match fit (ADR-0032) on synthetic blocks, where the right answer is known. */
 import { describe, expect, it } from "vitest"
 import type { PhotoMatch } from "@/shared/entities/edit-settings"
-import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
-import { cameraProfileFor, finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helper"
-import { fitPhotoMatch, histogramDistance, toneTargets } from "@/core/color/profiles/helpers/photo-match.helper"
+import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constants"
+import { cameraProfileFor, finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helpers"
+import { fitPhotoMatch, histogramDistance, toneTargets } from "@/core/color/profiles/helpers/photo-match.helpers"
 
 const BLOCKS = 64 * 36
 

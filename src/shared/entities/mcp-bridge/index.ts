@@ -1,4 +1,4 @@
-export { parseServerMessage, parseTabMessage, isObj } from "./helpers/mcp-bridge.helper"
+export { parseServerMessage, parseTabMessage, isObj } from "./helpers/mcp-bridge.helpers"
 export {
   isSafeRelativePath,
   parseAdjust,
@@ -8,8 +8,8 @@ export {
   parseListPhotos,
   parsePhotos,
   parseSetMarks
-} from "./helpers/mcp-params.helper"
-export { compactParams, matchesPhotoFilter, resolvePhotos, summarizePhoto } from "./helpers/mcp-photos.helper"
+} from "./helpers/mcp-params.helpers"
+export { compactParams, matchesPhotoFilter, resolvePhotos, summarizePhoto } from "./helpers/mcp-photos.helpers"
 export {
   MCP_ANOTHER_TAB_CODE,
   MCP_ANOTHER_TAB_REASON,
@@ -22,5 +22,5 @@ export {
   MCP_ERROR_CODES,
   MCP_LOG_FILENAME,
   MCP_LOG_MAX_LINES
-} from "./constants/mcp-bridge.constant"
+} from "./constants/mcp-bridge.constants"
 export type * from "./types/mcp-bridge.types"

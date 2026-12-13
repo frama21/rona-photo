@@ -15,7 +15,7 @@ class FakeRenderer {
   sampleCleanOutput = vi.fn(async () => ({ data: new Uint8ClampedArray([10, 20, 30, 255]), width: 1, height: 1 }))
 }
 let nextRenderer: () => Promise<FakeRenderer | null>
-vi.mock("@/core/render/helpers/retouch.helper", () => ({ applyRetouch: (source: unknown) => source }))
+vi.mock("@/core/render/helpers/retouch.helpers", () => ({ applyRetouch: (source: unknown) => source }))
 vi.mock("@/core/render/services/renderer.service", () => ({
   createRenderer: () => nextRenderer()
 }))

@@ -32,7 +32,7 @@ async function withStores(
   await page.evaluate(async fn => {
     const load = (p: string) =>
       import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
-    const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
+    const { useEditorStore } = await load("/src/features/develop/stores/editor.store.ts")
     new Function("stores", `return (${fn})(stores)`)({ editor: useEditorStore })
   }, edit.toString())
 }

@@ -91,8 +91,8 @@ test("an import decodes no RAW; opening one fits the camera look, and the Librar
         import(
           /* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p
         )
-      const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
-      const { getHistogram } = await load("/src/modules/develop/pipeline/services/histogram-signal.service.ts")
+      const { useEditorStore } = await load("/src/features/develop/stores/editor.store.ts")
+      const { getHistogram } = await load("/src/features/develop/services/histogram-signal.service.ts")
       useEditorStore.getState().setBeforeAfter(on)
       await new Promise(r => setTimeout(r, 1500))
       const h = getHistogram()

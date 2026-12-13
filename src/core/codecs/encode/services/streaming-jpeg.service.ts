@@ -1,6 +1,6 @@
 import type { RonaJpegModule } from "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
-import { JPEG_APP1, JPEG_SUBSAMP_420 } from "@/core/codecs/encode/constants/streaming-jpeg.constant"
+import { JPEG_APP1, JPEG_SUBSAMP_420 } from "@/core/codecs/encode/constants/streaming-jpeg.constants"
 
 let modulePromise: Promise<RonaJpegModule> | null = null
 

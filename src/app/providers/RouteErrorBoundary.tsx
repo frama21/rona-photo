@@ -4,10 +4,10 @@ import { Component, type ErrorInfo, type ReactNode } from "react"
 import { useLocation } from "wouter"
 import { TriangleAlert } from "lucide-react"
 import { recordError } from "@/shared/services/error-log.service"
-import { Button } from "@/shared/components/ui/button"
+import { Button } from "@/shared/components/ui/Button"
 import { t } from "@/shared/i18n"
 import type { RouteBoundaryProps, RouteBoundaryState } from "./types/route-error-boundary.types"
-import { CHUNK_LOAD_ERROR } from "./constants/error-boundary.constant"
+import { CHUNK_LOAD_ERROR } from "./constants/error-boundary.constants"
 
 class RouteBoundary extends Component<RouteBoundaryProps, RouteBoundaryState> {
   state: RouteBoundaryState = { error: null }

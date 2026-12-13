@@ -4,9 +4,9 @@
  */
 import { fingerprint } from "@/shared/entities/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helper"
-import { recordExport } from "../helpers/export-entry.helper"
-import { shared } from "../helpers/catalog-mirror.helper"
+import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helpers"
+import { recordExport } from "../helpers/export-entry.helpers"
+import { shared } from "../helpers/catalog-mirror.helpers"
 import { updateCatalog } from "./catalog-file.service"
 import type { CatalogWrite } from "../types/catalog-file.types"
 

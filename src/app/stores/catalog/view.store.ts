@@ -1,5 +1,5 @@
 import type { CatalogPart } from "../types/slice.types"
-import { DEFAULT_FILTER } from "./constants/view.constant"
+import { DEFAULT_FILTER } from "./constants/view.constants"
 
 /**
  * Library filter, sort, view mode and compare state.

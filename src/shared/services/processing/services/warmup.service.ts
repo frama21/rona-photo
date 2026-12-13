@@ -12,7 +12,7 @@ import { warmEditSource } from "./preview-loader.service"
 import {
   WARMUP_IDLE_TIMEOUT_MS,
   WARMUP_BUSY_RETRY_MS
-} from "@/shared/services/processing/constants/preview-loader.constant"
+} from "@/shared/services/processing/constants/preview-loader.constants"
 
 /** Latest run wins: a newer import (or `stopWarmup`) ends the previous loop. */
 let generation = 0

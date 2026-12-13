@@ -16,8 +16,8 @@ vi.mock("@/core/storage/services/storage.service", () => ({
     kv: { get: vi.fn(async () => []), set: vi.fn(async () => undefined) }
   }
 }))
-vi.mock("@/core/storage/helpers/filesystem-api.helper", async importOriginal => ({
-  ...(await importOriginal<typeof import("@/core/storage/helpers/filesystem-api.helper")>()),
+vi.mock("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
+  ...(await importOriginal<typeof import("@/core/storage/helpers/filesystem-api.helpers")>()),
   loadDirectoryHandle: async () => null
 }))
 

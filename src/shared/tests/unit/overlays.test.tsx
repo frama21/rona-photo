@@ -6,15 +6,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
-} from "@/shared/components/ui/dropdown-menu"
+} from "@/shared/components/ui/DropdownMenu"
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger
-} from "@/shared/components/ui/context-menu"
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover"
-import { Button } from "@/shared/components/ui/button"
+} from "@/shared/components/ui/ContextMenu"
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/Popover"
+import { Button } from "@/shared/components/ui/Button"
 
 afterEach(cleanup)
 

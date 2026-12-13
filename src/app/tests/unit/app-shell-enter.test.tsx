@@ -8,7 +8,7 @@ vi.mock("../../router/layouts/status-bar/StatusBar", () => ({ StatusBar: () => n
 vi.mock("../../router/layouts/activity/ActivityPanel", () => ({ ActivityPanel: () => null }))
 vi.mock("../../router/layouts/screen/ScreenChange", () => ({ ScreenChange: () => null }))
 
-import { AppShell } from "../../router/layouts/app-shell"
+import { AppShell } from "../../router/layouts/AppShell"
 
 afterEach(() => {
   cleanup()

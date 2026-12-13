@@ -28,7 +28,7 @@ vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
   decodeRawInterim: (...a: unknown[]) => interim(...a)
 }))
 const profile = vi.hoisted(() => ({ concurrency: 2 }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({ importProfile: () => profile }))
+vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({ importProfile: () => profile }))
 vi.mock("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: async () => new Blob(["raw"])
 }))

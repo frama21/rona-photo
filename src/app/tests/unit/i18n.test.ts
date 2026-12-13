@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest"
-import { formatMessage } from "@/shared/i18n/helpers/format.helper"
+import { formatMessage } from "@/shared/i18n/helpers/format.helpers"
 import { pseudo } from "@/shared/i18n/pseudo"
 import { detectLocale, getLocale, setLocale, t, translateIn } from "@/shared/i18n/services/runtime.service"
 import { en } from "@/app/i18n/en"

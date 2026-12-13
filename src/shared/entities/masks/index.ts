@@ -8,9 +8,9 @@ export type {
   CombineMode
 } from "./types/masks.types"
 export { createMask } from "./services/factory.service"
-export { hydrateMasks } from "./helpers/hydrate.helper"
-export { MAX_MASKS_PER_IMAGE } from "./constants/hydrate.constant"
-export { groupMasks, combineModeOf } from "./helpers/groups.helper"
+export { hydrateMasks } from "./helpers/hydrate.helpers"
+export { MAX_MASKS_PER_IMAGE } from "./constants/hydrate.constants"
+export { groupMasks, combineModeOf } from "./helpers/groups.helpers"
 export type { MaskGroup } from "./types/groups.types"
 export {
   linearFields,
@@ -18,5 +18,5 @@ export {
   radialFields,
   setRadialField,
   nudgeMaskHandle
-} from "./helpers/gradient-fields.helper"
+} from "./helpers/gradient-fields.helpers"
 export type { MaskHandle } from "./types/gradient-fields.types"

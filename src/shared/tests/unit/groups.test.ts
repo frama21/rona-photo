@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { groupMasks, combineModeOf } from "@/shared/entities/masks/helpers/groups.helper"
+import { groupMasks, combineModeOf } from "@/shared/entities/masks/helpers/groups.helpers"
 import type { Mask, CombineMode } from "@/shared/entities/masks/types/masks.types"
 import { createDefaultMaskAdjustments } from "@/shared/entities/edit-settings"
 

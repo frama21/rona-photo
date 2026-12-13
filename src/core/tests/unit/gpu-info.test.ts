@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { isSoftwareRenderer } from "@/core/render/helpers/gpu-info.helper"
+import { isSoftwareRenderer } from "@/core/render/helpers/gpu-info.helpers"
 
 describe("isSoftwareRenderer", () => {
   it("recognises CPU rasterisers", () => {

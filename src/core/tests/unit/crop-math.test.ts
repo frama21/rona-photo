@@ -6,8 +6,8 @@ import {
   cropGuideLines,
   croppedDimensions,
   rotateCropRect90
-} from "@/core/render/helpers/crop-math.helper"
-import { CROP_GUIDES } from "@/core/render/constants/crop-math.constant"
+} from "@/core/render/helpers/crop-math.helpers"
+import { CROP_GUIDES } from "@/core/render/constants/crop-math.constants"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 
 describe("aspectValue", () => {

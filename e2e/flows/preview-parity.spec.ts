@@ -108,7 +108,7 @@ async function editWith(page: Page, edit: Record<string, number | string>): Prom
     // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
     const load = (p: string) =>
       import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
-    const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
+    const { useEditorStore } = await load("/src/features/develop/stores/editor.store.ts")
     const store = useEditorStore.getState()
     for (const [path, value] of Object.entries(e)) store.setAdjustment(path, value)
     store.commitHistory("parity edit")
@@ -292,7 +292,7 @@ test("RAW: previews follow the Develop render (tone, profile at Amount 60, histo
     // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
     const load = (p: string) =>
       import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
-    const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
+    const { useEditorStore } = await load("/src/features/develop/stores/editor.store.ts")
     useEditorStore.getState().jumpToHistory(i)
   }, stepIndex)
   const stepDev = await developPixels(page, dev.px)
@@ -302,7 +302,7 @@ test("RAW: previews follow the Develop render (tone, profile at Amount 60, histo
     // The app's own module instance: a long-lived dev server serves HMR'd modules as "path?t=…", and a plain URL would be a second, empty store.
     const load = (p: string) =>
       import(/* @vite-ignore */ performance.getEntriesByType("resource").find(r => r.name.includes(p))?.name ?? p)
-    const { useEditorStore } = await load("/src/modules/develop/stores/editor.store.ts")
+    const { useEditorStore } = await load("/src/features/develop/stores/editor.store.ts")
     useEditorStore.getState().redo()
   })
   const target = await developPixels(page, stepDev.px)

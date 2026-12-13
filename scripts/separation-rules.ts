@@ -37,10 +37,11 @@ export const EXEMPT = [
  */
 export function roleOf(file: string): string | null {
   if (EXEMPT.some(re => re.test(file))) return null
-  if (file.endsWith("/page.tsx")) return "view"
+  if (/\/pages\/[A-Za-z0-9]+Page\.tsx$/.test(file)) return "view"
   if (file.endsWith(".tsx")) return "component"
-  const m = /\.(constant|types|helper|hook|service|store)\.ts$/.exec(file)
-  return m ? m[1] : "unclassified"
+  if (/\/hooks\/use[A-Z][A-Za-z0-9]*\.ts$/.test(file)) return "hook"
+  const m = /\.(constants|types|helpers|service|store)\.ts$/.exec(file)
+  return m ? m[1].replace(/s$/, "").replace(/^type$/, "types") : "unclassified"
 }
 
 /**
@@ -229,7 +230,7 @@ export function violations(file: string, source: string): string[] {
   const role = roleOf(file)
   if (role === null) return []
   if (role === "unclassified")
-    return [`${file}: no kind suffix (.constant/.types/.helper/.hook/.service/.store.ts)`]
+    return [`${file}: no kind suffix (.constants/.types/.helpers/.service/.store.ts, hooks/useX.ts)`]
   const sf = parse(file, source)
   const allowed = ROLES[role]
   const out: string[] = []

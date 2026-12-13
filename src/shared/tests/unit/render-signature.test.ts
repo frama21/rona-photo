@@ -8,7 +8,7 @@ import {
 import {
   SOURCE_SIG,
   THUMB_ENGINE_VERSION
-} from "@/shared/entities/image-record/constants/render-signature.constant"
+} from "@/shared/entities/image-record/constants/render-signature.constants"
 import type { ImageRecord } from "@/shared/entities/image-record/types/image-record.types"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 

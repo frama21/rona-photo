@@ -10,7 +10,7 @@ import {
   startRouteSync
 } from "@/app/router/services/route-sync.service"
 
-vi.mock("@/core/storage/helpers/filesystem-api.helper", async importOriginal => ({
+vi.mock("@/core/storage/helpers/filesystem-api.helpers", async importOriginal => ({
   ...(await importOriginal<object>()),
   loadDirectoryHandle: vi.fn()
 }))
@@ -172,9 +172,9 @@ function s0(store: ReturnType<typeof resetStore>) {
 
 describe("restoreProject (guards)", () => {
   it("OPFS project opens; unknown project is not found; lapsed folder permission is reported, never requested", async () => {
-    const { loadDirectoryHandle } = await import("@/core/storage/helpers/filesystem-api.helper")
+    const { loadDirectoryHandle } = await import("@/core/storage/helpers/filesystem-api.helpers")
     const { openProject } = await import("@/shared/services/catalog")
-    const { restoreProject } = await import("@/app/router/helpers/guards.helper")
+    const { restoreProject } = await import("@/app/router/helpers/guards.helpers")
 
     vi.mocked(loadDirectoryHandle).mockResolvedValue(null)
     vi.mocked(openProject).mockResolvedValueOnce(true).mockResolvedValueOnce(false)

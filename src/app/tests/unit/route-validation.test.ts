@@ -1,8 +1,8 @@
 /** Route and modal discovery: what the globs collect is well-formed. */
 import { describe, it, expect } from "vitest"
-import { ROUTES } from "@/app/router/constants/routes.constant"
-import { MODALS } from "@/app/modals/constants/modal-host.constant"
-import { assertUniquePaths, duplicatePaths } from "@/app/router/helpers/route-validation.helper"
+import { ROUTES } from "@/app/router/constants/routes.constants"
+import { MODALS } from "@/app/modals/constants/modal-host.constants"
+import { assertUniquePaths, duplicatePaths } from "@/app/router/helpers/route-validation.helpers"
 import { PATTERNS, paths } from "@/app/router/paths"
 
 const LAZY = Symbol.for("react.lazy")

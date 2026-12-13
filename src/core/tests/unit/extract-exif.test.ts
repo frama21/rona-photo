@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest"
-import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helper"
-import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helper"
+import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helpers"
+import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helpers"
 import { createPngEncoder } from "@/core/codecs/encode/services/streaming-png.service"
 import { memorySink } from "@/core/storage/services/byte-sink.service"
 

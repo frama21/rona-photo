@@ -1,4 +1,4 @@
-import { uuid } from "@/shared/helpers/uuid.helper"
+import { uuid } from "@/shared/helpers/uuid.helpers"
 import type { CatalogPart } from "../types/slice.types"
 
 /**

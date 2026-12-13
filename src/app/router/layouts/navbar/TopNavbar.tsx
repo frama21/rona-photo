@@ -36,7 +36,7 @@ import {
   TabsTrigger,
   toast
 } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helper"
+import { cn } from "@/shared/helpers/cn.helpers"
 import { useT } from "@/shared/i18n"
 import type { RecentProject } from "@/shared/entities/project-db"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"
@@ -50,7 +50,7 @@ function NavbarActionsFallback() {
     </span>
   )
 }
-import { routeForView } from "../../helpers/route.helper"
+import { routeForView } from "../../helpers/route.helpers"
 
 export function TopNavbar() {
   const t = useT()
@@ -109,7 +109,7 @@ export function TopNavbar() {
    * @param id - The project to open.
    */
   const switchProject = async (id: string) => {
-    const { openRecentProject } = await import("@/modules/welcome/services/welcome-actions.service")
+    const { openRecentProject } = await import("@/features/welcome/services/welcome-actions.service")
     await openRecentProject(id)
   }
 

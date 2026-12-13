@@ -6,7 +6,7 @@ import {
   snap,
   valueForKey,
   valueToFraction
-} from "@/shared/helpers/slider-model.helper"
+} from "@/shared/helpers/slider-model.helpers"
 import type { SliderEffects, SliderEvent, SliderRange, SliderState } from "@/shared/types/slider-model.types"
 
 const R: SliderRange = { min: -100, max: 100, step: 1 }

@@ -1,6 +1,6 @@
 /** Data Saver and a low battery keep the import frugal: one photo at a time, and no device warms RAWs up in the background (ADR-0033). */
 import { describe, it, expect, afterEach, vi } from "vitest"
-import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
+import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
 
 /**
  * Pretends to be a roomy desktop (16 cores, 16 GB, mouse) so only the hints under test change the profile.

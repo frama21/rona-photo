@@ -1,6 +1,6 @@
-import { DEFAULT_FILTER } from "./catalog/constants/view.constant"
+import { DEFAULT_FILTER } from "./catalog/constants/view.constants"
 import { emit } from "@/shared/events"
-import { captureRemoval, restoreRemoval } from "./helpers/removal.helper"
+import { captureRemoval, restoreRemoval } from "./helpers/removal.helpers"
 import type { CatalogPart } from "./types/slice.types"
 
 /**

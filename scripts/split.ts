@@ -1,7 +1,7 @@
 /**
  * One-kind-per-file codemod (dev-only, ADR-0021): `node scripts/split.ts <file> [<file> …] [--dry]`.
  * Moves every top-level declaration that does not belong to the file's role into its kind file inside the same unit —
- * constants/<base>.constant.ts, types/<base>.types.ts, helpers/<base>.helper.ts, hooks/<use-name>.hook.ts,
+ * constants/<base>.constants.ts, types/<base>.types.ts, helpers/<base>.helpers.ts, hooks/<useName>.ts,
  * services/<base>.service.ts, stores/<base>.store.ts — exports it there, imports it back where it is still used,
  * and rewrites every importer (named imports, re-exports, `export *`) across src/, tests/ and e2e/.
  * Mutable module state (`let`, `new Map()`…) and bare statements are reported, not moved: they need a hand-made store.
@@ -22,10 +22,10 @@ const FOLDER: Record<string, string> = {
   store: "stores"
 }
 const SUFFIX: Record<string, string> = {
-  constant: "constant",
+  constant: "constants",
   type: "types",
-  helper: "helper",
-  hook: "hook",
+  helper: "helpers",
+  hook: "",
   service: "service",
   store: "store"
 }
@@ -106,11 +106,11 @@ function unitOf(file: string): { unit: string; base: string } {
   // A component directly in a module's components/ splits into the module's kind folders.
   // app/stores is the global store's own unit, not a kind folder of app/.
   const legacyFolder = /\/(ui|lib|api)$/.test(dir) && posix.basename(posix.dirname(dir)) !== "components"
-  const moduleComponents = /^src\/modules\/[^/]+\/components$/.test(dir)
+  const moduleComponents = /^src\/features\/[^/]+\/(components|pages)$/.test(dir)
   const kindFolder = /\/(constants|types|helpers|hooks|services|stores)$/.test(dir) && dir !== "src/app/stores"
   if (legacyFolder || moduleComponents || kindFolder) dir = posix.dirname(dir)
-  const name = posix.basename(stem(file)).replace(/\.(constant|types|helper|hook|service|store)$/, "")
-  return { unit: dir, base: name === "page" ? posix.basename(dir) + "-page" : kebab(name) }
+  const name = posix.basename(stem(file)).replace(/\.(constants?|types|helpers?|hooks?|service|store)$/, "")
+  return { unit: dir, base: kebab(name) }
 }
 
 /**
@@ -320,8 +320,9 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
       manual.push(`${file}: ${kind} ${kinds.map(k => k.name).join(", ")} — move by hand`)
       continue
     }
-    const fname = kind === "hook" ? kebab(kinds[0].name) : base
-    const target = `${unit}/${FOLDER[kind]}/${fname}.${SUFFIX[kind]}.ts`
+    // A hook file is named after its hook (hooks/useFoo.ts); the other kinds are <base>.<suffix>.ts.
+    const target =
+      kind === "hook" ? `${unit}/hooks/${kinds[0].name}.ts` : `${unit}/${FOLDER[kind]}/${base}.${SUFFIX[kind]}.ts`
     moves.push({ st, kind, names: kinds.map(k => k.name), target })
   }
   if (!moves.length) {

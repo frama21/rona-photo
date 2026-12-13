@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { isSlowDevice } from "@/shared/helpers/device.helper"
+import { isSlowDevice } from "@/shared/helpers/device.helpers"
 
 describe("isSlowDevice", () => {
   it("flags few cores or little memory", () => {

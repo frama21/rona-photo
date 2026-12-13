@@ -8,13 +8,13 @@ export const ROOT = resolve(import.meta.dirname, "..")
 
 /**
  * Element types, first match wins (specific patterns first). `re` runs on the repo-relative posix path; the capture
- * groups become `captures` (`module` for src/modules/<module>).
+ * groups become `captures` (`module` for src/features/<module>).
  */
 export const ELEMENTS: { type: string; re: RegExp; captures?: string[] }[] = [
   { type: "app-stores", re: /^src\/app\/(stores|config)(\/|$)/ },
   { type: "app-paths", re: /^src\/app\/router\/paths(\/index|\.ts)?$/ },
   { type: "app", re: /^src\/app(\/|$)/ },
-  { type: "module", re: /^src\/modules\/([^/]+)\//, captures: ["module"] },
+  { type: "module", re: /^src\/features\/([^/]+)\//, captures: ["module"] },
   { type: "core", re: /^src\/core(\/|$)/ },
   // Pure primitives (props only). Any other shared/components/<name>/ is a complex component laid out like a module,
   // which may use the global store (owner rule, ADR-0020).
@@ -123,7 +123,7 @@ export const resolveSpecifier = (source: string, filename: string): string | und
 
 /**
  * Whether an import target is a folder (resolved through its index file). Targets that do not exist on disk count as
- * folders when their last segment has no dot (`@/modules/export`, `.../routes`), as files otherwise.
+ * folders when their last segment has no dot (`@/features/export`, `.../routes`), as files otherwise.
  * @param abs - Absolute path without extension handling.
  * @returns True for a folder import.
  */

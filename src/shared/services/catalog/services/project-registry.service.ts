@@ -4,7 +4,7 @@
  */
 import { storage, initStorage } from "@/core/storage/services/storage.service"
 import type { RecentProject } from "@/shared/entities/project-db"
-import { RECENTS_KEY } from "@/shared/services/catalog/constants/project.constant"
+import { RECENTS_KEY } from "@/shared/services/catalog/constants/project.constants"
 
 /** Directory handles for open directory-mode projects (module state, not serializable). */
 export const dirHandles = new Map<string, FileSystemDirectoryHandle>()

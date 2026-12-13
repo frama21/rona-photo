@@ -28,17 +28,17 @@ vi.mock("@/core/codecs/decode/services/decode-image.service", () => ({
     return { bitmap: { close() {}, width: 8, height: 8 }, width: 8, height: 8 }
   }
 }))
-vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helper", () => ({
+vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
   generateThumbnails: async () => [{ name: "sm", blob: new Blob(["x"]), width: 1, height: 1 }]
 }))
 /** Hashes handed out in order (one per imported photo); empty = every photo gets the all-zero hash. */
 const hashes = vi.hoisted(() => ({ queue: [] as string[] }))
-vi.mock("@/core/codecs/decode/helpers/phash.helper", () => ({
+vi.mock("@/core/codecs/decode/helpers/phash.helpers", () => ({
   computePHash: () => hashes.queue.shift() ?? "0000000000000000"
 }))
-vi.mock("@/core/codecs/exif/helpers/extract-exif.helper", () => ({ extractExif: async () => ({}) }))
+vi.mock("@/core/codecs/exif/helpers/extract-exif.helpers", () => ({ extractExif: async () => ({}) }))
 const concurrency = vi.hoisted(() => ({ value: 2 }))
-vi.mock("@/shared/services/catalog/helpers/import-profile.helper", () => ({
+vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: concurrency.value })
 }))
 const warm = vi.fn()

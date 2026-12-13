@@ -6,7 +6,7 @@
 import { APP_VERSION } from "@/app/config/app.config"
 import { CATALOG_SCHEMA_VERSION, catalogStatus, mergeCatalog, type Catalog } from "@/shared/entities/catalog"
 import type { CatalogRead, CatalogWrite } from "../types/catalog-file.types"
-import { CATALOG_BACKUP_FILENAME, CATALOG_FILENAME } from "../constants/catalog-file.constant"
+import { CATALOG_BACKUP_FILENAME, CATALOG_FILENAME } from "../constants/catalog-file.constants"
 
 /**
  * Who writes the catalog.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { matchShortcut, SHORTCUTS } from "@/app/config/shortcuts.config"
-import { migratePrefs } from "@/app/stores/helpers/migrations.helper"
+import { migratePrefs } from "@/app/stores/helpers/migrations.helpers"
 
 /** A key event with the fields the matcher reads. */
 const press = (init: KeyboardEventInit) => new KeyboardEvent("keydown", init)

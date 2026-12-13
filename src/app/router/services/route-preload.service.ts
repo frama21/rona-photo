@@ -1,6 +1,6 @@
-import { MODALS } from "@/app/modals/constants/modal-host.constant"
-import { canPrefetch, whenIdle } from "@/shared/helpers/prefetch.helper"
-import { ROUTES } from "../constants/routes.constant"
+import { MODALS } from "@/app/modals/constants/modal-host.constants"
+import { canPrefetch, whenIdle } from "@/shared/helpers/prefetch.helpers"
+import { ROUTES } from "../constants/routes.constants"
 
 /** Set when `preloadRoutes()` has fetched everything. */
 let loaded = false
@@ -9,7 +9,7 @@ let loaded = false
  * Loads the project chrome chunk (navbar, banners, status bar) shared by Library and Develop.
  * @returns The app shell component.
  */
-export const loadAppShell = () => import("../layouts/app-shell").then(m => ({ default: m.AppShell }))
+export const loadAppShell = () => import("../layouts/AppShell").then(m => ({ default: m.AppShell }))
 
 /**
  * Fetches the chunks behind the project screens (Library, Develop and their shell), so opening a project shows them at

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { classifyGridChange } from "@/shared/helpers/grid-diff.helper"
+import { classifyGridChange } from "@/shared/helpers/grid-diff.helpers"
 
 const m = (...ids: string[]) => new Map(ids.map((id, i) => [id, i]))
 

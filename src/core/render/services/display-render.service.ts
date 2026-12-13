@@ -5,9 +5,9 @@
  */
 
 import type { LinearImage } from "@/core/color/types/raw-color.types"
-import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
+import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helpers"
 import { createDefaultEditSettings, type PhotoMatch } from "@/shared/entities/edit-settings"
-import { createRendererLease } from "../helpers/renderer-lease.helper"
+import { createRendererLease } from "../helpers/renderer-lease.helpers"
 
 const lease = createRendererLease({ width: 1, height: 1, preference: () => "auto", resizeOnAcquire: true })
 

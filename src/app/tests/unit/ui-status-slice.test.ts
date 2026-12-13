@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest"
 import { resetStore } from "../../../../tests/store-test-utils"
 import { registerOperationCancel } from "@/shared/services/operation-cancel.service"
 import { normalizeAccent, normalizeLocale } from "@/app/stores/ui.store"
-import { hasUnsavedWork } from "@/app/stores/helpers/unsaved-work.helper"
+import { hasUnsavedWork } from "@/app/stores/helpers/unsaved-work.helpers"
 import { getLocale, setLocale as applyLocale } from "@/shared/i18n"
 
 let store: ReturnType<typeof resetStore>

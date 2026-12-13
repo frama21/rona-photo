@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest"
 
-vi.mock("@/core/ai/helpers/model-manifest.helper", () => ({
+vi.mock("@/core/ai/helpers/model-manifest.helpers", () => ({
   modelEntry: (name: string) =>
     name === "known"
       ? {

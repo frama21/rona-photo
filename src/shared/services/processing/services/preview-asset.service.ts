@@ -2,7 +2,7 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 import {
   DEMOSAIC_PREVIEW_SUFFIX,
   LINEAR_PREVIEW_SUFFIX
-} from "@/shared/services/processing/constants/preview-asset.constant"
+} from "@/shared/services/processing/constants/preview-asset.constants"
 
 /**
  * The persisted preview asset an image renders from (RAW demosaic vs embedded). Its own module so the

@@ -9,7 +9,7 @@ import { createViewPart } from "./catalog/view.store"
 import type { SliceCreator } from "./types/slice.types"
 import type { CatalogSlice } from "./types/stores.types"
 
-export { DEFAULT_FILTER } from "./catalog/constants/view.constant"
+export { DEFAULT_FILTER } from "./catalog/constants/view.constants"
 
 /**
  * The catalog slice: composed from focused parts, one per concern (each under 200 lines).

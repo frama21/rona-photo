@@ -1,6 +1,6 @@
 import type { ExportSettings } from "@/shared/entities/preset"
-import { drawWatermark } from "@/core/export/helpers/export-watermark.helper"
-import { convert16BitRGBAInPlace, convert8BitRGBAInPlace } from "@/core/export/helpers/color-convert.helper"
+import { drawWatermark } from "@/core/export/helpers/export-watermark.helpers"
+import { convert16BitRGBAInPlace, convert8BitRGBAInPlace } from "@/core/export/helpers/color-convert.helpers"
 
 /**
  * Finishes one band before it is encoded: blends the watermark (placed in full-image coordinates, so one that

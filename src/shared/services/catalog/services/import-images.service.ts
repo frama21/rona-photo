@@ -5,7 +5,7 @@
  */
 
 import { storage } from "@/core/storage/services/storage.service"
-import { isRawName, pathStem, sidecarInfo, sidecarOwners } from "@/core/storage/helpers/filesystem-api.helper"
+import { isRawName, pathStem, sidecarInfo, sidecarOwners } from "@/core/storage/helpers/filesystem-api.helpers"
 import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
 import {
   MAX_CATALOG_SIZE,
@@ -14,7 +14,7 @@ import {
   MAX_PRESET_JSON_BYTES,
   MAX_JSON_DEPTH
 } from "@/app/config/app.config"
-import { uuid } from "@/shared/helpers/uuid.helper"
+import { uuid } from "@/shared/helpers/uuid.helpers"
 import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/services/input-limits.service"
 import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
 import {
@@ -33,26 +33,26 @@ import {
   isRawFile,
   UnsupportedFormatError
 } from "@/core/codecs/decode/services/decode-image.service"
-import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helper"
-import { computePHash } from "@/core/codecs/decode/helpers/phash.helper"
-import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helper"
+import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helpers"
+import { computePHash } from "@/core/codecs/decode/helpers/phash.helpers"
+import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helpers"
 import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project.service"
-import { errorMessage } from "@/core/helpers/error-message.helper"
+import { errorMessage } from "@/core/helpers/error-message.helpers"
 import type { ImportOptions, ImportSummary, Processed } from "@/shared/services/catalog/types/import-images.types"
-import { timedStage, markImport } from "@/core/helpers/stage-timing.helper"
+import { timedStage, markImport } from "@/core/helpers/stage-timing.helpers"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
-import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
+import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
 import { t } from "@/shared/i18n"
 import { toast } from "@/shared/components/ui"
-import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helper"
+import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helpers"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
-import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helper"
+import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helpers"
 import {
   FLAGS,
   FLUSH_MAX,
   NEAR_DUPLICATE_MAX_BITS
-} from "@/shared/services/catalog/constants/import-images.constant"
+} from "@/shared/services/catalog/constants/import-images.constants"
 
 /**
  * A 0-5 star rating from an untrusted sidecar value.

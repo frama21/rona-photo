@@ -3,7 +3,7 @@
  * whether something else (another app, a text editor, the MCP server) wrote it meanwhile (Mcp.mdx, "DB berubah dari luar").
  */
 import { PROJECT_DB_FOLDER_FILENAME } from "@/app/config/app.config"
-import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helper"
+import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helpers"
 
 /** `lastModified` of the database file as RONA last saw it, by project id. */
 const seen = new Map<string, number>()

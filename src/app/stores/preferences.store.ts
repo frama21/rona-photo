@@ -6,7 +6,7 @@
 import { detectLocale, LOCALES, setLocale as applyLocale, type Locale } from "@/shared/i18n"
 import type { AccentColor, Theme, UISlice } from "./types/stores.types"
 import type { Set, PreferenceKey } from "./types/preferences.types"
-import { ACCENTS, DEFAULT_PREFERENCES } from "./constants/preferences.constant"
+import { ACCENTS, DEFAULT_PREFERENCES } from "./constants/preferences.constants"
 
 /**
  * RONA offers only light/dark and ships dark-first. Older persisted stores may

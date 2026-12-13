@@ -5,9 +5,9 @@
  * detail scale as an export at that output size give the same pixels.
  */
 import { deepClone } from "@/core/helpers"
-import { resolveExportProfile } from "@/core/export/helpers/export-profile.helper"
-import { sourceRegionForTile } from "@/core/export/helpers/tile-region.helper"
-import { onlyAddsSpots, zoomHaloPx } from "@/core/export/helpers/zoom-plan.helper"
+import { resolveExportProfile } from "@/core/export/helpers/export-profile.helpers"
+import { sourceRegionForTile } from "@/core/export/helpers/tile-region.helpers"
+import { onlyAddsSpots, zoomHaloPx } from "@/core/export/helpers/zoom-plan.helpers"
 import { detectExportCapabilities } from "./export-capabilities.service"
 import { backendsFor } from "./export-photo.service"
 import { decodeIntoCache } from "./source-decode.service"

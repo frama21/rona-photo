@@ -9,7 +9,7 @@
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { requestThumbnail } from "./thumbnail.service"
-import { FRESHNESS_DEBOUNCE_MS } from "../constants/thumbnail-freshness.constant"
+import { FRESHNESS_DEBOUNCE_MS } from "../constants/thumbnail-freshness.constants"
 
 const dirty = new Set<string>()
 let timer: ReturnType<typeof setTimeout> | undefined

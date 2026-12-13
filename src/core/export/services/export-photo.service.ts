@@ -5,21 +5,21 @@
  * Everything is released when the photo ends, whatever the outcome.
  */
 import { deepClone } from "@/core/helpers"
-import { detailScaleFor } from "@/core/render/helpers/detail-scale.helper"
-import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
-import { OUTPUT_SHARPEN } from "@/core/export/constants/export-render.constant"
-import { targetDimensions } from "@/core/export/helpers/export-dimensions.helper"
-import { resolveExportProfile } from "@/core/export/helpers/export-profile.helper"
-import { preflightExport } from "@/core/export/helpers/preflight.helper"
-import { computeHaloPx } from "@/core/export/helpers/halo.helper"
+import { detailScaleFor } from "@/core/render/helpers/detail-scale.helpers"
+import { croppedDimensions } from "@/core/render/helpers/crop-math.helpers"
+import { OUTPUT_SHARPEN } from "@/core/export/constants/export-render.constants"
+import { targetDimensions } from "@/core/export/helpers/export-dimensions.helpers"
+import { resolveExportProfile } from "@/core/export/helpers/export-profile.helpers"
+import { preflightExport } from "@/core/export/helpers/preflight.helpers"
+import { computeHaloPx } from "@/core/export/helpers/halo.helpers"
 import { detectExportCapabilities } from "./export-capabilities.service"
 import { decodeIntoCache } from "./source-decode.service"
 import { bakeRetouchIntoCache } from "./retouch-bake.service"
 import { createTileRenderer } from "./tile-renderer.service"
 import { renderTiled, TileRenderError } from "./tiled-render.service"
 import { BandFinisher } from "./band-finish.service"
-import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constant"
-import { EXPORT_MIME as MIME, FALLBACK_PPI } from "@/core/export/constants/export-job.constant"
+import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constants"
+import { EXPORT_MIME as MIME, FALLBACK_PPI } from "@/core/export/constants/export-job.constants"
 import { memorySink, opfsFileSink, writableSink } from "@/core/storage/services/byte-sink.service"
 import type { ExportBackend, ExportProfile, PreflightInput } from "@/core/export/types/export-profile.types"
 import type { TileRenderer } from "@/core/export/types/tiled-render.types"
@@ -101,7 +101,7 @@ async function openSink(job: PhotoExportJob, type: string, memoryLimit: number):
  */
 async function sourcePpi(job: PhotoExportJob): Promise<number> {
   if (job.sourcePpi) return job.sourcePpi
-  const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helper")
+  const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helpers")
   const file = new File([job.source], job.sourceName, { type: job.source.type })
   return (await extractExif(file).catch(() => undefined))?.ppi ?? FALLBACK_PPI
 }
@@ -125,10 +125,10 @@ async function encodeMeta(
 ): Promise<EncodeMeta> {
   const meta: EncodeMeta = { width, height, bitDepth, ppi: await sourcePpi(job), quality: settings.quality }
   if (settings.format === "jpeg" && job.originalForExif) {
-    const { extractJpegExifSegment } = await import("@/core/codecs/exif/helpers/jpeg-exif.helper")
+    const { extractJpegExifSegment } = await import("@/core/codecs/exif/helpers/jpeg-exif.helpers")
     meta.exifApp1 = extractJpegExifSegment(new Uint8Array(await job.originalForExif.arrayBuffer()))
   } else if (job.exifSource) {
-    const exif = await import("@/core/codecs/exif/helpers/exif-writer.helper")
+    const exif = await import("@/core/codecs/exif/helpers/exif-writer.helpers")
     if (settings.format === "tiff") {
       const tags = exif.baselineTiffTags({ ...job.exifSource, width, height })
       meta.tiffText = Object.fromEntries(

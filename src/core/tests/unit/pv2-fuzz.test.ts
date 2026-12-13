@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
-import { parseRawColor } from "../../color/helpers/raw-color.helper"
-import { decodeLinearCache } from "../../color/helpers/linear-image.helper"
-import { cameraProfileFor, finishPv2 } from "../../color/profiles/helpers/camera-profile.helper"
-import { IDENTITY_MAT3 } from "../../color/constants/raw-color.constant"
+import { parseRawColor } from "../../color/helpers/raw-color.helpers"
+import { decodeLinearCache } from "../../color/helpers/linear-image.helpers"
+import { cameraProfileFor, finishPv2 } from "../../color/profiles/helpers/camera-profile.helpers"
+import { IDENTITY_MAT3 } from "../../color/constants/raw-color.constants"
 
 /** Deterministic PRNG so failures reproduce. */
 function rng(seed: number) {

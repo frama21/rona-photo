@@ -1,7 +1,7 @@
-import { fileExtension, sidecarInfo } from "@/core/storage/helpers/filesystem-api.helper"
+import { fileExtension, sidecarInfo } from "@/core/storage/helpers/filesystem-api.helpers"
 import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
-import { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
-import { MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/shared/constants/drag-drop.constant"
+import { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constants"
+import { MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/shared/constants/drag-drop.constants"
 import { InputLimitError } from "@/shared/services/input-limits.service"
 
 /**

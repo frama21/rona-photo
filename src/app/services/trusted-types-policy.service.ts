@@ -1,4 +1,4 @@
-import { HTML_SINKS, SCRIPT_SINKS } from "@/app/constants/trusted-types-policy.constant"
+import { HTML_SINKS, SCRIPT_SINKS } from "@/app/constants/trusted-types-policy.constants"
 import type { PolicyFactory } from "@/app/types/trusted-types-policy.types"
 
 /**

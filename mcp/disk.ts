@@ -19,7 +19,7 @@ import {
   type McpPhotoLike,
   type McpSetMarksParams
 } from "../src/shared/entities/mcp-bridge/index.ts"
-import { IMPORTABLE_EXTENSIONS } from "../src/core/codecs/decode/constants/formats.constant.ts"
+import { IMPORTABLE_EXTENSIONS } from "../src/core/codecs/decode/constants/formats.constants.ts"
 import { BridgeError } from "./bridge.ts"
 import { VERSION } from "./version.ts"
 

@@ -1,4 +1,4 @@
-import { ZOOM_TILE_BUDGET_BYTES } from "@/core/export/constants/zoom-tiles.constant"
+import { ZOOM_TILE_BUDGET_BYTES } from "@/core/export/constants/zoom-tiles.constants"
 import type { TileRect } from "@/core/render/types/tile.types"
 
 /** One rendered tile held by the viewer. */

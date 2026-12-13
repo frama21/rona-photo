@@ -1,4 +1,4 @@
-import { MAX_HEIC_MEGAPIXELS } from "@/core/codecs/decode/constants/heic-decoder.constant"
+import { MAX_HEIC_MEGAPIXELS } from "@/core/codecs/decode/constants/heic-decoder.constants"
 import type { LibHeif } from "@/core/codecs/decode/types/heic-decoder.types"
 
 let libPromise: Promise<LibHeif> | null = null

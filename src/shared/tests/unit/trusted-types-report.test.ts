@@ -1,6 +1,6 @@
 /** Trusted Types report-only trial (SRS-NFR-012): violations feed the diagnostics ring buffer. */
 import { describe, it, expect, beforeEach } from "vitest"
-import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helper"
+import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helpers"
 import { recentErrors, clearErrorLog } from "@/shared/services/error-log.service"
 
 /** A minimal fake EventTarget that captures the listener so a fake event can be dispatched by hand

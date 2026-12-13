@@ -17,7 +17,7 @@ import type { ImageRecord } from "../types/image-record.types"
 import {
   THUMB_ENGINE_VERSION,
   SOURCE_SIG
-} from "@/shared/entities/image-record/constants/render-signature.constant"
+} from "@/shared/entities/image-record/constants/render-signature.constants"
 
 /**
  * FNV-1a over a string → 8-char base36. Fast, allocation-free, ample here.

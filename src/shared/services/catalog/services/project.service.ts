@@ -13,16 +13,16 @@ import {
   writeFileInDirectory,
   readJSONFromDirectoryStatus,
   scanDirectory
-} from "@/core/storage/helpers/filesystem-api.helper"
+} from "@/core/storage/helpers/filesystem-api.helpers"
 import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config/app.config"
-import { uuid } from "@/shared/helpers/uuid.helper"
+import { uuid } from "@/shared/helpers/uuid.helpers"
 import { hydrateEditSettings } from "@/shared/entities/edit-settings"
 import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image-record"
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
 import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
-import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constant"
-import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helper"
+import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constants"
+import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helpers"
 import { dirHandles } from "./project-registry.service"
 import { stampProjectDb } from "./db-watch.service"
 import { applyCatalogOnOpen, syncCatalog } from "./catalog-sync.service"

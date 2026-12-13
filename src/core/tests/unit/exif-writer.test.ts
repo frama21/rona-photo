@@ -2,7 +2,7 @@
 // Node ships Blob.arrayBuffer + CompressionStream (needed by the PNG writer), and
 // exifreader parses the round-tripped bytes; jsdom's Blob polyfill does not.
 import { describe, it, expect } from "vitest"
-import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helper"
+import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helpers"
 import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"
 import { createPngEncoder } from "@/core/codecs/encode/services/streaming-png.service"
 import { memorySink } from "@/core/storage/services/byte-sink.service"

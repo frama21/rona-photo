@@ -4,7 +4,7 @@ const { preload, other } = vi.hoisted(() => ({
   preload: vi.fn(() => Promise.resolve()),
   other: vi.fn(() => Promise.resolve())
 }))
-vi.mock("@/app/modals/constants/modal-host.constant", () => ({
+vi.mock("@/app/modals/constants/modal-host.constants", () => ({
   MODALS: [
     { id: "settings", preload },
     { id: "export", preload: other }

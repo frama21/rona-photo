@@ -7,7 +7,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger
 } from "@/shared/components/ui"
-import { LABEL_MENU } from "../constants/photo-menu-items.constant"
+import { LABEL_MENU } from "../constants/photo-menu-items.constants"
 import type { TargetIdsProps } from "../types/photo-menu-items.types"
 
 /** Colour label submenu. */

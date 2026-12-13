@@ -1,14 +1,14 @@
 import { describe, it, expect, vi } from "vitest"
-import { buildLibRawLinearLut } from "../../color/helpers/raw-transfer.helper"
+import { buildLibRawLinearLut } from "../../color/helpers/raw-transfer.helpers"
 import {
   buildLinearImage,
   buildLinearImageAsync,
   linearToDisplayRgba,
   linearToDisplayRgbaAsync
-} from "../../color/helpers/linear-image.helper"
-import { IDENTITY_MAT3 } from "../../color/constants/raw-color.constant"
+} from "../../color/helpers/linear-image.helpers"
+import { IDENTITY_MAT3 } from "../../color/constants/raw-color.constants"
 import type { RawColor } from "../../color/types/raw-color.types"
-import { createSlicer, yieldToMain } from "../../helpers/yield.helper"
+import { createSlicer, yieldToMain } from "../../helpers/yield.helpers"
 
 const COLOR: RawColor = { camToSrgb: IDENTITY_MAT3, asShotKelvin: 5500, asShotTint: 0, baselineExposure: 0 }
 

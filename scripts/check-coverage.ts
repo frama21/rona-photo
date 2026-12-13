@@ -19,13 +19,13 @@ export const AREAS: [string, RegExp][] = [
     new RegExp(
       String.raw`^src\/(${[
         String.raw`shared\/components\/.*\.tsx?`,
-        String.raw`modules\/[^/]+\/components\/.*\.ts`,
+        String.raw`features\/[^/]+\/components\/.*\.ts`,
         String.raw`app\/(modals|providers|router\/layouts)\/.*\.ts`,
-        String.raw`(app|modules)\/.*\.tsx`
+        String.raw`(app|features)\/.*\.tsx`
       ].join("|")})$`
     )
   ],
-  ["feature-logic", /^src\/(modules|shared\/services)\//]
+  ["feature-logic", /^src\/(features|shared\/services)\//]
 ]
 export const FLOORS: Record<string, number> = { engine: 90, "shared-lib": 90, stores: 80, hooks: 70, ui: 60 }
 

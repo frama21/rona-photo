@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { webgpuRequiredLimits } from "@/core/render/helpers/webgpu-limits.helper"
+import { webgpuRequiredLimits } from "@/core/render/helpers/webgpu-limits.helpers"
 
 describe("webgpuRequiredLimits", () => {
   it("requests the adapter's limits instead of the defaults", () => {

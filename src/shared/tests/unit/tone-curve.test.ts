@@ -13,7 +13,7 @@ import {
   sanitizeCurvePoints,
   toneCurveTable
 } from "@/shared/entities/edit-settings"
-import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
+import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helpers"
 
 describe("sanitizeCurvePoints", () => {
   it("sorts, clamps, drops junk and near-duplicates", () => {

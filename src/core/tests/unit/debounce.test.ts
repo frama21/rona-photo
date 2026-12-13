@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { debounce, throttle } from "@/core/helpers/debounce.helper"
+import { debounce, throttle } from "@/core/helpers/debounce.helpers"
 
 beforeEach(() => vi.useFakeTimers())
 afterEach(() => vi.useRealTimers())

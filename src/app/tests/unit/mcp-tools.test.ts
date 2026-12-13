@@ -8,7 +8,7 @@ import type { McpToolContext } from "../../services/mcp-bridge/types/mcp-client.
 
 const plan = vi.fn()
 const run = vi.fn()
-vi.mock("@/modules/export", () => ({
+vi.mock("@/features/export", () => ({
   planBridgeExport: (...a: unknown[]) => plan(...a),
   runBridgeExport: (...a: unknown[]) => run(...a)
 }))

@@ -10,7 +10,7 @@ import {
   recordExportPhase,
   startExportTrace
 } from "@/shared/services/export-trace.service"
-import { MAX_EXPORT_TRACES } from "@/shared/constants/export-trace.constant"
+import { MAX_EXPORT_TRACES } from "@/shared/constants/export-trace.constants"
 
 afterEach(() => {
   clearExportTraces()

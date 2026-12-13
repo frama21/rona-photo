@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
-import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helper"
+import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helpers"
 
 const rec = (path: string, over: Partial<ImageRecord> = {}) =>
   ({

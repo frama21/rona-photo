@@ -24,13 +24,13 @@ export { checkExternalChange, keepMine, reloadFromDisk } from "./services/extern
 export { recordExportedFile } from "./services/export-source.service"
 export { rejectedImageIds } from "./services/delete-images.service"
 
-export { confirmDeleteFromDisk } from "./helpers/confirm-delete.helper"
-export { undoLastBatch, undoLibraryAction, removeWithUndo, toastBatchWithUndo } from "./helpers/batch-undo.helper"
+export { confirmDeleteFromDisk } from "./helpers/confirm-delete.helpers"
+export { undoLastBatch, undoLibraryAction, removeWithUndo, toastBatchWithUndo } from "./helpers/batch-undo.helpers"
 export type { ImportSummary } from "./types/import-images.types"
-export { visibleImages } from "./helpers/filtering.helper"
+export { visibleImages } from "./helpers/filtering.helpers"
 
-export { useCatalogMarks } from "./hooks/use-catalog-marks.hook"
-export { useThumbnail } from "./hooks/use-thumbnail.hook"
+export { useCatalogMarks } from "./hooks/useCatalogMarks"
+export { useThumbnail } from "./hooks/useThumbnail"
 export * from "../processing"
 export type { Ambiguity } from "./types/catalog-file.types"
 export type { OpenFolderOutcome, ReconcileResult } from "./types/reconcile.types"

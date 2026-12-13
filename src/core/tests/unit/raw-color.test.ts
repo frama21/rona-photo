@@ -8,7 +8,7 @@ import {
   libRawCurveToLinear,
   linearToLibRawCurve,
   toHalf
-} from "../../color/helpers/raw-transfer.helper"
+} from "../../color/helpers/raw-transfer.helpers"
 import {
   applyMat3,
   cameraToWorking,
@@ -21,23 +21,23 @@ import {
   parseRawColor,
   readMat3,
   storedTempForKelvin
-} from "../../color/helpers/raw-color.helper"
+} from "../../color/helpers/raw-color.helpers"
 import {
   buildLinearImage,
   decodeLinearCache,
   encodeLinearCache,
   linearToDisplayRgba
-} from "../../color/helpers/linear-image.helper"
+} from "../../color/helpers/linear-image.helpers"
 import {
   DEFAULT_BASELINE_EV,
   MAKE_BASELINE_EV,
   IDENTITY_MAT3,
   REC2020_TO_SRGB,
   SRGB_TO_REC2020
-} from "../../color/constants/raw-color.constant"
+} from "../../color/constants/raw-color.constants"
 import type { LinearImage, Mat3, RawColor } from "../../color/types/raw-color.types"
-import { finishPv2 } from "../../color/profiles/helpers/camera-profile.helper"
-import { RONA_COLOR } from "../../color/profiles/constants/camera-profiles.constant"
+import { finishPv2 } from "../../color/profiles/helpers/camera-profile.helpers"
+import { RONA_COLOR } from "../../color/profiles/constants/camera-profiles.constants"
 
 /** Canon EOS 550D colour data as LibRaw reports it (from a real CR2). */
 const CANON_550D = {

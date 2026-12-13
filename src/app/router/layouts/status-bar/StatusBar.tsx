@@ -7,7 +7,7 @@ import { visibleImages } from "@/shared/services/catalog"
 import { storageBackend } from "@/core/storage/services/storage.service"
 import { Badge, IconTooltip, Spinner, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { SAVE_LABEL } from "./constants/status-bar.constant"
+import { SAVE_LABEL } from "./constants/status-bar.constants"
 
 /**
  * Activity at the left (the only place for the save state and running work on a desktop: a check and "Saved" when

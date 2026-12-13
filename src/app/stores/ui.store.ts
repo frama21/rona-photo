@@ -1,10 +1,10 @@
 import type { ModalId, UISlice } from "./types/stores.types"
 import { createPreferences } from "./preferences.store"
 import type { SliceCreator } from "./types/slice.types"
-import { MODAL_FLAG } from "./constants/ui.constant"
+import { MODAL_FLAG } from "./constants/ui.constants"
 
 export { normalizeAccent, normalizeLocale, normalizeTheme } from "./preferences.store"
-export { DEFAULT_PREFERENCES } from "./constants/preferences.constant"
+export { DEFAULT_PREFERENCES } from "./constants/preferences.constants"
 
 /**
  * Whether a modal is open.

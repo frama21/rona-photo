@@ -5,7 +5,7 @@ import {
   radialFields,
   setLinearField,
   setRadialField
-} from "@/shared/entities/masks/helpers/gradient-fields.helper"
+} from "@/shared/entities/masks/helpers/gradient-fields.helpers"
 import type { LinearMask, RadialMask } from "@/shared/entities/masks/types/masks.types"
 
 const A = 1.5

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
-import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helper"
+import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
+import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helpers"
 
 /** Overrides the navigator/matchMedia hints for a device. */
 function device(over: { memory?: number; cores?: number; coarse?: boolean; ua?: string }) {

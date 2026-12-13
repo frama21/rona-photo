@@ -1,3 +1,3 @@
-export { AnnouncerRegions } from "./announcer"
+export { AnnouncerRegions } from "./Announcer"
 export { announce } from "./services/announcer.service"
-export { useRovingFocus } from "./hooks/use-roving-focus.hook"
+export { useRovingFocus } from "./hooks/useRovingFocus"

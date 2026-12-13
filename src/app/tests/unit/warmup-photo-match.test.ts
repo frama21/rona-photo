@@ -49,7 +49,7 @@ vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
 }))
 const MATCH = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1.05, sectors: [] }
 const matchPhotoLook = vi.fn(async (..._a: unknown[]) => ({ match: MATCH, monochrome: false }))
-vi.mock("@/core/color/profiles/helpers/photo-match.helper", () => ({
+vi.mock("@/core/color/profiles/helpers/photo-match.helpers", () => ({
   matchPhotoLook: (...a: unknown[]) => matchPhotoLook(...a)
 }))
 

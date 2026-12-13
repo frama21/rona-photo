@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import type { Catalog } from "@/shared/entities/catalog"
-import { recordExport } from "@/shared/services/catalog/helpers/export-entry.helper"
+import { recordExport } from "@/shared/services/catalog/helpers/export-entry.helpers"
 import { catalogStatus, mergeCatalog } from "@/shared/entities/catalog"
 
 const empty = (): Catalog => ({

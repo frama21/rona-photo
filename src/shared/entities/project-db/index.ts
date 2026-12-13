@@ -14,7 +14,7 @@ export {
   evaluateSmartCollection,
   defaultSmartCollections,
   builtinSmartKey
-} from "./helpers/smart-collection.helper"
-export { buildProjectDB } from "./helpers/build.helper"
-export { migrateProjectDB } from "./helpers/migrate.helper"
-export { CURRENT_SCHEMA } from "./constants/migrate.constant"
+} from "./helpers/smart-collection.helpers"
+export { buildProjectDB } from "./helpers/build.helpers"
+export { migrateProjectDB } from "./helpers/migrate.helpers"
+export { CURRENT_SCHEMA } from "./constants/migrate.constants"

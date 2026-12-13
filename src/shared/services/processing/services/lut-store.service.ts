@@ -5,7 +5,7 @@
 import { storage } from "@/core/storage/services/storage.service"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { fnv1a } from "@/shared/entities/image-record"
-import { parseLUT } from "@/core/render/helpers/lut.helper"
+import { parseLUT } from "@/core/render/helpers/lut.helpers"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
 import { useAppStore } from "@/app/stores"
 import { assertSize } from "@/shared/services/input-limits.service"

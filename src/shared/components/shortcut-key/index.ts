@@ -1,1 +1,1 @@
-export { useShortcutKey } from "./hooks/use-shortcut-key.hook"
+export { useShortcutKey } from "./hooks/useShortcutKey"

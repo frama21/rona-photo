@@ -3,7 +3,7 @@
  * Keys mirror the OPFS layout: `${projectId}/${...path}/${fileName}`.
  */
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helper"
+import { errorMessage } from "@/core/helpers/error-message.helpers"
 import { createStore, get, set, del, keys, type UseStore } from "idb-keyval"
 
 const fileStore: UseStore = createStore("rona-files", "files")

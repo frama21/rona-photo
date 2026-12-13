@@ -1,8 +1,8 @@
 /** A photo's matched profile (ADR-0032): untrusted input is validated, and only the default profile uses it. */
 import { describe, it, expect } from "vitest"
 import { hydrateEditSettings, readPhotoMatch, createDefaultEditSettings } from "@/shared/entities/edit-settings"
-import { cameraProfileFor } from "@/core/color/profiles/helpers/camera-profile.helper"
-import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constant"
+import { cameraProfileFor } from "@/core/color/profiles/helpers/camera-profile.helpers"
+import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constants"
 
 const good = {
   curve: { contrast: 1.2, pivot: 0.6, white: 1.2 },

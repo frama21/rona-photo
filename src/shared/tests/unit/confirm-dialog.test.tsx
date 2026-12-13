@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
-import { ConfirmDialogHost } from "@/shared/components/ui/confirm-dialog"
+import { ConfirmDialogHost } from "@/shared/components/ui/ConfirmDialog"
 import { confirmDialog, promptDialog } from "@/shared/components/ui/services/confirm-dialog.service"
 
 describe("confirmDialog / promptDialog (in-app modal, no window.confirm)", () => {

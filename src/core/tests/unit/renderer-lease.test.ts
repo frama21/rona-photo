@@ -6,7 +6,7 @@ vi.mock("@/core/render/services/renderer.service", () => ({
   createRenderer: (...a: unknown[]) => createRenderer(...(a as []))
 }))
 
-import { RENDERER_RETRY_MS } from "@/core/render/constants/renderer-lease.constant"
+import { RENDERER_RETRY_MS } from "@/core/render/constants/renderer-lease.constants"
 
 class FakeCanvas {
   constructor(
@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 const make = async (over = {}) => {
-  const { createRendererLease } = await import("@/core/render/helpers/renderer-lease.helper")
+  const { createRendererLease } = await import("@/core/render/helpers/renderer-lease.helpers")
   return createRendererLease({ width: 100, height: 50, preference: () => "auto", ...over })
 }
 

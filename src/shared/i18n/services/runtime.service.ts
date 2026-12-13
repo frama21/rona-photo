@@ -4,10 +4,10 @@
  * works from components, store subscribers and engine callbacks alike; React binds to it with `useLocale`.
  */
 
-import { formatMessage } from "../helpers/format.helper"
+import { formatMessage } from "../helpers/format.helpers"
 import type { Params } from "@/shared/i18n/types/format.types"
 import { type Locale, type LocaleOrPseudo, type MessageKey } from "../types/i18n.types"
-import { LOCALES } from "@/shared/i18n/constants/i18n.constant"
+import { LOCALES } from "@/shared/i18n/constants/i18n.constants"
 import type { Catalogue } from "@/shared/i18n/types/runtime.types"
 
 // Every locale, English included, is its own chunk (SRS-I18-002) so the catalogue never weighs on the initial bundle;

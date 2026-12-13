@@ -1,8 +1,8 @@
-import { errorMessage } from "@/core/helpers/error-message.helper"
+import { errorMessage } from "@/core/helpers/error-message.helpers"
 import { t } from "@/shared/i18n"
 import { toast } from "@/shared/components/ui"
 import { recordError } from "@/shared/services/error-log.service"
-import { TOAST_EVERY_MS } from "../constants/runtime-errors.constant"
+import { TOAST_EVERY_MS } from "../constants/runtime-errors.constants"
 
 /**
  * Whether an uncaught error is noise rather than a failure: a cancelled job (`AbortError`) or the browser's benign

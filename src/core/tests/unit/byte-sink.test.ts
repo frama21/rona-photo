@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { memorySink, opfsFileSink, writableSink } from "@/core/storage/services/byte-sink.service"
 import { cleanupExportScratch } from "@/core/storage/services/export-scratch.service"
-import { fileHandleInDirectory } from "@/core/storage/helpers/filesystem-api.helper"
+import { fileHandleInDirectory } from "@/core/storage/helpers/filesystem-api.helpers"
 import { ExportStorageError } from "@/core/storage/services/export-storage-error.service"
-import { EXPORT_OUT_DIR, EXPORT_TMP_DIR } from "@/core/storage/constants/export-scratch.constant"
+import { EXPORT_OUT_DIR, EXPORT_TMP_DIR } from "@/core/storage/constants/export-scratch.constants"
 
 /**
  * An in-memory OPFS file with a sync access handle.
