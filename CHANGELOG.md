@@ -39,6 +39,8 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 
 ### Changed
 
+- **Licence.** RONA is licensed under the Apache License 2.0 (`LICENSE`); `NOTICE` lists the copyright and licence of
+  the bundled components and run-time npm packages whose licence asks for a notice (BSD, CC-BY, OFL, LGPL, MPL, IJG).
 - **Decision records moved out of the repository.** The ADRs (0001–0053) now live in the project's decision
   log; `docs/adr/` is gone and the docs refer to ADRs by number.
 - **Feature-based layout** (ADR-0053). `src/modules/` is now `src/features/`; files follow the rulebook names

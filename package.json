@@ -2,6 +2,8 @@
   "name": "RONA",
   "private": true,
   "version": "2.11.0",
+  "license": "Apache-2.0",
+  "author": "Fajar Ramdani A",
   "description": "RONA — Client-side photo editor & Lightroom alternative (PWA)",
   "type": "module",
   "engines": {

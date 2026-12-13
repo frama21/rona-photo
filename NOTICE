@@ -1,0 +1,127 @@
+RONA
+Copyright 2026 Fajar Ramdani A
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party software and data. Each component stays
+under its own licence. Listed below are only the components whose licence
+asks for a notice or attribution where they are redistributed (BSD binary
+clause, CC-BY, OFL, LGPL, MPL, IJG). Components under MIT, ISC, Unlicense or
+Apache-2.0 without a NOTICE file of their own need none here; their licences
+travel with their packages.
+
+
+==============================================================================
+Components built into this repository
+==============================================================================
+
+LibRaw 0.22.1
+  License: LGPL-2.1 or CDDL-1.0 (at the licensee's choice)
+  Copyright (C) 2008-2025 LibRaw LLC (http://www.libraw.org)
+  LibRaw uses code from dcraw.c, Copyright 1997-2018 Dave Coffin.
+  DCB demosaic and FBDD denoise: Copyright (C) 2010 Jacek Gozdz (BSD-3-Clause).
+  Licence texts: src/core/codecs/decode/vendor/libraw/
+  Built as WebAssembly with LibRaw-Wasm (ISC, https://github.com/ybouane/LibRaw-Wasm)
+  and RONA's wrapper scripts/libraw-wasm/libraw_wrapper.cpp, by
+  scripts/build-libraw-wasm.sh, so the library can be rebuilt or replaced.
+
+libjpeg-turbo 3.0.4
+  License: IJG, BSD-3-Clause and zlib
+  Copyright (C)2009-2023 D. R. Commander. All Rights Reserved.
+  Copyright (C)2015 Viktor Szathmary. All Rights Reserved.
+  This software is based in part on the work of the Independent JPEG Group.
+  Licence text: src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md
+  https://libjpeg-turbo.org
+
+ONNX models (public/models/, details in public/models/README.md)
+  superres-x4.onnx: Real-ESRGAN realesr-general-x4v3, Copyright (c) 2021 Xintao Wang,
+    BSD-3-Clause, https://github.com/xinntao/Real-ESRGAN
+  denoise.onnx: "1xDeNoise_realplksr_otf" by Philip Hofmann, CC-BY-4.0, used
+    unmodified, https://github.com/Phhofm/models
+
+
+==============================================================================
+npm packages used at run time that need a notice
+==============================================================================
+
+@fontsource-variable/inter 5.3.0
+  License: OFL-1.1
+  Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  https://fontsource.org/fonts/inter
+
+@protobufjs/aspromise 1.1.2
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/dcodeIO/protobuf.js
+
+@protobufjs/base64 1.1.2
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/dcodeIO/protobuf.js
+
+@protobufjs/codegen 2.0.5
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/dcodeIO/protobuf.js
+
+@protobufjs/eventemitter 1.1.1
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/dcodeIO/protobuf.js
+
+@protobufjs/fetch 1.1.1
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/dcodeIO/protobuf.js
+
+@protobufjs/float 1.0.2
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/dcodeIO/protobuf.js
+
+@protobufjs/path 1.1.2
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/dcodeIO/protobuf.js
+
+@protobufjs/pool 1.1.0
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/dcodeIO/protobuf.js
+
+@protobufjs/utf8 1.1.2
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://github.com/protobufjs/protobuf.js
+
+exifreader 4.56.0
+  License: MPL-2.0
+  Copyright (c) Mattias Wallander
+  https://github.com/mattiasw/ExifReader
+
+fast-uri 3.1.9
+  License: BSD-3-Clause
+  Copyright (c) 2011-2021, Gary Court until https://github.com/garycourt/uri-js/commit/a1acf730b4bba3f1097c9f52e7d9d3aba8cdcaae
+  Copyright (c) 2021-present The Fastify team <https://github.com/fastify/fastify#team>
+  https://github.com/fastify/fast-uri
+
+json-schema-typed 8.0.2
+  License: BSD-2-Clause
+  Copyright (c) Remy Rylan
+  https://github.com/RemyRylan/json-schema-typed/tree/main/dist/node
+
+libheif-js 1.23.5
+  License: LGPL-3.0
+  Copyright (c) Kiril Vatev (JavaScript/WebAssembly build)
+  libheif: Copyright (c) struktur AG and the libheif contributors
+  https://github.com/catdad-experiments/libheif-js
+
+protobufjs 7.6.6
+  License: BSD-3-Clause
+  Copyright (c) 2016, Daniel Wirtz  All rights reserved.
+  https://protobufjs.github.io/protobuf.js/
+
+qs 6.17.1
+  License: BSD-3-Clause
+  Copyright (c) 2014, Nathan LaFreniere and other [contributors](https://github.com/ljharb/qs/graphs/contributors)
+  https://github.com/ljharb/qs
