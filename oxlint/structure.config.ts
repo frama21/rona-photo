@@ -140,3 +140,66 @@ const isFolder = (abs: string): boolean => {
  */
 export const sourceOf = (node: AstNode): string | undefined =>
   typeof node.source?.value === "string" ? node.source.value : undefined
+
+// ---- Data for rules/structure.ts (folder-structure rulebook; rules are enabled after the codemods) ----
+
+/** Kind folders and the suffix every file in them carries (`constants/<topic>.constants.ts`, ...). */
+export const KIND_FOLDERS: Record<string, string> = {
+  constants: "constants",
+  types: "types",
+  helpers: "helpers",
+  services: "service",
+  stores: "store",
+  schemas: "schema",
+  contexts: "context"
+}
+
+/** Line limit per file, and for `pages/*Page.tsx`. Blank and comment-only lines are not counted. */
+export const MAX_LINES = 300
+export const MAX_PAGE_LINES = 120
+
+/**
+ * Files that are permanently over the limit because they are data, not logic. Matched on the repo-relative path.
+ * Both the current (`.constant.ts`, `i18n/`) and the target (`.constants.ts`, `locales/`) names are listed.
+ */
+export const DATA_EXEMPT: { re: RegExp; reason: string }[] = [
+  { re: /^src\/core\/render\/constants\/[^/]*shaders[^/]*\.ts$/, reason: "shader source strings (GLSL/WGSL)" },
+  { re: /\/(locales|i18n)\/(en|id)\.ts$/, reason: "message catalogues: one key per line" },
+  { re: /^src\/core\/codecs\/.*\/vendor\//, reason: "vendored third-party code and its typings" },
+  { re: /\.d\.ts$/, reason: "type declarations" }
+]
+
+/**
+ * Files over `MAX_LINES` today that still have to be split (seeded from the 25 non-data files > 300 lines at
+ * HEAD ce9fd18). Entries are file STEMS, not paths: the extension and the kind suffix (`.service`, `.store`,
+ * `.helper(s)`, `.constant(s)`, `.type(s)` ...) are ignored, because the codemods rename files. `webgl-renderer`
+ * covers `webgl-renderer.service.ts`; `ImageGrid` covers `ImageGrid.tsx`. Delete an entry when its file is split;
+ * the list only shrinks. A stem matches in every folder, so keep stems specific.
+ */
+export const PENDING: string[] = [
+  "webgpu-renderer",
+  "webgl-renderer",
+  "export",
+  "linear-image",
+  "import-images",
+  "preview-loader",
+  "photo-match",
+  "storage",
+  "project",
+  "filesystem-api",
+  "raw-decoder",
+  "ImageGrid",
+  "stores",
+  "editor",
+  "TopNavbar",
+  "thumbnail",
+  "mcp-tools",
+  "Filmstrip",
+  "CompareView",
+  "PresetsPanel",
+  "export-photo",
+  "exif-writer",
+  "retouch",
+  "ai-mask",
+  "source-tile-cache"
+]

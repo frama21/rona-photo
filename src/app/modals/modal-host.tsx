@@ -1,6 +1,6 @@
 /**
  * Renders modal modules (ADR-0020): each is opened with `ui.openModal(id)` and lives in `src/modules/<id>`. Adding or
- * removing a modal is its folder plus one line in MODALS.
+ * removing a modal is its folder plus nothing else (MODALS is discovered).
  */
 
 import { Suspense, useEffect, useState } from "react"
@@ -9,6 +9,7 @@ import { isModalOpen } from "@/app/stores/ui.store"
 import { GlobalErrorBoundary } from "../providers/ErrorBoundary"
 import { ModalFallback } from "@/shared/components/ui"
 import { MODALS } from "./constants/modal-host.constant"
+import "./services/modal-registry.service"
 
 /**
  * One modal: mounted while open; `keepMounted` ones stay mounted after the first open so they animate closed.

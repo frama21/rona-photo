@@ -1,6 +1,6 @@
 # ADR-0021 — One kind per file, module routes, module stores
 
-**Status:** Accepted · 2026-09-25 (follow-up D0–D12). Amends ADR-0020.
+**Status:** Accepted · 2026-09-25 (follow-up D0–D12). Amends ADR-0020. File naming (item 4 suffixes, item 5 `page.tsx`) superseded by ADR-0053.
 
 **Context.** After ADR-0020 the tree had the right four folders, but files did not. 89 of 149 `.tsx` and 112 of
 179 `.ts` files mixed kinds (a component with its constants, types, helpers and hooks). Every `page.tsx` held its

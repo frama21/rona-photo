@@ -10,6 +10,7 @@ import { RouteLoader } from "@/shared/components/ui/route-loader"
 import { useAppStore } from "@/app/stores"
 import { ThemeProvider } from "./providers/ThemeProvider"
 import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
+import { RouteErrorBoundary } from "./providers/RouteErrorBoundary"
 import { routeForView } from "./router/helpers/route.helper"
 import { loadAppShell } from "./router/services/route-preload.service"
 import { useShownScreen } from "./router/hooks/use-shown-screen.hook"
@@ -43,7 +44,9 @@ function CurrentPage() {
     const Welcome = routeForView("welcome").page
     return (
       <>
-        <Welcome />
+        <RouteErrorBoundary>
+          <Welcome />
+        </RouteErrorBoundary>
         <ScreenChange />
       </>
     )
@@ -53,7 +56,10 @@ function CurrentPage() {
     <Suspense fallback={<RouteLoader label={t("app.app.opening-workspace")} />}>
       {/* Keyed by view: switching screens remounts the chrome with the page, as before the shell was shared. */}
       <AppShell key={shown} view={shown === "develop" ? "develop" : "library"}>
-        <Page />
+        {/* A crash in the screen shows an error state here; the shell (navbar) stays usable. */}
+        <RouteErrorBoundary>
+          <Page />
+        </RouteErrorBoundary>
       </AppShell>
     </Suspense>
   )

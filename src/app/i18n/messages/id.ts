@@ -5,6 +5,9 @@ export const id: Record<keyof typeof en, string> = {
   "app.app.lights-out-press-l": "Lampu mati — tekan L untuk keluar",
   "app.app.opening-workspace": "Membuka ruang kerja",
   "app.app.turn-the-lights-back": "Nyalakan lampu kembali",
+  "app.route-error.body": "Terjadi masalah saat menampilkannya. Bagian lain aplikasi tetap berfungsi.",
+  "app.route-error.chunk-body": "Kode layar ini gagal diunduh. Periksa koneksimu, lalu muat ulang.",
+  "app.route-error.title": "Layar ini tidak bisa ditampilkan",
   "app.router.back-to-projects": "Kembali ke daftar proyek",
   "app.router.resume-body":
     "Proyek ini ada di folder di komputermu. Browser perlu izinmu lagi sebelum RONA bisa membukanya kembali.",

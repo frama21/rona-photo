@@ -6,6 +6,10 @@ export const en = {
   "app.app.lights-out-press-l": "Lights out — press L to exit",
   "app.app.opening-workspace": "Opening workspace",
   "app.app.turn-the-lights-back": "Turn the lights back on",
+  "app.route-error.body": "Something went wrong while showing it. The rest of the app still works.",
+  "app.route-error.chunk-body":
+    "The code for this screen could not be downloaded. Check your connection, then reload.",
+  "app.route-error.title": "This screen could not be shown",
   "app.router.back-to-projects": "Back to projects",
   "app.router.resume-body":
     "This project lives in a folder on your computer. Your browser needs your permission again before RONA can reopen it.",

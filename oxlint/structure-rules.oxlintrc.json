@@ -1,0 +1,14 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "plugins": [],
+  "jsPlugins": ["./plugin.ts"],
+  "categories": { "correctness": "off" },
+  "ignorePatterns": ["src/core/codecs/*/vendor"],
+  "rules": {
+    "rona/no-export-all": "error",
+    "rona/no-deep-import": "error",
+    "rona/filename-convention": "error",
+    "rona/max-lines": "error",
+    "rona/locales-import": "error"
+  }
+}

@@ -1,5 +1,5 @@
 import { CircleHelp, Settings } from "lucide-react"
-import { useAppStore } from "@/app/stores"
+import { hasModal, useAppStore } from "@/app/stores"
 import {
   Button,
   DropdownMenu,
@@ -31,16 +31,22 @@ export function WelcomeTopBar() {
           </IconTooltip>
           <DropdownMenuContent align="end">
             {/* Keyboard shortcuts mean nothing on a phone or touch tablet: desktop only. */}
-            <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
-              {t("common.keyboard-shortcuts")}
-              <DropdownMenuShortcut>?</DropdownMenuShortcut>
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openModal("suite-workflow")}>
-              {t("common.suite-workflow")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
-              {t("common.copy-diagnostics")}
-            </DropdownMenuItem>
+            {hasModal("shortcuts-help") && (
+              <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
+                {t("common.keyboard-shortcuts")}
+                <DropdownMenuShortcut>?</DropdownMenuShortcut>
+              </DropdownMenuItem>
+            )}
+            {hasModal("suite-workflow") && (
+              <DropdownMenuItem onSelect={() => openModal("suite-workflow")}>
+                {t("common.suite-workflow")}
+              </DropdownMenuItem>
+            )}
+            {hasModal("diagnostics") && (
+              <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
+                {t("common.copy-diagnostics")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
               {t("common.about-app")}
             </DropdownMenuItem>

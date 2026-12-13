@@ -3,8 +3,11 @@
  * its routes.ts; app/router and App.tsx read this list, never a module by name. Modal modules have no routes.ts.
  */
 import type { RouteEntry } from "../paths"
+import { assertUniquePaths } from "../helpers/route-validation.helper"
 
 /** Every route of every page module. */
-export const ROUTES: RouteEntry[] = Object.values(
-  import.meta.glob<{ routes: RouteEntry[] }>("/src/modules/*/routes.ts", { eager: true })
-).flatMap(m => m.routes)
+export const ROUTES: RouteEntry[] = assertUniquePaths(
+  Object.values(import.meta.glob<{ routes: RouteEntry[] }>("/src/modules/*/routes.ts", { eager: true })).flatMap(
+    m => m.routes
+  )
+)

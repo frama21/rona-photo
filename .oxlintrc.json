@@ -167,7 +167,12 @@
       }
     ],
     "rona/element-types": "error",
-    "rona/entry-point": "error"
+    "rona/entry-point": "error",
+    "rona/no-export-all": "off",
+    "rona/no-deep-import": "off",
+    "rona/filename-convention": "off",
+    "rona/max-lines": "off",
+    "rona/locales-import": "off"
   },
   "overrides": [
     {

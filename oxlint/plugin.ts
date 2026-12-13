@@ -1,6 +1,7 @@
 // Local oxlint plugin (JS plugin API, ESLint-compatible): the rules oxlint has no native version of. Loaded from
 // `.oxlintrc.json` via `jsPlugins`; rules are used as `rona/<rule>`. Rule data lives in `structure.config.ts`.
 import { elementTypes, entryPoint } from "./rules/boundaries.ts"
+import { filenameConvention, localesImport, maxLines, noDeepImport, noExportAll } from "./rules/structure.ts"
 import { checkParamNames, noJsdocTypes, requireJsdoc, requireParam, requireReturns } from "./rules/jsdoc.ts"
 
 export default {
@@ -9,6 +10,11 @@ export default {
     "check-param-names": checkParamNames,
     "element-types": elementTypes,
     "entry-point": entryPoint,
+    "filename-convention": filenameConvention,
+    "locales-import": localesImport,
+    "max-lines": maxLines,
+    "no-deep-import": noDeepImport,
+    "no-export-all": noExportAll,
     "no-jsdoc-types": noJsdocTypes,
     "require-jsdoc": requireJsdoc,
     "require-param": requireParam,

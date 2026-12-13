@@ -1,6 +1,6 @@
 # ADR-0020 — app / modules / core / shared structure
 
-**Status:** Accepted · 2026-09-25 (restructure B0–B14). Supersedes ADR-0001, ADR-0004 and ADR-0017; amends ADR-0003 and SRS-ARC-001/002/011. Amended by ADR-0021 (routes.ts per module, module stores, one kind per file).
+**Status:** Accepted · 2026-09-25 (restructure B0–B14). Supersedes ADR-0001, ADR-0004 and ADR-0017; amends ADR-0003 and SRS-ARC-001/002/011. Amended by ADR-0021 (routes.ts per module, module stores, one kind per file) and ADR-0053 (`modules/` → `features/`).
 
 **Context.** The feature DAG (`features.graph.json`) let pages import each other's dialogs and widgets, and screens were chosen by store state (hash URLs), so a refresh always returned to Welcome.
 
