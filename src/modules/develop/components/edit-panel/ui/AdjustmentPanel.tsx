@@ -42,7 +42,11 @@ function PanelFooter(): React.JSX.Element {
   /** Creates a snapshot with a prompted name. */
   const handleSnapshot = async (): Promise<void> => {
     const label = t("develop.adjustment-panel.snapshot-name")
-    const name = await promptDialog({ title: label, label })
+    const name = await promptDialog({
+      title: label,
+      label,
+      confirmLabel: t("develop.adjustment-panel.snapshot-save")
+    })
     if (!name) return
     useEditorStore.getState().createSnapshot(name)
     toast({ type: "success", title: t("develop.adjustment-panel.snapshot-created", { name }) })
@@ -199,17 +203,17 @@ export function AdjustmentPanel(
         <HistogramWidget />
       </div>
       <ToolRail />
-      <div className="min-h-0 flex-1 overflow-y-auto pt-1">
+      <div className="min-h-0 flex-1 overflow-y-auto pt-1 [scrollbar-gutter:stable]">
         {/* Keyed by tool (Edit, Crop, Masking, Presets…): changing tool fades the new content in; opening an Edit section does not. */}
         <div key={toolPanel ?? "edit"} className="animate-tab-in">
           {toolPanel ? (
             // A tool opened from the rail replaces the edit sections; the rail's Edit button returns to them.
             <section aria-label={panelLabel(t, toolPanel)}>
-              <div className="flex h-10 items-center gap-1 border-b border-panel-border px-3">
-                <h2 className="flex-1 text-xs font-medium">{panelLabel(t, toolPanel)}</h2>
+              <div className="flex h-10 items-center gap-1 border-b border-panel-border px-4">
+                <h2 className="flex-1 text-sm font-medium">{panelLabel(t, toolPanel)}</h2>
                 {toolPanel === "crop" ? <ResetPanelButton panel="crop" /> : null}
               </div>
-              <div className="px-3 py-2">
+              <div className="px-4 py-2">
                 <RegistryPanel value={toolPanel} compact={false} />
                 {toolPanel === "crop" ? (
                   <Accordion
@@ -217,7 +221,7 @@ export function AdjustmentPanel(
                     collapsible
                     value={geometryOpen ? "geometry" : ""}
                     onValueChange={toggleGeometry}
-                    className="-mx-3"
+                    className="-mx-4"
                   >
                     <AccordionItem value="geometry" className="border-b-0">
                       <AccordionTrigger>{panelLabel(t, "geometry")}</AccordionTrigger>

@@ -31,7 +31,7 @@ export function DevelopNavbarActions() {
           variant="text"
           size="small"
           label={t("common.info")}
-          className="md:hidden"
+          className="pointer-coarse:size-11 md:hidden"
           onClick={() => useDevelopUiStore.getState().setMobilePhotoInfoOpen(true)}
           icon={<Info aria-hidden="true" />}
         />

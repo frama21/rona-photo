@@ -159,6 +159,7 @@ export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element
         path="temp"
         meta={COLOR_PARAMS.temp}
         trackGradient={TEMP_GRADIENT}
+        curve="log"
         display={wb?.temp}
       />
       <AdjustmentSlider

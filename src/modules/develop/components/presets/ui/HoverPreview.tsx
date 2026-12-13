@@ -8,14 +8,32 @@ import { PreviewPane } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import type { Look } from "@/modules/develop/components/presets/types/preset-gallery.types"
 
+/**
+ * A hover preview that takes no room until something is hovered: it floats over the top of the list below (pointer
+ * events pass through, so the rows under it keep their hover and nothing shifts).
+ * @param props - The preview to float.
+ * @returns The floating slot, or nothing while idle.
+ */
+export function FloatingPreview({
+  active,
+  children
+}: Readonly<{ active: boolean; children: React.ReactNode }>): React.JSX.Element | null {
+  if (!active) return null
+  return (
+    <div className="relative z-10 h-0">
+      <div className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden rounded-md border border-panel-border bg-surface shadow-e1">
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export function HoverPreview({
   image,
-  hovered,
-  idleText
+  hovered
 }: Readonly<{
   image: ImageRecord
   hovered: Look | null
-  idleText: string
 }>): React.JSX.Element {
   const t = useT()
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null)
@@ -48,10 +66,12 @@ export function HoverPreview({
   }, [hovered, image])
 
   return (
-    <PreviewPane
-      url={previewUrl}
-      message={hovered ? t("history.history-panel.rendering-preview") : idleText}
-      caption={hovered?.name}
-    />
+    <FloatingPreview active={hovered !== null}>
+      <PreviewPane
+        url={previewUrl}
+        message={t("history.history-panel.rendering-preview")}
+        caption={hovered?.name}
+      />
+    </FloatingPreview>
   )
 }

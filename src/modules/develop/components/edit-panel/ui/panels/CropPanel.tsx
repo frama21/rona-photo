@@ -164,7 +164,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
         </IconTooltip>
       </div>
       <div className="flex items-center gap-2">
-        <Label htmlFor="crop-aspect-select" className="w-18 shrink-0 text-xs text-muted-foreground">
+        <Label htmlFor="crop-aspect-select" className="w-18 shrink-0 text-sm font-medium">
           {t("common.aspect")}
         </Label>
         <Select value={crop.aspectRatio} onValueChange={v => applyAspect(v as CropAspect)}>
@@ -188,7 +188,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
         </Select>
       </div>
       {crop.aspectRatio === "custom" ? (
-        <div className="mt-1.5 flex items-center gap-1.5 pl-20">
+        <div className="mt-2 flex items-center gap-1.5 pl-20">
           <Input
             id="crop-ratio-width"
             name="crop-ratio-width"
@@ -214,17 +214,17 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
           />
         </div>
       ) : null}
-      <fieldset className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1">
+      <fieldset className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
         <legend className="sr-only">{t("develop.crop-panel.position-size")}</legend>
         {CROP_FIELDS.map(({ field, labelKey }) => (
           <div key={field} className="flex items-center justify-between gap-1.5">
-            <Label htmlFor={`crop-field-${field}`} className="text-xs text-muted-foreground">
+            <Label htmlFor={`crop-field-${field}`} className="text-sm font-medium">
               {t(labelKey)}
             </Label>
             <NumberField
               id={`crop-field-${field}`}
               aria-label={t(labelKey)}
-              className="w-16"
+              className="h-7 w-16 border-border text-xs"
               min={field === "width" || field === "height" ? 1 : 0}
               max={field === "x" || field === "width" ? source.width : source.height}
               step={1}
@@ -260,7 +260,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
             checked={crop.constrainToImage}
             onCheckedChange={v => setSwitch("crop.constrainToImage", v, "Constrain Crop")}
           />
-          <Label htmlFor="crop-constrain" className="text-xs">
+          <Label htmlFor="crop-constrain" className="text-sm">
             {t("develop.crop-panel.constrain-to-image")}
           </Label>
         </div>
@@ -270,7 +270,7 @@ export function CropPanel({ compact = false }: { compact?: boolean } = {}): Reac
             checked={crop.enabled}
             onCheckedChange={v => setSwitch("crop.enabled", v, "Crop")}
           />
-          <Label htmlFor="crop-enabled" className="text-xs">
+          <Label htmlFor="crop-enabled" className="text-sm">
             {t("develop.crop-panel.enable-crop")}
           </Label>
           {/* Desktop: the reset sits in the Crop panel header. */}

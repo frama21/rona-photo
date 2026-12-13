@@ -71,17 +71,18 @@ export function HSLPanel(props: { onDone?: () => void } = {}): React.JSX.Element
   // Luminance channel drives the monochrome conversion, as before.
   return (
     <div>
-      <div className="mb-1.5 flex justify-end">
-        <ResetPanelButton panel="hsl" />
-      </div>
       <Tabs defaultValue="hue">
-        <TabsList className="grid h-7 w-full grid-cols-3">
-          {CHANNELS.map(c => (
-            <TabsTrigger key={c.key} value={c.key} className="h-6 text-xs">
-              {labelOf(t, c.label)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        {/* The reset shares the channel tabs' row (the sub-group's header row) instead of a row of its own. */}
+        <div className="flex items-center gap-1">
+          <TabsList className="grid h-7 min-w-0 flex-1 grid-cols-3">
+            {CHANNELS.map(c => (
+              <TabsTrigger key={c.key} value={c.key} className="h-6 text-xs">
+                {labelOf(t, c.label)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <ResetPanelButton panel="hsl" />
+        </div>
         {CHANNELS.map(c => (
           <TabsContent key={c.key} value={c.key} className="mt-2 space-y-0.5">
             {COLOR_RANGES.map(range => (

@@ -36,12 +36,14 @@ export function PhotoInfo({ image }: Readonly<{ image: ImageRecord }>): React.JS
       <div>
         <p className="mb-2 text-sm font-medium text-foreground">{t("common.catalog")}</p>
         <CatalogControls image={image} {...marks} />
-        <KeyValueList>
-          <KeyValueRow
-            label={t("common.keywords")}
-            value={image.keywords.length > 0 ? image.keywords.join(", ") : "—"}
-          />
-        </KeyValueList>
+        <div className="mt-4">
+          <KeyValueList>
+            <KeyValueRow
+              label={t("common.keywords")}
+              value={image.keywords.length > 0 ? image.keywords.join(", ") : "—"}
+            />
+          </KeyValueList>
+        </div>
       </div>
 
       <Section title={t("common.file")}>

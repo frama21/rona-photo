@@ -175,7 +175,7 @@ export function CropChrome({
       {/* One-time hint */}
       <div
         className={cn(
-          "pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded bg-toolbar px-2 py-0.5 text-xs text-muted-foreground transition-opacity duration-500",
+          "pointer-events-none absolute left-1/2 top-2 max-w-full -translate-x-1/2 truncate whitespace-nowrap rounded bg-toolbar px-2 py-0.5 text-xs text-muted-foreground transition-opacity duration-500",
           hintVisible ? "opacity-100" : "opacity-0"
         )}
       >

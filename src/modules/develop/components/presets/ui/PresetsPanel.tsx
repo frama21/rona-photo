@@ -28,6 +28,7 @@ import {
 import { parsePresetImport, serializePresets } from "../services/preset-io.service"
 import { PresetGallery } from "./PresetGallery"
 import { HoverPreview } from "./HoverPreview"
+import { panelKeyLabel } from "../../edit-panel/helpers/panel-key-label.helper"
 import { LutPanel } from "../../edit-panel/ui/panels/LutPanel"
 import { groupByFolder } from "@/modules/develop/components/presets/helpers/preset-gallery.helper"
 import { useT } from "@/shared/i18n"
@@ -107,17 +108,18 @@ function SavePresetDialog({
   const t = useT()
 
   const addPreset = useAppStore(s => s.catalog.addPreset)
+  const defaultFolder = t("presets.presets-panel.default-folder")
   const [name, setName] = React.useState("")
-  const [folder, setFolder] = React.useState("My Presets")
+  const [folder, setFolder] = React.useState(defaultFolder)
   const [panels, setPanels] = React.useState<PanelKey[]>(DEFAULT_SAVE_PANELS)
 
   React.useEffect(() => {
     if (open) {
       setName("")
-      setFolder("My Presets")
+      setFolder(defaultFolder)
       setPanels(DEFAULT_SAVE_PANELS)
     }
-  }, [open])
+  }, [open, defaultFolder])
 
   /**
    * Ticks or unticks a panel for the new preset.
@@ -136,7 +138,7 @@ function SavePresetDialog({
     addPreset({
       id: uuid(),
       name: trimmed,
-      folder: folder.trim() || "My Presets",
+      folder: folder.trim() || defaultFolder,
       category: "user",
       createdAt: new Date().toISOString(),
       panels,
@@ -187,22 +189,22 @@ function SavePresetDialog({
                   <Checkbox
                     checked={panels.includes(panel)}
                     onCheckedChange={checked => togglePanel(panel, checked === true)}
-                    aria-label={PANEL_LABELS[panel]}
+                    aria-label={panelKeyLabel(t, panel)}
                   />
-                  {PANEL_LABELS[panel]}
+                  {panelKeyLabel(t, panel)}
                 </label>
               ))}
             </div>
           </fieldset>
         </div>
         <DialogFooter>
-          <Button variant="text" size="small" onClick={() => onOpenChange(false)}>
+          <Button variant="text" size="regular" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
           <Button
-            variant="tonal"
+            variant="flat"
             color="accent"
-            size="small"
+            size="regular"
             onClick={save}
             disabled={!name.trim() || panels.length === 0}
           >
@@ -270,12 +272,8 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
   return (
     <div className="flex flex-col">
       <div
-        className={cn(
-          "flex items-center gap-1",
-          compact ? "order-last justify-end pt-2" : "border-b border-panel-border px-2 py-1.5"
-        )}
+        className={cn("flex items-center gap-1", compact ? "order-last justify-end pt-2" : "justify-end pb-1.5")}
       >
-        {!compact && <span className="flex-1 text-xs font-semibold text-foreground">{t("common.presets")}</span>}
         <Button
           variant="text"
           size="small"
@@ -325,25 +323,23 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
         <PresetGallery key={editingImage.id} image={editingImage} userPresets={userPresets} />
       )}
 
-      {!compact && editingImage && (
-        <HoverPreview image={editingImage} hovered={hovered} idleText={t("presets.presets-panel.hover-preset")} />
-      )}
+      {!compact && editingImage && <HoverPreview image={editingImage} hovered={hovered} />}
 
       {!compact && (
         <PreviewHoverContext.Provider value={setHovered}>
-          <div className="px-1 pb-2">
-            <p className="px-1 pt-2 text-xs font-semibold text-muted-foreground">
+          <div className="pb-2">
+            <p className="pt-2 pb-0.5 text-xs font-semibold text-muted-foreground">
               {t("presets.presets-panel.built-in")}
             </p>
             {builtInGroups.map(([folder, presets]) => (
               <FolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
             ))}
 
-            <p className="px-1 pt-3 text-xs font-semibold text-muted-foreground">
+            <p className="pt-3 pb-0.5 text-xs font-semibold text-muted-foreground">
               {t("presets.presets-panel.user-presets")}
             </p>
             {userGroups.length === 0 ? (
-              <p className="px-2 py-1.5 text-xs text-muted-foreground">
+              <p className="py-1.5 text-xs text-muted-foreground">
                 {t("presets.presets-panel.no-user-presets-yet")}
               </p>
             ) : (
@@ -357,8 +353,8 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
 
       {/* Desktop: LUTs live under Presets, like mobile's Presets ▸ LUT. */}
       {!compact && (
-        <section className="border-t border-panel-border px-2 py-2" aria-label={t("common.lut")}>
-          <p className="px-1 pb-1 text-xs font-semibold text-muted-foreground">{t("common.lut")}</p>
+        <section className="border-t border-panel-border py-2" aria-label={t("common.lut")}>
+          <p className="pb-1 text-xs font-semibold text-muted-foreground">{t("common.lut")}</p>
           <LutPanel />
         </section>
       )}

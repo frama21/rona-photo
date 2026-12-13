@@ -54,8 +54,8 @@ function ProfileList({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Ele
 
   return (
     <div>
-      <div className="-mx-2">
-        <HoverPreview image={image} hovered={hovered} idleText={t("develop.profile.hover")} />
+      <div>
+        <HoverPreview image={image} hovered={hovered} />
       </div>
       <ul className="flex flex-col py-1">
         {looks.map(look => (

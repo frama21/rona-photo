@@ -1,10 +1,12 @@
 import { lazy, Suspense } from "react"
 import { labelOf } from "../../../../helpers/labels.helper"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
+import { PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { SHARPENING, NOISE } from "../../constants/detail-panel.constant"
-import { PanelFallback } from "@/shared/components/ui"
+import { Button, PanelFallback } from "@/shared/components/ui"
+import { useAppStore } from "@/app/stores"
+import { useEditingImage } from "@/modules/develop/hooks/use-editing-image.hook"
 
 // Mobile only: the AI tab loads with its first open (the enhancement pipeline is not needed to edit).
 const AiEnhanceSection = lazy(() =>
@@ -14,6 +16,8 @@ const AiEnhanceSection = lazy(() =>
 /** `compact` (mobile) shows Sharpening / Noise Reduction as chips instead of stacking them. */
 export function DetailPanel({ compact = false }: Readonly<{ compact?: boolean }>): React.JSX.Element {
   const t = useT()
+  const image = useEditingImage()
+  const openModal = useAppStore(st => st.ui.openModal)
 
   const sections = [
     {
@@ -60,11 +64,23 @@ export function DetailPanel({ compact = false }: Readonly<{ compact?: boolean }>
 
   return (
     <div>
-      {!compact && <PanelActions panel="detail" />}
       <PanelSections sections={sections} compact={compact} label={t("common.detail")} panel="detail" />
-      {/* The AI Denoise / Super-Resolution controls moved to the Enhancement
-          dialog — they now bake into a .DNG rather than run at export. */}
-      {!compact && <PanelCaption>{t("develop.detail-panel.ai-denoise-super-resolution")}</PanelCaption>}
+      {/* Both open the Enhancement dialog (same action as the right-click menu); the AI ops bake into a .DNG. */}
+      {!compact && image ? (
+        <div className="mt-3 flex gap-2">
+          {(["ai-denoise", "super-resolution"] as const).map(key => (
+            <Button
+              key={key}
+              variant="outlined"
+              size="small"
+              className="h-8 min-w-0 flex-1 text-xs"
+              onClick={() => openModal("enhance", { imageIds: [image.id] })}
+            >
+              {t(`develop.detail-panel.${key}`)}
+            </Button>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

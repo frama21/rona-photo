@@ -13,6 +13,10 @@ export interface AdjustmentSliderProps {
   leading?: ReactNode
   /** Shows the stored value in other units (PV2 RAW Temp/Tint: the real Kelvin/tint around As Shot). */
   display?: SliderDisplay
+  /** `log`: the track position follows the logarithm of the shown value (Temp: 2000-50000 K is mostly useless linearly). Stored values stay in their own unit. */
+  /** Greys the row out and ignores input (e.g. a LUT intensity with no LUT). */
+  disabled?: boolean
+  curve?: "log"
 }
 
 /** A monotonic mapping between a stored adjustment and what its row shows and accepts. */

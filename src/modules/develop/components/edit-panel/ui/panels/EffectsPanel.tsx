@@ -1,6 +1,6 @@
 import { EFFECTS_PARAMS } from "@/shared/entities/edit-settings"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelActions, PanelSections } from "./PanelChrome"
+import { PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { VIGNETTE, GRAIN } from "../../constants/effects-panel.constant"
 
@@ -35,7 +35,6 @@ export function EffectsPanel({ compact = false }: Readonly<{ compact?: boolean }
 
   return (
     <div>
-      {!compact && <PanelActions panel="effects" />}
       <PanelSections sections={sections} compact={compact} label={t("develop.panel.effects")} panel="effects" />
     </div>
   )

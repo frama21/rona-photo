@@ -124,17 +124,17 @@ export function MaskGeometryFields({ mask }: Readonly<{ mask: LinearMask | Radia
         })()
 
   return (
-    <fieldset className="grid grid-cols-2 gap-x-3 gap-y-1">
+    <fieldset className="grid grid-cols-2 gap-x-3 gap-y-2">
       <legend className="sr-only">{t("masking.geometry.legend")}</legend>
       {fields.map(f => (
-        <div key={f.key} className="flex items-center justify-between gap-1.5">
-          <Label htmlFor={`mask-${mask.id}-${f.key}`} className="text-xs text-muted-foreground">
+        <div key={f.key} className="flex min-w-0 flex-col gap-1">
+          <Label htmlFor={`mask-${mask.id}-${f.key}`} className="truncate text-sm font-medium">
             {t(f.labelKey)}
           </Label>
           <NumberField
             id={`mask-${mask.id}-${f.key}`}
             aria-label={t("common.label-with-unit", { label: t(f.labelKey), unit: f.unit })}
-            className="w-16"
+            className="h-7 w-full border-border text-xs"
             min={f.min}
             max={f.max}
             step={f.decimals ? 0.1 : 1}

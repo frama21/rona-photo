@@ -55,7 +55,8 @@ export function ZoomControls({ displayScale }: Readonly<ZoomControlsProps>) {
           variant="text"
           size="small"
           className="w-11 px-0 text-xs tabular-nums"
-          aria-label={t("develop.zoom-controls.zoom-to-100")}
+          // The shown percentage stays in the name (WCAG 2.5.3 label in name).
+          aria-label={t("develop.zoom-controls.zoom-to-100-at", { percent: Math.round(displayScale * 100) })}
           onClick={() => zoomTo(1)}
         >
           {Math.round(displayScale * 100)}%

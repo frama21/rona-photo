@@ -57,7 +57,11 @@ export function MobileRetouchPanel(): React.JSX.Element {
 
       <SliderField
         label={t("develop.retouch-panel.brush-size")}
-        value={<span className="text-xs tabular-nums text-muted-foreground">{brush.size}</span>}
+        value={
+          <span className="text-[13px] tabular-nums text-muted-foreground pointer-coarse:text-base">
+            {brush.size}
+          </span>
+        }
       >
         <Slider
           aria-label={t("develop.retouch-panel.brush-size")}
@@ -73,7 +77,11 @@ export function MobileRetouchPanel(): React.JSX.Element {
         <div className="animate-sub-in">
           <SliderField
             label={t("common.feather")}
-            value={<span className="text-xs tabular-nums text-muted-foreground">{brush.feather}</span>}
+            value={
+              <span className="text-[13px] tabular-nums text-muted-foreground pointer-coarse:text-base">
+                {brush.feather}
+              </span>
+            }
           >
             <Slider
               aria-label={t("common.feather")}

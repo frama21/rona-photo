@@ -72,7 +72,7 @@ export function MaskCard({
 
   const combineRow = canCombine && (
     <div className="flex items-center justify-between gap-2">
-      <Label className="text-xs text-muted-foreground">{t("masking.mask-card.combine")}</Label>
+      <Label className="text-sm font-medium">{t("masking.mask-card.combine")}</Label>
       <Select value={combineMode} onValueChange={v => setCombine(v as CombineMode)}>
         <SelectTrigger className="h-7 w-32 text-xs" aria-label={t("masking.mask-card.combine-mode")}>
           <SelectValue />
@@ -199,7 +199,7 @@ export function MaskCard({
 
   // One group at a time behind chips (Lightroom's grouping) instead of a ~20-control scroll, on desktop and mobile.
   const body = (
-    <div className="flex flex-col gap-2 pt-1 pr-2 pb-3 pl-3">
+    <div className="flex min-w-0 flex-col gap-2 px-2 pt-1 pb-3">
       <ChipTabs
         aria-label={mask.name}
         tabs={[
@@ -262,7 +262,7 @@ export function MaskCard({
           type="button"
           onClick={selectMask}
           aria-current={isActive ? "true" : undefined}
-          className={`h-7 min-w-0 flex-1 truncate rounded-sm px-2 text-left text-[13px] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 ${isActive ? "font-medium" : ""}`}
+          className={`h-7 min-w-0 flex-1 truncate rounded-sm px-1.5 text-left text-[13px] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 ${isActive ? "font-medium" : ""}`}
           title={mask.name}
         >
           {mask.name}

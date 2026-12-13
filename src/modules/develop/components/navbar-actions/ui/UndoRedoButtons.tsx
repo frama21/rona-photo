@@ -24,6 +24,7 @@ export function UndoRedoButtons() {
         <Button
           variant="text"
           size="small"
+          className="pointer-coarse:size-11"
           label={t("common.undo")}
           disabled={!canUndo}
           onClick={undo}
@@ -34,6 +35,7 @@ export function UndoRedoButtons() {
         <Button
           variant="text"
           size="small"
+          className="pointer-coarse:size-11"
           label={t("common.redo")}
           disabled={!canRedo}
           onClick={redo}

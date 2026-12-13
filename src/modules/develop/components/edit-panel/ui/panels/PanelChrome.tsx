@@ -1,10 +1,11 @@
 import { RotateCcw } from "lucide-react"
 import { cn } from "@/shared/helpers/cn.helper"
-import { PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
+import type { PanelKey } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import type { PanelSection } from "../../types/panel-chrome.types"
+import { panelKeyLabel } from "../../helpers/panel-key-label.helper"
 
 /** Right-aligned action row shown at the top of each panel's content. */
 export function PanelActions(props: Readonly<{ children?: React.ReactNode; panel: PanelKey }>): React.JSX.Element {
@@ -17,6 +18,7 @@ export function PanelActions(props: Readonly<{ children?: React.ReactNode; panel
   )
 }
 
+/** Reset-panel icon button (sized to the 24 px row, 44 px hit area on touch). */
 export function ResetPanelButton(props: Readonly<{ panel: PanelKey; className?: string }>): React.JSX.Element {
   const t = useT()
 
@@ -29,22 +31,30 @@ export function ResetPanelButton(props: Readonly<{ panel: PanelKey; className?: 
             variant="text"
             size="small"
             className={cn("h-6 w-6", props.className)}
-            label={t("develop.panel-chrome.reset", { panel: PANEL_LABELS[panel] })}
+            label={t("develop.panel-chrome.reset", { panel: panelKeyLabel(t, panel) })}
             onClick={() => useEditorStore.getState().resetPanelSettings(panel)}
             icon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
           />
         }
       />
       <TooltipContent side="left" className="text-xs">
-        {t("develop.panel-chrome.reset-tooltip", { panel: PANEL_LABELS[panel] })}
+        {t("develop.panel-chrome.reset-tooltip", { panel: panelKeyLabel(t, panel) })}
       </TooltipContent>
     </Tooltip>
   )
 }
 
-/** Small group heading inside a panel. */
-function GroupHeading(props: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
-  return <p className="mb-1 mt-2.5 text-xs font-medium text-muted-foreground">{props.children}</p>
+/**
+ * Sub-group heading inside a panel, in the same style as the Color Mix / Grading accordion triggers. The panel's
+ * reset, when given, sits at the end of this row instead of on a row of its own.
+ */
+function GroupHeading(props: Readonly<{ children: React.ReactNode; reset?: PanelKey }>): React.JSX.Element {
+  return (
+    <div className="mt-2 mb-1 flex min-h-8 items-center gap-1 pointer-coarse:min-h-10">
+      <h3 className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{props.children}</h3>
+      {props.reset ? <ResetPanelButton panel={props.reset} /> : null}
+    </div>
+  )
 }
 
 /**
@@ -73,9 +83,14 @@ export function PanelSections(
     )
   return (
     <>
-      {sections.map(section => (
+      {sections.map((section, i) => (
         <div key={section.value}>
-          {section.heading === false ? null : <GroupHeading>{section.label}</GroupHeading>}
+          {section.heading === false ? null : (
+            // The panel reset rides on the first heading; a panel with no heading keeps its own action row.
+            <GroupHeading reset={i === sections.findIndex(x => x.heading !== false) ? panel : undefined}>
+              {section.label}
+            </GroupHeading>
+          )}
           {section.content}
         </div>
       ))}

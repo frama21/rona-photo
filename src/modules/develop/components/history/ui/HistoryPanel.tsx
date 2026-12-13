@@ -7,6 +7,8 @@ import { renderSettingsPreview } from "@/shared/services/catalog"
 import type { HistoryState } from "@/shared/entities/image-record"
 import { Button, IconTooltip, ListRow, PreviewPane, Separator } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
+import { FloatingPreview } from "../../presets/ui/HoverPreview"
+import { historyLabelText } from "@/modules/develop/helpers/history-label.helper"
 import { SnapshotsList } from "./SnapshotsList"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
@@ -109,11 +111,13 @@ export function HistoryPanel({
         </IconTooltip>
       </div>
 
-      <PreviewPane
-        url={previewUrl}
-        message={hovered ? t("history.history-panel.rendering-preview") : t("history.history-panel.hover-state")}
-        caption={hovered?.label}
-      />
+      <FloatingPreview active={hovered !== null}>
+        <PreviewPane
+          url={previewUrl}
+          message={t("history.history-panel.rendering-preview")}
+          caption={hovered ? historyLabelText(t, hovered.label) : undefined}
+        />
+      </FloatingPreview>
 
       {/* Fixed-height, internally scrolling list keeps the column tidy however
           long the history grows (a heavy edit easily reaches the 200 cap). */}
@@ -121,7 +125,7 @@ export function HistoryPanel({
         {displayed.map(({ entry, index }) => (
           <ListRow
             key={entry.id}
-            label={entry.label}
+            label={historyLabelText(t, entry.label)}
             meta={timeOf(entry.at, locale)}
             selected={index === historyIndex}
             onSelect={() => jumpToHistory(index)}

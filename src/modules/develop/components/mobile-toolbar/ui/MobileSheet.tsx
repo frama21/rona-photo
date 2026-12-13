@@ -64,7 +64,7 @@ export function MobileSheet({
           <Button
             variant="text"
             size="small"
-            className="justify-self-start"
+            className="min-h-11 justify-self-start"
             prependIcon={<ChevronLeft aria-hidden="true" />}
             onClick={onBack}
           >
@@ -77,7 +77,7 @@ export function MobileSheet({
           type="button"
           aria-label={t("develop.mobile-sheet.close")}
           onClick={onClose}
-          className="flex h-5 w-16 items-center justify-center"
+          className="flex h-11 w-16 items-center justify-center"
         >
           <span aria-hidden="true" className="h-1 w-9 rounded-full bg-muted-foreground/50" />
         </button>
@@ -88,6 +88,7 @@ export function MobileSheet({
               variant="text"
               size="small"
               label={t("common.info")}
+              className="pointer-coarse:size-11"
               onClick={() => useDevelopUiStore.getState().setMobilePhotoInfoOpen(true)}
               icon={<Info />}
             />
@@ -98,7 +99,8 @@ export function MobileSheet({
         ref={scrollRef}
         className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pt-0.5 pb-0.5"
       >
-        {children}
+        {/* A wide sheet (tablet portrait) keeps its controls a readable width. */}
+        <div className="mx-auto w-full max-w-xl">{children}</div>
       </div>
     </section>
   )

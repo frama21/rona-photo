@@ -27,6 +27,7 @@ import { panelForPath, setByPath } from "../helpers/editor.helper"
 import type { EditorState } from "../types/editor.types"
 import { showAction } from "@/shared/components/action-hud"
 import { t } from "@/shared/i18n"
+import { historyLabelText } from "../helpers/history-label.helper"
 
 /**
  * Panels touched since the last commit. Module state rather than store state:
@@ -217,7 +218,7 @@ export const useEditorStore = create<EditorState>()(
         const label = img.history[img.historyIndex]?.label
         goToHistory(img.historyIndex - 1)
         // The only place all three undo sources (key, navbar, History panel) pass through: say what was undone.
-        if (label) showAction(t("develop.history.undid", { label }))
+        if (label) showAction(t("develop.history.undid", { label: historyLabelText(t, label) }))
       },
 
       redo: () => {
@@ -225,7 +226,7 @@ export const useEditorStore = create<EditorState>()(
         if (!img || img.historyIndex >= img.history.length - 1) return
         const label = img.history[img.historyIndex + 1]?.label
         goToHistory(img.historyIndex + 1)
-        if (label) showAction(t("develop.history.redid", { label }))
+        if (label) showAction(t("develop.history.redid", { label: historyLabelText(t, label) }))
       },
 
       jumpToHistory: index => goToHistory(index),

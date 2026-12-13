@@ -3,7 +3,7 @@ import { FileUp, X } from "lucide-react"
 import { importLutFile } from "@/shared/services/catalog"
 import { Button, toast, IconTooltip } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelActions } from "./PanelChrome"
+import { ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import { INTENSITY_META } from "../../constants/lut-panel.constant"
@@ -39,7 +39,6 @@ export function LutPanel(): React.JSX.Element {
 
   return (
     <div>
-      <PanelActions panel="lut" />
       <input
         ref={fileInputRef}
         id="lut-file-input"
@@ -65,6 +64,7 @@ export function LutPanel(): React.JSX.Element {
           <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
           {t("develop.lut-panel.import-lut-cube-3dl")}
         </Button>
+        <ResetPanelButton panel="lut" />
       </div>
       {lut.fileName ? (
         <div className="mt-2 flex items-center justify-between gap-2 rounded-sm bg-surface-hover px-2 py-1.5">
@@ -90,6 +90,7 @@ export function LutPanel(): React.JSX.Element {
           label={t("common.intensity")}
           historyLabel="LUT Intensity"
           path="lut.intensity"
+          disabled={!lut.fileName}
           meta={INTENSITY_META}
         />
       </div>

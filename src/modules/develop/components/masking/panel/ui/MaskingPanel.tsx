@@ -78,7 +78,7 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
   )
 
   return (
-    <div className={compact ? "flex flex-col gap-1.5 p-1" : "flex flex-col gap-2 p-2"}>
+    <div className={compact ? "flex flex-col gap-1.5" : "flex flex-col gap-2"}>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -145,17 +145,17 @@ export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): R
         </ul>
       )}
 
-      <div className="flex items-center justify-between border-t border-border pt-2">
-        <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center justify-between gap-2 border-t border-border pt-2">
+        <div className="flex min-w-0 items-center gap-2">
           <Switch id="mask-overlay-switch" checked={showMaskOverlay} onCheckedChange={setShowMaskOverlay} />
-          <Label htmlFor="mask-overlay-switch" className="text-xs">
+          <Label htmlFor="mask-overlay-switch" className="truncate text-xs whitespace-nowrap">
             {t("masking.masking-panel.show-overlay")}
           </Label>
         </div>
         <Button
           variant="text"
           size="small"
-          className="text-status-error hover:text-status-error"
+          className="shrink-0 px-2 whitespace-nowrap text-status-error hover:text-status-error"
           disabled={masks.length === 0}
           onClick={() => {
             void confirmDialog({

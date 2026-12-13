@@ -5,7 +5,7 @@ import { Button, Label, Switch, toast } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { sampleActiveImageData } from "../../helpers/sample-image-data.helper"
 import { AdjustmentSlider } from "../AdjustmentSlider"
-import { PanelActions, PanelCaption, PanelSections } from "./PanelChrome"
+import { PanelCaption, PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import { meta } from "../../helpers/optics-panel.helper"
@@ -110,7 +110,7 @@ export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>
             <Zap className="h-3.5 w-3.5" aria-hidden="true" />
             {t("develop.optics-panel.remove-ca")}
           </Button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <Switch
               id="optics-lens-profile"
               checked={lensEnabled}
@@ -160,14 +160,14 @@ export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>
       label: t("develop.optics-panel.defringe"),
       content: (
         <>
-          <div className="flex items-center gap-2 pb-1">
+          <div className="flex items-center justify-end gap-2 pb-1">
             <Switch
               id="optics-defringe"
               checked={defringeEnabled}
               onCheckedChange={v => setSwitch("defringe.enabled", v, "Defringe")}
             />
             <Label htmlFor="optics-defringe" className="text-xs">
-              {t("develop.optics-panel.defringe")}
+              {t("develop.optics-panel.enabled")}
             </Label>
           </div>
           <SliderGroup enabled={defringeEnabled}>
@@ -188,7 +188,6 @@ export function OpticsPanel({ compact = false }: Readonly<{ compact?: boolean }>
 
   return (
     <div>
-      {!compact && <PanelActions panel="optics" />}
       <PanelSections sections={sections} compact={compact} label={t("develop.panel.optics")} panel="optics" />
     </div>
   )

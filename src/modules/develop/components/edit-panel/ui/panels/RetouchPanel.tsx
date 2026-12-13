@@ -1,16 +1,7 @@
 import { labelOf } from "../../../../helpers/labels.helper"
 import { Trash2 } from "lucide-react"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import {
-  Badge,
-  Button,
-  Label,
-  NumberField,
-  Slider,
-  SliderField,
-  ToggleGroup,
-  ToggleGroupItem
-} from "@/shared/components/ui"
+import { Badge, Button, Label, NumberField, Slider, SliderField, SegmentedControl } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
 import { setSpotField, spotFields } from "../../../viewer/helpers/retouch-keys.helper"
 import type { SpotField } from "@/modules/develop/components/viewer/types/retouch-keys.types"
@@ -32,7 +23,12 @@ function BrushSettingRow(
 ): React.JSX.Element {
   const { label, min, max, value, onChange } = props
   return (
-    <SliderField label={label} value={<span className="text-xs tabular-nums text-muted-foreground">{value}</span>}>
+    <SliderField
+      label={label}
+      value={
+        <span className="text-[13px] tabular-nums text-muted-foreground pointer-coarse:text-base">{value}</span>
+      }
+    >
       <Slider
         aria-label={label}
         min={min}
@@ -145,19 +141,13 @@ function DesktopRetouchPanel(): React.JSX.Element {
   return (
     <div>
       <PanelActions panel="retouch" />
-      <ToggleGroup
-        type="single"
-        value={current}
-        onValueChange={setTool}
-        aria-label={t("develop.retouch-panel.retouch-tool")}
-        className="justify-start pb-1"
-      >
-        {SPOT_TOOLS.map(({ tool, label }) => (
-          <ToggleGroupItem key={tool} value={tool} className="h-7 px-2 text-xs">
-            {labelOf(t, label)}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <SegmentedControl
+        fill
+        label={t("develop.retouch-panel.retouch-tool")}
+        value={current || "none"}
+        onChange={setTool}
+        options={SPOT_TOOLS.map(({ tool, label }) => ({ value: tool, label: labelOf(t, label) }))}
+      />
       <PanelCaption>
         {activeTool === "redeye"
           ? t("develop.retouch-panel.caption-redeye")
@@ -177,7 +167,6 @@ function DesktopRetouchPanel(): React.JSX.Element {
         value={brushSettings.feather}
         onChange={v => useEditorStore.getState().setBrushSettings({ feather: v })}
       />
-      <PanelCaption>{t("develop.retouch-panel.spot-opacity-is-fixed")}</PanelCaption>
       <div className="mt-2 space-y-1">
         {spots.length === 0 ? (
           <p className="text-xs text-muted-foreground">{t("develop.retouch-panel.no-retouch-spots-yet")}</p>

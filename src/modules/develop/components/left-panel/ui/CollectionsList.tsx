@@ -1,3 +1,4 @@
+import { builtinSmartKey, type SmartCollection } from "@/shared/entities/project-db"
 import type { LucideIcon } from "lucide-react"
 import { Images, Layers, FolderCog } from "lucide-react"
 import { useAppStore } from "@/app/stores"
@@ -41,6 +42,15 @@ function GroupLabel({ children }: Readonly<{ children: React.ReactNode }>): Reac
  */
 export function CollectionsList(): React.JSX.Element {
   const t = useT()
+  /**
+   * A built-in smart collection's translated name; a user's own keeps its stored name.
+   * @param sc - The smart collection.
+   * @returns The name to show.
+   */
+  const builtinName = (sc: SmartCollection): string => {
+    const key = builtinSmartKey(sc)
+    return key ? t(`library.smart-builtin.${key}`) : sc.name
+  }
 
   const collections = useAppStore(s => s.catalog.collections)
   const smartCollections = useAppStore(s => s.catalog.smartCollections)
@@ -50,7 +60,7 @@ export function CollectionsList(): React.JSX.Element {
   const allActive = !filter.collectionId && !filter.smartCollectionId
 
   return (
-    <div className="py-1">
+    <div className="px-2 py-1">
       <RowButton
         active={allActive}
         icon={Images}
@@ -73,7 +83,7 @@ export function CollectionsList(): React.JSX.Element {
           key={sc.id}
           active={filter.smartCollectionId === sc.id}
           icon={FolderCog}
-          label={sc.name}
+          label={builtinName(sc)}
           onClick={() => setFilter({ smartCollectionId: sc.id, collectionId: null })}
         />
       ))}

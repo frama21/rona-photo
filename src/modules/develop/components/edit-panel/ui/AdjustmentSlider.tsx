@@ -2,16 +2,18 @@ import { memo, useMemo } from "react"
 import { NumberField, Slider, SliderField } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { formatSigned } from "@/shared/helpers/format.helper"
+import { formatNumber } from "@/shared/helpers/format-intl.helper"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores/editor.store"
 import { getByPath } from "@/modules/develop/components/edit-panel/helpers/adjustment-slider.helper"
 import type { AdjustmentSliderProps } from "@/modules/develop/components/edit-panel/types/adjustment-slider.types"
+import { POS_MAX } from "@/modules/develop/components/edit-panel/constants/adjustment-slider.constant"
 
 export const AdjustmentSlider = memo(function AdjustmentSlider(props: AdjustmentSliderProps): React.JSX.Element {
   const t = useT()
   const locale = useLocale()
 
-  const { label, path, meta, historyLabel, trackGradient, leading, display } = props
+  const { label, path, meta, historyLabel, trackGradient, leading, display, curve, disabled } = props
   const value = useEditorStore(s => getByPath(s.editSettings, path))
   /**
    * What the row shows for a stored value.
@@ -19,7 +21,26 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
    * @returns The shown value.
    */
   const shown = (v: number): number => (display ? display.toDisplay(v) : v)
-  const modified = value !== meta.defaultValue
+  const modified = !disabled && value !== meta.defaultValue
+  const lo = display?.min ?? meta.min
+  const hi = display?.max ?? meta.max
+  /**
+   * Track position (0-1000) of a stored value; identity when the track is linear.
+   * @param v - The stored value.
+   * @returns The track position.
+   */
+  const toPos = (v: number): number =>
+    curve === "log" ? (Math.log(Math.max(shown(v), lo) / lo) / Math.log(hi / lo)) * POS_MAX : v
+  /**
+   * Stored value for a track position.
+   * @param p - The track position.
+   * @returns The stored value.
+   */
+  const fromPos = (p: number): number => {
+    if (curve !== "log") return p
+    const k = Math.round((lo * Math.pow(hi / lo, p / POS_MAX)) / meta.step) * meta.step
+    return display ? display.fromDisplay(k) : Math.min(meta.max, Math.max(meta.min, k))
+  }
   // The row re-renders on every tick of a drag; the labels only depend on the language and the row, so format them once.
   const resetLabel = useMemo(() => t("develop.adjustment-slider.reset", { label }), [t, label])
   const valueLabel = useMemo(() => t("develop.adjustment-slider.value", { label }), [t, label])
@@ -58,6 +79,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
       value={
         <NumberField
           aria-label={valueLabel}
+          disabled={disabled}
           value={shown(value)}
           min={display?.min ?? meta.min}
           max={display?.max ?? meta.max}
@@ -65,7 +87,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
           decimals={meta.decimals}
           signed={meta.min < 0}
           className={cn(
-            "relative z-10 w-14 text-[13px] transition-colors duration-(--dur-base)",
+            "relative z-10 -mr-1 w-14 text-[13px] transition-colors duration-(--dur-base)",
             modified ? "text-foreground" : "text-muted-foreground"
           )}
           onValueChange={d => setAdjustment(display ? display.fromDisplay(d) : d)}
@@ -77,22 +99,30 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
         {trackGradient ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full opacity-70"
+            className="pointer-events-none absolute inset-x-1.5 top-1/2 h-1 -translate-y-1/2 rounded-full opacity-70"
             style={{ background: trackGradient }}
           />
         ) : null}
         <Slider
           aria-label={label}
-          min={meta.min}
-          max={meta.max}
-          step={meta.step}
-          value={[value]}
+          disabled={disabled}
+          min={curve === "log" ? 0 : meta.min}
+          max={curve === "log" ? POS_MAX : meta.max}
+          step={curve === "log" ? 1 : meta.step}
+          value={[toPos(value)]}
           // A gradient track (temp/tint) already shows direction; elsewhere the fill grows from the neutral value.
-          origin={meta.defaultValue}
+          origin={toPos(meta.defaultValue)}
           fill={!trackGradient}
-          valueText={v => formatSigned(shown(v), meta.decimals, locale) + (meta.unit ? ` ${meta.unit}` : "")}
-          onValueChange={([v]) => setAdjustment(v)}
-          onValueCommit={([v]) => commit(v)}
+          // Same text as the number box, also when the track position is not the value itself.
+          valueText={p => {
+            // At rest the track sits on the stored value itself (a log position rounds), so read that, not a rounded one.
+            const v = shown(Math.abs(p - toPos(value)) < 1e-6 ? value : fromPos(p))
+            const text =
+              meta.min < 0 ? formatSigned(v, meta.decimals, locale) : formatNumber(v, locale, meta.decimals)
+            return text + (meta.unit ? ` ${meta.unit}` : "")
+          }}
+          onValueChange={([p]) => setAdjustment(fromPos(p))}
+          onValueCommit={([p]) => commit(fromPos(p))}
           trackClassName={trackGradient ? "bg-transparent" : undefined}
         />
       </div>

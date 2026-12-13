@@ -29,7 +29,7 @@ export function OpenStatus({
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute left-1/2 top-3 z-(--z-panel) flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-panel-border bg-toolbar px-2.5 py-1 text-xs text-muted-foreground"
+      className="pointer-events-none absolute left-1/2 top-[calc(3.5rem+env(safe-area-inset-top)+0.75rem)] md:top-3 z-(--z-panel) flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-panel-border bg-toolbar px-2.5 py-1 text-xs text-muted-foreground"
     >
       {busy && <Spinner />}
       <span>{label}</span>

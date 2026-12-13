@@ -5,7 +5,7 @@ import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@/shared/componen
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ColorWheel } from "../ColorWheel"
 import { HUE_TRACK_GRADIENT } from "@/modules/develop/components/edit-panel/constants/color-wheel.constant"
-import { PanelActions, ResetPanelButton } from "./PanelChrome"
+import { ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores/editor.store"
 import {
@@ -107,7 +107,7 @@ function MobileGrading(props: Readonly<{ onDone: () => void }>): React.JSX.Eleme
 export function ColorGradingPanel(props: Readonly<{ compact?: boolean; onDone?: () => void }>): React.JSX.Element {
   const t = useT()
 
-  const { compact, onDone } = props
+  const { onDone } = props
   const [zone, setZone] = useState<(typeof ZONES)[number]["key"]>("midtones")
   if (onDone) return <MobileGrading onDone={onDone} />
 
@@ -118,13 +118,12 @@ export function ColorGradingPanel(props: Readonly<{ compact?: boolean; onDone?: 
     </div>
   )
 
-  // Mobile: one wheel at a time behind Shadows/Midtones/Highlights tabs — three
-  // stacked wheels are unusable in a narrow sheet.
-  if (compact) {
-    return (
-      <div>
-        <PanelActions panel="colorGrading" />
-        <Tabs value={zone} onValueChange={v => setZone(v as typeof zone)}>
+  // One wheel at a time behind Shadows/Midtones/Highlights tabs: three wheels do not fit a 280 px panel or a phone sheet.
+  return (
+    <div>
+      {/* The reset shares the zone tabs' row (the sub-group's header row) instead of a row of its own. */}
+      <div className="flex items-center gap-1">
+        <Tabs value={zone} onValueChange={v => setZone(v as typeof zone)} className="min-w-0 flex-1">
           <TabsList className="grid w-full grid-cols-3">
             {ZONES.map(z => (
               <TabsTrigger key={z.key} value={z.key} className="text-xs">
@@ -133,21 +132,10 @@ export function ColorGradingPanel(props: Readonly<{ compact?: boolean; onDone?: 
             ))}
           </TabsList>
         </Tabs>
-        <div className="mt-3 flex justify-center">
-          <GradingWheel key={zone} zone={zone} label={labelOf(t, ZONES.find(z => z.key === zone)!.label)} />
-        </div>
-        {sliders}
+        <ResetPanelButton panel="colorGrading" />
       </div>
-    )
-  }
-
-  return (
-    <div>
-      <PanelActions panel="colorGrading" />
-      <div className="grid grid-cols-3 gap-2">
-        {ZONES.map(z => (
-          <GradingWheel key={z.key} zone={z.key} label={labelOf(t, z.label)} />
-        ))}
+      <div className="mt-3 flex justify-center">
+        <GradingWheel key={zone} zone={zone} label={labelOf(t, ZONES.find(z => z.key === zone)!.label)} />
       </div>
       {sliders}
     </div>

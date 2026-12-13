@@ -8,16 +8,10 @@ import { useEditorStore } from "../../../../stores/editor.store"
  * the only hint it needs; no one has to be told to hover it first.
  */
 function HintLabel({ text, hint }: Readonly<{ text: string; hint?: string }>): React.JSX.Element {
-  if (!hint) return <span className="text-xs text-fg-muted">{text}</span>
+  if (!hint) return <span className="text-sm font-medium text-foreground">{text}</span>
   return (
     <Tooltip>
-      <TooltipTrigger
-        render={
-          <span className="cursor-help text-xs text-fg-muted underline decoration-fg-subtle decoration-dotted underline-offset-2">
-            {text}
-          </span>
-        }
-      />
+      <TooltipTrigger render={<span className="cursor-help text-sm font-medium text-foreground">{text}</span>} />
       <TooltipContent side="left" className="max-w-56 text-xs">
         {hint}
       </TooltipContent>
@@ -69,7 +63,7 @@ export function SliderRow({
       value={
         <NumberField
           aria-label={t("masking.mask-sliders.value", { label })}
-          className="w-14"
+          className="-mr-1 w-14 text-[13px]"
           min={min}
           max={max}
           step={step}
@@ -125,7 +119,11 @@ export function BrushSlider({
     <SliderField
       label={label}
       labelNode={<HintLabel text={label} hint={hint} />}
-      value={<span className="text-xs tabular-nums text-foreground">{Math.round(value)}</span>}
+      value={
+        <span className="text-[13px] tabular-nums text-muted-foreground pointer-coarse:text-base">
+          {Math.round(value)}
+        </span>
+      }
     >
       <Slider
         value={[value]}
