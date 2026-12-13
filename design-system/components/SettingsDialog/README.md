@@ -65,6 +65,7 @@ Bagian dan urutannya sama di tiga app: **Tentang, Tampilan, Pintasan** (hanya bi
 ## HP
 - Di bawah 640px daftar menjadi satu baris tab mendatar di atas isi (dapat digulir, tanpa bar gulir wajib). Panah kiri dan kanan ikut berlaku.
 - Dialog tampil sebagai sheet penuh lebar di bawah; ikuti aturan Dialog untuk sheet. Bagian Tampilan wajib muat tanpa gulir mendatar.
+- Pengecualian RONA (DD-06, keputusan user 2026-12-13): di HP tetap dialog di tengah, tinggi tetap (bukan mengikuti isi) dan isi bergulir sendiri, sehingga tombol terakhir tidak terpotong. Dialog lain RONA tetap sheet bawah.
 
 ## Teks
 - Sentence case dan "kamu" di bahasa Indonesia. Judul bagian sama di tiga app.
