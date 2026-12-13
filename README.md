@@ -130,7 +130,9 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `pnpm dev`                                       | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                   |
 | `pnpm build`                                     | Type-check + production build + PWA assets                                                                                                                                    |
 | `pnpm preview`                                   | Serve the production build locally (this is where the CSP is validated)                                                                                                       |
-| `pnpm test`                                      | Vitest unit tests                                                                                                                                                             |
+| `pnpm test`                                      | Vitest, every `*.test.ts(x)` (unit and integration)                                                                                                                           |
+| `pnpm test:unit` / `test:integration`            | Vitest on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                        |
+| `pnpm test:all`                                  | `test` + `test:e2e` + `test:flows`                                                                                                                                            |
 | `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                 |
 | `pnpm lint` / `lint:fix`                         | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `pnpm test:lint` tests them                                      |
 | `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                |
@@ -154,28 +156,29 @@ Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ## Architecture
 
-Four top-level folders with import rules enforced by oxlint (`rona/element-types`, `rona/entry-point`) (ADR-0020), one kind of code per file and
-composition-only pages (ADR-0021):
+Four top-level folders under `src/` plus `src/test/`, with import rules enforced by oxlint (`rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`) (ADR-0020, ADR-0053). Every unit (a feature, a component folder, a core or shared area) is split into kind folders (`constants/ types/ helpers/ hooks/ services/ stores/ components/ pages/ locales/ tests/`), one kind per file and composition-only pages (ADR-0021). Each kind folder and each component folder has an `index.ts` with explicit named exports (no `export *`); code outside a unit imports the nearest barrel, never a file inside it.
 
 ```text
 src/
-├── app/        # bootstrap, providers, router (wouter path URLs, collects each module's routes.ts, restore on
-│               # refresh), AppShell, modal host, app-wide stores (+ persistence), config, i18n merge, styles
-├── modules/    # one folder per page: welcome, library, develop (routes); settings, import, export,
-│               # diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow (modals); each owns its screen state
+├── app/        # bootstrap, providers (theme, error boundary, per-route error boundary), router (wouter path
+│               # URLs, collects each feature's routes.ts, restore on refresh), AppShell, modal host, app-wide
+│               # stores (+ persistence), config, i18n (merges every locales/ part), styles
+├── features/   # one folder per feature: welcome, library, develop (routes); settings, import, export,
+│               # diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow (modals); each owns its
+│               # screen state, its locales/ and its tests, and can be deleted without editing the app
 ├── core/       # React-free, worker-safe engine: render (WebGL2/WebGPU/CPU), codecs (RAW/HEIC/TIFF,
 │               # encoders, EXIF), color, ai (ONNX), export, workers, storage (OPFS/IDB/File System Access)
-└── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
-                # trust-boundary guards), services (catalog, processing, enhance), events (typed bus),
-                # constants, types, helpers, hooks, i18n runtime
-
-tests/          # Vitest setup, factories, compat oracle, fixtures, fuzz
-training/       # standalone PyTorch project that trains the Auto-Enhance CNN
-                # (outside the Vite build; only the exported .onnx ships)
-e2e/            # Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy
-design-system/  # read-only copy of the creative-suite design-system guide (spec, tokens, component guides,
-                # logos, catalogue contract); synced from the workspace root, never edited here (ADR-0037)
+├── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
+│               # trust-boundary guards), services (catalog, processing, enhance), events (typed bus),
+│               # constants, types, helpers, hooks, i18n runtime
+└── test/       # Vitest setup, factories, compat oracle, fixtures, fuzz
 ```
+
+training/ # standalone PyTorch project that trains the Auto-Enhance CNN # (outside the Vite build; only the exported .onnx ships)
+e2e/ # cross-cutting Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy # (a feature's own specs live in src/features/<x>/tests/e2e-test/)
+design-system/ # read-only copy of the creative-suite design-system guide (spec, tokens, component guides, # logos, catalogue contract); synced from the workspace root, never edited here (ADR-0037)
+
+````
 
 **Render pipeline**: runs per frame on WebGL2 or WebGPU behind one `Renderer` interface, with a CPU fallback.
 
@@ -186,7 +189,7 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
                     compound Add/Subtract/Intersect groups)
        ─▶ BLUR     (half-res gaussian for clarity/NR)
        ─▶ FINISH   (clarity·sharpen·NR·vignette·grain) ─▶ canvas / export
-```
+````
 
 **Decoding.** Import goes through `core/codecs/decode/`:
 
@@ -198,6 +201,12 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
 The large WASM decoders load only when a file needs them.
 
 **Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.rona-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.rona.json` / `.xmp` sidecars sit next to your files. The schema only ever grows additively, so a v1.3.0 project still opens, and v1.3.0 can still read it back.
+
+**Routes and modals.** Each page feature exports `routes` from `routes.ts`; the router collects `/src/features/*/routes.ts` by glob and checks that no path is used twice (`assertUniquePaths`). Each modal feature exports `modal` from its `index.ts`; the modal host collects `/src/features/*/index.ts` the same way and registers the ids, so menus hide the items of a removed feature. Every route renders inside its own error boundary (`RouteErrorBoundary`): a crash shows an in-place "Try again" screen, or "Reload" after a failed chunk load, and the app shell stays usable. `scripts/check-feature-removal.ts` proves a feature folder can be deleted.
+
+**i18n.** Messages live in `<unit>/locales/{en,id}.ts` parts, placed at the deepest unit that uses the keys (43 parts). `src/app/i18n/catalogues/{en,id}.ts` merge every part with `import.meta.glob` into one lazy chunk per locale (a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts` holds the locales and the fallback. Only `src/app/i18n` may import a `locales/` folder.
+
+**Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `pnpm test:unit`, `pnpm test:integration` and `pnpm test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
 
 Architecture decisions are recorded in [docs/adr/](docs/adr/README.md).
 

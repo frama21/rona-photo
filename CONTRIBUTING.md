@@ -12,7 +12,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 1. [Getting Started](#1-getting-started)
 2. [Project Structure](#2-project-structure)
 3. [Development Workflow](#3-development-workflow)
-4. [Adding a Module](#4-adding-a-module)
+4. [Adding a Feature](#4-adding-a-feature)
 5. [Adding a UI Component](#5-adding-a-ui-component)
 6. [Adding a Store Slice](#6-adding-a-store-slice)
 7. [Updating an AI Model](#7-updating-an-ai-model)
@@ -78,76 +78,90 @@ runs locally (there is no CI service configured for this repo; see `docs/PRD.md`
 
 ## 2. Project Structure
 
-RONA has four top-level folders under `src/` (ADR-0020). You import across them only with the `@/` alias; relative
-imports are for files inside the same module or folder.
+RONA has four top-level folders under `src/` plus `src/test/` (ADR-0020, ADR-0053). You import across them only with the `@/`
+alias; relative imports are for files inside the same folder.
 
 ```
 src/
 ├── app/        # Orchestrator + all global config: main.tsx, App.tsx, services/ (init, pwa, …), providers/,
-│               #   router/ (wouter: paths.ts, collects modules/*/routes.ts, route-sync, guards, layouts/ = AppShell),
-│               #   modals/modal-host.tsx, stores/ (app-wide state only: one zustand store, one file per slice,
-│               #   persistence/), config/, i18n/ (merges the catalogue parts), styles/, tests/
-├── modules/    # One folder per page. Routes: welcome, library, develop. Modals: settings, import, export,
+│               #   router/ (wouter: paths.ts, collects features/*/routes.ts, route-sync, guards, layouts/ = AppShell),
+│               #   modals/ (ModalHost; collects features/*/index.ts), providers/ (theme, ErrorBoundary, RouteErrorBoundary), stores/ (app-wide state only: one zustand store, one file per slice,
+│               #   persistence/), config/, i18n/ (merges every locales/ part), styles/, tests/
+├── features/   # One folder per feature. Routes: welcome, library, develop. Modals: settings, import, export,
 │               #   diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow.
 ├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, helpers.
-└── shared/     # Code used by two or more modules: components/ (ui/ primitives + complex components),
-                #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime + shared words).
-tests/          # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
+└── shared/     # Code used by two or more features: components/ (ui/ primitives + complex components),
+                #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime), locales/ (shared words).
+└── test/       # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
 mcp/            # the Claude Code MCP server (Node, stdio, outside src: never in the app bundle); its tests are mcp/tests
-e2e/            # cross-module Playwright suites
+e2e/            # cross-cutting Playwright suites (a feature's own specs live in src/features/<x>/tests/e2e-test/)
 design-system/  # read-only copy of the creative-suite design-system guide (ADR-0037). Not imported by the app and
                 #   excluded from lint, format and Tailwind. Never edit it here: change the source in the workspace
                 #   root, then run `node design-system/scripts/sync.mjs --only rona-photo` from the workspace root.
 ```
 
-Import rules (custom oxlint rules `rona/element-types` and `rona/entry-point`, `oxlint/` + `.oxlintrc.json`; `pnpm test:lint` proves each one fires):
+Import rules (custom oxlint rules `rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`, `rona/filename-convention`, `rona/max-lines`, `rona/locales-import`; `oxlint/` + `.oxlintrc.json`; `pnpm test:lint` proves each one fires):
 
-| From                          | May import                                                                    |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| `app/`                        | everything; a module only through its `index.ts` (and `i18n/*`)               |
-| `app/stores`, `app/config`    | `core`, `shared` (never a module)                                             |
-| `modules/<m>`                 | itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared`      |
-| `core/`                       | `core`, `shared/entities` (`core/storage` may also use `@/shared/i18n`)       |
-| `shared/components/ui` (etc.) | `shared` only (pure primitives: props, no store, no core)                     |
-| `shared/components/<complex>` | `shared`, `core`, `app/stores` (a complex component may use the global store) |
-| `shared/` (rest)              | `shared`, `core`                                                              |
+| From                          | May import                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `app/`                        | everything; a feature only through its `routes.ts` / `index.ts` (and `locales/*`, `src/app/i18n` only) |
+| `app/stores`, `app/config`    | `core`, `shared` (never a feature)                                                                     |
+| `features/<f>`                | itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared`                               |
+| `core/`                       | `core`, `shared/entities` (`core/storage` may also use `@/shared/i18n`)                                |
+| `shared/components/ui` (etc.) | `shared` only (pure primitives: props, no store, no core)                                              |
+| `shared/components/<complex>` | `shared`, `core`, `app/stores` (a complex component may use the global store)                          |
+| `shared/` (rest)              | `shared`, `core`                                                                                       |
 
-Modules never import each other. They talk through `app/stores`, by opening a modal with `ui.openModal(id)`, or
+Features never import each other. They talk through `app/stores`, by opening a modal with `ui.openModal(id)`, or
 through the typed events in `shared/events` (`images-changed`, `image-replaced`, `images-removed`, `shortcut`, `back`).
-Every module has the same shape:
+Every feature has the same shape:
 
 ```
-modules/my-module/
-├── routes.ts       # page modules: `export const routes: RouteEntry[]` (collected by app/router)
-├── index.ts        # modal modules: `export const modal: ModalEntry`
-├── page.tsx        # the page (or the modal's dialog)
-├── components/     # its components; a complex one gets its own subfolder
-├── constants/ types/ helpers/ hooks/ services/ stores/   # x.constant.ts, x.types.ts, x.helper.ts, use-x.hook.ts, x.service.ts, x.store.ts
-├── i18n/en.ts, i18n/id.ts   # its catalogue part
-└── tests/unit/     # (tests/integration, tests/e2e when needed)
+features/my-feature/
+├── routes.ts       # page features: `export const routes: RouteEntry[]` (collected by app/router)
+├── index.ts        # modal features: `export const modal: ModalEntry` (collected by app/modals)
+├── README.md       # public API, structure, dependencies, tests, how to remove it (template in §4.1)
+├── pages/MyFeaturePage.tsx   # the page (or the modal's dialog), composition only; pages/index.ts
+├── components/     # its components (PascalCase files; a complex one gets a PascalCase folder with an index.ts)
+├── constants/ types/ helpers/ hooks/ services/ stores/   # x.constants.ts, x.types.ts, x.helpers.ts, hooks/useX.ts, x.service.ts, x.store.ts
+├── locales/en.ts, locales/id.ts   # the keys only this feature uses
+└── tests/
+    ├── unit-test/<kind>/        # mirrors the kind folders (helpers/, stores/, components/, …)
+    ├── integration-test/        # several units together
+    └── e2e-test/                # this feature's Playwright specs
 ```
 
-`src/modules/diagnostics/` is a good small reference.
+Every kind folder and every component folder has an `index.ts` that names its exports one by one (`export { a } from "./a.helpers"`;
+`export *` is a lint error). `src/features/diagnostics/` is a good small reference.
 
-**One kind per file** (ADR-0021, `pnpm check:separation`, baseline 0). Every unit (a module, a component folder, a
+**Barrels and imports.** From outside a folder, import its barrel (`@/shared/helpers`, `../components`), never a file inside
+(`rona/no-deep-import`: any folder with an `index.ts` is an entry; an `index.ts` may name files in its own subtree).
+Imports stay direct where a barrel would hurt: files in the same folder, anything a worker reaches, lazy pages and
+dynamic `import()`, and a name clash between two barrels. 286 older deep imports are listed in
+`oxlint/deep-import-baseline.json`; `node scripts/deep-import-baseline.ts` rewrites it and refuses new entries.
+`node scripts/barrels.ts --no-areas` regenerates the kind-folder barrels and rewrites deep imports to the nearest one.
+Where two folders would import each other through barrels, break the cycle with a port (`preview-loader` reaches
+thumbnails through a thumbnail port); `pnpm check:cycles` stays at 0.
+
+**One kind per file** (ADR-0021, `pnpm check:separation`, baseline 0). Every unit (a feature, a component folder, a
 core area, a shared area) keeps its declarations in kind folders:
 
-| Kind      | File                      | Holds                                                                        |
-| --------- | ------------------------- | ---------------------------------------------------------------------------- |
-| view      | `page.tsx`                | **Composition only:** JSX placing components. No hooks, handlers, functions. |
-| component | `components/…/Name.tsx`   | Components (the UI logic; may call hooks)                                    |
-| constants | `constants/x.constant.ts` | `const` values and tables                                                    |
-| types     | `types/x.types.ts`        | `type` / `interface` only, component props included                          |
-| helpers   | `helpers/x.helper.ts`     | Pure functions                                                               |
-| hooks     | `hooks/use-x.hook.ts`     | React hooks                                                                  |
-| services  | `services/x.service.ts`   | Classes, facades, I/O, module-level state and its setup                      |
-| stores    | `stores/x.store.ts`       | zustand stores                                                               |
+| Kind      | File                       | Holds                                                                        |
+| --------- | -------------------------- | ---------------------------------------------------------------------------- |
+| view      | `pages/XPage.tsx`          | **Composition only:** JSX placing components. No hooks, handlers, functions. |
+| component | `components/…/Name.tsx`    | Components (the UI logic; may call hooks)                                    |
+| constants | `constants/x.constants.ts` | `const` values and tables                                                    |
+| types     | `types/x.types.ts`         | `type` / `interface` only, component props included                          |
+| helpers   | `helpers/x.helpers.ts`     | Pure functions                                                               |
+| hooks     | `hooks/useX.ts`            | React hooks                                                                  |
+| services  | `services/x.service.ts`    | Classes, facades, I/O, module-level state and its setup                      |
+| stores    | `stores/x.store.ts`        | zustand stores                                                               |
 
-`index.ts`, `routes.ts`, `i18n/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts`, tests and
-stories keep their own role. `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
+`index.ts`, `routes.ts`, `locales/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts`, tests and
+stories keep their own role. `rona/filename-convention` checks the names: PascalCase for component files and for component folders that have a same-named entry, `kebab-case` plus the kind suffix elsewhere. `rona/max-lines` caps a file at 300 lines (a page at 120; the unsplit exceptions are listed in `PENDING` in `oxlint/structure.config.ts`). `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
 
 **Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
-preferences in `rona-store`). State only one module reads lives in that module's `stores/` and is never persisted —
+preferences in `rona-store`). State only one feature reads lives in that feature's `stores/` and is never persisted —
 Develop's editing session (`editor.store.ts`), each screen's UI state, each modal's dialog state. A modal page
 composes `shared/components/modal-frame` with its own header and body.
 
@@ -204,22 +218,58 @@ feature or concern touched. No attribution footers.
 
 ---
 
-## 4. Adding a Module
+## 4. Adding a Feature
 
-1. **Create the folder** with `page.tsx` and `routes.ts` (a page) or `index.ts` (a modal); `pnpm check:layout` fails
-   without one. Keep `page.tsx` composition only.
+1. **Create the folder** `src/features/<name>/` with `pages/<Name>Page.tsx` (+ `pages/index.ts`) and `routes.ts` (a page) or
+   `index.ts` (a modal); `pnpm check:layout` fails without an entry. Keep the page composition only (120 lines at most).
 2. **Write logic in `helpers/`** as pure, exported functions first; they are the cheapest to unit-test. Reach for `hooks/`
-   or `services/` only once something needs React lifecycle or I/O.
+   or `services/` only once something needs React lifecycle or I/O. Give each kind folder and each component folder an
+   `index.ts` with named exports.
 3. **Export the entry**: `routes.ts` exports `routes` (`{ path, view, page, navbarActions? }`, `path` from `PATTERNS` in
-   `@/app/router/paths`); `index.ts` exports a
+   `@/app/router/paths`; `assertUniquePaths` rejects a duplicate path); `index.ts` exports a
    modal (`{ id, page, preload?, keepMounted? }`, with the id added to `ModalId` in `app/stores/types/stores.types.ts`). Nothing
-   outside the module may import past `index.ts`; `boundaries/entry-point` rejects it.
-4. **Register it:** a modal with one line in `MODALS` (`src/app/modals/constants/modal-host.constant.ts`); a route
-   needs nothing — `app/router` collects every `modules/*/routes.ts`.
-5. **Add its catalogue part** (`i18n/en.ts` + `i18n/id.ts`) and spread it into `src/app/i18n/{en,id}.ts`.
-6. **Put tests** in `tests/unit/` (see [§8](#8-testing)).
+   outside the feature may import past `routes.ts` / `index.ts`; `rona/entry-point` rejects it.
+4. **Register it:** nothing. `app/router` collects every `/src/features/*/routes.ts` and `app/modals` every
+   `/src/features/*/index.ts` that exports `modal` (`src/app/modals/constants/modal-host.constants.ts`) and registers the
+   ids (`registerModals` / `hasModal` in `app/stores`), so a menu item that opens a modal is hidden when its feature is
+   removed. Each route renders inside `RouteErrorBoundary` (DS `EmptyState`, "Try again", or "Reload" after a failed
+   chunk load). `node scripts/check-feature-removal.ts <feature>` copies the repo, deletes the feature and runs
+   typecheck, lint, cycles, i18n and tests (heavy: run it alone).
+5. **Add its messages** in `locales/en.ts` + `locales/id.ts` (keys only this feature uses). Nothing to register:
+   `src/app/i18n/catalogues/{en,id}.ts` find every `locales/` part by glob.
+6. **Put tests** under `tests/` (see [§8](#8-testing)) and **write the README** below.
 
-Code starts inside a module. It moves to `shared/` only once a second module actually uses it.
+Code starts inside a feature. It moves to `shared/` only once a second feature actually uses it.
+
+### 4.1 Feature README template
+
+Each feature has a `README.md` at its root with these headings (keep it short; link ADRs instead of repeating them):
+
+```md
+# <feature>
+
+One sentence: what the user gets.
+
+## Public API
+
+What `routes.ts` / `index.ts` exports (the `routes` or the `modal`), and anything else other code may import.
+
+## Structure
+
+The kind folders it uses and the main files in them.
+
+## Dependencies
+
+What it imports from `app/stores`, `app/config`, `core`, `shared`, and the events or modals it uses.
+
+## Tests
+
+Where its unit, integration and e2e tests are and how to run them.
+
+## Removing this feature
+
+What to delete, and what else must change (normally nothing); the result of `check:feature-removal`.
+```
 
 ---
 
@@ -230,25 +280,27 @@ Code starts inside a module. It moves to `shared/` only once a second module act
   primitive from scratch.
 - `Button` follows the design guide (ADR-0040): `variant` (`elevated`, `flat`, `tonal`, `outlined` default, `text`, `plain`), `color` (`neutral`, `accent`, `danger`), `size` (`small` 32 px in dense work panels, `regular` 40 px in dialogs, the launcher and Settings, `large`). One `flat` + `accent` button per screen. An icon-only button is `icon` + `label`; a delete is `color="danger"` with a verb and the trash icon.
 - Every user-visible string goes through `useT()` (`@/shared/i18n`), not a literal — `pnpm check:i18n`
-  fails a build with an un-catalogued string. New keys go in the owning part's `i18n/en.ts` and
-  `i18n/id.ts` (a module's `src/modules/<m>/i18n/`, `src/app/i18n/messages/` for the shell, or
-  `src/shared/i18n/locales/` for shared words), alphabetically, `feature.component-name.key` style. A new module's part
-  is added to `src/app/i18n/{en,id}.ts`; a key missing from `id.ts` is a type error.
+  fails a build with an un-catalogued string. New keys go in the `locales/en.ts` and
+  `locales/id.ts` of the deepest unit that uses them (a feature's `src/features/<f>/locales/`, a component folder's own
+  `locales/`, `src/app/locales/` for the shell, `src/shared/locales/` for shared words), alphabetically,
+  `feature.component-name.key` style. There is no list to edit: `src/app/i18n/catalogues/{en,id}.ts` merge every part by
+  glob into one chunk per locale, and a key declared in two parts throws in dev and tests. Only `src/app/i18n` may import a
+  `locales/` folder (`rona/locales-import`); a key missing from `id.ts` is a type error.
 - Never use `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function` — these are lint
   errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
   keywords) are rendered as text, never as markup.
-- Open a dialog with `useAppStore(s => s.ui.openModal)("export")`; modals are modules (`src/modules/<id>`, `index.ts` exports `modal`) rendered by `app/modals/modal-host.tsx`, never imported by a page.
-- `shared/components/ui` (and `a11y`, `rating`) are pure, prop-driven primitives. A complex component used by two or more modules gets its own folder `shared/components/<name>/` (with `index.ts`), laid out like a module: its own `helpers/`, `hooks/`, `services/` and `stores/`, and it may use the global store (`@/app/stores`).
+- Open a dialog with `useAppStore(s => s.ui.openModal)("export")`; modals are features (`src/features/<id>`, `index.ts` exports `modal`) rendered by `app/modals/ModalHost.tsx`, never imported by a page.
+- `shared/components/ui` (and `a11y`, `rating`) are pure, prop-driven primitives. A complex component used by two or more features gets its own folder `shared/components/<name>/` (with `index.ts`), laid out like a feature: its own `helpers/`, `hooks/`, `services/` and `stores/`, and it may use the global store (`@/app/stores`).
 - Never use `window.confirm` / `window.prompt` / `window.alert`: ask with `confirmDialog({ title, destructive })` or
   `promptDialog({ title, label })` from `@/shared/components/ui` (an in-app modal, awaited; `ConfirmDialogHost` is
   mounted once in `App.tsx`). Only the browser's own permission prompts stay native.
 - An icon-only button is wrapped in `IconTooltip` with the same text as its `aria-label` (not the native `title`). For
   a menu trigger, wrap the `…MenuTrigger` itself so the tooltip and the menu share one trigger.
 - Never hardcode an app URL: build it with `paths` from `@/app/router/paths` (`paths.library(id)`, `paths.develop(id, imageId)`).
-- Class names via `cn()` (`@/shared/helpers/cn.helper` — `clsx` + `tailwind-merge`), not template-literal
+- Class names via `cn()` (`@/shared/helpers` — `clsx` + `tailwind-merge`), not template-literal
   concatenation.
 - A component with non-trivial keyboard/focus behaviour needs a test using
-  `@testing-library/react` (see `src/modules/develop/tests/unit/color-wheel.test.tsx`
+  `@testing-library/react` (see `src/features/develop/tests/unit-test/components/color-wheel.test.tsx`
   for a real example: fake timers for `requestAnimationFrame`-driven state, a small harness
   component to hold controlled state, `screen.getByRole` queries).
 
@@ -257,8 +309,8 @@ Code starts inside a module. It moves to `shared/` only once a second module act
 ## 6. Adding a Store Slice
 
 App-wide state lives in **one Zustand store** (`useAppStore`, `src/app/stores/`), composed from typed
-slices (`src/app/stores/*.store.ts`). State only one module reads lives in that module's `stores/` (never persisted):
-Develop's editing session (`modules/develop/stores/editor.store.ts`, which writes every edit back into the catalog
+slices (`src/app/stores/*.store.ts`). State only one feature reads lives in that feature's `stores/` (never persisted):
+Develop's editing session (`features/develop/stores/editor.store.ts`, which writes every edit back into the catalog
 record) and its UI state, and Library's UI state. Persistence, migration and
 save-to-disk are handled centrally in `src/app/stores/persistence/`; a slice itself knows nothing about
 saving (SRS-ARC-007).
@@ -280,7 +332,7 @@ export const createMySlice: SliceCreator<MySlice> = (set, get) => ({
 - Add the slice's shape to the relevant interface in `src/app/stores/types/stores.types.ts` and wire
   `createMySlice` into the root store composition.
 - If a field is a **persisted preference**, add its shipped default to `DEFAULT_PREFERENCES` in
-  `src/app/stores/constants/preferences.constant.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
+  `src/app/stores/constants/preferences.constants.ts` too — "Reset to Defaults" and "Copy diagnostics" (which lists non-default
   preferences by name) both read from there.
 - A value loaded from `localStorage`/a project file is **untrusted input**: normalise it (see
   `normalizeTheme`/`normalizeAccent`/`normalizeLocale` in `src/app/stores/preferences.store.ts` for the pattern — an
@@ -305,10 +357,15 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
 
 ## 8. Testing
 
-- **Unit tests** (Vitest) live in the `tests/unit/` folder of their module or layer
-  (`src/modules/develop/tests/unit/editor-store.test.ts`, `src/core/tests/unit/…`). Import the unit
-  with a relative path (`../../stores/editor.store`), not through the module's entry — that would test the public
-  API surface, not the unit. Shared helpers: `tests/factories.ts`, `tests/store-test-utils.ts` (`resetStore`).
+- **Unit tests** (Vitest) live in `<unit>/tests/unit-test/<kind>/` of their feature or layer, mirroring the kind folders
+  (`src/features/develop/tests/unit-test/stores/editor-store.test.ts`, `src/core/tests/unit-test/…`). Import the unit
+  with a relative path to the file, not through the barrel — that would test the public API surface, not the unit.
+  Shared helpers live in `src/test/`: `factories.ts`, `store-test-utils.ts` (`resetStore`), `setup.ts`, `compat/`,
+  `fixtures/`, `fuzz/`.
+- **Integration tests** (Vitest, several units wired together, e.g. a page with its stores) live in
+  `<unit>/tests/integration-test/`.
+- **Commands:** `pnpm test:unit` (unit tests and `src/test`), `pnpm test:integration`, `pnpm test` (both), and
+  `pnpm test:all` (`test` + Playwright `test:e2e` + `test:flows`).
 - **Pure functions first.** A function with no React and no I/O is the cheapest thing to test
   well — extract logic into `helpers/` specifically so it's easy to cover (this repo's session history
   is full of "extracted for testability" commits; it's the house style, not a one-off).
@@ -317,7 +374,8 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
   `requestAnimationFrame` (drag/gesture handling).
 - **Scripts and guards** (`scripts/*.mjs`) are tested with Node's built-in test runner, not Vitest —
   see `scripts/guards.test.ts`, run via `pnpm run check`'s `test:guards` step.
-- **e2e** (Playwright, `e2e/`) has several projects (`flows`, `golden`, `pwa`, `visual`, `xbrowser`,
+- **e2e** (Playwright): a feature's own specs live in `src/features/<x>/tests/e2e-test/`; cross-cutting ones stay in `e2e/`
+  (`flows`, `golden`, `pwa`, …). There are several projects (`flows`, `golden`, `pwa`, `visual`, `xbrowser`,
   `deploy`) — `pnpm test:flows` is the one you'll run most; the others need a production build
   first (`pnpm build`) and are documented at the top of `playwright.config.ts`.
 - Coverage floors live in `scripts/coverage-baseline.json`; `pnpm check:coverage` fails a build that
@@ -330,7 +388,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
 ### 9.1 A pure function, tested, exported for reuse
 
 ```ts
-// modules/export/services/export.service.ts
+// features/export/services/export.service.ts
 export function canCopyOriginalExif(
   settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
   sourceMimeType: string
@@ -362,7 +420,7 @@ something like this before it reaches app state — never trust, always coerce t
 ### 9.3 Conditional class names
 
 ```tsx
-import { cn } from "@/shared/helpers/cn.helper"
+import { cn } from "@/shared/helpers"
 
 const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text-lg" : "text-sm")
 ```
@@ -374,7 +432,7 @@ const classes = cn("base-classes", isActive && "active-classes", isLarge ? "text
 Real pitfalls hit during this codebase's own development — not hypothetical ones.
 
 - **Export is tiled; never add a whole-frame export path** (ADR-0026). A new render pass needs an entry in
-  `core/export/constants/halo.constant.ts` (a test fails otherwise), and anything position-dependent in a shader must
+  `core/export/constants/halo.constants.ts` (a test fails otherwise), and anything position-dependent in a shader must
   use the full-frame uv built from `gl_FragCoord` + `uTile`, not the target's own `vUV`, or tiles will show seams.
   `pnpm test:golden` compares every case tiled vs whole-frame.
 - **LibRaw is vendored WASM too.** `src/core/codecs/decode/vendor/libraw/` is built by `scripts/build-libraw-wasm.sh`

@@ -46,3 +46,31 @@ baseline; no README per feature and no check that removing a feature leaves the 
 `scripts/barrels.ts`, `scripts/move-tests.ts`) did the moves and rewrote importers, configs and path-keyed baselines.
 Each feature has a README with its public API, routes, dependencies, tests and removal notes. Files over 300 lines are
 listed in `PENDING` and split over time.
+
+## Implementation notes
+
+Commits on `develop`: `82a90b9` (error boundaries, modal discovery, route path validation, `check-feature-removal`),
+`3e06c2f` (renames and moves), `7c4d9b66` (locales), `ff95d318` (barrels), `be75e788` (lint rules), `1374be4d` (tests move).
+
+- **Kind-folder barrels only (`scripts/barrels.ts --no-areas`).** Barrels exist in every kind folder and component
+  folder (305), each with explicit named exports and no `export *`. Area-level barrels (one per core or shared area)
+  were tried and dropped: they changed the module paths that 41 tests pass to `vi.mock` for storage, so the mocks no
+  longer hit. Deep imports were rewritten to the nearest kind-folder or component barrel. Imports stay direct for
+  same-folder files, files a worker reaches, lazy pages, dynamic `import()` and name clashes between barrels.
+- **Thumbnail port.** The `preview-loader` <-> `thumbnail` cycle was cut with a thumbnail port; `check:cycles` reports 0.
+- **Deep-import baseline.** `rona/no-deep-import` treats any folder with an `index.ts` as an entry and lets an
+  `index.ts` name files in its own subtree. 286 older deep imports are listed in `oxlint/deep-import-baseline.json`;
+  `node scripts/deep-import-baseline.ts` rewrites it and refuses new entries.
+- **Other rules.** `rona/no-export-all`, `rona/filename-convention`, `rona/max-lines` (300 lines, pages 120; the
+  unsplit files are the `PENDING` list in `oxlint/structure.config.ts`) and `rona/locales-import` (only `src/app/i18n`
+  imports `locales/`).
+- **Locales.** 43 `<unit>/locales/{en,id}.ts` parts; `src/app/i18n/catalogues/{en,id}.ts` merge them with
+  `import.meta.glob` (one lazy chunk per locale, a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts`
+  holds locales and fallback and the shared runtime gets them through `registerCatalogues`. Keys unchanged (1258).
+- **Error boundaries and discovery.** `RouteErrorBoundary` (DS `EmptyState`, `role="alert"`, "Try again", "Reload" after a
+  chunk-load failure); `assertUniquePaths` for route paths; modals found by glob of `src/features/*/index.ts`, with a
+  registry (`registerModals` / `hasModal`) so menus hide items of a removed feature.
+- **Tests.** `scripts/move-tests.ts` moved unit tests to `<unit>/tests/unit-test/<kind>/`, integration tests to
+  `<unit>/tests/integration-test/`, feature-owned Playwright specs to `src/features/<x>/tests/e2e-test/`; cross-cutting
+  specs stay in `e2e/flows`; root `tests/` became `src/test/`. Scripts: `test:unit`, `test:integration`, `test:all`.
+- **Kept on purpose:** `core/` as a documented exception, oxlint instead of ESLint, wouter instead of React Router.

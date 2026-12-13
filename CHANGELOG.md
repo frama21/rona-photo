@@ -39,6 +39,17 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 
 ### Changed
 
+- **Feature-based layout** (ADR-0053). `src/modules/` is now `src/features/`; files follow the rulebook names
+  (`x.constants.ts`, `x.helpers.ts`, `hooks/useX.ts`, `pages/<Name>Page.tsx`, PascalCase components), and every kind
+  folder and component folder has an `index.ts` barrel with named exports. Messages moved from one hand-listed catalogue
+  to 43 `locales/{en,id}.ts` parts next to the code that uses them, merged by glob (the 1258 keys are unchanged).
+  Routes and modals are found by glob, so a feature folder can be deleted without editing the app
+  (`scripts/check-feature-removal.ts`). Tests sit beside their unit (`tests/unit-test/<kind>/`, `tests/integration-test/`,
+  `tests/e2e-test/`), the root `tests/` became `src/test/`, and `pnpm test:unit`, `test:integration` and `test:all`
+  were added. New lint rules guard it: no `export *`, no deep imports (older ones are in a baseline), file names, file
+  length and `locales/` imports. Nothing changes for users except the new per-route error screen below.
+- **A crash in one screen no longer takes the app down.** Each route has its own error boundary: an in-place screen
+  with "Try again", or "Reload" when a new version's chunk failed to load; the top bar and other screens stay usable.
 - **Histogram** fills the top of the right panel edge to edge (128 px tall, no padding or corners), the exposure line
   under it is centred, and its hover zones are equal fifths with only the hovered zone named, so Whites is never cut
   off.

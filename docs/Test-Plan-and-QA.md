@@ -452,7 +452,7 @@ No NVDA/VoiceOver/TalkBack devices are available to this one-person project, so 
 - Settings dialog: Tab/Shift+Tab stays inside the dialog (focus trap holds); Escape closes every dialog tested (Import, Settings).
 - Exposure slider: `ArrowUp` changes the value, updates the live announcer region, and adds a labelled History entry ("Exposure +0.01" with a timestamp).
 - Export dialog: "Location (GPS)" switch present and off by default (Q-18), independent of "Camera info"; copyright is always written.
-- **Bug found and fixed:** the "New project" inline form did not move focus into the name field when it opened (§10.4 task 1 expects it to). Fixed in [`modules/welcome/page.tsx`](../src/modules/welcome/page.tsx) with `autoFocus`; verified focus now lands on `#new-project-name`.
+- **Bug found and fixed:** the "New project" inline form did not move focus into the name field when it opened (§10.4 task 1 expects it to). Fixed in [`features/welcome/pages/WelcomePage.tsx`](../src/features/welcome/pages/WelcomePage.tsx) with `autoFocus`; verified focus now lands on `#new-project-name`.
 - No other defects found in this pass.
 
 **Still open, needs a person with the real hardware/software** (not achievable via browser automation): actual NVDA/VoiceOver/TalkBack voice output, touch pointer-cancellation (2.5.2), tablet orientation (1.3.4), and a screen-magnifier check of hover/focus content (1.4.13). These stayed **Manual** in the SRS/Test-Plan sense; the rest of the R3 WCAG 2.2 AA checklist (§10.3) is covered by the CI-enforced automated suite (axe, contrast, zoom/reflow, keyboard, target size — see §5.5) plus this pass.
