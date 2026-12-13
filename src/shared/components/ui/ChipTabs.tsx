@@ -55,7 +55,10 @@ export function ChipTabs({
           aria-label={ariaLabel}
           className="no-scrollbar scroll-fade-x relative -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5"
         >
-          {tabs.map(tab =>
+          {tabs.map(tab => [
+            tab.separatorBefore ? (
+              <span key={`${tab.value}-sep`} aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-border" />
+            ) : null,
             tab.icon ? (
               <Tooltip key={tab.value}>
                 <TooltipTrigger
@@ -72,7 +75,7 @@ export function ChipTabs({
                 {tab.label}
               </TabsPrimitive.Tab>
             )
-          )}
+          ])}
         </TabsPrimitive.List>
         {trailing}
       </div>

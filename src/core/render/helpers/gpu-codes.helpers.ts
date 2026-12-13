@@ -1,4 +1,5 @@
 import { COMBINE_CODES } from "@/core/render/constants"
+import { hslToRgb } from "@/core/color/helpers"
 
 /**
  * CombineMode → the coverage shader's `uCombineMode` int (same codes in the WebGL2 and WebGPU shaders).
@@ -24,4 +25,15 @@ export function halfToFloat(h: number): number {
   else if (exponent === 0x1f) value = fraction ? Number.NaN : Infinity
   else value = (1 + fraction / 1024) * Math.pow(2, exponent - 15)
   return sign ? -value : value
+}
+
+/**
+ * A colour-grading wheel → the RGB offset the WebGL2 and WebGPU adjust shaders add (same in both).
+ * @param wheel - Hue in degrees and saturation 0-100.
+ * @returns The tint to add.
+ */
+export function wheelTint(wheel: { hue: number; sat: number }): [number, number, number] {
+  const [r, g, b] = hslToRgb(wheel.hue, 1, 0.5)
+  const s = wheel.sat / 100
+  return [(r - 0.5) * s, (g - 0.5) * s, (b - 0.5) * s]
 }

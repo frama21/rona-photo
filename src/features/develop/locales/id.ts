@@ -57,6 +57,7 @@ export const id: Record<keyof typeof en, string> = {
   "develop.label.lum-detail": "Detail luminansi",
   "develop.label.luminance": "Luminansi",
   "develop.label.midtones": "Midtone",
+  "develop.label.global": "Global",
   "develop.label.off": "Mati",
   "develop.label.original": "Asli",
   "develop.label.radius": "Radius",

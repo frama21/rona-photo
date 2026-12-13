@@ -10,6 +10,7 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 
 ### Added
 
+- **Color grading: Global wheel.** A fourth wheel next to Highlights, as in Lightroom: it tints and brightens the whole image at full weight, without Blending or Balance. The zones are round icon tabs (Shadows, Midtones, Highlights | Global) on desktop and phone. Read and written in XMP as `crs:ColorGradeGlobalHue/Sat/Lum`; older photos and presets get a neutral Global.
 - **Tone curve** (ADR-0052). Light has a Curve button (the row is now Auto · Curve · reset) that opens a curve editor in
   the panel on desktop and a full-screen Curve mode on the phone (the graph over the photo, a Curve bar with round
   channel buttons and Done): point curves for RGB, Red, Green and Blue (press to add a point, drag, press twice or

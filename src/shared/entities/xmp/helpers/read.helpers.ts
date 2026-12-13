@@ -68,7 +68,7 @@ function readToneCurve(
 }
 
 /**
- * Split toning mapped onto the color grading wheels.
+ * Split toning (and Lightroom's Color Grading Global wheel) mapped onto the color grading wheels.
  * @param values - crs key to raw value.
  * @param grading - The defaults, filled in place.
  * @returns The filled group, or undefined when no key is present.
@@ -82,7 +82,10 @@ function readSplitToning(
     ["SplitToningShadowSaturation", v => (grading.shadows.sat = v)],
     ["SplitToningHighlightHue", v => (grading.highlights.hue = v)],
     ["SplitToningHighlightSaturation", v => (grading.highlights.sat = v)],
-    ["SplitToningBalance", v => (grading.balance = v)]
+    ["SplitToningBalance", v => (grading.balance = v)],
+    ["ColorGradeGlobalHue", v => (grading.global.hue = v)],
+    ["ColorGradeGlobalSat", v => (grading.global.sat = v)],
+    ["ColorGradeGlobalLum", v => (grading.global.lum = v)]
   ]
   let found = false
   for (const [key, apply] of splitToning) {

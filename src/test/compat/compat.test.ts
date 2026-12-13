@@ -253,6 +253,20 @@ describe("settings fields added after v1.3.0 (rollback guarantee)", () => {
   })
 })
 
+describe("colorGrading.global (Lightroom's Global wheel)", () => {
+  it("is ignored by v1.3.0, kept by the live hydrate, and filled when an older copy lacks it", () => {
+    const base = (C.makeDb(3) as unknown as { images: { editSettings: Record<string, unknown> }[] }).images[1]
+    const grading = (base.editSettings.colorGrading ?? {}) as Record<string, unknown>
+    const withNew = { ...base.editSettings, colorGrading: { ...grading, global: { hue: 40, sat: 30, lum: -10 } } }
+    expect(frozenSettings(withNew)).toEqual(frozenSettings(base.editSettings))
+    expect(liveSettings(withNew)).toEqual(frozenSettings(withNew))
+    const live = liveHydrate(withNew) as { colorGrading: { global: unknown } }
+    expect(live.colorGrading.global).toEqual({ hue: 40, sat: 30, lum: -10 })
+    const old = liveHydrate(base.editSettings) as { colorGrading: { global: unknown } }
+    expect(old.colorGrading.global).toEqual({ hue: 0, sat: 0, lum: 0 })
+  })
+})
+
 describe("database written by v2 (rollback guarantee, SRS-DAT-005)", () => {
   it("a migrated v2 database still holds every v1 field and the frozen v1.3.0 hydrate opens it identically", () => {
     const v1 = C.makeDb(40) as unknown as { images: Img[] }

@@ -80,6 +80,8 @@ export interface EditSettings {
     shadows: ToneWheel
     midtones: ToneWheel
     highlights: ToneWheel
+    /** The whole image, at full weight: not shaped by Blending or Balance (Lightroom's Global). Added in 2.12. */
+    global: ToneWheel
     blending: number // 0..100
     balance: number // -100..+100
   }

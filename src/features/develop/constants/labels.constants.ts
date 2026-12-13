@@ -28,6 +28,7 @@ export const LABELS: Record<string, MessageKey> = {
   "Vignetting Mid": "common.vignetting-mid",
   Hue: "develop.label.hue",
   Midtones: "develop.label.midtones",
+  Global: "develop.label.global",
   Free: "develop.label.free",
   Original: "develop.label.original",
   Custom: "common.custom",

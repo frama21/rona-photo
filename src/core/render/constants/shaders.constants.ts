@@ -188,7 +188,7 @@ uniform vec3 uHSL[8];
 uniform vec3 uGradeShadows;
 uniform vec3 uGradeMidtones;
 uniform vec3 uGradeHighlights;
-uniform vec3 uGradeLum;      // lum per zone [-1,1]
+uniform vec3 uGradeLum; uniform vec4 uGradeGlobal; // lum per zone; Global tint + lum (0.15: matched to Lightroom)
 uniform float uGradeBlending;// 0..1
 uniform float uGradeBalance; // [-1,1]
 uniform int uLutEnabled;
@@ -296,10 +296,10 @@ void main() {
   float wMid = clamp(1.0 - wShadow - wHigh, 0.0, 1.0);
   float blend = 0.5 + uGradeBlending * 0.5;
 
-  v += uGradeShadows * wShadow * 0.25 * blend;
+  v += uGradeGlobal.rgb * 0.25 + uGradeShadows * wShadow * 0.25 * blend;
   v += uGradeMidtones * wMid * 0.25 * blend;
   v += uGradeHighlights * wHigh * 0.25 * blend;
-  v *= 1.0 + uGradeLum.x * wShadow * 0.25 + uGradeLum.y * wMid * 0.25 + uGradeLum.z * wHigh * 0.25;
+  v *= 1.0 + uGradeGlobal.w * 0.15 + uGradeLum.x * wShadow * 0.25 + uGradeLum.y * wMid * 0.25 + uGradeLum.z * wHigh * 0.25;
 
   v = clamp(v, 0.0, 1.0);
 

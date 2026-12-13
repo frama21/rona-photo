@@ -100,6 +100,24 @@ export function extractPanels(settings: EditSettings, panels: PanelKey[]): Parti
 }
 
 /**
+ * `value` with every key it lacks taken from `base`, recursively through plain objects (arrays and extra keys are kept).
+ * @param base - The default.
+ * @param value - The (cloned) value to complete.
+ * @returns The completed value.
+ */
+function fillMissing(base: unknown, value: unknown): unknown {
+  /**
+   * Whether a value is a plain object to walk into.
+   * @param v - The value.
+   * @returns True for a non-array object.
+   */
+  const plain = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
+  if (!plain(base) || !plain(value)) return value
+  for (const [k, b] of Object.entries(base)) value[k] = k in value ? fillMissing(b, value[k]) : deepClone(b)
+  return value
+}
+
+/**
  * Apply a partial settings object (preset/sync) on top of existing settings.
  * @param settings - The current settings.
  * @param partial - The values to apply (only known keys are used).
@@ -120,7 +138,8 @@ export function applyPartialSettings(settings: EditSettings, partial: Partial<Ed
       const n = Number(value)
       if (Number.isFinite(n)) (next as unknown as Record<string, unknown>)[key] = n
     } else {
-      ;(next as unknown as Record<string, unknown>)[key] = deepClone(value)
+      // A preset saved before a field existed (e.g. colorGrading.global) lacks it: fill it from the default.
+      ;(next as unknown as Record<string, unknown>)[key] = fillMissing(defaults[key], deepClone(value))
     }
   }
   return clampEditSettings(keepPhotoMatch(next, settings))

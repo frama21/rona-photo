@@ -126,3 +126,21 @@ describe("photo match (ADR-0032)", () => {
     expect(pasted.cameraProfile.match).toBeUndefined()
   })
 })
+
+describe("a preset saved before a field existed", () => {
+  it("gets the missing nested field from the defaults (colorGrading.global), keeping what it has", () => {
+    const old = {
+      colorGrading: {
+        shadows: { hue: 200, sat: 20, lum: 0 },
+        midtones: { hue: 0, sat: 0, lum: 0 },
+        highlights: { hue: 40, sat: 10, lum: 0 },
+        blending: 60,
+        balance: 5
+      }
+    } as unknown as Parameters<typeof applyPartialSettings>[1]
+    const next = applyPartialSettings(createDefaultEditSettings(), old)
+    expect(next.colorGrading.global).toEqual({ hue: 0, sat: 0, lum: 0 })
+    expect(next.colorGrading.shadows.hue).toBe(200)
+    expect(next.colorGrading.blending).toBe(60)
+  })
+})

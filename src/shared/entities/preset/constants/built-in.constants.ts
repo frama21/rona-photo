@@ -20,6 +20,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
       shadows: { hue: 220, sat: 12, lum: -4 },
       midtones: { hue: 35, sat: 8, lum: 0 },
       highlights: { hue: 45, sat: 18, lum: 4 },
+      global: { hue: 0, sat: 0, lum: 0 },
       blending: 55,
       balance: 15
     }
@@ -76,6 +77,7 @@ export const BUILT_IN_PRESETS: Preset[] = [
       shadows: { hue: 160, sat: 8, lum: 2 },
       midtones: { hue: 0, sat: 0, lum: 0 },
       highlights: { hue: 55, sat: 6, lum: 0 },
+      global: { hue: 0, sat: 0, lum: 0 },
       blending: 50,
       balance: -10
     },

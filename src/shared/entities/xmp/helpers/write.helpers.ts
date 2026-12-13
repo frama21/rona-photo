@@ -138,6 +138,9 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   add("crs", "SplitToningHighlightHue", num(s.colorGrading.highlights.hue))
   add("crs", "SplitToningHighlightSaturation", num(s.colorGrading.highlights.sat))
   add("crs", "SplitToningBalance", num(s.colorGrading.balance))
+  add("crs", "ColorGradeGlobalHue", num(s.colorGrading.global.hue))
+  add("crs", "ColorGradeGlobalSat", num(s.colorGrading.global.sat))
+  add("crs", "ColorGradeGlobalLum", num(s.colorGrading.global.lum))
 
   add("crs", "HasCrop", bool(s.crop.enabled))
   add("crs", "CropLeft", num(s.crop.rect.x))

@@ -166,7 +166,7 @@ fn fs_main(@builtin(position) fragPos: vec4<f32>, @location(0) vUV: vec2<f32>) -
 //        2=(blacks,vibrance,saturation,dehaze)
 //        3=(monochrome,lutEnabled,lutIntensity,gradeBlending)
 //        4=(gradeBalance,0,0,0) 5..12=uHSL[0..7]
-//        13=gradeShadows 14=gradeMidtones 15=gradeHighlights 16=gradeLum
+//        13=gradeShadows 14=gradeMidtones 15=gradeHighlights 16=gradeLum (.w of 13-16 = Global rgb, lum)
 export const MODULE_ADJUST =
   HEADER +
   /* wgsl */ `
@@ -279,11 +279,11 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let wMid = clamp(1.0 - wShadow - wHigh, 0.0, 1.0);
   let blend = 0.5 + uGradeBlending * 0.5;
 
-  v = v + u.d[13].xyz * wShadow * 0.25 * blend;
+  v = v + vec3<f32>(u.d[13].w, u.d[14].w, u.d[15].w) * 0.25 + u.d[13].xyz * wShadow * 0.25 * blend;
   v = v + u.d[14].xyz * wMid * 0.25 * blend;
   v = v + u.d[15].xyz * wHigh * 0.25 * blend;
   let gl = u.d[16].xyz;
-  v = v * (1.0 + gl.x * wShadow * 0.25 + gl.y * wMid * 0.25 + gl.z * wHigh * 0.25);
+  v = v * (1.0 + u.d[16].w * 0.15 + gl.x * wShadow * 0.25 + gl.y * wMid * 0.25 + gl.z * wHigh * 0.25);
 
   v = clamp(v, vec3<f32>(0.0), vec3<f32>(1.0));
 

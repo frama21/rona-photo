@@ -19,7 +19,7 @@ export {
   setPv2AdjustUniforms,
   uploadSourceTexture
 } from "./gl-texture.helpers"
-export { combineCode, halfToFloat } from "./gpu-codes.helpers"
+export { combineCode, halfToFloat, wheelTint } from "./gpu-codes.helpers"
 export { gpuInfo, isSoftwareRenderer } from "./gpu-info.helpers"
 export { computeHistogram, samplePixels, summarizeHistogram } from "./histogram.helpers"
 export { parse3dlLUT, parseCubeLUT, parseLUT } from "./lut.helpers"

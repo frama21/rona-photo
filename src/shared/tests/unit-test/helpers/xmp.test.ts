@@ -248,3 +248,13 @@ describe("tone curve (ADR-0052)", () => {
     expect(parseXmpString(out).settings.toneCurve?.red).toEqual(curve.red)
   })
 })
+
+describe("Color Grading Global (Lightroom's fourth wheel)", () => {
+  it("writes crs:ColorGradeGlobal* and reads them back", () => {
+    const settings = createDefaultEditSettings()
+    settings.colorGrading.global = { hue: 210, sat: 35, lum: -12 }
+    const xmp = editSettingsToXmpString(makeImage({ editSettings: settings }))
+    expect(xmp).toMatch(/ColorGradeGlobalHue="?210/)
+    expect(parseXmpString(xmp).settings.colorGrading?.global).toEqual({ hue: 210, sat: 35, lum: -12 })
+  })
+})

@@ -16,7 +16,7 @@
 
 import { coverScale } from "../helpers/cover-scale.helpers"
 import { degToRad, clamp } from "@/core/helpers"
-import { hslToRgb, whiteBalanceGains } from "@/core/color/helpers"
+import { whiteBalanceGains } from "@/core/color/helpers"
 import {
   COLOR_RANGES,
   createDefaultEditSettings,
@@ -44,7 +44,7 @@ import { webgpuRequiredLimits } from "../helpers/webgpu-limits.helpers"
 import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helpers"
 import { finishUniforms } from "@/core/render/helpers/webgpu-finish-uniforms.helpers"
 import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants"
-import { combineCode, halfToFloat } from "@/core/render/helpers/gpu-codes.helpers"
+import { combineCode, halfToFloat, wheelTint } from "@/core/render/helpers/gpu-codes.helpers"
 
 export class WebGPURenderer implements Renderer {
   readonly backend = "webgpu" as const
@@ -493,20 +493,12 @@ export class WebGPURenderer implements Renderer {
       const a = settings.hsl[range]
       d.set([a.hue / 100, a.sat / 100, a.lum / 100, 0], (5 + i) * 4)
     })
-    /**
-     * RGB offset for a colour-grading wheel.
-     * @param wheel - Hue in degrees and saturation 0-100.
-     * @returns The tint to add.
-     */
-    const wheelTint = (wheel: { hue: number; sat: number }): [number, number, number] => {
-      const [r, g2, b] = hslToRgb(wheel.hue, 1, 0.5)
-      const s = wheel.sat / 100
-      return [(r - 0.5) * s, (g2 - 0.5) * s, (b - 0.5) * s]
-    }
-    d.set([...wheelTint(cg.shadows), 0], 13 * 4)
-    d.set([...wheelTint(cg.midtones), 0], 14 * 4)
-    d.set([...wheelTint(cg.highlights), 0], 15 * 4)
-    d.set([cg.shadows.lum / 100, cg.midtones.lum / 100, cg.highlights.lum / 100, 0], 16 * 4)
+    // Global rides in the four .w lanes: its tint (r, g, b) and its luminance.
+    const global = wheelTint(cg.global)
+    d.set([...wheelTint(cg.shadows), global[0]], 13 * 4)
+    d.set([...wheelTint(cg.midtones), global[1]], 14 * 4)
+    d.set([...wheelTint(cg.highlights), global[2]], 15 * 4)
+    d.set([cg.shadows.lum / 100, cg.midtones.lum / 100, cg.highlights.lum / 100, cg.global.lum / 100], 16 * 4)
     return d
   }
 

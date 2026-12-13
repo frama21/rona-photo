@@ -50,7 +50,7 @@ function at(root: Record<string, unknown>, path: string, fn: (v: number) => numb
 export function clampEditSettings(settings: EditSettings): EditSettings {
   const root = settings as unknown as Record<string, unknown>
   for (const [path, range] of Object.entries(RANGES)) at(root, path, v => clamp(v, range))
-  for (const wheel of ["shadows", "midtones", "highlights"] as const) {
+  for (const wheel of ["shadows", "midtones", "highlights", "global"] as const) {
     at(root, `colorGrading.${wheel}.hue`, v => clamp(v, [0, 360]))
     at(root, `colorGrading.${wheel}.sat`, v => clamp(v, PCT))
     at(root, `colorGrading.${wheel}.lum`, v => clamp(v, SIGNED))

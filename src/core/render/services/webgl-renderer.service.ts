@@ -7,7 +7,7 @@
 
 import { coverScale } from "../helpers/cover-scale.helpers"
 import { readPixelsAsync } from "../helpers/gl-readback.helpers"
-import { combineCode, halfToFloat } from "../helpers/gpu-codes.helpers"
+import { combineCode, halfToFloat, wheelTint } from "../helpers/gpu-codes.helpers"
 import {
   reupload,
   setLinearClamp,
@@ -16,7 +16,7 @@ import {
   uploadSourceTexture
 } from "../helpers/gl-texture.helpers"
 import { isLinearImage } from "../helpers/pv2-input.helpers"
-import { hslToRgb, whiteBalanceGains } from "@/core/color/helpers"
+import { whiteBalanceGains } from "@/core/color/helpers"
 import { degToRad, clamp } from "@/core/helpers"
 import {
   COLOR_RANGES,
@@ -453,21 +453,12 @@ export class RonaRenderer implements Renderer {
     })
     gl.uniform3fv(this.loc(name, "uHSL"), hslFlat)
 
-    /**
-     * RGB offset for a colour-grading wheel.
-     * @param wheel - Hue in degrees and saturation 0-100.
-     * @returns The tint to add.
-     */
-    const wheelTint = (wheel: { hue: number; sat: number }): [number, number, number] => {
-      const [r, g2, b] = hslToRgb(wheel.hue, 1, 0.5)
-      const s = wheel.sat / 100
-      return [(r - 0.5) * s, (g2 - 0.5) * s, (b - 0.5) * s]
-    }
     const cg = settings.colorGrading
     gl.uniform3f(this.loc(name, "uGradeShadows"), ...wheelTint(cg.shadows))
     gl.uniform3f(this.loc(name, "uGradeMidtones"), ...wheelTint(cg.midtones))
     gl.uniform3f(this.loc(name, "uGradeHighlights"), ...wheelTint(cg.highlights))
     gl.uniform3f(this.loc(name, "uGradeLum"), cg.shadows.lum / 100, cg.midtones.lum / 100, cg.highlights.lum / 100)
+    gl.uniform4f(this.loc(name, "uGradeGlobal"), ...wheelTint(cg.global), cg.global.lum / 100)
     gl.uniform1f(this.loc(name, "uGradeBlending"), cg.blending / 100)
     gl.uniform1f(this.loc(name, "uGradeBalance"), cg.balance / 100)
 

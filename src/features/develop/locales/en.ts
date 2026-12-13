@@ -58,6 +58,7 @@ export const en = {
   "develop.label.lum-detail": "Lum detail",
   "develop.label.luminance": "Luminance",
   "develop.label.midtones": "Midtones",
+  "develop.label.global": "Global",
   "develop.label.off": "Off",
   "develop.label.original": "Original",
   "develop.label.radius": "Radius",

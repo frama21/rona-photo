@@ -60,6 +60,7 @@ export function createDefaultEditSettings(): EditSettings {
       shadows: { hue: 0, sat: 0, lum: 0 },
       midtones: { hue: 0, sat: 0, lum: 0 },
       highlights: { hue: 0, sat: 0, lum: 0 },
+      global: { hue: 0, sat: 0, lum: 0 },
       blending: 50,
       balance: 0
     },
