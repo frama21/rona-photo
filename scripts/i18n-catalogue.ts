@@ -1,10 +1,10 @@
-// The message catalogue is split into parts (ADR-0020): src/shared/i18n/locales, src/app/i18n/messages and each
-// module's i18n/ folder. The guards read every part of a locale as one text, as they once read locales/<locale>.ts.
+// The message catalogue is split into parts (ADR-0020): one `locales/{en,id}.ts` next to the code that uses the keys (a
+// component folder, a feature, `src/shared`, `src/app`). The guards read every part of a locale as one text.
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 
-/** A catalogue part (or the app/i18n aggregator, which declares no keys itself). */
-export const CATALOGUE_FILE = /\/i18n\/(?:locales\/|messages\/)?(?:en|id)\.ts$/
+/** A catalogue part: a `locales/{en,id}.ts` file anywhere under src (the orchestrator in app/i18n declares no keys itself). */
+export const CATALOGUE_FILE = /\/locales\/(?:en|id)\.ts$/
 
 /**
  * Every TypeScript file below a directory.

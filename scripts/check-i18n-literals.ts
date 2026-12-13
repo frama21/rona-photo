@@ -264,7 +264,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`i18n literals: ${total} in ${Object.keys(counts).length} file(s), ${bad.length} over baseline`)
     if (bad.length) {
       console.error(
-        "FAIL move user-facing text into the catalogue (the owning i18n/en.ts part)\n  " + bad.join("\n  ")
+        "FAIL move user-facing text into the catalogue (the owning locales/en.ts part)\n  " + bad.join("\n  ")
       )
       process.exit(1)
     }

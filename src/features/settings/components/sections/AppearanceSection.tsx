@@ -13,7 +13,7 @@ import {
   SegmentedControl,
   Switch
 } from "@/shared/components/ui"
-import { LOCALES, useT, type Locale } from "@/shared/i18n"
+import { getLocales, useT, type Locale } from "@/shared/i18n"
 import { ACCENTS } from "./constants/appearance-section.constants"
 
 export function AppearanceSection() {
@@ -44,7 +44,7 @@ export function AppearanceSection() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {LOCALES.map(l => (
+            {getLocales().map(l => (
               <SelectItem key={l} value={l} lang={l}>
                 {t(`language.${l}`)}
               </SelectItem>

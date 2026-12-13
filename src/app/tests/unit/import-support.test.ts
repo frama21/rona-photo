@@ -175,8 +175,8 @@ describe("warmLinearCaches reporting to an operation", () => {
     }
     // The module registry was reset: register the message catalogues again, as the app does at start.
     const { registerCatalogues, setLocale } = await import("@/shared/i18n")
-    const { catalogues } = await import("@/app/i18n")
-    registerCatalogues(catalogues)
+    const { i18nSetup } = await import("@/app/i18n")
+    registerCatalogues(i18nSetup)
     await setLocale("en")
     const mod = await import("@/shared/services/processing/services/warmup.service")
     return { useAppStore, ...mod, go: () => mod.warmLinearCaches(ids, opId) }

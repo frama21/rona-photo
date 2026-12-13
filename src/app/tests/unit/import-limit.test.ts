@@ -62,7 +62,7 @@ describe("importFiles limit", () => {
   it("tells how many files were left out when the catalog limit cuts the queue", async () => {
     // Modules were reset for the env stub: load the interface language again.
     const { registerCatalogues, setLocale } = await import("@/shared/i18n")
-    registerCatalogues((await import("@/app/i18n")).catalogues)
+    registerCatalogues((await import("@/app/i18n")).i18nSetup)
     await setLocale("en")
     const { useAppStore } = await import("@/app/stores")
     const { importFiles } = await import("@/shared/services/catalog/services/import-images.service")

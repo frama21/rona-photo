@@ -19,7 +19,8 @@ export const ROLES: Record<string, string[]> = {
 export const EXEMPT = [
   /(^|\/)index\.tsx?$/,
   /(^|\/)routes\.ts$/,
-  /\/i18n\/(?:locales\/|messages\/)?(?:en|id|pseudo)\.ts$/,
+  /\/i18n\/catalogues\/(?:en|id)\.ts$/,
+  /\/(?:locales\/(?:en|id)|i18n\/pseudo)\.ts$/,
   /\.config\.ts$/,
   /\.worker\.ts$/,
   /\.d\.ts$/,

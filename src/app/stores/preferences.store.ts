@@ -3,7 +3,8 @@
  * byte-identical; this file owns them, ui.store.ts spreads them in.
  */
 
-import { detectLocale, LOCALES, setLocale as applyLocale, type Locale } from "@/shared/i18n"
+import { detectLocale, setLocale as applyLocale, type Locale } from "@/shared/i18n"
+import { i18nConfig } from "@/app/config/i18n.config"
 import type { AccentColor, Theme, UISlice } from "./types/stores.types"
 import type { Set, PreferenceKey } from "./types/preferences.types"
 import { ACCENTS, DEFAULT_PREFERENCES } from "./constants/preferences.constants"
@@ -35,7 +36,9 @@ export function normalizeAccent(value: unknown): AccentColor {
  * @returns A supported locale.
  */
 export function normalizeLocale(value: unknown): Locale {
-  return (LOCALES as readonly unknown[]).includes(value) ? (value as Locale) : detectLocale()
+  return (i18nConfig.locales as readonly unknown[]).includes(value)
+    ? (value as Locale)
+    : detectLocale(undefined, i18nConfig.locales)
 }
 
 /**
@@ -46,7 +49,7 @@ export function normalizeLocale(value: unknown): Locale {
 export function createPreferences(set: Set): Pick<UISlice, PreferenceKey> {
   return {
     ...DEFAULT_PREFERENCES,
-    locale: detectLocale(),
+    locale: detectLocale(undefined, i18nConfig.locales),
     openPanels: [...DEFAULT_PREFERENCES.openPanels],
     shortcutOverrides: { ...DEFAULT_PREFERENCES.shortcutOverrides },
     setTheme: theme =>

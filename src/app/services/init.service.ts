@@ -4,7 +4,7 @@ import { getProjectDirHandle } from "@/shared/services/catalog/services/project-
 import { stampProjectDb } from "@/shared/services/catalog/services/db-watch.service"
 import { useAppStore } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
-import { catalogues } from "../i18n"
+import { i18nSetup } from "../i18n"
 import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helpers"
 import { startPwa } from "./pwa.service"
 import { startMcpBridge } from "./mcp-start.service"
@@ -31,7 +31,7 @@ import { pendingExportJobId, watchExportResume } from "@/features/export"
  */
 export function initApp(): Promise<void> {
   void initStorage()
-  registerCatalogues(catalogues)
+  registerCatalogues(i18nSetup)
   // The persisted (or detected) language, loaded together with the English fallback.
   const ready = setLocale(useAppStore.getState().ui.locale)
   // Development only: `?locale=pseudo` shows accented, +40 % copy to expose clipping (SRS-I18-006).
