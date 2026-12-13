@@ -76,20 +76,6 @@ export const PARAMETRIC_FIELDS = [
   "highlightSplit"
 ] as const
 
-/** Ring and selected-dot colour of each channel button in the phone Curve bar (DS GraphEditor `cs-tone-ch`). */
-export const CURVE_RING_CLASS: Record<CurveChannel, string> = {
-  rgb: "border-foreground",
-  red: "border-label-red",
-  green: "border-label-green",
-  blue: "border-label-blue"
-}
-export const CURVE_DOT_CLASS: Record<CurveChannel, string> = {
-  rgb: "bg-foreground",
-  red: "bg-label-red",
-  green: "bg-label-green",
-  blue: "bg-label-blue"
-}
-
 /** Phone Curve mode: room kept under the graph over the photo for the readout, and with Parametric the edge track. */
 export const CURVE_PHOTO_BELOW = 24
 export const CURVE_PHOTO_BELOW_PARAMETRIC = 64

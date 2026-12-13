@@ -18,6 +18,9 @@ test("Curve: open, add and drag a point, nudge it, undo and reset", async ({ pag
 
   await curve.click()
   await expect(curve).toHaveAttribute("aria-pressed", "true")
+  // The modes are round icon tabs (DS GraphEditor `cs-tone-modes`): named for screen readers, no text in the row.
+  await expect(page.getByRole("tab", { name: "RGB" })).toHaveAttribute("aria-selected", "true")
+  await expect(page.getByRole("tablist", { name: "Curve" })).toHaveText("")
   const graph = page.getByRole("group", { name: "RGB curve" })
   await expect(graph.getByRole("slider")).toHaveCount(2)
 

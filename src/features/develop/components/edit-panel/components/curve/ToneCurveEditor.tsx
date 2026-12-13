@@ -7,11 +7,12 @@ import { useEditorStore } from "../../../../stores"
 import { useCurveReset } from "../../hooks/useCurveReset"
 import { CURVE_MODE_KEY, CURVE_MODES } from "../../constants/tone-curve.constants"
 import type { CurveMode } from "../../types"
+import { CurveModeIcon } from "./CurveModeIcon"
 import { ParametricCurve } from "./ParametricCurve"
 import { PointCurveGraph } from "./PointCurveGraph"
 
 /**
- * The Curve editor in the Light panel (DS GraphEditor, "Kurva nada RONA"): chips for RGB, Red, Green, Blue and
+ * The Curve editor in the Light panel (DS GraphEditor, "Kurva nada RONA"): round icon tabs for RGB, Red, Green, Blue and
  * Parametric, the graph of the chosen one, and a reset for that one only.
  */
 export function ToneCurveEditor(props: Readonly<{ id?: string }>): React.JSX.Element {
@@ -63,6 +64,7 @@ export function ToneCurveEditor(props: Readonly<{ id?: string }>): React.JSX.Ele
         tabs={CURVE_MODES.map(m => ({
           value: m,
           label: label(m),
+          icon: <CurveModeIcon mode={m} on={m === mode} size="small" />,
           content:
             m === "parametric" ? (
               <ParametricCurve curve={curve} label={label(m)} />

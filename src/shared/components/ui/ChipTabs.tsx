@@ -1,7 +1,8 @@
 import * as React from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import type { ChipTabsProps } from "./types"
-import { CHIP_CLASS } from "./constants"
+import { CHIP_CLASS, ICON_TAB_CLASS } from "./constants"
+import { Tooltip, TooltipContent, TooltipTrigger } from "./Tooltip"
 
 /**
  * A row of pill "chips" that switches between sections in place — the mobile answer to stacked sections the user
@@ -54,11 +55,24 @@ export function ChipTabs({
           aria-label={ariaLabel}
           className="no-scrollbar scroll-fade-x relative -mx-1 flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1 py-0.5"
         >
-          {tabs.map(tab => (
-            <TabsPrimitive.Tab key={tab.value} value={tab.value} className={CHIP_CLASS}>
-              {tab.label}
-            </TabsPrimitive.Tab>
-          ))}
+          {tabs.map(tab =>
+            tab.icon ? (
+              <Tooltip key={tab.value}>
+                <TooltipTrigger
+                  render={
+                    <TabsPrimitive.Tab value={tab.value} aria-label={tab.label} className={ICON_TAB_CLASS}>
+                      {tab.icon}
+                    </TabsPrimitive.Tab>
+                  }
+                />
+                <TooltipContent className="text-xs">{tab.label}</TooltipContent>
+              </Tooltip>
+            ) : (
+              <TabsPrimitive.Tab key={tab.value} value={tab.value} className={CHIP_CLASS}>
+                {tab.label}
+              </TabsPrimitive.Tab>
+            )
+          )}
         </TabsPrimitive.List>
         {trailing}
       </div>

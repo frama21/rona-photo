@@ -3,6 +3,8 @@ import * as React from "react"
 interface ChipTab {
   value: string
   label: string
+  /** Shows the tab as a round icon-only button (DS GraphEditor Curve modes); `label` becomes its name and tooltip. */
+  icon?: React.ReactNode
   content: React.ReactNode
 }
 

@@ -1,5 +1,4 @@
 import { Button } from "../Button/Button.tsx"
-import { Tabs } from "../Tabs/Tabs.tsx"
 import { Icon } from "../../lib/icons.tsx"
 
 export interface GraphEditorProps {
@@ -22,7 +21,12 @@ export function GraphEditor({ kind }: GraphEditorProps) {
   if (kind === "tone") return (
     <div className="cs-tone">
       <div className="cs-tone-head">
-        <Tabs variant="chip" label="Curve" items={["RGB", "Red", "Green", "Blue", "Parametric"]} defaultValue="Red" />
+        <div className="cs-tone-modes" role="tablist" aria-label="Curve">
+          {["RGB", "Red", "Green", "Blue"].map((m) => (
+            <button key={m} type="button" role="tab" className="cs-tone-ch" data-channel={m.toLowerCase()} aria-selected={m === "Red"} aria-label={m} title={m}><span className="cs-tone-ring" /></button>
+          ))}
+          <button type="button" role="tab" className="cs-tone-ch" aria-selected={false} aria-label="Parametric" title="Parametric"><Icon name="chart-spline" /></button>
+        </div>
         <Button variant="text" size="small" icon="restore" label="Reset Red" />
       </div>
       <svg className="cs-graph cs-graph-tone" viewBox="0 0 256 256" role="group" aria-label="Red curve">

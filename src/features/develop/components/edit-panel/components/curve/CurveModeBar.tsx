@@ -1,15 +1,11 @@
-import { ChartSpline, RotateCcw } from "lucide-react"
+import { RotateCcw } from "lucide-react"
 import { Button } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { useCurveReset } from "../../hooks/useCurveReset"
-import {
-  CURVE_DOT_CLASS,
-  CURVE_MODE_KEY,
-  CURVE_MODES,
-  CURVE_RING_CLASS
-} from "../../constants/tone-curve.constants"
+import { CURVE_MODE_KEY, CURVE_MODES } from "../../constants/tone-curve.constants"
 import type { CurveMode } from "../../types"
+import { CurveModeIcon } from "./CurveModeIcon"
 
 /**
  * The phone Curve bar (DS GraphEditor `cs-tone-bar`), in place of the sheet, tool row and bottom bar while Curve
@@ -58,16 +54,7 @@ export function CurveModeBar(
                 on ? "text-foreground" : "text-muted-foreground"
               )}
             >
-              {m === "parametric" ? (
-                <ChartSpline className="size-5" aria-hidden="true" />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className={cn("grid size-6 place-items-center rounded-full border-2", CURVE_RING_CLASS[m])}
-                >
-                  {on ? <span className={cn("size-2.5 rounded-full", CURVE_DOT_CLASS[m])} /> : null}
-                </span>
-              )}
+              <CurveModeIcon mode={m} on={on} size="large" />
             </button>
           )
         })}
