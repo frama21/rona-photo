@@ -41,7 +41,7 @@ function Zone({ path, label }: Readonly<{ path: (typeof ZONES)[number]["path"]; 
       aria-valuemax={meta.max}
       aria-valuenow={shown}
       aria-valuetext={text}
-      className="group/zone pointer-events-none relative flex flex-1 items-end justify-center outline-none focus-inset focus-visible:bg-foreground/10"
+      className="group/zone pointer-events-none relative flex min-w-0 flex-1 basis-0 items-end justify-center outline-none focus-inset focus-visible:bg-foreground/10 first:justify-start last:justify-end"
       onKeyDown={e => {
         if (e.key === "Escape") {
           if (gesture.gesture() === "idle") return
@@ -58,7 +58,7 @@ function Zone({ path, label }: Readonly<{ path: (typeof ZONES)[number]["path"]; 
       onKeyUp={e => KEYS.has(e.key) && gesture.dispatch({ type: "settle" })}
       onBlur={() => gesture.dispatch({ type: "settle" })}
     >
-      <span className="mb-1 hidden rounded-sm bg-toolbar/90 px-1 text-xs leading-none text-foreground group-focus-visible/zone:inline">
+      <span className="mx-1 mb-1 hidden whitespace-nowrap rounded-sm bg-toolbar/90 px-1 text-xs leading-none text-foreground group-focus-visible/zone:inline">
         {labelOf(t, label)}
       </span>
     </div>

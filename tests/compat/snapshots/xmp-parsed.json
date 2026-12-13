@@ -4,11 +4,57 @@
   "contrast": 10,
   "temp": 5500,
   "tint": 4,
-  "vibrance": 20
+  "vibrance": 20,
+  "toneCurve": {
+   "rgb": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "red": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "green": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "blue": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "shadows": 0,
+   "darks": 0,
+   "lights": 0,
+   "highlights": 0,
+   "shadowSplit": 25,
+   "midtoneSplit": 50,
+   "highlightSplit": 75
+  }
  },
  "rating": 3,
- "label": "Blue",
- "unmapped": {
-  "ToneCurvePV2012Red": "0, 0"
- }
+ "label": "Blue"
 }

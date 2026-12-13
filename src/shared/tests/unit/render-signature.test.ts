@@ -70,8 +70,10 @@ describe("renderSignature", () => {
       e.exposure = 1
     })
     const sig = (e: typeof plain) => renderSignature(record({ processed: true, editSettings: e }))
-    // The expected value is today's formula without the ds term: a byte-identical signature.
-    const legacy = fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: plain, masks: [] }))
+    // The expected value is today's formula without the ds term: a byte-identical signature. Settings from before the
+    // tone curve (ADR-0052) had no `toneCurve`; a straight one is left out so those signatures stay too.
+    const pre = (e: typeof plain) => ({ ...e, toneCurve: undefined })
+    const legacy = fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: pre(plain), masks: [] }))
     expect(sig(plain)).toBe(legacy)
     for (const e of [
       withEdit(x => (x.sharpening.amount = 20)),
@@ -80,12 +82,21 @@ describe("renderSignature", () => {
       withEdit(x => (x.noiseReduction.color = 10)),
       withEdit(x => (x.grain.amount = 10))
     ]) {
-      const base = fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: e, masks: [] }))
+      const base = fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: pre(e), masks: [] }))
       expect(sig(e)).not.toBe(base)
       expect(sig(e)).toBe(
-        fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: e, masks: [], ds: 1 }))
+        fnv1a(JSON.stringify({ v: THUMB_ENGINE_VERSION, raw: false, edit: pre(e), masks: [], ds: 1 }))
       )
     }
+    // A bent curve is part of the look, so it re-signs.
+    const curved = withEdit(e => {
+      e.exposure = 1
+      e.toneCurve.rgb = [
+        [0, 0.1],
+        [1, 1]
+      ]
+    })
+    expect(sig(curved)).not.toBe(legacy)
   })
 
   it("is stable for identical settings across two record identities", () => {

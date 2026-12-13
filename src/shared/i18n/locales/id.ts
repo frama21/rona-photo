@@ -167,6 +167,7 @@ export const id: Record<keyof typeof en, string> = {
   "metadata.color-label.red": "Merah",
   "metadata.color-label.yellow": "Kuning",
   "metadata.describe-photo.ai-enhanced": "ditingkatkan AI",
+  "metadata.describe-photo.missing": "file asli tidak ditemukan",
   "metadata.describe-photo.label": "label {color}",
   "metadata.describe-photo.picked": "terpilih",
   "metadata.describe-photo.rejected": "ditolak",

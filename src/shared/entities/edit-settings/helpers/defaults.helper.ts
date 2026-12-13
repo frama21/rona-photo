@@ -1,4 +1,10 @@
-import type { ColorRange, EditSettings, MaskAdjustments } from "../types/edit-settings.types"
+import type {
+  ColorRange,
+  CurvePoint,
+  EditSettings,
+  MaskAdjustments,
+  ToneCurve
+} from "../types/edit-settings.types"
 import {
   COLOR_RANGES,
   DEFAULT_CAMERA_PROFILE
@@ -13,6 +19,34 @@ function zeroHSL(): Record<ColorRange, { hue: number; sat: number; lum: number }
 }
 
 /**
+ * A tone curve that changes nothing: straight point curves, parametric regions at zero.
+ * @returns A fresh default tone curve.
+ */
+export function createDefaultToneCurve(): ToneCurve {
+  /**
+   * A straight point curve.
+   * @returns Its two end points.
+   */
+  const line = (): CurvePoint[] => [
+    [0, 0],
+    [1, 1]
+  ]
+  return {
+    rgb: line(),
+    red: line(),
+    green: line(),
+    blue: line(),
+    shadows: 0,
+    darks: 0,
+    lights: 0,
+    highlights: 0,
+    shadowSplit: 25,
+    midtoneSplit: 50,
+    highlightSplit: 75
+  }
+}
+
+/**
  * Develop settings for an unedited photo.
  * @returns A fresh default settings object.
  */
@@ -24,6 +58,7 @@ export function createDefaultEditSettings(): EditSettings {
     shadows: 0,
     whites: 0,
     blacks: 0,
+    toneCurve: createDefaultToneCurve(),
 
     temp: 5500,
     tint: 0,

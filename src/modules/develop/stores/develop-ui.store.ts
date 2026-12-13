@@ -12,6 +12,7 @@ export const useDevelopUiStore = create<DevelopUiState>()(set => ({
   mobileEditTool: "light",
   mobilePanelHidden: false,
   mobileStackHeight: 0,
+  mobileCurve: null,
   setMobileBottomSheet: sheet => set({ mobileBottomSheet: sheet }),
   setMobilePhotoInfoOpen: open => set({ mobilePhotoInfoOpen: open }),
   setLastSpotTool: tool => set({ lastSpotTool: tool }),
@@ -19,5 +20,11 @@ export const useDevelopUiStore = create<DevelopUiState>()(set => ({
   markStraightenHintSeen: () => set({ straightenHintSeen: true }),
   setMobileChrome: patch => set(patch),
   resetMobileChrome: () =>
-    set({ mobileSection: "edit", mobileEditTool: "light", mobilePanelHidden: false, mobileStackHeight: 0 })
+    set({
+      mobileSection: "edit",
+      mobileEditTool: "light",
+      mobilePanelHidden: false,
+      mobileStackHeight: 0,
+      mobileCurve: null
+    })
 }))

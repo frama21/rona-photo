@@ -16,4 +16,6 @@ export interface ChipTabsProps {
   className?: string
   /** Controls at the end of the chip row (e.g. a Done button); they stay put while the chips scroll. */
   trailing?: React.ReactNode
+  /** Keep the surrounding panel's scroll position when the choice changes (chips nested inside a section). */
+  keepScroll?: boolean
 }

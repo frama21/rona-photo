@@ -11,7 +11,7 @@ import type { t as Translate } from "@/shared/i18n"
  * @returns The accessible name.
  */
 export function describePhoto(
-  image: Pick<ImageRecord, "fileName" | "rating" | "colorLabel" | "flag" | "enhanced">,
+  image: Pick<ImageRecord, "fileName" | "rating" | "colorLabel" | "flag" | "enhanced"> & { missing?: boolean },
   t: typeof Translate
 ): string {
   const parts: string[] = [image.fileName]
@@ -21,5 +21,6 @@ export function describePhoto(
   if (image.flag === "pick") parts.push(t("metadata.describe-photo.picked"))
   else if (image.flag === "reject") parts.push(t("metadata.describe-photo.rejected"))
   if (image.enhanced) parts.push(t("metadata.describe-photo.ai-enhanced"))
+  if (image.missing) parts.push(t("metadata.describe-photo.missing"))
   return parts.join(", ")
 }

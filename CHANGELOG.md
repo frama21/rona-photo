@@ -10,6 +10,13 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 
 ### Added
 
+- **Tone curve** (ADR-0052). Light has a Curve button (the row is now Auto · Curve · reset) that opens a curve editor in
+  the panel on desktop and a full-screen Curve mode on the phone (the graph over the photo, a Curve bar with round
+  channel buttons and Done): point curves for RGB, Red, Green and Blue (press to add a point, drag, press twice or
+  Delete to remove, arrows to nudge) and a parametric curve (drag a region up or down; the region edges are one track
+  with three handles).
+  Develop, thumbnails and exports apply it the same way, Reset Light and presets include it, and Lightroom's
+  `ToneCurvePV2012*` / `Parametric*` sidecar keys are read and written.
 - **Smart Preview** (ADR-0050). A RAW's editing source (1920 px linear) is stored lossless in the browser at about half
   the old size (8.3–8.7 MB for a 24 MP CR2) and opens in about 80 ms. A RAW opened for the first time shows its camera
   picture at once with the edit panel locked, becomes editable on a half-size decode (about 0.9 s on desktop for a 24 MP
@@ -25,8 +32,19 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 - **Phone Library: an Open catalog button** at the start of the sort strip (the edge swipe still works); Escape closes
   the drawer.
 - **Detail: AI Denoise and Super-resolution buttons** that open the Enhancement dialog (the context menu keeps its entry).
+- **Missing originals are marked.** A photo whose file was moved or deleted outside RONA (for example by sorting it
+  again in NATA) keeps its cached thumbnail dimmed with a warning chip, and its name says "original file not found".
+  Opening it in Develop says the original was not found and the preview is view-only, instead of "This photo could not
+  be opened".
 
 ### Changed
+
+- **Histogram** fills the top of the right panel edge to edge (128 px tall, no padding or corners), the exposure line
+  under it is centred, and its hover zones are equal fifths with only the hovered zone named, so Whites is never cut
+  off.
+- **Hover previews** (Presets, Profile, History) sit above their list again, with a "Hover … to preview" line while
+  idle, instead of floating over the rows.
+- **Side panels** reserve the scrollbar's room on both edges, so their content is centred.
 
 - **UI polish pass (design guide).** Dialogs open as bottom sheets on phones (Settings stays a centred dialog), with the
   title left, a 32 px (44 px touch) close button on the title row and the actions in one row. The Develop top bar on

@@ -87,7 +87,7 @@ export function MetadataPanel() {
           />
         </IconTooltip>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]">
         {!activeImage || !activeImageId ? (
           <p className="p-4 text-xs text-muted-foreground">{t("metadata.metadata-panel.no-image-selected")}</p>
         ) : (

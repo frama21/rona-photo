@@ -21,8 +21,10 @@ import {
   COLOR_RANGES,
   createDefaultEditSettings,
   keepPhotoMatch,
+  toneCurveTable,
   type EditSettings
 } from "@/shared/entities/edit-settings"
+import { ADJUST_CURVE_SLOT } from "../constants/pv2-shaders.constant"
 import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
 import type { ParsedLUT } from "@/core/render/types/lut.types"
@@ -480,6 +482,11 @@ export class WebGPURenderer implements Renderer {
     d.set([settings.contrast / 100, settings.highlights / 100, settings.shadows / 100, settings.whites / 100], 4)
     d.set([settings.blacks / 100, settings.vibrance / 100, settings.saturation / 100, settings.dehaze / 100], 8)
     if (this.linearColor) clearDisplayTone(d) // PV2 applies these in the linear prologue (d[28..29])
+    const curve = toneCurveTable(settings.toneCurve)
+    if (curve) {
+      d[ADJUST_CURVE_SLOT * 4] = 1
+      d.set(curve, (ADJUST_CURVE_SLOT + 1) * 4)
+    }
     const cg = settings.colorGrading
     const lutOn = this.lutEnabled && settings.lut.enabled && this.lutTex !== null
     d.set([settings.monochrome ? 1 : 0, lutOn ? 1 : 0, settings.lut.intensity / 100, cg.blending / 100], 12)

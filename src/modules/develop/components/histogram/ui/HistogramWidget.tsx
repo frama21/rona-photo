@@ -59,11 +59,13 @@ export function HistogramWidget(
     className?: string
     /** Mobile mini-histogram: shorter, and no desktop-only hover zone overlay. */
     compact?: boolean
+    /** Top of the right panel: panel-wide with no padding or corners, 128 px tall (design-system Histogram `bleed`). */
+    bleed?: boolean
   }>
 ): React.JSX.Element {
   const t = useT()
 
-  const { className, compact } = props
+  const { className, compact, bleed } = props
   const data = useHistogram()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dragRef = useRef<HistogramDrag | null>(null)
@@ -152,8 +154,9 @@ export function HistogramWidget(
     <div className={cn("flex flex-col", className)}>
       <fieldset
         className={cn(
-          "min-w-0 relative w-full shrink-0 overflow-hidden rounded-md bg-canvas",
-          compact ? "h-12" : "h-20"
+          "min-w-0 relative w-full shrink-0 overflow-hidden bg-canvas",
+          bleed ? "h-32" : "rounded-md",
+          !bleed && (compact ? "h-12" : "h-20")
         )}
         aria-label={t("develop.histogram-widget.histogram")}
         aria-describedby={summaryId}
@@ -180,25 +183,24 @@ export function HistogramWidget(
                 curve each drag moves. Hidden on the compact mobile histogram. */}
             {!compact && hoverZone && (
               <div aria-hidden className="pointer-events-none absolute inset-0 flex">
+                {/* Equal fifths, as `zoneAt` hit-tests them. Only the hovered zone is named: five names do not fit a
+                    280 px panel, and a long one widened its zone and pushed Whites out of the box. The end zones pin
+                    their name to the box's edge so it is never clipped. */}
                 {DRAG_ZONES.map((z, i) => (
                   <div
                     key={z.path}
                     className={cn(
-                      "relative flex flex-1 items-end justify-center",
+                      "relative flex min-w-0 flex-1 basis-0 items-end",
+                      i === 0 ? "justify-start" : i === DRAG_ZONES.length - 1 ? "justify-end" : "justify-center",
                       i > 0 && "border-l border-foreground/15",
                       z.label === hoverZone && "bg-foreground/10"
                     )}
                   >
-                    <span
-                      className={cn(
-                        "mb-1 rounded-sm px-1 text-xs leading-none",
-                        z.label === hoverZone
-                          ? "bg-toolbar/90 font-medium text-foreground"
-                          : "text-muted-foreground"
-                      )}
-                    >
-                      {labelOf(t, z.label)}
-                    </span>
+                    {z.label === hoverZone && (
+                      <span className="mx-1 mb-1 whitespace-nowrap rounded-sm bg-toolbar/90 px-1 text-xs font-medium leading-none text-foreground">
+                        {labelOf(t, z.label)}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>
@@ -225,7 +227,7 @@ export function HistogramWidget(
           </div>
         )}
       </fieldset>
-      <ExifReadout className="shrink-0 pt-2" />
+      <ExifReadout className={cn("shrink-0", bleed ? "px-4 py-2" : "pt-2")} />
     </div>
   )
 }

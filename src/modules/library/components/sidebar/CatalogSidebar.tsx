@@ -85,7 +85,7 @@ export function CatalogSidebar() {
       {sidebarOpen && (
         <aside
           aria-label={t("library.catalog-sidebar.catalog-sidebar")}
-          className="animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto [scrollbar-gutter:stable] border-r border-border bg-surface md:flex"
+          className="animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto [scrollbar-gutter:stable_both-edges] border-r border-border bg-surface md:flex"
         >
           {sidebarBody(false)}
         </aside>
@@ -119,7 +119,7 @@ export function CatalogSidebar() {
                 />
               </IconTooltip>
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] pb-[env(safe-area-inset-bottom)]">
+            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges] pb-[env(safe-area-inset-bottom)]">
               {sidebarBody(true)}
             </div>
           </aside>

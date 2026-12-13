@@ -1,4 +1,10 @@
-import { type CameraProfileId, type EditSettings, COLOR_RANGES } from "@/shared/entities/edit-settings/index"
+import {
+  type CameraProfileId,
+  type CurveChannel,
+  type EditSettings,
+  type ToneCurve,
+  COLOR_RANGES
+} from "@/shared/entities/edit-settings/index"
 import { capitalize } from "@/shared/entities/xmp/helpers/crs-map.helper"
 
 export const CRS_NS = "http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -69,6 +75,25 @@ export const HSL_PREFIXES: ReadonlyArray<[prefix: string, field: "hue" | "sat" |
   ["LuminanceAdjustment", "lum"]
 ]
 
+/** Lightroom's PV2012 point curves (rdf:Seq of "input, output" in 0..255) and the RONA channel each maps to. */
+export const TONE_CURVE_KEYS: ReadonlyArray<[key: string, channel: CurveChannel]> = [
+  ["ToneCurvePV2012", "rgb"],
+  ["ToneCurvePV2012Red", "red"],
+  ["ToneCurvePV2012Green", "green"],
+  ["ToneCurvePV2012Blue", "blue"]
+]
+
+/** Lightroom's parametric curve keys and their RONA fields (same ranges: -100..100, splits 0..100). */
+export const PARAMETRIC_KEYS: ReadonlyArray<[key: string, field: Exclude<keyof ToneCurve, CurveChannel>]> = [
+  ["ParametricShadows", "shadows"],
+  ["ParametricDarks", "darks"],
+  ["ParametricLights", "lights"],
+  ["ParametricHighlights", "highlights"],
+  ["ParametricShadowSplit", "shadowSplit"],
+  ["ParametricMidtoneSplit", "midtoneSplit"],
+  ["ParametricHighlightSplit", "highlightSplit"]
+]
+
 /**
  * Every crs key RONA maps itself. Anything outside this set that a Lightroom
  * sidecar carries (ProcessVersion, ToneCurve*, PointColor…) is stashed verbatim
@@ -81,6 +106,8 @@ export const KNOWN_CRS_KEYS: ReadonlySet<string> = new Set<string>([
   ...GRAIN_KEYS.map(([key]) => key),
   ...VIGNETTE_KEYS.map(([key]) => key),
   "ConvertToGrayscale",
+  ...TONE_CURVE_KEYS.map(([key]) => key),
+  ...PARAMETRIC_KEYS.map(([key]) => key),
   ...COLOR_RANGES.flatMap(range => HSL_PREFIXES.map(([prefix]) => `${prefix}${capitalize(range)}`)),
   "SplitToningShadowHue",
   "SplitToningShadowSaturation",

@@ -1,3 +1,4 @@
+import type { CurveMode } from "../components/edit-panel/types/tone-curve.types"
 import type { ToolType } from "./editor.types"
 
 /** Which mobile bottom sheet is open in Develop. */
@@ -29,6 +30,8 @@ export interface DevelopUiState {
   mobilePanelHidden: boolean
   /** Measured height of the mobile glass stack (panel + tool row + bottom bar). */
   mobileStackHeight: number
+  /** Phone Curve mode (DS GraphEditor): the graph over the photo and the Curve bar in place of the sheet; null = off. */
+  mobileCurve: CurveMode | null
   setMobileBottomSheet: (sheet: MobileSheet) => void
   setMobilePhotoInfoOpen: (open: boolean) => void
   setLastSpotTool: (tool: ToolType) => void
@@ -36,7 +39,10 @@ export interface DevelopUiState {
   markStraightenHintSeen: () => void
   setMobileChrome: (
     patch: Partial<
-      Pick<DevelopUiState, "mobileSection" | "mobileEditTool" | "mobilePanelHidden" | "mobileStackHeight">
+      Pick<
+        DevelopUiState,
+        "mobileSection" | "mobileEditTool" | "mobilePanelHidden" | "mobileStackHeight" | "mobileCurve"
+      >
     >
   ) => void
   /** Back to the first-open state (the chrome unmounts with Develop). */

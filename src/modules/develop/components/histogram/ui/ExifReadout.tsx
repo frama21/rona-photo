@@ -34,7 +34,7 @@ export function ExifReadout({ className }: Readonly<{ className?: string }>): Re
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-x-3 text-xs tabular-nums leading-4 text-muted-foreground",
+        "flex flex-wrap items-center justify-center gap-x-3 text-xs tabular-nums leading-4 text-muted-foreground",
         className
       )}
       aria-label={t("develop.exif-readout.exposure-of-the-active")}

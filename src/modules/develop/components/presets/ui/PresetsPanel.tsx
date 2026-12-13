@@ -323,7 +323,9 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
         <PresetGallery key={editingImage.id} image={editingImage} userPresets={userPresets} />
       )}
 
-      {!compact && editingImage && <HoverPreview image={editingImage} hovered={hovered} />}
+      {!compact && editingImage && (
+        <HoverPreview image={editingImage} hovered={hovered} idleText={t("presets.presets-panel.hover-preset")} />
+      )}
 
       {!compact && (
         <PreviewHoverContext.Provider value={setHovered}>

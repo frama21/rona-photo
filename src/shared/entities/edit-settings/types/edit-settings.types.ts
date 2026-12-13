@@ -14,6 +14,30 @@ export interface ToneWheel {
   lum: number // -100..100
 }
 
+/** One tone-curve control point: input and output, both 0..1. */
+export type CurvePoint = [x: number, y: number]
+
+/** A point-curve channel of the tone curve. */
+export type CurveChannel = "rgb" | "red" | "green" | "blue"
+
+/** The tone curve (ADR-0052): a parametric curve, then the RGB point curve, then one point curve per channel. */
+export interface ToneCurve {
+  /** Point curves, sorted by x, at least 2 points; `[[0,0],[1,1]]` is a straight line. */
+  rgb: CurvePoint[]
+  red: CurvePoint[]
+  green: CurvePoint[]
+  blue: CurvePoint[]
+  /** Parametric regions, -100..100. */
+  shadows: number
+  darks: number
+  lights: number
+  highlights: number
+  /** Region boundaries, 0..100 and in this order (25 / 50 / 75 by default). */
+  shadowSplit: number
+  midtoneSplit: number
+  highlightSplit: number
+}
+
 export interface RetouchSpot {
   id: string
   /** `redeye` neutralises red pupils inside the circle; it ignores src. */
@@ -43,6 +67,7 @@ export interface EditSettings {
   shadows: number // -100..+100
   whites: number // -100..+100
   blacks: number // -100..+100
+  toneCurve: ToneCurve
 
   // Color
   temp: number // 2000..50000 K

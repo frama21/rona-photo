@@ -229,6 +229,28 @@ describe("settings fields added after v1.3.0 (rollback guarantee)", () => {
       amount: 150
     })
   })
+
+  it("the tone curve (ADR-0052) is ignored by v1.3.0 and kept by the live hydrate", () => {
+    const base = (C.makeDb(3) as unknown as { images: { editSettings: Record<string, unknown> }[] }).images[1]
+    const curve = {
+      rgb: [
+        [0, 0],
+        [0.5, 0.6],
+        [1, 1]
+      ],
+      lights: -20
+    }
+    const withNew = { ...base.editSettings, toneCurve: curve }
+    expect(frozenSettings(withNew)).toEqual(frozenSettings(base.editSettings))
+    expect(liveSettings(withNew)).toEqual(frozenSettings(withNew))
+    const live = (liveHydrate(withNew) as { toneCurve: { rgb: unknown; lights: number; red: unknown } }).toneCurve
+    expect(live.rgb).toEqual(curve.rgb)
+    expect(live.lights).toBe(-20)
+    expect(live.red).toEqual([
+      [0, 0],
+      [1, 1]
+    ])
+  })
 })
 
 describe("database written by v2 (rollback guarantee, SRS-DAT-005)", () => {

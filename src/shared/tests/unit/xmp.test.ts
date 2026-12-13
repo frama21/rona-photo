@@ -179,19 +179,19 @@ describe("unmapped crs key preservation (§4.5)", () => {
 })
 
 describe("structured (Seq/Bag) crs preservation (§5h review fix)", () => {
-  it("captures and re-emits an element-form ToneCurve verbatim as a child element", () => {
+  it("captures and re-emits an element-form (pre-2012) ToneCurve verbatim as a child element", () => {
     const source = [
       '<x:xmpmeta xmlns:x="adobe:ns:meta/">',
       ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
       '  <rdf:Description rdf:about=""',
       '    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"',
       '    crs:Exposure2012="0.1">',
-      "   <crs:ToneCurvePV2012>",
+      "   <crs:ToneCurve>",
       "    <rdf:Seq>",
       "     <rdf:li>0, 0</rdf:li>",
       "     <rdf:li>255, 255</rdf:li>",
       "    </rdf:Seq>",
-      "   </crs:ToneCurvePV2012>",
+      "   </crs:ToneCurve>",
       "  </rdf:Description>",
       " </rdf:RDF>",
       "</x:xmpmeta>"
@@ -200,16 +200,51 @@ describe("structured (Seq/Bag) crs preservation (§5h review fix)", () => {
     const parsed = parseXmpString(source)
     expect(parsed.settings.exposure).toBeCloseTo(0.1, 5)
     // The structured value is captured verbatim (contains its child tags).
-    expect(parsed.unmapped?.ToneCurvePV2012).toBeDefined()
-    expect(parsed.unmapped!.ToneCurvePV2012).toContain("<rdf:Seq>")
-    expect(parsed.unmapped!.ToneCurvePV2012).toContain("255, 255")
+    expect(parsed.unmapped?.ToneCurve).toBeDefined()
+    expect(parsed.unmapped!.ToneCurve).toContain("<rdf:Seq>")
+    expect(parsed.unmapped!.ToneCurve).toContain("255, 255")
 
     // Re-emit: it comes back as a child element (not an escaped attribute) and
     // re-parsing yields the identical structured value (stable round-trip).
     const out = editSettingsToXmpString(makeImage({ xmpExtra: parsed.unmapped }))
-    expect(out).toContain("<crs:ToneCurvePV2012>")
+    expect(out).toContain("<crs:ToneCurve>")
     expect(out).toContain("<rdf:Seq>")
     expect(out).not.toContain("&lt;rdf:Seq&gt;") // NOT escaped into an attribute
-    expect(parseXmpString(out).unmapped?.ToneCurvePV2012).toBe(parsed.unmapped!.ToneCurvePV2012)
+    expect(parseXmpString(out).unmapped?.ToneCurve).toBe(parsed.unmapped!.ToneCurve)
+  })
+})
+
+describe("tone curve (ADR-0052)", () => {
+  it("reads Lightroom's PV2012 curves and parametric keys, and writes them back", () => {
+    const source = [
+      '<x:xmpmeta xmlns:x="adobe:ns:meta/">',
+      ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
+      '  <rdf:Description rdf:about=""',
+      '    xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"',
+      '    crs:ParametricLights="-20" crs:ParametricShadowSplit="30">',
+      "   <crs:ToneCurvePV2012Red>",
+      "    <rdf:Seq>",
+      "     <rdf:li>0, 0</rdf:li>",
+      "     <rdf:li>128, 153</rdf:li>",
+      "     <rdf:li>255, 255</rdf:li>",
+      "    </rdf:Seq>",
+      "   </crs:ToneCurvePV2012Red>",
+      "  </rdf:Description>",
+      " </rdf:RDF>",
+      "</x:xmpmeta>"
+    ].join("\n")
+    const parsed = parseXmpString(source)
+    expect(parsed.unmapped?.ToneCurvePV2012Red).toBeUndefined()
+    const curve = parsed.settings.toneCurve!
+    expect(curve.red).toHaveLength(3)
+    expect(curve.red[1][1]).toBeCloseTo(153 / 255, 5)
+    expect(curve.lights).toBe(-20)
+    expect(curve.shadowSplit).toBe(30)
+
+    const settings = { ...makeImage().editSettings, toneCurve: curve }
+    const out = editSettingsToXmpString(makeImage({ editSettings: settings }))
+    expect(out).toContain("<rdf:li>128, 153</rdf:li>")
+    expect(out).toContain('crs:ParametricLights="-20"')
+    expect(parseXmpString(out).settings.toneCurve?.red).toEqual(curve.red)
   })
 })

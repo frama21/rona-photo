@@ -7,7 +7,8 @@ export const HISTORY_QUALIFIERS: Record<string, MessageKey> = {
   Vignette: "develop.effects-panel.vignette",
   Grain: "develop.effects-panel.grain",
   Sharpen: "develop.detail-panel.sharpening",
-  NR: "develop.detail-panel.noise-reduction"
+  NR: "develop.detail-panel.noise-reduction",
+  Curve: "develop.curve.button"
 }
 
 /** Whole history phrases the editor writes in English (besides the slider names in `LABELS`) → their translations. */
@@ -44,6 +45,11 @@ export const HISTORY_PHRASES: Record<string, MessageKey> = {
   Profile: "develop.profile.label",
   Optics: "develop.panel.optics",
   Defringe: "develop.optics-panel.defringe",
+  RGB: "develop.curve.rgb",
+  Red: "develop.curve.red",
+  Green: "develop.curve.green",
+  Blue: "develop.curve.blue",
+  Parametric: "develop.curve.parametric",
   On: "develop.history-label.on",
   Off: "develop.label.off"
 }

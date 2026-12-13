@@ -199,11 +199,11 @@ export function AdjustmentPanel(
       inert={viewOnly}
       aria-label={t("develop.adjustment-panel.adjustments")}
     >
-      <div className="shrink-0 border-b border-border px-4 py-3">
-        <HistogramWidget />
+      <div className="shrink-0 border-b border-border">
+        <HistogramWidget bleed />
       </div>
       <ToolRail />
-      <div className="min-h-0 flex-1 overflow-y-auto pt-1 [scrollbar-gutter:stable]">
+      <div className="min-h-0 flex-1 overflow-y-auto pt-1 [scrollbar-gutter:stable_both-edges]">
         {/* Keyed by tool (Edit, Crop, Masking, Presets…): changing tool fades the new content in; opening an Edit section does not. */}
         <div key={toolPanel ?? "edit"} className="animate-tab-in">
           {toolPanel ? (

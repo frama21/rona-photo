@@ -5,7 +5,7 @@
  */
 import { whiteBalanceGains, srgbToLinear, linearToSrgb } from "@/core/color/helpers/conversions.helper"
 import { clamp } from "@/core/helpers"
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import { sampleToneCurve, toneCurveTable, type EditSettings } from "@/shared/entities/edit-settings"
 
 /**
  * CPU fallback for the core adjustments (white balance, exposure, tone, vibrance, saturation), in place.
@@ -25,6 +25,7 @@ export function applyAdjustmentsCPU(imageData: ImageData, settings: EditSettings
   const saturation = settings.saturation / 100
   const vibrance = settings.vibrance / 100
   const mono = settings.monochrome
+  const toneCurve = toneCurveTable(settings.toneCurve)
 
   // Precomputed sRGB<->linear lookup tables for speed
   const toLin = new Float32Array(256)
@@ -84,6 +85,13 @@ export function applyAdjustmentsCPU(imageData: ImageData, settings: EditSettings
     r = curve(r)
     g = curve(g)
     b = curve(b)
+
+    // Tone curve (ADR-0052), the same baked table the GPU passes read
+    if (toneCurve) {
+      r = sampleToneCurve(toneCurve, 0, r)
+      g = sampleToneCurve(toneCurve, 1, g)
+      b = sampleToneCurve(toneCurve, 2, b)
+    }
 
     const l2 = 0.2126 * r + 0.7152 * g + 0.0722 * b
     if (mono) {

@@ -197,13 +197,16 @@ export function ImageViewer({ image, pipeline }: Readonly<ImageViewerProps>) {
           {spaceDown && <div className="absolute inset-0 z-(--z-sheet) cursor-grab" aria-hidden="true" />}
 
           <OpenPlaceholder image={image} loading={pipeline.loading} />
-          <OpenStatus
-            loading={pipeline.loading}
-            refining={pipeline.refining || rawPreview === "interim"}
-            preview={rawPreview === "jpeg"}
-            previewDetail={zoomTiles.previewDetail}
-          />
-          {pipeline.failed && <OpenFailed onRetry={pipeline.retry} />}
+          {/* A failed open says so (OpenFailed) instead of a spinner that would never finish. */}
+          {!pipeline.failed && (
+            <OpenStatus
+              loading={pipeline.loading}
+              refining={pipeline.refining || rawPreview === "interim"}
+              preview={rawPreview === "jpeg"}
+              previewDetail={zoomTiles.previewDetail}
+            />
+          )}
+          {pipeline.failed && <OpenFailed onRetry={pipeline.retry} missing={image.missing} />}
 
           {activeTool === "crop" && hasOutput && <CropToolbar imageAspect={outW / outH} />}
           {activeTool === "guided-upright" && hasOutput && <GuideUprightToolbar />}

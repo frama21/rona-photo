@@ -50,11 +50,16 @@ describe("Lightroom Classic sidecar (attribute form)", () => {
     expect(parsed.label).toBe("Blue")
   })
 
-  it("keeps what RONA does not model (Texture, tone curve, local masks, process version) for a lossless re-emit", () => {
+  it("keeps what RONA does not model (Texture, local masks, process version) for a lossless re-emit", () => {
     const keys = Object.keys(parsed.unmapped ?? {})
-    for (const k of ["Version", "ProcessVersion", "Texture", "ToneCurvePV2012", "MaskGroupBasedCorrections"])
+    for (const k of ["Version", "ProcessVersion", "Texture", "MaskGroupBasedCorrections"])
       expect(keys).toContain(k)
-    expect(parsed.unmapped?.ToneCurvePV2012).toContain("<rdf:li>64, 58</rdf:li>")
+  })
+
+  it("maps the PV2012 tone curve onto the curve (ADR-0052) instead of keeping it verbatim", () => {
+    expect(parsed.unmapped?.ToneCurvePV2012).toBeUndefined()
+    const point = s.toneCurve.rgb.find(([x]) => Math.round(x * 255) === 64)
+    expect(point && Math.round(point[1] * 255)).toBe(58)
   })
 })
 

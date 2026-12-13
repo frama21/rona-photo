@@ -11,7 +11,8 @@
  *     surprises. Each pass documents its slot map.
  */
 
-import { ADJUST_UNIFORM_VEC4, PV2_ADJUST_WGSL } from "./pv2-shaders.constant"
+import { ADJUST_CURVE_SLOT, ADJUST_UNIFORM_VEC4, PV2_ADJUST_WGSL } from "./pv2-shaders.constant"
+import { CURVE_SAMPLES } from "@/shared/entities/edit-settings/constants/tone-curve.constant"
 import { COMMON } from "./webgpu-shader-common.constant"
 import { BLUR_MAX_TAPS, BLUR_SIGMA_TEXELS } from "./detail-scale.constant"
 
@@ -224,6 +225,17 @@ fn fs_main(@location(0) vUV: vec2<f32>) -> @location(0) vec4<f32> {
   let tc = clamp(v, vec3<f32>(0.0), vec3<f32>(1.0));
   let sCurve = tc + k * (tc - 0.5) * (1.0 - abs(2.0 * tc - 1.0)) * 1.3;
   v = sCurve;
+
+  // Tone curve (ADR-0052): baked parametric -> RGB -> channel table, linear between samples.
+  if (u.d[${ADJUST_CURVE_SLOT}].x > 0.5) {
+    let tcv = clamp(v, vec3<f32>(0.0), vec3<f32>(1.0)) * f32(${CURVE_SAMPLES - 1});
+    let i0 = min(vec3<i32>(floor(tcv)), vec3<i32>(${CURVE_SAMPLES - 2}));
+    let fr = tcv - vec3<f32>(i0);
+    v = vec3<f32>(
+      mix(u.d[${ADJUST_CURVE_SLOT + 1} + i0.x].x, u.d[${ADJUST_CURVE_SLOT + 2} + i0.x].x, fr.x),
+      mix(u.d[${ADJUST_CURVE_SLOT + 1} + i0.y].y, u.d[${ADJUST_CURVE_SLOT + 2} + i0.y].y, fr.y),
+      mix(u.d[${ADJUST_CURVE_SLOT + 1} + i0.z].z, u.d[${ADJUST_CURVE_SLOT + 2} + i0.z].z, fr.z));
+  }
 
   if (abs(uDehaze) > 0.001) {
     let dd = uDehaze * 0.25;

@@ -19,6 +19,7 @@ import {
   type EditSettings,
   type PhotoMatch
 } from "@/shared/entities/edit-settings"
+import { setToneCurveUniforms } from "../helpers/tone-curve-uniforms.helper"
 import { groupMasks, combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import {
   VERT_QUAD,
@@ -437,6 +438,7 @@ export class RonaRenderer implements Renderer {
     gl.uniform1f(this.loc(name, "uSaturation"), settings.saturation / 100)
     gl.uniform1f(this.loc(name, "uDehaze"), settings.dehaze / 100)
     gl.uniform1i(this.loc(name, "uMonochrome"), settings.monochrome ? 1 : 0)
+    setToneCurveUniforms(gl, u => this.loc(name, u), settings)
 
     const hslFlat = new Float32Array(24)
     COLOR_RANGES.forEach((range, i) => {

@@ -1,11 +1,11 @@
 import { SelectionMark } from "@/shared/components/ui/selection-mark"
 import { memo, useRef, useState } from "react"
-import { Check, ImageOff } from "lucide-react"
+import { AlertTriangle, Check, ImageOff } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { useThumbnail } from "@/shared/services/catalog"
 import { SyncStatusBadge } from "@/shared/components/sync-status"
 import { PhotoMenuItems } from "@/shared/components/photo-menu"
-import { CatalogChips, EnhancedBadge, describePhoto } from "@/shared/components/rating"
+import { CHIP, CatalogChips, EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { ContextMenu, ContextMenuTrigger, Skeleton } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useImageGestures } from "@/shared/hooks/use-image-gestures.hook"
@@ -55,7 +55,11 @@ export const GridItem = memo(function GridItem({
       ref={el => void (el?.complete && el.setAttribute("data-loaded", ""))}
       onLoad={e => e.currentTarget.setAttribute("data-loaded", "")}
       onError={e => e.currentTarget.setAttribute("data-loaded", "")}
-      className="h-full w-full object-contain opacity-0 transition-opacity duration-(--dur-base) data-loaded:opacity-100"
+      className={cn(
+        "h-full w-full object-contain opacity-0 transition-opacity duration-(--dur-base)",
+        // The original was moved or deleted outside RONA: the cached thumbnail stays, dimmed (design-system MediaThumbnail).
+        image.missing ? "data-loaded:opacity-45" : "data-loaded:opacity-100"
+      )}
     />
   ) : (
     <Skeleton className="h-full w-full rounded-none" />
@@ -151,6 +155,14 @@ export const GridItem = memo(function GridItem({
                 </div>
               ) : (
                 thumb
+              )}
+              {image.missing && (
+                <span
+                  className={cn(CHIP, "pointer-events-none absolute left-1.5 top-1.5 px-1")}
+                  title={t("metadata.describe-photo.missing")}
+                >
+                  <AlertTriangle aria-hidden className="size-3.5" />
+                </span>
               )}
               {selected && isDesktop && <SelectionMark />}
               {/* Phones: a check in a larger disc, since "selected" has no other cue under a finger. */}

@@ -118,6 +118,10 @@ inside Presets.
   - Exposure, Contrast, Highlights, Shadows, Whites, Blacks (on RAW they act in linear light, before the profile);
   - a live RGB histogram with clipping indicators and keyboard-operable tonal zones;
   - **Auto**, which blends an instant histogram estimate with an on-device CNN in one undo step.
+  - **Curve** (tone curve): point curves for RGB, Red, Green and Blue and a parametric curve (Shadows, Darks, Lights,
+    Highlights with three movable splits), applied the same in Develop, thumbnails and export, read from and written to
+    Lightroom XMP. Inline in the panel on desktop; on the phone a full-screen Curve mode (graph over the photo, Curve
+    bar with round channel buttons and Done), as in Lightroom mobile.
 - **Color:**
   - Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto white balance, B&W;
   - Color Mix (HSL for eight ranges);

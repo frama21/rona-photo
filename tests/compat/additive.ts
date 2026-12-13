@@ -4,7 +4,7 @@ import { hydrateEditSettings } from "@/shared/entities/edit-settings"
  * EditSettings fields added after v1.3.0 (ADR-0008 amendment). v1.3.0 drops unknown fields on hydrate, so each
  * has its own rollback test and is left out of the live-vs-frozen equality.
  */
-export const POST_V130_SETTINGS_FIELDS = ["cameraProfile"] as const
+export const POST_V130_SETTINGS_FIELDS = ["cameraProfile", "toneCurve"] as const
 
 /**
  * The live hydrate restricted to the v1.3.0 fields.

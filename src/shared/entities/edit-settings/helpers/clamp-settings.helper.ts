@@ -8,6 +8,8 @@
 import type { EditSettings } from "../types/edit-settings.types"
 import type { Range } from "@/shared/entities/edit-settings/types/clamp-settings.types"
 import { PCT, SIGNED, RANGES } from "@/shared/entities/edit-settings/constants/clamp-settings.constant"
+import { clampToneCurve } from "./tone-curve.helper"
+import { createDefaultToneCurve } from "./defaults.helper"
 import {
   CAMERA_PROFILE_IDS,
   DEFAULT_CAMERA_PROFILE
@@ -58,6 +60,9 @@ export function clampEditSettings(settings: EditSettings): EditSettings {
         at(hsl as Record<string, unknown>, `${range}.${channel}`, v => clamp(v, SIGNED))
   const profile = settings.cameraProfile
   if (profile && !CAMERA_PROFILE_IDS.includes(profile.id)) profile.id = DEFAULT_CAMERA_PROFILE
+  const curve: unknown = settings.toneCurve
+  if (!curve || typeof curve !== "object" || Array.isArray(curve)) settings.toneCurve = createDefaultToneCurve()
+  clampToneCurve(settings.toneCurve)
   const rect = settings.crop?.rect
   if (rect) {
     rect.width = clamp(rect.width, [0.02, 1])

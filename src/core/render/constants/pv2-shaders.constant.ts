@@ -1,3 +1,4 @@
+import { CURVE_SAMPLES } from "@/shared/entities/edit-settings/constants/tone-curve.constant"
 import {
   PV2_BLACKS,
   PV2_CONTRAST,
@@ -180,5 +181,11 @@ fn pv2Output(workIn: vec3<f32>) -> vec3<f32> {
 }
 `
 
-/** Number of vec4 in MODULE_ADJUST's uniform block (17 base + 6 matrix rows + 5 profile + 2 PV2 tone: d[28..29]). */
-export const ADJUST_UNIFORM_VEC4 = 30
+/** MODULE_ADJUST's tone-curve slots (ADR-0052): d[30].x = on, d[31..] = the baked table, one rgb sample per vec4. */
+export const ADJUST_CURVE_SLOT = 30
+
+/**
+ * Number of vec4 in MODULE_ADJUST's uniform block (17 base + 6 matrix rows + 5 profile + 2 PV2 tone: d[28..29],
+ * then the tone curve: d[30] and CURVE_SAMPLES samples).
+ */
+export const ADJUST_UNIFORM_VEC4 = ADJUST_CURVE_SLOT + 1 + CURVE_SAMPLES

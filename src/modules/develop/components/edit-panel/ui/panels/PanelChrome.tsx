@@ -7,11 +7,17 @@ import { useEditorStore } from "../../../../stores/editor.store"
 import type { PanelSection } from "../../types/panel-chrome.types"
 import { panelKeyLabel } from "../../helpers/panel-key-label.helper"
 
-/** Right-aligned action row shown at the top of each panel's content. */
-export function PanelActions(props: Readonly<{ children?: React.ReactNode; panel: PanelKey }>): React.JSX.Element {
-  const { children, panel } = props
+/**
+ * Action row shown at the top of each panel's content: `leading` at the start, then the actions and the panel reset
+ * at the end (Light: `[Auto] … [Curve] [Reset]`).
+ */
+export function PanelActions(
+  props: Readonly<{ children?: React.ReactNode; leading?: React.ReactNode; panel: PanelKey }>
+): React.JSX.Element {
+  const { children, leading, panel } = props
   return (
     <div className="mb-1.5 flex items-center justify-end gap-1 pointer-coarse:-my-1 pointer-coarse:mb-0">
+      {leading ? <div className="mr-auto flex items-center">{leading}</div> : null}
       {children}
       <ResetPanelButton panel={panel} />
     </div>

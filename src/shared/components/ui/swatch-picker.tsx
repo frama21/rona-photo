@@ -29,7 +29,7 @@ export function SwatchPicker({
             disabled={disabled}
             aria-label={o.label}
             onChange={() => onChange(o.value)}
-            className="peer absolute -inset-1.5 m-0 cursor-pointer opacity-0 disabled:cursor-default"
+            className="peer absolute inset-0 m-0 cursor-pointer opacity-0 disabled:cursor-default pointer-coarse:-inset-1.5"
           />
           <span
             aria-hidden

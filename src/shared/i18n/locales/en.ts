@@ -169,6 +169,7 @@ export const en = {
   "metadata.color-label.red": "Red",
   "metadata.color-label.yellow": "Yellow",
   "metadata.describe-photo.ai-enhanced": "AI enhanced",
+  "metadata.describe-photo.missing": "original file not found",
   "metadata.describe-photo.label": "{color} label",
   "metadata.describe-photo.picked": "picked",
   "metadata.describe-photo.rejected": "rejected",

@@ -12,7 +12,7 @@ function InfoTab(): React.JSX.Element {
 
   const image = useEditingImage()
   return image ? (
-    <div className="p-3">
+    <div className="p-2">
       <PhotoInfo image={image} />
     </div>
   ) : (

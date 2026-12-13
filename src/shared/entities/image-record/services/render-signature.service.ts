@@ -12,6 +12,7 @@
  * thumbnail consumers already hold as a prop.
  */
 
+import { isToneCurveIdentity } from "@/shared/entities/edit-settings"
 import type { ImageRecord } from "../types/image-record.types"
 import {
   THUMB_ENGINE_VERSION,
@@ -50,6 +51,16 @@ function usesDetailScale(image: ImageRecord): boolean {
   )
 }
 
+/**
+ * The settings to sign: without the tone curve while it changes nothing.
+ * @param e - The record's settings (may be partial).
+ * @returns The same object, or a copy without `toneCurve`.
+ */
+function withoutIdentityCurve(e: ImageRecord["editSettings"] | undefined): unknown {
+  if (!e?.toneCurve || !isToneCurveIdentity(e.toneCurve)) return e
+  return { ...e, toneCurve: undefined } // JSON.stringify drops it
+}
+
 const cache = new WeakMap<ImageRecord, string>()
 
 /**
@@ -79,7 +90,8 @@ export function renderSignature(image: ImageRecord): string {
         raw: image.isRaw,
         // Absent (non-RAW) keeps every existing signature; PV2 RAWs re-sign so their thumbnails rebuild.
         pv: image.processVersion,
-        edit: image.editSettings,
+        // A straight tone curve (ADR-0052) is left out, so adding the field keeps every existing signature.
+        edit: withoutIdentityCurve(image.editSettings),
         masks: image.masks,
         // Only when set, so every existing signature stays: an AI-enhanced .DNG renders from its own source.
         ...(image.enhanced ? { enh: image.enhanced } : {}),

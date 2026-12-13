@@ -15,6 +15,7 @@ export function ChipTabs({
   onValueChange,
   className,
   trailing,
+  keepScroll,
   "aria-label": ariaLabel
 }: Readonly<ChipTabsProps>): React.JSX.Element {
   const rootRef = React.useRef<HTMLDivElement>(null)
@@ -38,7 +39,7 @@ export function ChipTabs({
       defaultValue={defaultValue ?? tabs[0]?.value}
       onValueChange={v => {
         // A new section starts at its top: the panel may still be scrolled down from the previous one.
-        let el = rootRef.current?.parentElement ?? null
+        let el = keepScroll ? null : (rootRef.current?.parentElement ?? null)
         while (el && el.scrollHeight <= el.clientHeight) el = el.parentElement
         el?.scrollTo({ top: 0 })
         setSelected(String(v))

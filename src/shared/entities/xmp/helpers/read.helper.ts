@@ -1,6 +1,6 @@
 /** Parses XMP packets (Lightroom or RONA-written) into partial settings, rating, label and unmapped keys. */
 import type { EditSettings } from "@/shared/entities/edit-settings"
-import { COLOR_RANGES, createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { COLOR_RANGES, createDefaultEditSettings, sanitizeCurvePoints } from "@/shared/entities/edit-settings"
 import { capitalize } from "./crs-map.helper"
 import {
   KNOWN_CRS_KEYS,
@@ -9,7 +9,9 @@ import {
   NOISE_KEYS,
   GRAIN_KEYS,
   VIGNETTE_KEYS,
-  HSL_PREFIXES
+  HSL_PREFIXES,
+  TONE_CURVE_KEYS,
+  PARAMETRIC_KEYS
 } from "@/shared/entities/xmp/constants/crs-map.constant"
 import { collectNamespaceValues, toNumber, toBoolean, unescapeXml } from "./xml.helper"
 
@@ -32,6 +34,37 @@ function readHsl(values: Record<string, string>, hsl: EditSettings["hsl"]): Edit
     }
   }
   return found ? hsl : undefined
+}
+
+/**
+ * The tone curve from Lightroom's PV2012 point curves (rdf:Seq of "input, output" in 0..255) and parametric keys.
+ * @param values - crs key to raw value.
+ * @param curve - The defaults, filled in place.
+ * @returns The filled curve, or undefined when no key is present.
+ */
+function readToneCurve(
+  values: Record<string, string>,
+  curve: EditSettings["toneCurve"]
+): EditSettings["toneCurve"] | undefined {
+  let found = false
+  for (const [key, channel] of TONE_CURVE_KEYS) {
+    const raw = values[key]
+    if (raw === undefined) continue
+    const points = [...raw.matchAll(/<rdf:li>\s*([-\d.]+)\s*,\s*([-\d.]+)\s*<\/rdf:li>/g)].map(m => [
+      Number(m[1]) / 255,
+      Number(m[2]) / 255
+    ])
+    curve[channel] = sanitizeCurvePoints(points)
+    found = true
+  }
+  for (const [key, field] of PARAMETRIC_KEYS) {
+    const value = toNumber(values[key])
+    if (value !== undefined) {
+      curve[field] = value
+      found = true
+    }
+  }
+  return found ? curve : undefined
 }
 
 /**
@@ -153,6 +186,8 @@ export function crsValuesToSettings(values: Record<string, string>): Partial<Edi
   const vignette = mergeGroup(defaults.vignette, VIGNETTE_KEYS)
   if (vignette) settings.vignette = vignette
 
+  const toneCurve = readToneCurve(values, defaults.toneCurve)
+  if (toneCurve) settings.toneCurve = toneCurve
   const hsl = readHsl(values, defaults.hsl)
   if (hsl) settings.hsl = hsl
   const colorGrading = readSplitToning(values, defaults.colorGrading)

@@ -13,7 +13,9 @@ import {
   VIGNETTE_KEYS,
   HSL_PREFIXES,
   PV2_CRS_PROCESS_VERSION,
-  CRS_PROFILE_NAMES
+  CRS_PROFILE_NAMES,
+  TONE_CURVE_KEYS,
+  PARAMETRIC_KEYS
 } from "@/shared/entities/xmp/constants/crs-map.constant"
 import { num, bool, escapeXml, isStructuredCrsValue } from "./xml.helper"
 import { COLOR_RANGES } from "@/shared/entities/edit-settings"
@@ -46,6 +48,24 @@ function emitExtras(
     }
   }
   return children
+}
+
+/**
+ * The tone curve as Lightroom writes it: parametric keys as attributes, each point curve as an rdf:Seq of
+ * "input, output" in 0..255.
+ * @param curve - The tone curve.
+ * @param add - Attribute sink.
+ * @returns The child element lines.
+ */
+function emitToneCurve(
+  curve: ImageRecord["editSettings"]["toneCurve"],
+  add: (ns: "crs", key: string, value: string) => void
+): string[] {
+  for (const [key, field] of PARAMETRIC_KEYS) add("crs", key, num(curve[field]))
+  return TONE_CURVE_KEYS.map(([key, channel]) => {
+    const items = curve[channel].map(([x, y]) => `<rdf:li>${Math.round(x * 255)}, ${Math.round(y * 255)}</rdf:li>`)
+    return `   <crs:${key}><rdf:Seq>${items.join("")}</rdf:Seq></crs:${key}>`
+  })
 }
 
 /**
@@ -130,7 +150,10 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   // a Lightroom→RONA→Lightroom round-trip keeps them (RONA's own keys win).
   // Structured Seq/Bag values (they carry child tags) round-trip verbatim as
   // child elements; simple values as attributes.
-  const children = emitExtras(image.xmpExtra ?? {}, wb !== null, add)
+  const children = [
+    ...(s.toneCurve ? emitToneCurve(s.toneCurve, add) : []),
+    ...emitExtras(image.xmpExtra ?? {}, wb !== null, add)
+  ]
 
   const openTag = [
     '  <rdf:Description rdf:about=""',

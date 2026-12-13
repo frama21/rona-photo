@@ -1,8 +1,13 @@
 import { useT } from "@/shared/i18n"
 import { labelOf } from "../../../../helpers/labels.helper"
-import { useState } from "react"
-import { Zap } from "lucide-react"
-import { LIGHT_PARAMS } from "@/shared/entities/edit-settings"
+import { useId, useState } from "react"
+import { Spline, Zap } from "lucide-react"
+import { isToneCurveIdentity, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
+import { cn } from "@/shared/helpers/cn.helper"
+import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
+import { useDevelopUiStore } from "../../../../stores/develop-ui.store"
+import { useEditorStore } from "../../../../stores/editor.store"
+import { ToneCurveEditor } from "../curve/ToneCurveEditor"
 import { computeAutoEnhance } from "@/core/ai/helpers/auto-enhance.helper"
 import {
   animateAutoEnhance,
@@ -20,6 +25,11 @@ import { errorMessage } from "@/core/helpers/error-message.helper"
 export function LightPanel(): React.JSX.Element {
   const t = useT()
   const [busy, setBusy] = useState(false)
+  const [curveOpen, setCurveOpen] = useState(false)
+  const curveId = useId()
+  const curveEdited = useEditorStore(s => !isToneCurveIdentity(s.editSettings.toneCurve))
+  // Read at render: the layout itself switches on the same query (the `md` variant).
+  const desktop = window.matchMedia(DESKTOP_QUERY).matches
 
   // Heuristic + model (training/auto-enhance-cnn/README.md), blended per parameter by how reliable the model is,
   // then applied once: a single "Auto Enhance" history entry, so one undo takes the whole Auto back.
@@ -51,18 +61,45 @@ export function LightPanel(): React.JSX.Element {
 
   return (
     <div>
-      <PanelActions panel="light">
+      <PanelActions
+        panel="light"
+        leading={
+          <Button
+            variant="text"
+            size="small"
+            className="h-6 px-1.5 text-xs"
+            loading={busy}
+            onClick={() => void handleAuto()}
+          >
+            <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("develop.light-panel.auto")}
+          </Button>
+        }
+      >
         <Button
           variant="text"
           size="small"
-          className="h-6 px-1.5 text-xs"
-          loading={busy}
-          onClick={() => void handleAuto()}
+          className={cn("h-6 px-1.5 text-xs", curveOpen && "bg-surface-3 text-foreground")}
+          // Desktop opens the editor inline (a toggle); the phone switches to Curve mode, the graph over the photo.
+          aria-pressed={desktop ? curveOpen : undefined}
+          aria-expanded={desktop ? curveOpen : undefined}
+          aria-controls={desktop && curveOpen ? curveId : undefined}
+          onClick={() => {
+            if (desktop) setCurveOpen(o => !o)
+            else useDevelopUiStore.getState().setMobileChrome({ mobileCurve: "rgb" })
+          }}
         >
-          <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("develop.light-panel.auto")}
+          <Spline className="h-3.5 w-3.5" aria-hidden="true" />
+          {t("develop.curve.button")}
+          {curveEdited ? (
+            <>
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-foreground" />
+              <span className="sr-only">({t("develop.curve.edited")})</span>
+            </>
+          ) : null}
         </Button>
       </PanelActions>
+      {curveOpen ? <ToneCurveEditor id={curveId} /> : null}
       {Object.entries(LIGHT_PARAMS).map(([path, meta]) => (
         <AdjustmentSlider key={path} label={labelOf(t, meta.label)} path={path} meta={meta} />
       ))}

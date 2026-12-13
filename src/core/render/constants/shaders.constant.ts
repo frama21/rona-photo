@@ -5,6 +5,7 @@
 import { PV2_ADJUST_GLSL, PV2_DECODE_GLSL, PV2_ENCODE_GLSL } from "./pv2-shaders.constant"
 import { COMMON } from "./shader-common.constant"
 import { BLUR_MAX_TAPS, BLUR_SIGMA_TEXELS } from "./detail-scale.constant"
+import { CURVE_SAMPLES } from "@/shared/entities/edit-settings/constants/tone-curve.constant"
 
 export const VERT_QUAD = /* glsl */ `#version 300 es
 precision highp float;
@@ -192,7 +193,9 @@ uniform float uGradeBlending;// 0..1
 uniform float uGradeBalance; // [-1,1]
 uniform int uLutEnabled;
 uniform float uLutIntensity; // 0..1
-uniform sampler3D uLut;${PV2_ADJUST_GLSL}
+uniform sampler3D uLut;
+uniform int uCurveOn;        // tone curve (ADR-0052)
+uniform vec4 uCurve[${CURVE_SAMPLES}]; // rgb per sample at i / (N - 1)${PV2_ADJUST_GLSL}
 
 const float HUE_CENTERS[8] = float[8](0.0, 30.0, 60.0, 120.0, 180.0, 240.0, 280.0, 320.0);
 
@@ -231,6 +234,17 @@ void main() {
   vec3 t = clamp(v, 0.0, 1.0);
   vec3 sCurve = t + k * (t - 0.5) * (1.0 - abs(2.0 * t - 1.0)) * 1.3;
   v = mix(v, sCurve, 1.0);
+
+  // --- Tone curve: baked parametric -> RGB -> channel table, linear between samples ---
+  if (uCurveOn == 1) {
+    vec3 tc = clamp(v, 0.0, 1.0) * float(${CURVE_SAMPLES - 1});
+    ivec3 i0 = min(ivec3(floor(tc)), ivec3(${CURVE_SAMPLES - 2}));
+    vec3 f = tc - vec3(i0);
+    v = vec3(
+      mix(uCurve[i0.r].r, uCurve[i0.r + 1].r, f.r),
+      mix(uCurve[i0.g].g, uCurve[i0.g + 1].g, f.g),
+      mix(uCurve[i0.b].b, uCurve[i0.b + 1].b, f.b));
+  }
 
   // --- Dehaze (approximate atmospheric removal) ---
   if (abs(uDehaze) > 0.001) {

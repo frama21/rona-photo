@@ -54,5 +54,10 @@ export const LABELS: Record<string, MessageKey> = {
   Blending: "common.blending",
   Balance: "common.balance",
   Intensity: "common.intensity",
-  Angle: "common.angle"
+  Angle: "common.angle",
+  Darks: "develop.label.darks",
+  Lights: "develop.label.lights",
+  "Shadow split": "develop.label.shadow-split",
+  "Midtone split": "develop.label.midtone-split",
+  "Highlight split": "develop.label.highlight-split"
 }
