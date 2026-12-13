@@ -20,9 +20,13 @@ test("every story is axe-clean in both themes and both languages", async ({ page
         await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};locale:${locale}`)
         await page.locator("#storybook-root > *").first().waitFor()
         await page.waitForFunction(() =>
-          document
-            .getAnimations()
-            .every(a => a.effect?.getComputedTiming().iterations === Infinity || a.playState !== "running")
+          document.getAnimations().every(
+            // A scroll-driven animation (the scroll-fade edges) runs for as long as its scroller exists: it never settles.
+            a =>
+              a.timeline !== document.timeline ||
+              a.effect?.getComputedTiming().iterations === Infinity ||
+              a.playState !== "running"
+          )
         )
         const { violations } = await new AxeBuilder({ page })
           .include("#storybook-root")

@@ -29,7 +29,7 @@ const PATHS: Path[] = [
   {
     tool: "Grading (wheels)",
     steps: [p => section(p, "Color").click(), p => section(p, "Grading").click()],
-    landmark: p => p.getByRole("slider", { name: "Shadows hue and saturation" })
+    landmark: p => p.getByRole("slider", { name: "Midtones hue and saturation" })
   },
   {
     tool: "LUT",

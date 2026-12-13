@@ -10,9 +10,13 @@ import { createProjectWithPhoto } from "./helpers"
  */
 async function settle(page: Page): Promise<void> {
   await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(a => a.effect?.getComputedTiming().iterations === Infinity || a.playState !== "running")
+    document.getAnimations().every(
+      // A scroll-driven animation (the scroll-fade edges) runs for as long as its scroller exists: it never settles.
+      a =>
+        a.timeline !== document.timeline ||
+        a.effect?.getComputedTiming().iterations === Infinity ||
+        a.playState !== "running"
+    )
   )
 }
 

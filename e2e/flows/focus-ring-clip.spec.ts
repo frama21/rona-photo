@@ -53,6 +53,10 @@ async function clippedRings(page: Page): Promise<string[]> {
         const atEndX = a.scrollLeft + a.clientWidth >= a.scrollWidth - 0.5
         const atStartY = a.scrollTop <= 0.5
         const atEndY = a.scrollTop + a.clientHeight >= a.scrollHeight - 0.5
+        // An item a scrolled list has brought right up to its edge (not at that end) is one the list is scrolling past.
+        if (s.overflowX !== "visible" && a.scrollWidth > a.clientWidth + 0.5) {
+          if ((!atStartX && r.left - L < RING) || (!atEndX && R - r.right < RING)) break
+        }
         if (s.overflowX !== "visible") {
           if (atStartX && r.left >= L - 0.5 && r.left - L < RING) cut.push("left")
           if (atEndX && r.right <= R + 0.5 && R - r.right < RING) cut.push("right")
