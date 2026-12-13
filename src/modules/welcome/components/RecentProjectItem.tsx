@@ -1,3 +1,4 @@
+import { useAppStore } from "@/app/stores"
 import { FolderOpen, MoreVertical, Trash2 } from "lucide-react"
 import {
   Button,
@@ -18,6 +19,9 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
   const t = useT()
   const locale = useLocale()
   const busy = useWelcomeStore(s => s.busy)
+  // The stored count is written at open and import; while this project is the open one, its live count is the truth.
+  const liveCount = useAppStore(s => (s.catalog.projectId === project.id ? s.catalog.images.length : null))
+  const count = liveCount ?? project.imageCount
   return (
     <li className="group flex min-h-14 items-center gap-1 rounded-lg px-2 transition-colors duration-(--dur-fast) pointer-fine:hover:bg-surface-2">
       <button
@@ -36,8 +40,7 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-foreground">{project.name}</span>
           <span className="block text-xs text-muted-foreground">
-            {t("common.photo-count", { count: project.imageCount })},{" "}
-            {formatRelative(project.lastOpenedAt, locale)}
+            {t("common.photo-count", { count })}, {formatRelative(project.lastOpenedAt, locale)}
           </span>
         </span>
       </button>
@@ -55,8 +58,11 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
             }
           />
         </IconTooltip>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => void deleteRecentProject(project)}>
+        <DropdownMenuContent align="end" sideOffset={8}>
+          <DropdownMenuItem
+            className="text-danger data-highlighted:text-danger"
+            onSelect={() => void deleteRecentProject(project)}
+          >
             <Trash2 className="mr-2 size-4" aria-hidden="true" /> {t("welcome.welcome-page.delete-project")}
           </DropdownMenuItem>
         </DropdownMenuContent>

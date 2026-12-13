@@ -16,7 +16,7 @@ export function AboutSection() {
   const locale = useAppStore(s => s.ui.locale)
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <Row label={t("settings.general-section.application")} value={APP_NAME} />
       <Row label={t("common.version")} value={APP_VERSION} />
       <Row label={t("settings.about-section.database-format")} value={DB_VERSION} />
@@ -42,7 +42,7 @@ export function AboutSection() {
       <p className="text-sm text-muted-foreground">{t("settings.about-section.your-photos-never-leave")}</p>
       <Button
         variant="outlined"
-        size="small"
+        size="regular"
         prependIcon={<Copy aria-hidden="true" />}
         onClick={() => useAppStore.getState().ui.openModal("diagnostics")}
       >

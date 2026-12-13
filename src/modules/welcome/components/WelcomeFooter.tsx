@@ -8,7 +8,7 @@ import { PrivacyNote } from "./PrivacyNote"
 export function WelcomeFooter() {
   const t = useT()
   return (
-    <footer className="mt-2 [@media(min-height:600px)]:absolute [@media(min-height:600px)]:inset-x-4 [@media(min-height:600px)]:bottom-[calc(1rem+env(safe-area-inset-bottom))] [@media(min-height:600px)]:mt-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+    <footer className="mt-2 [@media(min-height:600px)]:absolute [@media(min-height:600px)]:inset-x-4 [@media(min-height:600px)]:bottom-[calc(1rem+env(safe-area-inset-bottom))] [@media(min-height:600px)]:mt-0 flex flex-wrap items-center justify-start sm:justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
       <PrivacyNote />
       <Button
         variant="text"

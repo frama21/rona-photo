@@ -10,9 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
   Separator,
-  Switch,
-  ToggleGroup,
-  ToggleGroupItem
+  SegmentedControl,
+  Switch
 } from "@/shared/components/ui"
 import { LOCALES, useT, type Locale } from "@/shared/i18n"
 import { ACCENTS } from "./constants/appearance-section.constant"
@@ -56,33 +55,26 @@ export function AppearanceSection() {
       <Separator />
 
       <div className="space-y-2">
-        <span id="settings-theme-label" className="text-sm font-medium leading-none">
+        <span id="settings-theme-label" className="block text-sm font-medium leading-none">
           {t("settings.appearance-section.theme")}
         </span>
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
+          label={t("settings.appearance-section.theme")}
           value={theme}
-          onValueChange={v => {
-            if (v) setTheme(v as Theme)
-          }}
-          aria-label={t("settings.appearance-section.theme")}
-          className="w-fit justify-start gap-0.5 rounded-md border border-border p-0.5"
-        >
-          <ToggleGroupItem
-            value="light"
-            aria-label={t("settings.appearance-section.light-theme")}
-            className="gap-1.5 text-xs data-pressed:bg-surface-3"
-          >
-            <Sun className="size-4" /> {t("settings.appearance-section.light")}
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="dark"
-            aria-label={t("settings.appearance-section.dark-theme")}
-            className="gap-1.5 text-xs data-pressed:bg-surface-3"
-          >
-            <Moon className="size-4" /> {t("settings.appearance-section.dark")}
-          </ToggleGroupItem>
-        </ToggleGroup>
+          onChange={v => setTheme(v as Theme)}
+          options={[
+            {
+              value: "light",
+              label: t("settings.appearance-section.light"),
+              icon: <Sun className="size-4" aria-hidden="true" />
+            },
+            {
+              value: "dark",
+              label: t("settings.appearance-section.dark"),
+              icon: <Moon className="size-4" aria-hidden="true" />
+            }
+          ]}
+        />
       </div>
       <Separator />
 

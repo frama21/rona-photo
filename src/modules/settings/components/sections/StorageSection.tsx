@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { getRecentProjects } from "@/shared/services/catalog"
 import { storageBackend } from "@/core/storage/services/storage.service"
-import { FileDown } from "lucide-react"
+import { FileDown, ShieldCheck } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { Button, toast } from "@/shared/components/ui"
 import { writeSidecar } from "@/shared/services/catalog"
@@ -40,6 +40,21 @@ export function StorageSection() {
 
   const projectMode = useAppStore(s => s.catalog.projectMode)
 
+  /** Asks the browser for persistent storage and shows the outcome. */
+  const handleRequestPersist = async () => {
+    try {
+      const granted = await navigator.storage.persist()
+      setPersisted(granted)
+      toast(
+        granted
+          ? { type: "success", title: t("settings.storage-section.persistent-granted") }
+          : { type: "info", title: t("settings.storage-section.persistent-denied") }
+      )
+    } catch {
+      toast({ type: "info", title: t("settings.storage-section.persistent-denied") })
+    }
+  }
+
   /** Writes sidecars for the selected (or active) photos; folder-bound projects only. */
   const handleWriteSidecars = async () => {
     const catalog = useAppStore.getState().catalog
@@ -63,7 +78,7 @@ export function StorageSection() {
     persistedLabel = persisted ? t("settings.storage-section.allowed") : t("settings.storage-section.not-allowed")
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <Row
         label={t("settings.storage-section.storage-backend")}
         value={storageBackend() === "opfs" ? "OPFS (Origin Private File System)" : "IndexedDB"}
@@ -73,19 +88,36 @@ export function StorageSection() {
         label={t("settings.storage-section.projects")}
         value={projectCount === null ? "—" : formatNumber(projectCount, locale)}
       />
-      <Button
-        variant="outlined"
-        size="small"
-        disabled={projectMode !== "directory"}
-        prependIcon={<FileDown aria-hidden="true" />}
-        onClick={() => void handleWriteSidecars()}
-      >
-        {t("shell.top-navbar.write-sidecars-json-xmp")}
-      </Button>
+      <div className="space-y-2">
+        <Button
+          variant="outlined"
+          size="regular"
+          disabled={projectMode !== "directory"}
+          prependIcon={<FileDown aria-hidden="true" />}
+          onClick={() => void handleWriteSidecars()}
+        >
+          {t("shell.top-navbar.write-sidecars-json-xmp")}
+        </Button>
+        {projectMode !== "directory" && (
+          <p className="text-xs text-muted-foreground">{t("settings.storage-section.sidecar-hint")}</p>
+        )}
+      </div>
       {persisted === false && (
-        <p className="text-xs text-status-warning">
-          {t("settings.storage-section.without-persistent-storage-the")}
-        </p>
+        <div className="space-y-2">
+          <p className="text-xs text-status-warning">
+            {t("settings.storage-section.without-persistent-storage-the")}
+          </p>
+          {typeof navigator.storage?.persist === "function" && (
+            <Button
+              variant="outlined"
+              size="regular"
+              prependIcon={<ShieldCheck aria-hidden="true" />}
+              onClick={() => void handleRequestPersist()}
+            >
+              {t("settings.storage-section.request-persistent")}
+            </Button>
+          )}
+        </div>
       )}
     </div>
   )

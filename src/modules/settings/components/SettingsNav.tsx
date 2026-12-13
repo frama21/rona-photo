@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react"
+import { useEffect, useRef, type KeyboardEvent } from "react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { useT } from "@/shared/i18n"
@@ -14,8 +14,16 @@ export function SettingsNav() {
   const section = useAppStore(s => s.ui.settingsSection)
   const setSection = useAppStore(s => s.ui.setSettingsSection)
   const fine = useFinePointer()
+  const listRef = useRef<HTMLDivElement>(null)
   // Claude Code controls RONA from a computer: no section on a phone.
   const sections = fine ? ALL_SECTIONS : ALL_SECTIONS.filter(s => s.id !== "claude-code")
+
+  // On a phone the tab row scrolls sideways: keep the chosen tab in view (scroll-px keeps an 8 px margin).
+  useEffect(() => {
+    listRef.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView?.({ inline: "nearest", block: "nearest" })
+  }, [section])
 
   /**
    * Arrows move the section and focus; Home and End jump to the ends. Only the selected tab is in the Tab order.
@@ -37,11 +45,12 @@ export function SettingsNav() {
     // The tabs inside are the focusable parts; the list only receives their key presses.
     // oxlint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
+      ref={listRef}
       role="tablist"
       aria-orientation="vertical"
       aria-label={t("settings.settings-dialog.settings-sections")}
       onKeyDown={onKeyDown}
-      className="no-scrollbar flex min-w-0 shrink-0 scroll-px-4 gap-1 overflow-x-auto border-b border-border px-4 py-1.5 sm:flex-col sm:overflow-x-visible sm:border-b-0 sm:border-r sm:py-2 sm:pr-3"
+      className="no-scrollbar scroll-fade-x flex min-w-0 shrink-0 scroll-px-2 gap-1 overflow-x-auto border-b border-border px-4 py-1.5 sm:flex-col sm:overflow-x-visible sm:border-b-0 sm:border-r sm:py-2 sm:pr-3"
     >
       {sections.map(s => {
         const selected = section === s.id

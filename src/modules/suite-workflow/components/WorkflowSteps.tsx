@@ -16,10 +16,12 @@ export function WorkflowSteps() {
             {i + 1}
           </span>
           <span className="min-w-0 flex-1 text-sm leading-5">
-            <span className="text-sm font-medium">{t(`suite.workflow-dialog.${s.key}-title`)}</span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-sm font-medium">{t(`suite.workflow-dialog.${s.key}-title`)}</span>
+              {s.here && <Badge variant="outline">{t("suite.workflow-dialog.you-are-here")}</Badge>}
+            </span>
             <span className="block text-fg-muted">{t(`suite.workflow-dialog.${s.key}-text`)}</span>
           </span>
-          {s.here && <Badge variant="outline">{t("suite.workflow-dialog.you-are-here")}</Badge>}
         </li>
       ))}
     </ol>

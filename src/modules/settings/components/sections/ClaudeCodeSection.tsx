@@ -95,7 +95,8 @@ export function ClaudeCodeSection() {
           onKeyDown={e => {
             if (e.key === "Enter") commitPort(e.currentTarget.value)
           }}
-          className="w-28 text-xs"
+          size="regular"
+          className="w-28"
         />
       </div>
       <Separator />

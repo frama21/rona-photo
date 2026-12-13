@@ -7,7 +7,7 @@ export function WorkflowFooter() {
   const t = useT()
   return (
     <DialogFooter>
-      <Button variant="text" size="small" onClick={() => useAppStore.getState().ui.closeModal("suite-workflow")}>
+      <Button variant="text" size="regular" onClick={() => useAppStore.getState().ui.closeModal("suite-workflow")}>
         {t("suite.workflow-dialog.close")}
       </Button>
     </DialogFooter>

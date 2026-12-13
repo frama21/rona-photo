@@ -22,7 +22,7 @@ export default function ChangelogSection() {
   const latestIndex = releases.findIndex(r => r.date !== null)
 
   return (
-    <div className="relative" lang="en">
+    <div className="relative min-h-0 flex-1" lang="en">
       <div
         ref={scrollRef}
         role="region"
@@ -31,7 +31,7 @@ export default function ChangelogSection() {
         tabIndex={0}
         aria-label={t("settings.changelog.region")}
         onScroll={e => setScrolled(e.currentTarget.scrollTop > 240)}
-        className="focus-inset h-[min(60dvh,28rem)] overflow-y-auto overscroll-contain rounded-md p-1 pr-3"
+        className="focus-inset h-full overflow-y-auto overscroll-contain rounded-md p-1 pr-3"
       >
         <div className="relative w-full" style={{ height: totalSize }}>
           {items.map(({ index, start }) => (
