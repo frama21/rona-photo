@@ -3,6 +3,7 @@ import { NumberField, Slider } from "@/shared/components/ui"
 import { clamp } from "@/core/helpers"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
+import { useInteractionScrub } from "../../../hooks"
 import {
   FIELD_KEYS,
   WHEEL_HUE_GRADIENT,
@@ -20,6 +21,7 @@ export function ColorWheel(props: Readonly<ColorWheelProps>): React.JSX.Element 
   const { value, onChange, onCommit, label, className, size, bare = false } = props
   const wheelRef = useRef<HTMLDivElement>(null)
   const draggingRef = useRef(false)
+  const scrub = useInteractionScrub()
 
   const pointToHueSat = useCallback(
     (
@@ -54,6 +56,7 @@ export function ColorWheel(props: Readonly<ColorWheelProps>): React.JSX.Element 
     const start = startRef.current
     startRef.current = null
     draggingRef.current = false
+    scrub(false)
     // One history entry per gesture, and none when it ended where it began.
     if (start && (start.hue !== latest.current.hue || start.sat !== latest.current.sat)) onCommit()
   }
@@ -64,6 +67,7 @@ export function ColorWheel(props: Readonly<ColorWheelProps>): React.JSX.Element 
     if (!start) return
     startRef.current = null
     draggingRef.current = false
+    scrub(false)
     onChange(start)
   }
 
@@ -73,6 +77,7 @@ export function ColorWheel(props: Readonly<ColorWheelProps>): React.JSX.Element 
    */
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
     draggingRef.current = true
+    scrub(true)
     startRef.current = { ...value }
     e.currentTarget.setPointerCapture(e.pointerId)
     onChange({ ...value, ...pointToHueSat(e.clientX, e.clientY) })
@@ -173,6 +178,7 @@ export function ColorWheel(props: Readonly<ColorWheelProps>): React.JSX.Element 
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
+        onLostPointerCapture={() => scrub(false)}
         onDoubleClick={handleReset}
         onKeyDown={handleKeyDown}
         onKeyUp={handleKeyUp}
@@ -194,6 +200,7 @@ export function ColorWheel(props: Readonly<ColorWheelProps>): React.JSX.Element 
               step={1}
               value={[value.lum]}
               origin={0}
+              onScrubChange={scrub}
               onValueChange={([v]) => onChange({ ...value, lum: v })}
               onValueCommit={() => onCommit()}
               className="py-1"
@@ -217,6 +224,7 @@ export function ColorWheel(props: Readonly<ColorWheelProps>): React.JSX.Element 
                   max={max}
                   step={1}
                   className="w-full min-w-0 px-0 text-center"
+                  onScrubChange={scrub}
                   onValueChange={v => onChange({ ...latest.current, [key]: v })}
                   onValueCommit={() => onCommit()}
                 />

@@ -21,7 +21,15 @@ export function bumpRenderVersion(): void {
  * @returns The values to compare.
  */
 export function renderInputs(e: EditorState): unknown[] {
-  return [e.renderVersion, e.beforeAfter, e.activeTool, e.showMaskOverlay, e.activeMaskId, e.suppressMaskOverlay]
+  return [
+    e.renderVersion,
+    e.beforeAfter,
+    e.activeTool,
+    e.showMaskOverlay,
+    e.activeMaskId,
+    e.suppressMaskOverlay,
+    e.interactions > 0
+  ]
 }
 
 /**
@@ -31,8 +39,16 @@ export function renderInputs(e: EditorState): unknown[] {
  * @returns The frame description.
  */
 export function frameFor(s: AppStore, image: ImageRecord) {
-  const { editSettings, masks, activeTool, beforeAfter, showMaskOverlay, activeMaskId, suppressMaskOverlay } =
-    useEditorStore.getState()
+  const {
+    editSettings,
+    masks,
+    activeTool,
+    beforeAfter,
+    showMaskOverlay,
+    activeMaskId,
+    suppressMaskOverlay,
+    interactions
+  } = useEditorStore.getState()
   return {
     settings: editSettings,
     masks,
@@ -49,7 +65,9 @@ export function frameFor(s: AppStore, image: ImageRecord) {
       !suppressMaskOverlay
         ? activeMaskId
         : null,
-    grainSeed: grainSeedFor(image)
+    grainSeed: grainSeedFor(image),
+    // A drag is running: render at reduced size, the full frame follows when it ends.
+    draft: interactions > 0
   }
 }
 

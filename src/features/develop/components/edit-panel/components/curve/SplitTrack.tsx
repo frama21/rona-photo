@@ -4,6 +4,7 @@ import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { labelOf } from "../../../../helpers"
 import { useEditorStore } from "../../../../stores"
+import { useInteractionScrub } from "../../../../hooks"
 import { PARAMETRIC_SPLITS } from "../../constants/tone-curve.constants"
 
 /**
@@ -18,6 +19,7 @@ export function SplitTrack(
   const t = useT()
   const trackRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ index: number; start: number } | null>(null)
+  const scrub = useInteractionScrub()
   const keyStart = useRef<number | null>(null)
   const values = PARAMETRIC_SPLITS.map(s => curve[s.field])
 
@@ -78,6 +80,7 @@ export function SplitTrack(
       if (Math.abs(s - v) < Math.abs(values[index] - v)) index = i
     })
     drag.current = { index, start: values[index] }
+    scrub(true)
     e.currentTarget.setPointerCapture(e.pointerId)
     set(index, v)
     ;(trackRef.current?.querySelector(`[data-index="${index}"]`) as HTMLElement | null)?.focus({
@@ -95,6 +98,7 @@ export function SplitTrack(
   const onPointerUp = (): void => {
     const d = drag.current
     drag.current = null
+    scrub(false)
     if (d) commit(d.index, d.start)
   }
   /**
@@ -143,6 +147,7 @@ export function SplitTrack(
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onLostPointerCapture={() => scrub(false)}
     >
       <div
         aria-hidden="true"

@@ -3,6 +3,8 @@ import { NumberField, Slider, SliderField } from "@/shared/components/ui"
 import { cn, formatNumber, formatSigned } from "@/shared/helpers"
 import { useLocale, useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores"
+// The develop hooks barrel reaches back here through the panels (useWarmPanels), so this takes the shared hook.
+import { useScrubPair } from "@/shared/hooks"
 import { getByPath } from "@/features/develop/components/edit-panel/helpers/adjustment-slider.helpers"
 import type { AdjustmentSliderProps } from "@/features/develop/components/edit-panel/types"
 import { POS_MAX } from "@/features/develop/components/edit-panel/constants/adjustment-slider.constants"
@@ -10,6 +12,8 @@ import { POS_MAX } from "@/features/develop/components/edit-panel/constants/adju
 export const AdjustmentSlider = memo(function AdjustmentSlider(props: AdjustmentSliderProps): React.JSX.Element {
   const t = useT()
   const locale = useLocale()
+  const { beginInteraction, endInteraction } = useEditorStore.getState()
+  const scrub = useScrubPair(beginInteraction, endInteraction)
 
   const { label, path, meta, historyLabel, trackGradient, leading, display, curve, disabled } = props
   const value = useEditorStore(s => getByPath(s.editSettings, path))
@@ -88,6 +92,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
             "relative z-10 -mr-1 w-14 text-[13px] transition-colors duration-(--dur-base)",
             modified ? "text-foreground" : "text-muted-foreground"
           )}
+          onScrubChange={scrub}
           onValueChange={d => setAdjustment(display ? display.fromDisplay(d) : d)}
           onValueCommit={d => commit(display ? display.fromDisplay(d) : d)}
         />
@@ -119,6 +124,7 @@ export const AdjustmentSlider = memo(function AdjustmentSlider(props: Adjustment
               meta.min < 0 ? formatSigned(v, meta.decimals, locale) : formatNumber(v, locale, meta.decimals)
             return text + (meta.unit ? ` ${meta.unit}` : "")
           }}
+          onScrubChange={scrub}
           onValueChange={([p]) => setAdjustment(fromPos(p))}
           onValueCommit={([p]) => commit(fromPos(p))}
           trackClassName={trackGradient ? "bg-transparent" : undefined}

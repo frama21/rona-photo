@@ -11,6 +11,7 @@ export {
   rotateCropRect90
 } from "./crop-math.helpers"
 export { detailScaleFor, scaledReach, sharpenTerms } from "./detail-scale.helpers"
+export { draftDimensions } from "./draft-dimensions.helpers"
 export { setGeometryUniforms } from "./gl-geometry.helpers"
 export { readPixelsAsync } from "./gl-readback.helpers"
 export { createGlRenderSet, createGlTarget, deleteGlRenderSet, deleteGlTarget } from "./gl-target.helpers"

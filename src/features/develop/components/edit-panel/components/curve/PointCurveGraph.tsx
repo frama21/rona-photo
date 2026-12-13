@@ -10,6 +10,7 @@ import {
   type ToneCurve
 } from "@/shared/entities/edit-settings"
 import { useEditorStore } from "../../../../stores"
+import { useInteractionScrub } from "../../../../hooks"
 import {
   CURVE_LINE_CLASS,
   CURVE_MODE_HISTORY,
@@ -44,6 +45,7 @@ export function PointCurveGraph(
   const points = curve[channel]
   const [selected, setSelected] = useState<number | null>(null)
   const drag = useRef<{ index: number; moved: boolean } | null>(null)
+  const scrub = useInteractionScrub()
   const lastPress = useRef<{ index: number; at: number } | null>(null)
   const keyMoved = useRef(false)
   const path = `toneCurve.${channel}`
@@ -117,6 +119,7 @@ export function PointCurveGraph(
     } else drag.current = { index, moved: false }
     lastPress.current = { index, at: now }
     setSelected(index)
+    scrub(true)
     svgRef.current?.setPointerCapture(e.pointerId)
     // Keyboard users then continue from the same point.
     ;(svgRef.current?.querySelector(`[data-index="${index}"]`) as SVGElement | null)?.focus({
@@ -140,6 +143,7 @@ export function PointCurveGraph(
   const onPointerUp = (): void => {
     if (drag.current?.moved) commit()
     drag.current = null
+    scrub(false)
   }
 
   /**
@@ -186,6 +190,7 @@ export function PointCurveGraph(
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onLostPointerCapture={() => scrub(false)}
         className="cursor-crosshair"
       >
         {ghosts.map(g => (

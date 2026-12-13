@@ -3,6 +3,7 @@ import { useT } from "@/shared/i18n"
 import { cn, formatSigned } from "@/shared/helpers"
 import { parametricCurve, type ToneCurve } from "@/shared/entities/edit-settings"
 import { useEditorStore } from "../../../../stores"
+import { useInteractionScrub } from "../../../../hooks"
 import { labelOf } from "../../../../helpers"
 import {
   GRAPH_SIZE,
@@ -29,6 +30,7 @@ export function ParametricCurve(
   const drag = useRef<{ region: ParametricRegion; startY: number; start: number; height: number } | null>(null)
   const keyStart = useRef<{ region: ParametricRegion; start: number } | null>(null)
   // The region the readout names: the one being dragged, else the focused one, else the one under the mouse.
+  const scrub = useInteractionScrub()
   const [dragging, setDragging] = useState<ParametricRegion | null>(null)
   const [focused, setFocused] = useState<ParametricRegion | null>(null)
   const [hovered, setHovered] = useState<ParametricRegion | null>(null)
@@ -72,6 +74,7 @@ export function ParametricCurve(
     const { region, r } = regionOf(e)
     drag.current = { region, startY: e.clientY, start: curve[region], height: r.height }
     setDragging(region)
+    scrub(true)
     svgRef.current?.setPointerCapture(e.pointerId)
   }
   /**
@@ -88,6 +91,7 @@ export function ParametricCurve(
     const d = drag.current
     drag.current = null
     setDragging(null)
+    scrub(false)
     if (d) commit(d.region, d.start)
   }
   /**
@@ -129,6 +133,7 @@ export function ParametricCurve(
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onLostPointerCapture={() => scrub(false)}
         onPointerLeave={() => setHovered(null)}
         className="cursor-ns-resize"
       >

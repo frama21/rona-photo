@@ -13,6 +13,8 @@ export interface RenderFrame {
   showOriginal: boolean
   maskOverlayId: string | null
   grainSeed: number
+  /** A control is being dragged: render at reduced size (see `draftDimensions`); the final frame is not a draft. */
+  draft?: boolean
   /** Long edge of the uncropped original, for the detail scale (ADR-0049); defaults to the working source's. */
   fullLongEdge?: number
 }

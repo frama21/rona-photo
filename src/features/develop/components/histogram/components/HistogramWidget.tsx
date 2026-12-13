@@ -1,7 +1,7 @@
 import { labelOf } from "../../../helpers"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
-import { useHistogram } from "../../../hooks"
+import { useHistogram, useInteractionScrub } from "../../../hooks"
 import { summarizeHistogram } from "@/core/render/helpers"
 import type { ChannelFlags } from "@/core/render/types"
 import { describeHistogram } from "../helpers"
@@ -65,6 +65,7 @@ export function HistogramWidget(
   const data = useHistogram()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dragRef = useRef<HistogramDrag | null>(null)
+  const scrub = useInteractionScrub()
   const [hoverZone, setHoverZone] = useState<string | null>(null)
   const summaryId = useId()
   const summary = useMemo(
@@ -118,6 +119,7 @@ export function HistogramWidget(
     if (!editor.editingImageId) return
     const startValue = editor.editSettings[zone.path as "exposure"]
     dragRef.current = { zone, startX: e.clientX, startValue, width: rect.width, moved: false }
+    scrub(true)
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
@@ -142,6 +144,7 @@ export function HistogramWidget(
   const onPointerUp = () => {
     const drag = dragRef.current
     dragRef.current = null
+    scrub(false)
     // A click with no movement changed nothing — don't litter the history.
     if (drag?.moved) useEditorStore.getState().commitHistory(drag.zone.label)
   }
@@ -172,6 +175,7 @@ export function HistogramWidget(
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
+              onLostPointerCapture={() => scrub(false)}
               onPointerLeave={() => setHoverZone(null)}
             />
             {/* Desktop hover: reveal the five tonal drag zones (Blacks, Shadows ·

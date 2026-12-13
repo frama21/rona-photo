@@ -16,6 +16,7 @@ import {
   computeHistogram,
   croppedDimensions,
   detailScaleFor,
+  draftDimensions,
   samplePixels
 } from "../helpers"
 import { createRenderer } from "./renderer.service"
@@ -135,12 +136,14 @@ export class RenderController {
 
     const frame = getFrame()
     const { settings, masks, applyCrop, showOriginal } = frame
-    const dims = croppedDimensions(size.width, size.height, settings, applyCrop)
+    const full = croppedDimensions(size.width, size.height, settings, applyCrop)
+    // While a control is dragged the canvas has fewer pixels (CSS scales it up); the output size stays the full one.
+    const dims = frame.draft ? draftDimensions(full) : full
     if (canvas.width !== dims.width || canvas.height !== dims.height) {
       canvas.width = dims.width
       canvas.height = dims.height
     }
-    this.deps.onOutputSize({ width: dims.width, height: dims.height })
+    this.deps.onOutputSize({ width: full.width, height: full.height })
 
     if (renderer?.isAvailable) {
       this.requestAiMasks(renderer, masks)

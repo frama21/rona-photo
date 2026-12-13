@@ -2,6 +2,7 @@
 export { EDGE_STEPS, EPS, MAX_COVER } from "./cover-scale.constants"
 export { ASPECT_PRESETS, CROP_GUIDES, GRID_DIVISIONS, PHI_MINOR } from "./crop-math.constants"
 export { BLUR_MAX_TAPS, BLUR_SIGMA_TEXELS, DETAIL_REF_PX, DETAIL_SNAP } from "./detail-scale.constants"
+export { DRAFT_MIN_LONG_EDGE, DRAFT_SCALE, DRAFT_SKIP_LONG_EDGE } from "./draft-dimensions.constants"
 export { SOFTWARE_RENDERER } from "./gpu-info.constants"
 export { MAX_LUT_CUBE_SIZE } from "./lut.constants"
 export {

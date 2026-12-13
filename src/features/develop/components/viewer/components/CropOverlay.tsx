@@ -19,7 +19,7 @@ import { clamp } from "@/core/helpers"
 import { applyDrag, cropInPixels, nudgeCropHandle } from "../helpers"
 import type { DragMode } from "@/features/develop/components/viewer/types"
 import { useCropKeyboard } from "../hooks"
-import { useCropSource } from "../../../hooks"
+import { useCropSource, useInteractionScrub } from "../../../hooks"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { CropChrome } from "./CropChrome"
@@ -32,6 +32,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: Readonly<CropOverlayP
   const cropGuide = useAppStore(s => s.ui.cropGuide)
   const overlayRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<Drag | null>(null)
+  const scrub = useInteractionScrub()
   /** Angle readout shown next to the cursor while straightening (overlay px). */
   const [badge, setBadge] = useState<{ x: number; y: number; angle: number } | null>(null)
   const [hintVisible, setHintVisible] = useState(!useDevelopUiStore.getState().straightenHintSeen)
@@ -131,6 +132,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: Readonly<CropOverlayP
       startY: p.y,
       moved: false
     }
+    scrub(true)
     overlayRef.current?.setPointerCapture(e.pointerId)
   }
 
@@ -147,6 +149,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: Readonly<CropOverlayP
       startClientX: e.clientX,
       moved: false
     }
+    scrub(true)
     overlayRef.current?.setPointerCapture(e.pointerId)
     const p = toLocalPx(e.clientX, e.clientY)
     setBadge({ x: p.x, y: p.y, angle: crop.angle })
@@ -188,6 +191,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: Readonly<CropOverlayP
   const onPointerUp = () => {
     const drag = dragRef.current
     dragRef.current = null
+    scrub(false)
     setBadge(null)
     if (!drag?.moved) return
     useEditorStore.getState().commitHistory(drag.kind === "straighten" ? "Straighten" : "Crop")
@@ -206,6 +210,7 @@ export function CropOverlay({ dispW, dispH, imageAspect }: Readonly<CropOverlayP
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onLostPointerCapture={() => scrub(false)}
       onKeyUp={e => {
         // One history entry per key press or hold, not per repeat.
         if (nudgedHandleRef.current && e.key.startsWith("Arrow")) {

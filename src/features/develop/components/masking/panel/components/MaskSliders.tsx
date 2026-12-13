@@ -2,6 +2,7 @@ import * as React from "react"
 import { NumberField, Slider, SliderField, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores"
+import { useInteractionScrub } from "../../../../hooks"
 
 /**
  * Label that reveals a short explanation on hover — the dotted underline is
@@ -44,6 +45,15 @@ export function SliderRow({
   onCommit: (v: number) => void
 }>): React.JSX.Element {
   const setSuppressMaskOverlay = useEditorStore(s => s.setSuppressMaskOverlay)
+  const scrubDraft = useInteractionScrub()
+  /**
+   * Hides the mask overlay and renders a draft for exactly the length of a gesture.
+   * @param scrubbing - Whether a gesture is running.
+   */
+  const setScrubbing = (scrubbing: boolean): void => {
+    setSuppressMaskOverlay(scrubbing)
+    scrubDraft(scrubbing)
+  }
   const t = useT()
   /**
    * Sets and commits a typed value in one go.
@@ -69,7 +79,7 @@ export function SliderRow({
           step={step}
           decimals={decimals}
           value={value}
-          onScrubChange={setSuppressMaskOverlay}
+          onScrubChange={setScrubbing}
           onValueChange={onChange}
           onValueCommit={commit}
         />
@@ -83,7 +93,7 @@ export function SliderRow({
         origin={defaultValue}
         // The overlay hides for exactly the length of a gesture: the slider guarantees a matching false for every true
         // (commit, Escape or unmount), so it can never stay hidden (SRS-CTL-009).
-        onScrubChange={setSuppressMaskOverlay}
+        onScrubChange={setScrubbing}
         onValueChange={([v]) => onChange(v)}
         onValueCommit={([v]) => commit(v)}
         aria-label={label}

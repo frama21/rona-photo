@@ -114,6 +114,22 @@ describe("lifecycle", () => {
     expect(deps.onBackend).toHaveBeenCalledTimes(1)
   })
 
+  it("a draft frame shrinks the canvas but still reports the full output size", async () => {
+    const { deps, make } = setup()
+    const c = await make()
+    const cv = canvas()
+    c.attach(cv, "auto")
+    await vi.advanceTimersByTimeAsync(0)
+    c.setSource({ width: 4000, height: 2000 } as ImageBitmap)
+    c.requestRender(() => frame({ draft: true }))
+    await flushFrame()
+    expect([cv.width, cv.height]).toEqual([2000, 1000])
+    expect(deps.onOutputSize).toHaveBeenLastCalledWith({ width: 4000, height: 2000 })
+    c.requestRender(() => frame())
+    await flushFrame()
+    expect([cv.width, cv.height]).toEqual([4000, 2000])
+  })
+
   it("detach disposes the renderer and cancels the pending frame", async () => {
     const { make } = setup()
     const c = await make()

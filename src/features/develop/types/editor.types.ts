@@ -26,6 +26,11 @@ export interface EditorState {
    * the red overlay steps aside to show the real effect underneath.
    */
   suppressMaskOverlay: boolean
+  /**
+   * Number of Develop drags running (slider, curve point, wheel, crop, gizmo). While above 0 the canvas renders a
+   * draft; the full render follows when it returns to 0.
+   */
+  interactions: number
   zoom: number // 0 = fit
   pan: { x: number; y: number }
   /**
@@ -76,6 +81,10 @@ export interface EditorState {
   setBrushSettings: (updates: Partial<BrushToolSettings>) => void
   setShowMaskOverlay: (show: boolean) => void
   setSuppressMaskOverlay: (suppress: boolean) => void
+  /** A drag starts: one more running interaction. */
+  beginInteraction: () => void
+  /** A drag ends: one fewer running interaction, never below 0. */
+  endInteraction: () => void
   setZoom: (zoom: number) => void
   setPan: (pan: { x: number; y: number }) => void
   setViewport: (viewport: { cx: number; cy: number; w: number; h: number }) => void

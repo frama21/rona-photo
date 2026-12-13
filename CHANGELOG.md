@@ -42,6 +42,9 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 - **Faster editing with masks and lens corrections** (ADR-0055). Develop keeps the corrected geometry (lens, crop,
   rotation) and every mask's shape between frames, so moving a colour slider redraws only what it changes; the picture
   is unchanged.
+- **Smooth dragging** (ADR-0056). While a slider, colour wheel, curve point, crop or mask handle is dragged, Develop
+  draws the photo at half resolution and returns to full resolution on release (24 MP CR2: about 3 → 11 frames per
+  second on a software-GL desktop, 45 → 59 on a Mali-G76 phone).
 - **Storybook removed.** The component docs are the suite design system's Storybook; RONA's own `.storybook`, its 15 stories and `pnpm storybook` / `test:stories` are gone (a11y stays covered by `e2e/flows/axe.spec.ts`). The one-off restructure codemods in `scripts/` are removed too.
 
 - **Licence.** RONA is licensed under the Apache License 2.0 (`LICENSE`); `NOTICE` lists the copyright and licence of

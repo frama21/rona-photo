@@ -15,6 +15,8 @@ import { LookTile } from "./PresetGallery"
 import { usePresetPreviews } from "@/features/develop/components/presets/hooks"
 import type { Look } from "@/features/develop/components/presets/types"
 import { useEditorStore } from "../../../stores"
+// The develop hooks barrel reaches back here through the panels (useWarmPanels), so this takes the shared hook.
+import { useScrubPair } from "@/shared/hooks"
 import { NONE } from "@/features/develop/components/presets/constants"
 import { applyLut } from "@/features/develop/components/presets/helpers"
 
@@ -30,6 +32,8 @@ function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Elemen
   const t = useT()
   const luts = useAppStore(s => s.catalog.luts)
   const lut = useEditorStore(s => s.editSettings.lut)
+  const { beginInteraction, endInteraction } = useEditorStore.getState()
+  const scrub = useScrubPair(beginInteraction, endInteraction)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   const looks = React.useMemo<Look[]>(
@@ -137,6 +141,7 @@ function LutStrip({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Elemen
               max={100}
               step={1}
               value={[lut.intensity]}
+              onScrubChange={scrub}
               onValueChange={([v]) => useEditorStore.getState().setAdjustment("lut.intensity", v)}
               onValueCommit={() => useEditorStore.getState().commitHistory("LUT Intensity")}
             />

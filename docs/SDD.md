@@ -377,7 +377,7 @@ The three backends implement `Renderer` and share pass definitions, `RenderOptio
 
 ### 6.2 Pass graph and resources
 
-`GEOMETRY → ADJUST → MASK×N → BLUR → FINISH → screen/export` (SRS-ENG-001). Targets are `RGBA16F` when `EXT_color_buffer_float` exists (else `RGBA8`), pooled as 3 full-resolution and 2 half-resolution textures per output size (at most two sizes, ADR-0055); programs and uniform locations cached; scratch unit 7 reserved for uploads; Y flip inside the geometry pass (SRS-CON-011, SRS-ENG-006). Adding a pass requires an ADR and golden updates. The geometry output (`t0`) is reused while geometry, crop, lens, defringe, tile, size and source are unchanged, and each mask group's coverage is cached (up to six groups, `R16F`) while its shapes are unchanged (ADR-0055).
+`GEOMETRY → ADJUST → MASK×N → BLUR → FINISH → screen/export` (SRS-ENG-001). Targets are `RGBA16F` when `EXT_color_buffer_float` exists (else `RGBA8`), pooled as 3 full-resolution and 2 half-resolution textures per output size (at most two sizes, ADR-0055); programs and uniform locations cached; scratch unit 7 reserved for uploads; Y flip inside the geometry pass (SRS-CON-011, SRS-ENG-006). Adding a pass requires an ADR and golden updates. The geometry output (`t0`) is reused while geometry, crop, lens, defringe, tile, size and source are unchanged, and each mask group's coverage is cached (up to six groups, `R16F`) while its shapes are unchanged (ADR-0055). While a Develop control is dragged the canvas renders a half-size draft (CSS scales it up, the output size stays the full one) and the full frame follows on release (ADR-0056).
 
 ### 6.2.1 RAW Process Version 2 (ADR-0022…0024)
 
@@ -873,6 +873,7 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are k
 | ADR-0053 | Feature-based structure rulebook (`modules/` → `features/`, barrels, `locales/` per owner, tests beside units; amends 0020, 0021) |
 | ADR-0054 | RONA's own Storybook removed; the suite design system's Storybook is the component reference (supersedes 0015)                    |
 | ADR-0055 | Render caches: target pool per output size, geometry output and mask coverage reused between frames                               |
+| ADR-0056 | Draft render at half size while a Develop control is dragged; full frame on release                                               |
 | ADR-0047 | Loopback MCP bridge to Claude Code, opt-in: the one exception to zero egress                                                      |
 
 ## 20. Risks and open items

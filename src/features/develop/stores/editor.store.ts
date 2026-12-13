@@ -130,6 +130,7 @@ export const useEditorStore = create<EditorState>()(
       brushSettings: { size: 80, feather: 50, flow: 100, erase: false },
       showMaskOverlay: true,
       suppressMaskOverlay: false,
+      interactions: 0,
       zoom: 0,
       pan: { x: 0, y: 0 },
       viewport: { cx: 0.5, cy: 0.5, w: 1, h: 1 },
@@ -141,6 +142,7 @@ export const useEditorStore = create<EditorState>()(
         if (!img) return
         set(s => {
           s.editingImageId = imageId
+          s.interactions = 0
           s.editSettings = deepClone(img.editSettings)
           s.masks = deepClone(img.masks)
           s.activeMaskId = null
@@ -159,6 +161,7 @@ export const useEditorStore = create<EditorState>()(
       closeEditor: () =>
         set(s => {
           s.editingImageId = null
+          s.interactions = 0
           s.activeTool = "none"
         }),
 
@@ -384,6 +387,16 @@ export const useEditorStore = create<EditorState>()(
       setSuppressMaskOverlay: suppress =>
         set(s => {
           s.suppressMaskOverlay = suppress
+        }),
+
+      beginInteraction: () =>
+        set(s => {
+          s.interactions++
+        }),
+
+      endInteraction: () =>
+        set(s => {
+          s.interactions = Math.max(0, s.interactions - 1)
         }),
 
       setZoom: zoom =>

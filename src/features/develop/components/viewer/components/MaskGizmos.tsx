@@ -16,6 +16,7 @@ import { RadialGizmo } from "./RadialGizmo"
 import { MaskKeyHandles } from "./MaskKeyHandles"
 import { useLocale } from "@/shared/i18n"
 import { useEditorStore } from "../../../stores"
+import { useInteractionScrub } from "../../../hooks"
 import type { MaskGizmosProps, Drag } from "@/features/develop/components/viewer/types/mask-gizmos.types"
 import { ensureMask } from "@/features/develop/components/viewer/helpers"
 
@@ -29,6 +30,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
   const featherFilterId = useId()
   const rootRef = useRef<SVGSVGElement>(null)
   const dragRef = useRef<Drag | null>(null)
+  const scrub = useInteractionScrub()
   const lastScreenRef = useRef<Point | null>(null)
   const [livePoints, setLivePoints] = useState<Point[] | null>(null)
   const [cursor, setCursor] = useState<Point | null>(null)
@@ -108,6 +110,8 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
     } else if (activeTool === "radial") {
       if (!startRadial(pt, local)) return
     }
+    // A brush stroke changes nothing on screen until it lands; gradient handles change the frame while they move.
+    if (dragRef.current && dragRef.current.kind !== "brush") scrub(true)
     try {
       rootRef.current?.setPointerCapture(e.pointerId)
     } catch {
@@ -173,6 +177,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
   const onPointerUp = () => {
     const drag = dragRef.current
     dragRef.current = null
+    scrub(false)
     setAngleBadge(null)
     if (!drag) return
     const editor = useEditorStore.getState()
@@ -215,6 +220,7 @@ export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisp
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onLostPointerCapture={() => scrub(false)}
         onPointerLeave={() => setCursor(null)}
       >
         {activeMask?.kind === "linear" && <LinearGizmo mask={activeMask} toDisplay={toDisplay} />}
