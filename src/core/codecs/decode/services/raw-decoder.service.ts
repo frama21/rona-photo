@@ -19,6 +19,7 @@ import { FULL_TIMEOUT_MS, IMPORT_TIMEOUT_MS, LINEAR_DECODE_SETTINGS } from "@/co
 import type { LibRawColorData, LinearImage, RawColor } from "@/core/color/types"
 import { buildLibRawLinearLut, buildLinearImageAsync, parseRawColor } from "@/core/color/helpers"
 import { fitBitmap } from "@/core/codecs/decode/helpers/fit-bitmap.helpers"
+import { toLinearInWorker } from "@/core/codecs/decode/services/linear-worker-client.service"
 import { enqueueDecode } from "@/core/codecs/decode/services/decode-queue.service"
 import { timedStage } from "@/core/helpers"
 import { renderDisplayBitmap } from "@/core/render/services/display-render.service"
@@ -134,19 +135,24 @@ async function readPixels(raw: LibRawInstance): Promise<RawPixels> {
 }
 
 /**
- * Turns LibRaw's pixels into a PV2 linear image, handing the main thread back while it works.
+ * Turns LibRaw's pixels into a PV2 linear image in the linear worker (the pixel buffer is transferred, so `px.data` is
+ * detached afterwards), or on the main thread, handing it back while it works, when there is no worker.
  * @param px - The pixels from {@link readPixels}.
  * @param meta - The file's full metadata (colour data is read from it).
  * @param maxDim - Longest output side (omit for full size).
+ * @param signal - Aborted when the result is no longer needed.
  * @returns The linear image.
  */
-function toLinear(
+async function toLinear(
   px: RawPixels,
   meta: Record<string, unknown> | undefined,
-  maxDim?: number
+  maxDim?: number,
+  signal?: AbortSignal
 ): Promise<LinearImage> {
-  linearLut ??= buildLibRawLinearLut()
   const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
+  const viaWorker = await toLinearInWorker(px, color, maxDim, signal)
+  if (viaWorker) return viaWorker
+  linearLut ??= buildLibRawLinearLut()
   return buildLinearImageAsync(px.data, px.width, px.height, px.colors, linearLut, color, maxDim)
 }
 
@@ -329,7 +335,9 @@ export async function decodeRawFull(
       abort
     )
   }, opts)
-  const linear = await timedStage(file.name, "raw-full:to-linear", () => toLinear(pixels, meta, maxDim))
+  const linear = await timedStage(file.name, "raw-full:to-linear", () =>
+    toLinear(pixels, meta, maxDim, opts.signal)
+  )
   const bitmap = await timedStage(file.name, "raw-full:display-render", () => renderDisplayBitmap(linear))
   return {
     bitmap,
@@ -370,7 +378,9 @@ export async function decodeRawHalfLinear(
       abort
     )
   }, opts)
-  const linear = await timedStage(file.name, "raw-half:to-linear", () => toLinear(pixels, meta, maxDim))
+  const linear = await timedStage(file.name, "raw-half:to-linear", () =>
+    toLinear(pixels, meta, maxDim, opts.signal)
+  )
   return {
     linear,
     fullWidth: Number(meta?.width ?? 0) || pixels.width * 2,

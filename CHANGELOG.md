@@ -45,6 +45,9 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 - **Smooth dragging** (ADR-0056). While a slider, colour wheel, curve point, crop or mask handle is dragged, Develop
   draws the photo at half resolution and returns to full resolution on release (24 MP CR2: about 3 → 11 frames per
   second on a software-GL desktop, 45 → 59 on a Mali-G76 phone).
+- **Smoother RAW opening** (ADR-0057). Turning a RAW's pixels into its editing source and reading or writing its Smart
+  Preview run in a background worker: on a Mali-G76 phone the longest pause while a 24 MP CR2 opens fell from 1.1 s to
+  0.35 s, and the full-quality picture arrives sooner (27 → 21 s).
 - **Storybook removed.** The component docs are the suite design system's Storybook; RONA's own `.storybook`, its 15 stories and `pnpm storybook` / `test:stories` are gone (a11y stays covered by `e2e/flows/axe.spec.ts`). The one-off restructure codemods in `scripts/` are removed too.
 
 - **Licence.** RONA is licensed under the Apache License 2.0 (`LICENSE`); `NOTICE` lists the copyright and licence of

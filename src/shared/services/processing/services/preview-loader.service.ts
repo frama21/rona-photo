@@ -16,13 +16,18 @@
 import { storage } from "@/core/storage/services"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { decodeImageFile, decodePriorityChanged, decodeRawInterim } from "@/core/codecs/decode/services"
+import {
+  decodeImageFile,
+  decodePriorityChanged,
+  decodeRawInterim,
+  encodeLinearCacheOffThread
+} from "@/core/codecs/decode/services"
 import { getOriginalBlob } from "../../catalog/services/project.service"
 import { useAppStore } from "@/app/stores"
 import { linearPreviewAssetName, previewAssetName } from "./preview-asset.service"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
 import { loadCachedLinear, trimLinearCache } from "./linear-cache.service"
-import { encodeLinearCache, linearToDisplayRgbaAsync } from "@/core/color/helpers"
+import { linearToDisplayRgbaAsync } from "@/core/color/helpers"
 import { storePhotoLook } from "./photo-match.service"
 import { thumbnailPort } from "./thumbnail-port.service"
 import { hasLinearSource, readImportPreview } from "./import-preview.service"
@@ -94,7 +99,7 @@ async function cachePreview(
         projectId,
         "previews",
         linearPreviewAssetName(image),
-        await encodeLinearCache(linear, { source: "ahd" }),
+        await encodeLinearCacheOffThread(linear, { source: "ahd" }),
         "preview"
       )
       await trimLinearCache(projectId, image.id) // within the byte budget on disk (ADR-0050)

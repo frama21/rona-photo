@@ -3,5 +3,11 @@ export type { DecodeResult } from "./decode-image.types"
 export type { DecodeOptions, DecodePriority, WaitingDecode } from "./decode-queue.types"
 export type { JpegRange } from "./embedded-preview.types"
 export type { LibHeif } from "./heic-decoder.types"
+export type {
+  LinearWorkerReply,
+  LinearWorkerRequest,
+  LinearWorkerResult,
+  PendingLinear
+} from "./linear-worker.types"
 export type { LibRawInstance, LibRawModule, RawDecodeResult, RawPixels } from "./raw-decoder.types"
 export type { ThumbnailResult } from "./thumbnail-generator.types"

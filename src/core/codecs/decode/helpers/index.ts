@@ -2,5 +2,6 @@
 export { decodeEmbeddedPreview, findEmbeddedJpegs } from "./embedded-preview.helpers"
 export { fitBitmap } from "./fit-bitmap.helpers"
 export { fileExtension } from "./formats.helpers"
+export { createLinearHandler } from "./linear-worker.helpers"
 export { computePHash } from "./phash.helpers"
 export { generateThumbnails } from "./thumbnail-generator.helpers"

@@ -10,6 +10,11 @@ export {
 export { decodePriorityChanged, enqueueDecode } from "./decode-queue.service"
 export { decodeHeic } from "./heic-decoder.service"
 export {
+  decodeLinearCacheOffThread,
+  encodeLinearCacheOffThread,
+  toLinearInWorker
+} from "./linear-worker-client.service"
+export {
   canDecodeRaw,
   decodeRawForImport,
   decodeRawFull,

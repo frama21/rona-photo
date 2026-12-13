@@ -1,7 +1,7 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { LinearImage } from "@/core/color/types"
 import { storage } from "@/core/storage/services"
-import { decodeLinearCache } from "@/core/color/helpers"
+import { decodeLinearCacheOffThread } from "@/core/codecs/decode/services"
 import { useAppStore } from "@/app/stores"
 import { linearPreviewAssetName } from "./preview-asset.service"
 import {
@@ -129,7 +129,7 @@ export async function trimLinearCache(projectId: string, use?: string, bytes?: n
  */
 export async function loadCachedLinear(projectId: string, image: ImageRecord): Promise<LinearImage | null> {
   const blob = await storage.readAsset(projectId, "previews", linearPreviewAssetName(image), "preview")
-  const linear = blob ? await decodeLinearCache(await blob.arrayBuffer()) : null
+  const linear = blob ? await decodeLinearCacheOffThread(await blob.arrayBuffer()) : null
   if (linear && blob) void trimLinearCache(projectId, image.id, blob.size)
   return linear
 }

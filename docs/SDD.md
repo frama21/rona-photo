@@ -111,7 +111,7 @@ flowchart LR
   color --> render
 ```
 
-Engine code never produces user-facing strings: it throws or returns **typed error codes** (§14.1) and the UI translates them (REQ-I18-001). Since ADR-0020, AI session/inference lives in `core/ai/` and the storage adapters (OPFS/IDB/File System Access) in `core/storage/`. ADR-0018 still holds: RAW decode and AI inference already run off the main thread (libraw-wasm's own internal Web Worker; ONNX Runtime Web's `wasm.proxy` worker). The only worker file RONA itself authors is `core/workers/export.worker.ts`.
+Engine code never produces user-facing strings: it throws or returns **typed error codes** (§14.1) and the UI translates them (REQ-I18-001). Since ADR-0020, AI session/inference lives in `core/ai/` and the storage adapters (OPFS/IDB/File System Access) in `core/storage/`. ADR-0018 still holds: RAW decode and AI inference already run off the main thread (libraw-wasm's own internal Web Worker; ONNX Runtime Web's `wasm.proxy` worker). RONA authors two worker files: `core/workers/export.worker.ts` and, since ADR-0057, `core/workers/linear.worker.ts` (a RAW's pixels to its linear image, the Smart Preview cache codec; main-thread fallback).
 
 ## 3. Code structure
 
@@ -866,7 +866,7 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are k
 | ADR-0015 | Storybook (narrowed); superseded by ADR-0054 (RONA's Storybook removed, the design system's is the reference)                     |
 | ADR-0016 | Size waiver for renderers and shaders                                                                                             |
 | ADR-0017 | Feature directory map and graph amendments                                                                                        |
-| ADR-0018 | Long tasks already in workers: measure, do not move                                                                               |
+| ADR-0018 | Long tasks already in workers: measure, do not move (amended by ADR-0057)                                                         |
 | ADR-0019 | HEIC decoding via libheif-js, lazy-loaded                                                                                         |
 | ADR-0020 | `app / modules / core / shared` structure (supersedes 0001, 0004, 0017)                                                           |
 | ADR-0021 | One kind per file, module routes, module stores (amends 0020)                                                                     |
@@ -874,6 +874,7 @@ ADRs 0001–0015 were accepted or amended in P0 (WP-0.6); the full records are k
 | ADR-0054 | RONA's own Storybook removed; the suite design system's Storybook is the component reference (supersedes 0015)                    |
 | ADR-0055 | Render caches: target pool per output size, geometry output and mask coverage reused between frames                               |
 | ADR-0056 | Draft render at half size while a Develop control is dragged; full frame on release                                               |
+| ADR-0057 | RAW linear conversion and Smart Preview cache codec in a worker (amends 0018, measured)                                           |
 | ADR-0047 | Loopback MCP bridge to Claude Code, opt-in: the one exception to zero egress                                                      |
 
 ## 20. Risks and open items
