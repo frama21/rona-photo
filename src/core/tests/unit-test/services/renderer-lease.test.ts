@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 const make = async (over = {}) => {
-  const { createRendererLease } = await import("@/core/render/helpers/renderer-lease.helpers")
+  const { createRendererLease } = await import("@/core/render/services/renderer-lease.service")
   return createRendererLease({ width: 100, height: 50, preference: () => "auto", ...over })
 }
 

@@ -7,7 +7,7 @@
 import type { LinearImage } from "@/core/color/types"
 import { linearToDisplayRgba } from "@/core/color/helpers"
 import { createDefaultEditSettings, type PhotoMatch } from "@/shared/entities/edit-settings"
-import { createRendererLease } from "../helpers/renderer-lease.helpers"
+import { createRendererLease } from "./renderer-lease.service"
 
 const lease = createRendererLease({ width: 1, height: 1, preference: () => "auto", resizeOnAcquire: true })
 

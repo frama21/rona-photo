@@ -12,6 +12,7 @@ export {
   PV2_DECODE_GLSL,
   PV2_ENCODE_GLSL
 } from "./pv2-shaders.constants"
+export { MAX_CACHED_COVERAGE, MAX_POOL_SIZES } from "./render-cache.constants"
 export { HISTOGRAM_INTERVAL_MS } from "./render-controller.constants"
 export { RENDERER_RETRY_MS } from "./renderer-lease.constants"
 export { RED_EYE_DARKEN, RED_EYE_FULL, RED_EYE_THRESHOLD } from "./retouch.constants"
@@ -26,7 +27,7 @@ export {
   VERT_QUAD
 } from "./shaders.constants"
 export { COMBINE_CODES, QUAD, SCRATCH_UNIT } from "./webgl-renderer.constants"
-export { F16, U8, UNIFORM_ALIGN } from "./webgpu-renderer.constants"
+export { F16, R16, U8, UNIFORM_ALIGN } from "./webgpu-renderer.constants"
 export {
   MODULE_ADJUST,
   MODULE_BLUR,

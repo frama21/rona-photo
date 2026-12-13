@@ -72,7 +72,6 @@
   "src/core/export/helpers/tile-readback.helpers.ts": ["@/core/render/helpers/tile-uniforms.helpers"],
   "src/core/export/helpers/tile-region.helpers.ts": ["@/core/render/helpers/cover-scale.helpers"],
   "src/core/export/helpers/zoom-plan.helpers.ts": ["@/core/render/helpers/detail-scale.helpers"],
-  "src/core/export/services/export-capabilities.service.ts": ["@/core/render/helpers/webgpu-limits.helpers"],
   "src/core/export/services/export-photo.service.ts": [
     "@/core/codecs/encode/services/icc-profiles.service",
     "@/core/codecs/encode/services/streaming-jpeg.service",
@@ -81,15 +80,9 @@
     "@/core/codecs/exif/helpers/exif-writer.helpers",
     "@/core/codecs/exif/helpers/extract-exif.helpers",
     "@/core/codecs/exif/helpers/jpeg-exif.helpers",
-    "@/core/render/helpers/crop-math.helpers",
-    "@/core/render/helpers/detail-scale.helpers",
     "@/core/storage/services/byte-sink.service"
   ],
   "src/core/export/services/jpeg-source.service.ts": ["@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"],
-  "src/core/export/services/retouch-bake.service.ts": [
-    "@/core/render/helpers/retouch-linear.helpers",
-    "@/core/render/helpers/retouch.helpers"
-  ],
   "src/core/export/services/source-decode.service.ts": [
     "@/core/codecs/decode/helpers/embedded-preview.helpers",
     "@/core/codecs/decode/services/decode-image.service",
@@ -100,11 +93,7 @@
     "@/core/storage/services/export-storage-error.service",
     "@/core/storage/services/idb-client.service"
   ],
-  "src/core/export/services/tile-renderer.service.ts": [
-    "@/core/render/helpers/cpu-renderer.helpers",
-    "@/core/render/helpers/detail-scale.helpers",
-    "@/core/render/services/renderer.service"
-  ],
+  "src/core/export/services/tile-renderer.service.ts": ["@/core/render/services/renderer.service"],
   "src/core/render/constants/pv2-shaders.constants.ts": [
     "@/shared/entities/edit-settings/constants/tone-curve.constants"
   ],
@@ -117,30 +106,7 @@
   "src/core/render/helpers/cover-scale.helpers.ts": ["@/core/export/helpers/tile-geometry.helpers"],
   "src/core/render/helpers/cpu-renderer.helpers.ts": ["@/core/color/helpers/conversions.helpers"],
   "src/core/render/helpers/pv2-input.helpers.ts": ["@/core/color/profiles/helpers/camera-profile.helpers"],
-  "src/core/render/helpers/renderer-lease.helpers.ts": ["../services/renderer.service"],
   "src/core/render/helpers/retouch-linear.helpers.ts": ["@/core/color/helpers/raw-transfer.helpers"],
-  "src/core/render/services/display-render.service.ts": ["../helpers/renderer-lease.helpers"],
-  "src/core/render/services/webgl-renderer.service.ts": [
-    "../helpers/brush-raster.helpers",
-    "../helpers/cover-scale.helpers",
-    "../helpers/gl-readback.helpers",
-    "../helpers/gl-texture.helpers",
-    "../helpers/gpu-codes.helpers",
-    "../helpers/pv2-input.helpers",
-    "../helpers/tone-curve-uniforms.helpers",
-    "@/core/render/helpers/detail-scale.helpers",
-    "@/core/render/helpers/tile-uniforms.helpers"
-  ],
-  "src/core/render/services/webgpu-renderer.service.ts": [
-    "../helpers/brush-raster.helpers",
-    "../helpers/cover-scale.helpers",
-    "../helpers/pv2-input.helpers",
-    "../helpers/webgpu-limits.helpers",
-    "../helpers/webgpu-source.helpers",
-    "@/core/render/helpers/gpu-codes.helpers",
-    "@/core/render/helpers/tile-uniforms.helpers",
-    "@/core/render/helpers/webgpu-finish-uniforms.helpers"
-  ],
   "src/core/storage/helpers/filesystem-api.helpers.ts": ["../services/idb-client.service"],
   "src/features/develop/components/edit-panel/components/AdjustmentPanel.tsx": [
     "../constants/panel-lock.constants",
@@ -408,7 +374,6 @@
   "src/shared/hooks/useImageGestures.ts": ["@/shared/types/gestures.types"],
   "src/shared/hooks/useSliderGesture.ts": ["@/shared/types/use-slider-gesture.types"],
   "src/shared/i18n/services/runtime.service.ts": ["../pseudo", "@/shared/i18n/types/runtime.types"],
-  "src/shared/services/catalog/dev/index.ts": ["./helpers"],
   "src/shared/services/catalog/helpers/confirm-delete.helpers.ts": ["../services/delete-images.service"],
   "src/shared/services/catalog/helpers/import-profile.helpers.ts": ["@/shared/services/battery.service"],
   "src/shared/services/catalog/services/import-images.service.ts": [

@@ -1,7 +1,6 @@
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import type { RawColor } from "@/core/color/types"
-import { applyRetouch } from "@/core/render/helpers/retouch.helpers"
-import { applyRetouchLinear } from "@/core/render/helpers/retouch-linear.helpers"
+import { applyRetouch, applyRetouchLinear } from "@/core/render/helpers"
 import { spotRegion } from "@/core/export/helpers"
 import type { SourceTileCache } from "./source-tile-cache.service"
 

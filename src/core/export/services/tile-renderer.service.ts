@@ -1,7 +1,6 @@
 import { createRenderer } from "@/core/render/services/renderer.service"
 import { readTilePixels } from "@/core/export/helpers"
-import { detailScaleFor } from "@/core/render/helpers/detail-scale.helpers"
-import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helpers"
+import { applyAdjustmentsCPU, detailScaleFor } from "@/core/render/helpers"
 import { linearToDisplayRgba } from "@/core/color/helpers"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"

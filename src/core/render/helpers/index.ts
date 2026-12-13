@@ -11,7 +11,9 @@ export {
   rotateCropRect90
 } from "./crop-math.helpers"
 export { detailScaleFor, scaledReach, sharpenTerms } from "./detail-scale.helpers"
+export { setGeometryUniforms } from "./gl-geometry.helpers"
 export { readPixelsAsync } from "./gl-readback.helpers"
+export { createGlRenderSet, createGlTarget, deleteGlRenderSet, deleteGlTarget } from "./gl-target.helpers"
 export {
   reupload,
   setLinearClamp,
@@ -31,11 +33,22 @@ export {
   pv2AdjustInputs,
   pv2Tone
 } from "./pv2-input.helpers"
-export { createRendererLease } from "./renderer-lease.helpers"
+export {
+  acquireEntry,
+  brushVersion,
+  claimCoverageSlot,
+  coverageKey,
+  coverageSteps,
+  foldCoverage,
+  geometryKey,
+  lookupCoverage,
+  setTargets
+} from "./render-cache.helpers"
 export { applyRetouchLinear } from "./retouch-linear.helpers"
 export { applyRetouch, correctRedEyePixels, poissonBlend } from "./retouch.helpers"
 export { flipRowsInPlace, tileUniforms } from "./tile-uniforms.helpers"
 export { setToneCurveUniforms } from "./tone-curve-uniforms.helpers"
 export { finishUniforms } from "./webgpu-finish-uniforms.helpers"
+export { geometryUniforms } from "./webgpu-geometry-uniforms.helpers"
 export { webgpuRequiredLimits } from "./webgpu-limits.helpers"
 export { createSourceTexture } from "./webgpu-source.helpers"

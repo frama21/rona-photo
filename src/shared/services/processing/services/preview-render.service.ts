@@ -8,7 +8,7 @@
  */
 
 import type { Renderer } from "@/core/render/types"
-import { createRendererLease } from "@/core/render/helpers"
+import { createRendererLease } from "@/core/render/services"
 import { renderRecordToCanvas } from "./render-image.service"
 import { loadEditSource } from "./preview-loader.service"
 import { previewAssetName } from "./preview-asset.service"

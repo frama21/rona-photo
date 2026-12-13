@@ -5,8 +5,7 @@
  * Everything is released when the photo ends, whatever the outcome.
  */
 import { deepClone } from "@/core/helpers"
-import { detailScaleFor } from "@/core/render/helpers/detail-scale.helpers"
-import { croppedDimensions } from "@/core/render/helpers/crop-math.helpers"
+import { croppedDimensions, detailScaleFor } from "@/core/render/helpers"
 import { EXPORT_MIME as MIME, FALLBACK_PPI, OUTPUT_SHARPEN } from "@/core/export/constants"
 import { computeHaloPx, preflightExport, resolveExportProfile, targetDimensions } from "@/core/export/helpers"
 import { detectExportCapabilities } from "./export-capabilities.service"

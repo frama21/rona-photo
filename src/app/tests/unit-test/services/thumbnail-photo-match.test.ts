@@ -29,7 +29,7 @@ vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({
   importProfile: () => ({ concurrency: 2 })
 }))
 const renderer = { isAvailable: true, snapshot: async () => ({ close: vi.fn() }), hasMaskBitmap: () => false }
-vi.mock("@/core/render/helpers/renderer-lease.helpers", () => ({
+vi.mock("@/core/render/services/renderer-lease.service", () => ({
   createRendererLease: () => ({
     acquire: async () => renderer,
     peek: () => renderer,

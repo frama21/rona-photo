@@ -10,7 +10,7 @@ vi.mock("@/shared/services/processing/services/preview-loader.service", () => ({
   loadEditSource: (...a: unknown[]) => loadEditSource(...a)
 }))
 const snapshot = vi.fn(async () => ({ width: 2, height: 2, close: vi.fn() }))
-vi.mock("@/core/render/helpers/renderer-lease.helpers", () => ({
+vi.mock("@/core/render/services/renderer-lease.service", () => ({
   createRendererLease: () => ({
     canvas: {},
     acquire: async () => ({ isAvailable: true, snapshot }),

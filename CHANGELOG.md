@@ -39,6 +39,9 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
   be opened".
 
 ### Changed
+- **Faster editing with masks and lens corrections** (ADR-0055). Develop keeps the corrected geometry (lens, crop,
+  rotation) and every mask's shape between frames, so moving a colour slider redraws only what it changes; the picture
+  is unchanged.
 - **Storybook removed.** The component docs are the suite design system's Storybook; RONA's own `.storybook`, its 15 stories and `pnpm storybook` / `test:stories` are gone (a11y stays covered by `e2e/flows/axe.spec.ts`). The one-off restructure codemods in `scripts/` are removed too.
 
 - **Licence.** RONA is licensed under the Apache License 2.0 (`LICENSE`); `NOTICE` lists the copyright and licence of

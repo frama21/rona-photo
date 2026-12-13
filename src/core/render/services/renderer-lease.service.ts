@@ -8,7 +8,7 @@
  * (ADR-0048). The backend preference is read once, at creation time.
  */
 
-import { createRenderer } from "../services/renderer.service"
+import { createRenderer } from "./renderer.service"
 import { RENDERER_RETRY_MS } from "../constants"
 import type { Renderer, RendererLease, RendererLeaseOptions } from "@/core/render/types"
 
