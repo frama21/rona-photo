@@ -4,7 +4,8 @@ import type { SegmentedControlProps } from "./types"
 
 /**
  * 2 to 4 mutually exclusive options, always visible (design-system/components/SegmentedControl): one background that
- * slides to the chosen option (`translateX` + `scaleX`, not `left`/`width`); with reduced motion it jumps.
+ * slides to the chosen option (`translateX` + `scaleX`, not `left`/`width`); with reduced motion it jumps. A `value`
+ * that matches no option (nothing chosen yet) shows no background.
  * @param props - The group name, options, chosen value and change callback.
  * @returns The control.
  */
@@ -21,9 +22,23 @@ export function SegmentedControl({
   useLayoutEffect(() => {
     /** Moves the thumb under the chosen option. */
     const place = (): void => {
+      const t = thumb.current
+      if (!t) return
       const on = box.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(value)}"]`)
-      if (!on || !thumb.current) return
-      thumb.current.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`
+      // No option chosen (e.g. Healing before a tool is armed): hide the thumb, or it shows at its unplaced 100 px.
+      if (!on) {
+        t.style.opacity = "0"
+        return
+      }
+      const appearing = t.style.opacity === "0"
+      // Coming back from hidden, the thumb appears in place instead of sliding in from where it was last.
+      if (appearing) t.style.transition = "none"
+      t.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`
+      if (appearing) {
+        t.style.opacity = ""
+        // The transition comes back a frame later, after the jump is painted (a forced reflow here is compiled away).
+        requestAnimationFrame(() => (t.style.transition = ""))
+      }
     }
     place()
     // The options resize with the container (fill, a panel resize, a language switch): keep the thumb on the choice.
