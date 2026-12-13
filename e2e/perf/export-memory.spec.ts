@@ -98,7 +98,7 @@ async function exportAll(page: Page, phone: boolean) {
     await page.getByRole("gridcell").first().click()
     await page.keyboard.press("ControlOrMeta+a")
   }
-  await page.getByRole("button", { name: "Export" }).first().click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
   if (!phone) {

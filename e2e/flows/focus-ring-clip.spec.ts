@@ -167,7 +167,7 @@ for (const viewport of [
     await audit(page, all, `${v} Library`)
     await auditSettings(page, all, `${v} Library`)
 
-    await page.getByRole("button", { name: "Export" }).first().click()
+    await page.getByRole("button", { name: "Export", exact: true }).first().click()
     await audit(page, all, `${v} Export`)
     await page.getByRole("switch", { name: "Watermark" }).click()
     await page.getByRole("button", { name: "Edit the watermark" }).click()

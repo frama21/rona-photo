@@ -60,7 +60,7 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
   for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight")
   expect(Number(await exposure.getAttribute("aria-valuenow"))).toBeGreaterThan(0)
 
-  await page.getByRole("button", { name: "Export" }).first().click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
   await dialog.getByRole("button", { name: /download/i }).click()

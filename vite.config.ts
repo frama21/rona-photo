@@ -9,7 +9,7 @@ import { createRequire } from "node:module"
 import { execSync } from "node:child_process"
 import { readFile } from "node:fs/promises"
 import { mcpDevRoute } from "./design-system/lib/mcp-dev-route.ts"
-// Single source of truth (also imported by tests/csp-snapshot.test.ts, SRS-NFR-010) — see that
+// Single source of truth (also imported by src/test/csp-snapshot.test.ts, SRS-NFR-010) — see that
 // file's header comment for why this lives outside vite.config.ts's own composite TS project.
 import {
   CONTENT_SECURITY_POLICY,

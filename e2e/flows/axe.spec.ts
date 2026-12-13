@@ -82,7 +82,7 @@ for (const [size, viewport] of [
         await expect(page.getByRole("button", { name: /^New project/ })).toBeVisible()
         await expectClean(page, "Welcome")
 
-        await page.getByRole("button", { name: "Help" }).click()
+        await page.getByRole("button", { name: "Help", exact: true }).click()
         await expect(page.getByRole("menu")).toBeVisible()
         await expectClean(page, "Help menu")
         // Keyboard shortcuts are desktop-only (hidden on phones and touch tablets, Welcome's Help menu).
@@ -111,7 +111,7 @@ for (const [size, viewport] of [
         await createProjectWithPhoto(page, `axe-${theme}`)
         await expectClean(page, "Library")
 
-        await page.getByRole("button", { name: "Export" }).first().click()
+        await page.getByRole("button", { name: "Export", exact: true }).first().click()
         await expect(page.getByRole("dialog")).toBeVisible()
         await expectClean(page, "Export dialog")
         await page.keyboard.press("Escape")

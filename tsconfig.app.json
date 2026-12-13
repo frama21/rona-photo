@@ -27,5 +27,6 @@
 
     "types": ["vite/client", "vite-plugin-pwa/client", "@webgpu/types"]
   },
-  "include": ["src", "tests"]
+  "include": ["src"],
+  "exclude": ["src/**/tests/e2e-test/**"]
 }

@@ -18,7 +18,7 @@ const LITERAL = new RegExp(
 /** Files that legitimately hold colour: tokens and canvas drawing code. */
 export const EXCLUDED = [
   /^src\/(core|shared\/entities)\//,
-  /^tests\//,
+  /^src\/test\//,
   /\/(__tests__|tests)\//,
   /^src\/app\/styles\/tokens\.css$/,
   /^src\/app\/theme-init\.ts$/ // mirrors the surface-1 colours in the browser chrome before the CSS loads

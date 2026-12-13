@@ -78,7 +78,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const used = { keys: new Set<string>(), prefixes: new Set<string>() }
   for (const f of walk("src")) {
-    if (CATALOGUE_FILE.test(f) || f.includes("__tests__") || f.includes("/tests/")) continue
+    if (CATALOGUE_FILE.test(f) || f.includes("__tests__") || f.includes("/tests/") || f.startsWith("test/"))
+      continue
     const u = usedIn(readFileSync(f, "utf8"))
     u.keys.forEach(k => used.keys.add(k))
     u.prefixes.forEach(p => used.prefixes.add(p))

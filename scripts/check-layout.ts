@@ -2,7 +2,7 @@
 // has an entry: routes.ts (a page) or index.ts (a modal). Dependency rules between them live in .oxlintrc.json + oxlint/ (rona/element-types).
 import { existsSync, readdirSync } from "node:fs"
 
-export const TOP_LEVEL = ["app", "features", "core", "shared"]
+export const TOP_LEVEL = ["app", "features", "core", "shared", "test"]
 
 /**
  * Layout problems.

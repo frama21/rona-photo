@@ -88,7 +88,7 @@ const PATHS: Path[] = [
     steps: [p => p.getByRole("tab", { name: "Sets" }).click()],
     landmark: p => p.getByText(/All photos/).first()
   },
-  { tool: "Export", steps: [], landmark: p => p.getByRole("button", { name: "Export" }).first() }
+  { tool: "Export", steps: [], landmark: p => p.getByRole("button", { name: "Export", exact: true }).first() }
 ]
 
 test("every tool is reachable in at most two interactions", async ({ page }) => {

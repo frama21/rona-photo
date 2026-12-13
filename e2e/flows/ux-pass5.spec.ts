@@ -61,7 +61,7 @@ test.describe("touch device", () => {
     await createProjectWithPhoto(page, "touch")
     await page.getByRole("button", { name: "Import photos" }).first().click()
     const dialog = page.getByRole("dialog", { name: "Import photos" })
-    await expect(dialog.getByRole("button", { name: "Select from computer" })).toBeVisible()
+    await expect(dialog.getByRole("button", { name: "Select from device" })).toBeVisible()
     await expect(dialog.getByText("Drag & drop photos or folders here")).toBeHidden()
   })
 })

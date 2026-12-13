@@ -231,7 +231,7 @@
         "**/*.test.{ts,tsx}",
         "**/*.spec.{ts,tsx}",
         "**/*.stories.{ts,tsx}",
-        "tests/**"
+        "src/test/**"
       ],
       "rules": {
         "jsdoc/check-access": "off",

@@ -424,7 +424,7 @@ const edits: Edit[] = [
   {
     file: ".prettierignore",
     label: "compat snapshots",
-    change: sub("tests/compat/snapshots", "src/test/compat/snapshots")
+    change: sub("src/test/compat/snapshots", "src/test/compat/snapshots")
   },
   {
     file: "sonar-project.properties",

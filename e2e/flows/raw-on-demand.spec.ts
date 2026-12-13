@@ -6,7 +6,7 @@
  */
 import { test, expect, type Page } from "@playwright/test"
 import { fileURLToPath } from "node:url"
-import { imageDeltaE } from "../../tests/support/delta-e"
+import { imageDeltaE } from "../../src/test/support/delta-e"
 
 const RAW = fileURLToPath(new URL("../fixtures/raw/lx7.rw2", import.meta.url))
 

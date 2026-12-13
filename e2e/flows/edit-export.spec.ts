@@ -68,7 +68,7 @@ test("create -> import -> edit -> thumbnail regenerates -> export downloads a JP
     .poll(thumbSrc, { timeout: 60_000, message: "thumbnail should regenerate after the edit" })
     .not.toBe(before)
 
-  await page.getByRole("button", { name: "Export" }).first().click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
   // Folder pickers do not exist in headless Chromium: send the file to Downloads instead.

@@ -5,18 +5,19 @@
  * at all is caught statically by check-i18n-literals.)
  */
 import { test, expect, type Page } from "@playwright/test"
-import { readFileSync } from "node:fs"
+import { globSync, readFileSync } from "node:fs"
 import { createProjectWithPhoto } from "./helpers"
 
-function messages(file: string): Record<string, string> {
+/** Every message of one locale, read from all `locales/<locale>.ts` parts (ADR-0053). */
+function messages(locale: "en" | "id"): Record<string, string> {
   const out: Record<string, string> = {}
-  const source = readFileSync(file, "utf8")
-  for (const m of source.matchAll(/^\s*"([^"]+)":\s*(?:\n\s*)?"((?:[^"\\]|\\.)*)"/gm))
-    out[m[1]] = JSON.parse(`"${m[2]}"`)
+  for (const file of globSync(`src/**/locales/${locale}.ts`))
+    for (const m of readFileSync(file, "utf8").matchAll(/^\s*"([^"]+)":\s*(?:\n\s*)?"((?:[^"\\]|\\.)*)"/gm))
+      out[m[1]] = JSON.parse(`"${m[2]}"`)
   return out
 }
-const en = messages("src/shared/i18n/locales/en.ts")
-const id = messages("src/shared/i18n/locales/id.ts")
+const en = messages("en")
+const id = messages("id")
 /** English text → key, for messages that were translated into something different (params and one-word ones skipped). */
 const ENGLISH = Object.entries(en)
   .filter(([k, v]) => id[k] !== v && !/[{}]/.test(v) && v.length >= 5)
@@ -33,6 +34,8 @@ async function visibleTexts(page: Page): Promise<string[]> {
         const v = el.getAttribute(a)
         if (v) out.push(v)
       }
+      // The announcer's hidden live regions hold the last announcement, made before the switch to Indonesian.
+      if (el.closest(".sr-only[aria-live]")) return
       el.childNodes.forEach(n => {
         if (n.nodeType === 3 && n.textContent?.trim()) out.push(n.textContent.trim())
       })

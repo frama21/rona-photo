@@ -17,7 +17,7 @@ if (!APPLY && !args.includes("--dry")) {
   process.exit(2)
 }
 const MIN = Number(args[args.indexOf("--min") + 1]) || 5
-const SNAPSHOT = "tests/compat/snapshots/i18n-merged.json"
+const SNAPSHOT = "src/test/compat/snapshots/i18n-merged.json"
 
 // ---------------------------------------------------------------------------------------------------------------- fs
 /**
@@ -648,7 +648,7 @@ describe("message catalogue parts", () => {
 })
 `
 )
-const proof = "tests/compat/i18n-split.test.ts"
+const proof = "src/test/compat/i18n-split.test.ts"
 write(
   proof,
   `import { readFileSync } from "node:fs"

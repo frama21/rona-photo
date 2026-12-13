@@ -39,7 +39,7 @@ export const COPY_PROPS = new Set([
  */
 export const EXCLUDED = [
   /\/(__tests__|tests)\//,
-  /^tests\//,
+  /^src\/test\//,
   /^src\/shared\/i18n\//,
   /\.stories\.tsx$/, // component docs, not shipped
   /^src\/shared\/services\/catalog\/dev\//,

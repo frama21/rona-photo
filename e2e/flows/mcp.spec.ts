@@ -107,7 +107,7 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
     await openFolderProject(page, 3)
 
     // Settings > MCP: off by default; port, then the switch.
-    await page.getByRole("button", { name: "Settings" }).first().click()
+    await page.getByRole("button", { name: "Settings", exact: true }).first().click()
     const dialog = page.getByRole("dialog", { name: "Settings" })
     await dialog.getByRole("tab", { name: "MCP" }).click()
     await expect(dialog.getByTestId("claude-code-status")).toHaveText("Off")
@@ -209,7 +209,7 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
     expect(log.some(l => l.ok === false && l.error.startsWith("INVALID"))).toBe(true)
 
     // Turning it off disconnects.
-    await page.getByRole("button", { name: "Settings" }).first().click()
+    await page.getByRole("button", { name: "Settings", exact: true }).first().click()
     await page.getByRole("dialog", { name: "Settings" }).getByRole("tab", { name: "MCP" }).click()
     await page.getByRole("switch", { name: /Allow AI agents/ }).click()
     await expect(page.getByTestId("claude-code-status")).toHaveText("Off")

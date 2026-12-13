@@ -13,7 +13,7 @@ test("Welcome: Open folder is the primary action, New project sits beside it, th
   const [a, b] = [await newProject.boundingBox(), await open.boundingBox()]
   expect(b!.x).toBeLessThan(a!.x) // Open folder (primary) comes first, New project beside it
   await expect(page.getByText("Your photos never leave this device.")).toBeVisible()
-  await expect(page.getByRole("button", { name: "Help" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Help", exact: true })).toBeVisible()
   await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeVisible()
 })
 
@@ -22,7 +22,7 @@ test("top bar: Help then Settings, in the same row and order on Library and Deve
 }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "screens")
-  const help = page.getByRole("button", { name: "Help" })
+  const help = page.getByRole("button", { name: "Help", exact: true })
   const settings = page.getByRole("button", { name: "Settings", exact: true })
   const lib = [await help.boundingBox(), await settings.boundingBox()]
   await expect(page.getByRole("slider", { name: "Thumbnail size" })).toBeVisible()

@@ -15,13 +15,6 @@ export default defineConfig({
     trace: "on-first-retry"
   },
   projects: [
-    // Module-local E2E specs (src/features/<name>/tests/e2e); cross-module journeys stay in e2e/.
-    {
-      name: "features",
-      testDir: "./src/features",
-      testMatch: "**/tests/e2e/**/*.spec.ts",
-      use: { ...devices["Desktop Chrome"] }
-    },
     {
       name: "chromium",
       testIgnore: [
@@ -41,7 +34,9 @@ export default defineConfig({
     // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
     {
       name: "flows",
-      testMatch: "flows/**/*.spec.ts",
+      // Cross-cutting journeys in e2e/flows plus the feature-owned specs in <feature>/tests/e2e-test.
+      testDir: ".",
+      testMatch: ["e2e/flows/**/*.spec.ts", "src/**/tests/e2e-test/**/*.spec.ts"],
       use: {
         ...devices["Desktop Chrome"],
         launchOptions: {
@@ -58,7 +53,8 @@ export default defineConfig({
     // The mobile export flow on WebKit with an iPhone profile (Chromium/Pixel runs it inside `flows`).
     {
       name: "mobile-webkit",
-      testMatch: "flows/mobile-*.spec.ts",
+      testDir: ".",
+      testMatch: ["e2e/flows/mobile-*.spec.ts", "src/**/tests/e2e-test/**/mobile-*.spec.ts"],
       use: { ...devices["iPhone 14"] }
     },
     // Screenshot baselines per breakpoint × theme × locale (SRS-NFR-025); software GL like flows.

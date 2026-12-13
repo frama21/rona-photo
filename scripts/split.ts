@@ -12,7 +12,7 @@ import ts from "@typescript/typescript6"
 import { kindsOf, parse, ROLES, roleOf } from "./separation-rules.ts"
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..")
-const SCAN = ["src", "tests", "e2e"]
+const SCAN = ["src", "e2e"]
 const FOLDER: Record<string, string> = {
   constant: "constants",
   type: "types",

@@ -53,7 +53,7 @@ test("after the first load: offline import -> edit -> export, no failed requests
   for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight")
 
   await page.getByRole("tab", { name: /library/i }).click()
-  await page.getByRole("button", { name: "Export" }).first().click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("combobox", { name: "Destination" }).click()
   await page.getByRole("option", { name: /download/i }).click()

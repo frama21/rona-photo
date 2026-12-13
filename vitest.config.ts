@@ -22,10 +22,14 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
-    setupFiles: ["./tests/setup.ts"],
-    // `__tests__` is the old layout; `tests/{unit,integration}` the new one (restructure B0–B14). E2E specs never run here.
-    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}", "mcp/**/*.test.ts"],
-    exclude: ["**/node_modules/**", "**/tests/e2e/**", "e2e/**"],
+    setupFiles: ["./src/test/setup.ts"],
+    // Unit and integration tests live in <unit>/tests/{unit-test,integration-test}; shared setup in src/test. E2E specs never run here.
+    include: [
+      "src/**/tests/{unit-test,integration-test}/**/*.test.{ts,tsx}",
+      "src/test/**/*.test.{ts,tsx}",
+      "mcp/**/*.test.ts"
+    ],
+    exclude: ["**/node_modules/**", "**/e2e-test/**", "e2e/**"],
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
@@ -35,7 +39,7 @@ export default defineConfig({
         "src/**/*.test.{ts,tsx}",
         "src/**/__tests__/**",
         "src/**/tests/**",
-        "tests/**",
+        "src/test/**",
         "src/**/*.d.ts",
         "src/**/*.stories.tsx",
         "src/**/index.ts"
