@@ -46,13 +46,13 @@ export function ImportFooter() {
     count > 0 ? t("import.import-dialog.import-count", { count }) : t("import.import-dialog.import")
   return (
     <DialogFooter>
-      <Button variant="text" size="small" onClick={() => setImportOpen(false)}>
+      <Button variant="text" size="regular" onClick={() => setImportOpen(false)}>
         {t("common.cancel")}
       </Button>
       <Button
         variant="flat"
         color="accent"
-        size="small"
+        size="regular"
         onClick={handleImport}
         disabled={count === 0 || !projectId || importing}
       >

@@ -45,7 +45,7 @@ export function PositionGrid({
     <div
       role="radiogroup"
       aria-label={t("export.watermark.position-group")}
-      className="absolute inset-0 grid grid-cols-3 grid-rows-3 p-1"
+      className="absolute inset-0 grid grid-cols-3 grid-rows-3 p-2"
     >
       {WATERMARK_POSITIONS.map((p, i) => {
         const active = i === current
@@ -65,7 +65,7 @@ export function PositionGrid({
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(p.value)}
               onKeyDown={e => onKey(e, i)}
-              className="flex size-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-6 items-center justify-center rounded-full pointer-coarse:size-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
                 aria-hidden="true"

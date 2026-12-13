@@ -1,5 +1,5 @@
 import type { ExportColorSpace, ExportFormat } from "@/shared/entities/preset"
-import { Label, Slider, ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
+import { Label, SegmentedControl, Slider } from "@/shared/components/ui"
 import { COLOR_SPACE_LABELS, FORMAT_LABELS } from "@/modules/export/constants/export-form.constant"
 import { BIT_DEPTHS } from "@/modules/export/constants/image-settings-column.constant"
 import { optionsOf } from "@/modules/export/helpers/select-row.helper"
@@ -25,23 +25,15 @@ export function FileSection({
   return (
     <FormSection title={t("export.section.file")} hint={t("export.section.file-hint")}>
       <div className="flex items-center justify-between gap-3">
-        <Label id="export-format-label" className="text-xs">
+        <Label id="export-format-label" className="text-sm">
           {t("export.image-settings-column.format")}
         </Label>
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
+          label={t("export.image-settings-column.format")}
           value={settings.format}
-          onValueChange={v => v && update("format", v as ExportFormat)}
-          aria-labelledby="export-format-label"
-          variant="outline"
-          size="sm"
-        >
-          {formats.map(f => (
-            <ToggleGroupItem key={f.value} value={f.value} className="min-w-14 text-xs">
-              {f.label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          onChange={v => update("format", v as ExportFormat)}
+          options={formats}
+        />
       </div>
       {presetMapped && (
         <p role="note" className="text-xs text-muted-foreground">
@@ -52,7 +44,7 @@ export function FileSection({
       {settings.format === "jpeg" && (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3">
-            <Label htmlFor="export-quality" className="w-20 shrink-0 text-xs">
+            <Label htmlFor="export-quality" className="w-20 shrink-0 text-sm">
               {t("export.image-settings-column.quality")}
             </Label>
             <Slider
@@ -80,7 +72,6 @@ export function FileSection({
             value={String(settings.bitDepth ?? 8)}
             options={BIT_DEPTHS}
             onChange={v => update("bitDepth", Number(v) as 8 | 16)}
-            itemClass=""
           />
         ) : (
           <p className="text-xs text-muted-foreground">{t("export.image-settings-column.eight-bit-only")}</p>

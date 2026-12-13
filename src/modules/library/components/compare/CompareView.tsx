@@ -140,6 +140,7 @@ function CompareCell({ image }: Readonly<{ image: ImageRecord }>) {
   // RAW decodes through libraw-wasm (Phase 3) and has real thumbnails —
   // only genuinely undecodable files get the placeholder.
   const noPreview = image.unsupported
+  const isActive = useAppStore(s => s.catalog.activeImageId === image.id)
   const loaded = url ? (
     <img src={url} alt={image.fileName} className="h-full w-full object-contain" />
   ) : (
@@ -147,7 +148,15 @@ function CompareCell({ image }: Readonly<{ image: ImageRecord }>) {
   )
 
   return (
-    <div className="relative flex min-h-0 flex-col overflow-hidden rounded-md border border-panel-border bg-image-bg">
+    // A pointer shortcut that only moves the active photo (the metadata panel follows it); the buttons inside stay the keyboard path.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events
+    <div
+      onClick={() => useAppStore.getState().catalog.focusImage(image.id)}
+      className={cn(
+        "relative flex min-h-0 flex-col overflow-hidden rounded-md border bg-image-bg",
+        isActive ? "border-accent-strong ring-2 ring-accent-strong" : "border-panel-border"
+      )}
+    >
       <div className="relative min-h-0 flex-1">
         {noPreview ? (
           <div
@@ -171,8 +180,8 @@ function CompareCell({ image }: Readonly<{ image: ImageRecord }>) {
           />
         </IconTooltip>
       </div>
-      <div className="flex h-7 shrink-0 items-center gap-2 bg-panel px-2">
-        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{image.fileName}</span>
+      <div className="flex shrink-0 flex-col gap-0.5 bg-panel px-2 py-1">
+        <span className="min-w-0 truncate text-xs text-foreground">{image.fileName}</span>
         <RatingStars
           rating={image.rating}
           size="sm"

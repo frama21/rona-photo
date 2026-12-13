@@ -5,14 +5,12 @@ import { useEnhanceTargets } from "../hooks/use-enhance-targets.hook"
 export function EnhanceCount() {
   const t = useT()
   const { rawCount, skipped } = useEnhanceTargets()
-  const plural = rawCount === 1 ? "" : "s"
-  const countLabel = rawCount === 0 ? "No RAW photos selected" : `${rawCount} RAW photo${plural} will be enhanced`
+  const countLabel =
+    rawCount === 0 ? t("ai.enhancement-dialog.count-none") : t("ai.enhancement-dialog.count", { count: rawCount })
   return (
-    <div className="flex items-center gap-2 rounded-md border border-panel-border bg-panel/60 px-3 py-2 text-xs">
-      <span className="font-medium text-foreground">{countLabel}</span>
-      {skipped > 0 ? (
-        <span className="text-muted-foreground">({t("ai.enhancement-dialog.skipped", { count: skipped })})</span>
-      ) : null}
+    <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+      <span>{countLabel}</span>
+      {skipped > 0 ? <span>({t("ai.enhancement-dialog.skipped", { count: skipped })})</span> : null}
     </div>
   )
 }

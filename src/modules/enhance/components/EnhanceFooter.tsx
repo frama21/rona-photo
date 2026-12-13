@@ -32,13 +32,13 @@ export function EnhanceFooter() {
 
   return (
     <DialogFooter>
-      <Button variant="text" size="small" onClick={closeDialog}>
+      <Button variant="text" size="regular" onClick={closeDialog}>
         {t("common.cancel")}
       </Button>
       <Button
         variant="flat"
         color="accent"
-        size="small"
+        size="regular"
         onClick={run}
         disabled={!selected || selectedModelMissing || rawCount === 0}
       >

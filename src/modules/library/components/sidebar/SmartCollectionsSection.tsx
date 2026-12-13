@@ -1,6 +1,12 @@
 import { useState } from "react"
 import { FolderPlus, Plus, FolderCog } from "lucide-react"
-import type { SmartRule, SmartRuleField, SmartRuleOp } from "@/shared/entities/project-db"
+import {
+  builtinSmartKey,
+  type SmartCollection,
+  type SmartRule,
+  type SmartRuleField,
+  type SmartRuleOp
+} from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers/cn.helper"
 import { uuid } from "@/shared/helpers/uuid.helper"
@@ -53,6 +59,16 @@ export function SmartCollectionsSection({
   const [dragId, setDragId] = useState<string | null>(null)
 
   /**
+   * The display name: built-in collections are stored in English and shown translated.
+   * @param sc - The smart collection.
+   * @returns The name to show.
+   */
+  const smartName = (sc: SmartCollection): string => {
+    const key = builtinSmartKey(sc)
+    return key ? t(`library.smart-builtin.${key}`) : sc.name
+  }
+
+  /**
    * Changes one draft rule.
    * @param index - The rule's index.
    * @param updates - The changes.
@@ -85,7 +101,7 @@ export function SmartCollectionsSection({
               <Button
                 variant="text"
                 size="small"
-                className="h-5 w-5"
+                className="size-6 pointer-coarse:size-11"
                 label={t("library.smart-collections-section.new-smart-collection")}
                 onClick={() => setDialogOpen(true)}
                 icon={<Plus aria-hidden className="size-3.5!" />}
@@ -98,7 +114,7 @@ export function SmartCollectionsSection({
             {t("library.smart-collections-section.no-smart-collections")}
           </p>
         )}
-        {smartCollections.map(sc => (
+        {smartCollections.map((sc, i) => (
           <ContextMenu key={sc.id}>
             <ContextMenuTrigger
               render={
@@ -136,19 +152,25 @@ export function SmartCollectionsSection({
                   >
                     <span className="inline-flex items-center gap-2">
                       <FolderCog aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                      {sc.name}
+                      {smartName(sc)}
                     </span>
                   </RowButton>
                 </div>
               }
             />
             <ContextMenuContent className="w-44">
-              <MoveMenuItems onMove={dir => moveCollection("smart", sc.id, dir)} />
+              <MoveMenuItems
+                onMove={dir => moveCollection("smart", sc.id, dir)}
+                isFirst={i === 0}
+                isLast={i === smartCollections.length - 1}
+              />
               <ContextMenuItem
                 className="text-status-error"
                 onSelect={() => {
                   void confirmDialog({
-                    title: t("library.smart-collections-section.confirm-delete", { name: sc.name }),
+                    title: t("library.smart-collections-section.confirm-delete", { name: smartName(sc) }),
+                    description: t("library.smart-collections-section.confirm-delete-description"),
+                    confirmLabel: t("common.delete"),
                     destructive: true
                   }).then(ok => ok && useAppStore.getState().catalog.deleteSmartCollection(sc.id))
                 }}
@@ -255,10 +277,10 @@ export function SmartCollectionsSection({
             )}
           </div>
           <DialogFooter>
-            <Button variant="text" size="small" onClick={() => setDialogOpen(false)}>
+            <Button variant="text" size="regular" onClick={() => setDialogOpen(false)}>
               {t("common.cancel")}
             </Button>
-            <Button variant="tonal" color="accent" size="small" onClick={create} disabled={!name.trim()}>
+            <Button variant="flat" color="accent" size="regular" onClick={create} disabled={!name.trim()}>
               {t("common.create")}
             </Button>
           </DialogFooter>

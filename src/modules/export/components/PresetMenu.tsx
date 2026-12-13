@@ -29,7 +29,7 @@ export function PresetMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outlined" size="regular" className="max-w-56 justify-between gap-1.5 text-xs">
+          <Button variant="outlined" size="small" className="max-w-56 justify-between gap-1.5">
             <span className="text-muted-foreground">{t("export.preset.label")}</span>
             <span className="truncate">{active?.name ?? t("export.preset.custom")}</span>
             <ChevronDown aria-hidden="true" />

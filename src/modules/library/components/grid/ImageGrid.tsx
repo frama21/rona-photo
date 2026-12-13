@@ -2,7 +2,7 @@ import { useShortcutKey } from "@/shared/components/shortcut-key"
 import { PanelToggle } from "@/shared/components/panel-toggle/PanelToggle"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid } from "lucide-react"
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid, PanelLeft } from "lucide-react"
 import { useAppStore, type SortField } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
 import {
@@ -33,6 +33,7 @@ import {
   GAP,
   PADDING,
   META_STRIP,
+  SELECTION_BAR_SPACE,
   SORT_OPTIONS,
   MOBILE_SORT_OPTIONS
 } from "./constants/image-grid.constant"
@@ -185,6 +186,16 @@ export function ImageGrid() {
     }
   })
 
+  // A filter or collection change can leave the selection entirely out of view: drop it so the bar never counts photos
+  // the user cannot see.
+  const hasSelection = selectedCount > 0
+  useEffect(() => {
+    if (!hasSelection) return
+    const selected = useAppStore.getState().catalog.selectedImageIds
+    const shown = new Set(visibleIds)
+    if (!selected.some(id => shown.has(id))) useAppStore.getState().catalog.clearSelection()
+  }, [hasSelection, visibleIds])
+
   const canCompare = selectedCount >= 2 && selectedCount <= 4
 
   // Manual ordering (drag-to-reorder) is offered only inside a real collection.
@@ -201,6 +212,16 @@ export function ImageGrid() {
           on the smallest screens so the essential sort/selection/view controls
           never overflow. */}
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-panel-border bg-toolbar px-2 sm:px-3 pointer-coarse:h-12 pointer-coarse:gap-1">
+        <IconTooltip label={t("library.image-grid.open-catalog")}>
+          <Button
+            variant="text"
+            size="small"
+            className="size-7 shrink-0 pointer-coarse:size-11 md:hidden"
+            label={t("library.image-grid.open-catalog")}
+            onClick={() => useLibraryUiStore.getState().setMobileSidebarOpen(true)}
+            icon={<PanelLeft aria-hidden className="size-4!" />}
+          />
+        </IconTooltip>
         <div className="hidden w-24 items-center md:flex">
           <Slider
             aria-label={t("library.image-grid.thumbnail-size")}
@@ -217,7 +238,7 @@ export function ImageGrid() {
           {/* Borderless, like the other toolbar controls: a boxed field looked out of place in the strip. */}
           <SelectTrigger
             aria-label={t("library.image-grid.sort-by")}
-            className="h-6 w-auto gap-1 border-transparent bg-transparent px-2 text-xs hover:bg-surface-hover pointer-coarse:h-10 pointer-coarse:text-sm"
+            className="h-7 w-auto gap-1 border-transparent bg-transparent px-2 text-xs hover:bg-surface-hover pointer-coarse:h-11 pointer-coarse:text-sm"
           >
             <SelectValue />
           </SelectTrigger>
@@ -239,7 +260,7 @@ export function ImageGrid() {
           <Button
             variant="text"
             size="small"
-            className="h-6 w-6"
+            className="size-7 pointer-coarse:size-11"
             label={
               sort.direction === "asc"
                 ? t("library.image-grid.sort-ascending")
@@ -268,7 +289,8 @@ export function ImageGrid() {
             <Button
               variant="text"
               size="small"
-              className="h-6"
+              // Phones have Cancel for this: two buttons would not fit the strip.
+              className="h-7 max-md:hidden"
               onClick={() => useAppStore.getState().catalog.clearSelection()}
             >
               {t("library.image-grid.clear")}
@@ -287,7 +309,7 @@ export function ImageGrid() {
             }}
           >
             <IconTooltip label={t("library.image-grid.grid-view")} kbd={gridKey}>
-              <ToggleGroupItem value="grid" aria-label={t("library.image-grid.grid-view")} className="h-6 w-6 p-0">
+              <ToggleGroupItem value="grid" aria-label={t("library.image-grid.grid-view")} className="size-7 p-0">
                 <LayoutGrid aria-hidden className="h-3.5 w-3.5" />
               </ToggleGroupItem>
             </IconTooltip>
@@ -296,7 +318,7 @@ export function ImageGrid() {
                 value="compare"
                 aria-label={t("library.image-grid.compare-view-select-2")}
                 disabled={!canCompare}
-                className="h-6 w-6 p-0"
+                className="size-7 p-0"
               >
                 <Columns2 aria-hidden className="h-3.5 w-3.5" />
               </ToggleGroupItem>
@@ -306,9 +328,9 @@ export function ImageGrid() {
         {/* 1024–1079 px: the metadata panel is hidden and floats over the grid from here. */}
         <PanelToggle />
         <Button
-          variant={librarySelectionMode ? "tonal" : "text"}
+          variant="text"
           size="small"
-          className="h-6 md:hidden"
+          className="h-7 pointer-coarse:h-11 md:hidden"
           onClick={() => {
             const next = !librarySelectionMode
             setLibrarySelectionMode(next)
@@ -322,7 +344,10 @@ export function ImageGrid() {
       {/* Grid body */}
       <div ref={parentRef} className="relative min-h-0 flex-1 overflow-y-auto bg-canvas">
         {visible.length === 0 ? (
-          <EmptyState hasImages={images.length > 0} />
+          <EmptyState
+            hasImages={images.length > 0}
+            collectionEmpty={!!collections.find(c => c.id === filter.collectionId && c.imageIds.length === 0)}
+          />
         ) : (
           <div
             ref={gridRef}
@@ -334,7 +359,8 @@ export function ImageGrid() {
             aria-colcount={columns}
             onKeyDown={onGridKeyDown}
             className="relative w-full"
-            style={{ height: totalSize + PADDING * 2 }}
+            // Room under the last row for the floating selection bar (desktop) so it never covers a photo.
+            style={{ height: totalSize + PADDING * 2 + (isDesktop && hasSelection ? SELECTION_BAR_SPACE : 0) }}
           >
             {rows.map(row => {
               const start = row.index * columns
@@ -383,23 +409,26 @@ export function ImageGrid() {
   )
 }
 
-function EmptyState({ hasImages }: Readonly<{ hasImages: boolean }>) {
+function EmptyState({ hasImages, collectionEmpty }: Readonly<{ hasImages: boolean; collectionEmpty: boolean }>) {
   const t = useT()
 
   const openModal = useAppStore(s => s.ui.openModal)
   const resetFilter = useAppStore(s => s.catalog.resetFilter)
+  let title = t("library.image-grid.get-started")
+  if (collectionEmpty) title = t("library.image-grid.collection-empty")
+  else if (hasImages) title = t("library.image-grid.no-match")
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
-      <ImageOff aria-hidden className="h-10 w-10" />
-      <p className="text-sm">
-        {hasImages ? t("library.image-grid.no-match") : t("library.image-grid.get-started")}
-      </p>
-      {hasImages ? (
-        <Button variant="outlined" size="small" onClick={() => resetFilter()}>
+    <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-muted-foreground">
+      <ImageOff aria-hidden className="size-10" />
+      <p className="max-w-xs text-base font-medium text-foreground">{title}</p>
+      {collectionEmpty && <p className="max-w-xs text-sm">{t("library.image-grid.collection-empty-hint")}</p>}
+      {!collectionEmpty && hasImages && (
+        <Button variant="outlined" size="regular" onClick={() => resetFilter()}>
           {t("library.filters-section.reset-filters")}
         </Button>
-      ) : (
-        <Button variant="flat" color="accent" size="small" onClick={() => openModal("import")}>
+      )}
+      {!hasImages && (
+        <Button variant="flat" color="accent" size="regular" onClick={() => openModal("import")}>
           {t("common.import-photos")}
         </Button>
       )}

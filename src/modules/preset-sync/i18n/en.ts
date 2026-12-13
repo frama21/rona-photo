@@ -21,7 +21,7 @@ export const en = {
   "presets.sync-settings-dialog.skipped-no-exif": "{count} skipped — no shutter/aperture/ISO in EXIF.",
   "presets.sync-settings-dialog.source-photo": "Source photo",
   "presets.sync-settings-dialog.sync": "Sync",
-  "presets.sync-settings-dialog.sync-count": "{count, plural, one {Sync # Photo} other {Sync # Photos}}",
+  "presets.sync-settings-dialog.sync-count": "{count, plural, one {Sync # photo} other {Sync # photos}}",
   "presets.sync-settings-dialog.sync-settings": "Sync settings",
   "presets.sync-settings-dialog.targets": "{count, plural, one {# selected photo} other {# selected photos}}"
 } as const

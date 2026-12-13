@@ -19,7 +19,7 @@ export const id: Record<keyof typeof en, string> = {
   "presets.sync-settings-dialog.skipped-no-exif": "{count} dilewati — tidak ada rana/apertur/ISO di EXIF.",
   "presets.sync-settings-dialog.source-photo": "Foto sumber",
   "presets.sync-settings-dialog.sync": "Sinkronkan",
-  "presets.sync-settings-dialog.sync-count": "Sinkronkan {count} Foto",
+  "presets.sync-settings-dialog.sync-count": "Sinkronkan {count} foto",
   "presets.sync-settings-dialog.sync-settings": "Samakan pengaturan",
   "presets.sync-settings-dialog.targets": "{count} foto dipilih"
 }

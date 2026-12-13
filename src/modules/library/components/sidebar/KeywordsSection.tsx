@@ -39,20 +39,20 @@ function KeywordTreeRow({
               name: node.name
             })}
             aria-expanded={isExpanded}
-            className="ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="ml-1 flex size-6 shrink-0 pointer-coarse:size-11 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             onClick={() => onToggle(node.path)}
           >
             <ChevronRight aria-hidden className={cn("h-3 w-3 transition-transform", isExpanded && "rotate-90")} />
           </button>
         ) : (
-          <span aria-hidden className="ml-1.5 h-5 w-5 shrink-0" />
+          <span aria-hidden className="ml-1 size-6 shrink-0 pointer-coarse:size-11" />
         )}
         <button
           type="button"
           title={node.path}
           onClick={() => onSelect(node.path)}
           className={cn(
-            "flex h-11 min-w-0 flex-1 items-center gap-2 pl-1 pr-3 text-left text-sm md:h-7 md:text-xs",
+            "flex h-11 min-w-0 flex-1 items-center gap-2 pl-1 pr-4 text-left text-sm md:h-8",
             "transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
             active ? "bg-selection/20 text-foreground" : "text-muted-foreground"
           )}

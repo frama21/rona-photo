@@ -21,6 +21,7 @@ import { DeleteRejectedButton } from "./DeleteRejectedButton"
 import { hasSidebarFilters } from "./helpers/filters.helper"
 import { SectionHeader } from "./parts"
 import { useT } from "@/shared/i18n"
+import { FLAG_OPTIONS } from "./constants/filters-section.constant"
 
 export function FiltersSection() {
   const t = useT()
@@ -30,7 +31,7 @@ export function FiltersSection() {
   const resetFilter = useAppStore(s => s.catalog.resetFilter)
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-2">
       <SectionHeader
         title={t("library.filters-section.filters")}
         action={
@@ -39,7 +40,7 @@ export function FiltersSection() {
               <Button
                 variant="text"
                 size="small"
-                className="animate-fade-in h-5 w-5 pointer-coarse:size-11"
+                className="animate-fade-in size-6 pointer-coarse:size-11"
                 label={t("library.filters-section.reset-filters")}
                 onClick={() => resetFilter()}
                 icon={<RotateCcw aria-hidden className="size-3.5!" />}
@@ -50,12 +51,16 @@ export function FiltersSection() {
       />
       <div className="flex flex-col gap-3 px-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">{t("library.filters-section.min-rating")}</span>
+          <span className="whitespace-nowrap text-xs text-muted-foreground">
+            {t("library.filters-section.min-rating")}
+          </span>
           <RatingStars rating={filter.minRating as Rating} size="sm" onChange={r => setFilter({ minRating: r })} />
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="text-xs text-muted-foreground">{t("library.filters-section.labels")}</span>
+          <span className="whitespace-nowrap text-xs text-muted-foreground">
+            {t("library.filters-section.labels")}
+          </span>
           <div // NOSONAR: an inline row of toggle dots; <fieldset> brings its own border and padding
             className="flex items-center gap-1.5"
             role="group"
@@ -72,7 +77,9 @@ export function FiltersSection() {
                   })}
                   aria-pressed={active}
                   className={cn(
-                    "flex h-6 w-6 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                    "relative flex size-6 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                    // Keep the dot at 24px but give a finger a 44px target.
+                    "pointer-coarse:after:absolute pointer-coarse:after:-inset-x-0.5 pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:content-['']",
                     active ? "bg-surface-hover ring-1 ring-selection" : "hover:bg-surface-hover"
                   )}
                   onClick={() =>
@@ -88,24 +95,26 @@ export function FiltersSection() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-1.5">
           <span className="text-xs text-muted-foreground">{t("common.flag")}</span>
+          {/* Several flags can be on at once, so this stays a multi-select group, drawn like the segmented control. */}
           <ToggleGroup
             type="multiple"
             size="sm"
+            className="w-full justify-stretch gap-0.5 rounded-md border border-border bg-surface-1 p-0.5"
             aria-label={t("library.filters-section.filter-by-flag")}
             value={filter.flags}
             onValueChange={v => setFilter({ flags: v as Flag[] })}
           >
-            <ToggleGroupItem value="pick" aria-label={t("common.picked")} className="h-6 px-1.5 text-xs">
-              {t("common.pick")}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="none" aria-label={t("common.unflagged")} className="h-6 px-1.5 text-xs">
-              {t("common.unflagged")}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="reject" aria-label={t("common.rejected")} className="h-6 px-1.5 text-xs">
-              {t("common.reject")}
-            </ToggleGroupItem>
+            {FLAG_OPTIONS.map(o => (
+              <ToggleGroupItem
+                key={o.value}
+                value={o.value}
+                className="h-7 min-w-0 flex-auto truncate whitespace-nowrap px-1 text-xs pointer-coarse:h-11"
+              >
+                {t(o.labelKey)}
+              </ToggleGroupItem>
+            ))}
           </ToggleGroup>
         </div>
 
@@ -115,7 +124,7 @@ export function FiltersSection() {
             value={filter.fileType}
             onValueChange={v => setFilter({ fileType: v as "all" | "raw" | "non-raw" })}
           >
-            <SelectTrigger aria-label={t("library.filters-section.file-type-filter")} className="h-7 w-28 text-xs">
+            <SelectTrigger aria-label={t("library.filters-section.file-type-filter")} className="w-28">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

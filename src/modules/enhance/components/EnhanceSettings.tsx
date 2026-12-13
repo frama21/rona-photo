@@ -1,4 +1,4 @@
-import { Label, Slider, ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
+import { Label, SegmentedControl, Slider } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEnhanceTargets } from "../hooks/use-enhance-targets.hook"
 import { useEnhanceStore } from "../stores/enhance.store"
@@ -20,15 +20,17 @@ export function EnhanceSettings() {
       <SourcePreview
         image={previewImage}
         caption={
-          (selected === "denoise" ? `Denoise, ${strength}%` : `Super-Resolution, ${scale}×`) +
-          (rawCount > 1 ? ", first of " + rawCount : "")
+          (selected === "denoise"
+            ? t("ai.enhancement-dialog.caption-denoise", { strength })
+            : t("ai.enhancement-dialog.caption-superres", { scale })) +
+          (rawCount > 1 ? t("ai.enhancement-dialog.caption-first-of", { count: rawCount }) : "")
         }
       />
       <div className="min-w-0 flex-1 space-y-3">
         {selected === "denoise" ? (
           <div>
             <div className="flex items-center justify-between">
-              <Label htmlFor="enhance-strength" className="text-xs">
+              <Label htmlFor="enhance-strength" className="text-sm">
                 {t("ai.enhancement-dialog.strength")}
               </Label>
               <span className="text-xs tabular-nums text-muted-foreground">{strength}%</span>
@@ -46,20 +48,19 @@ export function EnhanceSettings() {
           </div>
         ) : (
           <div>
-            <Label className="text-xs">{t("common.scale")}</Label>
-            <ToggleGroup
-              type="single"
-              value={String(scale)}
-              onValueChange={v => v && set({ scale: v === "4" ? 4 : 2 })}
-              className="mt-2 justify-start"
-            >
-              <ToggleGroupItem value="2" className="px-4 text-xs">
-                2×
-              </ToggleGroupItem>
-              <ToggleGroupItem value="4" className="px-4 text-xs">
-                4×
-              </ToggleGroupItem>
-            </ToggleGroup>
+            <Label className="text-sm">{t("common.scale")}</Label>
+            <div className="mt-2">
+              <SegmentedControl
+                fill
+                label={t("common.scale")}
+                value={String(scale)}
+                onChange={v => set({ scale: v === "4" ? 4 : 2 })}
+                options={[
+                  { value: "2", label: "2×" },
+                  { value: "4", label: "4×" }
+                ]}
+              />
+            </div>
           </div>
         )}
         <p className="text-xs leading-snug text-muted-foreground">

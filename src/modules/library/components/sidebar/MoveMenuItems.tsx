@@ -5,12 +5,23 @@ import { useT } from "@/shared/i18n"
 import type { MoveDirection } from "@/modules/library/types/reorder.types"
 import { ITEMS } from "./constants/move-menu-items.constant"
 
-export function MoveMenuItems({ onMove }: Readonly<{ onMove: (direction: MoveDirection) => void }>) {
+export function MoveMenuItems({
+  onMove,
+  isFirst,
+  isLast
+}: Readonly<{ onMove: (direction: MoveDirection) => void; isFirst?: boolean; isLast?: boolean }>) {
   const t = useT()
   return (
     <>
       {ITEMS.map(({ direction, key }) => (
-        <ContextMenuItem key={direction} onSelect={() => onMove(direction)}>
+        <ContextMenuItem
+          key={direction}
+          disabled={
+            (isFirst && (direction === "up" || direction === "top")) ||
+            (isLast && (direction === "down" || direction === "bottom"))
+          }
+          onSelect={() => onMove(direction)}
+        >
           {t(`library.reorder.${key}`)}
         </ContextMenuItem>
       ))}

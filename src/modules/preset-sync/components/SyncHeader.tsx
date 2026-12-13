@@ -6,10 +6,8 @@ export function SyncHeader() {
   const t = useT()
   return (
     <DialogHeader>
-      <DialogTitle className="text-sm">{t("presets.sync-settings-dialog.sync-settings")}</DialogTitle>
-      <DialogDescription className="text-xs">
-        {t("presets.sync-settings-dialog.copy-develop-settings-from")}
-      </DialogDescription>
+      <DialogTitle>{t("presets.sync-settings-dialog.sync-settings")}</DialogTitle>
+      <DialogDescription>{t("presets.sync-settings-dialog.copy-develop-settings-from")}</DialogDescription>
     </DialogHeader>
   )
 }

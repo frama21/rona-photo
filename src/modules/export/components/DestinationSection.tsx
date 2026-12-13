@@ -1,6 +1,6 @@
 import { FolderOpen } from "lucide-react"
 import type { ExportDestinationKind } from "@/modules/export/types/export.types"
-import { Button, ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
+import { Button, SegmentedControl } from "@/shared/components/ui"
 import type { ExportForm } from "@/modules/export/types/use-export-form.types"
 import { HELP } from "@/modules/export/constants/destination-section.constant"
 import { FormSection } from "./FormSection"
@@ -40,21 +40,13 @@ export function DestinationSection({
 
   return (
     <FormSection title={t("export.section.save-to")} hint={t(HELP[destinationKind])}>
-      <ToggleGroup
-        type="single"
+      <SegmentedControl
+        fill
+        label={t("export.section.save-to")}
         value={destinationKind}
-        onValueChange={v => v && setDestinationKind(v as ExportDestinationKind)}
-        aria-label={t("export.section.save-to")}
-        variant="outline"
-        size="sm"
-        className="flex-wrap justify-start"
-      >
-        {options.map(o => (
-          <ToggleGroupItem key={o.value} value={o.value} className="text-xs">
-            {o.label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        onChange={v => setDestinationKind(v as ExportDestinationKind)}
+        options={options}
+      />
 
       {destinationKind === "folder" && (
         <div className="flex items-center gap-2 rounded-md border border-panel-border bg-panel p-2">
@@ -64,7 +56,7 @@ export function DestinationSection({
           </span>
           <Button
             variant="outlined"
-            size="regular"
+            size="small"
             type="button"
             className="shrink-0"
             onClick={() => void chooseFolder()}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ensureDestinationAccess } from "../services/export-access.service"
 import { useAppStore } from "@/app/stores"
 import { DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui"
@@ -27,6 +27,12 @@ export function ExportForm() {
     lastView.current = view
     if (cameBack) body.current?.querySelector<HTMLElement>("[data-watermark-edit]")?.focus()
   }, [view])
+
+  // Opening the dialog puts focus on its title, not on the Preset button: a mouse open then shows no focus ring there.
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (open) title.current?.focus({ preventScroll: true })
+  }, [open])
 
   // True while the folder permission/picker is open: a second click must not open another picker or start a second job.
   const [starting, setStarting] = useState(false)
@@ -66,19 +72,25 @@ export function ExportForm() {
 
   return (
     <>
-      <DialogHeader className="gap-3 pr-8">
-        <div className="min-w-0">
-          <DialogTitle className="text-sm">{t("common.export")}</DialogTitle>
-          <DialogDescription className="truncate text-xs">{subtitle}</DialogDescription>
+      <DialogHeader className="gap-3">
+        <div className="min-w-0 space-y-1.5">
+          <DialogTitle ref={title} tabIndex={-1} className="outline-none">
+            {t("common.export")}
+          </DialogTitle>
+          <DialogDescription className="truncate">{subtitle}</DialogDescription>
         </div>
         {view === "main" && (
-          <div className="flex justify-center sm:justify-start">
+          <div className="flex justify-start">
             <PresetMenu form={form} />
           </div>
         )}
       </DialogHeader>
 
-      <div ref={body} className="contents">
+      {/* Only the settings scroll: the header above and the footer below stay put. A minimum height keeps the dialog the same size in both views. */}
+      <div
+        ref={body}
+        className="-mx-6 min-h-[min(26rem,50dvh)] overflow-y-auto px-6 py-2 [scrollbar-gutter:stable]"
+      >
         {view === "main" ? <ExportMainView form={form} /> : <WatermarkEditorView form={form} />}
       </div>
 

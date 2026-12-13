@@ -23,18 +23,16 @@ export function WatermarkPreview({
   const url = useThumbnail(record, "lg")
   const canvasRef = useWatermarkPreview(url, settings)
   return (
-    <div className="flex justify-center rounded-md bg-canvas p-2">
-      <div className="relative inline-block max-w-full">
-        <canvas // NOSONAR: a live-drawn canvas preview; <img> has no drawing surface, role="img" + aria-label names it
-          ref={canvasRef}
-          role="img"
-          aria-label={t("export.watermark.preview-alt", { name: record.fileName })}
-          className="block max-h-[45dvh] max-w-full rounded-sm bg-surface-hover"
-          width={640}
-          height={427}
-        />
-        <PositionGrid value={settings.watermark.position} onChange={onPosition} />
-      </div>
+    <div className="relative mx-auto aspect-[3/2] w-full max-w-md overflow-hidden rounded-md bg-canvas">
+      <canvas // NOSONAR: a live-drawn canvas preview; <img> has no drawing surface, role="img" + aria-label names it
+        ref={canvasRef}
+        role="img"
+        aria-label={t("export.watermark.preview-alt", { name: record.fileName })}
+        className="absolute inset-0 block h-full w-full rounded-sm object-contain"
+        width={640}
+        height={427}
+      />
+      <PositionGrid value={settings.watermark.position} onChange={onPosition} />
     </div>
   )
 }

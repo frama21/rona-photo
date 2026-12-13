@@ -30,7 +30,11 @@ export function LibrarySelectionBar() {
       selectedImageIds.length > 1
         ? t("metadata.photo-menu-items.confirm-remove-many", { count: selectedImageIds.length })
         : t("metadata.photo-menu-items.confirm-remove-one", { name: selectedImages[0]?.fileName ?? "" })
-    if (!(await confirmDialog({ title: message, confirmLabel: t("common.remove"), destructive: true }))) return
+    const description = t("library.selection-bar.confirm-remove-description")
+    if (
+      !(await confirmDialog({ title: message, description, confirmLabel: t("common.remove"), destructive: true }))
+    )
+      return
     const st = useAppStore.getState()
     removeWithUndo(selectedImageIds)
     st.catalog.clearSelection()
@@ -41,6 +45,7 @@ export function LibrarySelectionBar() {
     {
       labelKey: "library.selection-bar.remove",
       icon: Trash2,
+      destructive: true,
       disabled: selectedImageIds.length === 0,
       onClick: handleRemove
     },
@@ -77,7 +82,8 @@ export function LibrarySelectionBar() {
             onClick={action.onClick}
             className={cn(
               "flex h-11 min-w-16 flex-col items-center justify-center gap-0.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-[color,background-color,scale] duration-(--dur-base) active:scale-95 disabled:pointer-events-none disabled:opacity-40",
-              !action.disabled && "hover:bg-surface-hover hover:text-foreground"
+              !action.disabled && "hover:bg-surface-hover hover:text-foreground",
+              action.destructive && "text-status-error"
             )}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />

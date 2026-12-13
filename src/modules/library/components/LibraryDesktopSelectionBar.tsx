@@ -22,7 +22,11 @@ export function LibraryDesktopSelectionBar() {
       selectedIds.length > 1
         ? t("metadata.photo-menu-items.confirm-remove-many", { count: selectedIds.length })
         : t("metadata.photo-menu-items.confirm-remove-one", { name: selected[0]?.fileName ?? "" })
-    if (!(await confirmDialog({ title: message, confirmLabel: t("common.remove"), destructive: true }))) return
+    const description = t("library.selection-bar.confirm-remove-description")
+    if (
+      !(await confirmDialog({ title: message, description, confirmLabel: t("common.remove"), destructive: true }))
+    )
+      return
     removeWithUndo(selectedIds)
     useAppStore.getState().catalog.clearSelection()
   }
@@ -31,8 +35,7 @@ export function LibraryDesktopSelectionBar() {
     <div className="hidden md:block">
       <SelectionBar count={selectedIds.length} onCancel={() => useAppStore.getState().catalog.clearSelection()}>
         <Button
-          variant="tonal"
-          color="accent"
+          variant="outlined"
           size="small"
           disabled={!canCopy}
           prependIcon={<Copy aria-hidden="true" />}
@@ -46,6 +49,7 @@ export function LibraryDesktopSelectionBar() {
         <Button
           variant="outlined"
           size="small"
+          className="text-status-error"
           prependIcon={<Trash2 aria-hidden="true" />}
           onClick={() => void remove()}
         >

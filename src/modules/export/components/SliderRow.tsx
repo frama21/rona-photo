@@ -26,7 +26,7 @@ export function SliderRow({
 }>) {
   return (
     <div className="flex items-center gap-3">
-      <Label className="w-16 shrink-0 text-xs" htmlFor={id}>
+      <Label className="w-16 shrink-0 text-sm" htmlFor={id}>
         {label}
       </Label>
       <Slider

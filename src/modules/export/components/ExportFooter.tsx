@@ -24,9 +24,9 @@ export function ExportFooter({
   const t = useT()
   const { settings, records, limits } = form
   return (
-    <div className="sticky -bottom-6 z-(--z-sticky) -mb-6 flex flex-col gap-3 border-t border-panel-border bg-background py-4 md:flex-row md:items-center md:justify-between">
+    <div className="-mx-6 -mb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] flex flex-col gap-3 border-t border-border bg-surface-raised px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] md:flex-row md:items-center md:justify-between md:pb-4">
       <div className="min-w-0">
-        <p aria-live="polite" className="text-xs font-medium text-foreground">
+        <p aria-live="polite" className="text-xs font-medium text-pretty text-foreground">
           {describeExport(settings, records.length, t)}
         </p>
         <p className="text-xs text-muted-foreground">

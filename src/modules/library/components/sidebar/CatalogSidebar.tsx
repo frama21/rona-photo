@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { Images, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { Button, IconTooltip } from "@/shared/components/ui"
@@ -18,6 +19,19 @@ export function CatalogSidebar() {
   const mobileOpen = useLibraryUiStore(s => s.mobileSidebarOpen)
   const setMobileSidebarOpen = useLibraryUiStore(s => s.setMobileSidebarOpen)
   useCloseDrawerOnBack()
+  // Escape closes the phone drawer (a modal dialog: the key must not leave it open).
+  useEffect(() => {
+    if (!mobileOpen) return
+    /**
+     * Closes the drawer on Escape.
+     * @param e - The key event.
+     */
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) setMobileSidebarOpen(false)
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [mobileOpen, setMobileSidebarOpen])
   const imageCount = useAppStore(s => s.catalog.images.length)
   const collectionId = useAppStore(s => s.catalog.filter.collectionId)
   const smartCollectionId = useAppStore(s => s.catalog.filter.smartCollectionId)
@@ -37,10 +51,15 @@ export function CatalogSidebar() {
     if (mobileOpen) setMobileSidebarOpen(false)
   }
 
-  const sidebarBody = (
+  /**
+   * The sections; the drawer already names itself "Catalog" in its header, so it skips the repeated first heading.
+   * @param inDrawer - True inside the phone drawer.
+   * @returns The sidebar body.
+   */
+  const sidebarBody = (inDrawer: boolean) => (
     <div className="flex flex-col [&>*]:border-b [&>*]:border-border [&>*]:py-3 [&>*:last-child]:border-b-0">
       <section>
-        <SectionHeader title={t("common.catalog")} />
+        {!inDrawer && <SectionHeader title={t("common.catalog")} />}
         <RowButton
           active={allPhotosActive}
           count={imageCount}
@@ -66,9 +85,9 @@ export function CatalogSidebar() {
       {sidebarOpen && (
         <aside
           aria-label={t("library.catalog-sidebar.catalog-sidebar")}
-          className="animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface md:flex"
+          className="animate-panel-in [view-transition-name:left-panel] hidden w-60 shrink-0 flex-col overflow-y-auto [scrollbar-gutter:stable] border-r border-border bg-surface md:flex"
         >
-          {sidebarBody}
+          {sidebarBody(false)}
         </aside>
       )}
 
@@ -100,7 +119,9 @@ export function CatalogSidebar() {
                 />
               </IconTooltip>
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]">{sidebarBody}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] pb-[env(safe-area-inset-bottom)]">
+              {sidebarBody(true)}
+            </div>
           </aside>
         </div>
       )}

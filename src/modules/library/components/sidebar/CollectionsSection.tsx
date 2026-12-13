@@ -70,7 +70,7 @@ export function CollectionsSection({
             <Button
               variant="text"
               size="small"
-              className="h-5 w-5"
+              className="size-6 pointer-coarse:size-11"
               label={t("library.collections-section.new-collection")}
               onClick={() => setCreating(true)}
               icon={<Plus aria-hidden className="size-3.5!" />}
@@ -83,15 +83,14 @@ export function CollectionsSection({
           {t("library.collections-section.no-collections-yet")}
         </p>
       )}
-      {collections.map(c =>
+      {collections.map((c, i) =>
         renamingId === c.id ? (
-          <div key={c.id} className="px-2 py-0.5">
+          <div key={c.id} className="px-4 py-0.5">
             <Input
               ref={focusOnMount}
               id="collection-rename-input"
               name="collection-rename-input"
               aria-label={t("library.collections-section.rename-collection")}
-              className="h-7 text-xs"
               value={renameValue}
               onChange={e => setRenameValue(e.target.value)}
               onBlur={commitRename}
@@ -155,7 +154,11 @@ export function CollectionsSection({
                 return keep
               }}
             >
-              <MoveMenuItems onMove={dir => moveCollection("collection", c.id, dir)} />
+              <MoveMenuItems
+                onMove={dir => moveCollection("collection", c.id, dir)}
+                isFirst={i === 0}
+                isLast={i === collections.length - 1}
+              />
               <ContextMenuItem
                 onSelect={() => {
                   renameChosen.current = true
@@ -181,6 +184,8 @@ export function CollectionsSection({
                 onSelect={() => {
                   void confirmDialog({
                     title: t("library.collections-section.confirm-delete", { name: c.name }),
+                    description: t("library.collections-section.confirm-delete-description"),
+                    confirmLabel: t("common.delete"),
                     destructive: true
                   }).then(ok => ok && useAppStore.getState().catalog.deleteCollection(c.id))
                 }}
@@ -192,14 +197,13 @@ export function CollectionsSection({
         )
       )}
       {creating && (
-        <div className="px-2 py-0.5">
+        <div className="px-4 py-0.5">
           <Input
             ref={focusOnMount}
             id="collection-new-name"
             name="collection-new-name"
             aria-label={t("library.collections-section.new-collection-name")}
             placeholder={t("library.collections-section.collection-name")}
-            className="h-7 text-xs"
             value={newName}
             onChange={e => setNewName(e.target.value)}
             onBlur={commitCreate}

@@ -6,8 +6,8 @@ export function ImportHeader() {
   const t = useT()
   return (
     <DialogHeader>
-      <DialogTitle className="text-sm">{t("common.import-photos")}</DialogTitle>
-      <DialogDescription className="text-xs">{t("import.import-dialog.add-photos-to-your")}</DialogDescription>
+      <DialogTitle>{t("common.import-photos")}</DialogTitle>
+      <DialogDescription>{t("import.import-dialog.add-photos-to-your")}</DialogDescription>
     </DialogHeader>
   )
 }

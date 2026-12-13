@@ -15,7 +15,7 @@ export const id: Record<keyof typeof en, string> = {
   "import.import-dialog.duplicates-skipped": "{count, plural, other {# foto yang diduga duplikat dilewati}}",
   "import.import-dialog.failed-count": "{count} gagal",
   "import.import-dialog.import": "Impor",
-  "import.import-dialog.import-count": "Impor {count} Foto",
+  "import.import-dialog.import-count": "Impor {count} foto",
   "import.import-dialog.import-failed": "Impor gagal",
   "import.import-dialog.imported-photos": "{count, plural, other {# foto}} diimpor",
   "import.import-dialog.importing-progress": "Mengimpor {done} dari {total}…",
@@ -50,6 +50,7 @@ export const id: Record<keyof typeof en, string> = {
   "import.import-dialog.ready": "{count} foto siap diimpor",
   "import.import-dialog.select-folder": "Pilih folder…",
   "import.import-dialog.select-from-computer": "Pilih dari komputer",
+  "import.import-dialog.select-from-device": "Pilih dari perangkat",
   "import.import-dialog.supported-jpeg-png-webp":
     "Didukung: JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…)",
   "import.import-dialog.unsupported-files": "{count, plural, other {# file tidak didukung}}"

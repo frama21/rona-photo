@@ -39,13 +39,12 @@ export function FileNameSection({
   return (
     <FormSection title={t("export.section.file-name")} hint={t("export.section.file-name-hint")}>
       <Input
-        size="regular"
         ref={input}
         id="export-naming"
         aria-label={t("export.section.file-name")}
         value={template}
         onChange={e => onChange(e.target.value)}
-        className="font-mono text-xs"
+        className="font-mono"
       />
       <div // NOSONAR: a wrapping row of token chips; <fieldset> brings its own border and padding
         className="flex flex-wrap gap-1.5"
@@ -58,7 +57,7 @@ export function FileNameSection({
             type="button"
             onClick={() => insert(token)}
             aria-label={t("export.naming.insert-token", { token })}
-            className="rounded-full border border-panel-border bg-surface-hover px-2 py-0.5 font-mono text-xs hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:py-1.5"
+            className="inline-flex h-7 items-center rounded-full border border-panel-border bg-surface-hover px-2.5 font-mono text-xs hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
           >
             {token}
           </button>

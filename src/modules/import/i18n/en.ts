@@ -16,7 +16,7 @@ export const en = {
     "{count, plural, one {# suspected duplicate skipped} other {# suspected duplicates skipped}}",
   "import.import-dialog.failed-count": "{count} failed",
   "import.import-dialog.import": "Import",
-  "import.import-dialog.import-count": "{count, plural, one {Import # Photo} other {Import # Photos}}",
+  "import.import-dialog.import-count": "{count, plural, one {Import # photo} other {Import # photos}}",
   "import.import-dialog.import-failed": "Import failed",
   "import.import-dialog.imported-photos": "Imported {count, plural, one {# photo} other {# photos}}",
   "import.import-dialog.importing-progress": "Importing {done} of {total}…",
@@ -52,6 +52,7 @@ export const en = {
   "import.import-dialog.ready": "{count, plural, one {# photo ready to import} other {# photos ready to import}}",
   "import.import-dialog.select-folder": "Select folder…",
   "import.import-dialog.select-from-computer": "Select from computer",
+  "import.import-dialog.select-from-device": "Select from device",
   "import.import-dialog.supported-jpeg-png-webp":
     "Supported: JPEG, PNG, WebP, TIFF, HEIC, AVIF, RAW (CR2/CR3, NEF, ARW, RAF, ORF, RW2, DNG…)",
   "import.import-dialog.unsupported-files": "{count, plural, one {# unsupported file} other {# unsupported files}}"

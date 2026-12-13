@@ -25,13 +25,13 @@ export function SyncFooter() {
 
   return (
     <DialogFooter>
-      <Button variant="text" size="small" onClick={() => setOpen(false)}>
+      <Button variant="text" size="regular" onClick={() => setOpen(false)}>
         {t("common.cancel")}
       </Button>
       <Button
         variant="flat"
         color="accent"
-        size="small"
+        size="regular"
         onClick={handleApply}
         disabled={!source || targetIds.length === 0 || checked.length === 0}
       >

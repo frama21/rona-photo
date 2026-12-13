@@ -99,29 +99,36 @@ export function DropZone() {
           {t("import.import-dialog.drag-drop-photos-or")}
         </p>
         <p className="hidden text-xs text-muted-foreground pointer-fine:block">{t("import.import-dialog.or")}</p>
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="grid w-full max-w-md grid-cols-2 gap-2 has-[>:only-child]:grid-cols-1">
           <Button
             variant="tonal"
             size="small"
+            className="min-w-0"
             onClick={e => {
               e.stopPropagation()
               fileInputRef.current?.click()
             }}
           >
-            <Upload className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-            {t("import.import-dialog.select-from-computer")}
+            <Upload className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 truncate pointer-coarse:hidden">
+              {t("import.import-dialog.select-from-computer")}
+            </span>
+            <span className="hidden min-w-0 truncate pointer-coarse:inline">
+              {t("import.import-dialog.select-from-device")}
+            </span>
           </Button>
           {supportsFileSystemAccess() && (
             <Button
               variant="tonal"
               size="small"
+              className="min-w-0"
               onClick={e => {
                 e.stopPropagation()
                 void handlePickFolder()
               }}
             >
-              <FolderOpen className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-              {t("import.import-dialog.select-folder")}
+              <FolderOpen className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 truncate">{t("import.import-dialog.select-folder")}</span>
             </Button>
           )}
         </div>

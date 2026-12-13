@@ -10,6 +10,14 @@ export const en = {
   "ai.enhancement-dialog.applied-to-the-raw": "Applied to the RAW pixels; existing edits are preserved on top.",
   "ai.enhancement-dialog.bake-one-ai-enhancement":
     "Bake one AI enhancement in. The result is saved as a best-effort .DNG.",
+  "ai.enhancement-dialog.count":
+    "{count, plural, one {# RAW photo will be enhanced} other {# RAW photos will be enhanced}}",
+  "ai.enhancement-dialog.count-none": "No RAW photos selected",
+  "ai.enhancement-dialog.caption-denoise": "Denoise, {strength}%",
+  "ai.enhancement-dialog.caption-superres": "Super-resolution, {scale}×",
+  "ai.enhancement-dialog.caption-first-of": ", first of {count}",
+  "ai.enhancement-dialog.denoise-desc": "Remove sensor noise while keeping detail.",
+  "ai.enhancement-dialog.superres-desc": "Upscale resolution and recover detail.",
   "ai.enhancement-dialog.denoise-strength": "Denoise strength",
   "ai.enhancement-dialog.duplicate": "Duplicate",
   "ai.enhancement-dialog.duplicate-many": "Keeps the originals and adds enhanced copies.",

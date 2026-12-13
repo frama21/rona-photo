@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import { ChevronLeft, Image as ImageIcon, Type } from "lucide-react"
 import type { WatermarkKind } from "@/shared/entities/preset"
-import { Button, Input, ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
+import { Button, Input, SegmentedControl } from "@/shared/components/ui"
 import type { ExportForm } from "@/modules/export/types/use-export-form.types"
 import { WatermarkPreview } from "./WatermarkPreview"
 import { SliderRow } from "./SliderRow"
@@ -32,11 +32,11 @@ export function WatermarkEditorView({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <Button variant="text" size="regular" ref={back} onClick={() => setView("main")}>
+        <Button variant="text" size="small" className="-ml-3" ref={back} onClick={() => setView("main")}>
           <ChevronLeft aria-hidden="true" />
           {t("common.back")}
         </Button>
-        <h3 className="text-sm font-medium">{t("export.watermark-section.watermark")}</h3>
+        <h3 className="text-base font-semibold">{t("export.watermark-section.watermark")}</h3>
       </div>
       <p className="text-xs text-muted-foreground">{t("export.watermark.editor-hint")}</p>
 
@@ -49,35 +49,32 @@ export function WatermarkEditorView({
       )}
 
       <div className="flex flex-col gap-3">
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
+          label={t("export.watermark-section.watermark-type")}
           value={watermarkKind}
-          onValueChange={v => v && updateWatermark("kind", v as WatermarkKind)}
-          aria-label={t("export.watermark-section.watermark-type")}
-          variant="outline"
-          size="sm"
-          className="self-start"
-        >
-          <ToggleGroupItem value="text" className="text-xs">
-            <Type aria-hidden="true" />
-            {t("export.watermark-section.text")}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="image" className="text-xs">
-            <ImageIcon aria-hidden="true" />
-            {t("export.watermark-section.graphic")}
-          </ToggleGroupItem>
-        </ToggleGroup>
+          onChange={v => updateWatermark("kind", v as WatermarkKind)}
+          options={[
+            {
+              value: "text",
+              label: t("export.watermark-section.text"),
+              icon: <Type aria-hidden="true" className="size-4" />
+            },
+            {
+              value: "image",
+              label: t("export.watermark-section.graphic"),
+              icon: <ImageIcon aria-hidden="true" className="size-4" />
+            }
+          ]}
+        />
 
         {watermarkKind === "text" ? (
           <Input
-            size="regular"
             id="export-wm-text"
             name="export-wm-text"
             aria-label={t("export.watermark-section.watermark-text")}
             placeholder={t("export.watermark-section.your-name")}
             value={wm.text}
             onChange={e => updateWatermark("text", e.target.value)}
-            className="text-xs"
           />
         ) : (
           <div className="flex flex-col gap-2">
@@ -104,13 +101,13 @@ export function WatermarkEditorView({
                   if (file) void handleLogoUpload(file)
                 }}
               />
-              <Button variant="outlined" size="regular" type="button" onClick={() => logoInput.current?.click()}>
+              <Button variant="outlined" size="small" type="button" onClick={() => logoInput.current?.click()}>
                 {wm.imageRef ? t("export.watermark-section.replace") : t("export.watermark-section.choose-logo")}
               </Button>
               {wm.imageRef && (
                 <Button
                   variant="text"
-                  size="regular"
+                  size="small"
                   type="button"
                   onClick={() => updateWatermark("imageRef", null)}
                 >

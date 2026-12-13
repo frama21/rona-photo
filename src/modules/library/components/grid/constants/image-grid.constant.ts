@@ -27,6 +27,9 @@ export const PADDING = 8
 
 export const META_STRIP = 28
 
+/** Extra scroll room under the last row while photos are selected, so the floating bar never covers a photo. */
+export const SELECTION_BAR_SPACE = 72
+
 export const SORT_OPTIONS: { value: SortField; labelKey: MessageKey }[] = [
   { value: "captureDate", labelKey: "library.image-grid.sort-capturedate" },
   { value: "importDate", labelKey: "library.image-grid.sort-importdate" },

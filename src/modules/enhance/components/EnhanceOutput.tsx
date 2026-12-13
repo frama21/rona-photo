@@ -1,5 +1,5 @@
 import type { EnhanceMode } from "@/shared/services/enhance/types/enhance-image.types"
-import { Label, ToggleGroup, ToggleGroupItem } from "@/shared/components/ui"
+import { Label, SegmentedControl } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEnhanceTargets } from "../hooks/use-enhance-targets.hook"
 import { useEnhanceStore } from "../stores/enhance.store"
@@ -16,21 +16,20 @@ export function EnhanceOutput() {
   }
   return (
     <div>
-      <Label className="text-xs">{t("ai.enhancement-dialog.output")}</Label>
-      <ToggleGroup
-        type="single"
-        value={mode}
-        onValueChange={v => v && useEnhanceStore.getState().set({ mode: v as EnhanceMode })}
-        className="mt-2 justify-start"
-      >
-        <ToggleGroupItem value="duplicate" className="px-4 text-xs">
-          {t("ai.enhancement-dialog.duplicate")}
-        </ToggleGroupItem>
-        <ToggleGroupItem value="replace" className="px-4 text-xs">
-          {t("ai.enhancement-dialog.replace")}
-        </ToggleGroupItem>
-      </ToggleGroup>
-      <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+      <Label className="text-sm">{t("ai.enhancement-dialog.output")}</Label>
+      <div className="mt-2">
+        <SegmentedControl
+          fill
+          label={t("ai.enhancement-dialog.output")}
+          value={mode}
+          onChange={v => useEnhanceStore.getState().set({ mode: v as EnhanceMode })}
+          options={[
+            { value: "duplicate", label: t("ai.enhancement-dialog.duplicate") },
+            { value: "replace", label: t("ai.enhancement-dialog.replace") }
+          ]}
+        />
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">{hint}</p>
     </div>
   )
 }

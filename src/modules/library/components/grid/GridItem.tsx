@@ -1,6 +1,6 @@
 import { SelectionMark } from "@/shared/components/ui/selection-mark"
 import { memo, useRef, useState } from "react"
-import { ImageOff } from "lucide-react"
+import { Check, ImageOff } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { useThumbnail } from "@/shared/services/catalog"
 import { SyncStatusBadge } from "@/shared/components/sync-status"
@@ -67,7 +67,7 @@ export const GridItem = memo(function GridItem({
    */
   const targetIds = (): string[] => {
     const { selectedImageIds } = useAppStore.getState().catalog
-    return selected && selectedImageIds.length > 1 ? selectedImageIds : [image.id]
+    return selectedImageIds.includes(image.id) && selectedImageIds.length > 1 ? selectedImageIds : [image.id]
   }
 
   /** Opens this photo in Develop. */
@@ -114,20 +114,27 @@ export const GridItem = memo(function GridItem({
               "group flex h-full w-full flex-col overflow-hidden rounded-md transition-[scale,opacity] duration-(--dur-base) ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               reorderCollectionId ? "cursor-grab" : "cursor-pointer",
               isDragging && "opacity-40",
+              image.flag === "reject" && !isDragging && "opacity-60",
               // A photo has its own colours, so the selection line is two layers: the page background inside, then 2 px strong accent.
               (selected || isActive) && "shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent-strong)]",
               "active:scale-[0.97]"
             )}
             onClick={e => handleCellClick(e, image.id, visibleIds, isDesktop, openInDevelop)}
             onDoubleClick={openInDevelop}
+            // Right-click on a photo outside the selection selects it first, so the menu visibly applies to it.
+            onContextMenu={() => {
+              if (!isDesktop) return
+              const { catalog } = useAppStore.getState()
+              if (!catalog.selectedImageIds.includes(image.id)) catalog.selectImage(image.id)
+            }}
             onKeyDown={e => handleCellKeyDown(e, image.id, reorderCollectionId)}
           >
             <div
               className={cn(
                 "relative min-h-0 flex-1 overflow-hidden bg-image-bg",
                 // A flat light veil on hover (opacity only), instead of a filter on the whole thumbnail.
-                "after:pointer-events-none after:absolute after:inset-0 after:bg-white after:opacity-0 after:transition-opacity after:duration-(--dur-fast)",
-                "group-hover:after:opacity-[0.06]",
+                "after:pointer-events-none after:absolute after:inset-0 after:bg-foreground after:opacity-0 after:transition-opacity after:duration-(--dur-fast)",
+                "group-hover:after:opacity-[0.08]",
                 isActive && "after:opacity-[0.04]"
               )}
             >
@@ -145,12 +152,18 @@ export const GridItem = memo(function GridItem({
               ) : (
                 thumb
               )}
-              {selected && <SelectionMark />}
+              {selected && isDesktop && <SelectionMark />}
+              {/* Phones: a check in a larger disc, since "selected" has no other cue under a finger. */}
+              {selected && !isDesktop && (
+                <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-on-accent">
+                  <Check aria-hidden className="size-3.5" />
+                </span>
+              )}
               <CatalogChips rating={image.rating} colorLabel={image.colorLabel} flag={image.flag} />
               <SyncStatusBadge imageId={image.id} />
             </div>
             {/* 28px meta strip — mobile keeps just the filename + a RAW badge (UID §8.1); rating/label/flag/enhanced stay desktop-only. */}
-            <div className="flex h-7 shrink-0 items-center gap-1 bg-panel px-1.5">
+            <div className="flex h-7 shrink-0 items-center gap-1 bg-panel px-1.5 transition-colors duration-(--dur-fast) group-hover:bg-surface-hover">
               {isDesktop && (
                 <>
                   <EnhancedBadge enhanced={image.enhanced} />
@@ -161,7 +174,7 @@ export const GridItem = memo(function GridItem({
                   {t("common.raw")}
                 </span>
               )}
-              <span className="min-w-0 flex-1 truncate text-right text-xs text-muted-foreground">
+              <span className="min-w-0 flex-1 truncate text-left text-xs text-muted-foreground">
                 {image.fileName}
               </span>
             </div>

@@ -31,16 +31,16 @@ export function EnhanceOptions() {
         selected={selected === "denoise"}
         icon={<ImageUpscale className="size-4" aria-hidden="true" />}
         title={t("ai.enhancement-dialog.ai-denoise")}
-        desc="Remove sensor noise while keeping detail."
-        note={models.denoise ? undefined : "model not installed"}
+        desc={t("ai.enhancement-dialog.denoise-desc")}
+        note={models.denoise ? undefined : t("ai.enhancement-dialog.ai-model-not-installed")}
         onSelect={() => useEnhanceStore.getState().set({ selected: "denoise" })}
       />
       <OptionCard
         selected={selected === "superres"}
         icon={<ScanSearch className="size-4" aria-hidden="true" />}
         title={t("ai.enhancement-dialog.ai-super-resolution")}
-        desc="Upscale resolution and recover detail."
-        note={models.superres ? undefined : "model not installed"}
+        desc={t("ai.enhancement-dialog.superres-desc")}
+        note={models.superres ? undefined : t("ai.enhancement-dialog.ai-model-not-installed")}
         onSelect={() => useEnhanceStore.getState().set({ selected: "superres" })}
       />
     </div>

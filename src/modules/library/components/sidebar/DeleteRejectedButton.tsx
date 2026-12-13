@@ -24,12 +24,13 @@ export function DeleteRejectedButton() {
       variant="text"
       size="small"
       loading={busy}
-      className="self-start text-status-error hover:text-status-error"
+      className="-ml-3 h-auto min-h-8 max-w-full self-start whitespace-normal py-1.5 text-left text-status-error hover:text-status-error"
       onClick={() => {
         setBusy(true)
-        void confirmDeleteFromDisk(rejectedImageIds(), `${count} rejected photo${count === 1 ? "" : "s"}`).finally(
-          () => setBusy(false)
-        )
+        void confirmDeleteFromDisk(
+          rejectedImageIds(),
+          t("library.delete-rejected-button.subject", { count })
+        ).finally(() => setBusy(false))
       }}
     >
       <Trash2 aria-hidden className="size-3!" />

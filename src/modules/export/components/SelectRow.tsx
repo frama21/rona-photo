@@ -8,11 +8,11 @@ function SelectField<T extends string>({
   options,
   onChange,
   triggerClass = "w-40",
-  itemClass = "text-xs"
+  itemClass = ""
 }: Readonly<SelectFieldProps<T>>) {
   return (
     <Select value={value} onValueChange={v => onChange(v as T)}>
-      <SelectTrigger id={id} size="regular" className={`${triggerClass} text-xs`}>
+      <SelectTrigger id={id} className={triggerClass}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -30,7 +30,7 @@ function SelectField<T extends string>({
 export function SelectRow<T extends string>({ label, ...field }: SelectFieldProps<T> & { label: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <Label htmlFor={field.id} className="text-xs">
+      <Label htmlFor={field.id} className="text-sm">
         {label}
       </Label>
       <SelectField {...field} />
