@@ -23,21 +23,21 @@
 
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/helpers"
-import { aiSessions } from "@/core/ai/services/ai-session.service"
-import { useEditorStore } from "../../../stores/editor.store"
-import type { EditorState } from "../../../types/editor.types"
+import { aiSessions } from "@/core/ai/services"
+import { useEditorStore } from "../../../stores"
+import type { EditorState } from "../../../types"
 import {
+  CNN_TRUST,
   MODEL_NAME,
-  NET_SIZE,
   MODELS_BASE,
+  NET_SIZE,
+  PARAM_META,
   PARAM_ORDER,
   PARAM_SPEC,
-  PARAM_META,
-  CNN_TRUST,
   TWEEN_MS
-} from "@/features/develop/components/ai-enhance/constants/auto-enhance-cnn.constants"
-import type { ParamName } from "@/features/develop/components/ai-enhance/types/auto-enhance-cnn.types"
-import { prefersReducedMotion } from "@/shared/helpers/motion.helpers"
+} from "@/features/develop/components/ai-enhance/constants"
+import type { ParamName } from "@/features/develop/components/ai-enhance/types"
+import { prefersReducedMotion } from "@/shared/helpers"
 
 /**
  * Decodes the model's raw [-1,1] output vector into app units, clamped to each

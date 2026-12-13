@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { disposeExportWorker, exportPhotoInWorker } from "@/features/export/services/export-worker-client.service"
-import { ExportPhotoError } from "@/features/export/services/export-photo-error.service"
-import type { PhotoExportJob } from "@/core/export/types/export-job.types"
+import { disposeExportWorker, ExportPhotoError, exportPhotoInWorker } from "@/features/export/services"
+import type { PhotoExportJob } from "@/core/export/types"
 
 /** A stand-in export worker: answers the probe, then scripts one photo. */
 class FakeWorker {

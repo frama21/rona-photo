@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { getRecentProjects } from "@/shared/services/catalog/services/project-registry.service"
-import type { WelcomeState } from "../types/welcome.types"
+import type { WelcomeState } from "../types"
 
 /** Welcome's state, shared by its actions, the busy line and the recent list. Never persisted. */
 export const useWelcomeStore = create<WelcomeState>()(set => ({

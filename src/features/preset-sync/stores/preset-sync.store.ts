@@ -1,6 +1,6 @@
 import { create } from "zustand"
-import { defaultChecked } from "../helpers/preset-sync.helpers"
-import type { PresetSyncState } from "../types/preset-sync.types"
+import { defaultChecked } from "../helpers"
+import type { PresetSyncState } from "../types"
 
 /** The Sync dialog's ticked panels. Reset to the defaults each time it opens. Never persisted. */
 export const usePresetSyncStore = create<PresetSyncState>()(set => ({

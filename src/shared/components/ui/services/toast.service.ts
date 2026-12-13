@@ -1,5 +1,5 @@
-import type { ToastItem, ToastOptions } from "../types/toast.types"
-import { recordError } from "@/shared/services/error-log.service"
+import type { ToastItem, ToastOptions } from "../types"
+import { recordError } from "@/shared/services"
 
 /* Module-level store (standalone, not coupled to any app store). */
 let toastItems: ToastItem[] = []

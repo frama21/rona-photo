@@ -1,4 +1,4 @@
-import type { MaskParamMeta } from "@/features/develop/components/masking/panel/types/mask-sliders.types"
+import type { MaskParamMeta } from "@/features/develop/components/masking/panel/types"
 
 export const MASK_PARAMS: MaskParamMeta[] = [
   {

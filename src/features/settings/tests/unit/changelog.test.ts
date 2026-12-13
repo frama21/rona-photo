@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { parseChangelog, parseInline } from "../../helpers/changelog.helpers"
-import { CHANGELOG_RAW } from "../../constants/changelog.constants"
+import { parseChangelog, parseInline } from "../../helpers"
+import { CHANGELOG_RAW } from "../../constants"
 
 const DOC = `# Changelog
 

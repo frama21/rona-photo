@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import { APP_VERSION } from "@/app/config/app.config"
+import { APP_VERSION } from "@/app/config"
 import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { PrivacyNote } from "./PrivacyNote"

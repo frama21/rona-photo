@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react"
 import { LutPanel } from "./panels/LutPanel"
-import type { CompactProps } from "../types/panel-registry.types"
+import type { CompactProps } from "../types"
 import { PanelFallback } from "@/shared/components/ui"
 
 // Mobile: LUTs live under Presets as a filmstrip (desktop shows it as a section under the Presets list).

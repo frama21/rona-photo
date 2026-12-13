@@ -1,5 +1,5 @@
 import type { Point } from "@/features/develop/components/viewer/types/mask-geometry.types"
-import type { BrushSettings } from "@/features/develop/components/viewer/types/brush-layer.types"
+import type { BrushSettings } from "@/features/develop/components/viewer/types"
 
 /** Brush tool: the live (not yet committed) stroke trail and the two-ring cursor. */
 export function BrushLayer({

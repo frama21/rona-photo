@@ -1,6 +1,6 @@
 /** Which GPU a number was measured on: a software rasteriser (SwiftShader, llvmpipe) says nothing about real hardware. */
 
-import { SOFTWARE_RENDERER } from "@/core/render/constants/gpu-info.constants"
+import { SOFTWARE_RENDERER } from "@/core/render/constants"
 
 /**
  * Whether a WebGL renderer string names a software rasteriser.

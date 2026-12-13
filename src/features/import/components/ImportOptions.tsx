@@ -1,6 +1,6 @@
 import { CheckboxField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useImportStore } from "../stores/import.store"
+import { useImportStore } from "../stores"
 
 /** The three import options and the supported-formats note. */
 export function ImportOptions() {

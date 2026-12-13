@@ -4,14 +4,10 @@
  * profile-less rendering by Amount. React-free and worker-safe.
  */
 
-import type { CameraProfile, ProfileCurve } from "@/core/color/profiles/types/camera-profile.types"
+import type { CameraProfile, ProfileCurve } from "@/core/color/profiles/types"
 import type { CameraProfileId, PhotoMatch } from "@/shared/entities/edit-settings"
-import {
-  CAMERA_PROFILES,
-  RONA_COLOR,
-  PROFILE_UNIFORM_FLOATS
-} from "@/core/color/profiles/constants/camera-profiles.constants"
-import { REC2020_TO_SRGB, SRGB_TO_REC2020 } from "@/core/color/constants/raw-color.constants"
+import { CAMERA_PROFILES, PROFILE_UNIFORM_FLOATS, RONA_COLOR } from "@/core/color/profiles/constants"
+import { REC2020_TO_SRGB, SRGB_TO_REC2020 } from "@/core/color/constants"
 import { applyMat3, compressGamut } from "@/core/color/helpers/raw-color.helpers"
 
 /**

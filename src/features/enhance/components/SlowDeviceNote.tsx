@@ -1,4 +1,4 @@
-import { isSlowDevice } from "@/shared/helpers/device.helpers"
+import { isSlowDevice } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 
 /** A warning that the run may take a while on this device. */

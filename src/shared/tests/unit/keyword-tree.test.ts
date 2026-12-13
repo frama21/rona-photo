@@ -1,10 +1,6 @@
 import { describe, it, expect } from "vitest"
-import {
-  buildKeywordTree,
-  collectKeywordSuggestions,
-  splitKeywordPath
-} from "@/shared/helpers/keyword-tree.helpers"
-import type { KeywordNode } from "@/shared/types/keyword-tree.types"
+import { buildKeywordTree, collectKeywordSuggestions, splitKeywordPath } from "@/shared/helpers"
+import type { KeywordNode } from "@/shared/types"
 
 function img(...keywords: string[]): { keywords: string[] } {
   return { keywords }

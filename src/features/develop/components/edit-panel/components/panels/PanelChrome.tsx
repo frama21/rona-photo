@@ -1,9 +1,9 @@
 import { RotateCcw } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import type { PanelKey } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { useEditorStore } from "../../../../stores"
 import type { PanelSection } from "../../types/panel-chrome.types"
 import { panelKeyLabel } from "../../helpers/panel-key-label.helpers"
 

@@ -1,4 +1,4 @@
-import { YIELD_BUDGET_MS } from "@/core/constants/yield.constants"
+import { YIELD_BUDGET_MS } from "@/core/constants"
 
 /**
  * Lets the browser run pending input, paint and timers before the caller continues.

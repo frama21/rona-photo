@@ -1,4 +1,4 @@
-import { COMBINE_CODES } from "@/core/render/constants/webgl-renderer.constants"
+import { COMBINE_CODES } from "@/core/render/constants"
 
 /**
  * CombineMode → the coverage shader's `uCombineMode` int (same codes in the WebGL2 and WebGPU shaders).

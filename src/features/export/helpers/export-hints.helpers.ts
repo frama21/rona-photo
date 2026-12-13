@@ -1,5 +1,5 @@
-import type { ExportCapabilities, ExportProfile } from "@/core/export/types/export-profile.types"
-import { resolveExportProfile } from "@/core/export/helpers/export-profile.helpers"
+import type { ExportCapabilities, ExportProfile } from "@/core/export/types"
+import { resolveExportProfile } from "@/core/export/helpers"
 
 /**
  * Reads the device hints only the main thread has (pointer type, iOS). iOS is detected by feature where possible:

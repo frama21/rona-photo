@@ -5,11 +5,7 @@
  */
 import { ModalFrame } from "@/shared/components/ModalFrame"
 import { Separator } from "@/shared/components/ui"
-import { MatchExposures } from "../components/MatchExposures"
-import { PanelChecklist } from "../components/PanelChecklist"
-import { SyncFooter } from "../components/SyncFooter"
-import { SyncHeader } from "../components/SyncHeader"
-import { SyncSourceSummary } from "../components/SyncSourceSummary"
+import { MatchExposures, PanelChecklist, SyncFooter, SyncHeader, SyncSourceSummary } from "../components"
 
 export function SyncSettingsDialog() {
   return (

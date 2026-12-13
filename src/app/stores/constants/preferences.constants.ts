@@ -1,4 +1,4 @@
-import type { AccentColor, UISlice } from "@/app/stores/types/stores.types"
+import type { AccentColor, UISlice } from "@/app/stores/types"
 
 export const ACCENTS: readonly AccentColor[] = ["ember", "teal", "blue"]
 

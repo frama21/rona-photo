@@ -1,2 +1,1 @@
-export { HistogramWidget } from "./components/HistogramWidget"
-export { MobileHistogramOverlay } from "./components/MobileHistogramOverlay"
+export { HistogramWidget, MobileHistogramOverlay } from "./components"

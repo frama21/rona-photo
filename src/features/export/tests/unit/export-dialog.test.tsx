@@ -1,11 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { PositionGrid } from "@/features/export/components/PositionGrid"
-import { MetadataSection } from "@/features/export/components/MetadataSection"
-import { mergeSettings, defaultSettings } from "@/features/export/helpers/export-form.helpers"
-import { insertAtCursor } from "@/features/export/helpers/naming-token.helpers"
-import { watermarkOrigin } from "@/core/export/helpers/export-watermark.helpers"
-import { resolutionPpi } from "@/core/codecs/exif/helpers/extract-exif.helpers"
+import { MetadataSection, PositionGrid } from "@/features/export/components"
+import { defaultSettings, insertAtCursor, mergeSettings } from "@/features/export/helpers"
+import { watermarkOrigin } from "@/core/export/helpers"
+import { resolutionPpi } from "@/core/codecs/exif/helpers"
 import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset"
 
 afterEach(cleanup)

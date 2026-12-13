@@ -1,4 +1,4 @@
-import type { AppEventListener, AppEventName, AppEvents } from "../types/app-events.types"
+import type { AppEventListener, AppEventName, AppEvents } from "../types"
 
 const listeners = new Map<AppEventName, Set<AppEventListener<AppEventName>>>()
 

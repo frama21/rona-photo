@@ -1,7 +1,7 @@
 import { useT } from "@/shared/i18n"
 import { confirmDeleteFromDisk, removeWithUndo } from "@/shared/services/catalog"
 import { confirmDialog, ContextMenuItem } from "@/shared/components/ui"
-import type { RemoveItemsProps } from "../types/photo-menu-items.types"
+import type { RemoveItemsProps } from "../types"
 
 /** "Remove from catalog" and "Delete from disk", both confirmed first. */
 export function RemoveItems({ image, targetIds }: Readonly<RemoveItemsProps>) {

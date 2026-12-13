@@ -3,12 +3,12 @@
  * import the shell. Two variants reproduce the layouts the pages used to build themselves.
  */
 import { useState, type ReactNode } from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { TopNavbar } from "./navbar/TopNavbar"
-import { ProjectBanners } from "./banners/ProjectBanners"
-import { StatusBar } from "./status-bar/StatusBar"
-import { ActivityPanel } from "./activity/ActivityPanel"
-import { ScreenChange } from "./screen/ScreenChange"
+import { cn } from "@/shared/helpers"
+import { TopNavbar } from "./navbar"
+import { ProjectBanners } from "./banners"
+import { StatusBar } from "./status-bar"
+import { ActivityPanel } from "./activity"
+import { ScreenChange } from "./screen"
 
 /**
  * Wraps the Library or Develop page. Keyed by view in App.tsx, so switching screens remounts it as before.

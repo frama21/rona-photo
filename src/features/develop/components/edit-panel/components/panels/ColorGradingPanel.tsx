@@ -1,4 +1,4 @@
-import { labelOf } from "../../../../helpers/labels.helpers"
+import { labelOf } from "../../../../helpers"
 import { useState } from "react"
 import type { ToneWheel } from "@/shared/entities/edit-settings"
 import { Button, ChipTabs, Tabs, TabsList, TabsTrigger } from "@/shared/components/ui"
@@ -7,7 +7,7 @@ import { ColorWheel } from "../ColorWheel"
 import { HUE_TRACK_GRADIENT } from "@/features/develop/components/edit-panel/constants/color-wheel.constants"
 import { ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { useEditorStore } from "../../../../stores"
 import {
   BLENDING_META,
   BALANCE_META,

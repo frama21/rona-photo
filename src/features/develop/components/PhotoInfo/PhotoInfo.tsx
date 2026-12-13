@@ -7,12 +7,12 @@ import {
   formatFocalLength,
   formatMegapixels,
   formatShutter
-} from "@/shared/helpers/format.helpers"
+} from "@/shared/helpers"
 import { KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { CatalogControls } from "@/shared/components/rating"
 import { useCatalogMarks } from "@/shared/services/catalog"
-import { APP_SHORT_NAMES } from "@/shared/constants/app-short-names.constants"
+import { APP_SHORT_NAMES } from "@/shared/constants"
 
 function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>): React.JSX.Element {
   return (

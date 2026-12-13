@@ -3,33 +3,33 @@
  * original-file access, sidecar writing (PRD FR-CAT-001, FR-SYS-002).
  */
 
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import {
-  pickDirectory,
-  persistDirectoryHandle,
-  loadDirectoryHandle,
   ensureHandlePermission,
   getFileFromPath,
-  writeFileInDirectory,
+  loadDirectoryHandle,
+  persistDirectoryHandle,
+  pickDirectory,
   readJSONFromDirectoryStatus,
-  scanDirectory
-} from "@/core/storage/helpers/filesystem-api.helpers"
-import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config/app.config"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+  scanDirectory,
+  writeFileInDirectory
+} from "@/core/storage/helpers"
+import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config"
+import { uuid } from "@/shared/helpers"
 import { hydrateEditSettings } from "@/shared/entities/edit-settings"
 import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image-record"
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
 import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
-import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constants"
-import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helpers"
+import { FOREIGN_BACKUP_SUFFIX, RECENTS_KEY } from "@/shared/services/catalog/constants"
+import { reconcileWithFolder } from "@/shared/services/catalog/helpers"
 import { dirHandles } from "./project-registry.service"
 import { stampProjectDb } from "./db-watch.service"
 import { applyCatalogOnOpen, syncCatalog } from "./catalog-sync.service"
 import { reconcileCatalog } from "./catalog-reconcile.service"
 import { setAmbiguities } from "./catalog-ambiguity.service"
-import type { OpenFolderOutcome } from "@/shared/services/catalog/types/reconcile.types"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import type { OpenFolderOutcome } from "@/shared/services/catalog/types"
+import type { ScannedFile } from "@/core/storage/types"
 
 /**
  * Callbacks run whenever a project is (re)loaded, before its state lands in the store. Rendering registers

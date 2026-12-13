@@ -1,4 +1,4 @@
-import type { ByteSink } from "@/core/codecs/encode/types/streaming-encoder.types"
+import type { ByteSink } from "@/core/codecs/encode/types"
 import { ExportStorageError } from "./export-storage-error.service"
 
 /**

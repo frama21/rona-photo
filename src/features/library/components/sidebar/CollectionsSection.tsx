@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import { Layers, Plus } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import {
   Button,
   confirmDialog,
@@ -13,11 +13,10 @@ import {
   Input,
   IconTooltip
 } from "@/shared/components/ui"
-import { moveDirectionForKey, reorderedIds } from "../../helpers/reorder.helpers"
-import { moveCollection } from "../../helpers/move-actions.helpers"
+import { moveCollection, moveDirectionForKey, reorderedIds } from "../../helpers"
 import { MoveMenuItems } from "./MoveMenuItems"
 import { RowButton, SectionHeader } from "./Parts"
-import { focusOnMount } from "./helpers/parts.helpers"
+import { focusOnMount } from "./helpers"
 import { useT } from "@/shared/i18n"
 
 /** COLLECTIONS: create, rename, drag-reorder, add the selection, delete. `onFilter` applies a catalog filter. */

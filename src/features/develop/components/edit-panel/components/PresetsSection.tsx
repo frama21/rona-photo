@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react"
-import type { CompactProps } from "../types/panel-registry.types"
+import type { CompactProps } from "../types"
 import { PanelFallback } from "@/shared/components/ui"
 
 // Loaded when the Presets panel first opens, not with Develop (keeps the develop chunk in budget).

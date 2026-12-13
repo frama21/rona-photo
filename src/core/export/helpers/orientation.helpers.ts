@@ -1,4 +1,4 @@
-import type { PixelRect } from "@/core/export/types/source-tile-cache.types"
+import type { PixelRect } from "@/core/export/types"
 
 /**
  * Size of an image after its EXIF orientation is applied (5–8 swap width and height).

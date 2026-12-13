@@ -7,8 +7,8 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger
 } from "@/shared/components/ui"
-import { LABEL_MENU } from "../constants/photo-menu-items.constants"
-import type { TargetIdsProps } from "../types/photo-menu-items.types"
+import { LABEL_MENU } from "../constants"
+import type { TargetIdsProps } from "../types"
 
 /** Colour label submenu. */
 export function ColorLabelSub({ targetIds }: Readonly<TargetIdsProps>) {

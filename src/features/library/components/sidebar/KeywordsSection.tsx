@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react"
 import { ChevronRight, Tag } from "lucide-react"
-import { buildKeywordTree } from "@/shared/helpers/keyword-tree.helpers"
-import type { KeywordNode } from "@/shared/types/keyword-tree.types"
+import { buildKeywordTree, cn } from "@/shared/helpers"
+import type { KeywordNode } from "@/shared/types"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
 import { SectionHeader } from "./Parts"
 import { useT } from "@/shared/i18n"
 

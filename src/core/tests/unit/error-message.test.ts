@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 
 describe("errorMessage", () => {
   it("reads Errors, strings and message-bearing objects", () => {

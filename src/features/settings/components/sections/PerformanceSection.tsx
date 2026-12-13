@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react"
 import { useAppStore } from "@/app/stores"
 import type { GpuBackend } from "@/app/stores"
-import { detectWebGPU } from "@/core/render/services/webgpu-support.service"
-import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_RESOLUTION_CHOICES } from "@/app/config/app.config"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { requestNotifyPermission } from "@/shared/helpers/notify.helpers"
+import { detectWebGPU } from "@/core/render/services"
+import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_RESOLUTION_CHOICES } from "@/app/config"
+import { cn, requestNotifyPermission } from "@/shared/helpers"
 import {
   Button,
   Label,
@@ -19,7 +18,7 @@ import {
 } from "@/shared/components/ui"
 import { DeveloperSubsection } from "./DeveloperSubsection"
 import { useT } from "@/shared/i18n"
-import { EXPORT_QUALITY_CHOICES } from "./constants/performance-section.constants"
+import { EXPORT_QUALITY_CHOICES } from "./constants"
 
 export function PerformanceSection() {
   const t = useT()

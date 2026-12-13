@@ -1,15 +1,11 @@
 /** Mobile Develop bottom toolbar (<md; UID §8.2): horizontal tool sections. */
 
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { useDevelopUiStore } from "../../stores/develop-ui.store"
-import { useCloseSheetOnBack } from "../../hooks/useCloseSheetOnBack"
-import { useEditorStore } from "../../stores/editor.store"
-import type {
-  MobileToolbarProps,
-  SectionDef
-} from "@/features/develop/components/MobileToolbar/types/mobile-toolbar.types"
-import { SECTIONS } from "@/features/develop/components/MobileToolbar/constants/mobile-toolbar.constants"
+import { cn } from "@/shared/helpers"
+import { useDevelopUiStore, useEditorStore } from "../../stores"
+import { useCloseSheetOnBack } from "../../hooks"
+import type { MobileToolbarProps, SectionDef } from "@/features/develop/components/MobileToolbar/types"
+import { SECTIONS } from "@/features/develop/components/MobileToolbar/constants"
 
 export function MobileToolbar({ activeSection, onSectionChange }: Readonly<MobileToolbarProps>) {
   const t = useT()

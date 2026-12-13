@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react"
 import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useWelcomeStore } from "../stores/welcome.store"
+import { useWelcomeStore } from "../stores"
 
 /** "New project": opens the name prompt (NewProjectForm, its own row); the main action only where folders cannot be opened. */
 export function NewProjectAction({

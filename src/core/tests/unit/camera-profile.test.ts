@@ -7,15 +7,15 @@ import {
   profileLook,
   profileUniforms,
   srgbToWorking
-} from "../../color/profiles/helpers/camera-profile.helpers"
+} from "../../color/profiles/helpers"
 import {
   CAMERA_PROFILES,
+  DISPLAY_MID_GREY,
   LINEAR_PROFILE,
-  RONA_COLOR,
-  RONA_NEUTRAL,
   PROFILE_UNIFORM_FLOATS,
-  DISPLAY_MID_GREY
-} from "../../color/profiles/constants/camera-profiles.constants"
+  RONA_COLOR,
+  RONA_NEUTRAL
+} from "../../color/profiles/constants"
 import { linearToSrgb } from "../../color/helpers/raw-transfer.helpers"
 
 const grey = (v: number): [number, number, number] => [v, v, v]

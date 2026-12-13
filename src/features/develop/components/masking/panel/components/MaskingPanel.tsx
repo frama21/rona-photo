@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Circle, Image as ImageIcon, MoveVertical, Paintbrush, Plus, ScanSearch } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { MAX_MASKS_PER_IMAGE } from "@/app/config/app.config"
+import { MAX_MASKS_PER_IMAGE } from "@/app/config"
 import {
   Badge,
   Button,
@@ -19,8 +19,8 @@ import {
 } from "@/shared/components/ui"
 import { MaskCard } from "./MaskCard"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { errorMessage } from "@/core/helpers"
+import { useEditorStore } from "../../../../stores"
 
 /** Masking panel widget (no props). */
 export function MaskingPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {

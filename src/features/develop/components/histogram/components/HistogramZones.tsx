@@ -5,15 +5,14 @@
  * history entry. The zones are transparent and let pointer events through to the drag layer below.
  */
 
-import { labelOf } from "../../../helpers/labels.helpers"
+import { labelOf } from "../../../helpers"
 import { announce } from "@/shared/components/a11y"
-import { formatSigned } from "@/shared/helpers/format.helpers"
-import { valueForKey } from "@/shared/helpers/slider-model.helpers"
-import { useSliderGesture } from "@/shared/hooks/useSliderGesture"
+import { formatSigned, valueForKey } from "@/shared/helpers"
+import { useSliderGesture } from "@/shared/hooks"
 import { LIGHT_PARAMS } from "@/shared/entities/edit-settings"
 import { useLocale, useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import { ZONES, KEYS } from "@/features/develop/components/histogram/constants/histogram-zones.constants"
+import { useEditorStore } from "../../../stores"
+import { KEYS, ZONES } from "@/features/develop/components/histogram/constants"
 
 function Zone({ path, label }: Readonly<{ path: (typeof ZONES)[number]["path"]; label: string }>) {
   const t = useT()

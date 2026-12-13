@@ -10,7 +10,7 @@ import { readPixelsAsync } from "../helpers/gl-readback.helpers"
 import { combineCode, halfToFloat } from "../helpers/gpu-codes.helpers"
 import { reupload, setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helpers"
 import { isLinearImage } from "../helpers/pv2-input.helpers"
-import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helpers"
+import { hslToRgb, whiteBalanceGains } from "@/core/color/helpers"
 import { degToRad, clamp } from "@/core/helpers"
 import {
   COLOR_RANGES,
@@ -22,21 +22,19 @@ import {
 import { setToneCurveUniforms } from "../helpers/tone-curve-uniforms.helpers"
 import { groupMasks, combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import {
-  VERT_QUAD,
-  FRAG_GEOMETRY,
   FRAG_ADJUST,
-  FRAG_MASK,
-  FRAG_COVERAGE,
   FRAG_BLUR,
+  FRAG_COPY,
+  FRAG_COVERAGE,
   FRAG_FINISH,
-  FRAG_COPY
-} from "../constants/shaders.constants"
+  FRAG_GEOMETRY,
+  FRAG_MASK,
+  VERT_QUAD
+} from "../constants"
 import { rasterizeBrushMask } from "../helpers/brush-raster.helpers"
-import type { ParsedLUT } from "@/core/render/types/lut.types"
-import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
-import type { Target } from "@/core/render/types/webgl-renderer.types"
-import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constants"
+import type { ParsedLUT, Renderer, RenderOptions, Target } from "@/core/render/types"
+import type { LinearImage, RawColor } from "@/core/color/types"
+import { QUAD, SCRATCH_UNIT } from "@/core/render/constants"
 import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helpers"
 import { sharpenTerms } from "@/core/render/helpers/detail-scale.helpers"
 

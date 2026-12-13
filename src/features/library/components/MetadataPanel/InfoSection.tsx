@@ -2,11 +2,10 @@ import { useState } from "react"
 import { useAppStore } from "@/app/stores"
 import type { EditableMetadata, ImageRecord } from "@/shared/entities/image-record"
 import { Input, Label } from "@/shared/components/ui"
-import { parseCoordinates } from "@/shared/helpers/format.helpers"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn, parseCoordinates } from "@/shared/helpers"
 import { useT, type MessageKey } from "@/shared/i18n"
-import type { TextMetadataField } from "./types/info-section.types"
-import { effectiveLocation } from "./helpers/info-section.helpers"
+import type { TextMetadataField } from "./types"
+import { effectiveLocation } from "./helpers"
 
 export function InfoSection({ image }: Readonly<{ image: ImageRecord }>) {
   const t = useT()

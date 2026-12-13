@@ -2,8 +2,8 @@
  * Remembers when RONA last read or wrote a folder project's `.rona-db.json`, so a later look at the file can tell
  * whether something else (another app, a text editor, the MCP server) wrote it meanwhile (Mcp.mdx, "DB berubah dari luar").
  */
-import { PROJECT_DB_FOLDER_FILENAME } from "@/app/config/app.config"
-import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helpers"
+import { PROJECT_DB_FOLDER_FILENAME } from "@/app/config"
+import { getFileFromPath } from "@/core/storage/helpers"
 
 /** `lastModified` of the database file as RONA last saw it, by project id. */
 const seen = new Map<string, number>()

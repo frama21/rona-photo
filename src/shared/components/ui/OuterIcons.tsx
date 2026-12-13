@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 
 /** Markers outside a field's box, level with the box (not with its label or hint), 8 px away. Hidden from assistive tech. */
 export function OuterIcons({

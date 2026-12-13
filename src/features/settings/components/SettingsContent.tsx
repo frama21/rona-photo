@@ -1,14 +1,10 @@
 import { lazy, Suspense } from "react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { PanelFallback } from "@/shared/components/ui"
-import { AboutSection } from "./sections/AboutSection"
-import { useFinePointer } from "../hooks/useFinePointer"
-import { ClaudeCodeSection } from "./sections/ClaudeCodeSection"
-import { AppearanceSection } from "./sections/AppearanceSection"
-import { PerformanceSection } from "./sections/PerformanceSection"
-import { ShortcutsPanel } from "@/shared/components/ShortcutsPanel/ShortcutsPanel"
-import { StorageSection } from "./sections/StorageSection"
+import { AboutSection, AppearanceSection, ClaudeCodeSection, PerformanceSection, StorageSection } from "./sections"
+import { useFinePointer } from "../hooks"
+import { ShortcutsPanel } from "@/shared/components/ShortcutsPanel"
 
 // The changelog text and its parser stay out of the Settings chunk until the section is opened.
 const ChangelogSection = lazy(() => import("./changelog/ChangelogSection"))

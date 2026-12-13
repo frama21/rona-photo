@@ -1,4 +1,4 @@
-import { NO_SIZE } from "../constants/output-size.constants"
+import { NO_SIZE } from "../constants"
 
 /**
  * The size to lay the viewer out with: the one the renderer reported, but only when it belongs to the photo now open.

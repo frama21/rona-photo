@@ -7,8 +7,8 @@ import { useShortcutKey } from "@/shared/components/shortcut-key"
 import { ChevronLeft, ChevronRight, Star } from "lucide-react"
 import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "@/features/develop/stores/editor.store"
-import { navigateBy } from "../helpers/navigate-by.helpers"
+import { useEditorStore } from "@/features/develop/stores"
+import { navigateBy } from "../helpers"
 
 export function PhotoControls({ onRate }: Readonly<{ onRate: (anchor: { x: number; y: number }) => void }>) {
   const t = useT()

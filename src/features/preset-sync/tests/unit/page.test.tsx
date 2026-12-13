@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { makeImageRecord } from "../../../../../tests/factories"
-import { SyncSettingsDialog } from "../../pages/PresetSyncPage"
+import { SyncSettingsDialog } from "../../pages"
 
 beforeEach(() => {
   useAppStore.setState(useAppStore.getInitialState(), true)

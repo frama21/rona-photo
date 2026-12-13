@@ -1,4 +1,4 @@
-export { DropdownMenu, DropdownMenuTrigger } from "./constants/dropdown-menu.constants"
+export { DropdownMenu, DropdownMenuTrigger } from "./constants"
 export {
   MenuContent as DropdownMenuContent,
   MenuItem as DropdownMenuItem,

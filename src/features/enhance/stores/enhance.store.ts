@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { EnhanceState } from "../types/enhance.types"
+import type { EnhanceState } from "../types"
 
 /** The Enhancement dialog's choices (ADR-0021: module state in the module's store). Never persisted. */
 export const useEnhanceStore = create<EnhanceState>()(set => ({

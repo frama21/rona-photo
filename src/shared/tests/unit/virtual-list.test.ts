@@ -1,7 +1,6 @@
 /** Virtualisation core (SRS-LIB-001, LIB-002): example and randomized property tests, no DOM. */
 import { describe, it, expect } from "vitest"
-import { computeRange, scrollOffsetFor } from "@/shared/helpers/virtual-list.helpers"
-import { computeGridLayout } from "@/shared/helpers/virtual-grid.helpers"
+import { computeGridLayout, computeRange, scrollOffsetFor } from "@/shared/helpers"
 
 /** Deterministic PRNG so failures reproduce. */
 function rng(seed: number) {

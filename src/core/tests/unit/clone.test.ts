@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { produce } from "immer"
-import { deepClone } from "@/core/helpers/clone.helpers"
+import { deepClone } from "@/core/helpers"
 
 describe("deepClone", () => {
   it("clones plain data", () => {

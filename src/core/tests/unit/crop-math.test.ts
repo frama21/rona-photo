@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest"
 import {
   aspectValue,
-  clampCropRect,
   centeredCropRect,
+  clampCropRect,
   cropGuideLines,
   croppedDimensions,
   rotateCropRect90
-} from "@/core/render/helpers/crop-math.helpers"
-import { CROP_GUIDES } from "@/core/render/constants/crop-math.constants"
+} from "@/core/render/helpers"
+import { CROP_GUIDES } from "@/core/render/constants"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 
 describe("aspectValue", () => {

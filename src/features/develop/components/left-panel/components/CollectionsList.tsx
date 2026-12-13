@@ -2,7 +2,7 @@ import { builtinSmartKey, type SmartCollection } from "@/shared/entities/project
 import type { LucideIcon } from "lucide-react"
 import { Images, Layers, FolderCog } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 
 function RowButton(

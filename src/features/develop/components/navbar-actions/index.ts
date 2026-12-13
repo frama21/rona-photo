@@ -1,1 +1,1 @@
-export { DevelopNavbarActions } from "./components/DevelopNavbarActions"
+export { DevelopNavbarActions } from "./components"

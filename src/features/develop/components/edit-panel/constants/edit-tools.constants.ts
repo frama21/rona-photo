@@ -1,4 +1,4 @@
-import type { EditTool } from "@/features/develop/components/edit-panel/types/edit-tools.types"
+import type { EditTool } from "@/features/develop/components/edit-panel/types"
 import { Sun, Palette, Contrast, Focus, Aperture, Bandage, SwatchBook } from "lucide-react"
 
 /**

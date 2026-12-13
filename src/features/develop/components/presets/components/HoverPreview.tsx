@@ -6,7 +6,7 @@ import { renderSignature, type ImageRecord } from "@/shared/entities/image-recor
 import { renderSettingsPreview } from "@/shared/services/catalog"
 import { PreviewPane } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { Look } from "@/features/develop/components/presets/types/preset-gallery.types"
+import type { Look } from "@/features/develop/components/presets/types"
 
 export function HoverPreview({
   image,

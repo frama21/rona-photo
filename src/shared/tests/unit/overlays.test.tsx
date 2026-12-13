@@ -2,19 +2,17 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import {
+  Button,
+  ContextMenu,
+  ContextMenuTrigger,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuContent as ContextMenuContent,
   DropdownMenuItem,
+  DropdownMenuItem as ContextMenuItem,
   DropdownMenuTrigger
-} from "@/shared/components/ui/DropdownMenu"
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger
-} from "@/shared/components/ui/ContextMenu"
+} from "@/shared/components/ui"
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/Popover"
-import { Button } from "@/shared/components/ui/Button"
 
 afterEach(cleanup)
 

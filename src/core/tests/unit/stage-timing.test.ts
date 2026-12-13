@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { stageTimingSummary, timedStage } from "@/core/helpers/stage-timing.helpers"
+import { stageTimingSummary, timedStage } from "@/core/helpers"
 
 describe("stage timings", () => {
   it("summarise per stage, never name the file, and skip markers that carry a value in their name", async () => {

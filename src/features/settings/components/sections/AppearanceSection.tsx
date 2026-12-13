@@ -1,7 +1,7 @@
 import { Check, Moon, Sun } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { Theme } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import {
   Label,
   Select,
@@ -14,7 +14,7 @@ import {
   Switch
 } from "@/shared/components/ui"
 import { getLocales, useT, type Locale } from "@/shared/i18n"
-import { ACCENTS } from "./constants/appearance-section.constants"
+import { ACCENTS } from "./constants"
 
 export function AppearanceSection() {
   const t = useT()

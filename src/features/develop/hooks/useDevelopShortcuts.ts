@@ -1,7 +1,7 @@
 import { useEffect } from "react"
-import { MAX_ZOOM, MIN_ZOOM } from "@/app/config/app.config"
+import { MAX_ZOOM, MIN_ZOOM } from "@/app/config"
 import { on } from "@/shared/events"
-import { useEditorStore } from "../stores/editor.store"
+import { useEditorStore } from "../stores"
 
 /** Handles the editor shortcuts the global keydown hands over (`shortcut` event) while Develop is mounted. */
 export function useDevelopShortcuts(): void {

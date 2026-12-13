@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { sizeForImage } from "../../helpers/output-size.helpers"
+import { sizeForImage } from "../../helpers"
 
 describe("sizeForImage", () => {
   const a = { width: 1200, height: 800, id: "a" }

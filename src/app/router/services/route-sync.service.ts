@@ -9,7 +9,7 @@
 import type { AppStore } from "@/app/stores"
 import { parseLocation, pathOf, paths, type AppLocation } from "../paths"
 import { request } from "@/shared/events"
-import type { Store } from "@/app/router/types/route-sync.types"
+import type { Store } from "@/app/router/types"
 
 /**
  * The location the store currently shows.

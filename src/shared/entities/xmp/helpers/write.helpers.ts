@@ -4,19 +4,19 @@ import { pv2WhiteBalanceToCrs } from "./white-balance.helpers"
 import { capitalize } from "./crs-map.helpers"
 import {
   CRS_NS,
-  XMP_NS,
-  KNOWN_CRS_KEYS,
-  TOP_LEVEL_KEYS,
-  SHARPEN_KEYS,
-  NOISE_KEYS,
-  GRAIN_KEYS,
-  VIGNETTE_KEYS,
-  HSL_PREFIXES,
-  PV2_CRS_PROCESS_VERSION,
   CRS_PROFILE_NAMES,
+  GRAIN_KEYS,
+  HSL_PREFIXES,
+  KNOWN_CRS_KEYS,
+  NOISE_KEYS,
+  PARAMETRIC_KEYS,
+  PV2_CRS_PROCESS_VERSION,
+  SHARPEN_KEYS,
   TONE_CURVE_KEYS,
-  PARAMETRIC_KEYS
-} from "@/shared/entities/xmp/constants/crs-map.constants"
+  TOP_LEVEL_KEYS,
+  VIGNETTE_KEYS,
+  XMP_NS
+} from "@/shared/entities/xmp/constants"
 import { num, bool, escapeXml, isStructuredCrsValue } from "./xml.helpers"
 import { COLOR_RANGES } from "@/shared/entities/edit-settings"
 

@@ -2,8 +2,8 @@
 
 import { clamp } from "@/core/helpers"
 import type { CropAspect, CropGuide, EditSettings } from "@/shared/entities/edit-settings"
-import { PHI_MINOR, GRID_DIVISIONS } from "@/core/render/constants/crop-math.constants"
-import type { GuideLine } from "@/core/render/types/crop-math.types"
+import { GRID_DIVISIONS, PHI_MINOR } from "@/core/render/constants"
+import type { GuideLine } from "@/core/render/types"
 
 /**
  * Composition guide lines for a crop rect `w`×`h` px, in the rect's own

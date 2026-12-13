@@ -4,8 +4,7 @@ import { Camera, RotateCcw, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { renderSettingsPreview } from "@/shared/services/catalog"
 import type { Snapshot } from "@/shared/entities/image-record"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { formatDate } from "@/shared/helpers/format.helpers"
+import { cn, formatDate } from "@/shared/helpers"
 import {
   Button,
   confirmDialog,
@@ -21,7 +20,7 @@ import {
   PreviewPane
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 
 export function SnapshotsList({ headless = false }: { headless?: boolean } = {}): React.JSX.Element {
   const t = useT()

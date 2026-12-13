@@ -4,7 +4,7 @@
  * React-free and worker-safe. Every input from a file is untrusted: bad data falls back, never throws.
  */
 
-import type { LibRawColorData, Mat3, RawColor } from "@/core/color/types/raw-color.types"
+import type { LibRawColorData, Mat3, RawColor } from "@/core/color/types"
 import {
   AS_SHOT_REFERENCE_K,
   DAYLIGHT_K,
@@ -15,7 +15,7 @@ import {
   MAX_MATRIX_COEFF,
   SRGB_TO_REC2020,
   TINT_PER_DUV
-} from "@/core/color/constants/raw-color.constants"
+} from "@/core/color/constants"
 
 /**
  * Row-major 3×3 product `a, b`.

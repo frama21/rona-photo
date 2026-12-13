@@ -8,17 +8,16 @@
  */
 
 import { useEffect, useRef, useReducer } from "react"
-import { solveGuidedUpright } from "../../../helpers/guided-upright.helpers"
-import { type GuideLine } from "../../../types/guided-upright.types"
+import { solveGuidedUpright } from "../../../helpers"
+import { type GuideLine } from "../../../types"
 import { Button, toast } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import { useGuideUprightStore } from "../../../stores/guide-upright.store"
-import type { Segment } from "../../../types/guide-upright.types"
-import type { GuideUprightOverlayProps } from "@/features/develop/components/viewer/types/guide-upright-overlay.types"
-import { MAX_LINES, MIN_LEN } from "@/features/develop/components/viewer/constants/guide-upright-overlay.constants"
-import { axisOf } from "@/features/develop/components/viewer/helpers/guide-upright-overlay.helpers"
+import { useEditorStore, useGuideUprightStore } from "../../../stores"
+import type { Segment } from "../../../types"
+import type { GuideUprightOverlayProps } from "@/features/develop/components/viewer/types"
+import { MAX_LINES, MIN_LEN } from "@/features/develop/components/viewer/constants"
+import { axisOf } from "@/features/develop/components/viewer/helpers"
 
 export function GuideUprightOverlay({ dispW, dispH }: Readonly<GuideUprightOverlayProps>) {
   const segments = useGuideUprightStore(s => s.segments)

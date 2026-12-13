@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { LibraryUiState } from "../types/library-ui.types"
+import type { LibraryUiState } from "../types"
 
 /** The Library's own UI state (ADR-0021: app/stores holds only app-wide state). */
 export const useLibraryUiStore = create<LibraryUiState>()(set => ({

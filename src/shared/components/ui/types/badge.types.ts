@@ -1,5 +1,5 @@
 import * as React from "react"
 import type { VariantProps } from "class-variance-authority"
-import { badgeVariants } from "@/shared/components/ui/constants/badge.constants"
+import { badgeVariants } from "@/shared/components/ui/constants"
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}

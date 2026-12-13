@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { sameIgnoringEdits } from "@/features/develop/helpers/use-editing-image.helpers"
+import { sameIgnoringEdits } from "@/features/develop/helpers"
 import { makeImageRecord } from "../../../../../tests/factories"
 
 describe("sameIgnoringEdits", () => {

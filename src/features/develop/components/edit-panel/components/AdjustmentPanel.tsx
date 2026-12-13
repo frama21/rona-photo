@@ -21,10 +21,8 @@ import { DesktopSection } from "./DesktopSection"
 import { RegistryPanel } from "./RegistryPanel"
 import { ResetPanelButton } from "./panels/PanelChrome"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import { useDevelopUiStore } from "../../../stores/develop-ui.store"
-import { scrollBehavior } from "@/shared/helpers/motion.helpers"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { useDevelopUiStore, useEditorStore } from "../../../stores"
+import { cn, scrollBehavior } from "@/shared/helpers"
 import { LOCK_CLASS, LOCKED_CLASS } from "../constants/panel-lock.constants"
 
 function PanelFooter(): React.JSX.Element {

@@ -1,12 +1,11 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { collectItems } from "./helpers/select.helpers"
-import { splitFieldAddons } from "./helpers/field-addons.helpers"
+import { cn } from "@/shared/helpers"
+import { collectItems, splitFieldAddons } from "./helpers"
 import { OuterIcons } from "./OuterIcons"
 import { Spinner } from "./Spinner"
-import type { FieldAddonProps, FieldSize } from "./types/field-addons.types"
+import type { FieldAddonProps, FieldSize } from "./types"
 import type { RootProps } from "./types/select.types"
 
 function Select({ children, onValueChange, items, ...props }: RootProps) {
@@ -163,5 +162,5 @@ const SelectSeparator = React.forwardRef<
 ))
 SelectSeparator.displayName = "SelectSeparator"
 
-export { SelectValue } from "./constants/select.constants"
+export { SelectValue } from "./constants"
 export { Select, SelectTrigger, SelectContent, SelectItem }

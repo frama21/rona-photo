@@ -9,9 +9,8 @@
  */
 
 import { createRenderer } from "../services/renderer.service"
-import { RENDERER_RETRY_MS } from "../constants/renderer-lease.constants"
-import type { Renderer } from "@/core/render/types/renderer.types"
-import type { RendererLeaseOptions, RendererLease } from "@/core/render/types/renderer-lease.types"
+import { RENDERER_RETRY_MS } from "../constants"
+import type { Renderer, RendererLease, RendererLeaseOptions } from "@/core/render/types"
 
 /**
  * Creates a lease on one shared offscreen renderer.

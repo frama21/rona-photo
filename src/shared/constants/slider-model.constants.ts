@@ -1,3 +1,3 @@
-import type { SliderEffects } from "@/shared/types/slider-model.types"
+import type { SliderEffects } from "@/shared/types"
 
 export const NONE: SliderEffects = {}

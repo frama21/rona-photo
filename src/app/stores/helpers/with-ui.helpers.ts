@@ -1,4 +1,4 @@
-import type { PersistedPrefs } from "../types/migrations.types"
+import type { PersistedPrefs } from "../types"
 
 /**
  * Returns the preferences with fields merged into their `ui` part.

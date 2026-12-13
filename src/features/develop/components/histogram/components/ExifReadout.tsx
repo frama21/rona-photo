@@ -1,8 +1,7 @@
 import { useAppStore } from "@/app/stores"
-import { formatAperture, formatFocalLength, formatShutter } from "@/shared/helpers/format.helpers"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn, formatAperture, formatFocalLength, formatShutter } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 
 /**
  * Exposure readout under the histogram (Design.md §3): the active photo's

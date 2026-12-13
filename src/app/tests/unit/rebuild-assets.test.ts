@@ -5,7 +5,8 @@ import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 const files = new Map<string, Blob>()
 const key = (kind: string, size: string | undefined, name: string) => `${kind}/${size ?? ""}/${name}`
 vi.mock("@/shared/services/processing/services/thumbnail-freshness.service", () => ({
-  requestStaleThumbnails: vi.fn()
+  requestStaleThumbnails: vi.fn(),
+  startThumbnailFreshness: vi.fn()
 }))
 vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
@@ -30,7 +31,8 @@ vi.mock("@/core/codecs/decode/helpers/thumbnail-generator.helpers", () => ({
 }))
 const getOriginalBlob = vi.fn(async (..._a: unknown[]) => new Blob(["orig"]) as Blob | null)
 vi.mock("@/shared/services/catalog/services/project.service", () => ({
-  getOriginalBlob: (...a: unknown[]) => getOriginalBlob(...a)
+  getOriginalBlob: (...a: unknown[]) => getOriginalBlob(...a),
+  onProjectSwitch: () => undefined
 }))
 const warm = vi.fn()
 vi.mock("@/shared/services/processing/services/warmup.service", () => ({
@@ -45,7 +47,7 @@ vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
 }))
 
 import { useAppStore } from "@/app/stores"
-import { rebuildMissingAssets } from "@/shared/services/catalog/services/rebuild-assets.service"
+import { rebuildMissingAssets } from "@/shared/services/catalog"
 
 const img = (id: string, over: Record<string, unknown> = {}) => ({
   id,

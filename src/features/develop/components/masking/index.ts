@@ -1,1 +1,1 @@
-export * from "./panel"
+export { MaskingPanel } from "./panel"

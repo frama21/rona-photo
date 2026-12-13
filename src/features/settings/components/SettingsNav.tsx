@@ -1,9 +1,9 @@
 import { useEffect, useRef, type KeyboardEvent } from "react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { SECTIONS as ALL_SECTIONS } from "../constants/settings.constants"
-import { useFinePointer } from "../hooks/useFinePointer"
+import { SECTIONS as ALL_SECTIONS } from "../constants"
+import { useFinePointer } from "../hooks"
 
 /**
  * The section list, a vertical tablist (a row of tabs on a phone). The section lives in the store so callers can

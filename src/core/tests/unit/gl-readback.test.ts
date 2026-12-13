@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { readPixelsAsync } from "@/core/render/helpers/gl-readback.helpers"
-import type { ReadbackGL } from "@/core/render/types/gl-readback.types"
+import { readPixelsAsync } from "@/core/render/helpers"
+import type { ReadbackGL } from "@/core/render/types"
 
 /** A fake GL whose fence signals after `signalAfter` polls. Records the call order. */
 function fakeGL(signalAfter: number) {

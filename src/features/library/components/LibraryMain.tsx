@@ -1,9 +1,9 @@
 import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
-import { ShortcutLegend } from "@/shared/components/ShortcutLegend/ShortcutLegend"
+import { ShortcutLegend } from "@/shared/components/ShortcutLegend"
 import { LibraryDesktopSelectionBar } from "./LibraryDesktopSelectionBar"
-import { CompareView } from "./compare/CompareView"
-import { ImageGrid } from "./grid/ImageGrid"
+import { CompareView } from "./compare"
+import { ImageGrid } from "./grid"
 
 /** The photo area: the grid, or Compare when that view is on. */
 export function LibraryMain() {

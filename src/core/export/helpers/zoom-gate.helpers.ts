@@ -1,5 +1,5 @@
-import { PHONE_MAX_MEGAPIXELS, PHONE_MIN_DEVICE_MEMORY_GB } from "@/core/export/constants/zoom-tiles.constants"
-import type { ZoomGateInput } from "@/core/export/types/zoom-tiles.types"
+import { PHONE_MAX_MEGAPIXELS, PHONE_MIN_DEVICE_MEMORY_GB } from "@/core/export/constants"
+import type { ZoomGateInput } from "@/core/export/types"
 
 /**
  * Whether Develop may show a photo at full resolution when zoomed in (ADR-0051). A desktop always may, with a GPU

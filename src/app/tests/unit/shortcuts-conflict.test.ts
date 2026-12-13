@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { findShortcutConflict, isCharacterShortcut, SHORTCUTS } from "@/app/config/shortcuts.config"
+import { findShortcutConflict, isCharacterShortcut, SHORTCUTS } from "@/app/config"
 
 describe("shortcut conflicts (SRS-CTL-017, TC-072)", () => {
   it("refuses a key another action already uses, in an overlapping context", () => {

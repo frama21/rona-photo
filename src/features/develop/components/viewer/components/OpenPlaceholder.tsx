@@ -1,6 +1,6 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 
 /**
  * Shows the photo's own large thumbnail at once while the full edit source decodes, then fades out over the first

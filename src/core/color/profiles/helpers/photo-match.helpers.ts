@@ -7,33 +7,31 @@
  * hands the main thread back as it goes.
  */
 
-import type { LinearImage } from "@/core/color/types/raw-color.types"
+import type { LinearImage } from "@/core/color/types"
 import type { PhotoMatch } from "@/shared/entities/edit-settings"
 import { readPhotoMatch } from "@/shared/entities/edit-settings"
-import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constants"
-import { cameraProfileFor, finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helpers"
-import { buildHalfToFloatTable } from "@/core/color/helpers/raw-transfer.helpers"
-import { cameraToWorking } from "@/core/color/helpers/raw-color.helpers"
-import { deltaE2000, srgbToLab } from "@/core/color/helpers/delta-e.helpers"
-import { createSlicer } from "@/core/helpers/yield.helpers"
 import {
+  CLIP_HIGH,
+  CLIP_LOW,
   GRID_X,
   GRID_Y,
-  SUBSAMPLE,
-  MIN_GAIN,
-  MIN_ERROR,
-  MAX_ASPECT_DRIFT,
   HIST_X,
   HIST_Y,
+  MAX_ASPECT_DRIFT,
+  MIN_ERROR,
+  MIN_GAIN,
+  MONO_PREVIEW_CHROMA,
+  MONO_RAW_CHROMA,
   QUANTILES,
   RANK_WINDOW,
-  CLIP_LOW,
-  CLIP_HIGH,
-  TONE_PREFERENCE,
-  MONO_PREVIEW_CHROMA,
-  MONO_RAW_CHROMA
-} from "@/core/color/profiles/constants/photo-match.constants"
-import type { Lab, Params, ToneTargets, PhotoMatchResult } from "@/core/color/profiles/types/photo-match.types"
+  RONA_COLOR,
+  SUBSAMPLE,
+  TONE_PREFERENCE
+} from "@/core/color/profiles/constants"
+import { cameraProfileFor, finishPv2 } from "@/core/color/profiles/helpers/camera-profile.helpers"
+import { buildHalfToFloatTable, cameraToWorking, deltaE2000, srgbToLab } from "@/core/color/helpers"
+import { createSlicer } from "@/core/helpers"
+import type { Lab, Params, PhotoMatchResult, ToneTargets } from "@/core/color/profiles/types"
 
 /**
  * Block-averages a linear image in the working space (linear Rec.2020, baseline exposure applied).

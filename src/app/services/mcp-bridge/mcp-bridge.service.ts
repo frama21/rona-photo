@@ -4,10 +4,10 @@
  * 127.0.0.1, says which project is open, and runs the calls the server sends, one at a time.
  */
 import { useAppStore } from "@/app/stores"
-import { APP_VERSION } from "@/app/config/app.config"
+import { APP_VERSION } from "@/app/config"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 import {
   MCP_ANOTHER_TAB_CODE,
   MCP_BRIDGE_PROTOCOL,
@@ -22,7 +22,7 @@ import {
 import { auditLog } from "./mcp-audit.service"
 import { McpToolError } from "./mcp-tool-error.service"
 import { toolFor } from "./mcp-tools.service"
-import { RECONNECT_MIN_MS, RECONNECT_MAX_MS, CONNECTED_SETTLE_MS } from "./constants/mcp-client.constants"
+import { CONNECTED_SETTLE_MS, RECONNECT_MAX_MS, RECONNECT_MIN_MS } from "./constants"
 
 let socket: WebSocket | null = null
 let wantedPort: number | null = null

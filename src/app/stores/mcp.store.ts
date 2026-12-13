@@ -1,6 +1,5 @@
 import { MCP_BRIDGE_PORTS } from "@/shared/entities/mcp-bridge"
-import type { SliceCreator } from "./types/slice.types"
-import type { McpSlice } from "./types/stores.types"
+import type { McpSlice, SliceCreator } from "./types"
 
 /**
  * The MCP slice: the opt-in switch, the bridge port, and the connection status shown in Settings > MCP.

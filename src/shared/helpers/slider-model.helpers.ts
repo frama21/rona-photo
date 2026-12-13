@@ -1,11 +1,5 @@
-import type {
-  SliderRange,
-  Gesture,
-  SliderState,
-  SliderEvent,
-  SliderEffects
-} from "@/shared/types/slider-model.types"
-import { NONE } from "@/shared/constants/slider-model.constants"
+import type { Gesture, SliderEffects, SliderEvent, SliderRange, SliderState } from "@/shared/types"
+import { NONE } from "@/shared/constants"
 
 /**
  * Decimal places needed to represent `step` exactly (0.01 → 2), so rounding does not leave 0.30000000000000004.

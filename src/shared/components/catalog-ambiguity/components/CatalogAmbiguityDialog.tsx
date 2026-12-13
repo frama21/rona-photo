@@ -9,9 +9,9 @@ import {
   DialogHeader,
   DialogTitle
 } from "@/shared/components/ui/Dialog"
-import { formatBytes, formatDate } from "@/shared/helpers/format.helpers"
+import { formatBytes, formatDate } from "@/shared/helpers"
 import { useLocale, useT } from "@/shared/i18n"
-import { middle } from "../helpers/catalog-ambiguity.helpers"
+import { middle } from "../helpers"
 
 /**
  * Asks which file a catalog entry is when several files share its fingerprint (design-system/foundations/Katalog.mdx):

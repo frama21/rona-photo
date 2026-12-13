@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { ConfirmDialogGate } from "@/shared/components/ui/ConfirmDialogGate"
-import { confirmDialog } from "@/shared/components/ui/services/confirm-dialog.service"
+import { confirmDialog } from "@/shared/components/ui"
 
 describe("ConfirmDialogGate", () => {
   it("renders nothing until a question is asked, then loads the host and shows it", async () => {

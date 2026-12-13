@@ -1,4 +1,4 @@
-import { SAFE_STRUCTURED_TAG } from "@/shared/entities/xmp/constants/xml.constants"
+import { SAFE_STRUCTURED_TAG } from "@/shared/entities/xmp/constants"
 /** XML/XMP text helpers: escaping, structured-value whitelisting, namespace attribute collection (linear-time patterns, SRS-NFR-018). */
 
 /**

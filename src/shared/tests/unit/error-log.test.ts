@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest"
-import { clearErrorLog, recentErrors, recordError } from "@/shared/services/error-log.service"
+import { clearErrorLog, recentErrors, recordError } from "@/shared/services"
 
 afterEach(() => clearErrorLog())
 

@@ -1,8 +1,8 @@
 import * as React from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { Button } from "./Button"
 import { IconTooltip } from "./Tooltip"
-import type { ListGroupProps, ListRowProps } from "./types/list-row.types"
+import type { ListGroupProps, ListRowProps } from "./types"
 
 /**
  * One row of a flat panel list (design system ListRow): presets, camera profiles, history steps, snapshots. Press =

@@ -1,9 +1,9 @@
-import type { ImageRecord } from "@/shared/entities/image-record/types/image-record.types"
+import type { ImageRecord } from "@/shared/entities/image-record/types"
 import {
   AS_SHOT_KELVIN_RANGE,
   AS_SHOT_TINT_RANGE,
   RAW_PROCESS_VERSION
-} from "@/shared/entities/image-record/constants/process-version.constants"
+} from "@/shared/entities/image-record/constants"
 
 /**
  * Whether a record renders through RAW Process Version 2 (a real camera RAW, not an AI-enhanced TIFF .DNG).

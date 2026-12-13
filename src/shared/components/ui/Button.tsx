@@ -1,9 +1,9 @@
 import * as React from "react"
 import { Spinner } from "./Spinner"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { buttonVariants } from "./constants/button.constants"
-import type { ButtonProps } from "./types/button.types"
+import { cn } from "@/shared/helpers"
+import { buttonVariants } from "./constants"
+import type { ButtonProps } from "./types"
 
 /**
  * Base UI `Button`: a native <button> by default; compose onto another element with `render` (never `asChild`,

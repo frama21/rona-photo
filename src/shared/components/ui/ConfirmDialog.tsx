@@ -3,9 +3,9 @@ import { Trash2 } from "lucide-react"
 import { useT } from "@/shared/i18n"
 import { Button } from "./Button"
 import { Input } from "./Input"
-import { Dialog } from "./constants/dialog.constants"
+import { Dialog } from "./constants"
 import { DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./Dialog"
-import { currentDialog, settleDialog, subscribeDialogs } from "./services/confirm-dialog.service"
+import { currentDialog, settleDialog, subscribeDialogs } from "./services"
 
 /** Renders the confirmation / prompt on screen (from `confirmDialog` / `promptDialog`). Mount once at the app root. */
 export function ConfirmDialogHost() {

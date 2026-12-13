@@ -7,7 +7,7 @@ import {
   dismissExportQueue,
   finishExportQueue,
   updateExportQueue
-} from "../services/export-queue.service"
+} from "../services"
 
 const file = (name: string) => new File([new Uint8Array(4)], name, { type: "image/jpeg" })
 

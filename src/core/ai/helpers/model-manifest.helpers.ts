@@ -5,8 +5,8 @@
  * this build, without a network round trip to fetch a manifest.
  */
 
-import type { ModelEntry } from "@/core/ai/types/model-manifest.types"
-import { MODEL_MANIFEST } from "@/core/ai/constants/model-manifest.constants"
+import type { ModelEntry } from "@/core/ai/types"
+import { MODEL_MANIFEST } from "@/core/ai/constants"
 
 /**
  * The manifest entry (version, size, SHA-256) of a bundled model.

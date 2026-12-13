@@ -2,14 +2,27 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
-import { Switch } from "@/shared/components/ui/Switch"
-import { Checkbox } from "@/shared/components/ui/Checkbox"
-import { Toggle } from "@/shared/components/ui/Toggle"
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/ToggleGroup"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/Tabs"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/components/ui/Accordion"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/Select"
-import { Button } from "@/shared/components/ui/Button"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  Button,
+  Checkbox,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  Toggle,
+  ToggleGroup,
+  ToggleGroupItem
+} from "@/shared/components/ui"
 
 afterEach(cleanup)
 

@@ -1,5 +1,5 @@
-import type { SwipeDirection } from "@/shared/types/gestures.types"
-import { GESTURE_CONFIG } from "@/shared/constants/gestures.constants"
+import type { SwipeDirection } from "@/shared/types"
+import { GESTURE_CONFIG } from "@/shared/constants"
 
 /**
  * Wraps an angle difference into -180…180 degrees.

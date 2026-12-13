@@ -19,7 +19,7 @@
 
 import type { BrushMask, BrushStroke } from "@/shared/entities/masks"
 import { makeCanvas } from "@/core/helpers"
-import type { Vec2, StrokePatch } from "@/core/render/types/brush-raster.types"
+import type { StrokePatch, Vec2 } from "@/core/render/types"
 
 /**
  * Dab centres along a stroke path in pixels: one at the start, then more spaced by `step`.

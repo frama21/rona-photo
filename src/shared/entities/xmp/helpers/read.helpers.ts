@@ -3,16 +3,16 @@ import type { EditSettings } from "@/shared/entities/edit-settings"
 import { COLOR_RANGES, createDefaultEditSettings, sanitizeCurvePoints } from "@/shared/entities/edit-settings"
 import { capitalize } from "./crs-map.helpers"
 import {
-  KNOWN_CRS_KEYS,
-  TOP_LEVEL_KEYS,
-  SHARPEN_KEYS,
-  NOISE_KEYS,
   GRAIN_KEYS,
-  VIGNETTE_KEYS,
   HSL_PREFIXES,
+  KNOWN_CRS_KEYS,
+  NOISE_KEYS,
+  PARAMETRIC_KEYS,
+  SHARPEN_KEYS,
   TONE_CURVE_KEYS,
-  PARAMETRIC_KEYS
-} from "@/shared/entities/xmp/constants/crs-map.constants"
+  TOP_LEVEL_KEYS,
+  VIGNETTE_KEYS
+} from "@/shared/entities/xmp/constants"
 import { collectNamespaceValues, toNumber, toBoolean, unescapeXml } from "./xml.helpers"
 
 /**

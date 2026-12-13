@@ -9,19 +9,17 @@ import {
   pickExportFolder,
   saveWatermarkImage,
   watermarkImageUrl
-} from "../services/export.service"
-import type { ExportDestinationKind, ExportView } from "@/features/export/types/export.types"
+} from "../services"
+import type { ExportDestinationKind, ExportView } from "@/features/export/types"
 import { useAppStore } from "@/app/stores"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { uuid } from "@/shared/helpers"
 import { promptDialog, toast } from "@/shared/components/ui"
-import { defaultSettings, mergeSettings } from "../helpers/export-form.helpers"
-import { MAX_LOGO_BYTES } from "@/features/export/constants/export-form.constants"
+import { defaultSettings, effectiveExportSettings, exportDeviceLimits, mergeSettings } from "../helpers"
+import { MAX_LOGO_BYTES } from "@/features/export/constants"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
-import { exportDeviceLimits } from "../helpers/export-hints.helpers"
-import { effectiveExportSettings } from "../helpers/export-limits.helpers"
-import { croppedDimensions } from "@/core/render/helpers/crop-math.helpers"
-import { targetDimensions } from "@/core/export/helpers/export-dimensions.helpers"
+import { errorMessage } from "@/core/helpers"
+import { croppedDimensions } from "@/core/render/helpers"
+import { targetDimensions } from "@/core/export/helpers"
 
 /**
  * State and actions of the export dialog: settings, presets, destination and the photos to export.

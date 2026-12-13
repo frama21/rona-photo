@@ -1,4 +1,4 @@
-import { EXPORT_OUT_DIR, EXPORT_TMP_DIR } from "@/core/storage/constants/export-scratch.constants"
+import { EXPORT_OUT_DIR, EXPORT_TMP_DIR } from "@/core/storage/constants"
 
 /**
  * The OPFS root, or null when OPFS is unavailable.

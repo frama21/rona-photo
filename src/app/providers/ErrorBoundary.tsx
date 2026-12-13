@@ -2,12 +2,12 @@
 
 import { Component, type ErrorInfo } from "react"
 import { toast } from "@/shared/components/ui/services/toast.service"
-import { recordError } from "@/shared/services/error-log.service"
+import { recordError } from "@/shared/services"
 import { useAppStore } from "@/app/stores"
 import { Button } from "@/shared/components/ui/Button"
 import { t } from "@/shared/i18n"
-import type { Props, State } from "./types/error-boundary.types"
-import { CHUNK_LOAD_ERROR } from "./constants/error-boundary.constants"
+import type { Props, State } from "./types"
+import { CHUNK_LOAD_ERROR } from "./constants"
 
 export class GlobalErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false, error: null }

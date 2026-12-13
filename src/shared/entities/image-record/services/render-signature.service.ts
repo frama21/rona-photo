@@ -13,11 +13,8 @@
  */
 
 import { isToneCurveIdentity } from "@/shared/entities/edit-settings"
-import type { ImageRecord } from "../types/image-record.types"
-import {
-  THUMB_ENGINE_VERSION,
-  SOURCE_SIG
-} from "@/shared/entities/image-record/constants/render-signature.constants"
+import type { ImageRecord } from "../types"
+import { SOURCE_SIG, THUMB_ENGINE_VERSION } from "@/shared/entities/image-record/constants"
 
 /**
  * FNV-1a over a string → 8-char base36. Fast, allocation-free, ample here.

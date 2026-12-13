@@ -1,4 +1,4 @@
-import type { Preset } from "../types/preset.types"
+import type { Preset } from "../types"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 
 /**

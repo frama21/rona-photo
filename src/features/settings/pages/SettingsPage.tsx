@@ -1,8 +1,6 @@
 /** Settings dialog (UID §14.4): left section nav + content pane. Composition only. */
 import { ModalFrame } from "@/shared/components/ModalFrame"
-import { SettingsContent } from "../components/SettingsContent"
-import { SettingsHeader } from "../components/SettingsHeader"
-import { SettingsNav } from "../components/SettingsNav"
+import { SettingsContent, SettingsHeader, SettingsNav } from "../components"
 
 export function SettingsDialog() {
   return (

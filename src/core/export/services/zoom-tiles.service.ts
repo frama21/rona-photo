@@ -5,21 +5,24 @@
  * detail scale as an export at that output size give the same pixels.
  */
 import { deepClone } from "@/core/helpers"
-import { resolveExportProfile } from "@/core/export/helpers/export-profile.helpers"
-import { sourceRegionForTile } from "@/core/export/helpers/tile-region.helpers"
-import { onlyAddsSpots, zoomHaloPx } from "@/core/export/helpers/zoom-plan.helpers"
+import { onlyAddsSpots, resolveExportProfile, sourceRegionForTile, zoomHaloPx } from "@/core/export/helpers"
 import { detectExportCapabilities } from "./export-capabilities.service"
 import { backendsFor } from "./export-photo.service"
 import { decodeIntoCache } from "./source-decode.service"
 import { bakeRetouchIntoCache } from "./retouch-bake.service"
 import { createTileRenderer } from "./tile-renderer.service"
 import { padTile } from "./tiled-render.service"
-import type { DecodedSource } from "@/core/export/types/export-job.types"
-import type { ExportProfile } from "@/core/export/types/export-profile.types"
-import type { TileRenderer } from "@/core/export/types/tiled-render.types"
-import type { TileRect, TileSpec } from "@/core/render/types/tile.types"
+import type {
+  DecodedSource,
+  ExportProfile,
+  TileRenderer,
+  ZoomOpened,
+  ZoomOpenJob,
+  ZoomSetup,
+  ZoomTileRequest
+} from "@/core/export/types"
+import type { TileRect, TileSpec } from "@/core/render/types"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import type { ZoomOpenJob, ZoomOpened, ZoomSetup, ZoomTileRequest } from "@/core/export/types/zoom-tiles.types"
 
 /** A photo open for zoom: its source cache and a tile renderer. */
 export class ZoomSession {

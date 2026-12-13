@@ -6,13 +6,8 @@ import {
   MIN_BAND,
   MIN_TILE,
   SOURCE_TILE
-} from "@/core/export/constants/export-profile.constants"
-import type {
-  ExportProfile,
-  MemoryEstimate,
-  PreflightInput,
-  PreflightResult
-} from "@/core/export/types/export-profile.types"
+} from "@/core/export/constants"
+import type { ExportProfile, MemoryEstimate, PreflightInput, PreflightResult } from "@/core/export/types"
 
 /**
  * Estimates the live bytes of the render phase for one tile size and band height: the pass graph's float targets and

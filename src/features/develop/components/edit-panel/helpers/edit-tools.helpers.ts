@@ -1,4 +1,4 @@
-import { EDIT_TOOLS } from "@/features/develop/components/edit-panel/constants/edit-tools.constants"
+import { EDIT_TOOLS } from "@/features/develop/components/edit-panel/constants"
 
 /**
  * Whether an id is one of the mobile Edit tools.

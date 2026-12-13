@@ -1,7 +1,7 @@
 /** Reconciling a project database with its folder (SRS-DAT, ADR-0027): records are never dropped. */
 import { describe, it, expect } from "vitest"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import type { ScannedFile } from "@/core/storage/types"
 import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helpers"
 
 const rec = (path: string, over: Partial<ImageRecord> = {}) =>

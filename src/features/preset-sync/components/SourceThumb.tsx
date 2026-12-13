@@ -1,6 +1,6 @@
 import { useThumbnail } from "@/shared/services/catalog"
 import { Skeleton } from "@/shared/components/ui"
-import type { SourceThumbProps } from "../types/preset-sync.types"
+import type { SourceThumbProps } from "../types"
 
 /** The source photo's small thumbnail. */
 export function SourceThumb({ image }: Readonly<SourceThumbProps>) {

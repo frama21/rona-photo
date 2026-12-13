@@ -1,4 +1,4 @@
-import { THUMBNAIL_SIZES, PREVIEW_SIZES } from "@/app/config/app.config"
+import { PREVIEW_SIZES, THUMBNAIL_SIZES } from "@/app/config"
 
 /**
  * Thumbnail sizes plus the preview, whose long edge follows the project's "Preview resolution" preference (Settings ▸

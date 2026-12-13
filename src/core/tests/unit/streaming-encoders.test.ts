@@ -5,15 +5,16 @@ import { readFileSync } from "node:fs"
 import { inflateSync } from "node:zlib"
 import * as UTIF from "utif"
 import createRonaJpeg from "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
-import { createJpegEncoder } from "@/core/codecs/encode/services/streaming-jpeg.service"
-import { createTiffEncoder } from "@/core/codecs/encode/services/streaming-tiff.service"
-import { createPngEncoder } from "@/core/codecs/encode/services/streaming-png.service"
-import { memorySink } from "@/core/storage/services/byte-sink.service"
-import { ExportStorageError } from "@/core/storage/services/export-storage-error.service"
-import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helpers"
-import { iccProfileFor } from "@/core/codecs/encode/services/icc-profiles.service"
-import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
-import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"
+import {
+  createJpegEncoder,
+  createPngEncoder,
+  createTiffEncoder,
+  iccProfileFor
+} from "@/core/codecs/encode/services"
+import { ExportStorageError, memorySink } from "@/core/storage/services"
+import { buildExifBlock } from "@/core/codecs/exif/helpers"
+import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types"
+import type { ExifWriteSource } from "@/core/codecs/exif/types"
 
 const wasm = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.wasm")
 const loadJpeg = () => createRonaJpeg({ wasmBinary: wasm })

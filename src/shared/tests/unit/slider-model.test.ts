@@ -1,13 +1,6 @@
 import { describe, it, expect } from "vitest"
-import {
-  fractionToValue,
-  initialState,
-  reduce,
-  snap,
-  valueForKey,
-  valueToFraction
-} from "@/shared/helpers/slider-model.helpers"
-import type { SliderEffects, SliderEvent, SliderRange, SliderState } from "@/shared/types/slider-model.types"
+import { fractionToValue, initialState, reduce, snap, valueForKey, valueToFraction } from "@/shared/helpers"
+import type { SliderEffects, SliderEvent, SliderRange, SliderState } from "@/shared/types"
 
 const R: SliderRange = { min: -100, max: 100, step: 1 }
 const EV: SliderRange = { min: -5, max: 5, step: 0.01 }

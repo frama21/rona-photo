@@ -1,4 +1,4 @@
-import type { ToolType } from "@/features/develop/types/editor.types"
+import type { ToolType } from "@/features/develop/types"
 
 /** The three spot tools, in the order the PRD's L3.6 table lists them. */
 export const SPOT_TOOLS: Array<{ tool: ToolType; label: string }> = [

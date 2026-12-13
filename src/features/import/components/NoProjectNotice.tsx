@@ -4,7 +4,7 @@ import { useAppStore } from "@/app/stores"
 import { createOpfsProject } from "@/shared/services/catalog"
 import { Button, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 
 /** Shown with no project open: creates a browser-storage project so files can be imported. */
 export function NoProjectNotice() {

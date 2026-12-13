@@ -4,27 +4,29 @@
  * template naming, queued batch processing with progress.
  */
 
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import {
   downloadBlob,
   ensureHandlePermission,
   fileHandleInDirectory,
   pickDirectory,
   supportsFileSystemAccess
-} from "@/core/storage/helpers/filesystem-api.helpers"
-import { uuid } from "@/shared/helpers/uuid.helpers"
-import { notifyIfHidden } from "@/shared/helpers/notify.helpers"
+} from "@/core/storage/helpers"
+import { notifyIfHidden, uuid } from "@/shared/helpers"
 import {
   clearExportRunning,
   finishExportTrace,
+  holdScreenAwake,
   markExportRunning,
   recordExportPhase,
-  startExportTrace
-} from "@/shared/services/export-trace.service"
-import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
+  registerOperationCancel,
+  releaseScreenAwake,
+  startExportTrace,
+  unregisterOperationCancel
+} from "@/shared/services"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ExportSettings } from "@/shared/entities/preset"
-import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"
+import type { ExifWriteSource } from "@/core/codecs/exif/types"
 import {
   loadMaskBitmap,
   getLutForSettings,
@@ -33,8 +35,8 @@ import {
   getProjectDirHandle,
   recordExportedFile
 } from "@/shared/services/catalog"
-import type { PhotoExportJob, SourceFormat } from "@/core/export/types/export-job.types"
-import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constants"
+import type { PhotoExportJob, SourceFormat } from "@/core/export/types"
+import { EXPORT_OUT_DIR } from "@/core/storage/constants"
 import { exportPhotoInWorker, disposeExportWorker } from "./export-worker-client.service"
 import { ExportPhotoError } from "./export-photo-error.service"
 import { recordPhotoFailure } from "./export-failure.service"
@@ -49,20 +51,18 @@ import {
   finishExportQueue,
   updateExportQueue
 } from "@/shared/components/export-queue"
-import { holdScreenAwake, releaseScreenAwake } from "@/shared/services/wake-lock.service"
 import { effectiveExportSettings } from "@/features/export/helpers/export-limits.helpers"
 import { safeName } from "@/features/export/helpers/naming-token.helpers"
 import { advanceCheckpoint, writeExportCheckpoint } from "./export-checkpoint.service"
-import type { ExportCheckpoint } from "@/features/export/types/export-checkpoint.types"
+import type { ExportBatch, ExportCheckpoint, ExportDestination, ExportResult } from "@/features/export/types"
 import { useAppStore } from "@/app/stores"
-import type { ExportBatch, ExportResult, ExportDestination } from "@/features/export/types/export.types"
 import {
   DOWNLOADS,
   FILE_EXTENSIONS,
-  LAST_SETTINGS_KEY,
   LAST_EXPORT_DIR_KEY,
+  LAST_SETTINGS_KEY,
   WATERMARK_ASSET_KIND
-} from "@/features/export/constants/export.constants"
+} from "@/features/export/constants"
 
 /**
  * Whether the original file's Exif/APP1 bytes can be copied into the export verbatim, instead of synthesising a fresh

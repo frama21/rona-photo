@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { ActionHud } from "../../ActionHud"
-import { resetActionHud, showAction } from "../../services/action-hud.service"
-import { describeMark } from "../../helpers/describe-mark.helpers"
+import { resetActionHud, showAction } from "../../services"
+import { describeMark } from "../../helpers"
 import { emit } from "@/shared/events"
 import { t } from "@/shared/i18n"
 

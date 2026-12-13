@@ -7,12 +7,12 @@
 import * as ortTypes from "onnxruntime-web"
 import ortJsepMjsUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs?url"
 import ortJsepWasmUrl from "onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 import { reporter } from "./operation-reporter.service"
-import { modelEntry } from "@/core/ai/helpers/model-manifest.helpers"
+import { modelEntry } from "@/core/ai/helpers"
 import { ModelIntegrityError, verifyModelBytes } from "./model-integrity.service"
 import { MODELS_BASE, MODEL_CACHE } from "@/core/ai/constants/ai-session.constants"
-import type { Ort } from "@/core/ai/types/ai-session.types"
+import type { Ort } from "@/core/ai/types"
 
 /**
  * Cache-busting version per model, from the manifest (`pnpm models:manifest` bumps it when a file's hash changes). The

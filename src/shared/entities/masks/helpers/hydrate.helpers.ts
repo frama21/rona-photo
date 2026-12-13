@@ -11,22 +11,14 @@
  */
 
 import { createDefaultMaskAdjustments, type MaskAdjustments } from "@/shared/entities/edit-settings"
-import type {
-  AIMask,
-  BrushMask,
-  BrushStroke,
-  CombineMode,
-  LinearMask,
-  Mask,
-  RadialMask
-} from "../types/masks.types"
+import type { AIMask, BrushMask, BrushStroke, CombineMode, LinearMask, Mask, RadialMask } from "../types"
 import {
-  MASK_KINDS,
   COMBINE_MODES,
+  MASK_KINDS,
   MAX_MASKS_PER_IMAGE,
-  MAX_STROKES,
-  MAX_POINTS_PER_STROKE
-} from "@/shared/entities/masks/constants/hydrate.constants"
+  MAX_POINTS_PER_STROKE,
+  MAX_STROKES
+} from "@/shared/entities/masks/constants"
 
 /**
  * A finite number from an untrusted value.

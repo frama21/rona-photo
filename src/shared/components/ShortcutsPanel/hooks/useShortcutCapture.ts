@@ -1,9 +1,9 @@
 import { useEffect } from "react"
 import { useAppStore } from "@/app/stores"
-import { findShortcutConflict } from "@/app/config/shortcuts.config"
+import { findShortcutConflict } from "@/app/config"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
-import { useShortcutsHelpStore } from "../stores/shortcuts-help.store"
+import { useShortcutsHelpStore } from "../stores"
 
 /**
  * While rebinding, captures the next key combo. Capture phase + stopPropagation so the global dispatcher never fires

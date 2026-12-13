@@ -1,10 +1,5 @@
-import {
-  CATALOG_LABELS,
-  CATALOG_SCHEMA_VERSION,
-  CATALOG_SHARED_FIELDS,
-  CATALOG_WRITERS
-} from "../constants/catalog.constants"
-import type { Catalog, CatalogFile, CatalogStatus } from "../types/catalog.types"
+import { CATALOG_LABELS, CATALOG_SCHEMA_VERSION, CATALOG_SHARED_FIELDS, CATALOG_WRITERS } from "../constants"
+import type { Catalog, CatalogFile, CatalogStatus } from "../types"
 
 /**
  * Whether a value is a plain object.

@@ -1,8 +1,8 @@
 import { useSyncRefreshStore } from "@/shared/services/processing"
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { Spinner } from "@/shared/components/ui"
-import { ICONS } from "./constants/sync-status-badge.constants"
+import { ICONS } from "./constants"
 
 /**
  * A photo's post-sync refresh state, overlaid bottom-right on its thumbnail (grid and filmstrip): waiting, applying,

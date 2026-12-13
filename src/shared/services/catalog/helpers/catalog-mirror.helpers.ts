@@ -1,9 +1,9 @@
 import type { Catalog, CatalogFile } from "@/shared/entities/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { Collection } from "@/shared/entities/project-db"
-import { CATALOG_COLORS as COLORS } from "../constants/catalog-file.constants"
-import type { Adoption, CollectionBase, FileInfo } from "../types/catalog-file.types"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { CATALOG_COLORS as COLORS } from "../constants"
+import type { Adoption, CollectionBase, FileInfo } from "../types"
+import { uuid } from "@/shared/helpers"
 
 /**
  * The shared fields of a photo as the catalog stores them ("none" is null there).

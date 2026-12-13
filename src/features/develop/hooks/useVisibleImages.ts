@@ -9,7 +9,7 @@ import { useRef } from "react"
 import { useAppStore } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { sameIgnoringEdits } from "../helpers/use-editing-image.helpers"
+import { sameIgnoringEdits } from "../helpers"
 
 /**
  * The visible photos, re-rendering only when the list or a photo's displayed data changes.

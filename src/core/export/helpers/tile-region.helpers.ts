@@ -1,7 +1,7 @@
 import { withCoverScale } from "@/core/render/helpers/cover-scale.helpers"
 import type { EditSettings } from "@/shared/entities/edit-settings"
-import type { TileRect } from "@/core/render/types/tile.types"
-import { EDGE_SAMPLES, SOURCE_FILTER_PX } from "@/core/export/constants/halo.constants"
+import type { TileRect } from "@/core/render/types"
+import { EDGE_SAMPLES, SOURCE_FILTER_PX } from "@/core/export/constants"
 import { outputToSourceUV } from "@/core/export/helpers/tile-geometry.helpers"
 
 /**

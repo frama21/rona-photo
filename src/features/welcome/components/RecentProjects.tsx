@@ -1,8 +1,8 @@
 import { useEffect } from "react"
 import { Skeleton } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { useWelcomeStore } from "../stores/welcome.store"
+import { useWelcomeStore } from "../stores"
 import { RecentProjectItem } from "./RecentProjectItem"
 
 /** The recent projects (loaded when Welcome shows); hidden when there are none. */

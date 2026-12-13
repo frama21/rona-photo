@@ -1,14 +1,10 @@
 import { type ImageRecord, renderSignature } from "@/shared/entities/image-record/index"
-import { tileCache } from "../services/preset-tiles.service"
-import type { Look } from "@/features/develop/components/presets/types/preset-gallery.types"
+import { tileCache } from "../services"
+import type { Look } from "@/features/develop/components/presets/types"
 import * as React from "react"
 import { applyPartialSettings } from "@/shared/entities/edit-settings/index"
 import { renderSettingsPreview } from "@/shared/services/catalog/index"
-import {
-  TILE_PX,
-  TILE_CACHE_MAX,
-  REFRESH_DEBOUNCE_MS
-} from "@/features/develop/components/presets/constants/preset-gallery.constants"
+import { REFRESH_DEBOUNCE_MS, TILE_CACHE_MAX, TILE_PX } from "@/features/develop/components/presets/constants"
 
 /**
  * Renders the photo with each preset, one at a time in strip order, so the shared preview renderer never builds a

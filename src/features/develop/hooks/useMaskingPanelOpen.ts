@@ -1,6 +1,6 @@
 import { useAppStore } from "@/app/stores"
-import { isMaskingPanelOpen } from "../helpers/masking-panel.helpers"
-import { useDevelopUiStore } from "../stores/develop-ui.store"
+import { isMaskingPanelOpen } from "../helpers"
+import { useDevelopUiStore } from "../stores"
 
 /**
  * Whether the Masking panel is open, desktop section or mobile sheet (re-renders when either changes).

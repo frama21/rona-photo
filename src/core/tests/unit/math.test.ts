@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { clamp, clamp01, lerp, mapRange, smoothstep, roundTo, degToRad } from "@/core/helpers/math.helpers"
+import { clamp, clamp01, degToRad, lerp, mapRange, roundTo, smoothstep } from "@/core/helpers"
 
 describe("clamp", () => {
   it("clamps to bounds", () => {

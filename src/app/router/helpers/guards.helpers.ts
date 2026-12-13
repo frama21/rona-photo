@@ -4,8 +4,8 @@
  * (`requestPermission()` needs a user gesture), and an unknown project goes back to Welcome.
  */
 
-import { loadDirectoryHandle } from "@/core/storage/helpers/filesystem-api.helpers"
-import type { RestoreResult } from "@/app/router/types/guards.types"
+import { loadDirectoryHandle } from "@/core/storage/helpers"
+import type { RestoreResult } from "@/app/router/types"
 
 /**
  * Reopens a project from its URL without prompting: a folder handle that needs a fresh grant is reported, not requested.

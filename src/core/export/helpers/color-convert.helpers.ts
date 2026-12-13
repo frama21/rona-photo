@@ -11,8 +11,8 @@
 import { srgbToLinear, linearToSrgb } from "@/core/color/helpers/conversions.helpers"
 import type { ExportColorSpace } from "@/shared/entities/preset"
 import { clamp01 } from "@/core/helpers"
-import { M_DISPLAY_P3, M_ADOBE_RGB, ADOBE_GAMMA } from "@/core/export/constants/color-convert.constants"
-import type { Conversion } from "@/core/export/types/color-convert.types"
+import { ADOBE_GAMMA, M_ADOBE_RGB, M_DISPLAY_P3 } from "@/core/export/constants"
+import type { Conversion } from "@/core/export/types"
 
 /**
  * The matrix and transfer function for converting sRGB into an export colour space.

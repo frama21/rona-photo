@@ -1,6 +1,6 @@
 import type { CurveChannel } from "@/shared/entities/edit-settings"
 import type { MessageKey } from "@/shared/i18n"
-import type { CurveMode, ParametricRegion } from "../types/tone-curve.types"
+import type { CurveMode, ParametricRegion } from "../types"
 
 /** The Curve editor's modes, in the order the chips show them (DS GraphEditor, "Kurva nada RONA"). */
 export const CURVE_MODES: readonly CurveMode[] = ["rgb", "red", "green", "blue", "parametric"]

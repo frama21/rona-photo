@@ -1,5 +1,5 @@
 import { PanelSectionHeader } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 
 export function SectionHeader({ title, action }: Readonly<{ title: string; action?: React.ReactNode }>) {
   return <PanelSectionHeader title={title} trailing={action} />

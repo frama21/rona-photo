@@ -7,7 +7,7 @@ import {
   PV2_SHADOWS,
   PV2_WHITES,
   REC2020_LUMA
-} from "@/core/color/constants/pv2-tone.constants"
+} from "@/core/color/constants"
 
 /**
  * The RAW Process Version 2 input/output transform of the ADJUST pass (ADR-0022), spliced into FRAG_ADJUST and

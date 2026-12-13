@@ -1,13 +1,5 @@
-import { DB_LABELS, KNOWN_DB_VERSION } from "../constants/project-db-view.constants"
-import type {
-  DbApp,
-  DbLabel,
-  ProjectDbResult,
-  ProjectDbView,
-  ViewFile,
-  ViewFolder,
-  Obj
-} from "../types/project-db-view.types"
+import { DB_LABELS, KNOWN_DB_VERSION } from "../constants"
+import type { DbApp, DbLabel, Obj, ProjectDbResult, ProjectDbView, ViewFile, ViewFolder } from "../types"
 
 /**
  * Whether a value is a plain object.

@@ -1,7 +1,7 @@
 /** Trusted Types report-only trial (SRS-NFR-012): violations feed the diagnostics ring buffer. */
 import { describe, it, expect, beforeEach } from "vitest"
-import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helpers"
-import { recentErrors, clearErrorLog } from "@/shared/services/error-log.service"
+import { watchTrustedTypesViolations } from "@/shared/helpers"
+import { clearErrorLog, recentErrors } from "@/shared/services"
 
 /** A minimal fake EventTarget that captures the listener so a fake event can be dispatched by hand
  *  (jsdom doesn't implement SecurityPolicyViolationEvent, and the real one requires a real violation). */

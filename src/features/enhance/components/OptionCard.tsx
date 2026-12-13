@@ -1,5 +1,5 @@
-import { cn } from "@/shared/helpers/cn.helpers"
-import type { OptionCardProps } from "../types/enhance.types"
+import { cn } from "@/shared/helpers"
+import type { OptionCardProps } from "../types"
 
 /** One enhancement choice (denoise or super-resolution) as a pressable card. */
 export function OptionCard({ selected, icon, title, desc, note, onSelect }: Readonly<OptionCardProps>) {

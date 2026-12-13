@@ -1,1 +1,1 @@
-export { DevelopPhotoContextMenu } from "./components/DevelopPhotoContextMenu"
+export { DevelopPhotoContextMenu } from "./components"

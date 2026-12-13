@@ -1,8 +1,7 @@
 import { FolderOpen } from "lucide-react"
-import type { ExportDestinationKind } from "@/features/export/types/export.types"
+import type { ExportDestinationKind, ExportForm } from "@/features/export/types"
 import { Button, SegmentedControl } from "@/shared/components/ui"
-import type { ExportForm } from "@/features/export/types/use-export-form.types"
-import { HELP } from "@/features/export/constants/destination-section.constants"
+import { HELP } from "@/features/export/constants"
 import { FormSection } from "./FormSection"
 import { useT } from "@/shared/i18n"
 

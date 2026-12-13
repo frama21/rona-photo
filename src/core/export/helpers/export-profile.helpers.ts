@@ -4,13 +4,13 @@ import {
   CONSTRAINED_TILE,
   FALLBACK_TEXTURE_SIZE,
   IOS_MAX_CANVAS_AREA,
+  LIMITED_MAX_MEMORY_GB,
   STANDARD_BAND,
   STANDARD_BUDGET,
   STANDARD_MIN_MEMORY_GB,
-  STANDARD_TILE,
-  LIMITED_MAX_MEMORY_GB
-} from "@/core/export/constants/export-profile.constants"
-import type { ExportBackend, ExportCapabilities, ExportProfile } from "@/core/export/types/export-profile.types"
+  STANDARD_TILE
+} from "@/core/export/constants"
+import type { ExportBackend, ExportCapabilities, ExportProfile } from "@/core/export/types"
 
 /**
  * Picks the export pipeline's parameters for a device. Only the numbers differ per device; the pipeline is the same.

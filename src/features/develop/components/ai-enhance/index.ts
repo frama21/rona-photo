@@ -1,3 +1,3 @@
-export { computeAutoEnhanceCNN, animateAutoEnhance, blendAutoEnhance } from "./helpers/auto-enhance-cnn.helpers"
+export { animateAutoEnhance, blendAutoEnhance, computeAutoEnhanceCNN } from "./helpers"
 
-export { AiEnhanceSection } from "./components/AiEnhanceSection"
+export { AiEnhanceSection } from "./components"

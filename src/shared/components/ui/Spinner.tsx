@@ -1,5 +1,5 @@
 import type * as React from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 
 /** An unknown-length process (design system: Spinner): a 16 px ring, 2 px `surface-3`, the top arc `accent-strong`. Decorative; the caller says what is busy. */
 export function Spinner({ className, ...rest }: Readonly<React.HTMLAttributes<HTMLSpanElement>>) {

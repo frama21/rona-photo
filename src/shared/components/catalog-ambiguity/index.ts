@@ -1,1 +1,1 @@
-export { CatalogAmbiguityDialog } from "./components/CatalogAmbiguityDialog"
+export { CatalogAmbiguityDialog } from "./components"

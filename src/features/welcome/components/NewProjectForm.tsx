@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { Button, Input } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { createBrowserProject } from "../services/welcome-actions.service"
-import { useWelcomeStore } from "../stores/welcome.store"
+import { createBrowserProject } from "../services"
+import { useWelcomeStore } from "../stores"
 
 /** The name prompt of "New project": one row of equal-height controls (name, Create, Cancel) that creates a browser-storage project. */
 export function NewProjectForm({ onCancel }: Readonly<{ onCancel: () => void }>) {

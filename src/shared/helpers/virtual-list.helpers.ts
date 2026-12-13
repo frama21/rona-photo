@@ -1,4 +1,4 @@
-import type { RangeInput, Range, Align } from "@/shared/types/virtual-list.types"
+import type { Align, Range, RangeInput } from "@/shared/types"
 
 /**
  * Items to render for the current scroll position. Total function: bad input yields an empty range, never NaN.

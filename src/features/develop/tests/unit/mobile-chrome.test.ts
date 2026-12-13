@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
-import { useDevelopUiStore } from "../../stores/develop-ui.store"
-import { isEditOpen, isSheetOpen, photoLift, sheetSectionOf } from "../../helpers/mobile-chrome.helpers"
+import { useDevelopUiStore } from "../../stores"
+import { isEditOpen, isSheetOpen, photoLift, sheetSectionOf } from "../../helpers"
 
 const s = () => useDevelopUiStore.getState()
 // jsdom has no matchMedia: stub it.

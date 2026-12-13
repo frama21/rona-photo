@@ -4,9 +4,9 @@ import { useAppStore } from "@/app/stores"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 import { enhanceImages } from "./enhance-image.helpers"
-import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types/enhance-image.types"
+import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types"
 
 /**
  * The toast after a batch enhancement finishes or is cancelled.

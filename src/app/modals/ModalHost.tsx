@@ -6,9 +6,9 @@
 import { Suspense, useEffect, useState } from "react"
 import { useAppStore, type ModalEntry } from "@/app/stores"
 import { isModalOpen } from "@/app/stores/ui.store"
-import { GlobalErrorBoundary } from "../providers/ErrorBoundary"
+import { GlobalErrorBoundary } from "../providers"
 import { ModalFallback } from "@/shared/components/ui"
-import { MODALS } from "./constants/modal-host.constants"
+import { MODALS } from "./constants"
 import "./services/modal-registry.service"
 
 /**

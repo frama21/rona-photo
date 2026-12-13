@@ -1,1 +1,1 @@
-export { MaskingPanel } from "./components/MaskingPanel"
+export { MaskingPanel } from "./components"

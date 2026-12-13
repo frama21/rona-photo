@@ -1,4 +1,4 @@
-import type { LinearImage } from "@/core/color/types/raw-color.types"
+import type { LinearImage } from "@/core/color/types"
 import type { ParsedLUT } from "./lut.types"
 import type { EditSettings } from "@/shared/entities/edit-settings/index"
 import type { Mask } from "@/shared/entities/masks/index"

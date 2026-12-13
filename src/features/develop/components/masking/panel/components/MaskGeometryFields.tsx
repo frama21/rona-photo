@@ -5,9 +5,9 @@ import { linearFields, radialFields, setLinearField, setRadialField } from "@/sh
 import { announce } from "@/shared/components/a11y"
 import { Label, NumberField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
-import { useImageAspect } from "@/features/develop/components/masking/panel/hooks/useImageAspect"
-import type { FieldSpec } from "@/features/develop/components/masking/panel/types/mask-geometry-fields.types"
+import { useEditorStore } from "../../../../stores"
+import { useImageAspect } from "@/features/develop/components/masking/panel/hooks"
+import type { FieldSpec } from "@/features/develop/components/masking/panel/types"
 
 export function MaskGeometryFields({ mask }: Readonly<{ mask: LinearMask | RadialMask }>) {
   const t = useT()

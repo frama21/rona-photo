@@ -1,7 +1,7 @@
 import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
 import { LegendKeys } from "./LegendKeys"
-import { LEGEND_ITEMS } from "./constants/shortcut-legend.constants"
+import { LEGEND_ITEMS } from "./constants"
 
 /** The few most useful shortcuts under the work area, so they get learned without being told. Hidden on a touch-only screen: no keyboard. */
 export function ShortcutLegend({ screen }: Readonly<{ screen: keyof typeof LEGEND_ITEMS }>) {

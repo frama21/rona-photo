@@ -1,4 +1,4 @@
-import type { CatalogPart } from "../types/slice.types"
+import type { CatalogPart } from "../types"
 
 /**
  * Selection semantics (click, toggle, range, select all).

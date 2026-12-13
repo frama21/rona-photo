@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react"
-import { getLocale, subscribeLocale, translateIn, type t } from "../services/runtime.service"
-import type { LocaleOrPseudo } from "../types/i18n.types"
+import { getLocale, subscribeLocale, type t, translateIn } from "../services"
+import type { LocaleOrPseudo } from "../types"
 
 /**
  * Re-renders the component when the language changes.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { drawWatermark } from "@/core/export/helpers/export-watermark.helpers"
-import { mergeSettings } from "../../helpers/export-form.helpers"
+import { drawWatermark } from "@/core/export/helpers"
+import { mergeSettings } from "../../helpers"
 import type { ExportSettings } from "@/shared/entities/preset"
 
 /**

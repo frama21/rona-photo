@@ -1,4 +1,4 @@
-import type { MobileSheet } from "../types/develop-ui.types"
+import type { MobileSheet } from "../types"
 
 /**
  * Whether the Masking panel is open: the desktop accordion section or the mobile bottom sheet. The render pipeline

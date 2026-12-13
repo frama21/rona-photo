@@ -1,10 +1,10 @@
 /** View geometry of the Develop viewer: container fit, display size, zoom-around-point, wheel, coordinate mapping. */
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
-import { MAX_ZOOM, MIN_ZOOM } from "@/app/config/app.config"
+import { MAX_ZOOM, MIN_ZOOM } from "@/app/config"
 import { clamp } from "@/core/helpers"
-import { useEditorStore } from "../../../stores/editor.store"
-import type { ViewerGeometry } from "@/features/develop/components/viewer/types/use-viewer-geometry.types"
+import { useEditorStore } from "../../../stores"
+import type { ViewerGeometry } from "@/features/develop/components/viewer/types"
 
 /**
  * Sizes and positions the photo in the viewer: fit and zoom scale, pan, and the mapping from screen to image coordinates; wheel zooms around the pointer.

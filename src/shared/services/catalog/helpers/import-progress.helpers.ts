@@ -1,5 +1,5 @@
 import { t } from "@/shared/i18n"
-import { ETA_MIN_DONE } from "@/shared/services/catalog/constants/import-images.constants"
+import { ETA_MIN_DONE } from "@/shared/services/catalog/constants"
 
 /**
  * The status-bar label of a running import: how many photos are done and, once the pace is known, roughly how long

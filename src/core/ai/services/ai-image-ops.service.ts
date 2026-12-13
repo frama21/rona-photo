@@ -9,7 +9,7 @@
 import { aiSessions } from "./ai-session.service"
 import { clamp01 } from "@/core/helpers"
 import { MODELS_BASE } from "@/core/ai/constants/ai-image-ops.constants"
-import type { Tile, TileAccumulation, TiledModelOptions } from "@/core/ai/types/ai-image-ops.types"
+import type { Tile, TileAccumulation, TiledModelOptions } from "@/core/ai/types"
 
 /** Thrown when the requested .onnx file is not deployed under /models/. */
 export class ModelMissingError extends Error {

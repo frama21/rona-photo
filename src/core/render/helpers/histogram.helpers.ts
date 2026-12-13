@@ -1,7 +1,7 @@
 /** RGB + luminance histogram computation with clipping detection (PRD L3.1). */
 
 import { makeCanvas } from "@/core/helpers"
-import type { HistogramData, TonalRange, HistogramSummary } from "@/core/render/types/histogram.types"
+import type { HistogramData, HistogramSummary, TonalRange } from "@/core/render/types"
 
 /**
  * Counts R, G, B and luminance values into 256 bins each, and the clipped shadow/highlight fractions.

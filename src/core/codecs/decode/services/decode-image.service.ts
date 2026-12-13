@@ -6,11 +6,9 @@
 
 import type { IFD } from "utif"
 import { fileExtension } from "../helpers/formats.helpers"
-import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constants"
-import type { DecodeResult } from "@/core/codecs/decode/types/decode-image.types"
-import type { LinearImage } from "@/core/color/types/raw-color.types"
-import type { DecodeOptions } from "@/core/codecs/decode/types/decode-queue.types"
-import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS } from "@/core/codecs/decode/constants/decode-image.constants"
+import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants"
+import type { DecodeOptions, DecodeResult } from "@/core/codecs/decode/types"
+import type { LinearImage } from "@/core/color/types"
 
 export class UnsupportedFormatError extends Error {
   constructor(

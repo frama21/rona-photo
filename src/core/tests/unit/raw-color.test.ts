@@ -1,43 +1,39 @@
 import { describe, it, expect } from "vitest"
 import {
+  applyMat3,
   buildHalfToFloatTable,
   buildLibRawLinearLut,
-  createHalfEncoder,
-  fromHalf,
-  libRawCurveCoefficients,
-  libRawCurveToLinear,
-  linearToLibRawCurve,
-  toHalf
-} from "../../color/helpers/raw-transfer.helpers"
-import {
-  applyMat3,
+  buildLinearImage,
   cameraToWorking,
   cctAndDuv,
   compressGamut,
+  createHalfEncoder,
+  decodeLinearCache,
   displayKelvin,
+  encodeLinearCache,
+  fromHalf,
   invertMat3,
+  libRawCurveCoefficients,
+  libRawCurveToLinear,
+  linearToDisplayRgba,
+  linearToLibRawCurve,
   makeBaselineEv,
   mulMat3,
   parseRawColor,
   readMat3,
-  storedTempForKelvin
-} from "../../color/helpers/raw-color.helpers"
-import {
-  buildLinearImage,
-  decodeLinearCache,
-  encodeLinearCache,
-  linearToDisplayRgba
-} from "../../color/helpers/linear-image.helpers"
+  storedTempForKelvin,
+  toHalf
+} from "../../color/helpers"
 import {
   DEFAULT_BASELINE_EV,
-  MAKE_BASELINE_EV,
   IDENTITY_MAT3,
+  MAKE_BASELINE_EV,
   REC2020_TO_SRGB,
   SRGB_TO_REC2020
-} from "../../color/constants/raw-color.constants"
-import type { LinearImage, Mat3, RawColor } from "../../color/types/raw-color.types"
-import { finishPv2 } from "../../color/profiles/helpers/camera-profile.helpers"
-import { RONA_COLOR } from "../../color/profiles/constants/camera-profiles.constants"
+} from "../../color/constants"
+import type { LinearImage, Mat3, RawColor } from "../../color/types"
+import { finishPv2 } from "../../color/profiles/helpers"
+import { RONA_COLOR } from "../../color/profiles/constants"
 
 /** Canon EOS 550D colour data as LibRaw reports it (from a real CR2). */
 const CANON_550D = {

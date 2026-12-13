@@ -1,5 +1,4 @@
-import type { PhotoExportResult, PhotoProgress } from "@/core/export/types/export-job.types"
-import type { ExportPhaseEvent } from "@/core/export/types/export-trace.types"
+import type { ExportPhaseEvent, PhotoExportResult, PhotoProgress } from "@/core/export/types"
 
 /** A photo waiting for the worker. */
 export interface Pending {

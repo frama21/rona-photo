@@ -1,10 +1,10 @@
 import { useAppStore } from "@/app/stores"
-import type { EnhanceOption } from "@/shared/services/enhance/types/enhance-image.types"
-import { executeEnhancement } from "@/shared/services/enhance/helpers/enhance-run.helpers"
+import type { EnhanceOption } from "@/shared/services/enhance/types"
+import { executeEnhancement } from "@/shared/services/enhance/helpers"
 import { Button, DialogFooter } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEnhanceTargets } from "../hooks/useEnhanceTargets"
-import { useEnhanceStore } from "../stores/enhance.store"
+import { useEnhanceTargets } from "../hooks"
+import { useEnhanceStore } from "../stores"
 
 /** Cancel and Run. */
 export function EnhanceFooter() {

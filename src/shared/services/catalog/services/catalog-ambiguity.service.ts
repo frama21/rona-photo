@@ -5,7 +5,7 @@
 import { useAppStore } from "@/app/stores"
 import { readCatalog } from "./catalog-file.service"
 import { resolveAmbiguity } from "./catalog-reconcile.service"
-import type { Ambiguity } from "../types/catalog-file.types"
+import type { Ambiguity } from "../types"
 
 let folder: FileSystemDirectoryHandle | null = null
 let queue: readonly Ambiguity[] = []

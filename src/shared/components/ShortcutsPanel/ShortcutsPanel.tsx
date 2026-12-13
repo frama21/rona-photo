@@ -1,7 +1,4 @@
-import { ConflictMessage } from "./components/ConflictMessage"
-import { ResetShortcuts } from "./components/ResetShortcuts"
-import { ShortcutList } from "./components/ShortcutList"
-import { SingleKeyToggle } from "./components/SingleKeyToggle"
+import { ConflictMessage, ResetShortcuts, ShortcutList, SingleKeyToggle } from "./components"
 
 /** The grouped shortcut guide with rebinding: the single-key switch, every shortcut by group, conflicts and reset. */
 export function ShortcutsPanel({ listClassName }: Readonly<{ listClassName?: string }>) {

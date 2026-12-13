@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { IDENTITY_MAT3 } from "@/core/color/constants/raw-color.constants"
-import { toHalf } from "@/core/color/helpers/raw-transfer.helpers"
-import { applyRetouchLinear } from "@/core/render/helpers/retouch-linear.helpers"
-import { SourceTileCache, memoryTileBacking } from "@/core/export/services/source-tile-cache.service"
-import { bakeRetouchIntoCache } from "@/core/export/services/retouch-bake.service"
-import { spotRegion } from "@/core/export/helpers/spot-region.helpers"
-import { SOURCE_TILE } from "@/core/export/constants/export-profile.constants"
+import type { LinearImage, RawColor } from "@/core/color/types"
+import { IDENTITY_MAT3 } from "@/core/color/constants"
+import { toHalf } from "@/core/color/helpers"
+import { applyRetouchLinear } from "@/core/render/helpers"
+import { bakeRetouchIntoCache, memoryTileBacking, SourceTileCache } from "@/core/export/services"
+import { spotRegion } from "@/core/export/helpers"
+import { SOURCE_TILE } from "@/core/export/constants"
 
 const color: RawColor = { camToSrgb: IDENTITY_MAT3, asShotKelvin: 5500, asShotTint: 0, baselineExposure: 0 }
 

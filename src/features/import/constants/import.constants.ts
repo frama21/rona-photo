@@ -1,4 +1,4 @@
-import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constants"
+import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants"
 
 /**
  * What the file picker offers: every image the browser knows plus every RAW LibRaw decodes (from the one format

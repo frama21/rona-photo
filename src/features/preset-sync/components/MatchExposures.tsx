@@ -1,7 +1,7 @@
 import { useAppStore } from "@/app/stores"
 import { Button, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useSyncSource } from "../hooks/useSyncSource"
+import { useSyncSource } from "../hooks"
 
 /**
  * Match Total Exposures (PRD FR-PRE-003) — an exposure offset derived from each camera's metering, not a settings

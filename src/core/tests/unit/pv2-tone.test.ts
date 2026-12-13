@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
-import { applyPv2Tone, pv2ToneEv } from "../../color/helpers/pv2-tone.helpers"
-import type { Pv2Tone } from "../../color/types/pv2-tone.types"
-import { PV2_BLACKS, PV2_HIGHLIGHTS, PV2_SHADOWS, PV2_WHITES } from "../../color/constants/pv2-tone.constants"
+import { applyPv2Tone, pv2ToneEv } from "../../color/helpers"
+import type { Pv2Tone } from "../../color/types"
+import { PV2_BLACKS, PV2_HIGHLIGHTS, PV2_SHADOWS, PV2_WHITES } from "../../color/constants"
 
 const zero: Pv2Tone = { contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0 }
 const at = (ev: number) => 0.18 * 2 ** ev

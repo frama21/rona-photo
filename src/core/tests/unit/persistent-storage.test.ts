@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
-import { requestPersistentStorage } from "@/core/storage/services/storage.service"
+import { requestPersistentStorage } from "@/core/storage/services"
 
 /**
  * Installs a fake `navigator.storage`.

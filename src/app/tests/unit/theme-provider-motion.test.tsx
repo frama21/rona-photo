@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { act, cleanup, render } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
-import { ThemeProvider } from "@/app/providers/ThemeProvider"
+import { ThemeProvider } from "@/app/providers"
 
 beforeEach(() => useAppStore.setState(useAppStore.getInitialState(), true))
 afterEach(() => {

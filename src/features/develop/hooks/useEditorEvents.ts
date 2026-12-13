@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import { useAppStore } from "@/app/stores"
 import { deepClone } from "@/core/helpers"
 import { on } from "@/shared/events"
-import { useEditorStore } from "../stores/editor.store"
+import { useEditorStore } from "../stores"
 
 /**
  * Keeps the editor in step with catalog changes made while Develop is open (sync, paste, enhance, delete).

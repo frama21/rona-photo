@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import { useAppStore } from "@/app/stores"
-import { useHistogram } from "../../../hooks/useHistogram"
-import { draw } from "../helpers/histogram-widget.helpers"
+import { useHistogram } from "../../../hooks"
+import { draw } from "../helpers"
 
 /**
  * Mobile Develop: a small transparent histogram over the top-left of the photo (below the floating navbar). Purely a

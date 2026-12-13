@@ -1,4 +1,4 @@
-import { FINE_POINTER_QUERY } from "../constants/pointer.constants"
+import { FINE_POINTER_QUERY } from "../constants"
 
 /**
  * Subscribes to changes of the pointer media query.

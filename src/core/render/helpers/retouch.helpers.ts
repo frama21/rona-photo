@@ -6,8 +6,8 @@
 
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { makeCanvas } from "@/core/helpers"
-import type { Ctx2D, PixelBlock, RedEyeRegion, RetouchFrame } from "@/core/render/types/retouch.types"
-import { RED_EYE_THRESHOLD, RED_EYE_FULL, RED_EYE_DARKEN } from "@/core/render/constants/retouch.constants"
+import type { Ctx2D, PixelBlock, RedEyeRegion, RetouchFrame } from "@/core/render/types"
+import { RED_EYE_DARKEN, RED_EYE_FULL, RED_EYE_THRESHOLD } from "@/core/render/constants"
 
 /**
  * Average RGB of a canvas region (small regions only).

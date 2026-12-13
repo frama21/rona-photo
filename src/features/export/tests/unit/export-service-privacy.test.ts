@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ExportSettings } from "@/shared/entities/preset"
-import { buildFileName, canCopyOriginalExif } from "../../services/export.service"
+import { buildFileName, canCopyOriginalExif } from "../../services"
 
 const s = (over: Partial<ExportSettings> = {}) =>
   ({ format: "jpeg", metadata: "all", includeLocation: true, ...over }) as ExportSettings

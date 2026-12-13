@@ -1,6 +1,6 @@
-import type { StageSample } from "@/core/types/stage-timing.types"
-import { RECENT_MAX } from "@/core/constants/stage-timing.constants"
-import { recent } from "@/core/stores/stage-timing.store"
+import type { StageSample } from "@/core/types"
+import { RECENT_MAX } from "@/core/constants"
+import { recent } from "@/core/stores"
 
 /**
  * Runs `fn` and records how long it took, so an import can be profiled per stage on a real device (Help ▸ Copy

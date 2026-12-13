@@ -5,9 +5,8 @@ import { Download, Plus, Trash2, Upload } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { extractPanels, PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
-import { saveBlob } from "@/core/storage/helpers/filesystem-api.helpers"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { saveBlob } from "@/core/storage/helpers"
+import { cn, uuid } from "@/shared/helpers"
 import {
   Button,
   Checkbox,
@@ -25,19 +24,16 @@ import {
   toast,
   IconTooltip
 } from "@/shared/components/ui"
-import { parsePresetImport, serializePresets } from "../services/preset-io.service"
+import { parsePresetImport, serializePresets } from "../services"
 import { PresetGallery } from "./PresetGallery"
 import { HoverPreview } from "./HoverPreview"
 import { panelKeyLabel } from "../../edit-panel/helpers/panel-key-label.helpers"
 import { LutPanel } from "../../edit-panel/components/panels/LutPanel"
-import { groupByFolder } from "@/features/develop/components/presets/helpers/preset-gallery.helpers"
+import { groupByFolder } from "@/features/develop/components/presets/helpers"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import {
-  DEFAULT_SAVE_PANELS,
-  PreviewHoverContext
-} from "@/features/develop/components/presets/constants/presets-panel.constants"
-import type { PresetRowProps } from "@/features/develop/components/presets/types/presets-panel.types"
+import { useEditorStore } from "../../../stores"
+import { DEFAULT_SAVE_PANELS, PreviewHoverContext } from "@/features/develop/components/presets/constants"
+import type { PresetRowProps } from "@/features/develop/components/presets/types"
 
 function PresetRow({ preset, deletable }: Readonly<PresetRowProps>): React.JSX.Element {
   const t = useT()

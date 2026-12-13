@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from "react"
 import { ArrowUp } from "lucide-react"
 import { Button } from "@/shared/components/ui"
-import { useVariableRange } from "@/shared/hooks/useVariableRange"
+import { useVariableRange } from "@/shared/hooks"
 import { useT } from "@/shared/i18n"
-import { CHANGELOG_RAW, RELEASE_ESTIMATE } from "../../constants/changelog.constants"
-import { parseChangelog } from "../../helpers/changelog.helpers"
+import { CHANGELOG_RAW, RELEASE_ESTIMATE } from "../../constants"
+import { parseChangelog } from "../../helpers"
 import { ReleaseCard } from "./ReleaseCard"
 
 /** Settings ▸ Changelog: CHANGELOG.md as a timeline, newest first; only the releases near the viewport are mounted. */

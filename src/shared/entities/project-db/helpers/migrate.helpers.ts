@@ -1,6 +1,6 @@
-import type { ProjectDB } from "../types/project-db.types"
-import { CURRENT_SCHEMA, MIGRATIONS } from "@/shared/entities/project-db/constants/migrate.constants"
-import type { Migration, MigrationResult } from "@/shared/entities/project-db/types/migrate.types"
+import type { ProjectDB } from "../types"
+import { CURRENT_SCHEMA, MIGRATIONS } from "@/shared/entities/project-db/constants"
+import type { Migration, MigrationResult } from "@/shared/entities/project-db/types"
 
 /**
  * Version stored in a database; absent or malformed means 1.

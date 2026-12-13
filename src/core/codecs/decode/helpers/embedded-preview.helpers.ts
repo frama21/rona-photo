@@ -1,5 +1,5 @@
-import { MAX_CANDIDATES, MIN_JPEG_BYTES } from "@/core/codecs/decode/constants/embedded-preview.constants"
-import type { JpegRange } from "@/core/codecs/decode/types/embedded-preview.types"
+import { MAX_CANDIDATES, MIN_JPEG_BYTES } from "@/core/codecs/decode/constants"
+import type { JpegRange } from "@/core/codecs/decode/types"
 
 /**
  * Whether a marker byte is a restart marker (RST0-RST7).

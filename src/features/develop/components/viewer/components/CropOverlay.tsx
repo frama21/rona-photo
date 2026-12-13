@@ -13,21 +13,19 @@
  */
 
 import { useRef, useState } from "react"
-import { aspectValue, cropGuideLines } from "@/core/render/helpers/crop-math.helpers"
+import { aspectValue, cropGuideLines } from "@/core/render/helpers"
 import { useAppStore } from "@/app/stores"
 import { clamp } from "@/core/helpers"
-import { applyDrag } from "../helpers/crop-drag.helpers"
-import type { DragMode } from "@/features/develop/components/viewer/types/crop-drag.types"
-import { useCropKeyboard } from "../hooks/useCropKeyboard"
-import { cropInPixels, nudgeCropHandle } from "../helpers/crop-keys.helpers"
-import { useCropSource } from "../../../hooks/useCropSource"
+import { applyDrag, cropInPixels, nudgeCropHandle } from "../helpers"
+import type { DragMode } from "@/features/develop/components/viewer/types"
+import { useCropKeyboard } from "../hooks"
+import { useCropSource } from "../../../hooks"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { CropChrome } from "./CropChrome"
-import { useEditorStore } from "../../../stores/editor.store"
-import { useDevelopUiStore } from "../../../stores/develop-ui.store"
+import { useDevelopUiStore, useEditorStore } from "../../../stores"
 import type { Drag, CropOverlayProps } from "@/features/develop/components/viewer/types/crop-overlay.types"
-import { MAX_ANGLE, DEG_PER_PX } from "@/features/develop/components/viewer/constants/crop-overlay.constants"
+import { DEG_PER_PX, MAX_ANGLE } from "@/features/develop/components/viewer/constants"
 
 export function CropOverlay({ dispW, dispH, imageAspect }: Readonly<CropOverlayProps>) {
   const crop = useEditorStore(s => s.editSettings.crop)

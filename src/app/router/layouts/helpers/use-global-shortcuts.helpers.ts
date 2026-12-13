@@ -3,13 +3,13 @@ import { undoLibraryAction } from "@/shared/services/catalog/helpers/batch-undo.
 import { visibleImages } from "@/shared/services/catalog/helpers/filtering.helpers"
 import type { ColorLabel, Flag, Rating } from "@/shared/entities/image-record/index"
 import {
-  SHORTCUTS,
-  matchShortcut,
   effectiveShortcut,
   isCharacterShortcut,
+  matchShortcut,
   type ShortcutAction,
-  type ShortcutDef
-} from "@/app/config/shortcuts.config"
+  type ShortcutDef,
+  SHORTCUTS
+} from "@/app/config"
 import { request } from "@/shared/events/index"
 
 /**

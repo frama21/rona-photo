@@ -1,6 +1,6 @@
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { outputToSourceUV } from "@/core/export/helpers/tile-geometry.helpers"
-import { EDGE_STEPS, MAX_COVER, EPS } from "@/core/render/constants/cover-scale.constants"
+import { EDGE_STEPS, EPS, MAX_COVER } from "@/core/render/constants"
 
 /**
  * Whether every point along the output frame's border reads from inside the source photo.

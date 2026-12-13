@@ -1,4 +1,4 @@
-import type { ExportQueueState } from "../types/export-queue.types"
+import type { ExportQueueState } from "../types"
 
 /** Initial (hidden) queue. */
 export const EMPTY_QUEUE: ExportQueueState = {

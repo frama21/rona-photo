@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 
 /**
  * One titled group of the export form, with a one-line hint so every setting explains itself.

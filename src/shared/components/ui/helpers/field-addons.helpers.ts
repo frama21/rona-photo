@@ -1,4 +1,4 @@
-import type { FieldAddonProps } from "../types/field-addons.types"
+import type { FieldAddonProps } from "../types"
 
 /**
  * Splits the shared icon props from the rest, and says which wrappers a field needs.

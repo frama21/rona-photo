@@ -7,11 +7,7 @@ import type {
   LinearTarget,
   RadialTarget
 } from "@/features/develop/components/viewer/types/mask-geometry.types"
-import {
-  ROTATE_HANDLE_GAP,
-  HANDLE_HIT_PX,
-  MIN_RADIUS
-} from "@/features/develop/components/viewer/constants/mask-geometry.constants"
+import { HANDLE_HIT_PX, MIN_RADIUS, ROTATE_HANDLE_GAP } from "@/features/develop/components/viewer/constants"
 
 /**
  * Rotates a screen-space delta (e.g. pointer − pivot) by angleDeg, using the

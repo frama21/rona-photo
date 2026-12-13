@@ -1,4 +1,4 @@
-import type { GridLayoutInput, GridLayout } from "@/shared/types/virtual-grid.types"
+import type { GridLayout, GridLayoutInput } from "@/shared/types"
 
 /**
  * Columns, cell size and total height of a responsive grid.

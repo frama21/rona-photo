@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest"
-import { buildExifBlock } from "@/core/codecs/exif/helpers/exif-writer.helpers"
-import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helpers"
-import { createPngEncoder } from "@/core/codecs/encode/services/streaming-png.service"
-import { memorySink } from "@/core/storage/services/byte-sink.service"
+import { buildExifBlock, extractExif } from "@/core/codecs/exif/helpers"
+import { createPngEncoder } from "@/core/codecs/encode/services"
+import { memorySink } from "@/core/storage/services"
 
 describe("extractExif (composable exifreader build)", () => {
   it("reads camera, lens, exposure and GPS from a PNG eXIf chunk", async () => {

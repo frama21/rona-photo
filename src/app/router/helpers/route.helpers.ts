@@ -1,6 +1,6 @@
 import type { AppView } from "@/app/stores"
 import type { RouteEntry } from "../paths"
-import { ROUTES } from "../constants/routes.constants"
+import { ROUTES } from "../constants"
 
 /**
  * The route that shows a screen.

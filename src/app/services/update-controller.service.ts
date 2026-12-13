@@ -4,7 +4,7 @@
  * an update can never reload the page mid-edit. `apply` is the registered service worker's `updateSW(true)`.
  */
 
-import type { UpdateHost } from "@/app/types/update-controller.types"
+import type { UpdateHost } from "@/app/types"
 
 /**
  * Creates the controller that applies a waiting update when it is safe: no project open, or the user asked.

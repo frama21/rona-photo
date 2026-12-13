@@ -4,16 +4,13 @@ import * as React from "react"
 import { useAppStore } from "@/app/stores"
 import { renderSignature, type ImageRecord } from "@/shared/entities/image-record"
 import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { useImageGestures } from "@/shared/hooks/useImageGestures"
+import { cn } from "@/shared/helpers"
+import { useImageGestures } from "@/shared/hooks"
 import { ChipTabs, LookStrip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import {
-  groupByFolder,
-  confirmDeletePreset
-} from "@/features/develop/components/presets/helpers/preset-gallery.helpers"
-import { usePresetPreviews } from "@/features/develop/components/presets/hooks/usePresetPreviews"
+import { useEditorStore } from "../../../stores"
+import { confirmDeletePreset, groupByFolder } from "@/features/develop/components/presets/helpers"
+import { usePresetPreviews } from "@/features/develop/components/presets/hooks"
 
 /**
  * One gallery tile: the rendered look and its name. Tap applies; long-press runs `onLongPress` (delete) when given.

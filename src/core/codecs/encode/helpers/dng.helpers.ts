@@ -1,5 +1,5 @@
-import { TYPE } from "@/core/codecs/encode/constants/dng.constants"
-import type { Entry } from "@/core/codecs/encode/types/dng.types"
+import { TYPE } from "@/core/codecs/encode/constants"
+import type { Entry } from "@/core/codecs/encode/types"
 
 /**
  * A SHORT value as a big-endian 4-byte IFD value field.

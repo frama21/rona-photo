@@ -1,5 +1,5 @@
-import { HTML_SINKS, SCRIPT_SINKS } from "@/app/constants/trusted-types-policy.constants"
-import type { PolicyFactory } from "@/app/types/trusted-types-policy.types"
+import { HTML_SINKS, SCRIPT_SINKS } from "@/app/constants"
+import type { PolicyFactory } from "@/app/types"
 
 /**
  * Whether a script URL may be trusted: same-origin http(s), or a `blob:` URL minted by this origin.

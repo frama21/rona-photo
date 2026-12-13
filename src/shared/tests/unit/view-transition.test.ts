@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
-import { canViewTransition, nameSharedElement, runViewTransition } from "@/shared/services/view-transition.service"
+import { canViewTransition, nameSharedElement, runViewTransition } from "@/shared/services"
 
 type Doc = { startViewTransition?: unknown }
 const doc = document as unknown as Doc

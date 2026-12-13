@@ -1,4 +1,4 @@
-import type { ConnectionHints } from "@/shared/types/device.types"
+import type { ConnectionHints } from "@/shared/types"
 import { isSlowDevice } from "./device.helpers"
 
 /**

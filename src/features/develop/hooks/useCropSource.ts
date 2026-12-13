@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import { useEditorStore } from "../stores/editor.store"
+import { useEditorStore } from "../stores"
 
 /**
  * Pixel size of the photo being cropped, after any quarter-turn (the crop rect is normalised to this frame).

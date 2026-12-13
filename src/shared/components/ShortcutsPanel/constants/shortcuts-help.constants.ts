@@ -1,4 +1,4 @@
-import type { ShortcutAction } from "@/app/config/shortcuts.config"
+import type { ShortcutAction } from "@/app/config"
 import type { MessageKey } from "@/shared/i18n"
 
 // Apple keyboards show ⌘/⌥. `navigator.platform` is deprecated; the user agent carries the same hint everywhere.

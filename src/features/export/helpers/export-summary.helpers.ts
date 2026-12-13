@@ -1,6 +1,6 @@
 import type { ExportSettings } from "@/shared/entities/preset"
 import type { t as Translate } from "@/shared/i18n"
-import { RESIZE, COLOR } from "@/features/export/constants/export-summary.constants"
+import { COLOR, RESIZE } from "@/features/export/constants"
 
 /**
  * One line that says what an export will produce ("JPEG, quality 85, 2048 px long edge, sRGB, watermark, 12 photos").

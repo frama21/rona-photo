@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { clearErrorLog, recentErrors } from "@/shared/services/error-log.service"
+import { clearErrorLog, recentErrors } from "@/shared/services"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
-import { isIgnorableError, watchRuntimeErrors } from "../../services/runtime-errors.service"
+import { isIgnorableError, watchRuntimeErrors } from "../../services"
 
 let stop: () => void
 beforeEach(() => {

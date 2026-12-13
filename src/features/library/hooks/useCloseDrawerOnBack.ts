@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { on } from "@/shared/events"
-import { useLibraryUiStore } from "../stores/library-ui.store"
+import { useLibraryUiStore } from "../stores"
 
 /**
  * Browser Back closes the open mobile catalog drawer first (route-sync asks with the `back` event).

@@ -1,5 +1,5 @@
-import type { LinearImage } from "@/core/color/types/raw-color.types"
-import { F16, U8 } from "@/core/render/constants/webgpu-renderer.constants"
+import type { LinearImage } from "@/core/color/types"
+import { F16, U8 } from "@/core/render/constants"
 import { isLinearImage } from "./pv2-input.helpers"
 
 /**

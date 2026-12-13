@@ -3,10 +3,10 @@
 import { confirmDialog } from "@/shared/components/ui"
 import { ClipboardPaste, Copy, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { useLibraryUiStore } from "../stores/library-ui.store"
-import type { ActionDef } from "@/features/library/types/library-selection-bar.types"
+import { useLibraryUiStore } from "../stores"
+import type { ActionDef } from "@/features/library/types"
 import { showAction } from "@/shared/components/ActionHud"
 import { removeWithUndo } from "@/shared/services/catalog"
 

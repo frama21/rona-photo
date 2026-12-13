@@ -1,4 +1,4 @@
-import type { McpApp, McpErrorCode } from "../types/mcp-bridge.types"
+import type { McpApp, McpErrorCode } from "../types"
 
 /** Default WebSocket port per app (127.0.0.1). The server reads `<APP>_MCP_PORT`; the tab uses the port in Settings. */
 export const MCP_BRIDGE_PORTS: Record<McpApp, number> = {

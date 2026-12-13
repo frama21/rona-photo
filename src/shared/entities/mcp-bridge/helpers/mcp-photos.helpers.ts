@@ -1,4 +1,4 @@
-import type { McpListPhotosParams, McpPhotoLike } from "../types/mcp-bridge.types"
+import type { McpListPhotosParams, McpPhotoLike } from "../types"
 
 /**
  * The compact form of a photo that `list_photos` and `get_photo` return (no file contents, no edit settings).

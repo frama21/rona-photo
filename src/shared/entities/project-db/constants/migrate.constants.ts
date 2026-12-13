@@ -1,4 +1,4 @@
-import type { Migration } from "@/shared/entities/project-db/types/migrate.types"
+import type { Migration } from "@/shared/entities/project-db/types"
 
 /**
  * Schema evolution of the project database (SRS-DAT-002…005, ADR-0008).

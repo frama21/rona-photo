@@ -15,7 +15,7 @@
  */
 
 import { clamp } from "@/core/helpers"
-import type { GuideLine, Pt, GuidedUprightResult } from "@/features/develop/types/guided-upright.types"
+import type { GuidedUprightResult, GuideLine, Pt } from "@/features/develop/types"
 
 /**
  * [0,1] y-down → the shader's centered, y-up frame.

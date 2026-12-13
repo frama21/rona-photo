@@ -1,5 +1,5 @@
 import * as React from "react"
-import type { PreviewPaneProps } from "./types/preview-pane.types"
+import type { PreviewPaneProps } from "./types"
 
 /** The 3:2 preview above a hover list (design system PreviewPane): presets, profiles, history, snapshots. */
 export function PreviewPane({ url, message, caption }: Readonly<PreviewPaneProps>): React.JSX.Element {

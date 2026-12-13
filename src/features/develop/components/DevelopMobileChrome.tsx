@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react"
 import { useT } from "@/shared/i18n"
-import { isEditOpen, isSheetOpen, sheetSectionOf } from "../helpers/mobile-chrome.helpers"
-import { useDevelopUiStore } from "../stores/develop-ui.store"
-import { useEditorStore } from "../stores/editor.store"
+import { isEditOpen, isSheetOpen, sheetSectionOf } from "../helpers"
+import { useDevelopUiStore, useEditorStore } from "../stores"
 import { AdjustmentPanel, CurveModeBar, CurveOverlay } from "./edit-panel"
 import { MobileEditTools, MobileSheet, MobileToolGrid, MobileToolbar } from "./MobileToolbar"
 

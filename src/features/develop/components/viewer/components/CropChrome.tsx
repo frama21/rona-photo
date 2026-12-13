@@ -1,15 +1,10 @@
 /** Presentation of the crop overlay: dimmed surround, rect + guides, drag zones, handles, angle readout, hint. */
 
-import { cn } from "@/shared/helpers/cn.helpers"
-import type { DragMode } from "@/features/develop/components/viewer/types/crop-drag.types"
+import { cn } from "@/shared/helpers"
+import type { CropChromeProps, DragMode } from "@/features/develop/components/viewer/types"
 import { useLocale, useT } from "@/shared/i18n"
-import {
-  HANDLE_CURSORS,
-  HANDLE_LABELS,
-  FINE_GRID_PX
-} from "@/features/develop/components/viewer/constants/crop-chrome.constants"
-import { formatAngle } from "@/features/develop/components/viewer/helpers/crop-chrome.helpers"
-import type { CropChromeProps } from "@/features/develop/components/viewer/types/crop-chrome.types"
+import { FINE_GRID_PX, HANDLE_CURSORS, HANDLE_LABELS } from "@/features/develop/components/viewer/constants"
+import { formatAngle } from "@/features/develop/components/viewer/helpers"
 
 export function CropChrome({
   dispW,

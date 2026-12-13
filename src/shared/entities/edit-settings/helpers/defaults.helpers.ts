@@ -1,14 +1,5 @@
-import type {
-  ColorRange,
-  CurvePoint,
-  EditSettings,
-  MaskAdjustments,
-  ToneCurve
-} from "../types/edit-settings.types"
-import {
-  COLOR_RANGES,
-  DEFAULT_CAMERA_PROFILE
-} from "@/shared/entities/edit-settings/constants/edit-settings.constants"
+import type { ColorRange, CurvePoint, EditSettings, MaskAdjustments, ToneCurve } from "../types"
+import { COLOR_RANGES, DEFAULT_CAMERA_PROFILE } from "@/shared/entities/edit-settings/constants"
 
 /**
  * HSL adjustments at zero for every colour range.

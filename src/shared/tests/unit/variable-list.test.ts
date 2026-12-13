@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { rowOffsets, visibleRows } from "@/shared/helpers/variable-list.helpers"
+import { rowOffsets, visibleRows } from "@/shared/helpers"
 
 describe("variable list", () => {
   const offsets = rowOffsets([100, 50, 200, 100], 10)

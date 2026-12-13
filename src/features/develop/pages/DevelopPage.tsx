@@ -1,10 +1,12 @@
 /** Develop view (UID §7.2 desktop, §8.2 mobile): viewer + tools + panels. Composition only. */
-import { DesktopAdjustmentPanel } from "../components/DesktopAdjustmentPanel"
-import { DevelopEffects } from "../components/DevelopEffects"
-import { DevelopGate } from "../components/DevelopGate"
-import { DevelopMobileChrome } from "../components/DevelopMobileChrome"
-import { DevelopViewerMain } from "../components/DevelopViewerMain"
-import { MobileInfoDialog } from "../components/MobileInfoDialog"
+import {
+  DesktopAdjustmentPanel,
+  DevelopEffects,
+  DevelopGate,
+  DevelopMobileChrome,
+  DevelopViewerMain,
+  MobileInfoDialog
+} from "../components"
 import { Filmstrip } from "../components/Filmstrip"
 import { MobileHistogramOverlay } from "../components/histogram"
 import { DevelopLeftPanel } from "../components/left-panel"

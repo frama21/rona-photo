@@ -1,6 +1,6 @@
 import { TooltipProvider } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { WelcomeMainProps } from "../types/welcome.types"
+import type { WelcomeMainProps } from "../types"
 
 /**
  * The Welcome landmark. Its id matches SkipLink's target, as Library and Develop do — without it the skip link has

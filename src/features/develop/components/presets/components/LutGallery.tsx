@@ -12,11 +12,11 @@ import { confirmDialog, LookStrip, Slider, SliderField, toast } from "@/shared/c
 import { useT } from "@/shared/i18n"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { LookTile } from "./PresetGallery"
-import { usePresetPreviews } from "@/features/develop/components/presets/hooks/usePresetPreviews"
-import type { Look } from "@/features/develop/components/presets/types/preset-gallery.types"
-import { useEditorStore } from "../../../stores/editor.store"
-import { NONE } from "@/features/develop/components/presets/constants/lut-gallery.constants"
-import { applyLut } from "@/features/develop/components/presets/helpers/lut-gallery.helpers"
+import { usePresetPreviews } from "@/features/develop/components/presets/hooks"
+import type { Look } from "@/features/develop/components/presets/types"
+import { useEditorStore } from "../../../stores"
+import { NONE } from "@/features/develop/components/presets/constants"
+import { applyLut } from "@/features/develop/components/presets/helpers"
 
 export function LutGallery(): React.JSX.Element | null {
   const id = useEditorStore(s => s.editingImageId)

@@ -1,4 +1,4 @@
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { RonaMark } from "./RonaMark"
 
 /**

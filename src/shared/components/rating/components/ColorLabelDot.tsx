@@ -1,7 +1,7 @@
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import type { ColorLabelDotProps } from "@/shared/components/rating/types/color-label-dot.types"
-import { LABEL_DOT_CLASSES } from "@/shared/components/rating/constants/color-label-dot.constants"
+import type { ColorLabelDotProps } from "@/shared/components/rating/types"
+import { LABEL_DOT_CLASSES } from "@/shared/components/rating/constants"
 
 /** Small colored dot representing an image color label; 'none' renders nothing. */
 export function ColorLabelDot({ label, size = 8 }: Readonly<ColorLabelDotProps>) {

@@ -1,5 +1,5 @@
 /** Application bootstrap (TDD §3.1 app/init). */
-import { initStorage } from "@/core/storage/services/storage.service"
+import { cleanupExportScratch, initStorage } from "@/core/storage/services"
 import { getProjectDirHandle } from "@/shared/services/catalog/services/project-registry.service"
 import { stampProjectDb } from "@/shared/services/catalog/services/db-watch.service"
 import { useAppStore } from "@/app/stores"
@@ -17,12 +17,11 @@ import {
   registerDirHandleResolver,
   startPersistence
 } from "../stores/persistence"
-import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helpers"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
-import { setOperationReporter } from "@/core/ai/services/operation-reporter.service"
+import { watchTrustedTypesViolations } from "@/shared/helpers"
+import { errorMessage } from "@/core/helpers"
+import { setOperationReporter } from "@/core/ai/services"
 import { toast } from "@/shared/components/ui"
-import { clearExportRunning, readUnfinishedExport } from "@/shared/services/export-trace.service"
-import { cleanupExportScratch } from "@/core/storage/services/export-scratch.service"
+import { clearExportRunning, readUnfinishedExport } from "@/shared/services"
 import { pendingExportJobId, watchExportResume } from "@/features/export"
 
 /**

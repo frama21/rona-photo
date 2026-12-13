@@ -1,4 +1,4 @@
-import type { LinearImage } from "@/core/color/types/raw-color.types"
+import type { LinearImage } from "@/core/color/types"
 
 /** What Develop renders a photo from (see `loadEditSource`). */
 export interface EditSource {

@@ -1,5 +1,5 @@
 import type { ImageRecord } from "@/shared/entities/image-record/index"
-import { EDIT_FIELDS } from "@/features/develop/constants/use-editing-image.constants"
+import { EDIT_FIELDS } from "@/features/develop/constants"
 
 /**
  * True when `a` and `b` differ at most in the edit fields.

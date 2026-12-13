@@ -1,6 +1,6 @@
-import { supportsFileSystemAccess } from "@/core/storage/helpers/filesystem-api.helpers"
+import { supportsFileSystemAccess } from "@/core/storage/helpers"
 import { RonaMark, RonaWordmark } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 
 /** The logo, the title and the one-sentence purpose; the left column on a wide screen, the top block on a phone. */

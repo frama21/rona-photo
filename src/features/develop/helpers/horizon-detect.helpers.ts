@@ -1,13 +1,13 @@
-import type { HorizonResult } from "@/features/develop/types/horizon-detect.types"
+import type { HorizonResult } from "@/features/develop/types"
 import {
-  MAX_TILT_DEG,
-  BIN_SIZE_DEG,
   BIN_COUNT,
-  SMOOTH_RADIUS,
+  BIN_SIZE_DEG,
+  MAX_TILT_DEG,
   MIN_MAGNITUDE,
-  TOP_FRACTION,
-  NO_HORIZON
-} from "@/features/develop/constants/horizon-detect.constants"
+  NO_HORIZON,
+  SMOOTH_RADIUS,
+  TOP_FRACTION
+} from "@/features/develop/constants"
 
 /**
  * Rec. 709 luma of every pixel.

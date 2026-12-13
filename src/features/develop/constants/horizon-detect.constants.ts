@@ -1,4 +1,4 @@
-import type { HorizonResult } from "@/features/develop/types/horizon-detect.types"
+import type { HorizonResult } from "@/features/develop/types"
 
 /** Only edges within this many degrees of horizontal are considered. */
 export const MAX_TILT_DEG = 20

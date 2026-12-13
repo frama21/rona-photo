@@ -10,9 +10,9 @@
  * TRC: a gamma curve for Adobe RGB, a sampled sRGB curve for Display P3.
  */
 
-import { srgbToLinear } from "@/core/color/helpers/conversions.helpers"
-import type { Space } from "@/core/codecs/encode/types/icc-profiles.types"
-import { PRIMARIES, D50, ADOBE_GAMMA } from "@/core/codecs/encode/constants/icc-profiles.constants"
+import { srgbToLinear } from "@/core/color/helpers"
+import type { Space } from "@/core/codecs/encode/types"
+import { ADOBE_GAMMA, D50, PRIMARIES } from "@/core/codecs/encode/constants"
 
 /** Little byte-list writer for big-endian ICC fields. */
 class Writer {

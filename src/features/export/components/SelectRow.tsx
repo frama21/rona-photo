@@ -1,5 +1,5 @@
 import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui"
-import type { SelectFieldProps } from "@/features/export/types/select-row.types"
+import type { SelectFieldProps } from "@/features/export/types"
 
 /** Just the Select (no label), for rows that pair it with other controls. */
 function SelectField<T extends string>({

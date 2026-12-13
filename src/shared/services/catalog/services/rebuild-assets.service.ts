@@ -8,19 +8,18 @@
  * lazy regeneration brings the edited look, and starts the background warm-up of the RAWs.
  */
 
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
-import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config/app.config"
+import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
-import { decodeImageFile } from "@/core/codecs/decode/services/decode-image.service"
-import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helpers"
+import { decodeImageFile } from "@/core/codecs/decode/services"
+import { generateThumbnails } from "@/core/codecs/decode/helpers"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
 import { isThumbnailCurrent } from "@/shared/services/processing/services/thumbnail.service"
 import { requestStaleThumbnails } from "@/shared/services/processing/services/thumbnail-freshness.service"
 import { trimLinearCache } from "@/shared/services/processing/services/linear-cache.service"
-import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
-import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helpers"
+import { importProfile, sizesFor } from "@/shared/services/catalog/helpers"
 import { t } from "@/shared/i18n"
 import { getOriginalBlob } from "./project.service"
 

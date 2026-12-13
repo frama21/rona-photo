@@ -1,20 +1,15 @@
 import { useRef } from "react"
 import { FolderOpen, ImagePlus, Upload } from "lucide-react"
 import { attachSidecars, toScannedFiles } from "@/shared/services/catalog"
-import {
-  fileExtension,
-  pickDirectory,
-  scanDirectory,
-  supportsFileSystemAccess
-} from "@/core/storage/helpers/filesystem-api.helpers"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
-import { IMPORTABLE_EXTENSIONS } from "@/app/config/app.config"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { fileExtension, pickDirectory, scanDirectory, supportsFileSystemAccess } from "@/core/storage/helpers"
+import type { ScannedFile } from "@/core/storage/types"
+import { IMPORTABLE_EXTENSIONS } from "@/app/config"
+import { cn } from "@/shared/helpers"
 import { Button, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { ACCEPT } from "../constants/import.constants"
-import { collectDropped, droppedEntries } from "@/shared/services/dropped-files.service"
-import { useImportStore } from "../stores/import.store"
+import { ACCEPT } from "../constants"
+import { collectDropped, droppedEntries } from "@/shared/services"
+import { useImportStore } from "../stores"
 
 /** The drop target plus the file and folder pickers; everything found is staged in the import store. */
 export function DropZone() {

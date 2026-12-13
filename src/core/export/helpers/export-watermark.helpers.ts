@@ -1,5 +1,5 @@
 import { clamp } from "@/core/helpers"
-import { DEFAULT_OPACITY } from "../constants/watermark.constants"
+import { DEFAULT_OPACITY } from "../constants"
 import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset"
 
 /**

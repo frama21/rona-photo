@@ -1,4 +1,4 @@
-import type { Bullet, ChangeGroup, Inline, Release } from "../types/changelog.types"
+import type { Bullet, ChangeGroup, Inline, Release } from "../types"
 
 /**
  * Splits one line of changelog markdown into text, **bold**, *italic*, `code` and [links](https://…). Anything else stays

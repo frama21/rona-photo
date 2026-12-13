@@ -1,5 +1,5 @@
-import { MAX_LUT_CUBE_SIZE } from "@/core/render/constants/lut.constants"
-import type { ParsedLUT } from "@/core/render/types/lut.types"
+import { MAX_LUT_CUBE_SIZE } from "@/core/render/constants"
+import type { ParsedLUT } from "@/core/render/types"
 
 /**
  * Rejects a .cube size that is missing, too large, or not backed by enough values.

@@ -1,8 +1,8 @@
 import type { EditSettings } from "@/shared/entities/edit-settings/index"
 import { AUTO_PARAMS } from "@/features/develop/components/edit-panel/constants/light-panel.constants"
-import { snap } from "@/shared/helpers/slider-model.helpers"
+import { snap } from "@/shared/helpers"
 import { useAppStore } from "@/app/stores/index"
-import { useEditorStore } from "@/features/develop/stores/editor.store"
+import { useEditorStore } from "@/features/develop/stores"
 
 /**
  * Cuts an Auto result down to AUTO_PARAMS (the heuristic and the model also estimate white balance) and snaps each

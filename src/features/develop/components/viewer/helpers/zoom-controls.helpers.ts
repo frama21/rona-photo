@@ -1,6 +1,6 @@
-import { useEditorStore } from "@/features/develop/stores/editor.store"
+import { useEditorStore } from "@/features/develop/stores"
 import { clamp } from "@/core/helpers/index"
-import { MIN_ZOOM, MAX_ZOOM } from "@/app/config/app.config"
+import { MAX_ZOOM, MIN_ZOOM } from "@/app/config"
 
 /**
  * Zooms to a level (0 = fit), keeping the view centred.

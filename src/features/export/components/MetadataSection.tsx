@@ -1,7 +1,7 @@
 import { Lock } from "lucide-react"
 import { Label, Switch } from "@/shared/components/ui"
-import { anyRecordHasLocation } from "@/features/export/helpers/export-form.helpers"
-import type { ExportForm } from "@/features/export/types/use-export-form.types"
+import { anyRecordHasLocation } from "@/features/export/helpers"
+import type { ExportForm } from "@/features/export/types"
 import { FormSection } from "./FormSection"
 import { useT } from "@/shared/i18n"
 

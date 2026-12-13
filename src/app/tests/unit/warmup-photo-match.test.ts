@@ -36,11 +36,6 @@ vi.mock("@/shared/services/catalog/services/project.service", () => ({
 }))
 const renderThumbnailNow = vi.fn(async (..._a: unknown[]) => true)
 const thumbCurrent = vi.hoisted(() => ({ value: false }))
-vi.mock("@/shared/services/processing/services/thumbnail.service", () => ({
-  renderThumbnailNow: (img: unknown) => renderThumbnailNow(structuredClone(img)),
-  isThumbnailCurrent: () => thumbCurrent.value,
-  invalidateThumbnail: vi.fn()
-}))
 const cachedLinear = vi.hoisted(() => ({ value: null as unknown }))
 const trim = vi.fn(async (..._a: unknown[]) => undefined)
 vi.mock("@/shared/services/processing/services/linear-cache.service", () => ({
@@ -99,7 +94,15 @@ beforeEach(() => {
   )
 })
 
-const load = () => import("@/shared/services/processing/services/preview-loader.service")
+const load = async () => {
+  const { setThumbnailPort } = await import("@/shared/services/processing/services/thumbnail-port.service")
+  setThumbnailPort({
+    invalidate: vi.fn(),
+    isCurrent: () => thumbCurrent.value,
+    renderNow: img => renderThumbnailNow(structuredClone(img))
+  })
+  return import("@/shared/services/processing/services/preview-loader.service")
+}
 
 describe("warmEditSource and the photo match", () => {
   it("caches the source within the limit, stores the match, then renders the thumbnail once, in the matched look", async () => {

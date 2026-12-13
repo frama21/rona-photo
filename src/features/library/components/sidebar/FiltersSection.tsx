@@ -3,7 +3,7 @@ import type { Flag, Rating } from "@/shared/entities/image-record"
 import { COLOR_LABELS } from "@/shared/entities/image-record"
 import { ColorLabelDot, RatingStars } from "@/shared/components/rating"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import {
   Button,
   IconTooltip,
@@ -18,10 +18,10 @@ import {
   ToggleGroupItem
 } from "@/shared/components/ui"
 import { DeleteRejectedButton } from "./DeleteRejectedButton"
-import { hasSidebarFilters } from "./helpers/filters.helpers"
+import { hasSidebarFilters } from "./helpers"
 import { SectionHeader } from "./Parts"
 import { useT } from "@/shared/i18n"
-import { FLAG_OPTIONS } from "./constants/filters-section.constants"
+import { FLAG_OPTIONS } from "./constants"
 
 export function FiltersSection() {
   const t = useT()

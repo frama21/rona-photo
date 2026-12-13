@@ -11,7 +11,7 @@ import {
   startPersistence
 } from "@/app/stores/persistence/db-sync.service"
 import { makeImageRecord } from "../../../../tests/factories"
-import { DB_VERSION } from "@/app/config/app.config"
+import { DB_VERSION } from "@/app/config"
 
 let store: ReturnType<typeof resetStore>
 const status = () => store.getState().status.dbSaveStatus

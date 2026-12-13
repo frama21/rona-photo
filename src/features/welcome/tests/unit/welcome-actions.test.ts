@@ -25,14 +25,14 @@ const confirmDialog = vi.hoisted(() => vi.fn(async () => true))
 vi.mock("@/shared/components/ui", () => ({ toast, confirmDialog }))
 
 import { useAppStore } from "@/app/stores"
-import { useWelcomeStore } from "../../stores/welcome.store"
+import { useWelcomeStore } from "../../stores"
 import {
   createBrowserProject,
   deleteRecentProject,
   dropPhotosAsProject,
   openFolderProject,
   openRecentProject
-} from "../../services/welcome-actions.service"
+} from "../../services"
 
 beforeEach(() => {
   vi.clearAllMocks()

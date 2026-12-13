@@ -13,14 +13,16 @@ import { loadMaskBitmap } from "./mask-bitmap.service"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
-import type { Renderer } from "@/core/render/types/renderer.types"
-import { applyRetouch } from "@/core/render/helpers/retouch.helpers"
-import { applyRetouchLinear } from "@/core/render/helpers/retouch-linear.helpers"
-import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helpers"
-import { croppedDimensions } from "@/core/render/helpers/crop-math.helpers"
-import { detailScaleFor } from "@/core/render/helpers/detail-scale.helpers"
+import type { Renderer } from "@/core/render/types"
+import {
+  applyAdjustmentsCPU,
+  applyRetouch,
+  applyRetouchLinear,
+  croppedDimensions,
+  detailScaleFor
+} from "@/core/render/helpers"
 import { getLutForSettings } from "./lut-store.service"
-import type { AnyCanvas, RenderRecordOptions } from "@/shared/services/processing/types/render-image.types"
+import type { AnyCanvas, RenderRecordOptions } from "@/shared/services/processing/types"
 
 /**
  * Grain is procedural and seeded per image; Develop and export must use the

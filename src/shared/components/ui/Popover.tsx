@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import type { ContentProps } from "./types/popover.types"
 
 const PopoverContent = React.forwardRef<HTMLDivElement, ContentProps>(
@@ -24,4 +24,4 @@ const PopoverContent = React.forwardRef<HTMLDivElement, ContentProps>(
 PopoverContent.displayName = "PopoverContent"
 
 export { PopoverContent }
-export { Popover, PopoverTrigger } from "./constants/popover.constants"
+export { Popover, PopoverTrigger } from "./constants"

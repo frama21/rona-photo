@@ -2,10 +2,10 @@ import { useAppStore } from "@/app/stores"
 import { Copy } from "lucide-react"
 import { Button, Input, Label, Separator, Spinner, Switch, toast } from "@/shared/components/ui"
 import { MCP_BRIDGE_PORTS } from "@/shared/entities/mcp-bridge"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { mcpConfigSnippet, statusTone } from "./helpers/claude-code-section.helpers"
-import { MCP_EXAMPLE_PROMPT, MCP_STATUS_KEY } from "./constants/claude-code-section.constants"
+import { mcpConfigSnippet, statusTone } from "./helpers"
+import { MCP_EXAMPLE_PROMPT, MCP_STATUS_KEY } from "./constants"
 
 /** Settings > MCP (Mcp.mdx): the opt-in switch, the connection status and the port. Desktop only. */
 export function ClaudeCodeSection() {

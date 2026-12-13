@@ -1,7 +1,7 @@
 import { useShortcutKey } from "@/shared/components/shortcut-key"
-import { PanelToggle } from "@/shared/components/PanelToggle/PanelToggle"
+import { PanelToggle } from "@/shared/components/PanelToggle"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
+import { DESKTOP_QUERY } from "@/app/config"
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Columns2, ImageOff, LayoutGrid, PanelLeft } from "lucide-react"
 import { useAppStore, type SortField } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
@@ -17,26 +17,26 @@ import {
   ToggleGroupItem,
   IconTooltip
 } from "@/shared/components/ui"
-import { computeGridLayout, gridNavigate } from "@/shared/helpers/virtual-grid.helpers"
-import { useVirtualRange } from "@/shared/hooks/useVirtualRange"
-import { useGridChangeAnimation } from "../../hooks/useGridChangeAnimation"
+import { computeGridLayout, gridNavigate } from "@/shared/helpers"
+import { useVirtualRange } from "@/shared/hooks"
+import { useGridChangeAnimation } from "../../hooks"
 import { GridItem } from "./GridItem"
 import { SearchField } from "./SearchField"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
-import { useLibraryUiStore } from "../../stores/library-ui.store"
+import { useLibraryUiStore } from "../../stores"
 import {
-  TARGET_CELL_WIDTH,
-  MOBILE_CELL_WIDTH,
-  MOBILE_BREAKPOINT,
-  THUMB_SIZES,
   GAP,
-  PADDING,
   META_STRIP,
+  MOBILE_BREAKPOINT,
+  MOBILE_CELL_WIDTH,
+  MOBILE_SORT_OPTIONS,
+  PADDING,
   SELECTION_BAR_SPACE,
   SORT_OPTIONS,
-  MOBILE_SORT_OPTIONS
-} from "./constants/image-grid.constants"
+  TARGET_CELL_WIDTH,
+  THUMB_SIZES
+} from "./constants"
 
 /** Virtualized library grid with toolbar (UID §6.2, PRD FR-CAT-004). */
 export function ImageGrid() {

@@ -1,3 +1,3 @@
-import { useExportForm } from "@/features/export/hooks/useExportForm"
+import { useExportForm } from "@/features/export/hooks"
 
 export type ExportForm = ReturnType<typeof useExportForm>

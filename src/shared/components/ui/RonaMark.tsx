@@ -1,5 +1,5 @@
-import { cn } from "@/shared/helpers/cn.helpers"
-import { LETTERS, MARK, MARK_SMALL, SMALL_MARK_BELOW, WORDMARK_WIDTH } from "./constants/rona-mark.constants"
+import { cn } from "@/shared/helpers"
+import { LETTERS, MARK, MARK_SMALL, SMALL_MARK_BELOW, WORDMARK_WIDTH } from "./constants"
 
 export function RonaMark({
   size = 24,

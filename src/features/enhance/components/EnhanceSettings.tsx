@@ -1,7 +1,7 @@
 import { Label, SegmentedControl, Slider } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEnhanceTargets } from "../hooks/useEnhanceTargets"
-import { useEnhanceStore } from "../stores/enhance.store"
+import { useEnhanceTargets } from "../hooks"
+import { useEnhanceStore } from "../stores"
 import { SourcePreview } from "./SourcePreview"
 
 /** The chosen enhancement's preview and its setting (denoise strength or upscale factor). */

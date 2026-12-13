@@ -15,9 +15,9 @@ import { useEffect, useRef } from "react"
 import { ChevronLeft, Info } from "lucide-react"
 import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useDevelopUiStore } from "../../../stores/develop-ui.store"
+import { useDevelopUiStore } from "../../../stores"
 import { UndoRedoButtons } from "../../navbar-actions/components/UndoRedoButtons"
-import type { MobileSheetProps } from "@/features/develop/components/MobileToolbar/types/mobile-sheet.types"
+import type { MobileSheetProps } from "@/features/develop/components/MobileToolbar/types"
 
 export function MobileSheet({
   open,

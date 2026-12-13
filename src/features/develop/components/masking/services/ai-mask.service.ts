@@ -10,26 +10,26 @@
  * referenced by AIMask.bitmapRef.
  */
 
-import { storage } from "@/core/storage/services/storage.service"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { storage } from "@/core/storage/services"
+import { uuid } from "@/shared/helpers"
 import { createDefaultMaskAdjustments } from "@/shared/entities/edit-settings"
 import type { AIMask } from "@/shared/entities/masks"
-import { aiSessions } from "@/core/ai/services/ai-session.service"
+import { aiSessions } from "@/core/ai/services"
 import { useAppStore } from "@/app/stores"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 import { t } from "@/shared/i18n"
 import {
-  DETECTOR_MODEL,
-  SEGMENTER_MODEL,
-  DETECTOR_INPUT_SIZE,
-  SEGMENTER_INPUT_SIZE,
-  PERSON_CLASS_ID,
+  BBOX_PADDING_RATIO,
   DETECTOR_CONF_THRESHOLD,
+  DETECTOR_INPUT_SIZE,
   DETECTOR_MEAN,
+  DETECTOR_MODEL,
   DETECTOR_STD,
-  BBOX_PADDING_RATIO
-} from "@/features/develop/components/masking/constants/ai-mask.constants"
-import type { Detection, GeneratedMask } from "@/features/develop/components/masking/types/ai-mask.types"
+  PERSON_CLASS_ID,
+  SEGMENTER_INPUT_SIZE,
+  SEGMENTER_MODEL
+} from "@/features/develop/components/masking/constants"
+import type { Detection, GeneratedMask } from "@/features/develop/components/masking/types"
 
 /**
  * Resizes a source straight to `size`×`size` (no letterbox) and reads back raw RGBA.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { parseCubeLUT, parse3dlLUT, parseLUT } from "@/core/render/helpers/lut.helpers"
+import { parse3dlLUT, parseCubeLUT, parseLUT } from "@/core/render/helpers"
 
 function identityCube(size: number): string {
   const lines = [`TITLE "Identity"`, `LUT_3D_SIZE ${size}`]

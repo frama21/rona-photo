@@ -1,5 +1,5 @@
 import type { PanelKey } from "@/shared/entities/edit-settings"
-import { ALL_PANELS, DEFAULT_UNCHECKED } from "../constants/preset-sync.constants"
+import { ALL_PANELS, DEFAULT_UNCHECKED } from "../constants"
 
 /**
  * The panels ticked by default (everything except crop, geometry and similar per-photo panels).

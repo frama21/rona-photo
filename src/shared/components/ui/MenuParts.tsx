@@ -6,8 +6,8 @@
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { ChevronRight } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { POPUP, ITEM } from "./constants/menu-parts.constants"
+import { cn } from "@/shared/helpers"
+import { ITEM, POPUP } from "./constants"
 import type { PopupProps, ItemProps } from "./types/menu-parts.types"
 
 /** Portal → Positioner → Popup, with the placement props Radix menus took on their content. */
@@ -87,4 +87,4 @@ const MenuSubContent = React.forwardRef<HTMLDivElement, PopupProps>((props, ref)
 MenuSubContent.displayName = "MenuSubContent"
 
 export { MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuSubTrigger, MenuSubContent }
-export { MenuSub } from "./constants/menu-parts.constants"
+export { MenuSub } from "./constants"

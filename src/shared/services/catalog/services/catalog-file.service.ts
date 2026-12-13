@@ -3,10 +3,10 @@
  * Katalog.mdx, "Aturan tulis", ADR-0045). A write re-reads the file, merges, writes `revision + 1` and keeps the
  * previous valid file as `.creative-suite.json.bak`. A readonly or corrupt catalog is never written.
  */
-import { APP_VERSION } from "@/app/config/app.config"
+import { APP_VERSION } from "@/app/config"
 import { CATALOG_SCHEMA_VERSION, catalogStatus, mergeCatalog, type Catalog } from "@/shared/entities/catalog"
-import type { CatalogRead, CatalogWrite } from "../types/catalog-file.types"
-import { CATALOG_BACKUP_FILENAME, CATALOG_FILENAME } from "../constants/catalog-file.constants"
+import type { CatalogRead, CatalogWrite } from "../types"
+import { CATALOG_BACKUP_FILENAME, CATALOG_FILENAME } from "../constants"
 
 /**
  * Who writes the catalog.

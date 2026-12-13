@@ -3,7 +3,7 @@ import {
   atomicWriteJSONInDirectory,
   readJSONFromDirectory,
   readJSONFromDirectoryStatus
-} from "@/core/storage/helpers/filesystem-api.helpers"
+} from "@/core/storage/helpers"
 
 /**
  * Minimal in-memory stand-in for a File System Access directory handle, covering

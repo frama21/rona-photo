@@ -3,14 +3,16 @@
  * file/folder pickers, duplicate skipping, and progress reporting. Composition only.
  */
 import { ModalFrame } from "@/shared/components/ModalFrame"
-import { DropZone } from "../components/DropZone"
-import { ImportFooter } from "../components/ImportFooter"
-import { ImportHeader } from "../components/ImportHeader"
-import { ImportOptions } from "../components/ImportOptions"
-import { ImportProgress } from "../components/ImportProgress"
-import { NoProjectNotice } from "../components/NoProjectNotice"
-import { StagedFiles } from "../components/StagedFiles"
-import { setImportOpen } from "../helpers/close-import.helpers"
+import {
+  DropZone,
+  ImportFooter,
+  ImportHeader,
+  ImportOptions,
+  ImportProgress,
+  NoProjectNotice,
+  StagedFiles
+} from "../components"
+import { setImportOpen } from "../helpers"
 
 export function ImportDialog() {
   return (

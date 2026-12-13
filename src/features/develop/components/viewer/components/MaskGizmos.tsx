@@ -7,22 +7,17 @@
 
 import { useId, useRef, useState } from "react"
 import type { BrushStroke } from "@/shared/entities/masks"
-import { formatSigned } from "@/shared/helpers/format.helpers"
-import {
-  hitLinear,
-  hitRadial,
-  radialAngleFromPointer,
-  radialRadiiFromPointer
-} from "../helpers/mask-geometry.helpers"
+import { formatSigned } from "@/shared/helpers"
+import { hitLinear, hitRadial, radialAngleFromPointer, radialRadiiFromPointer } from "../helpers"
 import type { Point } from "@/features/develop/components/viewer/types/mask-geometry.types"
 import { BrushLayer } from "./BrushLayer"
 import { LinearGizmo } from "./LinearGizmo"
 import { RadialGizmo } from "./RadialGizmo"
 import { MaskKeyHandles } from "./MaskKeyHandles"
 import { useLocale } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 import type { MaskGizmosProps, Drag } from "@/features/develop/components/viewer/types/mask-gizmos.types"
-import { ensureMask } from "@/features/develop/components/viewer/helpers/mask-gizmos.helpers"
+import { ensureMask } from "@/features/develop/components/viewer/helpers"
 
 export function MaskGizmos({ dispW, dispH, fullDispW, fullDispH, toImage, toDisplay }: Readonly<MaskGizmosProps>) {
   const locale = useLocale()

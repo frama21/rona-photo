@@ -14,11 +14,11 @@ import {
   toast,
   IconTooltip
 } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import type { CompareMode } from "./types/compare-view.types"
-import { GRID_LAYOUT, SPLIT_STEP, SPLIT_LARGE_STEP } from "./constants/compare-view.constants"
-import { clampPercent } from "./helpers/compare-view.helpers"
+import type { CompareMode } from "./types"
+import { GRID_LAYOUT, SPLIT_LARGE_STEP, SPLIT_STEP } from "./constants"
+import { clampPercent } from "./helpers"
 
 /**
  * Compare view (PRD FR-CAT-005).

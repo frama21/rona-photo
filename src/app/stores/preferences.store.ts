@@ -4,9 +4,8 @@
  */
 
 import { detectLocale, setLocale as applyLocale, type Locale } from "@/shared/i18n"
-import { i18nConfig } from "@/app/config/i18n.config"
-import type { AccentColor, Theme, UISlice } from "./types/stores.types"
-import type { Set, PreferenceKey } from "./types/preferences.types"
+import { i18nConfig } from "@/app/config"
+import type { AccentColor, PreferenceKey, Set, Theme, UISlice } from "./types"
 import { ACCENTS, DEFAULT_PREFERENCES } from "./constants/preferences.constants"
 
 /**

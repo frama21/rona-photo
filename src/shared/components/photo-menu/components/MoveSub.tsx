@@ -5,7 +5,7 @@ import {
   ContextMenuSubTrigger
 } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { MoveSubProps } from "../types/photo-menu-items.types"
+import type { MoveSubProps } from "../types"
 
 /** "Order in collection" submenu (a manually ordered collection): reorder without dragging. */
 export function MoveSub({ onMove }: Readonly<MoveSubProps>) {

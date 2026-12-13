@@ -1,6 +1,6 @@
 import { Badge } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { STEPS } from "../constants/suite-workflow.constants"
+import { STEPS } from "../constants"
 
 /** The four numbered steps; the app you are in carries "You are here". */
 export function WorkflowSteps() {

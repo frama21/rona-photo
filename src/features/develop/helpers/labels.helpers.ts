@@ -1,7 +1,7 @@
 /** English labels that come from engine data (slider metadata, crop presets…) → catalogue keys. */
 
 import type { t as Translate } from "@/shared/i18n"
-import { LABELS } from "@/features/develop/constants/labels.constants"
+import { LABELS } from "@/features/develop/constants"
 
 /**
  * Translated label for engine-owned English text; text that is not in the table (ratios like "3:2") passes through.

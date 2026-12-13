@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { Toaster } from "@/shared/components/ui/Toast"
-import { mcpConfigSnippet } from "../../components/sections/helpers/claude-code-section.helpers"
-import { ClaudeCodeSection } from "../../components/sections/ClaudeCodeSection"
-import { SettingsNav } from "../../components/SettingsNav"
+import { mcpConfigSnippet } from "../../components/sections/helpers"
+import { ClaudeCodeSection } from "../../components/sections"
+import { SettingsNav } from "../../components"
 
 /** Makes `matchMedia("(pointer: fine)")` answer. */
 function pointer(fine: boolean) {

@@ -6,14 +6,16 @@
  * non-RAW targets are skipped and the count reflects only the RAW photos. Composition only.
  */
 import { ModalFrame } from "@/shared/components/ModalFrame"
-import { EnhanceCount } from "../components/EnhanceCount"
-import { EnhanceFooter } from "../components/EnhanceFooter"
-import { EnhanceHeader } from "../components/EnhanceHeader"
-import { EnhanceOptions } from "../components/EnhanceOptions"
-import { EnhanceOutput } from "../components/EnhanceOutput"
-import { EnhanceSettings } from "../components/EnhanceSettings"
-import { SlowDeviceNote } from "../components/SlowDeviceNote"
-import { onEnhanceOpenChange } from "../helpers/enhance.helpers"
+import {
+  EnhanceCount,
+  EnhanceFooter,
+  EnhanceHeader,
+  EnhanceOptions,
+  EnhanceOutput,
+  EnhanceSettings,
+  SlowDeviceNote
+} from "../components"
+import { onEnhanceOpenChange } from "../helpers"
 
 export function EnhancementDialog() {
   return (

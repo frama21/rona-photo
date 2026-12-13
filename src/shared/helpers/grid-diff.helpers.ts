@@ -1,4 +1,4 @@
-import type { GridChange } from "@/shared/types/grid-diff.types"
+import type { GridChange } from "@/shared/types"
 
 /**
  * Tells what a grid update did to the cells on screen, so only real changes animate and scrolling never does.

@@ -1,4 +1,4 @@
-import { labelOf } from "../../../../helpers/labels.helpers"
+import { labelOf } from "../../../../helpers"
 import { Trash2 } from "lucide-react"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { Badge, Button, Label, NumberField, Slider, SliderField, SegmentedControl } from "@/shared/components/ui"
@@ -8,8 +8,8 @@ import type { SpotField } from "@/features/develop/components/viewer/types/retou
 import { PanelActions, PanelCaption } from "./PanelChrome"
 import { MobileRetouchPanel } from "./MobileRetouchPanel"
 import { useT, type MessageKey } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
-import type { ToolType } from "../../../../types/editor.types"
+import { useEditorStore } from "../../../../stores"
+import type { ToolType } from "../../../../types"
 import { SPOT_TOOLS } from "../../constants/retouch-panel.constants"
 
 function BrushSettingRow(

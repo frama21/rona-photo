@@ -8,8 +8,8 @@
 import { useRef } from "react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { useEditorStore } from "../stores/editor.store"
-import { sameIgnoringEdits } from "@/features/develop/helpers/use-editing-image.helpers"
+import { useEditorStore } from "../stores"
+import { sameIgnoringEdits } from "@/features/develop/helpers"
 
 /**
  * The photo being edited, without re-rendering on every edit (the record is replaced on each change).

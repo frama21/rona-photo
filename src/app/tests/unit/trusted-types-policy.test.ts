@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { allowScriptURL } from "../../services/trusted-types-policy.service"
+import { allowScriptURL } from "../../services"
 
 describe("Trusted Types default policy: script URLs", () => {
   const origin = "https://rona.example"

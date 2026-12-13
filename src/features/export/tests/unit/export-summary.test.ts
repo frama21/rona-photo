@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
 import { setLocale, t } from "@/shared/i18n"
-import { describeExport } from "../../helpers/export-summary.helpers"
+import { describeExport } from "../../helpers"
 import type { ExportSettings } from "@/shared/entities/preset"
 
 const base = {

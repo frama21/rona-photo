@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useAppStore } from "@/app/stores"
-import type { EnhanceTargets } from "../types/enhance.types"
+import type { EnhanceTargets } from "../types"
 
 /**
  * The RAW photos this run acts on (non-RAW are skipped, not processed).

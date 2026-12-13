@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach } from "vitest"
 import { renderHook } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
 import { makeImageRecord } from "../../../../../tests/factories"
-import { useEnhanceTargets } from "../../hooks/useEnhanceTargets"
-import { useEnhanceStore } from "../../stores/enhance.store"
-import { onEnhanceOpenChange } from "../../helpers/enhance.helpers"
+import { useEnhanceTargets } from "../../hooks"
+import { useEnhanceStore } from "../../stores"
+import { onEnhanceOpenChange } from "../../helpers"
 
 beforeEach(() => {
   useAppStore.setState(useAppStore.getInitialState(), true)

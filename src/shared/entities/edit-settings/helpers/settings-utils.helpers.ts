@@ -1,6 +1,6 @@
-import type { EditSettings, PanelKey } from "../types/edit-settings.types"
+import type { EditSettings, PanelKey } from "../types"
 import { createDefaultEditSettings } from "./defaults.helpers"
-import { PANEL_FIELDS } from "@/shared/entities/edit-settings/constants/defaults.constants"
+import { PANEL_FIELDS } from "@/shared/entities/edit-settings/constants"
 import { deepClone } from "@/core/helpers"
 import { clampEditSettings } from "./clamp-settings.helpers"
 import { keepPhotoMatch } from "./photo-match.helpers"

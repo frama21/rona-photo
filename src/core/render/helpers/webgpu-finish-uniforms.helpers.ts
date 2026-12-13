@@ -1,5 +1,5 @@
 import type { EditSettings } from "@/shared/entities/edit-settings"
-import type { TileUniforms } from "@/core/render/types/tile.types"
+import type { TileUniforms } from "@/core/render/types"
 import { clamp } from "@/core/helpers"
 import { sharpenTerms } from "@/core/render/helpers/detail-scale.helpers"
 

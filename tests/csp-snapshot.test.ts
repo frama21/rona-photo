@@ -5,12 +5,7 @@
  */
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
-import {
-  CONTENT_SECURITY_POLICY,
-  documentHeaders,
-  securityHeaders,
-  TRUSTED_TYPES_REPORT_ONLY
-} from "@/app/config/security-headers.config"
+import { CONTENT_SECURITY_POLICY, documentHeaders, securityHeaders, TRUSTED_TYPES_REPORT_ONLY } from "@/app/config"
 
 const APPROVED_CSP = [
   "default-src 'self'",

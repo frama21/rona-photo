@@ -1,7 +1,7 @@
 /** Pure point-list edits and drawing math for the Curve editor (ADR-0052). */
 import { CURVE_MAX_POINTS, CURVE_MIN_GAP, type CurvePoint, type ToneCurve } from "@/shared/entities/edit-settings"
 import { GRAPH_SIZE } from "../constants/tone-curve.constants"
-import type { ParametricRegion } from "../types/tone-curve.types"
+import type { ParametricRegion } from "../types"
 
 /**
  * Clamps a number into [lo, hi].

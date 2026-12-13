@@ -1,4 +1,4 @@
-import type { ExportCapabilities } from "@/core/export/types/export-profile.types"
+import type { ExportCapabilities } from "@/core/export/types"
 import { webgpuRequiredLimits } from "@/core/render/helpers/webgpu-limits.helpers"
 
 /**

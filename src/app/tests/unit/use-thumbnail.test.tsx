@@ -15,7 +15,7 @@ vi.mock("@/shared/services/processing", () => ({
 }))
 
 import { useAppStore } from "@/app/stores"
-import { useThumbnail } from "@/shared/services/catalog/hooks/useThumbnail"
+import { useThumbnail } from "@/shared/services/catalog"
 
 const image = (id: string) => ({ id, isRaw: false, processed: false, editSettings: {}, masks: [] }) as never
 

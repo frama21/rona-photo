@@ -2,8 +2,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useState } from "react"
-import { Slider } from "@/shared/components/ui/Slider"
-import { NumberField } from "@/shared/components/ui/NumberField"
+import { NumberField, Slider } from "@/shared/components/ui"
 
 beforeEach(() => {
   // Deterministic frames: every rAF callback runs on the next microtask-ish tick we control.

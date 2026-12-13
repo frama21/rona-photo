@@ -1,5 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings/types/defaults.types"
-import type { PanelKey, EditSettings } from "@/shared/entities/edit-settings/types/edit-settings.types"
+import type { EditSettings, PanelKey, ParamMeta } from "@/shared/entities/edit-settings/types"
 
 export const LIGHT_PARAMS: Record<string, ParamMeta> = {
   exposure: { label: "Exposure", min: -5, max: 5, step: 0.01, decimals: 2, defaultValue: 0, unit: "EV" },

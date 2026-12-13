@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from "@/shared/components/ui"
-import type { ExportForm } from "@/features/export/types/use-export-form.types"
+import type { ExportForm } from "@/features/export/types"
 import { useT } from "@/shared/i18n"
 
 /**

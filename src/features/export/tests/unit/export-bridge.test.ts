@@ -31,7 +31,7 @@ vi.mock("../../services/export.service", () => {
   }
 })
 
-import { planBridgeExport, runBridgeExport } from "../../services/export-bridge.service"
+import { planBridgeExport, runBridgeExport } from "../../services"
 
 const params = (over: Partial<McpExportParams> = {}): McpExportParams => ({
   photos: [],

@@ -1,7 +1,7 @@
 import { useId } from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { NO_COLOR } from "./constants/swatch-picker.constants"
-import type { SwatchPickerProps } from "./types/swatch-picker.types"
+import { cn } from "@/shared/helpers"
+import { NO_COLOR } from "./constants"
+import type { SwatchPickerProps } from "./types"
 
 /**
  * A colour choice in a radio group (design-system/components/SwatchPicker): 32 px circles 4 px apart with a 44 px touch target

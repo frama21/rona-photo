@@ -1,5 +1,5 @@
-import type { ShortcutDef } from "@/app/config/shortcuts.config"
-import { IS_MAC } from "../constants/shortcut-key.constants"
+import type { ShortcutDef } from "@/app/config"
+import { IS_MAC } from "../constants"
 
 /**
  * The text for one key: arrows as symbols, Space spelled out, a single character upper-cased.

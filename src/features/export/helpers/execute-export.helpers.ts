@@ -1,16 +1,16 @@
 import type { ExportSettings } from "@/shared/entities/preset"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { exportImages, getLastExportFolder } from "../services/export.service"
-import type { ExportDestination } from "@/features/export/types/export.types"
+import type { ExportDestination } from "@/features/export/types"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 import { useAppStore } from "@/app/stores"
-import { ensureHandlePermission } from "@/core/storage/helpers/filesystem-api.helpers"
+import { ensureHandlePermission } from "@/core/storage/helpers"
 import { readExportCheckpoint } from "../services/export-checkpoint.service"
 import { ensureDestinationAccess } from "../services/export-access.service"
 import { setExportRetry } from "@/shared/components/export-queue"
-import type { ExportResult } from "../types/export.types"
+import type { ExportResult } from "../types"
 
 /**
  * Runs the batch export in the background (the dialog closes first). Progress

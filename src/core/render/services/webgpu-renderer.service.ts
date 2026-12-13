@@ -16,7 +16,7 @@
 
 import { coverScale } from "../helpers/cover-scale.helpers"
 import { degToRad, clamp } from "@/core/helpers"
-import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helpers"
+import { hslToRgb, whiteBalanceGains } from "@/core/color/helpers"
 import {
   COLOR_RANGES,
   createDefaultEditSettings,
@@ -24,28 +24,26 @@ import {
   toneCurveTable,
   type EditSettings
 } from "@/shared/entities/edit-settings"
-import { ADJUST_CURVE_SLOT } from "../constants/pv2-shaders.constants"
-import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
-import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
-import type { ParsedLUT } from "@/core/render/types/lut.types"
-import { rasterizeBrushMask } from "../helpers/brush-raster.helpers"
 import {
-  MODULE_GEOMETRY,
+  ADJUST_CURVE_SLOT,
   MODULE_ADJUST,
-  MODULE_MASK,
-  MODULE_COVERAGE,
   MODULE_BLUR,
+  MODULE_COPY,
+  MODULE_COVERAGE,
   MODULE_FINISH,
-  MODULE_COPY
-} from "../constants/webgpu-shaders.constants"
-import type { GpuTarget } from "@/core/render/types/webgpu-renderer.types"
-import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
+  MODULE_GEOMETRY,
+  MODULE_MASK
+} from "../constants"
+import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
+import type { GpuTarget, ParsedLUT, Renderer, RenderOptions } from "@/core/render/types"
+import { rasterizeBrushMask } from "../helpers/brush-raster.helpers"
+import type { LinearImage, RawColor } from "@/core/color/types"
 import { clearDisplayTone, isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helpers"
 import { createSourceTexture } from "../helpers/webgpu-source.helpers"
 import { webgpuRequiredLimits } from "../helpers/webgpu-limits.helpers"
 import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helpers"
 import { finishUniforms } from "@/core/render/helpers/webgpu-finish-uniforms.helpers"
-import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constants"
+import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants"
 import { combineCode, halfToFloat } from "@/core/render/helpers/gpu-codes.helpers"
 
 export class WebGPURenderer implements Renderer {

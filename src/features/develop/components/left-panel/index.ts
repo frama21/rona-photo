@@ -1,1 +1,1 @@
-export { DevelopLeftPanel } from "./components/DevelopLeftPanel"
+export { DevelopLeftPanel } from "./components"

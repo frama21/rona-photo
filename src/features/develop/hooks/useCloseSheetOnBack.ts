@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { on } from "@/shared/events"
-import { useDevelopUiStore } from "../stores/develop-ui.store"
+import { useDevelopUiStore } from "../stores"
 
 /**
  * Browser Back closes the open mobile bottom sheet first (route-sync asks with the `back` event).

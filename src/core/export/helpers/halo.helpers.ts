@@ -1,6 +1,6 @@
 import type { EditSettings } from "@/shared/entities/edit-settings"
-import { BLUR_REACH_PX, HALO_PASSES, HALO_SAFETY_PX } from "@/core/export/constants/halo.constants"
-import type { HaloPass } from "@/core/export/types/halo.types"
+import { BLUR_REACH_PX, HALO_PASSES, HALO_SAFETY_PX } from "@/core/export/constants"
+import type { HaloPass } from "@/core/export/types"
 import { scaledReach } from "@/core/render/helpers/detail-scale.helpers"
 
 /**

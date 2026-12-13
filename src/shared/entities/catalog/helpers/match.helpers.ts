@@ -1,4 +1,4 @@
-import type { CatalogFile, MatchCandidate, MatchResult } from "../types/catalog.types"
+import type { CatalogFile, MatchCandidate, MatchResult } from "../types"
 
 // Matching catalog entries to the files found when a folder is opened (design-system/foundations/Katalog.mdx,
 // "Mencocokkan file saat folder dibuka"). Pure: the caller checks which paths exist and reads the candidates.

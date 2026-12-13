@@ -6,11 +6,11 @@
  */
 
 import { useEffect, useRef, useState } from "react"
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import { displayThumbName, renderSignature, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { requestThumbnail, releaseThumbnail, isThumbnailCurrent } from "../../processing"
 import { useAppStore } from "@/app/stores"
-import type { DisplaySize } from "@/shared/services/catalog/types/use-thumbnail.types"
+import type { DisplaySize } from "@/shared/services/catalog/types"
 
 /**
  * The object URL of a photo's thumbnail at a size, reloaded when a newer generation lands; requests a regeneration while mounted.

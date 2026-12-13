@@ -1,4 +1,4 @@
-import type { VariableRange } from "@/shared/types/variable-list.types"
+import type { VariableRange } from "@/shared/types"
 
 /**
  * Where each row starts when rows have different heights: the running sum of the heights before it, with `gap` between

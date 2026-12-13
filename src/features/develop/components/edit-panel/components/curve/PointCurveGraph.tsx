@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import {
   CURVE_CHANNELS,
@@ -9,7 +9,7 @@ import {
   type CurvePoint,
   type ToneCurve
 } from "@/shared/entities/edit-settings"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { useEditorStore } from "../../../../stores"
 import {
   CURVE_LINE_CLASS,
   CURVE_MODE_HISTORY,

@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react"
 import { Check, TriangleAlert } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { Spinner } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { SAVED_TEXT_MS } from "./constants/save-status-indicator.constants"
+import { SAVED_TEXT_MS } from "./constants"
 
 export function SaveStatusIndicator() {
   const t = useT()

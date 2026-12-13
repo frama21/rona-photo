@@ -1,6 +1,6 @@
 import { useAppStore } from "@/app/stores"
-import { SHORTCUTS, effectiveShortcut, type ShortcutAction } from "@/app/config/shortcuts.config"
-import { formatShortcut } from "../helpers/format-shortcut.helpers"
+import { effectiveShortcut, type ShortcutAction, SHORTCUTS } from "@/app/config"
+import { formatShortcut } from "../helpers"
 
 /**
  * The text of an action's current shortcut (the user's remap, if any), for a tooltip's `kbd`.

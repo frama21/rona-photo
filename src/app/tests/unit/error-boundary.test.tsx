@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest"
 import { cleanup, render, screen } from "@testing-library/react"
-import { GlobalErrorBoundary } from "../../providers/ErrorBoundary"
+import { GlobalErrorBoundary } from "../../providers"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
 
 afterEach(() => {

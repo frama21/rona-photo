@@ -3,7 +3,7 @@
  * floats (the GPU texture format). React-free and worker-safe.
  */
 
-import { LIBRAW_GAMMA } from "@/core/color/constants/raw-color.constants"
+import { LIBRAW_GAMMA } from "@/core/color/constants"
 
 /**
  * Coefficients of dcraw/LibRaw `gamma_curve(pwr, ts)` (port of its 48-step bisection).

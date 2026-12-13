@@ -1,7 +1,7 @@
 import { ImagePlus } from "lucide-react"
 import { useT } from "@/shared/i18n"
-import { useFileDrag } from "../hooks/useFileDrag"
-import { dropPhotosAsProject } from "../services/welcome-actions.service"
+import { useFileDrag } from "../hooks"
+import { dropPhotosAsProject } from "../services"
 
 /** Drag photos or folders onto Welcome: a full-window drop overlay that starts a new project with them. Pointer devices only. */
 export function WelcomeDropTarget() {

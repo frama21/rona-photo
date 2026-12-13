@@ -1,8 +1,8 @@
 import { X } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useImportStore } from "../stores/import.store"
+import { useImportStore } from "../stores"
 
 /** "N photos ready", with a button that clears them (hidden while importing). */
 export function StagedFiles() {

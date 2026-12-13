@@ -1,4 +1,4 @@
-import type { DragMode } from "@/features/develop/components/viewer/types/crop-drag.types"
+import type { DragMode } from "@/features/develop/components/viewer/types"
 import type { MessageKey } from "@/shared/i18n/index"
 
 export const HANDLE_CURSORS: Record<Exclude<DragMode, "move">, string> = {

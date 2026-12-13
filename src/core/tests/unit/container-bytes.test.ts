@@ -1,7 +1,7 @@
 /** Byte-level container helpers (SRS-BL-009): CRC and the Exif segment the streaming JPEG copies from a JPEG original. */
 import { describe, it, expect } from "vitest"
 import { crc32 } from "@/core/helpers"
-import { extractJpegExifSegment } from "@/core/codecs/exif/helpers/jpeg-exif.helpers"
+import { extractJpegExifSegment } from "@/core/codecs/exif/helpers"
 
 const bytes = (...n: number[]) => new Uint8Array(n)
 /** SOI + optional APP segments + SOS + EOI. */

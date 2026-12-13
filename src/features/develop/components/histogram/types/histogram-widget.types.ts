@@ -1,4 +1,4 @@
-import { DRAG_ZONES } from "@/features/develop/components/histogram/constants/histogram-widget.constants"
+import { DRAG_ZONES } from "@/features/develop/components/histogram/constants"
 
 export interface Point {
   x: number

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react"
 import { getRecentProjects } from "@/shared/services/catalog"
-import { storageBackend } from "@/core/storage/services/storage.service"
+import { storageBackend } from "@/core/storage/services"
 import { FileDown, ShieldCheck } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { Button, toast } from "@/shared/components/ui"
 import { writeSidecar } from "@/shared/services/catalog"
 import { Row } from "./Parts"
 import { useLocale, useT } from "@/shared/i18n"
-import { formatNumber } from "@/shared/helpers/format.helpers"
+import { formatNumber } from "@/shared/helpers"
 
 export function StorageSection() {
   const t = useT()

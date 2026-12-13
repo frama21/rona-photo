@@ -1,9 +1,9 @@
 import { FolderOpen } from "lucide-react"
-import { supportsFileSystemAccess } from "@/core/storage/helpers/filesystem-api.helpers"
+import { supportsFileSystemAccess } from "@/core/storage/helpers"
 import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { openFolderProject } from "../services/welcome-actions.service"
-import { useWelcomeStore } from "../stores/welcome.store"
+import { openFolderProject } from "../services"
+import { useWelcomeStore } from "../stores"
 
 /** "Open folder", the primary action: a folder-bound project; not shown where the browser has no File System Access API. */
 export function OpenFolderAction() {

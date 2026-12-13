@@ -4,11 +4,10 @@
  */
 import { fingerprint } from "@/shared/entities/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helpers"
-import { recordExport } from "../helpers/export-entry.helpers"
-import { shared } from "../helpers/catalog-mirror.helpers"
+import { getFileFromPath } from "@/core/storage/helpers"
+import { recordExport, shared } from "../helpers"
 import { updateCatalog } from "./catalog-file.service"
-import type { CatalogWrite } from "../types/catalog-file.types"
+import type { CatalogWrite } from "../types"
 
 /**
  * Writes (or updates) the catalog entry of a file just exported into the project folder. Never throws: a failed

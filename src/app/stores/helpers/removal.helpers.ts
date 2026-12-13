@@ -1,5 +1,4 @@
-import type { CatalogState } from "../types/removal.types"
-import type { RemovalSnapshot } from "../types/stores.types"
+import type { CatalogState, RemovalSnapshot } from "../types"
 
 /**
  * Remembers what "Remove from catalog" is about to drop, so it can be put back exactly: the records with their position

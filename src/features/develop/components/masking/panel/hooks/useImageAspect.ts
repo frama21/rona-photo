@@ -1,4 +1,4 @@
-import { useEditorStore } from "@/features/develop/stores/editor.store"
+import { useEditorStore } from "@/features/develop/stores"
 import { useAppStore } from "@/app/stores/index"
 
 /**

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import { ChevronRight, Image as ImageIcon } from "lucide-react"
 import { Button, Label, Switch } from "@/shared/components/ui"
-import { WATERMARK_POSITIONS } from "@/features/export/constants/export-form.constants"
-import type { ExportForm } from "@/features/export/types/use-export-form.types"
+import { WATERMARK_POSITIONS } from "@/features/export/constants"
+import type { ExportForm } from "@/features/export/types"
 import { FormSection } from "./FormSection"
 import { useT } from "@/shared/i18n"
 

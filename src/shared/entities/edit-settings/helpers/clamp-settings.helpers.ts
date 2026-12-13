@@ -5,15 +5,17 @@
  * built for (SRS-FTR-002). Values already in range are untouched, so it is idempotent and free for honest data.
  */
 
-import type { EditSettings } from "../types/edit-settings.types"
-import type { Range } from "@/shared/entities/edit-settings/types/clamp-settings.types"
-import { PCT, SIGNED, RANGES } from "@/shared/entities/edit-settings/constants/clamp-settings.constants"
-import { clampToneCurve } from "./tone-curve.helpers"
-import { createDefaultToneCurve } from "./defaults.helpers"
+import type { EditSettings } from "../types"
+import type { Range } from "@/shared/entities/edit-settings/types"
 import {
   CAMERA_PROFILE_IDS,
-  DEFAULT_CAMERA_PROFILE
-} from "@/shared/entities/edit-settings/constants/edit-settings.constants"
+  DEFAULT_CAMERA_PROFILE,
+  PCT,
+  RANGES,
+  SIGNED
+} from "@/shared/entities/edit-settings/constants"
+import { clampToneCurve } from "./tone-curve.helpers"
+import { createDefaultToneCurve } from "./defaults.helpers"
 
 /**
  * Clamps a value into a [low, high] range.

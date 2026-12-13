@@ -1,4 +1,4 @@
-import type { Space } from "@/core/codecs/encode/types/icc-profiles.types"
+import type { Space } from "@/core/codecs/encode/types"
 
 /** D50-adapted primary colorant XYZ (columns sum to D50 white). */
 export const PRIMARIES: Record<

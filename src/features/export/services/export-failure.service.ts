@@ -1,11 +1,11 @@
 import { announce } from "@/shared/components/a11y"
 import { addFailedExport } from "@/shared/components/export-queue"
-import { ensureHandlePermission } from "@/core/storage/helpers/filesystem-api.helpers"
-import { recordError } from "@/shared/services/error-log.service"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { ensureHandlePermission } from "@/core/storage/helpers"
+import { recordError } from "@/shared/services"
+import { errorMessage } from "@/core/helpers"
 import { t } from "@/shared/i18n"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import type { ExportBatch } from "../types/export.types"
+import type { ExportBatch } from "../types"
 import { ExportPhotoError } from "./export-photo-error.service"
 
 /**

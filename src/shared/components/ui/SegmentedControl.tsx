@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import type { SegmentedControlProps } from "./types/segmented-control.types"
+import { cn } from "@/shared/helpers"
+import type { SegmentedControlProps } from "./types"
 
 /**
  * 2 to 4 mutually exclusive options, always visible (design-system/components/SegmentedControl): one background that

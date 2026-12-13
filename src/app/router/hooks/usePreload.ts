@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { warmRoutesWhenIdle, watchPreloadIntent } from "../services/route-preload.service"
+import { warmRoutesWhenIdle, watchPreloadIntent } from "../services"
 
 /** Warms the project screens while Welcome is idle and preloads on hover/focus of `data-preload` elements. */
 export function usePreload(): void {

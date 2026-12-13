@@ -32,7 +32,6 @@ vi.mock("@/shared/services/catalog/helpers/import-profile.helpers", () => ({ imp
 vi.mock("@/shared/services/catalog/services/project.service", () => ({
   getOriginalBlob: async () => new Blob(["raw"])
 }))
-vi.mock("@/shared/services/processing/services/thumbnail.service", () => ({ invalidateThumbnail: vi.fn() }))
 const renderDisplayBitmap = vi.fn(async (..._a: unknown[]) => ({ width: 4, height: 2, close: vi.fn() }))
 vi.mock("@/core/render/services/display-render.service", () => ({
   renderDisplayBitmap: (...a: unknown[]) => renderDisplayBitmap(...a)

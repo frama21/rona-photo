@@ -6,13 +6,12 @@
 
 import { useEffect } from "react"
 import { Undo2 } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { labelOf } from "../../../../helpers/labels.helpers"
+import { labelOf } from "../../../../helpers"
 import { ResetPanelButton } from "./PanelChrome"
-import { useEditorStore } from "../../../../stores/editor.store"
-import { useDevelopUiStore } from "../../../../stores/develop-ui.store"
+import { useDevelopUiStore, useEditorStore } from "../../../../stores"
 import { SPOT_TOOLS } from "../../constants/mobile-retouch-panel.constants"
 import { isSpotTool, commitSpots } from "../../helpers/mobile-retouch-panel.helpers"
 

@@ -4,13 +4,13 @@
  * navigation (toolbar pattern, SRS-CTL-018).
  */
 
-import { labelOf } from "../../helpers/labels.helpers"
+import { labelOf } from "../../helpers"
 import { useAppStore } from "@/app/stores"
 import { useRovingFocus } from "@/shared/components/a11y"
 import { Toggle, Tooltip, TooltipContent, TooltipTrigger, Kbd } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useActiveIndicator } from "../../hooks/useActiveIndicator"
-import { TOOLS } from "@/features/develop/components/ToolRail/constants/tool-rail.constants"
+import { TOOLS } from "@/features/develop/components/ToolRail/constants"
 
 export function ToolRail(): React.JSX.Element {
   const t = useT()

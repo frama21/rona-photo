@@ -3,7 +3,7 @@ import { Redo2, Undo2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { Button, IconTooltip } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 
 /** Undo and Redo for the photo being edited: in the desktop top bar and in the phone edit sheet's head. */
 export function UndoRedoButtons() {

@@ -2,14 +2,14 @@
 
 import { useShortcutKey } from "@/shared/components/shortcut-key"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { Maximize, Minus, Plus, SplitSquareHorizontal } from "lucide-react"
-import { PanelToggle } from "@/shared/components/PanelToggle/PanelToggle"
+import { PanelToggle } from "@/shared/components/PanelToggle"
 import { Button, IconTooltip, Toggle } from "@/shared/components/ui"
-import { useEditorStore } from "@/features/develop/stores/editor.store"
+import { useEditorStore } from "@/features/develop/stores"
 import { useT } from "@/shared/i18n"
-import type { ZoomControlsProps } from "@/features/develop/components/viewer/types/zoom-controls.types"
-import { zoomTo } from "@/features/develop/components/viewer/helpers/zoom-controls.helpers"
+import type { ZoomControlsProps } from "@/features/develop/components/viewer/types"
+import { zoomTo } from "@/features/develop/components/viewer/helpers"
 
 export function ZoomControls({ displayScale }: Readonly<ZoomControlsProps>) {
   const t = useT()

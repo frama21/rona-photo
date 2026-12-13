@@ -1,4 +1,4 @@
-import type { CatalogFile, CatalogLabel } from "../types/catalog.types"
+import type { CatalogFile, CatalogLabel } from "../types"
 
 /** The schema version this app writes; a newer file is read-only. */
 export const CATALOG_SCHEMA_VERSION = 1

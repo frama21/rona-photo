@@ -1,4 +1,4 @@
-import type { ParamName, ParamSpec } from "@/features/develop/components/ai-enhance/types/auto-enhance-cnn.types"
+import type { ParamName, ParamSpec } from "@/features/develop/components/ai-enhance/types"
 import {
   type ParamMeta,
   LIGHT_PARAMS,

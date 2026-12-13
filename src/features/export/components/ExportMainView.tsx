@@ -1,6 +1,6 @@
 import { Separator } from "@/shared/components/ui"
-import { buildFileName } from "@/features/export/services/export.service"
-import type { ExportForm } from "@/features/export/types/use-export-form.types"
+import { buildFileName } from "@/features/export/services"
+import type { ExportForm } from "@/features/export/types"
 import { FileSection } from "./FileSection"
 import { SizeSection } from "./SizeSection"
 import { SharpeningSection } from "./SharpeningSection"

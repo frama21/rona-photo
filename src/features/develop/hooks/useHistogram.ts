@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
-import type { HistogramData } from "@/core/render/types/histogram.types"
-import { getHistogram, subscribeHistogram } from "../services/histogram-signal.service"
+import type { HistogramData } from "@/core/render/types"
+import { getHistogram, subscribeHistogram } from "../services"
 
 /**
  * The latest histogram, re-rendering when it changes.

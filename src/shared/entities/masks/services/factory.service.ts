@@ -1,5 +1,5 @@
 import { createDefaultMaskAdjustments } from "@/shared/entities/edit-settings"
-import type { BrushMask, LinearMask, Mask, MaskKind, RadialMask } from "../types/masks.types"
+import type { BrushMask, LinearMask, Mask, MaskKind, RadialMask } from "../types"
 
 let maskCounter = 0
 

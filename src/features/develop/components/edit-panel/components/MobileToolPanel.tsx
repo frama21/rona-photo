@@ -4,7 +4,7 @@ import { useT } from "@/shared/i18n"
 import { panelLabel } from "../helpers/panel-registry.helpers"
 import { RegistryPanel } from "./RegistryPanel"
 import { isEditTool } from "../helpers/edit-tools.helpers"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 import { EDIT_TOOLS } from "../constants/edit-tools.constants"
 import { GROUPS } from "@/features/develop/components/edit-panel/constants/mobile-tool-panel.constants"
 

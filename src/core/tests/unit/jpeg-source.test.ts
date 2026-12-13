@@ -2,14 +2,11 @@
 import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
 import createRonaJpeg from "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
-import { createJpegEncoder } from "@/core/codecs/encode/services/streaming-jpeg.service"
-import { memorySink } from "@/core/storage/services/byte-sink.service"
-import { streamJpegIntoCache } from "@/core/export/services/jpeg-source.service"
-import { SourceTileCache, memoryTileBacking } from "@/core/export/services/source-tile-cache.service"
-import { orientStrip, orientedSize } from "@/core/export/helpers/orientation.helpers"
-import { SOURCE_TILE } from "@/core/export/constants/export-profile.constants"
-import { isSrgbProfile, jpegIccProfile } from "@/core/export/helpers/jpeg-icc.helpers"
-import { iccProfileFor } from "@/core/codecs/encode/services/icc-profiles.service"
+import { createJpegEncoder, iccProfileFor } from "@/core/codecs/encode/services"
+import { memorySink } from "@/core/storage/services"
+import { memoryTileBacking, SourceTileCache, streamJpegIntoCache } from "@/core/export/services"
+import { isSrgbProfile, jpegIccProfile, orientedSize, orientStrip } from "@/core/export/helpers"
+import { SOURCE_TILE } from "@/core/export/constants"
 
 const wasm = readFileSync("src/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.wasm")
 const load = () => createRonaJpeg({ wasmBinary: wasm })

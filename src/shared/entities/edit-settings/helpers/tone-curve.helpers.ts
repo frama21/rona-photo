@@ -3,7 +3,7 @@
  * thumbnails and export bend tones the same way: parametric regions first, then the RGB point curve, then each
  * channel's own point curve.
  */
-import type { CurvePoint, ToneCurve } from "../types/edit-settings.types"
+import type { CurvePoint, ToneCurve } from "../types"
 import {
   CURVE_CHANNELS,
   CURVE_MAX_POINTS,
@@ -11,7 +11,7 @@ import {
   CURVE_SAMPLES,
   PARAMETRIC_STRENGTH,
   SPLIT_MIN_GAP
-} from "../constants/tone-curve.constants"
+} from "../constants"
 
 /**
  * Clamps a number into [lo, hi].

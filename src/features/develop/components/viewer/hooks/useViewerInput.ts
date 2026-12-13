@@ -1,18 +1,13 @@
 /** Input side of the Develop viewer: Space-to-pan, Escape, twist "peek" rotation, transform-pulse cue, touch gestures. */
 
 import { useEffect, useRef, useState, type RefObject } from "react"
-import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
-import { useImageGestures } from "@/shared/hooks/useImageGestures"
-import { navigateBy } from "../helpers/navigate-by.helpers"
-import { onTransformPulse } from "../helpers/transform-pulse.helpers"
-import type { ViewerGeometry } from "@/features/develop/components/viewer/types/use-viewer-geometry.types"
-import { useEditorStore } from "../../../stores/editor.store"
-import {
-  PEEK_DELAY_MS,
-  PEEK_SLOP_PX
-} from "@/features/develop/components/viewer/constants/use-viewer-input.constants"
-import type { ViewerInput } from "@/features/develop/components/viewer/types/use-viewer-input.types"
-import { prefersReducedMotion } from "@/shared/helpers/motion.helpers"
+import { DESKTOP_QUERY } from "@/app/config"
+import { useImageGestures } from "@/shared/hooks"
+import { navigateBy, onTransformPulse } from "../helpers"
+import type { ViewerGeometry, ViewerInput } from "@/features/develop/components/viewer/types"
+import { useEditorStore } from "../../../stores"
+import { PEEK_DELAY_MS, PEEK_SLOP_PX } from "@/features/develop/components/viewer/constants"
+import { prefersReducedMotion } from "@/shared/helpers"
 
 /**
  * Viewer keyboard and touch input: Space to pan, two-finger rotate peek, and the long-press quick-rating menu.

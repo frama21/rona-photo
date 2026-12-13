@@ -9,8 +9,8 @@ import {
   recentExportTraces,
   recordExportPhase,
   startExportTrace
-} from "@/shared/services/export-trace.service"
-import { MAX_EXPORT_TRACES } from "@/shared/constants/export-trace.constants"
+} from "@/shared/services"
+import { MAX_EXPORT_TRACES } from "@/shared/constants"
 
 afterEach(() => {
   clearExportTraces()

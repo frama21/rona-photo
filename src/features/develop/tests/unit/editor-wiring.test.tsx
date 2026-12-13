@@ -4,10 +4,8 @@ import { cleanup, renderHook } from "@testing-library/react"
 import { act } from "react"
 import { resetStore } from "../../../../../tests/store-test-utils"
 import { emit, request } from "@/shared/events"
-import { useEditorStore } from "../../stores/editor.store"
-import { useFollowActiveImage } from "../../hooks/useFollowActiveImage"
-import { useEditorEvents } from "../../hooks/useEditorEvents"
-import { useDevelopShortcuts } from "../../hooks/useDevelopShortcuts"
+import { useEditorStore } from "../../stores"
+import { useDevelopShortcuts, useEditorEvents, useFollowActiveImage } from "../../hooks"
 
 let store: ReturnType<typeof resetStore>
 const ed = () => useEditorStore.getState()

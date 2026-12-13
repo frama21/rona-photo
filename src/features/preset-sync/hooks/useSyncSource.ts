@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import type { SyncSource } from "../types/preset-sync.types"
+import type { SyncSource } from "../types"
 
 /**
  * The sync's source (the active photo) and targets (the other selected photos).

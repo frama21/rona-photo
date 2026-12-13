@@ -1,11 +1,13 @@
-import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
+import { DESKTOP_QUERY } from "@/app/config"
 import { useAppStore } from "@/app/stores"
-import { useEdgeSwipe } from "@/shared/hooks/useEdgeSwipe"
-import { useDevelopShortcuts } from "../hooks/useDevelopShortcuts"
-import { useEditorEvents } from "../hooks/useEditorEvents"
-import { useFollowActiveImage } from "../hooks/useFollowActiveImage"
-import { useWarmPanels } from "../hooks/useWarmPanels"
-import { usePrefetchNeighbours } from "../hooks/usePrefetchNeighbours"
+import { useEdgeSwipe } from "@/shared/hooks"
+import {
+  useDevelopShortcuts,
+  useEditorEvents,
+  useFollowActiveImage,
+  usePrefetchNeighbours,
+  useWarmPanels
+} from "../hooks"
 
 /** Develop's wiring, no UI: opens the active photo, follows catalog changes, takes the editor shortcuts and the edge swipe. */
 export function DevelopEffects() {

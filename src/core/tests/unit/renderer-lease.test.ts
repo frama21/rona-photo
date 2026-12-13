@@ -6,7 +6,7 @@ vi.mock("@/core/render/services/renderer.service", () => ({
   createRenderer: (...a: unknown[]) => createRenderer(...(a as []))
 }))
 
-import { RENDERER_RETRY_MS } from "@/core/render/constants/renderer-lease.constants"
+import { RENDERER_RETRY_MS } from "@/core/render/constants"
 
 class FakeCanvas {
   constructor(

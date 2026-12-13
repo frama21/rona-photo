@@ -1,5 +1,5 @@
 import type { ImportSummary } from "@/shared/services/catalog"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import type { ScannedFile } from "@/core/storage/types"
 import type { t as Translate } from "@/shared/i18n"
 
 /**

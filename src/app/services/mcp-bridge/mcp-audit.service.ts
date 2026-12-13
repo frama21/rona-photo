@@ -2,10 +2,10 @@
  * The audit log of what Claude did (Mcp.mdx, "Log audit"): one JSON line per call in `.rona-mcp-log.jsonl` at the root of
  * the project folder (an OPFS project keeps it in its OPFS folder), cut to the last 1000 lines. No file contents.
  */
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import { getProjectDirHandle } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
-import type { McpAuditEntry } from "./types/mcp-audit.types"
+import type { McpAuditEntry } from "./types"
 import { MCP_LOG_FILENAME, MCP_LOG_MAX_LINES, compactParams } from "@/shared/entities/mcp-bridge"
 
 /** One write at a time, in order. */

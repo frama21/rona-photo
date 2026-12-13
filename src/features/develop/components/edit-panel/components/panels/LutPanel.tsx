@@ -5,7 +5,7 @@ import { Button, toast, IconTooltip } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { useEditorStore } from "../../../../stores"
 import { INTENSITY_META } from "../../constants/lut-panel.constants"
 import { applyLut } from "../../../presets/helpers/lut-gallery.helpers"
 

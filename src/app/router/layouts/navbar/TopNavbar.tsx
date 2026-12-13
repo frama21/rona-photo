@@ -36,7 +36,7 @@ import {
   TabsTrigger,
   toast
 } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import type { RecentProject } from "@/shared/entities/project-db"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"
@@ -50,7 +50,7 @@ function NavbarActionsFallback() {
     </span>
   )
 }
-import { routeForView } from "../../helpers/route.helpers"
+import { routeForView } from "../../helpers"
 
 export function TopNavbar() {
   const t = useT()

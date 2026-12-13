@@ -1,6 +1,6 @@
 import { useT } from "@/shared/i18n"
 import { KeyCombo } from "./KeyCombo"
-import type { LegendItem } from "./types/shortcut-legend.types"
+import type { LegendItem } from "./types"
 
 /**
  * All the keys of one shortcut: the combination, then "–" and the end of a range, or "or" and an alternative.

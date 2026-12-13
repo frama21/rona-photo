@@ -1,4 +1,4 @@
-import type { ShortcutAction, ShortcutDef } from "@/app/config/shortcuts.config"
+import type { ShortcutAction, ShortcutDef } from "@/app/config"
 
 /** Rebinding state: the action waiting for its new key, and the last refused binding's message. */
 export interface ShortcutsHelpState {

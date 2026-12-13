@@ -1,11 +1,11 @@
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { FieldBox } from "./FieldBox"
-import { splitFieldAddons } from "./helpers/field-addons.helpers"
+import { splitFieldAddons } from "./helpers"
 import { OuterIcons } from "./OuterIcons"
-import type { FieldAddonProps, FieldSize } from "./types/field-addons.types"
+import type { FieldAddonProps, FieldSize } from "./types"
 
 const Input = React.forwardRef<
   HTMLInputElement,

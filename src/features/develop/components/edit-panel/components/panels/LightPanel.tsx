@@ -1,14 +1,13 @@
 import { useT } from "@/shared/i18n"
-import { labelOf } from "../../../../helpers/labels.helpers"
+import { labelOf } from "../../../../helpers"
 import { useId, useState } from "react"
 import { Spline, Zap } from "lucide-react"
 import { isToneCurveIdentity, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
-import { useDevelopUiStore } from "../../../../stores/develop-ui.store"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { cn } from "@/shared/helpers"
+import { DESKTOP_QUERY } from "@/app/config"
+import { useDevelopUiStore, useEditorStore } from "../../../../stores"
 import { ToneCurveEditor } from "../curve/ToneCurveEditor"
-import { computeAutoEnhance } from "@/core/ai/helpers/auto-enhance.helpers"
+import { computeAutoEnhance } from "@/core/ai/helpers"
 import {
   animateAutoEnhance,
   blendAutoEnhance,
@@ -20,7 +19,7 @@ import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions } from "./PanelChrome"
 import { CNN_TIMEOUT_MS } from "../../constants/light-panel.constants"
 import { toAutoSettings, activeImageId, withTimeout } from "../../helpers/light-panel.helpers"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 
 export function LightPanel(): React.JSX.Element {
   const t = useT()

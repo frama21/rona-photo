@@ -1,6 +1,6 @@
 import { ChartSpline, RotateCcw } from "lucide-react"
 import { Button } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { useCurveReset } from "../../hooks/useCurveReset"
 import {
@@ -9,7 +9,7 @@ import {
   CURVE_MODES,
   CURVE_RING_CLASS
 } from "../../constants/tone-curve.constants"
-import type { CurveMode } from "../../types/tone-curve.types"
+import type { CurveMode } from "../../types"
 
 /**
  * The phone Curve bar (DS GraphEditor `cs-tone-bar`), in place of the sheet, tool row and bottom bar while Curve

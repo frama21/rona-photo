@@ -13,24 +13,24 @@
  * the only thing ever cached. Thumbnails, the Smart Preview cache and export always come from AHD.
  */
 
-import { storage } from "@/core/storage/services/storage.service"
-import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config/app.config"
+import { storage } from "@/core/storage/services"
+import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { decodeImageFile, decodeRawInterim } from "@/core/codecs/decode/services/decode-image.service"
+import { decodeImageFile, decodePriorityChanged, decodeRawInterim } from "@/core/codecs/decode/services"
 import { getOriginalBlob } from "../../catalog/services/project.service"
 import { useAppStore } from "@/app/stores"
 import { linearPreviewAssetName, previewAssetName } from "./preview-asset.service"
-import { decodePriorityChanged } from "@/core/codecs/decode/services/decode-queue.service"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
 import { loadCachedLinear, trimLinearCache } from "./linear-cache.service"
-import { encodeLinearCache, linearToDisplayRgbaAsync } from "@/core/color/helpers/linear-image.helpers"
+import { encodeLinearCache, linearToDisplayRgbaAsync } from "@/core/color/helpers"
 import { storePhotoLook } from "./photo-match.service"
+import { thumbnailPort } from "./thumbnail-port.service"
 import { hasLinearSource, readImportPreview } from "./import-preview.service"
-import type { LinearImage } from "@/core/color/types/raw-color.types"
-import { renderDisplayBitmap } from "@/core/render/services/display-render.service"
-import type { DecodeOptions, DecodePriority } from "@/core/codecs/decode/types/decode-queue.types"
-import type { EditSource, OpenedSource } from "@/shared/services/processing/types/preview-loader.types"
-import { MAX_CACHED, MAX_PREFETCHED } from "@/shared/services/processing/constants/preview-loader.constants"
+import type { LinearImage } from "@/core/color/types"
+import { renderDisplayBitmap } from "@/core/render/services"
+import type { DecodeOptions, DecodePriority } from "@/core/codecs/decode/types"
+import type { EditSource, OpenedSource } from "@/shared/services/processing/types"
+import { MAX_CACHED, MAX_PREFETCHED } from "@/shared/services/processing/constants"
 
 const sourceCache = new Map<string, EditSource>()
 
@@ -130,8 +130,7 @@ function latestRecord(image: ImageRecord): ImageRecord {
  * @param image - The photo.
  */
 async function refreshThumbnail(image: ImageRecord): Promise<void> {
-  const { invalidateThumbnail } = await import("./thumbnail.service")
-  invalidateThumbnail(latestRecord(image))
+  thumbnailPort()?.invalidate(latestRecord(image))
 }
 
 /**
@@ -449,12 +448,14 @@ export async function prefetchEditSource(image: ImageRecord, signal?: AbortSigna
 export async function warmEditSource(image: ImageRecord, signal?: AbortSignal): Promise<boolean> {
   const projectId = useAppStore.getState().catalog.projectId
   if (!projectId) return false
-  const { isThumbnailCurrent, renderThumbnailNow } = await import("./thumbnail.service")
-  if (isThumbnailCurrent(image)) return true
+  const thumbnails = thumbnailPort()
+  if (!thumbnails) return false
+  const { isCurrent, renderNow } = thumbnails
+  if (isCurrent(image)) return true
   const linear = await loadCachedLinear(projectId, image).catch(() => null)
   if (linear) {
     await storePhotoLook(image, linear)
-    await renderThumbnailNow(latestRecord(image)).catch(() => false)
+    await renderNow(latestRecord(image)).catch(() => false)
     return true
   }
   // Background priority: a photo somebody opens goes first, and a running warm-up decode is stopped for it.
@@ -464,7 +465,7 @@ export async function warmEditSource(image: ImageRecord, signal?: AbortSignal): 
     // The cache first (the thumbnail renders from it), then the match, then one render in the camera's look.
     await cachePreview(projectId, image, source, false)
     if (source.linear) await storePhotoLook(image, source.linear)
-    await renderThumbnailNow(latestRecord(image)).catch(() => false)
+    await renderNow(latestRecord(image)).catch(() => false)
   } finally {
     source.bitmap.close()
   }

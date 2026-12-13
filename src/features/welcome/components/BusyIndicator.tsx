@@ -1,6 +1,6 @@
 import { Spinner } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useWelcomeStore } from "../stores/welcome.store"
+import { useWelcomeStore } from "../stores"
 
 /** "Opening project…" while a project action runs. */
 export function BusyIndicator() {

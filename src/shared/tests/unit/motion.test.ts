@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from "vitest"
-import { prefersReducedMotion, scrollBehavior } from "@/shared/helpers/motion.helpers"
+import { prefersReducedMotion, scrollBehavior } from "@/shared/helpers"
 
 afterEach(() => {
   vi.unstubAllGlobals()

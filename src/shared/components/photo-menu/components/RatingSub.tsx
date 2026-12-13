@@ -7,7 +7,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger
 } from "@/shared/components/ui"
-import type { TargetIdsProps } from "../types/photo-menu-items.types"
+import type { TargetIdsProps } from "../types"
 
 /** Rating submenu: no rating to five stars. */
 export function RatingSub({ targetIds }: Readonly<TargetIdsProps>) {

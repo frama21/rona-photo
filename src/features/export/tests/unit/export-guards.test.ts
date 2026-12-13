@@ -22,8 +22,7 @@ vi.mock("../../services/export.service", () => ({
   getLastExportFolder: m.getLastExportFolder
 }))
 
-import { ensurePhotoMatch } from "../../helpers/export-match.helpers"
-import { executeExport } from "../../helpers/execute-export.helpers"
+import { ensurePhotoMatch, executeExport } from "../../helpers"
 
 const img = { id: "a" } as ImageRecord
 

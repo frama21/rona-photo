@@ -1,12 +1,5 @@
-import { MCP_APPS, MCP_ERROR_CODES } from "../constants/mcp-bridge.constants"
-import type {
-  McpCall,
-  McpHello,
-  McpProgress,
-  McpResult,
-  McpServerMessage,
-  McpTabMessage
-} from "../types/mcp-bridge.types"
+import { MCP_APPS, MCP_ERROR_CODES } from "../constants"
+import type { McpCall, McpHello, McpProgress, McpResult, McpServerMessage, McpTabMessage } from "../types"
 
 /**
  * Whether a value is a plain object.

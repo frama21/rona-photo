@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { moveDirectionForKey, moveIds, reorderedIds } from "../../helpers/reorder.helpers"
-import { coerceRuleValue } from "../../helpers/smart-rules.helpers"
-import { BOOLEAN_FIELDS } from "@/features/library/constants/smart-rules.constants"
+import { coerceRuleValue, moveDirectionForKey, moveIds, reorderedIds } from "../../helpers"
+import { BOOLEAN_FIELDS } from "@/features/library/constants"
 
 describe("reorderedIds", () => {
   it("moves the dragged id into the target slot, in both directions", () => {

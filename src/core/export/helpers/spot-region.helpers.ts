@@ -1,5 +1,5 @@
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import type { PixelRect } from "@/core/export/types/source-tile-cache.types"
+import type { PixelRect } from "@/core/export/types"
 
 /**
  * The source pixels one retouch spot reads or writes: its donor and destination squares, plus a small margin for the

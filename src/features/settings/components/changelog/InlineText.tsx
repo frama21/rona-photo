@@ -1,4 +1,4 @@
-import type { Inline } from "../../types/changelog.types"
+import type { Inline } from "../../types"
 
 /** One line of changelog text: bold, italic, code and https links as elements (never HTML). */
 export function InlineText({ nodes }: { nodes: Inline[] }) {

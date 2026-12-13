@@ -1,5 +1,5 @@
 import { isModalOpen, useAppStore } from "@/app/stores"
-import { BLOCKING_MODALS } from "../constants/mcp-client.constants"
+import { BLOCKING_MODALS } from "../constants"
 
 /**
  * What the app is busy with, if anything: a dialog the user is working in, or a running import, export or enhance.

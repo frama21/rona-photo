@@ -9,7 +9,7 @@ vi.mock("../../services/export.service", () => svc)
 const access = vi.hoisted(() => ({ ensureDestinationAccess: vi.fn() }))
 vi.mock("../../services/export-access.service", () => access)
 
-import { executeExport } from "../../helpers/execute-export.helpers"
+import { executeExport } from "../../helpers"
 
 // exportImages is mocked, so the settings are only passed through.
 const settings = { format: "jpeg", namingTemplate: "{OriginalName}" } as unknown as ExportSettings

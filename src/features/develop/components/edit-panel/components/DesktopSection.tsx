@@ -1,4 +1,4 @@
-import type { DesktopSectionProps } from "../types/panel-registry.types"
+import type { DesktopSectionProps } from "../types"
 import { ColorSection } from "./ColorSection"
 import { RegistryPanel } from "./RegistryPanel"
 

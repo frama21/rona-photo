@@ -5,10 +5,10 @@
  */
 
 import { buildProjectDB } from "@/shared/entities/project-db"
-import { storage } from "@/core/storage/services/storage.service"
-import { AUTOSAVE_DEBOUNCE_MS } from "@/app/config/app.config"
+import { storage } from "@/core/storage/services"
+import { AUTOSAVE_DEBOUNCE_MS } from "@/app/config"
 import type { AppStore } from "@/app/stores"
-import type { PersistedStore } from "./types/db-sync.types"
+import type { PersistedStore } from "./types"
 
 let store: PersistedStore | null = null
 let pending: ReturnType<typeof setTimeout> | null = null

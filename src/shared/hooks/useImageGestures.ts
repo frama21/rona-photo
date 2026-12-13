@@ -1,7 +1,7 @@
 import type { GestureHandlers } from "@/shared/types/gestures.types"
 import { useRef, useEffect } from "react"
-import { GESTURE_CONFIG } from "@/shared/constants/gestures.constants"
-import { swipeDirection, wrapDegrees } from "@/shared/helpers/image-gestures.helpers"
+import { GESTURE_CONFIG } from "@/shared/constants"
+import { swipeDirection, wrapDegrees } from "@/shared/helpers"
 
 /**
  * Attaches gesture recognition to an element. Single-pointer movement beyond

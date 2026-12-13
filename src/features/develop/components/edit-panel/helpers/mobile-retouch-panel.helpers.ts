@@ -1,6 +1,6 @@
-import type { ToolType, EditorState } from "@/features/develop/types/editor.types"
+import type { EditorState, ToolType } from "@/features/develop/types"
 import { SPOT_TOOLS } from "@/features/develop/components/edit-panel/constants/mobile-retouch-panel.constants"
-import { useEditorStore } from "@/features/develop/stores/editor.store"
+import { useEditorStore } from "@/features/develop/stores"
 
 /**
  * Whether a tool is one of the Healing tools.

@@ -8,8 +8,7 @@ import {
   type SmartRuleOp
 } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { cn, uuid } from "@/shared/helpers"
 import {
   Button,
   confirmDialog,
@@ -31,15 +30,13 @@ import {
   SelectValue,
   IconTooltip
 } from "@/shared/components/ui"
-import { moveDirectionForKey, reorderedIds } from "../../helpers/reorder.helpers"
-import { moveCollection } from "../../helpers/move-actions.helpers"
+import { coerceRuleValue, moveCollection, moveDirectionForKey, reorderedIds } from "../../helpers"
 import { MoveMenuItems } from "./MoveMenuItems"
-import { coerceRuleValue } from "../../helpers/smart-rules.helpers"
-import { BOOLEAN_FIELDS, RULE_FIELDS, RULE_OPS } from "@/features/library/constants/smart-rules.constants"
-import type { RuleDraft } from "@/features/library/types/smart-rules.types"
+import { BOOLEAN_FIELDS, RULE_FIELDS, RULE_OPS } from "@/features/library/constants"
+import type { RuleDraft } from "@/features/library/types"
 import { RowButton, SectionHeader } from "./Parts"
 import { useT } from "@/shared/i18n"
-import { NEW_RULE } from "./constants/smart-collections-section.constants"
+import { NEW_RULE } from "./constants"
 
 /** SMART COLLECTIONS: rule-based collections, with the "New Smart Collection" dialog. */
 export function SmartCollectionsSection({

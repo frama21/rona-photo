@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react"
-import { labelOf } from "../../../../helpers/labels.helpers"
+import { labelOf } from "../../../../helpers"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelSections } from "./PanelChrome"
 import { useT } from "@/shared/i18n"

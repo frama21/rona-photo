@@ -1,36 +1,66 @@
 export {
-  openProjectFromDirectory,
+  adoptCatalogAfterImport,
+  answerAmbiguity,
+  attachSidecars,
+  catalogRoot,
+  checkExternalChange,
   createOpfsProject,
-  deleteProjectById,
-  getOriginalBlob,
-  refreshRecentCount,
-  writeSidecar
-} from "./services/project.service"
-// Opening a recent project also imports what its folder gained since.
-export { getProjectDirHandle, getRecentProjects } from "./services/project-registry.service"
-export { openProjectWithNewFiles as openProject } from "./services/open-project.service"
-export {
-  subscribeAmbiguities,
-  getAmbiguities,
   decideLater,
-  answerAmbiguity
-} from "./services/catalog-ambiguity.service"
-export { adoptCatalogAfterImport, catalogRoot, refreshCatalog, syncCatalog } from "./services/catalog-sync.service"
-export { hasValidBackup } from "./services/catalog-file.service"
-export { recoverFromBanner } from "./services/catalog-recovery.service"
-export { rebuildMissingAssets } from "./services/rebuild-assets.service"
-export { importFiles, toScannedFiles, attachSidecars } from "./services/import-images.service"
-export { checkExternalChange, keepMine, reloadFromDisk } from "./services/external-change.service"
-export { recordExportedFile } from "./services/export-source.service"
-export { rejectedImageIds } from "./services/delete-images.service"
+  deleteProjectById,
+  getAmbiguities,
+  getOriginalBlob,
+  getProjectDirHandle,
+  getRecentProjects,
+  hasValidBackup,
+  importFiles,
+  keepMine,
+  openProjectFromDirectory,
+  openProjectWithNewFiles as openProject,
+  rebuildMissingAssets,
+  recordExportedFile,
+  recoverFromBanner,
+  refreshCatalog,
+  refreshRecentCount,
+  rejectedImageIds,
+  reloadFromDisk,
+  subscribeAmbiguities,
+  syncCatalog,
+  toScannedFiles,
+  writeSidecar
+} from "./services"
+// Opening a recent project also imports what its folder gained since.
 
-export { confirmDeleteFromDisk } from "./helpers/confirm-delete.helpers"
-export { undoLastBatch, undoLibraryAction, removeWithUndo, toastBatchWithUndo } from "./helpers/batch-undo.helpers"
-export type { ImportSummary } from "./types/import-images.types"
-export { visibleImages } from "./helpers/filtering.helpers"
+export {
+  confirmDeleteFromDisk,
+  removeWithUndo,
+  toastBatchWithUndo,
+  undoLastBatch,
+  undoLibraryAction,
+  visibleImages
+} from "./helpers"
+export type { Ambiguity, ImportSummary, OpenFolderOutcome, ReconcileResult } from "./types"
 
-export { useCatalogMarks } from "./hooks/useCatalogMarks"
-export { useThumbnail } from "./hooks/useThumbnail"
-export * from "../processing"
-export type { Ambiguity } from "./types/catalog-file.types"
-export type { OpenFolderOutcome, ReconcileResult } from "./types/reconcile.types"
+export { useCatalogMarks, useThumbnail } from "./hooks"
+export {
+  applyPhotoLookToRecord,
+  evictEditBitmap,
+  fitPhotoLook,
+  getLutForSettings,
+  grainSeedFor,
+  importLutFile,
+  isThumbnailCurrent,
+  loadEditBitmap,
+  loadEditSource,
+  loadImportPreview,
+  loadMaskBitmap,
+  lutHashOf,
+  openEditSource,
+  prefetchEditSource,
+  releaseThumbnail,
+  renderSettingsPreview,
+  requestThumbnail,
+  shouldMatch,
+  storePhotoLook,
+  useSyncRefreshStore
+} from "../processing"
+export type { EditSource, SyncRefreshStatus } from "../processing"

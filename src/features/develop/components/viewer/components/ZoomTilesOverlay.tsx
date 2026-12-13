@@ -1,4 +1,4 @@
-import type { ZoomTilesView } from "../types/use-zoom-tiles.types"
+import type { ZoomTilesView } from "../types"
 
 /**
  * The full-resolution tiles drawn over the normal canvas while zoomed in (ADR-0051). It covers only the visible part of

@@ -8,15 +8,15 @@
  * here asks.
  */
 
-import { storage } from "@/core/storage/services/storage.service"
-import { deleteFileInDirectory } from "@/core/storage/helpers/filesystem-api.helpers"
-import { SIDECAR_EXTENSION } from "@/app/config/app.config"
+import { storage } from "@/core/storage/services"
+import { deleteFileInDirectory } from "@/core/storage/helpers"
+import { SIDECAR_EXTENSION } from "@/app/config"
 import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { getProjectDirHandle } from "./project-registry.service"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
-import type { DeleteFromDiskResult } from "@/shared/services/catalog/types/delete-images.types"
+import { errorMessage } from "@/core/helpers"
+import type { DeleteFromDiskResult } from "@/shared/services/catalog/types"
 
 /**
  * The sidecars RONA wrote next to an original; both are ours to remove.

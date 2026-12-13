@@ -1,4 +1,4 @@
-import type { PersistedPrefs } from "@/app/stores/types/migrations.types"
+import type { PersistedPrefs } from "@/app/stores/types"
 import { withUi } from "../helpers/with-ui.helpers"
 import { normalizeTheme, normalizeAccent, normalizeLocale } from "@/app/stores/ui.store"
 

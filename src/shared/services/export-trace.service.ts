@@ -1,5 +1,5 @@
-import { MAX_EXPORT_TRACES, UNFINISHED_EXPORT_KEY } from "@/shared/constants/export-trace.constants"
-import type { ExportPhaseEvent, ExportTrace, UnfinishedExportMarker } from "@/core/export/types/export-trace.types"
+import { MAX_EXPORT_TRACES, UNFINISHED_EXPORT_KEY } from "@/shared/constants"
+import type { ExportPhaseEvent, ExportTrace, UnfinishedExportMarker } from "@/core/export/types"
 
 let traces: ExportTrace[] = []
 

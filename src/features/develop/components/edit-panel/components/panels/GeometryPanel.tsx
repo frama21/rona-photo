@@ -1,9 +1,8 @@
-import { labelOf } from "../../../../helpers/labels.helpers"
+import { detectHorizonAngle, labelOf } from "../../../../helpers"
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import type { ParamMeta } from "@/shared/entities/edit-settings"
-import { detectHorizonAngle } from "../../../../helpers/horizon-detect.helpers"
 import {
   Button,
   CHIP_CLASS,
@@ -18,10 +17,10 @@ import {
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelActions, PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { useEditorStore } from "../../../../stores"
 import { meta, sampleForUpright } from "../../helpers/geometry-panel.helpers"
 import { UPRIGHT_MODES } from "../../constants/geometry-panel.constants"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+import { errorMessage } from "@/core/helpers"
 
 export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {
   const t = useT()

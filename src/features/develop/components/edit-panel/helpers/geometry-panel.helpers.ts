@@ -1,8 +1,8 @@
 import type { ParamMeta } from "@/shared/entities/edit-settings/index"
 import { useAppStore } from "@/app/stores/index"
-import { useEditorStore } from "@/features/develop/stores/editor.store"
+import { useEditorStore } from "@/features/develop/stores"
 import { loadEditBitmap } from "@/shared/services/catalog/index"
-import { samplePixels } from "@/core/render/helpers/histogram.helpers"
+import { samplePixels } from "@/core/render/helpers"
 
 /**
  * Slider metadata.

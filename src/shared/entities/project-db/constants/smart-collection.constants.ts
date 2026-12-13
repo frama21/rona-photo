@@ -1,5 +1,4 @@
-import type { BuiltinSmartKey } from "@/shared/entities/project-db/types/smart-collection.types"
-import type { SmartRule } from "@/shared/entities/project-db/types/project-db.types"
+import type { BuiltinSmartKey, SmartRule } from "@/shared/entities/project-db/types"
 
 /** Built-in smart collections: English stored name and rules, plus the key the UI translates them under. */
 export const BUILTIN_SMART: ReadonlyArray<{ key: BuiltinSmartKey; name: string; rule: SmartRule }> = [

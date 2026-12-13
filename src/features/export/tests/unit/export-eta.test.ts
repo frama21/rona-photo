@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { etaLabel, formatDuration } from "@/features/export/helpers/export-eta.helpers"
-import { exportDeviceLimits, readMainThreadHints } from "@/features/export/helpers/export-hints.helpers"
+import { etaLabel, exportDeviceLimits, formatDuration, readMainThreadHints } from "@/features/export/helpers"
 
 afterEach(() => vi.unstubAllGlobals())
 

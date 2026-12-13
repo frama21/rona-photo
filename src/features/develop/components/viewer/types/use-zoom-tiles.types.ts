@@ -1,6 +1,6 @@
 import type { RefObject } from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import type { PipelineState } from "@/features/develop/types/use-render-pipeline.types"
+import type { PipelineState } from "@/features/develop/types"
 import type { ViewerGeometry } from "./use-viewer-geometry.types"
 
 /** What the zoom-tiles hook needs from the viewer. */

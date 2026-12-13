@@ -1,4 +1,4 @@
-import { CRC_TABLE } from "@/core/constants/bytes.constants"
+import { CRC_TABLE } from "@/core/constants"
 /** Big-endian byte helpers and CRC-32, the one copy shared by every container writer (JPEG segments, PNG chunks, EXIF). */
 
 /**

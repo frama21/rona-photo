@@ -1,7 +1,7 @@
 /** Multi-size thumbnail/preview generation (TDD §7.3, PRD FR-CAT-002). */
 
 import { makeCanvas } from "@/core/helpers"
-import type { ThumbnailResult } from "@/core/codecs/decode/types/thumbnail-generator.types"
+import type { ThumbnailResult } from "@/core/codecs/decode/types"
 
 /**
  * Encodes a canvas as JPEG.

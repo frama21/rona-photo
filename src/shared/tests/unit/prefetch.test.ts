@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
-import { canPrefetch, whenIdle } from "@/shared/helpers/prefetch.helpers"
+import { canPrefetch, whenIdle } from "@/shared/helpers"
 
 afterEach(() => {
   vi.useRealTimers()

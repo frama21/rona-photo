@@ -1,4 +1,4 @@
-import type { Bullet } from "../../types/changelog.types"
+import type { Bullet } from "../../types"
 import { InlineText } from "./InlineText"
 
 /** A group's bullets, with their nested bullets. */

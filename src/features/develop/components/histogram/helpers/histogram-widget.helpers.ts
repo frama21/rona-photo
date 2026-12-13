@@ -1,12 +1,12 @@
-import type { Point } from "@/features/develop/components/histogram/types/histogram-widget.types"
+import type { Point } from "@/features/develop/components/histogram/types"
 import {
-  SMOOTH_RADIUS,
-  HEADROOM,
-  CHANNELS,
   AREA_OPACITY,
-  DRAG_ZONES
-} from "@/features/develop/components/histogram/constants/histogram-widget.constants"
-import type { HistogramData, ChannelFlags } from "@/core/render/types/histogram.types"
+  CHANNELS,
+  DRAG_ZONES,
+  HEADROOM,
+  SMOOTH_RADIUS
+} from "@/features/develop/components/histogram/constants"
+import type { ChannelFlags, HistogramData } from "@/core/render/types"
 import { useT } from "@/shared/i18n/index"
 
 /**

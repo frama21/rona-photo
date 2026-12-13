@@ -1,8 +1,8 @@
 import { ScrollArea } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { GROUPS } from "../constants/shortcuts-help.constants"
-import { useShortcutCapture } from "../hooks/useShortcutCapture"
+import { GROUPS } from "../constants"
+import { useShortcutCapture } from "../hooks"
 import { ShortcutRow } from "./ShortcutRow"
 
 /** Every shortcut by group; listens for the new key while one is being rebound. */

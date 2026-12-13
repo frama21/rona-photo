@@ -2,10 +2,9 @@ import { useAppStore } from "@/app/stores"
 import { importFiles } from "@/shared/services/catalog"
 import { Button, DialogFooter, toast } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
-import { setImportOpen } from "../helpers/close-import.helpers"
-import { summaryDescription } from "../helpers/import.helpers"
-import { useImportStore } from "../stores/import.store"
+import { errorMessage } from "@/core/helpers"
+import { setImportOpen, summaryDescription } from "../helpers"
+import { useImportStore } from "../stores"
 
 /** Cancel and Import: imports the staged files and reports the result. */
 export function ImportFooter() {

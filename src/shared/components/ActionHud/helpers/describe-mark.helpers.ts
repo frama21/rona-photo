@@ -1,6 +1,6 @@
 import type { MessageKey } from "@/shared/i18n"
 import type { AppEvents } from "@/shared/events/types/app-events.types"
-import type { Translate } from "../types/action-hud.types"
+import type { Translate } from "../types"
 
 /**
  * The words for a rating, flag or colour label that was just set.

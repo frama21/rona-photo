@@ -7,10 +7,10 @@ import { useRef } from "react"
 import { nudgeMaskHandle, type LinearMask, type MaskHandle, type RadialMask } from "@/shared/entities/masks"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
-import { maskHandlePositions, maskHandleValueText } from "../helpers/mask-key-handles.helpers"
+import { maskHandlePositions, maskHandleValueText } from "../helpers"
 import type { Point } from "@/features/develop/components/viewer/types/mask-geometry.types"
-import { useEditorStore } from "../../../stores/editor.store"
-import { LABELS } from "@/features/develop/components/viewer/constants/mask-key-handles.constants"
+import { useEditorStore } from "../../../stores"
+import { LABELS } from "@/features/develop/components/viewer/constants"
 
 export function MaskKeyHandles({
   mask,

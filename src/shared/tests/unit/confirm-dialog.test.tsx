@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { ConfirmDialogHost } from "@/shared/components/ui/ConfirmDialog"
-import { confirmDialog, promptDialog } from "@/shared/components/ui/services/confirm-dialog.service"
+import { confirmDialog, promptDialog } from "@/shared/components/ui"
 
 describe("confirmDialog / promptDialog (in-app modal, no window.confirm)", () => {
   it("resolves true on OK and false on Cancel", async () => {

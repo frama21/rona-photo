@@ -1,7 +1,6 @@
 import { t } from "@/shared/i18n"
-import { requestOperationCancel } from "@/shared/services/operation-cancel.service"
-import type { SliceCreator } from "./types/slice.types"
-import type { StatusSlice } from "./types/stores.types"
+import { requestOperationCancel } from "@/shared/services"
+import type { SliceCreator, StatusSlice } from "./types"
 
 /**
  * The status slice: running operations with progress, and the project save status.

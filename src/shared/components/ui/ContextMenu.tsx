@@ -35,7 +35,7 @@ const ContextMenuTrigger = React.forwardRef<
 ContextMenuTrigger.displayName = "ContextMenuTrigger"
 
 export { ContextMenuTrigger }
-export { ContextMenu } from "./constants/context-menu.constants"
+export { ContextMenu } from "./constants"
 export {
   MenuContent as ContextMenuContent,
   MenuItem as ContextMenuItem,

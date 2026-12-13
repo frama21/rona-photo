@@ -1,4 +1,4 @@
-import type { EditSettings, PhotoMatch } from "../types/edit-settings.types"
+import type { EditSettings, PhotoMatch } from "../types"
 
 /**
  * Whether a value is a number inside a range.

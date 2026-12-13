@@ -1,4 +1,4 @@
-import type { BoundaryRect } from "../types/tooltip-boundary.types"
+import type { BoundaryRect } from "../types"
 
 /**
  * The area a tooltip must stay inside: the screen cut down by every ancestor of the trigger that clips or scrolls its

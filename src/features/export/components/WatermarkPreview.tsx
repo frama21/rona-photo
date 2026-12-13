@@ -1,7 +1,7 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset"
 import { useThumbnail } from "@/shared/services/catalog"
-import { useWatermarkPreview } from "@/features/export/hooks/useWatermarkPreview"
+import { useWatermarkPreview } from "@/features/export/hooks"
 import { PositionGrid } from "./PositionGrid"
 import { useT } from "@/shared/i18n"
 

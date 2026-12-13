@@ -1,4 +1,4 @@
-import type { MoveDirection } from "@/features/library/types/reorder.types"
+import type { MoveDirection } from "@/features/library/types"
 /**
  * Moves `dragId` to `targetId`'s slot and returns the new id order (unchanged when either is missing or equal).
  * @param ids - The current order.

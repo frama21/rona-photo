@@ -1,5 +1,5 @@
 import { useT } from "@/shared/i18n"
-import { useSyncSource } from "../hooks/useSyncSource"
+import { useSyncSource } from "../hooks"
 import { SourceThumb } from "./SourceThumb"
 
 /** The source photo and how many photos receive its settings. */

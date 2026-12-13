@@ -5,8 +5,8 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { initialState, reduce } from "@/shared/helpers/slider-model.helpers"
-import type { SliderEvent, SliderRange, SliderState } from "@/shared/types/slider-model.types"
+import { initialState, reduce } from "@/shared/helpers"
+import type { SliderEvent, SliderRange, SliderState } from "@/shared/types"
 import type { GestureHandlers } from "@/shared/types/use-slider-gesture.types"
 
 /**

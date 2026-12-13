@@ -3,10 +3,10 @@
  * bottom of Library loupe / Develop views. Collapses to a thin reopen bar.
  */
 
-import { scrollBehavior } from "@/shared/helpers/motion.helpers"
+import { cn, scrollBehavior } from "@/shared/helpers"
 import { useEffect, useRef, useState } from "react"
-import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
-import { useVirtualRange } from "@/shared/hooks/useVirtualRange"
+import { DESKTOP_QUERY } from "@/app/config"
+import { useVirtualRange } from "@/shared/hooks"
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
@@ -14,12 +14,11 @@ import { useThumbnail } from "@/shared/services/catalog"
 import { SyncStatusBadge } from "@/shared/components/sync-status"
 import { CatalogChips, EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/helpers/cn.helpers"
 import { Skeleton, IconTooltip } from "@/shared/components/ui"
-import { useEditorStore } from "../../stores/editor.store"
-import { useVisibleImages } from "../../hooks/useVisibleImages"
-import { GAP } from "@/features/develop/components/Filmstrip/constants/filmstrip.constants"
-import type { FilmstripProps } from "@/features/develop/components/Filmstrip/types/filmstrip.types"
+import { useEditorStore } from "../../stores"
+import { useVisibleImages } from "../../hooks"
+import { GAP } from "@/features/develop/components/Filmstrip/constants"
+import type { FilmstripProps } from "@/features/develop/components/Filmstrip/types"
 
 function FilmstripCell({
   image,

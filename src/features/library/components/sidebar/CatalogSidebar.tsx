@@ -8,8 +8,8 @@ import { KeywordsSection } from "./KeywordsSection"
 import { RowButton, SectionHeader } from "./Parts"
 import { SmartCollectionsSection } from "./SmartCollectionsSection"
 import { useT } from "@/shared/i18n"
-import { useLibraryUiStore } from "../../stores/library-ui.store"
-import { useCloseDrawerOnBack } from "../../hooks/useCloseDrawerOnBack"
+import { useLibraryUiStore } from "../../stores"
+import { useCloseDrawerOnBack } from "../../hooks"
 
 /** Left sidebar: catalog tree, collections, smart collections, keywords, filters (UID §7.1). */
 export function CatalogSidebar() {

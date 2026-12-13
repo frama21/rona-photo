@@ -5,8 +5,8 @@
  */
 
 import { useAppStore } from "@/app/stores"
-import { storage } from "@/core/storage/services/storage.service"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { storage } from "@/core/storage/services"
+import { uuid } from "@/shared/helpers"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import {
   COLOR_LABELS,
@@ -16,19 +16,19 @@ import {
   type Rating
 } from "@/shared/entities/image-record"
 import {
-  BATCH_SIZE,
-  THUMB_SKIP_THRESHOLD,
-  THUMB_LIMIT,
-  HUE_BUCKETS,
-  THUMB_DIMENSION,
-  TWO_YEARS_MS,
-  CAMERA_POOL,
   APERTURE_POOL,
-  SHUTTER_POOL,
+  BATCH_SIZE,
+  CAMERA_POOL,
   FOCAL_POOL,
+  HUE_BUCKETS,
   KEYWORD_POOL,
-  RATING_WEIGHTS
-} from "./constants/seed-demo.constants"
+  RATING_WEIGHTS,
+  SHUTTER_POOL,
+  THUMB_DIMENSION,
+  THUMB_LIMIT,
+  THUMB_SKIP_THRESHOLD,
+  TWO_YEARS_MS
+} from "./constants"
 
 /**
  * A uniform random number in [0, 1).

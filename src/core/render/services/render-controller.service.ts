@@ -9,17 +9,19 @@
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import { throttle } from "@/core/helpers"
-import { applyAdjustmentsCPU } from "../helpers/cpu-renderer.helpers"
-import { croppedDimensions } from "../helpers/crop-math.helpers"
-import { detailScaleFor } from "../helpers/detail-scale.helpers"
-import { computeHistogram, samplePixels } from "../helpers/histogram.helpers"
+import {
+  applyAdjustmentsCPU,
+  applyRetouch,
+  applyRetouchLinear,
+  computeHistogram,
+  croppedDimensions,
+  detailScaleFor,
+  samplePixels
+} from "../helpers"
 import { createRenderer } from "./renderer.service"
-import type { GpuPreference, Renderer } from "@/core/render/types/renderer.types"
-import { applyRetouch } from "../helpers/retouch.helpers"
-import { applyRetouchLinear } from "../helpers/retouch-linear.helpers"
-import type { LinearImage } from "@/core/color/types/raw-color.types"
-import type { RenderFrame, RenderControllerDeps } from "@/core/render/types/render-controller.types"
-import { HISTOGRAM_INTERVAL_MS } from "@/core/render/constants/render-controller.constants"
+import type { GpuPreference, RenderControllerDeps, Renderer, RenderFrame } from "@/core/render/types"
+import type { LinearImage } from "@/core/color/types"
+import { HISTOGRAM_INTERVAL_MS } from "@/core/render/constants"
 
 export class RenderController {
   private canvas: HTMLCanvasElement | null = null

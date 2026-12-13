@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { PanelRightClose, PanelRightOpen } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import {

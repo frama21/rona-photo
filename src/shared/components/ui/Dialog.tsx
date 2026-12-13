@@ -1,12 +1,11 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { DialogPortal } from "./constants/dialog.constants"
-import { lastFocusOutsideDialogs } from "./services/focus-return.service"
-import type { DialogLayout } from "./types/dialog.types"
-import { CENTERED, SHEET_OR_CENTERED } from "./constants/dialog.constants"
+import { CENTERED, DialogPortal, SHEET_OR_CENTERED } from "./constants"
+import { lastFocusOutsideDialogs } from "./services"
+import type { DialogLayout } from "./types"
 
 const DialogOverlay = React.forwardRef<
   HTMLDivElement,
@@ -118,5 +117,5 @@ const DialogDescription = React.forwardRef<
 ))
 DialogDescription.displayName = "DialogDescription"
 
-export { Dialog } from "./constants/dialog.constants"
+export { Dialog } from "./constants"
 export { DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription }

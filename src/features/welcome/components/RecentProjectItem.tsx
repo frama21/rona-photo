@@ -9,10 +9,10 @@ import {
   IconTooltip
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
-import { formatRelative } from "@/shared/helpers/format-intl.helpers"
-import { deleteRecentProject, openRecentProject } from "../services/welcome-actions.service"
-import { useWelcomeStore } from "../stores/welcome.store"
-import type { RecentProjectItemProps } from "../types/welcome.types"
+import { formatRelative } from "@/shared/helpers"
+import { deleteRecentProject, openRecentProject } from "../services"
+import { useWelcomeStore } from "../stores"
+import type { RecentProjectItemProps } from "../types"
 
 /** One recent project: open it, or delete it from its menu. */
 export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>) {

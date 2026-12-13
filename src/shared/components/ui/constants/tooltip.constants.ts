@@ -1,5 +1,5 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
-import type { TipPayload } from "../types/tooltip.types"
+import type { TipPayload } from "../types"
 
 export const Tooltip = TooltipPrimitive.Root
 

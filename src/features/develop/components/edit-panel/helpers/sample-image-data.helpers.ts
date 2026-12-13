@@ -1,7 +1,7 @@
 import { useAppStore } from "@/app/stores"
 import { loadEditBitmap } from "@/shared/services/catalog"
-import { samplePixels } from "@/core/render/helpers/histogram.helpers"
-import { useEditorStore } from "../../../stores/editor.store"
+import { samplePixels } from "@/core/render/helpers"
+import { useEditorStore } from "../../../stores"
 
 /**
  * Loads the active image's edit bitmap, draws it into a canvas, and returns

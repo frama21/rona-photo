@@ -1,12 +1,10 @@
 /** React binding of the virtualisation core: tracks scroll offset and viewport size of one scroll element. */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react"
-import { computeRange, offsetOf, scrollOffsetFor } from "@/shared/helpers/virtual-list.helpers"
-import type { Align } from "@/shared/types/virtual-list.types"
-import type { VirtualItem } from "@/shared/types/use-virtual-range.types"
+import { computeRange, offsetOf, scrollBehavior, scrollOffsetFor } from "@/shared/helpers"
+import type { Align, VirtualItem } from "@/shared/types"
 
-import { savedOffsets } from "@/shared/services/virtual-offsets.service"
-import { scrollBehavior } from "@/shared/helpers/motion.helpers"
+import { savedOffsets } from "@/shared/services"
 
 /**
  * Virtualises a scroll container: tracks its scroll position and size and returns only the items to render.

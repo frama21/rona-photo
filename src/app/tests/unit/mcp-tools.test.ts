@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { resetStore } from "../../../../tests/store-test-utils"
 import { useAppStore } from "@/app/stores"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
-import { toolFor } from "../../services/mcp-bridge/mcp-tools.service"
-import type { McpToolContext } from "../../services/mcp-bridge/types/mcp-client.types"
+import { toolFor } from "../../services/mcp-bridge"
+import type { McpToolContext } from "../../services/mcp-bridge/types"
 
 const plan = vi.fn()
 const run = vi.fn()

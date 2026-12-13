@@ -1,8 +1,6 @@
-import { CatalogSidebar } from "../components/sidebar/CatalogSidebar"
-import { LibraryEdgeSwipe } from "../components/LibraryEdgeSwipe"
-import { LibraryMain } from "../components/LibraryMain"
-import { LibrarySelectionBar } from "../components/LibrarySelectionBar"
-import { MetadataPanel } from "../components/MetadataPanel/MetadataPanel"
+import { CatalogSidebar } from "../components/sidebar"
+import { LibraryEdgeSwipe, LibraryMain, LibrarySelectionBar } from "../components"
+import { MetadataPanel } from "../components/MetadataPanel"
 
 /**
  * Library screen: sidebar + grid/compare + metadata panel (UID §7.1). Composition only.

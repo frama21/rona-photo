@@ -1,8 +1,8 @@
 import { useAppStore } from "@/app/stores"
-import { APP_NAME, APP_VERSION, DB_VERSION } from "@/app/config/app.config"
+import { APP_NAME, APP_VERSION, DB_VERSION } from "@/app/config"
 import { Copy } from "lucide-react"
 import { Button, Separator } from "@/shared/components/ui"
-import { formatNumber } from "@/shared/helpers/format.helpers"
+import { formatNumber } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { Row } from "./Parts"
 

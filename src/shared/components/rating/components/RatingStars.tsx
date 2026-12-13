@@ -1,9 +1,9 @@
 import { Star } from "lucide-react"
 import type { Rating } from "@/shared/entities/image-record"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import type { RatingStarsProps } from "@/shared/components/rating/types/rating-stars.types"
-import { STARS } from "@/shared/components/rating/constants/rating-stars.constants"
+import type { RatingStarsProps } from "@/shared/components/rating/types"
+import { STARS } from "@/shared/components/rating/constants"
 
 /**
  * Star rating control (PRD L2). Click star n to set rating n; clicking the

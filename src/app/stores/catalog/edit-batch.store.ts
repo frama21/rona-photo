@@ -1,7 +1,7 @@
 import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
-import { pushHistory } from "../helpers/push-history.helpers"
-import type { CatalogPart } from "../types/slice.types"
+import { pushHistory } from "../helpers"
+import type { CatalogPart } from "../types"
 
 /**
  * One edit applied to many photos as one undoable batch (`undoLastBatch` puts them back), for the MCP bridge.

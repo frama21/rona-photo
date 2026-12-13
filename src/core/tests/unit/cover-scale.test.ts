@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
-import { outputToSourceUV } from "@/core/export/helpers/tile-geometry.helpers"
-import { coverScale, withCoverScale } from "@/core/render/helpers/cover-scale.helpers"
+import { outputToSourceUV } from "@/core/export/helpers"
+import { coverScale, withCoverScale } from "@/core/render/helpers"
 
 const ASPECT = 3 / 2
 

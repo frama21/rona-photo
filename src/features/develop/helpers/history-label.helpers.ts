@@ -1,9 +1,5 @@
 import type { t as Translate } from "@/shared/i18n"
-import { HISTORY_QUALIFIERS } from "../constants/history-labels.constants"
-import {
-  HISTORY_PHRASE_LIST as PHRASES,
-  KNOWN_HISTORY_LABELS as known
-} from "../constants/history-label.constants"
+import { HISTORY_PHRASE_LIST as PHRASES, HISTORY_QUALIFIERS, KNOWN_HISTORY_LABELS as known } from "../constants"
 
 /**
  * A history label in the active language. Entries are stored in English (older saved histories stay valid), so the

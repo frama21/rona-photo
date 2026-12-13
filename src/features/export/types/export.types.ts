@@ -1,4 +1,4 @@
-import type { ExportFailureCode } from "@/core/export/types/export-job.types"
+import type { ExportFailureCode } from "@/core/export/types"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { ExportSettings } from "@/shared/entities/preset"
 

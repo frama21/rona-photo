@@ -3,7 +3,7 @@
  * pixel from its luminance, so hue and saturation ratios are kept and every slider at 0 is an exact identity.
  */
 
-import type { Pv2Tone } from "@/core/color/types/pv2-tone.types"
+import type { Pv2Tone } from "@/core/color/types"
 import {
   PV2_BLACKS,
   PV2_CONTRAST,
@@ -12,7 +12,7 @@ import {
   PV2_SHADOWS,
   PV2_WHITES,
   REC2020_LUMA
-} from "@/core/color/constants/pv2-tone.constants"
+} from "@/core/color/constants"
 
 /**
  * GLSL-style smoothstep.

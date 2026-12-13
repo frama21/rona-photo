@@ -2,13 +2,12 @@ import { useAppStore } from "@/app/stores"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { addReadyExport } from "@/shared/components/export-queue"
-import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constants"
-import { readUnfinishedExport, clearExportRunning } from "@/shared/services/export-trace.service"
-import { executeExport } from "../helpers/execute-export.helpers"
+import { EXPORT_OUT_DIR } from "@/core/storage/constants"
+import { clearExportRunning, readUnfinishedExport } from "@/shared/services"
+import { executeExport } from "../helpers"
 import { getLastExportFolder } from "./export.service"
 import { readExportCheckpoint, writeExportCheckpoint } from "./export-checkpoint.service"
-import type { ExportCheckpoint } from "@/features/export/types/export-checkpoint.types"
-import type { ExportDestination } from "@/features/export/types/export.types"
+import type { ExportCheckpoint, ExportDestination } from "@/features/export/types"
 
 /**
  * Re-lists the files a resumed share batch had already finished, so they stay shareable.

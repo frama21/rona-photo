@@ -4,7 +4,7 @@
  * background decode is stopped as soon as a foreground one arrives — opening a photo never waits behind speculative work.
  */
 
-import type { DecodePriority, WaitingDecode } from "@/core/codecs/decode/types/decode-queue.types"
+import type { DecodePriority, WaitingDecode } from "@/core/codecs/decode/types"
 
 const waiting: WaitingDecode[] = []
 let running: { priority: DecodePriority; abort: AbortController } | null = null

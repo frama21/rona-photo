@@ -1,6 +1,5 @@
-import type { EncodeMeta } from "@/core/codecs/encode/types/streaming-encoder.types"
-import type { TiffEntry } from "@/core/codecs/encode/types/tiff-writer.types"
-import { TIFF_TYPE_SIZE as TYPE_SIZE } from "@/core/codecs/encode/constants/tiff-writer.constants"
+import type { EncodeMeta, TiffEntry } from "@/core/codecs/encode/types"
+import { TIFF_TYPE_SIZE as TYPE_SIZE } from "@/core/codecs/encode/constants"
 
 /**
  * Header and IFD of an uncompressed, little-endian, chunky RGB baseline TIFF whose pixel strips follow directly.

@@ -1,4 +1,4 @@
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 
 /**
  * The suite's selection mark: RONA's piece of the logo, a dot, in the top-right corner of a selected item (design guide

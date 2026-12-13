@@ -1,10 +1,9 @@
 import type { EditSettings, PhotoMatch } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
-import type { RawColor } from "@/core/color/types/raw-color.types"
-import type { ParsedLUT } from "@/core/render/types/lut.types"
-import type { TileRect, TileSpec } from "@/core/render/types/tile.types"
+import type { RawColor } from "@/core/color/types"
+import type { ParsedLUT, TileRect, TileSpec } from "@/core/render/types"
 import type { ExportBackend } from "./export-profile.types"
-import type { SourceTileCache } from "@/core/export/services/source-tile-cache.service"
+import type { SourceTileCache } from "@/core/export/services"
 
 /** Pixel format of a photo's source cache. */
 export type SourceKind = "linear" | "rgba8"

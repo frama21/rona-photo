@@ -1,10 +1,9 @@
-import { SOURCE_TILE } from "@/core/export/constants/export-profile.constants"
+import { SOURCE_TILE } from "@/core/export/constants"
 import { openSourceTileCache, type SourceTileCache } from "./source-tile-cache.service"
-import type { DecodedSource, PhotoExportJob } from "@/core/export/types/export-job.types"
-import type { RawColor } from "@/core/color/types/raw-color.types"
+import type { DecodedSource, PhotoExportJob } from "@/core/export/types"
+import type { RawColor } from "@/core/color/types"
 // Static on purpose: the worker's tile renderer already imports both, so a dynamic import could not split them out.
-import { linearRowsToHalf } from "@/core/color/helpers/linear-image.helpers"
-import { buildLibRawLinearLut, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helpers"
+import { buildLibRawLinearLut, createHalfEncoder, linearRowsToHalf } from "@/core/color/helpers"
 
 /**
  * Copies a decoded bitmap into an RGBA8 tile cache one 1024-row strip at a time (the strip canvas stays under

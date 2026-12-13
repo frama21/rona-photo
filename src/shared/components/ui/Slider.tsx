@@ -1,9 +1,8 @@
 import * as React from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { fractionToValue, valueForKey, valueToFraction } from "@/shared/helpers/slider-model.helpers"
-import { useSliderGesture } from "@/shared/hooks/useSliderGesture"
-import type { SliderProps } from "./types/slider.types"
-import { HANDLED_KEYS, TOUCH_SLOP, WHEEL_SETTLE_MS, WHEEL_STEP_PX } from "./constants/slider.constants"
+import { cn, fractionToValue, valueForKey, valueToFraction } from "@/shared/helpers"
+import { useSliderGesture } from "@/shared/hooks"
+import type { SliderProps } from "./types"
+import { HANDLED_KEYS, TOUCH_SLOP, WHEEL_SETTLE_MS, WHEEL_STEP_PX } from "./constants"
 
 /**
  * RONA's own slider (SRS-CTL-001…009): live/commit events from one interaction model, Escape cancels a drag or key

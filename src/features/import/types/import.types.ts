@@ -1,4 +1,4 @@
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import type { ScannedFile } from "@/core/storage/types"
 
 /** The Import dialog's shared state: the staged files and the options (kept across opens, like before). */
 export interface ImportState {

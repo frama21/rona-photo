@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
 import { resetStore } from "../../../../tests/store-test-utils"
-import { registerOperationCancel } from "@/shared/services/operation-cancel.service"
+import { registerOperationCancel } from "@/shared/services"
 import { normalizeAccent, normalizeLocale } from "@/app/stores/ui.store"
 import { hasUnsavedWork } from "@/app/stores/helpers/unsaved-work.helpers"
 import { getLocale, setLocale as applyLocale } from "@/shared/i18n"

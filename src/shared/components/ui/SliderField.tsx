@@ -1,8 +1,8 @@
 import { IconTooltip } from "./Tooltip"
 import * as React from "react"
 import { RotateCcw } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import type { SliderFieldProps } from "./types/slider-field.types"
+import { cn } from "@/shared/helpers"
+import type { SliderFieldProps } from "./types"
 
 /**
  * Lightroom-style slider row (UIUX §4.2): label, reset and value on one line, a full-width track below. The reset

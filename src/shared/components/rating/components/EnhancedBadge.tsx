@@ -1,7 +1,7 @@
 import { ImageUpscale } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import type { EnhancedBadgeProps } from "@/shared/components/rating/types/enhanced-badge.types"
-import { labelFor } from "@/shared/components/rating/helpers/enhanced-badge.helpers"
+import { cn } from "@/shared/helpers"
+import type { EnhancedBadgeProps } from "@/shared/components/rating/types"
+import { labelFor } from "@/shared/components/rating/helpers"
 
 /** Amber sparkle marking an AI-enhanced .DNG; renders nothing when absent. */
 export function EnhancedBadge({ enhanced, className }: Readonly<EnhancedBadgeProps>) {

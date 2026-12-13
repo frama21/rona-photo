@@ -4,9 +4,9 @@
  * thread is exactly what crashes mobile tabs.
  */
 
-import type { PhotoExportJob, PhotoExportResult } from "@/core/export/types/export-job.types"
+import type { PhotoExportJob, PhotoExportResult } from "@/core/export/types"
 import { ExportPhotoError } from "@/features/export/services/export-photo-error.service"
-import type { Pending, PhotoCallbacks } from "@/features/export/types/export-worker-client.types"
+import type { Pending, PhotoCallbacks } from "@/features/export/types"
 
 let worker: Worker | null = null
 let workerUsable: boolean | null = null // null = not probed yet

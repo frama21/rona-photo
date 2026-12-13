@@ -6,7 +6,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger
 } from "@/shared/components/ui"
-import type { TargetIdsProps } from "../types/photo-menu-items.types"
+import type { TargetIdsProps } from "../types"
 
 /** Flag submenu: pick, unflagged, reject. */
 export function FlagSub({ targetIds }: Readonly<TargetIdsProps>) {

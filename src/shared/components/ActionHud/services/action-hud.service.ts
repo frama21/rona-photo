@@ -1,6 +1,6 @@
 import { announce } from "../../a11y"
-import { SHOW_MS } from "../constants/action-hud.constants"
-import type { ActionHudState } from "../types/action-hud.types"
+import { SHOW_MS } from "../constants"
+import type { ActionHudState } from "../types"
 
 let state: ActionHudState | null = null
 let nextId = 0

@@ -9,7 +9,7 @@
  * arrive with their default and unknown legacy fields are dropped.
  */
 import { createDefaultEditSettings } from "./defaults.helpers"
-import type { EditSettings } from "../types/edit-settings.types"
+import type { EditSettings } from "../types"
 import { clampEditSettings } from "./clamp-settings.helpers"
 import { readPhotoMatch } from "./photo-match.helpers"
 

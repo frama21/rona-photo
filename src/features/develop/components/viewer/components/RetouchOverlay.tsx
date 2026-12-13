@@ -9,15 +9,15 @@
 import { useRef } from "react"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
 import { clamp } from "@/core/helpers"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { uuid } from "@/shared/helpers"
 import { RetouchKeyHandles } from "./RetouchKeyHandles"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 import type {
   Point,
   RetouchOverlayProps,
   Drag
 } from "@/features/develop/components/viewer/types/retouch-overlay.types"
-import { SPOT_HISTORY_LABEL } from "@/features/develop/components/viewer/constants/retouch-overlay.constants"
+import { SPOT_HISTORY_LABEL } from "@/features/develop/components/viewer/constants"
 
 export function RetouchOverlay({
   dispW,

@@ -1,4 +1,4 @@
-import type { Range } from "@/shared/entities/edit-settings/types/clamp-settings.types"
+import type { Range } from "@/shared/entities/edit-settings/types"
 
 export const PCT: Range = [0, 100]
 

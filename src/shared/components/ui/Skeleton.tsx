@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 
 function Skeleton({ className, ...props }: Readonly<React.HTMLAttributes<HTMLDivElement>>) {
   return <div className={cn("animate-shimmer rounded-md", className)} {...props} />

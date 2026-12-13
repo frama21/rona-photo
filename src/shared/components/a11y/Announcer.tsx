@@ -6,7 +6,7 @@
  */
 
 import { useSyncExternalStore } from "react"
-import { getAnnouncerState, subscribe } from "./services/announcer.service"
+import { getAnnouncerState, subscribe } from "./services"
 
 export function AnnouncerRegions() {
   const s = useSyncExternalStore(subscribe, getAnnouncerState, getAnnouncerState)

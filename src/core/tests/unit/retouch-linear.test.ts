@@ -1,10 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { applyRetouchLinear } from "../../render/helpers/retouch-linear.helpers"
-import { isLinearImage, newAdjustUniformBlock, pv2AdjustInputs } from "../../render/helpers/pv2-input.helpers"
-import { fromHalf, toHalf } from "../../color/helpers/raw-transfer.helpers"
-import { IDENTITY_MAT3, REC2020_TO_SRGB } from "../../color/constants/raw-color.constants"
-import type { LinearImage } from "../../color/types/raw-color.types"
-import { RONA_COLOR } from "../../color/profiles/constants/camera-profiles.constants"
+import { applyRetouchLinear, isLinearImage, newAdjustUniformBlock, pv2AdjustInputs } from "../../render/helpers"
+import { fromHalf, toHalf } from "../../color/helpers"
+import { IDENTITY_MAT3, REC2020_TO_SRGB } from "../../color/constants"
+import type { LinearImage } from "../../color/types"
+import { RONA_COLOR } from "../../color/profiles/constants"
 import { createDefaultEditSettings, type RetouchSpot } from "@/shared/entities/edit-settings"
 
 /** A 40×40 linear image: left half 0.1, right half 2.0 (above display white). */

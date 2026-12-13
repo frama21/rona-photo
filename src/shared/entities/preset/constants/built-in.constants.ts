@@ -1,5 +1,5 @@
-import type { Preset } from "@/shared/entities/preset/types/preset.types"
-import { preset } from "@/shared/entities/preset/helpers/built-in.helpers"
+import type { Preset } from "@/shared/entities/preset/types"
+import { preset } from "@/shared/entities/preset/helpers"
 
 /**
  * Rona default preset pack (PRD FR-PRE-001 "Built-in"). Presets overlay only the values they list, so every color

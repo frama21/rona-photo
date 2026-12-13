@@ -5,7 +5,7 @@ import "@fontsource-variable/inter/wght.css"
 import "./styles/globals.css"
 import { App } from "./App"
 import { initApp } from "./services/init.service"
-import { installTrustedTypesPolicy } from "./services/trusted-types-policy.service"
+import { installTrustedTypesPolicy } from "./services"
 
 // First, before anything creates a worker or parses XMP (Security.md §6.3).
 installTrustedTypesPolicy()

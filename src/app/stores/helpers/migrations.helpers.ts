@@ -7,8 +7,8 @@
  * preference changes meaning; never edit an existing step.
  */
 
-import { PREFS_VERSION, MIGRATIONS } from "@/app/stores/constants/migrations.constants"
-import type { PersistedPrefs } from "@/app/stores/types/migrations.types"
+import { MIGRATIONS, PREFS_VERSION } from "@/app/stores/constants"
+import type { PersistedPrefs } from "@/app/stores/types"
 
 /**
  * Upgrades persisted preferences step by step from their stored version to the current one.

@@ -1,4 +1,4 @@
-import type { KeywordNode, KeywordSource, MutableNode } from "@/shared/types/keyword-tree.types"
+import type { KeywordNode, KeywordSource, MutableNode } from "@/shared/types"
 
 /**
  * Splits a raw keyword into trimmed, non-empty path segments.

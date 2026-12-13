@@ -1,8 +1,8 @@
 import { useAppStore } from "@/app/stores"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, Label, Switch } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditingImage } from "../hooks/useEditingImage"
-import { useDevelopUiStore } from "../stores/develop-ui.store"
+import { useEditingImage } from "../hooks"
+import { useDevelopUiStore } from "../stores"
 import { HistogramWidget } from "./histogram"
 import { PhotoInfo } from "./PhotoInfo"
 

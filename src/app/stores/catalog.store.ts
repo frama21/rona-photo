@@ -1,15 +1,16 @@
-import { createCollectionsPart } from "./catalog/collections.store"
-import { createEditBatchPart } from "./catalog/edit-batch.store"
-import { createOrganisationPart } from "./catalog/organisation.store"
-import { createPresetsPart } from "./catalog/presets.store"
+import {
+  createCollectionsPart,
+  createEditBatchPart,
+  createOrganisationPart,
+  createPresetsPart,
+  createSelectionPart,
+  createSyncPart,
+  createViewPart
+} from "./catalog"
 import { createProjectPart } from "./project.store"
-import { createSelectionPart } from "./catalog/selection.store"
-import { createSyncPart } from "./catalog/sync.store"
-import { createViewPart } from "./catalog/view.store"
-import type { SliceCreator } from "./types/slice.types"
-import type { CatalogSlice } from "./types/stores.types"
+import type { CatalogSlice, SliceCreator } from "./types"
 
-export { DEFAULT_FILTER } from "./catalog/constants/view.constants"
+export { DEFAULT_FILTER } from "./catalog/constants"
 
 /**
  * The catalog slice: composed from focused parts, one per concern (each under 200 lines).

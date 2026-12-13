@@ -10,16 +10,15 @@
  * The DNG original is kept for download/interop.
  */
 
-import { uuid } from "@/shared/helpers/uuid.helpers"
-import { deepClone } from "@/core/helpers"
-import { storage } from "@/core/storage/services/storage.service"
-import { THUMBNAIL_SIZES, PREVIEW_SIZES, DEFAULT_PREVIEW_RESOLUTION } from "@/app/config/app.config"
+import { uuid } from "@/shared/helpers"
+import { deepClone, errorMessage } from "@/core/helpers"
+import { storage } from "@/core/storage/services"
+import { DEFAULT_PREVIEW_RESOLUTION, PREVIEW_SIZES, THUMBNAIL_SIZES } from "@/app/config"
 import { SOURCE_SIG, displayThumbName } from "@/shared/entities/image-record"
 import type { EnhancementInfo, ImageRecord } from "@/shared/entities/image-record"
-import { encodeDngBestEffort } from "@/core/codecs/encode/helpers/dng.helpers"
-import { computePHash } from "@/core/codecs/decode/helpers/phash.helpers"
-import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helpers"
-import type { ThumbnailResult } from "@/core/codecs/decode/types/thumbnail-generator.types"
+import { encodeDngBestEffort } from "@/core/codecs/encode/helpers"
+import { computePHash, generateThumbnails } from "@/core/codecs/decode/helpers"
+import type { ThumbnailResult } from "@/core/codecs/decode/types"
 import { loadEditBitmap, evictEditBitmap } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
 import {
@@ -27,18 +26,17 @@ import {
   applyAISuperResolution,
   EnhancementCancelledError,
   ModelMissingError
-} from "@/core/ai/services/ai-image-ops.service"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
+} from "@/core/ai/services"
 import { emit } from "@/shared/events"
 import type {
+  BatchEnhanceResult,
+  BatchRunOptions,
   EnhanceMode,
-  ImageRunOptions,
   EnhanceOption,
   EnhanceResult,
-  BatchEnhanceResult,
-  BatchRunOptions
-} from "@/shared/services/enhance/types/enhance-image.types"
-import { DNG_PPI } from "@/shared/services/enhance/constants/enhance-image.constants"
+  ImageRunOptions
+} from "@/shared/services/enhance/types"
+import { DNG_PPI } from "@/shared/services/enhance/constants"
 
 /**
  * A file name without its extension.

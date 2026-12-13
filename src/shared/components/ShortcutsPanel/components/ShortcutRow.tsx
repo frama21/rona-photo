@@ -1,9 +1,9 @@
 import { useAppStore } from "@/app/stores"
-import { SHORTCUTS, effectiveShortcut, type ShortcutDef } from "@/app/config/shortcuts.config"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { effectiveShortcut, type ShortcutDef, SHORTCUTS } from "@/app/config"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { useShortcutsHelpStore } from "../stores/shortcuts-help.store"
-import type { ShortcutRowProps } from "../types/shortcuts-help.types"
+import { useShortcutsHelpStore } from "../stores"
+import type { ShortcutRowProps } from "../types"
 import { ShortcutKeys } from "./ShortcutKeys"
 
 /** One action: its name, context and custom mark, and its binding (click to rebind). */

@@ -1,6 +1,6 @@
-import { DETAIL_REF_PX, DETAIL_SNAP } from "@/core/render/constants/detail-scale.constants"
+import { DETAIL_REF_PX, DETAIL_SNAP } from "@/core/render/constants"
 import type { EditSettings } from "@/shared/entities/edit-settings"
-import type { SharpenTerms } from "@/core/render/types/detail-scale.types"
+import type { SharpenTerms } from "@/core/render/types"
 
 /**
  * The scale of the detail parameters for one render (ADR-0049): how many output pixels the whole uncropped frame has,

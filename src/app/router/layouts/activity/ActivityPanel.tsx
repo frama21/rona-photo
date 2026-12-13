@@ -9,7 +9,7 @@ import { AlertTriangle, Check, ChevronDown, ChevronUp, Circle, X } from "lucide-
 import { useAppStore } from "@/app/stores"
 import type { Operation } from "@/app/stores/types/stores.types"
 import { Progress, IconTooltip, Spinner } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 
 /**

@@ -1,5 +1,5 @@
 import { forwardRef } from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { GRAPH_SIZE } from "../../constants/tone-curve.constants"
 
 /**

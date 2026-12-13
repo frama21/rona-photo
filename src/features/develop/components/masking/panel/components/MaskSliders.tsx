@@ -1,7 +1,7 @@
 import * as React from "react"
 import { NumberField, Slider, SliderField, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { useEditorStore } from "../../../../stores"
 
 /**
  * Label that reveals a short explanation on hover — the dotted underline is

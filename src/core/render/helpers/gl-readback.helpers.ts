@@ -1,4 +1,4 @@
-import type { ReadbackGL, ReadbackOptions } from "@/core/render/types/gl-readback.types"
+import type { ReadbackGL, ReadbackOptions } from "@/core/render/types"
 
 /**
  * Reads the RGBA8 pixels of `framebuffer` without blocking (the default framebuffer is rebound right after the read is queued). Resolves null when the

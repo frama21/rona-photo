@@ -8,7 +8,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
 import { useAppStore } from "@/app/stores"
 import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
 import { renderSignature } from "@/shared/entities/image-record"
-import { importLutFile, lutHashOf } from "@/shared/services/processing/services/lut-store.service"
+import { importLutFile, lutHashOf } from "@/shared/services/processing"
 
 /**
  * A tiny 2×2×2 cube LUT whose first colour is `first`.

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useSyncExternalStore } from "react"
-import { currentDialog, subscribeDialogs } from "./services/confirm-dialog.service"
+import { currentDialog, subscribeDialogs } from "./services"
 
 const Host = lazy(() => import("./ConfirmDialog").then(m => ({ default: m.ConfirmDialogHost })))
 

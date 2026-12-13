@@ -1,9 +1,9 @@
 import { useRef } from "react"
 import { SPLIT_MIN_GAP, type ToneCurve } from "@/shared/entities/edit-settings"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import { labelOf } from "../../../../helpers/labels.helpers"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { labelOf } from "../../../../helpers"
+import { useEditorStore } from "../../../../stores"
 import { PARAMETRIC_SPLITS } from "../../constants/tone-curve.constants"
 
 /**

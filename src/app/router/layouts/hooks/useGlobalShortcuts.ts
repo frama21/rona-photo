@@ -5,12 +5,7 @@
 
 import { useEffect } from "react"
 import { useAppStore } from "@/app/stores"
-import {
-  isInsideOverlay,
-  isEditableTarget,
-  runAction,
-  findShortcutAction
-} from "@/app/router/layouts/helpers/use-global-shortcuts.helpers"
+import { findShortcutAction, isEditableTarget, isInsideOverlay, runAction } from "@/app/router/layouts/helpers"
 
 /**
  * Installs the app-wide keydown listener. Mount once (e.g. in the app root).

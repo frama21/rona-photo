@@ -1,5 +1,5 @@
-import type { TransformPulseKind } from "@/features/develop/components/viewer/types/transform-pulse.types"
-import { EVENT_NAME } from "@/features/develop/components/viewer/constants/transform-pulse.constants"
+import type { TransformPulseKind } from "@/features/develop/components/viewer/types"
+import { EVENT_NAME } from "@/features/develop/components/viewer/constants"
 
 /**
  * Announces a rotate or flip so the viewer can play its spin or mirror animation.

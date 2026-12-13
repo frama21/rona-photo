@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
-import { ShortcutsHelpDialog } from "../../pages/ShortcutsHelpPage"
+import { ShortcutsHelpDialog } from "../../pages"
 
 beforeEach(() => useAppStore.setState(useAppStore.getInitialState(), true))
 afterEach(cleanup)

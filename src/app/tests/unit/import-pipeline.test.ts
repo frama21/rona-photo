@@ -46,11 +46,12 @@ vi.mock("@/shared/services/processing/services/warmup.service", () => ({
   warmLinearCaches: (...a: unknown[]) => warm(...a)
 }))
 vi.mock("@/shared/services/catalog/services/project.service", () => ({
-  refreshRecentCount: async () => undefined
+  refreshRecentCount: async () => undefined,
+  onProjectSwitch: () => undefined
 }))
 
 import { useAppStore } from "@/app/stores"
-import { importFiles } from "@/shared/services/catalog/services/import-images.service"
+import { importFiles } from "@/shared/services/catalog"
 
 const scanned = (names: string[]) =>
   names.map(n => ({ relativePath: n, file: new File(["x"], n, { type: "image/jpeg" }) }))

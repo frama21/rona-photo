@@ -9,7 +9,7 @@ import { hydrateEditSettings as liveHydrate } from "@/shared/entities/edit-setti
 import { hydrateMasks as liveMasks } from "@/shared/entities/masks"
 import { parsePresetFile, serializePresets } from "@/features/develop/components/presets"
 import { parseXmpString } from "@/shared/entities/xmp"
-import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storage/helpers/filesystem-api.helpers"
+import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storage/helpers"
 import { hydrateEditSettings as frozenSettings, hydrateMasks as frozenMasks } from "./frozen"
 import { CURRENT_SCHEMA, migrateProjectDB } from "@/shared/entities/project-db"
 import * as C from "./corpus"

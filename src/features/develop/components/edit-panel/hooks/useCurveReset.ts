@@ -1,8 +1,8 @@
 import { createDefaultToneCurve, isStraightCurve } from "@/shared/entities/edit-settings"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 import { CURVE_MODE_HISTORY, CURVE_MODE_KEY, PARAMETRIC_FIELDS } from "../constants/tone-curve.constants"
-import type { CurveMode } from "../types/tone-curve.types"
+import type { CurveMode } from "../types"
 
 /**
  * The per-mode Curve reset shared by the panel editor and the phone Curve bar.

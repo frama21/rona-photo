@@ -1,10 +1,10 @@
 import { extractPanels, applyPartialSettings } from "@/shared/entities/edit-settings"
-import { matchedExposure } from "@/shared/entities/helpers/exposure-match.helpers"
+import { matchedExposure } from "@/shared/entities/helpers"
 import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
-import type { CatalogPart } from "../types/slice.types"
-import { ALL_SYNC_PANELS } from "./constants/sync.constants"
-import { pushHistory } from "../helpers/push-history.helpers"
+import type { CatalogPart } from "../types"
+import { ALL_SYNC_PANELS } from "./constants"
+import { pushHistory } from "../helpers"
 
 /**
  * Copy/paste and sync of develop settings between photos, and Match Total Exposures.

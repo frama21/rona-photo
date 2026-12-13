@@ -1,4 +1,4 @@
-import type { ModalId, UISlice } from "@/app/stores/types/stores.types"
+import type { ModalId, UISlice } from "@/app/stores/types"
 
 /** Each modal's open flag (the flags every dialog, and Back-closes-overlay, already read). */
 export const MODAL_FLAG = {

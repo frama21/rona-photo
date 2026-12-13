@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Separator as SeparatorPrimitive } from "@base-ui/react/separator"
-import { cn } from "@/shared/helpers/cn.helpers"
-import type { SeparatorProps } from "./types/separator.types"
+import { cn } from "@/shared/helpers"
+import type { SeparatorProps } from "./types"
 
 const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
   ({ className, orientation = "horizontal", decorative = true, ...props }, ref) => (

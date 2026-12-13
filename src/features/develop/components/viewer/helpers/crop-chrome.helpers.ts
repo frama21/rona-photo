@@ -1,4 +1,4 @@
-import { formatSigned } from "@/shared/helpers/format.helpers"
+import { formatSigned } from "@/shared/helpers"
 
 /**
  * The straighten angle for display, e.g. "+1.5°".

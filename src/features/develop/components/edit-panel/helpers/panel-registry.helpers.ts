@@ -1,6 +1,6 @@
 import type { t as Translate } from "@/shared/i18n"
-import { BY_VALUE, TOOL_PANELS } from "../constants/panel-registry.constants"
-import type { ToolPanelId } from "../types/panel-registry.types"
+import { BY_VALUE, TOOL_PANELS } from "../constants"
+import type { ToolPanelId } from "../types"
 
 /**
  * Whether a value is a mobile tool panel id.

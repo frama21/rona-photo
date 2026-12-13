@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { canPrefetch, whenIdle } from "@/shared/helpers/prefetch.helpers"
+import { canPrefetch, whenIdle } from "@/shared/helpers"
 
 /**
  * Once Develop is idle, fetches the chunks behind the panels that load on first open (Presets, LUT, Profile, AI), so

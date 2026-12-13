@@ -1,7 +1,6 @@
 import type { EditSettings, RetouchSpot } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
-import type { ParsedLUT } from "@/core/render/types/lut.types"
-import type { TileRect } from "@/core/render/types/tile.types"
+import type { ParsedLUT, TileRect } from "@/core/render/types"
 import type { PhotoExportJob } from "./export-job.types"
 
 /** What decides whether Develop may render full-resolution zoom tiles for a photo. */

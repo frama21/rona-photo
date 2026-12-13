@@ -2,8 +2,8 @@
 
 import { ContextMenuItem, ContextMenuSeparator } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { MoveDirection } from "@/features/library/types/reorder.types"
-import { ITEMS } from "./constants/move-menu-items.constants"
+import type { MoveDirection } from "@/features/library/types"
+import { ITEMS } from "./constants"
 
 export function MoveMenuItems({
   onMove,

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest"
 import { useAppStore } from "@/app/stores"
-import { useImportStore } from "../../stores/import.store"
-import { setImportOpen } from "../../helpers/close-import.helpers"
+import { useImportStore } from "../../stores"
+import { setImportOpen } from "../../helpers"
 
 const file = (name: string, size = 1) => ({ file: new File(["x".repeat(size)], name), relativePath: name })
 

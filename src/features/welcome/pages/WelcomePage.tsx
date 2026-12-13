@@ -1,11 +1,13 @@
 /** Welcome / onboarding screen (UID §14.1). Composition only. */
-import { BusyIndicator } from "../components/BusyIndicator"
-import { ImportProgress } from "../components/ImportProgress"
-import { WelcomeDropTarget } from "../components/WelcomeDropTarget"
-import { WelcomeFooter } from "../components/WelcomeFooter"
-import { WelcomeLauncher } from "../components/WelcomeLauncher"
-import { WelcomeMain } from "../components/WelcomeMain"
-import { WelcomeTopBar } from "../components/WelcomeTopBar"
+import {
+  BusyIndicator,
+  ImportProgress,
+  WelcomeDropTarget,
+  WelcomeFooter,
+  WelcomeLauncher,
+  WelcomeMain,
+  WelcomeTopBar
+} from "../components"
 
 // Settings is not needed for first paint: it loads (with the primitives only it uses) when first opened.
 

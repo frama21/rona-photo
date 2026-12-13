@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
-import { AppearanceSection } from "../../components/sections/AppearanceSection"
+import { AppearanceSection } from "../../components/sections"
 
 beforeEach(() => useAppStore.setState(useAppStore.getInitialState(), true))
 afterEach(cleanup)

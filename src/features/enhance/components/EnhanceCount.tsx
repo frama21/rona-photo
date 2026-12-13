@@ -1,5 +1,5 @@
 import { useT } from "@/shared/i18n"
-import { useEnhanceTargets } from "../hooks/useEnhanceTargets"
+import { useEnhanceTargets } from "../hooks"
 
 /** How many photos this run affects (RAW only), and how many are skipped. */
 export function EnhanceCount() {

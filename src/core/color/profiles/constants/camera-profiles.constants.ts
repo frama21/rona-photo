@@ -1,4 +1,4 @@
-import type { CameraProfile } from "@/core/color/profiles/types/camera-profile.types"
+import type { CameraProfile } from "@/core/color/profiles/types"
 import type { CameraProfileId } from "@/shared/entities/edit-settings"
 
 /**

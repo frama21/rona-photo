@@ -1,5 +1,5 @@
-import { EXPORT_CHECKPOINT_KEY } from "@/features/export/constants/export-checkpoint.constants"
-import type { ExportCheckpoint } from "@/features/export/types/export-checkpoint.types"
+import { EXPORT_CHECKPOINT_KEY } from "@/features/export/constants"
+import type { ExportCheckpoint } from "@/features/export/types"
 
 /**
  * Saves the batch checkpoint (tolerating blocked storage: resume is then just unavailable).

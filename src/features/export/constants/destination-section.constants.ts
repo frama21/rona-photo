@@ -1,5 +1,5 @@
 import type { MessageKey } from "@/shared/i18n"
-import type { ExportDestinationKind } from "../types/export.types"
+import type { ExportDestinationKind } from "../types"
 
 /** Help line under the destination picker, per destination. */
 export const HELP: Record<ExportDestinationKind, MessageKey> = {

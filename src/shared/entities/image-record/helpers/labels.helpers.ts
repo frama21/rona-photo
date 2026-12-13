@@ -1,5 +1,5 @@
-import type { ColorLabel } from "../types/image-record.types"
-import { COLOR_LABELS } from "@/shared/entities/image-record/constants/labels.constants"
+import type { ColorLabel } from "../types"
+import { COLOR_LABELS } from "@/shared/entities/image-record/constants"
 
 /**
  * True for one of the five real labels (not "none", not arbitrary text).

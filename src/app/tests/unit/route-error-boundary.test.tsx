@@ -2,8 +2,8 @@ import { describe, it, expect, afterEach, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { Router } from "wouter"
 import { memoryLocation } from "wouter/memory-location"
-import { RouteErrorBoundary } from "../../providers/RouteErrorBoundary"
-import { recentErrors, clearErrorLog } from "@/shared/services/error-log.service"
+import { RouteErrorBoundary } from "../../providers"
+import { clearErrorLog, recentErrors } from "@/shared/services"
 
 afterEach(() => {
   cleanup()

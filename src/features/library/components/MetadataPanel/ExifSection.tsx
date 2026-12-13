@@ -1,4 +1,4 @@
-import { effectiveLocation } from "./helpers/info-section.helpers"
+import { effectiveLocation } from "./helpers"
 import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
 import {
   formatAperture,
@@ -8,7 +8,7 @@ import {
   formatFocalLength,
   formatMegapixels,
   formatShutter
-} from "@/shared/helpers/format.helpers"
+} from "@/shared/helpers"
 import { KeyValueList, KeyValueRow } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 

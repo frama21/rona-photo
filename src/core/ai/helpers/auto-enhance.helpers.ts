@@ -6,7 +6,7 @@
 
 import { clamp, roundTo } from "@/core/helpers"
 import type { EditSettings } from "@/shared/entities/edit-settings"
-import type { Stats } from "@/core/ai/types/auto-enhance.types"
+import type { Stats } from "@/core/ai/types"
 
 /**
  * Luminance histogram, percentiles and channel means of a (sampled) photo.

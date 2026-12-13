@@ -1,15 +1,12 @@
 import { createRenderer } from "@/core/render/services/renderer.service"
-import { readTilePixels } from "@/core/export/helpers/tile-readback.helpers"
+import { readTilePixels } from "@/core/export/helpers"
 import { detailScaleFor } from "@/core/render/helpers/detail-scale.helpers"
 import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helpers"
-import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helpers"
+import { linearToDisplayRgba } from "@/core/color/helpers"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
-import type { Renderer } from "@/core/render/types/renderer.types"
-import type { TileDetail } from "@/core/render/types/detail-scale.types"
-import type { TileRect, TileSpec } from "@/core/render/types/tile.types"
-import type { ExportBackend } from "@/core/export/types/export-profile.types"
-import type { TileRenderer, TileRendererSetup } from "@/core/export/types/tiled-render.types"
+import type { Renderer, TileDetail, TileRect, TileSpec } from "@/core/render/types"
+import type { ExportBackend, TileRenderer, TileRendererSetup } from "@/core/export/types"
 
 /** A GPU renderer (WebGPU or WebGL2) on its own OffscreenCanvas, rendering one tile at a time. */
 class GpuTileRenderer implements TileRenderer {

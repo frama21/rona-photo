@@ -1,2 +1,1 @@
-export { HistoryPanel } from "./components/HistoryPanel"
-export { SnapshotsList } from "./components/SnapshotsList"
+export { HistoryPanel, SnapshotsList } from "./components"

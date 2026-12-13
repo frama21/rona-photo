@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { droppedEntries, droppedHandles } from "@/shared/services/dropped-files.service"
+import { droppedEntries, droppedHandles } from "@/shared/services"
 
 /**
  * Tracks files being dragged over the window and hands the dropped entries to `onDrop`. Only drags that carry files

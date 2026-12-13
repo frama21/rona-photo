@@ -1,4 +1,4 @@
-import type { Renderer } from "@/core/render/types/renderer.types"
+import type { Renderer } from "@/core/render/types"
 import { flipRowsInPlace } from "@/core/render/helpers/tile-uniforms.helpers"
 
 /**

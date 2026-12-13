@@ -1,4 +1,4 @@
-import type { ToolType } from "@/features/develop/types/editor.types"
+import type { ToolType } from "@/features/develop/types"
 
 /**
  * Tools that place a retouch spot — they share the overlay and the crosshair.

@@ -1,9 +1,9 @@
 import { describe, it, expect, afterEach } from "vitest"
 import { request } from "@/shared/events"
 import { renderHook } from "@testing-library/react"
-import { useDevelopUiStore } from "../../stores/develop-ui.store"
-import { useCloseSheetOnBack } from "../../hooks/useCloseSheetOnBack"
-import { isMaskingPanelOpen } from "../../helpers/masking-panel.helpers"
+import { useDevelopUiStore } from "../../stores"
+import { useCloseSheetOnBack } from "../../hooks"
+import { isMaskingPanelOpen } from "../../helpers"
 
 afterEach(() => useDevelopUiStore.setState({ mobileBottomSheet: "none" }))
 

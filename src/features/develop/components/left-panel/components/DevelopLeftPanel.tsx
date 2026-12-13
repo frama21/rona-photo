@@ -4,7 +4,7 @@ import { PanelSectionHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@/
 import { CollectionsList } from "./CollectionsList"
 import { NavigatorMini } from "./NavigatorMini"
 import { useT } from "@/shared/i18n"
-import { useEditingImage } from "@/features/develop/hooks/useEditingImage"
+import { useEditingImage } from "@/features/develop/hooks"
 
 /** Info tab: read-only details of the photo being edited. */
 function InfoTab(): React.JSX.Element {

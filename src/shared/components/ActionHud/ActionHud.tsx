@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
-import { getActionHud, subscribeActionHud } from "./services/action-hud.service"
-import { usePhotoMarkHud } from "./hooks/usePhotoMarkHud"
+import { getActionHud, subscribeActionHud } from "./services"
+import { usePhotoMarkHud } from "./hooks"
 
 /**
  * A small pill at the bottom centre that confirms a quick action (rating, flag, label, undo) for about a second. Mount it

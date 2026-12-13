@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Eye, EyeOff, FlipHorizontal2, Trash2 } from "lucide-react"
 import type { CombineMode, Mask } from "@/shared/entities/masks"
-import { formatSigned } from "@/shared/helpers/format.helpers"
+import { formatSigned } from "@/shared/helpers"
 import {
   Button,
   ChipTabs,
@@ -17,14 +17,14 @@ import {
 } from "@/shared/components/ui"
 import { MaskGeometryFields } from "./MaskGeometryFields"
 import { SliderRow, BrushSlider } from "./MaskSliders"
-import { MASK_PARAMS } from "@/features/develop/components/masking/panel/constants/mask-sliders.constants"
-import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
 import {
-  MASK_GROUPS,
+  COMBINE_GLYPH,
   COMBINE_OPTIONS,
-  COMBINE_GLYPH
-} from "@/features/develop/components/masking/panel/constants/mask-card.constants"
+  MASK_GROUPS,
+  MASK_PARAMS
+} from "@/features/develop/components/masking/panel/constants"
+import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../../stores"
 
 export function MaskCard({
   mask,

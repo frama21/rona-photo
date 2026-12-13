@@ -1,9 +1,9 @@
-import { ZOOM_MAX_TILES, ZOOM_TILE_MARGIN, ZOOM_TILE_PX } from "@/core/export/constants/zoom-tiles.constants"
+import { ZOOM_MAX_TILES, ZOOM_TILE_MARGIN, ZOOM_TILE_PX } from "@/core/export/constants"
 import { computeHaloPx } from "@/core/export/helpers/halo.helpers"
 import { detailScaleFor } from "@/core/render/helpers/detail-scale.helpers"
 import type { EditSettings, RetouchSpot } from "@/shared/entities/edit-settings"
-import type { TileRect } from "@/core/render/types/tile.types"
-import type { ZoomPlan, ZoomViewport } from "@/core/export/types/zoom-tiles.types"
+import type { TileRect } from "@/core/render/types"
+import type { ZoomPlan, ZoomViewport } from "@/core/export/types"
 
 /**
  * The tiles to render for what the viewer shows. The output scale is the display size in device pixels, never above the

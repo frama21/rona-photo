@@ -3,8 +3,8 @@ import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { Check } from "lucide-react"
 
 import type { VariantProps } from "class-variance-authority"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { checkboxBoxVariants } from "./constants/checkbox.constants"
+import { cn } from "@/shared/helpers"
+import { checkboxBoxVariants } from "./constants"
 
 const Checkbox = React.forwardRef<
   HTMLElement,

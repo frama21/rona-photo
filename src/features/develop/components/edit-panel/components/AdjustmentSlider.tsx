@@ -1,12 +1,10 @@
 import { memo, useMemo } from "react"
 import { NumberField, Slider, SliderField } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { formatSigned } from "@/shared/helpers/format.helpers"
-import { formatNumber } from "@/shared/helpers/format-intl.helpers"
+import { cn, formatNumber, formatSigned } from "@/shared/helpers"
 import { useLocale, useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 import { getByPath } from "@/features/develop/components/edit-panel/helpers/adjustment-slider.helpers"
-import type { AdjustmentSliderProps } from "@/features/develop/components/edit-panel/types/adjustment-slider.types"
+import type { AdjustmentSliderProps } from "@/features/develop/components/edit-panel/types"
 import { POS_MAX } from "@/features/develop/components/edit-panel/constants/adjustment-slider.constants"
 
 export const AdjustmentSlider = memo(function AdjustmentSlider(props: AdjustmentSliderProps): React.JSX.Element {

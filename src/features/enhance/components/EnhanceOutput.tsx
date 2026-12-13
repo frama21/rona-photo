@@ -1,8 +1,8 @@
-import type { EnhanceMode } from "@/shared/services/enhance/types/enhance-image.types"
+import type { EnhanceMode } from "@/shared/services/enhance/types"
 import { Label, SegmentedControl } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEnhanceTargets } from "../hooks/useEnhanceTargets"
-import { useEnhanceStore } from "../stores/enhance.store"
+import { useEnhanceTargets } from "../hooks"
+import { useEnhanceStore } from "../stores"
 
 /** Duplicate or replace, with what that means for this many photos. */
 export function EnhanceOutput() {

@@ -1,4 +1,4 @@
-import type { AdapterLimits } from "@/core/render/types/webgpu-limits.types"
+import type { AdapterLimits } from "@/core/render/types"
 
 /**
  * Builds `requiredLimits` for `adapter.requestDevice()` from what the adapter supports,

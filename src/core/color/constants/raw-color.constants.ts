@@ -3,7 +3,7 @@
  * space, safe fallbacks for missing camera colour data and caps for untrusted metadata.
  */
 
-import type { Mat3 } from "@/core/color/types/raw-color.types"
+import type { Mat3 } from "@/core/color/types"
 
 /** LibRaw/dcraw default output curve (BT.709 power 0.45, toe slope 4.5). libraw-wasm ignores `gamm`, so we invert it. */
 export const LIBRAW_GAMMA: readonly [number, number] = [0.45, 4.5]

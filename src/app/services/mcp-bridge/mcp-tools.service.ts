@@ -5,7 +5,7 @@
  */
 import { useAppStore } from "@/app/stores"
 import type { CatalogSlice } from "@/app/stores"
-import { APP_VERSION } from "@/app/config/app.config"
+import { APP_VERSION } from "@/app/config"
 import {
   applyPartialSettings,
   createDefaultEditSettings,
@@ -28,10 +28,9 @@ import {
   type McpParsed
 } from "@/shared/entities/mcp-bridge"
 import { planBridgeExport, runBridgeExport } from "@/features/export"
-import { checkSettingsPatch } from "./helpers/mcp-settings.helpers"
+import { checkSettingsPatch, isBusy, whatIsBusy } from "./helpers"
 import { McpToolError } from "./mcp-tool-error.service"
-import { isBusy, whatIsBusy } from "./helpers/mcp-busy.helpers"
-import type { McpToolContext, McpToolHandler, McpToolOutcome } from "./types/mcp-client.types"
+import type { McpToolContext, McpToolHandler, McpToolOutcome } from "./types"
 
 /** The label of the last batch this bridge made, so `undo` only takes back what Claude did. */
 let lastMcpLabel: string | null = null

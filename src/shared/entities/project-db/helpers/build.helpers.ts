@@ -1,7 +1,6 @@
-import { CURRENT_SCHEMA } from "@/shared/entities/project-db/constants/migrate.constants"
-import type { ProjectDB } from "../types/project-db.types"
-import { DB_VERSION } from "@/shared/entities/project-db/constants/build.constants"
-import type { ProjectDbSource } from "@/shared/entities/project-db/types/build.types"
+import { CURRENT_SCHEMA, DB_VERSION } from "@/shared/entities/project-db/constants"
+import type { ProjectDB } from "../types"
+import type { ProjectDbSource } from "@/shared/entities/project-db/types"
 
 /**
  * Snapshot of the catalog as a ProjectDB, or null when no project is open. `updatedAt` is passed in so the function stays pure.

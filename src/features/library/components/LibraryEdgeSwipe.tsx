@@ -1,6 +1,6 @@
-import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
-import { useEdgeSwipe } from "@/shared/hooks/useEdgeSwipe"
-import { useLibraryUiStore } from "../stores/library-ui.store"
+import { DESKTOP_QUERY } from "@/app/config"
+import { useEdgeSwipe } from "@/shared/hooks"
+import { useLibraryUiStore } from "../stores"
 
 /** Edge swipe from the left opens the catalog drawer on mobile (UID §8.4). Renders nothing. */
 export function LibraryEdgeSwipe() {

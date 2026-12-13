@@ -1,4 +1,4 @@
-import { useShortcutsHelpStore } from "../stores/shortcuts-help.store"
+import { useShortcutsHelpStore } from "../stores"
 
 /** Why the last binding was refused (another shortcut already uses it). */
 export function ConflictMessage() {

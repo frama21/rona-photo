@@ -4,10 +4,10 @@
  */
 
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import type { LinearImage } from "@/core/color/types/raw-color.types"
-import type { PatchPlacement, RetouchFrame } from "@/core/render/types/retouch.types"
+import type { LinearImage } from "@/core/color/types"
+import type { PatchPlacement, RetouchFrame } from "@/core/render/types"
 import { fromHalf, linearToSrgb, toHalf } from "@/core/color/helpers/raw-transfer.helpers"
-import { applyMat3, invertMat3 } from "@/core/color/helpers/raw-color.helpers"
+import { applyMat3, invertMat3 } from "@/core/color/helpers"
 import { correctRedEyePixels, poissonBlend } from "./retouch.helpers"
 
 /**

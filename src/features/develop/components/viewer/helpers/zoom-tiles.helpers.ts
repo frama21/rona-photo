@@ -2,8 +2,7 @@ import { getLutForSettings, loadMaskBitmap } from "@/shared/services/catalog"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
-import type { ZoomSetup } from "@/core/export/types/zoom-tiles.types"
-import type { SourceFormat } from "@/core/export/types/export-job.types"
+import type { SourceFormat, ZoomSetup } from "@/core/export/types"
 
 /**
  * How the worker decodes the photo's original.

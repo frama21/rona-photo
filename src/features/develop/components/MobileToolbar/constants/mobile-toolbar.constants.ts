@@ -1,4 +1,4 @@
-import type { SectionDef } from "@/features/develop/components/MobileToolbar/types/mobile-toolbar.types"
+import type { SectionDef } from "@/features/develop/components/MobileToolbar/types"
 import { SlidersHorizontal, Layers, Bookmark, Crop as CropIcon } from "lucide-react"
 
 /** "Edit" gathers every adjustment panel into one tab; its tools live in the row above (MobileEditTools). */

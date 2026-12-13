@@ -1,4 +1,4 @@
-import { PARAM_ORDER } from "@/features/develop/components/ai-enhance/constants/auto-enhance-cnn.constants"
+import { PARAM_ORDER } from "@/features/develop/components/ai-enhance/constants"
 
 export type ParamName = (typeof PARAM_ORDER)[number]
 

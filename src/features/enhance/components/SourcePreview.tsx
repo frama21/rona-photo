@@ -1,5 +1,5 @@
 import { useThumbnail } from "@/shared/services/catalog"
-import type { SourcePreviewProps } from "../types/enhance.types"
+import type { SourcePreviewProps } from "../types"
 
 /** The first RAW target, as a thumbnail with a caption. */
 export function SourcePreview({ image, caption }: Readonly<SourcePreviewProps>) {

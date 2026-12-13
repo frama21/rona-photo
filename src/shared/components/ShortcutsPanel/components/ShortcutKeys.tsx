@@ -1,8 +1,8 @@
 import { Kbd } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { IS_MAC } from "../constants/shortcuts-help.constants"
-import { keyLabel } from "../helpers/key-label.helpers"
-import type { ShortcutKeysProps } from "../types/shortcuts-help.types"
+import { IS_MAC } from "../constants"
+import { keyLabel } from "../helpers"
+import type { ShortcutKeysProps } from "../types"
 
 /** A binding as keycaps (⌘/Ctrl, ⇧, ⌥/Alt, the key, and any alternative keys). */
 export function ShortcutKeys({ def }: Readonly<ShortcutKeysProps>) {

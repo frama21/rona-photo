@@ -1,8 +1,8 @@
 import { useAppStore } from "@/app/stores"
 import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditingImage } from "../hooks/useEditingImage"
-import type { DevelopGateProps } from "../types/develop-page.types"
+import { useEditingImage } from "../hooks"
+import type { DevelopGateProps } from "../types"
 
 /** Shows Develop only with a photo open; otherwise a way back to the Library. */
 export function DevelopGate({ children }: Readonly<DevelopGateProps>) {

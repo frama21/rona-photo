@@ -3,7 +3,7 @@ import { useAppStore } from "@/app/stores"
 import { X } from "lucide-react"
 import { Button } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { AdjustmentPanel } from "./edit-panel"
 
 /**

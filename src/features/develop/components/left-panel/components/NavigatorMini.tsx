@@ -1,9 +1,9 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { useThumbnail } from "@/shared/services/catalog"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import { MAX_W, MAX_H } from "@/features/develop/components/left-panel/constants/navigator-mini.constants"
-import { useEditingImage } from "@/features/develop/hooks/useEditingImage"
+import { useEditorStore } from "../../../stores"
+import { MAX_H, MAX_W } from "@/features/develop/components/left-panel/constants"
+import { useEditingImage } from "@/features/develop/hooks"
 
 function NavigatorInner({ image }: Readonly<{ image: ImageRecord }>): React.JSX.Element {
   const t = useT()

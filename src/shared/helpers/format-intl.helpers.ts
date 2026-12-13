@@ -1,4 +1,4 @@
-import { RELATIVE_UNITS } from "@/shared/constants/format-intl.constants"
+import { RELATIVE_UNITS } from "@/shared/constants"
 /**
  * Number for display in `locale` ("1.234,5" in Indonesian, "1,234.5" in English). Display only — stored values, history
  * labels and photographic notation (ƒ/2.8, 1/250s) stay locale-free. Callers pass the locale they got from `useLocale()`

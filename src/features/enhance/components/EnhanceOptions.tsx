@@ -1,9 +1,9 @@
 import { useEffect } from "react"
 import { ScanSearch, ImageUpscale } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { probeModel } from "@/shared/services/enhance/helpers/enhance-run.helpers"
+import { probeModel } from "@/shared/services/enhance/helpers"
 import { useT } from "@/shared/i18n"
-import { useEnhanceStore } from "../stores/enhance.store"
+import { useEnhanceStore } from "../stores"
 import { OptionCard } from "./OptionCard"
 
 /** The two enhancement choices. Each opening starts from the defaults and re-checks which models are installed. */

@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { dedupeMerge } from "../helpers/import.helpers"
-import type { ImportState } from "../types/import.types"
+import type { ImportState } from "../types"
 
 /** The Import dialog's state, shared by its parts (drop zone, options, staged list, footer). Never persisted. */
 export const useImportStore = create<ImportState>()(set => ({

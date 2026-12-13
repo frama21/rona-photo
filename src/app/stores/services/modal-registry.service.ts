@@ -1,4 +1,4 @@
-import type { ModalId } from "../types/stores.types"
+import type { ModalId } from "../types"
 
 // The modal ids whose feature folder is in this build, filled by `app/modals` at load (features may read it, not the
 // glob that finds them: a feature cannot import `app/modals`).

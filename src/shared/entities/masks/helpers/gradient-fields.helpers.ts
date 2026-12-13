@@ -4,15 +4,9 @@
  * zoom. `aspect` is the image width / height, needed because normalised x and y are not the same length.
  */
 
-import type { LinearMask, RadialMask } from "../types/masks.types"
-import { RAD, MIN_RADIUS_PCT, ARROWS } from "@/shared/entities/masks/constants/gradient-fields.constants"
-import type {
-  LinearField,
-  RadialField,
-  LinearPoints,
-  MaskPatch,
-  MaskHandle
-} from "@/shared/entities/masks/types/gradient-fields.types"
+import type { LinearMask, RadialMask } from "../types"
+import { ARROWS, MIN_RADIUS_PCT, RAD } from "@/shared/entities/masks/constants"
+import type { LinearField, LinearPoints, MaskHandle, MaskPatch, RadialField } from "@/shared/entities/masks/types"
 
 /**
  * Limits a value to a range.

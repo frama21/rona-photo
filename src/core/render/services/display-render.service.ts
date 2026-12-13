@@ -4,8 +4,8 @@
  * One shared offscreen renderer, so decoding many RAWs (import) costs one context (ADR-0024).
  */
 
-import type { LinearImage } from "@/core/color/types/raw-color.types"
-import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helpers"
+import type { LinearImage } from "@/core/color/types"
+import { linearToDisplayRgba } from "@/core/color/helpers"
 import { createDefaultEditSettings, type PhotoMatch } from "@/shared/entities/edit-settings"
 import { createRendererLease } from "../helpers/renderer-lease.helpers"
 

@@ -1,6 +1,6 @@
-import { MODALS } from "@/app/modals/constants/modal-host.constants"
-import { canPrefetch, whenIdle } from "@/shared/helpers/prefetch.helpers"
-import { ROUTES } from "../constants/routes.constants"
+import { MODALS } from "@/app/modals/constants"
+import { canPrefetch, whenIdle } from "@/shared/helpers"
+import { ROUTES } from "../constants"
 
 /** Set when `preloadRoutes()` has fetched everything. */
 let loaded = false

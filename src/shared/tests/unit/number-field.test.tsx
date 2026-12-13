@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { setLocale } from "@/shared/i18n"
-import { NumberField } from "@/shared/components/ui/NumberField"
+import { NumberField } from "@/shared/components/ui"
 
 afterEach(async () => {
   await act(() => setLocale("en"))

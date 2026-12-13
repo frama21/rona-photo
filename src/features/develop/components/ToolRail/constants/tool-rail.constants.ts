@@ -1,4 +1,4 @@
-import type { RailTool } from "@/features/develop/components/ToolRail/types/tool-rail.types"
+import type { RailTool } from "@/features/develop/components/ToolRail/types"
 import { SlidersHorizontal, Crop as CropIcon, Layers, Bookmark } from "lucide-react"
 
 export const TOOLS: RailTool[] = [

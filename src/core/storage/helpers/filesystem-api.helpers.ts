@@ -5,11 +5,11 @@
  * in which case originals are copied into OPFS by the import pipeline.
  */
 
-import { fileExtension } from "@/core/codecs/decode/helpers/formats.helpers"
+import { fileExtension } from "@/core/codecs/decode/helpers"
 import { idbKV } from "../services/idb-client.service"
-import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constants"
-import type { FolderJSONRead, ScannedFile } from "@/core/storage/types/filesystem-api.types"
-import { HANDLE_KEY_PREFIX, SCAN_YIELD_EVERY } from "@/core/storage/constants/filesystem-api.constants"
+import { IMPORTABLE_EXTENSIONS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants"
+import type { FolderJSONRead, ScannedFile } from "@/core/storage/types"
+import { HANDLE_KEY_PREFIX, SCAN_YIELD_EVERY } from "@/core/storage/constants"
 
 /**
  * Whether a filename/path is a RAW format (its .xmp sidecar owns the pair).

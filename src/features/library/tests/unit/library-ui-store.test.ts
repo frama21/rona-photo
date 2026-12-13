@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from "vitest"
 import { request } from "@/shared/events"
 import { renderHook } from "@testing-library/react"
-import { useLibraryUiStore } from "../../stores/library-ui.store"
-import { useCloseDrawerOnBack } from "../../hooks/useCloseDrawerOnBack"
+import { useLibraryUiStore } from "../../stores"
+import { useCloseDrawerOnBack } from "../../hooks"
 
 afterEach(() => useLibraryUiStore.setState({ selectionMode: false, mobileSidebarOpen: false }))
 

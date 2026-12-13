@@ -26,20 +26,21 @@ import {
   type ImageRecord
 } from "@/shared/entities/image-record"
 import { loadCachedLinear } from "./linear-cache.service"
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
-import type { Renderer } from "@/core/render/types/renderer.types"
-import { createRendererLease } from "@/core/render/helpers/renderer-lease.helpers"
+import type { Renderer } from "@/core/render/types"
+import { createRendererLease } from "@/core/render/helpers"
 import { previewAssetName } from "./preview-asset.service"
-import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helpers"
+import { generateThumbnails } from "@/core/codecs/decode/helpers"
 import { renderRecordToCanvas } from "./render-image.service"
-import { DISPLAY_SIZES, CAPTURE_MAX } from "@/shared/services/processing/constants/thumbnail.constants"
-import type { Job } from "@/shared/services/processing/types/thumbnail.types"
-import type { LinearImage } from "@/core/color/types/raw-color.types"
+import { CAPTURE_MAX, DISPLAY_SIZES } from "@/shared/services/processing/constants"
+import type { Job } from "@/shared/services/processing/types"
+import type { LinearImage } from "@/core/color/types"
 import { shouldMatch, storePhotoLook } from "./photo-match.service"
 import { warmEditSource } from "./preview-loader.service"
+import { setThumbnailPort } from "./thumbnail-port.service"
 import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
-import { FAILURE_BACKOFF_MS, MAX_FAILURES } from "../constants/thumbnail.constants"
+import { FAILURE_BACKOFF_MS, MAX_FAILURES } from "../constants"
 
 const stack: string[] = []
 /** `regenerate` result: the RAW's linear source must be decoded again (evicted by the cache limit, or never built). */
@@ -397,3 +398,5 @@ export function disposeThumbnailRenderer(): void {
   failures.clear()
   skipped.clear()
 }
+
+setThumbnailPort({ invalidate: invalidateThumbnail, isCurrent: isThumbnailCurrent, renderNow: renderThumbnailNow })

@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef } from "react"
-import { classifyGridChange } from "@/shared/helpers/grid-diff.helpers"
-import { prefersReducedMotion, readMotionTokens } from "@/shared/helpers/motion.helpers"
-import { GAP, PADDING } from "../components/grid/constants/image-grid.constants"
-import { MAX_ANIMATED, MAX_GHOSTS } from "../constants/grid-animation.constants"
-import type { GridAnimationParams, GridSnapshot } from "../types/grid-animation.types"
+import { classifyGridChange, prefersReducedMotion, readMotionTokens } from "@/shared/helpers"
+import { GAP, PADDING } from "../components/grid/constants"
+import { MAX_ANIMATED, MAX_GHOSTS } from "../constants"
+import type { GridAnimationParams, GridSnapshot } from "../types"
 
 /**
  * Makes a filter, sort, removal or undo visible in the grid: cells that move glide to their new place (FLIP), cells that

@@ -1,5 +1,5 @@
 import type { SmartRuleField } from "@/shared/entities/project-db"
-import { NUMERIC_FIELDS, BOOLEAN_FIELDS } from "@/features/library/constants/smart-rules.constants"
+import { BOOLEAN_FIELDS, NUMERIC_FIELDS } from "@/features/library/constants"
 
 /**
  * Converts a typed rule value to the field's type (boolean, number or text).

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest"
-import { iccProfileFor } from "@/core/codecs/encode/services/icc-profiles.service"
+import { iccProfileFor } from "@/core/codecs/encode/services"
 
 function ascii(bytes: Uint8Array, off: number, len: number): string {
   return String.fromCharCode(...bytes.slice(off, off + len))

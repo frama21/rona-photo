@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { useAppStore } from "@/app/stores"
-import { createUpdateController } from "../../services/update-controller.service"
+import { createUpdateController } from "../../services"
 
 const setProject = (projectId: string | null) =>
   useAppStore.setState(s => ({ catalog: { ...s.catalog, projectId } }))

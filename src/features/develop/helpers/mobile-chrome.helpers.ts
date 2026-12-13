@@ -1,5 +1,5 @@
-import { DESKTOP_QUERY } from "@/app/config/breakpoints.config"
-import type { DevelopUiState } from "../types/develop-ui.types"
+import { DESKTOP_QUERY } from "@/app/config"
+import type { DevelopUiState } from "../types"
 
 /**
  * Whether the mobile sheet shows a panel (Edit tools, Masks or Presets).

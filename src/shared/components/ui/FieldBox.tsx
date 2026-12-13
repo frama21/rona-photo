@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { Spinner } from "./Spinner"
-import type { FieldSize } from "./types/field-addons.types"
+import type { FieldSize } from "./types"
 
 /**
  * The bordered box around a bare input with markers inside it: 16 px, muted, 8 px from the text. The focus ring and

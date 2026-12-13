@@ -2,8 +2,8 @@ import { useAppStore } from "@/app/stores"
 import { Button, DialogFooter } from "@/shared/components/ui"
 import { toastBatchWithUndo } from "@/shared/services/catalog"
 import { useT } from "@/shared/i18n"
-import { useSyncSource } from "../hooks/useSyncSource"
-import { usePresetSyncStore } from "../stores/preset-sync.store"
+import { useSyncSource } from "../hooks"
+import { usePresetSyncStore } from "../stores"
 
 /** Cancel and Sync: copies the ticked panels from the active photo to the other selected photos. */
 export function SyncFooter() {

@@ -1,5 +1,5 @@
-import { displayKelvin, storedTempForKelvin } from "@/core/color/helpers/raw-color.helpers"
-import type { SliderDisplay } from "@/features/develop/components/edit-panel/types/adjustment-slider.types"
+import { displayKelvin, storedTempForKelvin } from "@/core/color/helpers"
+import type { SliderDisplay } from "@/features/develop/components/edit-panel/types"
 
 /**
  * Temp/Tint rows for a PV2 RAW (ADR-0022): the stored values are shifts from As Shot (5500 K / 0), shown as the

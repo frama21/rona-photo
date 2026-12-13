@@ -1,6 +1,5 @@
-import type { ModalId, UISlice } from "./types/stores.types"
+import type { ModalId, SliceCreator, UISlice } from "./types"
 import { createPreferences } from "./preferences.store"
-import type { SliceCreator } from "./types/slice.types"
 import { MODAL_FLAG } from "./constants/ui.constants"
 
 export { normalizeAccent, normalizeLocale, normalizeTheme } from "./preferences.store"

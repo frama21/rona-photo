@@ -6,15 +6,10 @@
 import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
 import { PANEL_FIELDS } from "@/shared/entities/edit-settings"
 import type { Preset } from "@/shared/entities/preset"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { uuid } from "@/shared/helpers"
 import { parseXmpString, parseLrtemplate } from "@/shared/entities/xmp"
-import { assertSize, isWithinJsonDepth } from "@/shared/services/input-limits.service"
-import {
-  MAX_XMP_BYTES,
-  MAX_LRTEMPLATE_BYTES,
-  MAX_PRESET_JSON_BYTES,
-  MAX_JSON_DEPTH
-} from "@/app/config/app.config"
+import { assertSize, isWithinJsonDepth } from "@/shared/services"
+import { MAX_JSON_DEPTH, MAX_LRTEMPLATE_BYTES, MAX_PRESET_JSON_BYTES, MAX_XMP_BYTES } from "@/app/config"
 
 /**
  * Serialises presets in RONA's preset file format.

@@ -5,7 +5,7 @@ import {
   MCP_LIST_LIMIT_DEFAULT,
   MCP_LIST_LIMIT_MAX,
   MCP_MAX_PHOTOS
-} from "../constants/mcp-bridge.constants"
+} from "../constants"
 import type {
   McpAdjustParams,
   McpApplyPresetParams,
@@ -16,7 +16,7 @@ import type {
   McpParsed,
   McpPhotosParams,
   McpSetMarksParams
-} from "../types/mcp-bridge.types"
+} from "../types"
 import { isObj } from "./mcp-bridge.helpers"
 
 /**

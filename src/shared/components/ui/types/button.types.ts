@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import type { VariantProps } from "class-variance-authority"
-import { buttonVariants } from "@/shared/components/ui/constants/button.constants"
+import { buttonVariants } from "@/shared/components/ui/constants"
 
 type ButtonVariant = "elevated" | "flat" | "tonal" | "outlined" | "text" | "plain"
 type ButtonColor = "neutral" | "accent" | "danger"

@@ -1,4 +1,4 @@
-import type { TileSpec, TileUniforms } from "@/core/render/types/tile.types"
+import type { TileSpec, TileUniforms } from "@/core/render/types"
 
 /**
  * Uniforms that place a render target inside the full frame. With no spec they are the identity (the target is the

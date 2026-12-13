@@ -11,7 +11,7 @@ const load = () => import("./pages/ExportPage").then(m => ({ default: m.ExportDi
 export const modal: ModalEntry = { id: "export", page: lazy(load), preload: load, keepMounted: true }
 
 /** Startup hooks: keep an interrupted batch's finished files, and offer to resume it (ADR-0026). */
-export { pendingExportJobId } from "./services/export-checkpoint.service"
+export { pendingExportJobId } from "./services"
 
 /**
  * Offers to resume an interrupted batch; the resume code (export engine) loads only when there is one.
@@ -30,7 +30,7 @@ export const watchExportResume = (): Promise<void> =>
 export const planBridgeExport = (
   images: import("@/shared/entities/image-record").ImageRecord[],
   params: import("@/shared/entities/mcp-bridge").McpExportParams
-): Promise<import("./types/export-bridge.types").BridgeExportPlan> =>
+): Promise<import("./types").BridgeExportPlan> =>
   import("./services/export-bridge.service").then(m => m.planBridgeExport(images, params))
 
 /**
@@ -42,5 +42,5 @@ export const planBridgeExport = (
 export const runBridgeExport = (
   images: import("@/shared/entities/image-record").ImageRecord[],
   params: import("@/shared/entities/mcp-bridge").McpExportParams
-): Promise<import("./types/export-bridge.types").BridgeExportSummary> =>
+): Promise<import("./types").BridgeExportSummary> =>
   import("./services/export-bridge.service").then(m => m.runBridgeExport(images, params))

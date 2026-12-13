@@ -1,13 +1,11 @@
 import * as React from "react"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { valueForKey } from "@/shared/helpers/slider-model.helpers"
-import { useSliderGesture } from "@/shared/hooks/useSliderGesture"
+import { cn, formatNumber, valueForKey } from "@/shared/helpers"
+import { useSliderGesture } from "@/shared/hooks"
 import { useLocale } from "@/shared/i18n"
-import { formatNumber } from "@/shared/helpers/format-intl.helpers"
 import { FieldBox } from "./FieldBox"
-import { splitFieldAddons } from "./helpers/field-addons.helpers"
+import { splitFieldAddons } from "./helpers"
 import { OuterIcons } from "./OuterIcons"
-import type { NumberFieldProps } from "./types/number-field.types"
+import type { NumberFieldProps } from "./types"
 
 /**
  * A numeric input that mirrors a slider (SRS-CTL-004): typing emits live values (clamped, non-finite ignored), Enter or

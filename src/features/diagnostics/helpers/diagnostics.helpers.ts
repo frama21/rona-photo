@@ -6,16 +6,15 @@
  * path, photo or metadata value.
  */
 
-import { APP_COMMIT, APP_VERSION } from "@/app/config/app.config"
+import { APP_COMMIT, APP_VERSION } from "@/app/config"
 import { DEFAULT_PREFERENCES, useAppStore } from "@/app/stores"
-import { detectWebGPU } from "@/core/render/services/webgpu-support.service"
-import { gpuInfo } from "@/core/render/helpers/gpu-info.helpers"
+import { detectWebGPU } from "@/core/render/services"
+import { gpuInfo } from "@/core/render/helpers"
 import { getLocale } from "@/shared/i18n"
-import { recentErrors } from "@/shared/services/error-log.service"
-import { formatExportTraces, recentExportTraces } from "@/shared/services/export-trace.service"
-import { stageTimingSummary } from "@/core/helpers/stage-timing.helpers"
-import type { DiagnosticsBundle } from "@/features/diagnostics/types/diagnostics.types"
-import { REDACTED_EXTENSIONS } from "@/features/diagnostics/constants/diagnostics.constants"
+import { formatExportTraces, recentErrors, recentExportTraces } from "@/shared/services"
+import { stageTimingSummary } from "@/core/helpers"
+import type { DiagnosticsBundle } from "@/features/diagnostics/types"
+import { REDACTED_EXTENSIONS } from "@/features/diagnostics/constants"
 
 /**
  * Best-effort redaction of anything that could be a file name, path or other free-text value a user typed (a project

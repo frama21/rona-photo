@@ -1,10 +1,9 @@
 import { useEffect, useRef } from "react"
 import type { ExportSettings } from "@/shared/entities/preset"
-import { drawWatermark } from "@/core/export/helpers/export-watermark.helpers"
-import { recordError } from "@/shared/services/error-log.service"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
-import { watermarkLogo } from "@/features/export/services/export.service"
-import { bitmapFromUrl } from "@/features/export/services/export-access.service"
+import { drawWatermark } from "@/core/export/helpers"
+import { recordError } from "@/shared/services"
+import { errorMessage } from "@/core/helpers"
+import { bitmapFromUrl, watermarkLogo } from "@/features/export/services"
 
 /**
  * Draws a photo's thumbnail with the watermark on top, with the same `drawWatermark` the export uses (sizes are

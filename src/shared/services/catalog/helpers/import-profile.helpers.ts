@@ -1,6 +1,6 @@
-import { resolveExportProfile } from "@/core/export/helpers/export-profile.helpers"
-import type { ImportProfile } from "@/shared/services/catalog/types/import-profile.types"
-import type { ConnectionHints } from "@/shared/types/device.types"
+import { resolveExportProfile } from "@/core/export/helpers"
+import type { ImportProfile } from "@/shared/services/catalog/types"
+import type { ConnectionHints } from "@/shared/types"
 import { isBatteryLow } from "@/shared/services/battery.service"
 
 /**

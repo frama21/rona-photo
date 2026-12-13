@@ -3,7 +3,7 @@
  * (SRS-NFR-013/018): cycle detection, an IFD-count cap, and bounds checks on every read.
  */
 import { describe, it, expect } from "vitest"
-import { validateTiffChain } from "@/core/codecs/decode/services/decode-image.service"
+import { validateTiffChain } from "@/core/codecs/decode/services"
 
 /** A minimal classic little-endian TIFF header: "II", magic 42, first-IFD offset. */
 function header(firstIfdOffset: number): number[] {

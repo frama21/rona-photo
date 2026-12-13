@@ -1,4 +1,4 @@
-import type { NavigatorHints } from "@/shared/types/device.types"
+import type { NavigatorHints } from "@/shared/types"
 
 /**
  * Treats a device as low-end when it reports 4 or fewer cores or 4 GB or less of memory.

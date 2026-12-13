@@ -1,5 +1,5 @@
-import type { CombineMode, Mask } from "../types/masks.types"
-import type { MaskGroup } from "@/shared/entities/masks/types/groups.types"
+import type { CombineMode, Mask } from "../types"
+import type { MaskGroup } from "@/shared/entities/masks/types"
 
 /**
  * How a mask combines with the previous ones; masks saved before combining existed are `new`.

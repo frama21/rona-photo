@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { SyncRefreshStatus } from "../types/sync-refresh.types"
+import type { SyncRefreshStatus } from "../types"
 
 /** Per-photo status of the post-sync thumbnail refresh (sync-refresh.service); absent = nothing to show. */
 export const useSyncRefreshStore = create<{

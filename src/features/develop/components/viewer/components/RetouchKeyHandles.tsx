@@ -4,11 +4,11 @@ import { useRef } from "react"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import type { RetouchSpot } from "@/shared/entities/edit-settings"
-import { nudgeSpot } from "../helpers/retouch-keys.helpers"
-import type { SpotRing } from "@/features/develop/components/viewer/types/retouch-keys.types"
-import { useEditorStore } from "../../../stores/editor.store"
+import { nudgeSpot } from "../helpers"
+import type { SpotRing } from "@/features/develop/components/viewer/types"
+import { useEditorStore } from "../../../stores"
 import type { Point } from "@/features/develop/components/viewer/types/retouch-key-handles.types"
-import { HISTORY } from "@/features/develop/components/viewer/constants/retouch-key-handles.constants"
+import { HISTORY } from "@/features/develop/components/viewer/constants"
 
 export function RetouchKeyHandles({
   spots,

@@ -1,6 +1,6 @@
 import type * as React from "react"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import type { EnhanceMode } from "@/shared/services/enhance/types/enhance-image.types"
+import type { EnhanceMode } from "@/shared/services/enhance/types"
 
 type OptionType = "denoise" | "superres"
 

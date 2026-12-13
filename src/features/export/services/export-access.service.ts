@@ -1,7 +1,7 @@
 import { useAppStore } from "@/app/stores"
-import { ensureHandlePermission } from "@/core/storage/helpers/filesystem-api.helpers"
+import { ensureHandlePermission } from "@/core/storage/helpers"
 import { getProjectDirHandle } from "@/shared/services/catalog"
-import type { ExportDestination } from "@/features/export/types/export.types"
+import type { ExportDestination } from "@/features/export/types"
 import { pickExportFolder } from "./export.service"
 
 /**

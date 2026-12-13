@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest"
-import {
-  ExportStorageError,
-  SourceTileCache,
-  memoryTileBacking
-} from "@/core/export/services/source-tile-cache.service"
-import { SOURCE_TILE } from "@/core/export/constants/export-profile.constants"
-import type { TileBacking } from "@/core/export/types/source-tile-cache.types"
+import { ExportStorageError, memoryTileBacking, SourceTileCache } from "@/core/export/services"
+import { SOURCE_TILE } from "@/core/export/constants"
+import type { TileBacking } from "@/core/export/types"
 
 /**
  * A 1-byte-per-pixel image whose value encodes its position, so any misplaced copy shows.

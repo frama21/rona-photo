@@ -5,9 +5,9 @@ import { createCatalogSlice } from "./catalog.store"
 import { createUISlice, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 import { createStatusSlice } from "./status.store"
 import { createMcpSlice } from "./mcp.store"
-import { migratePrefs } from "./helpers/migrations.helpers"
-import { PREFS_VERSION } from "./constants/migrations.constants"
-import type { AppStore } from "./types/stores.types"
+import { migratePrefs } from "./helpers"
+import { PREFS_VERSION } from "./constants"
+import type { AppStore } from "./types"
 
 export const useAppStore = create<AppStore>()(
   devtools(
@@ -72,10 +72,32 @@ export const useAppStore = create<AppStore>()(
   )
 )
 
-export type { AppStore } from "./types/stores.types"
-export * from "./types/stores.types"
+export type {
+  AccentColor,
+  AppStore,
+  AppView,
+  CatalogSlice,
+  CatalogView,
+  DbSaveStatus,
+  FilterState,
+  GpuBackend,
+  McpBridgeStatus,
+  McpSlice,
+  ModalEntry,
+  ModalId,
+  Operation,
+  RemovalSnapshot,
+  SettingsSection,
+  SortDirection,
+  SortField,
+  SortState,
+  StatusSlice,
+  Theme,
+  ThumbSizeSetting,
+  UISlice
+} from "./types"
 
 /** Shipped defaults for the persisted UI preferences (used by "Copy diagnostics", SRS-FTR-040, to list non-default ones). */
 export { DEFAULT_PREFERENCES } from "./ui.store"
 export { isModalOpen } from "./ui.store"
-export { hasModal, registerModals } from "./services/modal-registry.service"
+export { hasModal, registerModals } from "./services"

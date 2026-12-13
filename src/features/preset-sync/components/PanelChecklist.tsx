@@ -2,8 +2,8 @@ import { useEffect } from "react"
 import { useAppStore } from "@/app/stores"
 import { PANEL_LABELS } from "@/shared/entities/edit-settings"
 import { Checkbox, Label } from "@/shared/components/ui"
-import { ALL_PANELS } from "../constants/preset-sync.constants"
-import { usePresetSyncStore } from "../stores/preset-sync.store"
+import { ALL_PANELS } from "../constants"
+import { usePresetSyncStore } from "../stores"
 
 /** One checkbox per panel; each opening starts from the default ticks. */
 export function PanelChecklist() {

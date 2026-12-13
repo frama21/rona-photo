@@ -7,20 +7,14 @@ import { SyncStatusBadge } from "@/shared/components/sync-status"
 import { PhotoMenuItems } from "@/shared/components/photo-menu"
 import { CHIP, CatalogChips, EnhancedBadge, describePhoto } from "@/shared/components/rating"
 import { ContextMenu, ContextMenuTrigger, Skeleton } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { useImageGestures } from "@/shared/hooks/useImageGestures"
+import { cn } from "@/shared/helpers"
+import { useImageGestures } from "@/shared/hooks"
 import { useT } from "@/shared/i18n"
-import { movePhotoInCollection } from "../../helpers/move-actions.helpers"
-import { useLibraryUiStore } from "../../stores/library-ui.store"
-import type { GridItemProps } from "./types/grid-item.types"
-import { fileExtension } from "./helpers/grid-item.helpers"
-import {
-  handleCellClick,
-  handleCellKeyDown,
-  reorderDragHandlers,
-  thumbVariant
-} from "./helpers/grid-item-events.helpers"
-import { nameSharedElement } from "@/shared/services/view-transition.service"
+import { movePhotoInCollection } from "../../helpers"
+import { useLibraryUiStore } from "../../stores"
+import type { GridItemProps } from "./types"
+import { fileExtension, handleCellClick, handleCellKeyDown, reorderDragHandlers, thumbVariant } from "./helpers"
+import { nameSharedElement } from "@/shared/services"
 
 /** One grid cell: square thumbnail + 28px meta strip (UID §6.2). */
 export const GridItem = memo(function GridItem({

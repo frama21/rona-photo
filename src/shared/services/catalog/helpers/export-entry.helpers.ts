@@ -1,6 +1,6 @@
 import type { Catalog, CatalogFile, CatalogSource } from "@/shared/entities/catalog"
-import { uuid } from "@/shared/helpers/uuid.helpers"
-import type { FileInfo } from "../types/catalog-file.types"
+import { uuid } from "@/shared/helpers"
+import type { FileInfo } from "../types"
 
 /**
  * Records an exported file in the catalog (E3-5). A new file gets an entry holding the source link and a one-time

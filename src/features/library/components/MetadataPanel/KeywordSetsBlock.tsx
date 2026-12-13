@@ -2,9 +2,8 @@ import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { splitKeywordPath } from "@/shared/helpers/keyword-tree.helpers"
+import { cn, splitKeywordPath } from "@/shared/helpers"
 import { Button, confirmDialog, IconTooltip, promptDialog } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
 import { useT } from "@/shared/i18n"
 
 /** Reusable keyword sets (FR-META-005): one-click tagging of the selection. */

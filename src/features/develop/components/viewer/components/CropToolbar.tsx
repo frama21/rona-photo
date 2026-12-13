@@ -1,11 +1,11 @@
-import { labelOf } from "../../../helpers/labels.helpers"
+import { labelOf } from "../../../helpers"
 import type { CropAspect, CropGuide } from "@/shared/entities/edit-settings"
-import { ASPECT_PRESETS, CROP_GUIDES } from "@/core/render/constants/crop-math.constants"
+import { ASPECT_PRESETS, CROP_GUIDES } from "@/core/render/constants"
 import { useAppStore } from "@/app/stores"
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui"
-import { applyCropAspect, commitCrop } from "../helpers/crop-actions.helpers"
+import { applyCropAspect, commitCrop } from "../helpers"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 
 /**
  * Floating crop toolbar rendered over the viewer stage (not inside the image

@@ -1,6 +1,6 @@
 import type * as React from "react"
 import type { MessageKey } from "@/shared/i18n"
-import type { TOOL_PANELS } from "../constants/panel-registry.constants"
+import type { TOOL_PANELS } from "../constants"
 
 /** One Develop panel: its id, its label, and the component that renders it (`compact` = the mobile layout). */
 export interface PanelSection {

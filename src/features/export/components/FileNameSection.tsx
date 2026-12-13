@@ -1,7 +1,7 @@
 import { useRef } from "react"
 import { Input } from "@/shared/components/ui"
-import { NAMING_TOKENS } from "@/features/export/constants/export-form.constants"
-import { insertAtCursor } from "@/features/export/helpers/naming-token.helpers"
+import { NAMING_TOKENS } from "@/features/export/constants"
+import { insertAtCursor } from "@/features/export/helpers"
 import { FormSection } from "./FormSection"
 import { useT } from "@/shared/i18n"
 

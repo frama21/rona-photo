@@ -1,4 +1,4 @@
-import type { Params } from "@/shared/i18n/types/format.types"
+import type { Params } from "@/shared/i18n/types"
 
 /**
  * Index of the `}` closing the `{` at `open`, honouring nesting; -1 if unbalanced.

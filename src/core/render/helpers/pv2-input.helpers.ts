@@ -3,13 +3,12 @@
  * prologue's uniforms. Shared by the WebGL2 and WebGPU backends so both run the same transform.
  */
 
-import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { cameraToWorking } from "@/core/color/helpers/raw-color.helpers"
-import { IDENTITY_MAT3, REC2020_TO_SRGB } from "@/core/color/constants/raw-color.constants"
-import { ADJUST_UNIFORM_VEC4 } from "@/core/render/constants/pv2-shaders.constants"
-import type { Pv2AdjustInputs } from "@/core/render/types/pv2-input.types"
+import type { LinearImage, Pv2Tone, RawColor } from "@/core/color/types"
+import { cameraToWorking } from "@/core/color/helpers"
+import { IDENTITY_MAT3, REC2020_TO_SRGB } from "@/core/color/constants"
+import { ADJUST_UNIFORM_VEC4 } from "@/core/render/constants"
+import type { Pv2AdjustInputs } from "@/core/render/types"
 import type { EditSettings } from "@/shared/entities/edit-settings"
-import type { Pv2Tone } from "@/core/color/types/pv2-tone.types"
 import { cameraProfileFor, profileUniforms } from "@/core/color/profiles/helpers/camera-profile.helpers"
 
 /**

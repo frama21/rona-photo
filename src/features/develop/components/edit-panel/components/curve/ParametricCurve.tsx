@@ -1,10 +1,9 @@
 import { useMemo, useRef, useState } from "react"
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { formatSigned } from "@/shared/helpers/format.helpers"
+import { cn, formatSigned } from "@/shared/helpers"
 import { parametricCurve, type ToneCurve } from "@/shared/entities/edit-settings"
-import { useEditorStore } from "../../../../stores/editor.store"
-import { labelOf } from "../../../../helpers/labels.helpers"
+import { useEditorStore } from "../../../../stores"
+import { labelOf } from "../../../../helpers"
 import {
   GRAPH_SIZE,
   PARAMETRIC_DRAG_RANGE,
@@ -12,7 +11,7 @@ import {
   PARAMETRIC_REGION_ORDER
 } from "../../constants/tone-curve.constants"
 import { curvePath, regionAt } from "../../helpers/tone-curve-editor.helpers"
-import type { ParametricRegion } from "../../types/tone-curve.types"
+import type { ParametricRegion } from "../../types"
 import { CurveFrame } from "./CurveFrame"
 import { SplitTrack } from "./SplitTrack"
 

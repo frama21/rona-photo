@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import type { AppView } from "@/app/stores"
-import { canViewTransition, runViewTransition } from "@/shared/services/view-transition.service"
-import { VIEW_RANK } from "../constants/view-rank.constants"
-import { preloadRoutes, routesLoaded } from "../services/route-preload.service"
+import { canViewTransition, runViewTransition } from "@/shared/services"
+import { VIEW_RANK } from "../constants"
+import { preloadRoutes, routesLoaded } from "../services"
 
 /**
  * The screen to render. It follows `screen` at once where View Transitions are unavailable, motion is reduced, or the

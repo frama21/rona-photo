@@ -1,23 +1,19 @@
-import { labelOf } from "../../../helpers/labels.helpers"
+import { labelOf } from "../../../helpers"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Triangle } from "lucide-react"
-import { useHistogram } from "../../../hooks/useHistogram"
-import { summarizeHistogram } from "@/core/render/helpers/histogram.helpers"
-import type { ChannelFlags } from "@/core/render/types/histogram.types"
-import { describeHistogram } from "../helpers/describe-histogram.helpers"
+import { useHistogram } from "../../../hooks"
+import { summarizeHistogram } from "@/core/render/helpers"
+import type { ChannelFlags } from "@/core/render/types"
+import { describeHistogram } from "../helpers"
 import { Skeleton, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { ExifReadout } from "./ExifReadout"
 import { HistogramZones } from "./HistogramZones"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import {
-  draw,
-  clippedChannelNames,
-  zoneAt
-} from "@/features/develop/components/histogram/helpers/histogram-widget.helpers"
-import { DRAG_ZONES } from "@/features/develop/components/histogram/constants/histogram-widget.constants"
-import type { HistogramDrag } from "@/features/develop/components/histogram/types/histogram-widget.types"
+import { useEditorStore } from "../../../stores"
+import { clippedChannelNames, draw, zoneAt } from "@/features/develop/components/histogram/helpers"
+import { DRAG_ZONES } from "@/features/develop/components/histogram/constants"
+import type { HistogramDrag } from "@/features/develop/components/histogram/types"
 
 function ClippingIndicator(
   props: Readonly<{

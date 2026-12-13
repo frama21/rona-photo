@@ -3,7 +3,7 @@
  * cache format are checked because both come from outside (a decoder, an OPFS file).
  */
 
-import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
+import type { LinearImage, RawColor } from "@/core/color/types"
 import {
   HALF_ONE,
   LINEAR_CACHE_MAGIC,
@@ -11,12 +11,12 @@ import {
   MAX_LINEAR_HEADER_BYTES,
   MAX_LINEAR_PIXELS,
   MAX_LINEAR_SIDE
-} from "@/core/color/constants/raw-color.constants"
-import { createSlicer } from "@/core/helpers/yield.helpers"
+} from "@/core/color/constants"
+import { createSlicer } from "@/core/helpers"
 import { buildHalfToFloatTable, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helpers"
 import { cameraToWorking, readMat3 } from "@/core/color/helpers/raw-color.helpers"
 import { cameraProfileFor, createDisplayFinisher } from "@/core/color/profiles/helpers/camera-profile.helpers"
-import { RONA_COLOR } from "@/core/color/profiles/constants/camera-profiles.constants"
+import { RONA_COLOR } from "@/core/color/profiles/constants"
 import type { PhotoMatch } from "@/shared/entities/edit-settings"
 
 /**

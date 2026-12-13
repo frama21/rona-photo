@@ -1,11 +1,11 @@
 import * as React from "react"
 import { X } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { Button } from "./Button"
-import type { ToastItem, ToastPosition } from "./types/toast.types"
-import { subscribe, getSnapshot, dismissToast } from "./services/toast.service"
-import { toastIcons } from "./constants/toast.constants"
+import type { ToastItem, ToastPosition } from "./types"
+import { dismissToast, getSnapshot, subscribe } from "./services"
+import { toastIcons } from "./constants"
 
 function ToastCard({ item, leaving = false }: Readonly<{ item: ToastItem; leaving?: boolean }>) {
   const t = useT()

@@ -1,12 +1,10 @@
 import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { Kbd } from "./Kbd"
-import { clippingRect } from "./helpers/tooltip-boundary.helpers"
-import type { BoundaryRect } from "./types/tooltip-boundary.types"
-import { Tooltip, TooltipTrigger } from "./constants/tooltip.constants"
-import { iconTipHandle } from "./helpers/tooltip-handle.helpers"
-import { HostedContext } from "./constants/tooltip-hosted.constants"
+import { clippingRect, iconTipHandle } from "./helpers"
+import type { BoundaryRect } from "./types"
+import { HostedContext, Tooltip, TooltipTrigger } from "./constants"
 import type { ContentProps, TipPayload } from "./types/tooltip.types"
 
 /**

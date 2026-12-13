@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
-import type { ChipTabsProps } from "./types/chip-tabs.types"
-import { CHIP_CLASS } from "./constants/chip-tabs.constants"
+import type { ChipTabsProps } from "./types"
+import { CHIP_CLASS } from "./constants"
 
 /**
  * A row of pill "chips" that switches between sections in place — the mobile answer to stacked sections the user

@@ -1,4 +1,4 @@
-import type { Debounced } from "@/core/types/debounce.types"
+import type { Debounced } from "@/core/types"
 
 /**
  * Delays calls until `delay` ms have passed without another call; only the last arguments are used.

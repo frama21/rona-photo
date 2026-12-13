@@ -1,7 +1,7 @@
-import { DEFAULT_FILTER } from "./catalog/constants/view.constants"
+import { DEFAULT_FILTER } from "./catalog/constants"
 import { emit } from "@/shared/events"
-import { captureRemoval, restoreRemoval } from "./helpers/removal.helpers"
-import type { CatalogPart } from "./types/slice.types"
+import { captureRemoval, restoreRemoval } from "./helpers"
+import type { CatalogPart } from "./types"
 
 /**
  * Project lifecycle, images and thumbnail signatures.

@@ -1,17 +1,14 @@
 import { useCallback, useRef } from "react"
 import { NumberField, Slider } from "@/shared/components/ui"
 import { clamp } from "@/core/helpers"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import {
   FIELD_KEYS,
   WHEEL_HUE_GRADIENT,
   WHEEL_SAT_GRADIENT
 } from "@/features/develop/components/edit-panel/constants/color-wheel.constants"
-import type {
-  ColorWheelValue,
-  ColorWheelProps
-} from "@/features/develop/components/edit-panel/types/color-wheel.types"
+import type { ColorWheelProps, ColorWheelValue } from "@/features/develop/components/edit-panel/types"
 
 /**
  * 96px hue/saturation wheel + luminance slider for color grading.

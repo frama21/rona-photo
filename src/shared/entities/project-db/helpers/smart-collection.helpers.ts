@@ -1,7 +1,7 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
-import type { SmartCollection, SmartRule } from "../types/project-db.types"
-import type { BuiltinSmartKey } from "@/shared/entities/project-db/types/smart-collection.types"
-import { BUILTIN_SMART } from "@/shared/entities/project-db/constants/smart-collection.constants"
+import type { SmartCollection, SmartRule } from "../types"
+import type { BuiltinSmartKey } from "@/shared/entities/project-db/types"
+import { BUILTIN_SMART } from "@/shared/entities/project-db/constants"
 
 /**
  * The value of a rule's field on a photo.

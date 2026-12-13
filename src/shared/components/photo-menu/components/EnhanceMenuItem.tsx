@@ -2,7 +2,7 @@ import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
 import { ImageUpscale } from "lucide-react"
 import { ContextMenuItem } from "@/shared/components/ui"
-import type { EnhanceMenuItemProps } from "../types/photo-menu-items.types"
+import type { EnhanceMenuItemProps } from "../types"
 
 /**
  * Enhancement entry — enabled when the target set holds ≥1 RAW photo; the count

@@ -1,15 +1,15 @@
 import { useAppStore } from "@/app/stores"
-import { fileExtension, scanDirectory } from "@/core/storage/helpers/filesystem-api.helpers"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
-import { IMPORTABLE_EXTENSIONS } from "@/app/config/app.config"
-import { collectDropped } from "@/shared/services/dropped-files.service"
-import { requestPersistentStorage } from "@/core/storage/services/storage.service"
+import { fileExtension, scanDirectory } from "@/core/storage/helpers"
+import type { ScannedFile } from "@/core/storage/types"
+import { IMPORTABLE_EXTENSIONS } from "@/app/config"
+import { collectDropped } from "@/shared/services"
+import { requestPersistentStorage } from "@/core/storage/services"
 import type { OpenFolderOutcome } from "@/shared/services/catalog"
 import type { RecentProject } from "@/shared/entities/project-db"
 import { confirmDialog, toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helpers"
-import { useWelcomeStore } from "../stores/welcome.store"
+import { errorMessage } from "@/core/helpers"
+import { useWelcomeStore } from "../stores"
 
 /**
  * The catalog code loads on the first action, not with Welcome (it is warmed while Welcome is idle).

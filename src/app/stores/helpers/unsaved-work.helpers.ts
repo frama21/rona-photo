@@ -1,4 +1,4 @@
-import type { AppStore } from "../types/stores.types"
+import type { AppStore } from "../types"
 
 /**
  * Whether closing the tab now would lose something: a project write that has not landed (or failed), or a

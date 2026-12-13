@@ -1,7 +1,7 @@
-import { HISTORY_LIMIT } from "@/app/config/app.config"
+import { HISTORY_LIMIT } from "@/app/config"
 import { deepClone } from "@/core/helpers"
 import type { ImageRecord } from "@/shared/entities/image-record"
-import { uuid } from "@/shared/helpers/uuid.helpers"
+import { uuid } from "@/shared/helpers"
 
 /**
  * Records a batch edit as a history step on a target (after its settings changed), so Develop's undo on that photo

@@ -1,2 +1,2 @@
 export { PhotoInfo } from "./PhotoInfo"
-export * from "./actions"
+export { DevelopPhotoContextMenu } from "./actions"

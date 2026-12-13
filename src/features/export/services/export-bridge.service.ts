@@ -2,15 +2,14 @@
  * Export for the MCP bridge: the same pipeline as the Export dialog, aimed at the project folder with no picker.
  * `next_to_original` lands beside each photo (named `<original>-edit`), `folder` in a folder inside the project.
  */
-import { getFileFromPath } from "@/core/storage/helpers/filesystem-api.helpers"
+import { getFileFromPath } from "@/core/storage/helpers"
 import { getProjectDirHandle } from "@/shared/services/catalog"
 import { useAppStore } from "@/app/stores"
-import { mergeSettings } from "@/features/export/helpers/export-form.helpers"
+import { mergeSettings } from "@/features/export/helpers"
 import type { ExportSettings } from "@/shared/entities/preset"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { McpExportParams } from "@/shared/entities/mcp-bridge"
-import type { BridgeExportPlan, BridgeExportSummary } from "@/features/export/types/export-bridge.types"
-import type { ExportDestination } from "@/features/export/types/export.types"
+import type { BridgeExportPlan, BridgeExportSummary, ExportDestination } from "@/features/export/types"
 import { buildFileName, exportImages } from "./export.service"
 
 /** A call's problem the bridge reports to the caller as `INVALID` or `FAILED`. */

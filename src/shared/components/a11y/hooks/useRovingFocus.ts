@@ -5,9 +5,9 @@
  */
 
 import { useCallback, useEffect, useRef, type FocusEvent, type KeyboardEvent } from "react"
-import type { RovingOptions } from "@/shared/components/a11y/types/use-roving-focus.types"
-import { ITEM } from "@/shared/components/a11y/constants/use-roving-focus.constants"
-import { targetIndex } from "@/shared/components/a11y/helpers/use-roving-focus.helpers"
+import type { RovingOptions } from "@/shared/components/a11y/types"
+import { ITEM } from "@/shared/components/a11y/constants"
+import { targetIndex } from "@/shared/components/a11y/helpers"
 
 /**
  * Roving focus for a toolbar or tab-like group: arrows move between the group's focusable items, Home/End jump to the ends, and Tab leaves the group.

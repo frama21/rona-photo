@@ -1,10 +1,9 @@
 import type React from "react"
 import { useAppStore } from "@/app/stores"
 import type { ThumbSizeSetting } from "@/app/stores/index"
-import { moveDirectionForKey } from "../../../helpers/reorder.helpers"
-import { movePhotoInCollection } from "../../../helpers/move-actions.helpers"
-import { useLibraryUiStore } from "../../../stores/library-ui.store"
-import { getDraggedPhoto, setDraggedPhoto } from "../../../services/photo-drag.service"
+import { moveDirectionForKey, movePhotoInCollection } from "../../../helpers"
+import { useLibraryUiStore } from "../../../stores"
+import { getDraggedPhoto, setDraggedPhoto } from "../../../services"
 
 /**
  * The thumbnail variant for a grid size.

@@ -1,9 +1,9 @@
-import { labelOf } from "../../../../helpers/labels.helpers"
+import { labelOf } from "../../../../helpers"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import type { CropAspect } from "@/shared/entities/edit-settings"
-import { aspectValue, rotateCropRect90 } from "@/core/render/helpers/crop-math.helpers"
-import { ASPECT_PRESETS } from "@/core/render/constants/crop-math.constants"
+import { aspectValue, rotateCropRect90 } from "@/core/render/helpers"
+import { ASPECT_PRESETS } from "@/core/render/constants"
 import { cropInPixels, setCropField } from "../../../viewer/helpers/crop-keys.helpers"
 import type { CropField } from "@/features/develop/components/viewer/types/crop-keys.types"
 import { useCropSource } from "../../../../hooks/useCropSource"
@@ -26,7 +26,7 @@ import {
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { PanelCaption, ResetPanelButton } from "./PanelChrome"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../../stores/editor.store"
+import { useEditorStore } from "../../../../stores"
 import { CROP_FIELDS, ANGLE_META } from "../../constants/crop-panel.constants"
 
 export function CropPanel({ compact = false }: { compact?: boolean } = {}): React.JSX.Element {

@@ -2,7 +2,7 @@
 // `fp = "<size>:<h(start)>:<h(middle)>:<h(end)>"`, `h` = the first 8 hex of the SHA-256 of a 64 KB sample.
 // Identical in all three apps; design-system/lib/catalog-fixtures/fingerprint-cases.json is the contract.
 
-import { FP_SAMPLE } from "../constants/fingerprint.constants"
+import { FP_SAMPLE } from "../constants"
 
 /**
  * Offsets of the three samples (start, middle, end). A file under 192 KB gets overlapping samples.

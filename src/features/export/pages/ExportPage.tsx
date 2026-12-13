@@ -4,7 +4,7 @@
  * Composition only: state lives in `useExportForm` (inside `ExportForm`), the sections are their own components.
  */
 import { ModalFrame } from "@/shared/components/ModalFrame"
-import { ExportForm } from "../components/ExportForm"
+import { ExportForm } from "../components"
 
 export function ExportDialog() {
   return (

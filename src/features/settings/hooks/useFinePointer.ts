@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
-import { FINE_POINTER_QUERY } from "../constants/pointer.constants"
-import { subscribeFinePointer } from "../helpers/pointer.helpers"
+import { FINE_POINTER_QUERY } from "../constants"
+import { subscribeFinePointer } from "../helpers"
 
 /**
  * Whether the main pointer is fine (a mouse or trackpad). Claude Code controls RONA from a computer, so its Settings

@@ -2,8 +2,7 @@ import { Info, SplitSquareHorizontal } from "lucide-react"
 import { useShortcutKey } from "@/shared/components/shortcut-key"
 import { Button, IconTooltip, Toggle } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import { useDevelopUiStore } from "../../../stores/develop-ui.store"
+import { useDevelopUiStore, useEditorStore } from "../../../stores"
 import { UndoRedoButtons } from "./UndoRedoButtons"
 
 /** Develop's top bar actions (the shell renders them through the route's `navbarActions` slot): undo, redo, before/after (desktop) and the phone photo-info button. The canvas toolbar and the phone edit sheet repeat some of them. */

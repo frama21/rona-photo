@@ -13,8 +13,8 @@
  * rendered upright, so any value but 1 would make a viewer double-rotate it.
  */
 
-import type { ExifWriteSource, RawField } from "@/core/codecs/exif/types/exif-writer.types"
-import { LE, SOFTWARE, HEADER_BYTES } from "@/core/codecs/exif/constants/exif-writer.constants"
+import type { ExifWriteSource, RawField } from "@/core/codecs/exif/types"
+import { HEADER_BYTES, LE, SOFTWARE } from "@/core/codecs/exif/constants"
 
 /**
  * An ASCII field (NUL-terminated).

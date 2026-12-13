@@ -15,7 +15,7 @@ vi.mock("@/core/storage/services/storage.service", async importOriginal => {
   return { ...real, storage: { ...real.storage, kv: { get: vi.fn(), set: vi.fn() } } }
 })
 
-import { ensureDestinationAccess } from "../../services/export-access.service"
+import { ensureDestinationAccess } from "../../services"
 
 const remembered = { name: "remembered" } as FileSystemDirectoryHandle
 const picked = { name: "picked" } as FileSystemDirectoryHandle

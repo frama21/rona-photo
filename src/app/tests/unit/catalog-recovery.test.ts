@@ -10,7 +10,7 @@ import {
   recoverCatalog,
   updateCatalog
 } from "@/shared/services/catalog/services/catalog-file.service"
-import { recoverFromBanner } from "@/shared/services/catalog/services/catalog-recovery.service"
+import { recoverFromBanner } from "@/shared/services/catalog"
 import {
   applyCatalogOnOpen,
   refreshCatalog,

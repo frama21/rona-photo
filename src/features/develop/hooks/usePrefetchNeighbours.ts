@@ -1,8 +1,8 @@
 import { useEffect } from "react"
 import { useAppStore } from "@/app/stores"
 import { prefetchEditSource, visibleImages } from "@/shared/services/catalog"
-import { PREFETCH_DELAY_MS } from "../constants/prefetch.constants"
-import { useEditorStore } from "../stores/editor.store"
+import { PREFETCH_DELAY_MS } from "../constants"
+import { useEditorStore } from "../stores"
 
 /**
  * Gets the photos next to the one being edited ready while it is on screen, so paging through the filmstrip opens

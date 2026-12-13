@@ -1,4 +1,4 @@
-import type { CurveChannel } from "../types/edit-settings.types"
+import type { CurveChannel } from "../types"
 
 /** Samples of the baked tone-curve table the render passes interpolate (64 keep it a uniform array, ADR-0052). */
 export const CURVE_SAMPLES = 64

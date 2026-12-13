@@ -1,4 +1,4 @@
-import type { DbApp, DbLabel } from "../types/project-db-view.types"
+import type { DbApp, DbLabel } from "../types"
 
 /** Database file names per app, in reading order: the first found wins, the rest are NATA's old names. */
 export const PROJECT_DB_FILES: Record<DbApp, readonly string[]> = {

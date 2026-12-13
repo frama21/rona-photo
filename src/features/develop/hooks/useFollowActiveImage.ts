@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useAppStore } from "@/app/stores"
-import { useEditorStore } from "../stores/editor.store"
+import { useEditorStore } from "../stores"
 
 /**
  * Keeps the editor on the catalog's active photo (ADR-0021: other screens open a photo by making it active).

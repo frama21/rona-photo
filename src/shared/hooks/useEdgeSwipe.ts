@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef } from "react"
-import type { EdgeSwipeOptions } from "@/shared/types/use-edge-swipe.types"
+import type { EdgeSwipeOptions } from "@/shared/types"
 
 /**
  * Calls `onEdgeSwipe` when a touch starts at the left screen edge and moves right far enough (opens the catalog drawer).

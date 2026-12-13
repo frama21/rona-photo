@@ -1,7 +1,7 @@
 import { Flag as FlagIconSvg, Star, X } from "lucide-react"
 import type { Flag, ColorLabel, Rating } from "@/shared/entities/image-record"
 import { useT } from "@/shared/i18n"
-import { CHIP } from "../constants/catalog-chips.constants"
+import { CHIP } from "../constants"
 
 /**
  * The catalog marks on a thumbnail (design-system/components/MediaThumbnail): rating, label and flag as dark chips in

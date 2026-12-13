@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import { useAppStore } from "@/app/stores"
-import { DiagnosticsDialog } from "../../pages/DiagnosticsPage"
+import { DiagnosticsDialog } from "../../pages"
 
 beforeEach(() => {
   useAppStore.setState(useAppStore.getInitialState(), true)

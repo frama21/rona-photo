@@ -1,8 +1,8 @@
 import { useEffect } from "react"
 import { on } from "@/shared/events"
 import { useT } from "@/shared/i18n"
-import { describeMark } from "../helpers/describe-mark.helpers"
-import { showAction } from "../services/action-hud.service"
+import { describeMark } from "../helpers"
+import { showAction } from "../services"
 
 /** Confirms every rating, flag and colour label change in the HUD, whatever set it. */
 export function usePhotoMarkHud(): void {

@@ -1,4 +1,4 @@
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { Skeleton } from "./Skeleton"
 

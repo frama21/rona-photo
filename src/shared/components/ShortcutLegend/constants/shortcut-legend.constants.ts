@@ -1,4 +1,4 @@
-import type { LegendItem } from "../types/shortcut-legend.types"
+import type { LegendItem } from "../types"
 
 /** At most 6 per screen (design system: ShortcutHelp). Keys are the defaults; remaps live in Settings. */
 export const LEGEND_ITEMS = {

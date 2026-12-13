@@ -1,6 +1,6 @@
 import type { ImageRecord } from "@/shared/entities/image-record"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
-import type { ReconcileResult } from "../types/reconcile.types"
+import type { ScannedFile } from "@/core/storage/types"
+import type { ReconcileResult } from "../types"
 
 /**
  * Matches the photos a project database remembers against the files found in its folder, without ever dropping a

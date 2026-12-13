@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { holdScreenAwake, releaseScreenAwake } from "@/shared/services/wake-lock.service"
+import { holdScreenAwake, releaseScreenAwake } from "@/shared/services"
 
 afterEach(() => {
   releaseScreenAwake()

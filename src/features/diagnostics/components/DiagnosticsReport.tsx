@@ -4,7 +4,7 @@ import { useAppStore } from "@/app/stores"
 import { Button, DialogFooter, ScrollArea } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
-import { buildDiagnostics, formatDiagnostics } from "../helpers/diagnostics.helpers"
+import { buildDiagnostics, formatDiagnostics } from "../helpers"
 
 /** The diagnostics text for review, and the footer that copies it (only on the button press). */
 export function DiagnosticsReport() {

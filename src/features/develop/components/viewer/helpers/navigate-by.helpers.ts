@@ -1,6 +1,6 @@
 import { useAppStore } from "@/app/stores"
 import { visibleImages } from "@/shared/services/catalog"
-import { useEditorStore } from "../../../stores/editor.store"
+import { useEditorStore } from "../../../stores"
 
 /**
  * Opens the previous/next image in the current filtered+sorted order.

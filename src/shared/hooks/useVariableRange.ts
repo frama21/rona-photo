@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react"
-import { rowOffsets, visibleRows } from "@/shared/helpers/variable-list.helpers"
-import type { VariableItem } from "@/shared/types/variable-list.types"
+import { rowOffsets, visibleRows } from "@/shared/helpers"
+import type { VariableItem } from "@/shared/types"
 
 /**
  * Virtualises a vertical list whose rows have different, unknown heights: only the rows near the viewport are rendered.

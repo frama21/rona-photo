@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { ShortcutsHelpState } from "../types/shortcuts-help.types"
+import type { ShortcutsHelpState } from "../types"
 
 /** The shortcut dialog's rebinding state, shared by the rows, the capture listener and the conflict message. */
 export const useShortcutsHelpStore = create<ShortcutsHelpState>()(set => ({

@@ -11,8 +11,8 @@ vi.mock("@/shared/services/catalog", async importOriginal => ({
   renderSettingsPreview: (...a: unknown[]) => renderSettingsPreview(...a)
 }))
 
-import { SnapshotsList } from "../../components/history/components/SnapshotsList"
-import { useEditorStore } from "../../stores/editor.store"
+import { SnapshotsList } from "../../components/history"
+import { useEditorStore } from "../../stores"
 
 const settings = createDefaultEditSettings()
 settings.exposure = 0.7

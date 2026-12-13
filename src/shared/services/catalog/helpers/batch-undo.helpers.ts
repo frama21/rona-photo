@@ -5,7 +5,7 @@
 import { toast } from "@/shared/components/ui"
 import { useAppStore } from "@/app/stores"
 import { t } from "@/shared/i18n"
-import { REMOVE_UNDO_MS } from "../constants/batch-undo.constants"
+import { REMOVE_UNDO_MS } from "../constants"
 
 /**
  * Brings back the photos the last "Remove from catalog" dropped and says so.

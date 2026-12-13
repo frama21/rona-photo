@@ -1,6 +1,6 @@
 import { Fragment } from "react"
 import { Kbd } from "../ui"
-import { IS_MAC } from "./constants/shortcut-legend.constants"
+import { IS_MAC } from "./constants"
 
 /**
  * One key combination: keys joined by a dim plus.

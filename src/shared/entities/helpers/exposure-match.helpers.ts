@@ -9,7 +9,7 @@
  */
 
 import type { ExifData } from "@/shared/entities/image-record"
-import { EXPOSURE_MIN, EXPOSURE_MAX } from "@/shared/entities/constants/exposure-match.constants"
+import { EXPOSURE_MAX, EXPOSURE_MIN } from "@/shared/entities/constants"
 
 /**
  * How much light the sensor received, in stops. Larger = brighter frame.

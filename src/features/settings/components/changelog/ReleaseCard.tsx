@@ -1,8 +1,8 @@
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/helpers/cn.helpers"
-import { GROUP_LABEL_KEY, GROUP_STYLE, GROUP_STYLE_FALLBACK } from "../../constants/changelog.constants"
-import { formatReleaseDate } from "../../helpers/changelog.helpers"
-import type { Release } from "../../types/changelog.types"
+import { cn } from "@/shared/helpers"
+import { GROUP_LABEL_KEY, GROUP_STYLE, GROUP_STYLE_FALLBACK } from "../../constants"
+import { formatReleaseDate } from "../../helpers"
+import type { Release } from "../../types"
 import { BulletList } from "./BulletList"
 import { InlineText } from "./InlineText"
 

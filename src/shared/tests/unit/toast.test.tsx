@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { clearErrorLog, recentErrors } from "@/shared/services/error-log.service"
+import { clearErrorLog, recentErrors } from "@/shared/services"
 import { Toaster } from "@/shared/components/ui/Toast"
 import { dismissToast, toast } from "@/shared/components/ui/services/toast.service"
 

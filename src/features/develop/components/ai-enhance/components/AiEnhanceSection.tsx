@@ -7,13 +7,13 @@
 import { useEffect, useState } from "react"
 import { ScanSearch, ImageUpscale, Zap } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { cn } from "@/shared/helpers"
 import { Button, CHIP_CLASS, Slider, SliderField } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types/enhance-image.types"
-import { executeEnhancement, probeModel } from "../../../../../shared/services/enhance/helpers/enhance-run.helpers"
-import { useEditorStore } from "../../../stores/editor.store"
-import type { Choice } from "@/features/develop/components/ai-enhance/types/ai-enhance-section.types"
+import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types"
+import { executeEnhancement, probeModel } from "../../../../../shared/services/enhance/helpers"
+import { useEditorStore } from "../../../stores"
+import type { Choice } from "@/features/develop/components/ai-enhance/types"
 
 function ChoiceCard(
   props: Readonly<{

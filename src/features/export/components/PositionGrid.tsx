@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from "react"
 import type { WatermarkSettings } from "@/shared/entities/preset"
-import { WATERMARK_POSITIONS } from "@/features/export/constants/export-form.constants"
-import { cn } from "@/shared/helpers/cn.helpers"
+import { WATERMARK_POSITIONS } from "@/features/export/constants"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 
 /**

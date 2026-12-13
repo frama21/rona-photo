@@ -1,6 +1,6 @@
 import { useT } from "@/shared/i18n"
-import { useEditorStore } from "../../../stores/editor.store"
-import { HEALING_TOOLS } from "@/features/develop/components/viewer/constants/retouch-hint.constants"
+import { useEditorStore } from "../../../stores"
+import { HEALING_TOOLS } from "@/features/develop/components/viewer/constants"
 
 /**
  * Mobile only: a pill on the photo saying what to tap while a Healing tool is armed and nothing has been placed yet.

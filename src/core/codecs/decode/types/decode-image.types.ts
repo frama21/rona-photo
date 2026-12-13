@@ -1,4 +1,4 @@
-import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
+import type { LinearImage, RawColor } from "@/core/color/types"
 import type { ExifData } from "@/shared/entities/image-record/index"
 
 export interface DecodeResult {

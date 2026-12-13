@@ -1,7 +1,7 @@
 /** Low-battery hint for background work (best effort: the Battery API exists in Chromium only). */
 
-import { LOW_BATTERY_LEVEL } from "@/shared/constants/battery.constants"
-import type { BatteryManager } from "@/shared/types/battery.types"
+import { LOW_BATTERY_LEVEL } from "@/shared/constants"
+import type { BatteryManager } from "@/shared/types"
 
 let low = false
 let watching = false

@@ -1,4 +1,4 @@
-import { MAX_PATH } from "../constants/catalog-ambiguity.constants"
+import { MAX_PATH } from "../constants"
 
 /**
  * Shortens a long path in the middle, keeping the start and the file name.
