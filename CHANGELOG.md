@@ -6,7 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Faster RAW opening, thumbnails that always show the edit, and exports that match Develop.
+## [2.12.0] - 2026-12-14
+
+Tone curve and a Global colour grading wheel, faster RAW opening, thumbnails that always show the edit, exports that
+match Develop, MCP for any AI agent, and a calmer phone layout.
 
 ### Added
 
