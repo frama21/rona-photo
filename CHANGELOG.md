@@ -4,6 +4,46 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.13.0] - 2026-12-14
+
+Install RONA from Settings, rename a project from the recent list, GitHub links, a Help button that opens the
+shortcuts, a tidier About, Suite workflow and Shortcuts, and no more "Lightroom" wording.
+
+### Added
+
+- **Install RONA** in Settings > About, beside Suite workflow, until RONA is installed: it opens the browser's install
+  prompt, or, when the browser has not offered one, a toast says where the browser's own install option is.
+- **GitHub links.** Settings > About has a GitHub icon button after Copy diagnostic info, and Welcome one
+  before Help; both open RONA's repository in a new tab.
+- **Rename project from the recent list.** Welcome's ⋮ menu on a recent project has Rename project above Delete
+  project. The name is written into the project itself (its folder's `.rona-db.json`, or browser storage), so it stays
+  when the project opens; a folder project asks for folder access when needed.
+- **Suite workflow links.** The NATA and RONA step titles open their web apps (`nata.frama.my.id`, `rona.frama.my.id`)
+  in a new tab; KALA carries a "Coming soon" badge.
+
+### Changed
+
+- **Help opens Settings > Shortcuts.** The desktop Help button (?) is no longer a menu: one click opens Settings on
+  Shortcuts, and its name and tooltip read "Keyboard shortcuts". Copy diagnostic info and About RONA are in Settings >
+  About.
+- **Settings > About** is laid out as NATA's: app, project and privacy as groups split by a line, then Suite workflow,
+  Install RONA, Copy diagnostic info and GitHub.
+- **Suite workflow dialog** steps match NATA's: number, title over its text, the badge at the right end; "You are here"
+  is an accent badge.
+- **Settings > Shortcuts** (and the Keyboard shortcuts dialog) is easier to read: group titles with a line under them,
+  a thin line between rows, roomier rows, and where a shortcut works (Develop, Library) on a line under its name.
+- **Welcome:** the Open folder frame's content is centred, 16 px between the buttons and the hint (no empty space kept
+  for the New project name row).
+- **No "Lightroom" wording.** The README, product and design docs, the package description, code comments, test names
+  and the `.lrtemplate` import error no longer name Lightroom; sidecars are called camera-raw (`crs:`) XMP. Reading and
+  writing `.xmp` sidecars and importing `.lrtemplate` presets work as before.
+
+### Removed
+
+- **Settings on a phone has no Shortcuts and no MCP** (the phone layout: narrower than 1024 px or without a mouse).
+  Before, MCP was hidden only on touch devices and Shortcuts showed everywhere.
+- **The separate Close project button** in the top bar, on desktop and phone. Close project stays in the project menu.
+
 ## [2.12.0] - 2026-12-14
 
 Tone curve and a Global colour grading wheel, faster RAW opening, thumbnails that always show the edit, exports that
@@ -13,13 +53,13 @@ match Develop, MCP for any AI agent, and a calmer phone layout.
 
 - **Double tap resets a parametric curve split.** In Light > Curve > Parametric, a double click or double tap on one
   of the three handles under the graph puts it back at its default (25, 50 or 75 %), as a slider does; one undo step.
-- **Color grading: Global wheel.** A fourth wheel next to Highlights, as in Lightroom: it tints and brightens the whole image at full weight, without Blending or Balance. The zones are round icon tabs (Shadows, Midtones, Highlights | Global) on desktop and phone. Read and written in XMP as `crs:ColorGradeGlobalHue/Sat/Lum`; older photos and presets get a neutral Global.
+- **Color grading: Global wheel.** A fourth wheel next to Highlights: it tints and brightens the whole image at full weight, without Blending or Balance. The zones are round icon tabs (Shadows, Midtones, Highlights | Global) on desktop and phone. Read and written in XMP as `crs:ColorGradeGlobalHue/Sat/Lum`; older photos and presets get a neutral Global.
 - **Tone curve** (ADR-0052). Light has a Curve button (the row is now Auto · Curve · reset) that opens a curve editor in
   the panel on desktop and a full-screen Curve mode on the phone (the graph over the photo, a Curve bar with round
   channel buttons and Done): point curves for RGB, Red, Green and Blue (press to add a point, drag, press twice or
   Delete to remove, arrows to nudge) and a parametric curve (drag a region up or down; the region edges are one track
   with three handles).
-  Develop, thumbnails and exports apply it the same way, Reset Light and presets include it, and Lightroom's
+  Develop, thumbnails and exports apply it the same way, Reset Light and presets include it, and the XMP
   `ToneCurvePV2012*` / `Parametric*` sidecar keys are read and written.
 - **Smart Preview** (ADR-0050). A RAW's editing source (1920 px linear) is stored lossless in the browser at about half
   the old size (8.3–8.7 MB for a 24 MP CR2) and opens in about 80 ms. A RAW opened for the first time shows its camera
@@ -599,8 +639,8 @@ and Healing, Crop and Geometry that work without instructions.
 
 - **Healing on mobile** opens ready to use: Heal is armed, a hint on the photo says what to tap,
   Red Eye hides Feather, and placed spots show as a count with Undo last and Clear all.
-- **Geometry on mobile**, Lightroom-style: Off · Auto · Level · Guided chips with the reset beside
-  them, the sliders in Lightroom's order, and Guided hides the panel while you draw.
+- **Geometry on mobile**: Off · Auto · Level · Guided chips with the reset beside
+  them, the sliders in the usual order, and Guided hides the panel while you draw.
 - **Crop on mobile**: Constrain to image, Enable crop and reset share one row.
 - Mobile panels no longer show instruction captions.
 
@@ -611,14 +651,14 @@ and Healing, Crop and Geometry that work without instructions.
 
 ## [2.1.1] - 2026-09-24
 
-A mobile and tablet polish release: a full-screen, Lightroom-style Develop, and RAW, iPhone DNG
+A mobile and tablet polish release: a full-screen Develop, and RAW, iPhone DNG
 and HEIC photos that import on phones and in every browser.
 
 ### Added
 
 - **Import button** in the mobile Library bar, next to Export.
 - **Color ▸ Grading and Color Mix** on mobile: HSL and Color Grading now live inside Color as
-  Lightroom-style sub-views with a Done button. Grading shows one large wheel per zone (Shadows,
+  sub-views with a Done button. Grading shows one large wheel per zone (Shadows,
   Midtones, Highlights) with Hue, Saturation, Luminance, Blending and Balance sliders.
 - **HEIC in every browser**: iPhone HEIC photos now import and edit in Chrome, Android and
   Firefox too, not only in Safari. The decoder loads only when a HEIC file is imported.
@@ -679,7 +719,7 @@ requirements, design and process record behind this release.
   previous design system and every Radix-based component.
 - **Indonesian localisation** (`id`) alongside English, with a reviewed glossary and full
   interface coverage; the interface language can be switched at any time.
-- **XMP read-back**: Lightroom `.xmp` and `.rona.json` sidecars are now read on import (not just
+- **XMP read-back**: camera-raw `.xmp` and `.rona.json` sidecars are now read on import (not just
   written), with a checkbox to opt out and one "Imported from XMP" history entry so Undo returns
   to the untouched photo.
 - **Copy diagnostics**: a "?" menu (Shortcuts, Copy diagnostics, About) in the same place on every
@@ -704,7 +744,7 @@ requirements, design and process record behind this release.
   RAW-file smoke test against the deployed URL.
 - **CONTRIBUTING.md**: a from-scratch contributor guide (structure, adding a feature, adding a UI
   component, updating an AI model, and a "gotchas" section of real pitfalls).
-- **Mobile and tablet Develop, Lightroom-style**: a bottom bar (Edit · Masks · Presets · Crop) with an
+- **Mobile and tablet Develop**: a bottom bar (Edit · Masks · Presets · Crop) with an
   Edit tool row above it; a headerless panel that the active tool or tab toggles; sections as chips
   (Effects, Detail, Optics, Crop · Geometry, Presets · History) instead of long scrolls; touch-first
   tablets get the same layout.
@@ -737,9 +777,9 @@ requirements, design and process record behind this release.
   Largest Contentful Paint on low-end hardware; a soak test guards against long-session memory growth.
 - Removed all Radix UI and TanStack packages (16 + 1), replaced by the new UI kit and the in-repo
   virtualisation core.
-- **Histogram** looks like Lightroom's: additive RGB fills with outlines, anchored to the bottom edge,
+- **Histogram** redrawn: additive RGB fills with outlines, anchored to the bottom edge,
   with per-channel clipping indicators.
-- **Light ▸ Auto** works like Lightroom's: it sets the Light sliders plus Vibrance and Saturation
+- **Light ▸ Auto** reworked: it sets the Light sliders plus Vibrance and Saturation
   (never white balance or other panels) in **one undo step** instead of "Auto Enhance" + "AI Refine".
   The AI model no longer overrides the fast estimate wholesale — each value moves toward the model
   only as far as the model is reliable for it — and values snap to each slider's step.
