@@ -1,12 +1,16 @@
-import { useAppStore } from "@/app/stores"
+import { useAppStore, hasModal } from "@/app/stores"
 import { APP_NAME, APP_VERSION, DB_VERSION } from "@/app/config"
-import { Copy } from "lucide-react"
+import { Copy, Workflow } from "lucide-react"
 import { Button, Separator } from "@/shared/components/ui"
 import { formatNumber } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { Row } from "./Parts"
 
-/** About: the app, its version, and the open project (name, where it is stored, how many photos). */
+/**
+ * About: the app, its version, the open project (name, where it is stored, how many photos), the privacy note, and two
+ * actions: the suite workflow (moved here from the Help menu, design guide SettingsDialog, RONA 2026-12-14) and the
+ * diagnostic info.
+ */
 export function AboutSection() {
   const t = useT()
   const projectName = useAppStore(s => s.catalog.projectName)
@@ -38,16 +42,34 @@ export function AboutSection() {
         <p className="text-sm text-muted-foreground">{t("settings.general-section.no-project-open")}</p>
       )}
       <Separator />
-      <p className="text-sm text-foreground">{t("settings.about-section.rona-is-a-fully")}</p>
-      <p className="text-sm text-muted-foreground">{t("settings.about-section.your-photos-never-leave")}</p>
-      <Button
-        variant="outlined"
-        size="regular"
-        prependIcon={<Copy aria-hidden="true" />}
-        onClick={() => useAppStore.getState().ui.openModal("diagnostics")}
-      >
-        {t("settings.about-section.copy-diagnostics")}
-      </Button>
+      <div className="space-y-1">
+        <p className="text-sm text-foreground">{t("settings.about-section.rona-is-a-fully")}</p>
+        <p className="text-sm text-muted-foreground">{t("settings.about-section.your-photos-never-leave")}</p>
+      </div>
+      <Separator />
+      {/* Two actions side by side; on a phone each takes half the row. */}
+      <div className="flex flex-wrap gap-2">
+        {hasModal("suite-workflow") && (
+          <Button
+            variant="outlined"
+            size="small"
+            className="max-md:flex-1"
+            prependIcon={<Workflow aria-hidden="true" />}
+            onClick={() => useAppStore.getState().ui.openModal("suite-workflow")}
+          >
+            {t("common.suite-workflow")}
+          </Button>
+        )}
+        <Button
+          variant="outlined"
+          size="small"
+          className="max-md:flex-1"
+          prependIcon={<Copy aria-hidden="true" />}
+          onClick={() => useAppStore.getState().ui.openModal("diagnostics")}
+        >
+          {t("settings.about-section.copy-diagnostics")}
+        </Button>
+      </div>
     </div>
   )
 }

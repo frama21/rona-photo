@@ -309,7 +309,8 @@ export function TopNavbar() {
             <span className="sr-only md:not-sr-only">{t("shell.top-navbar.close-project")}</span>
           </Button>
         )}
-        <span className="inline-flex">
+        {/* Help: desktop only (design guide TopBar, RONA 2026-12-14); on a phone About and diagnostics live in Settings. */}
+        <span className="inline-flex max-md:hidden">
           <DropdownMenu>
             <IconTooltip label={t("common.help")}>
               <DropdownMenuTrigger
@@ -329,11 +330,6 @@ export function TopNavbar() {
                 <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
                   {t("common.keyboard-shortcuts")}
                   <DropdownMenuShortcut>?</DropdownMenuShortcut>
-                </DropdownMenuItem>
-              )}
-              {hasModal("suite-workflow") && (
-                <DropdownMenuItem onSelect={() => openModal("suite-workflow")}>
-                  {t("common.suite-workflow")}
                 </DropdownMenuItem>
               )}
               {hasModal("diagnostics") && (

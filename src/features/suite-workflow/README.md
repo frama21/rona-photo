@@ -1,6 +1,6 @@
 # Suite workflow
 
-A dialog (Help menu) that explains how NATA, RONA and KALA share one project folder, step by step.
+A dialog (Settings > About, moved from the Help menu on 2026-12-14) that explains how NATA, RONA and KALA share one project folder, step by step.
 
 ## Public API
 

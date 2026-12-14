@@ -1,4 +1,4 @@
-/** Suite workflow: how NATA, RONA and KALA share one project folder (Help menu). */
+/** Suite workflow: how NATA, RONA and KALA share one project folder (Settings > About). */
 import { lazy } from "react"
 import type { ModalEntry } from "@/app/stores"
 

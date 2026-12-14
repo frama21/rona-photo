@@ -23,35 +23,33 @@ export function WelcomeTopBar() {
         className="titlebar-drag absolute inset-x-0 top-0 h-[env(titlebar-area-height,0px)]"
       />
       <div className="titlebar-right absolute top-[calc(0.5rem+env(safe-area-inset-top))] flex items-center gap-1">
-        <DropdownMenu>
-          <IconTooltip label={t("common.help")}>
-            <DropdownMenuTrigger
-              render={<Button variant="text" size="small" label={t("common.help")} icon={<CircleHelp />} />}
-            />
-          </IconTooltip>
-          <DropdownMenuContent align="end">
-            {/* Keyboard shortcuts mean nothing on a phone or touch tablet: desktop only. */}
-            {hasModal("shortcuts-help") && (
-              <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
-                {t("common.keyboard-shortcuts")}
-                <DropdownMenuShortcut>?</DropdownMenuShortcut>
+        {/* Help: desktop only (design guide TopBar, RONA 2026-12-14); on a phone About and diagnostics live in Settings. */}
+        <span className="inline-flex max-md:hidden">
+          <DropdownMenu>
+            <IconTooltip label={t("common.help")}>
+              <DropdownMenuTrigger
+                render={<Button variant="text" size="small" label={t("common.help")} icon={<CircleHelp />} />}
+              />
+            </IconTooltip>
+            <DropdownMenuContent align="end">
+              {/* Keyboard shortcuts mean nothing on a phone or touch tablet: desktop only. */}
+              {hasModal("shortcuts-help") && (
+                <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
+                  {t("common.keyboard-shortcuts")}
+                  <DropdownMenuShortcut>?</DropdownMenuShortcut>
+                </DropdownMenuItem>
+              )}
+              {hasModal("diagnostics") && (
+                <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
+                  {t("common.copy-diagnostics")}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
+                {t("common.about-app")}
               </DropdownMenuItem>
-            )}
-            {hasModal("suite-workflow") && (
-              <DropdownMenuItem onSelect={() => openModal("suite-workflow")}>
-                {t("common.suite-workflow")}
-              </DropdownMenuItem>
-            )}
-            {hasModal("diagnostics") && (
-              <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
-                {t("common.copy-diagnostics")}
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
-              {t("common.about-app")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </span>
         <IconTooltip label={t("common.settings")}>
           <Button
             variant="text"
