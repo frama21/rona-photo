@@ -1,5 +1,6 @@
 import { useRef } from "react"
 import { SPLIT_MIN_GAP, type ToneCurve } from "@/shared/entities/edit-settings"
+import { GESTURE_CONFIG } from "@/shared/constants"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { labelOf } from "../../../../helpers"
@@ -10,7 +11,8 @@ import { PARAMETRIC_SPLITS } from "../../constants/tone-curve.constants"
 /**
  * The parametric curve's region edges (DS GraphEditor `cs-tone-split`): one track as wide as the graph with three
  * handles that never come closer than 5 % to each other. Pressing the track moves the nearest handle there and drags
- * it; each handle is a slider for the keyboard. One gesture or key press is one undo step.
+ * it; each handle is a slider for the keyboard. A double click or double tap on a handle puts it back at its default
+ * (DS GraphEditor, as Slider). One gesture or key press is one undo step.
  */
 export function SplitTrack(
   props: Readonly<{ curve: ToneCurve; onPhoto?: boolean; size?: number }>
@@ -21,6 +23,7 @@ export function SplitTrack(
   const drag = useRef<{ index: number; start: number } | null>(null)
   const scrub = useInteractionScrub()
   const keyStart = useRef<number | null>(null)
+  const lastTap = useRef<{ index: number; time: number } | null>(null)
   const values = PARAMETRIC_SPLITS.map(s => curve[s.field])
 
   /**
@@ -74,6 +77,22 @@ export function SplitTrack(
    */
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
     if (e.button !== 0) return
+    // A second press on the same handle within the double-tap delay resets it (mouse and touch alike).
+    const hit = (e.target as HTMLElement).dataset.index
+    const last = lastTap.current
+    lastTap.current = hit === undefined ? null : { index: Number(hit), time: e.timeStamp }
+    if (
+      hit !== undefined &&
+      last?.index === Number(hit) &&
+      e.timeStamp - last.time < GESTURE_CONFIG.doubleTapDelay
+    ) {
+      const i = Number(hit)
+      const start = live()[i]
+      lastTap.current = null
+      set(i, PARAMETRIC_SPLITS[i].defaultValue)
+      commit(i, start)
+      return
+    }
     const v = valueAt(e.clientX)
     let index = 0
     values.forEach((s, i) => {
