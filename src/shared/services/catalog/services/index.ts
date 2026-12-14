@@ -23,6 +23,7 @@ export { checkExternalChange, keepMine, reloadFromDisk } from "./external-change
 export { applySidecar, attachSidecars, importFiles, toScannedFiles } from "./import-images.service"
 export { openProjectWithNewFiles } from "./open-project.service"
 export { dirHandles, getProjectDirHandle, getRecentProjects } from "./project-registry.service"
+export { renameProjectById } from "./rename-project.service"
 export {
   createOpfsProject,
   deleteProjectById,

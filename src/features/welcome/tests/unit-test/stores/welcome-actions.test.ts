@@ -4,6 +4,7 @@ const catalog = vi.hoisted(() => ({
   createOpfsProject: vi.fn(async () => undefined),
   openProjectFromDirectory: vi.fn(async () => null as unknown),
   deleteProjectById: vi.fn(async () => undefined),
+  renameProjectById: vi.fn(async () => true),
   importFiles: vi.fn(async () => ({ imported: 2, errors: [] as unknown[] })),
   adoptCatalogAfterImport: vi.fn(async () => "unchanged"),
   openProject: vi.fn(async () => true),
@@ -22,7 +23,8 @@ vi.mock("@/core/storage/helpers/filesystem-api.helpers", () => ({
   sidecarInfo: () => null
 }))
 const confirmDialog = vi.hoisted(() => vi.fn(async () => true))
-vi.mock("@/shared/components/ui", () => ({ toast, confirmDialog }))
+const promptDialog = vi.hoisted(() => vi.fn(async () => "Wedding" as string | null))
+vi.mock("@/shared/components/ui", () => ({ toast, confirmDialog, promptDialog }))
 
 import { useAppStore } from "@/app/stores"
 import { useWelcomeStore } from "../../../stores"
@@ -31,7 +33,8 @@ import {
   deleteRecentProject,
   dropPhotosAsProject,
   openFolderProject,
-  openRecentProject
+  openRecentProject,
+  renameRecentProject
 } from "../../../services"
 
 beforeEach(() => {
@@ -41,6 +44,23 @@ beforeEach(() => {
 })
 
 describe("Welcome project actions", () => {
+  it("Rename project asks for a name and saves it; the same name or a cancel saves nothing; a refused folder says so", async () => {
+    const project = { id: "p1", name: "Bookparty", mode: "directory" as const, imageCount: 3, lastOpenedAt: "" }
+    await renameRecentProject(project)
+    expect(promptDialog).toHaveBeenCalledWith(expect.objectContaining({ defaultValue: "Bookparty" }))
+    expect(catalog.renameProjectById).toHaveBeenCalledWith("p1", "Wedding")
+    promptDialog.mockResolvedValueOnce("Bookparty")
+    await renameRecentProject(project)
+    promptDialog.mockResolvedValueOnce(null)
+    await renameRecentProject(project)
+    expect(catalog.renameProjectById).toHaveBeenCalledTimes(1)
+    catalog.renameProjectById.mockResolvedValueOnce(false)
+    await renameRecentProject(project)
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "error", title: "Could not rename the project" })
+    )
+  })
+
   it("New project creates a browser project (blank name → My Photos) and opens Import", async () => {
     await createBrowserProject("  ")
     expect(catalog.createOpfsProject).toHaveBeenCalledWith("My Photos")
