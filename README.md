@@ -35,9 +35,9 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 ```
 
 1. **Welcome.** Create a project in browser storage (works everywhere; RONA asks the browser to keep it permanently), or bind a real folder with **Open folder** (shown only where the browser supports it: Chrome/Edge desktop). A folder that already holds a RONA project (`.rona-db.json`) is restored as it is, including one moved from another device: your edits, history and presets come back and thumbnails are rebuilt. Recent projects reopen with one tap.
-2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the full decode for editing happens when you open the photo, which is editable at once on its preview meanwhile, and the RAW then keeps its camera's look. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.rona.json` sidecars are read back.
+2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the editing source is made when you open the photo: it shows its camera picture at once (edit panel locked), becomes editable on a half-size decode, then switches to the full-quality decode without a colour jump, and the RAW keeps its camera's look. That conversion runs in a background worker, and the result is cached as a lossless Smart Preview so reopening takes about 80 ms. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.rona.json` sidecars are read back.
 3. **Library.** Browse a virtualised grid. Rate, flag and colour-label photos, add hierarchical keywords, build collections and Smart Collections, search, and compare.
-4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change, and each change is a labelled undo step.
+4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change (a half-size draft while a control is being dragged, full size on release, so sliders stay smooth), and each change is a labelled undo step.
 5. **Export.** A batch queue renders and encodes in a Web Worker with sizing, sharpening, colour space, watermark and metadata options.
 
 Projects save automatically with atomic writes and backup recovery. Nothing, not photos, edits or telemetry, is sent over the network.
@@ -70,8 +70,8 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 ### Develop (100% non-destructive)
 
 - **Profile** (RAW): RONA Color, RONA Neutral or Linear with an Amount slider, previewed on the photo (a filmstrip on phones, a hover preview on desktop).
-- **Light**: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, with a live RGB histogram and clipping indicators. **Auto** blends an instant histogram estimate with an on-device CNN in one undo step.
-- **Color**: Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto WB, B&W. **Color Mix** (HSL for 8 ranges) and **Color Grading** (shadows/midtones/highlights wheels, Blending, Balance).
+- **Light**: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, with a live RGB histogram and clipping indicators. **Auto** blends an instant histogram estimate with an on-device CNN in one undo step. **Tone curve**: point curves for RGB, Red, Green and Blue plus a parametric curve, read from and written to Lightroom sidecars.
+- **Color**: Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto WB, B&W. **Color Mix** (HSL for 8 ranges) and **Color Grading** (shadows/midtones/highlights wheels, Blending, Balance, plus a **Global** wheel that tints the whole image).
 - **Effects & Detail**: Clarity, Dehaze, Vignette, Film Grain, Sharpening, Noise Reduction (luminance + colour).
 - **Geometry & Optics**: crop with aspect presets and six composition guides, free and 90° rotate, flip, keystone, distortion, CA and vignetting correction, **Auto and Guided Upright**.
 - **Local adjustments**: Brush / Linear / Radial (rotatable) masks with their own Light, Color and Effects settings, combined with **Add / Subtract / Intersect**.
@@ -128,7 +128,7 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 | Script                                  | Description                                                                                                                                                                                         |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm dev`                              | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                                         |
-| `pnpm build`                            | Type-check + production build + PWA assets                                                                                                                                                          |
+| `pnpm build`                            | Type-check + production build + PWA assets + the MCP server package (`dist/mcp`)                                                                                                                    |
 | `pnpm preview`                          | Serve the production build locally (this is where the CSP is validated)                                                                                                                             |
 | `pnpm test`                             | Vitest, every `*.test.ts(x)` (unit and integration)                                                                                                                                                 |
 | `pnpm test:unit` / `test:integration`   | Vitest on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                                              |
@@ -184,7 +184,7 @@ design-system/ # read-only copy of the creative-suite design-system guide (spec,
 
 ```text
 source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
-       ─▶ ADJUST   (WB·exposure·tone·HSL·grading·dehaze·B&W·LUT)
+       ─▶ ADJUST   (WB·exposure·tone·curve·HSL·grading·dehaze·B&W·LUT)
        ─▶ MASK×N   (per-mask local adjustments, brush/linear/radial/AI,
                     compound Add/Subtract/Intersect groups)
        ─▶ BLUR     (half-res gaussian for clarity/NR)
@@ -208,26 +208,78 @@ The large WASM decoders load only when a file needs them.
 
 **Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `pnpm test:unit`, `pnpm test:integration` and `pnpm test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
 
-Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0053) in the project's decision log, which is kept outside this repository.
+Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0057) in the project's decision log, which is kept outside this repository.
 
 ---
 
-## Using with Claude Code
+## Using with an AI agent (MCP)
 
-RONA ships a local MCP server (`mcp/server.ts`, Node 22+) so Claude Code can cull, mark, edit and export in the tab you
-have open. It is off until you turn it on, it talks to your browser over `127.0.0.1` only, and nothing leaves your
-computer (ADR-0047). Desktop only.
+RONA ships a local MCP server (`mcp/server.ts`) so any AI agent that supports MCP (Claude Code, Claude Desktop, Cursor,
+Windsurf, Gemini CLI, VS Code, Codex CLI and others) can cull, mark, edit and export in the tab you have open. It is off
+until you turn it on, it talks to your browser over `127.0.0.1` only, and nothing leaves your computer (ADR-0047).
+Desktop only.
 
-1. `pnpm install`, then add the server to Claude Code (`.mcp.json` at the workspace root):
+1. **Add the server to your agent.** The easiest way: open **Settings > MCP** and copy the config (copy button). It runs
+   `npx -y <your RONA address>/mcp`, needs Node 24 and no clone of this repo: `pnpm build` packs the server as the file
+   `dist/mcp`, and its launcher downloads it again on every start, so it stays current. `pnpm dev` serves the same
+   package at `/mcp` (for example `npx -y http://localhost:5173/mcp`). `RONA_MCP_PORT` is added when you change the
+   port. Most agents read this `mcpServers` format:
 
    ```json
-   { "mcpServers": { "rona": { "command": "node", "args": ["rona-photo/mcp/server.ts"] } } }
+   { "mcpServers": { "rona": { "command": "npx", "args": ["-y", "http://localhost:5173/mcp"] } } }
    ```
 
-Without the repo (Node 24 only), copy the config from **Settings > MCP** (copy button) instead. It runs `npx -y <your RONA address>/mcp`: `pnpm build` packs the server as the file `dist/mcp`, and its launcher re-downloads it on every start, so it stays current. `RONA_MCP_PORT` is added when you change the port. The block is the same in dev: `pnpm dev` serves the same package at `/mcp` (e.g. `npx -y http://localhost:5173/mcp`), so it never points into this folder.
+   From a clone (after `pnpm install`) the entry can also be `{ "command": "node", "args": ["rona-photo/mcp/server.ts"] }`.
+   Where the config goes depends on the agent; Settings > MCP groups the same agents by config format in an accordion,
+   each section with its own copyable config:
 
-2. Open RONA, open a folder project, then **Settings > MCP > Allow Claude Code to control RONA**. The status
-   reads _Connected_ once Claude Code has started the server.
+   <details>
+   <summary><b>Claude Code, Claude Desktop, Cursor, Windsurf, Gemini CLI</b> · <code>mcpServers</code></summary>
+
+   These agents read the `mcpServers` config above as is; only the place differs:
+
+   - **Claude Code**: save it as `.mcp.json` in the folder where you start Claude Code, then run `/mcp` to check that
+     `rona` is connected.
+   - **Claude Desktop**: open Settings > Developer > Edit Config, add the `rona` entry under `mcpServers`, then restart
+     Claude Desktop.
+   - **Cursor**: add it to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one project), then turn `rona` on
+     in Cursor's MCP settings.
+   - **Windsurf**: add it to `~/.codeium/windsurf/mcp_config.json`, then refresh the MCP servers in Cascade.
+   - **Gemini CLI**: add the `mcpServers` part to `~/.gemini/settings.json` (or `.gemini/settings.json` in a project),
+     then run `/mcp` to check.
+
+   </details>
+
+   <details>
+   <summary><b>VS Code</b> · <code>.vscode/mcp.json</code></summary>
+
+   VS Code uses `servers` with a `type`. Save this as `.vscode/mcp.json` in your workspace, start the server from that
+   file, then use agent mode in Chat:
+
+   ```json
+   { "servers": { "rona": { "type": "stdio", "command": "npx", "args": ["-y", "http://localhost:5173/mcp"] } } }
+   ```
+
+   </details>
+
+   <details>
+   <summary><b>Codex CLI</b> · <code>~/.codex/config.toml</code></summary>
+
+   Codex uses TOML. Add this to `~/.codex/config.toml`, then run `/mcp` in Codex to check that `rona` is listed:
+
+   ```toml
+   [mcp_servers.rona]
+   command = "npx"
+   args = ["-y", "http://localhost:5173/mcp"]
+   ```
+
+   </details>
+
+   Replace `http://localhost:5173` with your RONA address; with another port add `"env": { "RONA_MCP_PORT": "<port>" }`
+   (TOML: `env = { RONA_MCP_PORT = "<port>" }`).
+
+2. Open RONA, open a folder project, then **Settings > MCP > Allow AI agents to control RONA**. The status reads
+   _Connected_ once your agent has started the server.
 3. Ask, for example: _"Apply the Warm Sunset preset to every photo rated 4 or more and export them as JPEG next to the
    originals."_ The prompt **Cull and export picks** does the whole round.
 
@@ -236,12 +288,12 @@ Without the repo (Node 24 only), copy the config from **Settings > MCP** (copy b
 | `get_status`, `list_photos`, `get_photo`          | Project, photos with marks, short EXIF and whether they have edits                                                                                        |                              |
 | `set_marks`                                       | Rating, color label, flag, keywords. Without a tab, give `project_path` and it writes the shared catalog on disk instead                                  |                              |
 | `list_presets`, `apply_preset`, `set_adjustments` | Edits go through the app's own actions: the screen changes, history gets a step, values are clamped                                                       |                              |
-| `undo`                                            | Takes back the last change Claude made                                                                                                                    |                              |
+| `undo`                                            | Takes back the last change the AI agent made                                                                                                              |                              |
 | `reset_edits`                                     | Back to the untouched look                                                                                                                                | yes                          |
 | `export_photos`                                   | JPEG/PNG/TIFF, quality, long edge; `<name>-edit` next to each original, or a folder inside the project; recorded in the catalog with a link to its source | when it would replace a file |
 
 Every tool that changes something takes `dry_run` to preview. Calls are logged to `.rona-mcp-log.jsonl` in the project
-folder (last 1,000 lines). A client that cannot show the confirmation (for example `claude -p`) gets `DENIED` for the
+folder (last 1,000 lines). An agent that cannot show the confirmation (for example a non-interactive run such as `claude -p`) gets `DENIED` for the
 destructive actions. Exports need the tab open with a folder project; a browser-storage project cannot export next to the
 originals.
 
@@ -258,8 +310,8 @@ originals.
 ## Suite workflow
 
 RONA is one of three apps (NATA sorts, RONA edits, KALA cuts video) that open the same project folder; ratings, labels,
-flags, keywords and collections travel with it in the shared catalog `.creative-suite.json`. **Help > Suite workflow**
-(English and Indonesian) opens a dialog with the four steps (NATA Sort, RONA Edit, KALA Video, Claude Code optional)
+flags, keywords and collections travel with it in the shared catalog `.creative-suite.json`. **Settings > About > Suite workflow**
+(English and Indonesian) opens a dialog with the four steps (NATA Sort, RONA Edit, KALA Video, AI agent optional)
 and marks the app you are in. It has no links out and loads only when opened. The dialog follows the design system
 README, "Alur kerja suite".
 
@@ -277,7 +329,7 @@ picker, so a project is always an OPFS project (the originals live in the app's 
 `.creative-suite.json` is not shared with NATA or KALA on iOS; exports go to Share or a download. Playwright's WebKit runs
 in a private context where IndexedDB refuses Blobs and OPFS is missing, so the phone export flow (`mobile-webkit`) skips
 there and only runs on a real device or a persistent WebKit profile; the `webkit` smoke (Welcome, Help, Settings,
-language switch, Suite workflow) passes. The Claude Code bridge is desktop Chrome/Edge only.
+language switch, Suite workflow) passes. The MCP bridge for AI agents is desktop Chrome/Edge only.
 
 Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjustments. Where LibRaw can't run (for example, no shared WebAssembly memory), RAW files open from their embedded preview.
 
@@ -343,22 +395,23 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Documentation
 
-| Doc                                                                        | Contents                                                                               |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                                         | Contributor guide: structure, adding a feature/component/store slice, testing, gotchas |
-| [docs/README.md](docs/README.md)                                           | Documentation index: document map, traceability model, locked decisions                |
-| [docs/PRD.md](docs/PRD.md)                                                 | Product requirements, personas, roadmap                                                |
-| [docs/User-Journey-and-Flow.md](docs/User-Journey-and-Flow.md)             | User journeys and flow diagrams                                                        |
-| [docs/UIUX-Spec-and-Design-System.md](docs/UIUX-Spec-and-Design-System.md) | Design system, component specs, screen layouts (desktop and mobile)                    |
-| [docs/SRS.md](docs/SRS.md)                                                 | Software requirements specification (testable `SRS-*` statements)                      |
-| [docs/SDD.md](docs/SDD.md)                                                 | System/technical design: architecture, modules, data, runtime                          |
-| [docs/Test-Plan-and-QA.md](docs/Test-Plan-and-QA.md)                       | Test plan, quality gates, traceability                                                 |
-| [docs/Engineering-Principles.md](docs/Engineering-Principles.md)           | Engineering principles: Clean Code, YAGNI, DRY, KISS, a11y                             |
-| [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP/Trusted Types, ASVS/Top-10 mapping           |
-| [docs/i18n-review-id.md](docs/i18n-review-id.md)                           | Indonesian translation review and glossary                                             |
-| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                  |
-| [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licences/attribution, model-update procedure                      |
-| [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                              |
+| Doc                                                                        | Contents                                                                                              |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                                         | Contributor guide: structure, adding a feature/component/store slice, testing, gotchas                |
+| [docs/README.md](docs/README.md)                                           | Documentation index: document map, traceability model, locked decisions                               |
+| [docs/PRD.md](docs/PRD.md)                                                 | Product requirements, personas, roadmap                                                               |
+| [docs/User-Journey-and-Flow.md](docs/User-Journey-and-Flow.md)             | User journeys and flow diagrams                                                                       |
+| [docs/UIUX-Spec-and-Design-System.md](docs/UIUX-Spec-and-Design-System.md) | Design system, component specs, screen layouts (desktop and mobile)                                   |
+| [docs/SRS.md](docs/SRS.md)                                                 | Software requirements specification (testable `SRS-*` statements)                                     |
+| [docs/SDD.md](docs/SDD.md)                                                 | System/technical design: architecture, modules, data, runtime                                         |
+| [docs/Test-Plan-and-QA.md](docs/Test-Plan-and-QA.md)                       | Test plan, quality gates, traceability                                                                |
+| [docs/Engineering-Principles.md](docs/Engineering-Principles.md)           | Engineering principles: Clean Code, YAGNI, DRY, KISS, a11y                                            |
+| [docs/Real-Device-Perf-Checklist.md](docs/Real-Device-Perf-Checklist.md)   | Checklist for measuring performance on real devices (the `perf/*.json` numbers come from SwiftShader) |
+| [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP/Trusted Types, ASVS/Top-10 mapping                          |
+| [docs/i18n-review-id.md](docs/i18n-review-id.md)                           | Indonesian translation review and glossary                                                            |
+| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                                 |
+| [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licences/attribution, model-update procedure                                     |
+| [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                                             |
 
 ## Status
 

@@ -39,6 +39,24 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
   be opened".
 
 ### Changed
+- **Shortcut legend only in the desktop layout.** The legend under Library and Develop hides on the phone layout
+  (below 1024 px or without a fine pointer), so a narrow desktop window no longer shows keyboard hints.
+- **No Close project button in the phone top bar.** Library and Develop on the phone layout drop the `x` button: the
+  project menu (project name in Library) already has Close project, and Develop gets there through Back.
+- **Suite workflow in Settings > About; no Help button on phones.** The Suite workflow dialog moved from the Help menu to
+  Settings > About, beside Copy diagnostic info; the About page is grouped more tidily. The phone layout drops the Help
+  (?) button, since everything in it is in Settings; the desktop keeps it.
+- **Phone Develop bottom bar in its 14 November look.** Edit · Masks · Presets · Crop sit as one centred group with a
+  sliding highlight; while a panel is open the names fade and the buttons shrink to icon squares. The tool sheet has
+  no head any more (Undo, Redo and Info stay in the top bar), and the "All tools" grid of tool tiles is gone: the Edit
+  tool row is the one way to pick a tool.
+- **Phone Edit tool row as before the UI polish pass.** The Light, Color, Effects, … row is back to 40 px tools
+  without the edge fade.
+- **MCP works with any AI agent.** Settings > MCP and the README speak of "AI agent" instead of one product, and
+  "Connect an AI agent" now has an accordion with one section per config format: Claude Code, Claude Desktop, Cursor,
+  Windsurf and Gemini CLI share the `mcpServers` JSON, then VS Code (`servers` with `"type": "stdio"`) and Codex CLI
+  (TOML). Each section says where to put the config in each agent and has its own copy button, with the port setting
+  carried over; there is no separate config block in step 1, and the `mcpServers` section opens by default. The `undo` tool and the code comments no longer name one agent.
 - **Faster editing with masks and lens corrections** (ADR-0055). Develop keeps the corrected geometry (lens, crop,
   rotation) and every mask's shape between frames, so moving a colour slider redraws only what it changes; the picture
   is unchanged.
@@ -52,7 +70,7 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 
 - **Licence.** RONA is licensed under the Apache License 2.0 (`LICENSE`); `NOTICE` lists the copyright and licence of
   the bundled components and run-time npm packages whose licence asks for a notice (BSD, CC-BY, OFL, LGPL, MPL, IJG).
-- **Decision records moved out of the repository.** The ADRs (0001–0053) now live in the project's decision
+- **Decision records moved out of the repository.** The ADRs (0001–0057) now live in the project's decision
   log; `docs/adr/` is gone and the docs refer to ADRs by number.
 - **Feature-based layout** (ADR-0053). `src/modules/` is now `src/features/`; files follow the rulebook names
   (`x.constants.ts`, `x.helpers.ts`, `hooks/useX.ts`, `pages/<Name>Page.tsx`, PascalCase components), and every kind
@@ -87,6 +105,8 @@ Faster RAW opening, thumbnails that always show the edit, and exports that match
 
 ### Fixed
 
+- **Healing: no stray selector thumb.** The segmented control hides its thumb until a tool is picked, instead of leaving it at
+  the left edge.
 - **Thumbnails follow every edit** (ADR-0048). Library and filmstrip thumbnails update within a few seconds after a
   slider, undo, paste, sync, preset or AI-agent edit, also when the cell is not on screen and after a project is
   reopened; a failed render is retried instead of leaving the import preview.
@@ -126,7 +146,7 @@ RONA now shares one project folder with NATA and KALA, and Claude Code can drive
   `npx -y <RONA address>/mcp`: `pnpm build` packs the server as `dist/mcp`, and `pnpm dev` serves the same package at
   `/mcp`, so the config never points into the repo. The section, the connect toasts, the Suite workflow step and
   the history labels of MCP edits say "AI agent", not a product name, since any agent that supports MCP can connect.
-  README "Using with Claude Code".
+  README "Using with an AI agent (MCP)".
 - **Help > Suite workflow**: a dialog with the four steps (NATA, RONA, KALA, Claude Code), English and Indonesian, loaded
   on demand.
 - A contract test opens the shared suite fixture folder through the catalog path and matches its `expect.json`;
