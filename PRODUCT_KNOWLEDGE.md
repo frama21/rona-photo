@@ -2,7 +2,7 @@
 
 A complete, self-contained description of the RONA project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-11-29 (version 2.11.0).
+any other document. It reflects the code as of 2026-12-13 (version 2.11.0).
 
 ---
 
@@ -82,11 +82,14 @@ inside Presets.
 
 ### 1.2 Features
 
-**Claude Code (desktop, opt-in)**
+**AI agent over MCP (desktop, opt-in)**
 
-- Settings > MCP lets a local MCP server mark, apply presets, adjust, reset, undo and export in the open
-  tab (destructive actions are confirmed through MCP elicitation; every call is logged to `.rona-mcp-log.jsonl`).
-  README "Using with Claude Code", ADR-0047.
+- Settings > MCP lets a local MCP server drive the open tab for any AI agent that supports MCP: mark, apply presets,
+  adjust, reset, undo and export (destructive actions are confirmed through MCP elicitation; every call is logged to
+  `.rona-mcp-log.jsonl`). The section shows a copyable `npx -y <origin>/mcp` config and an accordion grouped by config format
+  (`mcpServers`: Claude Code, Claude Desktop, Cursor, Windsurf, Gemini CLI; VS Code; Codex CLI): where to put it per
+  agent and a copyable config per format.
+  README "Using with an AI agent (MCP)", ADR-0047.
 
 **Library**
 
@@ -120,13 +123,17 @@ inside Presets.
   - **Auto**, which blends an instant histogram estimate with an on-device CNN in one undo step.
   - **Curve** (tone curve): point curves for RGB, Red, Green and Blue and a parametric curve (Shadows, Darks, Lights,
     Highlights with three movable splits), applied the same in Develop, thumbnails and export, read from and written to
-    Lightroom XMP. Inline in the panel on desktop; on the phone a full-screen Curve mode (graph over the photo, Curve
+    Lightroom XMP (ADR-0052). Inline in the panel on desktop, with round icon tabs for the modes; on the phone a full-screen Curve mode (graph over the photo, Curve
     bar with round channel buttons and Done), as in Lightroom mobile.
 - **Color:**
   - Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto white balance, B&W;
   - Color Mix (HSL for eight ranges);
-  - Color Grading (shadow/midtone/highlight wheels, Blending, Balance);
+  - Color Grading (shadow/midtone/highlight wheels plus a Global wheel, Blending, Balance; Blending and Balance do not
+    apply to Global);
   - LUTs (`.cube`/`.3dl`).
+- **Responsiveness.** While a slider, wheel, curve point or crop/mask handle is dragged, the canvas renders at half size
+  (ADR-0056); render targets, geometry output and mask coverage are cached between frames (ADR-0055); a RAW's linear
+  conversion and Smart Preview cache run in a worker (ADR-0057).
 - **Effects and Detail:** Clarity, Dehaze, Vignette, Film Grain, Sharpening, luminance and colour Noise Reduction.
 - **Geometry and Optics:**
   - crop with aspect presets and six composition guides;
@@ -197,19 +204,19 @@ Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjust
 
 ## 2. Technology
 
-| Area      | Choice                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------- |
-| UI        | React 19 with the React Compiler, TypeScript (strict), Tailwind CSS 4 (token-first `@theme`)      |
-| UI kit    | Components owned in-repo, generated with the shadcn CLI in its Base UI flavour (`@base-ui/react`) |
-| State     | Zustand 5 with immer, persist and devtools middleware                                             |
-| Routing   | wouter (about 2 KB) with one typed path builder                                                   |
-| Build     | Vite 8 (Rolldown), vite-plugin-pwa (Workbox)                                                      |
-| Rendering | WebGL2 and WebGPU behind one `Renderer` interface, with a CPU fallback                            |
-| Decoding  | Native `createImageBitmap`, libraw-wasm (RAW), libheif-js (HEIC), UTIF (TIFF), exifreader (EXIF)  |
-| AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                           |
-| Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                            |
-| Tests     | Vitest, Testing Library, Playwright                                                               |
-| Tooling   | pnpm (pinned through corepack), oxlint, Prettier, lefthook pre-commit                             |
+| Area      | Choice                                                                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| UI        | React 19 with the React Compiler, TypeScript (strict), Tailwind CSS 4 (token-first `@theme`)              |
+| UI kit    | Components owned in-repo, generated with the shadcn CLI in its Base UI flavour (`@base-ui/react`)         |
+| State     | Zustand 5 with immer, persist and devtools middleware                                                     |
+| Routing   | wouter (about 2 KB) with one typed path builder                                                           |
+| Build     | Vite 8 (Rolldown), vite-plugin-pwa (Workbox)                                                              |
+| Rendering | WebGL2 and WebGPU behind one `Renderer` interface, with a CPU fallback                                    |
+| Decoding  | Native `createImageBitmap`, vendored LibRaw WASM (RAW), libheif-js (HEIC), UTIF (TIFF), exifreader (EXIF) |
+| AI        | ONNX Runtime Web; five bundled models, each SHA-256 verified before use                                   |
+| Storage   | OPFS, IndexedDB (`idb-keyval`), File System Access API                                                    |
+| Tests     | Vitest, Testing Library, Playwright                                                                       |
+| Tooling   | pnpm (pinned through corepack), oxlint, Prettier, lefthook pre-commit                                     |
 
 **Deliberately forbidden dependencies:** Radix (and its forks), TanStack (Router, Query, Form, Table, Store,
 Virtual), and the `asChild` prop. A guard fails the build if any of them returns. Virtualisation is an in-repo core
@@ -242,12 +249,12 @@ rona/
 │   ├── core/       React-free, worker-safe engine
 │   ├── shared/     code used by two or more features
 │   └── test/       Vitest setup, factories, store test utils, compat oracle (frozen v1.3.0), fixtures, fuzz
-├── mcp/            the Claude Code MCP server (Node, stdio, outside src and the bundle) and its tests
+├── mcp/            the MCP server for any AI agent (Node, stdio, outside src and the bundle) and its tests
 ├── e2e/            cross-cutting Playwright suites (a feature's own specs: `src/features/<x>/tests/e2e-test/`): flows, pwa, golden, perf, soak, visual, xbrowser, deploy
-├── scripts/        guard scripts, codemods, generators (Node, tested with node:test)
+├── scripts/        guard scripts, barrel and split tools, generators (Node, tested with node:test)
 ├── public/         static assets, icons, screenshots, ONNX models
 ├── training/       standalone PyTorch project for the Auto-Enhance CNN (not part of the app build)
-└── docs/           requirements, design, test plan, security, ADRs
+└── docs/           requirements, design, test plan, security (ADRs are kept outside the repository)
 ```
 
 ### 3.1 The four source areas
@@ -276,13 +283,13 @@ rona/
     ICC), EXIF.
   - `color/`, `ai/` (ONNX sessions, manifest and integrity, image ops, heuristic auto-enhance), `export/`
     (render, encode, watermark, dimensions).
-  - `workers/`: `export.worker.ts`.
+  - `workers/`: `export.worker.ts` and `linear.worker.ts` (RAW linear conversion and the Smart Preview cache codec).
   - `storage/`: the OPFS, IndexedDB and File System Access clients behind one `storage` facade.
   - `helpers/`: small shared helpers such as clamp, deepClone, debounce, error messages.
 - **`src/shared/`**
   - `components/`:
     - pure primitives in `ui/`, `a11y/` and `rating/`;
-    - complex shared components such as `photo-menu/`, `modal-frame/` and `sync-status/` (the thumbnail sync badge).
+    - complex shared components such as `photo-menu/`, `ModalFrame/` and `sync-status/` (the thumbnail sync badge).
   - `entities/`: the data model and the trust-boundary guards (edit settings, masks, image record, project database
     and its migrations, presets, XMP).
   - `services/`: store-bound catalog services (project, import, delete, batch undo, thumbnails, post-sync thumbnail
@@ -395,7 +402,7 @@ body and footer components. State that several components share lives in the mod
 | Modal stores (`import`, `enhance`, `preset-sync`, `shortcuts-help`) | Each dialog's shared state                                                                                                                                               | No                                                      |
 | `features/welcome/stores/welcome`                                   | Busy flag, recent projects                                                                                                                                               | No                                                      |
 
-- **Persisted preferences** are stored under the localStorage key `rona-store`, currently at version 3. They are
+- **Persisted preferences** are stored under the localStorage key `rona-store`, currently at version 4. They are
   theme, accent colour, locale, default export quality, crop guide, GPU backend, notify-on-export, sidebar/panel
   visibility, filmstrip, open panels, shortcut overrides, and single-key shortcuts. The persisted shape is frozen
   byte-for-byte by a snapshot oracle test.
@@ -689,7 +696,7 @@ guard that silently finds nothing passes everything.
 
 - Import the unit under test with a relative path, not through the module's entry point.
 - Reset a store with `store.setState(store.getInitialState(), true)`.
-- Use `tests/factories.ts` (`makeImageRecord`) and `tests/store-test-utils.ts` (`resetStore`).
+- Use `src/test/factories.ts` (`makeImageRecord`) and `src/test/store-test-utils.ts` (`resetStore`).
 - Use fake timers for anything driven by `requestAnimationFrame`.
 
 ---
@@ -698,7 +705,7 @@ guard that silently finds nothing passes everything.
 
 ### 11.1 Setup
 
-- **Tools.** Node.js 20 or newer (24 is pinned). Run `corepack enable` to get the pinned pnpm (12+). Chrome or Edge
+- **Tools.** Node.js 22.23.4 or newer (`engines`; the Docker image uses 24). Run `corepack enable` to get the pinned pnpm (12+). Chrome or Edge
   120+ is recommended for development (folder binding).
 - **Run it.** `pnpm install`, then `pnpm dev` (http://localhost:5173, with COOP/COEP already configured).
 - **Environment.** `.env.example` lists the `VITE_*` variables (models base URL, maximum catalog size); the
@@ -725,8 +732,8 @@ guard that silently finds nothing passes everything.
 
 ### 11.3 Commits and branches
 
-- **Branching.** Trunk-based with short-lived branches off `main`. Flags cover anything that must land before it
-  is finished.
+- **Branching.** `main` is the release line; work happens on `develop` or a short-lived branch and reaches `main` by
+  pull request. Flags cover anything that must land before it is finished.
 - **Messages.** Conventional Commits: `type(scope): subject`, with types `feat`, `fix`, `docs`, `test`, `chore`,
   `perf` and `refactor`. No attribution footers.
 - **Pre-commit.** A lefthook hook runs format-check, lint and typecheck.

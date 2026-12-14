@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers"
 import { PanelFallback } from "@/shared/components/ui"
-import { AboutSection, AppearanceSection, ClaudeCodeSection, PerformanceSection, StorageSection } from "./sections"
+import { AboutSection, AppearanceSection, McpSection, PerformanceSection, StorageSection } from "./sections"
 import { useFinePointer } from "../hooks"
 import { ShortcutsPanel } from "@/shared/components/ShortcutsPanel"
 
@@ -28,7 +28,7 @@ export function SettingsContent() {
       {section === "shortcuts" && <ShortcutsPanel listClassName="max-h-none overflow-visible pr-0" />}
       {section === "performance" && <PerformanceSection />}
       {section === "storage" && <StorageSection />}
-      {section === "claude-code" && fine && <ClaudeCodeSection />}
+      {section === "mcp" && fine && <McpSection />}
       {section === "changelog" && (
         <Suspense fallback={<PanelFallback rows={4} />}>
           <ChangelogSection />

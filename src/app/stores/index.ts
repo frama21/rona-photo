@@ -45,7 +45,7 @@ export const useAppStore = create<AppStore>()(
           catalog: {
             gridThumbSize: state.catalog.gridThumbSize
           },
-          // The Claude Code bridge: opt-in and the port, per origin; the status is live, never stored.
+          // The MCP bridge for AI agents: opt-in and the port, per origin; the status is live, never stored.
           mcp: { enabled: state.mcp.enabled, port: state.mcp.port }
         }),
         merge: (persisted, current) => {

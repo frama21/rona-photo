@@ -20,7 +20,7 @@ export const MCP_BRIDGE_PROTOCOL = 1
 /** Largest message either side accepts (bytes): the server refuses a bigger frame, the tab ignores one. */
 export const MCP_MAX_MESSAGE_BYTES = 8 * 1024 * 1024
 
-/** Calls the tab holds waiting; more are answered `BUSY` (the server sends one at a time, so a flood is not Claude). */
+/** Calls the tab holds waiting; more are answered `BUSY` (the server sends one at a time, so a flood is not the agent). */
 export const MCP_MAX_QUEUED_CALLS = 20
 
 /** Timeout of one `call` (ms); a `progress` message resets it. */

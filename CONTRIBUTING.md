@@ -26,7 +26,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 
 ### 1.1 Prerequisites
 
-- **Node.js ≥ 20** (Node 24 is the pinned version; `corepack enable` picks up the pinned pnpm version)
+- **Node.js ≥ 22.23.4** (`engines` in `package.json`; the Docker image uses Node 24; `corepack enable` picks up the pinned pnpm version)
 - **pnpm ≥ 12** (`packageManager` in `package.json` pins the exact version; `corepack enable` gets it for you). pnpm
   settings live in `pnpm-workspace.yaml`, not in `package.json`: `overrides` for security pins, and `allowBuilds`,
   where a dependency's build script is blocked unless it is listed `true` (only `lefthook`, which installs the git
@@ -39,7 +39,7 @@ alone (SRS-ARC-016). It's kept in sync with the code in the same change that cha
 git clone <this repo>
 cd rona
 pnpm install
-pnpm dev           # http://localhost:5173 + LAN URL (Network) — COOP/COEP headers are already configured for WASM
+pnpm dev           # Vite dev server + LAN URL (Network) — COOP/COEP headers are already configured for WASM
 ```
 
 `cp .env.example .env.local` if you need to override a `VITE_*` variable (`VITE_MODELS_BASE_URL`,
@@ -55,12 +55,12 @@ WASM toolchains and SonarQube are services of the same profile (README §Docker)
 | Script                                  | What it does                                                                                                                                                      |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm dev`                              | Vite dev server                                                                                                                                                   |
-| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets                                                                                                             |
+| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets + the MCP launcher (`dist/mcp`)                                                                             |
 | `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                                   |
 | `pnpm test`                             | Vitest unit tests                                                                                                                                                 |
 | `pnpm test:watch`                       | Vitest in watch mode                                                                                                                                              |
 | `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`, local rules in `oxlint/`), incl. the layer and module boundary rules ([§2](#2-project-structure))                                       |
-| `pnpm typecheck`                        | `tsc --noEmit` on the app project                                                                                                                                 |
+| `pnpm typecheck`                        | `tsc -b` (app, node and MCP projects)                                                                                                                             |
 | `pnpm format`                           | Prettier                                                                                                                                                          |
 | `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
 | `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                               |
@@ -93,7 +93,7 @@ src/
 └── shared/     # Code used by two or more features: components/ (ui/ primitives + complex components),
                 #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime), locales/ (shared words).
 └── test/       # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
-mcp/            # the Claude Code MCP server (Node, stdio, outside src: never in the app bundle); its tests are mcp/tests
+mcp/            # the MCP server for any AI agent (Node, stdio, outside src: never in the app bundle); its tests are mcp/tests
 e2e/            # cross-cutting Playwright suites (a feature's own specs live in src/features/<x>/tests/e2e-test/)
 design-system/  # read-only copy of the creative-suite design-system guide (ADR-0037). Not imported by the app and
                 #   excluded from lint, format and Tailwind. Never edit it here: change the source in the workspace
@@ -163,7 +163,7 @@ keep their own role. `rona/filename-convention` checks the names: PascalCase for
 **Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
 preferences in `rona-store`). State only one feature reads lives in that feature's `stores/` and is never persisted —
 Develop's editing session (`editor.store.ts`), each screen's UI state, each modal's dialog state. A modal page
-composes `shared/components/modal-frame` with its own header and body.
+composes `shared/components/ModalFrame` with its own header and body.
 
 ---
 
@@ -171,9 +171,9 @@ composes `shared/components/modal-frame` with its own header and body.
 
 ### 3.1 Branching and commits
 
-**Trunk-based, short-lived branches** — no `develop`/`release/*` branches. Branch off `main`,
-keep the branch alive for as long as the change takes, open a PR back to `main`. Flags (feature
-gates, env vars) cover anything that has to land before it's finished.
+**Short-lived branches, `main` as the release line.** Work happens on `develop` or a short-lived branch (such as
+`app/chore`) and reaches `main` through a pull request. Flags (feature gates, env vars) cover anything that has to land
+before it's finished.
 
 Commit messages follow **Conventional Commits** (`type(scope): subject`), matching this repo's own
 history:
@@ -372,7 +372,7 @@ Full procedure: [`public/models/README.md`](public/models/README.md#updating-a-m
 - **Component tests** use `@testing-library/react`: render, query by role, fire events, assert on
   the rendered output — not implementation details. Fake timers for anything driven by
   `requestAnimationFrame` (drag/gesture handling).
-- **Scripts and guards** (`scripts/*.mjs`) are tested with Node's built-in test runner, not Vitest —
+- **Scripts and guards** (`scripts/*.ts`) are tested with Node's built-in test runner, not Vitest —
   see `scripts/guards.test.ts`, run via `pnpm run check`'s `test:guards` step.
 - **e2e** (Playwright): a feature's own specs live in `src/features/<x>/tests/e2e-test/`; cross-cutting ones stay in `e2e/`
   (`flows`, `golden`, `pwa`, …). There are several projects (`flows`, `golden`, `pwa`, `visual`, `xbrowser`,
@@ -492,7 +492,7 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   `src/shared/entities/{catalog,mcp-bridge}`, whose relative imports have no extension: `mcp/resolve-hook.ts` adds it, so
   those two folders must stay free of `@/` aliases, React and DOM. `ws`, `zod` and `@modelcontextprotocol/sdk` are imported
   from `mcp/` only. The tab's side is `src/app/services/mcp-bridge/` (lazy: nothing loads or connects while Settings >
-  Claude Code is off; a change that makes it connect with the switch off breaks the zero-egress test). A new tool: its
+  MCP is off; a change that makes it connect with the switch off breaks the zero-egress test). A new tool: its
   params parser in `shared/entities/mcp-bridge`, the handler in `mcp-tools.service.ts` (through an existing store action),
   the registration in `mcp/tools/`, and a row in `design-system/foundations/Mcp.mdx` (edit it in the workspace root, not here).
-  The e2e `e2e/flows/mcp.spec.ts` spawns the real server against the dev server (`E2E_DEV_PORT=5173`).
+  The e2e `e2e/flows/mcp.spec.ts` spawns the real server against the dev server (port 5174, or `E2E_DEV_PORT`).

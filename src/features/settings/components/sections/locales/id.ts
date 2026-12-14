@@ -62,25 +62,39 @@ export const id: Record<keyof typeof en, string> = {
   "settings.quality.recommended": "85% — disarankan",
   "settings.quality.smaller": "75% — file lebih kecil",
   "settings.quality.web": "60% — pratinjau web",
-  "settings.claude-code.allow": "Izinkan AI agent mengendalikan RONA",
-  "settings.claude-code.allow-hint":
+  "settings.mcp.allow": "Izinkan AI agent mengendalikan RONA",
+  "settings.mcp.allow-hint":
     "AI agent tersambung ke tab ini di komputer ini saja. Tidak ada yang keluar dari perangkatmu.",
-  "settings.claude-code.status": "Status",
-  "settings.claude-code.status-off": "Mati",
-  "settings.claude-code.status-waiting": "Menunggu AI agent",
-  "settings.claude-code.status-connected": "Tersambung",
-  "settings.claude-code.status-another-tab": "Tab lain sudah tersambung",
-  "settings.claude-code.port": "Port",
-  "settings.claude-code.port-hint": "Ubah hanya bila server MCP memakai port lain.",
-  "settings.claude-code.connect": "Hubungkan ke AI agent",
-  "settings.claude-code.connect-hint":
-    "Bisa dengan AI agent apa pun yang mendukung MCP. Butuh Node 24 di komputer ini.",
-  "settings.claude-code.step-config": "Tambahkan server rona ke konfigurasi MCP AI agent kamu.",
-  "settings.claude-code.step-enable": "Nyalakan switch di atas dan buka project di sini.",
-  "settings.claude-code.step-ask": "Minta agent, misalnya: “{example}”",
-  "settings.claude-code.copy-config": "Salin konfigurasi",
-  "settings.claude-code.copy-failed": "Tidak bisa disalin. Pilih teksnya lalu salin secara manual.",
-  "settings.claude-code.copied": "Konfigurasi disalin",
+  "settings.mcp.status": "Status",
+  "settings.mcp.status-off": "Mati",
+  "settings.mcp.status-waiting": "Menunggu AI agent",
+  "settings.mcp.status-connected": "Tersambung",
+  "settings.mcp.status-another-tab": "Tab lain sudah tersambung",
+  "settings.mcp.port": "Port",
+  "settings.mcp.port-hint": "Ubah hanya bila server MCP memakai port lain.",
+  "settings.mcp.connect": "Hubungkan ke AI agent",
+  "settings.mcp.connect-hint": "Bisa dengan AI agent apa pun yang mendukung MCP. Butuh Node 24 di komputer ini.",
+  "settings.mcp.step-config": "Tambahkan server rona ke konfigurasi MCP AI agent kamu.",
+  "settings.mcp.step-enable": "Nyalakan switch di atas dan buka project di sini.",
+  "settings.mcp.step-ask": "Minta agent, misalnya: “{example}”",
+  "settings.mcp.copy-failed": "Tidak bisa disalin. Pilih teksnya lalu salin secara manual.",
+  "settings.mcp.copied": "Konfigurasi disalin",
+  "settings.mcp.copy-config-for": "Salin konfigurasi untuk {agent}",
+  "settings.mcp.agents-hint": "Letaknya tergantung agent kamu. Pilih agent kamu, lalu salin konfigurasinya:",
+  "settings.mcp.agent-claude-code":
+    "Simpan sebagai `.mcp.json` di folder tempat kamu menjalankan Claude Code, lalu jalankan `/mcp` untuk memastikan rona tersambung.",
+  "settings.mcp.agent-claude-desktop":
+    "Buka Settings > Developer > Edit Config, tambahkan entri rona di bawah `mcpServers`, lalu mulai ulang Claude Desktop.",
+  "settings.mcp.agent-cursor":
+    "Tambahkan ke `~/.cursor/mcp.json` (semua project) atau `.cursor/mcp.json` (satu project), lalu nyalakan rona di pengaturan MCP Cursor.",
+  "settings.mcp.agent-windsurf":
+    "Tambahkan ke `~/.codeium/windsurf/mcp_config.json`, lalu muat ulang server MCP di Cascade.",
+  "settings.mcp.agent-gemini-cli":
+    "Tambahkan bagian `mcpServers` ke `~/.gemini/settings.json` (atau `.gemini/settings.json` di project), lalu jalankan `/mcp` untuk memeriksa.",
+  "settings.mcp.agent-vscode":
+    "Simpan sebagai `.vscode/mcp.json` di workspace kamu, jalankan server dari berkas itu, lalu pakai mode agent di Chat.",
+  "settings.mcp.agent-codex":
+    "Tambahkan ke `~/.codex/config.toml`, lalu jalankan `/mcp` di Codex untuk memastikan rona ada di daftar.",
   "settings.storage-section.checking": "Memeriksa…",
   "settings.storage-section.allowed": "Diizinkan",
   "settings.storage-section.not-allowed": "Belum diizinkan",

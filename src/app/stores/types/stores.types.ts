@@ -210,7 +210,7 @@ export type GpuBackend = GpuPreference
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
 export type AccentColor = "ember" | "teal" | "blue"
 export type SettingsSection =
-  "appearance" | "shortcuts" | "performance" | "storage" | "claude-code" | "changelog" | "about"
+  "appearance" | "shortcuts" | "performance" | "storage" | "mcp" | "changelog" | "about"
 
 /** Modal modules (ADR-0020): opened through `ui.openModal(id)`, rendered by app/modals/modal-host.tsx. */
 export type ModalId =
@@ -384,7 +384,7 @@ export interface StatusSlice {
 }
 
 // ---------------------------------------------------------------------------
-// MCP slice: the loopback bridge to Claude Code (ADR-0050)
+// MCP slice: the loopback bridge to an AI agent (ADR-0047)
 // ---------------------------------------------------------------------------
 
 /** Settings > MCP status: off, waiting for the MCP server, connected, or another tab holds the bridge. */

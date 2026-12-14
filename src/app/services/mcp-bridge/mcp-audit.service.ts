@@ -1,5 +1,5 @@
 /**
- * The audit log of what Claude did (Mcp.mdx, "Log audit"): one JSON line per call in `.rona-mcp-log.jsonl` at the root of
+ * The audit log of what the AI agent did (Mcp.mdx, "Log audit"): one JSON line per call in `.rona-mcp-log.jsonl` at the root of
  * the project folder (an OPFS project keeps it in its OPFS folder), cut to the last 1000 lines. No file contents.
  */
 import { storage } from "@/core/storage/services"

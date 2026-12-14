@@ -1,4 +1,4 @@
-/** Claude Code controls RONA (design-system foundations/Mcp.mdx, ADR-0047): the real MCP server (`node mcp/server.ts`)
+/** An AI agent controls RONA (design-system foundations/Mcp.mdx, ADR-0047): the real MCP server (`node mcp/server.ts`)
  *  and an SDK client drive a folder project in the open tab. Run on the dev server: E2E_DEV_PORT=5173. */
 import { existsSync } from "node:fs"
 import { resolve } from "node:path"
@@ -78,7 +78,7 @@ async function openFolderProject(page: Page, photos: number) {
   await expect(page.getByRole("gridcell")).toHaveCount(photos, { timeout: 60_000 })
 }
 
-test("Claude Code marks, edits, undoes and exports in the open tab; destructive actions ask first", async ({
+test("an AI agent marks, edits, undoes and exports in the open tab; destructive actions ask first", async ({
   page
 }) => {
   test.setTimeout(300_000)
@@ -110,14 +110,14 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
     await page.getByRole("button", { name: "Settings", exact: true }).first().click()
     const dialog = page.getByRole("dialog", { name: "Settings" })
     await dialog.getByRole("tab", { name: "MCP" }).click()
-    await expect(dialog.getByTestId("claude-code-status")).toHaveText("Off")
+    await expect(dialog.getByTestId("mcp-status")).toHaveText("Off")
     // The config block scrolls on its own; it never widens the pane (rows and the copy button stay visible).
     const noOverflow = await dialog.getByRole("tabpanel").evaluate(el => el.scrollWidth <= el.clientWidth)
     expect(noOverflow).toBe(true)
     await dialog.getByRole("spinbutton", { name: "Port" }).fill(PORT)
     await page.keyboard.press("Enter")
     await dialog.getByRole("switch", { name: /Allow AI agents/ }).click()
-    await expect(dialog.getByTestId("claude-code-status")).toHaveText("Connected", { timeout: 20_000 })
+    await expect(dialog.getByTestId("mcp-status")).toHaveText("Connected", { timeout: 20_000 })
     await expect(page.getByText("AI agent connected")).toBeVisible()
     await page.keyboard.press("Escape")
 
@@ -150,7 +150,7 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
       keywords: ["best"]
     })
 
-    // Presets and adjustments, clamped, one history step each; undo takes Claude's last change back.
+    // Presets and adjustments, clamped, one history step each; undo takes the agent's last change back.
     expect((await call("list_presets")).body.presets.length).toBeGreaterThan(3)
     expect((await call("apply_preset", { photos: ["a.jpg"], preset: "Warm Sunset" })).body).toMatchObject({
       applied: 1
@@ -212,7 +212,7 @@ test("Claude Code marks, edits, undoes and exports in the open tab; destructive 
     await page.getByRole("button", { name: "Settings", exact: true }).first().click()
     await page.getByRole("dialog", { name: "Settings" }).getByRole("tab", { name: "MCP" }).click()
     await page.getByRole("switch", { name: /Allow AI agents/ }).click()
-    await expect(page.getByTestId("claude-code-status")).toHaveText("Off")
+    await expect(page.getByTestId("mcp-status")).toHaveText("Off")
     await expect(page.getByText("AI agent disconnected")).toBeVisible()
     expect((await call("list_photos")).body.code).toBe("NO_TAB")
   } finally {

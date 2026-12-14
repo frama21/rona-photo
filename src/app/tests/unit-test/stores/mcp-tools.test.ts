@@ -1,4 +1,4 @@
-/** The MCP tools in the tab (ADR-0050): every tool goes through the store, params are checked again, undo only takes back Claude's batch. */
+/** The MCP tools in the tab (ADR-0047): every tool goes through the store, params are checked again, undo only takes back the agent's batch. */
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { resetStore } from "../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
@@ -161,7 +161,7 @@ describe("edits", () => {
     expect(img("b").editSettings.exposure).toBe(1)
   })
 
-  it("undo only takes back what Claude did", async () => {
+  it("undo only takes back what the AI agent did", async () => {
     await call("set_adjustments", { photos: ["a"], settings: { exposure: 1 } })
     useAppStore.getState().catalog.syncSettings("a", ["b"]) // the user's own batch afterwards
     expect((await call("undo")).error?.code).toBe("NOT_FOUND")

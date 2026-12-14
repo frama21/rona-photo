@@ -58,7 +58,7 @@ export function initApp(): Promise<void> {
     import("@/shared/services/catalog").then(m => m.syncCatalog(handle, images, collections))
   )
   startPersistence(useAppStore)
-  // Claude Code bridge: opt-in; nothing loads or connects until the user turns it on (ADR-0050).
+  // MCP bridge for AI agents: opt-in; nothing loads or connects until the user turns it on (ADR-0047).
   startMcpBridge()
   startRouteSync(useAppStore)
 

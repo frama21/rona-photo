@@ -1,6 +1,6 @@
 import type { ModalId } from "@/app/stores"
 
-/** First and longest wait between attempts to reach the MCP server while Claude Code is not running (ms). */
+/** First and longest wait between attempts to reach the MCP server while no AI agent is running (ms). */
 export const RECONNECT_MIN_MS = 1000
 export const RECONNECT_MAX_MS = 5000
 /** How long a connection must stay open before it counts as connected (a second tab is closed at once). */

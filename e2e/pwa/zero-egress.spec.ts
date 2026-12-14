@@ -28,7 +28,7 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
     if (msg.text().includes("Content Security Policy")) cspViolations.push(msg.text())
   })
 
-  // The Claude Code bridge is opt-in (ADR-0047): with it off, the page never opens a socket of any kind.
+  // The MCP bridge for AI agents is opt-in (ADR-0047): with it off, the page never opens a socket of any kind.
   const sockets: string[] = []
   page.on("websocket", ws => sockets.push(ws.url()))
 

@@ -32,7 +32,7 @@ import { checkSettingsPatch, isBusy, whatIsBusy } from "./helpers"
 import { McpToolError } from "./mcp-tool-error.service"
 import type { McpToolContext, McpToolHandler, McpToolOutcome } from "./types"
 
-/** The label of the last batch this bridge made, so `undo` only takes back what Claude did. */
+/** The label of the last batch this bridge made, so `undo` only takes back what the AI agent did. */
 let lastMcpLabel: string | null = null
 
 /**
@@ -282,7 +282,7 @@ const resetEdits: McpToolHandler = async params => {
 }
 
 /**
- * Takes back the last batch Claude made.
+ * Takes back the last batch the AI agent made.
  * @returns The data for the caller and a line for the audit log.
  */
 const undo: McpToolHandler = async () => {

@@ -63,25 +63,39 @@ export const en = {
   "settings.quality.recommended": "85% — recommended",
   "settings.quality.smaller": "75% — smaller files",
   "settings.quality.web": "60% — web preview",
-  "settings.claude-code.allow": "Allow AI agents to control RONA",
-  "settings.claude-code.allow-hint":
+  "settings.mcp.allow": "Allow AI agents to control RONA",
+  "settings.mcp.allow-hint":
     "The AI agent connects to this tab on this computer only. Nothing leaves your device.",
-  "settings.claude-code.status": "Status",
-  "settings.claude-code.status-off": "Off",
-  "settings.claude-code.status-waiting": "Waiting for an AI agent",
-  "settings.claude-code.status-connected": "Connected",
-  "settings.claude-code.status-another-tab": "Another tab is connected",
-  "settings.claude-code.port": "Port",
-  "settings.claude-code.port-hint": "Change only if the MCP server uses another port.",
-  "settings.claude-code.connect": "Connect an AI agent",
-  "settings.claude-code.connect-hint":
-    "Works with any AI agent that supports MCP. Needs Node 24 on this computer.",
-  "settings.claude-code.step-config": "Add the rona server to your AI agent's MCP config.",
-  "settings.claude-code.step-enable": "Turn on the switch above and open a project here.",
-  "settings.claude-code.step-ask": "Ask the agent, for example: “{example}”",
-  "settings.claude-code.copy-config": "Copy config",
-  "settings.claude-code.copy-failed": "Could not copy. Select the text and copy it manually.",
-  "settings.claude-code.copied": "Config copied",
+  "settings.mcp.status": "Status",
+  "settings.mcp.status-off": "Off",
+  "settings.mcp.status-waiting": "Waiting for an AI agent",
+  "settings.mcp.status-connected": "Connected",
+  "settings.mcp.status-another-tab": "Another tab is connected",
+  "settings.mcp.port": "Port",
+  "settings.mcp.port-hint": "Change only if the MCP server uses another port.",
+  "settings.mcp.connect": "Connect an AI agent",
+  "settings.mcp.connect-hint": "Works with any AI agent that supports MCP. Needs Node 24 on this computer.",
+  "settings.mcp.step-config": "Add the rona server to your AI agent's MCP config.",
+  "settings.mcp.step-enable": "Turn on the switch above and open a project here.",
+  "settings.mcp.step-ask": "Ask the agent, for example: “{example}”",
+  "settings.mcp.copy-failed": "Could not copy. Select the text and copy it manually.",
+  "settings.mcp.copied": "Config copied",
+  "settings.mcp.copy-config-for": "Copy config for {agent}",
+  "settings.mcp.agents-hint": "Where to put it depends on your agent. Pick yours and copy its config:",
+  "settings.mcp.agent-claude-code":
+    "Save it as `.mcp.json` in the folder where you start Claude Code, then run `/mcp` to check that rona is connected.",
+  "settings.mcp.agent-claude-desktop":
+    "Open Settings > Developer > Edit Config, add the rona entry under `mcpServers`, then restart Claude Desktop.",
+  "settings.mcp.agent-cursor":
+    "Add it to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one project), then turn rona on in Cursor's MCP settings.",
+  "settings.mcp.agent-windsurf":
+    "Add it to `~/.codeium/windsurf/mcp_config.json`, then refresh the MCP servers in Cascade.",
+  "settings.mcp.agent-gemini-cli":
+    "Add the `mcpServers` part to `~/.gemini/settings.json` (or `.gemini/settings.json` in a project), then run `/mcp` to check.",
+  "settings.mcp.agent-vscode":
+    "Save it as `.vscode/mcp.json` in your workspace, start the server from that file, then use agent mode in Chat.",
+  "settings.mcp.agent-codex":
+    "Add it to `~/.codex/config.toml`, then run `/mcp` in Codex to check that rona is listed.",
   "settings.storage-section.checking": "Checking…",
   "settings.storage-section.allowed": "Allowed",
   "settings.storage-section.not-allowed": "Not allowed yet",

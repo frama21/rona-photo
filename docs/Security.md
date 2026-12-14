@@ -25,7 +25,7 @@ No enterprise or regulatory client. Target: **ASVS 5.0 Level 1 for all applicabl
 
 ## 2. Security principles
 
-1. **Zero egress by construction** — `connect-src` is `'self'` plus the loopback WebSocket of the opt-in Claude Code bridge (ADR-0047), no third-party assets, no analytics; verified by a network test (with the bridge off there is no request at all).
+1. **Zero egress by construction** — `connect-src` is `'self'` plus the loopback WebSocket of the opt-in MCP bridge for AI agents (ADR-0047), no third-party assets, no analytics; verified by a network test (with the bridge off there is no request at all).
 2. **Defence in depth** — CSP + isolation headers + input validation + bounded resources + safe APIs; no single control is load-bearing.
 3. **Fail closed** — unknown formats, bad hashes, newer schemas and malformed data are rejected or opened read-only, never "best effort" with write access.
 4. **Least privilege** — request File System Access only for the chosen folder; deny unused browser features by policy.
@@ -55,7 +55,8 @@ flowchart LR
     F4["Project DB, .rona.json sidecars"]
     F5["Folder / file names, drag-drop trees"]
     F6["localStorage values"]
-    F7["URL hash"]
+    F7["URL path"]
+    F8["MCP bridge calls (opt-in, loopback)"]
   end
   subgraph Boundary["Validation layer (shared/entities, core/codecs)"]
     V["Bounds, coercion, hydrate, whitelist"]
@@ -81,7 +82,7 @@ Threat register (STRIDE-style, plus privacy). "Ctrl" lists the controls; "Verify
 | ---- | --------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | T-01 | Crafted image/RAW/TIFF triggers decoder bug, hang or memory blow-up                                       | DoS, Tampering   | Header validation before allocation; caps (§7); RAW in worker; failures → `UnsupportedFormat`, batch continues                                          | TC-145, TC-104 |
 | T-02 | Any code path sends image bytes or metadata off-device                                                    | Info disclosure  | `connect-src 'self'`; no analytics/beacons; same-origin models/WASM/fonts; e2e network assertion                                                        | TC-143         |
-| T-03 | DOM XSS through file names, EXIF, keywords, labels, preset/collection names, watermark text               | Elevation        | React escaping; no unsafe sinks (lint); strict `script-src`; Trusted Types trial; sanitised display strings                                             | TC-012, TC-144 |
+| T-03 | DOM XSS through file names, EXIF, keywords, labels, preset/collection names, watermark text               | Elevation        | React escaping; no unsafe sinks (by review, no lint rule); strict `script-src`; Trusted Types trial; sanitised display strings                          | TC-012, TC-144 |
 | T-04 | Clickjacking of the deployed app                                                                          | Spoofing         | `X-Frame-Options: DENY` (and header `frame-ancestors` on HTML documents)                                                                                | TC-016         |
 | T-05 | Malicious or vulnerable dependency, build tool or transitive package                                      | Tampering        | Lockfile, frozen installs, blocked lifecycle scripts, audit, SBOM, allow-list policy, forbidden list (§9)                                               | TC-146, TC-158 |
 | T-06 | Small file or folder causes client-side DoS (IFD cycles, dimension bombs, regex backtracking, huge trees) | DoS              | Cycle detection; megapixel/page caps; linear-time patterns; size and depth caps; bounded masks and strokes; LRU caches                                  | TC-145, TC-157 |
@@ -99,7 +100,7 @@ Threat register (STRIDE-style, plus privacy). "Ctrl" lists the controls; "Verify
 | T-18 | Hosting misconfiguration (missing headers, CSP on workers, wrong MIME)                                    | Misconfiguration | Header snapshot tests; post-deploy checks; document-scoped CSP rule                                                                                     | TC-016, TC-017 |
 | T-19 | Vulnerability in LibRaw/ONNX Runtime WASM                                                                 | Elevation, DoS   | Run in workers; pinned versions; CVE watch; timeouts and cancellation; crash containment                                                                | TC-104, TC-145 |
 | T-20 | Homoglyph/bidi trickery in preset or collection names                                                     | Spoofing         | Normalise/strip control characters in names shown in UI                                                                                                 | TC-157         |
-| T-21 | Unexpected route via URL hash                                                                             | Tampering        | Route allow-list; unknown hash → Welcome                                                                                                                | TC-009         |
+| T-21 | Unexpected route via the URL path                                                                         | Tampering        | Route allow-list; unknown path → Welcome                                                                                                                | TC-009         |
 
 ## 5. Standards mapping
 
@@ -158,35 +159,35 @@ Delivered only in the HTML document (SRS-CON-002). **Never** as a site-wide head
 | `script-src`      | `'self' 'wasm-unsafe-eval'`                        | No inline, no `eval`; `wasm-unsafe-eval` only for WebAssembly compilation                                                                |
 | `style-src`       | `'self' 'unsafe-inline'`                           | Needed for inline `style` attributes. **Evaluate** `style-src-elem 'self'` + `style-src-attr 'unsafe-inline'` to remove inline `<style>` |
 | `img-src`         | `'self' blob: data:`                               | Thumbnails and previews are blobs/data URLs                                                                                              |
-| `connect-src`     | `'self' ws://127.0.0.1:41173 ws://localhost:41173` | **Backbone of zero egress.** The two loopback WebSocket sources are the opt-in Claude Code bridge (ADR-0047); nothing else               |
+| `connect-src`     | `'self' ws://127.0.0.1:41173 ws://localhost:41173` | **Backbone of zero egress.** The two loopback WebSocket sources are the opt-in MCP bridge for AI agents (ADR-0047); nothing else         |
 | `font-src`        | `'self'`                                           | Self-hosted Inter only                                                                                                                   |
 | `worker-src`      | `'self' blob:`                                     | **Evaluate** removing `blob:` if ONNX Runtime does not need it                                                                           |
 | `manifest-src`    | `'self'`                                           | —                                                                                                                                        |
 | `object-src`      | `'none'`                                           | No plugins                                                                                                                               |
 | `base-uri`        | `'self'`                                           | Blocks `<base>` injection                                                                                                                |
 | `form-action`     | `'none'`                                           | No form posts                                                                                                                            |
-| `frame-ancestors` | _(header only)_                                    | Ignored in `<meta>`; use `X-Frame-Options: DENY` and, on HTML responses only, a header CSP with `frame-ancestors 'none'`                 |
+| `frame-ancestors` | _(not set)_                                        | Ignored in `<meta>`; clickjacking is covered by the `X-Frame-Options: DENY` header (no header CSP with `frame-ancestors` is sent today)  |
 
 ### 6.2 Response headers (production)
 
-| Header                                | Value                                                                                                               | Note                                                                               |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `Cross-Origin-Opener-Policy`          | `same-origin`                                                                                                       | Required for threaded WASM; process isolation                                      |
-| `Cross-Origin-Embedder-Policy`        | `require-corp`                                                                                                      | Completes isolation; all subresources are same-origin                              |
-| `Cross-Origin-Resource-Policy`        | `cross-origin` (v1.3.0) → **evaluate `same-origin`**                                                                | Tighter setting should still load own subresources; verify with the RAW smoke test |
-| `X-Frame-Options`                     | `DENY`                                                                                                              | Clickjacking                                                                       |
-| `X-Content-Type-Options`              | `nosniff`                                                                                                           | —                                                                                  |
-| `Referrer-Policy`                     | `no-referrer`                                                                                                       | —                                                                                  |
-| `Permissions-Policy`                  | `camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()` | Extend as new powerful features appear                                             |
-| `Strict-Transport-Security`           | `max-age=63072000; includeSubDomains; preload`                                                                      | Keep `includeSubDomains`/`preload` only if every subdomain is HTTPS-only           |
-| `Cache-Control`                       | HTML and service worker: `no-cache`; hashed assets: `public, max-age=31536000, immutable`                           | Ensures updates propagate; prevents stale HTML with an old CSP                     |
-| `Content-Security-Policy-Report-Only` | Documents only (`/`, `/index.html`), Trusted Types trial (below)                                                    | Not on `**`: workers would report their own internals; `<meta>` cannot carry it    |
+| Header                                | Value                                                                                                                        | Note                                                                               |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `Cross-Origin-Opener-Policy`          | `same-origin`                                                                                                                | Required for threaded WASM; process isolation                                      |
+| `Cross-Origin-Embedder-Policy`        | `require-corp`                                                                                                               | Completes isolation; all subresources are same-origin                              |
+| `Cross-Origin-Resource-Policy`        | `cross-origin` (v1.3.0) → **evaluate `same-origin`**                                                                         | Tighter setting should still load own subresources; verify with the RAW smoke test |
+| `X-Frame-Options`                     | `DENY`                                                                                                                       | Clickjacking                                                                       |
+| `X-Content-Type-Options`              | `nosniff`                                                                                                                    | —                                                                                  |
+| `Referrer-Policy`                     | `no-referrer`                                                                                                                | —                                                                                  |
+| `Permissions-Policy`                  | `camera=(), microphone=(), geolocation=(), usb=(), serial=(), bluetooth=(), hid=(), payment=(), browsing-topics=()`          | Extend as new powerful features appear                                             |
+| `Strict-Transport-Security`           | `max-age=63072000; includeSubDomains; preload`                                                                               | Keep `includeSubDomains`/`preload` only if every subdomain is HTTPS-only           |
+| `Cache-Control`                       | HTML, service worker, web manifest and the `/mcp` launcher: `no-cache`; hashed assets: `public, max-age=31536000, immutable` | Ensures updates propagate; prevents stale HTML with an old CSP                     |
+| `Content-Security-Policy-Report-Only` | Documents only (`/`, `/index.html`, `/welcome`, `/p/**`), Trusted Types trial (below)                                        | Not on `**`: workers would report their own internals; `<meta>` cannot carry it    |
 
 Target: **A/A+ on an HTTP-header scanner** (for example Mozilla Observatory) for the production origin, checked at release.
 
 ### 6.3 Trusted Types (REQ-SEC-003, SRS-NFR-012) — trialled, report-only, not yet enforced
 
-`Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` is live on the HTML document only (`documentHeaders`; `/` and `/index.html` in `firebase.json`; `text/html` responses in dev/preview) — always report-only, never blocking. It is deliberately not sent on worker scripts: a worker takes the policy from its own response, and no page policy can reach inside it, so LibRaw's Emscripten glue (`new Function` in its worker) reported noise in Safari that no code change could address. A `securitypolicyviolation` listener (`src/shared/helpers/trusted-types-report.helpers.ts`) feeds the diagnostics ring buffer, the same one "Copy diagnostics" already reads (no reporting endpoint, by design).
+`Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` is live on the HTML document only (`documentHeaders`; `/`, `/index.html`, `/welcome` and `/p/**` in `firebase.json`, the SPA fallback location in the Dockerfile's nginx; `text/html` responses in dev/preview) — always report-only, never blocking. It is deliberately not sent on worker scripts: a worker takes the policy from its own response, and no page policy can reach inside it, so LibRaw's Emscripten glue (`new Function` in its worker) reported noise in Safari that no code change could address. A `securitypolicyviolation` listener (`src/shared/helpers/trusted-types-report.helpers.ts`) feeds the diagnostics ring buffer, the same one "Copy diagnostics" already reads (no reporting endpoint, by design).
 
 **Finding** (`e2e/pwa/trusted-types-trial.spec.ts`, run against a real RAW file through LibRaw decode + an ONNX Runtime Auto-Enhance inference): **neither library's own WASM/Emscripten glue trips the directive.** `require-trusted-types-for 'script'` gates DOM script sinks — `<script>` src, `Worker`/`ServiceWorker` construction, `innerHTML` — not WASM instantiation or `new Function`/`eval`, which are `script-src 'wasm-unsafe-eval'`'s concern and already permitted there. What _does_ violate, every run: the app's own `Worker` constructor call (the decode/render worker pool RAW decode routes through) and `navigator.serviceWorker.register()` (from `vite-plugin-pwa`'s `registerSW()`) — both take a same-origin, build-hashed, versioned asset URL, never a user-controlled string.
 
@@ -202,7 +203,7 @@ Scope `/`; served `no-cache`; no `importScripts` from other origins; precache li
 
 ### 6.5 XSS controls
 
-React auto-escapes; forbidden sinks (`innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`) are lint errors (SRS-ARC-015). Every user-controlled string (file names, EXIF, keywords, names, watermark text) is data, rendered as text; control and bidi override characters are stripped for display. No user string builds a URL, selector or `RegExp` without escaping.
+React auto-escapes; the forbidden sinks (`innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`) do not appear in app code (SRS-ARC-015); no dedicated lint rule enforces this today (only `react/no-danger-with-children`), so it is held by review and by the Trusted Types report-only trial. Every user-controlled string (file names, EXIF, keywords, names, watermark text) is data, rendered as text; control and bidi override characters are stripped for display. No user string builds a URL, selector or `RegExp` without escaping.
 
 ## 7. Untrusted input handling and resource limits
 
@@ -212,7 +213,7 @@ Every decoder/parser **fails closed** (bounded work, then a clean error) — nev
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | Image (JPEG/PNG/WebP/…)     | Extension and signature match; declared dimensions sniffed from the header **before** decode; ≤ 512 MP; no separate file-size cap                                                                  | Skip file with reason                 |
 | HEIC/HEIF                   | Native decode first; otherwise libheif-js (ADR-0019); primary image only; ≤ 512 MP from declared size before allocation                                                                            | `UnsupportedFormat`; batch continues  |
-| TIFF                        | IFD chain pre-scan with visited-offset set; ≤ 64 IFDs; bounds check per read; largest page chosen from declared dimensions; ≤ 512 MP; decode only that page                                        | `E_TIFF_LIMIT`; batch continues       |
+| TIFF                        | IFD chain pre-scan with visited-offset set; ≤ 64 IFDs; bounds check per read; largest page chosen from declared dimensions; ≤ 512 MP; decode only that page                                        | Import error; batch continues         |
 | RAW                         | LibRaw in a worker; input size cap; watchdog/cancel; memory ceiling; crash contained to the worker                                                                                                 | `UnsupportedFormatError`              |
 | EXIF / metadata             | APP1 length ≤ 64 KB per JPEG spec; string fields truncated (e.g. 4,096 chars) for display; GPS parsed to finite numbers                                                                            | Field ignored                         |
 | XMP / sidecar XML           | Size cap ≤ 1 MB; **no DOM/XML parser** (no XXE/entity expansion); regexes are linear-time (no nested quantifiers); re-emit only whitelisted balanced `rdf:` containers, else escape                | Ignore unmodelled keys                |
@@ -225,7 +226,7 @@ Every decoder/parser **fails closed** (bounded work, then a clean error) — nev
 | Drag-and-drop trees         | Depth ≤ 32; entries ≤ 50,000 per drop then ask to continue; scan is cancellable                                                                                                                    | Stop and report                       |
 | File / folder names         | Real directory entries only; length ≤ 255; strip control and bidi characters for display; export template sanitises `\ / : * ? " < >` and the pipe character, reserved names, trailing dots/spaces | Renamed safely                        |
 | `localStorage` prefs        | `try/catch` JSON parse; schema-validate; unknown/invalid → defaults; versioned migration                                                                                                           | Defaults                              |
-| URL hash                    | Route allow-list                                                                                                                                                                                   | Welcome                               |
+| URL path                    | Route allow-list (`app/router`)                                                                                                                                                                    | Welcome                               |
 
 **ReDoS rule:** patterns applied to untrusted text must be linear-time (no nested or overlapping quantifiers), run only after the size cap, and have a timing test on pathological input (TC-157).
 
@@ -241,6 +242,7 @@ Every decoder/parser **fails closed** (bounded work, then a clean error) — nev
 | Preferences             | `localStorage`                    | No                                | **Clear app data** in Settings ▸ Storage                  |
 | Models, WASM, shell     | Cache Storage                     | No                                | Versioned; cleared with app data                          |
 | Diagnostics             | Memory only until the user copies | No                                | Ephemeral                                                 |
+| MCP bridge calls        | Loopback WebSocket (`127.0.0.1`)  | Not off the machine by RONA       | Opt-in switch in Settings ▸ MCP; off by default           |
 | Analytics / telemetry   | **None**                          | —                                 | Not implemented (A-11)                                    |
 
 ### 8.2 Privacy controls
@@ -298,7 +300,7 @@ The model manifest (`src/core/ai/helpers/model-manifest.helpers.ts`/`model-manif
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Threat-model review triggers | New file format or parser, new dependency, new browser API, change to CSP/headers/service worker/persistence, any new outbound request (should be none)              |
 | Security requirements in PRs | Security section of the PR checklist (doc 06 Appendix B): bounded input, no egress, no unsafe sink, no new dependency without ADR                                    |
-| Static analysis              | oxlint (security-relevant rules, sink rules), TypeScript strictness, Semgrep OSS rules for JS/TS/React; CodeQL where available                                       |
+| Static analysis              | oxlint (`jsx-a11y`, `react/jsx-no-target-blank`, `rona/*` boundary rules), TypeScript strictness; Semgrep OSS rules and CodeQL are proposed, not configured          |
 | Secure defaults              | Export privacy, read-only on unknown schema, fail-closed integrity checks                                                                                            |
 | Code review                  | Solo project: the developer self-reviews with the checklist and CI acts as independent reviewer; **an external security review before the v2 launch is recommended** |
 | Knowledge                    | Keep the gotchas list (SRS-CON) and this document current                                                                                                            |
@@ -313,7 +315,7 @@ The model manifest (`src/core/ai/helpers/model-manifest.helpers.ts`/`model-manif
 | Hostile files               | Truncated/cyclic TIFF, dimension bombs, oversized LUT, malformed XMP/preset, prototype-pollution JSON, NaN/Infinity, wrong types      | TC-024, TC-145         | R3    |
 | ReDoS and limits            | Pathological XMP/preset/LUT strings and huge drag-drop trees complete within time and memory bounds                                   | TC-157                 | R3    |
 | XSS payload corpus          | Names/EXIF/keywords/watermark text such as `<img src=x onerror=…>`, `"><svg/onload=…>`, bidi controls render as inert text            | TC-012, TC-157         | R2    |
-| Unsafe sinks                | Lint fixture for each forbidden sink                                                                                                  | TC-012                 | All   |
+| Unsafe sinks                | Review of `src/` for forbidden sinks; Trusted Types trial (no lint rule is configured)                                                | TC-012                 | All   |
 | Dependency and supply chain | Forbidden-dependency guard; `pnpm audit`; SBOM; frozen install with blocked scripts                                                   | TC-005, TC-146, TC-158 | R4    |
 | Model integrity             | Tampered model → unavailable, heuristic fallback, message                                                                             | TC-032, TC-135         | R4    |
 | Service worker              | Update never mid-edit; cache cleanup; recovery SW documented                                                                          | TC-125, TC-127         | R2    |
@@ -372,18 +374,18 @@ Published: the policy page `public/security/index.html` (served at `/security`, 
 
 ## 14. Residual risks (accepted or tracked)
 
-| Risk                                                                                                       | Rating | Treatment                                                                                                                        |
-| ---------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Zero-days in browser engines or in LibRaw/ONNX WASM                                                        | Medium | Isolation in workers, timeouts, pinned versions, CVE watch; cannot be eliminated                                                 |
-| Worker scripts are not covered by the document CSP / Trusted Types                                         | Low    | Same-origin, hashed, versioned; no user string reaches dynamic-code paths                                                        |
-| Host or CI compromise can replace code and manifests together                                              | Medium | Account hardening, provenance, post-deploy checks, external review                                                               |
-| Users can share files or exports containing private data by choice                                         | Low    | Export privacy default and warning; user responsibility beyond that                                                              |
-| Solo maintainer (no independent human review)                                                              | Medium | CI as reviewer, checklists, external review before launch                                                                        |
-| `style-src 'unsafe-inline'`                                                                                | Low    | Evaluate `style-src-elem`/`style-src-attr` split (§6.1)                                                                          |
-| Claude Code bridge port taken by another local process (MCP-1)                                             | Low    | See "Audit 2026-11-29" below: needs local code execution as a user on the same machine; accepted                                 |
-| The MCP launcher runs code downloaded from the app's origin (`npx -y <origin>/mcp`) on every start (MCP-2) | Low    | Needs the app's host to be compromised (same trust as the app code itself); https only (or loopback http); accepted by the owner |
-| A project folder's `.rona-db.json` or catalog is untrusted input                                           | Low    | Shape checks, `safeName`, path rules (see audit); the browser refuses `..` in handle names                                       |
-| WebKit/iOS: no folder picker, so OPFS projects only (no shared catalog with the other apps)                | Info   | Platform limit, documented in README "Browser support"                                                                           |
+| Risk                                                                                               | Rating | Treatment                                                                                                                        |
+| -------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Zero-days in browser engines or in LibRaw/ONNX WASM                                                | Medium | Isolation in workers, timeouts, pinned versions, CVE watch; cannot be eliminated                                                 |
+| Worker scripts are not covered by the document CSP / Trusted Types                                 | Low    | Same-origin, hashed, versioned; no user string reaches dynamic-code paths                                                        |
+| Host or CI compromise can replace code and manifests together                                      | Medium | Account hardening, provenance, post-deploy checks, external review                                                               |
+| Users can share files or exports containing private data by choice                                 | Low    | Export privacy default and warning; user responsibility beyond that                                                              |
+| Solo maintainer (no independent human review)                                                      | Medium | CI as reviewer, checklists, external review before launch                                                                        |
+| `style-src 'unsafe-inline'`                                                                        | Low    | Evaluate `style-src-elem`/`style-src-attr` split (§6.1)                                                                          |
+| MCP bridge port taken by another local process (MCP-1)                                             | Low    | See "Audit 2026-11-29" below: needs local code execution as a user on the same machine; accepted                                 |
+| The MCP launcher runs code downloaded from the app's origin (`npx -y <origin>/mcp`) on every start | Low    | Needs the app's host to be compromised (same trust as the app code itself); https only (or loopback http); accepted by the owner |
+| A project folder's `.rona-db.json` or catalog is untrusted input                                   | Low    | Shape checks, `safeName`, path rules (see audit); the browser refuses `..` in handle names                                       |
+| WebKit/iOS: no folder picker, so OPFS projects only (no shared catalog with the other apps)        | Info   | Platform limit, documented in README "Browser support"                                                                           |
 
 ### Audit 2026-11-29 (E5-6, solo, focused: folder access, MCP bridge, headers, untrusted input, secrets, dependencies)
 
@@ -433,7 +435,7 @@ Published: the policy page `public/security/index.html` (served at `/security`, 
 }
 ```
 
-There is intentionally **no** `Content-Security-Policy` entry under `**`. A report-only Trusted Types header, if used, is added only for `/index.html`. File names above are examples; confirm them against the built output.
+There is intentionally **no** `Content-Security-Policy` entry under `**`. The report-only Trusted Types header is added only for documents (`/`, `/index.html`, `/welcome`, `/p/**`), and `/mcp` (the packed MCP server) is served `no-cache`; see the repository's `firebase.json` for the real file. File names above are examples; confirm them against the built output.
 
 ## Appendix B — `SECURITY.md` and `security.txt` (templates)
 
@@ -458,6 +460,9 @@ Policy: https://rona.frama.my.id/security
 allowBuilds:
   lefthook: true # installs the git pre-commit hook
   esbuild: false # prebuilt binary comes from an optional package
+  exifreader: false
+  protobufjs: false
+  unrs-resolver: false
 ```
 
 CI installs with `pnpm install --frozen-lockfile`.
@@ -471,4 +476,5 @@ CI installs with `pnpm install --frozen-lockfile`.
 | 0.3     | 2026-09-23 | §6.3 Trusted Types trialled (SRS-NFR-012, TC-144): report-only header live everywhere, violations feed diagnostics, e2e trial run against real LibRaw RAW decode + ONNX Auto-Enhance. Finding: neither library's WASM glue violates; only the app's own `Worker` construction and `navigator.serviceWorker.register()` do, both same-origin/hashed. Enforcement deferred pending one narrowly-scoped `createScriptURL` policy.                                                                                                           |
 | 0.4     | 2026-09-23 | CI/CD hardening completed (SRS-NFR-019, TC-158): secret scanning (gitleaks) on every push/PR; canary deploy now gated to the protected branch and runs post-deploy verification (`scripts/verify-deployment.ts` for headers/isolation/model hashes, a Playwright RAW-decode smoke against the live URL). V13/A02 updated from "planned" to done.                                                                                                                                                                                         |
 | 0.5     | 2026-09-24 | §6.3: Trusted Types default policy (`src/app/services/trusted-types-policy.service.ts`) narrowed by sink — same-origin script URLs, `DOMParser` HTML, WASM-glue `Function`/`eval` — after Safari reported the page's script URLs, XMP parsing and glue code. Report-Only header scoped to documents (`/`, `/index.html`), no longer sent to workers. Trial test now expects zero violations. Still report-only.                                                                                                                          |
-| 0.6     | 2026-11-29 | Audit E5-6 (§14 "Audit 2026-11-29"): Claude Code bridge, folder access, export paths, headers, untrusted input, secrets, `pnpm audit`. Fixed MCP-2, FS-1, FS-2; MCP-1 (no pairing code) accepted as Low.                                                                                                                                                                                                                                                                                                                                 |
+| 0.6     | 2026-11-29 | Audit E5-6 (§14 "Audit 2026-11-29"): MCP bridge (then described as the Claude Code bridge), folder access, export paths, headers, untrusted input, secrets, `pnpm audit`. Fixed MCP-2, FS-1, FS-2; MCP-1 (no pairing code) accepted as Low.                                                                                                                                                                                                                                                                                              |
+| 0.7     | 2026-12-13 | Brought in line with the code: the bridge is described as an MCP bridge for any AI agent (ADR-0047); documents-only Trusted Types header list (`/welcome`, `/p/**`); `frame-ancestors`, forbidden-sink and static-analysis rows state what is actually configured; routes are paths, not hashes; `pnpm-workspace.yaml` build-script list.                                                                                                                                                                                                |

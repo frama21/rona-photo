@@ -1,5 +1,5 @@
 /**
- * The tab's side of the Claude Code bridge (design-system/foundations/Mcp.mdx). Loaded only when the user turns it on in
+ * The tab's side of the MCP bridge for AI agents (design-system/foundations/Mcp.mdx). Loaded only when the user turns it on in
  * Settings > MCP; while it is off the app opens no connection. The tab connects to the local MCP server on
  * 127.0.0.1, says which project is open, and runs the calls the server sends, one at a time.
  */
@@ -71,7 +71,7 @@ async function runCall(call: McpCall): Promise<void> {
     const out = await tool(call.params, {
       progress: (progress, text) => send({ type: "progress", id: call.id, progress, message: text })
     })
-    // Logged before answering, so the log is complete as soon as Claude sees the result.
+    // Logged before answering, so the log is complete as soon as the agent sees the result.
     await auditLog({ tool: call.method, params: call.params, ok: true, text: out.summary })
     send({ type: "result", id: call.id, ok: true, data: { ...out.data, summary: out.summary } })
     return
@@ -197,7 +197,7 @@ function close(): void {
 /**
  * Brings the connection in line with the settings: off closes it, on connects to the port (reconnecting when the port
  * changed).
- * @param enabled - Whether Claude Code may connect.
+ * @param enabled - Whether an AI agent may connect.
  * @param port - The server's port.
  */
 export function syncBridge(enabled: boolean, port: number): void {

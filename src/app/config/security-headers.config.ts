@@ -16,7 +16,7 @@ export const CONTENT_SECURITY_POLICY = [
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
-  // Claude Code bridge (ADR-0050): the loopback WebSocket of the opt-in MCP server, nothing else leaves the device.
+  // MCP bridge for AI agents (ADR-0047): the loopback WebSocket of the opt-in MCP server, nothing else leaves the device.
   "connect-src 'self' ws://127.0.0.1:41173 ws://localhost:41173",
   "font-src 'self'",
   "worker-src 'self' blob:",

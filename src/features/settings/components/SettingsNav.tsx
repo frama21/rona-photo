@@ -15,8 +15,8 @@ export function SettingsNav() {
   const setSection = useAppStore(s => s.ui.setSettingsSection)
   const fine = useFinePointer()
   const listRef = useRef<HTMLDivElement>(null)
-  // Claude Code controls RONA from a computer: no section on a phone.
-  const sections = fine ? ALL_SECTIONS : ALL_SECTIONS.filter(s => s.id !== "claude-code")
+  // An AI agent controls RONA from a computer: no section on a phone.
+  const sections = fine ? ALL_SECTIONS : ALL_SECTIONS.filter(s => s.id !== "mcp")
 
   // On a phone the tab row scrolls sideways: keep the chosen tab in view (scroll-px keeps an 8 px margin).
   useEffect(() => {

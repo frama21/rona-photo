@@ -7,7 +7,7 @@ export const id: Record<keyof typeof en, string> = {
   "settings.section.shortcuts": "Pintasan",
   "settings.section.performance": "Performa",
   "settings.section.storage": "Penyimpanan",
-  "settings.section.claude-code": "MCP",
+  "settings.section.mcp": "MCP",
   "settings.section.changelog": "Catatan perubahan",
   "settings.changelog.unreleased": "Belum dirilis",
   "settings.changelog.latest": "Terbaru",

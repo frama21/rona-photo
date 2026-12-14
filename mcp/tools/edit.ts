@@ -94,7 +94,7 @@ export function registerEditTools(ctx: ToolContext): void {
 
   ctx.mcp.registerTool(
     "undo",
-    { description: "Takes back the last change Claude made to photo edits in the app.", inputSchema: {} },
+    { description: "Takes back the last change the AI agent made to photo edits in the app.", inputSchema: {} },
     async (_args, extra) =>
       run("undo", {}, async () => {
         const data = await tab("undo", {}, extra)

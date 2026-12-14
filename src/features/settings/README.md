@@ -1,6 +1,6 @@
 # Settings
 
-One dialog where the user changes appearance, shortcuts, performance, storage, Claude Code connection, reads the changelog and the About page. The section is chosen with `openModal("settings", { section })`.
+One dialog where the user changes appearance, shortcuts, performance, storage, the MCP connection for AI agents, reads the changelog and the About page. The section is chosen with `openModal("settings", { section })`.
 
 ## Public API
 
@@ -14,7 +14,7 @@ No `routes.ts`.
 
 ```
 components/   SettingsContent, SettingsHeader, SettingsNav
-  sections/     Appearance, Performance, Storage, ClaudeCode, About (+ DeveloperSubsection)
+  sections/     Appearance, Performance, Storage, Mcp (McpSection, McpConfigBlock), About (+ DeveloperSubsection)
   changelog/    changelog view
 constants/    settings, changelog, pointer constants
 helpers/      changelog.helpers.ts, pointer.helpers.ts
@@ -22,7 +22,7 @@ hooks/        useFinePointer.ts
 types/        changelog.types.ts
 locales/      en.ts, id.ts
 pages/        SettingsPage.tsx
-tests/        unit-test/ (helpers), integration-test/ (claude-code, reduce-motion-switch), e2e-test/ (settings.spec.ts)
+tests/        unit-test/ (helpers), integration-test/ (mcp-section, reduce-motion-switch), e2e-test/ (settings.spec.ts)
 ```
 
 ## Dependencies

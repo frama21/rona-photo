@@ -8,7 +8,7 @@ export const en = {
   "settings.section.shortcuts": "Shortcuts",
   "settings.section.performance": "Performance",
   "settings.section.storage": "Storage",
-  "settings.section.claude-code": "MCP",
+  "settings.section.mcp": "MCP",
   "settings.section.changelog": "Changelog",
   "settings.changelog.unreleased": "Unreleased",
   "settings.changelog.latest": "Latest",
