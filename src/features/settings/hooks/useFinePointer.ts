@@ -3,9 +3,9 @@ import { FINE_POINTER_QUERY } from "../constants"
 import { subscribeFinePointer } from "../helpers"
 
 /**
- * Whether the main pointer is fine (a mouse or trackpad). An AI agent controls RONA from a computer, so its Settings
- * section does not show on a phone or a touch tablet.
- * @returns True on a device with a fine pointer.
+ * Whether Settings shows in the desktop layout (1024 px or wider, with a mouse or trackpad). The phone layout has no
+ * Shortcuts (no keyboard) and no MCP (an AI agent controls RONA from a computer); design guide SettingsDialog.
+ * @returns True in the desktop layout.
  */
 export function useFinePointer(): boolean {
   return useSyncExternalStore(

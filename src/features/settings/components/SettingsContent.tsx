@@ -11,8 +11,13 @@ const ChangelogSection = lazy(() => import("./changelog/ChangelogSection"))
 
 /** The selected section's pane. */
 export function SettingsContent() {
-  const section = useAppStore(s => s.ui.settingsSection)
   const fine = useFinePointer()
+  // The phone layout has no Shortcuts and no MCP (SettingsNav): such a section shows About.
+  const section = useAppStore(s =>
+    !fine && (s.ui.settingsSection === "shortcuts" || s.ui.settingsSection === "mcp")
+      ? "about"
+      : s.ui.settingsSection
+  )
   return (
     <div
       role="tabpanel"
@@ -25,7 +30,7 @@ export function SettingsContent() {
       )}
     >
       {section === "appearance" && <AppearanceSection />}
-      {section === "shortcuts" && <ShortcutsPanel listClassName="max-h-none overflow-visible pr-0" />}
+      {section === "shortcuts" && fine && <ShortcutsPanel listClassName="mr-0 max-h-none overflow-visible pr-0" />}
       {section === "performance" && <PerformanceSection />}
       {section === "storage" && <StorageSection />}
       {section === "mcp" && fine && <McpSection />}
