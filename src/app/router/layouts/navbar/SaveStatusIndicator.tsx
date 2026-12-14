@@ -1,17 +1,17 @@
-/** Save / running-operation status next to the project name (desktop) or the Back button (mobile, UID §8.2). */
+/** Save / running-operation status in the phone top bar (UID §8.2); on a desktop it lives at the left of the status bar. */
 
 import { useEffect, useState } from "react"
-import { Check, Loader2, TriangleAlert } from "lucide-react"
+import { Check, TriangleAlert } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import { cn } from "@/shared/helpers/cn.helper"
+import { cn } from "@/shared/helpers"
+import { Spinner } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import { SAVE_STATUS, SAVED_TEXT_MS } from "./constants/save-status-indicator.constant"
+import { SAVED_TEXT_MS } from "./constants"
 
 export function SaveStatusIndicator() {
   const t = useT()
   const status = useAppStore(s => s.status.dbSaveStatus)
   const runningOp = useAppStore(s => s.status.operations.find(op => op.state === "running"))
-  const info = SAVE_STATUS[status]
 
   const [savedTextVisible, setSavedTextVisible] = useState(false)
   useEffect(() => {
@@ -29,10 +29,12 @@ export function SaveStatusIndicator() {
     if (runningOp) {
       return (
         <span key="op" className="animate-fade-in flex min-w-0 items-center gap-1.5 text-muted-foreground">
-          <Loader2 className="size-3.5 shrink-0 animate-spin text-accent" aria-hidden="true" />
-          <span className="max-w-32 truncate">{runningOp.label}</span>
+          <Spinner />
+          <span className="sr-only">{runningOp.label}</span>
           {runningOp.progress >= 0 && (
-            <span className="shrink-0 tabular-nums text-foreground">{Math.round(runningOp.progress)}%</span>
+            <span className="sr-only shrink-0 tabular-nums text-foreground min-[480px]:not-sr-only">
+              {Math.round(runningOp.progress)}%
+            </span>
           )}
         </span>
       )
@@ -40,8 +42,8 @@ export function SaveStatusIndicator() {
     if (status === "saving") {
       return (
         <span key="saving" className="animate-fade-in flex items-center gap-1.5 text-muted-foreground">
-          <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-          {t("shell.save-status.saving")}
+          <Spinner />
+          <span className="sr-only min-[480px]:not-sr-only">{t("shell.save-status.saving")}</span>
         </span>
       )
     }
@@ -52,6 +54,7 @@ export function SaveStatusIndicator() {
           <span
             className={cn(
               "overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-(--dur-slow) ease-out",
+              "max-[479px]:sr-only",
               savedTextVisible ? "max-w-20 opacity-100" : "max-w-0 opacity-0"
             )}
           >
@@ -64,7 +67,7 @@ export function SaveStatusIndicator() {
       return (
         <span key="error" className="animate-fade-in flex items-center gap-1 text-status-error">
           <TriangleAlert className="size-3.5" aria-hidden="true" />
-          {t("shell.save-status.failed")}
+          <span className="sr-only min-[480px]:not-sr-only">{t("shell.save-status.failed")}</span>
         </span>
       )
     }
@@ -73,21 +76,14 @@ export function SaveStatusIndicator() {
 
   return (
     <>
-      {/* Desktop: a dot + label; running operations have their own place in the status bar. */}
-      {info && (
-        <span // NOSONAR: e2e/visual tests select [role="status"]; <output> drops the attribute they match
-          className="hidden items-center gap-1.5 text-xs text-muted-foreground md:flex"
-          role="status"
-          aria-label={t(info.labelKey)}
-        >
-          <span aria-hidden="true" className={cn("text-[8px] leading-none", info.dotClass)}>
-            ●
-          </span>
-          <span>{t(info.labelKey)}</span>
-        </span>
-      )}
       {/* Mobile has no status bar: a running operation (export, import, AI) wins, then the save state. */}
-      <span className="flex min-w-0 items-center text-xs md:hidden" role="status" aria-live="polite">
+      {/* A fixed-width slot: the state changing (a spinner, a check, "Saved" sliding in) never moves the buttons beside it
+          (design guide TopBar). Icon only on a narrow phone; a wider one has room for the short word or percentage. */}
+      <span
+        className="flex w-6 shrink-0 items-center justify-center overflow-hidden text-xs min-[480px]:w-24 min-[480px]:justify-end min-[480px]:pr-1 md:hidden"
+        role="status"
+        aria-live="polite"
+      >
         {mobileStatus()}
       </span>
     </>

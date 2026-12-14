@@ -1,21 +1,32 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-/* `md` is the app's single mobile/desktop split: desktop = at least 1024px wide
-   AND a mouse/trackpad as the primary pointer. Phones and touch tablets in
-   either orientation (iPad Pro landscape is 1366px wide) get the mobile layout,
-   since width alone can't tell a landscape tablet from a laptop. Keep in sync
-   with DESKTOP_QUERY in shared/config/breakpoints.ts (the JS side). */
-@custom-variant md (@media (width >= 64rem) and (pointer: fine));
+/* The synced design-system guide (repo root, ADR-0037) is reference material, not app code: keep its previews and
+   bundle out of Tailwind's automatic class detection. */
+@source not "../../../design-system";
 
-/* Tailwind v4 dark variant driven by the .dark class (UID: light/dark/system theme) */
-@custom-variant dark (&:where(.dark, .dark *));
+/* `md` is the app's single mobile/desktop split: desktop = at least 1024px wide AND a mouse/trackpad as the primary
+   pointer. Phones and touch tablets in either orientation (iPad Pro landscape is 1366px wide) get the phone layout,
+   since width alone can't tell a landscape tablet from a laptop. Keep in sync with DESKTOP_QUERY in
+   app/config/breakpoints.config.ts (the JS side; ADR-0042 as amended). */
+@custom-variant md (@media (width >= 64rem) and (pointer: fine));
+/* `max-md` is the exact complement of `md` (the phone layout), not Tailwind's default `width < 48rem`: tablets and
+   phones in landscape are phone layout too. */
+@custom-variant max-md (@media not all and (width >= 64rem) and (pointer: fine));
+/* `wide` (1080 px and up): both side panels sit beside the canvas; between 1024 and 1079 px the right panel floats over it. */
+@custom-variant wide (@media (width >= 67.5rem));
+
+/* Tailwind v4 dark variant driven by `<html data-theme>` (light/dark; ADR-0038) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Map RONA tokens into the Tailwind v4 theme. New names first (doc §3.10: `accent` is the brand accent, `muted` the
    secondary text colour); the second block is the transitional v1.3.0 vocabulary (`primary`, `muted-foreground`,
    `panel`, `selection`, …) that components still use until WP-2.3…2.7 rebuild them; it is removed at the end of P2. */
 @theme inline {
   --color-surface: var(--surface-1);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-surface-raised: var(--surface-2);
   --color-surface-hover: var(--surface-3);
   --color-border-strong: var(--border-strong);
@@ -23,6 +34,12 @@
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-on-soft: var(--accent-on-soft);
+  --color-on-accent: var(--on-accent);
+  --color-danger-fill: var(--danger-fill);
+  --color-on-danger-fill: var(--on-danger-fill);
   --color-subtle: var(--fg-subtle);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -43,7 +60,7 @@
   --color-muted: var(--fg-muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-fg);
+  --color-accent-foreground: var(--on-accent);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -71,6 +88,7 @@
   --color-status-info: var(--status-info);
 
   /* Shape (doc §3.5): 6 / 8 / 12 / 16 */
+  --radius-xs: var(--radius-xs);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
@@ -82,6 +100,9 @@
   --font-display: var(--font-sans);
   --text-xs: 12px;
   --text-xs--line-height: 16px;
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
 
   --shadow-e1: var(--shadow-e1);
   --shadow-e2: var(--shadow-e2);
@@ -109,6 +130,30 @@
   /* The View Transition root snapshot paints this, so it must never be transparent. */
   html {
     background-color: var(--background);
+    /* Mobile baseline: no grey tap flash (every control has its own :active), no font inflation in landscape, and no
+       pull-to-refresh or rubber band on the page itself. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+  /* A scrolling panel keeps its own bounce but never chains the scroll to the page behind it. */
+  .overflow-y-auto,
+  .overflow-auto {
+    overscroll-behavior: contain;
+  }
+  /* Icons: one stroke weight across the suite (lucide's default is 2). */
+  .lucide {
+    stroke-width: 1.75;
+  }
+  /* A control is not content: no text selection or callout on long-press, and no double-tap-zoom wait. */
+  button,
+  [role="button"],
+  [role="tab"],
+  .rona-chip {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
   body {
     background-color: var(--background);
@@ -116,6 +161,8 @@
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.4;
+    /* Inter's single-storey a (cv11), as in the suite. */
+    font-feature-settings: "cv11";
     -webkit-font-smoothing: antialiased;
     overscroll-behavior: none;
   }
@@ -255,16 +302,15 @@
   }
   /* Skeleton shimmer (UID §10.2) */
   .animate-shimmer {
-    background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-hi) 50%, var(--skeleton-base) 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+    background: var(--skeleton-base);
+    animation: skeleton-pulse 1.2s var(--ease-in-out) infinite alternate;
   }
-  @keyframes shimmer {
-    0% {
-      background-position: 200% 0;
+  @keyframes skeleton-pulse {
+    from {
+      opacity: 0.6;
     }
-    100% {
-      background-position: -200% 0;
+    to {
+      opacity: 1;
     }
   }
   .no-scrollbar::-webkit-scrollbar {
@@ -273,40 +319,36 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
-  /* Radix accordion open/close (uses --radix-accordion-content-height) */
-  .animate-accordion-down {
-    animation: accordion-down var(--dur-base) var(--ease);
+  /**
+   * A horizontally scrolling row fades 24 px at an edge only while content is hidden past it (design guide Tabs and
+   * ToolStrip), so the row reads as scrollable. Scroll-driven: a row that does not overflow has no timeline, so no fade.
+   */
+  .scroll-fade-x {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start),
+      black calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: scroll-fade-x linear both;
+    animation-timeline: scroll(self inline);
   }
-  .animate-accordion-up {
-    animation: accordion-up var(--dur-base) var(--ease);
+  /* A checkbox tick: fade and scale 0.8 to 1 (Reduce animations: fade only). */
+  .animate-check-in {
+    animation: check-in var(--dur-fast) var(--ease-out) both;
   }
   /* Entrance animations for overlays/popovers (UID §10.1 standard durations) */
   .animate-fade-in {
     animation: fade-in var(--dur-base) var(--ease);
   }
-  /* The content of a tab or tool rises in as it is shown (opacity + 8 px), a little slower than a plain fade. */
+  /* The content of a tab or tool fades in. Switching sections is frequent, so there is no movement. */
   .animate-tab-in {
-    animation: tab-in var(--dur-slow) var(--ease) both;
-  }
-  /* The blocks of a side panel rise in one after another (the panel's own slide-in plays on the panel). */
-  .stagger-in > * {
-    animation: tab-in var(--dur-slow) var(--ease) both;
-  }
-  .stagger-in > :nth-child(2) {
-    animation-delay: 40ms;
-  }
-  .stagger-in > :nth-child(3) {
-    animation-delay: 80ms;
-  }
-  .stagger-in > :nth-child(4) {
-    animation-delay: 120ms;
-  }
-  .stagger-in > :nth-child(n + 5) {
-    animation-delay: 160ms;
+    animation: fade-in var(--dur-fast) var(--ease-out) both;
   }
   /* A side panel slides in from its edge when toggled on (the shift is set per side with --panel-shift). */
   .animate-panel-in {
-    animation: panel-in var(--dur-base) var(--ease) both;
+    animation: panel-in var(--dur-slow) var(--ease-out) both;
   }
   /* The action HUD pill: rises and settles (opacity + transform only). */
   .animate-hud-in {
@@ -324,17 +366,31 @@
     animation: dialog-out var(--dur-fast) var(--ease) both;
   }
   .animate-dialog-in {
-    animation: dialog-in var(--dur-base) var(--ease);
+    animation: dialog-in var(--dur-slow) var(--ease-out);
+  }
+  /* A dialog with layout "auto" (design guide Dialog): a bottom sheet that slides up on the phone layout, the centred
+     scale-in on desktop. */
+  .animate-dialog-auto {
+    animation: sheet-in var(--dur-slow) var(--ease-sheet);
+    &[data-ending-style] {
+      animation: sheet-out var(--dur-fast) var(--ease) both;
+    }
+    @variant md {
+      animation: dialog-in var(--dur-slow) var(--ease-out);
+      &[data-ending-style] {
+        animation: dialog-out var(--dur-fast) var(--ease) both;
+      }
+    }
   }
   /* Mobile catalog drawer slide-in from the left (UID §8.4). */
   .animate-drawer-in {
-    animation: drawer-in var(--dur-slow) var(--ease);
+    animation: drawer-in var(--dur-slow) var(--ease-sheet);
   }
   /* Mobile Develop tool panel: grows in place so the viewer/filmstrip get
      pushed up smoothly rather than jumping (UID §8.3). The `to` height must
      match the panel's h-[40vh] class in MobileSheet. */
   .animate-sheet-up {
-    animation: sheet-up var(--dur-slow) var(--ease) both;
+    animation: sheet-up var(--dur-slow) var(--ease-sheet) both;
   }
   /**
    * Page enter (doc §3.7): a 160 ms opacity fade with scale 0.985 → 1, so the image "settles in". Only opacity and
@@ -345,7 +401,13 @@
   }
   /* Staggered fade-up for hero clusters (Welcome). Pair with inline delays. */
   .animate-rise {
-    animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: rise 360ms var(--ease-out) both;
+  }
+  /* The launcher's logo piece settles into its corner (420 ms, after the rest has risen). */
+  .animate-piece-in {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: piece-in 420ms var(--ease-out) 240ms both;
   }
   /* Boot/logo mark fading in over the background — no rotation (doc §2.5). */
   .animate-iris {
@@ -362,7 +424,11 @@
   /* Mobile Library multi-select action bar: grows in like .animate-sheet-up, but
      to this bar's own fixed height instead of the tool sheet's 40vh (UID §8.1). */
   .animate-selectbar-up {
-    animation: selectbar-up var(--dur-slow) var(--ease);
+    animation: selectbar-up var(--dur-slow) var(--ease-sheet);
+  }
+  /* The floating selection bar (design guide, SelectionBar): fade and rise 8 px in 180 ms. */
+  .animate-pill-in {
+    animation: pill-in var(--dur-base) var(--ease-out) both;
   }
   /* Mobile Develop "Edit" tool row: rises into place above the bottom toolbar (UID §8.2). */
   .animate-toolrow-in {
@@ -370,20 +436,30 @@
   }
 }
 
-@keyframes accordion-down {
+@keyframes check-in {
   from {
-    height: 0;
+    opacity: 0;
+    transform: scale(0.8);
   }
   to {
-    height: var(--radix-accordion-content-height);
+    opacity: 1;
+    transform: none;
   }
 }
-@keyframes accordion-up {
+@keyframes piece-in {
   from {
-    height: var(--radix-accordion-content-height);
+    opacity: 0;
+    transform: translate(14%, -14%) scale(0.7);
   }
   to {
-    height: 0;
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes launcher-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
   }
 }
 @keyframes fade-in {
@@ -401,19 +477,7 @@
 @keyframes panel-in {
   from {
     opacity: 0;
-    transform: translateX(var(--panel-shift, -12px));
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-/* Rises DOWN into place from above: a shift toward the bottom would add scrollable overflow to the panel (and its
-   scrolling ancestors) for the length of the animation, flashing a scrollbar. */
-@keyframes tab-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
+    transform: translateX(var(--panel-shift, -8px));
   }
   to {
     opacity: 1;
@@ -423,7 +487,7 @@
 @keyframes hud-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.96);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -458,6 +522,45 @@
     transform: scale(1);
   }
 }
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-fade-x {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 24px;
+  }
+  8% {
+    --fade-start: 24px;
+  }
+  92% {
+    --fade-end: 24px;
+  }
+  100% {
+    --fade-start: 24px;
+    --fade-end: 0px;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
 @keyframes drawer-in {
   from {
     transform: translateX(-100%);
@@ -466,16 +569,15 @@
     transform: translateX(0);
   }
 }
-/* Grows to the sheet's own height (--sheet-h, set where the sheet is declared): a literal here once drifted from the
-   sheet's real height, so it grew past it and snapped back when the animation ended. */
+/* A docked sheet slides up from below (transform and opacity only; the height is never animated). */
 @keyframes sheet-up {
   from {
-    height: 0;
     opacity: 0;
+    transform: translateY(24px);
   }
   to {
-    height: var(--sheet-h);
     opacity: 1;
+    transform: none;
   }
 }
 @keyframes toolrow-in {
@@ -488,14 +590,24 @@
     transform: translateY(0);
   }
 }
-@keyframes selectbar-up {
+@keyframes pill-in {
   from {
-    height: 0;
     opacity: 0;
+    transform: translateY(8px);
   }
   to {
-    height: calc(3.5rem + env(safe-area-inset-bottom));
     opacity: 1;
+    transform: none;
+  }
+}
+@keyframes selectbar-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes develop {
@@ -511,7 +623,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -541,7 +653,7 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--toast-from, 100%));
   }
   to {
     opacity: 1;
@@ -551,43 +663,103 @@
 @keyframes toast-out {
   from {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
   }
   to {
     opacity: 0;
-    transform: translateX(64px);
+    transform: translateY(var(--toast-from, 100%));
+  }
+}
+/* The toast stack (design system: Toast). 16 px from the edges plus the safe area; top positions enter and leave by the
+   top, bottom ones by the bottom. A phone's bottom offset rises above the docked sheet stack (--toast-lift). */
+[data-toasts] {
+  --toast-inset: 1rem;
+  --toast-from: 100%;
+  position: fixed;
+  right: var(--toast-inset);
+  bottom: calc(var(--toast-lift, 4.5rem) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-end;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  [data-toasts] {
+    bottom: calc(var(--toast-inset) + env(safe-area-inset-bottom));
+  }
+}
+[data-toasts][data-position^="top"] {
+  --toast-from: -100%;
+  top: calc(var(--toast-inset) + env(safe-area-inset-top));
+  bottom: auto;
+}
+[data-toasts][data-position$="left"] {
+  left: var(--toast-inset);
+  right: auto;
+  align-items: flex-start;
+}
+[data-toasts][data-position$="center"],
+[data-toasts]:not([data-position]) {
+  /* centred (the phone default): as wide as its content, at most 420 px and 16 px from each side */
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(420px, calc(100% - 2 * var(--toast-inset)));
+  align-items: center;
+}
+@media (min-width: 768px) {
+  [data-toasts]:not([data-position]) {
+    left: auto;
+    right: var(--toast-inset);
+    transform: none;
+    width: auto;
+    align-items: flex-end;
   }
 }
 .animate-toast-in {
-  animation: toast-in var(--dur-base) var(--ease) both;
+  animation: toast-in var(--dur-slow) var(--ease-out) both;
 }
 .animate-toast-out {
-  animation: toast-out var(--dur-base) var(--ease) both;
+  animation: toast-out var(--dur-base) var(--ease-out) both;
 }
 
-/* Respect prefers-reduced-motion (UID §11.5) and the in-app Reduce motion switch (`[data-reduce-motion]`, WCAG 2.3.3). */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* Reduce motion is the app's own switch (Settings ▸ Appearance ▸ Reduce animations) or the OS setting, both mirrored on `<html data-reduce-motion>` (WCAG 2.3.3).
+   It keeps fades and colour changes (they help comprehension) and removes movement and scale:
+   entrances become a plain fade, and transitions keep only opacity and colour. View Transitions are skipped in JS
+   (`prefersReducedMotion()`), so the rules below only cover CSS animations and transitions. */
+:root[data-reduce-motion="true"] {
+  :is(
+    .animate-panel-in,
+    .animate-hud-in,
+    .animate-check-in,
+    .animate-piece-in,
+    .animate-rise,
+    .animate-sub-in,
+    .animate-toolrow-in,
+    .animate-develop,
+    .animate-dialog-in,
+    .animate-dialog-auto,
+    .animate-drawer-in,
+    .animate-sheet-up,
+    .animate-selectbar-up,
+    .animate-pill-in,
+    .animate-toast-in
+  ) {
+    animation-name: fade-in !important;
+    animation-delay: 0ms !important;
   }
-  /* View Transitions render in pseudo-elements that `*` does not match. */
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  :is(.animate-dialog-in[data-ending-style], .animate-dialog-auto[data-ending-style], .animate-toast-out) {
+    animation-name: fade-out !important;
+  }
+  :is(.animate-shimmer, .animate-meter) {
     animation: none !important;
   }
-}
-:root[data-reduce-motion="true"] {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: color, background-color, border-color, opacity, box-shadow, fill, stroke !important;
   }
   &::view-transition-group(*),
   &::view-transition-old(*),
@@ -634,6 +806,12 @@ html[data-vt-dir="back"]::view-transition-new(root) {
   height: 100%;
   object-fit: contain;
 }
+html[data-vt-from="welcome"]::view-transition-old(root) {
+  animation: launcher-out 200ms var(--ease-out) both;
+}
+html[data-vt-from="welcome"]::view-transition-new(root) {
+  animation: none;
+}
 @keyframes vt-out-left {
   to {
     opacity: 0;
@@ -656,6 +834,15 @@ html[data-vt-dir="back"]::view-transition-new(root) {
   from {
     opacity: 0;
     transform: translateX(-16px);
+  }
+}
+
+/* iOS zooms the page when a text field under 16 px is focused, and does not zoom back. Unlayered, so it also beats the
+   size utilities (`text-xs`) on touch devices; `.mobile-dense` below only shrinks heights, never this font. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  textarea {
+    font-size: 16px;
   }
 }
 

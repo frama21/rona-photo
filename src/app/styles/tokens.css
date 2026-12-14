@@ -5,8 +5,8 @@
  * `color-mix()` and opacity modifiers work everywhere. Components never carry colour literals — they use these tokens
  * (guard: `pnpm check:tokens`), and every text/graphic pair is re-checked in CI (`pnpm check:contrast`, SRS-A11-004).
  *
- * Theme is the `.dark` class on <html> (set pre-paint by public/theme-init.js); light is the :root default.
- * Accent is `data-accent` (ember | blue | violet | emerald | rose), ember by default (ADR-0035); only --accent changes,
+ * Theme is `data-theme` on <html> (set pre-paint by src/app/theme-init.ts); light is the :root default.
+ * Accent is `data-accent` (ember | teal | blue), ember by default (ADR-0039); only the accent tokens change,
  * never the neutrals. --brand-* are the logo's fixed colours (docs/assets/brand), the same in both themes.
  */
 @layer base {
@@ -26,31 +26,45 @@
     --border-strong: #8c8c8c;
     --fg: #1d1d1d;
     --fg-muted: #5a5a5a;
-    --fg-subtle: #6b6b6b;
+    --fg-subtle: #646464;
 
     /* ---- Brand (ADR-0035): the logo's ink, ember light and paper; never themed ---- */
     --brand-ink: #111111;
     --brand-ember: #e5533d;
     --brand-paper: #f4f4f5;
 
-    /* ---- Accent and semantic colour (doc §3.2) ---- */
-    --accent: #b9471b;
-    --accent-fg: #ffffff;
-    --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--surface-1));
+    /* ---- Accent and semantic colour (design-system guide, ADR-0039) ----
+       The picker offers the three suite logo colours (ember, teal, blue). Per accent: the logo colour itself (identity
+       dots, selection mark, progress), a darker fill for white text (buttons, active switch), a strong version for accent
+       text and lines (4.5:1 on surface-1/2; never on surface-3), and a soft tint for selected rows. */
+    --accent-ember: #e5533d;
+    --accent-teal: #14b8a6;
+    --accent-blue: #3b82f6;
+    --fill-ember: #cb4936;
+    --fill-teal: #0e8376;
+    --fill-blue: #3472d8;
+    --strong-ember: #bd4635;
+    --strong-teal: #137a6f;
+    --strong-blue: #336bc8;
+    --soft-ember: #f7dfdc;
+    --soft-teal: #d5efed;
+    --soft-blue: #dbe7f9;
+    --accent: var(--accent-ember);
+    --accent-fill: var(--fill-ember);
+    --accent-strong: var(--strong-ember);
+    --accent-soft: var(--soft-ember);
+    --on-accent: #ffffff;
+    /* Accent text on a soft tint or a hover layer: the strong accent pulled toward the text colour (4.6:1 or more). */
+    --accent-on-soft: color-mix(in srgb, var(--accent-strong) 75%, var(--fg));
     --success: #1b7a4b;
     --warning: #8a5a00;
     --danger: #c2302a;
-    /* Text on a solid danger fill (not in the doc's table; both pairs ≥ 4.5:1). */
-    --danger-fg: #ffffff;
+    /* A destructive button is filled with the crimson and carries white text; `--danger` stays for error text and icons. */
+    --danger-fill: #c62a3a;
+    --on-danger-fill: #ffffff;
     --focus-outer: #111111;
     --focus-inner: #ffffff;
-
-    /* Accent picker swatches (Settings ▸ Appearance reads these; [data-accent] copies one into --accent) */
-    --accent-ember: #b9471b;
-    --accent-blue: #1d63e0;
-    --accent-violet: #6a3fd6;
-    --accent-emerald: #16794a;
-    --accent-rose: #c6285c;
+    --scrim: rgb(17 17 17 / 0.4);
 
     /* Colour labels (doc §3.2) */
     --label-red: #d3302a;
@@ -60,16 +74,30 @@
     --label-purple: #7a3fd0;
 
     /* ---- Shape, elevation, motion (doc §3.5, §3.7) ---- */
+    --mark-piece: 10px;
+    --radius-xs: 4px;
     --radius-sm: 6px;
     --radius-md: 8px;
     --radius-lg: 12px;
     --radius-xl: 16px;
+
+    /* Stacking order (design-system guide): never a bare number in a component. */
+    --z-base: 0;
+    --z-sticky: 10;
+    --z-panel: 20;
+    --z-sheet: 30;
+    --z-dialog: 40;
+    --z-popover: 50;
+    --z-toast: 60;
     --shadow-e1: 0 4px 16px rgb(0 0 0 / 0.12);
     --shadow-e2: 0 12px 32px rgb(0 0 0 / 0.18);
-    --dur-fast: 100ms;
-    --dur-base: 160ms;
-    --dur-slow: 240ms;
-    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --dur-fast: 120ms;
+    --dur-base: 180ms;
+    --dur-slow: 280ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease: var(--ease-out);
 
     /* ---- Type (doc §3.4): one family; numbers use tabular-nums, so no monospace font ---- */
     --font-sans: "Inter Variable", Inter, system-ui, "Segoe UI", Roboto, sans-serif;
@@ -83,7 +111,7 @@
     --popover: var(--surface-2);
     --popover-foreground: var(--fg);
     --primary: var(--accent);
-    --primary-foreground: var(--accent-fg);
+    --primary-foreground: var(--on-accent);
     --secondary: var(--surface-3);
     --secondary-foreground: var(--fg);
     --muted: var(--surface-3);
@@ -97,15 +125,15 @@
     --panel-border: var(--border);
     --toolbar-bg: var(--surface-1);
     --image-bg: var(--surface-3);
-    --selection: var(--accent);
+    --selection: var(--accent-strong);
     --rating-star: var(--warning);
     --status-success: var(--success);
     --status-warning: var(--warning);
     --status-error: var(--danger);
-    --status-info: var(--accent);
+    --status-info: var(--accent-on-soft);
   }
 
-  :root.dark {
+  :root[data-theme="dark"] {
     color-scheme: dark;
 
     --bg: #1c1c1c;
@@ -121,21 +149,18 @@
     --fg-muted: #a8a8a8;
     --fg-subtle: #939393;
 
-    --accent: #ff8f5e;
-    --accent-fg: #0a1830;
-    --accent-soft: color-mix(in oklab, var(--accent) 20%, var(--surface-1));
+    --strong-ember: #e9705e;
+    --strong-teal: #14b8a6;
+    --strong-blue: #5694f7;
+    --soft-ember: #422b27;
+    --soft-teal: #213b38;
+    --soft-blue: #273245;
     --success: #4cc38a;
     --warning: #e5b04a;
     --danger: #ff7a72;
-    --danger-fg: #1c1c1c;
     --focus-outer: #ffffff;
-    --focus-inner: #0b0b0b;
-
-    --accent-ember: #ff8f5e;
-    --accent-blue: #6ea8ff;
-    --accent-violet: #a78bfa;
-    --accent-emerald: #4cc38a;
-    --accent-rose: #ff7a9c;
+    --focus-inner: #111111;
+    --scrim: rgb(0 0 0 / 0.6);
 
     --label-red: #ff6b63;
     --label-yellow: #f2c94c;
@@ -148,30 +173,16 @@
   }
 
   /* Accent choice (SRS-DSN-005): a missing or unknown id keeps the default (ember). */
+  :root[data-accent="teal"] {
+    --accent: var(--accent-teal);
+    --accent-fill: var(--fill-teal);
+    --accent-strong: var(--strong-teal);
+    --accent-soft: var(--soft-teal);
+  }
   :root[data-accent="blue"] {
     --accent: var(--accent-blue);
-  }
-  :root[data-accent="violet"] {
-    --accent: var(--accent-violet);
-  }
-  :root[data-accent="emerald"] {
-    --accent: var(--accent-emerald);
-  }
-  :root[data-accent="rose"] {
-    --accent: var(--accent-rose);
-  }
-
-  /* Reduce motion: the OS preference, or Settings ▸ Appearance ▸ Reduce motion (ThemeProvider sets the attribute). */
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      --dur-fast: 0.01ms;
-      --dur-base: 0.01ms;
-      --dur-slow: 0.01ms;
-    }
-  }
-  :root[data-reduce-motion="true"] {
-    --dur-fast: 0.01ms;
-    --dur-base: 0.01ms;
-    --dur-slow: 0.01ms;
+    --accent-fill: var(--fill-blue);
+    --accent-strong: var(--strong-blue);
+    --accent-soft: var(--soft-blue);
   }
 }

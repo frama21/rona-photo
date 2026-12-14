@@ -1,4 +1,4 @@
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import type { ScannedFile } from "@/core/storage/types"
 
 /** What reconciling a project database with its folder found. */
 export interface ReconcileResult {

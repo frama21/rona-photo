@@ -1,10 +1,9 @@
-import type { ModalId, UISlice } from "./types/stores.types"
+import type { ModalId, SliceCreator, UISlice } from "./types"
 import { createPreferences } from "./preferences.store"
-import type { SliceCreator } from "./types/slice.types"
-import { MODAL_FLAG } from "./constants/ui.constant"
+import { MODAL_FLAG } from "./constants/ui.constants"
 
 export { normalizeAccent, normalizeLocale, normalizeTheme } from "./preferences.store"
-export { DEFAULT_PREFERENCES } from "./constants/preferences.constant"
+export { DEFAULT_PREFERENCES } from "./constants/preferences.constants"
 
 /**
  * Whether a modal is open.
@@ -27,6 +26,7 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   ...createPreferences(set),
   lightsOut: false,
   autoSync: false,
+  rightPanelFloating: false,
   importDialogOpen: false,
   exportDialogOpen: false,
   settingsOpen: false,
@@ -34,6 +34,7 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   shortcutsHelpOpen: false,
   diagnosticsOpen: false,
   presetSyncOpen: false,
+  suiteWorkflowOpen: false,
   updateReady: false,
   updateApplyRequested: false,
   enhanceDialogOpen: false,
@@ -46,6 +47,14 @@ export const createUISlice: SliceCreator<UISlice> = set => ({
   setAutoSync: on =>
     set(s => {
       s.ui.autoSync = on
+    }),
+  toggleRightPanelFloating: () =>
+    set(s => {
+      s.ui.rightPanelFloating = !s.ui.rightPanelFloating
+    }),
+  setRightPanelFloating: open =>
+    set(s => {
+      s.ui.rightPanelFloating = open
     }),
   toggleLightsOut: () =>
     set(s => {

@@ -1,4 +1,4 @@
-import type { ConfirmOptions, DialogRequest, PromptOptions } from "../types/confirm-dialog.types"
+import type { ConfirmOptions, DialogRequest, PromptOptions } from "../types"
 
 /* Module-level queue (standalone, like the toasts): the first request is the one on screen. */
 let queue: DialogRequest[] = []

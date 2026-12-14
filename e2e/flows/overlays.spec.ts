@@ -13,14 +13,13 @@ test("a photo's context menu opens from the keyboard and closes on Escape", asyn
   await expect(page.getByRole("menuitem", { name: "Rating" })).toBeHidden()
 })
 
-test("the Project menu opens, an item opens Settings, Escape closes it; icon buttons show a tooltip on hover", async ({
+test("The project name is a menu; Close project is a button too, Settings opens and Escape closes it; icon buttons show a tooltip on hover", async ({
   page
 }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "overlays2")
-  await page.getByRole("button", { name: "Project menu" }).click()
-  await expect(page.getByRole("menuitem", { name: "Close Project" })).toBeVisible()
-  await page.keyboard.press("Escape")
+  await expect(page.getByRole("button", { name: "Close project" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Project menu" })).toBeVisible()
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible()
   await page.keyboard.press("Escape")

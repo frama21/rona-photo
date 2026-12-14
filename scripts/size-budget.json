@@ -1,12 +1,12 @@
 {
-  "develop": 72900,
-  "exif-reader": 39257,
+  "develop": 73500,
+  "exif-reader": 34900,
   "ort.bundle.min": 116574,
-  "react-vendor": 61269,
+  "react-vendor": 69600,
   "shortcuts": 33100,
-  "ui-vendor": 7500,
+  "ui-vendor": 8950,
   "button": 27300,
   "UTIF": 32075,
-  "__initial": 252000,
+  "__initial": 239000,
   "rona-jpeg": 3300
 }

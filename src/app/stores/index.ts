@@ -4,9 +4,10 @@ import { immer } from "zustand/middleware/immer"
 import { createCatalogSlice } from "./catalog.store"
 import { createUISlice, normalizeAccent, normalizeLocale, normalizeTheme } from "./ui.store"
 import { createStatusSlice } from "./status.store"
-import { migratePrefs } from "./helpers/migrations.helper"
-import { PREFS_VERSION } from "./constants/migrations.constant"
-import type { AppStore } from "./types/stores.types"
+import { createMcpSlice } from "./mcp.store"
+import { migratePrefs } from "./helpers"
+import { PREFS_VERSION } from "./constants"
+import type { AppStore } from "./types"
 
 export const useAppStore = create<AppStore>()(
   devtools(
@@ -14,7 +15,8 @@ export const useAppStore = create<AppStore>()(
       immer((set, get, api) => ({
         catalog: createCatalogSlice(set, get, api),
         ui: createUISlice(set, get, api),
-        status: createStatusSlice(set, get, api)
+        status: createStatusSlice(set, get, api),
+        mcp: createMcpSlice(set, get, api)
       })),
       {
         name: "rona-store",
@@ -37,11 +39,14 @@ export const useAppStore = create<AppStore>()(
             shortcutOverrides: state.ui.shortcutOverrides,
             singleKeyShortcuts: state.ui.singleKeyShortcuts,
             reduceMotion: state.ui.reduceMotion,
+            showShortcutHints: state.ui.showShortcutHints,
             mobileHistogram: state.ui.mobileHistogram
           },
           catalog: {
             gridThumbSize: state.catalog.gridThumbSize
-          }
+          },
+          // The MCP bridge for AI agents: opt-in and the port, per origin; the status is live, never stored.
+          mcp: { enabled: state.mcp.enabled, port: state.mcp.port }
         }),
         merge: (persisted, current) => {
           const p = persisted as Partial<AppStore> | undefined
@@ -57,7 +62,8 @@ export const useAppStore = create<AppStore>()(
           return {
             ...current,
             ui,
-            catalog: { ...current.catalog, ...p.catalog }
+            catalog: { ...current.catalog, ...p.catalog },
+            mcp: { ...current.mcp, ...p.mcp, status: p.mcp?.enabled ? "waiting" : "off" }
           }
         }
       }
@@ -66,9 +72,32 @@ export const useAppStore = create<AppStore>()(
   )
 )
 
-export type { AppStore } from "./types/stores.types"
-export * from "./types/stores.types"
+export type {
+  AccentColor,
+  AppStore,
+  AppView,
+  CatalogSlice,
+  CatalogView,
+  DbSaveStatus,
+  FilterState,
+  GpuBackend,
+  McpBridgeStatus,
+  McpSlice,
+  ModalEntry,
+  ModalId,
+  Operation,
+  RemovalSnapshot,
+  SettingsSection,
+  SortDirection,
+  SortField,
+  SortState,
+  StatusSlice,
+  Theme,
+  ThumbSizeSetting,
+  UISlice
+} from "./types"
 
 /** Shipped defaults for the persisted UI preferences (used by "Copy diagnostics", SRS-FTR-040, to list non-default ones). */
 export { DEFAULT_PREFERENCES } from "./ui.store"
 export { isModalOpen } from "./ui.store"
+export { hasModal, registerModals } from "./services"

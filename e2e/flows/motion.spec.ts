@@ -1,5 +1,5 @@
 /**
- * Visible feedback and motion (UX pass 2): the Reduce motion setting, the action HUD, Undo for Remove from catalog,
+ * Visible feedback and motion (UX pass 2): the Reduce animations setting, the action HUD, Undo for Remove from catalog,
  * and the View Transition between Library and Develop (which must not run under reduced motion).
  */
 import { test, expect, type Page } from "@playwright/test"
@@ -24,7 +24,7 @@ async function countViewTransitions(page: Page): Promise<void> {
   })
 }
 
-test("Settings ▸ Appearance ▸ Reduce motion is off by default, switches motion off, and is remembered", async ({
+test("Settings ▸ Appearance ▸ Reduce animations is off by default, switches motion off, and is remembered", async ({
   page
 }) => {
   test.setTimeout(120_000)
@@ -33,15 +33,15 @@ test("Settings ▸ Appearance ▸ Reduce motion is off by default, switches moti
   await expect(root).not.toHaveAttribute("data-reduce-motion", "true")
 
   await page.getByRole("button", { name: "Settings", exact: true }).click()
-  await page.getByRole("button", { name: "Appearance" }).click()
-  const toggle = page.getByRole("switch", { name: "Reduce motion" })
+  await page.getByRole("tab", { name: "Appearance" }).click()
+  const toggle = page.getByRole("switch", { name: "Reduce animations" })
   await expect(toggle).not.toBeChecked()
   await toggle.click()
   await expect(root).toHaveAttribute("data-reduce-motion", "true")
-  // Every animation duration collapses (the tokens and the global override).
+  // Movement and scaling are gone (an entrance becomes a fade); the duration tokens stay.
   expect(
     await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--dur-base").trim())
-  ).toBe("0.01ms")
+  ).toBe("180ms")
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).state.ui.reduceMotion, REDUCE_KEY)).toBe(
     true
   )
@@ -55,19 +55,22 @@ test("rating a photo is confirmed in the HUD; removing one offers Undo that brin
   await createProjectWithPhoto(page, "ux-hud")
   const cell = page.getByRole("gridcell").first()
   await cell.click()
-  await page.keyboard.press("4")
+  await page.keyboard.press("Shift+4")
   await expect(page.getByText("Rated 4 stars").first()).toBeVisible()
 
   await cell.click({ button: "right" })
-  await page.getByRole("menuitem", { name: "Remove from Catalog" }).click()
-  await page.getByRole("button", { name: /^(Remove|OK|Confirm)/ }).click()
+  await page.getByRole("menuitem", { name: "Remove from catalog" }).click()
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^(Remove|Delete|OK|Confirm)/ })
+    .click()
   await expect(page.getByRole("gridcell")).toHaveCount(0)
   await page.getByRole("button", { name: "Undo" }).click()
   await expect(page.getByRole("gridcell")).toHaveCount(1)
   await expect(page.getByRole("gridcell").first()).toHaveAccessibleName(/4 stars/)
 })
 
-test("opening a photo runs one View Transition, and none under Reduce motion", async ({ page }) => {
+test("opening a photo runs one View Transition, and none under Reduce animations", async ({ page }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "ux-vt")
   const supported = await page.evaluate(() => "startViewTransition" in document)
@@ -163,7 +166,7 @@ test("on a screen change the navbar and the side panels are held out of the page
             const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement
             if (pseudo) names.add(pseudo)
             const n = (a as CSSAnimation).animationName
-            if (n === "tab-in" || n === "panel-in") names.add(n)
+            if (n === "panel-in") names.add(n)
           }
           if (performance.now() < end) requestAnimationFrame(tick)
           else resolve([...names])
@@ -174,7 +177,6 @@ test("on a screen change the navbar and the side panels are held out of the page
   await page.getByRole("gridcell").first().dblclick()
   const names = await seen
   for (const n of ["navbar", "left-panel", "right-panel"]) expect(names.join()).toContain(`(${n})`)
-  // The panels' own entrance and their stacked blocks rise in.
+  // The panels' own entrance plays; their blocks no longer stagger in (a frequent surface, ADR-0038).
   expect(names).toContain("panel-in")
-  expect(names).toContain("tab-in")
 })

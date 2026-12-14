@@ -15,7 +15,10 @@ public/models/
 
 # Docs snapshots that are not hand-authored
 CHANGELOG.md
-tests/compat/snapshots
+src/test/compat/snapshots
 e2e/golden/references
 docs/revamp/traceability-matrix.md
 docs/revamp/i18n-review-id.md
+
+# Synced copy of the creative-suite design-system guide; formatted at its source (ADR-0037)
+design-system/

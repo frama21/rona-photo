@@ -15,7 +15,6 @@
 | [Real-Device-Perf-Checklist.md](Real-Device-Perf-Checklist.md)   | Manual procedure and results table for measuring on real devices (F-17)         |
 | [Engineering-Principles.md](Engineering-Principles.md)           | Engineering principles — Clean Code, YAGNI, DRY, KISS, a11y                     |
 | [Security.md](Security.md)                                       | Security model, threat model, headers/CSP, ASVS/Top-10 mapping, vuln reporting  |
-| [adr/](adr/README.md)                                            | Architecture decision records (0001–0030)                                       |
 
 Read order for a newcomer: this file → PRD → User Journey → UI/UX → SRS → SDD → Test Plan → Principles → Security.
 
@@ -41,7 +40,7 @@ PRD (REQ-*)  ──►  User Journey (UJ-*, FL-*)  ──►  UI/UX (component &
 
 `REQ` areas: `ARC` architecture · `UIK` UI kit · `DSN` design · `A11Y` accessibility · `PRF` performance · `SEC` security · `DAT` data & compatibility · `TST` testing · `DEV` developer experience · `I18` internationalisation · `PWA` offline/update · `FTR` new features.
 
-Priority uses **MoSCoW** (Must / Should / Could / Won't for this cycle). Traceability coverage (every `SRS-*` cited by a `TC-*`, every PRD `REQ-*` cited in SRS) is checked by `pnpm run check:trace` (`scripts/check-trace.mjs`).
+Priority uses **MoSCoW** (Must / Should / Could / Won't for this cycle). Traceability coverage (every `SRS-*` cited by a `TC-*`, every PRD `REQ-*` cited in SRS) is checked by `pnpm run check:trace` (`scripts/check-trace.ts`).
 
 ## Locked decisions
 
@@ -56,10 +55,10 @@ Decisions below were made by the product owner and are **inputs**, not proposals
 | D-05 | **shadcn CLI pinned to 4.21.0**, initialised with the **Base UI** flavour (`--base base`).                                           | Components are copied into the repo and owned by the team. `asChild` is replaced by Base UI's `render` composition.                                                                        |
 | D-06 | **No Radix** (`radix-ui`, `@radix-ui/*`, and forks such as Reka UI).                                                                 | CI guard forbids re-introduction (`check:deps`).                                                                                                                                           |
 | D-07 | **No TanStack** (Router, Query, Form, Table, Store, **Virtual**).                                                                    | `@tanstack/react-virtual` replaced by an in-repo `virtual-grid` core; routing by typed path URLs on wouter (ADR-0020); Zustand + async services for data; React 19 form Actions for forms. |
-| D-08 | **`app / modules / core / shared` structure** (ADR-0020), one kind per file (ADR-0021).                                              | Boundaries lint-enforced (`boundaries`, `check:layout`, `check:separation`, `check:cycles`).                                                                                               |
+| D-08 | **`app / features / core / shared` structure** (ADR-0020, ADR-0053: `modules/` renamed `features/`), one kind per file (ADR-0021).   | Boundaries lint-enforced (`rona/element-types` and the other `rona/*` oxlint rules, `check:layout`, `check:separation`, `check:cycles`).                                                   |
 | D-09 | **WCAG 2.2 Level AA** is the accessibility floor.                                                                                    | New 2.2 criteria (2.4.11, 2.5.7, 2.5.8, 3.2.6, 3.3.7) are explicit requirements.                                                                                                           |
 | D-10 | **Incremental (strangler) migration** of the live product.                                                                           | Every phase ships a working app; no big-bang rewrite.                                                                                                                                      |
-| D-11 | Toolchain: **pnpm, Vite, Vitest, Playwright, Storybook**.                                                                            | —                                                                                                                                                                                          |
+| D-11 | Toolchain: **pnpm, Vite, Vitest, Playwright**.                                                                                       | The component reference is the suite design system's Storybook, not one in this repo (ADR-0054); accessibility is checked by axe in e2e.                                                   |
 | D-12 | All **documents** are written in English; project communication is in Indonesian.                                                    | —                                                                                                                                                                                          |
 | D-13 | The visual identity is **replaced**, not evolved.                                                                                    | New palette, type, shape, motion and mark; token architecture kept; old stored preferences must still load (REQ-DSN-005).                                                                  |
 | D-14 | The product UI ships in **English and Indonesian**.                                                                                  | i18n is a Must (REQ-I18-*); locale completeness is a release gate.                                                                                                                         |

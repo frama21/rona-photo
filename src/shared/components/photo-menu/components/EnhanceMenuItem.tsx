@@ -1,8 +1,8 @@
 import { useAppStore } from "@/app/stores"
 import { useT } from "@/shared/i18n"
-import { Sparkles } from "lucide-react"
+import { ImageUpscale } from "lucide-react"
 import { ContextMenuItem } from "@/shared/components/ui"
-import type { EnhanceMenuItemProps } from "../types/photo-menu-items.types"
+import type { EnhanceMenuItemProps } from "../types"
 
 /**
  * Enhancement entry — enabled when the target set holds ≥1 RAW photo; the count
@@ -22,7 +22,7 @@ export function EnhanceMenuItem({ targetIds, onEnhance }: Readonly<EnhanceMenuIt
   return (
     <ContextMenuItem disabled={rawCount === 0} onSelect={onEnhance}>
       <span className="flex w-full items-center gap-2">
-        <Sparkles className="size-4" aria-hidden="true" />
+        <ImageUpscale className="size-4" aria-hidden="true" />
         {rawCount > 1
           ? t("metadata.photo-menu-items.enhancement-count", { count: rawCount })
           : t("metadata.photo-menu-items.enhancement")}

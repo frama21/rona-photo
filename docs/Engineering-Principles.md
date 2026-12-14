@@ -16,20 +16,20 @@
 
 ## 2. Principle map and enforcement
 
-| Principle                   | Core rule (one line)                                                       | Main enforcement                                                                              |
-| --------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| DRY                         | One source of truth per fact, algorithm and constant                       | `jscpd` gate, single-export utility list, token/i18n catalogues, param metadata               |
-| YAGNI                       | Build only what a requirement asks for now                                 | Requirement-linked PRs, dependency ADRs, "no speculative options" review question             |
-| KISS                        | Prefer the simplest correct design                                         | `complexity`, `max-lines`, `max-params`, `no-nested-ternary`; route table over router library |
-| SOLID                       | Small responsibilities, extensible by registration, depend on abstractions | Layer/feature boundaries, registries, ports/adapters, interface segregation reviews           |
-| Clean code                  | Names explain, functions do one thing, comments say _why_                  | ESLint, Prettier, naming conventions, TSDoc on public APIs                                    |
-| Reusable                    | Extract at the third use, not the first; keep reuse behind public APIs     | Rule of three, `shared/` promotion checklist, Storybook for shared UI                         |
-| Semantic                    | Use elements, tokens, names and versions that mean what they say           | `jsx-a11y`, semantic tokens only, Conventional Commits, SemVer                                |
-| Well documented             | Docs live with code and change with code                                   | Docs-as-code, ADRs, per-feature README, doc ownership check                                   |
-| Easy to understand          | A newcomer follows a flow in one pass                                      | Structure map, naming rules, size limits, glossary                                            |
-| Easy to use                 | Good defaults, forgiving UX, ergonomic APIs                                | UX principles (doc 03), API design rules, error-message rules                                 |
-| Easy to handover            | Anyone can build, run, test, release and debug from the repo alone         | Handover kit, runbooks, clean-machine drill                                                   |
-| Accessibility (WCAG 2.2 AA) | Every feature is operable, perceivable, understandable, robust             | `jsx-a11y`, axe in e2e, contrast script, manual audit, definition of done                     |
+| Principle                   | Core rule (one line)                                                       | Main enforcement                                                                                               |
+| --------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| DRY                         | One source of truth per fact, algorithm and constant                       | Named-utility test (one export each), token/i18n catalogues, param metadata                                    |
+| YAGNI                       | Build only what a requirement asks for now                                 | Requirement-linked PRs, dependency ADRs, "no speculative options" review question                              |
+| KISS                        | Prefer the simplest correct design                                         | `rona/max-lines` (300 code lines, 120 for pages), `check:files` ratchet (400); route table over router library |
+| SOLID                       | Small responsibilities, extensible by registration, depend on abstractions | Layer/feature boundaries, registries, ports/adapters, interface segregation reviews                            |
+| Clean code                  | Names explain, functions do one thing, comments say _why_                  | oxlint, Prettier, naming conventions, TSDoc on public APIs                                                     |
+| Reusable                    | Extract at the third use, not the first; keep reuse behind public APIs     | Rule of three, `shared/` promotion checklist, design-system Storybook for shared UI                            |
+| Semantic                    | Use elements, tokens, names and versions that mean what they say           | `jsx-a11y`, semantic tokens only, Conventional Commits, SemVer                                                 |
+| Well documented             | Docs live with code and change with code                                   | Docs-as-code, ADRs, per-feature README, doc ownership check                                                    |
+| Easy to understand          | A newcomer follows a flow in one pass                                      | Structure map, naming rules, size limits, glossary                                                             |
+| Easy to use                 | Good defaults, forgiving UX, ergonomic APIs                                | UX principles (doc 03), API design rules, error-message rules                                                  |
+| Easy to handover            | Anyone can build, run, test, release and debug from the repo alone         | Handover kit, runbooks, clean-machine drill                                                                    |
+| Accessibility (WCAG 2.2 AA) | Every feature is operable, perceivable, understandable, robust             | `jsx-a11y`, axe in e2e, contrast script, manual audit, definition of done                                      |
 
 ## 3. DRY — Don't Repeat Yourself
 
@@ -46,7 +46,7 @@
 ```ts
 // Don't                                   // Do
 const c1 = Math.min(1, Math.max(0, v))
-import { clamp01 } from "@core/lib"
+import { clamp01 } from "@/core/helpers"
 const c2 = v < 0 ? 0 : v > 1 ? 1 : v
 const c = clamp01(v)
 ```
@@ -74,22 +74,22 @@ const c = clamp01(v)
 **Rules**
 
 1. Pick the simplest design that satisfies the requirement and passes the tests; write down why a complex option was rejected.
-2. Limits: cyclomatic complexity ≤ 10; function ≤ 50 lines; component ≤ 250 lines; file ≤ 400 lines of code (blank and comment lines don't count); ≤ 4 parameters (use an options object beyond that); nesting ≤ 3; no nested ternaries.
+2. Limits: a file stays within 300 lines of code, a `pages/*Page.tsx` within 120 (blank and comment lines don't count; `rona/max-lines`, with a baseline of files still to split, and the `check:files` ratchet at 400). As guidelines, not lint rules: cyclomatic complexity ≤ 10; function ≤ 50 lines; component ≤ 250 lines; ≤ 4 parameters (use an options object beyond that); nesting ≤ 3; no nested ternaries.
 3. Prefer data over code (tables, registries) to long `switch` chains.
 4. Prefer composition over inheritance; prefer functions over classes unless state and lifecycle are the point (e.g. `RenderController`).
 5. No clever code: if it needs a comment to be understood, rename or restructure first.
 
-**Enforcement.** ESLint `complexity`, `max-lines`, `max-lines-per-function`, `max-params`, `max-depth`, `no-nested-ternary`; waivers must cite an ADR (SRS-ARC-009).
+**Enforcement.** oxlint `rona/max-lines` and `pnpm check:files` (no complexity, function-length, parameter or nesting rule is configured; those limits are review items); waivers must cite an ADR (SRS-ARC-009).
 
 ## 6. SOLID (applied to TypeScript and React)
 
-| Letter                      | Meaning in RONA                                         | Example                                                                                                                                              | Anti-pattern to avoid                              |
-| --------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| **S** Single responsibility | A module has one reason to change                       | `ImageViewer` split into viewer, crop overlay, mask gizmos, retouch overlay, input hook                                                              | 700-line component mixing input, drawing and state |
-| **O** Open/closed           | Extend by registering, not by editing callers           | Mask-kind registry; migration registry; panel-section registry; shortcut registry                                                                    | `switch (mask.kind)` repeated in five files        |
-| **L** Liskov substitution   | Implementations are interchangeable behind an interface | WebGL2, WebGPU and CPU backends all satisfy `Renderer` and pass the _same_ golden suite                                                              | A backend that throws where another returns        |
-| **I** Interface segregation | Consumers depend on the small part they need            | Thumbnails need `render` + `readPixels`; export needs the same plus `setSource` — expose narrow types                                                | One 30-method "god" interface                      |
-| **D** Dependency inversion  | High-level code depends on abstractions                 | Persistence depends on the `core/storage` facade; modules depend on `app/stores`, `shared/events` and entry points; core depends on nothing above it | Feature reading `localStorage` or OPFS directly    |
+| Letter                      | Meaning in RONA                                         | Example                                                                                                                                               | Anti-pattern to avoid                              |
+| --------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **S** Single responsibility | A module has one reason to change                       | `ImageViewer` split into viewer, crop overlay, mask gizmos, retouch overlay, input hook                                                               | 700-line component mixing input, drawing and state |
+| **O** Open/closed           | Extend by registering, not by editing callers           | Mask-kind registry; migration registry; panel-section registry; shortcut registry                                                                     | `switch (mask.kind)` repeated in five files        |
+| **L** Liskov substitution   | Implementations are interchangeable behind an interface | WebGL2, WebGPU and CPU backends all satisfy `Renderer` and pass the _same_ golden suite                                                               | A backend that throws where another returns        |
+| **I** Interface segregation | Consumers depend on the small part they need            | Thumbnails need `render` + `readPixels`; export needs the same plus `setSource` — expose narrow types                                                 | One 30-method "god" interface                      |
+| **D** Dependency inversion  | High-level code depends on abstractions                 | Persistence depends on the `core/storage` facade; features depend on `app/stores`, `shared/events` and entry points; core depends on nothing above it | Feature reading `localStorage` or OPFS directly    |
 
 **React-specific:** pages compose, components render, hooks orchestrate, `helpers/` compute, `services/` perform I/O, `stores/` hold state (one kind per file, ADR-0021). Props are minimal and typed; state lives at the lowest level that needs it; effects are for synchronising with the outside world, not for deriving state.
 
@@ -116,20 +116,20 @@ export function nextRetryDelayMs(attempt: number): number {
 }
 ```
 
-**Enforcement.** ESLint + `typescript-eslint` (`no-explicit-any`, `no-floating-promises`, `no-unused-vars`), Prettier check, lefthook, JSDoc lint (`eslint-plugin-jsdoc`, warnings: every non-component function in `src/` and `scripts/` documents itself with `@param`/`@returns`, types stay in TypeScript), review checklist.
+**Enforcement.** oxlint (`typescript`, `react`, `jsx-a11y`, `jsdoc` plugins and the local `rona/*` rules; ESLint is removed) (`no-explicit-any`, `no-unused-vars`), Prettier check, lefthook, JSDoc lint (oxlint `jsdoc` + `rona/*`, fails the build: every non-component function in `src/` and `scripts/` documents itself with `@param`/`@returns`, types stay in TypeScript), review checklist.
 
 ## 8. Reusable
 
 **Rules**
 
 1. **Rule of three:** duplicate once; extract on the third use.
-2. Reusable UI lives in `shared/components/ui`; it is generic (no module imports), token-driven, accessible, documented in Storybook, and tested in both themes/locales.
+2. Reusable UI lives in `shared/components/ui`; it is generic (no module imports), token-driven, accessible, documented in the design-system Storybook (`design-system/`), and tested in both themes/locales.
 3. Reusable logic is a **pure function** or a small hook with a typed contract; no hidden global state.
 4. A component is reusable only if its props are few, its defaults are good, and its behaviour is documented.
-5. Promotion path: feature-local → `shared/` only after a second feature needs it; engine code never depends on shared UI.
+5. Promotion path: feature-local → `shared/` only after a second feature needs it; `core` never depends on shared UI.
 6. Prefer **composition** (slots, `render` prop, children) over configuration flags.
 
-**Enforcement.** Boundaries (shared cannot import features); Storybook coverage (SRS-UIK-005); reuse review question in the PR checklist.
+**Enforcement.** Boundaries (shared cannot import features); components match the design system and axe passes on every screen (SRS-UIK-005); reuse review question in the PR checklist.
 
 ## 9. Semantic
 
@@ -142,18 +142,18 @@ export function nextRetryDelayMs(attempt: number): number {
 | i18n keys            | `feature.area.name`; keys describe meaning, not English text                                                                                                           |
 | Data                 | Units and ranges explicit (EV, Kelvin, px); no magic numbers — named constants                                                                                         |
 
-**Enforcement.** `jsx-a11y`, axe, commitlint, key-naming check in `check:i18n`, token-role review.
+**Enforcement.** `jsx-a11y`, axe, key-naming check in `check:i18n`, token-role review.
 
 ## 10. Well documented
 
-| Layer          | What exists                                                                                                       | Updated when                     |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Product/design | This documentation suite (PRD, journeys, UI/UX, SRS, SDD, Test Plan, Principles, Security)                        | Requirement or design changes    |
-| Decisions      | **ADR log** (`docs/adr/NNNN-title.md`, one page each: context, decision, consequences, status)                    | Any structural/dependency change |
-| Code           | TSDoc on public exports; comments for _why_; per-feature `README.md` (purpose, public API, dependencies, gotchas) | With the code                    |
-| UI             | Storybook docs per component (props, states, a11y notes)                                                          | With the component               |
-| Operations     | Runbooks: release, rollback, model update, header verification, incident response                                 | With the process                 |
-| Changes        | `CHANGELOG.md` (Keep a Changelog); PR template with requirement IDs                                               | Each release/PR                  |
+| Layer          | What exists                                                                                                         | Updated when                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Product/design | This documentation suite (PRD, journeys, UI/UX, SRS, SDD, Test Plan, Principles, Security)                          | Requirement or design changes    |
+| Decisions      | **ADR log** (decision log outside the repo, one page each: context, decision, consequences, status)                 | Any structural/dependency change |
+| Code           | TSDoc on public exports; comments for _why_; per-feature `README.md` (purpose, public API, dependencies, gotchas)   | With the code                    |
+| UI             | Design-system Storybook docs per component (props, states, a11y notes); RONA has no Storybook of its own (ADR-0054) | With the component               |
+| Operations     | Runbooks: release, rollback, model update, header verification, incident response                                   | With the process                 |
+| Changes        | `CHANGELOG.md` (Keep a Changelog); PR template with requirement IDs                                                 | Each release/PR                  |
 
 **Rules.** Docs-as-code (Markdown in the repo, reviewed like code); a PR that changes behaviour updates the doc **in the same PR**; each document has an owner; out-of-date docs are defects; the v1.3.0 "gotchas" list is preserved as **SRS-CON**.
 
@@ -163,8 +163,8 @@ export function nextRetryDelayMs(attempt: number): number {
 
 ### 11.1 Easy to understand
 
-- **One structure, one vocabulary.** `app / features / shared / engine`; glossary in the README; the same word means the same thing everywhere.
-- **Predictable layout.** Every feature has `components / hooks / api / lib / model / index.ts`; tests and stories sit next to code.
+- **One structure, one vocabulary.** `app / features / core / shared` (ADR-0053); glossary in the README; the same word means the same thing everywhere.
+- **Predictable layout.** A feature holds kind folders (`components/`, `hooks/`, `helpers/`, `services/`, `stores/`, `constants/`, `types/`, `locales/`, `pages/`, `tests/`) behind one `index.ts` (ADR-0053); tests sit beside the unit.
 - **Small units.** Size and complexity limits (§5); flows read top-down.
 - **Explicit boundaries.** A reader can tell where a module may and may not reach (§2 of the SDD).
 - **Self-explaining errors and logs.** Typed codes with meaning.
@@ -176,7 +176,7 @@ export function nextRetryDelayMs(attempt: number): number {
 | `README.md`                   | What RONA is, quick start, scripts, structure map, links                                                                                                                |
 | `CONTRIBUTING.md`             | Recipes: add a feature slice, add a UI component, add a mask kind, add a migration, update a model, add a locale key                                                    |
 | `docs/`                       | The eight documents + ADR log + runbooks                                                                                                                                |
-| `GOTCHAS.md` (from SRS-CON)   | The deliberately unusual behaviours and _why_ — e.g. document-scoped CSP, `MODEL_VERSIONS`                                                                              |
+| SRS-CON (in `SRS.md`)         | The deliberately unusual behaviours and _why_ — e.g. document-scoped CSP, `MODEL_VERSIONS`                                                                              |
 | Release and rollback runbooks | Step-by-step, including post-deploy checks                                                                                                                              |
 | Access checklist              | Hosting, domain, CI, package registry, secrets, 2FA — with recovery instructions (no secrets in the repo)                                                               |
 | Onboarding path               | **Day 1:** run, read structure, run tests. **Day 2:** trace one journey through the code. **Day 3:** ship a small fix through CI. **Week 1:** add a small feature slice |
@@ -207,7 +207,7 @@ export function nextRetryDelayMs(attempt: number): number {
 </button>
 ```
 
-**Enforcement.** `eslint-plugin-jsx-a11y`; axe on every screen/state (SRS-NFR-024); token-contrast script (SRS-A11-004); target-size and focus-obscured geometry tests; manual audit checklist and AT matrix (doc 06 §10); accessibility defects are S2 when they block the core flow.
+**Enforcement.** oxlint `jsx-a11y`; axe on every screen/state (SRS-NFR-024); token-contrast script (SRS-A11-004); target-size and focus-obscured geometry tests; manual audit checklist and AT matrix (doc 06 §10); accessibility defects are S2 when they block the core flow.
 
 ## 13. Review checklist (self-review before merge)
 

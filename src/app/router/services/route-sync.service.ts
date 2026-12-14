@@ -9,7 +9,7 @@
 import type { AppStore } from "@/app/stores"
 import { parseLocation, pathOf, paths, type AppLocation } from "../paths"
 import { request } from "@/shared/events"
-import type { Store } from "@/app/router/types/route-sync.types"
+import type { Store } from "@/app/router/types"
 
 /**
  * The location the store currently shows.
@@ -32,13 +32,19 @@ export function locationOf(s: AppStore): AppLocation {
 function closeOverlays(s: AppStore): boolean {
   const { ui } = s
   const open =
-    ui.importDialogOpen || ui.exportDialogOpen || ui.settingsOpen || ui.shortcutsHelpOpen || ui.enhanceDialogOpen
+    ui.importDialogOpen ||
+    ui.exportDialogOpen ||
+    ui.settingsOpen ||
+    ui.shortcutsHelpOpen ||
+    ui.suiteWorkflowOpen ||
+    ui.enhanceDialogOpen
   // Module overlays (the mobile catalog drawer, Develop's bottom sheet) close themselves on the `back` request.
   if (!open) return request("back", undefined)
   ui.setImportDialogOpen(false)
   ui.setExportDialogOpen(false)
   ui.setSettingsOpen(false)
   ui.setShortcutsHelpOpen(false)
+  ui.closeModal("suite-workflow")
   ui.closeEnhanceDialog()
   return true
 }

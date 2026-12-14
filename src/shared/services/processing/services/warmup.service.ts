@@ -9,10 +9,8 @@ import { useAppStore } from "@/app/stores"
 import { t } from "@/shared/i18n"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { warmEditSource } from "./preview-loader.service"
-import {
-  WARMUP_IDLE_TIMEOUT_MS,
-  WARMUP_BUSY_RETRY_MS
-} from "@/shared/services/processing/constants/preview-loader.constant"
+import "./thumbnail.service" // registers the thumbnail port the warm-up renders through
+import { WARMUP_BUSY_RETRY_MS, WARMUP_IDLE_TIMEOUT_MS } from "@/shared/services/processing/constants"
 
 /** Latest run wins: a newer import (or `stopWarmup`) ends the previous loop. */
 let generation = 0

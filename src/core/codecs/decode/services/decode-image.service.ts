@@ -5,11 +5,10 @@
  */
 
 import type { IFD } from "utif"
-import { fileExtension } from "../helpers/formats.helper"
-import { RAW_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
-import type { DecodeResult } from "@/core/codecs/decode/types/decode-image.types"
-import type { DecodeOptions } from "@/core/codecs/decode/types/decode-queue.types"
-import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS } from "@/core/codecs/decode/constants/decode-image.constant"
+import { fileExtension } from "../helpers/formats.helpers"
+import { MAX_TIFF_IFDS, MAX_TIFF_MEGAPIXELS, RAW_EXTENSIONS } from "@/core/codecs/decode/constants"
+import type { DecodeOptions, DecodeResult } from "@/core/codecs/decode/types"
+import type { LinearImage } from "@/core/color/types"
 
 export class UnsupportedFormatError extends Error {
   constructor(
@@ -113,7 +112,11 @@ async function decodeTiff(file: File): Promise<ImageBitmap> {
 
   UTIF.decodeImage(buffer, page)
   const rgba = UTIF.toRGBA8(page)
-  const imageData = new ImageData(new Uint8ClampedArray(rgba.buffer), width, height)
+  const imageData = new ImageData(
+    new Uint8ClampedArray(rgba.buffer) as Uint8ClampedArray<ArrayBuffer>,
+    width,
+    height
+  )
   return createImageBitmap(imageData)
 }
 
@@ -150,8 +153,8 @@ async function decodeRaw(
     // LibRaw could not run or crashed (typically a phone browser): use the camera's own
     // embedded JPEG preview so the photo still imports and opens, instead of failing.
     try {
-      const { decodeEmbeddedPreview } = await import("../helpers/embedded-preview.helper")
-      const { extractExif } = await import("../../exif/helpers/extract-exif.helper")
+      const { decodeEmbeddedPreview } = await import("../helpers/embedded-preview.helpers")
+      const { extractExif } = await import("../../exif/helpers/extract-exif.helpers")
       const orientation = (await extractExif(file).catch(() => undefined))?.orientation
       const bitmap = await decodeEmbeddedPreview(await file.arrayBuffer(), orientation)
       console.warn(`RONA: "${file.name}" uses its embedded preview - ${(err as Error).message}`)
@@ -226,4 +229,21 @@ export async function decodeImageFile(
 export async function decodeEnhancedDng(blob: Blob): Promise<ImageBitmap> {
   const decoded = await decodeImageFile(new File([blob], "enhanced.tiff", { type: "image/tiff" }), "full")
   return decoded.bitmap
+}
+
+/**
+ * The half-size linear decode used as an interim editable source while the AHD decode runs (lazy, like
+ * `decodeRawFull`).
+ * @param file - The RAW file.
+ * @param maxDim - Longest side of the result.
+ * @param opts - Abort signal and priority.
+ * @returns The linear image and the sensor size.
+ */
+export async function decodeRawInterim(
+  file: File,
+  maxDim: number,
+  opts?: DecodeOptions
+): Promise<{ linear: LinearImage; fullWidth: number; fullHeight: number }> {
+  const { decodeRawHalfLinear } = await import("./raw-decoder.service")
+  return decodeRawHalfLinear(file, maxDim, opts)
 }

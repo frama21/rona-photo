@@ -4,7 +4,7 @@
  */
 import { test, expect } from "@playwright/test"
 
-test.use({ baseURL: "http://localhost:4173", serviceWorkers: "allow" })
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}`, serviceWorkers: "allow" })
 
 test("after the first load: offline import -> edit -> export, no failed requests", async ({ page, context }) => {
   test.setTimeout(240_000)
@@ -53,7 +53,7 @@ test("after the first load: offline import -> edit -> export, no failed requests
   for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight")
 
   await page.getByRole("tab", { name: /library/i }).click()
-  await page.getByRole("button", { name: "Export" }).click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("combobox", { name: "Destination" }).click()
   await page.getByRole("option", { name: /download/i }).click()

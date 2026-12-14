@@ -1,5 +1,5 @@
 import { announce } from "@/shared/components/a11y"
-import { APP_NAME, FOCUS_FOLLOW_MS } from "../constants/screen-change.constant"
+import { APP_NAME, FOCUS_FOLLOW_MS } from "../constants"
 
 /** The last screen shown (null at page load, which the browser already announces). Same name again = a re-mount. */
 let lastName: string | null = null

@@ -1,5 +1,5 @@
 import { emit } from "@/shared/events"
-import type { CatalogPart } from "../types/slice.types"
+import type { CatalogPart } from "../types"
 
 /**
  * Ratings, colour labels, flags and keywords.

@@ -1,6 +1,6 @@
 import { ContextMenuItem } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
-import type { EditInDevelopItemProps } from "../types/photo-menu-items.types"
+import type { EditInDevelopItemProps } from "../types"
 
 /** "Edit in Develop" (Library only). */
 export function EditInDevelopItem({ onSelect }: Readonly<EditInDevelopItemProps>) {

@@ -1,4 +1,4 @@
-import { MAX_ENTRIES } from "@/shared/constants/error-log.constant"
+import { MAX_ENTRIES } from "@/shared/constants"
 
 let entries: string[] = []
 

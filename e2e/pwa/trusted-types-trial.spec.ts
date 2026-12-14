@@ -20,7 +20,7 @@
 import { test, expect } from "@playwright/test"
 import { fileURLToPath } from "node:url"
 
-test.use({ baseURL: "http://localhost:4173" })
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}` })
 
 const RAW = fileURLToPath(new URL("../fixtures/raw/lx7.rw2", import.meta.url))
 

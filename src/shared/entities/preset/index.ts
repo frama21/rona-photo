@@ -1,13 +1,12 @@
 export type {
-  Preset,
-  ExportPreset,
-  ExportFormat,
   ExportColorSpace,
+  ExportFormat,
+  ExportPreset,
+  ExportSettings,
+  Preset,
   ResizeMode,
   SharpenTarget,
-  MetadataMode,
   WatermarkKind,
-  WatermarkSettings,
-  ExportSettings
-} from "./types/preset.types"
-export { BUILT_IN_PRESETS } from "./constants/built-in.constant"
+  WatermarkSettings
+} from "./types"
+export { BUILT_IN_PRESETS } from "./constants"

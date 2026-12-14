@@ -131,7 +131,7 @@ test("Help sits in the same place on Welcome, Library and Develop (3.2.6)", asyn
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto("/")
   const spot = async () => {
-    const b = (await page.getByRole("button", { name: "Help" }).boundingBox())!
+    const b = (await page.getByRole("button", { name: "Help", exact: true }).boundingBox())!
     const s = (await page.getByRole("button", { name: "Settings", exact: true }).boundingBox())!
     return { fromRight: 1280 - (b.x + b.width), top: b.y, gapToSettings: s.x - (b.x + b.width) }
   }
@@ -153,23 +153,28 @@ test("Help sits in the same place on Welcome, Library and Develop (3.2.6)", asyn
 })
 
 test.describe("reduced motion", () => {
-  test("dialogs and toasts do not animate (2.3.3, TC-053)", async ({ page }) => {
+  test("with Reduce animations on, dialogs and toasts only fade: nothing moves or scales (2.3.3, TC-053)", async ({
+    page
+  }) => {
     test.setTimeout(120_000)
-    await page.emulateMedia({ reducedMotion: "reduce" })
     await createProjectWithPhoto(page, "motion")
-    expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true)
+    // Reduce animations is the app's own switch (the OS preference is not read, ADR-0038).
+    await page.getByRole("button", { name: "Settings", exact: true }).click()
+    await page.getByRole("tab", { name: "Appearance" }).click()
+    await page.getByRole("switch", { name: "Reduce animations" }).click()
+    await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "true")
+    await page.getByRole("button", { name: "Close" }).click()
     await page.getByRole("button", { name: "Settings", exact: true }).click()
     await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible()
-    const longest = await page.evaluate(() =>
-      Math.max(
-        0,
-        ...document
-          .getAnimations()
-          .filter(a => a.effect?.getComputedTiming().iterations !== Infinity) // spinners and shimmer are separate
-          .map(a => Number(a.effect?.getComputedTiming().duration ?? 0))
-      )
-    )
-    expect(longest).toBeLessThan(5)
+    const moving = await page.evaluate(() => {
+      const props = new Set(["transform", "translate", "scale", "rotate"])
+      return document
+        .getAnimations()
+        .flatMap(a => (a.effect as KeyframeEffect | null)?.getKeyframes() ?? [])
+        .flatMap(k => Object.keys(k))
+        .filter(k => props.has(k))
+    })
+    expect(moving).toEqual([])
   })
 })
 

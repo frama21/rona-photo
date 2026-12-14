@@ -1,9 +1,13 @@
-export interface NumberFieldProps {
+import type { FieldAddonProps } from "./field-addons.types"
+
+export interface NumberFieldProps extends FieldAddonProps {
   value: number
   min: number
   max: number
   step: number
   decimals?: number
+  /** Shows a "+" before a positive value (bipolar adjustments). */
+  signed?: boolean
   disabled?: boolean
   className?: string
   id?: string

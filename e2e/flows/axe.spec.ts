@@ -10,9 +10,13 @@ import { createProjectWithPhoto } from "./helpers"
  */
 async function settle(page: Page): Promise<void> {
   await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(a => a.effect?.getComputedTiming().iterations === Infinity || a.playState !== "running")
+    document.getAnimations().every(
+      // A scroll-driven animation (the scroll-fade edges) runs for as long as its scroller exists: it never settles.
+      a =>
+        a.timeline !== document.timeline ||
+        a.effect?.getComputedTiming().iterations === Infinity ||
+        a.playState !== "running"
+    )
   )
 }
 
@@ -78,12 +82,12 @@ for (const [size, viewport] of [
         await expect(page.getByRole("button", { name: /^New project/ })).toBeVisible()
         await expectClean(page, "Welcome")
 
-        await page.getByRole("button", { name: "Help" }).click()
+        await page.getByRole("button", { name: "Help", exact: true }).click()
         await expect(page.getByRole("menu")).toBeVisible()
         await expectClean(page, "Help menu")
         // Keyboard shortcuts are desktop-only (hidden on phones and touch tablets, Welcome's Help menu).
         if (size === "desktop") {
-          await page.getByRole("menuitem", { name: "Keyboard Shortcuts" }).click()
+          await page.getByRole("menuitem", { name: "Keyboard shortcuts" }).click()
           await expect(page.getByRole("dialog")).toBeVisible()
           await expectClean(page, "Help dialog")
         }
@@ -107,7 +111,7 @@ for (const [size, viewport] of [
         await createProjectWithPhoto(page, `axe-${theme}`)
         await expectClean(page, "Library")
 
-        await page.getByRole("button", { name: "Export" }).click()
+        await page.getByRole("button", { name: "Export", exact: true }).first().click()
         await expect(page.getByRole("dialog")).toBeVisible()
         await expectClean(page, "Export dialog")
         await page.keyboard.press("Escape")
@@ -137,7 +141,7 @@ for (const [size, viewport] of [
         await page.getByRole("button", { name: "Close" }).click()
 
         await page.getByRole("button", { name: "Settings", exact: true }).click()
-        await page.getByRole("button", { name: "Performance" }).click()
+        await page.getByRole("tab", { name: "Performance" }).click()
         await page.getByLabel("Number of demo photos to seed").fill("6")
         await page.getByRole("button", { name: "Seed demo catalog" }).click()
         await expect(page.getByText("Seeded 6 demo photos")).toBeVisible({ timeout: 90_000 })

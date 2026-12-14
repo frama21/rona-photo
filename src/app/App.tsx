@@ -1,29 +1,32 @@
 import { lazy, Suspense } from "react"
-import { TooltipProvider } from "@/shared/components/ui/tooltip"
-import { Toaster } from "@/shared/components/ui/toast"
-import { ConfirmDialogHost } from "@/shared/components/ui/confirm-dialog"
-import { SkipLink } from "@/shared/components/ui/skip-link"
+import { TooltipProvider } from "@/shared/components/ui/Tooltip"
+import { Toaster } from "@/shared/components/ui/Toast"
+import { ConfirmDialogGate } from "@/shared/components/ui/ConfirmDialogGate"
+import { SkipLink } from "@/shared/components/ui/SkipLink"
 import { AnnouncerRegions } from "@/shared/components/a11y"
-import { ActionHud } from "@/shared/components/action-hud"
+import { ActionHud } from "@/shared/components/ActionHud"
 import { ExportQueueSheet } from "@/shared/components/export-queue"
-import { RouteLoader } from "@/shared/components/ui/route-loader"
+import { RouteLoader } from "@/shared/components/ui/RouteLoader"
 import { useAppStore } from "@/app/stores"
-import { ThemeProvider } from "./providers/ThemeProvider"
-import { GlobalErrorBoundary } from "./providers/ErrorBoundary"
-import { routeForView } from "./router/helpers/route.helper"
+import { GlobalErrorBoundary, RouteErrorBoundary, ThemeProvider } from "./providers"
+import { routeForView } from "./router/helpers/route.helpers"
 import { loadAppShell } from "./router/services/route-preload.service"
-import { useShownScreen } from "./router/hooks/use-shown-screen.hook"
-import { usePreload } from "./router/hooks/use-preload.hook"
+import { useShownScreen } from "./router/hooks/useShownScreen"
+import { usePreload } from "./router/hooks/usePreload"
 import { ScreenChange } from "./router/layouts/screen/ScreenChange"
-import { useGlobalShortcuts } from "./router/layouts/hooks/use-global-shortcuts.hook"
+import { useGlobalShortcuts } from "./router/layouts/hooks/useGlobalShortcuts"
 import { useT } from "@/shared/i18n"
 import { AppRouter } from "./router"
-import { ModalHost } from "./modals/modal-host"
+import { ModalHost } from "./modals"
 
 // Route-level code splitting (TDD §12.5 bundle budgets): the heavy Library and
 // Develop trees (grid, engine, panels) load on demand; Welcome stays eager.
 // The project chrome (navbar, banners, status bar) ships with those screens, not with Welcome.
 const AppShell = lazy(loadAppShell)
+// Ambiguities only exist once a project is open, so the dialog (and the catalog code behind it) loads with it.
+const CatalogAmbiguityDialog = lazy(() =>
+  import("@/shared/components/catalog-ambiguity").then(m => ({ default: m.CatalogAmbiguityDialog }))
+)
 
 function CurrentPage() {
   const t = useT()
@@ -39,7 +42,9 @@ function CurrentPage() {
     const Welcome = routeForView("welcome").page
     return (
       <>
-        <Welcome />
+        <RouteErrorBoundary>
+          <Welcome />
+        </RouteErrorBoundary>
         <ScreenChange />
       </>
     )
@@ -49,7 +54,10 @@ function CurrentPage() {
     <Suspense fallback={<RouteLoader label={t("app.app.opening-workspace")} />}>
       {/* Keyed by view: switching screens remounts the chrome with the page, as before the shell was shared. */}
       <AppShell key={shown} view={shown === "develop" ? "develop" : "library"}>
-        <Page />
+        {/* A crash in the screen shows an error state here; the shell (navbar) stays usable. */}
+        <RouteErrorBoundary>
+          <Page />
+        </RouteErrorBoundary>
       </AppShell>
     </Suspense>
   )
@@ -67,12 +75,12 @@ function LightsOutLayer() {
   const toggleLightsOut = useAppStore(s => s.ui.toggleLightsOut)
   if (!lightsOut) return null
   return (
-    <div className="pointer-events-none fixed inset-0 z-750 flex items-start justify-center">
+    <div className="pointer-events-none fixed inset-0 z-(--z-toast) flex items-start justify-center">
       <button
         type="button"
         aria-label={t("app.app.turn-the-lights-back")}
         onClick={toggleLightsOut}
-        className="pointer-events-auto mt-3 rounded-full border border-panel-border bg-toolbar/90 px-3 py-1 text-xs text-muted-foreground shadow-lg backdrop-blur transition-opacity hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="pointer-events-auto mt-3 rounded-full border border-panel-border bg-toolbar px-3 py-1 text-xs text-muted-foreground shadow-lg transition-opacity hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {t("app.app.lights-out-press-l")}
       </button>
@@ -82,6 +90,7 @@ function LightsOutLayer() {
 
 export function App() {
   const lightsOut = useAppStore(s => s.ui.lightsOut)
+  const projectOpen = useAppStore(s => s.catalog.projectId !== null)
   return (
     <GlobalErrorBoundary>
       <ThemeProvider>
@@ -101,7 +110,12 @@ export function App() {
           <ExportQueueSheet />
           <ActionHud />
           <Toaster />
-          <ConfirmDialogHost />
+          <ConfirmDialogGate />
+          {projectOpen && (
+            <Suspense fallback={null}>
+              <CatalogAmbiguityDialog />
+            </Suspense>
+          )}
         </TooltipProvider>
       </ThemeProvider>
     </GlobalErrorBoundary>

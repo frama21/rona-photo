@@ -1,0 +1,363 @@
+/** Presets panel: built-in + user presets with save / import / export (PRD FR-PRE-001/002). */
+
+import * as React from "react"
+import { Download, Plus, Trash2, Upload } from "lucide-react"
+import { useAppStore } from "@/app/stores"
+import { extractPanels, PANEL_LABELS, type PanelKey } from "@/shared/entities/edit-settings"
+import { BUILT_IN_PRESETS, type Preset } from "@/shared/entities/preset"
+import { saveBlob } from "@/core/storage/helpers"
+import { cn, uuid } from "@/shared/helpers"
+import {
+  Button,
+  Checkbox,
+  confirmDialog,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Label,
+  ListGroup,
+  ListRow,
+  toast,
+  IconTooltip
+} from "@/shared/components/ui"
+import { parsePresetImport, serializePresets } from "../services"
+import { PresetGallery } from "./PresetGallery"
+import { HoverPreview } from "./HoverPreview"
+import { panelKeyLabel } from "../../edit-panel/helpers/panel-key-label.helpers"
+import { LutPanel } from "../../edit-panel/components/panels/LutPanel"
+import { groupByFolder } from "@/features/develop/components/presets/helpers"
+import { useT } from "@/shared/i18n"
+import { useEditorStore } from "../../../stores"
+import { DEFAULT_SAVE_PANELS, PreviewHoverContext } from "@/features/develop/components/presets/constants"
+import type { PresetRowProps } from "@/features/develop/components/presets/types"
+
+function PresetRow({ preset, deletable }: Readonly<PresetRowProps>): React.JSX.Element {
+  const t = useT()
+
+  const applyPreset = useEditorStore(s => s.applyPresetToCurrent)
+  const deletePreset = useAppStore(s => s.catalog.deletePreset)
+  const onHover = React.useContext(PreviewHoverContext)
+
+  return (
+    <ListRow
+      label={preset.name}
+      title={preset.name}
+      onSelect={() => applyPreset(preset.id)}
+      onHover={on => onHover(on ? preset : null)}
+      actions={
+        deletable
+          ? [
+              {
+                label: t("presets.presets-panel.delete-preset", { name: preset.name }),
+                icon: <Trash2 aria-hidden="true" />,
+                danger: true,
+                onClick: () => {
+                  void confirmDialog({
+                    title: t("presets.presets-panel.confirm-delete", { name: preset.name }),
+                    destructive: true
+                  }).then(ok => {
+                    if (!ok) return
+                    deletePreset(preset.id)
+                    toast({
+                      type: "info",
+                      title: t("presets.presets-panel.preset-deleted", { name: preset.name })
+                    })
+                  })
+                }
+              }
+            ]
+          : undefined
+      }
+    />
+  )
+}
+
+function FolderGroup({
+  folder,
+  presets,
+  deletable
+}: Readonly<{
+  folder: string
+  presets: Preset[]
+  deletable: boolean
+}>): React.JSX.Element {
+  return (
+    <ListGroup title={folder}>
+      {presets.map(preset => (
+        <PresetRow key={preset.id} preset={preset} deletable={deletable} />
+      ))}
+    </ListGroup>
+  )
+}
+
+function SavePresetDialog({
+  open,
+  onOpenChange
+}: Readonly<{
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}>): React.JSX.Element {
+  const t = useT()
+
+  const addPreset = useAppStore(s => s.catalog.addPreset)
+  const defaultFolder = t("presets.presets-panel.default-folder")
+  const [name, setName] = React.useState("")
+  const [folder, setFolder] = React.useState(defaultFolder)
+  const [panels, setPanels] = React.useState<PanelKey[]>(DEFAULT_SAVE_PANELS)
+
+  React.useEffect(() => {
+    if (open) {
+      setName("")
+      setFolder(defaultFolder)
+      setPanels(DEFAULT_SAVE_PANELS)
+    }
+  }, [open, defaultFolder])
+
+  /**
+   * Ticks or unticks a panel for the new preset.
+   * @param panel - The panel.
+   * @param checked - Whether it is ticked.
+   */
+  const togglePanel = (panel: PanelKey, checked: boolean): void => {
+    setPanels(prev => (checked ? [...prev, panel] : prev.filter(p => p !== panel)))
+  }
+
+  /** Saves the ticked panels of the current settings as a user preset. */
+  const save = (): void => {
+    const trimmed = name.trim()
+    if (!trimmed || panels.length === 0) return
+    const settings = extractPanels(useEditorStore.getState().editSettings, panels)
+    addPreset({
+      id: uuid(),
+      name: trimmed,
+      folder: folder.trim() || defaultFolder,
+      category: "user",
+      createdAt: new Date().toISOString(),
+      panels,
+      settings
+    })
+    toast({ type: "success", title: t("common.preset-name-saved", { name: trimmed }) })
+    onOpenChange(false)
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{t("presets.presets-panel.save-preset")}</DialogTitle>
+          <DialogDescription>{t("presets.presets-panel.capture-the-current-develop")}</DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="preset-name" className="text-xs">
+              {t("common.name")}
+            </Label>
+            <Input
+              id="preset-name"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder={t("presets.presets-panel.e-g-moody-portrait")}
+              className="h-8 text-sm"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="preset-folder" className="text-xs">
+              {t("presets.presets-panel.folder")}
+            </Label>
+            <Input
+              id="preset-folder"
+              value={folder}
+              onChange={e => setFolder(e.target.value)}
+              className="h-8 text-sm"
+            />
+          </div>
+          <fieldset>
+            <legend className="pb-1.5 text-xs font-medium text-foreground">
+              {t("presets.presets-panel.included-panels")}
+            </legend>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+              {(Object.keys(PANEL_LABELS) as PanelKey[]).map(panel => (
+                <label key={panel} className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
+                  <Checkbox
+                    checked={panels.includes(panel)}
+                    onCheckedChange={checked => togglePanel(panel, checked === true)}
+                    aria-label={panelKeyLabel(t, panel)}
+                  />
+                  {panelKeyLabel(t, panel)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <DialogFooter>
+          <Button variant="text" size="regular" onClick={() => onOpenChange(false)}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="flat"
+            color="accent"
+            size="regular"
+            onClick={save}
+            disabled={!name.trim() || panels.length === 0}
+          >
+            {t("presets.presets-panel.save-preset")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Embeddable presets panel; `compact` (mobile) swaps the list for the preview gallery. */
+export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }>): React.JSX.Element {
+  const t = useT()
+
+  const userPresets = useAppStore(s => s.catalog.presets)
+  const addPreset = useAppStore(s => s.catalog.addPreset)
+  const [saveOpen, setSaveOpen] = React.useState(false)
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
+
+  // Live-preview of a preset applied to the image currently open in Develop.
+  const id = useEditorStore(s => s.editingImageId)
+  const editingImage = useAppStore(s => {
+    return id ? s.catalog.images.find(i => i.id === id) : undefined
+  })
+  const [hovered, setHovered] = React.useState<Preset | null>(null)
+
+  const builtInGroups = React.useMemo(() => groupByFolder(BUILT_IN_PRESETS), [])
+  const userGroups = React.useMemo(() => groupByFolder(userPresets), [userPresets])
+
+  /**
+   * Imports presets from a RONA JSON, .xmp or .lrtemplate file.
+   * @param file - The picked file.
+   */
+  const handleImportFile = async (file: File): Promise<void> => {
+    try {
+      const presets = parsePresetImport(file.name, await file.text())
+      for (const preset of presets) addPreset(preset)
+      const lower = file.name.toLowerCase()
+      let format = "JSON"
+      if (lower.endsWith(".xmp")) format = "XMP"
+      else if (lower.endsWith(".lrtemplate")) format = "Lightroom template"
+      toast({
+        type: "success",
+        title: t("presets.presets-panel.presets-imported", { count: presets.length, format })
+      })
+    } catch (err) {
+      toast({
+        type: "error",
+        title: t("presets.presets-panel.preset-import-failed"),
+        description: err instanceof Error ? err.message : "Unknown error"
+      })
+    }
+  }
+
+  /** Saves the user presets as a JSON file. */
+  const handleExport = async (): Promise<void> => {
+    const json = serializePresets(userPresets)
+    const result = await saveBlob(new Blob([json], { type: "application/json" }), "rona-presets.json")
+    if (result === "saved") {
+      toast({ type: "success", title: t("presets.presets-panel.presets-exported", { count: userPresets.length }) })
+    }
+  }
+
+  return (
+    <div className="flex flex-col">
+      <div
+        className={cn("flex items-center gap-1", compact ? "order-last justify-end pt-2" : "justify-end pb-1.5")}
+      >
+        <Button
+          variant="text"
+          size="small"
+          className={cn("gap-1 text-xs", !compact && "h-6 px-1.5 [&_svg]:size-3.5")}
+          onClick={() => setSaveOpen(true)}
+        >
+          <Plus aria-hidden="true" />
+          {t("presets.presets-panel.save")}
+        </Button>
+        <IconTooltip label={t("presets.presets-panel.import-presets-from-file")}>
+          <Button
+            variant="text"
+            size="small"
+            className={cn(!compact && "h-6 w-6 [&_svg]:size-3.5")}
+            label={t("presets.presets-panel.import-presets-from-file")}
+            onClick={() => fileInputRef.current?.click()}
+            icon={<Upload aria-hidden="true" />}
+          />
+        </IconTooltip>
+        <IconTooltip label={t("presets.presets-panel.export-presets-to-file")}>
+          <Button
+            variant="text"
+            size="small"
+            className={cn(!compact && "h-6 w-6 [&_svg]:size-3.5")}
+            label={t("presets.presets-panel.export-presets-to-file")}
+            disabled={userPresets.length === 0}
+            onClick={() => void handleExport()}
+            icon={<Download aria-hidden="true" />}
+          />
+        </IconTooltip>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,.xmp,.lrtemplate"
+          className="hidden"
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={e => {
+            const file = e.target.files?.[0]
+            if (file) void handleImportFile(file)
+            e.target.value = ""
+          }}
+        />
+      </div>
+
+      {compact && editingImage && (
+        <PresetGallery key={editingImage.id} image={editingImage} userPresets={userPresets} />
+      )}
+
+      {!compact && editingImage && (
+        <HoverPreview image={editingImage} hovered={hovered} idleText={t("presets.presets-panel.hover-preset")} />
+      )}
+
+      {!compact && (
+        <PreviewHoverContext.Provider value={setHovered}>
+          <div className="pb-2">
+            <p className="pt-2 pb-0.5 text-xs font-semibold text-muted-foreground">
+              {t("presets.presets-panel.built-in")}
+            </p>
+            {builtInGroups.map(([folder, presets]) => (
+              <FolderGroup key={folder} folder={folder} presets={presets} deletable={false} />
+            ))}
+
+            <p className="pt-3 pb-0.5 text-xs font-semibold text-muted-foreground">
+              {t("presets.presets-panel.user-presets")}
+            </p>
+            {userGroups.length === 0 ? (
+              <p className="py-1.5 text-xs text-muted-foreground">
+                {t("presets.presets-panel.no-user-presets-yet")}
+              </p>
+            ) : (
+              userGroups.map(([folder, presets]) => (
+                <FolderGroup key={folder} folder={folder} presets={presets} deletable />
+              ))
+            )}
+          </div>
+        </PreviewHoverContext.Provider>
+      )}
+
+      {/* Desktop: LUTs live under Presets, like mobile's Presets ▸ LUT. */}
+      {!compact && (
+        <section className="border-t border-panel-border py-2" aria-label={t("common.lut")}>
+          <p className="pb-1 text-xs font-semibold text-muted-foreground">{t("common.lut")}</p>
+          <LutPanel />
+        </section>
+      )}
+
+      <SavePresetDialog open={saveOpen} onOpenChange={setSaveOpen} />
+    </div>
+  )
+}

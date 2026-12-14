@@ -7,17 +7,17 @@
  * for easy <img src=> use + string caching by the caller.
  */
 
-import type { Renderer } from "@/core/render/types/renderer.types"
-import { createRendererLease } from "@/core/render/helpers/renderer-lease.helper"
+import type { Renderer } from "@/core/render/types"
+import { createRendererLease } from "@/core/render/services"
 import { renderRecordToCanvas } from "./render-image.service"
 import { loadEditSource } from "./preview-loader.service"
 import { previewAssetName } from "./preview-asset.service"
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import { keepPhotoMatch, type EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
-import { CAPTURE, SMALL_SOURCE } from "@/shared/services/processing/constants/preview-render.constant"
+import { CAPTURE, SMALL_SOURCE } from "@/shared/services/processing/constants"
 
 const lease = createRendererLease({
   width: CAPTURE,

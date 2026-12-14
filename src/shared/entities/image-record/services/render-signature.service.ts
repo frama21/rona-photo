@@ -12,11 +12,9 @@
  * thumbnail consumers already hold as a prop.
  */
 
-import type { ImageRecord } from "../types/image-record.types"
-import {
-  THUMB_ENGINE_VERSION,
-  SOURCE_SIG
-} from "@/shared/entities/image-record/constants/render-signature.constant"
+import { isToneCurveIdentity } from "@/shared/entities/edit-settings"
+import type { ImageRecord } from "../types"
+import { SOURCE_SIG, THUMB_ENGINE_VERSION } from "@/shared/entities/image-record/constants"
 
 /**
  * FNV-1a over a string → 8-char base36. Fast, allocation-free, ample here.
@@ -30,6 +28,34 @@ export function fnv1a(str: string): string {
     hash = Math.imul(hash, 0x01000193)
   }
   return (hash >>> 0).toString(36)
+}
+
+/**
+ * Whether a detail parameter that scales with the frame (ADR-0049) is in use; only such renders changed look.
+ * @param image - The photo record.
+ * @returns True for sharpening, clarity, noise reduction, grain or a refined mask.
+ */
+function usesDetailScale(image: ImageRecord): boolean {
+  // Records can be partial (legacy, sidecar, fixtures): a missing field is the default and adds nothing.
+  const e = image.editSettings
+  return (
+    (e?.sharpening?.amount ?? 0) > 0 ||
+    (e?.clarity ?? 0) !== 0 ||
+    (e?.noiseReduction?.luminance ?? 0) > 0 ||
+    (e?.noiseReduction?.color ?? 0) > 0 ||
+    (e?.grain?.amount ?? 0) > 0 ||
+    (image.masks ?? []).some(m => (m.refineExpand ?? 0) !== 0 || (m.refineSmooth ?? 0) !== 0)
+  )
+}
+
+/**
+ * The settings to sign: without the tone curve while it changes nothing.
+ * @param e - The record's settings (may be partial).
+ * @returns The same object, or a copy without `toneCurve`.
+ */
+function withoutIdentityCurve(e: ImageRecord["editSettings"] | undefined): unknown {
+  if (!e?.toneCurve || !isToneCurveIdentity(e.toneCurve)) return e
+  return { ...e, toneCurve: undefined } // JSON.stringify drops it
 }
 
 const cache = new WeakMap<ImageRecord, string>()
@@ -61,10 +87,13 @@ export function renderSignature(image: ImageRecord): string {
         raw: image.isRaw,
         // Absent (non-RAW) keeps every existing signature; PV2 RAWs re-sign so their thumbnails rebuild.
         pv: image.processVersion,
-        edit: image.editSettings,
+        // A straight tone curve (ADR-0052) is left out, so adding the field keeps every existing signature.
+        edit: withoutIdentityCurve(image.editSettings),
         masks: image.masks,
         // Only when set, so every existing signature stays: an AI-enhanced .DNG renders from its own source.
-        ...(image.enhanced ? { enh: image.enhanced } : {})
+        ...(image.enhanced ? { enh: image.enhanced } : {}),
+        // Only with a detail parameter in use: these thumbnails now follow Develop's scale (ADR-0049), the rest stay.
+        ...(usesDetailScale(image) ? { ds: 1 } : {})
       })
     )
   }

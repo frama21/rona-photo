@@ -28,7 +28,7 @@ test("Welcome: dropping photos shows the overlay and starts a project with them"
   await expect(page.getByText("Drop photos to start a project")).toBeVisible()
   await drop
   await expect(page.getByRole("gridcell")).toHaveCount(1, { timeout: 60_000 })
-  await expect(page.getByRole("button", { name: "Project menu" })).toContainText("My Photos")
+  await expect(page.getByRole("banner").getByText("My Photos")).toBeVisible()
 })
 
 test("Library: the Filters title lines up with the other sections, and Reset is an icon shown only while filtering", async ({
@@ -60,8 +60,8 @@ test.describe("touch device", () => {
     test.setTimeout(120_000)
     await createProjectWithPhoto(page, "touch")
     await page.getByRole("button", { name: "Import photos" }).first().click()
-    const dialog = page.getByRole("dialog", { name: "Import Photos" })
-    await expect(dialog.getByRole("button", { name: "Select from Computer" })).toBeVisible()
+    const dialog = page.getByRole("dialog", { name: "Import photos" })
+    await expect(dialog.getByRole("button", { name: "Select from device" })).toBeVisible()
     await expect(dialog.getByText("Drag & drop photos or folders here")).toBeHidden()
   })
 })

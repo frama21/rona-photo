@@ -10,7 +10,7 @@ export interface SliderFieldProps {
   leading?: React.ReactNode
   /** Whether the value differs from its default — shows the reset button. */
   modified?: boolean
-  /** Resets to default; also runs on a double-click anywhere in the field. Omit for no reset button. */
+  /** Resets to default on a double-click anywhere in the field; with `resetLabel` it also gets a small reset button. */
   onReset?: () => void
   resetLabel?: string
   /** Extra layout on the label, e.g. a hint tooltip wrapper. */

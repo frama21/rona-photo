@@ -1,6 +1,6 @@
-import type { ExifData, EditableMetadata } from "@/shared/entities/image-record/index"
+import type { ExifData, EditableMetadata } from "@/shared/entities/image-record"
 
-export type ExifWriteMode = "all" | "copyright"
+type ExifWriteMode = "all" | "copyright"
 
 export interface ExifWriteSource {
   exif: ExifData

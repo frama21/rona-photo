@@ -6,7 +6,7 @@
 
 A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
-`v2.10.0` · `React 19` · `TypeScript` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
+`v2.12.0` · `React 19` · `TypeScript 7` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
 </div>
 
@@ -35,9 +35,9 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 ```
 
 1. **Welcome.** Create a project in browser storage (works everywhere; RONA asks the browser to keep it permanently), or bind a real folder with **Open folder** (shown only where the browser supports it: Chrome/Edge desktop). A folder that already holds a RONA project (`.rona-db.json`) is restored as it is, including one moved from another device: your edits, history and presets come back and thumbnails are rebuilt. Recent projects reopen with one tap.
-2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the full decode for editing happens when you open the photo, which is editable at once on its preview meanwhile, and the RAW then keeps its camera's look. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.rona.json` sidecars are read back.
+2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the editing source is made when you open the photo: it shows its camera picture at once (edit panel locked), becomes editable on a half-size decode, then switches to the full-quality decode without a colour jump, and the RAW keeps its camera's look. That conversion runs in a background worker, and the result is cached as a lossless Smart Preview so reopening takes about 80 ms. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.rona.json` sidecars are read back.
 3. **Library.** Browse a virtualised grid. Rate, flag and colour-label photos, add hierarchical keywords, build collections and Smart Collections, search, and compare.
-4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change, and each change is a labelled undo step.
+4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change (a half-size draft while a control is being dragged, full size on release, so sliders stay smooth), and each change is a labelled undo step.
 5. **Export.** A batch queue renders and encodes in a Web Worker with sizing, sharpening, colour space, watermark and metadata options.
 
 Projects save automatically with atomic writes and backup recovery. Nothing, not photos, edits or telemetry, is sent over the network.
@@ -70,8 +70,8 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 ### Develop (100% non-destructive)
 
 - **Profile** (RAW): RONA Color, RONA Neutral or Linear with an Amount slider, previewed on the photo (a filmstrip on phones, a hover preview on desktop).
-- **Light**: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, with a live RGB histogram and clipping indicators. **Auto** blends an instant histogram estimate with an on-device CNN in one undo step.
-- **Color**: Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto WB, B&W. **Color Mix** (HSL for 8 ranges) and **Color Grading** (shadows/midtones/highlights wheels, Blending, Balance).
+- **Light**: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, with a live RGB histogram and clipping indicators. **Auto** blends an instant histogram estimate with an on-device CNN in one undo step. **Tone curve**: point curves for RGB, Red, Green and Blue plus a parametric curve, read from and written to Lightroom sidecars.
+- **Color**: Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto WB, B&W. **Color Mix** (HSL for 8 ranges) and **Color Grading** (shadows/midtones/highlights wheels, Blending, Balance, plus a **Global** wheel that tints the whole image).
 - **Effects & Detail**: Clarity, Dehaze, Vignette, Film Grain, Sharpening, Noise Reduction (luminance + colour).
 - **Geometry & Optics**: crop with aspect presets and six composition guides, free and 90° rotate, flip, keystone, distortion, CA and vignetting correction, **Auto and Guided Upright**.
 - **Local adjustments**: Brush / Linear / Radial (rotatable) masks with their own Light, Color and Effects settings, combined with **Add / Subtract / Intersect**.
@@ -93,7 +93,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - **Installable PWA**, offline after the first load, with an _Update now_ notice that never reloads mid-edit. On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
 - **English and Indonesian**, switchable at any time.
 - **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with five accent colours (Ember, the brand colour, by default).
-- Lightroom-style keyboard shortcuts (G, D, F, L, 1–5, 6–0, P/X/U, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
+- Lightroom-style keyboard shortcuts (G, D, F, L, 1–5 rate (Shift+1–5 too), Shift+0 clear, 6–9 label (Shift+6–9 too), 0 purple in Library, P/X flag, U unflag, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
 - **Security**:
   - a strict CSP ships with the app
   - cross-origin isolation and hardening headers are sent in production
@@ -125,28 +125,30 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 
 ### Scripts
 
-| Script                                           | Description                                                                                                                                                                   |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                                       | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                   |
-| `pnpm build`                                     | Type-check + production build + PWA assets                                                                                                                                    |
-| `pnpm preview`                                   | Serve the production build locally (this is where the CSP is validated)                                                                                                       |
-| `pnpm test`                                      | Vitest unit tests                                                                                                                                                             |
-| `pnpm test:e2e`                                  | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                 |
-| `pnpm lint` / `lint:fix`                         | ESLint 9 flat config incl. the layer and module boundary rules (ADR-0020)                                                                                                     |
-| `pnpm typecheck`                                 | `tsc --noEmit`                                                                                                                                                                |
-| `pnpm format`                                    | Prettier                                                                                                                                                                      |
-| `pnpm check`                                     | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests                 |
-| `pnpm run ci`                                    | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate       |
-| `pnpm check:size`                                | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                 |
-| `pnpm test:golden` / `test:perf`                 | Golden-image render tests / production performance baseline                                                                                                                   |
-| `pnpm test:visual` / `test:stories` / `test:pwa` | Screenshot baselines (3 widths × 2 themes × 2 languages) / axe over every Storybook story / offline journey on the production build; `pnpm storybook` runs the component docs |
-| `pnpm test:xbrowser`                             | Firefox and WebKit end-to-end runs                                                                                                                                            |
-| `pnpm brand` / `pnpm icons`                      | Draw the logo, icons and `brand-overview.png` into `docs/assets/brand` (Playwright Chromium; ADR-0035) / copy the icons and favicon into `public/`                            |
-| `pnpm models:manifest` / `check:models`          | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                      |
-| `pnpm audit` / `pnpm sbom`                       | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                               |
-| `pnpm verify:deploy <url>`                       | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                             |
-| `pnpm sonar`                                     | Start SonarQube (Docker), run `test:coverage`, then scan (`SONAR_TOKEN` in `.env`); kept at 0 issues                                                                          |
-| `pnpm check:adr [baseRef]`                       | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`           |
+| Script                                  | Description                                                                                                                                                                                         |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                              | Vite dev server (COOP/COEP headers pre-configured for WASM)                                                                                                                                         |
+| `pnpm build`                            | Type-check + production build + PWA assets + the MCP server package (`dist/mcp`)                                                                                                                    |
+| `pnpm preview`                          | Serve the production build locally (this is where the CSP is validated)                                                                                                                             |
+| `pnpm test`                             | Vitest, every `*.test.ts(x)` (unit and integration)                                                                                                                                                 |
+| `pnpm test:unit` / `test:integration`   | Vitest on `tests/unit-test/` (and `src/test`) only / on `tests/integration-test/` only                                                                                                              |
+| `pnpm test:all`                         | `test` + `test:e2e` + `test:flows`                                                                                                                                                                  |
+| `pnpm test:e2e`                         | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                                       |
+| `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `pnpm test:lint` tests them                                                            |
+| `pnpm typecheck`                        | `tsc --noEmit`                                                                                                                                                                                      |
+| `pnpm format`                           | Prettier                                                                                                                                                                                            |
+| `pnpm check`                            | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests                                       |
+| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate                             |
+| `pnpm check:size`                       | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                                       |
+| `pnpm test:golden` / `test:perf`        | Golden-image render tests / production performance baseline                                                                                                                                         |
+| `pnpm test:visual` / `test:pwa`         | Screenshot baselines (3 widths × 2 themes × 2 languages) / offline journey on the production build; component docs are the suite design system's Storybook (`design-system/` at the workspace root) |
+| `pnpm test:xbrowser`                    | Firefox and WebKit end-to-end runs                                                                                                                                                                  |
+| `pnpm brand` / `pnpm icons`             | Draw the logo, icons and `brand-overview.png` into `docs/assets/brand` (Playwright Chromium; ADR-0035) / copy the icons and favicon into `public/`                                                  |
+| `pnpm models:manifest` / `check:models` | Recompute size/SHA-256/version for the bundled ONNX models / verify the manifest matches (see `public/models/README.md`)                                                                            |
+| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check (kept clean via `overrides` in `pnpm-workspace.yaml`) / generate a CycloneDX SBOM to `sbom.json`                                                                     |
+| `pnpm verify:deploy <url>`              | Post-deploy check: production headers, cross-origin isolation, AI model hashes against a live URL                                                                                                   |
+| `pnpm sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan (`SONAR_TOKEN` in `.env`); kept at 0 issues                                                                                                |
+| `pnpm check:adr [baseRef]`              | Reviewer aid: flags a structural-path change with no `docs/`/README touch in the same diff against `baseRef` (default `main`); not a CI gate, see `CONTRIBUTING.md`                                 |
 
 Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
@@ -154,37 +156,40 @@ Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ## Architecture
 
-Four top-level folders with import rules enforced by ESLint `boundaries` (ADR-0020), one kind of code per file and
-composition-only pages (ADR-0021):
+Four top-level folders under `src/` plus `src/test/`, with import rules enforced by oxlint (`rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`) (ADR-0020, ADR-0053). Every unit (a feature, a component folder, a core or shared area) is split into kind folders (`constants/ types/ helpers/ hooks/ services/ stores/ components/ pages/ locales/ tests/`), one kind per file and composition-only pages (ADR-0021). Each kind folder and each component folder has an `index.ts` with explicit named exports (no `export *`); code outside a unit imports the nearest barrel, never a file inside it.
 
 ```text
 src/
-├── app/        # bootstrap, providers, router (wouter path URLs, collects each module's routes.ts, restore on
-│               # refresh), AppShell, modal host, app-wide stores (+ persistence), config, i18n merge, styles
-├── modules/    # one folder per page: welcome, library, develop (routes); settings, import, export,
-│               # diagnostics, shortcuts-help, enhance, preset-sync (modals); each owns its screen state
+├── app/        # bootstrap, providers (theme, error boundary, per-route error boundary), router (wouter path
+│               # URLs, collects each feature's routes.ts, restore on refresh), AppShell, modal host, app-wide
+│               # stores (+ persistence), config, i18n (merges every locales/ part), styles
+├── features/   # one folder per feature: welcome, library, develop (routes); settings, import, export,
+│               # diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow (modals); each owns its
+│               # screen state, its locales/ and its tests, and can be deleted without editing the app
 ├── core/       # React-free, worker-safe engine: render (WebGL2/WebGPU/CPU), codecs (RAW/HEIC/TIFF,
 │               # encoders, EXIF), color, ai (ONNX), export, workers, storage (OPFS/IDB/File System Access)
-└── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
-                # trust-boundary guards), services (catalog, processing, enhance), events (typed bus),
-                # constants, types, helpers, hooks, i18n runtime
-
-tests/          # Vitest setup, factories, compat oracle, fixtures, fuzz
-training/       # standalone PyTorch project that trains the Auto-Enhance CNN
-                # (outside the Vite build; only the exported .onnx ships)
-e2e/            # Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy
+├── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
+│               # trust-boundary guards), services (catalog, processing, enhance), events (typed bus),
+│               # constants, types, helpers, hooks, i18n runtime
+└── test/       # Vitest setup, factories, compat oracle, fixtures, fuzz
 ```
+
+training/ # standalone PyTorch project that trains the Auto-Enhance CNN # (outside the Vite build; only the exported .onnx ships)
+e2e/ # cross-cutting Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy # (a feature's own specs live in src/features/<x>/tests/e2e-test/)
+design-system/ # read-only copy of the creative-suite design-system guide (spec, tokens, component guides, # logos, catalogue contract); synced from the workspace root, never edited here (ADR-0037)
+
+````
 
 **Render pipeline**: runs per frame on WebGL2 or WebGPU behind one `Renderer` interface, with a CPU fallback.
 
 ```text
 source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
-       ─▶ ADJUST   (WB·exposure·tone·HSL·grading·dehaze·B&W·LUT)
+       ─▶ ADJUST   (WB·exposure·tone·curve·HSL·grading·dehaze·B&W·LUT)
        ─▶ MASK×N   (per-mask local adjustments, brush/linear/radial/AI,
                     compound Add/Subtract/Intersect groups)
        ─▶ BLUR     (half-res gaussian for clarity/NR)
        ─▶ FINISH   (clarity·sharpen·NR·vignette·grain) ─▶ canvas / export
-```
+````
 
 **Decoding.** Import goes through `core/codecs/decode/`:
 
@@ -197,9 +202,118 @@ The large WASM decoders load only when a file needs them.
 
 **Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.rona-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.rona.json` / `.xmp` sidecars sit next to your files. The schema only ever grows additively, so a v1.3.0 project still opens, and v1.3.0 can still read it back.
 
-Architecture decisions are recorded in [docs/adr/](docs/adr/README.md).
+**Routes and modals.** Each page feature exports `routes` from `routes.ts`; the router collects `/src/features/*/routes.ts` by glob and checks that no path is used twice (`assertUniquePaths`). Each modal feature exports `modal` from its `index.ts`; the modal host collects `/src/features/*/index.ts` the same way and registers the ids, so menus hide the items of a removed feature. Every route renders inside its own error boundary (`RouteErrorBoundary`): a crash shows an in-place "Try again" screen, or "Reload" after a failed chunk load, and the app shell stays usable. `scripts/check-feature-removal.ts` proves a feature folder can be deleted.
+
+**i18n.** Messages live in `<unit>/locales/{en,id}.ts` parts, placed at the deepest unit that uses the keys (43 parts). `src/app/i18n/catalogues/{en,id}.ts` merge every part with `import.meta.glob` into one lazy chunk per locale (a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts` holds the locales and the fallback. Only `src/app/i18n` may import a `locales/` folder.
+
+**Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `pnpm test:unit`, `pnpm test:integration` and `pnpm test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
+
+Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0057) in the project's decision log, which is kept outside this repository.
 
 ---
+
+## Using with an AI agent (MCP)
+
+RONA ships a local MCP server (`mcp/server.ts`) so any AI agent that supports MCP (Claude Code, Claude Desktop, Cursor,
+Windsurf, Gemini CLI, VS Code, Codex CLI and others) can cull, mark, edit and export in the tab you have open. It is off
+until you turn it on, it talks to your browser over `127.0.0.1` only, and nothing leaves your computer (ADR-0047).
+Desktop only.
+
+1. **Add the server to your agent.** The easiest way: open **Settings > MCP** and copy the config (copy button). It runs
+   `npx -y <your RONA address>/mcp`, needs Node 24 and no clone of this repo: `pnpm build` packs the server as the file
+   `dist/mcp`, and its launcher downloads it again on every start, so it stays current. `pnpm dev` serves the same
+   package at `/mcp` (for example `npx -y http://localhost:5173/mcp`). `RONA_MCP_PORT` is added when you change the
+   port. Most agents read this `mcpServers` format:
+
+   ```json
+   { "mcpServers": { "rona": { "command": "npx", "args": ["-y", "http://localhost:5173/mcp"] } } }
+   ```
+
+   From a clone (after `pnpm install`) the entry can also be `{ "command": "node", "args": ["rona-photo/mcp/server.ts"] }`.
+   Where the config goes depends on the agent; Settings > MCP groups the same agents by config format in an accordion,
+   each section with its own copyable config:
+
+   <details>
+   <summary><b>Claude Code, Claude Desktop, Cursor, Windsurf, Gemini CLI</b> · <code>mcpServers</code></summary>
+
+   These agents read the `mcpServers` config above as is; only the place differs:
+
+   - **Claude Code**: save it as `.mcp.json` in the folder where you start Claude Code, then run `/mcp` to check that
+     `rona` is connected.
+   - **Claude Desktop**: open Settings > Developer > Edit Config, add the `rona` entry under `mcpServers`, then restart
+     Claude Desktop.
+   - **Cursor**: add it to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one project), then turn `rona` on
+     in Cursor's MCP settings.
+   - **Windsurf**: add it to `~/.codeium/windsurf/mcp_config.json`, then refresh the MCP servers in Cascade.
+   - **Gemini CLI**: add the `mcpServers` part to `~/.gemini/settings.json` (or `.gemini/settings.json` in a project),
+     then run `/mcp` to check.
+
+   </details>
+
+   <details>
+   <summary><b>VS Code</b> · <code>.vscode/mcp.json</code></summary>
+
+   VS Code uses `servers` with a `type`. Save this as `.vscode/mcp.json` in your workspace, start the server from that
+   file, then use agent mode in Chat:
+
+   ```json
+   { "servers": { "rona": { "type": "stdio", "command": "npx", "args": ["-y", "http://localhost:5173/mcp"] } } }
+   ```
+
+   </details>
+
+   <details>
+   <summary><b>Codex CLI</b> · <code>~/.codex/config.toml</code></summary>
+
+   Codex uses TOML. Add this to `~/.codex/config.toml`, then run `/mcp` in Codex to check that `rona` is listed:
+
+   ```toml
+   [mcp_servers.rona]
+   command = "npx"
+   args = ["-y", "http://localhost:5173/mcp"]
+   ```
+
+   </details>
+
+   Replace `http://localhost:5173` with your RONA address; with another port add `"env": { "RONA_MCP_PORT": "<port>" }`
+   (TOML: `env = { RONA_MCP_PORT = "<port>" }`).
+
+2. Open RONA, open a folder project, then **Settings > MCP > Allow AI agents to control RONA**. The status reads
+   _Connected_ once your agent has started the server.
+3. Ask, for example: _"Apply the Warm Sunset preset to every photo rated 4 or more and export them as JPEG next to the
+   originals."_ The prompt **Cull and export picks** does the whole round.
+
+| Tool                                              | What it does                                                                                                                                              | Asks you first               |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `get_status`, `list_photos`, `get_photo`          | Project, photos with marks, short EXIF and whether they have edits                                                                                        |                              |
+| `set_marks`                                       | Rating, color label, flag, keywords. Without a tab, give `project_path` and it writes the shared catalog on disk instead                                  |                              |
+| `list_presets`, `apply_preset`, `set_adjustments` | Edits go through the app's own actions: the screen changes, history gets a step, values are clamped                                                       |                              |
+| `undo`                                            | Takes back the last change the AI agent made                                                                                                              |                              |
+| `reset_edits`                                     | Back to the untouched look                                                                                                                                | yes                          |
+| `export_photos`                                   | JPEG/PNG/TIFF, quality, long edge; `<name>-edit` next to each original, or a folder inside the project; recorded in the catalog with a link to its source | when it would replace a file |
+
+Every tool that changes something takes `dry_run` to preview. Calls are logged to `.rona-mcp-log.jsonl` in the project
+folder (last 1,000 lines). An agent that cannot show the confirmation (for example a non-interactive run such as `claude -p`) gets `DENIED` for the
+destructive actions. Exports need the tab open with a folder project; a browser-storage project cannot export next to the
+originals.
+
+- **Port.** `RONA_MCP_PORT` (default 41173) on the server and the same number in Settings. The production CSP only allows
+  `ws://127.0.0.1:41173` and `ws://localhost:41173`, so another port works on the dev server only. `RONA_MCP_ORIGINS`
+  (comma separated) adds tab origins for testing; the defaults are the production site and ports 5173.
+- **One tab.** A second tab sees _Another tab is connected_.
+- **If the folder changes under RONA** (the server wrote marks, another app, a text editor): when you come back to the
+  window RONA reloads the project in place with a toast, or, if you have unsaved changes, asks you to _Reload_ or _Keep mine_.
+- Chrome may ask once for "Local Network Access" when the production site first connects to localhost.
+
+---
+
+## Suite workflow
+
+RONA is one of three apps (NATA sorts, RONA edits, KALA cuts video) that open the same project folder; ratings, labels,
+flags, keywords and collections travel with it in the shared catalog `.creative-suite.json`. **Settings > About > Suite workflow**
+(English and Indonesian) opens a dialog with the four steps (NATA Sort, RONA Edit, KALA Video, AI agent optional)
+and marks the app you are in. It has no links out and loads only when opened. The dialog follows the design system
+README, "Alur kerja suite".
 
 ## Browser support
 
@@ -209,6 +323,13 @@ Architecture decisions are recorded in [docs/adr/](docs/adr/README.md).
 | Firefox 121+                 | 🟡 browser storage    | ✅ WebGL2        | ✅ libheif | 🟡 no install UI      |
 | Safari 17+ (macOS/iOS)       | 🟡 browser storage    | ✅ WebGL2        | ✅ native  | ✅ Add to Home Screen |
 | Chrome Android 120+ / iPadOS | 🟡 browser storage    | ✅ WebGL2        | ✅         | ✅                    |
+
+**WebKit and iOS (checked 2026-11-29 with Playwright WebKit, desktop Safari and iPhone 14 profiles).** Safari has no folder
+picker, so a project is always an OPFS project (the originals live in the app's own storage) and the shared catalog
+`.creative-suite.json` is not shared with NATA or KALA on iOS; exports go to Share or a download. Playwright's WebKit runs
+in a private context where IndexedDB refuses Blobs and OPFS is missing, so the phone export flow (`mobile-webkit`) skips
+there and only runs on a real device or a persistent WebKit profile; the `webkit` smoke (Welcome, Help, Settings,
+language switch, Suite workflow) passes. The MCP bridge for AI agents is desktop Chrome/Edge only.
 
 Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjustments. Where LibRaw can't run (for example, no shared WebAssembly memory), RAW files open from their embedded preview.
 
@@ -274,27 +395,27 @@ Don't "fix" that with `'unsafe-eval'`: it weakens the whole app for one dependen
 
 ## Documentation
 
-| Doc                                                                        | Contents                                                                               |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [CONTRIBUTING.md](CONTRIBUTING.md)                                         | Contributor guide: structure, adding a feature/component/store slice, testing, gotchas |
-| [docs/README.md](docs/README.md)                                           | Documentation index: document map, traceability model, locked decisions                |
-| [docs/PRD.md](docs/PRD.md)                                                 | Product requirements, personas, roadmap                                                |
-| [docs/User-Journey-and-Flow.md](docs/User-Journey-and-Flow.md)             | User journeys and flow diagrams                                                        |
-| [docs/UIUX-Spec-and-Design-System.md](docs/UIUX-Spec-and-Design-System.md) | Design system, component specs, screen layouts (desktop and mobile)                    |
-| [docs/SRS.md](docs/SRS.md)                                                 | Software requirements specification (testable `SRS-*` statements)                      |
-| [docs/SDD.md](docs/SDD.md)                                                 | System/technical design: architecture, modules, data, runtime                          |
-| [docs/Test-Plan-and-QA.md](docs/Test-Plan-and-QA.md)                       | Test plan, quality gates, traceability                                                 |
-| [docs/Engineering-Principles.md](docs/Engineering-Principles.md)           | Engineering principles: Clean Code, YAGNI, DRY, KISS, a11y                             |
-| [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP/Trusted Types, ASVS/Top-10 mapping           |
-| [docs/i18n-review-id.md](docs/i18n-review-id.md)                           | Indonesian translation review and glossary                                             |
-| [docs/adr/](docs/adr/README.md)                                            | Architecture decision records                                                          |
-| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                  |
-| [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licences/attribution, model-update procedure                      |
-| [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                              |
+| Doc                                                                        | Contents                                                                                              |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                                         | Contributor guide: structure, adding a feature/component/store slice, testing, gotchas                |
+| [docs/README.md](docs/README.md)                                           | Documentation index: document map, traceability model, locked decisions                               |
+| [docs/PRD.md](docs/PRD.md)                                                 | Product requirements, personas, roadmap                                                               |
+| [docs/User-Journey-and-Flow.md](docs/User-Journey-and-Flow.md)             | User journeys and flow diagrams                                                                       |
+| [docs/UIUX-Spec-and-Design-System.md](docs/UIUX-Spec-and-Design-System.md) | Design system, component specs, screen layouts (desktop and mobile)                                   |
+| [docs/SRS.md](docs/SRS.md)                                                 | Software requirements specification (testable `SRS-*` statements)                                     |
+| [docs/SDD.md](docs/SDD.md)                                                 | System/technical design: architecture, modules, data, runtime                                         |
+| [docs/Test-Plan-and-QA.md](docs/Test-Plan-and-QA.md)                       | Test plan, quality gates, traceability                                                                |
+| [docs/Engineering-Principles.md](docs/Engineering-Principles.md)           | Engineering principles: Clean Code, YAGNI, DRY, KISS, a11y                                            |
+| [docs/Real-Device-Perf-Checklist.md](docs/Real-Device-Perf-Checklist.md)   | Checklist for measuring performance on real devices (the `perf/*.json` numbers come from SwiftShader) |
+| [docs/Security.md](docs/Security.md)                                       | Security model, threat model, headers/CSP/Trusted Types, ASVS/Top-10 mapping                          |
+| [docs/i18n-review-id.md](docs/i18n-review-id.md)                           | Indonesian translation review and glossary                                                            |
+| [training/auto-enhance-cnn/](training/auto-enhance-cnn/README.md)          | Auto-Enhance CNN: architecture, training framework, evaluation report                                 |
+| [public/models/README.md](public/models/README.md)                         | Bundled ONNX models, licences/attribution, model-update procedure                                     |
+| [CHANGELOG.md](CHANGELOG.md)                                               | Release notes (Keep a Changelog / SemVer)                                                             |
 
 ## Status
 
-**v2.10.0.** Everything above is live, including:
+**v2.12.0.** Everything above is live, including:
 
 - RAW (LibRaw) and HEIC (libheif) decoding
 - AI Subject/Background masking, Auto Upright, XMP interop, AI Denoise and Super-Resolution
@@ -306,8 +427,8 @@ The v2.0.0 revamp brought the new UI kit, English and Indonesian, WCAG 2.2 AA, a
 
 ## Privacy
 
-RONA makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine.
+RONA makes **zero network requests with your image data**. Decoding, editing, AI (bundled models, run on-device) and export all run in your browser. An end-to-end test records every request across a full import → edit → AI → export journey to prove it. Close the tab and nothing has left your machine. The one exception is opt-in: if you turn on Settings > MCP, the tab opens a WebSocket to `127.0.0.1` (your own computer) to talk to the MCP server you started.
 
 ## License
 
-Open source. The license will be finalised before public release (see PRD §1). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and RONA's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [public/models/README.md](public/models/README.md).
+Copyright 2026 Fajar Ramdani A. Licensed under the [Apache License, Version 2.0](LICENSE); third-party notices are in [NOTICE](NOTICE). Bundled third-party components keep their own licences: LibRaw 0.22.1 (LGPL-2.1/CDDL; built with libraw-wasm (ISC) and RONA's streaming wrapper by `scripts/build-libraw-wasm.sh` — the wrapper source is `scripts/libraw-wasm/libraw_wrapper.cpp`, licence texts in `src/core/codecs/decode/vendor/libraw/`), libheif (LGPL-3.0), libjpeg-turbo 3.0.4 (IJG + BSD-3-Clause + zlib; built by `scripts/build-jpeg-wasm.sh`, licence text in [src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md](src/core/codecs/encode/vendor/jpeg-turbo/LICENSE.md)), and the ONNX models listed in [public/models/README.md](public/models/README.md).

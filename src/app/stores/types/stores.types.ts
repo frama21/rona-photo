@@ -1,6 +1,6 @@
-import type { GpuPreference } from "@/core/render/types/renderer.types"
+import type { GpuPreference } from "@/core/render/types"
 import type { CropGuide, EditSettings, PanelKey } from "@/shared/entities/edit-settings"
-import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/app/config/shortcuts.config"
+import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/app/config"
 import type { ColorLabel, Flag, ImageRecord, Rating } from "@/shared/entities/image-record"
 import type { ExportPreset, Preset } from "@/shared/entities/preset"
 import type {
@@ -48,6 +48,8 @@ export interface RemovalSnapshot {
 export interface CatalogSlice {
   projectId: string | null
   projectName: string
+  /** Renames the open project (trimmed; ignored when empty or read-only). Persistence saves it like any edit. */
+  renameProject: (name: string) => void
   projectMode: ProjectMode
   projectSettings: ProjectSettings
   projectCreatedAt: string
@@ -61,6 +63,8 @@ export interface CatalogSlice {
   luts: string[]
   /** The database was written by a newer build: edits stay in memory and are never saved (SRS-DAT-004). */
   readOnly: boolean
+  /** The shared catalog `.creative-suite.json`: `readonly`/`corrupt` is shown but never written (ADR-0045). */
+  catalogStatus: "none" | "valid" | "readonly" | "corrupt"
 
   selectedImageIds: string[]
   activeImageId: string | null
@@ -102,7 +106,9 @@ export interface CatalogSlice {
     luts?: string[]
     thumbSigs: Record<string, string>
     readOnly?: boolean
+    catalogStatus?: "none" | "valid" | "readonly" | "corrupt"
   }) => void
+  setCatalogStatus: (status: "none" | "valid" | "readonly" | "corrupt") => void
   closeProject: () => void
 
   // Images
@@ -171,6 +177,17 @@ export interface CatalogSlice {
    */
   matchTotalExposures: (fromId: string, toIds: string[]) => { matched: number; skipped: number }
 
+  /**
+   * One edit applied to many photos as a single undoable batch (the MCP bridge: apply a preset, adjust, reset). `build`
+   * gets each target and returns its new settings (and masks, when they change); every target gets a history step.
+   * Returns how many photos changed.
+   */
+  editBatch: (
+    ids: string[],
+    label: string,
+    build: (img: ImageRecord) => { settings: EditSettings; masks?: ImageRecord["masks"] }
+  ) => number
+
   /** Records which thumbnail generation now exists on disk (regeneration done). */
   setThumbSig: (imageId: string, sig: string) => void
 
@@ -191,12 +208,20 @@ export type Theme = "light" | "dark"
 /** GPU rendering backend preference (Settings ▸ Performance). */
 export type GpuBackend = GpuPreference
 /** Accent swatches offered by Settings ▸ Appearance (UID §14.4). */
-export type AccentColor = "ember" | "blue" | "violet" | "emerald" | "rose"
-export type SettingsSection = "appearance" | "performance" | "storage" | "changelog" | "about"
+export type AccentColor = "ember" | "teal" | "blue"
+export type SettingsSection =
+  "appearance" | "shortcuts" | "performance" | "storage" | "mcp" | "changelog" | "about"
 
 /** Modal modules (ADR-0020): opened through `ui.openModal(id)`, rendered by app/modals/modal-host.tsx. */
 export type ModalId =
-  "settings" | "import" | "export" | "diagnostics" | "shortcuts-help" | "enhance" | "preset-sync"
+  | "settings"
+  | "import"
+  | "export"
+  | "diagnostics"
+  | "shortcuts-help"
+  | "enhance"
+  | "preset-sync"
+  | "suite-workflow"
 
 /** What a modal module's `index.ts` exports. */
 export interface ModalEntry {
@@ -233,6 +258,8 @@ export interface UISlice {
   /** Desktop catalog sidebar expanded (persisted preference). */
   sidebarOpen: boolean
   panelOpen: boolean
+  /** 1024–1079 px: the right panel floats over the canvas while this is on (transient, never persisted). */
+  rightPanelFloating: boolean
   filmstripVisible: boolean
   importDialogOpen: boolean
   exportDialogOpen: boolean
@@ -242,6 +269,8 @@ export interface UISlice {
   /** "Copy diagnostics" dialog (SRS-FTR-040) — transient, never persisted. */
   diagnosticsOpen: boolean
   presetSyncOpen: boolean
+  /** "Suite workflow" dialog (Help menu) — transient. */
+  suiteWorkflowOpen: boolean
   /** Mobile Develop's "i" info dialog (photo EXIF + histogram) — transient, never persisted. */
   /** A new service worker is waiting (SRS-PWA-002) — transient. The update controller applies it; never during editing. */
   updateReady: boolean
@@ -257,8 +286,10 @@ export interface UISlice {
   shortcutOverrides: ShortcutOverrides
   /** Single-character shortcuts (G, P, 1…9…) fire; off keeps only chords and arrows (WCAG 2.1.4, SRS-CTL-017). */
   singleKeyShortcuts: boolean
-  /** Settings ▸ Appearance ▸ Reduce motion: cuts animation to the minimum. The OS preference applies on top of it, never below. */
+  /** Settings ▸ Appearance ▸ Reduce animations: removes movement and scaling, fades stay. The OS preference is not read (ADR-0038). */
   reduceMotion: boolean
+  /** The shortcut legend under the work area (fine pointers only; the legend is hidden on touch). */
+  showShortcutHints: boolean
   /** Mobile Develop: the small histogram over the photo, top-left (toggled in the Info dialog). */
   mobileHistogram: boolean
 
@@ -273,6 +304,8 @@ export interface UISlice {
   setAutoSync: (on: boolean) => void
   /** Restores every persisted UI preference to its shipped default. */
   resetPreferences: () => void
+  toggleRightPanelFloating: () => void
+  setRightPanelFloating: (open: boolean) => void
   toggleLightsOut: () => void
   toggleSidebar: () => void
   togglePanel: () => void
@@ -300,6 +333,7 @@ export interface UISlice {
   resetShortcutOverrides: () => void
   setSingleKeyShortcuts: (on: boolean) => void
   setReduceMotion: (on: boolean) => void
+  setShowShortcutHints: (on: boolean) => void
   setMobileHistogram: (on: boolean) => void
 }
 
@@ -329,6 +363,8 @@ export type DbSaveStatus = "idle" | "saving" | "saved" | "error"
 export interface StatusSlice {
   operations: Operation[]
   dbSaveStatus: DbSaveStatus
+  /** The folder's `.rona-db.json` changed outside RONA while this tab has unsaved changes (the "changed outside" banner). */
+  externalDbChange: boolean
 
   startOperation: (id: string, label: string) => void
   /** `label` re-labels the running operation (e.g. batch progress with an ETA); `detail` is its second line. */
@@ -344,6 +380,25 @@ export interface StatusSlice {
   /** Requests cancellation of an op (invokes its registered canceller). */
   cancelOperation: (id: string) => void
   setDbSaveStatus: (status: DbSaveStatus) => void
+  setExternalDbChange: (changed: boolean) => void
+}
+
+// ---------------------------------------------------------------------------
+// MCP slice: the loopback bridge to an AI agent (ADR-0047)
+// ---------------------------------------------------------------------------
+
+/** Settings > MCP status: off, waiting for the MCP server, connected, or another tab holds the bridge. */
+export type McpBridgeStatus = "off" | "waiting" | "connected" | "another-tab"
+
+export interface McpSlice {
+  /** Opt-in, off by default; persisted per origin. While off the app opens no connection at all. */
+  enabled: boolean
+  /** The MCP server's WebSocket port on 127.0.0.1 (1024-65535). */
+  port: number
+  status: McpBridgeStatus
+  setEnabled: (on: boolean) => void
+  setPort: (port: number) => void
+  setStatus: (status: McpBridgeStatus) => void
 }
 
 // ---------------------------------------------------------------------------
@@ -352,4 +407,5 @@ export interface AppStore {
   catalog: CatalogSlice
   ui: UISlice
   status: StatusSlice
+  mcp: McpSlice
 }

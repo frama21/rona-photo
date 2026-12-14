@@ -1,5 +1,5 @@
-import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
-import { buildTiffHeader, packRgb } from "@/core/codecs/encode/helpers/tiff-writer.helper"
+import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types"
+import { buildTiffHeader, packRgb } from "@/core/codecs/encode/helpers"
 
 /**
  * A row-streaming baseline TIFF writer: uncompressed RGB (8- or 16-bit), one strip per band, header and IFD first.

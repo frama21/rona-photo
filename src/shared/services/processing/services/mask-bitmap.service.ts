@@ -1,4 +1,4 @@
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
 
 /**

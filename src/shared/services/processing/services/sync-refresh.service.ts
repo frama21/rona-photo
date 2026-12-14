@@ -8,12 +8,12 @@
 
 import { on } from "@/shared/events"
 import { useAppStore } from "@/app/stores"
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import { evictEditBitmap, loadEditSource } from "./preview-loader.service"
 import { previewAssetName } from "./preview-asset.service"
 import { renderThumbnailNow } from "./thumbnail.service"
-import { useSyncRefreshStore } from "../stores/sync-refresh.store"
-import { SYNC_DONE_BADGE_MS } from "../constants/sync-refresh.constant"
+import { useSyncRefreshStore } from "../stores"
+import { SYNC_DONE_BADGE_MS } from "../constants"
 import { t } from "@/shared/i18n"
 
 const queue: string[] = []

@@ -1,4 +1,4 @@
-import type { ColorLabel } from "@/shared/entities/image-record/index"
+import type { ColorLabel } from "@/shared/entities/image-record"
 
 export interface ColorLabelDotProps {
   label: ColorLabel

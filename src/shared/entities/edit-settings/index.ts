@@ -1,35 +1,56 @@
 export type {
-  EditSettings,
-  PhotoMatch,
-  PhotoLook,
+  CameraProfileId,
   ColorRange,
-  ToneWheel,
-  RetouchSpot,
   CropAspect,
   CropGuide,
-  PanelKey,
+  CurveChannel,
+  CurvePoint,
+  EditSettings,
   MaskAdjustments,
-  CameraProfileId
-} from "./types/edit-settings.types"
-export { COLOR_RANGES, CAMERA_PROFILE_IDS, DEFAULT_CAMERA_PROFILE } from "./constants/edit-settings.constant"
-export { createDefaultEditSettings, createDefaultMaskAdjustments } from "./helpers/defaults.helper"
+  PanelKey,
+  ParamMeta,
+  PhotoLook,
+  PhotoMatch,
+  RetouchSpot,
+  ToneCurve,
+  ToneWheel
+} from "./types"
 export {
-  LIGHT_PARAMS,
+  CAMERA_PROFILE_IDS,
   COLOR_PARAMS,
+  COLOR_RANGES,
+  CURVE_CHANNELS,
+  CURVE_MAX_POINTS,
+  CURVE_MIN_GAP,
+  CURVE_SAMPLES,
+  DEFAULT_CAMERA_PROFILE,
   EFFECTS_PARAMS,
+  LIGHT_PARAMS,
   PANEL_FIELDS,
-  PANEL_LABELS
-} from "./constants/defaults.constant"
-export type { ParamMeta } from "./types/defaults.types"
-export { hydrateEditSettings } from "./helpers/hydrate.helper"
+  PANEL_LABELS,
+  SPLIT_MIN_GAP
+} from "./constants"
 export {
-  settingsEqual,
+  applyPartialSettings,
+  clampEditSettings,
+  composeToneCurve,
   countModifiedPanels,
+  createDefaultEditSettings,
+  createDefaultMaskAdjustments,
+  createDefaultToneCurve,
+  extractPanels,
+  hydrateEditSettings,
   isPanelModified,
   isSettingsModified,
+  isStraightCurve,
+  isToneCurveIdentity,
+  keepPhotoMatch,
+  parametricCurve,
+  pointCurve,
+  readPhotoMatch,
   resetPanel,
-  extractPanels,
-  applyPartialSettings
-} from "./helpers/settings-utils.helper"
-export { clampEditSettings } from "./helpers/clamp-settings.helper"
-export { readPhotoMatch, keepPhotoMatch } from "./helpers/photo-match.helper"
+  sampleToneCurve,
+  sanitizeCurvePoints,
+  settingsEqual,
+  toneCurveTable
+} from "./helpers"

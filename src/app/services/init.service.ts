@@ -1,21 +1,28 @@
 /** Application bootstrap (TDD §3.1 app/init). */
-import { initStorage } from "@/core/storage/services/storage.service"
-import { getProjectDirHandle } from "@/shared/services/catalog"
+import { cleanupExportScratch, initStorage } from "@/core/storage/services"
+import { getProjectDirHandle } from "@/shared/services/catalog/services/project-registry.service"
+import { stampProjectDb } from "@/shared/services/catalog/services/db-watch.service"
 import { useAppStore } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
-import { catalogues } from "../i18n"
-import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helper"
+import { i18nSetup } from "../i18n"
+import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helpers"
 import { startPwa } from "./pwa.service"
+import { startMcpBridge } from "./mcp-start.service"
 import { watchRuntimeErrors } from "./runtime-errors.service"
 import { startRouteSync } from "../router/services/route-sync.service"
-import { flushProjectSave, registerDirHandleResolver, startPersistence } from "../stores/persistence"
-import { watchTrustedTypesViolations } from "@/shared/helpers/trusted-types-report.helper"
-import { errorMessage } from "@/core/helpers/error-message.helper"
-import { setOperationReporter } from "@/core/ai/services/operation-reporter.service"
+import {
+  flushProjectSave,
+  registerCatalogSync,
+  registerDbStamp,
+  registerDirHandleResolver,
+  startPersistence
+} from "../stores/persistence"
+import { watchTrustedTypesViolations } from "@/shared/helpers"
+import { errorMessage } from "@/core/helpers"
+import { setOperationReporter } from "@/core/ai/services"
 import { toast } from "@/shared/components/ui"
-import { clearExportRunning, readUnfinishedExport } from "@/shared/services/export-trace.service"
-import { cleanupExportScratch } from "@/core/storage/services/export-scratch.service"
-import { pendingExportJobId, watchExportResume } from "@/modules/export"
+import { clearExportRunning, readUnfinishedExport } from "@/shared/services"
+import { pendingExportJobId, watchExportResume } from "@/features/export"
 
 /**
  * Resolves once the interface language is loaded, so the first render already shows real copy, not keys.
@@ -23,7 +30,7 @@ import { pendingExportJobId, watchExportResume } from "@/modules/export"
  */
 export function initApp(): Promise<void> {
   void initStorage()
-  registerCatalogues(catalogues)
+  registerCatalogues(i18nSetup)
   // The persisted (or detected) language, loaded together with the English fallback.
   const ready = setLocale(useAppStore.getState().ui.locale)
   // Development only: `?locale=pseudo` shows accented, +40 % copy to expose clipping (SRS-I18-006).
@@ -45,8 +52,38 @@ export function initApp(): Promise<void> {
 
   // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
   registerDirHandleResolver(getProjectDirHandle)
+  registerDbStamp(stampProjectDb)
+  // The catalog code (import pipeline, mirror) loads with the first project, not with Welcome.
+  registerCatalogSync((handle, images, collections) =>
+    import("@/shared/services/catalog").then(m => m.syncCatalog(handle, images, collections))
+  )
   startPersistence(useAppStore)
+  // MCP bridge for AI agents: opt-in; nothing loads or connects until the user turns it on (ADR-0047).
+  startMcpBridge()
   startRouteSync(useAppStore)
+
+  // A shared catalog that is newer is shown but never written: one info toast per project. A damaged one gets the
+  // banner instead (ProjectBanners), not a toast (Katalog.mdx).
+  let toasted: string | null = null
+  useAppStore.subscribe((state, prev) => {
+    const { catalogStatus, projectId } = state.catalog
+    if (catalogStatus === "readonly" && catalogStatus !== prev.catalog.catalogStatus && projectId !== toasted) {
+      toasted = projectId
+      toast({ type: "info", title: t("catalog.read-only-toast") })
+    }
+  })
+
+  // Back in the window: another app may have changed the shared catalog meanwhile.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return
+    if (!useAppStore.getState().catalog.projectId) return
+    void import("@/shared/services/catalog").then(async m => {
+      const app = await m.refreshCatalog()
+      if (app) toast({ type: "info", title: t("catalog.updated-by-toast", { app: appName(app) }) })
+      // The project's own database may have been written by another app or tool too (Mcp.mdx).
+      await m.checkExternalChange()
+    })
+  })
 
   // Flush pending project writes when the tab closes (TDD §4.3); ask first when work would still be lost.
   window.addEventListener("beforeunload", e => {
@@ -73,6 +110,13 @@ export function initApp(): Promise<void> {
   void cleanupExportScratch(undefined, resumable)
   return ready
 }
+
+/**
+ * The name an app goes by in messages.
+ * @param app - The catalog writer's id.
+ * @returns RONA, KALA or NATA.
+ */
+const appName = (app: string): string => app.split("-")[0].toUpperCase()
 
 /** After a reload that interrupted an export: say so once, pointing at Copy diagnostics. */
 function announceUnfinishedExport(): void {

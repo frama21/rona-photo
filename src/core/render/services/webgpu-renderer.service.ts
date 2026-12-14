@@ -14,37 +14,54 @@
  *   - Readbacks map a GPU buffer (async), matching the interface's promises.
  */
 
-import { coverScale } from "../helpers/cover-scale.helper"
-import { degToRad, clamp } from "@/core/helpers"
-import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
+import {
+  clearDisplayTone,
+  coverScale,
+  createSourceTexture,
+  isLinearImage,
+  newAdjustUniformBlock,
+  rasterizeBrushMask,
+  webgpuRequiredLimits
+} from "../helpers"
+import { degToRad } from "@/core/helpers"
+import { whiteBalanceGains } from "@/core/color/helpers"
 import {
   COLOR_RANGES,
   createDefaultEditSettings,
   keepPhotoMatch,
+  toneCurveTable,
   type EditSettings
 } from "@/shared/entities/edit-settings"
-import { groupMasks, combineModeOf, type Mask, type MaskGroup } from "@/shared/entities/masks"
-import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
-import type { ParsedLUT } from "@/core/render/types/lut.types"
-import { rasterizeBrushMask } from "../helpers/brush-raster.helper"
 import {
-  MODULE_GEOMETRY,
+  ADJUST_CURVE_SLOT,
   MODULE_ADJUST,
-  MODULE_MASK,
-  MODULE_COVERAGE,
   MODULE_BLUR,
+  MODULE_COPY,
+  MODULE_COVERAGE,
   MODULE_FINISH,
-  MODULE_COPY
-} from "../constants/webgpu-shaders.constant"
-import type { GpuTarget } from "@/core/render/types/webgpu-renderer.types"
-import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { clearDisplayTone, isLinearImage, newAdjustUniformBlock } from "../helpers/pv2-input.helper"
-import { createSourceTexture } from "../helpers/webgpu-source.helper"
-import { webgpuRequiredLimits } from "../helpers/webgpu-limits.helper"
-import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
-import { finishUniforms } from "@/core/render/helpers/webgpu-finish-uniforms.helper"
-import { F16, U8, UNIFORM_ALIGN } from "@/core/render/constants/webgpu-renderer.constant"
-import { combineCode, halfToFloat } from "@/core/render/helpers/gpu-codes.helper"
+  MODULE_GEOMETRY,
+  MODULE_MASK
+} from "../constants"
+import { groupMasks, type Mask, type MaskGroup } from "@/shared/entities/masks"
+import type { GpuTarget, ParsedLUT, PoolEntry, Renderer, RenderOptions, RenderSet } from "@/core/render/types"
+import type { LinearImage, RawColor } from "@/core/color/types"
+import {
+  acquireEntry,
+  brushVersion,
+  claimCoverageSlot,
+  coverageKey,
+  coverageSteps,
+  finishUniforms,
+  foldCoverage,
+  geometryKey,
+  geometryUniforms,
+  halfToFloat,
+  lookupCoverage,
+  setTargets,
+  tileUniforms,
+  wheelTint
+} from "@/core/render/helpers"
+import { F16, R16, U8, UNIFORM_ALIGN } from "@/core/render/constants"
 
 export class WebGPURenderer implements Renderer {
   readonly backend = "webgpu" as const
@@ -65,15 +82,25 @@ export class WebGPURenderer implements Renderer {
   private sourceH = 0
   /** Full-frame placement of the current render's target (`RenderOptions.tile`; identity for a normal render). */
   private tu = tileUniforms(null, 1, 1, false)
-  private targets: GpuTarget[] = []
-  private blurTargets: GpuTarget[] = []
-  private coverageTargets: GpuTarget[] = []
+  /** Scale of the detail parameters for the current render (ADR-0049). */
+  private detailScale = 1
+  /** Target sets by canvas size, most recently used first (max 2: Develop alternates full and draft size). */
+  private readonly pool: PoolEntry<RenderSet<GpuTarget>>[] = []
+  /** The set of the current render's canvas size. */
+  private set: RenderSet<GpuTarget> | null = null
+  /** Bumped on every source texture change (`setImage`, device loss): part of the geometry cache key. */
+  private sourceVersion = 0
+  /** Render counter: a coverage cache slot used this frame is never evicted in it. */
+  private frame = 0
   private histTarget: GpuTarget | null = null
   private lutTex: GPUTexture | null = null
   private lutEnabled = false
   private dummy2D: GPUTexture | null = null
   private dummy3D: GPUTexture | null = null
   private readonly brushTex = new Map<string, { tex: GPUTexture; version: string }>()
+  /** Upload generation per AI mask id (cache key: a re-upload is a new texture). */
+  private readonly aiGen = new Map<string, number>()
+  private genCounter = 0
   private readonly aiMaskTex = new Map<string, GPUTexture>()
 
   private readonly pipelines = new Map<string, GPURenderPipeline>()
@@ -132,6 +159,7 @@ export class WebGPURenderer implements Renderer {
       this.dummy3D = this.makeDummy3D()
       // A lost device must not keep reporting itself as available.
       device.lost.then(() => {
+        this.sourceVersion++
         this.available = false
       })
       this.available = true
@@ -231,20 +259,31 @@ export class WebGPURenderer implements Renderer {
   }
 
   /**
-   * (Re)creates the ping-pong, blur and coverage targets when the size changes.
+   * Selects the target set of this canvas size, creating it (and evicting the least recently used size) if needed.
+   * `lastCleanTarget` stays valid: it lives in the previous (most recently used) set, which is never evicted here.
    * @param width - Width in pixels.
    * @param height - Height in pixels.
+   * @returns The set.
    */
-  private ensureTargets(width: number, height: number): void {
-    if (this.targets.length > 0 && this.targets[0].width === width && this.targets[0].height === height) return
-    for (const t of [...this.targets, ...this.blurTargets, ...this.coverageTargets]) t.texture.destroy()
-    this.lastCleanTarget = null
-    this.targets = [0, 1, 2].map(() => this.makeTarget(width, height, F16))
+  private ensureTargets(width: number, height: number): RenderSet<GpuTarget> {
     const bw = Math.max(1, Math.round(width / 2))
     const bh = Math.max(1, Math.round(height / 2))
-    this.blurTargets = [0, 1].map(() => this.makeTarget(bw, bh, U8))
-    // Full-res float16 coverage ping-pong (band-free gradient masks).
-    this.coverageTargets = [0, 1].map(() => this.makeTarget(width, height, F16))
+    this.set = acquireEntry(
+      this.pool,
+      `${width}x${height}`,
+      () => ({
+        targets: [0, 1, 2].map(() => this.makeTarget(width, height, F16)),
+        blurTargets: [0, 1].map(() => this.makeTarget(bw, bh, U8)),
+        // Full-res float16 coverage ping-pong (band-free gradient masks).
+        coverageTargets: [0, 1].map(() => this.makeTarget(width, height, F16)),
+        geometryKey: null,
+        coverage: new Map()
+      }),
+      set => {
+        for (const t of setTargets(set)) t.texture.destroy()
+      }
+    )
+    return this.set
   }
 
   /**
@@ -315,6 +354,7 @@ export class WebGPURenderer implements Renderer {
     this.linearColor = isLinearImage(source) ? source.color : null
     const tex = createSourceTexture(device, source)
     this.sourceTex = tex
+    this.sourceVersion++
     this.sourceW = source.width
     this.sourceH = source.height
   }
@@ -344,6 +384,7 @@ export class WebGPURenderer implements Renderer {
     // has v=0 at the bottom — that flip does NOT carry over to the WGSL port.)
     device.queue.copyExternalImageToTexture({ source }, { texture: tex }, [source.width, source.height])
     this.aiMaskTex.set(maskId, tex)
+    this.aiGen.set(maskId, ++this.genCounter)
   }
 
   /**
@@ -399,7 +440,7 @@ export class WebGPURenderer implements Renderer {
    */
   private getBrushTexture(mask: Extract<Mask, { kind: "brush" }>): GPUTexture {
     const device = this.device!
-    const version = `${mask.strokes.length}:${JSON.stringify(mask.strokes.at(-1)?.points.at(-1) ?? 0)}:${mask.strokes.reduce((n, s) => n + s.points.length, 0)}`
+    const version = brushVersion(mask)
     const cached = this.brushTex.get(mask.id)
     if (cached?.version === version) return cached.tex
     const w = 1024
@@ -420,53 +461,6 @@ export class WebGPURenderer implements Renderer {
   // ------------------------------------------------------------- uniforms
 
   /**
-   * Uniforms for the geometry pass.
-   * @param settings - The develop settings.
-   * @param applyCrop - Whether to apply the crop.
-   * @returns The uniform block.
-   */
-  private geometryUniforms(settings: EditSettings, applyCrop: boolean): Float32Array {
-    const g = settings.geometry
-    const c = settings.crop
-    const useCrop = applyCrop && c.enabled
-    const rect = useCrop ? c.rect : { x: 0, y: 0, width: 1, height: 1 }
-    const totalAngle = g.rotate + (useCrop ? c.angle : 0)
-    const lens = settings.lensProfile
-    const defr = settings.defringe
-    const d = new Float32Array(8 * 4)
-    const tu = this.tu
-    d.set(tu.tile, 24)
-    d.set(tu.srcRegion, 28)
-    d.set([rect.x, rect.y, rect.width, rect.height], 0)
-    const cover = coverScale(settings, tu.srcSize[0] / Math.max(tu.srcSize[1], 1), applyCrop)
-    d.set(
-      [degToRad(totalAngle), (g.scale / 100) * cover, g.aspect / 100, lens.enabled ? lens.distortion / 100 : 0],
-      4
-    )
-    d.set([g.flipH ? -1 : 1, g.flipV ? -1 : 1, g.vertical / 100, g.horizontal / 100], 8)
-    d.set(
-      [
-        g.xOffset / 100,
-        -g.yOffset / 100,
-        lens.enabled ? lens.caRed / 100 : 0,
-        lens.enabled ? lens.caBlue / 100 : 0
-      ],
-      12
-    )
-    d.set(
-      [
-        defr.enabled ? clamp(defr.amount / 100, 0, 1) : 0,
-        lens.enabled ? lens.vignetteAmount / 100 : 0,
-        clamp(lens.vignetteMidpoint / 100, 0, 1),
-        tu.srcSize[0] / Math.max(tu.srcSize[1], 1)
-      ],
-      16
-    )
-    d.set([g.rotate90 / 90, ...tu.srcSize, 0], 20)
-    return d
-  }
-
-  /**
    * Uniforms for the global adjustment pass.
    * @param settings - The develop settings.
    * @returns The uniform block.
@@ -478,6 +472,11 @@ export class WebGPURenderer implements Renderer {
     d.set([settings.contrast / 100, settings.highlights / 100, settings.shadows / 100, settings.whites / 100], 4)
     d.set([settings.blacks / 100, settings.vibrance / 100, settings.saturation / 100, settings.dehaze / 100], 8)
     if (this.linearColor) clearDisplayTone(d) // PV2 applies these in the linear prologue (d[28..29])
+    const curve = toneCurveTable(settings.toneCurve)
+    if (curve) {
+      d[ADJUST_CURVE_SLOT * 4] = 1
+      d.set(curve, (ADJUST_CURVE_SLOT + 1) * 4)
+    }
     const cg = settings.colorGrading
     const lutOn = this.lutEnabled && settings.lut.enabled && this.lutTex !== null
     d.set([settings.monochrome ? 1 : 0, lutOn ? 1 : 0, settings.lut.intensity / 100, cg.blending / 100], 12)
@@ -486,20 +485,12 @@ export class WebGPURenderer implements Renderer {
       const a = settings.hsl[range]
       d.set([a.hue / 100, a.sat / 100, a.lum / 100, 0], (5 + i) * 4)
     })
-    /**
-     * RGB offset for a colour-grading wheel.
-     * @param wheel - Hue in degrees and saturation 0-100.
-     * @returns The tint to add.
-     */
-    const wheelTint = (wheel: { hue: number; sat: number }): [number, number, number] => {
-      const [r, g2, b] = hslToRgb(wheel.hue, 1, 0.5)
-      const s = wheel.sat / 100
-      return [(r - 0.5) * s, (g2 - 0.5) * s, (b - 0.5) * s]
-    }
-    d.set([...wheelTint(cg.shadows), 0], 13 * 4)
-    d.set([...wheelTint(cg.midtones), 0], 14 * 4)
-    d.set([...wheelTint(cg.highlights), 0], 15 * 4)
-    d.set([cg.shadows.lum / 100, cg.midtones.lum / 100, cg.highlights.lum / 100, 0], 16 * 4)
+    // Global rides in the four .w lanes: its tint (r, g, b) and its luminance.
+    const global = wheelTint(cg.global)
+    d.set([...wheelTint(cg.shadows), global[0]], 13 * 4)
+    d.set([...wheelTint(cg.midtones), global[1]], 14 * 4)
+    d.set([...wheelTint(cg.highlights), global[2]], 15 * 4)
+    d.set([cg.shadows.lum / 100, cg.midtones.lum / 100, cg.highlights.lum / 100, cg.global.lum / 100], 16 * 4)
     return d
   }
 
@@ -528,7 +519,12 @@ export class WebGPURenderer implements Renderer {
       d.set([0, 0.5], 12)
     }
     d.set(
-      [(mask.refineExpand ?? 0) / 100, (mask.refineSmooth ?? 0) / 100, 1 / tu.outputWidth, 1 / tu.outputHeight],
+      [
+        (mask.refineExpand ?? 0) / 100,
+        (mask.refineSmooth ?? 0) / 100,
+        this.detailScale / tu.outputWidth,
+        this.detailScale / tu.outputHeight
+      ],
       24
     )
     return d
@@ -551,41 +547,33 @@ export class WebGPURenderer implements Renderer {
   }
 
   /**
-   * Renders a mask group's combined coverage into a coverage target.
+   * A mask group's combined coverage: cached per group (shape inputs only, never its adjustments), else rendered
+   * into a coverage target.
    * @param encoder - The command encoder.
    * @param group - The mask group.
    * @returns The target holding the coverage.
    */
   private buildGroupCoverage(encoder: GPUCommandEncoder, group: MaskGroup): GpuTarget {
-    let cur = this.coverageTargets[0]
-    let alt = this.coverageTargets[1]
-    // Base starts the group ("new"); prevCov (alt) is bound but unread.
-    this.drawPass(
-      encoder,
-      "coverage",
-      MODULE_COVERAGE,
-      cur.view,
-      F16,
-      this.coverageUniforms(group.base, 0),
-      alt.view,
-      this.maskTextureFor(group.base)
-    )
-    for (const component of group.components) {
-      if (!component.enabled) continue
-      if (component.kind.startsWith("ai-") && !this.aiMaskTex.has(component.id)) continue
+    const set = this.set!
+    const steps = coverageSteps(group, id => this.aiMaskTex.has(id))
+    const key = coverageKey(group.base, steps, this.tu, this.detailScale, id => this.aiGen.get(id))
+    const hit = lookupCoverage(set.coverage, key, this.frame)
+    if (hit) return hit
+    const { width, height } = set.targets[0]
+    const dest = claimCoverageSlot(set.coverage, key, this.frame, () => this.makeTarget(width, height, R16))
+    // The base starts the group ("new"; its prevCov is bound but unread).
+    return foldCoverage(group.base, steps, set.coverageTargets, dest, (m, prev, out, mode) =>
       this.drawPass(
         encoder,
         "coverage",
         MODULE_COVERAGE,
-        alt.view,
-        F16,
-        this.coverageUniforms(component, combineCode(combineModeOf(component))),
-        cur.view,
-        this.maskTextureFor(component)
+        out.view,
+        out.format,
+        this.coverageUniforms(m, mode),
+        prev.view,
+        this.maskTextureFor(m)
       )
-      ;[cur, alt] = [alt, cur]
-    }
-    return cur
+    )
   }
 
   // ------------------------------------------------------------------ render
@@ -649,7 +637,9 @@ export class WebGPURenderer implements Renderer {
     const height = this.canvas.height
     if (width === 0 || height === 0) return
     this.tu = tileUniforms(opts.tile ?? null, width, height, false, this.sourceW, this.sourceH)
-    this.ensureTargets(width, height)
+    this.detailScale = opts.detailScale ?? 1
+    const set = this.ensureTargets(width, height)
+    this.frame++
     // A crop resizes the canvas. Safari keeps showing the previous frame under the new one (a ghost of the uncropped
     // photo) unless the context is configured again for the new size.
     const size = `${width}x${height}`
@@ -660,18 +650,16 @@ export class WebGPURenderer implements Renderer {
     this.ringOffset = 0
 
     const encoder = device.createCommandEncoder()
-    const [t0, t1, t2] = this.targets
-    const srcView = this.sourceTex.createView()
+    const [t0, t1, t2] = set.targets
 
-    this.drawPass(
-      encoder,
-      "geometry",
-      MODULE_GEOMETRY,
-      t0.view,
-      F16,
-      this.geometryUniforms(settings, opts.applyCrop),
-      srcView
-    )
+    // t0 is written only by the geometry pass: skip it while none of its inputs changed.
+    const cover = coverScale(settings, this.tu.srcSize[0] / Math.max(this.tu.srcSize[1], 1), opts.applyCrop)
+    const gKey = geometryKey(settings, opts.applyCrop, this.tu, cover, width, height, this.sourceVersion)
+    if (set.geometryKey !== gKey) {
+      const uniforms = geometryUniforms(settings, opts.applyCrop, this.tu, cover)
+      this.drawPass(encoder, "geometry", MODULE_GEOMETRY, t0.view, F16, uniforms, this.sourceTex.createView())
+      set.geometryKey = gKey
+    }
 
     // A linear RAW's "original" is its as-shot rendering (ADJUST at defaults), not the raw camera data.
     const original = opts.showOriginal && !this.linearColor
@@ -708,7 +696,7 @@ export class WebGPURenderer implements Renderer {
       MODULE_FINISH,
       spare.view,
       F16,
-      finishUniforms(settings, current, grainSeed, this.tu),
+      finishUniforms(settings, current, grainSeed, this.tu, this.detailScale, opts.outputSharpen ?? 0),
       current.view,
       blur.view
     )
@@ -764,10 +752,10 @@ export class WebGPURenderer implements Renderer {
    * @returns The blurred target.
    */
   private passBlur(encoder: GPUCommandEncoder, source: GpuTarget): GpuTarget {
-    const [bA, bB] = this.blurTargets
-    const h = new Float32Array([1 / bA.width, 0, 0, 0])
+    const [bA, bB] = this.set!.blurTargets
+    const h = new Float32Array([1 / bA.width, 0, this.detailScale, 0])
     this.drawPass(encoder, "blur", MODULE_BLUR, bA.view, U8, h, source.view)
-    const vDir = new Float32Array([0, 1 / bA.height, 0, 0])
+    const vDir = new Float32Array([0, 1 / bA.height, this.detailScale, 0])
     this.drawPass(encoder, "blur", MODULE_BLUR, bB.view, U8, vDir, bA.view)
     return bB
   }
@@ -893,7 +881,7 @@ export class WebGPURenderer implements Renderer {
 
   /** Destroys every GPU resource. */
   dispose(): void {
-    for (const t of [...this.targets, ...this.blurTargets, ...this.coverageTargets]) t.texture.destroy()
+    for (const entry of this.pool) for (const t of setTargets(entry.value)) t.texture.destroy()
     this.histTarget?.texture.destroy()
     this.sourceTex?.destroy()
     this.lutTex?.destroy()
@@ -904,9 +892,8 @@ export class WebGPURenderer implements Renderer {
     this.brushTex.clear()
     this.aiMaskTex.clear()
     this.uniformRing?.destroy()
-    this.targets = []
-    this.blurTargets = []
-    this.coverageTargets = []
+    this.pool.length = 0
+    this.set = null
     this.histTarget = null
     this.lastCleanTarget = null
     this.available = false

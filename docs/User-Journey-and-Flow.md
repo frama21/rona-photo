@@ -39,26 +39,26 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 
 ### UJ-01 — First edit to export in 60 seconds (P2, new user)
 
-| Stage     | User goal               | User actions                               | System behaviour                                                                                                   | Pain / risk to design against             | REQ               |
-| --------- | ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ----------------- |
-| 1. Arrive | Understand what this is | Opens the URL                              | Boot splash paints before JS; Welcome shows aperture hero, "New Project", "Open Folder", privacy line _(baseline)_ | Blank screen while loading; unclear value | PRF-001, DSN-001  |
-| 2. Create | Start with zero setup   | Chooses New Project                        | Project created (folder-bound in Chrome/Edge, OPFS elsewhere); mode explained in one sentence                      | Confusion over "where do my files go?"    | DAT-001, A11Y-001 |
-| 3. Import | Get photos in           | Drops files/folder                         | Progress with counts; thumbnails appear progressively; duplicates flagged                                          | Large drops feel frozen                   | PRF-003, ARC-010  |
-| 4. Open   | See one photo large     | Double-clicks a thumbnail (or presses `D`) | Route change with "develop" motion; preview loads at project preview size                                          | Flash of empty canvas                     | DSN-004           |
-| 5. Edit   | Make it look better     | Drags Exposure; optionally Auto            | Canvas updates within a frame; Auto blends the heuristic with the AI model into one undo step _(baseline)_         | Slider lag on weak devices                | PRF-003, UIK-003  |
-| 6. Export | Get a file out          | `Cmd/Ctrl+Shift+E`                         | Quick export with last-used settings; file lands in chosen destination; completion notice                          | Not knowing where the file went           | A11Y-005          |
+| Stage     | User goal               | User actions                               | System behaviour                                                                                                           | Pain / risk to design against             | REQ               |
+| --------- | ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------- |
+| 1. Arrive | Understand what this is | Opens the URL                              | Boot splash paints before JS; Welcome shows the mark and wordmark, "New project", "Open folder", privacy line _(baseline)_ | Blank screen while loading; unclear value | PRF-001, DSN-001  |
+| 2. Create | Start with zero setup   | Chooses New project                        | Project created (folder-bound in Chrome/Edge, OPFS elsewhere); mode explained in one sentence                              | Confusion over "where do my files go?"    | DAT-001, A11Y-001 |
+| 3. Import | Get photos in           | Drops files/folder                         | Progress with counts; thumbnails appear progressively; duplicates flagged                                                  | Large drops feel frozen                   | PRF-003, ARC-010  |
+| 4. Open   | See one photo large     | Double-clicks a thumbnail (or presses `D`) | Route change with "develop" motion; preview loads at project preview size                                                  | Flash of empty canvas                     | DSN-004           |
+| 5. Edit   | Make it look better     | Drags Exposure; optionally Auto            | Canvas updates within a frame; Auto blends the heuristic with the AI model into one undo step _(baseline)_                 | Slider lag on weak devices                | PRF-003, UIK-003  |
+| 6. Export | Get a file out          | `Cmd/Ctrl+Shift+E`                         | Quick export with last-used settings; file lands in chosen destination; completion notice                                  | Not knowing where the file went           | A11Y-005          |
 
 ### UJ-02 — Wedding cull, edit and batch export (P1)
 
-| Stage              | User goal                   | User actions                                                 | System behaviour                                                                                 | Pain / risk                  | REQ               |
-| ------------------ | --------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ---------------------------- | ----------------- |
-| 1. Ingest          | Load 3–5k RAWs              | Imports a folder recursively                                 | Embedded-preview decode first; thumbnails 320/640/1280; pHash duplicate skip; progressive insert | Import blocks the UI         | ARC-010, PRF-004  |
-| 2. Cull            | Reduce to ~500 keepers      | Keys `P`/`X`, stars `1–5`, labels; filters; Survey/Compare   | Virtualised grid stays smooth at 10k; ratings toggle; compare 2–4 with elimination               | Grid jank; accidental reject | ARC-010, A11Y-007 |
-| 3. Select edit set | Focus on ~200 heroes        | Smart collection "Picks"; custom order                       | Smart collections evaluate rules; drag-reorder **or** Move up/down _(new)_                       | Drag-only reordering         | A11Y-002          |
-| 4. Hero edit       | Perfect the look            | Develop tools, masks (incl. AI Subject), Retouch             | Live render; history per slider release; snapshots                                               | Complex panels overwhelm     | UIK-003, ARC-007  |
-| 5. Sync            | Apply look to similar shots | Selective Sync dialog; Auto-Sync; Match Exposures; Undo      | Panels chosen; crop/retouch/geometry excluded by default _(baseline)_                            | Overwriting per-photo work   | UIK-002           |
-| 6. Deliver         | Web and print sets          | Export dialog: presets, 16-bit TIFF Adobe RGB, web JPEG sRGB | Queue with progress, ETA, cancel; worker-based; EXIF and ICC written                             | Long exports freeze the tab  | PRF-004, SEC-007  |
-| 7. Extra (new)     | Recover richer metadata     | Imports images edited earlier elsewhere                      | `.xmp` develop settings are **read back** at import _(new)_                                      | Losing prior edits           | FTR-001           |
+| Stage              | User goal                   | User actions                                                                                       | System behaviour                                                                                 | Pain / risk                  | REQ               |
+| ------------------ | --------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------- | ----------------- |
+| 1. Ingest          | Load 3–5k RAWs              | Imports a folder recursively                                                                       | Embedded-preview decode first; thumbnails 320/640/1280; pHash duplicate skip; progressive insert | Import blocks the UI         | ARC-010, PRF-004  |
+| 2. Cull            | Reduce to ~500 keepers      | Keys `P`/`X`, stars `1–5` (or `Shift+1–5`), labels `6–9` (or `Shift+6–9`); filters; Survey/Compare | Virtualised grid stays smooth at 10k; ratings toggle; compare 2–4 with elimination               | Grid jank; accidental reject | ARC-010, A11Y-007 |
+| 3. Select edit set | Focus on ~200 heroes        | Smart collection "Picks"; custom order                                                             | Smart collections evaluate rules; drag-reorder **or** Move up/down _(new)_                       | Drag-only reordering         | A11Y-002          |
+| 4. Hero edit       | Perfect the look            | Develop tools, masks (incl. AI Subject), Retouch                                                   | Live render; history per slider release; snapshots                                               | Complex panels overwhelm     | UIK-003, ARC-007  |
+| 5. Sync            | Apply look to similar shots | Selective Sync dialog; Auto-Sync; Match Exposures; Undo                                            | Panels chosen; crop/retouch/geometry excluded by default _(baseline)_                            | Overwriting per-photo work   | UIK-002           |
+| 6. Deliver         | Web and print sets          | Export dialog: presets, 16-bit TIFF Adobe RGB, web JPEG sRGB                                       | Queue with progress, ETA, cancel; worker-based; EXIF and ICC written                             | Long exports freeze the tab  | PRF-004, SEC-007  |
+| 7. Extra (new)     | Recover richer metadata     | Imports images edited earlier elsewhere                                                            | `.xmp` develop settings are **read back** at import _(new)_                                      | Losing prior edits           | FTR-001           |
 
 ### UJ-03 — Studio preset pack and consistent look (P3)
 
@@ -229,10 +229,11 @@ sequenceDiagram
   S->>ST: set adjustment (live value)
   ST-->>R: renderVersion changes
   R->>G: one rAF-coalesced render
-  G-->>U: updated canvas
+  G-->>U: updated canvas (a half-size draft while the control is dragged)
   G-->>ST: histogram sample (throttled)
   U->>S: release or confirm
   S->>ST: commit labeled history entry
+  ST-->>G: final full-size render
   ST->>DB: debounced atomic save
   DB-->>ST: save status (idle, saving, saved, error)
 ```
@@ -350,17 +351,18 @@ flowchart TD
 
 ### 5.1 Screens and overlays
 
-| Screen / overlay | Purpose                                                  | Reached from                         | Responsive form                                     |
-| ---------------- | -------------------------------------------------------- | ------------------------------------ | --------------------------------------------------- |
-| Welcome          | Recent projects, New Project, Open Folder                | App start                            | Single column on mobile                             |
-| Library          | Grid, sidebar (collections, keywords, filters), metadata | Welcome, `G`                         | Sidebar → drawer (tablet) → overlay (mobile)        |
-| Develop          | Viewer, side toolbar, adjustment panel, filmstrip        | Library (`D`, double-click)          | Panel → drawer (tablet) → bottom sheet (mobile)     |
-| Compare / Survey | Side-by-side 2–4 photos, overlay mode                    | Library selection                    | Stacked on mobile                                   |
-| Import dialog    | Drop zone, options                                       | Welcome, Library                     | Full-height sheet on mobile                         |
-| Export dialog    | Output settings, progress                                | Library, Develop, `Cmd/Ctrl+Shift+E` | Full-height sheet on mobile                         |
-| Sync dialog      | Panel checklist for sync                                 | Grid / filmstrip                     | Dialog                                              |
-| Enhancement      | Denoise / super-resolution options                       | Context menu                         | Dialog                                              |
-| Settings         | About, Appearance, Performance, Storage                  | Navbar, menu                         | **Dialog** (confirmed); full-height sheet on mobile |
+| Screen / overlay | Purpose                                                                                    | Reached from                         | Responsive form                                     |
+| ---------------- | ------------------------------------------------------------------------------------------ | ------------------------------------ | --------------------------------------------------- |
+| Welcome          | Recent projects, New project, Open folder                                                  | App start                            | Single column on mobile                             |
+| Library          | Grid, sidebar (collections, keywords, filters), metadata                                   | Welcome, `G`                         | Sidebar → drawer (tablet) → overlay (mobile)        |
+| Develop          | Viewer, side toolbar, adjustment panel, filmstrip                                          | Library (`D`, double-click)          | Panel → drawer (tablet) → bottom sheet (mobile)     |
+| Compare / Survey | Side-by-side 2–4 photos, overlay mode                                                      | Library selection                    | Stacked on mobile                                   |
+| Import dialog    | Drop zone, options                                                                         | Welcome, Library                     | Full-height sheet on mobile                         |
+| Export dialog    | Output settings, progress                                                                  | Library, Develop, `Cmd/Ctrl+Shift+E` | Full-height sheet on mobile                         |
+| Sync dialog      | Panel checklist for sync                                                                   | Grid / filmstrip                     | Dialog                                              |
+| Enhancement      | Denoise / super-resolution options                                                         | Context menu                         | Dialog                                              |
+| Settings         | About, Appearance, Shortcuts, Performance, Storage, MCP (desktop only), Changelog          | Navbar, menu                         | **Dialog** (confirmed); full-height sheet on mobile |
+| Suite workflow   | How NATA, RONA and KALA share one folder; step 4 is "AI agent (optional)" (Settings > MCP) | Help menu                            | Dialog                                              |
 
 ### 5.2 Navigation model
 
@@ -409,13 +411,13 @@ Every interaction that relies on dragging, path-based gestures, long-press, or m
 | Edge-swipe to open drawer                                           | Visible menu button                                                                                                                         | "Sidebar opened"                |
 | Drag-and-drop import                                                | "Choose files / Choose folder" buttons                                                                                                      | "Import started, 48 files"      |
 
-Single-character shortcuts (`G`, `D`, `E`, `P`, `X`, `U`, `R`, `Q`, `K`, `M`, and others) follow WCAG 2.1.4: they can be turned off or remapped in Settings, and are inactive while a text field has focus.
+Single-character shortcuts (`G`, `D`, `E`, `P`, `X`, `U`, `R`, `Q`, `K`, `M`, and others) follow WCAG 2.1.4: they can be turned off or rebound in Settings ▸ Shortcuts (or the Keyboard Shortcuts dialog), and are inactive while a text field has focus.
 
 ## 7. Focus and landmarks (summary; full spec in UI/UX document)
 
 | Screen  | Landmarks                                                                                                 | Initial focus                  | Notes                                                |
 | ------- | --------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------- |
-| Welcome | `banner`, `main`                                                                                          | Primary action ("New Project") | Skip-link first                                      |
+| Welcome | `banner`, `main`                                                                                          | Primary action ("New project") | Skip-link first                                      |
 | Library | `banner`, `navigation` (sidebar), `main` (grid), `complementary` (metadata)                               | Grid                           | Roving focus in the virtualised grid                 |
 | Develop | `banner`, `navigation` (left panel), `main` (canvas), `complementary` (adjustments), `region` (filmstrip) | Canvas                         | Focus never obscured by filmstrip or toasts (2.4.11) |
 | Dialogs | `dialog` with label and description                                                                       | First invalid or first field   | Focus returns to the trigger on close                |

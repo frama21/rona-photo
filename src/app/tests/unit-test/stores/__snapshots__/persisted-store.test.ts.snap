@@ -1,0 +1,63 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`persisted rona-store compatibility > first visit (nothing stored) 1`] = `
+{
+  "gridThumbSize": "medium",
+  "state": {
+    "accentColor": "ember",
+    "gpuBackend": "auto",
+    "locale": "en",
+    "openPanels": [
+      "light",
+    ],
+    "reduceMotion": false,
+    "shortcutOverrides": {},
+    "singleKeyShortcuts": true,
+    "theme": "dark",
+  },
+  "written": "{"state":{"ui":{"theme":"dark","accentColor":"ember","locale":"en","defaultExportQuality":85,"cropGuide":"thirds","gpuBackend":"auto","notifyOnExport":false,"sidebarOpen":true,"panelOpen":true,"filmstripVisible":true,"openPanels":["light"],"shortcutOverrides":{},"singleKeyShortcuts":true,"reduceMotion":false,"showShortcutHints":true,"mobileHistogram":true},"catalog":{"gridThumbSize":"medium"},"mcp":{"enabled":false,"port":41173}},"version":4}",
+}
+`;
+
+exports[`persisted rona-store compatibility > v1.3.0 blob (unversioned) 1`] = `
+{
+  "gridThumbSize": "large",
+  "state": {
+    "accentColor": "ember",
+    "gpuBackend": "auto",
+    "locale": "en",
+    "openPanels": [
+      "light",
+    ],
+    "reduceMotion": false,
+    "shortcutOverrides": {
+      "undo": "ctrl+u",
+    },
+    "singleKeyShortcuts": true,
+    "theme": "dark",
+  },
+  "written": "{"state":{"ui":{"theme":"dark","accentColor":"ember","locale":"en","defaultExportQuality":92,"cropGuide":"thirds","gpuBackend":"auto","notifyOnExport":true,"sidebarOpen":false,"panelOpen":true,"filmstripVisible":true,"openPanels":["light"],"shortcutOverrides":{"undo":"ctrl+u"},"singleKeyShortcuts":true,"reduceMotion":false,"showShortcutHints":true,"mobileHistogram":true},"catalog":{"gridThumbSize":"large"},"mcp":{"enabled":false,"port":41173}},"version":4}",
+}
+`;
+
+exports[`persisted rona-store compatibility > v2 blob (version 4) 1`] = `
+{
+  "gridThumbSize": "small",
+  "state": {
+    "accentColor": "teal",
+    "gpuBackend": "webgl2",
+    "locale": "id",
+    "openPanels": [
+      "light",
+      "color",
+    ],
+    "reduceMotion": true,
+    "shortcutOverrides": {
+      "redo": "ctrl+shift+y",
+    },
+    "singleKeyShortcuts": false,
+    "theme": "light",
+  },
+  "written": "{"state":{"ui":{"theme":"light","accentColor":"teal","locale":"id","defaultExportQuality":80,"cropGuide":"golden","gpuBackend":"webgl2","notifyOnExport":false,"sidebarOpen":true,"panelOpen":false,"filmstripVisible":false,"openPanels":["light","color"],"shortcutOverrides":{"redo":"ctrl+shift+y"},"singleKeyShortcuts":false,"reduceMotion":true,"showShortcutHints":true,"mobileHistogram":true},"catalog":{"gridThumbSize":"small"},"mcp":{"enabled":false,"port":41173}},"version":4}",
+}
+`;

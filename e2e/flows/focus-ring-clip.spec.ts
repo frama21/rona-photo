@@ -53,6 +53,10 @@ async function clippedRings(page: Page): Promise<string[]> {
         const atEndX = a.scrollLeft + a.clientWidth >= a.scrollWidth - 0.5
         const atStartY = a.scrollTop <= 0.5
         const atEndY = a.scrollTop + a.clientHeight >= a.scrollHeight - 0.5
+        // An item a scrolled list has brought right up to its edge (not at that end) is one the list is scrolling past.
+        if (s.overflowX !== "visible" && a.scrollWidth > a.clientWidth + 0.5) {
+          if ((!atStartX && r.left - L < RING) || (!atEndX && R - r.right < RING)) break
+        }
         if (s.overflowX !== "visible") {
           if (atStartX && r.left >= L - 0.5 && r.left - L < RING) cut.push("left")
           if (atEndX && r.right <= R + 0.5 && R - r.right < RING) cut.push("right")
@@ -136,7 +140,7 @@ async function auditSettings(page: Page, all: string[], prefix: string): Promise
   const dialog = page.getByRole("dialog", { name: "Settings" })
   await dialog.waitFor()
   for (const name of SETTINGS_SECTIONS) {
-    const item = dialog.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name })
+    const item = dialog.getByRole("tablist", { name: "Settings sections" }).getByRole("tab", { name })
     if (await item.count()) {
       await item.click()
       await audit(page, all, `${prefix} Settings > ${name}`)
@@ -163,7 +167,7 @@ for (const viewport of [
     await audit(page, all, `${v} Library`)
     await auditSettings(page, all, `${v} Library`)
 
-    await page.getByRole("button", { name: "Export" }).first().click()
+    await page.getByRole("button", { name: "Export", exact: true }).first().click()
     await audit(page, all, `${v} Export`)
     await page.getByRole("switch", { name: "Watermark" }).click()
     await page.getByRole("button", { name: "Edit the watermark" }).click()
@@ -171,7 +175,7 @@ for (const viewport of [
     await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
 
-    await page.getByRole("button", { name: "Import Photos" }).first().click()
+    await page.getByRole("button", { name: "Import photos" }).first().click()
     await audit(page, all, `${v} Import`)
     await page.keyboard.press("Escape")
 

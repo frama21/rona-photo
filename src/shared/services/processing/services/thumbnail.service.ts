@@ -12,6 +12,10 @@
  * demosaic preview yet (never opened in Develop) is left on its fast camera-JPEG
  * thumbnail and self-heals the first time it is opened — except after a batch
  * sync, where sync-refresh.service builds the preview and renders at once.
+ *
+ * Amended by ADR-0048: thumbnail-freshness.service also enqueues every edited photo whose generation is behind
+ * (mounted or not); a failed render is retried with a backoff (3 tries per `id:sig`) instead of being given up for
+ * the session; an edited PV2 RAW whose linear cache was evicted is decoded again at background priority.
  */
 
 import {
@@ -22,19 +26,25 @@ import {
   type ImageRecord
 } from "@/shared/entities/image-record"
 import { loadCachedLinear } from "./linear-cache.service"
-import { storage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
-import type { Renderer } from "@/core/render/types/renderer.types"
-import { createRendererLease } from "@/core/render/helpers/renderer-lease.helper"
+import type { Renderer } from "@/core/render/types"
+import { createRendererLease } from "@/core/render/services"
 import { previewAssetName } from "./preview-asset.service"
-import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helper"
+import { generateThumbnails } from "@/core/codecs/decode/helpers"
 import { renderRecordToCanvas } from "./render-image.service"
-import { DISPLAY_SIZES, CAPTURE_MAX } from "@/shared/services/processing/constants/thumbnail.constant"
-import type { Job } from "@/shared/services/processing/types/thumbnail.types"
-import type { LinearImage } from "@/core/color/types/raw-color.types"
+import { CAPTURE_MAX, DISPLAY_SIZES, NEEDS_LINEAR, SKIPPED } from "@/shared/services/processing/constants"
+import type { Job } from "@/shared/services/processing/types"
+import type { LinearImage } from "@/core/color/types"
 import { shouldMatch, storePhotoLook } from "./photo-match.service"
+import { warmEditSource } from "./preview-loader.service"
+import { setThumbnailPort } from "./thumbnail-port.service"
+import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helpers"
+import { FAILURE_BACKOFF_MS, MAX_FAILURES } from "../constants"
 
 const stack: string[] = []
+/** `${id}:${sig}` left on its camera JPEG; not queued again until `invalidateThumbnail` (first Develop open). */
+const skipped = new Set<string>()
 
 // -- Singleton offscreen renderer (amortizes the WebGL2 context + 6-program
 //    GLSL compile; one instance respects the live-context cap). ----------------
@@ -82,9 +92,9 @@ function clearMaskTextures(image: ImageRecord): void {
  * records the new generation. Returns false (a no-op) when the preview is
  * absent — a cold RAW with no demosaic — so the caller can stop retrying it.
  * @param requested - The photo (its latest record is used).
- * @returns True when new thumbnails were written.
+ * @returns True when new thumbnails were written; NEEDS_LINEAR when a PV2 RAW has no linear source to render from.
  */
-async function regenerate(requested: ImageRecord): Promise<boolean> {
+async function regenerate(requested: ImageRecord): Promise<boolean | typeof NEEDS_LINEAR> {
   const projectId = useAppStore.getState().catalog.projectId
   if (!projectId) return false
   /**
@@ -103,7 +113,7 @@ async function regenerate(requested: ImageRecord): Promise<boolean> {
     linear = await loadCachedLinear(projectId, image)
     if (linear) await storePhotoLook(image, linear)
     image = latest()
-    if (shouldMatch(image)) return false
+    if (shouldMatch(image)) return NEEDS_LINEAR
   }
 
   const sig = renderSignature(image)
@@ -132,7 +142,7 @@ async function regenerate(requested: ImageRecord): Promise<boolean> {
         linear ??= await loadCachedLinear(projectId, image)
         // Its linear source was dropped by the cache limit (ADR-0033): the 8-bit preview would draw the edits with the
         // display-referred maths, not Develop's. The thumbnail on disk stays until the RAW is decoded again.
-        if (!linear) return false
+        if (!linear) return NEEDS_LINEAR
       }
       await renderRecordToCanvas(r, canvas, source, image, {
         applyCrop: true,
@@ -192,10 +202,37 @@ let serial: Promise<unknown> = Promise.resolve()
  * @param image - The photo.
  * @returns True when new thumbnails were written.
  */
-function regenerateSerial(image: ImageRecord): Promise<boolean> {
+function regenerateSerial(image: ImageRecord): Promise<boolean | typeof NEEDS_LINEAR> {
   const run = serial.then(() => regenerate(image))
   serial = run.catch(() => undefined)
   return run
+}
+
+/**
+ * Regenerates a thumbnail, decoding an evicted RAW again at background priority when its linear source is gone
+ * (warmEditSource renders through renderThumbnailNow, so this must run outside the serial chain). A constrained
+ * device does it only for a photo on screen, never in bulk.
+ * @param image - The photo.
+ * @param visible - Whether a cell showing it is mounted.
+ * @returns True when the thumbnail now matches the record.
+ */
+async function refresh(image: ImageRecord, visible: boolean): Promise<boolean | typeof SKIPPED> {
+  const result = await regenerateSerial(image)
+  if (result !== NEEDS_LINEAR) return result
+  // An unedited RAW keeps its camera JPEG until it is opened (ADR-0033 decision 1): never decoded for a thumbnail.
+  if (!(image.isRaw && image.processed)) return SKIPPED
+  if (importProfile().concurrency === 1 && !visible) return false
+  await warmEditSource(image)
+  return isThumbnailCurrent(latestOf(image))
+}
+
+/**
+ * The photo's record as it is now in the catalog.
+ * @param image - A record of the photo.
+ * @returns The current record (the argument when it left the catalog).
+ */
+function latestOf(image: ImageRecord): ImageRecord {
+  return useAppStore.getState().catalog.images.find(i => i.id === image.id) ?? image
 }
 
 /**
@@ -206,13 +243,12 @@ function regenerateSerial(image: ImageRecord): Promise<boolean> {
  */
 export async function renderThumbnailNow(image: ImageRecord): Promise<boolean> {
   if (isThumbnailCurrent(image)) return true
-  attempted.add(`${image.id}:${renderSignature(image)}`)
-  return regenerateSerial(image)
+  return (await refresh(image, true)) === true
 }
 
 const jobs = new Map<string, Job>() // LIFO: the last row scrolled to rest drains first
-/** `${id}:${sig}` already attempted this session — stops cold-RAW re-queue storms. */
-const attempted = new Set<string>()
+/** `${id}:${sig}` → definite failures so far and when the next try is allowed; at MAX_FAILURES it is left alone. */
+const failures = new Map<string, { count: number; nextAt: number }>()
 let draining = false
 
 /**
@@ -252,17 +288,40 @@ function pump(): void {
       return
     }
     const job = jobs.get(id)!
-    const sig = renderSignature(job.image)
-    attempted.add(`${id}:${sig}`)
+    const image = latestOf(job.image)
+    const key = `${id}:${renderSignature(image)}`
+    let ok: boolean | typeof SKIPPED = true
     try {
       // renderThumbnailNow may have produced this generation while the job waited.
-      if (!isThumbnailCurrent(job.image)) await regenerateSerial(job.image)
+      if (!isThumbnailCurrent(image)) ok = await refresh(image, job.refs > 0)
     } catch {
-      // A failed regen leaves the stale thumbnail in place — never blank.
+      ok = false // a failed regen leaves the stale thumbnail in place — never blank
     }
-    jobs.delete(id)
+    if (ok === SKIPPED) skipped.add(key)
+    else if (!ok) recordFailure(key, id)
+    else failures.delete(key)
+    // An edit that landed while this one rendered keeps the job for another round.
+    const now = jobs.get(id)
+    if (now && renderSignature(latestOf(now.image)) !== renderSignature(image)) stack.push(id)
+    else jobs.delete(id)
     pump()
   })
+}
+
+/**
+ * Counts a definite failure of one `id:sig` and, while tries remain, re-requests it after the backoff.
+ * @param key - `${id}:${sig}`.
+ * @param id - The photo id.
+ */
+function recordFailure(key: string, id: string): void {
+  const count = (failures.get(key)?.count ?? 0) + 1
+  const delay = FAILURE_BACKOFF_MS[Math.min(count, FAILURE_BACKOFF_MS.length) - 1]
+  failures.set(key, { count, nextAt: Date.now() + delay })
+  if (count >= MAX_FAILURES) return
+  setTimeout(() => {
+    const image = useAppStore.getState().catalog.images.find(i => i.id === id)
+    if (image) requestThumbnail(image, true) // pinned: a retry is wanted whether or not its cell is still on screen
+  }, delay)
 }
 
 /** Starts draining the queue unless it already is. */
@@ -273,53 +332,57 @@ function scheduleDrain(): void {
 }
 
 /**
- * Marks an image's thumbnail as wanted (call on cell mount). Enqueues a
- * regeneration only if the stored generation is behind the record and this
- * exact signature has not already been attempted this session.
+ * Marks an image's thumbnail as wanted (call on cell mount, or pinned from the freshness service). Enqueues a
+ * regeneration only if the stored generation is behind the record and this `id:sig` has not used up its retries or
+ * is still backing off after a failure.
  * @param image - The photo.
+ * @param pinned - Keep the job when the cell scrolls away (a request not tied to a mounted cell).
  */
-export function requestThumbnail(image: ImageRecord): void {
+export function requestThumbnail(image: ImageRecord, pinned = false): void {
   const sig = renderSignature(image)
   if (sig === SOURCE_SIG) return
   if (isThumbnailCurrent(image)) return
-  if (attempted.has(`${image.id}:${sig}`)) return
+  if (skipped.has(`${image.id}:${sig}`)) return
+  const failed = failures.get(`${image.id}:${sig}`)
+  if (failed && (failed.count >= MAX_FAILURES || Date.now() < failed.nextAt)) return
 
   const existing = jobs.get(image.id)
   if (existing) {
-    existing.refs++
+    if (pinned) existing.pinned = true
+    else existing.refs++
     existing.image = image // keep the freshest record identity
     return
   }
-  jobs.set(image.id, { image, refs: 1 })
+  jobs.set(image.id, { image, refs: pinned ? 0 : 1, pinned })
   stack.push(image.id)
   scheduleDrain()
 }
 
 /**
- * Clears the "already attempted" guard for an image and re-enqueues it — call
- * when new source pixels appear that a prior regeneration could not use. In
- * practice: a cold RAW whose demosaic preview was just cached by the first
- * Develop open. Without this it would stay on its camera-JPEG thumbnail until
- * edited, because the no-op attempt had blocked any retry of the same signature.
+ * Clears the failure count for an image and re-enqueues it — call when new source pixels appear that a prior
+ * regeneration could not use (a cold RAW whose demosaic preview was just cached by the first Develop open).
  * @param image - The photo.
  */
 export function invalidateThumbnail(image: ImageRecord): void {
   const prefix = `${image.id}:`
-  for (const key of attempted) {
-    if (key.startsWith(prefix)) attempted.delete(key)
+  for (const key of failures.keys()) {
+    if (key.startsWith(prefix)) failures.delete(key)
+  }
+  for (const key of skipped) {
+    if (key.startsWith(prefix)) skipped.delete(key)
   }
   requestThumbnail(image)
 }
 
 /**
- * Balances requestThumbnail (call on cell unmount). Drops undrained jobs.
+ * Balances requestThumbnail (call on cell unmount). Drops undrained, unpinned jobs.
  * @param imageId - The photo id.
  */
 export function releaseThumbnail(imageId: string): void {
   const job = jobs.get(imageId)
   if (!job) return
   job.refs--
-  if (job.refs <= 0) jobs.delete(imageId) // scrolled away before its turn — skip it
+  if (job.refs <= 0 && !job.pinned) jobs.delete(imageId) // scrolled away before its turn — skip it
 }
 
 /** Frees the offscreen renderer (call on project close). */
@@ -328,5 +391,8 @@ export function disposeThumbnailRenderer(): void {
   cpuCanvas = null
   jobs.clear()
   stack.length = 0
-  attempted.clear()
+  failures.clear()
+  skipped.clear()
 }
+
+setThumbnailPort({ invalidate: invalidateThumbnail, isCurrent: isThumbnailCurrent, renderNow: renderThumbnailNow })

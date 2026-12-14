@@ -6,11 +6,11 @@
 
 import type { StoreApi } from "zustand"
 import type { AppStore } from "@/app/stores"
-import { APP_VERSION } from "@/app/config/app.config"
+import { APP_VERSION } from "@/app/config"
 import { t } from "@/shared/i18n"
 import { toast } from "@/shared/components/ui"
 import { createUpdateController } from "./update-controller.service"
-import { UPDATE_CHECK_MS, VISIBLE_CHECK_MIN_MS, UPDATING_KEY } from "@/app/constants/pwa.constant"
+import { UPDATE_CHECK_MS, UPDATING_KEY, VISIBLE_CHECK_MIN_MS } from "@/app/constants"
 
 /**
  * Reads a sessionStorage value, tolerating blocked storage.

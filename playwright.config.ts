@@ -1,22 +1,20 @@
 import { defineConfig, devices } from "@playwright/test"
 
+// Ports are per app so the three suite apps can run e2e at the same time: RONA dev 5174, preview 4174 (NATA 5175/4175,
+// KALA 5173/4176). Override with E2E_DEV_PORT / E2E_PORT.
+const DEV_PORT = process.env.E2E_DEV_PORT ?? 5174
+const PREVIEW_PORT = process.env.E2E_PORT ?? 4174
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   retries: process.env.CI ? 2 : 0,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: `http://localhost:${DEV_PORT}`,
     trace: "on-first-retry"
   },
   projects: [
-    // Module-local E2E specs (src/modules/<name>/tests/e2e); cross-module journeys stay in e2e/.
-    {
-      name: "modules",
-      testDir: "./src/modules",
-      testMatch: "**/tests/e2e/**/*.spec.ts",
-      use: { ...devices["Desktop Chrome"] }
-    },
     {
       name: "chromium",
       testIgnore: [
@@ -27,16 +25,16 @@ export default defineConfig({
         "pwa/**",
         "soak/**",
         "xbrowser/**",
-        "deploy/**",
-        // Storybook specs run against the Storybook server (playwright.stories.config.ts), not the app.
-        "stories/**"
+        "deploy/**"
       ],
       use: { ...devices["Desktop Chrome"] }
     },
     // User-journey flows (UJ-*) on the dev server, software GL like the golden project.
     {
       name: "flows",
-      testMatch: "flows/**/*.spec.ts",
+      // Cross-cutting journeys in e2e/flows plus the feature-owned specs in <feature>/tests/e2e-test.
+      testDir: ".",
+      testMatch: ["e2e/flows/**/*.spec.ts", "src/**/tests/e2e-test/**/*.spec.ts"],
       use: {
         ...devices["Desktop Chrome"],
         launchOptions: {
@@ -53,7 +51,8 @@ export default defineConfig({
     // The mobile export flow on WebKit with an iPhone profile (Chromium/Pixel runs it inside `flows`).
     {
       name: "mobile-webkit",
-      testMatch: "flows/mobile-*.spec.ts",
+      testDir: ".",
+      testMatch: ["e2e/flows/mobile-*.spec.ts", "src/**/tests/e2e-test/**/mobile-*.spec.ts"],
       use: { ...devices["iPhone 14"] }
     },
     // Screenshot baselines per breakpoint × theme × locale (SRS-NFR-025); software GL like flows.
@@ -67,7 +66,7 @@ export default defineConfig({
         }
       }
     },
-    // Offline journey on the production build with its service worker (needs `pnpm build`; serves it on :4173).
+    // Offline journey on the production build with its service worker (needs `pnpm build`; serves it on E2E_PORT, default :4174).
     {
       name: "pwa",
       testMatch: "pwa/**/*.spec.ts",
@@ -78,11 +77,11 @@ export default defineConfig({
         }
       }
     },
-    // Production-build performance baseline (needs `pnpm build`; serves it on :4173).
+    // Production-build performance baseline (needs `pnpm build`; serves it on E2E_PORT, default :4174).
     // Reduced smoke set on the other engines (SRS-NFR-027): `pnpm exec playwright install firefox webkit` once.
     { name: "firefox", testMatch: "xbrowser/**/*.spec.ts", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", testMatch: "xbrowser/**/*.spec.ts", use: { ...devices["Desktop Safari"] } },
-    // Long-running heap check on the production build (needs `pnpm build`; serves it on :4173). Not part of test:perf.
+    // Long-running heap check on the production build (needs `pnpm build`; serves it on E2E_PORT, default :4174). Not part of test:perf.
     {
       name: "soak",
       testMatch: "soak/**/*.spec.ts",
@@ -120,10 +119,14 @@ export default defineConfig({
     }
   ],
   webServer: [
-    { command: "pnpm dev", url: "http://localhost:5173", reuseExistingServer: !process.env.CI },
     {
-      command: "pnpm preview --port 4173 --strictPort",
-      url: "http://localhost:4173",
+      command: `pnpm dev --port ${DEV_PORT} --strictPort`,
+      url: `http://localhost:${DEV_PORT}`,
+      reuseExistingServer: !process.env.CI
+    },
+    {
+      command: `pnpm preview --port ${PREVIEW_PORT} --strictPort`,
+      url: `http://localhost:${PREVIEW_PORT}`,
       reuseExistingServer: !process.env.CI
     }
   ]

@@ -1,7 +1,7 @@
-import { DEFAULT_FILTER } from "./catalog/constants/view.constant"
+import { DEFAULT_FILTER } from "./catalog/constants"
 import { emit } from "@/shared/events"
-import { captureRemoval, restoreRemoval } from "./helpers/removal.helper"
-import type { CatalogPart } from "./types/slice.types"
+import { captureRemoval, restoreRemoval } from "./helpers"
+import type { CatalogPart } from "./types"
 
 /**
  * Project lifecycle, images and thumbnail signatures.
@@ -12,6 +12,7 @@ import type { CatalogPart } from "./types/slice.types"
 export const createProjectPart: CatalogPart<
   | "projectId"
   | "projectName"
+  | "renameProject"
   | "projectMode"
   | "projectSettings"
   | "projectCreatedAt"
@@ -25,6 +26,8 @@ export const createProjectPart: CatalogPart<
   | "addLut"
   | "removeLut"
   | "readOnly"
+  | "catalogStatus"
+  | "setCatalogStatus"
   | "thumbSigs"
   | "setProject"
   | "updateProjectSettings"
@@ -62,6 +65,13 @@ export const createProjectPart: CatalogPart<
 
   readOnly: false,
 
+  catalogStatus: "none",
+
+  setCatalogStatus: status =>
+    set(s => {
+      s.catalog.catalogStatus = status
+    }),
+
   thumbSigs: {},
 
   setProject: db =>
@@ -83,6 +93,7 @@ export const createProjectPart: CatalogPart<
         ...new Set(db.images.map(img => img.editSettings.lut?.fileName).filter((f): f is string => !!f))
       ]
       s.catalog.readOnly = db.readOnly ?? false
+      s.catalog.catalogStatus = db.catalogStatus ?? "none"
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = db.images[0]?.id ?? null
       s.catalog.filter = { ...DEFAULT_FILTER }
@@ -94,6 +105,14 @@ export const createProjectPart: CatalogPart<
     })
   },
 
+  renameProject: name => {
+    const next = name.trim()
+    if (!next) return
+    set(s => {
+      if (!s.catalog.projectId || s.catalog.readOnly) return
+      s.catalog.projectName = next
+    })
+  },
   closeProject: () => {
     set(s => {
       s.catalog.projectId = null
@@ -106,6 +125,7 @@ export const createProjectPart: CatalogPart<
       s.catalog.keywordSets = []
       s.catalog.luts = []
       s.catalog.readOnly = false
+      s.catalog.catalogStatus = "none"
       s.catalog.selectedImageIds = []
       s.catalog.activeImageId = null
       s.catalog.thumbSigs = {}

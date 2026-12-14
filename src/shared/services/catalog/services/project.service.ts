@@ -3,27 +3,33 @@
  * original-file access, sidecar writing (PRD FR-CAT-001, FR-SYS-002).
  */
 
-import { storage, initStorage } from "@/core/storage/services/storage.service"
+import { storage } from "@/core/storage/services"
 import {
-  pickDirectory,
-  persistDirectoryHandle,
-  loadDirectoryHandle,
   ensureHandlePermission,
   getFileFromPath,
-  writeFileInDirectory,
+  loadDirectoryHandle,
+  persistDirectoryHandle,
+  pickDirectory,
   readJSONFromDirectoryStatus,
-  scanDirectory
-} from "@/core/storage/helpers/filesystem-api.helper"
-import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config/app.config"
-import { uuid } from "@/shared/helpers/uuid.helper"
+  scanDirectory,
+  writeFileInDirectory
+} from "@/core/storage/helpers"
+import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config"
+import { uuid } from "@/shared/helpers"
 import { hydrateEditSettings } from "@/shared/entities/edit-settings"
 import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image-record"
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
 import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
-import { RECENTS_KEY, FOREIGN_BACKUP_SUFFIX } from "@/shared/services/catalog/constants/project.constant"
-import { reconcileWithFolder } from "@/shared/services/catalog/helpers/reconcile.helper"
-import type { OpenFolderOutcome } from "@/shared/services/catalog/types/reconcile.types"
+import { FOREIGN_BACKUP_SUFFIX, RECENTS_KEY } from "@/shared/services/catalog/constants"
+import { reconcileWithFolder } from "@/shared/services/catalog/helpers"
+import { dirHandles } from "./project-registry.service"
+import { stampProjectDb } from "./db-watch.service"
+import { applyCatalogOnOpen, syncCatalog } from "./catalog-sync.service"
+import { reconcileCatalog } from "./catalog-reconcile.service"
+import { setAmbiguities } from "./catalog-ambiguity.service"
+import type { OpenFolderOutcome } from "@/shared/services/catalog/types"
+import type { ScannedFile } from "@/core/storage/types"
 
 /**
  * Callbacks run whenever a project is (re)loaded, before its state lands in the store. Rendering registers
@@ -31,16 +37,18 @@ import type { OpenFolderOutcome } from "@/shared/services/catalog/types/reconcil
  */
 const projectSwitchHooks: Array<() => void> = []
 
-/** Directory handles for open directory-mode projects (module state, not serializable). */
-const dirHandles = new Map<string, FileSystemDirectoryHandle>()
+/** Files a recent project's folder gained since it was last open, waiting to be imported, by project id. */
+const newFiles = new Map<string, ScannedFile[]>()
 
 /**
- * The folder handle of an open directory-mode project.
+ * Hands out (once) the files `openProject` found new in the project's folder.
  * @param projectId - The project id.
- * @returns The handle, or null.
+ * @returns The files, or none.
  */
-export function getProjectDirHandle(projectId: string): FileSystemDirectoryHandle | null {
-  return dirHandles.get(projectId) ?? null
+export function takeNewFiles(projectId: string): ScannedFile[] {
+  const files = newFiles.get(projectId) ?? []
+  newFiles.delete(projectId)
+  return files
 }
 
 /**
@@ -51,15 +59,6 @@ async function updateRecents(entry: RecentProject): Promise<void> {
   const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
   const next = [entry, ...recents.filter(r => r.id !== entry.id)].slice(0, 10)
   await storage.kv.set(RECENTS_KEY, next)
-}
-
-/**
- * The recently opened projects, newest first.
- * @returns The recent projects.
- */
-export async function getRecentProjects(): Promise<RecentProject[]> {
-  await initStorage()
-  return (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
 }
 
 /**
@@ -98,7 +97,10 @@ export function onProjectSwitch(hook: () => void): void {
  * @param db - The project database.
  * @param opts - Open the project read-only.
  */
-function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
+function loadIntoStore(
+  db: ProjectDB,
+  opts: { readOnly?: boolean; catalogStatus?: "none" | "valid" | "readonly" | "corrupt"; inPlace?: boolean } = {}
+): void {
   // Opening a project (possibly switching from another) must not leak the
   // previous one's object URLs or reuse its offscreen thumbnail renderer.
   storage.releaseUrls()
@@ -128,9 +130,14 @@ function loadIntoStore(db: ProjectDB, opts: { readOnly?: boolean } = {}): void {
     keywordSets: db.keywordSets,
     luts: db.luts,
     thumbSigs: db.thumbSigs ?? {},
-    readOnly: opts.readOnly
+    readOnly: opts.readOnly,
+    catalogStatus: opts.catalogStatus
   })
-  useAppStore.getState().ui.setView("library")
+  // A reload in place keeps the screen the user is on.
+  if (!opts.inPlace) useAppStore.getState().ui.setView("library")
+  // The folder's database as it is now: a later change by someone else is told apart from our own writes.
+  const folder = db.settings.mode === "directory" ? dirHandles.get(db.id) : undefined
+  if (folder) void stampProjectDb(db.id, folder)
 }
 
 /**
@@ -147,7 +154,12 @@ async function createEmptyFolderProject(handle: FileSystemDirectoryHandle): Prom
   dirHandles.set(projectId, handle)
   await persistDirectoryHandle(projectId, handle)
   await storage.writeProjectDB(projectId, db, handle)
-  loadIntoStore(db)
+  // A folder that came with a shared catalog (written by NATA, say): moved files are found again by their
+  // fingerprint, and the photos imported next take their marks from it (ADR-0045).
+  const ambiguous = await reconcileCatalog(handle, () => scanDirectory(handle, true))
+  const catalog = await applyCatalogOnOpen(handle, db)
+  loadIntoStore(db, { catalogStatus: catalog })
+  setAmbiguities(handle, ambiguous)
   await updateRecents({
     id: projectId,
     name: db.name,
@@ -174,11 +186,13 @@ async function backupForeignDB(handle: FileSystemDirectoryHandle, raw: unknown):
  * "Open folder": binds a project to a user-picked folder. A `.rona-db.json` already in the folder is the source of
  * truth — it is loaded (never rebuilt) and only reconciled with the files on disk (FL-01, ADR-0027). A folder with
  * no database becomes a new project. A database that cannot be read is left untouched and nothing is opened.
- * @returns What happened, or null when the picker was cancelled.
+ * @param dropped - A folder handle from a drop; without it the folder picker opens.
+ * @returns What happened, or null when the picker was cancelled (or write access to a dropped folder was refused).
  */
-export async function openProjectFromDirectory(): Promise<OpenFolderOutcome> {
-  const handle = await pickDirectory("readwrite")
-  if (!handle) return null
+export async function openProjectFromDirectory(dropped?: FileSystemDirectoryHandle): Promise<OpenFolderOutcome> {
+  // A folder dropped on Welcome is the same as a picked one, once it can be written to.
+  const handle = dropped ?? (await pickDirectory("readwrite"))
+  if (!handle || (dropped && !(await ensureHandlePermission(handle, "readwrite")))) return null
 
   const found = await readJSONFromDirectoryStatus<ProjectDB>(handle, PROJECT_DB_FOLDER_FILENAME)
   if (found.status === "corrupt") return { kind: "corrupt" }
@@ -204,10 +218,15 @@ export async function openProjectFromDirectory(): Promise<OpenFolderOutcome> {
 
   const scanned = await scanDirectory(handle, true)
   const reconcile = reconcileWithFolder(db.images, scanned)
+  // Catalog first (ADR-0045): the shared catalog's data wins; a photo it does not know is migrated from the database.
+  const ambiguous = readOnly ? [] : await reconcileCatalog(handle, async () => scanned)
+  const catalog = await applyCatalogOnOpen(handle, db)
 
   dirHandles.set(projectId, handle)
   await persistDirectoryHandle(projectId, handle)
-  loadIntoStore(db, { readOnly })
+  loadIntoStore(db, { readOnly, catalogStatus: catalog })
+  if (!readOnly) await syncCatalog(handle, db.images, db.collections)
+  setAmbiguities(handle, ambiguous)
   await updateRecents({
     id: projectId,
     name: db.name,
@@ -227,7 +246,10 @@ export async function createOpfsProject(name: string): Promise<string> {
   const projectId = uuid()
   const db = emptyDB(projectId, name, "opfs")
   await storage.writeProjectDB(projectId, db)
-  loadIntoStore(db)
+  // The catalog of an OPFS project lives in its OPFS folder (only RONA sees it): sync state starts for this folder.
+  const root = await storage.opfsProjectDir(projectId)
+  const catalog = root ? await applyCatalogOnOpen(root, db) : "none"
+  loadIntoStore(db, { catalogStatus: catalog })
   await updateRecents({
     id: projectId,
     name,
@@ -281,9 +303,10 @@ async function reconnectFolder(
 /**
  * Opens a recent project, reconnecting its folder when it has one; a project written by a newer build opens read-only.
  * @param projectId - The project id.
+ * @param opts - `inPlace`: reload the project the user has open without leaving the current screen.
  * @returns True when the project opened.
  */
-export async function openProject(projectId: string): Promise<boolean> {
+export async function openProject(projectId: string, opts: { inPlace?: boolean } = {}): Promise<boolean> {
   // Reconnect the folder handle first (directory-mode; null for OPFS or when
   // permission is denied), so the DB is read from the folder when present.
   let handle = await loadDirectoryHandle(projectId)
@@ -304,8 +327,22 @@ export async function openProject(projectId: string): Promise<boolean> {
   }
 
   if (db.settings.mode === "directory") await reconnectFolder(projectId, db, handle, readOnly)
+  const folder = db.settings.mode === "directory" ? handle : null
+  // The folder is scanned once: files another app moved (NATA's sort folders) are re-linked like a restored project,
+  // files added since are imported below.
+  const scanned = folder && !readOnly ? await scanDirectory(folder, true) : []
+  const toImport = folder && !readOnly ? reconcileWithFolder(db.images, scanned).toImport : []
+  const ambiguous = folder && !readOnly ? await reconcileCatalog(folder, async () => scanned) : []
+  // An OPFS project keeps its catalog in its OPFS folder: same read, sync and mirror rules, no folder scan.
+  const catalogDir = folder ?? (db.settings.mode === "opfs" ? await storage.opfsProjectDir(projectId) : null)
+  const catalog = catalogDir ? await applyCatalogOnOpen(catalogDir, db) : "none"
 
-  loadIntoStore(db, { readOnly })
+  loadIntoStore(db, { readOnly, catalogStatus: catalog, inPlace: opts.inPlace })
+  if (catalogDir && !readOnly) await syncCatalog(catalogDir, db.images, db.collections)
+  if (folder) setAmbiguities(folder, ambiguous)
+  if (toImport.length > 0)
+    newFiles.set(projectId, toImport) // imported by `openProjectWithNewFiles`
+  else newFiles.delete(projectId)
   await updateRecents({
     id: db.id,
     name: db.name,

@@ -6,17 +6,16 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { Redirect, Route, Switch } from "wouter"
 import { useAppStore } from "@/app/stores"
-import { openProject } from "@/shared/services/catalog"
 import { toast } from "@/shared/components/ui"
-import { RouteLoader } from "@/shared/components/ui/route-loader"
+import { RouteLoader } from "@/shared/components/ui/RouteLoader"
 import { useT } from "@/shared/i18n"
-import { errorMessage } from "@/core/helpers/error-message.helper"
-import { ROUTES } from "./constants/routes.constant"
+import { errorMessage } from "@/core/helpers"
+import { ROUTES } from "./constants"
 import { parseLocation, paths, PATTERNS } from "./paths"
-import { applyLocation, resumeRouteSync } from "./services/route-sync.service"
-import { restoreProject } from "./helpers/guards.helper"
-import type { RestoreResult } from "./types/guards.types"
-import { ResumeProject } from "./screens/resume-project"
+import { applyLocation, resumeRouteSync } from "./services"
+import { restoreProject } from "./helpers"
+import type { RestoreResult } from "./types"
+import { ResumeProject } from "./screens"
 
 // One restore per page load (for the boot URL's project), shared by StrictMode's double-mounted effects.
 let bootRestore: { projectId: string; result: Promise<RestoreResult> } | null = null
@@ -65,7 +64,7 @@ function ProjectGate({ children }: Readonly<{ children: ReactNode }>) {
       live = false
     }
     // Boot-time only: the gate never re-restores after the first result.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (!projectId) return <Redirect to={paths.welcome()} replace />
@@ -79,7 +78,7 @@ function ProjectGate({ children }: Readonly<{ children: ReactNode }>) {
           setBusy(true)
           try {
             // A click: openProject may now requestPermission() (same path as opening a recent project on Welcome).
-            finish(await openProject(projectId))
+            finish(await (await import("@/shared/services/catalog")).openProject(projectId))
           } catch (err) {
             toast({
               type: "error",

@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test"
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
 
-test.use({ baseURL: "http://localhost:4173" }) // production build
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}` }) // production build
 
 /**
  * Import of a batch of RAWs (ADR-0028, ADR-0033): time to the first photo in the Library, total time and main-thread long tasks,

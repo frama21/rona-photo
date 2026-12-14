@@ -1,7 +1,7 @@
-import { fileExtension, sidecarInfo } from "@/core/storage/helpers/filesystem-api.helper"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
-import { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants/formats.constant"
-import { MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/shared/constants/drag-drop.constant"
+import { fileExtension, sidecarInfo } from "@/core/storage/helpers"
+import type { ScannedFile } from "@/core/storage/types"
+import { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants"
+import { MAX_DRAG_DROP_DEPTH, MAX_DRAG_DROP_ENTRIES } from "@/shared/constants"
 import { InputLimitError } from "@/shared/services/input-limits.service"
 
 /**
@@ -18,6 +18,23 @@ export function droppedEntries(items: DataTransferItemList): Array<FileSystemEnt
     if (value) entries.push(value)
   }
   return entries
+}
+
+/**
+ * Starts reading the handle of every dropped file item (a folder comes back as a directory handle, which a project
+ * can be bound to). Must run synchronously in the drop event: the items go stale after an await.
+ * @param items - The drop's data transfer items.
+ * @returns One promise per file item, in the order of `droppedEntries`; null where the browser has no handle.
+ */
+export function droppedHandles(items: DataTransferItemList): Array<Promise<FileSystemHandle | null>> {
+  const handles: Array<Promise<FileSystemHandle | null>> = []
+  for (const item of Array.from(items)) {
+    if (item.kind !== "file") continue
+    const get = (item as DataTransferItem & { getAsFileSystemHandle?: () => Promise<FileSystemHandle | null> })
+      .getAsFileSystemHandle
+    handles.push(get ? get.call(item).catch(() => null) : Promise.resolve(null))
+  }
+  return handles
 }
 
 /**
@@ -47,7 +64,7 @@ export async function collectDropped(
  * @param reader - The directory reader.
  * @returns All entries.
  */
-export function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
+function readAllEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
   return new Promise((resolve, reject) => {
     const all: FileSystemEntry[] = []
     /** Reads the next batch until the reader returns an empty one. */

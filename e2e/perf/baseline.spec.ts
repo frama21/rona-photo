@@ -12,7 +12,7 @@ import { gpuMeta } from "./gpu-meta"
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { gzipSync } from "node:zlib"
 
-const BASE = "http://localhost:4173"
+const BASE = `http://localhost:${process.env.E2E_PORT ?? 4174}`
 const PROFILES = { desktop: { cpu: 1, slow4g: false }, "low-end": { cpu: 4, slow4g: true } } as const
 type Result = Record<string, unknown>
 
@@ -98,7 +98,7 @@ async function createProject(page: Page, name: string) {
   await page.getByRole("textbox").first().fill(name)
   await page.getByRole("button", { name: "Create" }).click()
   await page
-    .getByRole("button", { name: "Import Photos" })
+    .getByRole("button", { name: "Import photos" })
     .or(page.getByRole("button", { name: "Close" }))
     .first()
     .waitFor()
@@ -404,7 +404,7 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
         }, 20000)
       })
     })
-    await page.keyboard.press("3")
+    await page.keyboard.press("Shift+3")
     result.incrementalSave10kMs = Math.round(
       await page.evaluate(() => (window as never as { __save: Promise<number> }).__save)
     )

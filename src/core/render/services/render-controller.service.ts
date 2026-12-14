@@ -9,16 +9,20 @@
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import { throttle } from "@/core/helpers"
-import { applyAdjustmentsCPU } from "../helpers/cpu-renderer.helper"
-import { croppedDimensions } from "../helpers/crop-math.helper"
-import { computeHistogram, samplePixels } from "../helpers/histogram.helper"
+import {
+  applyAdjustmentsCPU,
+  applyRetouch,
+  applyRetouchLinear,
+  computeHistogram,
+  croppedDimensions,
+  detailScaleFor,
+  draftDimensions,
+  samplePixels
+} from "../helpers"
 import { createRenderer } from "./renderer.service"
-import type { GpuPreference, Renderer } from "@/core/render/types/renderer.types"
-import { applyRetouch } from "../helpers/retouch.helper"
-import { applyRetouchLinear } from "../helpers/retouch-linear.helper"
-import type { LinearImage } from "@/core/color/types/raw-color.types"
-import type { RenderFrame, RenderControllerDeps } from "@/core/render/types/render-controller.types"
-import { HISTOGRAM_INTERVAL_MS } from "@/core/render/constants/render-controller.constant"
+import type { GpuPreference, RenderControllerDeps, Renderer, RenderFrame } from "@/core/render/types"
+import type { LinearImage } from "@/core/color/types"
+import { HISTOGRAM_INTERVAL_MS } from "@/core/render/constants"
 
 export class RenderController {
   private canvas: HTMLCanvasElement | null = null
@@ -132,12 +136,14 @@ export class RenderController {
 
     const frame = getFrame()
     const { settings, masks, applyCrop, showOriginal } = frame
-    const dims = croppedDimensions(size.width, size.height, settings, applyCrop)
+    const full = croppedDimensions(size.width, size.height, settings, applyCrop)
+    // While a control is dragged the canvas has fewer pixels (CSS scales it up); the output size stays the full one.
+    const dims = frame.draft ? draftDimensions(full) : full
     if (canvas.width !== dims.width || canvas.height !== dims.height) {
       canvas.width = dims.width
       canvas.height = dims.height
     }
-    this.deps.onOutputSize({ width: dims.width, height: dims.height })
+    this.deps.onOutputSize({ width: full.width, height: full.height })
 
     if (renderer?.isAvailable) {
       this.requestAiMasks(renderer, masks)
@@ -160,7 +166,8 @@ export class RenderController {
         showOriginal,
         maskOverlayId: frame.maskOverlayId,
         // Same seed as export and the thumbnail regenerator: a shared grain pattern is part of WYSIWYG.
-        grainSeed: frame.grainSeed
+        grainSeed: frame.grainSeed,
+        detailScale: detailScaleFor(dims, size, settings, applyCrop, frame.fullLongEdge)
       })
     } else if (!renderer) {
       // Renderer still initialising (async WebGPU): skip; `invalidate` on ready re-renders.

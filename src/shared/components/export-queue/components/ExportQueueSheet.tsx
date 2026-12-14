@@ -3,14 +3,9 @@ import { AlertTriangle, Check, RotateCw, Share2, X } from "lucide-react"
 import { Button, Progress, IconTooltip } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
-import { cn } from "@/shared/helpers/cn.helper"
-import { useExportQueueStore } from "../stores/export-queue.store"
-import {
-  cancelExportQueue,
-  deliverExport,
-  dismissExportQueue,
-  retryExportQueue
-} from "../services/export-queue.service"
+import { cn } from "@/shared/helpers"
+import { useExportQueueStore } from "../stores"
+import { cancelExportQueue, deliverExport, dismissExportQueue, retryExportQueue } from "../services"
 
 /**
  * The mobile export queue (ADR-0026): batch progress with cancel, every finished photo with its own Share button,
@@ -41,7 +36,7 @@ export function ExportQueueSheet() {
     <section
       aria-labelledby="export-queue-title"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 flex max-h-[70vh] flex-col gap-3 border-t border-panel-border bg-popover p-4 text-popover-foreground shadow-lg",
+        "fixed inset-x-0 bottom-0 z-(--z-sheet) flex max-h-[70dvh] flex-col gap-3 border-t border-panel-border bg-popover p-4 text-popover-foreground shadow-lg",
         "pb-[calc(1rem+env(safe-area-inset-bottom))] md:inset-x-auto md:bottom-8 md:right-4 md:w-96 md:rounded-lg md:border md:pb-4"
       )}
     >
@@ -50,20 +45,19 @@ export function ExportQueueSheet() {
           {q.running ? t("common.export-queue.title-running") : t("common.export-queue.title-done")}
         </h2>
         {q.running ? (
-          <Button variant="ghost" size="sm" onClick={cancelExportQueue}>
+          <Button variant="text" size="small" onClick={cancelExportQueue}>
             {t("common.cancel")}
           </Button>
         ) : (
           <IconTooltip label={t("common.export-queue.dismiss")}>
             <Button
+              variant="text"
+              size="small"
               ref={doneRef}
-              variant="ghost"
-              size="icon"
               onClick={dismissExportQueue}
-              aria-label={t("common.export-queue.dismiss")}
-            >
-              <X aria-hidden="true" />
-            </Button>
+              label={t("common.export-queue.dismiss")}
+              icon={<X aria-hidden="true" />}
+            />
           </IconTooltip>
         )}
       </div>
@@ -78,14 +72,20 @@ export function ExportQueueSheet() {
       )}
 
       {pending.length > 0 && (
-        <Button ref={nextRef} onClick={() => void deliver(pending[0].id, pending[0].fileName)}>
+        <Button
+          variant="flat"
+          color="accent"
+          size="small"
+          ref={nextRef}
+          onClick={() => void deliver(pending[0].id, pending[0].fileName)}
+        >
           <Share2 aria-hidden="true" />
           {t("common.export-queue.share-next", { count: pending.length })}
         </Button>
       )}
 
       {q.retryable && !q.running && q.failed.length > 0 && (
-        <Button variant="outline" onClick={retryExportQueue}>
+        <Button variant="outlined" size="small" onClick={retryExportQueue}>
           <RotateCw aria-hidden="true" />
           {t("common.export-queue.retry-failed")}
         </Button>
@@ -112,8 +112,8 @@ export function ExportQueueSheet() {
                 </span>
               ) : (
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="outlined"
+                  size="small"
                   onClick={() => void deliver(r.id, r.fileName)}
                   aria-label={t("common.export-queue.share-file", { name: r.fileName })}
                 >

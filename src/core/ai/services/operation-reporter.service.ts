@@ -1,4 +1,4 @@
-import type { OperationReporter } from "@/core/ai/types/operation-reporter.types"
+import type { OperationReporter } from "@/core/ai/types"
 
 const noop: OperationReporter = { startOperation() {}, completeOperation() {}, failOperation() {} }
 

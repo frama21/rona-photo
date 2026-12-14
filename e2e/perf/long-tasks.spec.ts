@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test"
 import { createProjectWithPhoto } from "../flows/helpers"
 
-test.use({ baseURL: "http://localhost:4173" }) // production build
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}` }) // production build
 
 /**
  * SRS-ENG-010 / TC-104: an AI operation must not block the main thread. ONNX inference runs in ORT's proxy worker, so what
@@ -28,8 +28,8 @@ test("AI subject mask: main-thread long tasks stay bounded", async ({ page }) =>
     .first()
     .click()
   await page.evaluate(() => ((window as never as { __on: boolean }).__on = true))
-  await page.getByRole("button", { name: "Create Mask" }).click()
-  await page.getByRole("menuitem", { name: /Select Subject/ }).click()
+  await page.getByRole("button", { name: "Create mask" }).click()
+  await page.getByRole("menuitem", { name: /Select subject/ }).click()
   await expect(page.getByText(/created|failed/i).first()).toBeVisible({ timeout: 120_000 })
   await expect(page.getByText("Subject (AI) created")).toBeVisible()
   const lt = await page.evaluate(() => (window as never as { __lt: { d: number }[] }).__lt)

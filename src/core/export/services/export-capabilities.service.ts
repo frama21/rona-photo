@@ -1,5 +1,5 @@
-import type { ExportCapabilities } from "@/core/export/types/export-profile.types"
-import { webgpuRequiredLimits } from "@/core/render/helpers/webgpu-limits.helper"
+import type { ExportCapabilities } from "@/core/export/types"
+import { webgpuRequiredLimits } from "@/core/render/helpers"
 
 /**
  * Probes the GPU backends available in this (worker) context and merges them with the main-thread hints.

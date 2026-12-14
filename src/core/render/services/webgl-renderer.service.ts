@@ -5,13 +5,22 @@
  * renderer when WebGL2 is missing (TDD §14.1 GPU error strategy).
  */
 
-import { coverScale } from "../helpers/cover-scale.helper"
-import { readPixelsAsync } from "../helpers/gl-readback.helper"
-import { combineCode, halfToFloat } from "../helpers/gpu-codes.helper"
-import { reupload, setLinearClamp, setPv2AdjustUniforms, uploadSourceTexture } from "../helpers/gl-texture.helper"
-import { isLinearImage } from "../helpers/pv2-input.helper"
-import { whiteBalanceGains, hslToRgb } from "@/core/color/helpers/conversions.helper"
-import { degToRad, clamp } from "@/core/helpers"
+import {
+  coverScale,
+  halfToFloat,
+  isLinearImage,
+  rasterizeBrushMask,
+  readPixelsAsync,
+  reupload,
+  setLinearClamp,
+  setMaskShapeUniforms,
+  setPv2AdjustUniforms,
+  setToneCurveUniforms,
+  uploadSourceTexture,
+  wheelTint
+} from "../helpers"
+import { whiteBalanceGains } from "@/core/color/helpers"
+import { clamp } from "@/core/helpers"
 import {
   COLOR_RANGES,
   createDefaultEditSettings,
@@ -19,24 +28,37 @@ import {
   type EditSettings,
   type PhotoMatch
 } from "@/shared/entities/edit-settings"
-import { groupMasks, combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
+import { groupMasks, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
 import {
-  VERT_QUAD,
-  FRAG_GEOMETRY,
   FRAG_ADJUST,
-  FRAG_MASK,
-  FRAG_COVERAGE,
   FRAG_BLUR,
+  FRAG_COPY,
+  FRAG_COVERAGE,
   FRAG_FINISH,
-  FRAG_COPY
-} from "../constants/shaders.constant"
-import { rasterizeBrushMask } from "../helpers/brush-raster.helper"
-import type { ParsedLUT } from "@/core/render/types/lut.types"
-import type { Renderer, RenderOptions } from "@/core/render/types/renderer.types"
-import type { Target } from "@/core/render/types/webgl-renderer.types"
-import type { LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { QUAD, SCRATCH_UNIT } from "@/core/render/constants/webgl-renderer.constant"
-import { tileUniforms } from "@/core/render/helpers/tile-uniforms.helper"
+  FRAG_GEOMETRY,
+  FRAG_MASK,
+  VERT_QUAD
+} from "../constants"
+import type { ParsedLUT, PoolEntry, Renderer, RenderOptions, RenderSet, Target } from "@/core/render/types"
+import type { LinearImage, RawColor } from "@/core/color/types"
+import { QUAD, SCRATCH_UNIT } from "@/core/render/constants"
+import {
+  acquireEntry,
+  brushVersion,
+  claimCoverageSlot,
+  coverageKey,
+  coverageSteps,
+  createGlRenderSet,
+  createGlTarget,
+  deleteGlRenderSet,
+  deleteGlTarget,
+  foldCoverage,
+  geometryKey,
+  lookupCoverage,
+  setGeometryUniforms,
+  sharpenTerms,
+  tileUniforms
+} from "@/core/render/helpers"
 
 export class RonaRenderer implements Renderer {
   readonly backend = "webgl2" as const
@@ -50,14 +72,25 @@ export class RonaRenderer implements Renderer {
   private sourceHeight = 0
   /** Full-frame placement of the current render's target (`RenderOptions.tile`; identity for a normal render). */
   private tu = tileUniforms(null, 1, 1, true)
-  private targets: Target[] = []
-  private blurTargets: Target[] = []
-  /** Two ping-pong targets that accumulate a mask group's combined coverage. */
-  private coverageTargets: Target[] = []
+  /** Scale of the detail parameters for the current render (ADR-0049). */
+  private detailScale = 1
+  /** Output sharpening (percent) of the current render. */
+  private outputSharpen = 0
+  /** Target sets by canvas size, most recently used first (max 2: Develop alternates full and draft size). */
+  private readonly pool: PoolEntry<RenderSet<Target>>[] = []
+  /** The set of the current render's canvas size. */
+  private set: RenderSet<Target> | null = null
+  /** Bumped on every source texture change (`setImage`, camera-match re-upload): part of the geometry cache key. */
+  private sourceVersion = 0
+  /** Render counter: a coverage cache slot used this frame is never evicted in it. */
+  private frame = 0
   private lutTex: WebGLTexture | null = null
   private lutEnabled = false
   private readonly brushTexCache = new Map<string, { tex: WebGLTexture; version: string }>()
   /** AI mask bitmaps registered from outside (Phase 3), keyed by mask id. */
+  /** Upload generation per AI mask id (cache key: a re-upload is a new texture). */
+  private readonly aiGen = new Map<string, number>()
+  private genCounter = 0
   private readonly aiMaskTex = new Map<string, WebGLTexture>()
   private readonly floatRenderable: boolean = false
   /** Camera colour of a PV2 linear source (null: display-referred source). */
@@ -119,6 +152,7 @@ export class RonaRenderer implements Renderer {
     // No float targets: the 8-bit rendering must carry the photo's camera look (ADR-0032); `render` re-uploads it.
     this.displayLinear = isLinearImage(source) && !this.floatRenderable ? source : null
     this.displayMatch = undefined
+    this.sourceVersion++
     this.sourceWidth = source.width
     this.sourceHeight = source.height
   }
@@ -151,6 +185,7 @@ export class RonaRenderer implements Renderer {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     setLinearClamp(gl)
     this.aiMaskTex.set(maskId, tex)
+    this.aiGen.set(maskId, ++this.genCounter)
   }
 
   /**
@@ -250,60 +285,6 @@ export class RonaRenderer implements Renderer {
   }
 
   /**
-   * Creates a render target (texture + framebuffer).
-   * @param width - Width in pixels.
-   * @param height - Height in pixels.
-   * @param float16 - Use a half-float texture.
-   * @returns The target.
-   */
-  private createTarget(width: number, height: number, float16: boolean): Target {
-    const gl = this.gl!
-    const texture = gl.createTexture()!
-    gl.activeTexture(gl.TEXTURE0 + SCRATCH_UNIT)
-    gl.bindTexture(gl.TEXTURE_2D, texture)
-    gl.texImage2D(
-      gl.TEXTURE_2D,
-      0,
-      float16 && this.floatRenderable ? gl.RGBA16F : gl.RGBA8,
-      width,
-      height,
-      0,
-      gl.RGBA,
-      float16 && this.floatRenderable ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE,
-      null
-    )
-    setLinearClamp(gl)
-    const fbo = gl.createFramebuffer()!
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0)
-    return { texture, fbo, width, height }
-  }
-
-  /**
-   * (Re)creates the ping-pong, blur and coverage targets when the size changes.
-   * @param width - Width in pixels.
-   * @param height - Height in pixels.
-   */
-  private ensureTargets(width: number, height: number): void {
-    const gl = this.gl!
-    if (this.targets.length > 0 && this.targets[0].width === width && this.targets[0].height === height) {
-      return
-    }
-    for (const t of [...this.targets, ...this.blurTargets, ...this.coverageTargets]) {
-      gl.deleteTexture(t.texture)
-      gl.deleteFramebuffer(t.fbo)
-    }
-    this.lastCleanTarget = null // points into the pool we just deleted
-    // Texture pooling: 3 full-res ping-pong targets + 2 half-res blur targets (TDD §9.1)
-    this.targets = [0, 1, 2].map(() => this.createTarget(width, height, true))
-    const bw = Math.max(1, Math.round(width / 2))
-    const bh = Math.max(1, Math.round(height / 2))
-    this.blurTargets = [0, 1].map(() => this.createTarget(bw, bh, false))
-    // Full-res float16 coverage targets keep smooth gradient masks band-free.
-    this.coverageTargets = [0, 1].map(() => this.createTarget(width, height, true))
-  }
-
-  /**
    * Binds a target (or the canvas) as the draw destination.
    * @param target - The target, or null for the canvas.
    */
@@ -338,7 +319,7 @@ export class RonaRenderer implements Renderer {
    */
   private getBrushTexture(mask: BrushMask): WebGLTexture {
     const gl = this.gl!
-    const version = `${mask.strokes.length}:${JSON.stringify(mask.strokes.at(-1)?.points.at(-1) ?? 0)}:${mask.strokes.reduce((n, s) => n + s.points.length, 0)}`
+    const version = brushVersion(mask)
     const cached = this.brushTexCache.get(mask.id)
     if (cached?.version === version) return cached.tex
 
@@ -363,46 +344,15 @@ export class RonaRenderer implements Renderer {
    * @param settings - The develop settings.
    * @param target - The destination.
    * @param applyCrop - Whether to apply the crop.
+   * @param cover - The covering zoom (`coverScale`).
    */
-  private passGeometry(settings: EditSettings, target: Target, applyCrop: boolean): void {
+  private passGeometry(settings: EditSettings, target: Target, applyCrop: boolean, cover: number): void {
     const gl = this.gl!
     const name = "geometry"
     gl.useProgram(this.getProgram(name, FRAG_GEOMETRY))
     this.bindTex(0, this.sourceTex)
     gl.uniform1i(this.loc(name, "uSource"), 0)
-
-    const g = settings.geometry
-    const c = settings.crop
-    const useCrop = applyCrop && c.enabled
-    const rect = useCrop ? c.rect : { x: 0, y: 0, width: 1, height: 1 }
-    gl.uniform4f(this.loc(name, "uCropRect"), rect.x, rect.y, rect.width, rect.height)
-    const totalAngle = g.rotate + (useCrop ? c.angle : 0)
-    gl.uniform1f(this.loc(name, "uAngle"), degToRad(totalAngle))
-    gl.uniform2f(this.loc(name, "uFlip"), g.flipH ? -1 : 1, g.flipV ? -1 : 1)
-    gl.uniform1i(this.loc(name, "uRotate90"), g.rotate90 / 90)
-    gl.uniform2f(this.loc(name, "uPerspective"), g.vertical / 100, g.horizontal / 100)
-    gl.uniform2f(this.loc(name, "uOffset"), g.xOffset / 100, -g.yOffset / 100)
-    const cover = coverScale(settings, this.tu.srcSize[0] / Math.max(this.tu.srcSize[1], 1), applyCrop)
-    gl.uniform1f(this.loc(name, "uScale"), (g.scale / 100) * cover)
-    gl.uniform1f(this.loc(name, "uAspectSqueeze"), g.aspect / 100)
-    // Optics switches gate their corrections: when a switch is off we feed the
-    // identity value (0) rather than skipping the pass, so the geometry work
-    // (crop/rotate/perspective) still runs.
-    const lens = settings.lensProfile
-    gl.uniform1f(this.loc(name, "uDistortion"), lens.enabled ? lens.distortion / 100 : 0)
-    gl.uniform2f(this.loc(name, "uCA"), lens.enabled ? lens.caRed / 100 : 0, lens.enabled ? lens.caBlue / 100 : 0)
-    gl.uniform2f(
-      this.loc(name, "uLensVignette"),
-      lens.enabled ? lens.vignetteAmount / 100 : 0,
-      clamp(lens.vignetteMidpoint / 100, 0, 1)
-    )
-    const defringe = settings.defringe
-    gl.uniform1f(this.loc(name, "uDefringeAmount"), defringe.enabled ? clamp(defringe.amount / 100, 0, 1) : 0)
-    const tu = this.tu
-    gl.uniform1f(this.loc(name, "uSrcAspect"), tu.srcSize[0] / Math.max(tu.srcSize[1], 1))
-    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
-    gl.uniform4f(this.loc(name, "uSrcRegion"), ...tu.srcRegion)
-    gl.uniform2f(this.loc(name, "uSrcSize"), ...tu.srcSize)
+    setGeometryUniforms(gl, u => this.loc(name, u), settings, applyCrop, this.tu, cover)
     this.drawTo(target)
   }
 
@@ -432,6 +382,7 @@ export class RonaRenderer implements Renderer {
     gl.uniform1f(this.loc(name, "uSaturation"), settings.saturation / 100)
     gl.uniform1f(this.loc(name, "uDehaze"), settings.dehaze / 100)
     gl.uniform1i(this.loc(name, "uMonochrome"), settings.monochrome ? 1 : 0)
+    setToneCurveUniforms(gl, u => this.loc(name, u), settings)
 
     const hslFlat = new Float32Array(24)
     COLOR_RANGES.forEach((range, i) => {
@@ -442,21 +393,12 @@ export class RonaRenderer implements Renderer {
     })
     gl.uniform3fv(this.loc(name, "uHSL"), hslFlat)
 
-    /**
-     * RGB offset for a colour-grading wheel.
-     * @param wheel - Hue in degrees and saturation 0-100.
-     * @returns The tint to add.
-     */
-    const wheelTint = (wheel: { hue: number; sat: number }): [number, number, number] => {
-      const [r, g2, b] = hslToRgb(wheel.hue, 1, 0.5)
-      const s = wheel.sat / 100
-      return [(r - 0.5) * s, (g2 - 0.5) * s, (b - 0.5) * s]
-    }
     const cg = settings.colorGrading
     gl.uniform3f(this.loc(name, "uGradeShadows"), ...wheelTint(cg.shadows))
     gl.uniform3f(this.loc(name, "uGradeMidtones"), ...wheelTint(cg.midtones))
     gl.uniform3f(this.loc(name, "uGradeHighlights"), ...wheelTint(cg.highlights))
     gl.uniform3f(this.loc(name, "uGradeLum"), cg.shadows.lum / 100, cg.midtones.lum / 100, cg.highlights.lum / 100)
+    gl.uniform4f(this.loc(name, "uGradeGlobal"), ...wheelTint(cg.global), cg.global.lum / 100)
     gl.uniform1f(this.loc(name, "uGradeBlending"), cg.blending / 100)
     gl.uniform1f(this.loc(name, "uGradeBalance"), cg.balance / 100)
 
@@ -481,43 +423,6 @@ export class RonaRenderer implements Renderer {
   }
 
   /**
-   * Binds the shape + refine uniforms shared by the coverage and mask programs.
-   * @param name - The program's cache key.
-   * @param mask - The mask.
-   */
-  private setShapeUniforms(name: string, mask: Mask): void {
-    const gl = this.gl!
-    let kind = 0 // texture-driven (brush + AI masks)
-    if (mask.kind === "linear") kind = 1
-    else if (mask.kind === "radial") kind = 2
-    gl.uniform1i(this.loc(name, "uMaskKind"), kind)
-    gl.uniform1i(this.loc(name, "uInvert"), mask.invert ? 1 : 0)
-    gl.uniform1f(this.loc(name, "uDensity"), mask.density / 100)
-    gl.uniform1f(this.loc(name, "uRefineExpand"), (mask.refineExpand ?? 0) / 100)
-    gl.uniform1f(this.loc(name, "uRefineSmooth"), (mask.refineSmooth ?? 0) / 100)
-    // Shapes, refine radius and aspect are in full-frame units, even when the target is one tile.
-    const tu = this.tu
-    gl.uniform2f(this.loc(name, "uMaskTexel"), 1 / tu.outputWidth, 1 / tu.outputHeight)
-    gl.uniform4f(this.loc(name, "uTile"), ...tu.tile)
-    if (mask.kind === "linear") {
-      gl.uniform4f(this.loc(name, "uLinear"), mask.x0, 1 - mask.y0, mask.x1, 1 - mask.y1)
-    } else {
-      gl.uniform4f(this.loc(name, "uLinear"), 0, 0, 0, 1)
-    }
-    if (mask.kind === "radial") {
-      gl.uniform4f(this.loc(name, "uRadial"), mask.cx, 1 - mask.cy, mask.rx, mask.ry)
-      // The 1 - mask.cy above mirrors Y (WebGL's fragment-shader v-space is
-      // bottom-up); negate the angle to match, so a positive mask.angle spins
-      // the same direction here as it does in WebGPU and the SVG gizmo, both
-      // of which operate in un-flipped mask space.
-      gl.uniform2f(this.loc(name, "uRadialParams"), degToRad(-mask.angle), mask.feather / 100)
-    } else {
-      gl.uniform4f(this.loc(name, "uRadial"), 0.5, 0.5, 0.3, 0.3)
-      gl.uniform2f(this.loc(name, "uRadialParams"), 0, 0.5)
-    }
-  }
-
-  /**
    * Folds one component's coverage into prevCov via combineMode → target.
    * @param mask - The component mask.
    * @param prevCov - Coverage so far.
@@ -534,26 +439,28 @@ export class RonaRenderer implements Renderer {
     this.bindTex(1, maskTexture)
     gl.uniform1i(this.loc(name, "uMaskTex"), 1)
     gl.uniform1i(this.loc(name, "uCombineMode"), combineMode)
-    this.setShapeUniforms(name, mask)
+    setMaskShapeUniforms(this.gl!, u => this.loc(name, u), mask, this.tu, this.detailScale)
     this.drawTo(target)
   }
 
   /**
-   * Renders a mask group's combined coverage into a coverage target.
+   * A mask group's combined coverage: cached per group (shape inputs only, never its adjustments), else rendered
+   * into a coverage target.
    * @param group - The mask group.
    * @returns The target holding the coverage.
    */
   private buildGroupCoverage(group: MaskGroup): Target {
-    let cur = this.coverageTargets[0]
-    let alt = this.coverageTargets[1]
-    this.passCoverage(group.base, alt, cur, 0) // base starts the group ("new")
-    for (const component of group.components) {
-      if (!component.enabled) continue
-      if (component.kind.startsWith("ai-") && !this.aiMaskTex.has(component.id)) continue
-      this.passCoverage(component, cur, alt, combineCode(combineModeOf(component)))
-      ;[cur, alt] = [alt, cur]
-    }
-    return cur
+    const set = this.set!
+    const steps = coverageSteps(group, id => this.aiMaskTex.has(id))
+    const key = coverageKey(group.base, steps, this.tu, this.detailScale, id => this.aiGen.get(id))
+    const hit = lookupCoverage(set.coverage, key, this.frame)
+    if (hit) return hit
+    const dest = claimCoverageSlot(set.coverage, key, this.frame, () =>
+      createGlTarget(this.gl!, set.targets[0].width, set.targets[0].height, this.floatRenderable ? "r16f" : "r8")
+    )
+    return foldCoverage(group.base, steps, set.coverageTargets, dest, (m, prev, out, mode) =>
+      this.passCoverage(m, prev, out, mode)
+    )
   }
 
   /**
@@ -621,12 +528,13 @@ export class RonaRenderer implements Renderer {
   private passBlur(source: Target): Target {
     const gl = this.gl!
     const name = "blur"
-    const [bA, bB] = this.blurTargets
+    const [bA, bB] = this.set!.blurTargets
     gl.useProgram(this.getProgram(name, FRAG_BLUR))
     // Horizontal (downsample into half-res)
     this.bindTex(0, source.texture)
     gl.uniform1i(this.loc(name, "uSource"), 0)
     gl.uniform2f(this.loc(name, "uDirection"), 1 / bA.width, 0)
+    gl.uniform1f(this.loc(name, "uScale"), this.detailScale)
     this.drawTo(bA)
     // Vertical
     this.bindTex(0, bA.texture)
@@ -659,8 +567,12 @@ export class RonaRenderer implements Renderer {
     gl.uniform1i(this.loc(name, "uBlur"), 1)
     gl.uniform2f(this.loc(name, "uTexel"), 1 / source.width, 1 / source.height)
     gl.uniform1f(this.loc(name, "uClarity"), settings.clarity / 100)
-    gl.uniform1f(this.loc(name, "uSharpenAmount"), settings.sharpening.amount / 100)
-    gl.uniform1f(this.loc(name, "uSharpenRadius"), settings.sharpening.radius)
+    const sharp = sharpenTerms(settings.sharpening, this.detailScale, this.outputSharpen)
+    gl.uniform1f(this.loc(name, "uSharpenAmount"), sharp.amount)
+    gl.uniform1f(this.loc(name, "uSharpenRadius"), sharp.radius)
+    gl.uniform1f(this.loc(name, "uOutSharpen"), sharp.outAmount)
+    gl.uniform1f(this.loc(name, "uOutRadius"), sharp.outRadius)
+    gl.uniform1f(this.loc(name, "uDetailScale"), this.detailScale)
     gl.uniform1f(this.loc(name, "uSharpenDetail"), settings.sharpening.detail / 100)
     gl.uniform1f(this.loc(name, "uSharpenMasking"), settings.sharpening.masking / 100)
     gl.uniform1f(this.loc(name, "uNRLum"), settings.noiseReduction.luminance / 100)
@@ -722,17 +634,34 @@ export class RonaRenderer implements Renderer {
     const match = settings.cameraProfile.match
     if (this.displayLinear && match !== this.displayMatch) {
       reupload(gl, this.sourceTex, this.displayLinear, match)
+      this.sourceVersion++
       this.displayMatch = match
     }
     this.tu = tileUniforms(opts.tile ?? null, width, height, true, this.sourceWidth, this.sourceHeight)
-    this.ensureTargets(width, height)
+    this.detailScale = opts.detailScale ?? 1
+    this.outputSharpen = opts.outputSharpen ?? 0
+    // lastCleanTarget stays valid across a size switch: it lives in the previous (most recently used) set, which
+    // the pool never evicts for a new size.
+    this.set = acquireEntry(
+      this.pool,
+      `${width}x${height}`,
+      () => createGlRenderSet(gl, width, height, this.floatRenderable),
+      set => deleteGlRenderSet(gl, set)
+    )
+    this.frame++
     gl.bindVertexArray(this.vao)
     gl.disable(gl.BLEND)
     gl.disable(gl.DEPTH_TEST)
 
-    const [t0, t1, t2] = this.targets
+    const [t0, t1, t2] = this.set.targets
 
-    this.passGeometry(settings, t0, opts.applyCrop)
+    // t0 is written only by the geometry pass: skip it while none of its inputs changed.
+    const cover = coverScale(settings, this.tu.srcSize[0] / Math.max(this.tu.srcSize[1], 1), opts.applyCrop)
+    const gKey = geometryKey(settings, opts.applyCrop, this.tu, cover, width, height, this.sourceVersion)
+    if (this.set.geometryKey !== gKey) {
+      this.passGeometry(settings, t0, opts.applyCrop, cover)
+      this.set.geometryKey = gKey
+    }
 
     if (opts.showOriginal) {
       // PV2: "before" is the as-shot rendering in the photo's own camera look (ADR-0032), not the bundled profile.
@@ -795,12 +724,9 @@ export class RonaRenderer implements Renderer {
     const h = Math.max(1, Math.round(source.height * scale))
 
     if (this.histTarget?.width !== w || this.histTarget.height !== h) {
-      if (this.histTarget) {
-        gl.deleteTexture(this.histTarget.texture)
-        gl.deleteFramebuffer(this.histTarget.fbo)
-      }
+      if (this.histTarget) deleteGlTarget(gl, this.histTarget)
       // RGBA8 so readPixels can use UNSIGNED_BYTE
-      this.histTarget = this.createTarget(w, h, false)
+      this.histTarget = createGlTarget(gl, w, h, "rgba8")
     }
 
     gl.bindVertexArray(this.vao)
@@ -808,7 +734,7 @@ export class RonaRenderer implements Renderer {
 
     // Non-blocking readback: a plain readPixels would stall the main thread for the whole frame (gl-readback.ts).
     const pixels = await readPixelsAsync(gl, w, h, this.histTarget.fbo, { isDead: () => this.gl !== gl })
-    return pixels ? new ImageData(pixels, w, h) : null
+    return pixels ? new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, w, h) : null
   }
 
   /**
@@ -866,17 +792,12 @@ export class RonaRenderer implements Renderer {
   dispose(): void {
     const gl = this.gl
     if (!gl) return
-    for (const t of [...this.targets, ...this.blurTargets, ...this.coverageTargets]) {
-      gl.deleteTexture(t.texture)
-      gl.deleteFramebuffer(t.fbo)
-    }
-    this.targets = []
-    this.blurTargets = []
-    this.coverageTargets = []
+    for (const entry of this.pool) deleteGlRenderSet(gl, entry.value)
+    this.pool.length = 0
+    this.set = null
     this.lastCleanTarget = null
     if (this.histTarget) {
-      gl.deleteTexture(this.histTarget.texture)
-      gl.deleteFramebuffer(this.histTarget.fbo)
+      deleteGlTarget(gl, this.histTarget)
       this.histTarget = null
     }
     for (const { tex } of this.brushTexCache.values()) gl.deleteTexture(tex)

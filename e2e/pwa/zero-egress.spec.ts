@@ -7,7 +7,7 @@
  */
 import { test, expect } from "@playwright/test"
 
-test.use({ baseURL: "http://localhost:4173" })
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}` })
 
 test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request", async ({ page }) => {
   test.setTimeout(240_000)
@@ -16,7 +16,8 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   page.on("request", req => {
     const url = req.url()
     if (url.startsWith("data:") || url.startsWith("blob:")) return
-    if (new URL(url).origin !== "http://localhost:4173") offOrigin.push(`${req.method()} ${url}`)
+    if (new URL(url).origin !== `http://localhost:${process.env.E2E_PORT ?? 4174}`)
+      offOrigin.push(`${req.method()} ${url}`)
   })
   // A CSP-blocked cross-origin request never reaches the "request" event at all (Chromium blocks it
   // before dispatch, verified against a deliberately injected fetch to a fake origin) — so this alone
@@ -26,6 +27,10 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   page.on("console", msg => {
     if (msg.text().includes("Content Security Policy")) cspViolations.push(msg.text())
   })
+
+  // The MCP bridge for AI agents is opt-in (ADR-0047): with it off, the page never opens a socket of any kind.
+  const sockets: string[] = []
+  page.on("websocket", ws => sockets.push(ws.url()))
 
   await page.goto("/")
   await page.getByRole("button", { name: /new project/i }).click()
@@ -65,10 +70,12 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   await expect(auto).toBeEnabled({ timeout: 30_000 })
 
   await page.getByRole("tab", { name: /library/i }).click()
-  await page.getByRole("button", { name: "Export" }).click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
-  await dialog.getByRole("combobox", { name: "Destination" }).click()
-  await page.getByRole("option", { name: /download/i }).click()
+  await dialog
+    .getByRole("group", { name: "Save to" })
+    .getByRole("button", { name: /Downloads/ })
+    .click()
   const download = page.waitForEvent("download", { timeout: 90_000 })
   await dialog
     .getByRole("button", { name: /^Export/ })
@@ -77,5 +84,6 @@ test("import -> edit -> AI Auto-Enhance -> export makes no cross-origin request"
   expect((await download).suggestedFilename()).toMatch(/\.jpe?g$/i)
 
   expect(offOrigin).toEqual([])
+  expect(sockets).toEqual([])
   expect(cspViolations).toEqual([])
 })

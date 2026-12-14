@@ -5,11 +5,11 @@
  */
 
 import { useMemo, useState } from "react"
-import { AlertTriangle, Check, ChevronDown, ChevronUp, Circle, Loader2, X } from "lucide-react"
+import { AlertTriangle, Check, ChevronDown, ChevronUp, Circle, X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import type { Operation } from "@/app/stores/types/stores.types"
-import { Progress, IconTooltip } from "@/shared/components/ui"
-import { cn } from "@/shared/helpers/cn.helper"
+import { Progress, IconTooltip, Spinner } from "@/shared/components/ui"
+import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 
 /**
@@ -64,10 +64,7 @@ function ActivityCard({ op }: Readonly<{ op: Operation }>) {
       className="pointer-events-auto flex flex-col gap-2 rounded-md border border-panel-border bg-panel p-3 text-xs shadow-lg"
     >
       <div className="flex items-start gap-2">
-        <Loader2
-          className="mt-0.5 size-3.5 shrink-0 animate-spin text-accent motion-reduce:animate-none"
-          aria-hidden="true"
-        />
+        <Spinner />
         <p className="min-w-0 flex-1 font-medium text-foreground">{op.label}</p>
         <IconTooltip label={open ? t("shell.activity.hide-details") : t("shell.activity.show-details")}>
           <button
@@ -123,10 +120,7 @@ function ActivityCard({ op }: Readonly<{ op: Operation }>) {
                     {i < at ? (
                       <Check className="size-3.5 shrink-0" aria-hidden="true" />
                     ) : i === at ? (
-                      <Loader2
-                        className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none"
-                        aria-hidden="true"
-                      />
+                      <Spinner />
                     ) : (
                       <Circle className="size-3.5 shrink-0" aria-hidden="true" />
                     )}
@@ -164,7 +158,7 @@ export function ActivityPanel() {
     <div
       role="region"
       aria-label={t("shell.activity.title")}
-      className="pointer-events-none fixed inset-x-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex flex-col gap-2 md:inset-x-auto md:right-4 md:bottom-9 md:w-80"
+      className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--toast-lift,1rem)+env(safe-area-inset-bottom))] z-(--z-sheet) flex flex-col gap-2 md:inset-x-auto md:right-4 md:bottom-9 md:w-80"
     >
       {shown.map(op =>
         op.state === "error" ? <FailedCard key={op.id} op={op} /> : <ActivityCard key={op.id} op={op} />

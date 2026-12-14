@@ -1,10 +1,10 @@
-import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
-import { EXPORT_TMP_DIR } from "@/core/storage/constants/export-scratch.constant"
+import { SOURCE_TILE } from "@/core/export/constants"
+import { EXPORT_TMP_DIR } from "@/core/storage/constants"
 import { idbFiles } from "@/core/storage/services/idb-client.service"
 import { ExportStorageError } from "@/core/storage/services/export-storage-error.service"
 
 export { ExportStorageError }
-import type { PixelRect, SourceTileCacheInit, TileBacking } from "@/core/export/types/source-tile-cache.types"
+import type { PixelRect, SourceTileCacheInit, TileBacking } from "@/core/export/types"
 
 /**
  * Runs a storage call, turning quota and "no storage" failures into {@link ExportStorageError}.
@@ -56,7 +56,7 @@ export async function opfsTileBacking(
  * @param prefix - Key prefix unique to the photo.
  * @returns The backing.
  */
-export function idbTileBacking(prefix: string): TileBacking {
+function idbTileBacking(prefix: string): TileBacking {
   return {
     kind: "idb",
     write: (i, bytes) => guarded(() => idbFiles.write(`${prefix}/${i}`, new Blob([bytes.slice()]))),

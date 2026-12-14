@@ -1,5 +1,5 @@
-import type { State, Politeness } from "../types/announcer.types"
-import { POLITE_GAP_MS, CLEAR_AFTER_MS } from "../constants/announcer.constant"
+import type { Politeness, State } from "../types"
+import { CLEAR_AFTER_MS, POLITE_GAP_MS } from "../constants"
 
 /** The live regions' text; `AnnouncerRegions` renders it. */
 let state: State = { polite: "", assertive: "" }
@@ -20,7 +20,7 @@ export function getAnnouncerState(): State {
  * Replaces the live-region state and notifies subscribers.
  * @param next - The new state.
  */
-export function set(next: State) {
+function set(next: State) {
   state = next
   listeners.forEach(l => l())
 }
@@ -44,7 +44,7 @@ export function announce(message: string, politeness: Politeness = "polite"): vo
  * @param message - The text to announce.
  * @param politeness - Which live region to use.
  */
-export function emit(message: string, politeness: Politeness): void {
+function emit(message: string, politeness: Politeness): void {
   if (politeness === "polite") lastPolite = Date.now()
   const current = state[politeness]
   // A repeated identical message is not re-read unless the text node changes.

@@ -1,4 +1,4 @@
-export interface HeifImage {
+interface HeifImage {
   get_width(): number
   get_height(): number
   display(target: ImageData, done: (result: ImageData | null) => void): void

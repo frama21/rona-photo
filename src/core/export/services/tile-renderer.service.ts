@@ -1,13 +1,11 @@
 import { createRenderer } from "@/core/render/services/renderer.service"
-import { readTilePixels } from "@/core/export/helpers/tile-readback.helper"
-import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
-import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
+import { readTilePixels } from "@/core/export/helpers"
+import { applyAdjustmentsCPU, detailScaleFor } from "@/core/render/helpers"
+import { linearToDisplayRgba } from "@/core/color/helpers"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
-import type { Renderer } from "@/core/render/types/renderer.types"
-import type { TileRect, TileSpec } from "@/core/render/types/tile.types"
-import type { ExportBackend } from "@/core/export/types/export-profile.types"
-import type { TileRenderer, TileRendererSetup } from "@/core/export/types/tiled-render.types"
+import type { Renderer, TileDetail, TileRect, TileSpec } from "@/core/render/types"
+import type { ExportBackend, TileRenderer, TileRendererSetup } from "@/core/export/types"
 
 /** A GPU renderer (WebGPU or WebGL2) on its own OffscreenCanvas, rendering one tile at a time. */
 class GpuTileRenderer implements TileRenderer {
@@ -18,11 +16,13 @@ class GpuTileRenderer implements TileRenderer {
    * @param renderer - The renderer, already given the LUT and AI masks.
    * @param canvas - Its canvas (resized per tile).
    * @param setup - Source format.
+   * @param detail - Output sharpening and the original's size, for the detail scale (ADR-0049).
    */
   constructor(
     private readonly renderer: Renderer,
     private readonly canvas: OffscreenCanvas,
-    private readonly setup: TileRendererSetup
+    private readonly setup: TileRendererSetup,
+    private readonly detail: TileDetail
   ) {
     this.backend = renderer.backend
     this.highBitDepth = renderer.supportsHighBitDepth()
@@ -45,7 +45,11 @@ class GpuTileRenderer implements TileRenderer {
       })
       return
     }
-    const clamped = new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
+    const clamped = new Uint8ClampedArray(
+      pixels.buffer,
+      pixels.byteOffset,
+      rect.width * rect.height * 4
+    ) as Uint8ClampedArray<ArrayBuffer>
     this.renderer.setImage(new ImageData(clamped, rect.width, rect.height))
   }
 
@@ -61,13 +65,27 @@ class GpuTileRenderer implements TileRenderer {
 
   /**
    * Renders one tile.
-   * @param settings - Develop settings (output sharpening included).
+   * @param settings - Develop settings (output sharpening is passed separately).
    * @param masks - The masks.
    * @param grainSeed - Grain seed.
    * @param spec - Tile placement.
    */
   renderTile(settings: EditSettings, masks: Mask[], grainSeed: number, spec: TileSpec): void {
-    this.renderer.render(settings, masks, { applyCrop: true, grainSeed, tile: spec })
+    // Every tile of one photo sees the same full output and source sizes, so they all get the same scale.
+    const detailScale = detailScaleFor(
+      { width: spec.outputWidth, height: spec.outputHeight },
+      { width: spec.sourceWidth, height: spec.sourceHeight },
+      settings,
+      true,
+      this.detail.fullLongEdge
+    )
+    this.renderer.render(settings, masks, {
+      applyCrop: true,
+      grainSeed,
+      tile: spec,
+      detailScale,
+      outputSharpen: this.detail.outputSharpen
+    })
   }
 
   /**
@@ -126,7 +144,11 @@ class CpuTileRenderer implements TileRenderer {
         : new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, rect.width * rect.height * 4)
     this.region.width = rect.width
     this.region.height = rect.height
-    this.region2d.putImageData(new ImageData(rgba, rect.width, rect.height), 0, 0)
+    this.region2d.putImageData(
+      new ImageData(rgba as Uint8ClampedArray<ArrayBuffer>, rect.width, rect.height),
+      0,
+      0
+    )
   }
 
   /**
@@ -193,11 +215,13 @@ class CpuTileRenderer implements TileRenderer {
  * Creates a tile renderer on one backend and uploads the per-photo state (LUT, AI masks) once.
  * @param backend - WebGPU, WebGL2 or CPU.
  * @param setup - Source format, LUT and AI mask bitmaps.
+ * @param detail - Output sharpening and the original's size (defaults: none, the source's own size).
  * @returns The renderer, or null when that backend cannot start here.
  */
 export async function createTileRenderer(
   backend: ExportBackend,
-  setup: TileRendererSetup
+  setup: TileRendererSetup,
+  detail: TileDetail = { outputSharpen: 0 }
 ): Promise<TileRenderer | null> {
   if (backend === "cpu") return new CpuTileRenderer(setup)
   const canvas = new OffscreenCanvas(1, 1)
@@ -208,5 +232,5 @@ export async function createTileRenderer(
   }
   renderer.setLUT(setup.lut)
   for (const { id, bitmap } of setup.aiMaskBitmaps) renderer.setMaskBitmap(id, bitmap)
-  return new GpuTileRenderer(renderer, canvas, setup)
+  return new GpuTileRenderer(renderer, canvas, setup, detail)
 }

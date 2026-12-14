@@ -5,18 +5,19 @@
  * at all is caught statically by check-i18n-literals.)
  */
 import { test, expect, type Page } from "@playwright/test"
-import { readFileSync } from "node:fs"
+import { globSync, readFileSync } from "node:fs"
 import { createProjectWithPhoto } from "./helpers"
 
-function messages(file: string): Record<string, string> {
+/** Every message of one locale, read from all `locales/<locale>.ts` parts (ADR-0053). */
+function messages(locale: "en" | "id"): Record<string, string> {
   const out: Record<string, string> = {}
-  const source = readFileSync(file, "utf8")
-  for (const m of source.matchAll(/^\s*"([^"]+)":\s*(?:\n\s*)?"((?:[^"\\]|\\.)*)"/gm))
-    out[m[1]] = JSON.parse(`"${m[2]}"`)
+  for (const file of globSync(`src/**/locales/${locale}.ts`))
+    for (const m of readFileSync(file, "utf8").matchAll(/^\s*"([^"]+)":\s*(?:\n\s*)?"((?:[^"\\]|\\.)*)"/gm))
+      out[m[1]] = JSON.parse(`"${m[2]}"`)
   return out
 }
-const en = messages("src/shared/i18n/locales/en.ts")
-const id = messages("src/shared/i18n/locales/id.ts")
+const en = messages("en")
+const id = messages("id")
 /** English text → key, for messages that were translated into something different (params and one-word ones skipped). */
 const ENGLISH = Object.entries(en)
   .filter(([k, v]) => id[k] !== v && !/[{}]/.test(v) && v.length >= 5)
@@ -33,6 +34,8 @@ async function visibleTexts(page: Page): Promise<string[]> {
         const v = el.getAttribute(a)
         if (v) out.push(v)
       }
+      // The announcer's hidden live regions hold the last announcement, made before the switch to Indonesian.
+      if (el.closest(".sr-only[aria-live]")) return
       el.childNodes.forEach(n => {
         if (n.nodeType === 3 && n.textContent?.trim()) out.push(n.textContent.trim())
       })
@@ -48,7 +51,7 @@ test("Indonesian UI: no untranslated English message on Library, Develop, Settin
   await createProjectWithPhoto(page, "leaks")
   await page.getByRole("button", { name: "Settings", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Settings" })
-  await dialog.getByRole("button", { name: "Appearance" }).click()
+  await dialog.getByRole("tab", { name: "Appearance" }).click()
   await dialog.getByRole("combobox", { name: "Language" }).click()
   await page.getByRole("option", { name: "Bahasa Indonesia" }).click()
   await page.keyboard.press("Escape")
@@ -87,7 +90,7 @@ test("Indonesian UI: no untranslated English message on Library, Develop, Settin
 
   await page.getByRole("button", { name: "Pengaturan", exact: true }).click()
   const settings = page.getByRole("dialog", { name: "Pengaturan" })
-  for (const section of await settings.getByRole("navigation").getByRole("button").all()) {
+  for (const section of await settings.getByRole("tablist").getByRole("tab").all()) {
     await section.click()
     await scan("settings")
   }

@@ -1,4 +1,4 @@
-import type { Mat3 } from "@/core/color/types/raw-color.types"
+import type { Mat3 } from "@/core/color/types"
 
 /** Uniform inputs of the ADJUST prologue (see `pv2AdjustInputs`). */
 export interface Pv2AdjustInputs {

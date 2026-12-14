@@ -1,5 +1,5 @@
-import { uuid } from "@/shared/helpers/uuid.helper"
-import type { CatalogPart } from "../types/slice.types"
+import { uuid } from "@/shared/helpers"
+import type { CatalogPart } from "../types"
 
 /**
  * Collections, smart collections and keyword sets.

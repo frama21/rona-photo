@@ -1,9 +1,9 @@
 {
   "src/app/providers/ThemeProvider.tsx": 2,
-  "src/modules/develop/components/edit-panel/constants/color-panel.constant.ts": 4,
-  "src/modules/develop/components/edit-panel/constants/color-wheel.constant.ts": 9,
-  "src/modules/develop/components/edit-panel/constants/hsl-panel.constant.ts": 9,
-  "src/modules/develop/components/histogram/constants/histogram-widget.constant.ts": 6,
-  "src/modules/develop/components/viewer/ui/BrushLayer.tsx": 1,
-  "src/shared/services/catalog/dev/seed-demo.helper.ts": 2
+  "src/features/develop/components/edit-panel/constants/color-panel.constants.ts": 4,
+  "src/features/develop/components/edit-panel/constants/color-wheel.constants.ts": 9,
+  "src/features/develop/components/edit-panel/constants/hsl-panel.constants.ts": 9,
+  "src/features/develop/components/histogram/constants/histogram-widget.constants.ts": 6,
+  "src/features/develop/components/viewer/components/BrushLayer.tsx": 1,
+  "src/shared/services/catalog/dev/helpers/seed-demo.helpers.ts": 2
 }

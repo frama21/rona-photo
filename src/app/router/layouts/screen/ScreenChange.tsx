@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { applyScreenChange } from "./services/screen-change.service"
+import { applyScreenChange } from "./services"
 
 /**
  * Renders nothing; each time it mounts (a screen is shown) it updates the tab title and, on a screen change, announces

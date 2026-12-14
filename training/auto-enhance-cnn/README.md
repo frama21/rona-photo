@@ -14,7 +14,7 @@ model has been trained yet** (no GPU/FiveK in that session). See
 the pass/fail criteria for the next GPU run, and the [runbook](#runbook-the-next-training-run) below.
 
 This directory is **standalone**. It sits outside `src/` on purpose: it is not part of
-the Vite build, is not covered by the FSD import-boundary ESLint rules, and is not in
+the Vite build, is not covered by the FSD import-boundary lint rules, and is not in
 `tsconfig`. Nothing in the web app imports from here — the only thing that crosses over
 is the exported `.onnx` file and the parameter ranges in `param_spec.json`.
 

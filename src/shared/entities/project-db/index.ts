@@ -1,16 +1,20 @@
 export type {
+  Collection,
+  KeywordSet,
   ProjectDB,
   ProjectMode,
   ProjectSettings,
-  Collection,
-  KeywordSet,
+  RecentProject,
   SmartCollection,
   SmartRule,
   SmartRuleField,
-  SmartRuleOp,
-  RecentProject
-} from "./types/project-db.types"
-export { evaluateSmartCollection, defaultSmartCollections } from "./helpers/smart-collection.helper"
-export { buildProjectDB } from "./helpers/build.helper"
-export { migrateProjectDB } from "./helpers/migrate.helper"
-export { CURRENT_SCHEMA } from "./constants/migrate.constant"
+  SmartRuleOp
+} from "./types"
+export {
+  buildProjectDB,
+  builtinSmartKey,
+  defaultSmartCollections,
+  evaluateSmartCollection,
+  migrateProjectDB
+} from "./helpers"
+export { CURRENT_SCHEMA } from "./constants"

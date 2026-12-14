@@ -9,7 +9,7 @@
 import { test, expect, type CDPSession } from "@playwright/test"
 import { mkdirSync, writeFileSync } from "node:fs"
 
-test.use({ baseURL: "http://localhost:4173" })
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}` })
 
 const MINUTES = Number(process.env.SOAK_MINUTES ?? 10)
 const PHOTOS = 40

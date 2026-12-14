@@ -9,24 +9,19 @@
 
 import type { ExifData } from "@/shared/entities/image-record"
 import type {
-  RawDecodeResult,
-  LibRawModule,
+  DecodeOptions,
   LibRawInstance,
+  LibRawModule,
+  RawDecodeResult,
   RawPixels
-} from "@/core/codecs/decode/types/raw-decoder.types"
-import {
-  IMPORT_TIMEOUT_MS,
-  FULL_TIMEOUT_MS,
-  LINEAR_DECODE_SETTINGS
-} from "@/core/codecs/decode/constants/raw-decoder.constant"
-import type { LibRawColorData, LinearImage, RawColor } from "@/core/color/types/raw-color.types"
-import { buildLibRawLinearLut } from "@/core/color/helpers/raw-transfer.helper"
-import { parseRawColor } from "@/core/color/helpers/raw-color.helper"
-import { buildLinearImageAsync } from "@/core/color/helpers/linear-image.helper"
-import { fitBitmap } from "@/core/codecs/decode/helpers/fit-bitmap.helper"
+} from "@/core/codecs/decode/types"
+import { FULL_TIMEOUT_MS, IMPORT_TIMEOUT_MS, LINEAR_DECODE_SETTINGS } from "@/core/codecs/decode/constants"
+import type { LibRawColorData, LinearImage, RawColor } from "@/core/color/types"
+import { buildLibRawLinearLut, buildLinearImageAsync, parseRawColor } from "@/core/color/helpers"
+import { fitBitmap } from "@/core/codecs/decode/helpers/fit-bitmap.helpers"
+import { toLinearInWorker } from "@/core/codecs/decode/services/linear-worker-client.service"
 import { enqueueDecode } from "@/core/codecs/decode/services/decode-queue.service"
-import type { DecodeOptions } from "@/core/codecs/decode/types/decode-queue.types"
-import { timedStage } from "@/core/helpers/stage-timing.helper"
+import { timedStage } from "@/core/helpers"
 import { renderDisplayBitmap } from "@/core/render/services/display-render.service"
 
 let modulePromise: Promise<LibRawModule> | null = null
@@ -140,19 +135,24 @@ async function readPixels(raw: LibRawInstance): Promise<RawPixels> {
 }
 
 /**
- * Turns LibRaw's pixels into a PV2 linear image, handing the main thread back while it works.
+ * Turns LibRaw's pixels into a PV2 linear image in the linear worker (the pixel buffer is transferred, so `px.data` is
+ * detached afterwards), or on the main thread, handing it back while it works, when there is no worker.
  * @param px - The pixels from {@link readPixels}.
  * @param meta - The file's full metadata (colour data is read from it).
  * @param maxDim - Longest output side (omit for full size).
+ * @param signal - Aborted when the result is no longer needed.
  * @returns The linear image.
  */
-function toLinear(
+async function toLinear(
   px: RawPixels,
   meta: Record<string, unknown> | undefined,
-  maxDim?: number
+  maxDim?: number,
+  signal?: AbortSignal
 ): Promise<LinearImage> {
-  linearLut ??= buildLibRawLinearLut()
   const color = parseRawColor(meta?.color_data as LibRawColorData | undefined, meta?.normalized_make)
+  const viaWorker = await toLinearInWorker(px, color, maxDim, signal)
+  if (viaWorker) return viaWorker
+  linearLut ??= buildLibRawLinearLut()
   return buildLinearImageAsync(px.data, px.width, px.height, px.colors, linearLut, color, maxDim)
 }
 
@@ -335,7 +335,9 @@ export async function decodeRawFull(
       abort
     )
   }, opts)
-  const linear = await timedStage(file.name, "raw-full:to-linear", () => toLinear(pixels, meta, maxDim))
+  const linear = await timedStage(file.name, "raw-full:to-linear", () =>
+    toLinear(pixels, meta, maxDim, opts.signal)
+  )
   const bitmap = await timedStage(file.name, "raw-full:display-render", () => renderDisplayBitmap(linear))
   return {
     bitmap,
@@ -345,6 +347,44 @@ export async function decodeRawFull(
     fromEmbeddedPreview: false,
     linear,
     rawColor: linear.color
+  }
+}
+
+/**
+ * Half-size demosaic as an interim editable source while the AHD decode runs: linear, no display render, no
+ * embedded-JPEG shortcut. The final source stays {@link decodeRawFull}. Rejects when LibRaw fails; the caller keeps
+ * whatever view-only preview it has.
+ * @param file - The RAW file.
+ * @param maxDim - Longest side of the result.
+ * @param opts - A signal aborted when the result is no longer needed and the decode's priority.
+ * @returns The linear image and the sensor size.
+ */
+export async function decodeRawHalfLinear(
+  file: File,
+  maxDim: number,
+  opts: DecodeOptions = {}
+): Promise<{ linear: LinearImage; fullWidth: number; fullHeight: number }> {
+  const { meta, pixels } = await enqueueDecode(async abort => {
+    const buffer = await timedStage(file.name, "raw-half:read-file", () => file.arrayBuffer())
+    return withInstance(
+      buffer,
+      { ...LINEAR_DECODE_SETTINGS, halfSize: true },
+      IMPORT_TIMEOUT_MS,
+      async raw => ({
+        meta: (await timedStage(file.name, "raw-half:metadata", () => raw.metadata(true))) as
+          Record<string, unknown> | undefined,
+        pixels: await timedStage(file.name, "raw-half:demosaic", () => readPixels(raw))
+      }),
+      abort
+    )
+  }, opts)
+  const linear = await timedStage(file.name, "raw-half:to-linear", () =>
+    toLinear(pixels, meta, maxDim, opts.signal)
+  )
+  return {
+    linear,
+    fullWidth: Number(meta?.width ?? 0) || pixels.width * 2,
+    fullHeight: Number(meta?.height ?? 0) || pixels.height * 2
   }
 }
 

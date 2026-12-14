@@ -50,7 +50,7 @@ export interface PreflightInput {
 }
 
 /** Why a photo cannot be exported, as a stable code the UI translates. */
-export type PreflightFailure = "memory" | "storage" | "texture"
+type PreflightFailure = "memory" | "storage" | "texture"
 
 /** The outcome of preflight: the parameters to use, or why it cannot run. */
 export type PreflightResult =

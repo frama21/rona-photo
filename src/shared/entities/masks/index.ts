@@ -1,22 +1,23 @@
 export type {
-  Mask,
-  BrushMask,
-  LinearMask,
-  RadialMask,
   AIMask,
+  BrushMask,
   BrushStroke,
-  CombineMode
-} from "./types/masks.types"
-export { createMask } from "./services/factory.service"
-export { hydrateMasks } from "./helpers/hydrate.helper"
-export { MAX_MASKS_PER_IMAGE } from "./constants/hydrate.constant"
-export { groupMasks, combineModeOf } from "./helpers/groups.helper"
-export type { MaskGroup } from "./types/groups.types"
+  CombineMode,
+  LinearMask,
+  Mask,
+  MaskGroup,
+  MaskHandle,
+  RadialMask
+} from "./types"
+export { createMask } from "./services"
 export {
+  combineModeOf,
+  groupMasks,
+  hydrateMasks,
   linearFields,
-  setLinearField,
+  nudgeMaskHandle,
   radialFields,
-  setRadialField,
-  nudgeMaskHandle
-} from "./helpers/gradient-fields.helper"
-export type { MaskHandle } from "./types/gradient-fields.types"
+  setLinearField,
+  setRadialField
+} from "./helpers"
+export { MAX_MASKS_PER_IMAGE } from "./constants"

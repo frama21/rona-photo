@@ -1,5 +1,5 @@
-import type { ToastItem, ToastOptions } from "../types/toast.types"
-import { recordError } from "@/shared/services/error-log.service"
+import type { ToastItem, ToastOptions } from "../types"
+import { recordError } from "@/shared/services"
 
 /* Module-level store (standalone, not coupled to any app store). */
 let toastItems: ToastItem[] = []
@@ -7,7 +7,7 @@ let nextToastId = 0
 const listeners = new Set<() => void>()
 
 /** Notifies every subscriber that the toast list changed. */
-export function emitChange(): void {
+function emitChange(): void {
   for (const listener of listeners) {
     listener()
   }

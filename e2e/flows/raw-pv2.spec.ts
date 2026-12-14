@@ -33,9 +33,9 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
   await page.getByRole("button", { name: "Profile", exact: true }).first().click()
   // The default profile reads "… · matched to camera" once its photo match is in (ADR-0032).
   const profile = (name: string) =>
-    page.getByRole("button", { name: new RegExp(`^${name}( · matched to camera)?$`) })
+    page.getByRole("button", { name: new RegExp(`^${name}(, matched to camera)?$`) })
   await profile("RONA Color").waitFor({ timeout: 90_000 })
-  await expect(profile("RONA Color")).toHaveAttribute("aria-pressed", "true")
+  await expect(profile("RONA Color")).toHaveAttribute("aria-current", "true")
 
   const canvasShot = () => page.locator('[aria-label="Image viewer"] canvas').first().screenshot()
   const untouched = await expect
@@ -44,7 +44,7 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
     .then(canvasShot)
 
   await profile("RONA Neutral").click()
-  await expect(profile("RONA Neutral")).toHaveAttribute("aria-pressed", "true")
+  await expect(profile("RONA Neutral")).toHaveAttribute("aria-current", "true")
   await expect
     .poll(async () => !(await canvasShot()).equals(untouched), {
       timeout: 15_000,
@@ -60,7 +60,7 @@ test("RAW: import -> Develop (PV2) -> change profile -> edit -> export", async (
   for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight")
   expect(Number(await exposure.getAttribute("aria-valuenow"))).toBeGreaterThan(0)
 
-  await page.getByRole("button", { name: "Export" }).click()
+  await page.getByRole("button", { name: "Export", exact: true }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.waitFor()
   await dialog.getByRole("button", { name: /download/i }).click()

@@ -1,5 +1,5 @@
-import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
-import { pngChunk, pngScanlines } from "@/core/codecs/encode/helpers/png-chunk.helper"
+import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types"
+import { pngChunk, pngScanlines } from "@/core/codecs/encode/helpers"
 import { writeU32 } from "@/core/helpers"
 
 /**

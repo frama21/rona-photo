@@ -4,6 +4,189 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [2.12.0] - 2026-12-14
+
+Tone curve and a Global colour grading wheel, faster RAW opening, thumbnails that always show the edit, exports that
+match Develop, MCP for any AI agent, and a calmer phone layout.
+
+### Added
+
+- **Double tap resets a parametric curve split.** In Light > Curve > Parametric, a double click or double tap on one
+  of the three handles under the graph puts it back at its default (25, 50 or 75 %), as a slider does; one undo step.
+- **Color grading: Global wheel.** A fourth wheel next to Highlights, as in Lightroom: it tints and brightens the whole image at full weight, without Blending or Balance. The zones are round icon tabs (Shadows, Midtones, Highlights | Global) on desktop and phone. Read and written in XMP as `crs:ColorGradeGlobalHue/Sat/Lum`; older photos and presets get a neutral Global.
+- **Tone curve** (ADR-0052). Light has a Curve button (the row is now Auto · Curve · reset) that opens a curve editor in
+  the panel on desktop and a full-screen Curve mode on the phone (the graph over the photo, a Curve bar with round
+  channel buttons and Done): point curves for RGB, Red, Green and Blue (press to add a point, drag, press twice or
+  Delete to remove, arrows to nudge) and a parametric curve (drag a region up or down; the region edges are one track
+  with three handles).
+  Develop, thumbnails and exports apply it the same way, Reset Light and presets include it, and Lightroom's
+  `ToneCurvePV2012*` / `Parametric*` sidecar keys are read and written.
+- **Smart Preview** (ADR-0050). A RAW's editing source (1920 px linear) is stored lossless in the browser at about half
+  the old size (8.3–8.7 MB for a 24 MP CR2) and opens in about 80 ms. A RAW opened for the first time shows its camera
+  picture at once with the edit panel locked, becomes editable on a half-size decode (about 0.9 s on desktop for a 24 MP
+  CR2) and switches to the full-quality decode without a colour jump. On desktop the photos next to the open one are
+  prepared in the background. The cache is limited by size (2 GB or 10% of the storage quota) instead of 20 photos, and
+  edited photos are kept longest.
+- **Full-resolution zoom** (ADR-0051). Zooming past the preview's resolution draws the visible region from the original
+  with the same pipeline as the export. On phones only for photos up to 24 MP on devices with 6 GB of memory or more;
+  otherwise a "Preview detail" label says the view is the preview.
+- **Project menu: Rename project and Switch project.** Every item has an icon; Switch project lists the other recent
+  projects.
+- **Settings ▸ Storage: Request persistent storage**, shown while the browser has not granted it yet.
+- **Phone Library: an Open catalog button** at the start of the sort strip (the edge swipe still works); Escape closes
+  the drawer.
+- **Detail: AI Denoise and Super-resolution buttons** that open the Enhancement dialog (the context menu keeps its entry).
+- **Missing originals are marked.** A photo whose file was moved or deleted outside RONA (for example by sorting it
+  again in NATA) keeps its cached thumbnail dimmed with a warning chip, and its name says "original file not found".
+  Opening it in Develop says the original was not found and the preview is view-only, instead of "This photo could not
+  be opened".
+
+### Changed
+- **Shortcut legend only in the desktop layout.** The legend under Library and Develop hides on the phone layout
+  (below 1024 px or without a fine pointer), so a narrow desktop window no longer shows keyboard hints.
+- **No Close project button in the phone top bar.** Library and Develop on the phone layout drop the `x` button: the
+  project menu (project name in Library) already has Close project, and Develop gets there through Back.
+- **Suite workflow in Settings > About; no Help button on phones.** The Suite workflow dialog moved from the Help menu to
+  Settings > About, beside Copy diagnostic info; the About page is grouped more tidily. The phone layout drops the Help
+  (?) button, since everything in it is in Settings; the desktop keeps it.
+- **Phone Develop bottom bar in its 14 November look.** Edit · Masks · Presets · Crop sit as one centred group with a
+  sliding highlight; while a panel is open the names fade and the buttons shrink to icon squares. The tool sheet has
+  no head any more (Undo, Redo and Info stay in the top bar), and the "All tools" grid of tool tiles is gone: the Edit
+  tool row is the one way to pick a tool.
+- **Phone Edit tool row as before the UI polish pass.** The Light, Color, Effects, … row is back to 40 px tools
+  without the edge fade.
+- **MCP works with any AI agent.** Settings > MCP and the README speak of "AI agent" instead of one product, and
+  "Connect an AI agent" now has an accordion with one section per config format: Claude Code, Claude Desktop, Cursor,
+  Windsurf and Gemini CLI share the `mcpServers` JSON, then VS Code (`servers` with `"type": "stdio"`) and Codex CLI
+  (TOML). Each section says where to put the config in each agent and has its own copy button, with the port setting
+  carried over; there is no separate config block in step 1, and the `mcpServers` section opens by default. The `undo` tool and the code comments no longer name one agent.
+- **Faster editing with masks and lens corrections** (ADR-0055). Develop keeps the corrected geometry (lens, crop,
+  rotation) and every mask's shape between frames, so moving a colour slider redraws only what it changes; the picture
+  is unchanged.
+- **Smooth dragging** (ADR-0056). While a slider, colour wheel, curve point, crop or mask handle is dragged, Develop
+  draws the photo at half resolution and returns to full resolution on release (24 MP CR2: about 3 → 11 frames per
+  second on a software-GL desktop, 45 → 59 on a Mali-G76 phone).
+- **Smoother RAW opening** (ADR-0057). Turning a RAW's pixels into its editing source and reading or writing its Smart
+  Preview run in a background worker: on a Mali-G76 phone the longest pause while a 24 MP CR2 opens fell from 1.1 s to
+  0.35 s, and the full-quality picture arrives sooner (27 → 21 s).
+- **Storybook removed.** The component docs are the suite design system's Storybook; RONA's own `.storybook`, its 15 stories and `pnpm storybook` / `test:stories` are gone (a11y stays covered by `e2e/flows/axe.spec.ts`). The one-off restructure codemods in `scripts/` are removed too.
+
+- **Licence.** RONA is licensed under the Apache License 2.0 (`LICENSE`); `NOTICE` lists the copyright and licence of
+  the bundled components and run-time npm packages whose licence asks for a notice (BSD, CC-BY, OFL, LGPL, MPL, IJG).
+- **Decision records moved out of the repository.** The ADRs (0001–0057) now live in the project's decision
+  log; `docs/adr/` is gone and the docs refer to ADRs by number.
+- **Feature-based layout** (ADR-0053). `src/modules/` is now `src/features/`; files follow the rulebook names
+  (`x.constants.ts`, `x.helpers.ts`, `hooks/useX.ts`, `pages/<Name>Page.tsx`, PascalCase components), and every kind
+  folder and component folder has an `index.ts` barrel with named exports. Messages moved from one hand-listed catalogue
+  to 43 `locales/{en,id}.ts` parts next to the code that uses them, merged by glob (the 1258 keys are unchanged).
+  Routes and modals are found by glob, so a feature folder can be deleted without editing the app
+  (`scripts/check-feature-removal.ts`). Tests sit beside their unit (`tests/unit-test/<kind>/`, `tests/integration-test/`,
+  `tests/e2e-test/`), the root `tests/` became `src/test/`, and `pnpm test:unit`, `test:integration` and `test:all`
+  were added. New lint rules guard it: no `export *`, no deep imports (older ones are in a baseline), file names, file
+  length and `locales/` imports. Nothing changes for users except the new per-route error screen below.
+- **A crash in one screen no longer takes the app down.** Each route has its own error boundary: an in-place screen
+  with "Try again", or "Reload" when a new version's chunk failed to load; the top bar and other screens stay usable.
+- **Histogram** fills the top of the right panel edge to edge (128 px tall, no padding or corners), the exposure line
+  under it is centred, and its hover zones are equal fifths with only the hovered zone named, so Whites is never cut
+  off.
+- **Hover previews** (Presets, Profile, History) sit above their list again, with a "Hover … to preview" line while
+  idle, instead of floating over the rows.
+- **Side panels** reserve the scrollbar's room on both edges, so their content is centred.
+
+- **UI polish pass (design guide).** Dialogs open as bottom sheets on phones (Settings stays a centred dialog), with the
+  title left, a 32 px (44 px touch) close button on the title row and the actions in one row. The Develop top bar on
+  phones shows only Back and 44 px icons, which no longer overlap. Segmented controls fit narrow panels (the Info Flag
+  control), scrolling chip and tab rows fade at the hidden edge, the save indicator no longer moves the buttons beside
+  it, and the Library | Develop tabs are centred. Library, Export, Import, Enhance, Settings, Welcome and Develop panels
+  got consistent control heights, insets and spacing; the Temp slider uses a logarithmic track; Indonesian now covers
+  history entries, built-in smart collections and the Enhance and Save preset dialogs. Right-click on an unselected
+  photo selects it first.
+- **Exports match Develop** (ADR-0049). Sharpening radius, Clarity, Noise Reduction, Grain and mask refinement are scaled
+  to the output size, so a full-resolution export looks like Develop. **Exports of existing photos that use these
+  settings change** to match what Develop always showed. Output sharpening stays in output pixels. An export now fits
+  the photo's camera look first, and warns when it had to use the embedded preview, the CPU renderer or no camera look.
+
+### Fixed
+
+- **Healing: no stray selector thumb.** The segmented control hides its thumb until a tool is picked, instead of leaving it at
+  the left edge.
+- **Thumbnails follow every edit** (ADR-0048). Library and filmstrip thumbnails update within a few seconds after a
+  slider, undo, paste, sync, preset or AI-agent edit, also when the cell is not on screen and after a project is
+  reopened; a failed render is retried instead of leaving the import preview.
+
+## [2.11.0] - 2026-11-29
+
+RONA now shares one project folder with NATA and KALA, and Claude Code can drive it.
+
+### Added
+
+- **Shared catalog** (ADR-0045). A folder project reads and writes `.creative-suite.json`, so ratings, colour labels,
+  flags, keywords and collections set in NATA show in RONA and the other way round. An older project (only
+  `.rona-db.json`, `.rona.json` or XMP) opens as before and its data is copied into the catalog; the database, sidecars
+  and XMP are still written. Files moved outside RONA (for example into NATA's sort folders) are found again by their
+  fingerprint and keep their rating; when several files look the same, a dialog asks which one it is. A catalog from a
+  newer version or one that cannot be read is shown but never overwritten. The Info panel's Catalog group has stars,
+  colour swatches and a None/Picked/Rejected control (label, flag icons and swatches as in the design system), and
+  thumbnails show their marks as chips. A read-only reader for the NATA, RONA and KALA project databases
+  (`readProjectDb`) exists, without UI.
+- **Staying in step.** RONA follows other apps while open: when the window becomes visible again the catalog is read and
+  synced, with one toast "Catalog updated by {app}"; a project database changed outside RONA reloads in place (or asks
+  Reload or Keep mine when there are unsaved changes). A damaged catalog shows a banner with "Restore from backup" or
+  "Start a new catalog" (the damaged file is kept as `.creative-suite.corrupt-<time>.json`). OPFS projects keep a
+  catalog in their own folder. Unknown keys and newer schemas survive a rewrite (tested).
+- **File source** (E3-5). An export written inside the project folder gets a catalog entry whose `source` links back to
+  the original (path, fingerprint, app) and starts with the original's marks; the info panel shows a "From" row.
+- **Folders.** Dropping one folder on Welcome opens it as a project folder like Open folder; files above the catalog
+  limit are reported in one toast instead of being cut silently; the folder scan yields every 200 entries (e2e opens
+  2,000 files).
+- **Claude Code** (opt-in, desktop; ADR-0047). A local MCP server (`mcp/server.ts`, stdio) and the open tab talk over a
+  WebSocket on `127.0.0.1`: tools to list and mark photos, list and apply presets, set adjustments (clamped), reset
+  edits and undo, and export (next to the original or into a folder in the project, with the catalog `source` link); the
+  resource `rona://project`; the prompt "Cull and export picks". Edits use the app's own actions, so history and undo
+  apply. Resetting edits and replacing a file ask the person through MCP elicitation (no support, decline or cancel =
+  `DENIED`); every call is logged to `.rona-mcp-log.jsonl`. Without a tab the server reads a project folder and writes
+  marks to the shared catalog. Settings gets an MCP section (switch, status, port) whose copyable config is always
+  `npx -y <RONA address>/mcp`: `pnpm build` packs the server as `dist/mcp`, and `pnpm dev` serves the same package at
+  `/mcp`, so the config never points into the repo. The section, the connect toasts, the Suite workflow step and
+  the history labels of MCP edits say "AI agent", not a product name, since any agent that supports MCP can connect.
+  README "Using with an AI agent (MCP)".
+- **Help > Suite workflow**: a dialog with the four steps (NATA, RONA, KALA, Claude Code), English and Indonesian, loaded
+  on demand.
+- A contract test opens the shared suite fixture folder through the catalog path and matches its `expect.json`;
+  WebKit/iOS limits are documented in README "Browser support".
+
+### Changed
+
+- The NATA / RONA / KALA switch is gone from the top bar (design system TopBar).
+- Tooling is TypeScript only (check scripts, oxlint plugin and rules, the pre-paint theme script), linting moved from
+  ESLint to oxlint, and every dependency is on its latest version, including TypeScript 7, Vite 8.4, Vitest 5, React
+  19.3 and Playwright 1.65. `pnpm audit` is clean.
+- Bundle: the initial JS of Welcome went from 279,990 to 231,905 B gzip (the catalog pipeline, export engine and
+  ambiguity dialog load on demand) and EXIF reading uses exifreader's composable build (48,818 to 33,857 B). Budgets
+  are in ADR-0046. Dead code from a `knip` pass was removed.
+
+### Fixed
+
+- Catalog and collections. A fresh project opened in a folder that already has a catalog no longer overwrites it with
+  default ratings. Opening a folder NATA had sorted no longer empties its sort-folder collections: syncs run one at a
+  time, an outdated copy is left for the next sync, and a collection is merged three ways against its last synced state,
+  so another app's changes are taken, RONA's are sent and members not yet imported are never dropped. A collection
+  another app deleted is no longer pushed back (and leaves at the next sync); a collection created during a sync is not
+  marked synced early; a photo added to a collection gets its catalog entry; members in files imported right after
+  opening a folder are mapped; reopening a recent project re-links moved files and imports the new ones.
+- Renaming a collection from its row menu works on phones.
+- **i18n:** after switching the language, screens that were already open stayed in the old one (the React Compiler kept
+  `useT`'s function stable); they now re-render in place.
+- The cross-browser smoke test opens Settings on its Appearance tab (Settings opens on About).
+
+### Security
+
+- Audit 2026-11-29 (docs/Security.md section 14). The bridge tab drops frames over 8 MiB or not text and answers `BUSY`
+  beyond 20 waiting calls; the export `folder` param refuses empty path segments; export file names never carry a path,
+  whatever the project database holds. One accepted low risk: no pairing code for the local bridge port.
+
 ## [2.10.0] - 2026-10-24
 
 The product is now called RONA, with a new logo and Ember as its colour: a soft-cornered frame, the

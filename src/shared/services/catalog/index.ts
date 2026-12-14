@@ -1,28 +1,66 @@
 export {
-  openProjectFromDirectory,
+  adoptCatalogAfterImport,
+  answerAmbiguity,
+  attachSidecars,
+  catalogRoot,
+  checkExternalChange,
   createOpfsProject,
-  openProject,
+  decideLater,
   deleteProjectById,
-  getRecentProjects,
+  getAmbiguities,
   getOriginalBlob,
   getProjectDirHandle,
+  getRecentProjects,
+  hasValidBackup,
+  importFiles,
+  keepMine,
+  openProjectFromDirectory,
+  openProjectWithNewFiles as openProject,
+  rebuildMissingAssets,
+  recordExportedFile,
+  recoverFromBanner,
+  refreshCatalog,
+  refreshRecentCount,
+  rejectedImageIds,
+  reloadFromDisk,
+  subscribeAmbiguities,
+  syncCatalog,
+  toScannedFiles,
   writeSidecar
-} from "./services/project.service"
-export { rebuildMissingAssets } from "./services/rebuild-assets.service"
-export { importFiles, toScannedFiles, attachSidecars } from "./services/import-images.service"
-export { rejectedImageIds } from "./services/delete-images.service"
+} from "./services"
+// Opening a recent project also imports what its folder gained since.
 
-export { confirmDeleteFromDisk } from "./helpers/confirm-delete.helper"
 export {
-  undoLastBatch,
-  undoLastRemoval,
-  undoLibraryAction,
+  confirmDeleteFromDisk,
   removeWithUndo,
-  toastBatchWithUndo
-} from "./helpers/batch-undo.helper"
-export type { ImportSummary } from "./types/import-images.types"
-export { visibleImages } from "./helpers/filtering.helper"
+  toastBatchWithUndo,
+  undoLastBatch,
+  undoLibraryAction,
+  visibleImages
+} from "./helpers"
+export type { Ambiguity, ImportSummary, OpenFolderOutcome, ReconcileResult } from "./types"
 
-export { useThumbnail } from "./hooks/use-thumbnail.hook"
-export * from "../processing"
-export type { OpenFolderOutcome, ReconcileResult } from "./types/reconcile.types"
+export { useCatalogMarks, useThumbnail } from "./hooks"
+export {
+  applyPhotoLookToRecord,
+  evictEditBitmap,
+  fitPhotoLook,
+  getLutForSettings,
+  grainSeedFor,
+  importLutFile,
+  isThumbnailCurrent,
+  loadEditBitmap,
+  loadEditSource,
+  loadImportPreview,
+  loadMaskBitmap,
+  lutHashOf,
+  openEditSource,
+  prefetchEditSource,
+  releaseThumbnail,
+  renderSettingsPreview,
+  requestThumbnail,
+  shouldMatch,
+  storePhotoLook,
+  useSyncRefreshStore
+} from "../processing"
+export type { EditSource, SyncRefreshStatus } from "../processing"

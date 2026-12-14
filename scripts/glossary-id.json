@@ -1,5 +1,5 @@
 {
-  "_note": "Indonesian glossary (UI/UX §8.2), machine-checked by check-i18n-glossary.mjs: an English term in a message must appear as its Indonesian term in the Indonesian message (case-insensitive substring; stems allowed). `keep` terms stay English on purpose. Owner review: A-16 / Q-16.",
+  "_note": "Indonesian glossary (UI/UX §8.2), machine-checked by check-i18n-glossary.ts: an English term in a message must appear as its Indonesian term in the Indonesian message (case-insensitive substring; stems allowed). `keep` terms stay English on purpose. Owner review: A-16 / Q-16.",
   "terms": [
     {
       "en": "Exposure",

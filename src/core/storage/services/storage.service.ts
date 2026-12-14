@@ -10,19 +10,10 @@ import {
   PROJECT_DB_BACKUP_FOLDER_FILENAME,
   PROJECT_DB_FILENAME,
   PROJECT_DB_FOLDER_FILENAME
-} from "../constants/storage-names.constant"
-import {
-  atomicWriteJSONInDirectory,
-  readJSONFromDirectory,
-  writeFileInDirectory
-} from "../helpers/filesystem-api.helper"
-import type { AssetKind, ThumbSize, ShardedDBMeta } from "@/core/storage/types/storage.types"
-import {
-  MAX_URL_CACHE,
-  SHARD_THRESHOLD,
-  SHARD_SIZE,
-  IMAGES_SHARDED_MARKER
-} from "@/core/storage/constants/storage.constant"
+} from "../constants"
+import { atomicWriteJSONInDirectory, readJSONFromDirectory, writeFileInDirectory } from "../helpers"
+import type { AssetKind, ShardedDBMeta, ThumbSize } from "@/core/storage/types"
+import { IMAGES_SHARDED_MARKER, MAX_URL_CACHE, SHARD_SIZE, SHARD_THRESHOLD } from "@/core/storage/constants"
 
 const opfs = new OPFSClient()
 let backend: "opfs" | "idb" = "idb"
@@ -172,6 +163,16 @@ async function deleteChunkFile(projectId: string, chunkName: string): Promise<bo
 }
 
 export const storage = {
+  /**
+   * The OPFS folder of a project, or null on the IndexedDB fallback.
+   * @param projectId - The project id.
+   * @returns The folder handle.
+   */
+  async opfsProjectDir(projectId: string): Promise<FileSystemDirectoryHandle | null> {
+    await initStorage()
+    return backend === "opfs" ? opfs.projectDir(projectId) : null
+  },
+
   // ---- Project database -------------------------------------------------
   async writeProjectDB(
     projectId: string,

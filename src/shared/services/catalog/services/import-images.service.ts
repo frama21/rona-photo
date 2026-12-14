@@ -4,17 +4,17 @@
  * UI thread stays responsive between files.
  */
 
-import { storage } from "@/core/storage/services/storage.service"
-import { isRawName, pathStem, sidecarInfo, sidecarOwners } from "@/core/storage/helpers/filesystem-api.helper"
-import type { ScannedFile } from "@/core/storage/types/filesystem-api.types"
+import { storage } from "@/core/storage/services"
+import { isRawName, pathStem, sidecarInfo, sidecarOwners } from "@/core/storage/helpers"
+import type { ScannedFile } from "@/core/storage/types"
 import {
-  MAX_CATALOG_SIZE,
   DEFAULT_PREVIEW_RESOLUTION,
-  MAX_XMP_BYTES,
+  MAX_CATALOG_SIZE,
+  MAX_JSON_DEPTH,
   MAX_PRESET_JSON_BYTES,
-  MAX_JSON_DEPTH
-} from "@/app/config/app.config"
-import { uuid } from "@/shared/helpers/uuid.helper"
+  MAX_XMP_BYTES
+} from "@/app/config"
+import { uuid } from "@/shared/helpers"
 import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/services/input-limits.service"
 import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
 import {
@@ -28,30 +28,19 @@ import {
   type Rating
 } from "@/shared/entities/image-record"
 import { hydrateMasks } from "@/shared/entities/masks"
-import {
-  decodeImageFile,
-  isRawFile,
-  UnsupportedFormatError
-} from "@/core/codecs/decode/services/decode-image.service"
-import { generateThumbnails } from "@/core/codecs/decode/helpers/thumbnail-generator.helper"
-import { computePHash } from "@/core/codecs/decode/helpers/phash.helper"
-import { extractExif } from "@/core/codecs/exif/helpers/extract-exif.helper"
+import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@/core/codecs/decode/services"
+import { computePHash, generateThumbnails } from "@/core/codecs/decode/helpers"
+import { extractExif } from "@/core/codecs/exif/helpers"
 import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project.service"
-import { errorMessage } from "@/core/helpers/error-message.helper"
-import type { ImportOptions, ImportSummary, Processed } from "@/shared/services/catalog/types/import-images.types"
-import { timedStage, markImport } from "@/core/helpers/stage-timing.helper"
+import { errorMessage, markImport, timedStage } from "@/core/helpers"
+import type { ImportOptions, ImportSummary, Processed } from "@/shared/services/catalog/types"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
-import { importProfile } from "@/shared/services/catalog/helpers/import-profile.helper"
+import { importProfile, importProgressLabel, sizesFor } from "@/shared/services/catalog/helpers"
 import { t } from "@/shared/i18n"
-import { importProgressLabel } from "@/shared/services/catalog/helpers/import-progress.helper"
+import { toast } from "@/shared/components/ui"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
-import { sizesFor } from "@/shared/services/catalog/helpers/thumbnail-sizes.helper"
-import {
-  FLAGS,
-  FLUSH_MAX,
-  NEAR_DUPLICATE_MAX_BITS
-} from "@/shared/services/catalog/constants/import-images.constant"
+import { FLAGS, FLUSH_MAX, NEAR_DUPLICATE_MAX_BITS } from "@/shared/services/catalog/constants"
 
 /**
  * A 0-5 star rating from an untrusted sidecar value.
@@ -352,6 +341,12 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   const existingCount = state.catalog.images.length
   const capacity = MAX_CATALOG_SIZE - existingCount
   const queue = files.slice(0, Math.max(capacity, 0))
+  // Never cut silently: one info toast says how many were left out.
+  if (queue.length < files.length)
+    toast({
+      type: "info",
+      title: t("catalog.limit-toast", { count: files.length - queue.length, limit: MAX_CATALOG_SIZE })
+    })
   if (queue.length === 0) return summary
 
   markImport("start")

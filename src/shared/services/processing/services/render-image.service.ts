@@ -13,13 +13,16 @@ import { loadMaskBitmap } from "./mask-bitmap.service"
 import type { ImageRecord } from "@/shared/entities/image-record"
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
-import type { Renderer } from "@/core/render/types/renderer.types"
-import { applyRetouch } from "@/core/render/helpers/retouch.helper"
-import { applyRetouchLinear } from "@/core/render/helpers/retouch-linear.helper"
-import { applyAdjustmentsCPU } from "@/core/render/helpers/cpu-renderer.helper"
-import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
+import type { Renderer } from "@/core/render/types"
+import {
+  applyAdjustmentsCPU,
+  applyRetouch,
+  applyRetouchLinear,
+  croppedDimensions,
+  detailScaleFor
+} from "@/core/render/helpers"
 import { getLutForSettings } from "./lut-store.service"
-import type { AnyCanvas, RenderRecordOptions } from "@/shared/services/processing/types/render-image.types"
+import type { AnyCanvas, RenderRecordOptions } from "@/shared/services/processing/types"
 
 /**
  * Grain is procedural and seeded per image; Develop and export must use the
@@ -121,7 +124,15 @@ export async function renderRecordToCanvas(
       applyCrop,
       showOriginal: opts.showOriginal ?? false,
       maskOverlayId: opts.maskOverlayId ?? null,
-      grainSeed: grainSeedFor(image)
+      grainSeed: grainSeedFor(image),
+      // Same scale rule as Develop and export, from this render's size: a thumbnail looks like Develop, scaled down.
+      detailScale: detailScaleFor(
+        dims,
+        size,
+        settings,
+        applyCrop,
+        Math.max(image.dimensions.width, image.dimensions.height) || undefined
+      )
     })
     return
   }

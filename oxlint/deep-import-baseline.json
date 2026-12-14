@@ -1,0 +1,403 @@
+{
+  "src/app/App.tsx": [
+    "./router/helpers/route.helpers",
+    "./router/hooks/usePreload",
+    "./router/hooks/useShownScreen",
+    "./router/layouts/hooks/useGlobalShortcuts",
+    "./router/layouts/screen/ScreenChange",
+    "./router/services/route-preload.service",
+    "@/shared/components/ui/ConfirmDialogGate",
+    "@/shared/components/ui/RouteLoader",
+    "@/shared/components/ui/SkipLink",
+    "@/shared/components/ui/Toast",
+    "@/shared/components/ui/Tooltip"
+  ],
+  "src/app/config/app.config.ts": [
+    "../../../package.json",
+    "@/shared/entities/project-db/constants/build.constants"
+  ],
+  "src/app/main.tsx": ["./services/init.service"],
+  "src/app/modals/ModalHost.tsx": ["./services/modal-registry.service", "@/app/stores/ui.store"],
+  "src/app/providers/ErrorBoundary.tsx": [
+    "@/shared/components/ui/Button",
+    "@/shared/components/ui/services/toast.service"
+  ],
+  "src/app/providers/RouteErrorBoundary.tsx": ["@/shared/components/ui/Button"],
+  "src/app/router/constants/routes.constants.ts": ["../helpers/route-validation.helpers", "../paths"],
+  "src/app/router/helpers/route-validation.helpers.ts": ["../paths"],
+  "src/app/router/helpers/route.helpers.ts": ["../paths"],
+  "src/app/router/index.tsx": ["@/shared/components/ui/RouteLoader"],
+  "src/app/router/layouts/activity/ActivityPanel.tsx": ["@/app/stores/types/stores.types"],
+  "src/app/router/layouts/helpers/use-global-shortcuts.helpers.ts": [
+    "@/shared/services/catalog/helpers/batch-undo.helpers",
+    "@/shared/services/catalog/helpers/filtering.helpers"
+  ],
+  "src/app/router/layouts/navbar/TopNavbar.tsx": [
+    "@/app/modals/services/modal-registry.service",
+    "@/features/welcome/services/welcome-actions.service"
+  ],
+  "src/app/router/screens/ResumeProject.tsx": ["@/shared/services/catalog/services/project-registry.service"],
+  "src/app/router/services/route-preload.service.ts": ["../layouts/AppShell"],
+  "src/app/router/services/route-sync.service.ts": ["../paths"],
+  "src/app/services/init.service.ts": [
+    "../router/services/route-sync.service",
+    "../stores/helpers/unsaved-work.helpers",
+    "@/shared/services/catalog/services/db-watch.service",
+    "@/shared/services/catalog/services/project-registry.service"
+  ],
+  "src/app/services/mcp-start.service.ts": ["./mcp-bridge/mcp-bridge.service"],
+  "src/app/stores/constants/migrations.constants.ts": ["../helpers/with-ui.helpers", "@/app/stores/ui.store"],
+  "src/app/stores/preferences.store.ts": ["./constants/preferences.constants"],
+  "src/app/stores/ui.store.ts": ["./constants/preferences.constants", "./constants/ui.constants"],
+  "src/core/ai/constants/model-manifest.constants.ts": ["@/core/ai/model-manifest.data.json"],
+  "src/core/ai/services/ai-image-ops.service.ts": ["@/core/ai/constants/ai-image-ops.constants"],
+  "src/core/ai/services/ai-session.service.ts": ["@/core/ai/constants/ai-session.constants"],
+  "src/core/codecs/decode/services/decode-image.service.ts": [
+    "../../exif/helpers/extract-exif.helpers",
+    "../helpers/embedded-preview.helpers",
+    "../helpers/formats.helpers"
+  ],
+  "src/core/codecs/decode/services/raw-decoder.service.ts": [
+    "@/core/codecs/decode/helpers/fit-bitmap.helpers",
+    "@/core/codecs/decode/vendor/libraw/index.js",
+    "@/core/render/services/display-render.service"
+  ],
+  "src/core/codecs/encode/services/streaming-jpeg.service.ts": [
+    "@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
+  ],
+  "src/core/color/helpers/linear-image.helpers.ts": ["@/core/color/profiles/helpers/camera-profile.helpers"],
+  "src/core/color/profiles/helpers/camera-profile.helpers.ts": ["@/core/color/helpers/raw-color.helpers"],
+  "src/core/export/helpers/color-convert.helpers.ts": ["@/core/color/helpers/conversions.helpers"],
+  "src/core/export/helpers/halo.helpers.ts": ["@/core/render/helpers/detail-scale.helpers"],
+  "src/core/export/helpers/tile-readback.helpers.ts": ["@/core/render/helpers/tile-uniforms.helpers"],
+  "src/core/export/helpers/tile-region.helpers.ts": ["@/core/render/helpers/cover-scale.helpers"],
+  "src/core/export/helpers/zoom-plan.helpers.ts": ["@/core/render/helpers/detail-scale.helpers"],
+  "src/core/export/services/export-photo.service.ts": [
+    "@/core/codecs/encode/services/icc-profiles.service",
+    "@/core/codecs/encode/services/streaming-jpeg.service",
+    "@/core/codecs/encode/services/streaming-png.service",
+    "@/core/codecs/encode/services/streaming-tiff.service",
+    "@/core/codecs/exif/helpers/exif-writer.helpers",
+    "@/core/codecs/exif/helpers/extract-exif.helpers",
+    "@/core/codecs/exif/helpers/jpeg-exif.helpers",
+    "@/core/storage/services/byte-sink.service"
+  ],
+  "src/core/export/services/jpeg-source.service.ts": ["@/core/codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"],
+  "src/core/export/services/source-decode.service.ts": [
+    "@/core/codecs/decode/helpers/embedded-preview.helpers",
+    "@/core/codecs/decode/services/decode-image.service",
+    "@/core/codecs/decode/services/raw-decoder.service",
+    "@/core/codecs/exif/helpers/extract-exif.helpers"
+  ],
+  "src/core/export/services/source-tile-cache.service.ts": [
+    "@/core/storage/services/export-storage-error.service",
+    "@/core/storage/services/idb-client.service"
+  ],
+  "src/core/export/services/tile-renderer.service.ts": ["@/core/render/services/renderer.service"],
+  "src/core/render/constants/pv2-shaders.constants.ts": [
+    "@/shared/entities/edit-settings/constants/tone-curve.constants"
+  ],
+  "src/core/render/constants/shaders.constants.ts": [
+    "@/shared/entities/edit-settings/constants/tone-curve.constants"
+  ],
+  "src/core/render/constants/webgpu-shaders.constants.ts": [
+    "@/shared/entities/edit-settings/constants/tone-curve.constants"
+  ],
+  "src/core/render/helpers/cover-scale.helpers.ts": ["@/core/export/helpers/tile-geometry.helpers"],
+  "src/core/render/helpers/cpu-renderer.helpers.ts": ["@/core/color/helpers/conversions.helpers"],
+  "src/core/render/helpers/pv2-input.helpers.ts": ["@/core/color/profiles/helpers/camera-profile.helpers"],
+  "src/core/render/helpers/retouch-linear.helpers.ts": ["@/core/color/helpers/raw-transfer.helpers"],
+  "src/core/storage/helpers/filesystem-api.helpers.ts": ["../services/idb-client.service"],
+  "src/features/develop/components/edit-panel/components/AdjustmentPanel.tsx": [
+    "../constants/panel-lock.constants",
+    "../constants/panel-registry.constants",
+    "../helpers/panel-registry.helpers",
+    "./panels/PanelChrome"
+  ],
+  "src/features/develop/components/edit-panel/components/AdjustmentSlider.tsx": [
+    "@/features/develop/components/edit-panel/constants/adjustment-slider.constants",
+    "@/features/develop/components/edit-panel/helpers/adjustment-slider.helpers"
+  ],
+  "src/features/develop/components/edit-panel/components/ColorSection.tsx": [
+    "./panels/ColorGradingPanel",
+    "./panels/ColorPanel",
+    "./panels/HSLPanel"
+  ],
+  "src/features/develop/components/edit-panel/components/ColorWheel.tsx": [
+    "@/features/develop/components/edit-panel/constants/color-wheel.constants"
+  ],
+  "src/features/develop/components/edit-panel/components/curve/CurveFrame.tsx": [
+    "../../constants/tone-curve.constants"
+  ],
+  "src/features/develop/components/edit-panel/components/curve/CurveModeBar.tsx": [
+    "../../constants/tone-curve.constants",
+    "../../hooks/useCurveReset"
+  ],
+  "src/features/develop/components/edit-panel/components/curve/CurveOverlay.tsx": [
+    "../../constants/tone-curve.constants"
+  ],
+  "src/features/develop/components/edit-panel/components/curve/ParametricCurve.tsx": [
+    "../../constants/tone-curve.constants",
+    "../../helpers/tone-curve-editor.helpers"
+  ],
+  "src/features/develop/components/edit-panel/components/curve/PointCurveGraph.tsx": [
+    "../../constants/tone-curve.constants",
+    "../../helpers/tone-curve-editor.helpers"
+  ],
+  "src/features/develop/components/edit-panel/components/curve/SplitTrack.tsx": [
+    "../../constants/tone-curve.constants"
+  ],
+  "src/features/develop/components/edit-panel/components/curve/ToneCurveEditor.tsx": [
+    "../../constants/tone-curve.constants",
+    "../../hooks/useCurveReset"
+  ],
+  "src/features/develop/components/edit-panel/components/LutSection.tsx": ["./panels/LutPanel"],
+  "src/features/develop/components/edit-panel/components/MobileToolPanel.tsx": [
+    "../constants/edit-tools.constants",
+    "../helpers/edit-tools.helpers",
+    "../helpers/panel-registry.helpers",
+    "@/features/develop/components/edit-panel/constants/mobile-tool-panel.constants"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/ColorGradingPanel.tsx": [
+    "../../constants/color-grading-panel.constants",
+    "../AdjustmentSlider",
+    "../ColorWheel",
+    "@/features/develop/components/edit-panel/constants/color-wheel.constants"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/ColorPanel.tsx": [
+    "../../constants/color-panel.constants",
+    "../../helpers/color-panel.helpers",
+    "../../helpers/sample-image-data.helpers",
+    "../AdjustmentSlider",
+    "@/features/develop/hooks/useEditingImage"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/CropPanel.tsx": [
+    "../../../../hooks/useCropSource",
+    "../../../viewer/helpers/crop-keys.helpers",
+    "../../../viewer/helpers/transform-pulse.helpers",
+    "../../constants/crop-panel.constants",
+    "../AdjustmentSlider",
+    "@/features/develop/components/viewer/types/crop-keys.types"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/DetailPanel.tsx": [
+    "../../constants/detail-panel.constants",
+    "../AdjustmentSlider",
+    "@/features/develop/hooks/useEditingImage"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/EffectsPanel.tsx": [
+    "../../constants/effects-panel.constants",
+    "../AdjustmentSlider"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/GeometryPanel.tsx": [
+    "../../constants/geometry-panel.constants",
+    "../../helpers/geometry-panel.helpers",
+    "../AdjustmentSlider"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/HSLPanel.tsx": [
+    "../../constants/hsl-panel.constants",
+    "../../helpers/hsl-panel.helpers",
+    "../AdjustmentSlider"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/LightPanel.tsx": [
+    "../../constants/light-panel.constants",
+    "../../helpers/light-panel.helpers",
+    "../../helpers/sample-image-data.helpers",
+    "../AdjustmentSlider",
+    "../curve/ToneCurveEditor"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/LutPanel.tsx": [
+    "../../../presets/helpers/lut-gallery.helpers",
+    "../../constants/lut-panel.constants",
+    "../AdjustmentSlider"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/MobileRetouchPanel.tsx": [
+    "../../constants/mobile-retouch-panel.constants",
+    "../../helpers/mobile-retouch-panel.helpers"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/OpticsPanel.tsx": [
+    "../../helpers/optics-panel.helpers",
+    "../../helpers/sample-image-data.helpers",
+    "../AdjustmentSlider"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/PanelChrome.tsx": [
+    "../../helpers/panel-key-label.helpers",
+    "../../types/panel-chrome.types"
+  ],
+  "src/features/develop/components/edit-panel/components/panels/RetouchPanel.tsx": [
+    "../../../viewer/helpers/retouch-keys.helpers",
+    "../../constants/retouch-panel.constants",
+    "@/features/develop/components/viewer/types/retouch-keys.types"
+  ],
+  "src/features/develop/components/edit-panel/components/RegistryPanel.tsx": [
+    "../constants/panel-registry.constants"
+  ],
+  "src/features/develop/components/edit-panel/constants/crop-panel.constants.ts": [
+    "@/features/develop/components/viewer/types/crop-keys.types"
+  ],
+  "src/features/develop/components/edit-panel/constants/effects-panel.constants.ts": [
+    "@/features/develop/components/edit-panel/helpers/effects-panel.helpers"
+  ],
+  "src/features/develop/components/edit-panel/constants/panel-registry.constants.ts": [
+    "../components/HistorySection",
+    "../components/LutSection",
+    "../components/PresetsSection",
+    "../components/ProfileSection",
+    "../components/panels/ColorGradingPanel",
+    "../components/panels/ColorPanel",
+    "../components/panels/CropPanel",
+    "../components/panels/DetailPanel",
+    "../components/panels/EffectsPanel",
+    "../components/panels/GeometryPanel",
+    "../components/panels/HSLPanel",
+    "../components/panels/LightPanel",
+    "../components/panels/OpticsPanel",
+    "../components/panels/RetouchPanel",
+    "../types/panel-registry.types"
+  ],
+  "src/features/develop/components/edit-panel/helpers/light-panel.helpers.ts": [
+    "@/features/develop/components/edit-panel/constants/light-panel.constants"
+  ],
+  "src/features/develop/components/edit-panel/helpers/mobile-retouch-panel.helpers.ts": [
+    "@/features/develop/components/edit-panel/constants/mobile-retouch-panel.constants"
+  ],
+  "src/features/develop/components/edit-panel/helpers/panel-key-label.helpers.ts": [
+    "@/features/develop/components/edit-panel/constants/panel-key-label.constants"
+  ],
+  "src/features/develop/components/edit-panel/helpers/profile-selector.helpers.ts": [
+    "../constants/profile-selector.constants"
+  ],
+  "src/features/develop/components/edit-panel/helpers/tone-curve-editor.helpers.ts": [
+    "../constants/tone-curve.constants"
+  ],
+  "src/features/develop/components/edit-panel/hooks/useCurveReset.ts": ["../constants/tone-curve.constants"],
+  "src/features/develop/components/masking/panel/components/MaskingPanel.tsx": ["../../services/ai-mask.service"],
+  "src/features/develop/components/MobileToolbar/components/MobileSheet.tsx": [
+    "../../navbar-actions/components/UndoRedoButtons"
+  ],
+  "src/features/develop/components/presets/components/PresetsPanel.tsx": [
+    "../../edit-panel/components/panels/LutPanel",
+    "../../edit-panel/helpers/panel-key-label.helpers"
+  ],
+  "src/features/develop/components/presets/components/ProfileGallery.tsx": [
+    "../../edit-panel/components/AdjustmentSlider",
+    "../../edit-panel/constants/profile-selector.constants",
+    "../../edit-panel/helpers/profile-selector.helpers"
+  ],
+  "src/features/develop/components/presets/components/ProfilePanel.tsx": [
+    "../../edit-panel/components/AdjustmentSlider",
+    "../../edit-panel/constants/profile-selector.constants",
+    "../../edit-panel/helpers/profile-selector.helpers"
+  ],
+  "src/features/develop/components/ToolRail/ToolRail.tsx": ["../../hooks/useActiveIndicator"],
+  "src/features/develop/components/viewer/components/BrushLayer.tsx": [
+    "@/features/develop/components/viewer/types/mask-geometry.types"
+  ],
+  "src/features/develop/components/viewer/components/CropOverlay.tsx": [
+    "@/features/develop/components/viewer/types/crop-overlay.types"
+  ],
+  "src/features/develop/components/viewer/components/LinearGizmo.tsx": [
+    "@/features/develop/components/viewer/types/mask-geometry.types"
+  ],
+  "src/features/develop/components/viewer/components/MaskGizmos.tsx": [
+    "@/features/develop/components/viewer/types/mask-geometry.types",
+    "@/features/develop/components/viewer/types/mask-gizmos.types"
+  ],
+  "src/features/develop/components/viewer/components/MaskKeyHandles.tsx": [
+    "@/features/develop/components/viewer/types/mask-geometry.types"
+  ],
+  "src/features/develop/components/viewer/components/RadialGizmo.tsx": [
+    "@/features/develop/components/viewer/types/mask-geometry.types"
+  ],
+  "src/features/develop/components/viewer/components/RetouchKeyHandles.tsx": [
+    "@/features/develop/components/viewer/types/retouch-key-handles.types"
+  ],
+  "src/features/develop/components/viewer/components/RetouchOverlay.tsx": [
+    "@/features/develop/components/viewer/types/retouch-overlay.types"
+  ],
+  "src/features/develop/components/viewer/helpers/crop-keys.helpers.ts": [
+    "@/features/develop/components/viewer/constants/crop-keys.constants"
+  ],
+  "src/features/develop/components/viewer/helpers/mask-geometry.helpers.ts": [
+    "@/features/develop/components/viewer/types/mask-geometry.types"
+  ],
+  "src/features/develop/components/viewer/helpers/mask-key-handles.helpers.ts": [
+    "@/features/develop/components/viewer/types/mask-geometry.types"
+  ],
+  "src/features/develop/components/viewer/helpers/retouch-keys.helpers.ts": [
+    "@/features/develop/components/viewer/constants/retouch-keys.constants"
+  ],
+  "src/features/develop/components/viewer/hooks/useZoomTiles.ts": [
+    "@/shared/services/catalog/helpers/import-profile.helpers"
+  ],
+  "src/features/develop/helpers/use-render-pipeline.helpers.ts": [
+    "@/features/develop/stores/develop-ui.store",
+    "@/features/develop/stores/editor.store"
+  ],
+  "src/features/develop/routes.ts": ["@/app/router/paths"],
+  "src/features/develop/stores/editor.store.ts": ["../helpers/editor.helpers", "../helpers/history-label.helpers"],
+  "src/features/develop/types/develop-ui.types.ts": ["../components/edit-panel/types/tone-curve.types"],
+  "src/features/export/helpers/execute-export.helpers.ts": [
+    "../services/export-access.service",
+    "../services/export-checkpoint.service",
+    "../services/export.service"
+  ],
+  "src/features/export/services/export.service.ts": [
+    "@/features/export/helpers/export-eta.helpers",
+    "@/features/export/helpers/export-hints.helpers",
+    "@/features/export/helpers/export-limits.helpers",
+    "@/features/export/helpers/export-match.helpers",
+    "@/features/export/helpers/naming-token.helpers"
+  ],
+  "src/features/import/helpers/close-import.helpers.ts": ["../stores/import.store"],
+  "src/features/import/stores/import.store.ts": ["../helpers/import.helpers"],
+  "src/features/library/components/grid/GridItem.tsx": ["@/shared/components/ui/SelectionMark"],
+  "src/features/library/routes.ts": ["@/app/router/paths"],
+  "src/features/settings/components/SettingsContent.tsx": ["./changelog/ChangelogSection"],
+  "src/features/welcome/routes.ts": ["@/app/router/paths"],
+  "src/features/welcome/stores/welcome.store.ts": ["@/shared/services/catalog/services/project-registry.service"],
+  "src/shared/components/ActionHud/helpers/describe-mark.helpers.ts": ["@/shared/events/types/app-events.types"],
+  "src/shared/components/catalog-ambiguity/components/CatalogAmbiguityDialog.tsx": [
+    "@/shared/components/ui/Button",
+    "@/shared/components/ui/Dialog"
+  ],
+  "src/shared/components/ui/Accordion.tsx": ["./types/accordion.types"],
+  "src/shared/components/ui/constants/toggle-group.constants.ts": ["@/shared/components/ui/Toggle"],
+  "src/shared/components/ui/helpers/select.helpers.ts": ["@/shared/components/ui/types/select.types"],
+  "src/shared/components/ui/MenuParts.tsx": ["./types/menu-parts.types"],
+  "src/shared/components/ui/Popover.tsx": ["./types/popover.types"],
+  "src/shared/components/ui/Select.tsx": ["./types/select.types"],
+  "src/shared/components/ui/Toggle.tsx": ["./constants/toggle.constants"],
+  "src/shared/components/ui/Tooltip.tsx": ["./types/tooltip.types"],
+  "src/shared/components/ui/types/toggle-group.types.ts": ["@/shared/components/ui/Toggle"],
+  "src/shared/entities/xmp/constants/crs-map.constants.ts": ["@/shared/entities/xmp/helpers/crs-map.helpers"],
+  "src/shared/helpers/trusted-types-report.helpers.ts": ["../services/error-log.service"],
+  "src/shared/hooks/useImageGestures.ts": ["@/shared/types/gestures.types"],
+  "src/shared/hooks/useSliderGesture.ts": ["@/shared/types/use-slider-gesture.types"],
+  "src/shared/i18n/services/runtime.service.ts": ["../pseudo", "@/shared/i18n/types/runtime.types"],
+  "src/shared/services/catalog/helpers/confirm-delete.helpers.ts": ["../services/delete-images.service"],
+  "src/shared/services/catalog/helpers/import-profile.helpers.ts": ["@/shared/services/battery.service"],
+  "src/shared/services/catalog/services/import-images.service.ts": [
+    "@/shared/services/input-limits.service",
+    "@/shared/services/operation-cancel.service",
+    "@/shared/services/processing/services/warmup.service"
+  ],
+  "src/shared/services/catalog/services/rebuild-assets.service.ts": [
+    "@/shared/services/operation-cancel.service",
+    "@/shared/services/processing/services/linear-cache.service",
+    "@/shared/services/processing/services/thumbnail-freshness.service",
+    "@/shared/services/processing/services/thumbnail.service",
+    "@/shared/services/processing/services/warmup.service"
+  ],
+  "src/shared/services/enhance/helpers/enhance-run.helpers.ts": ["@/shared/services/operation-cancel.service"],
+  "src/shared/services/processing/services/lut-store.service.ts": ["@/shared/services/input-limits.service"],
+  "src/shared/services/processing/services/preview-loader.service.ts": [
+    "../../catalog/services/project.service",
+    "@/core/codecs/decode/services/decode-image.service",
+    "@/shared/services/catalog/helpers/import-profile.helpers"
+  ],
+  "src/shared/services/processing/services/project-switch.service.ts": ["../../catalog/services/project.service"],
+  "src/shared/services/processing/services/thumbnail.service.ts": [
+    "@/shared/services/catalog/helpers/import-profile.helpers"
+  ],
+  "src/shared/services/processing/services/warmup.service.ts": ["@/shared/services/operation-cancel.service"]
+}

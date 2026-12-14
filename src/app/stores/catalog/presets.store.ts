@@ -1,4 +1,4 @@
-import type { CatalogPart } from "../types/slice.types"
+import type { CatalogPart } from "../types"
 
 /**
  * Project presets and export presets.

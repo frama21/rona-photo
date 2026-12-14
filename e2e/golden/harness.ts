@@ -7,19 +7,19 @@ import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
 import { createMask } from "@/shared/entities/masks"
 import { createRenderer } from "@/core/render/services/renderer.service"
 import type { Renderer } from "@/core/render/types/renderer.types"
-import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
-import { applyRetouch } from "@/core/render/helpers/retouch.helper"
-import { parseCubeLUT } from "@/core/render/helpers/lut.helper"
+import { croppedDimensions } from "@/core/render/helpers/crop-math.helpers"
+import { applyRetouch } from "@/core/render/helpers/retouch.helpers"
+import { parseCubeLUT } from "@/core/render/helpers/lut.helpers"
 import { CASES, type GoldenCase } from "./cases"
 import type { LinearImage } from "@/core/color/types/raw-color.types"
-import { invertMat3, applyMat3 } from "@/core/color/helpers/raw-color.helper"
-import { toHalf } from "@/core/color/helpers/raw-transfer.helper"
-import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helper"
+import { invertMat3, applyMat3 } from "@/core/color/helpers/raw-color.helpers"
+import { toHalf } from "@/core/color/helpers/raw-transfer.helpers"
+import { linearToDisplayRgba } from "@/core/color/helpers/linear-image.helpers"
 import { SourceTileCache, memoryTileBacking } from "@/core/export/services/source-tile-cache.service"
 import { bakeRetouchIntoCache } from "@/core/export/services/retouch-bake.service"
 import { createTileRenderer } from "@/core/export/services/tile-renderer.service"
 import { renderTiled } from "@/core/export/services/tiled-render.service"
-import { computeHaloPx } from "@/core/export/helpers/halo.helper"
+import { computeHaloPx } from "@/core/export/helpers/halo.helpers"
 import { createJpegEncoder } from "@/core/codecs/encode/services/streaming-jpeg.service"
 import { memorySink } from "@/core/storage/services/byte-sink.service"
 
@@ -227,7 +227,7 @@ async function render(caseId: string, backend: "webgl2" | "webgpu") {
         m.id,
         await createImageBitmap(await makeAiMaskBitmap().convertToBlob({ type: "image/png" }))
       )
-  renderer.render(settings, masks, { applyCrop: true, grainSeed: GRAIN_SEED })
+  renderer.render(settings, masks, { applyCrop: true, grainSeed: GRAIN_SEED, detailScale: spec.detailScale ?? 1 })
 
   const snap = await renderer.snapshot()
   renderer.dispose()
@@ -280,7 +280,11 @@ async function renderTiledCase(caseId: string, backend: "webgl2" | "webgpu", til
     lut: spec.lut ? parseCubeLUT(makeCube(typeof spec.lut === "number" ? spec.lut : 16)) : null,
     aiMaskBitmaps
   }
-  const renderer = await createTileRenderer(backend, setup)
+  // A case's detail scale is reproduced in tiles through the original's long edge: s = W / fullLongEdge (ADR-0049).
+  const renderer = await createTileRenderer(backend, setup, {
+    outputSharpen: 0,
+    fullLongEdge: spec.detailScale ? W / spec.detailScale : undefined
+  })
   if (!renderer) return { unavailable: true as const, got: null }
   const out = new OffscreenCanvas(dims.width, dims.height)
   const ctx = out.getContext("2d")!
@@ -294,7 +298,7 @@ async function renderTiledCase(caseId: string, backend: "webgl2" | "webgpu", til
       outputHeight: dims.height,
       tileSize,
       bandHeight,
-      haloPx: computeHaloPx(settings),
+      haloPx: computeHaloPx(settings, spec.detailScale ?? 1),
       bitDepth: 8,
       maxTextureSize: 4096,
       onBand: async (rows, y, count) => {

@@ -6,7 +6,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger
 } from "@/shared/components/ui"
-import type { TargetIdsProps } from "../types/photo-menu-items.types"
+import type { TargetIdsProps } from "../types"
 
 /** "Add to collection" submenu. */
 export function AddToCollectionSub({ targetIds }: Readonly<TargetIdsProps>) {

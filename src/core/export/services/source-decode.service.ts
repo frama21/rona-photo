@@ -1,10 +1,9 @@
-import { SOURCE_TILE } from "@/core/export/constants/export-profile.constant"
+import { SOURCE_TILE } from "@/core/export/constants"
 import { openSourceTileCache, type SourceTileCache } from "./source-tile-cache.service"
-import type { DecodedSource, PhotoExportJob } from "@/core/export/types/export-job.types"
-import type { RawColor } from "@/core/color/types/raw-color.types"
+import type { DecodedSource, PhotoExportJob } from "@/core/export/types"
+import type { RawColor } from "@/core/color/types"
 // Static on purpose: the worker's tile renderer already imports both, so a dynamic import could not split them out.
-import { linearRowsToHalf } from "@/core/color/helpers/linear-image.helper"
-import { buildLibRawLinearLut, createHalfEncoder } from "@/core/color/helpers/raw-transfer.helper"
+import { buildLibRawLinearLut, createHalfEncoder, linearRowsToHalf } from "@/core/color/helpers"
 
 /**
  * Copies a decoded bitmap into an RGBA8 tile cache one 1024-row strip at a time (the strip canvas stays under
@@ -47,7 +46,10 @@ async function bitmapIntoCache(
  * @param memoryBudgetBytes - Budget for the in-memory cache fallback.
  * @returns The cached source.
  */
-export async function decodeIntoCache(job: PhotoExportJob, memoryBudgetBytes: number): Promise<DecodedSource> {
+export async function decodeIntoCache(
+  job: Pick<PhotoExportJob, "jobId" | "imageId" | "source" | "sourceName" | "sourceFormat">,
+  memoryBudgetBytes: number
+): Promise<DecodedSource> {
   const init = { jobId: job.jobId, imageId: job.imageId, memoryBudgetBytes }
   const file = new File([job.source], job.sourceName, { type: job.source.type })
   if (job.sourceFormat === "enhanced-dng") {
@@ -97,8 +99,8 @@ export async function decodeIntoCache(job: PhotoExportJob, memoryBudgetBytes: nu
         // LibRaw crashed (often out of memory on a phone): fall through to the embedded preview.
       }
     }
-    const { decodeEmbeddedPreview } = await import("@/core/codecs/decode/helpers/embedded-preview.helper")
-    const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helper")
+    const { decodeEmbeddedPreview } = await import("@/core/codecs/decode/helpers/embedded-preview.helpers")
+    const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helpers")
     const orientation = (await extractExif(file).catch(() => undefined))?.orientation
     const bitmap = await decodeEmbeddedPreview(await job.source.arrayBuffer(), orientation)
     return { cache: await bitmapIntoCache(bitmap, init), kind: "rgba8", fromEmbeddedPreview: true }
@@ -106,7 +108,7 @@ export async function decodeIntoCache(job: PhotoExportJob, memoryBudgetBytes: nu
   if (job.source.type === "image/jpeg" || /\.jpe?g$/i.test(job.sourceName)) {
     // Streamed straight into the cache when libjpeg decodes it to the same pixels as the browser would.
     const { streamJpegIntoCache } = await import("./jpeg-source.service")
-    const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helper")
+    const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helpers")
     const orientation = (await extractExif(file).catch(() => undefined))?.orientation ?? 1
     const cache = await streamJpegIntoCache(job.source, orientation, (width, height) =>
       openSourceTileCache({ ...init, width, height, bytesPerPixel: 4 })

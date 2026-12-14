@@ -1,4 +1,4 @@
-import type { LinearImage } from "@/core/color/types/raw-color.types"
+import type { LinearImage } from "@/core/color/types"
 
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas
 

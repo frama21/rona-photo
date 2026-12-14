@@ -7,16 +7,18 @@
  * Composition only: each entry is its own component in `components/`.
  */
 import { ContextMenuContent, ContextMenuSeparator } from "@/shared/components/ui"
-import { AddToCollectionSub } from "./components/AddToCollectionSub"
-import { ColorLabelSub } from "./components/ColorLabelSub"
-import { EditInDevelopItem } from "./components/EditInDevelopItem"
-import { EnhanceMenuItem } from "./components/EnhanceMenuItem"
-import { FlagSub } from "./components/FlagSub"
-import { MoveSub } from "./components/MoveSub"
-import { RatingSub } from "./components/RatingSub"
-import { RemoveItems } from "./components/RemoveItems"
-import { SyncSettingsItem } from "./components/SyncSettingsItem"
-import type { PhotoMenuItemsProps } from "./types/photo-menu-items.types"
+import {
+  AddToCollectionSub,
+  ColorLabelSub,
+  EditInDevelopItem,
+  EnhanceMenuItem,
+  FlagSub,
+  MoveSub,
+  RatingSub,
+  RemoveItems,
+  SyncSettingsItem
+} from "./components"
+import type { PhotoMenuItemsProps } from "./types"
 
 export function PhotoMenuItems({
   image,

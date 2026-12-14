@@ -83,6 +83,8 @@ export interface ImageRecord {
   colorLabel: ColorLabel
   flag: Flag
   keywords: string[]
+  /** Where this file came from, read from its catalog entry (E3-5): the source's path and fingerprint, and the app. */
+  source?: { path: string; fp: string; app: string }
   metadata: EditableMetadata
   editSettings: EditSettings
   masks: Mask[]

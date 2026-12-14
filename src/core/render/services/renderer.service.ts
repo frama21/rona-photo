@@ -9,7 +9,7 @@
  * promise so callers share one code path.
  */
 
-import type { GpuPreference, Renderer } from "@/core/render/types/renderer.types"
+import type { GpuPreference, Renderer } from "@/core/render/types"
 
 /**
  * Creates the best available renderer for a canvas given the user's preference.

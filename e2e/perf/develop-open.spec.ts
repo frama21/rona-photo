@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test"
 import { readdirSync } from "node:fs"
 import { join } from "node:path"
 
-test.use({ baseURL: "http://localhost:4173" }) // production build
+test.use({ baseURL: `http://localhost:${process.env.E2E_PORT ?? 4174}` }) // production build
 
 /**
  * Opening a RAW in Develop (ADR-0029): click → the "Loading image…" note gone (the photo can be edited) for a cold

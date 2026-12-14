@@ -1,5 +1,5 @@
-import type { EditSettings } from "@/shared/entities/edit-settings/index"
-import type { Mask } from "@/shared/entities/masks/index"
+import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { Mask } from "@/shared/entities/masks"
 import type { ParsedLUT } from "./lut.types"
 import type { HistogramData } from "./histogram.types"
 import type { ResolvedBackend } from "./renderer.types"
@@ -13,6 +13,10 @@ export interface RenderFrame {
   showOriginal: boolean
   maskOverlayId: string | null
   grainSeed: number
+  /** A control is being dragged: render at reduced size (see `draftDimensions`); the final frame is not a draft. */
+  draft?: boolean
+  /** Long edge of the uncropped original, for the detail scale (ADR-0049); defaults to the working source's. */
+  fullLongEdge?: number
 }
 
 export interface RenderControllerDeps {

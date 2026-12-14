@@ -7,7 +7,7 @@ test("a rated photo is named with its rating in the grid and the filmstrip", asy
   await createProjectWithPhoto(page, "rated")
   const photo = page.getByRole("gridcell").first()
   await photo.click()
-  await page.keyboard.press("3")
+  await page.keyboard.press("Shift+3")
   await expect(page.getByRole("gridcell", { name: /flow\.jpg, 3 stars/ })).toBeVisible()
   await photo.dblclick()
   await page.getByRole("application", { name: "Image viewer" }).waitFor({ timeout: 60_000 })
@@ -16,28 +16,23 @@ test("a rated photo is named with its rating in the grid and the filmstrip", asy
   ).toBeVisible()
 })
 
-test("touch gestures have visible alternatives: zoom, previous/next photo, and a rating menu button (SRS-CTL-015)", async ({
+test("touch gestures have visible alternatives: zoom, and previous/next photo for a fine pointer; rating by shortcut (SRS-CTL-015)", async ({
   page
 }) => {
   test.setTimeout(120_000)
   await createProjectWithPhoto(page, "alternatives")
-  // Import has a menu entry, so it never depends on dropping files onto the window
-  await page.getByRole("button", { name: "Project menu" }).click()
-  await expect(page.getByRole("menuitem", { name: /Import/ })).toBeVisible()
-  await page.keyboard.press("Escape")
+  // Import is a button in the grid toolbar, so it never depends on dropping files onto the window
+  await expect(page.getByRole("button", { name: "Import photos" }).first()).toBeVisible()
   await page.getByRole("gridcell").first().dblclick()
   const viewer = page.getByRole("application", { name: "Image viewer" })
   await viewer.waitFor({ timeout: 60_000 })
   for (const name of ["Zoom in", "Zoom out", "Fit to screen", "Previous photo", "Next photo"])
-    await expect(viewer.getByRole("button", { name })).toBeVisible()
+    await expect(viewer.getByRole("button", { name }).first()).toBeVisible()
 
-  await viewer.getByRole("button", { name: "Rate, label and flag" }).click()
-  const menu = page.getByRole("group", { name: "Quick rating" })
-  await expect(menu).toBeVisible()
-  await menu.getByRole("button", { name: "Rate 3 stars" }).click()
+  // Rating has an on-canvas button in the canvas pill (SRS-CTL-015); the shortcut is 1…5 (Shift+1…5 too).
+  await expect(viewer.getByRole("button", { name: /Rate, label/ })).toBeVisible()
+  await page.keyboard.press("Shift+3")
   await expect(
     page.getByRole("listbox", { name: "Filmstrip" }).getByRole("option", { name: /3 stars/ })
   ).toBeVisible()
-  await page.keyboard.press("Escape")
-  await expect(menu).toBeHidden()
 })

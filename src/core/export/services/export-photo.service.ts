@@ -4,33 +4,31 @@
  * file sink. Peak memory is set by the device profile's tile and band size, never by the photo's megapixels.
  * Everything is released when the photo ends, whatever the outcome.
  */
-import { clamp, deepClone } from "@/core/helpers"
-import { croppedDimensions } from "@/core/render/helpers/crop-math.helper"
-import { OUTPUT_SHARPEN } from "@/core/export/constants/export-render.constant"
-import { targetDimensions } from "@/core/export/helpers/export-dimensions.helper"
-import { resolveExportProfile } from "@/core/export/helpers/export-profile.helper"
-import { preflightExport } from "@/core/export/helpers/preflight.helper"
-import { computeHaloPx } from "@/core/export/helpers/halo.helper"
+import { deepClone } from "@/core/helpers"
+import { croppedDimensions, detailScaleFor } from "@/core/render/helpers"
+import { EXPORT_MIME as MIME, FALLBACK_PPI, OUTPUT_SHARPEN } from "@/core/export/constants"
+import { computeHaloPx, preflightExport, resolveExportProfile, targetDimensions } from "@/core/export/helpers"
 import { detectExportCapabilities } from "./export-capabilities.service"
 import { decodeIntoCache } from "./source-decode.service"
 import { bakeRetouchIntoCache } from "./retouch-bake.service"
 import { createTileRenderer } from "./tile-renderer.service"
 import { renderTiled, TileRenderError } from "./tiled-render.service"
 import { BandFinisher } from "./band-finish.service"
-import { EXPORT_OUT_DIR } from "@/core/storage/constants/export-scratch.constant"
-import { EXPORT_MIME as MIME, FALLBACK_PPI } from "@/core/export/constants/export-job.constant"
+import { EXPORT_OUT_DIR } from "@/core/storage/constants"
 import { memorySink, opfsFileSink, writableSink } from "@/core/storage/services/byte-sink.service"
-import type { ExportBackend, ExportProfile, PreflightInput } from "@/core/export/types/export-profile.types"
-import type { TileRenderer } from "@/core/export/types/tiled-render.types"
-import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types/streaming-encoder.types"
 import type {
   DecodedSource,
+  ExportBackend,
   ExportFailureCode,
+  ExportPhase,
+  ExportProfile,
   PhotoExportHooks,
   PhotoExportJob,
-  PhotoExportResult
-} from "@/core/export/types/export-job.types"
-import type { ExportPhase } from "@/core/export/types/export-trace.types"
+  PhotoExportResult,
+  PreflightInput,
+  TileRenderer
+} from "@/core/export/types"
+import type { ByteSink, EncodeMeta, StreamingEncoder } from "@/core/codecs/encode/types"
 
 /** A photo that could not be exported, with a stable reason code the UI translates. */
 export class ExportJobError extends Error {
@@ -65,7 +63,7 @@ function asJobError(err: unknown, fallback: ExportFailureCode): ExportJobError {
  * @param pref - Settings ▸ Performance GPU backend.
  * @returns Backends, best first.
  */
-function backendsFor(profile: ExportProfile, pref: PhotoExportJob["gpuBackend"]): ExportBackend[] {
+export function backendsFor(profile: ExportProfile, pref: PhotoExportJob["gpuBackend"]): ExportBackend[] {
   return pref === "webgl2" ? profile.backends.filter(b => b !== "webgpu") : profile.backends
 }
 
@@ -100,7 +98,7 @@ async function openSink(job: PhotoExportJob, type: string, memoryLimit: number):
  */
 async function sourcePpi(job: PhotoExportJob): Promise<number> {
   if (job.sourcePpi) return job.sourcePpi
-  const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helper")
+  const { extractExif } = await import("@/core/codecs/exif/helpers/extract-exif.helpers")
   const file = new File([job.source], job.sourceName, { type: job.source.type })
   return (await extractExif(file).catch(() => undefined))?.ppi ?? FALLBACK_PPI
 }
@@ -124,10 +122,10 @@ async function encodeMeta(
 ): Promise<EncodeMeta> {
   const meta: EncodeMeta = { width, height, bitDepth, ppi: await sourcePpi(job), quality: settings.quality }
   if (settings.format === "jpeg" && job.originalForExif) {
-    const { extractJpegExifSegment } = await import("@/core/codecs/exif/helpers/jpeg-exif.helper")
+    const { extractJpegExifSegment } = await import("@/core/codecs/exif/helpers/jpeg-exif.helpers")
     meta.exifApp1 = extractJpegExifSegment(new Uint8Array(await job.originalForExif.arrayBuffer()))
   } else if (job.exifSource) {
-    const exif = await import("@/core/codecs/exif/helpers/exif-writer.helper")
+    const exif = await import("@/core/codecs/exif/helpers/exif-writer.helpers")
     if (settings.format === "tiff") {
       const tags = exif.baselineTiffTags({ ...job.exifSource, width, height })
       meta.tiffText = Object.fromEntries(
@@ -199,12 +197,11 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
   const settings = job.settings.format === "tiff" ? { ...job.settings, colorSpace: "srgb" as const } : job.settings
   const profile = resolveExportProfile(await detectExportCapabilities(job.hints))
   const exportSettings = deepClone(editSettings)
-  exportSettings.sharpening.amount = clamp(
-    exportSettings.sharpening.amount + OUTPUT_SHARPEN[settings.sharpenFor],
-    0,
-    150
-  )
-  const haloPx = computeHaloPx(exportSettings)
+  // Output sharpening is its own unsharp term (radius in output pixels), not merged into the user's Amount (ADR-0049).
+  const detail = {
+    outputSharpen: OUTPUT_SHARPEN[settings.sharpenFor],
+    fullLongEdge: Math.max(job.sourceWidth, job.sourceHeight) || undefined
+  }
   const wants16 = settings.format !== "jpeg" && settings.bitDepth === 16 && profile.maxBitDepth === 16
 
   /**
@@ -218,6 +215,11 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     const crop = croppedDimensions(sw, sh, exportSettings, true)
     const out = targetDimensions(crop.width, crop.height, settings)
     const est = await navigator.storage?.estimate?.().catch(() => undefined)
+    // Blur and sharpening reach grow with the detail scale, so the halo (and the tile memory estimate) do too.
+    const haloPx = computeHaloPx(
+      exportSettings,
+      detailScaleFor(out, { width: sw, height: sh }, exportSettings, true, detail.fullLongEdge)
+    )
     const input: PreflightInput = {
       outputWidth: out.width,
       outputHeight: out.height,
@@ -233,7 +235,7 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     if (!result.ok) throw new ExportJobError(result.reason)
     live = result.estimate.total
     tileSize = result.tileSize
-    return { out, result }
+    return { out, result, haloPx }
   }
 
   let source: DecodedSource | null = null
@@ -252,7 +254,7 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     const { cache } = source
     await bakeRetouchIntoCache(cache, exportSettings.retouch, source.color)
     // Re-plan with the decoded size (an embedded preview is smaller than the catalogued size).
-    const { out, result } = await plan(cache.width, cache.height, cache.bytesPerPixel)
+    const { out, result, haloPx } = await plan(cache.width, cache.height, cache.bytesPerPixel)
     // Frozen globals: every whole-image statistic the pass graph uses (Auto, dehaze) is already baked into the
     // settings, so tiles share them by construction; this phase only marks where a future one would be computed.
     endPhase("globals")
@@ -266,7 +268,8 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
     }
     const backends = backendsFor(profile, job.gpuBackend)
     let bi = 0
-    for (; bi < backends.length && !renderer; bi++) renderer = await createTileRenderer(backends[bi], setup)
+    for (; bi < backends.length && !renderer; bi++)
+      renderer = await createTileRenderer(backends[bi], setup, detail)
     if (!renderer) throw new ExportJobError("unavailable")
     backend = renderer.backend
     const bitDepth: 8 | 16 = wants16 && renderer.highBitDepth ? 16 : 8
@@ -320,8 +323,8 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
         recover: async failed => {
           failed.dispose()
           let next: TileRenderer | null = null
-          if (!retried) next = await createTileRenderer(failed.backend, setup)
-          else if (bi < backends.length) next = await createTileRenderer(backends[bi++], setup)
+          if (!retried) next = await createTileRenderer(failed.backend, setup, detail)
+          else if (bi < backends.length) next = await createTileRenderer(backends[bi++], setup, detail)
           retried = true
           if (next) backend = next.backend
           return next

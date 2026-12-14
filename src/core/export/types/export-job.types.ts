@@ -1,14 +1,13 @@
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import type { Mask } from "@/shared/entities/masks"
 import type { ExportSettings } from "@/shared/entities/preset"
-import type { ExifWriteSource } from "@/core/codecs/exif/types/exif-writer.types"
-import type { ParsedLUT } from "@/core/render/types/lut.types"
-import type { GpuPreference } from "@/core/render/types/renderer.types"
+import type { ExifWriteSource } from "@/core/codecs/exif/types"
+import type { GpuPreference, ParsedLUT } from "@/core/render/types"
 import type { ExportPhaseEvent } from "@/core/export/types/export-trace.types"
 import type { ExportCapabilities } from "./export-profile.types"
-import type { RawColor } from "@/core/color/types/raw-color.types"
+import type { RawColor } from "@/core/color/types"
 import type { SourceKind } from "./tiled-render.types"
-import type { SourceTileCache } from "@/core/export/services/source-tile-cache.service"
+import type { SourceTileCache } from "@/core/export/services"
 
 /** How the worker decodes a photo's source file. */
 export type SourceFormat = "raw" | "enhanced-dng" | "image"

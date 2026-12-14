@@ -8,6 +8,7 @@ playwright-report
 storybook-static
 graphify-out
 perf
+design-system
 .git
 .claude
 .env*

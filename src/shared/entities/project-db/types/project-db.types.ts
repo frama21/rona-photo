@@ -44,6 +44,8 @@ export interface Collection {
   name: string
   imageIds: string[]
   createdAt: string
+  /** True once RONA has seen this collection in the shared catalog; if the catalog later lacks it, another app deleted it. */
+  catalogSynced?: true
 }
 
 /** A named, reusable set of keywords for one-click tagging (FR-META-005). */
