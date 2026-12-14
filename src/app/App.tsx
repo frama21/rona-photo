@@ -66,7 +66,7 @@ function CurrentPage() {
 /**
  * Lights out (UID §11.1, key L): everything but the photo fades back so the
  * image is the only thing competing for your eye. Chrome stays interactive —
- * hovering the dimmed area brings it back, like Lightroom's dimmed mode.
+ * hovering the dimmed area brings it back.
  */
 function LightsOutLayer() {
   const t = useT()

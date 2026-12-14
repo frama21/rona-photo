@@ -28,7 +28,7 @@ Design stance shared by every journey: **the photo is the hero; the UI recedes**
 | --- | ------------------------------------- | ------------------------------------------------------------------------------ |
 | P1  | Maya — wedding photographer           | Thousands of RAWs, deadlines, mostly desktop, wants speed and batch power      |
 | P2  | Rizky — travel content creator        | Mobile-first, offline, wants a fast path from capture to post                  |
-| P3  | Dewi — studio editor / lead           | Shared looks, Lightroom hybrid workflow, consistency across a team             |
+| P3  | Dewi — studio editor / lead           | Shared looks, hybrid workflow with other editors, consistency across a team    |
 | P4  | Andi — budget-device user             | 4 GB phone or modest laptop; tolerance for waiting is low, for crashes is zero |
 | P5  | Sari — keyboard / assistive-tech user | No pointer, or screen reader / magnifier; needs every tool operable            |
 | P6  | Contributor / maintainer              | Reads code, adds features, hands the project over                              |
@@ -62,14 +62,14 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 
 ### UJ-03 — Studio preset pack and consistent look (P3)
 
-| Stage              | User goal                    | User actions                                     | System behaviour                                                                       | Pain / risk                 | REQ              |
-| ------------------ | ---------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------- | ---------------- |
-| 1. Load look       | Use the studio preset        | Imports `.lrtemplate`/`.xmp`/JSON preset pack    | Best-effort `crs:*` mapping; unmapped values noted, never silently dropped into markup | Unclear what was not mapped | DAT-004, SEC-006 |
-| 2. Preview         | Choose the right preset      | Hovers presets                                   | Preview renders on the current photo, fixed-ratio box, zero layout shift               | Layout jump on hover        | DSN-001          |
-| 3. Apply / partial | Apply only some panels       | Saves/applies partial presets                    | Merges onto existing settings                                                          | Overwriting unrelated edits | UIK-002          |
-| 4. Explore         | Try variants safely          | Snapshots, history jump                          | Named snapshots, click-to-jump                                                         | Losing a good state         | DAT-002          |
-| 5. Interop         | Hand off to a Lightroom user | Enables sidecars in a folder project             | Writes `.rona.json` + `.xmp`; reads them back on import _(new)_                        | Round-trip drift            | FTR-001, DAT-004 |
-| 6. Deliver         | Consistent file naming       | Export with `{OriginalName}_{Sequence}` template | Batch export follows template                                                          | Filename collisions         | —                |
+| Stage              | User goal                  | User actions                                     | System behaviour                                                                       | Pain / risk                 | REQ              |
+| ------------------ | -------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------- | ---------------- |
+| 1. Load look       | Use the studio preset      | Imports `.lrtemplate`/`.xmp`/JSON preset pack    | Best-effort `crs:*` mapping; unmapped values noted, never silently dropped into markup | Unclear what was not mapped | DAT-004, SEC-006 |
+| 2. Preview         | Choose the right preset    | Hovers presets                                   | Preview renders on the current photo, fixed-ratio box, zero layout shift               | Layout jump on hover        | DSN-001          |
+| 3. Apply / partial | Apply only some panels     | Saves/applies partial presets                    | Merges onto existing settings                                                          | Overwriting unrelated edits | UIK-002          |
+| 4. Explore         | Try variants safely        | Snapshots, history jump                          | Named snapshots, click-to-jump                                                         | Losing a good state         | DAT-002          |
+| 5. Interop         | Hand off to another editor | Enables sidecars in a folder project             | Writes `.rona.json` + `.xmp`; reads them back on import _(new)_                        | Round-trip drift            | FTR-001, DAT-004 |
+| 6. Deliver         | Consistent file naming     | Export with `{OriginalName}_{Sequence}` template | Batch export follows template                                                          | Filename collisions         | —                |
 
 ### UJ-04 — Offline mobile edit (P2)
 

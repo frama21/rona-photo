@@ -4,7 +4,7 @@
 
 **Professional photo editing. In your browser. Nothing leaves your device.**
 
-A fully client-side Lightroom alternative: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
+A fully client-side photo editor: a RAW-aware catalog, a non-destructive Develop pipeline on WebGL2 (or WebGPU), on-device AI, and an installable, offline-first PWA. No uploads, no cloud, no subscription.
 
 `v2.12.0` · `React 19` · `TypeScript 7` · `Vite 8` · `Tailwind CSS 4` · `Zustand 5` · `WebGL2` · `WebGPU` · `OPFS` · `libraw-wasm` · `libheif-js` · `ONNX Runtime Web`
 
@@ -35,7 +35,7 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 ```
 
 1. **Welcome.** Create a project in browser storage (works everywhere; RONA asks the browser to keep it permanently), or bind a real folder with **Open folder** (shown only where the browser supports it: Chrome/Edge desktop). A folder that already holds a RONA project (`.rona-db.json`) is restored as it is, including one moved from another device: your edits, history and presets come back and thumbnails are rebuilt. Recent projects reopen with one tap.
-2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the editing source is made when you open the photo: it shows its camera picture at once (edit panel locked), becomes editable on a half-size decode, then switches to the full-quality decode without a colour jump, and the RAW keeps its camera's look. That conversion runs in a background worker, and the result is cached as a lossless Smart Preview so reopening takes about 80 ms. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing Lightroom `.xmp` / `.rona.json` sidecars are read back.
+2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the editing source is made when you open the photo: it shows its camera picture at once (edit panel locked), becomes editable on a half-size decode, then switches to the full-quality decode without a colour jump, and the RAW keeps its camera's look. That conversion runs in a background worker, and the result is cached as a lossless Smart Preview so reopening takes about 80 ms. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing camera-raw `.xmp` / `.rona.json` sidecars are read back.
 3. **Library.** Browse a virtualised grid. Rate, flag and colour-label photos, add hierarchical keywords, build collections and Smart Collections, search, and compare.
 4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change (a half-size draft while a control is being dragged, full size on release, so sliders stay smooth), and each change is a labelled undo step.
 5. **Export.** A batch queue renders and encodes in a Web Worker with sizing, sharpening, colour space, watermark and metadata options.
@@ -44,7 +44,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 
 **On desktop**, Develop has the Navigator and the Info · History · Sets · Snapshots tabs (Info first) on the left, and on the right the histogram, a centred tool row (Edit · Crop & Straighten · Masking · Presets) and the edit sections, in the same order as the phone: Light · Color · Effects · Detail · Optics · Healing · Profile. Geometry sits inside Crop and LUTs inside Presets.
 
-**On phones and tablets** (below 1024 px, or any touch-first device) Develop is full-screen and Lightroom-style:
+**On phones and tablets** (below 1024 px, or any touch-first device) Develop is full-screen:
 
 - The photo fills the screen under a transparent top bar.
 - A frosted glass stack floats at the bottom: the tool panel, the tool row (Light · Color · Effects · Detail · Optics · Healing · Profile) and the bottom bar (Edit · Masks · Presets · Crop).
@@ -70,15 +70,15 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 ### Develop (100% non-destructive)
 
 - **Profile** (RAW): RONA Color, RONA Neutral or Linear with an Amount slider, previewed on the photo (a filmstrip on phones, a hover preview on desktop).
-- **Light**: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, with a live RGB histogram and clipping indicators. **Auto** blends an instant histogram estimate with an on-device CNN in one undo step. **Tone curve**: point curves for RGB, Red, Green and Blue plus a parametric curve, read from and written to Lightroom sidecars.
+- **Light**: Exposure · Contrast · Highlights · Shadows · Whites · Blacks, with a live RGB histogram and clipping indicators. **Auto** blends an instant histogram estimate with an on-device CNN in one undo step. **Tone curve**: point curves for RGB, Red, Green and Blue plus a parametric curve, read from and written to `.xmp` sidecars.
 - **Color**: Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto WB, B&W. **Color Mix** (HSL for 8 ranges) and **Color Grading** (shadows/midtones/highlights wheels, Blending, Balance, plus a **Global** wheel that tints the whole image).
 - **Effects & Detail**: Clarity, Dehaze, Vignette, Film Grain, Sharpening, Noise Reduction (luminance + colour).
 - **Geometry & Optics**: crop with aspect presets and six composition guides, free and 90° rotate, flip, keystone, distortion, CA and vignetting correction, **Auto and Guided Upright**.
 - **Local adjustments**: Brush / Linear / Radial (rotatable) masks with their own Light, Color and Effects settings, combined with **Add / Subtract / Intersect**.
 - **AI, fully on-device**: Select Subject and Select Background (PicoDet-S + U²-Net, fully automatic), and **AI Enhancement** (denoise or 2×/4× super-resolution for RAW, saved as a best-effort `.dng`).
 - Healing, Clone and Red Eye; full labelled history, unlimited undo/redo, snapshots.
-- **Presets**: built-in pack, partial presets, JSON import/export, **Lightroom `.lrtemplate`/`.xmp` import**, a thumbnail gallery on mobile, **LUTs** (`.cube`/`.3dl`) next to the presets, Sync / Auto-Sync / Match Total Exposures across photos. After a sync every target thumbnail updates at once with a status badge, and one Undo (toast or Ctrl/Cmd+Z in Library) puts them all back.
-- **XMP sidecars**: writes Lightroom-compatible `.xmp` (plus `.rona.json`) next to originals in folder-bound projects.
+- **Presets**: built-in pack, partial presets, JSON import/export, **`.lrtemplate`/`.xmp` preset import**, a thumbnail gallery on mobile, **LUTs** (`.cube`/`.3dl`) next to the presets, Sync / Auto-Sync / Match Total Exposures across photos. After a sync every target thumbnail updates at once with a status badge, and one Undo (toast or Ctrl/Cmd+Z in Library) puts them all back.
+- **XMP sidecars**: writes camera-raw (`crs:`) `.xmp` (plus `.rona.json`) next to originals in folder-bound projects.
 
 ### Export
 
@@ -93,7 +93,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - **Installable PWA**, offline after the first load, with an _Update now_ notice that never reloads mid-edit. On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
 - **English and Indonesian**, switchable at any time.
 - **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with five accent colours (Ember, the brand colour, by default).
-- Lightroom-style keyboard shortcuts (G, D, F, L, 1–5 rate (Shift+1–5 too), Shift+0 clear, 6–9 label (Shift+6–9 too), 0 purple in Library, P/X flag, U unflag, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
+- Keyboard shortcuts (G, D, F, L, 1–5 rate (Shift+1–5 too), Shift+0 clear, 6–9 label (Shift+6–9 too), 0 purple in Library, P/X flag, U unflag, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
 - **Security**:
   - a strict CSP ships with the app
   - cross-origin isolation and hardening headers are sent in production

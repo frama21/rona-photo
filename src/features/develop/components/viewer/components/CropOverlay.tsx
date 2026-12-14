@@ -3,7 +3,7 @@
  * selected — the pipeline renders the UNCROPPED image, so overlay coordinates
  * are full-image normalized [0,1].
  *
- * Interaction model (Lightroom-like):
+ * Interaction model:
  *  - drag inside the rect       → move
  *  - drag a handle/edge         → resize (aspect lock honored, opposite side anchored)
  *  - drag outside the rect      → straighten (crop.angle, ±45°)

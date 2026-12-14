@@ -1,4 +1,4 @@
-/** XMP read-back at import (SRS-FTR-001/003/004, TC-129): a Lightroom .xmp beside the photo is applied by default,
+/** XMP read-back at import (SRS-FTR-001/003/004, TC-129): a camera-raw .xmp beside the photo is applied by default,
  *  becomes one history entry "Imported from XMP", and the checkbox turns it off. */
 import { test, expect, type Page } from "@playwright/test"
 import { readFileSync } from "node:fs"

@@ -75,7 +75,7 @@ export const HSL_PREFIXES: ReadonlyArray<[prefix: string, field: "hue" | "sat" |
   ["LuminanceAdjustment", "lum"]
 ]
 
-/** Lightroom's PV2012 point curves (rdf:Seq of "input, output" in 0..255) and the RONA channel each maps to. */
+/** The XMP PV2012 point curves (rdf:Seq of "input, output" in 0..255) and the RONA channel each maps to. */
 export const TONE_CURVE_KEYS: ReadonlyArray<[key: string, channel: CurveChannel]> = [
   ["ToneCurvePV2012", "rgb"],
   ["ToneCurvePV2012Red", "red"],
@@ -83,7 +83,7 @@ export const TONE_CURVE_KEYS: ReadonlyArray<[key: string, channel: CurveChannel]
   ["ToneCurvePV2012Blue", "blue"]
 ]
 
-/** Lightroom's parametric curve keys and their RONA fields (same ranges: -100..100, splits 0..100). */
+/** The XMP parametric curve keys and their RONA fields (same ranges: -100..100, splits 0..100). */
 export const PARAMETRIC_KEYS: ReadonlyArray<[key: string, field: Exclude<keyof ToneCurve, CurveChannel>]> = [
   ["ParametricShadows", "shadows"],
   ["ParametricDarks", "darks"],
@@ -95,7 +95,7 @@ export const PARAMETRIC_KEYS: ReadonlyArray<[key: string, field: Exclude<keyof T
 ]
 
 /**
- * Every crs key RONA maps itself. Anything outside this set that a Lightroom
+ * Every crs key RONA maps itself. Anything outside this set that another editor's
  * sidecar carries (ProcessVersion, ToneCurve*, PointColor…) is stashed verbatim
  * on the image and re-emitted on write, so a RONA round-trip is non-lossy.
  */
@@ -126,7 +126,7 @@ export const KNOWN_CRS_KEYS: ReadonlySet<string> = new Set<string>([
 ])
 
 /**
- * `crs:ProcessVersion` a PV2 RAW writes: Lightroom's current process, whose *2012 slider keys RONA already maps.
+ * `crs:ProcessVersion` a PV2 RAW writes: the current camera-raw process, whose *2012 slider keys RONA already maps.
  * RONA's own RAW process version (ADR-0022) lives on the record, not in this key.
  */
 export const PV2_CRS_PROCESS_VERSION = "11.0"
@@ -138,7 +138,7 @@ export const CRS_PROFILE_NAMES: Readonly<Record<CameraProfileId, string>> = {
   linear: "RONA Linear"
 }
 
-/** Lightroom profile names read as their closest RONA profile. */
+/** Camera-raw profile names read as their closest RONA profile. */
 export const CRS_PROFILE_ALIASES: Readonly<Record<string, CameraProfileId>> = {
   "Adobe Color": "rona-color",
   "Adobe Standard": "rona-color",

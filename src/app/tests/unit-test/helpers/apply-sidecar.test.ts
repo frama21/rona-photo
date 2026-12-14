@@ -25,7 +25,7 @@ function record(): ImageRecord {
 }
 
 describe("sidecar at import (SRS-FTR-003/004, TC-129)", () => {
-  it("applies a Lightroom .xmp with one history entry 'Imported from XMP' and marks the photo edited", async () => {
+  it("applies a camera-raw .xmp with one history entry 'Imported from XMP' and marks the photo edited", async () => {
     const r = record()
     await applySidecar(r, { xmp })
     expect(r.editSettings.exposure).toBeCloseTo(0.85)

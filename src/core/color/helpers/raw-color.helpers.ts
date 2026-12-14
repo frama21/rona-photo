@@ -171,7 +171,7 @@ export function displayKelvin(storedTemp: number, asShotKelvin: number): number 
 }
 
 /**
- * Inverse of {@link displayKelvin}: the stored Temp value that shows `kelvin` (e.g. a Lightroom XMP Temperature).
+ * Inverse of {@link displayKelvin}: the stored Temp value that shows `kelvin` (e.g. an XMP Temperature).
  * @param kelvin - The Kelvin to show.
  * @param asShotKelvin - The file's as-shot temperature.
  * @returns The stored Temp value.

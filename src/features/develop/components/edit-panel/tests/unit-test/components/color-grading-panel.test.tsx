@@ -1,4 +1,4 @@
-/** Color Grading zones (DS GraphEditor "Color Grading RONA"): Lightroom's four icon tabs, Global without Blending/Balance. */
+/** Color Grading zones (DS GraphEditor "Color Grading RONA"): four icon tabs, Global without Blending/Balance. */
 import { afterEach, describe, expect, it } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { ColorGradingPanel } from "../../../components/panels"

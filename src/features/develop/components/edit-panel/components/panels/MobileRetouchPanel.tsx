@@ -1,5 +1,5 @@
 /**
- * Healing on phones and tablets (UID §8.2), Lightroom-style: pick Heal / Clone / Red Eye and tap the photo. A tool is
+ * Healing on phones and tablets (UID §8.2): pick Heal / Clone / Red Eye and tap the photo. A tool is
  * always armed while the panel is open, so the first tap works; the on-photo hint (RetouchHint) says what to tap, so
  * no instructions live here. Size and Feather are the only controls; the spots are a count with Undo last / Clear all.
  */

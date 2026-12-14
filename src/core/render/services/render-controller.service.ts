@@ -147,7 +147,7 @@ export class RenderController {
 
     if (renderer?.isAvailable) {
       this.requestAiMasks(renderer, masks)
-      // Retouch spots are baked into the source texture (like Lightroom).
+      // Retouch spots are baked into the source texture.
       const retouchKey = JSON.stringify(settings.retouch)
       if (retouchKey !== this.retouchKey) {
         this.retouchKey = retouchKey

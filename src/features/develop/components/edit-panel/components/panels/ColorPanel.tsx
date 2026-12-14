@@ -18,7 +18,7 @@ import { PILL_TIGHT, TEMP_GRADIENT, TINT_GRADIENT } from "../../constants/color-
 import { errorMessage } from "@/core/helpers"
 
 /**
- * `compact` (mobile) follows Lightroom: Color holds Grading and Color Mix (HSL) as sub-views opened from chips
+ * `compact` (mobile): Color holds Grading and Color Mix (HSL) as sub-views opened from chips
  * above the B&W / Auto WB row; each sub-view has a Done that returns here. Desktop keeps the accordion.
  */
 export function ColorPanel(props: { compact?: boolean } = {}): React.JSX.Element {

@@ -157,7 +157,7 @@ describe("sidecars", () => {
     expect(liveSettings(rona.editSettings)).toEqual(frozenSettings(rona.editSettings))
   })
 
-  it(".xmp (Lightroom crs:*) parses to the committed snapshot and hydrates like v1.3.0", async () => {
+  it(".xmp (camera-raw crs:*) parses to the committed snapshot and hydrates like v1.3.0", async () => {
     const parsed = parseXmpString(C.XMP_SIDECAR)
     expect(parsed.rating).toBe(3)
     expect(parsed.label).toBe("Blue")
@@ -253,7 +253,7 @@ describe("settings fields added after v1.3.0 (rollback guarantee)", () => {
   })
 })
 
-describe("colorGrading.global (Lightroom's Global wheel)", () => {
+describe("colorGrading.global (the Global wheel)", () => {
   it("is ignored by v1.3.0, kept by the live hydrate, and filled when an older copy lacks it", () => {
     const base = (C.makeDb(3) as unknown as { images: { editSettings: Record<string, unknown> }[] }).images[1]
     const grading = (base.editSettings.colorGrading ?? {}) as Record<string, unknown>

@@ -139,7 +139,7 @@ describe("parseLrtemplate", () => {
 
 describe("unmapped crs key preservation (§4.5)", () => {
   it("captures crs keys RONA doesn't model and re-emits them once, non-lossily", () => {
-    // A Lightroom sidecar carries keys RONA has no field for, incl. an escaped value.
+    // A camera-raw sidecar carries keys RONA has no field for, incl. an escaped value.
     const source = [
       '<x:xmpmeta xmlns:x="adobe:ns:meta/">',
       ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
@@ -215,7 +215,7 @@ describe("structured (Seq/Bag) crs preservation (§5h review fix)", () => {
 })
 
 describe("tone curve (ADR-0052)", () => {
-  it("reads Lightroom's PV2012 curves and parametric keys, and writes them back", () => {
+  it("reads the XMP PV2012 curves and parametric keys, and writes them back", () => {
     const source = [
       '<x:xmpmeta xmlns:x="adobe:ns:meta/">',
       ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">',
@@ -249,7 +249,7 @@ describe("tone curve (ADR-0052)", () => {
   })
 })
 
-describe("Color Grading Global (Lightroom's fourth wheel)", () => {
+describe("Color Grading Global (the fourth wheel)", () => {
   it("writes crs:ColorGradeGlobal* and reads them back", () => {
     const settings = createDefaultEditSettings()
     settings.colorGrading.global = { hue: 210, sat: 35, lum: -12 }

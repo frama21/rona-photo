@@ -1,7 +1,7 @@
 /**
  * Spot removal: clone stamp & content-aware-ish healing (PRD L3.6).
  * Spots are baked into a patched copy of the source bitmap before the GPU
- * pipeline runs, mirroring how Lightroom pre-composites spot removal.
+ * pipeline runs: spot removal is pre-composited.
  */
 
 import type { RetouchSpot } from "@/shared/entities/edit-settings"

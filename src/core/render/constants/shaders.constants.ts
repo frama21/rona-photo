@@ -188,7 +188,7 @@ uniform vec3 uHSL[8];
 uniform vec3 uGradeShadows;
 uniform vec3 uGradeMidtones;
 uniform vec3 uGradeHighlights;
-uniform vec3 uGradeLum; uniform vec4 uGradeGlobal; // lum per zone; Global tint + lum (0.15: matched to Lightroom)
+uniform vec3 uGradeLum; uniform vec4 uGradeGlobal; // lum per zone; Global tint + lum (0.15: tuned by eye)
 uniform float uGradeBlending;// 0..1
 uniform float uGradeBalance; // [-1,1]
 uniform int uLutEnabled;
@@ -392,7 +392,7 @@ float componentCoverage(vec2 uv) {
   if (uInvert == 1) m = 1.0 - m;
   // Density is a ceiling, not a dimmer: it only pulls down coverage that's
   // already built up past it (e.g. from overlapping low-Flow brush passes),
-  // matching Lightroom's Density semantics and this app's own mask panel
+  // matching the usual Density semantics and this app's own mask panel
   // tooltip. A plain multiply would instead rescale every pixel, dimming
   // even lightly-painted areas nowhere near the cap.
   return min(m, uDensity);

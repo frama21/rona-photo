@@ -22,7 +22,7 @@ export function isRawName(path: string): boolean {
 
 /**
  * Picks the one image that owns a shared-stem sidecar: the RAW if a raw+JPEG
- * pair collides (Lightroom's `.xmp` belongs to the raw), else the first. Returns
+ * pair collides (a camera-raw `.xmp` belongs to the raw), else the first. Returns
  * a set of "owner" indices into `stems`.
  * @param stems - Each image's stem and whether it is RAW.
  * @returns Indices of the images that own their sidecar.

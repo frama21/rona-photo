@@ -41,7 +41,7 @@ function smoothBins(bins: Uint32Array, radius: number): Float32Array {
  */
 function curvePoints(bins: Uint32Array, max: number, w: number, h: number): Point[] {
   const smooth = smoothBins(bins, SMOOTH_RADIUS)
-  // Linear, like Lightroom: bar height is proportional to pixel count, so a
+  // Linear: bar height is proportional to pixel count, so a
   // peak reads as a peak and a sparse tail sits near the floor. `maxCount`
   // ignores the 0/255 bins, so a clipping spike there clamps at full height
   // instead of flattening everything else — the clipping triangles flag it.

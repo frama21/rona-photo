@@ -143,7 +143,7 @@ function baseName(fileName: string): string {
 
 /**
  * Parses a preset import file, dispatching by extension:
- * .xmp → Adobe camera-raw sidecar, .lrtemplate → Lightroom develop preset,
+ * .xmp → Adobe camera-raw sidecar, .lrtemplate → Lua develop preset,
  * anything else → RONA JSON (parsePresetFile).
  * @throws {Error} With a descriptive message when the file is invalid.
  * @param fileName - The file name.
@@ -163,10 +163,10 @@ export function parsePresetImport(fileName: string, text: string): Preset[] {
   }
 
   if (ext === "lrtemplate") {
-    assertSize(text.length, MAX_LRTEMPLATE_BYTES, "Lightroom template")
+    assertSize(text.length, MAX_LRTEMPLATE_BYTES, ".lrtemplate preset")
     const { name, settings } = parseLrtemplate(text)
     if (Object.keys(settings).length === 0) {
-      throw new Error("No develop settings found in the Lightroom template.")
+      throw new Error("No develop settings found in the .lrtemplate preset.")
     }
     return [presetFromSettings(name ?? baseName(fileName), settings)]
   }
