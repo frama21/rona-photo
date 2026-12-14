@@ -296,12 +296,13 @@ export function TopNavbar() {
             </span>
           </Suspense>
         )}
-        {/* On a very narrow phone Develop (< 390 px) the icons do not fit: Close project stays in Library's bar and menu. */}
+        {/* Phone layout (Library and Develop): the project menu already holds Close project, so no separate button
+            (design guide TopBar); Develop reaches it through Back. */}
         {projectName && (
           <Button
             variant="text"
             size="small"
-            className={cn(view === "develop" && "max-[389px]:hidden")}
+            className="max-md:hidden"
             prependIcon={<X aria-hidden="true" />}
             onClick={closeProject}
           >
