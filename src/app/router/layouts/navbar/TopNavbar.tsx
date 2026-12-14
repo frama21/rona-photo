@@ -1,4 +1,5 @@
-/** Top bar (UID §5.2, design guide TopBar): logo and project, Library | Develop, Close project, Help, Settings, Export. */
+/** Top bar (UID §5.2, design guide TopBar): logo and project (its menu holds Close project), Library | Develop, Help, Settings,
+ * Export. */
 import "@/app/modals/services/modal-registry.service"
 import { Suspense, useState } from "react"
 import {
@@ -15,7 +16,7 @@ import {
   Settings,
   X
 } from "lucide-react"
-import { useAppStore, hasModal } from "@/app/stores"
+import { useAppStore } from "@/app/stores"
 import {
   RonaMark,
   Button,
@@ -23,7 +24,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -284,7 +284,7 @@ export function TopNavbar() {
         </TabsList>
       </Tabs>
 
-      {/* Right, in the design guide's order: phone activity, undo/redo (Develop), Close project, Help,
+      {/* Right, in the design guide's order: phone activity, undo/redo (Develop), Help,
           Settings (they never move, WCAG 3.2.6), then the one primary action. */}
       <div className="flex shrink-0 items-center justify-end max-md:ml-auto md:justify-self-end md:gap-1">
         <SaveStatusIndicator />
@@ -296,52 +296,21 @@ export function TopNavbar() {
             </span>
           </Suspense>
         )}
-        {/* Phone layout (Library and Develop): the project menu already holds Close project, so no separate button
-            (design guide TopBar); Develop reaches it through Back. */}
-        {projectName && (
-          <Button
-            variant="text"
-            size="small"
-            className="max-md:hidden"
-            prependIcon={<X aria-hidden="true" />}
-            onClick={closeProject}
-          >
-            <span className="sr-only md:not-sr-only">{t("shell.top-navbar.close-project")}</span>
-          </Button>
-        )}
-        {/* Help: desktop only (design guide TopBar, RONA 2026-12-14); on a phone About and diagnostics live in Settings. */}
+        {/* No separate Close project button: the project menu holds it (design guide TopBar, RONA 2026-12-14). */}
+        {/* Help: desktop only, opens Settings on Shortcuts (design guide TopBar, RONA 2026-12-14); About, diagnostics and
+            the suite workflow live in Settings > About. */}
         <span className="inline-flex max-md:hidden">
-          <DropdownMenu>
-            <IconTooltip label={t("common.help")}>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="text"
-                    size="small"
-                    label={t("common.help")}
-                    data-preload="shortcuts-help diagnostics"
-                    icon={<CircleHelp />}
-                  />
-                }
-              />
-            </IconTooltip>
-            <DropdownMenuContent align="end">
-              {hasModal("shortcuts-help") && (
-                <DropdownMenuItem className="hidden md:flex" onSelect={() => openModal("shortcuts-help")}>
-                  {t("common.keyboard-shortcuts")}
-                  <DropdownMenuShortcut>?</DropdownMenuShortcut>
-                </DropdownMenuItem>
-              )}
-              {hasModal("diagnostics") && (
-                <DropdownMenuItem onSelect={() => openModal("diagnostics")}>
-                  {t("common.copy-diagnostics")}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onSelect={() => openModal("settings", { section: "about" })}>
-                {t("common.about-app")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <IconTooltip label={t("common.keyboard-shortcuts")}>
+            <Button
+              variant="text"
+              size="small"
+              label={t("common.keyboard-shortcuts")}
+              aria-haspopup="dialog"
+              data-preload="settings"
+              onClick={() => openModal("settings", { section: "shortcuts" })}
+              icon={<CircleHelp />}
+            />
+          </IconTooltip>
         </span>
         <IconTooltip label={t("common.settings")}>
           <Button

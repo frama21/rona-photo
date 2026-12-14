@@ -8,8 +8,9 @@ import { createProjectWithPhoto } from "../../../../../e2e/flows/helpers"
 test.use({ permissions: ["clipboard-read", "clipboard-write"] })
 
 async function openDiagnostics(page: Page) {
-  await page.getByRole("button", { name: "Help", exact: true }).click()
-  await page.getByRole("menuitem", { name: "Copy diagnostics" }).click()
+  // Settings > About holds Copy diagnostic info (design guide SettingsDialog, RONA 2026-12-14).
+  await page.getByRole("button", { name: "Settings", exact: true }).click()
+  await page.getByRole("button", { name: "Copy diagnostic info" }).click()
   return page.getByRole("dialog", { name: "Copy diagnostics" })
 }
 

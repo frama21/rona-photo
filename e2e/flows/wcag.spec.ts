@@ -131,7 +131,7 @@ test("Help sits in the same place on Welcome, Library and Develop (3.2.6)", asyn
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto("/")
   const spot = async () => {
-    const b = (await page.getByRole("button", { name: "Help", exact: true }).boundingBox())!
+    const b = (await page.getByRole("button", { name: "Keyboard shortcuts", exact: true }).boundingBox())!
     const s = (await page.getByRole("button", { name: "Settings", exact: true }).boundingBox())!
     return { fromRight: 1280 - (b.x + b.width), top: b.y, gapToSettings: s.x - (b.x + b.width) }
   }
