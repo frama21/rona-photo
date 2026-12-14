@@ -19,6 +19,16 @@ describe("Settings > About", () => {
     expect(useAppStore.getState().ui.diagnosticsOpen).toBe(true)
   })
 
+  it("links GitHub, after Copy diagnostic info, to the repository in a new tab", () => {
+    registerModals(["suite-workflow", "diagnostics"])
+    render(<AboutSection />)
+    const github = screen.getByRole("link", { name: "GitHub" })
+    expect(github).toHaveAttribute("href", "https://github.com/frama21/rona-photo")
+    expect(github).toHaveAttribute("target", "_blank")
+    expect(github).toHaveAttribute("rel", "noopener noreferrer")
+    expect(github.previousElementSibling).toBe(screen.getByRole("button", { name: "Copy diagnostic info" }))
+  })
+
   it("shows Install RONA beside Suite workflow until RONA is installed", () => {
     registerModals(["suite-workflow", "diagnostics"])
     useInstallStore.setState({ installed: false })

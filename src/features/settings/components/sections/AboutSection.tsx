@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import { useAppStore, hasModal, promptInstall, useInstallStore } from "@/app/stores"
-import { APP_NAME, APP_VERSION, DB_VERSION } from "@/app/config"
+import { APP_NAME, APP_VERSION, DB_VERSION, REPO_URL } from "@/app/config"
 import { Copy, Download, Workflow } from "lucide-react"
-import { Button, toast } from "@/shared/components/ui"
+import { Button, buttonVariants, GithubIcon, IconTooltip, toast } from "@/shared/components/ui"
 import { formatNumber } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 
@@ -18,7 +18,7 @@ function Row({ label, children }: Readonly<{ label: string; children: ReactNode 
 
 /**
  * About, laid out as NATA's (design guide SettingsDialog, 2026-12-14): app, project, privacy and the actions as groups,
- * split by a line. Actions: the suite workflow, Install RONA (until installed) and the diagnostic info.
+ * split by a line. Actions: the suite workflow, Install RONA (until installed), the diagnostic info and GitHub.
  */
 export function AboutSection() {
   const t = useT()
@@ -95,6 +95,18 @@ export function AboutSection() {
         >
           {t("settings.about-section.copy-diagnostics")}
         </Button>
+        {/* The source repository, in a new tab (design guide SettingsDialog, RONA 2026-12-14). */}
+        <IconTooltip label={t("common.github")}>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("common.github")}
+            className={buttonVariants({ variant: "outlined", size: "small", iconOnly: true })}
+          >
+            <GithubIcon />
+          </a>
+        </IconTooltip>
       </div>
     </div>
   )

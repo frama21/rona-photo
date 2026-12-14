@@ -67,6 +67,7 @@ export const en = {
   "common.sync-status.done": "Synced",
   "common.sync-status.failed": "Sync failed",
   "common.iso": "ISO",
+  "common.github": "GitHub",
   "common.keyboard-shortcuts": "Keyboard shortcuts",
   "common.keywords": "Keywords",
   "common.lens": "Lens",

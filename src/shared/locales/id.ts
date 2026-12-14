@@ -66,6 +66,7 @@ export const id: Record<keyof typeof en, string> = {
   "common.sync-status.done": "Tersinkron",
   "common.sync-status.failed": "Gagal sinkron",
   "common.iso": "ISO",
+  "common.github": "GitHub",
   "common.keyboard-shortcuts": "Pintasan keyboard",
   "common.keywords": "Kata kunci",
   "common.lens": "Lensa",
