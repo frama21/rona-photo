@@ -7,8 +7,6 @@ export const en = {
   "operation.detecting-background": "Detecting background…",
   "shell.top-navbar.before-after": "Before / After",
   "shell.top-navbar.before-after-2": "Before / After (\\)", // NOSONAR: catalogue guards read quoted strings only,
-  "develop.mobile-sheet.all-tools": "All tools",
-  "develop.mobile-sheet.close": "Close panel",
   "develop.adjustment-panel.adjustments": "Adjustments",
   "develop.color-panel.b-w": "B&W",
   "develop.crop-panel.flip-horizontal": "Flip horizontal",

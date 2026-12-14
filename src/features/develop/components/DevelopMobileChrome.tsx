@@ -3,11 +3,11 @@ import { useT } from "@/shared/i18n"
 import { isEditOpen, isSheetOpen, sheetSectionOf } from "../helpers"
 import { useDevelopUiStore, useEditorStore } from "../stores"
 import { AdjustmentPanel, CurveModeBar, CurveOverlay } from "./edit-panel"
-import { MobileEditTools, MobileSheet, MobileToolGrid, MobileToolbar } from "./MobileToolbar"
+import { MobileEditTools, MobileSheet, MobileToolbar } from "./MobileToolbar"
 
 /**
  * Mobile chrome: the panel, the Edit tool row (a scrolling row of tools, Light selected when Edit opens) and the bottom
- * bar over the bottom of the photo (UID §8.2). "All tools" in the sheet's head opens the grid of tools, a second path.
+ * bar over the bottom of the photo (UID §8.2). No grid of tool tiles (user decision 2026-12-14): the row is the one path.
  */
 export function DevelopMobileChrome() {
   const t = useT()
@@ -44,8 +44,8 @@ export function DevelopMobileChrome() {
   useEffect(() => () => useDevelopUiStore.getState().resetMobileChrome(), [])
 
   /**
-   * Opens one Edit tool in the sheet, or the grid of tools ("").
-   * @param tool - The tool id, or "" for the grid.
+   * Opens one Edit tool in the sheet.
+   * @param tool - The tool id.
    */
   const pickTool = (tool: string) => {
     // A tool's viewer overlay (Healing's spots) must not outlive its sliders; Healing re-arms from its panel.
@@ -76,13 +76,8 @@ export function DevelopMobileChrome() {
               label={t("develop.adjustment-panel.adjustments")}
               scrollKey={sheetSection}
               onClose={() => setMobileChrome({ mobilePanelHidden: true })}
-              onBack={editOpen && editTool !== "" ? () => pickTool("") : undefined}
             >
-              {sheetSection === "" ? (
-                <MobileToolGrid onPick={pickTool} />
-              ) : (
-                <AdjustmentPanel compact activeSection={sheetSection} />
-              )}
+              <AdjustmentPanel compact activeSection={sheetSection} />
             </MobileSheet>
             {editOpen && (
               <MobileEditTools

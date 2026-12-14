@@ -24,7 +24,7 @@ export interface DevelopUiState {
   /** Mobile bottom-nav tab (edit | masks | presets | crop). */
   mobileSection: string
   /** Inside Edit, the chosen tool. */
-  /** The Edit tool open in the phone sheet; "" shows the grid of tools. */
+  /** The Edit tool open in the phone sheet. */
   mobileEditTool: string
   /** Re-tapping the active Edit tool tucks its sliders away (the tool row stays); tapping it again brings them back. */
   mobilePanelHidden: boolean

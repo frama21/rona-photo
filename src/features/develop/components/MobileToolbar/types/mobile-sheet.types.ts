@@ -9,8 +9,6 @@ export interface MobileSheetProps {
   scrollKey?: string
   /** Steps aside without unmounting (e.g. while drawing Guided Upright lines), so it returns exactly as it was. */
   hidden?: boolean
-  /** Closes the panel: the handle and Escape (the tabs and tools toggle it too). */
+  /** Closes the panel on Escape (the tabs and tools toggle it too). */
   onClose: () => void
-  /** Back to the grid of Edit tools; shown at the left of the head while one tool is open. */
-  onBack?: () => void
 }

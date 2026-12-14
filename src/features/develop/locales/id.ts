@@ -6,8 +6,6 @@ export const id: Record<keyof typeof en, string> = {
   "operation.detecting-background": "Mendeteksi latar belakang…",
   "shell.top-navbar.before-after": "Sebelum / Sesudah",
   "shell.top-navbar.before-after-2": "Sebelum / Sesudah (\\)", // NOSONAR: catalogue guards read quoted strings only,
-  "develop.mobile-sheet.all-tools": "Semua alat",
-  "develop.mobile-sheet.close": "Tutup panel",
   "develop.adjustment-panel.adjustments": "Penyesuaian",
   "develop.color-panel.b-w": "H&P",
   "develop.crop-panel.flip-horizontal": "Balik horizontal",

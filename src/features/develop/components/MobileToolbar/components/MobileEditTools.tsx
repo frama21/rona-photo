@@ -24,7 +24,7 @@ export function MobileEditTools({ active, collapsed = false, onChange }: Readonl
     <div
       role="toolbar"
       aria-label={t("common.edit")}
-      className="animate-toolrow-in no-scrollbar scroll-fade-x flex h-11 shrink-0 items-center overflow-x-auto border-t border-panel-border/40 md:hidden"
+      className="animate-toolrow-in no-scrollbar flex h-11 shrink-0 items-center overflow-x-auto border-t border-panel-border/40 md:hidden"
     >
       <div ref={rowRef} className="relative mx-auto flex w-max items-center gap-0.5 px-1">
         {/* One highlight slides to the chosen tool (and fades while its panel is tucked away). */}
@@ -32,7 +32,7 @@ export function MobileEditTools({ active, collapsed = false, onChange }: Readonl
           <span
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute top-1/2 h-11 -translate-y-1/2 rounded-lg bg-surface-hover transition-[left,width,opacity] duration-(--dur-slow) ease-(--ease)",
+              "pointer-events-none absolute top-1/2 h-10 -translate-y-1/2 rounded-lg bg-surface-hover transition-[left,width,opacity] duration-(--dur-slow) ease-(--ease)",
               collapsed && "opacity-0"
             )}
             style={{ left: pill.left, width: pill.width }}
@@ -53,7 +53,7 @@ export function MobileEditTools({ active, collapsed = false, onChange }: Readonl
               aria-expanded={selected ? !collapsed : undefined}
               onClick={() => onChange(tool.id)}
               className={cn(
-                "focus-inset relative z-(--z-sticky) flex h-11 min-w-14 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg px-3 text-xs leading-none font-medium transition-colors duration-(--dur-base) active:scale-95",
+                "focus-inset relative z-(--z-sticky) flex h-10 min-w-14 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg px-3 text-xs leading-none font-medium transition-colors duration-(--dur-base) active:scale-95",
                 selected ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               )}
             >
