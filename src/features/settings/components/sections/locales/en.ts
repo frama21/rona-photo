@@ -6,6 +6,9 @@ export const en = {
   "settings.about-section.storage-folder": "Folder-bound",
   "settings.about-section.storage-opfs": "Browser storage (OPFS)",
   "settings.about-section.database-format": "Database format",
+  "settings.about-section.install": "Install RONA",
+  "settings.about-section.install-hint":
+    "Use your browser's install option, usually in the address bar or the menu. Not every browser offers one.",
   "settings.about-section.copy-diagnostics": "Copy diagnostic info",
   "settings.about-section.rona-is-a-fully": "RONA is a fully client-side photo editor.",
   "settings.about-section.your-photos-never-leave":

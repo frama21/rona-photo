@@ -18,5 +18,6 @@ export const id: Record<keyof typeof en, string> = {
   "suite.workflow-dialog.claude-text":
     "Biarkan AI agent menyortir, mengedit, dan mengekspor lewat Pengaturan > MCP di komputer.",
   "suite.workflow-dialog.you-are-here": "Kamu di sini",
+  "suite.workflow-dialog.coming-soon": "Segera hadir",
   "suite.workflow-dialog.close": "Tutup"
 }

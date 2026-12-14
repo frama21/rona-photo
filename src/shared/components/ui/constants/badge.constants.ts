@@ -8,6 +8,7 @@ export const badgeVariants = cva(
         default: "border-transparent bg-surface-3 text-fg",
         secondary: "border-transparent bg-secondary text-secondary-foreground",
         outline: "border-border text-foreground",
+        accent: "border-transparent bg-accent-soft text-fg",
         destructive: "border-transparent bg-danger-fill text-on-danger-fill"
       }
     },
