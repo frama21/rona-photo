@@ -14,23 +14,26 @@ export function ShortcutRow({ action }: Readonly<ShortcutRowProps>) {
   const def: ShortcutDef = effectiveShortcut(SHORTCUTS[action], override)
   const custom = !!override
   return (
-    <li className="flex items-center justify-between gap-4 text-sm">
-      <span className="text-foreground">
-        {t(`shortcuts.action.${action}`)}
-        {def.context && (
-          <span className="ml-1.5 text-xs text-muted-foreground">
-            ({def.context === "develop" ? t("common.develop") : t("shell.top-navbar.library")})
+    <li className="flex min-h-9 items-center justify-between gap-4 border-b border-border/60 py-2 text-sm last:border-b-0">
+      <span className="min-w-0">
+        <span className="block text-foreground">{t(`shortcuts.action.${action}`)}</span>
+        {/* Where it works and whether it was rebound: one 12 px line under the name (design guide ShortcutHelp). */}
+        {(def.context || custom) && (
+          <span className="mt-0.5 flex gap-1.5 text-xs">
+            {def.context && (
+              <span className="text-muted-foreground">
+                {def.context === "develop" ? t("common.develop") : t("shell.top-navbar.library")}
+              </span>
+            )}
+            {custom && <span className="text-accent-strong">{t("shortcuts.shortcuts-help-dialog.custom")}</span>}
           </span>
-        )}
-        {custom && (
-          <span className="ml-1.5 text-xs text-accent-strong">{t("shortcuts.shortcuts-help-dialog.custom")}</span>
         )}
       </span>
       <button
         type="button"
         onClick={() => useShortcutsHelpStore.getState().setCapturing(isCapturing ? null : action)}
         className={cn(
-          "rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "shrink-0 rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           isCapturing ? "ring-2 ring-selection" : "hover:bg-surface-hover"
         )}
       >

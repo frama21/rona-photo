@@ -1,4 +1,4 @@
-/** Lightroom `.lrtemplate` preset import (Lua-table text, best effort). */
+/** `.lrtemplate` preset import (Lua-table text, best effort). */
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { crsValuesToSettings } from "./read.helpers"
 
@@ -23,7 +23,7 @@ function extractSettingsBlock(text: string): string | null {
 }
 
 /**
- * Parses a Lightroom .lrtemplate develop preset (a Lua table). Extracts the
+ * Parses a .lrtemplate develop preset (a Lua table). Extracts the
  * title (`title = ZSTR "$$$/…=Name"`) and the numeric / boolean pairs inside
  * the `settings = { … }` block, mapped via the same crs keys (no prefix).
  * @param text - The .lrtemplate source.

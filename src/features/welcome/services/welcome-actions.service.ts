@@ -6,7 +6,7 @@ import { collectDropped } from "@/shared/services"
 import { requestPersistentStorage } from "@/core/storage/services"
 import type { OpenFolderOutcome } from "@/shared/services/catalog"
 import type { RecentProject } from "@/shared/entities/project-db"
-import { confirmDialog, toast } from "@/shared/components/ui"
+import { confirmDialog, promptDialog, toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers"
 import { useWelcomeStore } from "../stores"
@@ -180,6 +180,36 @@ export async function deleteRecentProject(project: RecentProject): Promise<void>
     toast({
       type: "error",
       title: t("welcome.welcome-page.failed-to-delete-project"),
+      description: errorMessage(err)
+    })
+  }
+  useWelcomeStore.getState().refreshRecents()
+}
+
+/**
+ * Asks for a new name for a recent project and saves it into the project (its database and the recent list).
+ * @param project - The recent project.
+ * @returns When done.
+ */
+export async function renameRecentProject(project: RecentProject): Promise<void> {
+  const name = await promptDialog({
+    title: t("welcome.welcome-page.rename-project"),
+    label: t("welcome.welcome-page.project-name"),
+    defaultValue: project.name,
+    confirmLabel: t("welcome.welcome-page.rename")
+  })
+  if (!name || name === project.name) return
+  try {
+    if (!(await (await catalog()).renameProjectById(project.id, name)))
+      toast({
+        type: "error",
+        title: t("welcome.welcome-page.failed-to-rename-project"),
+        description: t("welcome.welcome-page.rename-needs-folder")
+      })
+  } catch (err) {
+    toast({
+      type: "error",
+      title: t("welcome.welcome-page.failed-to-rename-project"),
       description: errorMessage(err)
     })
   }

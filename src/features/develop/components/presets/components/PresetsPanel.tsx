@@ -242,7 +242,7 @@ export function PresetsPanel({ compact = false }: Readonly<{ compact?: boolean }
       const lower = file.name.toLowerCase()
       let format = "JSON"
       if (lower.endsWith(".xmp")) format = "XMP"
-      else if (lower.endsWith(".lrtemplate")) format = "Lightroom template"
+      else if (lower.endsWith(".lrtemplate")) format = ".lrtemplate preset"
       toast({
         type: "success",
         title: t("presets.presets-panel.presets-imported", { count: presets.length, format })

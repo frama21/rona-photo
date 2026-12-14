@@ -419,7 +419,7 @@ export async function writeSidecar(image: ImageRecord): Promise<boolean> {
   const written = await writeFileInDirectory(handle, sidecarPath, JSON.stringify(sidecar, null, 2))
 
   if (written) {
-    // Also write a Lightroom-compatible .xmp sidecar; its failure never
+    // Also write a camera-raw (crs:) .xmp sidecar; its failure never
     // affects the .rona.json result. Lazy import keeps the XMP serializer
     // out of the catalog chunk.
     try {

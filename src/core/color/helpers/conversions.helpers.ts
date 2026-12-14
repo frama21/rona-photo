@@ -95,7 +95,7 @@ export function whiteBalanceGains(temp: number, tint: number): [number, number, 
   const ref = kelvinToRgb(5500)
   const tgt = kelvinToRgb(temp)
   // Correcting for a bluer (higher-K) illuminant boosts red and cuts blue,
-  // so higher Temp values make the image LOOK warmer (Lightroom semantics).
+  // so higher Temp values make the image LOOK warmer (the usual Temp semantics).
   const r = ref[0] / tgt[0]
   let g = ref[1] / tgt[1]
   const b = ref[2] / tgt[2]

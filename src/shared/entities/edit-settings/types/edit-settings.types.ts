@@ -80,7 +80,7 @@ export interface EditSettings {
     shadows: ToneWheel
     midtones: ToneWheel
     highlights: ToneWheel
-    /** The whole image, at full weight: not shaped by Blending or Balance (Lightroom's Global). Added in 2.12. */
+    /** The whole image, at full weight: not shaped by Blending or Balance. Added in 2.12. */
     global: ToneWheel
     blending: number // 0..100
     balance: number // -100..+100
@@ -163,7 +163,7 @@ export interface EditSettings {
     rect: { x: number; y: number; width: number; height: number }
   }
 
-  // Healing / Clone (PRD L3.6) — stored with develop settings like Lightroom spots
+  // Healing / Clone (PRD L3.6) — stored with develop settings as spots
   retouch: RetouchSpot[]
 
   // AI (Phase 3 — persisted for forward compatibility, engine treats as off)

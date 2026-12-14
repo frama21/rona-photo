@@ -30,7 +30,7 @@ export function escapeXml(value: string): string {
 
 /**
  * True only for a balanced fragment built from whitelisted rdf:/crs: container
- * tags — the shape a real Lightroom structured value has. A crafted sidecar
+ * tags — the shape a real camera-raw structured value has. A crafted sidecar
  * value (e.g. `x</crs:k></rdf:Description><rdf:Description crs:Exposure2012="9">`)
  * fails this, so it is escaped instead of re-emitted verbatim and cannot break
  * out of its element to inject XML into the .xmp RONA writes to the user's folder.
@@ -84,7 +84,7 @@ export function collectNamespaceValues(text: string, ns: string): Record<string,
   for (const match of text.matchAll(attrRe)) {
     values[match[1]] = match[2]
   }
-  // [\s\S]*? (not [^<]*?) so structured Seq/Bag values (Lightroom's ToneCurve*,
+  // [\s\S]*? (not [^<]*?) so structured Seq/Bag values (camera-raw ToneCurve*,
   // PointColor) are captured verbatim, not skipped for containing child tags.
   const elementRe = new RegExp(String.raw`<${ns}:(\w+)>\s*([\s\S]*?)\s*</${ns}:\1>`, "g")
   for (const match of text.matchAll(elementRe)) {

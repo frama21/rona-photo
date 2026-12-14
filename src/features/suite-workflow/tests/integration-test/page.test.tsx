@@ -7,7 +7,7 @@ beforeEach(() => useAppStore.setState(useAppStore.getInitialState(), true))
 afterEach(cleanup)
 
 describe("SuiteWorkflowDialog", () => {
-  it("shows the four steps, marks RONA as the current app and closes with Close", async () => {
+  it("shows the four steps, marks RONA as the current app, links NATA and RONA, KALA coming soon; closes with Close", async () => {
     render(<SuiteWorkflowDialog />)
     act(() => useAppStore.getState().ui.openModal("suite-workflow"))
     const dialog = await screen.findByRole("dialog")
@@ -22,7 +22,12 @@ describe("SuiteWorkflowDialog", () => {
     ])
     expect(steps[1].textContent).toMatch(/You are here/)
     expect(screen.getAllByText("You are here")).toHaveLength(1)
-    expect(screen.queryAllByRole("link")).toHaveLength(0)
+    // NATA and RONA link to their web apps; KALA is not out yet (design guide, 2026-12-14).
+    expect(screen.getAllByRole("link").map(l => l.getAttribute("href"))).toEqual([
+      "https://nata.frama.my.id",
+      "https://rona.frama.my.id"
+    ])
+    expect(steps[2].textContent).toMatch(/Coming soon/)
     act(() => screen.getAllByRole("button", { name: "Close" }).at(-1)!.click())
     expect(useAppStore.getState().ui.suiteWorkflowOpen).toBe(false)
   })

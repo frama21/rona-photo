@@ -122,7 +122,7 @@ describe("PV2 white balance in XMP", () => {
     expect(k).toBeGreaterThan(3900)
   })
 
-  it("round-trips through a Lightroom-style sidecar", () => {
+  it("round-trips through a camera-raw sidecar", () => {
     const settings = createDefaultEditSettings()
     settings.temp = 7000
     settings.tint = -20
@@ -134,7 +134,7 @@ describe("PV2 white balance in XMP", () => {
     expect(back.tint).toBe(-20)
   })
 
-  it("maps Lightroom's As Shot to the neutral stored values", () => {
+  it("maps XMP As Shot to the neutral stored values", () => {
     expect(pv2WhiteBalanceFromCrs({ temp: 5150, tint: 3 }, "As Shot", asShot)).toEqual({ temp: 5500, tint: 0 })
   })
 
@@ -162,7 +162,7 @@ describe("camera profile in XMP", () => {
     expect(xmp.match(/crs:CameraProfile=/g)).toHaveLength(1)
   })
 
-  it("reads RONA names and Lightroom aliases, ignores unknown ones", () => {
+  it("reads RONA names and camera-raw aliases, ignores unknown ones", () => {
     expect(cameraProfileFromCrs("RONA Linear")).toBe("linear")
     expect(cameraProfileFromCrs("Adobe Neutral")).toBe("rona-neutral")
     expect(cameraProfileFromCrs("Camera Faithful")).toBeUndefined()

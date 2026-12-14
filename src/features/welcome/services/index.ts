@@ -4,5 +4,6 @@ export {
   deleteRecentProject,
   dropPhotosAsProject,
   openFolderProject,
-  openRecentProject
+  openRecentProject,
+  renameRecentProject
 } from "./welcome-actions.service"

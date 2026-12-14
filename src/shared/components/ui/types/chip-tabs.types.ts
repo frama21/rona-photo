@@ -5,7 +5,7 @@ interface ChipTab {
   label: string
   /** Shows the tab as a round icon-only button (DS GraphEditor Curve modes); `label` becomes its name and tooltip. */
   icon?: React.ReactNode
-  /** A thin divider before this tab (Lightroom's line before Global in Color Grading). */
+  /** A thin divider before this tab (the line before Global in Color Grading). */
   separatorBefore?: boolean
   content: React.ReactNode
 }

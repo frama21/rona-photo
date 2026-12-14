@@ -31,7 +31,7 @@ export function LookTile({
   const ref = React.useRef<HTMLButtonElement>(null)
   const longPressed = React.useRef(false)
 
-  // Long-press (Lightroom mobile's gesture) must not also apply the look on release.
+  // Long-press (the usual mobile gesture) must not also apply the look on release.
   useImageGestures(
     ref,
     {

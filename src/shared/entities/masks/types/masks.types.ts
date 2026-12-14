@@ -5,7 +5,7 @@ export type MaskKind = "brush" | "linear" | "radial" | "ai-subject" | "ai-backgr
 /**
  * How a mask combines with the group it belongs to. "new" starts a group and
  * owns the adjustments; the others are components that only contribute coverage
- * to the preceding group (add ∪ / subtract ∖ / intersect ∩), à la Lightroom.
+ * to the preceding group (add ∪ / subtract ∖ / intersect ∩).
  */
 export type CombineMode = "new" | "add" | "subtract" | "intersect"
 

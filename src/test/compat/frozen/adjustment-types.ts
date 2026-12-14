@@ -138,7 +138,7 @@ export interface EditSettings {
     rect: { x: number; y: number; width: number; height: number }
   }
 
-  // Healing / Clone (PRD L3.6) — stored with develop settings like Lightroom spots
+  // Healing / Clone (PRD L3.6) — stored with develop settings as spots
   retouch: RetouchSpot[]
 
   // AI (Phase 3 — persisted for forward compatibility, engine treats as off)

@@ -101,3 +101,4 @@ export type {
 export { DEFAULT_PREFERENCES } from "./ui.store"
 export { isModalOpen } from "./ui.store"
 export { hasModal, registerModals } from "./services"
+export { promptInstall, useInstallStore, watchInstall } from "./install.store"

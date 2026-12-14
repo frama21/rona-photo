@@ -42,7 +42,7 @@ export const AS_SHOT_REFERENCE_K = 5500
 /** Fallback as-shot white when the file has no usable colour data. */
 export const DAYLIGHT_K = 5500
 
-/** Lightroom-like tint units per CIE 1960 Duv (magenta positive, below the Planckian locus). */
+/** XMP tint units per CIE 1960 Duv (magenta positive, below the Planckian locus). */
 export const TINT_PER_DUV = -3000
 
 /** Displayed Kelvin is clamped to this range. */

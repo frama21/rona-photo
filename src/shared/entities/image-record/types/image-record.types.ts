@@ -111,7 +111,7 @@ export interface ImageRecord {
   /** Present when this image is an AI-enhanced .DNG (denoise / super-resolution). */
   enhanced?: EnhancementInfo
   /**
-   * Verbatim Lightroom crs:* keys RONA doesn't model, captured from a `.xmp`
+   * Verbatim camera-raw crs:* keys RONA doesn't model, captured from a `.xmp`
    * sidecar at import, re-emitted on write so a round-trip stays non-lossy.
    */
   xmpExtra?: Record<string, string>

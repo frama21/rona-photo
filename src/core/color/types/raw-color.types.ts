@@ -7,7 +7,7 @@ export interface RawColor {
   camToSrgb: Mat3
   /** Correlated colour temperature of the as-shot white, in kelvin. */
   asShotKelvin: number
-  /** Lightroom-like tint of the as-shot white (magenta positive). */
+  /** XMP-style tint of the as-shot white (magenta positive). */
   asShotTint: number
   /** Exposure added before the user's, in EV. */
   baselineExposure: number

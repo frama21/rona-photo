@@ -119,7 +119,7 @@ export function GeometryPanel({ compact = false }: { compact?: boolean } = {}): 
     <AdjustmentSlider key={key} label={label} path={`geometry.${key}`} meta={m} />
   )
 
-  // Mobile, Lightroom-style: one row of Upright chips with the reset beside them, then the sliders in Lightroom's order.
+  // Mobile: one row of Upright chips with the reset beside them, then the sliders in the usual order.
   // No Full (not implemented yet: a disabled control would mislead) and no flips (Crop already has them).
   if (compact) {
     return (

@@ -3,12 +3,11 @@ import { test, expect, type Page } from "@playwright/test"
 import { createProjectWithPhoto } from "../../../../../e2e/flows/helpers"
 
 /**
- * Opens the Keyboard shortcuts dialog from the Help menu.
+ * Opens Settings on Shortcuts with the Help button (design guide TopBar, RONA 2026-12-14).
  * @param page - The page.
  */
 async function openShortcuts(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Help", exact: true }).click()
-  await page.getByRole("menuitem", { name: "Keyboard shortcuts" }).click()
+  await page.getByRole("button", { name: "Keyboard shortcuts", exact: true }).click()
 }
 
 test("single-key shortcuts can be turned off in the Keyboard shortcuts dialog, and a key already in use is refused", async ({

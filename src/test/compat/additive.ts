@@ -14,7 +14,7 @@ export const POST_V130_SETTINGS_FIELDS = ["cameraProfile", "toneCurve"] as const
 export function liveSettingsV130(stored: unknown): unknown {
   const out = { ...(hydrateEditSettings(stored) as unknown as Record<string, unknown>) }
   for (const key of POST_V130_SETTINGS_FIELDS) delete out[key]
-  // Nested additions: colorGrading.global (Lightroom's Global wheel, 2.12).
+  // Nested additions: colorGrading.global (the Global wheel, 2.12).
   const grading = { ...(out.colorGrading as Record<string, unknown>) }
   delete grading.global
   out.colorGrading = grading

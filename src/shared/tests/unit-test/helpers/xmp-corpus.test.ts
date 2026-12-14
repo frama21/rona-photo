@@ -1,6 +1,6 @@
 /**
- * XMP read-back (SRS-FTR-001/002/005, TC-128/130): Lightroom-style sidecars import without error, values are mapped,
- * clamped and finite, unknown keys are preserved, and RONA → XMP → RONA returns the same values. The two Lightroom
+ * XMP read-back (SRS-FTR-001/002/005, TC-128/130): camera-raw sidecars import without error, values are mapped,
+ * clamped and finite, unknown keys are preserved, and RONA → XMP → RONA returns the same values. The two camera-raw
  * fixtures are written to the documented `crs:` schema (synthetic — no real customer photo or catalogue is in the repo).
  */
 import { describe, it, expect } from "vitest"
@@ -12,7 +12,7 @@ import type { ImageRecord } from "@/shared/entities/image-record"
 
 const fixture = (name: string) => readFileSync(`src/test/fixtures/xmp/${name}.xmp`, "utf8")
 
-describe("Lightroom Classic sidecar (attribute form)", () => {
+describe("Camera-raw sidecar (attribute form)", () => {
   const parsed = parseXmpString(fixture("lr-classic-basic"))
   const s = hydrateEditSettings(parsed.settings)
 
@@ -63,7 +63,7 @@ describe("Lightroom Classic sidecar (attribute form)", () => {
   })
 })
 
-describe("Lightroom sidecar (element form, black and white)", () => {
+describe("Camera-raw sidecar (element form, black and white)", () => {
   const parsed = parseXmpString(fixture("lr-element-form"))
   it("reads element-form values, a monochrome conversion and the rating", () => {
     const s = hydrateEditSettings(parsed.settings)

@@ -5,6 +5,9 @@ export const id: Record<keyof typeof en, string> = {
   "settings.about-section.storage-folder": "Terikat folder",
   "settings.about-section.storage-opfs": "Penyimpanan browser (OPFS)",
   "settings.about-section.database-format": "Format database",
+  "settings.about-section.install": "Pasang RONA",
+  "settings.about-section.install-hint":
+    "Gunakan opsi pasang di browsermu, biasanya di bilah alamat atau menu. Tidak semua browser menyediakannya.",
   "settings.about-section.copy-diagnostics": "Salin info diagnostik",
   "settings.about-section.rona-is-a-fully": "RONA adalah editor foto yang sepenuhnya berjalan di sisi klien.",
   "settings.about-section.your-photos-never-leave":

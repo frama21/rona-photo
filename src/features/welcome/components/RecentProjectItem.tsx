@@ -1,5 +1,5 @@
 import { useAppStore } from "@/app/stores"
-import { FolderOpen, MoreVertical, Trash2 } from "lucide-react"
+import { FolderOpen, MoreVertical, PencilLine, Trash2 } from "lucide-react"
 import {
   Button,
   DropdownMenu,
@@ -10,11 +10,11 @@ import {
 } from "@/shared/components/ui"
 import { useLocale, useT } from "@/shared/i18n"
 import { formatRelative } from "@/shared/helpers"
-import { deleteRecentProject, openRecentProject } from "../services"
+import { deleteRecentProject, openRecentProject, renameRecentProject } from "../services"
 import { useWelcomeStore } from "../stores"
 import type { RecentProjectItemProps } from "../types"
 
-/** One recent project: open it, or delete it from its menu. */
+/** One recent project: open it, or rename or delete it from its menu. */
 export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>) {
   const t = useT()
   const locale = useLocale()
@@ -59,6 +59,9 @@ export function RecentProjectItem({ project }: Readonly<RecentProjectItemProps>)
           />
         </IconTooltip>
         <DropdownMenuContent align="end" sideOffset={8}>
+          <DropdownMenuItem disabled={busy} onSelect={() => void renameRecentProject(project)}>
+            <PencilLine className="mr-2 size-4" aria-hidden="true" /> {t("welcome.welcome-page.rename-project")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             className="text-danger data-highlighted:text-danger"
             onSelect={() => void deleteRecentProject(project)}

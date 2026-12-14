@@ -1,4 +1,4 @@
-/** Parses XMP packets (Lightroom or RONA-written) into partial settings, rating, label and unmapped keys. */
+/** Parses XMP packets (camera-raw or RONA-written) into partial settings, rating, label and unmapped keys. */
 import type { EditSettings } from "@/shared/entities/edit-settings"
 import { COLOR_RANGES, createDefaultEditSettings, sanitizeCurvePoints } from "@/shared/entities/edit-settings"
 import { capitalize } from "./crs-map.helpers"
@@ -37,7 +37,7 @@ function readHsl(values: Record<string, string>, hsl: EditSettings["hsl"]): Edit
 }
 
 /**
- * The tone curve from Lightroom's PV2012 point curves (rdf:Seq of "input, output" in 0..255) and parametric keys.
+ * The tone curve from the XMP PV2012 point curves (rdf:Seq of "input, output" in 0..255) and parametric keys.
  * @param values - crs key to raw value.
  * @param curve - The defaults, filled in place.
  * @returns The filled curve, or undefined when no key is present.
@@ -68,7 +68,7 @@ function readToneCurve(
 }
 
 /**
- * Split toning (and Lightroom's Color Grading Global wheel) mapped onto the color grading wheels.
+ * Split toning (and the Color Grading Global wheel) mapped onto the color grading wheels.
  * @param values - crs key to raw value.
  * @param grading - The defaults, filled in place.
  * @returns The filled group, or undefined when no key is present.
@@ -202,7 +202,7 @@ export function crsValuesToSettings(values: Record<string, string>): Partial<Edi
 }
 
 /**
- * Parses an XMP packet (Lightroom sidecar or RONA-written) back into a
+ * Parses an XMP packet (camera-raw sidecar or RONA-written) back into a
  * partial EditSettings plus rating/label. Tolerates missing keys and both
  * attribute form (crs:Key="v") and element form (<crs:Key>v</crs:Key>).
  * @param text - The XMP packet.

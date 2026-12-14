@@ -1,4 +1,4 @@
-/** Serialises develop settings as a Lightroom-compatible XMP sidecar. */
+/** Serialises develop settings as a camera-raw (`crs:`) XMP sidecar. */
 import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
 import { pv2WhiteBalanceToCrs } from "./white-balance.helpers"
 import { capitalize } from "./crs-map.helpers"
@@ -51,7 +51,7 @@ function emitExtras(
 }
 
 /**
- * The tone curve as Lightroom writes it: parametric keys as attributes, each point curve as an rdf:Seq of
+ * The tone curve in the camera-raw XMP form: parametric keys as attributes, each point curve as an rdf:Seq of
  * "input, output" in 0..255.
  * @param curve - The tone curve.
  * @param add - Attribute sink.
@@ -115,7 +115,7 @@ export function editSettingsToXmpString(image: ImageRecord): string {
     add("xmp", "Label", capitalize(image.colorLabel))
   }
 
-  // PV2 RAW: absolute Kelvin/tint around the file's as-shot white, plus Lightroom's WB mode and process version.
+  // PV2 RAW: absolute Kelvin/tint around the file's as-shot white, plus the XMP WB mode and process version.
   const wb = isPv2Raw(image) && image.asShot ? pv2WhiteBalanceToCrs(s.temp, s.tint, image.asShot) : null
   addTopLevel(s, wb, add)
 
@@ -149,8 +149,8 @@ export function editSettingsToXmpString(image: ImageRecord): string {
   add("crs", "CropBottom", num(s.crop.rect.y + s.crop.rect.height))
   add("crs", "CropAngle", num(s.crop.angle))
 
-  // Re-emit any Lightroom crs keys RONA doesn't model, captured at import — so
-  // a Lightroom→RONA→Lightroom round-trip keeps them (RONA's own keys win).
+  // Re-emit any camera-raw crs keys RONA doesn't model, captured at import — so
+  // a round-trip through RONA and back keeps them (RONA's own keys win).
   // Structured Seq/Bag values (they carry child tags) round-trip verbatim as
   // child elements; simple values as attributes.
   const children = [

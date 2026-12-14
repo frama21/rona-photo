@@ -53,8 +53,8 @@ function clampRating(value: unknown): Rating {
 }
 
 /**
- * Lightroom Label ("Blue"/localized) → RONA ColorLabel, else "none".
- * @param label - The Lightroom label text.
+ * XMP Label ("Blue"/localized) → RONA ColorLabel, else "none".
+ * @param label - The XMP label text.
  * @returns The colour label.
  */
 function toColorLabel(label: string | undefined): ColorLabel {
@@ -115,7 +115,7 @@ async function applyRonaSidecar(record: ImageRecord, file: File): Promise<boolea
 }
 
 /**
- * Applies a Lightroom `.xmp` sidecar; best-effort, an unreadable one is ignored.
+ * Applies a camera-raw `.xmp` sidecar; best-effort, an unreadable one is ignored.
  * @param record - The new photo record (mutated).
  * @param file - The sidecar.
  */
@@ -126,7 +126,7 @@ async function applyXmpSidecar(record: ImageRecord, file: File): Promise<void> {
     const { settings, rating, label, unmapped } = parseXmpString(await file.text())
     // A packet with nothing RONA can read (a stray or empty .xmp) must not mark the photo edited
     if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return
-    // PV2 RAW: Lightroom's absolute Kelvin/tint (or "As Shot") → shifts from this file's as-shot white.
+    // PV2 RAW: the XMP absolute Kelvin/tint (or "As Shot") → shifts from this file's as-shot white.
     if (isPv2Raw(record) && record.asShot)
       Object.assign(settings, pv2WhiteBalanceFromCrs(settings, unmapped?.["WhiteBalance"], record.asShot))
     const profile = isPv2Raw(record) ? cameraProfileFromCrs(unmapped?.["CameraProfile"]) : undefined
@@ -156,7 +156,7 @@ async function applyXmpSidecar(record: ImageRecord, file: File): Promise<void> {
 
 /**
  * Hydrates a freshly-built record from a sibling develop sidecar found at import
- * (FR-CAT-002 / §4.5). A RONA `.rona.json` wins over a Lightroom `.xmp`; both
+ * (FR-CAT-002 / §4.5). A RONA `.rona.json` wins over a camera-raw `.xmp`; both
  * are best-effort — a malformed sidecar never fails the photo's import.
  * @param record - The new photo record (mutated).
  * @param sidecar - The `.rona.json` and/or `.xmp` found next to the photo.
@@ -260,7 +260,7 @@ async function processFile(
   }
 
   // Hydrate develop state from a sibling sidecar (edits/rating/label survive a
-  // Lightroom or prior-RONA session). Applied after decode so it wins over
+  // another editor or a prior RONA session). Applied after decode so it wins over
   // defaults but does not disturb dimensions/exif/phash.
   if (scanned.sidecar) await timedStage(file.name, "sidecar", () => applySidecar(record, scanned.sidecar!))
 

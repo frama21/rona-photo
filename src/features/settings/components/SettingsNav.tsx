@@ -15,15 +15,17 @@ export function SettingsNav() {
   const setSection = useAppStore(s => s.ui.setSettingsSection)
   const fine = useFinePointer()
   const listRef = useRef<HTMLDivElement>(null)
-  // An AI agent controls RONA from a computer: no section on a phone.
-  const sections = fine ? ALL_SECTIONS : ALL_SECTIONS.filter(s => s.id !== "mcp")
+  // The phone layout has no keyboard to learn shortcuts for and no AI agent: no Shortcuts, no MCP (user 2026-12-14).
+  const sections = fine ? ALL_SECTIONS : ALL_SECTIONS.filter(s => s.id !== "mcp" && s.id !== "shortcuts")
+  // A section the phone layout hides (opened earlier on a desktop, say) shows About instead.
+  const current = sections.some(s => s.id === section) ? section : "about"
 
   // On a phone the tab row scrolls sideways: keep the chosen tab in view (scroll-px keeps an 8 px margin).
   useEffect(() => {
     listRef.current
       ?.querySelector('[aria-selected="true"]')
       ?.scrollIntoView?.({ inline: "nearest", block: "nearest" })
-  }, [section])
+  }, [current])
 
   /**
    * Arrows move the section and focus; Home and End jump to the ends. Only the selected tab is in the Tab order.
@@ -31,7 +33,7 @@ export function SettingsNav() {
    */
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const last = sections.length - 1
-    const i = sections.findIndex(s => s.id === section)
+    const i = sections.findIndex(s => s.id === current)
     const step =
       e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0
     if (!step && e.key !== "Home" && e.key !== "End") return
@@ -53,7 +55,7 @@ export function SettingsNav() {
       className="no-scrollbar scroll-fade-x flex min-w-0 shrink-0 scroll-px-2 gap-1 overflow-x-auto border-b border-border px-4 py-1.5 sm:flex-col sm:overflow-x-visible sm:border-b-0 sm:border-r sm:py-2 sm:pr-3"
     >
       {sections.map(s => {
-        const selected = section === s.id
+        const selected = current === s.id
         return (
           <button
             key={s.id}

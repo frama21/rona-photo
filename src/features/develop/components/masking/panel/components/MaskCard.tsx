@@ -197,7 +197,7 @@ export function MaskCard({
     <p className="text-xs leading-4 text-fg-muted">{t("masking.mask-card.adjustments-come-from-the")}</p>
   )
 
-  // One group at a time behind chips (Lightroom's grouping) instead of a ~20-control scroll, on desktop and mobile.
+  // One group at a time behind chips instead of a ~20-control scroll, on desktop and mobile.
   const body = (
     <div className="flex min-w-0 flex-col gap-2 px-2 pt-1 pb-3">
       <ChipTabs

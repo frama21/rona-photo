@@ -5,7 +5,7 @@ import { cn } from "@/shared/helpers"
 import type { SliderFieldProps } from "./types"
 
 /**
- * Lightroom-style slider row (UIUX §4.2): label, reset and value on one line, a full-width track below. The reset
+ * Slider row (UIUX §4.2): label, reset and value on one line, a full-width track below. The reset
  * button sits just left of the value and fades in only when the value is modified; its space stays reserved so the
  * row never shifts.
  */

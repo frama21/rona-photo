@@ -61,7 +61,7 @@ function ZoneIcon(props: Readonly<{ zone: Zone; on: boolean }>): React.JSX.Eleme
 }
 
 /**
- * Blending and Balance shape the three tonal zones only; Global is full weight, so they are hidden there (Lightroom).
+ * Blending and Balance shape the three tonal zones only; Global is full weight, so they are hidden there.
  * @param props - The zone shown.
  * @returns The two sliders, or nothing for Global.
  */
@@ -77,7 +77,7 @@ function SharedSliders(props: Readonly<{ zone: Zone }>): React.JSX.Element | nul
 }
 
 /**
- * Mobile Grading (Lightroom-style, opened from Color): Shadows / Midtones / Highlights | Global icon tabs with Done in the
+ * Mobile Grading (opened from Color): Shadows / Midtones / Highlights | Global icon tabs with Done in the
  * header, one big wheel for the chosen zone with no title (the chip names it), then that zone's Hue / Saturation /
  * Luminance and the shared Blending / Balance as full slider rows. Wheel and sliders edit the same values.
  */
@@ -149,7 +149,7 @@ export function ColorGradingPanel(props: Readonly<{ compact?: boolean; onDone?: 
   const [zone, setZone] = useState<Zone>("midtones")
   if (props.onDone) return <MobileGrading onDone={props.onDone} />
 
-  // One wheel at a time behind the zone icons (Lightroom's row): four wheels do not fit a 280 px panel or a phone sheet.
+  // One wheel at a time behind the zone icons: four wheels do not fit a 280 px panel or a phone sheet.
   return (
     <ChipTabs
       aria-label={t("develop.panel-registry.grading")}

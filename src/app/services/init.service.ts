@@ -2,7 +2,7 @@
 import { cleanupExportScratch, initStorage } from "@/core/storage/services"
 import { getProjectDirHandle } from "@/shared/services/catalog/services/project-registry.service"
 import { stampProjectDb } from "@/shared/services/catalog/services/db-watch.service"
-import { useAppStore } from "@/app/stores"
+import { useAppStore, watchInstall } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { i18nSetup } from "../i18n"
 import { hasUnsavedWork } from "../stores/helpers/unsaved-work.helpers"
@@ -30,6 +30,8 @@ import { pendingExportJobId, watchExportResume } from "@/features/export"
  */
 export function initApp(): Promise<void> {
   void initStorage()
+  // Before anything async: Chrome may offer installing RONA right after load (Settings > About > Install RONA).
+  watchInstall()
   registerCatalogues(i18nSetup)
   // The persisted (or detected) language, loaded together with the English fallback.
   const ready = setLocale(useAppStore.getState().ui.locale)

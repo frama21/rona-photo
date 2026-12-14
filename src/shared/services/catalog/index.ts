@@ -18,6 +18,7 @@ export {
   openProjectWithNewFiles as openProject,
   rebuildMissingAssets,
   recordExportedFile,
+  renameProjectById,
   recoverFromBanner,
   refreshCatalog,
   refreshRecentCount,

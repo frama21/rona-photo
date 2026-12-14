@@ -3,7 +3,7 @@ import { preset } from "@/shared/entities/preset/helpers"
 
 /**
  * Rona default preset pack (PRD FR-PRE-001 "Built-in"). Presets overlay only the values they list, so every color
- * look sets `monochrome: false` (Lightroom's Treatment: Color); otherwise a look picked after B&W Punch stays gray.
+ * look sets `monochrome: false` (XMP Treatment: Color); otherwise a look picked after B&W Punch stays gray.
  */
 export const BUILT_IN_PRESETS: Preset[] = [
   preset("warm-sunset", "Warm Sunset", "Rona Color", ["light", "color", "colorGrading"], {

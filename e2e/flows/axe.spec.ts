@@ -82,16 +82,13 @@ for (const [size, viewport] of [
         await expect(page.getByRole("button", { name: /^New project/ })).toBeVisible()
         await expectClean(page, "Welcome")
 
-        await page.getByRole("button", { name: "Help", exact: true }).click()
-        await expect(page.getByRole("menu")).toBeVisible()
-        await expectClean(page, "Help menu")
-        // Keyboard shortcuts are desktop-only (hidden on phones and touch tablets, Welcome's Help menu).
+        // Help is desktop-only and opens Settings on Shortcuts (design guide TopBar, RONA 2026-12-14).
         if (size === "desktop") {
-          await page.getByRole("menuitem", { name: "Keyboard shortcuts" }).click()
+          await page.getByRole("button", { name: "Keyboard shortcuts", exact: true }).click()
           await expect(page.getByRole("dialog")).toBeVisible()
-          await expectClean(page, "Help dialog")
+          await expectClean(page, "Help (Settings ▸ Shortcuts)")
+          await page.keyboard.press("Escape")
         }
-        await page.keyboard.press("Escape")
 
         await page.getByRole("button", { name: "Settings", exact: true }).click()
         const dialog = page.getByRole("dialog", { name: "Settings" })

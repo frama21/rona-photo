@@ -2,14 +2,14 @@
 
 A complete, self-contained description of the RONA project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-12-14 (version 2.12.0).
+any other document. It reflects the code as of 2026-12-14 (version 2.13.0).
 
 ---
 
 ## 1. The product
 
-RONA is a professional photo editor that runs entirely in the browser, on desktop, tablet and phone. It is a
-client-side alternative to Lightroom. It has:
+RONA is a professional photo editor that runs entirely in the browser, on desktop, tablet and phone. It is fully
+client-side. It has:
 
 - a RAW-aware catalog;
 - a non-destructive Develop pipeline on the GPU;
@@ -20,7 +20,7 @@ client-side alternative to Lightroom. It has:
 Decoding, editing, AI inference and export all run locally. An end-to-end test records every network request
 across a full import → edit → AI → export journey to prove it.
 
-**Who it is for:** photographers who want Lightroom-style cataloguing and editing without a subscription or a
+**Who it is for:** photographers who want professional cataloguing and editing without a subscription or a
 cloud, on any device with a modern browser.
 
 **Languages:** English and Indonesian, switchable at any time.
@@ -54,7 +54,7 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
    - reads EXIF;
    - builds thumbnails in three sizes;
    - hashes each photo for duplicate detection;
-   - reads back existing Lightroom `.xmp` and `.rona.json` sidecars as one undo step.
+   - reads back existing camera-raw `.xmp` and `.rona.json` sidecars as one undo step.
 3. **Library.** Browse a virtualised grid (on desktop, **Import Photos** sits next to Export in the top bar):
    - rate, flag and colour-label photos;
    - add hierarchical keywords;
@@ -123,8 +123,8 @@ inside Presets.
   - **Auto**, which blends an instant histogram estimate with an on-device CNN in one undo step.
   - **Curve** (tone curve): point curves for RGB, Red, Green and Blue and a parametric curve (Shadows, Darks, Lights,
     Highlights with three movable splits), applied the same in Develop, thumbnails and export, read from and written to
-    Lightroom XMP (ADR-0052). Inline in the panel on desktop, with round icon tabs for the modes; on the phone a full-screen Curve mode (graph over the photo, Curve
-    bar with round channel buttons and Done), as in Lightroom mobile.
+    camera-raw XMP (ADR-0052). Inline in the panel on desktop, with round icon tabs for the modes; on the phone a full-screen Curve mode (graph over the photo, Curve
+    bar with round channel buttons and Done).
 - **Color:**
   - Temp/Tint, Vibrance (skin-tone protected), Saturation, Auto white balance, B&W;
   - Color Mix (HSL for eight ranges);
@@ -150,12 +150,12 @@ inside Presets.
   (Sync, Paste, Match Exposure) adds one entry to each target photo.
 - **Presets:**
   - a built-in pack, partial presets, and JSON import/export;
-  - Lightroom `.lrtemplate`/`.xmp` import;
+  - `.lrtemplate`/`.xmp` preset import;
   - a thumbnail gallery on mobile;
   - Sync, Auto-Sync and Match Total Exposures across selected photos. The source is the active photo (the last one
     clicked or opened). Every target thumbnail re-renders at once with a status badge, and Library offers one-level
     Undo (toast button or Ctrl/Cmd+Z) that restores all targets.
-- **XMP sidecars:** in folder projects, Lightroom-compatible `.xmp` (plus `.rona.json`) are written next to the
+- **XMP sidecars:** in folder projects, camera-raw (`crs:`) `.xmp` (plus `.rona.json`) are written next to the
   originals.
 
 **Export**
@@ -183,7 +183,7 @@ inside Presets.
   - On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
 - **Appearance.** Light and dark themes, five accent colours (Ember, the brand colour, by default; ADR-0035).
 - **Input.**
-  - Lightroom-style keyboard shortcuts, which can be rebound (for example G, D, F, L, 1–5 or Shift+1–5, Shift+0, 6–9 or Shift+6–9, P/X/U, `\`, R, Q,
+  - Keyboard shortcuts, which can be rebound (for example G, D, F, L, 1–5 or Shift+1–5, Shift+0, 6–9 or Shift+6–9, P/X/U, `\`, R, Q,
     K, M).
   - Touch gestures: pinch zoom, swipe, edge-swipe drawer, long-press, hold to see the original.
 - **Copy diagnostics.** An allow-listed, reviewed-before-copy text bundle for bug reports; nothing is collected
@@ -477,7 +477,7 @@ opens it on mount (resetting zoom and tools), and again whenever the active phot
   - `.rona-db.json` inside the folder (folder projects);
   - OPFS (browser projects);
   - IndexedDB when OPFS is unavailable.
-- **Sidecars** (optional, folder projects): `.rona.json` and Lightroom-compatible `.xmp` next to each original.
+- **Sidecars** (optional, folder projects): `.rona.json` and camera-raw (`crs:`) `.xmp` next to each original.
 - **Thumbnails and previews** are cached per project, in three display sizes plus an editor preview.
 - **Preferences** live in localStorage (`rona-store`, see §4.4).
 

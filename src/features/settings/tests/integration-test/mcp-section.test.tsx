@@ -42,7 +42,7 @@ describe("Settings > MCP", () => {
     expect(screen.getByRole("spinbutton", { name: "Port" })).toBeInTheDocument()
   })
 
-  it("is in the section list with a fine pointer and hidden without one", () => {
+  it("MCP and Shortcuts are in the section list in the desktop layout and hidden in the phone layout", () => {
     pointer(true)
     const { unmount } = render(<SettingsNav />)
     expect(screen.getByRole("tab", { name: "MCP" })).toBeInTheDocument()
@@ -50,6 +50,8 @@ describe("Settings > MCP", () => {
     pointer(false)
     render(<SettingsNav />)
     expect(screen.queryByRole("tab", { name: "MCP" })).toBeNull()
+    // The phone layout has no Shortcuts either (user 2026-12-14).
+    expect(screen.queryByRole("tab", { name: "Shortcuts" })).toBeNull()
     expect(screen.getByRole("tab", { name: "Storage" })).toBeInTheDocument()
   })
 

@@ -327,7 +327,7 @@ metrics — that requires the re-training run described in §5.
 # Round 3 — September 2026: making the next training run accurate, app-faithful and hard to overfit
 
 **Why this round exists.** After shipping, the app's Auto was measured against real photos
-while fixing Light ▸ Auto (single undo step, Lightroom scope, per-parameter blend). That work
+while fixing Light ▸ Auto (single undo step, Light-panel scope, per-parameter blend). That work
 showed the model's weaknesses are not only the `param_penalty` story of §2 — several are in
 how the model is _trained and judged relative to how the app uses it_. This round fixes the
 pipeline. **No model was trained**: no GPU and no FiveK cache were available, so every change is

@@ -38,7 +38,7 @@ export const ZONES = [
   { key: "global", label: "Global" }
 ] as const
 
-/** Zone tab icons (DS GraphEditor `cs-zone`, as in Lightroom): empty ring, grey disc, light disc, half-filled ring. */
+/** Zone tab icons (DS GraphEditor `cs-zone`): empty ring, grey disc, light disc, half-filled ring. */
 export const ZONE_ICON_CLASS: Record<(typeof ZONES)[number]["key"], string> = {
   shadows: "border-2 border-fg-muted",
   midtones: "bg-fg-muted",
