@@ -8,7 +8,7 @@ export function SingleKeyToggle() {
   const singleKey = useAppStore(s => s.ui.singleKeyShortcuts)
   const setSingleKey = useAppStore(s => s.ui.setSingleKeyShortcuts)
   return (
-    <div className="flex items-start justify-between gap-3">
+    <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
       <div className="space-y-0.5">
         <Label htmlFor="single-key-shortcuts" className="text-sm">
           {t("shortcuts.shortcuts-help-dialog.single-key")}
