@@ -52,10 +52,13 @@ export function LauncherFrame({ className }: Readonly<{ className?: string }>) {
         <OpenFolderAction />
         <NewProjectAction primary={!canOpenFolder} expanded={naming} onOpen={() => setNaming(true)} />
       </div>
-      {/* The name row has its own slot, reserved on the wide frame, so opening it moves nothing above it. */}
-      <div className={cn("w-full justify-center @[800px]:flex @[800px]:min-h-10", naming ? "flex" : "hidden")}>
-        {naming && <NewProjectForm onCancel={() => setNaming(false)} />}
-      </div>
+      {/* The name row takes a line only while open: no empty slot between the buttons and the hint (design guide
+          Launcher, 2026-12-14), so the frame's content stays centred. */}
+      {naming && (
+        <div className="flex w-full justify-center">
+          <NewProjectForm onCancel={() => setNaming(false)} />
+        </div>
+      )}
       {canOpenFolder && (
         <p className="max-w-[32ch] text-[13px] leading-[18px] text-muted-foreground [@media(pointer:coarse)_and_(hover:none)]:hidden">
           {t("welcome.welcome-page.open-folder-hint")}
