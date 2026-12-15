@@ -10,16 +10,15 @@
  *    throttled 4× as a low-end proxy. Chromium renders with SwiftShader here, so times are pessimistic for real GPUs.
  * Sources are generated at test time (no huge binaries in the repo).
  */
-import { test, expect, type Browser, type CDPSession, type Page } from "@playwright/test"
+import { test, expect, type Browser, type CDPSession } from "@playwright/test"
 import { gpuMeta } from "./gpu-meta"
+import { exportAll, projectWith, SIZES } from "./helpers"
 import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs"
 
-const BASE = `http://localhost:${process.env.E2E_PORT ?? 4174}`
 const BUDGET_MB = 150
 const PHONE = { viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true }
 const DESKTOP = { viewport: { width: 1440, height: 900 } }
-const SIZES = { 12: [4032, 3024], 24: [6000, 4000], 48: [8064, 6048] } as const
 type Result = Record<string, unknown>
 
 /**
@@ -34,80 +33,6 @@ function save(key: string, value: unknown) {
   all[key] = value
   all.generatedAt = new Date().toISOString()
   writeFileSync(file, `${JSON.stringify(all, null, 2)}\n`)
-}
-
-/**
- * New OPFS project with `count` generated photos of `w × h` imported, the share sheet stubbed.
- * @param page - The page.
- * @param w - Width.
- * @param h - Height.
- * @param count - Photos.
- */
-async function projectWith(page: Page, w: number, h: number, count: number) {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true })
-    Object.defineProperty(navigator, "share", { value: async () => undefined, configurable: true })
-  })
-  await page.goto(`${BASE}/`)
-  await page.getByRole("button", { name: /new project/i }).click()
-  await page.getByRole("textbox").first().fill(`export-${w}`)
-  await page.getByRole("button", { name: "Create" }).click()
-  await page.waitForSelector('input[type="file"]', { state: "attached" })
-  await page.evaluate(
-    async ([w, h, count]) => {
-      const dt = new DataTransfer()
-      for (let i = 0; i < count; i++) {
-        const c = new OffscreenCanvas(w, h)
-        const ctx = c.getContext("2d")!
-        const g = ctx.createLinearGradient(0, 0, w, h)
-        g.addColorStop(0, `hsl(${i * 60}, 60%, 40%)`)
-        g.addColorStop(1, `hsl(${i * 60 + 120}, 60%, 60%)`)
-        ctx.fillStyle = g
-        ctx.fillRect(0, 0, w, h)
-        for (let k = 0; k < 200; k++) {
-          ctx.fillStyle = `hsl(${(k * 37) % 360}, 70%, 50%)`
-          ctx.fillRect((k * 997) % w, (k * 613) % h, w / 20, h / 30)
-        }
-        const blob = await c.convertToBlob({ type: "image/jpeg", quality: 0.9 })
-        c.width = c.height = 1
-        dt.items.add(new File([blob], `synthetic-${w}x${h}-${i + 1}.jpg`, { type: "image/jpeg" }))
-      }
-      const input = document.querySelector('input[type="file"]') as HTMLInputElement
-      input.files = dt.files
-      input.dispatchEvent(new Event("change", { bubbles: true }))
-    },
-    [w, h, count] as const
-  )
-  await page
-    .getByRole("button", { name: /^Import( \d+)?/ })
-    .last()
-    .click()
-  await expect(page.getByRole("gridcell")).toHaveCount(count, { timeout: 600_000 })
-}
-
-/**
- * Selects every photo and starts the export (Share / Save on a phone, Downloads on a desktop).
- * @param page - The page.
- * @param phone - Phone layout.
- */
-async function exportAll(page: Page, phone: boolean) {
-  if (phone) {
-    await page.getByRole("button", { name: "Select", exact: true }).click()
-    for (const cell of await page.getByRole("gridcell").all()) await cell.click()
-  } else {
-    await page.getByRole("gridcell").first().click()
-    await page.keyboard.press("ControlOrMeta+a")
-  }
-  await page.getByRole("button", { name: "Export", exact: true }).first().click()
-  const dialog = page.getByRole("dialog")
-  await dialog.waitFor()
-  if (!phone) {
-    await dialog.getByRole("button", { name: /download/i }).click()
-  }
-  await dialog
-    .getByRole("button", { name: /^Export/ })
-    .last()
-    .click()
 }
 
 /**
