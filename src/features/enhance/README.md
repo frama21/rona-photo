@@ -26,7 +26,7 @@ tests/        unit-test/stores
 types/        enhance.types
 ```
 
-There are no `services/` or `constants/` folders. The enhance engine lives in `src/shared/services/enhance`.
+There are no `services/` or `constants/` folders. The inference and the batch loop live in `@/core/ai`; `src/shared/services/enhance` wires them to the store.
 
 ## Dependencies
 

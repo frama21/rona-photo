@@ -39,48 +39,48 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 
 ### UJ-01 — First edit to export in 60 seconds (P2, new user)
 
-| Stage     | User goal               | User actions                               | System behaviour                                                                                                           | Pain / risk to design against             | REQ               |
-| --------- | ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------- |
-| 1. Arrive | Understand what this is | Opens the URL                              | Boot splash paints before JS; Welcome shows the mark and wordmark, "New project", "Open folder", privacy line _(baseline)_ | Blank screen while loading; unclear value | PRF-001, DSN-001  |
-| 2. Create | Start with zero setup   | Chooses New project                        | Project created (folder-bound in Chrome/Edge, OPFS elsewhere); mode explained in one sentence                              | Confusion over "where do my files go?"    | DAT-001, A11Y-001 |
-| 3. Import | Get photos in           | Drops files/folder                         | Progress with counts; thumbnails appear progressively; duplicates flagged                                                  | Large drops feel frozen                   | PRF-003, ARC-010  |
-| 4. Open   | See one photo large     | Double-clicks a thumbnail (or presses `D`) | Route change with "develop" motion; preview loads at project preview size                                                  | Flash of empty canvas                     | DSN-004           |
-| 5. Edit   | Make it look better     | Drags Exposure; optionally Auto            | Canvas updates within a frame; Auto blends the heuristic with the AI model into one undo step _(baseline)_                 | Slider lag on weak devices                | PRF-003, UIK-003  |
-| 6. Export | Get a file out          | `Cmd/Ctrl+Shift+E`                         | Quick export with last-used settings; file lands in chosen destination; completion notice                                  | Not knowing where the file went           | A11Y-005          |
+| Stage     | User goal               | User actions                                   | System behaviour                                                                                                                                                                     | Pain / risk to design against             | REQ               |
+| --------- | ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ----------------- |
+| 1. Arrive | Understand what this is | Opens the URL                                  | Boot splash paints before JS; Welcome shows the mark and wordmark, "Open folder", "New project", recent projects, privacy line; GitHub, Help (desktop) and Settings at the top right | Blank screen while loading; unclear value | PRF-001, DSN-001  |
+| 2. Create | Start with zero setup   | Chooses Open folder, or New project and a name | Open folder binds the project to that folder (browsers with the File System Access API, such as Chrome/Edge); New project keeps it in browser storage and opens the Import dialog    | Confusion over "where do my files go?"    | DAT-001, A11Y-001 |
+| 3. Import | Get photos in           | Drops files/folder                             | Progress with counts; thumbnails appear progressively; duplicates flagged                                                                                                            | Large drops feel frozen                   | PRF-003, ARC-010  |
+| 4. Open   | See one photo large     | Double-clicks a thumbnail (or presses `D`)     | Route change with "develop" motion; preview loads at project preview size                                                                                                            | Flash of empty canvas                     | DSN-004           |
+| 5. Edit   | Make it look better     | Drags Exposure; optionally Auto                | Canvas updates within a frame; Auto blends the heuristic with the AI model into one undo step _(baseline)_                                                                           | Slider lag on weak devices                | PRF-003, UIK-003  |
+| 6. Export | Get a file out          | `Cmd/Ctrl+Shift+E`                             | Export dialog opens with the last-used settings; on Export the file lands in the chosen destination; completion notice                                                               | Not knowing where the file went           | A11Y-005          |
 
 ### UJ-02 — Wedding cull, edit and batch export (P1)
 
-| Stage              | User goal                   | User actions                                                                                       | System behaviour                                                                                 | Pain / risk                  | REQ               |
-| ------------------ | --------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------- | ----------------- |
-| 1. Ingest          | Load 3–5k RAWs              | Imports a folder recursively                                                                       | Embedded-preview decode first; thumbnails 320/640/1280; pHash duplicate skip; progressive insert | Import blocks the UI         | ARC-010, PRF-004  |
-| 2. Cull            | Reduce to ~500 keepers      | Keys `P`/`X`, stars `1–5` (or `Shift+1–5`), labels `6–9` (or `Shift+6–9`); filters; Survey/Compare | Virtualised grid stays smooth at 10k; ratings toggle; compare 2–4 with elimination               | Grid jank; accidental reject | ARC-010, A11Y-007 |
-| 3. Select edit set | Focus on ~200 heroes        | Smart collection "Picks"; custom order                                                             | Smart collections evaluate rules; drag-reorder **or** Move up/down _(new)_                       | Drag-only reordering         | A11Y-002          |
-| 4. Hero edit       | Perfect the look            | Develop tools, masks (incl. AI Subject), Retouch                                                   | Live render; history per slider release; snapshots                                               | Complex panels overwhelm     | UIK-003, ARC-007  |
-| 5. Sync            | Apply look to similar shots | Selective Sync dialog; Auto-Sync; Match Exposures; Undo                                            | Panels chosen; crop/retouch/geometry excluded by default _(baseline)_                            | Overwriting per-photo work   | UIK-002           |
-| 6. Deliver         | Web and print sets          | Export dialog: presets, 16-bit TIFF Adobe RGB, web JPEG sRGB                                       | Queue with progress, ETA, cancel; worker-based; EXIF and ICC written                             | Long exports freeze the tab  | PRF-004, SEC-007  |
-| 7. Extra (new)     | Recover richer metadata     | Imports images edited earlier elsewhere                                                            | `.xmp` develop settings are **read back** at import _(new)_                                      | Losing prior edits           | FTR-001           |
+| Stage              | User goal                   | User actions                                                                                       | System behaviour                                                                                                                    | Pain / risk                  | REQ               |
+| ------------------ | --------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------- |
+| 1. Ingest          | Load 3–5k RAWs              | Imports a folder recursively                                                                       | Embedded-preview decode first; thumbnails 320/640/1280; pHash duplicate skip; progressive insert                                    | Import blocks the UI         | ARC-010, PRF-004  |
+| 2. Cull            | Reduce to ~500 keepers      | Keys `P`/`X`, stars `1–5` (or `Shift+1–5`), labels `6–9` (or `Shift+6–9`); filters; Survey/Compare | Virtualised grid stays smooth at 10k; ratings toggle; compare 2–4 with elimination                                                  | Grid jank; accidental reject | ARC-010, A11Y-007 |
+| 3. Select edit set | Focus on ~200 heroes        | Smart collection "Picks"; custom order                                                             | Smart collections evaluate rules; drag-reorder **or** Move up/down _(new)_                                                          | Drag-only reordering         | A11Y-002          |
+| 4. Hero edit       | Perfect the look            | Develop tools, masks (incl. AI Subject), Retouch                                                   | Live render; history per slider release; snapshots                                                                                  | Complex panels overwhelm     | UIK-003, ARC-007  |
+| 5. Sync            | Apply look to similar shots | Selective Sync dialog; Copy edit / Paste edit; Auto-Sync; Match total exposures; Undo              | Panels chosen; crop/retouch/geometry excluded by default _(baseline)_                                                               | Overwriting per-photo work   | UIK-002           |
+| 6. Deliver         | Web and print sets          | Export dialog: presets, 16-bit TIFF Adobe RGB, web JPEG sRGB                                       | Queue with progress, ETA, cancel; a second export waits its turn; an original is never replaced; worker-based; EXIF and ICC written | Long exports freeze the tab  | PRF-004, SEC-007  |
+| 7. Extra (new)     | Recover richer metadata     | Imports images edited earlier elsewhere                                                            | `.xmp` develop settings are **read back** at import _(new)_                                                                         | Losing prior edits           | FTR-001           |
 
 ### UJ-03 — Studio preset pack and consistent look (P3)
 
-| Stage              | User goal                  | User actions                                     | System behaviour                                                                       | Pain / risk                 | REQ              |
-| ------------------ | -------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------- | ---------------- |
-| 1. Load look       | Use the studio preset      | Imports `.lrtemplate`/`.xmp`/JSON preset pack    | Best-effort `crs:*` mapping; unmapped values noted, never silently dropped into markup | Unclear what was not mapped | DAT-004, SEC-006 |
-| 2. Preview         | Choose the right preset    | Hovers presets                                   | Preview renders on the current photo, fixed-ratio box, zero layout shift               | Layout jump on hover        | DSN-001          |
-| 3. Apply / partial | Apply only some panels     | Saves/applies partial presets                    | Merges onto existing settings                                                          | Overwriting unrelated edits | UIK-002          |
-| 4. Explore         | Try variants safely        | Snapshots, history jump                          | Named snapshots, click-to-jump                                                         | Losing a good state         | DAT-002          |
-| 5. Interop         | Hand off to another editor | Enables sidecars in a folder project             | Writes `.rona.json` + `.xmp`; reads them back on import _(new)_                        | Round-trip drift            | FTR-001, DAT-004 |
-| 6. Deliver         | Consistent file naming     | Export with `{OriginalName}_{Sequence}` template | Batch export follows template                                                          | Filename collisions         | —                |
+| Stage              | User goal                  | User actions                                                                     | System behaviour                                                                        | Pain / risk                 | REQ              |
+| ------------------ | -------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------- | ---------------- |
+| 1. Load look       | Use the studio preset      | Imports `.lrtemplate`/`.xmp`/JSON preset pack                                    | Best-effort `crs:*` mapping; unmapped values noted, never silently dropped into markup  | Unclear what was not mapped | DAT-004, SEC-006 |
+| 2. Preview         | Choose the right preset    | Hovers presets                                                                   | Preview renders on the current photo, fixed-ratio box, zero layout shift                | Layout jump on hover        | DSN-001          |
+| 3. Apply / partial | Apply only some panels     | Saves/applies partial presets                                                    | Merges onto existing settings                                                           | Overwriting unrelated edits | UIK-002          |
+| 4. Explore         | Try variants safely        | Snapshots, history jump                                                          | Named snapshots, click-to-jump                                                          | Losing a good state         | DAT-002          |
+| 5. Interop         | Hand off to another editor | In a folder project, chooses Write Sidecars (project menu or Settings ▸ Storage) | Writes `.rona.json` + `.xmp` for the selected photos; reads them back on import _(new)_ | Round-trip drift            | FTR-001, DAT-004 |
+| 6. Deliver         | Consistent file naming     | Export with `{OriginalName}_{Sequence}` template                                 | Batch export follows template                                                           | Filename collisions         | —                |
 
 ### UJ-04 — Offline mobile edit (P2)
 
-| Stage            | User goal              | User actions                          | System behaviour                                                                    | Pain / risk                            | REQ                |
-| ---------------- | ---------------------- | ------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------- | ------------------ |
-| 1. Install       | Have it like an app    | Add to Home Screen / Install          | PWA installs; shell, fonts, WASM and models cached after first use                  | Models not cached before going offline | PWA-001            |
-| 2. Go offline    | Work on a flight       | Opens a project with no network       | App loads from cache; no error banners about connectivity                           | False "offline" warnings               | PWA-001, SEC-007   |
-| 3. Edit by touch | Edit with fingers      | Pinch, pan, double-tap, swipe; sheets | Bottom-sheet tools; ≥ 44 px targets; every gesture has a button alternative _(new)_ | Gesture conflicts; tiny targets        | A11Y-002, A11Y-003 |
-| 4. Quick rating  | Rate in the field      | Long-press for stars/labels/flags     | Menu at press point; also reachable from a visible control _(new)_                  | Long-press undiscoverable              | A11Y-002           |
-| 5. Export        | Get a share-ready file | Exports to Downloads                  | Progress notice; local completion notification                                      | Silent failure on low storage          | PRF-004            |
-| 6. Update        | Not be disrupted       | App update becomes available          | "Update ready" notice; applied on next project open, never mid-edit _(new)_         | Update while editing                   | PWA-001            |
+| Stage            | User goal              | User actions                                             | System behaviour                                                                                                              | Pain / risk                            | REQ                |
+| ---------------- | ---------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------------ |
+| 1. Install       | Have it like an app    | Add to Home Screen / Install                             | PWA installs; shell, fonts, WASM and models cached after first use                                                            | Models not cached before going offline | PWA-001            |
+| 2. Go offline    | Work on a flight       | Opens a project with no network                          | App loads from cache; no error banners about connectivity                                                                     | False "offline" warnings               | PWA-001, SEC-007   |
+| 3. Edit by touch | Edit with fingers      | Pinch, pan, double-tap, swipe; sheets                    | Bottom-sheet tools; ≥ 44 px targets; every gesture has a button alternative _(new)_                                           | Gesture conflicts; tiny targets        | A11Y-002, A11Y-003 |
+| 4. Quick rating  | Rate in the field      | Long-presses the photo in Develop for stars/labels/flags | Menu at press point; also the Rate button beside Previous/Next _(new)_ (a long-press in the Library grid starts multi-select) | Long-press undiscoverable              | A11Y-002           |
+| 5. Export        | Get a share-ready file | Exports to Downloads                                     | Progress notice; local completion notification                                                                                | Silent failure on low storage          | PRF-004            |
+| 6. Update        | Not be disrupted       | App update becomes available                             | Toast and banner with "Update now"; otherwise it installs when the project is closed, never mid-edit _(new)_                  | Update while editing                   | PWA-001            |
 
 ### UJ-05 — Keyboard and screen-reader user completes an edit (P5)
 
@@ -97,45 +97,48 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 
 ### UJ-06 — Modest device, big RAW (P4)
 
-| Stage      | User goal                 | User actions                     | System behaviour                                                                                                                    | Pain / risk                 | REQ              |
-| ---------- | ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ---------------- |
-| 1. Open    | See a 24 MP RAW quickly   | Opens a RAW                      | Embedded preview first; full demosaic in a worker with a visible progress state                                                     | Blank canvas while decoding | PRF-002, PRF-004 |
-| 2. Edit    | Keep sliders responsive   | Drags several sliders            | Coalesced rAF renders; hot paths outside React; preview capped to project preview size                                              | Jank; battery drain         | PRF-003          |
-| 3. Degrade | Still work without WebGPU | Uses an older phone              | WebGPU → WebGL2 → Canvas 2D preview of core adjustments; a small notice explains reduced fidelity                                   | Silent quality drop         | C-06, PRF-002    |
-| 4. AI      | Denoise once              | Enhancement ▸ Denoise (RAW only) | Tiled inference off the main thread; progress and **cancel**; warns about time on this device; can be replaced by lower-cost option | Tab freeze; out-of-memory   | PRF-004, SEC-004 |
-| 5. Recover | Not lose work on OOM      | Browser reclaims memory          | State persisted per slider release; reopen restores the last committed edit                                                         | Lost edits                  | DAT-002          |
+| Stage      | User goal                 | User actions                     | System behaviour                                                                                                                                   | Pain / risk                 | REQ              |
+| ---------- | ------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ---------------- |
+| 1. Open    | See a 24 MP RAW quickly   | Opens a RAW                      | Camera picture at once with the edit panel locked; editable on a half-size decode in a worker, then the full-quality decode replaces it (ADR-0050) | Blank canvas while decoding | PRF-002, PRF-004 |
+| 2. Edit    | Keep sliders responsive   | Drags several sliders            | Coalesced rAF renders; hot paths outside React; preview capped to project preview size                                                             | Jank; battery drain         | PRF-003          |
+| 3. Degrade | Still work without WebGPU | Uses an older phone              | WebGPU → WebGL2 → Canvas 2D preview of core adjustments; a small notice explains reduced fidelity                                                  | Silent quality drop         | C-06, PRF-002    |
+| 4. AI      | Denoise once              | Enhancement ▸ Denoise (RAW only) | Tiled inference off the main thread; progress and **cancel**; warns about time on this device                                                      | Tab freeze; out-of-memory   | PRF-004, SEC-004 |
+| 5. Recover | Not lose work on OOM      | Browser reclaims memory          | State persisted per slider release; reopen restores the last committed edit                                                                        | Lost edits                  | DAT-002          |
 
 ### UJ-07 — Returning v1.3 user upgrades to v2 (all personas)
 
-| Stage      | User goal             | User actions                   | System behaviour                                                                                           | Pain / risk                | REQ              |
-| ---------- | --------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------- | -------------------------- | ---------------- |
-| 1. Notice  | Know an update exists | Sees the update notice         | "Update ready" — applied on next project open or on demand                                                 | Surprise reload            | PWA-001          |
-| 2. Open    | Continue as before    | Opens an existing project      | Schema version detected; **backup created**; migration runs; settings, presets and shortcuts preserved     | Data loss; slow first open | DAT-001, DAT-002 |
-| 3. Verify  | Trust the result      | Spot-checks photos             | Edits render identically (golden-tested); ratings, labels, keywords, collections intact                    | Visual drift               | TST-001, PRF-001 |
-| 4. Recover | Undo the upgrade      | Chooses "Use previous version" | Points to the previous build URL; the project remains readable by v1.3 until the user confirms the upgrade | Being locked in            | DAT-003          |
+| Stage      | User goal             | User actions                                               | System behaviour                                                                                       | Pain / risk                | REQ              |
+| ---------- | --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------- | ---------------- |
+| 1. Notice  | Know an update exists | Sees the update notice                                     | "A new version of RONA is available": update now, or it installs when the project is closed            | Surprise reload            | PWA-001          |
+| 2. Open    | Continue as before    | Opens an existing project                                  | Schema version detected; **backup created**; migration runs; settings, presets and shortcuts preserved | Data loss; slow first open | DAT-001, DAT-002 |
+| 3. Verify  | Trust the result      | Spot-checks photos                                         | Edits render identically (golden-tested); ratings, labels, keywords, collections intact                | Visual drift               | TST-001, PRF-001 |
+| 4. Recover | Undo the upgrade      | Opens the previous build's URL (there is no in-app switch) | The pre-migration backup of the database is kept beside the project                                    | Being locked in            | DAT-003          |
 
 ### UJ-08 — When things go wrong (P1–P4)
 
-| Situation                                 | Expected experience                                                                                                 | REQ              |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Project folder permission expired         | Prompt to re-grant; if refused or the folder is missing, open **read-only** with a clear banner _(baseline)_        | DAT-001          |
-| Database write interrupted (crash)        | On next open, recover from `.bak`; explain what happened in one sentence _(baseline)_                               | DAT-002          |
-| Storage full                              | Non-blocking error with what failed and what is still safe; no partial silent writes                                | PRF-004          |
-| Unsupported or corrupt file               | That file is skipped with a reason; the rest of the batch continues _(baseline)_                                    | SEC-006          |
-| AI model missing or fails integrity check | Auto falls back to the heuristic; AI features show "model unavailable" instead of failing silently _(new: message)_ | SEC-004, FTR-009 |
-| GPU context lost                          | Renderer is recreated; the last committed edit is re-rendered; user is told only if recovery fails                  | C-06             |
-| A user asks for help                      | "Copy diagnostics" produces a local text bundle to paste into a bug report; nothing is sent _(new)_                 | FTR-008          |
+| Situation                                 | Expected experience                                                                                                                                           | REQ              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Project folder permission expired         | After a reload, "Allow access and resume" or "Back to projects"; if access is refused or the folder is gone, the project does not open and nothing is written | DAT-001          |
+| Database write interrupted (crash)        | On next open, recover from `.bak`; explain what happened in one sentence _(baseline)_                                                                         | DAT-002          |
+| Tab dies before the save                  | Finished edits are replayed from the edit journal on the next open; edits that lose to a newer version are kept in a file beside the project                  | DAT-002          |
+| Project changed outside RONA              | Reloads in place; with unsaved changes, asks Reload or Keep mine and keeps the other version as a file                                                        | DAT-002          |
+| Original moved or deleted                 | The thumbnail stays, marked "original file not found"; Develop shows the preview as view-only                                                                 | DAT-001          |
+| Storage full                              | Non-blocking error with what failed and what is still safe; no partial silent writes                                                                          | PRF-004          |
+| Unsupported or corrupt file               | That file is skipped with a reason; the rest of the batch continues _(baseline)_                                                                              | SEC-006          |
+| AI model missing or fails integrity check | Auto falls back to the heuristic; AI features show "Model not installed" instead of failing silently _(new: message)_                                         | SEC-004, FTR-009 |
+| GPU context lost                          | Renderer is recreated; the last committed edit is re-rendered; user is told only if recovery fails                                                            | C-06             |
+| A user asks for help                      | "Copy diagnostics" produces a local text bundle to paste into a bug report; nothing is sent _(new)_                                                           | FTR-008          |
 
 ### UJ-09 — A new engineer adds a feature (P6)
 
-| Stage        | Goal                     | Actions                                        | System / repo behaviour                                                                        | REQ              |
-| ------------ | ------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------- |
-| 1. Start     | Run it                   | `pnpm install && pnpm dev`                     | Dev server with cross-origin isolation headers works with no extra setup                       | DEV-001          |
-| 2. Learn     | Understand the structure | Reads README, structure map, ADR index         | One page explains `app / features / shared / engine`, the public-API rule and the gotchas list | DEV-001, DEV-002 |
-| 3. Build     | Add a feature slice      | Follows the "add a feature slice" recipe       | Generator or template creates `components / hooks / api / lib / model / index.ts`              | ARC-001          |
-| 4. Guardrail | Avoid a bad import       | Imports another feature's internals by mistake | Lint fails with a message pointing to the public API                                           | ARC-002          |
-| 5. Prove     | Trust the change         | Runs `pnpm ci`                                 | Lint, typecheck, unit, golden-image, axe, and budgets run; failures name the requirement       | TST-001…005      |
-| 6. Ship      | Merge                    | Opens a PR                                     | Conventional Commit, docs and ADR updated in the same PR                                       | DEV-002, DEV-003 |
+| Stage        | Goal                     | Actions                                        | System / repo behaviour                                                                                                                                                     | REQ              |
+| ------------ | ------------------------ | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| 1. Start     | Run it                   | `pnpm install && pnpm dev`                     | Dev server with cross-origin isolation headers works with no extra setup                                                                                                    | DEV-001          |
+| 2. Learn     | Understand the structure | Reads `CONTRIBUTING.md` and the docs           | It explains `app / features / core / shared`, the public-API rule and the gotchas list                                                                                      | DEV-001, DEV-002 |
+| 3. Build     | Add a feature slice      | Follows the "adding a feature" recipe          | Creates `features/<name>/` with `routes.ts` or `index.ts`, `pages / components / …`, `locales/{en,id}.ts` and `tests/`                                                      | ARC-001          |
+| 4. Guardrail | Avoid a bad import       | Imports another feature's internals by mistake | Lint fails with a message pointing to the public API                                                                                                                        | ARC-002          |
+| 5. Prove     | Trust the change         | Runs `pnpm run ci`                             | `pnpm run ci` runs lint, typecheck, tests with coverage, guards, build and size budgets; golden-image and axe are Playwright suites (`pnpm test:golden`, `pnpm test:flows`) | TST-001…005      |
+| 6. Ship      | Merge                    | Opens a PR                                     | Conventional Commit, docs and ADR updated in the same PR                                                                                                                    | DEV-002, DEV-003 |
 
 ### UJ-10 — Switch language between English and Indonesian (P1–P5)
 
@@ -155,14 +158,14 @@ Each table lists the stage, the user's goal, what they do, how the system respon
 flowchart TD
   A["Open app (static shell)"] --> B["Pre-paint theme + boot splash"]
   B --> C["Mount React, init storage, register service worker"]
-  C --> D["Welcome: recent projects, New, Open Folder"]
+  C --> D["Welcome: recent projects, Open folder, New project"]
   D --> E{"Open a project"}
   E --> F{"Project mode"}
   F -- "Directory" --> G{"Handle permission granted"}
   G -- "Yes" --> H["Read .rona-db.json"]
   G -- "No" --> I["Ask for permission"]
   I -- "Granted" --> H
-  I -- "Refused or folder missing" --> J["Open read-only with banner"]
+  I -- "Refused or folder missing" --> J["Do not open, write nothing, tell the user"]
   F -- "OPFS" --> K["Read database from OPFS"]
   H -- "Corrupt or partial" --> P["Recover from .bak"]
   P --> L
@@ -172,13 +175,13 @@ flowchart TD
   L -- "Older" --> N["Create backup, run forward migration"]
   N --> M
   L -- "Newer than this app" --> O["Do not write; open read-only with notice"]
-  M --> Q["Library"]
+  M --> J2["Replay journaled edits no save holds"]
+  J2 --> Q["Library"]
   D -- "Open Folder (picked, no stored handle)" --> R{"Read .rona-db.json / .bak"}
   R -- "Found" --> S["Load as source of truth, keep a foreign .bak, reconcile with files by relative path"]
   S --> M
   R -- "Missing" --> T["New project, import everything"]
   R -- "Corrupt" --> U["Open nothing, write nothing, tell the user"]
-  J --> Q
   O --> Q
 ```
 
@@ -197,7 +200,10 @@ flowchart TD
   H --> I["Generate thumbnails 320 / 640 / 1280 + preview"]
   I --> J{"Duplicate by perceptual hash (before insert)"}
   J -- "Yes and skip enabled" --> D
-  J -- "No" --> K["Insert ImageRecord in growing batches 1, 2, 4, 8 (in file order)"]
+  J -- "No" --> J2{"Folder project and file outside the folder"}
+  J2 -- "Yes" --> J3["Copy it and its sidecars into the folder, never overwriting"]
+  J3 --> K["Insert ImageRecord in growing batches 1, 2, 4, 8 (in file order)"]
+  J2 -- "No" --> K
   K --> L["Read sidecar edits if present (XMP read-back)"]
   L --> M["Debounced save of project database"]
   D --> N["Summary: imported, skipped, reasons"]
@@ -212,7 +218,8 @@ flowchart TD
 While it runs, one activity card (ActivityPanel, every screen size) shows the job's steps (Importing photos → Preparing
 photos for editing), a progress bar, the photo being read, why the step exists, the time left, a message when it waits
 behind other work, and a cancel (ADR-0028). The Import dialog closes when the import starts so the Library fills up
-behind it. A project opened from a folder moved from another device rebuilds its missing thumbnails first (same card:
+behind it. A second import waits for the first, and closing or switching the project during an import asks before stopping it
+(imported photos stay). A folder that cannot be written to refuses a photo from outside it. A project opened from a folder moved from another device rebuilds its missing thumbnails first (same card:
 Rebuilding previews → Preparing photos for editing; ADR-0027).
 
 ### FL-03 — Edit, render and persist (interaction loop)
@@ -234,24 +241,25 @@ sequenceDiagram
   U->>S: release or confirm
   S->>ST: commit labeled history entry
   ST-->>G: final full-size render
+  ST->>DB: journal the finished edit at once
   ST->>DB: debounced atomic save
   DB-->>ST: save status (idle, saving, saved, error)
 ```
 
-### FL-04 — Auto and AI Refine
+### FL-04 — Auto
 
 ```mermaid
 flowchart TD
-  A["User presses Auto"] --> B["Sample active bitmap"]
-  B --> C["Heuristic: apply instantly"]
-  C --> D["Start CNN in background"]
-  D --> E{"Model available and passes integrity check"}
-  E -- "No" --> F["Keep heuristic result, note model unavailable"]
-  E -- "Yes" --> G["Run inference (10 outputs)"]
-  G --> H{"Valid output and same image still active"}
-  H -- "No" --> F
+  A["User presses Auto"] --> B["Sample the active photo"]
+  B --> C["Histogram heuristic"]
+  C --> D["CNN, waited for a few seconds at most"]
+  D --> E{"Model available, passes the integrity check and answers in time"}
+  E -- "No" --> F["Use the heuristic alone"]
+  E -- "Yes" --> G["Blend heuristic and model per parameter"]
+  F --> H{"Same photo still the target"}
+  G --> H
   H -- "Yes" --> I["Tween sliders about 400 ms"]
-  I --> J["Commit separate 'AI Refine' history entry"]
+  I --> J["Commit one 'Auto Enhance' history entry"]
 ```
 
 ### FL-05 — AI mask (Select Subject / Background)
@@ -277,7 +285,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A["Right-click, Enhancement"] --> B{"Selection contains RAW files"}
+  A["Context menu ▸ Enhancement, or the AI buttons in Detail"] --> B{"Selection contains RAW files"}
   B -- "No" --> C["Menu item disabled"]
   B -- "Yes" --> D["Choose one operation and duplicate or replace"]
   D --> E["Queue operation (non-RAW skipped, count shown)"]
@@ -291,15 +299,15 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A["Open Export dialog or Quick Export"] --> B["Choose format, size, sharpening, metadata switches, watermark (editor view: live preview, 3x3 position dots), save-to and file name"]
+  A["Open Export dialog (button or Cmd/Ctrl+Shift+E)"] --> B["Choose format, size, sharpening, metadata switches, watermark (editor view: live preview, 3x3 position dots), save-to and file name"]
   B --> C["Validate settings (errors tied to fields)"]
-  C --> D["Queue photos sequentially"]
+  C --> D["Queue photos sequentially, after any export already running"]
   D --> E["Worker renders with same shaders and grain seed"]
   E --> F["Convert colour space, encode, write EXIF/ICC"]
-  F --> G["Write file to destination"]
+  F --> G["Write file to destination, under a numbered name rather than over an original"]
   G --> H{"More photos"}
   H -- "Yes" --> E
-  H -- "No" --> I["Completion summary and notification"]
+  H -- "No" --> I["Completion summary and notification, Retry for failed photos"]
   E -- "Error" --> J["Record per-file error, continue"]
   J --> H
   D -- "Cancel" --> K["Stop after current file, summary"]
@@ -321,48 +329,49 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A["Service worker finds new version"] --> B["Show 'Update ready' notice"]
-  B --> C{"User action"}
-  C -- "Reload now" --> D["Apply update"]
-  C -- "Later" --> E["Keep current version"]
-  E --> F["Next project open"]
-  F --> D
+  A["Service worker finds new version"] --> B{"Project open"}
+  B -- "No" --> D["Apply update and reload"]
+  B -- "Yes" --> C["Toast and banner: Update now"]
+  C -- "Update now" --> D
+  C -- "Ignored" --> E["Keep current version until the project is closed"]
+  E --> D
   D --> G["Open project: detect schema version"]
-  G --> H["Backup, migrate, verify"]
-  H --> I{"Verification passed"}
-  I -- "Yes" --> J["Continue in v2"]
-  I -- "No" --> K["Restore backup, open read-only, offer previous version link"]
+  G -- "Older" --> H["Backup, run forward migration"]
+  H --> J["Continue"]
+  G -- "Current" --> J
+  G -- "Newer than this app" --> K["Open read-only with notice"]
 ```
 
 ### FL-10 — Degradation and failure matrix
 
-| Failure                                      | Detection                       | Fallback                                | User message                             |
-| -------------------------------------------- | ------------------------------- | --------------------------------------- | ---------------------------------------- |
-| WebGPU unavailable                           | Adapter request fails           | WebGL2                                  | None (Settings shows backend)            |
-| WebGL2 unavailable                           | Context creation fails          | Canvas 2D preview of core adjustments   | Notice: reduced preview                  |
-| OffscreenCanvas-WebGL2 missing (some Safari) | Feature check                   | In-process export                       | None; export may be slower               |
-| OPFS missing                                 | Feature check                   | IndexedDB                               | None                                     |
-| Directory binding unsupported                | Feature check (Firefox, Safari) | OPFS import-copy mode                   | One-line explanation at project creation |
-| RAW decode fails                             | Exception in worker             | Skip file, continue batch               | File listed with reason                  |
-| Model missing / hash mismatch                | HEAD probe / manifest check     | Heuristic Auto; feature disabled        | "Model unavailable" message              |
-| Cross-origin isolation missing               | `crossOriginIsolated === false` | Block RAW/AI features that need threads | Clear message; host-configuration hint   |
+| Failure                                      | Detection                                             | Fallback                              | User message                                    |
+| -------------------------------------------- | ----------------------------------------------------- | ------------------------------------- | ----------------------------------------------- |
+| WebGPU unavailable                           | Adapter request fails                                 | WebGL2                                | None (Settings shows backend)                   |
+| WebGL2 unavailable                           | Context creation fails                                | Canvas 2D preview of core adjustments | Notice: reduced preview                         |
+| OffscreenCanvas-WebGL2 missing (some Safari) | Feature check                                         | In-process export                     | None; export may be slower                      |
+| OPFS missing                                 | Feature check                                         | IndexedDB                             | None                                            |
+| Directory binding unsupported                | Feature check (Firefox, Safari)                       | OPFS import-copy mode                 | One-line explanation at project creation        |
+| RAW decode fails                             | Exception in worker                                   | Skip file, continue batch             | File listed with reason                         |
+| Model missing / hash mismatch                | HEAD probe / manifest check                           | Heuristic Auto; feature disabled      | "Model unavailable" message                     |
+| Cross-origin isolation missing               | `crossOriginIsolated === false` (in Copy diagnostics) | None; what needs threads fails        | Per-file failure reason; host-configuration fix |
 
 ## 5. Screen inventory and navigation
 
 ### 5.1 Screens and overlays
 
-| Screen / overlay | Purpose                                                                                    | Reached from                         | Responsive form                                     |
-| ---------------- | ------------------------------------------------------------------------------------------ | ------------------------------------ | --------------------------------------------------- |
-| Welcome          | Recent projects, New project, Open folder                                                  | App start                            | Single column on mobile                             |
-| Library          | Grid, sidebar (collections, keywords, filters), metadata                                   | Welcome, `G`                         | Sidebar → drawer (tablet) → overlay (mobile)        |
-| Develop          | Viewer, side toolbar, adjustment panel, filmstrip                                          | Library (`D`, double-click)          | Panel → drawer (tablet) → bottom sheet (mobile)     |
-| Compare / Survey | Side-by-side 2–4 photos, overlay mode                                                      | Library selection                    | Stacked on mobile                                   |
-| Import dialog    | Drop zone, options                                                                         | Welcome, Library                     | Full-height sheet on mobile                         |
-| Export dialog    | Output settings, progress                                                                  | Library, Develop, `Cmd/Ctrl+Shift+E` | Full-height sheet on mobile                         |
-| Sync dialog      | Panel checklist for sync                                                                   | Grid / filmstrip                     | Dialog                                              |
-| Enhancement      | Denoise / super-resolution options                                                         | Context menu                         | Dialog                                              |
-| Settings         | About, Appearance, Shortcuts, Performance, Storage, MCP (desktop only), Changelog          | Navbar, menu                         | **Dialog** (confirmed); full-height sheet on mobile |
-| Suite workflow   | How NATA, RONA and KALA share one folder; step 4 is "AI agent (optional)" (Settings > MCP) | Help menu                            | Dialog                                              |
+| Screen / overlay   | Purpose                                                                                    | Reached from                                              | Phone layout                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------ |
+| Welcome            | Recent projects (rename, delete), Open folder, New project                                 | App start                                                 | Single column                                                      |
+| Library            | Grid, sidebar (collections, smart collections, keywords, filters), metadata                | Welcome, `G`                                              | Sidebar is an overlay drawer                                       |
+| Develop            | Viewer, left panel, tool rail and adjustment panel, filmstrip                              | Library (`D`, double-click)                               | Docked bottom sheet and bottom tool bar; no filmstrip              |
+| Compare / Survey   | Side-by-side 2–4 photos, overlay mode                                                      | Library selection                                         | Not offered in the toolbar                                         |
+| Import dialog      | Drop zone, options                                                                         | Welcome (New project), Library                            | Bottom sheet                                                       |
+| Export dialog      | Output settings, progress                                                                  | Library, Develop, `Cmd/Ctrl+Shift+E`                      | Bottom sheet                                                       |
+| Sync dialog        | Panel checklist for sync, Match total exposures                                            | Grid / filmstrip                                          | Bottom sheet                                                       |
+| Enhancement        | Denoise / super-resolution options                                                         | Context menu, Detail's AI buttons                         | Detail's AI chip in the sheet                                      |
+| Settings           | About, Appearance, Shortcuts, Performance, Storage, MCP, Changelog                         | Top bar; Welcome footer's About                           | **Dialog** (confirmed), centred on phones too; no Shortcuts or MCP |
+| Keyboard shortcuts | The shortcut list and rebinding                                                            | `?` key; the Help (`?`) button opens Settings ▸ Shortcuts | Hidden (no Help button)                                            |
+| Suite workflow     | How NATA, RONA and KALA share one folder; step 4 is "AI agent (optional)" (Settings > MCP) | Settings ▸ About                                          | Dialog                                                             |
 
 ### 5.2 Navigation model
 
@@ -375,6 +384,7 @@ stateDiagram-v2
   Library --> Compare: compare action
   Compare --> Library: close
   Library --> Welcome: close project
+  Library --> Library: switch project
   state Overlays {
     Import
     Export
@@ -415,12 +425,12 @@ Single-character shortcuts (`G`, `D`, `E`, `P`, `X`, `U`, `R`, `Q`, `K`, `M`, an
 
 ## 7. Focus and landmarks (summary; full spec in UI/UX document)
 
-| Screen  | Landmarks                                                                                                 | Initial focus                  | Notes                                                |
-| ------- | --------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------- |
-| Welcome | `banner`, `main`                                                                                          | Primary action ("New project") | Skip-link first                                      |
-| Library | `banner`, `navigation` (sidebar), `main` (grid), `complementary` (metadata)                               | Grid                           | Roving focus in the virtualised grid                 |
-| Develop | `banner`, `navigation` (left panel), `main` (canvas), `complementary` (adjustments), `region` (filmstrip) | Canvas                         | Focus never obscured by filmstrip or toasts (2.4.11) |
-| Dialogs | `dialog` with label and description                                                                       | First invalid or first field   | Focus returns to the trigger on close                |
+| Screen  | Landmarks                                                                                                 | Initial focus                                    | Notes                                                |
+| ------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------- |
+| Welcome | `main`                                                                                                    | None on first load; `main` after a screen change | Skip-link first                                      |
+| Library | `banner`, `navigation` (sidebar), `main` (grid), `complementary` (metadata)                               | Grid                                             | Roving focus in the virtualised grid                 |
+| Develop | `banner`, `navigation` (left panel), `main` (canvas), `complementary` (adjustments), `region` (filmstrip) | Canvas                                           | Focus never obscured by filmstrip or toasts (2.4.11) |
+| Dialogs | `dialog` with label and description                                                                       | First invalid or first field                     | Focus returns to the trigger on close                |
 
 ## 8. Traceability matrix
 

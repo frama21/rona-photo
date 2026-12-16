@@ -22,7 +22,7 @@ hooks/        useFinePointer.ts
 types/        changelog.types.ts
 locales/      en.ts, id.ts
 pages/        SettingsPage.tsx
-tests/        unit-test/ (helpers), integration-test/ (mcp-section, reduce-motion-switch), e2e-test/ (settings.spec.ts)
+tests/        unit-test/ (helpers), integration-test/ (about-section, mcp-section, reduce-motion-switch), e2e-test/ (settings.spec.ts)
 ```
 
 ## Dependencies
@@ -30,13 +30,13 @@ tests/        unit-test/ (helpers), integration-test/ (mcp-section, reduce-motio
 Imports only from `@/app/`, `@/shared/` and `@/core/`; features never import other features (oxlint `rona/element-types`).
 
 - `@/app/stores` (most imports), `@/app/config`
-- `@/shared/components`, `i18n`, `helpers`, `services`, `hooks`, `entities`
-- `@/core/storage`, `@/core/render`
+- `@/shared/components`, `i18n`, `helpers`, `services`, `hooks`
+- `@/core/entities`, `@/core/storage`, `@/core/render`
 
 Used by:
 
 - `src/app/modals` glob, `ModalId`, `MODAL_FLAG` (`settingsOpen`), and `SettingsSection` / `ui.settingsSection` in `src/app/stores` (`ui.store.ts` sets the section).
-- Openers with no `hasModal` guard: `TopNavbar.tsx`, `src/features/welcome/components/WelcomeTopBar.tsx` and `WelcomeFooter.tsx`. `TopNavbar` also has `data-preload="settings"`.
+- Openers with no `hasModal` guard: `TopNavbar.tsx`, `src/features/welcome/components/WelcomeTopBar.tsx` and `WelcomeFooter.tsx`. `TopNavbar` and `WelcomeTopBar` also have `data-preload="settings"`.
 
 ## Tests
 

@@ -26,7 +26,7 @@ tests/        unit-test/ (stores), integration-test/ (page), e2e-test/ (preset-s
 
 ## Dependencies
 
-Imports only from `@/app/` and `@/shared/` (no `@/core/`); features never import other features (oxlint `rona/element-types`).
+Imports only from `@/app/`, `@/shared/` and `@/core/`; features never import other features (oxlint `rona/element-types`).
 
 - `@/app/stores`
 - `@/shared/components`, `@/shared/i18n`, `@/core/entities`, `@/shared/services`

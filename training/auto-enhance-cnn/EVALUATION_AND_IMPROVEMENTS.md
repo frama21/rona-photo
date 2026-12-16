@@ -119,7 +119,7 @@ Also added `--patience` (default 25 epochs, 0 disables) — see §3 for why.
 ## 3. A separate finding: every run wasted most of its epoch budget
 
 `reports/figures/learning_curves.png` (and the full 100-epoch log in `reports/report.md`
-§13): val L1 hits ~0.060 by epoch 20 and never meaningfully improves again through epoch
+§12): val L1 hits ~0.060 by epoch 20 and never meaningfully improves again through epoch
 100, while train L1 keeps falling (0.038 → 0.031) — the gap between them only widens. This
 is textbook overfitting on a dataset this size (4405 train images), and it isn't specific
 to this one run: every run in both sweep rounds (`runs/*/history.json`) shows the same
@@ -244,7 +244,7 @@ recording that a static report never would.
 ### 8.1 Two real bugs were caught by tests, not by inspection
 
 - **`tint` had zero gradient** (`rona_render.py`, now documented in `test_render.py`).
-  `color.ts`'s tint formula computes `1 + abs(t) * 0.25`; PyTorch's `abs()` has subgradient
+  `conversions.helpers.ts`'s tint formula computes `1 + abs(t) * 0.25`; PyTorch's `abs()` has subgradient
   0 at exactly `t=0` — which is precisely where training starts, since a zero-initialised
   final layer means `tanh(0) = 0`. Without the "every parameter gets a finite non-zero
   gradient" check in `test_render.py`, `tint` would have silently never learned, and
@@ -308,15 +308,15 @@ instead of the disciplined-but-slower alternative.
 
 ## Summary of code changes in this pass
 
-| File              | Change                                                                                                                                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `train.py`        | `param_penalty` redefined as a saturation-only guard (§2); added `--patience` early stopping (§3)                                                                                                |
-| `metrics.py`      | `fit_reference_params` returns its own convergence loss; added cosine LR decay; added `init="random"` for identifiability testing (§6)                                                           |
-| `evaluate.py`     | New report §5 "Reference stability" (fit-convergence + identifiability check); `--identifiability-n` flag (§6)                                                                                   |
-| `dataset.py`      | `discover_stems`/`split_stems`/`FiveKPairs` now handle multi-expert keys, fully backward compatible (§7)                                                                                         |
-| `prepare_data.py` | `--experts` flag; per-expert target fetching; renamed `expertC/` → `expert_targets/` intermediate dir (§7)                                                                                       |
-| `test_dataset.py` | **New.** 15 checks on multi-expert key parsing and the train/val leakage guard                                                                                                                   |
-| `README.md`       | Updated CLI docs for the above; corrected the "Wiring the result into the app" section, which had gone stale — that work is already shipped in `src/features/ai-enhance/lib/auto-enhance-cnn.ts` |
+| File              | Change                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `train.py`        | `param_penalty` redefined as a saturation-only guard (§2); added `--patience` early stopping (§3)                                                             |
+| `metrics.py`      | `fit_reference_params` returns its own convergence loss; added cosine LR decay; added `init="random"` for identifiability testing (§6)                        |
+| `evaluate.py`     | New report §5 "Reference stability" (fit-convergence + identifiability check); `--identifiability-n` flag (§6)                                                |
+| `dataset.py`      | `discover_stems`/`split_stems`/`FiveKPairs` now handle multi-expert keys, fully backward compatible (§7)                                                      |
+| `prepare_data.py` | `--experts` flag; per-expert target fetching; renamed `expertC/` → `expert_targets/` intermediate dir (§7)                                                    |
+| `test_dataset.py` | **New.** 15 checks on multi-expert key parsing and the train/val leakage guard                                                                                |
+| `README.md`       | Updated CLI docs for the above; corrected the "Wiring the result into the app" section, which had gone stale — that work is already shipped in `src/core/ai/` |
 
 All of the above pass `test_render.py`, `test_dataset.py`, and `smoke_test.py` locally on
 CPU with synthetic data. None of it has been confirmed to actually improve real-data
@@ -338,10 +338,10 @@ show before anything ships.
 
 - **11 real RAW files** (7 Sony ARW, 3 Canon CR2, 1 Panasonic RW2) decoded twice with rawpy:
   the training decode (`no_auto_bright=True`) and the app's decode (LibRaw defaults, i.e.
-  `decodeRawFull` in `src/engine/codec/decode/raw-decoder.ts`: camera WB, 8-bit, AHD,
+  `decodeRawFull` in `src/core/codecs/decode/services/raw-decoder.service.ts`: camera WB, 8-bit, AHD,
   auto-bright on). The shipped ONNX model was run on both with onnxruntime.
-- The app's current shader (`src/engine/render/shaders.ts`) and colour code
-  (`src/engine/codec/color/conversions.ts`) were re-diffed against `rona_render.py`.
+- The app's current shader (`src/core/render/constants/shaders.constants.ts`) and colour code
+  (`src/core/color/helpers/conversions.helpers.ts`) were re-diffed against `rona_render.py`.
 - The app's heuristic (`computeAutoEnhance`) was run through vitest on the same pixel data as
   the new Python port (`heuristic.py`).
 
@@ -473,13 +473,13 @@ its August numbers came from a different input decode and a selection-contaminat
 | Attribution   | in the sweep, keep a round-3 change only if removing it worsens test ΔE2000 by more than the seed spread |
 
 If it passes: ship the fp16 export, run `pnpm models:manifest`, and copy the recommended
-`CNN_TRUST` into `src/features/ai/lib/auto-enhance-cnn.ts` (README "Shipping a new checkpoint").
+`CNN_TRUST` into `src/core/ai/constants/auto-enhance-cnn.constants.ts` (README "Shipping a new checkpoint").
 
 ## R3.6 Still open
 
 - Camera-JPEG inputs are only approximated (tone-curve jitter); a JPEG-rendered FiveK input
   set would be the proper fix.
-- `heuristic.py` must be kept in sync with `auto-enhance.ts` by hand (a thresholds change there
+- `heuristic.py` must be kept in sync with `auto-enhance.helpers.ts` (in `src/core/ai/helpers/`) by hand (a thresholds change there
   invalidates the fitted `CNN_TRUST`).
 - The backbone is still MobileNetV3-Small at 224 px, chosen for the ~5 MB budget; revisit only
   if the sweep shows the head, not the features, is the bottleneck.

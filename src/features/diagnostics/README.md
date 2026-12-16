@@ -28,13 +28,13 @@ Imports only from `@/app/`, `@/shared/` and `@/core/`; features never import oth
 
 - `@/app/stores` (modal state, status), `@/app/config`
 - `@/shared/components`, `@/shared/i18n`, `@/shared/services`
-- `@/core/render` (GPU detection), `@/core/helpers` (stage timings)
+- `@/core/render` (GPU detection), `@/shared/helpers` (stage timings)
 
 Used by:
 
 - `src/app/modals/constants/modal-host.constants.ts` finds its `modal` through a glob of `src/features/*/index.ts`.
 - `src/app/stores/types/stores.types.ts` (`ModalId`) and `src/app/stores/constants/ui.constants.ts` (`MODAL_FLAG`).
-- Entry points: `src/app/router/layouts/navbar/TopNavbar.tsx` and `src/features/welcome/components/WelcomeTopBar.tsx` (both guarded by `hasModal("diagnostics")`), and `src/features/settings/components/sections/AboutSection.tsx` (not guarded).
+- Entry point: `src/features/settings/components/sections/AboutSection.tsx` (not guarded).
 
 ## Tests
 

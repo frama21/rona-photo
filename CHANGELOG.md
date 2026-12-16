@@ -21,6 +21,8 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 
 ### Changed
 
+- **Welcome screen on a phone.** The privacy line, About and the version are centred and separated by dots, and
+  "Opening project…" and the import progress sit in the middle.
 - The app downloads less before the first screen, and a project with thousands of photos opens faster.
 - **An export never replaces an original.** With the same name and format beside the original, the new file gets a
   number (`photo-1.jpg`). A file from an earlier export is still replaced as before.
@@ -34,8 +36,14 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 
 ### Fixed
 
+- On a device without WebGL2 or WebGPU, the photo in Develop and the preset and snapshot previews stayed blank
+  instead of using the CPU.
+- On a device without WebGL2 or WebGPU, exporting ignored flips and left black areas after a rotation or a
+  straighten. It now applies the same geometry as the GPU.
 - A second export started during the first one could leave both without any file.
 - Photos from an import still running could be added to the project opened next.
+- A thumbnail or LUT still being made while you switched projects could be written to, or read from, the other one.
+- A photo removed while it was being exported was still recorded in the shared catalog.
 - Two tabs on one project could overwrite each other's edits; the later one now asks.
 - "Saved" was shown while the newest edit had not been written yet.
 - In browser-storage projects of more than 1,000 photos, a part of the project file that could not be read was skipped

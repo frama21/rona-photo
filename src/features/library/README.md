@@ -31,9 +31,9 @@ tests/        unit-test/ (stores, helpers), e2e-test/ (7 specs)
 
 Imports only from `@/app/`, `@/shared/` and `@/core/`; features never import other features (oxlint `rona/element-types`).
 
-- `@/shared/components`, `i18n`, `helpers`, `entities`, `services`, `hooks`, `events`, `types`, `constants`
+- `@/shared/components`, `i18n`, `helpers`, `services`, `hooks`, `events`, `types`, `constants`
 - `@/app/stores`, `@/app/config`, `@/app/router` (paths)
-- `@/core/helpers`
+- `@/core/entities`
 
 Used by: the route glob above; `AppView` and `AppLocation` types and `paths.library` in `src/app/router`; `route-sync.service.ts`; `App.tsx` and `AppShell.tsx` (view `"library"`); `shortcuts.config.ts` (`context: "library"`). Nothing imports its files directly.
 

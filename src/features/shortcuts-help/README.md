@@ -30,8 +30,8 @@ Imports only from `@/app/` and `@/shared/`; features never import other features
 Used by:
 
 - `src/app/modals` glob, `ModalId` and `MODAL_FLAG` (`shortcutsHelpOpen`) in `src/app/stores`.
-- Menus: `TopNavbar.tsx` and `src/features/welcome/components/WelcomeTopBar.tsx` check `hasModal("shortcuts-help")`.
-- `src/app/router/layouts/helpers/use-global-shortcuts.helpers.ts` calls `openModal("shortcuts-help")` for its key binding.
+- `src/app/router/layouts/helpers/use-global-shortcuts.helpers.ts` calls `openModal("shortcuts-help")` for its key binding
+  (`?`), the only way to open it. The Help button in the top bars opens Settings > Shortcuts instead.
 
 ## Tests
 
@@ -43,10 +43,9 @@ Target layout is `tests/{unit-test,integration-test,e2e-test}`.
 
 ## Removing this feature
 
-Delete `src/features/shortcuts-help/`. Modal and messages are discovered, and the menu items are hidden by `hasModal`. This feature was verified removable with `node scripts/check-feature-removal.ts shortcuts-help`.
+Delete `src/features/shortcuts-help/`. Modal and messages are discovered. This feature was verified removable with `node scripts/check-feature-removal.ts shortcuts-help`.
 
 Leftovers (harmless):
 
 - `"shortcuts-help"` in `ModalId` and `MODAL_FLAG`.
 - The global key binding in `use-global-shortcuts.helpers.ts` still calls `openModal("shortcuts-help")` and does nothing.
-- `e2e/flows/axe.spec.ts` clicks the "Keyboard shortcuts" menu item on desktop and would fail.

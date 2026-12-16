@@ -2,7 +2,7 @@
 
 A complete, self-contained description of the RONA project: what the product is, how it works, how the code is
 organised, how data flows, and the rules the codebase lives by. You can read it on its own; it does not depend on
-any other document. It reflects the code as of 2026-12-14 (version 2.13.0).
+any other document. It reflects the code as of 2026-12-16 (version 2.13.0 plus the unreleased changes).
 
 ---
 
@@ -44,7 +44,7 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
    Access API (Chrome and Edge on desktop). A folder that already holds a RONA project (`.rona-db.json`) is
    restored as it is, including when it was copied from another device: edits, history, presets and collections come
    back, photos gone from disk stay listed as missing, and only unknown files are imported. Recent projects reopen with one tap and are deleted from their menu.
-2. **Import.** Drop in photos or folders, or pick them. RAW files decode on-device with LibRaw compiled to
+2. **Import.** Drop in photos or folders, or pick them. In a folder project, a photo from outside the folder is copied into it (nothing there is written over; a folder that cannot be written to refuses the photo). A second import waits for the first, and leaving a project during an import asks first. RAW files decode on-device with LibRaw compiled to
    WebAssembly. The camera's embedded preview is used for speed (the Library shows it at once, as the camera shot it).
    The full demosaic for editing happens when the photo is opened (editable at once on the preview meanwhile), and the
    RAW then keeps the camera's look (ADR-0031–0033); only RAWs that arrive with edits are prepared in the background.
@@ -146,7 +146,7 @@ inside Presets.
   - Select Subject and Select Background (PicoDet-S detection + U²-Net segmentation, fully automatic);
   - AI Enhancement for RAW photos: denoise, or 2×/4× super-resolution, saved as a best-effort DNG.
 - **Retouching:** Healing, Clone and Red Eye.
-- **History:** full labelled history (up to 200 steps per photo), unlimited undo/redo, snapshots. A batch edit
+- **History:** full labelled history with undo/redo (up to 200 steps per photo), snapshots. A batch edit
   (Sync, Paste, Match Exposure) adds one entry to each target photo.
 - **Presets:**
   - a built-in pack, partial presets, and JSON import/export;
@@ -154,7 +154,7 @@ inside Presets.
   - a thumbnail gallery on mobile;
   - Sync, Auto-Sync and Match Total Exposures across selected photos. The source is the active photo (the last one
     clicked or opened). Every target thumbnail re-renders at once with a status badge, and Library offers one-level
-    Undo (toast button or Ctrl/Cmd+Z) that restores all targets.
+    Undo (toast button or Ctrl/Cmd+Z) that restores the targets; photos edited since are left alone (the message says how many), and marks given since are kept.
 - **XMP sidecars:** in folder projects, camera-raw (`crs:`) `.xmp` (plus `.rona.json`) are written next to the
   originals.
 
@@ -173,7 +173,7 @@ inside Presets.
   warns when a photo has it.
 - **Batch.** Rendered tile by tile in a Web Worker and written by streaming encoders, so memory does not grow with the
   photo (ADR-0026). Progress, ETA and cancel in the status bar. On phones and tablets each finished photo goes out
-  through Share / Save and an interrupted batch can be resumed. Quick export with ⌘⇧E / Ctrl⇧E.
+  through Share / Save and an interrupted batch can be resumed. Quick export with ⌘⇧E / Ctrl⇧E. A second export waits for the first. An export never replaces an original: with the same name and format beside it, the new file gets a number (`photo-1.jpg`).
 
 **Platform**
 
@@ -181,7 +181,7 @@ inside Presets.
   - Installable, and offline after the first load.
   - An "Update now" notice appears but never reloads in the middle of an edit.
   - On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
-- **Appearance.** Light and dark themes, five accent colours (Ember, the brand colour, by default; ADR-0035).
+- **Appearance.** Light and dark themes, three accent colours (Teal, Ember and Blue; Ember, the brand colour, by default; ADR-0035, ADR-0039).
 - **Input.**
   - Keyboard shortcuts, which can be rebound (for example G, D, F, L, 1–5 or Shift+1–5, Shift+0, 6–9 or Shift+6–9, P/X/U, `\`, R, Q,
     K, M).
@@ -208,7 +208,7 @@ Without WebGPU or WebGL2, the app falls back to a CPU preview of the core adjust
 | --------- | --------------------------------------------------------------------------------------------------------- |
 | UI        | React 19 with the React Compiler, TypeScript (strict), Tailwind CSS 4 (token-first `@theme`)              |
 | UI kit    | Components owned in-repo, generated with the shadcn CLI in its Base UI flavour (`@base-ui/react`)         |
-| State     | Zustand 5 with immer, persist and devtools middleware                                                     |
+| State     | Zustand 5 `vanilla` stores with immer, persist and devtools middleware, bound to React in one place       |
 | Routing   | wouter (about 2 KB) with one typed path builder                                                           |
 | Build     | Vite 8 (Rolldown), vite-plugin-pwa (Workbox)                                                              |
 | Rendering | WebGL2 and WebGPU behind one `Renderer` interface, with a CPU fallback                                    |
@@ -234,8 +234,11 @@ of roughly 40 lines, and composition uses Base UI's `render` prop.
 
 The model manifest (`src/core/ai/model-manifest.data.json`) records each model's name, version, size, SHA-256
 and licence. It is embedded into the build. An unlisted or tampered model is treated as unavailable, never silently
-used. The `training/` folder is a standalone PyTorch project that trains the Auto-Enhance CNN. It is outside the
-Vite build; only the exported `.onnx` ships.
+used. Each model is kept once on the device (Cache Storage, under its name and SHA-256; copies from earlier releases are
+reused), so an update downloads only the model that changed. The ONNX Runtime is fetched on first AI use.
+
+The `training/` folder is a standalone PyTorch project that trains the Auto-Enhance CNN. It is outside the Vite build;
+only the exported `.onnx` ships.
 
 ---
 
@@ -246,13 +249,14 @@ rona/
 ├── src/
 │   ├── app/        orchestrator and app-wide configuration
 │   ├── features/   one folder per feature (route or modal)
-│   ├── core/       React-free, worker-safe engine
+│   ├── core/       headless engine: no React, no app code
 │   ├── shared/     code used by two or more features
 │   └── test/       Vitest setup, factories, store test utils, compat oracle (frozen v1.3.0), fixtures, fuzz
 ├── mcp/            the MCP server for any AI agent (Node, stdio, outside src and the bundle) and its tests
-├── e2e/            cross-cutting Playwright suites (a feature's own specs: `src/features/<x>/tests/e2e-test/`): flows, pwa, golden, perf, soak, visual, xbrowser, deploy
+├── e2e/            cross-cutting Playwright suites (a feature's own specs: `src/features/<x>/tests/e2e-test/`): flows, headless, pwa, golden, perf, soak, visual, xbrowser, deploy
 ├── scripts/        guard scripts, barrel and split tools, generators (Node, tested with node:test)
-├── public/         static assets, icons, screenshots, ONNX models
+├── public/         static assets, icons, screenshots
+├── oxlint/         the local lint rules (boundaries, core door, structure, JSDoc) and their tests
 ├── training/       standalone PyTorch project for the Auto-Enhance CNN (not part of the app build)
 └── docs/           requirements, design, test plan, security (ADRs are kept outside the repository)
 ```
@@ -260,7 +264,7 @@ rona/
 ### 3.1 The four source areas
 
 - **`src/app/`**
-  - Bootstrap: `main.tsx`, `App.tsx`, and `services/` (init, PWA update controller, Trusted Types policy).
+  - Bootstrap: `main.tsx`, `App.tsx`, and `services/` (init, `configureCore`, storage boot, PWA update controller, Trusted Types policy, MCP bridge).
   - Providers: theme, error boundary, and a per-route error boundary (`RouteErrorBoundary`: "Try again", or "Reload" after a failed chunk load).
   - Router `app/router/`:
     - `paths.ts` is the only URL builder;
@@ -276,26 +280,39 @@ rona/
 - **`src/features/`**
   - Pages (with a route): `welcome`, `library`, `develop`.
   - Modals: `settings`, `import`, `export`, `diagnostics`, `shortcuts-help`, `enhance`, `preset-sync`, `suite-workflow`.
-- **`src/core/`** — the engine, with no React, no DOM UI and no store. It is safe to run inside a Web Worker.
+- **`src/core/`** — the headless engine (ADR-0058): no React, no app code, no translations and no bundler syntax. It
+  is type-checked on its own (`tsconfig.core.json`), most of it is safe inside a Web Worker, and `configureCore`, run
+  once at start, hands it what only the app knows (model folder, ONNX Runtime addresses, words for a failed write).
+  Five engines, each with an `index.ts` door that code outside `core/` imports from:
+  - `edit/`: history, batch edits and their revert, snapshots, masks and single values as pure functions.
   - `render/`: the renderers and shaders, histogram, LUT, crop maths, brush raster, retouch, the render controller
-    and the renderer lease.
+    and renderer lease, previews, thumbnails, caches and photo match.
+  - `export/`: the export turn queue, batch loop, worker client, jobs, tiled rendering, watermark, dimensions, file
+    names and targets.
+  - `project/`: open and save (journal replay, the save queue with its lock and version check), the shared catalog
+    and the import pipeline.
+  - `ai/`: ONNX sessions, the model store, manifest and integrity, the bundled models, image ops, enhance,
+    auto-enhance and subject-mask inference.
+
+  Without a door:
+  - `entities/`: the data model and the trust-boundary guards (edit settings, masks, image record, project database
+    and its migrations, presets, XMP).
   - `codecs/`: decode (RAW, HEIC, TIFF, browser formats, thumbnails, perceptual hash), encode (PNG16, TIFF16, DNG,
     ICC), EXIF.
-  - `color/`, `ai/` (ONNX sessions, manifest and integrity, image ops, heuristic auto-enhance), `export/`
-    (render, encode, watermark, dimensions).
-  - `workers/`: `export.worker.ts` and `linear.worker.ts` (RAW linear conversion and the Smart Preview cache codec).
-  - `storage/`: the OPFS, IndexedDB and File System Access clients behind one `storage` facade.
-  - `helpers/`: small shared helpers such as clamp, deepClone, debounce, error messages.
+  - `color/`, and `workers/`: `export.worker.ts` and `linear.worker.ts` (RAW linear conversion and the Smart Preview
+    cache codec).
+  - `storage/`: the OPFS, IndexedDB and File System Access clients behind one `storage` facade, and the edit journal.
+  - `stores/` (stage timing), `constants/`, `types/`, and `helpers/` (clamp, deepClone, serial queue, error messages;
+    the app reaches them through `shared/helpers`).
+
 - **`src/shared/`**
   - `components/`:
     - pure primitives in `ui/`, `a11y/` and `rating/`;
     - complex shared components such as `photo-menu/`, `ModalFrame/` and `sync-status/` (the thumbnail sync badge).
-  - `entities/`: the data model and the trust-boundary guards (edit settings, masks, image record, project database
-    and its migrations, presets, XMP).
-  - `services/`: store-bound catalog services (project, import, delete, batch undo, thumbnails, post-sync thumbnail
-    refresh, preview and processing, LUT store, AI enhancement).
+  - `services/`: store-bound services that wire the app store to the engine (project, import, delete, batch undo,
+    thumbnails, post-sync thumbnail refresh, preview and processing, LUT store, AI enhancement).
   - `events/`: the typed event bus.
-  - `constants/`, `types/`, `helpers/`, `hooks/`.
+  - `constants/`, `types/`, `helpers/` (including `bind-store`, the one place a store meets React), `hooks/`.
   - `i18n/`: the runtime, formatting, the pseudo-locale, and the shared words.
 
 ### 3.2 The shape of a feature
@@ -335,11 +352,13 @@ same unit.
 | `app/stores`, `app/config`           | `core`, `shared` — never a module                                             |
 | `features/<f>`                       | Itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared`      |
 | `core/`                              | `core` (the data model is `core/entities`)                                    |
-| `shared/components/{ui,a11y,rating}` | `shared` only — pure primitives: props in, UI out; no store, no core          |
+| `shared/components/{ui,a11y,rating}` | `shared`, `core/entities` — pure primitives: props in, UI out; no store       |
 | `shared/components/<complex>`        | `shared`, `core`, `app/stores` (a complex component may use the global store) |
 | `shared/services`                    | `shared`, `core`, `app/stores`                                                |
 | `shared/` (the rest)                 | `shared`, `core`                                                              |
 
+- **The engine has five doors** (`rona/core-door`). Code outside `core/` imports `@/core/{edit,render,export,project,ai}`,
+  never a file inside one (a dynamic `import()` of a file stays allowed for code splitting).
 - **Features never import each other.** They communicate only through the app-wide store (`app/stores`), by
   opening a modal with `ui.openModal(id)`, or through the typed event bus in `shared/events`.
 - **Code starts inside a feature.** It moves to `shared/` only once a second module actually uses it.
@@ -360,7 +379,7 @@ area.
 | helpers   | `helpers/x.helpers.ts`     | Pure functions                                                                     |
 | hooks     | `hooks/useX.ts`            | React hooks                                                                        |
 | services  | `services/x.service.ts`    | Classes, facades, I/O, module-level state and its module-load setup                |
-| stores    | `stores/x.store.ts`        | Zustand stores                                                                     |
+| stores    | `stores/x.store.ts`        | `zustand/vanilla` stores, bound to React with `bindStore`                          |
 
 The classifier behind these rules (`scripts/check-separation.ts`) reads every top-level declaration with the
 TypeScript compiler API:
@@ -392,19 +411,20 @@ body and footer components. State that several components share lives in the mod
 
 ### 4.4 Who owns which state
 
-| Store                                                               | Holds                                                                                                                                                                    | Persisted                                               |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| `app/stores` — `useAppStore` (global)                               | project, catalog (images, selection, collections, filters, presets data), status (operations, save state), ui (view, modal flags, lights out, update flags), preferences | Preferences only                                        |
-| `features/develop/stores/editor.store`                              | The editing session: editing photo, working settings and masks, tools, zoom/pan, before/after, render version                                                            | No — every edit is written back into the catalog record |
-| `features/develop/stores/develop-ui`                                | Mobile sheet, photo-info dialog, mobile chrome (tab, tool, tucked panel, stack height), last spot tool                                                                   | No                                                      |
-| `features/develop/stores/guide-upright`                             | Guided Upright lines                                                                                                                                                     | No                                                      |
-| `features/library/stores/library-ui`                                | Selection mode, mobile sidebar                                                                                                                                           | No                                                      |
-| Modal stores (`import`, `enhance`, `preset-sync`, `shortcuts-help`) | Each dialog's shared state                                                                                                                                               | No                                                      |
-| `features/welcome/stores/welcome`                                   | Busy flag, recent projects                                                                                                                                               | No                                                      |
+| Store                                             | Holds                                                                                                                                                                         | Persisted                                               |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `app/stores` — `useAppStore` (global)             | project, catalog (images, selection, collections, filters, presets data), status (operations, save state), ui (view, modal flags, lights out, update flags), preferences, mcp | Preferences, grid thumbnail size, MCP opt-in and port   |
+| `features/develop/stores/editor.store`            | The editing session: editing photo, working settings and masks, tools, zoom/pan, before/after, render version                                                                 | No — every edit is written back into the catalog record |
+| `features/develop/stores/develop-ui`              | Mobile sheet, photo-info dialog, mobile chrome (tab, tool, tucked panel, stack height), last spot tool                                                                        | No                                                      |
+| `features/develop/stores/guide-upright`           | Guided Upright lines                                                                                                                                                          | No                                                      |
+| `features/library/stores/library-ui`              | Selection mode, mobile sidebar                                                                                                                                                | No                                                      |
+| Modal stores (`import`, `enhance`, `preset-sync`) | Each dialog's shared state                                                                                                                                                    | No                                                      |
+| `features/welcome/stores/welcome`                 | Busy flag, recent projects                                                                                                                                                    | No                                                      |
 
 - **Persisted preferences** are stored under the localStorage key `rona-store`, currently at version 4. They are
   theme, accent colour, locale, default export quality, crop guide, GPU backend, notify-on-export, sidebar/panel
-  visibility, filmstrip, open panels, shortcut overrides, and single-key shortcuts. The persisted shape is frozen
+  visibility, filmstrip, open panels, shortcut overrides, single-key shortcuts, reduced motion, shortcut hints and the phone
+  histogram. The persisted shape is frozen
   byte-for-byte by a snapshot oracle test.
 - **Everything else in the global store is session state.** Photos, edits and collections are saved per project
   (see §6), not in localStorage.
@@ -422,6 +442,8 @@ body and footer components. State that several components share lives in the mod
 | `images-changed` | Catalog sync, paste settings, Match Exposures, batch undo | Saved settings of these photos changed; an open editor reloads them, and their thumbnails re-render at once |
 | `image-replaced` | AI Enhancement                                            | A photo's pixels were replaced; an open editor reopens it                                                   |
 | `images-removed` | Remove photos, close project                              | These photos (or all) are gone; the editor closes them                                                      |
+| `photo-marked`   | Rating, label and flag actions                            | Shows the on-screen confirmation of the mark                                                                |
+| `adjusting`      | The MCP bridge (a `request`)                              | An open editor answers true while a control is being dragged, so agents are told RONA is busy               |
 | `shortcut`       | The global keyboard handler                               | An editor key (undo, redo, zoom, tools, before/after); Develop handles it while mounted                     |
 | `back`           | Route sync on browser Back                                | An open sheet or drawer closes itself and reports it handled                                                |
 
@@ -472,6 +494,7 @@ opens it on mount (resetting zoom and tools), and again whenever the active phot
 
 - **Originals** stay in the user's own folder (folder projects) or in OPFS (browser-storage projects). RONA never
   modifies an original.
+- **Import copies.** A photo added to a folder project from outside its folder is copied into it, with its sidecars.
 - **The project database** holds every image record with its edit settings, masks, history, snapshots, ratings
   and keywords, plus collections, presets and the rest:
   - `.rona-db.json` inside the folder (folder projects);
@@ -483,14 +506,17 @@ opens it on mount (resetting zoom and tools), and again whenever the active phot
 
 ### 6.2 Saving
 
-`app/stores/persistence` subscribes to the store:
+`app/stores/persistence` subscribes to the store and hands every change to the saver in `core/project`. It is wired
+when the first project loads, so the saver and the journal stay out of the first download.
 
 - it debounces for about one second (adaptive), builds the database from the catalog, and writes it through the
   storage facade;
 - every finished edit is noted in a journal at once, so it survives a tab that dies before the save;
 - writes are atomic, with a `.bak` backup for recovery;
 - large catalogs are sharded, with a checksum per shard; a catalog that cannot be read whole opens read-only;
-- two tabs on one project never overwrite each other: the later one asks, and the version not used is kept as a file;
+- two tabs on one project never overwrite each other: the later one asks, and the version not used is kept as a file
+  beside the project;
+- "Saved" is shown only once the newest edit is written;
 - opening or closing a project is not an edit and does not save; selection, filters, sort and view changes never
   save.
 
@@ -499,11 +525,11 @@ opens it on mount (resetting zoom and tools), and again whenever the active phot
 The project database schema (`DB_VERSION` 1.0.0) only ever grows **additively**: a migration may add an optional
 field with a default, never rename or remove one. Two guarantees follow:
 
-- a v1.3.0 project still opens;
-- dropping the new fields recovers the old database exactly, so v1.3.0 can still read it back.
+- a database written by an earlier version still opens (data saved under the old LUMEN name is not read, ADR-0034);
+- dropping the new fields recovers the v1.3.0 shape exactly.
 
 Before the first migration write, exactly one pre-migration backup is kept. A frozen v1.3.0 hydrate and snapshot
-corpus in `tests/compat/` guards this.
+corpus in `src/test/compat/` guards this.
 
 ### 6.4 Trust boundaries
 
@@ -565,7 +591,8 @@ runs cross-origin isolated (COOP/COEP).
 
 ### 7.3 Export
 
-Export runs entirely in `core/workers/export.worker.ts` (ADR-0026). The main thread only gathers the job (source,
+Export renders entirely in `core/workers/export.worker.ts` (ADR-0026); the queue and batch loop are in `core/export`.
+One export runs at a time. The main thread only gathers the job (source,
 masks, LUT, watermark, metadata, source PPI). Per photo the worker decodes into a tile cache (RAW streams out of LibRaw
 in row strips), renders tile by tile with the same pipeline, and writes band by band through streaming encoders:
 
@@ -596,7 +623,7 @@ The dialog closes immediately and the batch runs in the background, with progres
   another host must mirror the header set defined in `src/app/config/security-headers.config.ts`.
 - **Trusted Types** run in report-only mode with a default policy; the report-only header is sent on HTML
   documents only.
-- **Code-level bans** (lint errors): `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`.
+- **Code-level rule:** the app source uses no `innerHTML`, `dangerouslySetInnerHTML`, `eval` or `new Function`.
 - **No native dialogs.** Confirmations and name prompts use the in-app `confirmDialog` / `promptDialog`; only the
   browser's own permission prompts (folder access, persistent storage) are native.
 - **AI models** are verified by SHA-256 before a session is created.
@@ -612,7 +639,7 @@ The dialog closes immediately and the batch runs in the background, with progres
 **Message catalogue**
 
 - Typed TypeScript parts, not JSON:
-  - one `locales/{en,id}.ts` per owner, at the deepest unit that uses the keys (43 parts): shared words in `shared/locales/`, the shell in `app/locales/`, a feature's in `features/<f>/locales/`, and so on;
+  - one `locales/{en,id}.ts` per owner, at the deepest unit that uses the keys (42 parts): shared words in `shared/locales/`, the shell in `app/locales/`, a feature's in `features/<f>/locales/`, and so on;
 - `app/i18n/catalogues/{en,id}.ts` merge every part by `import.meta.glob` into one chunk per locale; only `app/i18n` may import a `locales/` folder.
 - A key missing from the Indonesian part is a type error, and a key declared in two parts fails the i18n guard.
 - Keys follow `feature.component.key`.
@@ -649,19 +676,20 @@ lint → typecheck → test:coverage → check:coverage → check → build → 
 
 `pnpm check` runs every guard script:
 
-| Guard              | Fails when                                                                                          |
-| ------------------ | --------------------------------------------------------------------------------------------------- |
-| `check:deps`       | A forbidden dependency (Radix, TanStack) or `asChild` appears                                       |
-| `check:cycles`     | A new import cycle appears                                                                          |
-| `check:layout`     | `src/` holds anything but app/features/core/shared/test, or a feature has no `routes.ts`/`index.ts` |
-| `check:separation` | A file holds a declaration outside its kind, or a view calls a hook (baseline 0)                    |
-| `check:tokens`     | A new colour literal appears instead of a design token                                              |
-| `check:i18n`       | User-facing text is not in the catalogue, or catalogue parts disagree                               |
-| `check:models`     | The model manifest does not match the files, licences or attributions                               |
-| `check:contrast`   | A theme colour pair falls below its contrast target                                                 |
-| `check:files`      | A file grows past its size limit (renderers and shaders have a documented waiver)                   |
-| `check:trace`      | Requirement traceability (SRS ↔ tests) breaks                                                       |
-| `test:guards`      | A guard stops firing (each guard has self-tests)                                                    |
+| Guard              | Fails when                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:deps`       | A forbidden dependency (Radix, TanStack) or `asChild` appears                                                                                       |
+| `check:cycles`     | A new import cycle appears                                                                                                                          |
+| `check:layout`     | `src/` holds anything but app/features/core/shared/test, a feature has no `routes.ts`/`index.ts`, or a core test sits outside its module's `tests/` |
+| `check:separation` | A file holds a declaration outside its kind, or a view calls a hook (baseline 0)                                                                    |
+| `check:tokens`     | A new colour literal appears instead of a design token                                                                                              |
+| `check:i18n`       | User-facing text is not in the catalogue, or catalogue parts disagree                                                                               |
+| `check:models`     | The model manifest does not match the files, licences or attributions                                                                               |
+| `check:contrast`   | A theme colour pair falls below its contrast target                                                                                                 |
+| `check:files`      | A file grows past 400 lines (two shader source files are baselined; lint caps code files at 300)                                                    |
+| `check:trace`      | Requirement traceability (SRS ↔ tests) breaks                                                                                                       |
+| `test:guards`      | A guard stops firing (each guard has self-tests)                                                                                                    |
+| `test:lint`        | A local lint rule stops firing                                                                                                                      |
 
 **Other gates in `pnpm run ci`:**
 
@@ -682,15 +710,16 @@ guard that silently finds nothing passes everything.
 | ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit                   | Vitest + Testing Library | Pure helpers first, then stores, hooks and components; in each unit's `tests/unit-test/<kind>/`                                                     |
 | Integration            | Vitest + Testing Library | Several units together; in each unit's `tests/integration-test/` (`pnpm test:integration`)                                                          |
-| Compat                 | Vitest                   | Frozen v1.3.0 oracle: hydrate, snapshots, upgrade rehearsal                                                                                         |
+| Compat                 | Vitest                   | Frozen v1.3.0 oracle in `src/test/compat/`: hydrate, snapshots, upgrade rehearsal                                                                   |
 | Persisted-store oracle | Vitest                   | The exact `rona-store` shape and strings for v1.3.0, v2 and first visit                                                                             |
 | Fuzz                   | Vitest                   | TIFF, XMP, LUT, presets and masks parsers                                                                                                           |
 | Guards                 | `node:test`              | Every guard script fires on bad input                                                                                                               |
 | E2E flows              | Playwright               | User journeys on the dev server (`pnpm test:flows`, `pnpm test:e2e`); a feature's own specs in `tests/e2e-test/`, cross-cutting ones in `e2e/flows` |
 | PWA                    | Playwright               | Offline journey, zero egress, Trusted Types, on the production build                                                                                |
+| Headless               | Playwright               | The engine in a page without React: open a photo, apply a preset, undo, export (`e2e/headless/`)                                                    |
 | Golden                 | Playwright + SwiftShader | Deterministic render output per backend                                                                                                             |
 | Perf                   | Playwright               | Production performance baseline and main-thread long tasks                                                                                          |
-| Visual                 | Playwright               | 24 screenshots: 3 widths × 2 themes × 2 languages                                                                                                   |
+| Visual                 | Playwright               | 60 screenshots: 5 screens × 3 widths × 2 themes × 2 languages                                                                                       |
 | Cross-browser          | Playwright               | Firefox and WebKit                                                                                                                                  |
 | Deploy                 | `pnpm verify:deploy`     | Live headers, isolation, model hashes                                                                                                               |
 
@@ -717,20 +746,22 @@ guard that silently finds nothing passes everything.
 
 ### 11.2 Everyday scripts
 
-| Script                                                        | Purpose                                                              |
-| ------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm dev` / `build` / `preview`                              | Dev server / production build / serve the build (CSP validated here) |
-| `pnpm test` / `test:watch`                                    | Unit tests                                                           |
-| `pnpm lint` / `lint:fix` / `format`                           | oxlint / Prettier                                                    |
-| `pnpm typecheck`                                              | TypeScript                                                           |
-| `pnpm check`                                                  | All guards                                                           |
-| `pnpm run ci`                                                 | The whole gate (`pnpm ci` alone is a pnpm built-in)                  |
-| `pnpm test:flows` / `test:e2e`                                | Playwright journeys                                                  |
-| `pnpm test:golden` / `test:perf` / `test:visual` / `test:pwa` | The production-build suites                                          |
-| `pnpm models:manifest` / `check:models`                       | Recompute / verify the AI model manifest                             |
-| `pnpm audit` / `sbom`                                         | Vulnerabilities / CycloneDX SBOM                                     |
-| `pnpm check:adr`                                              | Reviewer aid: a structural change with no documentation change       |
-| `pnpm sonar`                                                  | SonarQube in Docker: coverage, then scan (kept at 0 issues)          |
+| Script                                  | Purpose                                                              |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev` / `build` / `preview`        | Dev server / production build / serve the build (CSP validated here) |
+| `pnpm test` / `test:watch`              | Unit tests                                                           |
+| `pnpm lint` / `lint:fix` / `format`     | oxlint / Prettier                                                    |
+| `pnpm typecheck`                        | TypeScript (`src/core` also on its own)                              |
+| `pnpm check`                            | All guards                                                           |
+| `pnpm run ci`                           | The whole gate (`pnpm ci` alone is a pnpm built-in)                  |
+| `pnpm test:flows` / `test:e2e`          | Playwright journeys                                                  |
+| `pnpm test:headless`                    | The engine without the app or React                                  |
+| `pnpm test:golden` / `test:visual`      | Golden renders and screenshots, on the dev server                    |
+| `pnpm test:perf` / `test:pwa`           | Performance and offline suites, on the production build              |
+| `pnpm models:manifest` / `check:models` | Recompute / verify the AI model manifest                             |
+| `pnpm audit` / `sbom`                   | Vulnerabilities / CycloneDX SBOM                                     |
+| `pnpm check:adr`                        | Reviewer aid: a structural change with no documentation change       |
+| `pnpm sonar`                            | SonarQube in Docker: coverage, then scan (kept at 0 issues)          |
 
 ### 11.3 Commits and branches
 

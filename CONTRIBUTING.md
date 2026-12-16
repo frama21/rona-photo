@@ -52,25 +52,25 @@ WASM toolchains and SonarQube are services of the same profile (README §Docker)
 
 ### 1.3 Scripts you'll actually run day to day
 
-| Script                                  | What it does                                                                                                                                                      |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`                              | Vite dev server                                                                                                                                                   |
-| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets + the MCP launcher (`dist/mcp`)                                                                             |
-| `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                                   |
-| `pnpm test`                             | Vitest unit tests                                                                                                                                                 |
-| `pnpm test:watch`                       | Vitest in watch mode                                                                                                                                              |
-| `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`, local rules in `oxlint/`), incl. the layer and module boundary rules ([§2](#2-project-structure))                                       |
-| `pnpm typecheck`                        | `tsc -b` (app, node and MCP projects)                                                                                                                             |
-| `pnpm format`                           | Prettier                                                                                                                                                          |
-| `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests |
-| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                               |
-| `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                                                 |
-| `pnpm test:headless`                    | The engine without React: import, preset, undo and export through `core`'s doors                                                                                  |
-| `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                                   |
-| `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                              |
-| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                        |
-| `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                                           |
-| `pnpm sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan; results on http://localhost:9000 (needs `SONAR_TOKEN` in `.env`)                                        |
+| Script                                  | What it does                                                                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                              | Vite dev server                                                                                                                                                                 |
+| `pnpm build`                            | Type-check (`tsc -b`) + production build + PWA assets + the MCP launcher (`dist/mcp`)                                                                                           |
+| `pnpm preview`                          | Serve the production build locally (needed for anything behind `pnpm test:pwa`)                                                                                                 |
+| `pnpm test`                             | Vitest unit and integration tests                                                                                                                                               |
+| `pnpm test:watch`                       | Vitest in watch mode                                                                                                                                                            |
+| `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`, local rules in `oxlint/`), incl. the layer and module boundary rules ([§2](#2-project-structure))                                                     |
+| `pnpm typecheck`                        | `tsc -b` (app, core, node and MCP projects)                                                                                                                                     |
+| `pnpm format`                           | Prettier                                                                                                                                                                        |
+| `pnpm check`                            | All the guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests |
+| `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` — the whole local quality gate                                             |
+| `pnpm test:golden`                      | Golden-image render tests (Chromium + SwiftShader, deterministic)                                                                                                               |
+| `pnpm test:headless`                    | The engine without React: import, preset, undo and export through `core`'s doors                                                                                                |
+| `pnpm test:flows`                       | Playwright user-journey tests on the dev server                                                                                                                                 |
+| `pnpm test:pwa`                         | Offline + zero-egress + Trusted Types trial, on the production build                                                                                                            |
+| `pnpm audit` / `pnpm sbom`              | Dependency vulnerability check / generate a CycloneDX SBOM                                                                                                                      |
+| `pnpm models:manifest` / `check:models` | Recompute an AI model's size/hash/version / verify the manifest matches                                                                                                         |
+| `pnpm sonar`                            | Start SonarQube (Docker), run `test:coverage`, then scan; results on http://localhost:9000 (needs `SONAR_TOKEN` in `.env`)                                                      |
 
 Run `pnpm run ci` before you consider anything done — it's the whole quality gate, and it only
 runs locally (there is no CI service configured for this repo; see `docs/PRD.md` A-15).
@@ -86,15 +86,16 @@ alias; relative imports are for files inside the same folder.
 src/
 ├── app/        # Orchestrator + all global config: main.tsx, App.tsx, services/ (init, pwa, …), providers/,
 │               #   router/ (wouter: paths.ts, collects features/*/routes.ts, route-sync, guards, layouts/ = AppShell),
-│               #   modals/ (ModalHost; collects features/*/index.ts), providers/ (theme, ErrorBoundary, RouteErrorBoundary), stores/ (app-wide state only: one zustand store, one file per slice,
+│               #   modals/ (ModalHost; collects features/*/index.ts), stores/ (app-wide state only: one zustand store, one file per slice,
 │               #   persistence/), config/, i18n/ (merges every locales/ part), styles/, tests/
 ├── features/   # One folder per feature. Routes: welcome, library, develop. Modals: settings, import, export,
 │               #   diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow.
-├── core/       # React-free engine: entities/ (data model + trust-boundary guards), render, codecs, color, ai,
-│               #   export, workers, storage, helpers. Checked alone by tsconfig.core.json.
+├── core/       # Headless engine (ADR-0058): edit, render, export, project, ai (each behind its index.ts), entities/
+│               #   (data model + trust-boundary guards), codecs, color, storage, workers, helpers. Checked alone by
+│               #   tsconfig.core.json. Each module holds its own tests/.
 └── shared/     # Code used by two or more features: components/ (ui/ primitives + complex components),
                 #   hooks/, helpers/, i18n/ (runtime), locales/ (shared words).
-└── test/       # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
+└── test/       # setup, factories, browser fakes, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
 mcp/            # the MCP server for any AI agent (Node, stdio, outside src: never in the app bundle); its tests are mcp/tests
 e2e/            # cross-cutting Playwright suites (a feature's own specs live in src/features/<x>/tests/e2e-test/)
 design-system/  # read-only copy of the creative-suite design-system guide (ADR-0037). Not imported by the app and
@@ -102,7 +103,7 @@ design-system/  # read-only copy of the creative-suite design-system guide (ADR-
                 #   root, then run `node design-system/scripts/sync.mjs --only rona-photo` from the workspace root.
 ```
 
-Import rules (custom oxlint rules `rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`, `rona/filename-convention`, `rona/max-lines`, `rona/locales-import`; `oxlint/` + `.oxlintrc.json`; `pnpm test:lint` proves each one fires):
+Import rules (custom oxlint rules `rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`, `rona/filename-convention`, `rona/max-lines`, `rona/locales-import`, `rona/core-door`, `rona/no-bundler-syntax`; `oxlint/` + `.oxlintrc.json`; `pnpm test:lint` tests them):
 
 | From                          | May import                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -113,6 +114,16 @@ Import rules (custom oxlint rules `rona/element-types`, `rona/entry-point`, `ron
 | `shared/components/ui` (etc.) | `shared` only (pure primitives: props, no store, no core)                                              |
 | `shared/components/<complex>` | `shared`, `core`, `app/stores` (a complex component may use the global store)                          |
 | `shared/` (rest)              | `shared`, `core`                                                                                       |
+
+**The engine's doors.** Outside `core`, `edit`, `render`, `export`, `project` and `ai` are imported only through
+`@/core/<engine>` (`rona/core-door`; a dynamic `import()` of a file stays allowed for code splitting), and `core`'s
+general helpers come through `@/shared/helpers`. The data model, codecs, color, storage and types have no door.
+`pnpm test:headless` proves the engine works with no React and no app code on the page.
+
+The app's stores, services and persistence are wiring: they read the store, word errors, show progress and hand the
+engine what it needs. Previews and caches live in `core/render`; the export queue and targets in `core/export`; AI
+inference and the model store in `core/ai`; the edit journal, the save queue with its cross-tab project lock and
+version check, the shared catalog, open, save and import in `core/project`.
 
 Features never import each other. They talk through `app/stores`, by opening a modal with `ui.openModal(id)`, or
 through the typed events in `shared/events` (`images-changed`, `image-replaced`, `images-removed`, `shortcut`, `back`).
@@ -139,7 +150,7 @@ Every kind folder and every component folder has an `index.ts` that names its ex
 **Barrels and imports.** From outside a folder, import its barrel (`@/shared/helpers`, `../components`), never a file inside
 (`rona/no-deep-import`: any folder with an `index.ts` is an entry; an `index.ts` may name files in its own subtree).
 Imports stay direct where a barrel would hurt: files in the same folder, anything a worker reaches, lazy pages and
-dynamic `import()`, and a name clash between two barrels. 286 older deep imports are listed in
+dynamic `import()`, and a name clash between two barrels. 189 older deep imports are listed in
 `oxlint/deep-import-baseline.json`; `node scripts/deep-import-baseline.ts` rewrites it and refuses new entries.
 `node scripts/barrels.ts --no-areas` regenerates the kind-folder barrels and rewrites deep imports to the nearest one.
 Where two folders would import each other through barrels, break the cycle with a port (`preview-loader` reaches
@@ -160,7 +171,7 @@ core area, a shared area) keeps its declarations in kind folders:
 | stores    | `stores/x.store.ts`        | `zustand/vanilla` stores, bound to React with `bindStore`                    |
 
 `index.ts`, `routes.ts`, `locales/{en,id}.ts`, `*.config.ts`, `*.worker.ts`, `*.d.ts`, `app/router/paths.ts` and tests
-keep their own role. `rona/filename-convention` checks the names: PascalCase for component files and for component folders that have a same-named entry, `kebab-case` plus the kind suffix elsewhere. `rona/max-lines` caps a file at 300 lines (a page at 120; the unsplit exceptions are listed in `PENDING` in `oxlint/structure.config.ts`). `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
+keep their own role. `rona/filename-convention` checks the names: PascalCase for component files and for component folders that have a same-named entry, `kebab-case` plus the kind suffix elsewhere. `rona/max-lines` caps a file at 300 lines (a page at 120; `PENDING` in `oxlint/structure.config.ts`, the list of files still to split, is empty). `node scripts/split.ts <file>` moves misplaced declarations and rewrites their importers.
 
 **Store ownership.** `app/stores` holds app-wide state only (project, catalog, status, ui, and the persisted
 preferences in `rona-store`). State only one feature reads lives in that feature's `stores/` and is never persisted —
@@ -193,7 +204,8 @@ feature or concern touched. No attribution footers.
 
 ### 3.2 Before opening a PR
 
-- `pnpm run ci` green.
+- `pnpm run ci` green. The lefthook pre-commit hook only lints and format-checks the staged files and type-checks;
+  it runs no tests.
 - If you touched a structural path (new feature, new cross-feature edge, a locked decision), add
   or update an ADR in the project's decision log (kept outside this repository) and the docs it affects. `pnpm check:adr` (SRS-ARC-018)
   diffs your branch against `main` and flags a structural change with no `docs/`/README touch in
@@ -203,10 +215,10 @@ feature or concern touched. No attribution footers.
 - `pnpm sonar` stays at **0 issues**. Fix a finding in code; when a rule is genuinely wrong for the case (an ARIA
   role on a canvas or drawing surface, a deliberate wait in a perf test, `!(x > 0)` kept to reject NaN), put
   `// NOSONAR: <reason>` on the exact line Sonar reports — in JSX that is the opening-tag line (`<div // NOSONAR: …`).
-- New or changed functions carry a JSDoc comment (oxlint `jsdoc` plus the custom `rona/require-jsdoc`, `rona/require-param`, `rona/require-returns`, `rona/check-param-names`; any report fails `pnpm lint`):
+- New or changed functions carry a JSDoc comment (oxlint `jsdoc` plus the custom `rona/require-jsdoc`, `rona/require-param`, `rona/require-returns`, `rona/check-param-names`; any report fails `pnpm lint`, in `src/` and `scripts/`):
   a description, `@param` for each parameter and `@returns` when it returns a value. Leave types
   to TypeScript; don't repeat them as `{type}`. React components (PascalCase) and inline callbacks
-  are exempt. Existing code is being backfilled, so don't add new warnings in files you touch.
+  and test files are exempt.
 
   ```ts
   /**
@@ -288,8 +300,8 @@ What to delete, and what else must change (normally nothing); the result of `che
   `feature.component-name.key` style. There is no list to edit: `src/app/i18n/catalogues/{en,id}.ts` merge every part by
   glob into one chunk per locale, and a key declared in two parts throws in dev and tests. Only `src/app/i18n` may import a
   `locales/` folder (`rona/locales-import`); a key missing from `id.ts` is a type error.
-- Never use `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function` — these are lint
-  errors (SRS-ARC-015), not just a style preference: user-controlled strings (file names, EXIF,
+- Never use `innerHTML`, `dangerouslySetInnerHTML`, `eval`, or `new Function` (SRS-ARC-015; no lint
+  rule checks this, review does), not just a style preference: user-controlled strings (file names, EXIF,
   keywords) are rendered as text, never as markup.
 - Open a dialog with `useAppStore(s => s.ui.openModal)("export")`; modals are features (`src/features/<id>`, `index.ts` exports `modal`) rendered by `app/modals/ModalHost.tsx`, never imported by a page.
 - `shared/components/ui` (and `a11y`, `rating`) are pure, prop-driven primitives. A complex component used by two or more features gets its own folder `shared/components/<name>/` (with `index.ts`), laid out like a feature: its own `helpers/`, `hooks/`, `services/` and `stores/`, and it may use the global store (`@/app/stores`).
@@ -310,12 +322,13 @@ What to delete, and what else must change (normally nothing); the result of `che
 
 ## 6. Adding a Store Slice
 
-App-wide state lives in **one Zustand store** (`useAppStore`, `src/app/stores/`), composed from typed
+App-wide state lives in **one Zustand store** (`useAppStore`, `src/app/stores/`: `zustand/vanilla`, bound to React with
+`bindStore`), composed from typed
 slices (`src/app/stores/*.store.ts`). State only one feature reads lives in that feature's `stores/` (never persisted):
 Develop's editing session (`features/develop/stores/editor.store.ts`, which writes every edit back into the catalog
-record) and its UI state, and Library's UI state. Persistence, migration and
-save-to-disk are handled centrally in `src/app/stores/persistence/`; a slice itself knows nothing about
-saving (SRS-ARC-007).
+record) and its UI state, and Library's UI state. A slice itself knows nothing about
+saving (SRS-ARC-007): `src/app/stores/persistence/` hands every project change to the saver in `core/project`, wired
+when the first project loads.
 
 ```ts
 // src/app/stores/my.store.ts
@@ -353,7 +366,8 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
    a CC-BY model's credit is in that README.
 4. Commit `src/core/ai/model-manifest.data.json` and deploy. `core/ai/services/ai-session.service.ts` verifies a model's SHA-256 against
    the manifest before creating a session (SRS-FTR-051) — an unlisted or tampered file is treated as
-   unavailable, never silently used.
+   unavailable, never silently used. The device keeps one checked copy per model in Cache Storage (not in the service
+   worker's caches), so an update downloads only what changed.
 
 ---
 
@@ -369,8 +383,8 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
   `fixtures/`, `fuzz/`.
 - **Integration tests** (Vitest, several units wired together, e.g. a page with its stores) live in
   `<unit>/tests/integration-test/`.
-- **Commands:** `pnpm test:unit` (unit tests and `src/test`), `pnpm test:integration`, `pnpm test` (both), and
-  `pnpm test:all` (`test` + Playwright `test:e2e` + `test:flows`).
+- **Commands:** `pnpm test:unit` (unit tests and `src/test`), `pnpm test:integration`, `pnpm test` (both, plus
+  `mcp/tests`), and `pnpm test:all` (`test` + Playwright `test:e2e` + `test:flows`).
 - **Pure functions first.** A function with no React and no I/O is the cheapest thing to test
   well — extract logic into `helpers/` specifically so it's easy to cover (this repo's session history
   is full of "extracted for testability" commits; it's the house style, not a one-off).
@@ -380,11 +394,13 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
 - **Scripts and guards** (`scripts/*.ts`) are tested with Node's built-in test runner, not Vitest —
   see `scripts/guards.test.ts`, run via `pnpm run check`'s `test:guards` step.
 - **e2e** (Playwright): a feature's own specs live in `src/features/<x>/tests/e2e-test/`; cross-cutting ones stay in `e2e/`
-  (`flows`, `golden`, `pwa`, …). There are several projects (`flows`, `golden`, `pwa`, `visual`, `xbrowser`,
-  `deploy`) — `pnpm test:flows` is the one you'll run most; the others need a production build
-  first (`pnpm build`) and are documented at the top of `playwright.config.ts`.
-- Coverage floors live in `scripts/coverage-baseline.json`; `pnpm check:coverage` fails a build that
-  drops below them for any tracked area — it never requires raising a number, only not regressing.
+  (`flows`, `golden`, `pwa`, …). `pnpm test:flows` is the one you'll run most; it also picks up every `e2e-test/`
+  folder under `src/`, `core` included. `pwa`, `perf` and `soak` need a production build first (`pnpm build`). The
+  projects are listed in `playwright.config.ts` and in `docs/Test-Plan-and-QA.md` §2.4. The dev server for e2e is on
+  port 5174, the preview on 4174 (`E2E_DEV_PORT`, `E2E_PORT`).
+- Coverage baselines live in `scripts/coverage-baseline.json`; `pnpm check:coverage` fails a build whose line
+  coverage drops more than 0.3 points below them in any tracked area — it never requires raising a number, only not
+  regressing. The engine is at 99.9%, so new `core` code comes with its tests.
 
 ---
 
@@ -393,7 +409,7 @@ Full procedure: [`src/core/ai/models/README.md`](src/core/ai/models/README.md#up
 ### 9.1 A pure function, tested, exported for reuse
 
 ```ts
-// features/export/services/export.service.ts
+// core/export/helpers/export-job.helpers.ts
 export function canCopyOriginalExif(
   settings: Pick<ExportSettings, "format" | "metadata" | "includeLocation">,
   sourceMimeType: string
@@ -413,9 +429,9 @@ conditional inline inside an I/O-heavy function that's hard to unit-test directl
 ### 9.2 Normalising untrusted input onto a safe default
 
 ```ts
-// app/stores/ui.store.ts + preferences.store.ts
+// app/stores/preferences.store.ts
 export function normalizeAccent(value: unknown): AccentColor {
-  return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "blue"
+  return ACCENTS.includes(value as AccentColor) ? (value as AccentColor) : "ember"
 }
 ```
 
@@ -449,8 +465,8 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   `scripts/jpeg-wasm/rona_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the
   vendor folder.
 - **`core/` may only import `core/`.** Not a style guideline — an oxlint boundary rule and its own typecheck
-  (`tsconfig.core.json`, ADR-0058): no React, no DOM, no store, no translations, no Vite syntax. A constant the engine needs (e.g. `RAW_EXTENSIONS`,
-  `MAX_LUT_CUBE_SIZE`) is defined in `core/` and _re-exported_ from `app/config/app.config.ts` for everyone else —
+  (`tsconfig.core.json`, ADR-0058): no React, no DOM, no store, no translations, no Vite syntax. A constant the engine needs (e.g. `MAX_MASKS_PER_IMAGE`,
+  `HISTORY_LIMIT`) is defined in `core/` and _re-exported_ from `app/config/app.config.ts` for everyone else —
   never the other way around. Model-load progress reaches the status bar through an injected reporter.
 - **`vite.config.ts` and `src/` are different TypeScript projects.** `vite.config.ts` is covered by
   `tsconfig.node.json` (a separate `composite` project); a `src/` test importing something from
@@ -478,7 +494,10 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
 - **Additive-only schema migrations.** `core/entities/project-db`'s migrations only ever _add_ an
   optional field with a default — never rename or remove one. That's what makes the v1.3.0 ↔ v2
   rollback guarantee possible: dropping the new field recovers the old database exactly (see
-  `tests/compat/upgrade-rehearsal.test.ts`).
+  `src/test/compat/upgrade-rehearsal.test.ts`).
+- **A new persisted project field must be named in two places besides the database.** `persistedProjectChanged`
+  (`core/project/helpers`) decides whether a change is saved, and `PARTS` (`core/project/constants`) decides whether the
+  edit journal keeps it until the save. Miss one and the field is lost quietly.
 - **A moved file breaks path-keyed guards quietly.** Baselines for coverage areas, colour literals, i18n literals and
   chunk sizes are keyed by path or name. After a move, compare totals before re-recording (`--update`), and never
   swallow a missing input file in a guard: a guard that silently finds nothing passes everything.

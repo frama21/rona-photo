@@ -1,7 +1,7 @@
 # Export
 
 The export dialog. The user picks a destination, file format, size, sharpening, metadata and watermark, then writes the
-selected photos. It also runs MCP-bridge exports and offers to resume an interrupted batch.
+selected photos. A second export waits for the first, and an original is never replaced. It also runs MCP-bridge exports and offers to resume an interrupted batch.
 
 ## Public API
 
@@ -26,7 +26,8 @@ helpers/      execute-export, eta, limits, naming-token, form and summary helper
 hooks/        useExportForm, useWatermarkPreview
 locales/      en.ts, id.ts
 pages/        ExportPage (ExportDialog)
-services/     export, export-bridge, export-checkpoint, export-resume, export-worker-client, access and error services
+services/     export, export-bridge, export-checkpoint, export-resume, export-watermark, export-worker-client, access and
+              error services
 tests/        unit-test/{components,helpers,services}, e2e-test/
 types/        export, bridge, checkpoint, worker-client, form types
 ```
@@ -37,7 +38,7 @@ There is no `stores/` folder.
 
 - `@/core/entities` (including `image-record` and `mcp-bridge`), `@/shared/i18n`, `@/shared/components`,
   `@/shared/services`, `@/shared/helpers`.
-- `@/core/export` (the export engine), `@/core/storage`, `@/core/helpers`, `@/core/codecs`, `@/core/render`.
+- `@/core/export` (the export engine: queue, batch loop, targets, worker), `@/core/storage`, `@/core/render`.
 - `@/app/stores` (UI and catalog), `@/app/config`.
 
 Features never import other features (oxlint `rona/element-types`); Export imports none.

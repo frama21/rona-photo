@@ -1,6 +1,11 @@
 <div align="center">
 
-# ◉ RONA
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/rona-logo-horizontal-on-dark.svg">
+    <img src="docs/assets/brand/rona-logo-horizontal.svg" alt="RONA" width="320">
+  </picture>
+</h1>
 
 **Professional photo editing. In your browser. Nothing leaves your device.**
 
@@ -35,12 +40,12 @@ Welcome ──▶ Project ──▶ Import ──▶ Library ──▶ Develop �
 ```
 
 1. **Welcome.** Create a project in browser storage (works everywhere; RONA asks the browser to keep it permanently), or bind a real folder with **Open folder** (shown only where the browser supports it: Chrome/Edge desktop). A folder that already holds a RONA project (`.rona-db.json`) is restored as it is, including one moved from another device: your edits, history and presets come back and thumbnails are rebuilt. Recent projects reopen with one tap.
-2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the editing source is made when you open the photo: it shows its camera picture at once (edit panel locked), becomes editable on a half-size decode, then switches to the full-quality decode without a colour jump, and the RAW keeps its camera's look. That conversion runs in a background worker, and the result is cached as a lossless Smart Preview so reopening takes about 80 ms. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing camera-raw `.xmp` / `.rona.json` sidecars are read back.
+2. **Import.** Drop in photos. RAW files decode on-device through LibRaw (WebAssembly). The camera's embedded preview is used on import, so the first photos show at once and the Library shows each RAW as its camera shot it; the editing source is made when you open the photo: it shows its camera picture at once (edit panel locked), becomes editable on a half-size decode, then switches to the full-quality decode without a colour jump, and the RAW keeps its camera's look. That conversion runs in a background worker, and the result is cached as a lossless Smart Preview so reopening takes about 80 ms. An activity card shows the import's progress, what is happening now and a cancel. HEIC uses the browser's own decoder in Safari and libheif elsewhere. EXIF, thumbnails and duplicate hashes are computed, and existing camera-raw `.xmp` / `.rona.json` sidecars are read back. In a folder project, a photo added from outside the folder is copied into it, without writing over anything there. A second import waits for the first.
 3. **Library.** Browse a virtualised grid. Rate, flag and colour-label photos, add hierarchical keywords, build collections and Smart Collections, search, and compare.
 4. **Develop.** Every edit is a set of numbers, never baked-in pixels. The GPU pipeline re-renders the original on every change (a half-size draft while a control is being dragged, full size on release, so sliders stay smooth), and each change is a labelled undo step.
 5. **Export.** A batch queue renders and encodes in a Web Worker with sizing, sharpening, colour space, watermark and metadata options.
 
-Projects save automatically with atomic writes and backup recovery. Nothing, not photos, edits or telemetry, is sent over the network.
+Projects save automatically with atomic writes and backup recovery, and every finished edit is noted at once, so it survives a tab that dies before the save. Nothing, not photos, edits or telemetry, is sent over the network.
 
 **On desktop**, Develop has the Navigator and the Info · History · Sets · Snapshots tabs (Info first) on the left, and on the right the histogram, a centred tool row (Edit · Crop & Straighten · Masking · Presets) and the edit sections, in the same order as the phone: Light · Color · Effects · Detail · Optics · Healing · Profile. Geometry sits inside Crop and LUTs inside Presets.
 
@@ -76,7 +81,7 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - **Geometry & Optics**: crop with aspect presets and six composition guides, free and 90° rotate, flip, keystone, distortion, CA and vignetting correction, **Auto and Guided Upright**.
 - **Local adjustments**: Brush / Linear / Radial (rotatable) masks with their own Light, Color and Effects settings, combined with **Add / Subtract / Intersect**.
 - **AI, fully on-device**: Select Subject and Select Background (PicoDet-S + U²-Net, fully automatic), and **AI Enhancement** (denoise or 2×/4× super-resolution for RAW, saved as a best-effort `.dng`).
-- Healing, Clone and Red Eye; full labelled history, unlimited undo/redo, snapshots.
+- Healing, Clone and Red Eye; full labelled history with undo/redo (up to 200 steps per photo), snapshots.
 - **Presets**: built-in pack, partial presets, JSON import/export, **`.lrtemplate`/`.xmp` preset import**, a thumbnail gallery on mobile, **LUTs** (`.cube`/`.3dl`) next to the presets, Sync / Auto-Sync / Match Total Exposures across photos. After a sync every target thumbnail updates at once with a status badge, and one Undo (toast or Ctrl/Cmd+Z in Library) puts them all back.
 - **XMP sidecars**: writes camera-raw (`crs:`) `.xmp` (plus `.rona.json`) next to originals in folder-bound projects.
 
@@ -86,13 +91,13 @@ Projects save automatically with atomic writes and backup recovery. Nothing, not
 - JPEG / PNG / TIFF in sRGB, Adobe RGB or Display P3 (ICC embedded), EXIF for every format. Copyright is always written; **Camera info** and **Location (GPS)** are two independent switches, and GPS is off by default.
 - **8- or 16-bit** PNG/TIFF straight from the float pipeline, output sharpening (default None), resize modes, filename templates with tap-to-insert tokens. Each file keeps its source PPI (240 when the file has none).
 - **Watermark editor**: text or logo, opacity and size, with a live preview on your photo and nine dots to place it.
-- Batch queue **rendered and encoded in a Web Worker**, tile by tile at full resolution with streaming JPEG/TIFF/PNG encoders, so memory doesn't grow with the photo (ADR-0026); progress, ETA and cancel; export presets; quick export (⌘⇧E). On phones and tablets finished photos go out one by one through **Share / Save**, and an interrupted batch can be resumed.
+- Batch queue **rendered and encoded in a Web Worker**, tile by tile at full resolution with streaming JPEG/TIFF/PNG encoders, so memory doesn't grow with the photo (ADR-0026); progress, ETA and cancel; export presets; quick export (⌘⇧E). On phones and tablets finished photos go out one by one through **Share / Save**, and an interrupted batch can be resumed. A second export waits for the first, and an export never replaces an original (the new file gets a number).
 
 ### Platform
 
 - **Installable PWA**, offline after the first load, with an _Update now_ notice that never reloads mid-edit. On desktop, the top bar doubles as the window's title bar (Window Controls Overlay).
 - **English and Indonesian**, switchable at any time.
-- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with five accent colours (Ember, the brand colour, by default).
+- **WCAG 2.2 AA**: keyboard alternatives for every drag tool, visible focus, skip link, screen-reader semantics. Light/Dark theme with three accent colours (Teal, Ember and Blue; Ember, the brand colour, by default).
 - Keyboard shortcuts (G, D, F, L, 1–5 rate (Shift+1–5 too), Shift+0 clear, 6–9 label (Shift+6–9 too), 0 purple in Library, P/X flag, U unflag, `\`, R, Q, K, M…); touch gestures (pinch zoom, swipe, edge-swipe drawer, long-press rating, hold to see the original).
 - **Security**:
   - a strict CSP ships with the app
@@ -135,11 +140,13 @@ pnpm dev           # http://localhost:5173 + LAN URL printed as "Network"
 | `pnpm test:all`                         | `test` + `test:e2e` + `test:flows`                                                                                                                                                                  |
 | `pnpm test:e2e`                         | Playwright E2E (needs `npx playwright install chromium` once)                                                                                                                                       |
 | `pnpm lint` / `lint:fix`                | oxlint (`.oxlintrc.json`) incl. the layer and module boundary rules as custom rules in `oxlint/` (ADR-0020); `pnpm test:lint` tests them                                                            |
-| `pnpm typecheck`                        | `tsc --noEmit`                                                                                                                                                                                      |
+| `pnpm typecheck`                        | `tsc -b`: the app, `src/core` on its own (no JSX, Vite or React types), the Node configs and the MCP server                                                                                         |
 | `pnpm format`                           | Prettier                                                                                                                                                                                            |
-| `pnpm check`                            | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard self-tests                                       |
+| `pnpm check`                            | All guard scripts: forbidden deps, import cycles, source layout, one kind per file, tokens, i18n, models, contrast, file size, traceability, guard and lint-rule self-tests                         |
 | `pnpm run ci`                           | `lint && typecheck && test:coverage && check:coverage && check && build && check:dist && check:size` (`pnpm ci` alone is a pnpm built-in): the whole local quality gate                             |
 | `pnpm check:size`                       | Per-chunk gzip budgets (`scripts/size-budget.json`) and the initial-JS budget                                                                                                                       |
+| `pnpm test:headless`                    | The engine in a page without React or the app (`e2e/headless/`)                                                                                                                                     |
+| `pnpm test:flows`                       | User-journey flows on the dev server, plus the phone export flow on a WebKit iPhone profile                                                                                                         |
 | `pnpm test:golden` / `test:perf`        | Golden-image render tests / production performance baseline                                                                                                                                         |
 | `pnpm test:visual` / `test:pwa`         | Screenshot baselines (3 widths × 2 themes × 2 languages) / offline journey on the production build; component docs are the suite design system's Storybook (`design-system/` at the workspace root) |
 | `pnpm test:xbrowser`                    | Firefox and WebKit end-to-end runs                                                                                                                                                                  |
@@ -156,7 +163,7 @@ Commits run format, lint and typecheck through a `lefthook` pre-commit hook.
 
 ## Architecture
 
-Four top-level folders under `src/` plus `src/test/`, with import rules enforced by oxlint (`rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`) (ADR-0020, ADR-0053). Every unit (a feature, a component folder, a core or shared area) is split into kind folders (`constants/ types/ helpers/ hooks/ services/ stores/ components/ pages/ locales/ tests/`), one kind per file and composition-only pages (ADR-0021). Each kind folder and each component folder has an `index.ts` with explicit named exports (no `export *`); code outside a unit imports the nearest barrel, never a file inside it.
+Four top-level folders under `src/` plus `src/test/`, with import rules enforced by oxlint (`rona/element-types`, `rona/entry-point`, `rona/no-deep-import`, `rona/no-export-all`, `rona/core-door`) (ADR-0020, ADR-0053, ADR-0058). Every unit (a feature, a component folder, a core or shared area) is split into kind folders (`constants/ types/ helpers/ hooks/ services/ stores/ components/ pages/ locales/ tests/`), one kind per file and composition-only pages (ADR-0021). Each kind folder and each component folder has an `index.ts` with explicit named exports (no `export *`); code outside a unit imports the nearest barrel, never a file inside it. The engine in `src/core` is headless (no React, no app code, no translations) and is reached through five doors, `core/{edit,render,export,project,ai}/index.ts` (the data model, codecs, color, storage and types have none). Its stores are `zustand/vanilla`, and `shared/helpers/bind-store.helpers.ts` is the one place a store meets React (ADR-0058).
 
 ```text
 src/
@@ -166,19 +173,21 @@ src/
 ├── features/   # one folder per feature: welcome, library, develop (routes); settings, import, export,
 │               # diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow (modals); each owns its
 │               # screen state, its locales/ and its tests, and can be deleted without editing the app
-├── core/       # React-free engine: entities (data model and trust-boundary guards), render (WebGL2/WebGPU/CPU),
-│               # codecs (RAW/HEIC/TIFF, encoders, EXIF), color, ai (ONNX), export, workers, storage
-│               # (OPFS/IDB/File System Access)
+├── core/       # headless engine: edit, render (WebGL2/WebGPU/CPU), export, project (open, save, import,
+│               # shared catalog), ai (ONNX + bundled models), plus entities (data model and trust-boundary
+│               # guards), codecs (RAW/HEIC/TIFF, encoders, EXIF), color, storage (OPFS/IDB/File System
+│               # Access), workers
 ├── shared/     # components (UI kit on Base UI + complex shared components), services (catalog, processing,
 │               # enhance), events (typed bus), constants, types, helpers, hooks, i18n runtime
 └── test/       # Vitest setup, factories, compat oracle, fixtures, fuzz
+
+training/       # standalone PyTorch project that trains the Auto-Enhance CNN
+                # (outside the Vite build; only the exported .onnx ships)
+e2e/            # cross-cutting Playwright suites: flows, headless, pwa, golden, perf, soak, visual, xbrowser,
+                # deploy (a feature's own specs live in src/features/<x>/tests/e2e-test/)
+design-system/  # read-only copy of the creative-suite design-system guide (spec, tokens, component guides,
+                # logos, catalogue contract); synced from the workspace root, never edited here (ADR-0037)
 ```
-
-training/ # standalone PyTorch project that trains the Auto-Enhance CNN # (outside the Vite build; only the exported .onnx ships)
-e2e/ # cross-cutting Playwright suites: flows, pwa, golden, perf, soak, visual, xbrowser, deploy # (a feature's own specs live in src/features/<x>/tests/e2e-test/)
-design-system/ # read-only copy of the creative-suite design-system guide (spec, tokens, component guides, # logos, catalogue contract); synced from the workspace root, never edited here (ADR-0037)
-
-````
 
 **Render pipeline**: runs per frame on WebGL2 or WebGPU behind one `Renderer` interface, with a CPU fallback.
 
@@ -189,7 +198,7 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
                     compound Add/Subtract/Intersect groups)
        ─▶ BLUR     (half-res gaussian for clarity/NR)
        ─▶ FINISH   (clarity·sharpen·NR·vignette·grain) ─▶ canvas / export
-````
+```
 
 **Decoding.** Import goes through `core/codecs/decode/`:
 
@@ -200,15 +209,15 @@ source ─▶ GEOMETRY (crop·rotate·keystone·distortion·CA)
 
 The large WASM decoders load only when a file needs them.
 
-**Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.rona-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.rona.json` / `.xmp` sidecars sit next to your files. The schema only ever grows additively, so a v1.3.0 project still opens, and v1.3.0 can still read it back.
+**Storage model.** Originals stay in _your_ folder (folder mode) or in OPFS (browser-storage mode). Edits live in a per-project JSON database: `.rona-db.json` in folder mode, OPFS otherwise. Writes are debounced and atomic with `.bak` recovery, and optional `.rona.json` / `.xmp` sidecars sit next to your files. Finished edits are also journaled in IndexedDB until a verified save holds them. The schema only ever grows additively, so a database written by an earlier version still opens (data saved under the old LUMEN name is not read, ADR-0034).
 
 **Routes and modals.** Each page feature exports `routes` from `routes.ts`; the router collects `/src/features/*/routes.ts` by glob and checks that no path is used twice (`assertUniquePaths`). Each modal feature exports `modal` from its `index.ts`; the modal host collects `/src/features/*/index.ts` the same way and registers the ids, so menus hide the items of a removed feature. Every route renders inside its own error boundary (`RouteErrorBoundary`): a crash shows an in-place "Try again" screen, or "Reload" after a failed chunk load, and the app shell stays usable. `scripts/check-feature-removal.ts` proves a feature folder can be deleted.
 
-**i18n.** Messages live in `<unit>/locales/{en,id}.ts` parts, placed at the deepest unit that uses the keys (43 parts). `src/app/i18n/catalogues/{en,id}.ts` merge every part with `import.meta.glob` into one lazy chunk per locale (a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts` holds the locales and the fallback. Only `src/app/i18n` may import a `locales/` folder.
+**i18n.** Messages live in `<unit>/locales/{en,id}.ts` parts, placed at the deepest unit that uses the keys (42 parts). `src/app/i18n/catalogues/{en,id}.ts` merge every part with `import.meta.glob` into one lazy chunk per locale (a duplicate key throws in dev and tests); `src/app/config/i18n.config.ts` holds the locales and the fallback. Only `src/app/i18n` may import a `locales/` folder.
 
 **Tests.** A unit's tests sit beside it: `<unit>/tests/unit-test/<kind>/` (Vitest, mirroring the kind folders), `<unit>/tests/integration-test/` (Vitest, several units together) and `src/features/<x>/tests/e2e-test/` (that feature's Playwright specs). `pnpm test:unit`, `pnpm test:integration` and `pnpm test:all` run them; cross-cutting Playwright specs stay in `e2e/`, shared setup and fixtures in `src/test/`.
 
-Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0057) in the project's decision log, which is kept outside this repository.
+Architecture decisions are recorded as ADRs (ADR-0001 to ADR-0058) in the project's decision log, which is kept outside this repository.
 
 ---
 

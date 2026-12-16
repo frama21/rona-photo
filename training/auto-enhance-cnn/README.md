@@ -14,7 +14,7 @@ model has been trained yet** (no GPU/FiveK in that session). See
 the pass/fail criteria for the next GPU run, and the [runbook](#runbook-the-next-training-run) below.
 
 This directory is **standalone**. It sits outside `src/` on purpose: it is not part of
-the Vite build, is not covered by the FSD import-boundary lint rules, and is not in
+the Vite build, is not covered by the import-boundary lint rules, and is not in
 `tsconfig`. Nothing in the web app imports from here — the only thing that crosses over
 is the exported `.onnx` file and the parameter ranges in `param_spec.json`.
 
@@ -38,7 +38,7 @@ photo (app decode)┤                                    ├─ head ─► 10 p
   (Light + Vibrance + Saturation) is trained; temp/tint are forced to exactly 0.
 
 The key idea: `rona_render.py` is a faithful PyTorch transcription of the **actual
-fragment shader the app runs** (the ADJUST pass in `src/engine/render/shaders.ts`), including
+fragment shader the app runs** (the ADJUST pass in `src/core/render/constants/shaders.constants.ts`), including
 the clamp the default HSL-mixer pass applies before vibrance (added in round 3).
 Every operation in that shader is elementwise and differentiable, so the CNN can be
 trained end-to-end _through_ the renderer.
@@ -113,7 +113,7 @@ python smoke_test.py     # train -> evaluate -> sweep (dry) -> export, synthetic
 one of the 10 parameters receives a finite non-zero gradient.
 
 > That last check is not ceremonial — it caught a real bug. `tint` was receiving zero
-> gradient because `color.ts` computes `1 + abs(t)*0.25`, and torch's `abs()` has
+> gradient because `conversions.helpers.ts` (in `src/core/color/helpers/`) computes `1 + abs(t)*0.25`, and torch's `abs()` has
 > subgradient 0 at exactly zero, which is precisely where training starts (`tanh(0) → 0`).
 > `tint` would have silently never learned. See the comment in `white_balance_gains`.
 
