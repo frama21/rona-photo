@@ -1,6 +1,6 @@
 /**
  * Synthetic catalog seeding for the 10k stress test (PRD Phase 4).
- * Dev-only utility (never in a production build — SRS-ARC-010, `pnpm check:dist`): generates ImageRecords with realistic randomized
+ * Dev-only utility (never in a production build — SRS-ARC-010, `bun run check:dist`): generates ImageRecords with realistic randomized
  * metadata plus a handful of shared tiny thumbnails so the grid renders.
  */
 

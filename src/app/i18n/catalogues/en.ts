@@ -1,7 +1,7 @@
 /**
  * The whole English catalogue: every `locales/en.ts` part under src/, found by glob and merged into one chunk (loaded
  * through `catalogues` in ../index.ts, never imported by a screen). The parts partition the keys; a key declared in two
- * parts throws in development and tests, and `pnpm check:i18n` rejects it too.
+ * parts throws in development and tests, and `bun run check:i18n` rejects it too.
  */
 import type { Catalogue } from "@/shared/i18n"
 

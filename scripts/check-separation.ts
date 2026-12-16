@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { violations } from "./separation-rules.ts"
+import { parseSources } from "./ts-parse.ts"
 
 const BASELINE = "scripts/separation-baseline.json"
 
@@ -26,11 +27,15 @@ function walk(dir: string, out: string[] = []): string[] {
  * Violation counts per file.
  * @returns `{ file: count }` for files with at least one violation, plus every message.
  */
-export function scan(): { counts: Record<string, number>; messages: string[] } {
+export async function scan(): Promise<{ counts: Record<string, number>; messages: string[] }> {
   const counts: Record<string, number> = {}
   const messages: string[] = []
-  for (const f of walk("src").sort((a, b) => (a < b ? -1 : Number(a > b)))) {
-    const v = violations(f, readFileSync(f, "utf8"))
+  const sources = walk("src")
+    .sort((a, b) => (a < b ? -1 : Number(a > b)))
+    .map(file => ({ file, text: readFileSync(file, "utf8") }))
+  const trees = await parseSources(sources)
+  for (const [i, { file: f, text }] of sources.entries()) {
+    const v = await violations(f, text, trees[i])
     if (v.length) {
       counts[f] = v.length
       messages.push(...v)
@@ -52,7 +57,7 @@ export function regressions(counts: Record<string, number>, baseline: Record<str
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { counts, messages } = scan()
+  const { counts, messages } = await scan()
   const total = Object.values(counts).reduce((a, b) => a + b, 0)
   if (process.argv.includes("--update")) {
     writeFileSync(BASELINE, JSON.stringify(counts, null, 2) + "\n")

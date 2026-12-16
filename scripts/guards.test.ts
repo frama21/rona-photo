@@ -2,7 +2,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { asChildUses, findViolations, pkgName } from "./check-deps.ts"
-import { newCycles } from "./check-cycles.ts"
+import { findCycles, importsOf, newCycles } from "./check-cycles.ts"
+import { doubleQuoted } from "./css-quotes.ts"
 import { missingChunks, overBudget } from "./check-size.ts"
 import { layoutProblems } from "./check-layout.ts"
 import { roleOf, violations } from "./separation-rules.ts"
@@ -16,6 +17,7 @@ import { MODELS, sha256 } from "./build-model-manifest.ts"
 import { checkHeaders, checkCrossOriginIsolation, checkModelBytes, modelAssetUrl } from "./verify-deployment.ts"
 import { adrProblems } from "./check-adr.ts"
 import { keysOf, problems as keyProblems, usedIn } from "./check-i18n-keys.ts"
+import { parseSources } from "./ts-parse.ts"
 
 test("deps: new Radix/TanStack package is flagged, baselined one is not", () => {
   const base = ["@radix-ui/react-dialog"]
@@ -32,6 +34,35 @@ test("deps: pkgName handles scopes, subpaths and aliases", () => {
   assert.equal(pkgName("react/jsx-runtime"), "react")
   assert.equal(pkgName("./local"), null)
   assert.equal(pkgName("@/shared/services/catalog"), null)
+})
+
+test("cycles: what counts as an import of another module", () => {
+  const code = `import type { A } from "./types-only"
+import { type B, c } from "./mixed"
+import "./side-effect"
+export * from "./all"
+export type { D } from "./export-type"
+export { e } from "./export-value"
+const lazy = () => import("./lazy")
+type F = import("./in-a-type").F`
+  assert.deepEqual(importsOf("a.ts", code).sort(), [
+    "./all",
+    "./export-value",
+    "./lazy",
+    "./mixed",
+    "./side-effect"
+  ])
+})
+
+test("cycles: found through any length, each reported once", () => {
+  const graph = {
+    "a.ts": ["b.ts"],
+    "b.ts": ["c.ts"],
+    "c.ts": ["a.ts", "d.ts"],
+    "d.ts": ["d.ts"],
+    "e.ts": ["a.ts"]
+  }
+  assert.deepEqual(findCycles(graph), [["a.ts", "b.ts", "c.ts"], ["d.ts"]])
 })
 
 test("cycles: only cycles outside the baseline fail", () => {
@@ -140,12 +171,13 @@ test("deps: asChild as a JSX prop is flagged; prose and identifiers are not", ()
   assert.equal(asChildUses("<Trigger render={<Button />} />"), 0)
 })
 
-test("i18n: JSX text and text attributes are flagged, catalogue calls and symbols are not", () => {
-  assert.equal(findLiterals("<Button>Save</Button>").length, 1)
-  assert.equal(findLiterals('<Button aria-label="Close" title={"Hide"} />').length, 2)
-  assert.equal(findLiterals('<Button>{t("a.b")}</Button>').length, 0)
+test("i18n: JSX text and text attributes are flagged, catalogue calls and symbols are not", async () => {
+  assert.equal((await findLiterals("<Button>Save</Button>")).length, 1)
+  assert.equal((await findLiterals('<Button aria-label="Close" title={"Hide"} />')).length, 2)
+  assert.equal((await findLiterals('<Button>{t("a.b")}</Button>')).length, 0)
   assert.equal(
-    findLiterals('<span>—</span><span>&times;</span><Icon aria-label={t("x.y")} className="Foo Bar" />').length,
+    (await findLiterals('<span>—</span><span>&times;</span><Icon aria-label={t("x.y")} className="Foo Bar" />'))
+      .length,
     0
   )
   assert.equal(i18nRegressions({ "a.tsx": 2 }, { "a.tsx": 2 }).length, 0)
@@ -171,19 +203,22 @@ test("swProblems: a worker that claims clients or lacks the caches is rejected; 
   assert.ok(swProblems("cleanupOutdatedCaches SKIP_WAITING").length > 0)
 })
 
-test("i18n literal scanner sees object copy, nested conditionals and templates, and honours the escape hatches", () => {
-  assert.equal(findLiterals('const item = { label: "Rotate left" }', "x.ts").length, 1)
-  assert.equal(findLiterals('const toast = { title: "Saved", description: "Done" }', "x.ts").length, 2)
+test("i18n literal scanner sees object copy, nested conditionals and templates, and honours the escape hatches", async () => {
+  assert.equal((await findLiterals('const item = { label: "Rotate left" }', "x.ts")).length, 1)
+  assert.equal((await findLiterals('const toast = { title: "Saved", description: "Done" }', "x.ts")).length, 2)
   // A .ts generic arrow is not JSX text.
-  assert.equal(findLiterals("export const f = <T>(p: Promise<T>): Promise<T | null> => p", "x.ts").length, 0)
+  assert.equal(
+    (await findLiterals("export const f = <T>(p: Promise<T>): Promise<T | null> => p", "x.ts")).length,
+    0
+  )
   // An engine label in a split-out label table (*.constants.ts) is rendered through labelOf.
-  assert.equal(findLiterals(`export const TOOLS = [{ label: "Exposure" }]`, "x.constants.ts").length, 0)
-  assert.equal(findLiterals('<p>{a ? "One" : b ? "Two" : "Three"}</p>').length, 3)
-  assert.equal(findLiterals("<p>{`Import ${n} photos`}</p>").length, 1)
-  assert.equal(findLiterals("<p>{`${n}%`}</p>").length, 0) // no words
-  assert.equal(findLiterals('<span>{k ? "Ctrl" : "Alt"}</span>').length, 0) // key caps are the same in every language
-  assert.equal(findLiterals('const m = { label: "Odd" } // i18n-ignore: explained', "x.ts").length, 0)
-  assert.equal(findLiterals('const m = { key: "exposure" }', "x.ts").length, 0) // not a copy property
+  assert.equal((await findLiterals(`export const TOOLS = [{ label: "Exposure" }]`, "x.constants.ts")).length, 0)
+  assert.equal((await findLiterals('<p>{a ? "One" : b ? "Two" : "Three"}</p>')).length, 3)
+  assert.equal((await findLiterals("<p>{`Import ${n} photos`}</p>")).length, 1)
+  assert.equal((await findLiterals("<p>{`${n}%`}</p>")).length, 0) // no words
+  assert.equal((await findLiterals('<span>{k ? "Ctrl" : "Alt"}</span>')).length, 0) // key caps are the same in every language
+  assert.equal((await findLiterals('const m = { label: "Odd" } // i18n-ignore: explained', "x.ts")).length, 0)
+  assert.equal((await findLiterals('const m = { key: "exposure" }', "x.ts")).length, 0) // not a copy property
 })
 
 test("glossary guard: a term must keep its Indonesian word; untranslated messages must be on the reviewed list; style rules", () => {
@@ -275,7 +310,7 @@ test("ADR/doc ownership guard (SRS-ARC-018): a structural change needs a docs/AD
   assert.match(bad[0], /oxlint\/plugin\.js/)
 })
 
-test("separation: a file's role comes from its name, and it may only hold that role's kinds (ADR-0021)", () => {
+test("separation: a file's role comes from its name, and it may only hold that role's kinds (ADR-0021)", async () => {
   assert.equal(roleOf("src/features/x/pages/XPage.tsx"), "view")
   assert.equal(roleOf("src/features/x/components/Foo.tsx"), "component")
   assert.equal(roleOf("src/features/x/helpers/a.helpers.ts"), "helper")
@@ -283,56 +318,67 @@ test("separation: a file's role comes from its name, and it may only hold that r
   assert.equal(roleOf("src/features/x/lib/a.ts"), "unclassified")
   const mixed =
     "const LIMIT = 3\ninterface P { a: number }\nfunction fmt(n: number) { return n }\nexport function Foo(p: P) { return <b>{fmt(LIMIT)}</b> }\n"
-  const v = violations("src/features/x/components/Foo.tsx", mixed)
+  const v = await violations("src/features/x/components/Foo.tsx", mixed)
   assert.equal(v.length, 3)
   assert.deepEqual(
-    violations(
+    await violations(
       "src/features/x/components/Foo.tsx",
       'export function Foo() { return <b /> }\nFoo.displayName = "Foo"\n'
     ),
     []
   )
   assert.deepEqual(
-    violations(
+    await violations(
       "src/features/x/constants/a.constants.ts",
       "export const A = 1\nexport const B = { a: [1] } as const\n"
     ),
     []
   )
   const view = "export function Page() { const [a] = useState(0); return <Foo a={a} /> }\n"
-  assert.ok(violations("src/features/x/pages/XPage.tsx", view).some(m => m.includes("hook call useState")))
-  assert.deepEqual(violations("src/features/x/pages/XPage.tsx", "export function Page() { return <Foo /> }\n"), [])
+  assert.ok((await violations("src/features/x/pages/XPage.tsx", view)).some(m => m.includes("hook call useState")))
+  assert.deepEqual(
+    await violations("src/features/x/pages/XPage.tsx", "export function Page() { return <Foo /> }\n"),
+    []
+  )
   assert.deepEqual(separationRegressions({ a: 2, b: 1 }, { a: 2 }), ["b: 1 violation(s), baseline 0"])
 })
 
-test("separation: an empty Map/Set is service state; one filled with data is a constant", () => {
+test("separation: an empty Map/Set is service state; one filled with data is a constant", async () => {
   assert.deepEqual(
-    violations("src/x/services/a.service.ts", "const cache = new Map()\nexport function get() { return cache }\n"),
+    await violations(
+      "src/x/services/a.service.ts",
+      "const cache = new Map()\nexport function get() { return cache }\n"
+    ),
     []
   )
   assert.equal(
-    violations(
-      "src/x/components/Avatar.tsx",
-      'const EXT = new Set(["jpg"])\nexport function Avatar() { return null }\n'
+    (
+      await violations(
+        "src/x/components/Avatar.tsx",
+        'const EXT = new Set(["jpg"])\nexport function Avatar() { return null }\n'
+      )
     ).length,
     1
   )
   // An empty `{}` / `[]` filled at runtime is state too, not a constant.
-  assert.deepEqual(violations("src/x/services/b.service.ts", "const timers: Record<string, number> = {}\n"), [])
-  assert.equal(violations("src/x/constants/b.constants.ts", "export const items = []\n").length, 1)
-  assert.deepEqual(violations("src/x/constants/b.constants.ts", "export const NONE = {}\n"), [])
+  assert.deepEqual(
+    await violations("src/x/services/b.service.ts", "const timers: Record<string, number> = {}\n"),
+    []
+  )
+  assert.equal((await violations("src/x/constants/b.constants.ts", "export const items = []\n")).length, 1)
+  assert.deepEqual(await violations("src/x/constants/b.constants.ts", "export const NONE = {}\n"), [])
   // A lower-case object of functions is a service facade; a SCREAMING_CASE table of formatters stays a constant.
   assert.deepEqual(
-    violations("src/x/services/d.service.ts", "export const storage = { read() { return 1 } }\n"),
+    await violations("src/x/services/d.service.ts", "export const storage = { read() { return 1 } }\n"),
     []
   )
   assert.deepEqual(
-    violations("src/x/constants/d.constants.ts", "export const FORMAT = { pct: (v: number) => v }\n"),
+    await violations("src/x/constants/d.constants.ts", "export const FORMAT = { pct: (v: number) => v }\n"),
     []
   )
   // A service may run module-load setup; a helper may not.
-  assert.deepEqual(violations("src/x/services/c.service.ts", "onSwitch(() => undefined)\n"), [])
-  assert.equal(violations("src/x/helpers/c.helpers.ts", "onSwitch(() => undefined)\n").length, 1)
+  assert.deepEqual(await violations("src/x/services/c.service.ts", "onSwitch(() => undefined)\n"), [])
+  assert.equal((await violations("src/x/helpers/c.helpers.ts", "onSwitch(() => undefined)\n")).length, 1)
 })
 
 test("post-deploy verification takes each model's address from the built assets", () => {
@@ -343,4 +389,31 @@ test("post-deploy verification takes each model's address from the built assets"
     "https://x/assets/auto-enhance-cnn-09ae2ec4.onnx"
   )
   assert.equal(modelAssetUrl("https://x", "u2netp", assets), null)
+})
+
+test("ts-parse: text and node positions are those of the given source, also after a byte order mark", async () => {
+  const text = '\uFEFF// é😀\nexport const a = "é"'
+  const [tree] = await parseSources([{ file: "a.ts", text }])
+  assert.equal(tree.text, text)
+  assert.equal(tree.statements[0].getText(), 'export const a = "é"')
+})
+
+test("css quotes: single quotes in custom property values become double, the rest is left alone", () => {
+  const css = `:root {
+  --font: 'Inter Variable', system-ui;
+  --img:
+    url('a.png');
+  --say: 'a "quoted" word';
+}
+.a--b:hover { color: red; }`
+  assert.equal(
+    doubleQuoted(css),
+    `:root {
+  --font: "Inter Variable", system-ui;
+  --img:
+    url("a.png");
+  --say: 'a "quoted" word';
+}
+.a--b:hover { color: red; }`
+  )
 })

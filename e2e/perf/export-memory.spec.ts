@@ -1,6 +1,6 @@
 /**
  * Tiled export memory and speed on the PRODUCTION build (ADR-0026, REQ-FTR-004).
- *   pnpm build && pnpm exec playwright test --project=perf e2e/perf/export-memory.spec.ts   -> perf/export.json
+ *   bun run build && bunx playwright test --project=perf e2e/perf/export-memory.spec.ts   -> perf/export.json
  * 1. Soak: five synthetic 48 MP photos exported in one batch with the constrained (phone) profile. Memory is the
  *    resident size of Chromium's renderer processes (the page, its workers, WASM heaps and decoded bitmaps all live
  *    there; it is what Android's low-memory killer and iOS jetsam judge), sampled every second via CDP process ids and

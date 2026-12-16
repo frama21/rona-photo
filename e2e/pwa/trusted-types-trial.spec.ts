@@ -2,7 +2,7 @@
  * Trusted Types report-only trial (SRS-NFR-012, TC-144): runs the two WASM-heavy paths that were the
  * suspected risk — LibRaw RAW decode (its Emscripten glue uses `new Function`) and ONNX Runtime
  * inference (Auto-Enhance) — with `Content-Security-Policy-Report-Only: require-trusted-types-for
- * 'script'` active (served by `pnpm preview` via `securityHeaders`), and records every
+ * 'script'` active (served by `bun run preview` via `securityHeaders`), and records every
  * `securitypolicyviolation` event.
  *
  * **Finding, documented here as the requirement asks:** neither library's own WASM/Emscripten glue

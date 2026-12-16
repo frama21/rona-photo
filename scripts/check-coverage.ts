@@ -1,6 +1,6 @@
 // Coverage ratchet (SRS-NFR-022): per-area line coverage may not drop below scripts/coverage-baseline.json.
 // Areas follow the SRS floors (engine + shared-lib 90 %, stores 80 %, hooks 70 %, UI 60 %); the floors are goals,
-// the baseline is the gate. Run `pnpm test:coverage` first; `--update` rewrites the baseline (raise-only by review).
+// the baseline is the gate. Run `bun run test:coverage` first; `--update` rewrites the baseline (raise-only by review).
 import { readFileSync, writeFileSync } from "node:fs"
 
 /** First matching area wins, so order matters (hooks before UI, stores before everything else). */

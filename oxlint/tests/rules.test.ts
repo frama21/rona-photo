@@ -1,6 +1,6 @@
 // One valid and one invalid case per custom rule, plus the native rules the architecture depends on (restricted
 // imports/globals per layer, hooks deps). Runs the real oxlint binary on fixture files written to a temp copy of the
-// config and the plugin, so it tests exactly what `pnpm lint` does. Run: `pnpm test:lint`.
+// config and the plugin, so it tests exactly what `bun run lint` does. Run: `bun run test:lint`.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"

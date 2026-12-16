@@ -28,13 +28,13 @@ export function modelProblems(
   for (const m of MODELS) {
     const e = manifest.models?.[m.name]
     if (!e) {
-      bad.push(`${m.name}: missing from the manifest (run pnpm models:manifest)`)
+      bad.push(`${m.name}: missing from the manifest (run bun run models:manifest)`)
       continue
     }
     const bytes = read(`${DIR}/${m.name}.onnx`)
     if (bytes.length !== e.size) bad.push(`${m.name}: size ${bytes.length} ≠ manifest ${e.size}`)
     if (sha256(bytes) !== e.sha256)
-      bad.push(`${m.name}: SHA-256 differs from the manifest (run pnpm models:manifest)`)
+      bad.push(`${m.name}: SHA-256 differs from the manifest (run bun run models:manifest)`)
     if (!e.licence || !e.attribution) bad.push(`${m.name}: licence and attribution are required`)
     if (!Number.isInteger(e.version) || e.version < 1) bad.push(`${m.name}: version must be a positive integer`)
     if (e.licence.startsWith("CC-BY") && !(e.credit && readmeText.includes(e.credit)))
@@ -45,7 +45,7 @@ export function modelProblems(
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (!existsSync(MANIFEST)) {
-    console.error(`FAIL ${MANIFEST} is missing (pnpm models:manifest)`)
+    console.error(`FAIL ${MANIFEST} is missing (bun run models:manifest)`)
     process.exit(1)
   }
   const bad = modelProblems(

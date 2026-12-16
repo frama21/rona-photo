@@ -1,6 +1,6 @@
 /**
  * The engine works with no React and no app (ADR-0058).
- *   pnpm exec playwright test --project=headless
+ *   bunx playwright test --project=headless
  */
 import { test, expect } from "@playwright/test"
 import { readFileSync } from "node:fs"

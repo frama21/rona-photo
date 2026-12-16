@@ -78,7 +78,7 @@ export default defineConfig({
         }
       }
     },
-    // Offline journey on the production build with its service worker (needs `pnpm build`; serves it on E2E_PORT, default :4174).
+    // Offline journey on the production build with its service worker (needs `bun run build`; serves it on E2E_PORT, default :4174).
     {
       name: "pwa",
       // One at a time: Auto gives the model 4 s, which tests running side by side can exceed.
@@ -91,11 +91,11 @@ export default defineConfig({
         }
       }
     },
-    // Production-build performance baseline (needs `pnpm build`; serves it on E2E_PORT, default :4174).
-    // Reduced smoke set on the other engines (SRS-NFR-027): `pnpm exec playwright install firefox webkit` once.
+    // Production-build performance baseline (needs `bun run build`; serves it on E2E_PORT, default :4174).
+    // Reduced smoke set on the other engines (SRS-NFR-027): `bunx playwright install firefox webkit` once.
     { name: "firefox", testMatch: "xbrowser/**/*.spec.ts", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", testMatch: "xbrowser/**/*.spec.ts", use: { ...devices["Desktop Safari"] } },
-    // Long-running heap check on the production build (needs `pnpm build`; serves it on E2E_PORT, default :4174). Not part of test:perf.
+    // Long-running heap check on the production build (needs `bun run build`; serves it on E2E_PORT, default :4174). Not part of test:perf.
     {
       name: "soak",
       testMatch: "soak/**/*.spec.ts",
@@ -108,7 +108,7 @@ export default defineConfig({
     },
     { name: "perf", testMatch: "perf/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     // Post-deploy smoke against a real, just-published URL (SRS-NFR-019); skips itself when DEPLOY_URL isn't
-    // set, so it's a no-op unless run by hand after a deploy (`pnpm verify:deploy` / `DEPLOY_URL=... pnpm exec playwright test --project=deploy`).
+    // set, so it's a no-op unless run by hand after a deploy (`bun run verify:deploy` / `DEPLOY_URL=... bunx playwright test --project=deploy`).
     { name: "deploy", testMatch: "deploy/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     {
       // Deterministic software rendering (SwiftShader) so references never depend on a GPU (ADR-0009).
@@ -134,12 +134,12 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `pnpm dev --port ${DEV_PORT} --strictPort`,
+      command: `bun run dev --port ${DEV_PORT} --strictPort`,
       url: `http://localhost:${DEV_PORT}`,
       reuseExistingServer: !process.env.CI
     },
     {
-      command: `pnpm preview --port ${PREVIEW_PORT} --strictPort`,
+      command: `bun run preview --port ${PREVIEW_PORT} --strictPort`,
       url: `http://localhost:${PREVIEW_PORT}`,
       reuseExistingServer: !process.env.CI
     }

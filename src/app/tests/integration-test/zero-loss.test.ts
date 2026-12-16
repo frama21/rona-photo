@@ -43,7 +43,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe("Z1: a tab that dies before the save", () => {
+// Each "tab" loads the app afresh: under coverage on bun that passes the default 5 s.
+describe("Z1: a tab that dies before the save", { timeout: 20_000 }, () => {
   it("keeps the finished edit, the rating and the collection made just before", async () => {
     const tab = await openTab()
     const id = await newProject(tab)

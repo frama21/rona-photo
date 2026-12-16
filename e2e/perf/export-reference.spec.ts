@@ -1,7 +1,7 @@
 /**
  * Pixel reference of the export (ADR-0058, "zero loss"): the same photos, with the same edits, must come out of a new
  * build bit for bit as they came out of the old one. PRODUCTION build, driven through the UI.
- *   EXPORT_REF=/path/ref E2E_PORT=4274 pnpm exec playwright test --project=perf e2e/perf/export-reference.spec.ts --workers=1
+ *   EXPORT_REF=/path/ref E2E_PORT=4274 bunx playwright test --project=perf e2e/perf/export-reference.spec.ts --workers=1
  * The first run writes the files and their hashes to EXPORT_REF; later runs compare with them. Only pixels are hashed
  * (JPEG scan and tables, decompressed PNG, TIFF strips): dates and other metadata may differ. SwiftShader renders the
  * same bits on every run, so a difference is a change in the pipeline.

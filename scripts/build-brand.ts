@@ -1,6 +1,6 @@
 // Draws the RONA brand (ADR-0035) into docs/assets/brand: SVG masters and the PNG icon set rendered with Playwright's
 // Chromium. The mark is a soft-cornered frame (the untouched original) with an ember light on its top-right corner,
-// a clear gap between them (the edit). Run `pnpm brand`, then `pnpm icons` to copy the icons into public/.
+// a clear gap between them (the edit). Run `bun run brand`, then `bun run icons` to copy the icons into public/.
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"

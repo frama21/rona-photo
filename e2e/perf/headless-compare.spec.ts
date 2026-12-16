@@ -1,7 +1,7 @@
 /**
  * One sample of the before / after comparison of the headless core (ADR-0058), taken on a PRODUCTION build.
  *   COMPARE_OUT=/path/runs.jsonl COMPARE_LABEL=before E2E_PORT=4274 \
- *     pnpm exec playwright test --project=perf e2e/perf/headless-compare.spec.ts --workers=1
+ *     bunx playwright test --project=perf e2e/perf/headless-compare.spec.ts --workers=1
  * Everything is driven through the UI, so the same file measures an old build and a new one; each test appends one line
  * to COMPARE_OUT and the caller alternates the builds and repeats. Without COMPARE_OUT the file is skipped.
  * Chromium renders with SwiftShader (forced below): the numbers compare builds on one machine, they are not a GPU's.

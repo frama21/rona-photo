@@ -1,5 +1,5 @@
 // Model manifest (SRS-FTR-050): lists, per model, name, version, size, SHA-256 and licence/attribution. Run
-// `pnpm models:manifest` after replacing a `.onnx`: sizes and hashes are recomputed and the version is bumped
+// `bun run models:manifest` after replacing a `.onnx`: sizes and hashes are recomputed and the version is bumped
 // automatically when a hash changed (that is the cache-busting key, see the runbook). `check:models` fails when a
 // file and the manifest disagree.
 //

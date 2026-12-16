@@ -1,6 +1,6 @@
 /**
  * Performance baseline of the PRODUCTION build (WP-0.3, REQ-PRF-002/006).
- *   pnpm build && pnpm test:perf         -> writes perf/baseline.json
+ *   bun run build && bun run test:perf         -> writes perf/baseline.json
  * Two profiles: `desktop` (unthrottled) and `low-end` (CPU 4x, Slow-4G for the cold load; PRD A-13).
  * Chromium here renders with SwiftShader, so GPU-bound numbers are pessimistic; the metrics that
  * matter for regression (JS scripting per frame, DOM node count, open time) are CPU-side.
@@ -345,7 +345,7 @@ for (const [profile, cfg] of Object.entries(PROFILES)) {
       date: new Date().toISOString().slice(0, 10),
       browser: browser.version(),
       ...(await gpuMeta(browser)),
-      build: "pnpm build (production, vite preview)",
+      build: "bun run build (production, vite preview)",
       chunksGzipOver5KB: Object.fromEntries(dist.filter(d => d.gz > 5000).map(d => [d.f, d.gz]))
     }
     all[profile] = result

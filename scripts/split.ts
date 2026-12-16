@@ -8,8 +8,9 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
-import ts from "@typescript/typescript6"
-import { kindsOf, parse, ROLES, roleOf } from "./separation-rules.ts"
+import * as ts from "typescript/unstable/ast"
+import { kindsOf, ROLES, roleOf } from "./separation-rules.ts"
+import { hasModifier, isTypeOnlyClause, parseSources } from "./ts-parse.ts"
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..")
 const SCAN = ["src", "e2e"]
@@ -64,7 +65,8 @@ function allFiles(): string[] {
    * @param dir - Repo-relative directory.
    */
   const visit = (dir: string): void => {
-    for (const name of readdirSync(join(ROOT, dir))) {
+    // Sorted: node returns names in order, bun does not.
+    for (const name of readdirSync(join(ROOT, dir)).sort()) {
       if (name === "node_modules") continue
       const rel = `${dir}/${name}`
       if (statSync(join(ROOT, rel)).isDirectory()) visit(rel)
@@ -160,14 +162,14 @@ function referenced(node: ts.Node): Set<string> {
       const isProp =
         (p && ts.isPropertyAccessExpression(p) && p.name === n) ||
         (p && ts.isPropertyAssignment(p) && p.name === n) ||
-        (p && ts.isPropertySignature(p) && p.name === n) ||
+        (p && ts.isPropertySignatureDeclaration(p) && p.name === n) ||
         (p && ts.isPropertyDeclaration(p) && p.name === n) ||
         (p && ts.isMethodDeclaration(p) && p.name === n) ||
         (p && ts.isJsxAttribute(p) && p.name === n) ||
         (p && ts.isQualifiedName(p) && p.right === n)
       if (!isProp) names.add(n.text)
     }
-    ts.forEachChild(n, visit)
+    n.forEachChild(visit)
   }
   visit(node)
   return names
@@ -185,16 +187,16 @@ function importsOf(sf: { statements: readonly ts.Statement[] }): Map<string, Omi
     const spec = (st.moduleSpecifier as ts.StringLiteral).text
     const clause = st.importClause
     if (clause.name)
-      map.set(clause.name.text, { spec, imported: "default", typeOnly: clause.isTypeOnly, kind: "default" })
+      map.set(clause.name.text, { spec, imported: "default", typeOnly: isTypeOnlyClause(clause), kind: "default" })
     const nb = clause.namedBindings
     if (nb && ts.isNamespaceImport(nb))
-      map.set(nb.name.text, { spec, imported: "*", typeOnly: clause.isTypeOnly, kind: "namespace" })
+      map.set(nb.name.text, { spec, imported: "*", typeOnly: isTypeOnlyClause(clause), kind: "namespace" })
     if (nb && ts.isNamedImports(nb))
       for (const el of nb.elements)
         map.set(el.name.text, {
           spec,
           imported: (el.propertyName ?? el.name).text,
-          typeOnly: clause.isTypeOnly || el.isTypeOnly,
+          typeOnly: isTypeOnlyClause(clause) || el.isTypeOnly,
           kind: "named"
         })
   }
@@ -259,9 +261,7 @@ function renderSpecImports(spec: string, g: SpecGroup): string[] {
  */
 function exported(st: ts.Statement, sf: ts.SourceFile): string {
   const full = st.getFullText(sf).replace(/^\s*\n/, "")
-  const isExported =
-    ts.canHaveModifiers(st) && ts.getModifiers(st)?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)
-  if (isExported) return full.trim()
+  if (hasModifier(st, ts.SyntaxKind.ExportKeyword)) return full.trim()
   const lead = full.slice(0, full.length - st.getText(sf).length)
   return (lead + "export " + st.getText(sf)).trim()
 }
@@ -282,6 +282,18 @@ function inferRole(found: Set<string>): string {
 
 const writes = new Map() // file → new text
 const manual: string[] = []
+const trees = new Map<string, ts.SourceFile>()
+
+/**
+ * Syntax trees of files, parsing only those whose text is new, all in one compiler process.
+ * @param sources - The files and their current text.
+ * @returns One tree per file, in order.
+ */
+async function treesOf(sources: { file: string; text: string }[]): Promise<ts.SourceFile[]> {
+  const stale = sources.filter(s => trees.get(s.file)?.text !== s.text)
+  ;(await parseSources(stale)).forEach((sf, i) => trees.set(stale[i].file, sf))
+  return sources.map(s => trees.get(s.file)!)
+}
 
 /**
  * A file's current text, pending writes first.
@@ -291,9 +303,12 @@ const manual: string[] = []
 const read = (f: string): string | null =>
   writes.get(f) ?? (existsSync(join(ROOT, f)) ? readFileSync(join(ROOT, f), "utf8") : null)
 
-for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
+const files = inputs.map(f => f.replace(/^\.\//, ""))
+// All inputs at once; one that an earlier input rewrote is parsed again.
+await treesOf(files.map(file => ({ file, text: read(file)! })))
+for (const file of files) {
   const text = read(file)!
-  const sf = parse(file, text)
+  const [sf] = await treesOf([{ file, text }])
   const isTsx = file.endsWith(".tsx")
   const decls = sf.statements.map(st => ({ st, kinds: kindsOf(st, isTsx) }))
   const found = new Set(decls.flatMap(d => d.kinds.map(k => k.kind)))
@@ -432,16 +447,19 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
   // Rewrite every importer of a moved, exported symbol.
   const exportedMoved = new Map<string, (typeof moves)[number]>() // name → target
   for (const m of moves)
-    if (ts.canHaveModifiers(m.st) && ts.getModifiers(m.st)?.some(x => x.kind === ts.SyntaxKind.ExportKeyword))
-      for (const n of m.names) exportedMoved.set(n, m)
+    if (hasModifier(m.st, ts.SyntaxKind.ExportKeyword)) for (const n of m.names) exportedMoved.set(n, m)
   if (!exportedMoved.size) continue
   const fileStem = stem(file)
+  const importers: { file: string; text: string }[] = []
   for (const other of allFiles()) {
     if (other === file || byTarget.has(other)) continue
     const otext = read(other)!
-    if (!otext.includes(posix.basename(fileStem)) && !otext.includes(posix.basename(posix.dirname(fileStem))))
-      continue
-    const osf = parse(other, otext)
+    if (otext.includes(posix.basename(fileStem)) || otext.includes(posix.basename(posix.dirname(fileStem))))
+      importers.push({ file: other, text: otext })
+  }
+  const importerTrees = await treesOf(importers)
+  for (const [at, { file: other, text: otext }] of importers.entries()) {
+    const osf = importerTrees[at]
     let changed = otext
     const edits: [ts.Statement, string][] = []
     for (const st of osf.statements) {
@@ -478,7 +496,7 @@ for (const file of inputs.map(f => f.replace(/^\.\//, ""))) {
       }
       if (!go.size) continue
       const typeOnlyStmt = isImp
-        ? (st as ts.ImportDeclaration).importClause!.isTypeOnly
+        ? isTypeOnlyClause((st as ts.ImportDeclaration).importClause)
         : (st as ts.ExportDeclaration).isTypeOnly
       const kw = isImp ? "import" : "export"
       const lines: string[] = []

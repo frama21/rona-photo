@@ -2,7 +2,7 @@
  * The phone half of headless-compare.spec.ts: one sample on a real Android GPU, in the phone's own Chrome.
  *   adb reverse tcp:4274 tcp:4274 && adb forward tcp:9333 localabstract:chrome_devtools_remote
  *   COMPARE_CDP=http://127.0.0.1:9333 COMPARE_OUT=… COMPARE_LABEL=… E2E_PORT=4274 \
- *     pnpm exec playwright test --project=perf e2e/perf/headless-compare-phone.spec.ts --workers=1
+ *     bunx playwright test --project=perf e2e/perf/headless-compare-phone.spec.ts --workers=1
  * Chrome must be in the foreground with the screen on. The test opens its own tab, clears only the storage of the tested
  * origin, and closes the tab. The drag is a real touch (`adb shell input swipe`), and every time is taken inside the
  * page, so a slow link to this computer adds nothing to the numbers. The offline cache of the app is kept between

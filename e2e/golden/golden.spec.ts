@@ -1,8 +1,8 @@
 /**
  * Golden-image render tests (REQ-TST-001, SRS-ENG-002/003).
- *   pnpm test:golden            compare against references
- *   GOLDEN_UPDATE=1 pnpm test:golden   (re)write references — only ever from a known-good build
- *   GOLDEN_MEASURE=1 pnpm test:golden:measure   measure nondeterminism (writes measurement.json)
+ *   bun run test:golden            compare against references
+ *   GOLDEN_UPDATE=1 bun run test:golden   (re)write references — only ever from a known-good build
+ *   GOLDEN_MEASURE=1 bun run test:golden:measure   measure nondeterminism (writes measurement.json)
  * References are rendered by Chromium on SwiftShader (software GL/Vulkan) so they do not depend on a GPU.
  */
 import { test, expect, type Page } from "@playwright/test"

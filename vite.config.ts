@@ -22,7 +22,7 @@ export { CONTENT_SECURITY_POLICY, securityHeaders }
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
 
-// pnpm does not hoist workbox-window (a vite-plugin-pwa dependency), but the
+// workbox-window is a vite-plugin-pwa dependency, not ours (a strict install layout does not hoist it), but the
 // virtual:pwa-register module imports it from app code. Resolve the package
 // through vite-plugin-pwa's own dependency tree and alias its ESM entry.
 const workboxWindow = resolve(
@@ -79,7 +79,7 @@ const classicScript = (url: string, source: string): Plugin => {
  * without 'unsafe-inline' blocks it, the preamble never runs, and the dev app
  * is a blank page. A dev CSP could only exist by adding 'unsafe-inline' — i.e.
  * a different, weaker policy than production's, which is worse than none: it
- * would pass while the real policy fails. `pnpm preview` is the CSP check.
+ * would pass while the real policy fails. `bun run preview` is the CSP check.
  */
 function cspMetaPlugin(): Plugin {
   return {
@@ -307,7 +307,7 @@ export default defineConfig(() => ({
   build: {
     target: "es2022",
     modulePreload: true,
-    // Real per-chunk budgets live in scripts/size-budget.json (pnpm check:size). The only chunk over Vite's generic
+    // Real per-chunk budgets live in scripts/size-budget.json (bun run check:size). The only chunk over Vite's generic
     // 500 kB warning is libheif-bundle (~2 MB, its WASM inlined), lazy-loaded only when a HEIC is imported (ADR-0019).
     chunkSizeWarningLimit: 2100,
     rollupOptions: {

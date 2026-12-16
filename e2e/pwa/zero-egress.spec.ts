@@ -2,7 +2,7 @@
  * Zero egress (SRS-NFR-011, TC-143): nothing the user's photos or edits touch — import, develop,
  * an AI operation, export — ever leaves the device. Every network request during that journey is
  * recorded and must resolve to the page's own origin (or `data:`/`blob:`, which never hit the wire).
- * Runs on the production build (`pnpm preview`), not the dev server, so HMR's own websocket traffic
+ * Runs on the production build (`bun run preview`), not the dev server, so HMR's own websocket traffic
  * doesn't need special-casing.
  */
 import { test, expect } from "@playwright/test"

@@ -3,7 +3,7 @@
 // explicit named re-exports, `export *` is replaced by explicit lists, and deep imports go through the barrels.
 //
 //   node scripts/barrels.ts --dry                preview (numbers + reasons), writes nothing
-//   node scripts/barrels.ts --apply              write barrels, rewrite imports, run prettier on what changed
+//   node scripts/barrels.ts --apply              write barrels, rewrite imports, format what changed with `bun fmt`
 //   options: --root=<dir>        repository to work on (default: cwd)
 //            --report=<file>     JSON with every kept-deep import, clash, cycle and worker downgrade
 //            --dynamic=rewrite|keep   dynamic `import()` of non-page files (default keep: rewriting them folds lazy chunks)
@@ -17,7 +17,8 @@
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
 import { join, posix, relative, resolve, sep } from "node:path"
 import { execFileSync } from "node:child_process"
-import ts from "@typescript/typescript6"
+import * as ts from "typescript/unstable/ast"
+import { hasModifier, isTypeOnlyClause, parseSources } from "./ts-parse.ts"
 
 // ---------------------------------------------------------------------------------------------------------------
 // Settings
@@ -122,6 +123,12 @@ interface Parsed {
 }
 
 const parsed = new Map<string, Parsed>()
+const trees = new Map<string, ts.SourceFile>()
+/** Parses files in one go, for `parseFile`: every file on disk before it is read, and again after its text changes. */
+const preparse = async (paths: string[]): Promise<void> => {
+  const out = await parseSources(paths.map(file => ({ file, text: src.get(file) ?? "" })))
+  paths.forEach((p, i) => trees.set(p, out[i]))
+}
 
 const resolveSpec = (from: string, spec: string): string | undefined => {
   let base: string
@@ -134,14 +141,7 @@ const resolveSpec = (from: string, spec: string): string | undefined => {
 }
 
 const parseFile = (p: string): Parsed => {
-  const text = src.get(p) ?? ""
-  const sf = ts.createSourceFile(
-    p,
-    text,
-    ts.ScriptTarget.Latest,
-    true,
-    p.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-  )
+  const sf = trees.get(p) as ts.SourceFile
   const out: Parsed = {
     sf,
     refs: [],
@@ -153,8 +153,6 @@ const parseFile = (p: string): Parsed => {
     hasCode: false,
     pkgs: new Set()
   }
-  const hasMod = (n: ts.Node, k: ts.SyntaxKind): boolean =>
-    !!ts.canHaveModifiers(n) && !!ts.getModifiers(n)?.some(m => m.kind === k)
   const note = (spec: string): void => {
     if (!spec.startsWith(".") && !spec.startsWith("@/")) out.pkgs.add(spec)
   }
@@ -173,7 +171,7 @@ const parseFile = (p: string): Parsed => {
         litEnd: st.moduleSpecifier.getEnd(),
         stmtStart: st.getStart(sf),
         stmtEnd: st.getEnd(),
-        typeOnly: !!c?.isTypeOnly,
+        typeOnly: isTypeOnlyClause(c),
         opaque: !c || !!c.name || (!!c.namedBindings && ts.isNamespaceImport(c.namedBindings)),
         star: false,
         lazyPage: false
@@ -183,13 +181,13 @@ const parseFile = (p: string): Parsed => {
         ref.elements = c.namedBindings.elements.map(e => ({
           imported: (e.propertyName ?? e.name).text,
           local: e.name.text,
-          type: clause.isTypeOnly || e.isTypeOnly
+          type: isTypeOnlyClause(clause) || e.isTypeOnly
         }))
         for (const e of ref.elements) out.bindings.set(e.local, { spec, imported: e.imported, type: e.type })
       }
-      if (c?.name) out.bindings.set(c.name.text, { spec, imported: "default", type: !!c.isTypeOnly })
+      if (c?.name) out.bindings.set(c.name.text, { spec, imported: "default", type: isTypeOnlyClause(c) })
       if (c?.namedBindings && ts.isNamespaceImport(c.namedBindings))
-        out.bindings.set(c.namedBindings.name.text, { spec, imported: "*", type: !!c.isTypeOnly })
+        out.bindings.set(c.namedBindings.name.text, { spec, imported: "*", type: isTypeOnlyClause(c) })
       out.refs.push(ref)
     } else if (ts.isExportDeclaration(st)) {
       if (st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier)) {
@@ -229,8 +227,8 @@ const parseFile = (p: string): Parsed => {
     } else if (ts.isExportAssignment(st)) {
       out.hasDefault = true
     } else {
-      const exported = hasMod(st, ts.SyntaxKind.ExportKeyword)
-      const isDefault = hasMod(st, ts.SyntaxKind.DefaultKeyword)
+      const exported = hasModifier(st, ts.SyntaxKind.ExportKeyword)
+      const isDefault = hasModifier(st, ts.SyntaxKind.DefaultKeyword)
       const add = (name: string | undefined, type: boolean): void => {
         if (!name) return
         out.decls.set(name, type)
@@ -243,7 +241,8 @@ const parseFile = (p: string): Parsed => {
       else if (ts.isVariableStatement(st)) {
         const bind = (b: ts.BindingName): void => {
           if (ts.isIdentifier(b)) add(b.text, false)
-          else for (const el of b.elements) if (ts.isBindingElement(el)) bind(el.name)
+          // An array hole (`[, b]`) is a binding element without a name.
+          else for (const el of b.elements) if (ts.isBindingElement(el) && el.name) bind(el.name)
         }
         for (const d of st.declarationList.declarations) bind(d.name)
       }
@@ -255,7 +254,7 @@ const parseFile = (p: string): Parsed => {
   const visit = (n: ts.Node): void => {
     if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword && n.arguments.length === 1) {
       const a = n.arguments[0]
-      if (ts.isStringLiteralLike(a)) {
+      if (ts.isStringLiteral(a) || ts.isNoSubstitutionTemplateLiteral(a)) {
         note(a.text)
         // `lazy(() => import(...))` loads a page: it stays direct.
         let lazyPage = false
@@ -300,7 +299,7 @@ const parseFile = (p: string): Parsed => {
         qualifier: q && ts.isIdentifier(q) ? { name: q.text, start: q.getStart(sf), end: q.getEnd() } : undefined
       })
     }
-    ts.forEachChild(n, visit)
+    n.forEachChild(visit)
   }
   visit(sf)
   for (const r of out.refs) r.target = resolveSpec(p, r.spec)
@@ -392,6 +391,8 @@ const keepDeep = (file: string, spec: string, reason: string): undefined => {
 // ---------------------------------------------------------------------------------------------------------------
 // Step 0: replace `export *` by explicit lists (in memory, before anything else is computed)
 
+await preparse(allPaths)
+
 const isStarRef = (r: Ref): boolean => r.kind === "reexport" && r.star && !r.elements && !r.typeOnly
 const starFiles = allPaths.filter(p => P(p).refs.some(isStarRef))
 let starReplaced = 0
@@ -414,6 +415,7 @@ for (const p of starFiles) {
   src.set(p, text)
 }
 // Everything below works on the expanded sources.
+await preparse(starFiles)
 parsed.clear()
 expCache.clear()
 
@@ -1075,13 +1077,8 @@ if (APPLY) {
       changed.push(b.index)
     }
   }
-  const bin = join(ROOT, "node_modules/.bin/prettier")
-  if (changed.length && existsSync(bin))
-    for (let i = 0; i < changed.length; i += 200)
-      execFileSync(bin, ["--write", "--log-level", "warn", ...changed.slice(i, i + 200)], {
-        cwd: ROOT,
-        stdio: "inherit"
-      })
+  for (let i = 0; i < changed.length; i += 200)
+    execFileSync("bun", ["fmt", ...changed.slice(i, i + 200)], { cwd: ROOT, stdio: "inherit" })
   console.log(`wrote ${changed.length} files`)
 } else if (flag("list")) {
   for (const b of newBarrels) console.log(`${onDisk(b.index) ? "refresh" : "create "} ${b.index}`)

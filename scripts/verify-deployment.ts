@@ -97,12 +97,12 @@ async function main() {
   const res = await fetch(root, { redirect: "follow" })
   problems.push(...checkHeaders(res.headers), ...checkCrossOriginIsolation(res.headers))
 
-  // The same build CI deployed: run after `pnpm build`.
+  // The same build CI deployed: run after `bun run build`.
   const assets = readdirSync("dist/assets")
   for (const m of MODELS) {
     const url = modelAssetUrl(root, m.name, assets)
     if (!url) {
-      problems.push(`model ${m.name}: not in dist/assets (run pnpm build first)`)
+      problems.push(`model ${m.name}: not in dist/assets (run bun run build first)`)
       continue
     }
     const r = await fetch(url)

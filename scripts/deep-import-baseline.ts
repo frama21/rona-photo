@@ -15,8 +15,8 @@ function currentHits(): Record<string, string[]> {
   let out = ""
   try {
     out = execFileSync(
-      "pnpm",
-      ["exec", "oxlint", "-c", "oxlint/structure-rules.oxlintrc.json", "-f", "unix", "src"],
+      "node_modules/.bin/oxlint",
+      ["-c", "oxlint/structure-rules.oxlintrc.json", "-f", "unix", "src"],
       {
         encoding: "utf8"
       }
