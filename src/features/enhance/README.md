@@ -30,7 +30,7 @@ There are no `services/` or `constants/` folders. The enhance engine lives in `s
 
 ## Dependencies
 
-- `@/shared/i18n`, `@/shared/components`, `@/shared/helpers`, `@/shared/entities`.
+- `@/shared/i18n`, `@/shared/components`, `@/shared/helpers`, `@/core/entities`.
 - `@/shared/services` (the enhance run, model probe and batch code).
 - `@/app/stores` (`ModalEntry`, UI store: `enhanceTargetIds`, catalog).
 

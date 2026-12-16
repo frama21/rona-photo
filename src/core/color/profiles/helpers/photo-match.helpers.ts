@@ -8,8 +8,8 @@
  */
 
 import type { LinearImage } from "@/core/color/types"
-import type { PhotoMatch } from "@/shared/entities/edit-settings"
-import { readPhotoMatch } from "@/shared/entities/edit-settings"
+import type { PhotoMatch } from "@/core/entities/edit-settings"
+import { readPhotoMatch } from "@/core/entities/edit-settings"
 import {
   CLIP_HIGH,
   CLIP_LOW,

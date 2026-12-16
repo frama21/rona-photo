@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { auditDisk, projectRoot, readProject, writeMarks } from "../disk"
-import { catalogStatus } from "../../src/shared/entities/catalog/index"
+import { catalogStatus } from "../../src/core/entities/catalog/index"
 
 let dir: string
 const image = (id: string, path: string, extra: object = {}) => ({

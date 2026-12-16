@@ -1,8 +1,8 @@
-import { type ImageRecord, renderSignature } from "@/shared/entities/image-record"
+import { type ImageRecord, renderSignature } from "@/core/entities/image-record"
 import { tileCache } from "../services"
 import type { Look } from "@/features/develop/components/presets/types"
 import * as React from "react"
-import { applyPartialSettings } from "@/shared/entities/edit-settings"
+import { applyPartialSettings } from "@/core/entities/edit-settings"
 import { renderSettingsPreview } from "@/shared/services/catalog"
 import { REFRESH_DEBOUNCE_MS, TILE_CACHE_MAX, TILE_PX } from "@/features/develop/components/presets/constants"
 

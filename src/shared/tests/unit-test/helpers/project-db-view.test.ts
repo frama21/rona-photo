@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { PROJECT_DB_FILES, readProjectDb, type DbApp, type ProjectDbView } from "@/shared/entities/project-db-view"
+import { PROJECT_DB_FILES, readProjectDb, type DbApp, type ProjectDbView } from "@/core/entities/project-db-view"
 
 /** The contract lives in the design system: the cases are read from there, not copied (E3-1). */
 const DIR = join(process.cwd(), "design-system/lib/project-db-fixtures")

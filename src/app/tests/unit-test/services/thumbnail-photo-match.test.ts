@@ -68,7 +68,7 @@ vi.mock("@/shared/services/processing/services/photo-match.service", async () =>
  * @returns The record.
  */
 async function raw() {
-  const { createDefaultEditSettings } = await import("@/shared/entities/edit-settings")
+  const { createDefaultEditSettings } = await import("@/core/entities/edit-settings")
   return {
     id: "a",
     isRaw: true,
@@ -132,7 +132,7 @@ describe("thumbnail of a RAW and its camera match", () => {
     const image = await raw()
     ;(image.editSettings as { exposure: number }).exposure = 0.7
     image.processed = processed
-    const { renderSignature, SOURCE_SIG } = await import("@/shared/entities/image-record")
+    const { renderSignature, SOURCE_SIG } = await import("@/core/entities/image-record")
     expect(renderSignature(image as never)).not.toBe(SOURCE_SIG)
     linear.value = null
     state.catalog.images = [image]
@@ -172,7 +172,7 @@ describe("thumbnail of a RAW and its camera match", () => {
   it("calls a thumbnail rendered before the match stale, though its signature is the record's", async () => {
     const image = await raw()
     state.catalog.images = [image]
-    const { renderSignature } = await import("@/shared/entities/image-record")
+    const { renderSignature } = await import("@/core/entities/image-record")
     state.catalog.thumbSigs = { a: renderSignature(image as never) }
     const { isThumbnailCurrent } = await load()
     expect(isThumbnailCurrent(image as never)).toBe(false)

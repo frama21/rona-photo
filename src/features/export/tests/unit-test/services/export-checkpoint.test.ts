@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { advanceCheckpoint, readExportCheckpoint, writeExportCheckpoint } from "@/features/export/services"
 import { effectiveExportSettings } from "@/features/export/helpers"
 import type { ExportCheckpoint } from "@/features/export/types"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 
 const settings = { format: "png", bitDepth: 16, quality: 80 } as ExportSettings
 const cp: ExportCheckpoint = {

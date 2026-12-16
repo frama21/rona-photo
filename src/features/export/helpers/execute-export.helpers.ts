@@ -1,5 +1,5 @@
-import type { ExportSettings } from "@/shared/entities/preset"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ExportSettings } from "@/core/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { exportImages, getLastExportFolder } from "../services/export.service"
 import type { ExportDestination } from "@/features/export/types"
 import { toast } from "@/shared/components/ui"

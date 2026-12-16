@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import type { LinearImage } from "@/core/color/types"
 import { serialQueue } from "@/core/helpers"
 import { storage } from "@/core/storage/services"

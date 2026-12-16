@@ -1,4 +1,4 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 import type { TileUniforms } from "@/core/render/types"
 import { clamp } from "@/core/helpers"
 import { sharpenTerms } from "@/core/render/helpers/detail-scale.helpers"

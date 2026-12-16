@@ -89,9 +89,10 @@ src/
 │               #   persistence/), config/, i18n/ (merges every locales/ part), styles/, tests/
 ├── features/   # One folder per feature. Routes: welcome, library, develop. Modals: settings, import, export,
 │               #   diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow.
-├── core/       # React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage, helpers.
+├── core/       # React-free engine: entities/ (data model + trust-boundary guards), render, codecs, color, ai,
+│               #   export, workers, storage, helpers. Checked alone by tsconfig.core.json.
 └── shared/     # Code used by two or more features: components/ (ui/ primitives + complex components),
-                #   entities/ (data model + trust-boundary guards), hooks/, helpers/, i18n/ (runtime), locales/ (shared words).
+                #   hooks/, helpers/, i18n/ (runtime), locales/ (shared words).
 └── test/       # setup, factories, compat oracle (frozen v1.3.0 hydrate + snapshots), fixtures, fuzz
 mcp/            # the MCP server for any AI agent (Node, stdio, outside src: never in the app bundle); its tests are mcp/tests
 e2e/            # cross-cutting Playwright suites (a feature's own specs live in src/features/<x>/tests/e2e-test/)
@@ -107,7 +108,7 @@ Import rules (custom oxlint rules `rona/element-types`, `rona/entry-point`, `ron
 | `app/`                        | everything; a feature only through its `routes.ts` / `index.ts` (and `locales/*`, `src/app/i18n` only) |
 | `app/stores`, `app/config`    | `core`, `shared` (never a feature)                                                                     |
 | `features/<f>`                | itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared`                               |
-| `core/`                       | `core`, `shared/entities` (`core/storage` may also use `@/shared/i18n`)                                |
+| `core/`                       | `core` (the data model is `core/entities`)                                                             |
 | `shared/components/ui` (etc.) | `shared` only (pure primitives: props, no store, no core)                                              |
 | `shared/components/<complex>` | `shared`, `core`, `app/stores` (a complex component may use the global store)                          |
 | `shared/` (rest)              | `shared`, `core`                                                                                       |
@@ -443,8 +444,8 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   `scripts/build-jpeg-wasm.sh` (Docker, pinned emsdk image, SHA-256-checked libjpeg-turbo source) plus
   `scripts/jpeg-wasm/rona_jpeg.c`. Change the C wrapper, re-run the script and commit both; lint and Prettier skip the
   vendor folder.
-- **`core/` may only import `core/` and `shared/entities`.** Not a style guideline — an oxlint boundary rule
-  (ADR-0002, ADR-0020): no React, no DOM, no store. A constant the engine needs (e.g. `RAW_EXTENSIONS`,
+- **`core/` may only import `core/`.** Not a style guideline — an oxlint boundary rule and its own typecheck
+  (`tsconfig.core.json`, ADR-0058): no React, no DOM, no store, no translations, no Vite syntax. A constant the engine needs (e.g. `RAW_EXTENSIONS`,
   `MAX_LUT_CUBE_SIZE`) is defined in `core/` and _re-exported_ from `app/config/app.config.ts` for everyone else —
   never the other way around. Model-load progress reaches the status bar through an injected reporter.
 - **`vite.config.ts` and `src/` are different TypeScript projects.** `vite.config.ts` is covered by
@@ -470,7 +471,7 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   assertion can pass even when something is actually trying to phone home. Pair it with a
   `securitypolicyviolation`/console listener if the test's whole point is catching that regression
   (see `e2e/pwa/zero-egress.spec.ts`).
-- **Additive-only schema migrations.** `shared/entities/project-db`'s migrations only ever _add_ an
+- **Additive-only schema migrations.** `core/entities/project-db`'s migrations only ever _add_ an
   optional field with a default — never rename or remove one. That's what makes the v1.3.0 ↔ v2
   rollback guarantee possible: dropping the new field recovers the old database exactly (see
   `tests/compat/upgrade-rehearsal.test.ts`).
@@ -489,10 +490,10 @@ Real pitfalls hit during this codebase's own development — not hypothetical on
   viewport to be at least the `MOBILE_MAX` width.
 - **The MCP server (`mcp/`) is plain Node, outside the bundle.** Run it with `node mcp/server.ts` (Node type stripping: no
   enums, no parameter properties; `tsconfig.mcp.json` is in `tsc -b`). It reuses pure helpers from
-  `src/shared/entities/{catalog,mcp-bridge}`, whose relative imports have no extension: `mcp/resolve-hook.ts` adds it, so
+  `src/core/entities/{catalog,mcp-bridge}`, whose relative imports have no extension: `mcp/resolve-hook.ts` adds it, so
   those two folders must stay free of `@/` aliases, React and DOM. `ws`, `zod` and `@modelcontextprotocol/sdk` are imported
   from `mcp/` only. The tab's side is `src/app/services/mcp-bridge/` (lazy: nothing loads or connects while Settings >
   MCP is off; a change that makes it connect with the switch off breaks the zero-egress test). A new tool: its
-  params parser in `shared/entities/mcp-bridge`, the handler in `mcp-tools.service.ts` (through an existing store action),
+  params parser in `core/entities/mcp-bridge`, the handler in `mcp-tools.service.ts` (through an existing store action),
   the registration in `mcp/tools/`, and a row in `design-system/foundations/Mcp.mdx` (edit it in the workspace root, not here).
   The e2e `e2e/flows/mcp.spec.ts` spawns the real server against the dev server (port 5174, or `E2E_DEV_PORT`).

@@ -5,13 +5,13 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { createHash } from "node:crypto"
-import { hydrateEditSettings as liveHydrate } from "@/shared/entities/edit-settings"
-import { hydrateMasks as liveMasks } from "@/shared/entities/masks"
+import { hydrateEditSettings as liveHydrate } from "@/core/entities/edit-settings"
+import { hydrateMasks as liveMasks } from "@/core/entities/masks"
 import { parsePresetFile, serializePresets } from "@/features/develop/components/presets"
-import { parseXmpString } from "@/shared/entities/xmp"
+import { parseXmpString } from "@/core/entities/xmp"
 import { atomicWriteJSONInDirectory, readJSONFromDirectory } from "@/core/storage/helpers"
 import { hydrateEditSettings as frozenSettings, hydrateMasks as frozenMasks } from "./frozen"
-import { CURRENT_SCHEMA, migrateProjectDB } from "@/shared/entities/project-db"
+import { CURRENT_SCHEMA, migrateProjectDB } from "@/core/entities/project-db"
 import * as C from "./corpus"
 import { liveSettingsV130 } from "./additive"
 

@@ -2,7 +2,7 @@
 // shared catalog on disk.
 import { z } from "zod"
 import { readProject, writeMarks } from "../disk.ts"
-import { parseSetMarks, resolvePhotos } from "../../src/shared/entities/mcp-bridge/index.ts"
+import { parseSetMarks, resolvePhotos } from "../../src/core/entities/mcp-bridge/index.ts"
 import { BridgeError } from "../bridge.ts"
 import { placeOf, run, viaTab, type ToolContext, type ToolExtra } from "./shared.ts"
 

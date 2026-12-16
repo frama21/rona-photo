@@ -8,7 +8,7 @@ import {
   extractPanels,
   applyPartialSettings,
   settingsEqual
-} from "@/shared/entities/edit-settings"
+} from "@/core/entities/edit-settings"
 
 describe("settings utils", () => {
   it("detects modified panels", () => {

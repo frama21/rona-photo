@@ -2,9 +2,9 @@
  * Photo match (ADR-0032), one path for Develop, the background warm-up and the thumbnails: whether a RAW still needs its
  * default profile fitted to its camera preview, the fit itself, and how its result lands on the photo's record.
  */
-import type { ImageRecord } from "@/shared/entities/image-record"
-import { isPv2Raw } from "@/shared/entities/image-record"
-import { DEFAULT_CAMERA_PROFILE, type PhotoLook } from "@/shared/entities/edit-settings"
+import type { ImageRecord } from "@/core/entities/image-record"
+import { isPv2Raw } from "@/core/entities/image-record"
+import { DEFAULT_CAMERA_PROFILE, type PhotoLook } from "@/core/entities/edit-settings"
 import type { LinearImage } from "@/core/color/types"
 import { matchPhotoLook } from "@/core/color/profiles/helpers"
 import { HISTORY_LIMIT } from "@/app/config"

@@ -1,5 +1,5 @@
-import { createDefaultEditSettings, type EditSettings } from "@/shared/entities/edit-settings"
-import { isObj, type McpParsed } from "@/shared/entities/mcp-bridge"
+import { createDefaultEditSettings, type EditSettings } from "@/core/entities/edit-settings"
+import { isObj, type McpParsed } from "@/core/entities/mcp-bridge"
 
 /**
  * Folds a patch into a template of the same shape, key by key: nested objects merge, everything else is replaced when it

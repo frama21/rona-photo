@@ -4,7 +4,7 @@
  * previous valid file as `.creative-suite.json.bak`. A readonly or corrupt catalog is never written.
  */
 import { APP_VERSION } from "@/app/config"
-import { CATALOG_SCHEMA_VERSION, catalogStatus, mergeCatalog, type Catalog } from "@/shared/entities/catalog"
+import { CATALOG_SCHEMA_VERSION, catalogStatus, mergeCatalog, type Catalog } from "@/core/entities/catalog"
 import type { CatalogRead, CatalogWrite } from "../types"
 import { CATALOG_BACKUP_FILENAME, CATALOG_FILENAME } from "../constants"
 

@@ -5,7 +5,7 @@
  */
 
 import { clamp, roundTo } from "@/core/helpers"
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 import type { Stats } from "@/core/ai/types"
 
 /**

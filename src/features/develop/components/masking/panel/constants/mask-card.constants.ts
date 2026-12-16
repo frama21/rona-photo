@@ -1,5 +1,5 @@
 import type { MessageKey } from "@/shared/i18n"
-import type { CombineMode } from "@/shared/entities/masks"
+import type { CombineMode } from "@/core/entities/masks"
 
 /** The mask adjustment groups, as chips on mobile. */
 export const MASK_GROUPS: Array<{ id: string; labelKey: MessageKey; keys: readonly string[] }> = [

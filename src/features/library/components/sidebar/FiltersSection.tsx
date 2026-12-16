@@ -1,6 +1,6 @@
 import { RotateCcw } from "lucide-react"
-import type { Flag, Rating } from "@/shared/entities/image-record"
-import { COLOR_LABELS } from "@/shared/entities/image-record"
+import type { Flag, Rating } from "@/core/entities/image-record"
+import { COLOR_LABELS } from "@/core/entities/image-record"
 import { ColorLabelDot, RatingStars } from "@/shared/components/rating"
 import { useAppStore } from "@/app/stores"
 import { cn } from "@/shared/helpers"

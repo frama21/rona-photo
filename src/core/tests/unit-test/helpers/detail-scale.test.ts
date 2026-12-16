@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import { detailScaleFor, scaledReach, sharpenTerms } from "@/core/render/helpers"
 import { computeHaloPx, haloForPass } from "@/core/export/helpers"
 

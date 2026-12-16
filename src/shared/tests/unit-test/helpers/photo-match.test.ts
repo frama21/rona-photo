@@ -1,6 +1,6 @@
 /** A photo's matched profile (ADR-0032): untrusted input is validated, and only the default profile uses it. */
 import { describe, it, expect } from "vitest"
-import { hydrateEditSettings, readPhotoMatch, createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { hydrateEditSettings, readPhotoMatch, createDefaultEditSettings } from "@/core/entities/edit-settings"
 import { cameraProfileFor } from "@/core/color/profiles/helpers"
 import { RONA_COLOR } from "@/core/color/profiles/constants"
 

@@ -22,7 +22,7 @@ import type {
   ZoomTileRequest
 } from "@/core/export/types"
 import type { TileRect, TileSpec } from "@/core/render/types"
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 
 /** A photo open for zoom: its source cache and a tile renderer. */
 export class ZoomSession {

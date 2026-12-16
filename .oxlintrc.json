@@ -250,7 +250,7 @@
       }
     },
     {
-      "files": ["src/core/**/*.{ts,tsx}", "src/shared/entities/**/*.{ts,tsx}"],
+      "files": ["src/core/**/*.{ts,tsx}"],
       "rules": {
         "rona/no-bundler-syntax": "error",
         "no-restricted-imports": [
@@ -268,9 +268,7 @@
                   "@/app",
                   "@/app/**",
                   "@/features",
-                  "@/features/**",
-                  "!@/shared/entities",
-                  "!@/shared/entities/**"
+                  "@/features/**"
                 ],
                 "message": "src/core must not import React, UI or app layers (ADR-0002)."
               }

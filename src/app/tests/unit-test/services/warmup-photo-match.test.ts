@@ -57,7 +57,7 @@ const linear = { kind: "linear", width: 4, height: 2, data: new Uint16Array(32),
  * @returns The record.
  */
 async function raw(over: Record<string, unknown> = {}) {
-  const { createDefaultEditSettings } = await import("@/shared/entities/edit-settings")
+  const { createDefaultEditSettings } = await import("@/core/entities/edit-settings")
   return {
     id: "a",
     fileName: "a.CR2",

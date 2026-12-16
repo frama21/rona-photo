@@ -1,5 +1,5 @@
 import type { AppStore } from "@/app/stores"
-import type { HistoryState, ImageRecord } from "@/shared/entities/image-record"
+import type { HistoryState, ImageRecord } from "@/core/entities/image-record"
 
 /** The open project as the store holds it. */
 export type Catalog = AppStore["catalog"]

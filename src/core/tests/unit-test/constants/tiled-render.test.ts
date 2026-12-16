@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import * as glsl from "@/core/render/constants/shaders.constants"
 import * as wgsl from "@/core/render/constants/webgpu-shaders.constants"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import { HALO_PASSES } from "@/core/export/constants"
 import { computeHaloPx, haloForPass, outputToSourceUV, sourceRegionForTile } from "@/core/export/helpers"
 import { memoryTileBacking, padTile, renderTiled, SourceTileCache, TileRenderError } from "@/core/export/services"

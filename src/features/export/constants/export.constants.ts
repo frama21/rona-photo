@@ -1,4 +1,4 @@
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import type { ExportDestination } from "@/features/export/types"
 
 export const LAST_SETTINGS_KEY = "last-export-settings"

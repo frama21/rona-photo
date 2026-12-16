@@ -1,15 +1,15 @@
 import type { GpuPreference } from "@/core/render/types"
-import type { CropGuide, EditSettings, PanelKey } from "@/shared/entities/edit-settings"
+import type { CropGuide, EditSettings, PanelKey } from "@/core/entities/edit-settings"
 import type { ShortcutAction, ShortcutBinding, ShortcutOverrides } from "@/app/config"
-import type { ColorLabel, Flag, ImageRecord, Rating } from "@/shared/entities/image-record"
-import type { ExportPreset, Preset } from "@/shared/entities/preset"
+import type { ColorLabel, Flag, ImageRecord, Rating } from "@/core/entities/image-record"
+import type { ExportPreset, Preset } from "@/core/entities/preset"
 import type {
   Collection,
   KeywordSet,
   ProjectMode,
   ProjectSettings,
   SmartCollection
-} from "@/shared/entities/project-db"
+} from "@/core/entities/project-db"
 
 // ---------------------------------------------------------------------------
 // Catalog slice (TDD §4.2)

@@ -18,7 +18,7 @@ import {
   type McpErrorCode,
   type McpHello,
   type McpTabMessage
-} from "@/shared/entities/mcp-bridge"
+} from "@/core/entities/mcp-bridge"
 import { auditLog } from "./mcp-audit.service"
 import { McpToolError } from "./mcp-tool-error.service"
 import { toolFor } from "./mcp-tools.service"

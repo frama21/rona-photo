@@ -1,4 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 import { meta } from "@/features/develop/components/edit-panel/helpers/effects-panel.helpers"
 
 export const VIGNETTE: Array<{ path: string; meta: ParamMeta }> = [

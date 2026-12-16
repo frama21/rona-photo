@@ -17,7 +17,7 @@ const LITERAL = new RegExp(
 
 /** Files that legitimately hold colour: tokens and canvas drawing code. */
 export const EXCLUDED = [
-  /^src\/(core|shared\/entities)\//,
+  /^src\/core\//,
   /^src\/test\//,
   /\/(__tests__|tests)\//,
   /^src\/app\/styles\/tokens\.css$/,

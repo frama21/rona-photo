@@ -27,8 +27,8 @@ import {
   keepPhotoMatch,
   type EditSettings,
   type PhotoMatch
-} from "@/shared/entities/edit-settings"
-import { groupMasks, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
+} from "@/core/entities/edit-settings"
+import { groupMasks, type BrushMask, type Mask, type MaskGroup } from "@/core/entities/masks"
 import {
   FRAG_ADJUST,
   FRAG_BLUR,

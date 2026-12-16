@@ -1,7 +1,7 @@
 // Starts the RONA MCP server on stdio. Env: RONA_MCP_PORT (bridge port, default 41173), RONA_MCP_ORIGINS (extra tab
 // origins, comma separated, for tests).
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
-import { MCP_BRIDGE_PORTS } from "../src/shared/entities/mcp-bridge/index.ts"
+import { MCP_BRIDGE_PORTS } from "../src/core/entities/mcp-bridge/index.ts"
 import { createRonaServer } from "./app.ts"
 
 const port = Number(process.env.RONA_MCP_PORT ?? MCP_BRIDGE_PORTS["rona-photo"])

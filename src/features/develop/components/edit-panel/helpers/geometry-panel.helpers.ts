@@ -1,4 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 import { useAppStore } from "@/app/stores"
 import { useEditorStore } from "@/features/develop/stores"
 import { loadEditBitmap } from "@/shared/services/catalog"

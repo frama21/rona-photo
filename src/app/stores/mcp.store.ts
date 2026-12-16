@@ -1,4 +1,4 @@
-import { MCP_BRIDGE_PORTS } from "@/shared/entities/mcp-bridge"
+import { MCP_BRIDGE_PORTS } from "@/core/entities/mcp-bridge"
 import type { McpSlice, SliceCreator } from "./types"
 
 /**

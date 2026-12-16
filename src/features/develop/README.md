@@ -41,7 +41,7 @@ Main subfolders of `components/`:
 
 Imports, counted over the feature's files:
 
-- `@/shared/entities` (image and edit records), `@/shared/i18n`, `@/shared/components` (UI kit), `@/shared/helpers`,
+- `@/core/entities` (image and edit records), `@/shared/i18n`, `@/shared/components` (UI kit), `@/shared/helpers`,
   `@/shared/services`, `@/shared/hooks`, `@/shared/events`, `@/shared/constants`.
 - `@/core/render` (WebGL/WebGPU rendering), `@/core/helpers`, `@/core/ai`, `@/core/export`, `@/core/storage`,
   `@/core/color`.

@@ -1,10 +1,10 @@
 import type { LinearImage, RawColor } from "@/core/color/types"
-import type { PhotoMatch } from "@/shared/entities/edit-settings"
+import type { PhotoMatch } from "@/core/entities/edit-settings"
 import { linearToDisplayRgba } from "@/core/color/helpers"
 import { SCRATCH_UNIT } from "@/core/render/constants"
 import { isLinearImage, packProfile, pv2AdjustInputs, pv2Tone } from "./pv2-input.helpers"
-import type { EditSettings } from "@/shared/entities/edit-settings"
-import type { Mask } from "@/shared/entities/masks"
+import type { EditSettings } from "@/core/entities/edit-settings"
+import type { Mask } from "@/core/entities/masks"
 import { degToRad } from "@/core/helpers"
 import type { TileUniforms } from "../types"
 

@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { useAppStore } from "@/app/stores"
-import { PANEL_LABELS } from "@/shared/entities/edit-settings"
+import { PANEL_LABELS } from "@/core/entities/edit-settings"
 import { Checkbox, Label } from "@/shared/components/ui"
 import { ALL_PANELS } from "../constants"
 import { usePresetSyncStore } from "../stores"

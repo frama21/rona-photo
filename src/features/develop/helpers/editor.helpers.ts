@@ -1,5 +1,5 @@
-import { PANEL_FIELDS } from "@/shared/entities/edit-settings"
-import type { PanelKey } from "@/shared/entities/edit-settings"
+import { PANEL_FIELDS } from "@/core/entities/edit-settings"
+import type { PanelKey } from "@/core/entities/edit-settings"
 
 /**
  * Sets a value at a dot-path inside a draft object.

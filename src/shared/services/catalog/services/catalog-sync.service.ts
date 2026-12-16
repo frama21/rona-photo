@@ -3,10 +3,10 @@
  * from `images[]`; on every save, rating/label/flag/keywords/collections go to the catalog as well as `images[]`.
  * A readonly or corrupt catalog is never written. Failing to write the catalog never fails the main save.
  */
-import { fingerprint, type CatalogStatus } from "@/shared/entities/catalog"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { fingerprint, type CatalogStatus } from "@/core/entities/catalog"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { useAppStore } from "@/app/stores"
-import type { Collection } from "@/shared/entities/project-db"
+import type { Collection } from "@/core/entities/project-db"
 import { getFileFromPath } from "@/core/storage/helpers"
 import {
   adoptFromCatalog,

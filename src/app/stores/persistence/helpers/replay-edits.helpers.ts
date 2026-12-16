@@ -1,6 +1,6 @@
 /** The way back from the journal: applying its differences to a database. Only opening a project needs this. */
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { Collection, ProjectDB } from "@/shared/entities/project-db"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { Collection, ProjectDB } from "@/core/entities/project-db"
 import type { DevelopChange, EditChange, Replay, Trail } from "../types"
 import { editMark } from "./edit-change.helpers"
 

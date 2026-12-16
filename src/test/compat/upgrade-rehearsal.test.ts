@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from "vitest"
 import { liveSettingsV130 as liveSettings } from "./additive"
-import { migrateProjectDB, CURRENT_SCHEMA } from "@/shared/entities/project-db"
+import { migrateProjectDB, CURRENT_SCHEMA } from "@/core/entities/project-db"
 import { hydrateEditSettings as frozenSettings } from "./frozen"
 import * as C from "./corpus"
 

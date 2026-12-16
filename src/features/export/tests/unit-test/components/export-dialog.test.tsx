@@ -4,7 +4,7 @@ import { MetadataSection, PositionGrid } from "@/features/export/components"
 import { defaultSettings, insertAtCursor, mergeSettings } from "@/features/export/helpers"
 import { watermarkOrigin } from "@/core/export/helpers"
 import { resolutionPpi } from "@/core/codecs/exif/helpers"
-import type { ExportSettings, WatermarkSettings } from "@/shared/entities/preset"
+import type { ExportSettings, WatermarkSettings } from "@/core/entities/preset"
 
 afterEach(cleanup)
 

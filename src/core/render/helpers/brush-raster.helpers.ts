@@ -17,7 +17,7 @@
  * purpose (see the Flow slider's tooltip in widgets/masking-panel).
  */
 
-import type { BrushMask, BrushStroke } from "@/shared/entities/masks"
+import type { BrushMask, BrushStroke } from "@/core/entities/masks"
 import { makeCanvas } from "@/core/helpers"
 import type { StrokePatch, Vec2 } from "@/core/render/types"
 

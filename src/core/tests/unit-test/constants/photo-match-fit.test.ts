@@ -1,6 +1,6 @@
 /** The photo-match fit (ADR-0032) on synthetic blocks, where the right answer is known. */
 import { describe, expect, it } from "vitest"
-import type { PhotoMatch } from "@/shared/entities/edit-settings"
+import type { PhotoMatch } from "@/core/entities/edit-settings"
 import { RONA_COLOR } from "@/core/color/profiles/constants"
 import {
   cameraProfileFor,

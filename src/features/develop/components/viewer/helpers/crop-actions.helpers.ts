@@ -1,4 +1,4 @@
-import type { CropAspect } from "@/shared/entities/edit-settings"
+import type { CropAspect } from "@/core/entities/edit-settings"
 import { aspectValue, centeredCropRect } from "@/core/render/helpers"
 import { useEditorStore } from "../../../stores"
 

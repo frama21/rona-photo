@@ -4,7 +4,7 @@ import { ensureHandlePermission } from "@/core/storage/helpers"
 import { recordError } from "@/shared/services"
 import { errorMessage } from "@/core/helpers"
 import { t } from "@/shared/i18n"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import type { ExportBatch } from "../types"
 import { ExportPhotoError } from "./export-photo-error.service"
 

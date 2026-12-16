@@ -1,5 +1,5 @@
 import { useRef } from "react"
-import { SPLIT_MIN_GAP, type ToneCurve } from "@/shared/entities/edit-settings"
+import { SPLIT_MIN_GAP, type ToneCurve } from "@/core/entities/edit-settings"
 import { GESTURE_CONFIG } from "@/shared/constants"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"

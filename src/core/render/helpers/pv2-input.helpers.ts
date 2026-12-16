@@ -8,7 +8,7 @@ import { cameraToWorking } from "@/core/color/helpers"
 import { IDENTITY_MAT3, REC2020_TO_SRGB } from "@/core/color/constants"
 import { ADJUST_UNIFORM_VEC4 } from "@/core/render/constants"
 import type { Pv2AdjustInputs } from "@/core/render/types"
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 import { cameraProfileFor, profileUniforms } from "@/core/color/profiles/helpers/camera-profile.helpers"
 
 /**

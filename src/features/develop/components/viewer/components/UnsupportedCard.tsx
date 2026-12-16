@@ -1,5 +1,5 @@
 import { FileWarning } from "lucide-react"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { Badge } from "@/shared/components/ui"
 
 export function UnsupportedCard({ image }: Readonly<{ image: ImageRecord }>) {

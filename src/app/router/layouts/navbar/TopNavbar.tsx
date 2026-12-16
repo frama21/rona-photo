@@ -38,7 +38,7 @@ import {
 } from "@/shared/components/ui"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
-import type { RecentProject } from "@/shared/entities/project-db"
+import type { RecentProject } from "@/core/entities/project-db"
 import { SaveStatusIndicator } from "./SaveStatusIndicator"
 
 /** Holds the place of the screen's navbar actions (Develop: undo, redo, before/after) while their chunk loads. */

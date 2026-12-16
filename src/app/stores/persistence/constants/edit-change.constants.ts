@@ -1,4 +1,4 @@
-import type { ProjectDB } from "@/shared/entities/project-db"
+import type { ProjectDB } from "@/core/entities/project-db"
 import type { Catalog } from "../types"
 
 /** Fields an edit in Develop changes together. */

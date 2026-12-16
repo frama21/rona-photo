@@ -10,7 +10,7 @@ import {
   Spinner,
   Switch
 } from "@/shared/components/ui"
-import { MCP_BRIDGE_PORTS } from "@/shared/entities/mcp-bridge"
+import { MCP_BRIDGE_PORTS } from "@/core/entities/mcp-bridge"
 import { cn } from "@/shared/helpers"
 import { useT } from "@/shared/i18n"
 import { agentConfigSnippet, statusTone } from "./helpers"

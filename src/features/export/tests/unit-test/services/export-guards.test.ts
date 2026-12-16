@@ -2,8 +2,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
-import type { ExportSettings } from "@/shared/entities/preset"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ExportSettings } from "@/core/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
 
 const m = vi.hoisted(() => ({
   shouldMatch: vi.fn(),

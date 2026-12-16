@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react"
 import { useT } from "@/shared/i18n"
 import { cn, formatSigned } from "@/shared/helpers"
-import { parametricCurve, type ToneCurve } from "@/shared/entities/edit-settings"
+import { parametricCurve, type ToneCurve } from "@/core/entities/edit-settings"
 import { useEditorStore } from "../../../../stores"
 import { useInteractionScrub } from "../../../../hooks"
 import { labelOf } from "../../../../helpers"

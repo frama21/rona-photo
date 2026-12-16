@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { labelOf } from "../../../../helpers"
-import type { ToneWheel } from "@/shared/entities/edit-settings"
+import type { ToneWheel } from "@/core/entities/edit-settings"
 import { Button, ChipTabs } from "@/shared/components/ui"
 import { AdjustmentSlider } from "../AdjustmentSlider"
 import { ColorWheel } from "../ColorWheel"

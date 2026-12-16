@@ -1,7 +1,7 @@
 import { labelOf } from "../../../../helpers"
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from "lucide-react"
 import { cn } from "@/shared/helpers"
-import type { CropAspect } from "@/shared/entities/edit-settings"
+import type { CropAspect } from "@/core/entities/edit-settings"
 import { aspectValue, rotateCropRect90 } from "@/core/render/helpers"
 import { ASPECT_PRESETS } from "@/features/develop/constants"
 import { cropInPixels, setCropField } from "../../../viewer/helpers/crop-keys.helpers"

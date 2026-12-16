@@ -3,14 +3,14 @@ import { reconcileCatalog, resolveAmbiguity } from "@/shared/services/catalog/se
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { beforeEach, describe, expect, it } from "vitest"
-import { fingerprint, fingerprintOffsets, fullHash, type Catalog } from "@/shared/entities/catalog"
+import { fingerprint, fingerprintOffsets, fullHash, type Catalog } from "@/core/entities/catalog"
 import {
   adoptCatalogAfterImport,
   applyCatalogOnOpen,
   syncCatalog
 } from "@/shared/services/catalog/services/catalog-sync.service"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { Collection } from "@/shared/entities/project-db"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { Collection } from "@/core/entities/project-db"
 import { resetStore } from "../../../../test/store-test-utils"
 import { makeImageRecord } from "../../../../test/factories"
 

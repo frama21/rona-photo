@@ -14,7 +14,7 @@
   ],
   "src/app/config/app.config.ts": [
     "../../../package.json",
-    "@/shared/entities/project-db/constants/build.constants"
+    "@/core/entities/project-db/constants/build.constants"
   ],
   "src/app/main.tsx": ["./services/init.service"],
   "src/app/modals/ModalHost.tsx": ["./services/modal-registry.service", "@/app/stores/ui.store"],
@@ -95,13 +95,13 @@
   ],
   "src/core/export/services/tile-renderer.service.ts": ["@/core/render/services/renderer.service"],
   "src/core/render/constants/pv2-shaders.constants.ts": [
-    "@/shared/entities/edit-settings/constants/tone-curve.constants"
+    "@/core/entities/edit-settings/constants/tone-curve.constants"
   ],
   "src/core/render/constants/shaders.constants.ts": [
-    "@/shared/entities/edit-settings/constants/tone-curve.constants"
+    "@/core/entities/edit-settings/constants/tone-curve.constants"
   ],
   "src/core/render/constants/webgpu-shaders.constants.ts": [
-    "@/shared/entities/edit-settings/constants/tone-curve.constants"
+    "@/core/entities/edit-settings/constants/tone-curve.constants"
   ],
   "src/core/render/helpers/cover-scale.helpers.ts": ["@/core/export/helpers/tile-geometry.helpers"],
   "src/core/render/helpers/cpu-renderer.helpers.ts": ["@/core/color/helpers/conversions.helpers"],
@@ -369,7 +369,7 @@
   "src/shared/components/ui/Toggle.tsx": ["./constants/toggle.constants"],
   "src/shared/components/ui/Tooltip.tsx": ["./types/tooltip.types"],
   "src/shared/components/ui/types/toggle-group.types.ts": ["@/shared/components/ui/Toggle"],
-  "src/shared/entities/xmp/constants/crs-map.constants.ts": ["@/shared/entities/xmp/helpers/crs-map.helpers"],
+  "src/core/entities/xmp/constants/crs-map.constants.ts": ["@/core/entities/xmp/helpers/crs-map.helpers"],
   "src/shared/helpers/trusted-types-report.helpers.ts": ["../services/error-log.service"],
   "src/shared/hooks/useImageGestures.ts": ["@/shared/types/gestures.types"],
   "src/shared/hooks/useSliderGesture.ts": ["@/shared/types/use-slider-gesture.types"],

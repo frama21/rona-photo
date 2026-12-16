@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { COLOR_PARAMS, LIGHT_PARAMS } from "@/shared/entities/edit-settings"
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import { COLOR_PARAMS, LIGHT_PARAMS } from "@/core/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 import { aiSessions } from "@/core/ai/services"
 import {
   computeAutoEnhanceCNN,

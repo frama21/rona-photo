@@ -12,7 +12,7 @@ import {
   MCP_ERROR_CODES,
   parseServerMessage,
   parseTabMessage
-} from "../../src/shared/entities/mcp-bridge/index"
+} from "../../src/core/entities/mcp-bridge/index"
 import { parseServerMessage as serverSide, parseTabMessage as tabSide } from "../bridge-contract"
 
 const DIR = resolve(process.cwd(), "design-system/lib/mcp-bridge-fixtures")

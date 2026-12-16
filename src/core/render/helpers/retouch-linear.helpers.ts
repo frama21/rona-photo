@@ -3,7 +3,7 @@
  * copy of the linear camera image so healing keeps its float precision and highlight headroom.
  */
 
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 import type { LinearImage } from "@/core/color/types"
 import type { PatchPlacement, RetouchFrame } from "@/core/render/types"
 import { fromHalf, linearToSrgb, toHalf } from "@/core/color/helpers/raw-transfer.helpers"

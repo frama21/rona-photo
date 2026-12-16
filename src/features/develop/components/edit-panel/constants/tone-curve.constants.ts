@@ -1,4 +1,4 @@
-import type { CurveChannel } from "@/shared/entities/edit-settings"
+import type { CurveChannel } from "@/core/entities/edit-settings"
 import type { MessageKey } from "@/shared/i18n"
 import type { CurveMode, ParametricRegion } from "../types"
 

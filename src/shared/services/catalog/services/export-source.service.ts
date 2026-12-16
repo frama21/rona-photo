@@ -2,8 +2,8 @@
  * Provenance of exported files (E3-5): an export written inside the project folder gets a catalog entry that links
  * back to the original photo. Goes through `updateCatalog`, the one serialized writer.
  */
-import { fingerprint } from "@/shared/entities/catalog"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import { fingerprint } from "@/core/entities/catalog"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { getFileFromPath } from "@/core/storage/helpers"
 import { recordExport, shared } from "../helpers"
 import { updateCatalog } from "./catalog-file.service"

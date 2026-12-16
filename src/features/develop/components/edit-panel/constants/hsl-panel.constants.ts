@@ -1,4 +1,4 @@
-import type { ColorRange, ParamMeta } from "@/shared/entities/edit-settings"
+import type { ColorRange, ParamMeta } from "@/core/entities/edit-settings"
 
 /* Inline hsl() allowed for these 8 color-range swatches (see slice rules). */
 export const SWATCH_COLORS: Record<ColorRange, string> = {

@@ -1,4 +1,4 @@
-import type { ResizeMode } from "@/shared/entities/preset"
+import type { ResizeMode } from "@/core/entities/preset"
 import { Input } from "@/shared/components/ui"
 import { RESIZE_LABELS } from "@/features/export/constants"
 import { translatedOptions } from "@/features/export/helpers"

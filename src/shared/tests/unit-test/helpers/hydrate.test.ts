@@ -1,6 +1,6 @@
 /** Defensive hydration of masks from an untrusted `.rona.json` sidecar (SRS-NFR-013/018). */
 import { describe, it, expect } from "vitest"
-import { hydrateMasks, MAX_MASKS_PER_IMAGE } from "@/shared/entities/masks"
+import { hydrateMasks, MAX_MASKS_PER_IMAGE } from "@/core/entities/masks"
 
 const makeId = () => "generated-id"
 

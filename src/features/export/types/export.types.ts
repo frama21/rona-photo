@@ -1,6 +1,6 @@
 import type { ExportFailureCode } from "@/core/export/types"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { ExportSettings } from "@/core/entities/preset"
 import type { ExportCheckpoint } from "./export-checkpoint.types"
 import type { ExportSite } from "./export-target.types"
 

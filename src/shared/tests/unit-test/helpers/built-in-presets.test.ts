@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { BUILT_IN_PRESETS } from "@/shared/entities/preset"
+import { BUILT_IN_PRESETS } from "@/core/entities/preset"
 
 describe("built-in presets", () => {
   it("every look sets monochrome, so a color look picked after B&W clears it", () => {

@@ -1,7 +1,7 @@
 /** Watermark logos for export (PRD L5): kept as a project asset, or for this session when no project is open. */
 import { storage } from "@/core/storage/services"
 import { uuid } from "@/shared/helpers"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import { useAppStore } from "@/app/stores"
 import { WATERMARK_ASSET_KIND } from "../constants"
 

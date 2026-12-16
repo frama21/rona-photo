@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
-import { createMask } from "@/shared/entities/masks"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
+import { createMask } from "@/core/entities/masks"
 import { RonaRenderer } from "@/core/render/services"
 
 /** A GL stand-in: every method is a spy, creators return fresh objects, shader/program status queries pass. */

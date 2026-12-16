@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import type { ScannedFile } from "@/core/storage/types"
 import type { ReconcileResult } from "../types"
 

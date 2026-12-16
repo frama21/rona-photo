@@ -1,4 +1,4 @@
-import type { SharpenTarget } from "@/shared/entities/preset"
+import type { SharpenTarget } from "@/core/entities/preset"
 import { SHARPEN_LABELS } from "@/features/export/constants"
 import { translatedOptions } from "@/features/export/helpers"
 import type { ExportForm } from "@/features/export/types"

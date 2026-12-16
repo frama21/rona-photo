@@ -10,9 +10,9 @@
  */
 
 import { loadMaskBitmap } from "./mask-bitmap.service"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { EditSettings } from "@/shared/entities/edit-settings"
-import type { Mask } from "@/shared/entities/masks"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { EditSettings } from "@/core/entities/edit-settings"
+import type { Mask } from "@/core/entities/masks"
 import type { Renderer } from "@/core/render/types"
 import {
   applyAdjustmentsCPU,

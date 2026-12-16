@@ -1,6 +1,6 @@
-import type { Catalog, CatalogStatus } from "@/shared/entities/catalog"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { Collection } from "@/shared/entities/project-db"
+import type { Catalog, CatalogStatus } from "@/core/entities/catalog"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { Collection } from "@/core/entities/project-db"
 
 /** The facts a new catalog entry needs from the file on disk. */
 export interface FileInfo {

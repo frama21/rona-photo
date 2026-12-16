@@ -1,5 +1,5 @@
 import type { ParamName, ParamSpec } from "@/features/develop/components/ai-enhance/types"
-import { type ParamMeta, LIGHT_PARAMS, COLOR_PARAMS, type EditSettings } from "@/shared/entities/edit-settings"
+import { type ParamMeta, LIGHT_PARAMS, COLOR_PARAMS, type EditSettings } from "@/core/entities/edit-settings"
 
 export const MODEL_NAME = "auto-enhance-cnn"
 

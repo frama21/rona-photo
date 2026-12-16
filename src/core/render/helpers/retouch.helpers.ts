@@ -4,7 +4,7 @@
  * pipeline runs: spot removal is pre-composited.
  */
 
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 import { makeCanvas } from "@/core/helpers"
 import type { Ctx2D, PixelBlock, RedEyeRegion, RetouchFrame } from "@/core/render/types"
 import { RED_EYE_DARKEN, RED_EYE_FULL, RED_EYE_THRESHOLD } from "@/core/render/constants"

@@ -1,5 +1,5 @@
 import { confirmDialog } from "@/shared/components/ui"
-import type { Preset } from "@/shared/entities/preset"
+import type { Preset } from "@/core/entities/preset"
 import { useT } from "@/shared/i18n"
 import { useAppStore } from "@/app/stores"
 import { toast } from "@/shared/components/ui"

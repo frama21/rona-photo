@@ -1,4 +1,4 @@
-import type { Catalog, CatalogFile, CatalogSource } from "@/shared/entities/catalog"
+import type { Catalog, CatalogFile, CatalogSource } from "@/core/entities/catalog"
 import { uuid } from "@/shared/helpers"
 import type { FileInfo } from "../types"
 

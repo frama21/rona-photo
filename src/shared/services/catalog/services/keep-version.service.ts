@@ -1,6 +1,6 @@
 /** No version of a project is dropped before it is kept as a file, and a missing backup is said out loud. */
 import { storage } from "@/core/storage/services"
-import type { ProjectDB } from "@/shared/entities/project-db"
+import type { ProjectDB } from "@/core/entities/project-db"
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 

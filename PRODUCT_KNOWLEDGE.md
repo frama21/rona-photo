@@ -334,7 +334,7 @@ same unit.
 | `app/`                               | Everything; a feature only through its `routes.ts` / `index.ts`               |
 | `app/stores`, `app/config`           | `core`, `shared` — never a module                                             |
 | `features/<f>`                       | Itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared`      |
-| `core/`                              | `core`, `shared/entities` (`core/storage` may also use the i18n runtime)      |
+| `core/`                              | `core` (the data model is `core/entities`)                                    |
 | `shared/components/{ui,a11y,rating}` | `shared` only — pure primitives: props in, UI out; no store, no core          |
 | `shared/components/<complex>`        | `shared`, `core`, `app/stores` (a complex component may use the global store) |
 | `shared/services`                    | `shared`, `core`, `app/stores`                                                |
@@ -819,7 +819,7 @@ The persisted-store oracle must stay green.
 
 ## 13. Known pitfalls
 
-- **`core/` imports only `core/` and `shared/entities`.** A constant the engine needs is defined in `core/` and
+- **`core/` imports only `core/`** (`tsconfig.core.json` checks it without JSX or Vite types). A constant the engine needs is defined in `core/` and
   re-exported from `app/config/app.config.ts`, never the other way round.
 - **`vite.config.ts` and `src/` are separate TypeScript projects.** To share a constant (such as the CSP string),
   put it in its own file under `src/app/config/`, import it from `vite.config.ts`, and add that one file to

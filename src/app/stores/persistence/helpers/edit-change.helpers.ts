@@ -1,5 +1,5 @@
 /** The difference one finished edit made to a project. */
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { DEVELOP, DRAG, PARTS } from "../constants"
 import type { Catalog, EditChange, PhotoChange } from "../types"
 

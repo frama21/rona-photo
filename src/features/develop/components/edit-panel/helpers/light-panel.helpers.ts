@@ -1,4 +1,4 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 import { AUTO_PARAMS } from "@/features/develop/components/edit-panel/constants/light-panel.constants"
 import { snap } from "@/shared/helpers"
 

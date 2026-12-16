@@ -16,10 +16,10 @@ import {
 } from "@/core/storage/helpers"
 import { DB_VERSION, PROJECT_DB_FOLDER_FILENAME, SIDECAR_EXTENSION } from "@/app/config"
 import { uuid, pickDirectory } from "@/shared/helpers"
-import { hydrateEditSettings } from "@/shared/entities/edit-settings"
-import { hydrateProcessVersion, type ImageRecord } from "@/shared/entities/image-record"
-import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
-import { defaultSmartCollections, migrateProjectDB } from "@/shared/entities/project-db"
+import { hydrateEditSettings } from "@/core/entities/edit-settings"
+import { hydrateProcessVersion, type ImageRecord } from "@/core/entities/image-record"
+import type { ProjectDB, RecentProject } from "@/core/entities/project-db"
+import { defaultSmartCollections, migrateProjectDB } from "@/core/entities/project-db"
 import { useAppStore } from "@/app/stores"
 import {
   applyReplay,
@@ -518,7 +518,7 @@ export async function writeSidecar(image: ImageRecord): Promise<boolean> {
     // affects the .rona.json result. Lazy import keeps the XMP serializer
     // out of the catalog chunk.
     try {
-      const { editSettingsToXmpString } = await import("@/shared/entities/xmp")
+      const { editSettingsToXmpString } = await import("@/core/entities/xmp")
       const xmpPath = image.relativePath.replace(/\.[^.]+$/, "") + ".xmp"
       await writeFileInDirectory(handle, xmpPath, editSettingsToXmpString(image))
     } catch {

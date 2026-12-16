@@ -1,4 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 
 /**
  * Slider metadata with a step of 1 and no decimals.

@@ -1,6 +1,6 @@
 import { labelOf } from "../../../../helpers"
 import { Trash2 } from "lucide-react"
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 import { Badge, Button, Label, NumberField, Slider, SliderField, SegmentedControl } from "@/shared/components/ui"
 import { announce } from "@/shared/components/a11y"
 import { setSpotField, spotFields } from "../../../viewer/helpers/retouch-keys.helpers"

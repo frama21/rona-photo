@@ -1,4 +1,4 @@
-import type { CropAspect, CropGuide } from "@/shared/entities/edit-settings"
+import type { CropAspect, CropGuide } from "@/core/entities/edit-settings"
 
 /** The crop ratios and guide overlays the Develop view offers. */
 export const ASPECT_PRESETS: Array<{ value: CropAspect; label: string }> = [

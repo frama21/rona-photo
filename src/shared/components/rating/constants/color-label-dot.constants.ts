@@ -1,4 +1,4 @@
-import type { ColorLabel } from "@/shared/entities/image-record"
+import type { ColorLabel } from "@/core/entities/image-record"
 
 export const LABEL_DOT_CLASSES: Record<Exclude<ColorLabel, "none">, string> = {
   red: "bg-label-red",

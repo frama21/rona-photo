@@ -1,4 +1,4 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
+import type { EditSettings } from "@/core/entities/edit-settings"
 
 /**
  * CPU port of the geometry pass's output→source mapping (crop window, post-crop zoom/pan, aspect squeeze, keystone,

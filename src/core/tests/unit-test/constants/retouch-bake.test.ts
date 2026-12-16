@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 import type { LinearImage, RawColor } from "@/core/color/types"
 import { IDENTITY_MAT3 } from "@/core/color/constants"
 import { toHalf } from "@/core/color/helpers"

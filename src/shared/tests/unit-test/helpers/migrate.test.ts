@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest"
-import { migrateProjectDB, schemaVersionOf } from "@/shared/entities/project-db/helpers/migrate.helpers"
-import { buildProjectDB, CURRENT_SCHEMA } from "@/shared/entities/project-db"
-import type { Migration } from "@/shared/entities/project-db/types/migrate.types"
-import type { ProjectDB } from "@/shared/entities/project-db"
+import { migrateProjectDB, schemaVersionOf } from "@/core/entities/project-db/helpers/migrate.helpers"
+import { buildProjectDB, CURRENT_SCHEMA } from "@/core/entities/project-db"
+import type { Migration } from "@/core/entities/project-db/types/migrate.types"
+import type { ProjectDB } from "@/core/entities/project-db"
 
 const v1 = (extra: Record<string, unknown> = {}): ProjectDB =>
   ({

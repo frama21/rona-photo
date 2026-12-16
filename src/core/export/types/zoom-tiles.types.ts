@@ -1,5 +1,5 @@
-import type { EditSettings, RetouchSpot } from "@/shared/entities/edit-settings"
-import type { Mask } from "@/shared/entities/masks"
+import type { EditSettings, RetouchSpot } from "@/core/entities/edit-settings"
+import type { Mask } from "@/core/entities/masks"
 import type { ParsedLUT, TileRect } from "@/core/render/types"
 import type { PhotoExportJob } from "./export-job.types"
 

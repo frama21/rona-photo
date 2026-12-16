@@ -7,7 +7,7 @@
  */
 
 import { useAppStore } from "@/app/stores"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { requestThumbnail } from "./thumbnail.service"
 import { FRESHNESS_DEBOUNCE_MS } from "../constants"
 

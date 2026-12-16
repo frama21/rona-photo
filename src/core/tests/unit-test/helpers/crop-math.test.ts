@@ -7,7 +7,7 @@ import {
   croppedDimensions,
   rotateCropRect90
 } from "@/core/render/helpers"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 
 describe("aspectValue", () => {
   it("returns null for free", () => {

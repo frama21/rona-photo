@@ -7,7 +7,7 @@
  *  - metadata → ExifData mapping
  */
 
-import type { ExifData } from "@/shared/entities/image-record"
+import type { ExifData } from "@/core/entities/image-record"
 import type {
   DecodeOptions,
   LibRawInstance,

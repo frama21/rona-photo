@@ -1,5 +1,5 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
-import { combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/shared/entities/masks"
+import type { EditSettings } from "@/core/entities/edit-settings"
+import { combineModeOf, type BrushMask, type Mask, type MaskGroup } from "@/core/entities/masks"
 import { MAX_CACHED_COVERAGE, MAX_POOL_SIZES } from "@/core/render/constants"
 import type { CoverageSlot, PoolEntry, RenderSet, TileUniforms } from "@/core/render/types"
 import { combineCode } from "./gpu-codes.helpers"

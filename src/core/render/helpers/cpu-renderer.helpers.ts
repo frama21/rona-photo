@@ -5,7 +5,7 @@
  */
 import { whiteBalanceGains, srgbToLinear, linearToSrgb } from "@/core/color/helpers/conversions.helpers"
 import { clamp } from "@/core/helpers"
-import { sampleToneCurve, toneCurveTable, type EditSettings } from "@/shared/entities/edit-settings"
+import { sampleToneCurve, toneCurveTable, type EditSettings } from "@/core/entities/edit-settings"
 
 /**
  * CPU fallback for the core adjustments (white balance, exposure, tone, vibrance, saturation), in place.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest"
-import { matchedExposure, meteredBrightness } from "@/shared/entities/helpers"
-import type { ExifData } from "@/shared/entities/image-record"
+import { matchedExposure, meteredBrightness } from "@/core/entities/helpers"
+import type { ExifData } from "@/core/entities/image-record"
 
 /** A correctly exposed frame to vary one setting at a time against. */
 const BASE: ExifData = { shutter: 1 / 125, aperture: 4, iso: 100 }

@@ -3,11 +3,11 @@
  * File format: { app: 'RONA', type: 'presets', version, presets: Preset[] }.
  * parsePresetFile also accepts a bare array of presets or a single preset object.
  */
-import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
-import { PANEL_FIELDS } from "@/shared/entities/edit-settings"
-import type { Preset } from "@/shared/entities/preset"
+import type { EditSettings, PanelKey } from "@/core/entities/edit-settings"
+import { PANEL_FIELDS } from "@/core/entities/edit-settings"
+import type { Preset } from "@/core/entities/preset"
 import { uuid } from "@/shared/helpers"
-import { parseXmpString, parseLrtemplate } from "@/shared/entities/xmp"
+import { parseXmpString, parseLrtemplate } from "@/core/entities/xmp"
 import { assertSize, isWithinJsonDepth } from "@/shared/services"
 import { MAX_JSON_DEPTH, MAX_LRTEMPLATE_BYTES, MAX_PRESET_JSON_BYTES, MAX_XMP_BYTES } from "@/app/config"
 

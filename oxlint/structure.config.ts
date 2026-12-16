@@ -15,12 +15,13 @@ export const ELEMENTS: { type: string; re: RegExp; captures?: string[] }[] = [
   { type: "app-paths", re: /^src\/app\/router\/paths(\/index|\.ts)?$/ },
   { type: "app", re: /^src\/app(\/|$)/ },
   { type: "module", re: /^src\/features\/([^/]+)\//, captures: ["module"] },
+  // The data model: part of core, but pure shared components may read it too.
+  { type: "entities", re: /^src\/core\/entities(\/|$)/ },
   { type: "core", re: /^src\/core(\/|$)/ },
   // Pure primitives (props only). Any other shared/components/<name>/ is a complex component laid out like a module,
   // which may use the global store (owner rule, ADR-0020).
   { type: "shared-components", re: /^src\/shared\/components\/(ui|a11y|rating)(\/|$)/ },
   { type: "shared-complex", re: /^src\/shared\/components\/([^/]+)\//, captures: ["component"] },
-  { type: "entities", re: /^src\/shared\/entities(\/|$)/ },
   // Store-bound services used by several modules (catalog, processing, enhance): may use the global store (ADR-0021).
   { type: "shared-services", re: /^src\/shared\/services\/([^/]+)\//, captures: ["service"] },
   { type: "shared", re: /^src\/shared(\/|$)/ }
@@ -57,7 +58,7 @@ export const ALLOWED: Record<string, string[]> = {
     "entities",
     "shared-services"
   ],
-  core: ["core", "shared", "entities"],
+  core: ["core", "entities"],
   entities: ["entities", "core"],
   shared: ["shared", "core", "shared-components", "entities"],
   "shared-components": ["shared", "shared-components", "entities"],

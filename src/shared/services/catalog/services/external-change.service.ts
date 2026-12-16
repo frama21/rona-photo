@@ -12,7 +12,7 @@ import {
 } from "@/app/stores/persistence"
 import { withProjectLock } from "@/core/storage/helpers"
 import { storage } from "@/core/storage/services"
-import { buildProjectDB, type ProjectDB } from "@/shared/entities/project-db"
+import { buildProjectDB, type ProjectDB } from "@/core/entities/project-db"
 import { toast } from "@/shared/components/ui"
 import { emit } from "@/shared/events"
 import { t } from "@/shared/i18n"

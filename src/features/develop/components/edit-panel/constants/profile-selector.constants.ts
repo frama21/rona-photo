@@ -1,4 +1,4 @@
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 
 /** The camera profile Amount slider (0 = no profile, 100 = as designed, 200 = twice as strong). */
 export const PROFILE_AMOUNT_META: ParamMeta = {

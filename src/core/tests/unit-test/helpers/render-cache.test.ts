@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
-import { createMask, groupMasks } from "@/shared/entities/masks"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
+import { createMask, groupMasks } from "@/core/entities/masks"
 import {
   acquireEntry,
   claimCoverageSlot,

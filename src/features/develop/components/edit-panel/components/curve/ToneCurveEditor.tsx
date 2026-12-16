@@ -1,6 +1,6 @@
 import { RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import type { CurveChannel } from "@/shared/entities/edit-settings"
+import type { CurveChannel } from "@/core/entities/edit-settings"
 import { Button, ChipTabs, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores"

@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useState, useCallback, useRef, useMemo } from "react"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { useAppStore } from "@/app/stores"
 import { closeBitmap, RenderController } from "@/core/render/services"
 import type { ResolvedBackend } from "@/core/render/types"

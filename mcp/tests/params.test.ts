@@ -12,7 +12,7 @@ import {
   parseSetMarks,
   resolvePhotos,
   type McpPhotoLike
-} from "../../src/shared/entities/mcp-bridge/index"
+} from "../../src/core/entities/mcp-bridge/index"
 
 const photo = (id: string, over: Partial<McpPhotoLike> = {}): McpPhotoLike => ({
   id,

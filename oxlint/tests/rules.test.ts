@@ -66,17 +66,17 @@ const cases: [string, string, string[]][] = [
   ["src/features/export/index.ts", imp("@/features/export/pages/ExportPage"), []],
   // native no-restricted-imports / no-restricted-globals per layer
   ["src/core/lib/react.ts", 'import React from "react"\nexport const a = React\n', [RESTRICTED_IMPORT]],
-  ["src/core/lib/shared.ts", imp("@/shared/lib/cn"), [RESTRICTED_IMPORT]],
-  ["src/core/lib/entities.ts", imp("@/shared/entities/image-record"), []],
+  ["src/core/lib/shared.ts", imp("@/shared/lib/cn"), [BOUNDARY, RESTRICTED_IMPORT]],
+  ["src/core/lib/entities.ts", imp("@/core/entities/image-record"), []],
   ["src/core/lib/dom.ts", "export const a = document.title\n", [RESTRICTED_GLOBAL]],
   ["src/core/storage/ok-dom.ts", "export const a = document.title\n", []],
   // core carries no translations and no bundler syntax: the app hands them in (ADR-0058)
-  ["src/core/storage/bad-i18n.ts", imp("@/shared/i18n"), [RESTRICTED_IMPORT]],
+  ["src/core/storage/bad-i18n.ts", imp("@/shared/i18n"), [BOUNDARY, RESTRICTED_IMPORT]],
   ["src/core/lib/bad-asset.ts", 'import u from "x/y.wasm?url"\nexport const a = u\n', ["rona(no-bundler-syntax)"]],
   ["src/core/lib/bad-env.ts", "export const a = import.meta.env.DEV\n", ["rona(no-bundler-syntax)"]],
   ["src/core/lib/ok-meta-url.ts", 'export const a = new URL("./w.ts", import.meta.url)\n', []],
   ["src/shared/lib/ok-env.ts", "export const a = import.meta.env.DEV\n", []],
-  ["src/core/storage/bad-shared.ts", imp("@/shared/lib/cn"), [RESTRICTED_IMPORT]],
+  ["src/core/storage/bad-shared.ts", imp("@/shared/lib/cn"), [BOUNDARY, RESTRICTED_IMPORT]],
   // rona/require-jsdoc
   ["src/shared/helpers/doc-bad.helper.ts", "export function noDoc() {\n  return 1\n}\n", ["rona(require-jsdoc)"]],
   ["src/shared/helpers/doc-arrow-bad.helper.ts", "export const noDoc = () => 1\n", ["rona(require-jsdoc)"]],

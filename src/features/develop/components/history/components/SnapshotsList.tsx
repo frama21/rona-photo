@@ -3,7 +3,7 @@ import * as React from "react"
 import { Camera, RotateCcw, Trash2 } from "lucide-react"
 import { useAppStore } from "@/app/stores"
 import { renderSettingsPreview } from "@/shared/services/catalog"
-import type { Snapshot } from "@/shared/entities/image-record"
+import type { Snapshot } from "@/core/entities/image-record"
 import { cn, formatDate } from "@/shared/helpers"
 import {
   Button,

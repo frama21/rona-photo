@@ -31,7 +31,7 @@ import {
   keepPhotoMatch,
   toneCurveTable,
   type EditSettings
-} from "@/shared/entities/edit-settings"
+} from "@/core/entities/edit-settings"
 import {
   ADJUST_CURVE_SLOT,
   MODULE_ADJUST,
@@ -42,7 +42,7 @@ import {
   MODULE_GEOMETRY,
   MODULE_MASK
 } from "../constants"
-import { groupMasks, type Mask, type MaskGroup } from "@/shared/entities/masks"
+import { groupMasks, type Mask, type MaskGroup } from "@/core/entities/masks"
 import type { GpuTarget, ParsedLUT, PoolEntry, Renderer, RenderOptions, RenderSet } from "@/core/render/types"
 import type { LinearImage, RawColor } from "@/core/color/types"
 import {

@@ -1,7 +1,7 @@
 /** Curve editor point edits (ADR-0052): points stay in order and inside the graph; end points stay. */
 import { describe, it, expect } from "vitest"
-import type { CurvePoint } from "@/shared/entities/edit-settings"
-import { createDefaultToneCurve } from "@/shared/entities/edit-settings"
+import type { CurvePoint } from "@/core/entities/edit-settings"
+import { createDefaultToneCurve } from "@/core/entities/edit-settings"
 import {
   addPoint,
   movePoint,

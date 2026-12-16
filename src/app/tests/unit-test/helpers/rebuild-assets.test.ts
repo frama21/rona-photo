@@ -1,6 +1,6 @@
 /** A project opened from a moved folder has photos and edits but no thumbnails here (ADR-0027): they are rebuilt. */
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 
 const files = new Map<string, Blob>()
 const key = (kind: string, size: string | undefined, name: string) => `${kind}/${size ?? ""}/${name}`

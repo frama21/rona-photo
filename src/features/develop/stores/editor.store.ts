@@ -11,13 +11,13 @@ import {
   applyPartialSettings,
   keepPhotoMatch,
   PANEL_LABELS
-} from "@/shared/entities/edit-settings"
+} from "@/core/entities/edit-settings"
 import { applyPhotoLookToRecord } from "@/shared/services/catalog"
-import type { EditSettings, PanelKey } from "@/shared/entities/edit-settings"
-import { createMask } from "@/shared/entities/masks"
-import type { Mask } from "@/shared/entities/masks"
-import type { HistoryState, ImageRecord } from "@/shared/entities/image-record"
-import { BUILT_IN_PRESETS } from "@/shared/entities/preset"
+import type { EditSettings, PanelKey } from "@/core/entities/edit-settings"
+import { createMask } from "@/core/entities/masks"
+import type { Mask } from "@/core/entities/masks"
+import type { HistoryState, ImageRecord } from "@/core/entities/image-record"
+import { BUILT_IN_PRESETS } from "@/core/entities/preset"
 import { HISTORY_LIMIT, MAX_MASKS_PER_IMAGE, MAX_ZOOM, MIN_ZOOM } from "@/app/config"
 import { useAppStore } from "@/app/stores"
 import { pushHistory } from "@/app/stores/helpers"

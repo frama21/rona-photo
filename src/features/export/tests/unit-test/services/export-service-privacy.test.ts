@@ -1,7 +1,7 @@
 /** Export privacy defaults (SRS-NFR-017): location is copied verbatim only when explicitly allowed. */
 import { describe, it, expect } from "vitest"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { ExportSettings } from "@/core/entities/preset"
 import { buildFileName, canCopyOriginalExif } from "../../../services"
 
 const s = (over: Partial<ExportSettings> = {}) =>

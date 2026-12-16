@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
-import type { Catalog } from "@/shared/entities/catalog"
+import type { Catalog } from "@/core/entities/catalog"
 import { recordExport } from "@/shared/services/catalog/helpers/export-entry.helpers"
-import { catalogStatus, mergeCatalog } from "@/shared/entities/catalog"
+import { catalogStatus, mergeCatalog } from "@/core/entities/catalog"
 
 const empty = (): Catalog => ({
   app: "creative-suite",

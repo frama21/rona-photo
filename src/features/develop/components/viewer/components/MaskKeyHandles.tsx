@@ -4,7 +4,7 @@
  */
 
 import { useRef } from "react"
-import { nudgeMaskHandle, type LinearMask, type MaskHandle, type RadialMask } from "@/shared/entities/masks"
+import { nudgeMaskHandle, type LinearMask, type MaskHandle, type RadialMask } from "@/core/entities/masks"
 import { announce } from "@/shared/components/a11y"
 import { useT } from "@/shared/i18n"
 import { maskHandlePositions, maskHandleValueText } from "../helpers"

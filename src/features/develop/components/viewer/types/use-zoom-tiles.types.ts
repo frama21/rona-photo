@@ -1,5 +1,5 @@
 import type { RefObject } from "react"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import type { PipelineState } from "@/features/develop/types"
 import type { ViewerGeometry } from "./use-viewer-geometry.types"
 

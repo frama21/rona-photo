@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import { PanelRightClose, PanelRightOpen } from "lucide-react"
 import { cn } from "@/shared/helpers"
 import { useAppStore } from "@/app/stores"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import {
   Accordion,
   AccordionContent,

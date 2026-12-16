@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import {
   canZoomFullRes,
   computeHaloPx,

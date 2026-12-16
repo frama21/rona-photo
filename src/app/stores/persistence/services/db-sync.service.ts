@@ -4,7 +4,7 @@
  * view state and every other transient field never reach disk.
  */
 
-import { buildProjectDB } from "@/shared/entities/project-db"
+import { buildProjectDB } from "@/core/entities/project-db"
 import { withProjectLock } from "@/core/storage/helpers"
 import { journalEdit, journalMark, settleJournal, storage } from "@/core/storage/services"
 import { AUTOSAVE_DEBOUNCE_MS } from "@/app/config"

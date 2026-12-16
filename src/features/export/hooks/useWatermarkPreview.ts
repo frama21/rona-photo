@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import { drawWatermark } from "@/core/export/helpers"
 import { recordError } from "@/shared/services"
 import { errorMessage } from "@/core/helpers"

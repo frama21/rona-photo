@@ -7,7 +7,7 @@ import {
   parseListPhotos,
   resolvePhotos,
   summarizePhoto
-} from "../../src/shared/entities/mcp-bridge/index.ts"
+} from "../../src/core/entities/mcp-bridge/index.ts"
 import { BridgeError } from "../bridge.ts"
 import { VERSION } from "../version.ts"
 import { placeOf, run, viaTab, type ToolContext, type ToolExtra } from "./shared.ts"

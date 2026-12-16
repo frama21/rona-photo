@@ -16,7 +16,7 @@ import {
 } from "@/app/config"
 import { uuid } from "@/shared/helpers"
 import { assertSize, isWithinJsonDepth, InputLimitError } from "@/shared/services/input-limits.service"
-import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings, hydrateEditSettings } from "@/core/entities/edit-settings"
 import {
   isColorLabel,
   isNearDuplicate,
@@ -26,8 +26,8 @@ import {
   type Flag,
   type ImageRecord,
   type Rating
-} from "@/shared/entities/image-record"
-import { hydrateMasks } from "@/shared/entities/masks"
+} from "@/core/entities/image-record"
+import { hydrateMasks } from "@/core/entities/masks"
 import { decodeImageFile, isRawFile, UnsupportedFormatError } from "@/core/codecs/decode/services"
 import { computePHash, generateThumbnails } from "@/core/codecs/decode/helpers"
 import { extractExif } from "@/core/codecs/exif/helpers"
@@ -122,7 +122,7 @@ async function applyRonaSidecar(record: ImageRecord, file: File): Promise<boolea
 async function applyXmpSidecar(record: ImageRecord, file: File): Promise<void> {
   try {
     assertSize(file.size, MAX_XMP_BYTES, ".xmp sidecar")
-    const { parseXmpString, pv2WhiteBalanceFromCrs, cameraProfileFromCrs } = await import("@/shared/entities/xmp")
+    const { parseXmpString, pv2WhiteBalanceFromCrs, cameraProfileFromCrs } = await import("@/core/entities/xmp")
     const { settings, rating, label, unmapped } = parseXmpString(await file.text())
     // A packet with nothing RONA can read (a stray or empty .xmp) must not mark the photo edited
     if (Object.keys(settings).length === 0 && rating === undefined && !label && !unmapped) return

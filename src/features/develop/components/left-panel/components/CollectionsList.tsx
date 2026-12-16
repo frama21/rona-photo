@@ -1,4 +1,4 @@
-import { builtinSmartKey, type SmartCollection } from "@/shared/entities/project-db"
+import { builtinSmartKey, type SmartCollection } from "@/core/entities/project-db"
 import type { LucideIcon } from "lucide-react"
 import { Images, Layers, FolderCog } from "lucide-react"
 import { useAppStore } from "@/app/stores"

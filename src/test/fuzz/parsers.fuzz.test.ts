@@ -10,7 +10,7 @@
  * timing sweep across all of them with generated, not hand-picked, garbage.
  */
 import { describe, it, expect } from "vitest"
-import { parseXmpString, parseLrtemplate } from "@/shared/entities/xmp"
+import { parseXmpString, parseLrtemplate } from "@/core/entities/xmp"
 import { parse3dlLUT, parseCubeLUT } from "@/core/render/helpers"
 import { parsePresetFile } from "@/features/develop/components/presets"
 

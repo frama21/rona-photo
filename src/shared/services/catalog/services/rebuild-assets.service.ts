@@ -11,7 +11,7 @@
 import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
 import { DEFAULT_PREVIEW_RESOLUTION } from "@/app/config"
-import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/shared/entities/image-record"
+import { displayThumbName, SOURCE_SIG, type ImageRecord } from "@/core/entities/image-record"
 import { decodeImageFile } from "@/core/codecs/decode/services"
 import { generateThumbnails } from "@/core/codecs/decode/helpers"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"

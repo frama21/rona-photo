@@ -58,7 +58,7 @@ flowchart LR
     F7["URL path"]
     F8["MCP bridge calls (opt-in, loopback)"]
   end
-  subgraph Boundary["Validation layer (shared/entities, core/codecs)"]
+  subgraph Boundary["Validation layer (core/entities, core/codecs)"]
     V["Bounds, coercion, hydrate, whitelist"]
   end
   subgraph Trusted["Trusted, typed state"]

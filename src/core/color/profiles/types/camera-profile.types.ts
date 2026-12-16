@@ -1,4 +1,4 @@
-import type { CameraProfileId } from "@/shared/entities/edit-settings"
+import type { CameraProfileId } from "@/core/entities/edit-settings"
 
 /** Base tone curve: a Hill function `y = white, xᵃ / (xᵃ + pivotᵃ)` on scene-linear input (baseline included). */
 export interface ProfileCurve {

@@ -3,8 +3,8 @@
  * raw text in project storage so they survive reloads (PRD L3.2).
  */
 import { storage } from "@/core/storage/services"
-import type { EditSettings } from "@/shared/entities/edit-settings"
-import { fnv1a } from "@/shared/entities/image-record"
+import type { EditSettings } from "@/core/entities/edit-settings"
+import { fnv1a } from "@/core/entities/image-record"
 import { parseLUT } from "@/core/render/helpers"
 import type { ParsedLUT } from "@/core/render/types"
 import { useAppStore } from "@/app/stores"

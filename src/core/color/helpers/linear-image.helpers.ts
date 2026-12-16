@@ -17,7 +17,7 @@ import { buildHalfToFloatTable, createHalfEncoder } from "@/core/color/helpers/r
 import { cameraToWorking, readMat3 } from "@/core/color/helpers/raw-color.helpers"
 import { cameraProfileFor, createDisplayFinisher } from "@/core/color/profiles/helpers/camera-profile.helpers"
 import { RONA_COLOR } from "@/core/color/profiles/constants"
-import type { PhotoMatch } from "@/shared/entities/edit-settings"
+import type { PhotoMatch } from "@/core/entities/edit-settings"
 
 /**
  * Whether a size is acceptable for a linear image.

@@ -1,5 +1,5 @@
 import { storage } from "@/core/storage/services"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { useAppStore } from "@/app/stores"
 
 /**

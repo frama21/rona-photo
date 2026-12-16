@@ -11,14 +11,14 @@ import {
   mergeCatalog,
   type Catalog,
   type CatalogFile
-} from "../src/shared/entities/catalog/index.ts"
+} from "../src/core/entities/catalog/index.ts"
 import {
   MCP_LOG_FILENAME,
   MCP_LOG_MAX_LINES,
   compactParams,
   type McpPhotoLike,
   type McpSetMarksParams
-} from "../src/shared/entities/mcp-bridge/index.ts"
+} from "../src/core/entities/mcp-bridge/index.ts"
 import { IMPORTABLE_EXTENSIONS } from "../src/core/codecs/decode/constants/formats.constants.ts"
 import { BridgeError } from "./bridge.ts"
 import { VERSION } from "./version.ts"

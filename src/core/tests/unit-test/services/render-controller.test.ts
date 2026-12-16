@@ -1,6 +1,6 @@
 /** RenderController (SDD §6.3): the per-frame contract that used to live inside a React hook. */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import type { RenderControllerDeps, RenderFrame } from "@/core/render/types"
 
 const created: FakeRenderer[] = []

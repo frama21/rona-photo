@@ -1,4 +1,4 @@
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import { convert16BitRGBAInPlace, convert8BitRGBAInPlace, drawWatermark } from "@/core/export/helpers"
 
 /**

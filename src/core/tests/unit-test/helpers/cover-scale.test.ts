@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import { outputToSourceUV } from "@/core/export/helpers"
 import { coverScale, withCoverScale } from "@/core/render/helpers"
 

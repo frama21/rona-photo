@@ -1,4 +1,4 @@
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import type { ExportProfile } from "@/core/export/types"
 
 /**

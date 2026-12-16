@@ -23,7 +23,7 @@
 
 import { useAppStore } from "@/app/stores"
 import { pushHistory } from "@/app/stores/helpers"
-import { applyPartialSettings, type EditSettings } from "@/shared/entities/edit-settings"
+import { applyPartialSettings, type EditSettings } from "@/core/entities/edit-settings"
 import { clamp } from "@/core/helpers"
 import { aiSessions, modelsBase } from "@/core/ai/services"
 import { useEditorStore } from "../../../stores"

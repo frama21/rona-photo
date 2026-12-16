@@ -42,7 +42,7 @@ async function inApp<T, A = undefined>(
 const thumbIsCurrent = (page: Page): Promise<boolean> =>
   inApp(page, async load => {
     const { useAppStore } = await load("/src/app/stores/index.ts")
-    const { renderSignature, SOURCE_SIG } = await load("/src/shared/entities/image-record/index.ts")
+    const { renderSignature, SOURCE_SIG } = await load("/src/core/entities/image-record/index.ts")
     const { catalog } = useAppStore.getState()
     const img = catalog.images[0]
     const sig = renderSignature(img)
@@ -57,7 +57,7 @@ const thumbIsCurrent = (page: Page): Promise<boolean> =>
 const currentSig = (page: Page): Promise<string> =>
   inApp(page, async load => {
     const { useAppStore } = await load("/src/app/stores/index.ts")
-    const { renderSignature } = await load("/src/shared/entities/image-record/index.ts")
+    const { renderSignature } = await load("/src/core/entities/image-record/index.ts")
     return renderSignature(useAppStore.getState().catalog.images[0])
   })
 

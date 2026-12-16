@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { drawWatermark } from "@/core/export/helpers"
 import { mergeSettings } from "../../../helpers"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 
 /**
  * A 2D context that records what the watermark was drawn with.

@@ -4,7 +4,7 @@ import { fromHalf, toHalf } from "../../../color/helpers"
 import { IDENTITY_MAT3, REC2020_TO_SRGB } from "../../../color/constants"
 import type { LinearImage } from "../../../color/types"
 import { RONA_COLOR } from "../../../color/profiles/constants"
-import { createDefaultEditSettings, type RetouchSpot } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings, type RetouchSpot } from "@/core/entities/edit-settings"
 
 /** A 40×40 linear image: left half 0.1, right half 2.0 (above display white). */
 function halves(): LinearImage {

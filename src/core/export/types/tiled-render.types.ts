@@ -1,5 +1,5 @@
-import type { EditSettings, PhotoMatch } from "@/shared/entities/edit-settings"
-import type { Mask } from "@/shared/entities/masks"
+import type { EditSettings, PhotoMatch } from "@/core/entities/edit-settings"
+import type { Mask } from "@/core/entities/masks"
 import type { RawColor } from "@/core/color/types"
 import type { ParsedLUT, TileRect, TileSpec } from "@/core/render/types"
 import type { ExportBackend } from "./export-profile.types"

@@ -1,4 +1,4 @@
-import type { McpErrorCode } from "@/shared/entities/mcp-bridge"
+import type { McpErrorCode } from "@/core/entities/mcp-bridge"
 
 /** A tool failed in a way the caller should see as a bridge error code. */
 export class McpToolError extends Error {

@@ -45,10 +45,10 @@ export { IMPORTABLE_EXTENSIONS } from "@/core/codecs/decode/constants"
 export { PROJECT_DB_FOLDER_FILENAME } from "@/core/storage/constants"
 export const SIDECAR_EXTENSION = ".rona.json"
 // ponytail: single definition lives with the DB builder in the engine; re-exported for Settings/project-service.
-export { DB_VERSION } from "@/shared/entities/project-db/constants/build.constants"
+export { DB_VERSION } from "@/core/entities/project-db/constants/build.constants"
 
 // ponytail: single definition lives in the engine (hydrateMasks needs it too); re-exported so UI/store code keeps its import.
-export { MAX_MASKS_PER_IMAGE } from "@/shared/entities/masks"
+export { MAX_MASKS_PER_IMAGE } from "@/core/entities/masks"
 export const MAX_ZOOM = 16
 export const MIN_ZOOM = 0.05
 

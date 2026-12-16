@@ -13,7 +13,6 @@ export const STRUCTURAL_PATTERNS = [
   /^vite\.config\.ts$/,
   /^playwright\.config\.ts$/,
   /^src\/core\//,
-  /^src\/shared\/entities\//,
   /^src\/app\/stores\//,
   /^package\.json$/,
   /^pnpm-lock\.yaml$/

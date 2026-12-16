@@ -92,21 +92,21 @@ flowchart LR
   modules --> core
   modules --> shared
   shared --> core
-  core --> entities["shared/entities"]
+  core --> entities["core/entities"]
 ```
 
-| Area         | Responsibility                                                                                 | May import                                                               | Must not import                            |
-| ------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------ |
-| `core`       | React-free, worker-safe engine: render, codecs, color, ai, export, workers, storage            | `core`, `shared/entities` (`core/storage`: also `@/shared/i18n`)         | `react`, `app`, `features`, other `shared` |
-| `shared`     | Code used by 2+ features: components, entities, hooks, helpers, services, events, i18n runtime | `shared`, `core`; a complex `shared/components/<name>` also `app/stores` | `app` (else), `features`                   |
-| `features/*` | One folder per feature (route or modal)                                                        | itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared` | another feature, the rest of `app`         |
-| `app`        | Bootstrap, providers, router, AppShell, modal host, global stores, config, i18n merge          | everything; a feature only through `routes.ts` / `index.ts`              | a module's internals                       |
+| Area         | Responsibility                                                                        | May import                                                               | Must not import                      |
+| ------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| `core`       | React-free engine: data model, render, codecs, color, ai, export, workers, storage    | `core` only (own typecheck: `tsconfig.core.json`)                        | `react`, `app`, `features`, `shared` |
+| `shared`     | Code used by 2+ features: components, hooks, helpers, services, events, i18n runtime  | `shared`, `core`; a complex `shared/components/<name>` also `app/stores` | `app` (else), `features`             |
+| `features/*` | One folder per feature (route or modal)                                               | itself, `app/stores`, `app/config`, `app/router/paths`, `core`, `shared` | another feature, the rest of `app`   |
+| `app`        | Bootstrap, providers, router, AppShell, modal host, global stores, config, i18n merge | everything; a feature only through `routes.ts` / `index.ts`              | a module's internals                 |
 
 ### 2.3 Engine sub-layering
 
 ```mermaid
 flowchart LR
-  util["core/helpers"] --> domain["shared/entities"]
+  util["core/helpers"] --> domain["core/entities"]
   domain --> color["core/color"]
   color --> codec["core/codecs"]
   domain --> render["core/render"]
@@ -147,12 +147,12 @@ src/
 │   ├── settings/  import/  export/  diagnostics/  shortcuts-help/  enhance/  preset-sync/  suite-workflow/   (modals: index.ts `modal`)
 │   └── <feature>/ routes.ts|index.ts  README.md  pages/<Name>Page.tsx  components/  constants/ types/ helpers/ hooks/ services/ stores/
 │                  locales/{en,id}.ts  tests/{unit-test/<kind>,integration-test,e2e-test}/
-├── core/              render/  codecs/{decode,encode,exif}/  color/  ai/  export/  workers/  storage/  helpers/  locales/
+├── core/              entities/  render/  codecs/{decode,encode,exif}/  color/  ai/  export/  workers/  storage/  helpers/
+│                      entities: edit-settings, masks, image-record, project-db, project-db-view, catalog, preset, xmp, mcp-bridge
 │                      — each area with its own constants/ types/ helpers/ services/ and tests/unit-test/
 ├── shared/
 │   ├── components/    ui/ a11y/ rating/ shortcut-key/ (primitives); photo-menu/ modal-frame/ export-queue/ sync-status/
 │   │                  catalog-ambiguity/ ActionHud/ PanelToggle/ ShortcutLegend/ ShortcutsPanel/ (complex, may use the store)
-│   ├── entities/      edit-settings, masks, image-record, project-db (schema/migrations), project-db-view, catalog, preset, xmp, mcp-bridge
 │   ├── services/      catalog/ processing/ enhance/ (store-bound catalog services) + app-wide services (error-log, export-trace, ...)
 │   ├── events/        typed bus: on / emit / request (ADR-0021)
 │   ├── constants/ types/ helpers/ hooks/
@@ -210,7 +210,7 @@ error codes `E_AREA_REASON`. i18n keys `feature.area.name` (e.g. `develop.light.
 
 The feature graph (`features.graph.json`) was removed with ADR-0020: there are no feature-to-feature edges at all.
 Direction is `features → app/stores, app/config, app/router/paths, shared, core`; `shared → core`;
-`core → shared/entities`. The full table is in CONTRIBUTING §2.
+`core → core/entities`. The full table is in CONTRIBUTING §2.
 
 ### 3.5 Enforcement (lint and CI)
 
@@ -242,9 +242,9 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | `…/engine/{retouch,crop-math,lut,histogram,brush-raster}`                                          | `core/render/{retouch,crop-math,lut,histogram,brush-raster}.ts`                                     | Pure modules                                                                                                     |
 | `features/image-processing/lib/use-render-pipeline.ts`                                             | `core/render/controller/` + `features/develop/hooks/use-render-controller.ts`                       | Split into controller (engine) and thin hook                                                                     |
 | `…/api/{thumbnail-service,preview-render,render-image}`                                            | `core/render/thumbnails.ts`, `core/render/preview.ts`; UI glue in `shared/services/processing/api`  | Single renderer-lifecycle helper (kills duplicate `ensureRenderer`)                                              |
-| `entities/adjustment/model/{types,defaults}`                                                       | `shared/entities/edit-settings/`                                                                    | + param metadata (`LIGHT_PARAMS`, …) as single source of ranges                                                  |
-| `entities/mask`, `features/masking/lib` (`mask-model`)                                             | `shared/entities/masks/`                                                                            | Mask-kind registry (§5.4)                                                                                        |
-| `entities/{image,project,preset}`                                                                  | `shared/entities/{image-record,project-db,preset}/`                                                 | Schema + migrations under `project-db/`                                                                          |
+| `entities/adjustment/model/{types,defaults}`                                                       | `core/entities/edit-settings/`                                                                      | + param metadata (`LIGHT_PARAMS`, …) as single source of ranges                                                  |
+| `entities/mask`, `features/masking/lib` (`mask-model`)                                             | `core/entities/masks/`                                                                              | Mask-kind registry (§5.4)                                                                                        |
+| `entities/{image,project,preset}`                                                                  | `core/entities/{image-record,project-db,preset}/`                                                   | Schema + migrations under `project-db/`                                                                          |
 | `features/masking/api/ai-mask.ts`                                                                  | `features/masking/api/ai-mask.ts` (unchanged)                                                       | `engine/ai` move deferred, not rejected — see ADR-0018                                                           |
 | `features/ai-enhance/api/{ai-session,ai-image-ops,enhance-image}`                                  | `features/ai/api/{ai-session,ai-image-ops,enhance-image}`                                           | Renamed feature; `engine/ai` move deferred (ADR-0018)                                                            |
 | `features/ai-enhance/lib/{auto-enhance,auto-enhance-cnn}`                                          | `features/ai/lib/{auto-enhance,auto-enhance-cnn}`                                                   | Contract test with training `param_spec.json`                                                                    |
@@ -276,9 +276,9 @@ The migration follows the strangler approach (PRD §9.1): move code behind stabl
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ImageViewer` (0.06)                   | `Viewer` (canvas host, zoom/pan) · `CropOverlay` · `MaskGizmos` · `RetouchOverlay` · `TransformPulse` · `use-viewer-input` (pointer/keyboard/touch) · `use-render-controller`; each tool owns its keyboard and numeric alternatives                            |
 | `AdjustmentPanel` (0.06)               | `EditPanel` shell · `LightSection` · `ColorSection` (+ `ColorMix`, `Grading`, `Lut`) · `EffectsSection` · `DetailSection` · `OpticsSection` · `GeometrySection` · shared `ParamRow`/`AdjustmentSlider`; `sampleActiveImageData` → `core/ai/auto-enhance` input |
-| `xmp.ts` cluster (0.06)                | `shared/entities/xmp/` (key mapping, both directions) · `features/develop/components/presets` · `core/export/types/export.types.ts` · built-in presets in `shared/entities/preset`                                                                             |
+| `xmp.ts` cluster (0.06)                | `core/entities/xmp/` (key mapping, both directions) · `features/develop/components/presets` · `core/export/types/export.types.ts` · built-in presets in `core/entities/preset`                                                                                 |
 | AI Image Ops (0.05)                    | `core/ai/services/ai-image-ops.service.ts` (tiling, progress/cancel) · `shared/services/enhance/helpers/enhance-image.helpers.ts` (denoise, super-resolution); `clamp01`, `get2d`, `computeTileGrid` consolidated                                              |
-| Store cluster (0.06)                   | `app/stores/*.store.ts` (state + actions) · `app/stores/persistence/db-sync` · `shared/entities/project-db` (build/hydrate/migrate)                                                                                                                            |
+| Store cluster (0.06)                   | `app/stores/*.store.ts` (state + actions) · `app/stores/persistence/db-sync` · `core/entities/project-db` (build/hydrate/migrate)                                                                                                                              |
 | Brush rasterisation / renderer options | `core/render/helpers/brush-raster.helpers.ts` and `RenderOptions` in `renderer.ts`; `combineCode` stays with the mask shader pass                                                                                                                              |
 
 ### 4.3 Seams used for the strangler
@@ -468,7 +468,7 @@ GPU context loss → dispose and recreate the renderer, re-render the last commi
 
 **Develop open (ADR-0029).** `useRenderPipeline` calls `openEditSource(image, signal)` (`processing/services/preview-loader.service.ts`). A RAW with a cached (or read-ahead) linear image resolves at once with `{ linear, bitmap: null, complete }`; the hook hands `RenderController.setSource(null, linear)` a frame to render (the controller sizes it from the linear image) and clears `loading`, then `complete` delivers the 8-bit rendering (`setBitmap`) built by `linearToDisplayRgbaAsync` in 12 ms slices. Loads are joined by photo id (`inflight`, with a per-load user count and `AbortController`); an abort reaches `decodeRawFull` and is dropped from the LibRaw queue if it has not started. `usePrefetchNeighbours` calls `prefetchEditSource` for the next/previous photo of the filmstrip order (`MAX_PREFETCHED = 2` linear images in memory). `OpenStatus` shows "Loading image…" / "Refining…".
 
-**Preview render contract (ADR-0030).** One render body (`renderRecordToCanvas`) and one source family serve every preview: thumbnails (`thumbnail.service` → `regenerate`, linear cache), and `renderSettingsPreview` (`preview-render.service.ts`) for History hover, preset/LUT tiles and the Profile hover/strip, which takes a PV2 RAW's linear image from `loadEditSource` (shared with Develop). It accepts an `AbortSignal` and drops a job aborted before its turn. Tile caches are keyed `<kind>:<image>:<look>:<renderSignature>`. `renderSignature` (`shared/entities/image-record/services/render-signature.service.ts`) hashes settings (profile + Amount, retouch, LUT, crop, tone), masks, `isRaw`, the process version and — only when set — `enhanced`.
+**Preview render contract (ADR-0030).** One render body (`renderRecordToCanvas`) and one source family serve every preview: thumbnails (`thumbnail.service` → `regenerate`, linear cache), and `renderSettingsPreview` (`preview-render.service.ts`) for History hover, preset/LUT tiles and the Profile hover/strip, which takes a PV2 RAW's linear image from `loadEditSource` (shared with Develop). It accepts an `AbortSignal` and drops a job aborted before its turn. Tile caches are keyed `<kind>:<image>:<look>:<renderSignature>`. `renderSignature` (`core/entities/image-record/services/render-signature.service.ts`) hashes settings (profile + Amount, retouch, LUT, crop, tone), masks, `isRaw`, the process version and — only when set — `enhanced`.
 
 ## 8. AI subsystem
 
@@ -521,7 +521,7 @@ file → `pnpm models:manifest` (recomputes size/hash, bumps version automatical
 `ProjectDB` gains `schemaVersion: number` (absent ⇒ 1). All changes in v2.x are **additive** (new optional fields with defaults); nothing is renamed or removed (SRS-DAT-005).
 
 ```ts
-// shared/entities/project-db/migrate.ts  (illustrative)
+// core/entities/project-db/migrate.ts  (illustrative)
 export const CURRENT_SCHEMA = 2
 
 export interface Migration {
@@ -590,7 +590,7 @@ layer was deferred, not rejected — see ADR-0018.
 
 ### 9.5 Persistence orchestration
 
-`app/stores/persistence/db-sync.service.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `shared/entities/project-db`, and writes through the `core/storage/storage` facade (or `filesystem-api.helpers.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
+`app/stores/persistence/db-sync.service.ts` subscribes to the store, debounces (≈ 1 s adaptive), builds the DB via `core/entities/project-db`, and writes through the `core/storage/storage` facade (or `filesystem-api.helpers.ts` for folder-bound projects); it reports `dbSaveStatus` to the `status` slice and flushes on `beforeunload`/`visibilitychange`. Slices never import persistence (SRS-ARC-007).
 
 Nothing finished is lost between two saves, and no version is dropped silently (ADR-0058):
 
@@ -617,7 +617,7 @@ flowchart TD
   B -- "No" --> D{"NAME.xmp exists and option enabled"}
   D -- "No" --> E["Default settings"]
   D -- "Yes" --> F["Size cap, regex-based parse (linear-time patterns)"]
-  F --> G["Map crs:* keys via shared/entities/xmp-map (inverse of writer)"]
+  F --> G["Map crs:* keys via core/entities/xmp-map (inverse of writer)"]
   G --> H["Coerce, finite-check, clamp (applyPartialSettings)"]
   H --> I["Create history entry: Imported from XMP"]
 ```

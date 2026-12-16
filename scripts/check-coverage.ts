@@ -8,7 +8,7 @@ export const AREAS: [string, RegExp][] = [
   ["hooks", /\/use-[^/]+\.tsx?$/],
   // app/stores minus the catalog services, which are feature logic that happens to live beside the store (ADR-0020).
   ["stores", /^src\/app\/stores\//],
-  ["engine", /^src\/(core\/(?!storage\/)|shared\/entities\/)/],
+  ["engine", /^src\/core\/(?!storage\/)/],
   [
     "shared-lib",
     /^src\/(shared\/(helpers|hooks|constants|types)\/|shared\/services\/[^/]+$|core\/storage\/|app\/config\/)/

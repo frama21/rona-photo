@@ -6,8 +6,8 @@ vi.mock("@/core/storage/services/storage.service", () => ({
 }))
 
 import { useAppStore } from "@/app/stores"
-import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
-import { renderSignature } from "@/shared/entities/image-record"
+import { createDefaultEditSettings, hydrateEditSettings } from "@/core/entities/edit-settings"
+import { renderSignature } from "@/core/entities/image-record"
 import { importLutFile, lutHashOf } from "@/shared/services/processing"
 
 /**

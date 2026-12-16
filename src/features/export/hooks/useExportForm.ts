@@ -1,7 +1,7 @@
 /** State and handlers of the export dialog: settings, presets, watermark logo and destination. */
 
 import { useEffect, useMemo, useState } from "react"
-import type { ExportSettings, WatermarkKind, WatermarkSettings } from "@/shared/entities/preset"
+import type { ExportSettings, WatermarkKind, WatermarkSettings } from "@/core/entities/preset"
 import {
   canPickExportFolder,
   getLastExportFolder,

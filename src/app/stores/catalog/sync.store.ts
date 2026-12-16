@@ -1,5 +1,5 @@
-import { extractPanels, applyPartialSettings, keepPhotoMatch } from "@/shared/entities/edit-settings"
-import { matchedExposure } from "@/shared/entities/helpers"
+import { extractPanels, applyPartialSettings, keepPhotoMatch } from "@/core/entities/edit-settings"
+import { matchedExposure } from "@/core/entities/helpers"
 import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
 import type { CatalogPart } from "../types"

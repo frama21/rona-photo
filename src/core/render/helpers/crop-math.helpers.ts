@@ -1,7 +1,7 @@
 /** Crop geometry helpers shared by the crop tool UI and renderers (PRD L3.7). */
 
 import { clamp } from "@/core/helpers"
-import type { CropAspect, CropGuide, EditSettings } from "@/shared/entities/edit-settings"
+import type { CropAspect, CropGuide, EditSettings } from "@/core/entities/edit-settings"
 import { GRID_DIVISIONS, PHI_MINOR } from "@/core/render/constants"
 import type { GuideLine } from "@/core/render/types"
 

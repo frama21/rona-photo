@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { isNearDuplicate, phashDistance } from "@/shared/entities/image-record/helpers/image.helpers"
+import { isNearDuplicate, phashDistance } from "@/core/entities/image-record/helpers/image.helpers"
 
 describe("phashDistance", () => {
   it("is zero for identical hashes", () => {

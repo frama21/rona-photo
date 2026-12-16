@@ -1,5 +1,5 @@
-import type { EditSettings, PanelKey, PhotoLook } from "@/shared/entities/edit-settings"
-import type { Mask } from "@/shared/entities/masks"
+import type { EditSettings, PanelKey, PhotoLook } from "@/core/entities/edit-settings"
+import type { Mask } from "@/core/entities/masks"
 
 export type ToolType =
   "none" | "crop" | "brush" | "linear" | "radial" | "heal" | "clone" | "redeye" | "guided-upright"

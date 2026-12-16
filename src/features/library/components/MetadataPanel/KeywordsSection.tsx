@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { X } from "lucide-react"
 import { useAppStore } from "@/app/stores"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import { collectKeywordSuggestions, splitKeywordPath } from "@/shared/helpers"
 import { Input } from "@/shared/components/ui"
 import { KeywordSetsBlock } from "./KeywordSetsBlock"

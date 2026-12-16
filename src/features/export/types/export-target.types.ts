@@ -1,5 +1,5 @@
 import type { PhotoExportJob } from "@/core/export/types"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 import type { ExportDestinationKind } from "./export.types"
 
 /** Where a batch writes, and what it must not write over. */

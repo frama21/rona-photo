@@ -1,4 +1,4 @@
-import type { PanelKey } from "@/shared/entities/edit-settings"
+import type { PanelKey } from "@/core/entities/edit-settings"
 
 /**
  * Framing is per-photo: Auto-Sync must never re-crop or re-heal the rest of

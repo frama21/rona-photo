@@ -5,7 +5,7 @@
  */
 
 import { useRef, useState, useId } from "react"
-import { countModifiedPanels } from "@/shared/entities/edit-settings"
+import { countModifiedPanels } from "@/core/entities/edit-settings"
 import { X } from "lucide-react"
 import { cn } from "@/shared/helpers"
 import { Badge, Button, IconTooltip } from "@/shared/components/ui"

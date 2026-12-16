@@ -28,8 +28,8 @@ export const watchExportResume = (): Promise<void> =>
  * @returns The plan.
  */
 export const planBridgeExport = (
-  images: import("@/shared/entities/image-record").ImageRecord[],
-  params: import("@/shared/entities/mcp-bridge").McpExportParams
+  images: import("@/core/entities/image-record").ImageRecord[],
+  params: import("@/core/entities/mcp-bridge").McpExportParams
 ): Promise<import("./types").BridgeExportPlan> =>
   import("./services/export-bridge.service").then(m => m.planBridgeExport(images, params))
 
@@ -40,7 +40,7 @@ export const planBridgeExport = (
  * @returns What was written and what failed.
  */
 export const runBridgeExport = (
-  images: import("@/shared/entities/image-record").ImageRecord[],
-  params: import("@/shared/entities/mcp-bridge").McpExportParams
+  images: import("@/core/entities/image-record").ImageRecord[],
+  params: import("@/core/entities/mcp-bridge").McpExportParams
 ): Promise<import("./types").BridgeExportSummary> =>
   import("./services/export-bridge.service").then(m => m.runBridgeExport(images, params))

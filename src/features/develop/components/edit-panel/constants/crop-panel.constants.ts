@@ -1,6 +1,6 @@
 import type { CropField } from "@/features/develop/components/viewer/types/crop-keys.types"
 import type { MessageKey } from "@/shared/i18n"
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 
 export const CROP_FIELDS: Array<{ field: CropField; labelKey: MessageKey }> = [
   { field: "x", labelKey: "develop.crop-panel.field-x" },

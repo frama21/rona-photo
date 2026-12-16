@@ -11,7 +11,7 @@ import {
   parseTabMessage,
   type McpErrorCode,
   type McpHello
-} from "../src/shared/entities/mcp-bridge/index.ts"
+} from "../src/core/entities/mcp-bridge/index.ts"
 
 /** A failure the tools report to the caller as `{code, message}`. */
 export class BridgeError extends Error {

@@ -84,7 +84,7 @@ describe("renderSettingsPreview", () => {
       bitmap: { width: 8, height: 4, close: vi.fn() },
       linear: { kind: "linear" }
     })
-    const { createDefaultEditSettings } = await import("@/shared/entities/edit-settings")
+    const { createDefaultEditSettings } = await import("@/core/entities/edit-settings")
     const match = { curve: { contrast: 1.2, pivot: 0.6, white: 1.2 }, saturation: 1.05, sectors: [] }
     const own = createDefaultEditSettings()
     own.cameraProfile.match = match

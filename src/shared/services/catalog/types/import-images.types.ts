@@ -1,4 +1,4 @@
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { ImageRecord } from "@/core/entities/image-record"
 
 export interface ImportOptions {
   /** Skip files whose pHash matches an existing image to within a couple of bits (`NEAR_DUPLICATE_MAX_BITS`). */

@@ -12,7 +12,7 @@ import {
   sampleToneCurve,
   sanitizeCurvePoints,
   toneCurveTable
-} from "@/shared/entities/edit-settings"
+} from "@/core/entities/edit-settings"
 import { applyAdjustmentsCPU } from "@/core/render/helpers"
 
 describe("sanitizeCurvePoints", () => {

@@ -11,9 +11,9 @@ import {
   createDefaultEditSettings,
   isSettingsModified,
   keepPhotoMatch
-} from "@/shared/entities/edit-settings"
-import { BUILT_IN_PRESETS } from "@/shared/entities/preset"
-import type { ImageRecord } from "@/shared/entities/image-record"
+} from "@/core/entities/edit-settings"
+import { BUILT_IN_PRESETS } from "@/core/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
 import {
   matchesPhotoFilter,
   parseAdjust,
@@ -26,7 +26,7 @@ import {
   resolvePhotos,
   summarizePhoto,
   type McpParsed
-} from "@/shared/entities/mcp-bridge"
+} from "@/core/entities/mcp-bridge"
 import { planBridgeExport, runBridgeExport } from "@/features/export"
 import { checkSettingsPatch, isBusy, whatIsBusy } from "./helpers"
 import { McpToolError } from "./mcp-tool-error.service"

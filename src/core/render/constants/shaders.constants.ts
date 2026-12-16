@@ -5,7 +5,7 @@
 import { PV2_ADJUST_GLSL, PV2_DECODE_GLSL, PV2_ENCODE_GLSL } from "./pv2-shaders.constants"
 import { COMMON } from "./shader-common.constants"
 import { BLUR_MAX_TAPS, BLUR_SIGMA_TEXELS } from "./detail-scale.constants"
-import { CURVE_SAMPLES } from "@/shared/entities/edit-settings/constants/tone-curve.constants"
+import { CURVE_SAMPLES } from "@/core/entities/edit-settings/constants/tone-curve.constants"
 
 export const VERT_QUAD = /* glsl */ `#version 300 es
 precision highp float;

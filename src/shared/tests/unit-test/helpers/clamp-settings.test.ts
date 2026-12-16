@@ -4,7 +4,7 @@ import {
   hydrateEditSettings,
   applyPartialSettings,
   clampEditSettings
-} from "@/shared/entities/edit-settings"
+} from "@/core/entities/edit-settings"
 
 describe("clampEditSettings (SRS-FTR-002)", () => {
   it("leaves honest values alone, and is idempotent", () => {

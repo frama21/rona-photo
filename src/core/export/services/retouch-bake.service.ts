@@ -1,4 +1,4 @@
-import type { RetouchSpot } from "@/shared/entities/edit-settings"
+import type { RetouchSpot } from "@/core/entities/edit-settings"
 import type { RawColor } from "@/core/color/types"
 import { applyRetouch, applyRetouchLinear } from "@/core/render/helpers"
 import { spotRegion } from "@/core/export/helpers"

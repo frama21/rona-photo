@@ -7,14 +7,14 @@
 import { useAppStore } from "@/app/stores"
 import { storage } from "@/core/storage/services"
 import { uuid } from "@/shared/helpers"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import {
   COLOR_LABELS,
   type ExifData,
   type Flag,
   type ImageRecord,
   type Rating
-} from "@/shared/entities/image-record"
+} from "@/core/entities/image-record"
 import {
   APERTURE_POOL,
   BATCH_SIZE,

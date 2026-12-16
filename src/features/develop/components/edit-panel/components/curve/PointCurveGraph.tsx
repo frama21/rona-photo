@@ -8,7 +8,7 @@ import {
   type CurveChannel,
   type CurvePoint,
   type ToneCurve
-} from "@/shared/entities/edit-settings"
+} from "@/core/entities/edit-settings"
 import { useEditorStore } from "../../../../stores"
 import { useInteractionScrub } from "../../../../hooks"
 import {

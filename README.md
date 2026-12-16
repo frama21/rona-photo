@@ -166,11 +166,11 @@ src/
 ├── features/   # one folder per feature: welcome, library, develop (routes); settings, import, export,
 │               # diagnostics, shortcuts-help, enhance, preset-sync, suite-workflow (modals); each owns its
 │               # screen state, its locales/ and its tests, and can be deleted without editing the app
-├── core/       # React-free, worker-safe engine: render (WebGL2/WebGPU/CPU), codecs (RAW/HEIC/TIFF,
-│               # encoders, EXIF), color, ai (ONNX), export, workers, storage (OPFS/IDB/File System Access)
-├── shared/     # components (UI kit on Base UI + complex shared components), entities (data model and
-│               # trust-boundary guards), services (catalog, processing, enhance), events (typed bus),
-│               # constants, types, helpers, hooks, i18n runtime
+├── core/       # React-free engine: entities (data model and trust-boundary guards), render (WebGL2/WebGPU/CPU),
+│               # codecs (RAW/HEIC/TIFF, encoders, EXIF), color, ai (ONNX), export, workers, storage
+│               # (OPFS/IDB/File System Access)
+├── shared/     # components (UI kit on Base UI + complex shared components), services (catalog, processing,
+│               # enhance), events (typed bus), constants, types, helpers, hooks, i18n runtime
 └── test/       # Vitest setup, factories, compat oracle, fixtures, fuzz
 ```
 

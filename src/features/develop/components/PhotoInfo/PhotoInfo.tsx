@@ -1,4 +1,4 @@
-import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
+import { isPv2Raw, type ImageRecord } from "@/core/entities/image-record"
 import {
   formatAperture,
   formatBytes,

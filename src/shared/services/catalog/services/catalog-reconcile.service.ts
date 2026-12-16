@@ -3,7 +3,7 @@
  * looked up by fingerprint among the files of the project folder tree (only files of the same size are read). One
  * match updates the path, none marks the entry `missing` (metadata kept), several are returned to ask the user.
  */
-import { fingerprint, matchCatalog, unresolved, type MatchCandidate } from "@/shared/entities/catalog"
+import { fingerprint, matchCatalog, unresolved, type MatchCandidate } from "@/core/entities/catalog"
 import { getFileFromPath } from "@/core/storage/helpers"
 import type { ScannedFile } from "@/core/storage/types"
 import { readCatalog, updateCatalog } from "./catalog-file.service"

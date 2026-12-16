@@ -1,6 +1,6 @@
 import { RotateCcw } from "lucide-react"
 import { cn } from "@/shared/helpers"
-import type { PanelKey } from "@/shared/entities/edit-settings"
+import type { PanelKey } from "@/core/entities/edit-settings"
 import { Button, ChipTabs, Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"
 import { useEditorStore } from "../../../../stores"

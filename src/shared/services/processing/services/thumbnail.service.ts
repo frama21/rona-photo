@@ -24,7 +24,7 @@ import {
   renderSignature,
   SOURCE_SIG,
   type ImageRecord
-} from "@/shared/entities/image-record"
+} from "@/core/entities/image-record"
 import { loadCachedLinear } from "./linear-cache.service"
 import { serialQueue } from "@/core/helpers"
 import { storage } from "@/core/storage/services"

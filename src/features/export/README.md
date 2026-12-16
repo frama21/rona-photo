@@ -35,7 +35,7 @@ There is no `stores/` folder.
 
 ## Dependencies
 
-- `@/shared/entities` (including `image-record` and `mcp-bridge`), `@/shared/i18n`, `@/shared/components`,
+- `@/core/entities` (including `image-record` and `mcp-bridge`), `@/shared/i18n`, `@/shared/components`,
   `@/shared/services`, `@/shared/helpers`.
 - `@/core/export` (the export engine), `@/core/storage`, `@/core/helpers`, `@/core/codecs`, `@/core/render`.
 - `@/app/stores` (UI and catalog), `@/app/config`.

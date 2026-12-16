@@ -1,6 +1,6 @@
 /** Exports that meet each other, a project switch, a removed photo, or the originals themselves. */
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import type { PhotoExportJob, PhotoExportResult } from "@/core/export/types"
 import { FakeDir } from "../../../../../test/fake-dir"
 import { makeImageRecord } from "../../../../../test/factories"

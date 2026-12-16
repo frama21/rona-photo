@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest"
-import { createDefaultEditSettings, hydrateEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings, hydrateEditSettings } from "@/core/entities/edit-settings"
 import {
   hydrateProcessVersion,
   isPv2Raw,
   renderSignature,
   RAW_PROCESS_VERSION,
   type ImageRecord
-} from "@/shared/entities/image-record"
+} from "@/core/entities/image-record"
 import {
   cameraProfileFromCrs,
   editSettingsToXmpString,
   parseXmpString,
   pv2WhiteBalanceFromCrs
-} from "@/shared/entities/xmp"
+} from "@/core/entities/xmp"
 
 function makeImage(overrides: Partial<ImageRecord> = {}): ImageRecord {
   return {

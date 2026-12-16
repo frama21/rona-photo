@@ -1,4 +1,4 @@
-import type { MaskAdjustments } from "@/shared/entities/edit-settings"
+import type { MaskAdjustments } from "@/core/entities/edit-settings"
 import type { MessageKey } from "@/shared/i18n"
 
 export interface MaskParamMeta {

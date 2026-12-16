@@ -1,6 +1,6 @@
 /** Pure geometry of the mask gizmos: hit tests and pointer → mask parameters (display px in, normalized values out). */
 
-import type { LinearMask, RadialMask } from "@/shared/entities/masks"
+import type { LinearMask, RadialMask } from "@/core/entities/masks"
 import { degToRad, normalizeAngleDeg } from "@/core/helpers"
 import type {
   Point,

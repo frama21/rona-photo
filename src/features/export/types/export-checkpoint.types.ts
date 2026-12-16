@@ -1,4 +1,4 @@
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 import type { ExportDestinationKind } from "./export.types"
 
 /** What a running batch leaves in sessionStorage so a reload (or a killed tab) can resume it. */

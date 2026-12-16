@@ -1,8 +1,8 @@
 /** Desktop hover preview (presets, profiles): the open photo rendered with the hovered look, in a fixed 3:2 box. */
 
 import * as React from "react"
-import { applyPartialSettings } from "@/shared/entities/edit-settings"
-import { renderSignature, type ImageRecord } from "@/shared/entities/image-record"
+import { applyPartialSettings } from "@/core/entities/edit-settings"
+import { renderSignature, type ImageRecord } from "@/core/entities/image-record"
 import { renderSettingsPreview } from "@/shared/services/catalog"
 import { PreviewPane } from "@/shared/components/ui"
 import { useT } from "@/shared/i18n"

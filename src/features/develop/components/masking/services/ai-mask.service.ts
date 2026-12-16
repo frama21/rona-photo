@@ -12,8 +12,8 @@
 
 import { storage } from "@/core/storage/services"
 import { uuid } from "@/shared/helpers"
-import { createDefaultMaskAdjustments } from "@/shared/entities/edit-settings"
-import type { AIMask } from "@/shared/entities/masks"
+import { createDefaultMaskAdjustments } from "@/core/entities/edit-settings"
+import type { AIMask } from "@/core/entities/masks"
 import { aiSessions } from "@/core/ai/services"
 import { useAppStore } from "@/app/stores"
 import { errorMessage } from "@/core/helpers"

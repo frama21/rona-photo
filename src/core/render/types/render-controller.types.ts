@@ -1,5 +1,5 @@
-import type { EditSettings } from "@/shared/entities/edit-settings"
-import type { Mask } from "@/shared/entities/masks"
+import type { EditSettings } from "@/core/entities/edit-settings"
+import type { Mask } from "@/core/entities/masks"
 import type { ParsedLUT } from "./lut.types"
 import type { HistogramData } from "./histogram.types"
 import type { ResolvedBackend } from "./renderer.types"

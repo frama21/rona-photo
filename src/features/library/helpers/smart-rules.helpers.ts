@@ -1,4 +1,4 @@
-import type { SmartRuleField } from "@/shared/entities/project-db"
+import type { SmartRuleField } from "@/core/entities/project-db"
 import { BOOLEAN_FIELDS, NUMERIC_FIELDS } from "@/features/library/constants"
 
 /**

@@ -2,7 +2,7 @@ import { detectHorizonAngle, labelOf, runForPhoto } from "../../../../helpers"
 import { useState } from "react"
 import { FlipHorizontal2, FlipVertical2 } from "lucide-react"
 import { cn } from "@/shared/helpers"
-import type { ParamMeta } from "@/shared/entities/edit-settings"
+import type { ParamMeta } from "@/core/entities/edit-settings"
 import {
   Button,
   CHIP_CLASS,

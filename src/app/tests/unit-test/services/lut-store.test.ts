@@ -6,7 +6,7 @@ vi.mock("@/core/storage/services/storage.service", () => ({
   storage: { readAsset: async (project: string) => new Blob([cube(project === "p1" ? 0.25 : 0.75)]) }
 }))
 import { useAppStore } from "@/app/stores"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import { getLutForSettings } from "@/shared/services/processing"
 
 const settings = {

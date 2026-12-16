@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { getSnapshot, dismissToast } from "@/shared/components/ui/services/toast.service"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ExportSettings } from "@/core/entities/preset"
 
 const svc = vi.hoisted(() => ({ exportImages: vi.fn(), getLastExportFolder: vi.fn() }))
 vi.mock("../../../services/export.service", () => svc)

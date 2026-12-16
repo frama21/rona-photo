@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { resetStore } from "../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
-import { createDefaultEditSettings } from "@/shared/entities/edit-settings"
+import { createDefaultEditSettings } from "@/core/entities/edit-settings"
 import { on } from "@/shared/events"
 import { toolFor } from "../../../services/mcp-bridge"
 import type { McpToolContext } from "../../../services/mcp-bridge/types"

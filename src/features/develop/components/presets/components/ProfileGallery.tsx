@@ -5,8 +5,8 @@
 
 import * as React from "react"
 import { useAppStore } from "@/app/stores"
-import { CAMERA_PROFILE_IDS, type CameraProfileId } from "@/shared/entities/edit-settings"
-import { isPv2Raw, type ImageRecord } from "@/shared/entities/image-record"
+import { CAMERA_PROFILE_IDS, type CameraProfileId } from "@/core/entities/edit-settings"
+import { isPv2Raw, type ImageRecord } from "@/core/entities/image-record"
 import { useT } from "@/shared/i18n"
 import { LookStrip } from "@/shared/components/ui"
 import { LookTile } from "./PresetGallery"

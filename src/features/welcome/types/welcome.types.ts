@@ -1,5 +1,5 @@
 import type * as React from "react"
-import type { RecentProject } from "@/shared/entities/project-db"
+import type { RecentProject } from "@/core/entities/project-db"
 
 /** Welcome's shared state: whether a project action is running, and the recent projects. */
 export interface WelcomeState {

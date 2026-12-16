@@ -1,5 +1,5 @@
-import type { PanelKey } from "@/shared/entities/edit-settings"
-import type { ImageRecord } from "@/shared/entities/image-record"
+import type { PanelKey } from "@/core/entities/edit-settings"
+import type { ImageRecord } from "@/core/entities/image-record"
 
 /** The panels ticked for the sync, shared by the checklist and the footer. */
 export interface PresetSyncState {

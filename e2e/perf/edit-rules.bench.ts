@@ -7,7 +7,7 @@ import { appendFileSync } from "node:fs"
 import { beforeAll, expect, test } from "vitest"
 import { resetStore } from "@/test/store-test-utils"
 import { useEditorStore } from "@/features/develop/stores"
-import { BUILT_IN_PRESETS } from "@/shared/entities/preset"
+import { BUILT_IN_PRESETS } from "@/core/entities/preset"
 
 const HISTORY = 200
 const OUT = process.env.COMPARE_OUT

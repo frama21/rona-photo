@@ -15,9 +15,9 @@ import { loadEditSource } from "./preview-loader.service"
 import { previewAssetName } from "./preview-asset.service"
 import { storage } from "@/core/storage/services"
 import { useAppStore } from "@/app/stores"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import { keepPhotoMatch, type EditSettings } from "@/shared/entities/edit-settings"
-import type { Mask } from "@/shared/entities/masks"
+import type { ImageRecord } from "@/core/entities/image-record"
+import { keepPhotoMatch, type EditSettings } from "@/core/entities/edit-settings"
+import type { Mask } from "@/core/entities/masks"
 import { CAPTURE, SMALL_SOURCE } from "@/shared/services/processing/constants"
 
 const lease = createRendererLease({

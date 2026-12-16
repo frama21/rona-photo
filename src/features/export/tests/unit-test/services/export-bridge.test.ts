@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { resetStore } from "../../../../../test/store-test-utils"
 import { useAppStore } from "@/app/stores"
-import type { McpExportParams } from "@/shared/entities/mcp-bridge"
+import type { McpExportParams } from "@/core/entities/mcp-bridge"
 
 /** A folder tree in memory: names of files, and folders by name. */
 class Dir {

@@ -19,8 +19,8 @@ import {
   startExportTrace,
   unregisterOperationCancel
 } from "@/shared/services"
-import type { ImageRecord } from "@/shared/entities/image-record"
-import type { ExportSettings } from "@/shared/entities/preset"
+import type { ImageRecord } from "@/core/entities/image-record"
+import type { ExportSettings } from "@/core/entities/preset"
 import type { ExifWriteSource } from "@/core/codecs/exif/types"
 import {
   loadMaskBitmap,

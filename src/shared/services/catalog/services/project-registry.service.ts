@@ -3,7 +3,7 @@
  * Kept apart from project.service so Welcome and the boot code do not pull the import pipeline.
  */
 import { initStorage, storage } from "@/core/storage/services"
-import type { RecentProject } from "@/shared/entities/project-db"
+import type { RecentProject } from "@/core/entities/project-db"
 import { RECENTS_KEY } from "@/shared/services/catalog/constants"
 
 /** Directory handles for open directory-mode projects (module state, not serializable). */

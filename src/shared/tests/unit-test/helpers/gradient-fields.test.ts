@@ -1,12 +1,6 @@
 import { describe, it, expect } from "vitest"
-import {
-  linearFields,
-  nudgeMaskHandle,
-  radialFields,
-  setLinearField,
-  setRadialField
-} from "@/shared/entities/masks"
-import type { LinearMask, RadialMask } from "@/shared/entities/masks"
+import { linearFields, nudgeMaskHandle, radialFields, setLinearField, setRadialField } from "@/core/entities/masks"
+import type { LinearMask, RadialMask } from "@/core/entities/masks"
 
 const A = 1.5
 const lin = { x0: 0.2, y0: 0.3, x1: 0.2, y1: 0.7 } // straight down, 40 % of the height

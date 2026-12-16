@@ -6,7 +6,7 @@
  */
 
 import { useId, useRef, useState } from "react"
-import type { BrushStroke } from "@/shared/entities/masks"
+import type { BrushStroke } from "@/core/entities/masks"
 import { formatSigned } from "@/shared/helpers"
 import { hitLinear, hitRadial, radialAngleFromPointer, radialRadiiFromPointer } from "../helpers"
 import type { Point } from "@/features/develop/components/viewer/types/mask-geometry.types"

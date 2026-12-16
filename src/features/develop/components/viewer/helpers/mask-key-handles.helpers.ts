@@ -1,6 +1,6 @@
 /** Pure parts of the gradient gizmo's keyboard twin: where each handle sits and how its value is announced. */
 
-import type { LinearMask, MaskHandle, RadialMask } from "@/shared/entities/masks"
+import type { LinearMask, MaskHandle, RadialMask } from "@/core/entities/masks"
 import type { Point } from "@/features/develop/components/viewer/types/mask-geometry.types"
 import { rotateDelta } from "./mask-geometry.helpers"
 
