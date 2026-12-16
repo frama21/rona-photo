@@ -1,18 +1,13 @@
 import { describe, it, expect } from "vitest"
-import { createDefaultEditSettings, hydrateEditSettings } from "@/core/entities/edit-settings"
-import {
-  hydrateProcessVersion,
-  isPv2Raw,
-  renderSignature,
-  RAW_PROCESS_VERSION,
-  type ImageRecord
-} from "@/core/entities/image-record"
-import {
-  cameraProfileFromCrs,
-  editSettingsToXmpString,
-  parseXmpString,
-  pv2WhiteBalanceFromCrs
-} from "@/core/entities/xmp"
+import { createDefaultEditSettings } from "../../edit-settings/helpers/defaults.helpers"
+import { hydrateEditSettings } from "../../edit-settings/helpers/hydrate.helpers"
+import { hydrateProcessVersion, isPv2Raw } from "../../image-record/helpers/process-version.helpers"
+import { renderSignature } from "../../image-record/services/render-signature.service"
+import { RAW_PROCESS_VERSION } from "../../image-record/constants/process-version.constants"
+import type { ImageRecord } from "../../image-record/types"
+import { cameraProfileFromCrs, pv2WhiteBalanceFromCrs } from "../../xmp/helpers/white-balance.helpers"
+import { editSettingsToXmpString } from "../../xmp/helpers/write.helpers"
+import { parseXmpString } from "../../xmp/helpers/read.helpers"
 
 function makeImage(overrides: Partial<ImageRecord> = {}): ImageRecord {
   return {

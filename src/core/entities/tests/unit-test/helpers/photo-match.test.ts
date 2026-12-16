@@ -1,8 +1,8 @@
-/** A photo's matched profile (ADR-0032): untrusted input is validated, and only the default profile uses it. */
+/** A photo's matched profile (ADR-0032): untrusted input is validated. */
 import { describe, it, expect } from "vitest"
-import { hydrateEditSettings, readPhotoMatch, createDefaultEditSettings } from "@/core/entities/edit-settings"
-import { cameraProfileFor } from "@/core/color/profiles/helpers"
-import { RONA_COLOR } from "@/core/color/profiles/constants"
+import { hydrateEditSettings } from "../../../edit-settings/helpers/hydrate.helpers"
+import { readPhotoMatch } from "../../../edit-settings/helpers/photo-match.helpers"
+import { createDefaultEditSettings } from "../../../edit-settings/helpers/defaults.helpers"
 
 const good = {
   curve: { contrast: 1.2, pivot: 0.6, white: 1.2 },
@@ -47,15 +47,5 @@ describe("hydrateEditSettings", () => {
 
   it("adds no key to a photo without one, so every existing thumbnail signature stays", () => {
     expect(JSON.stringify(hydrateEditSettings({}))).toBe(JSON.stringify(createDefaultEditSettings()))
-  })
-})
-
-describe("cameraProfileFor", () => {
-  it("uses the match for the default profile only", () => {
-    expect(cameraProfileFor("rona-color", good).curve).toEqual(good.curve)
-    expect(cameraProfileFor("rona-color", good).sectors).toHaveLength(1)
-    expect(cameraProfileFor("rona-neutral", good).curve).not.toEqual(good.curve)
-    expect(cameraProfileFor("linear", good).curve).toBeNull()
-    expect(cameraProfileFor("rona-color")).toBe(RONA_COLOR)
   })
 })

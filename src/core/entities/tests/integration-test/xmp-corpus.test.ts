@@ -5,10 +5,12 @@
  */
 import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
-import { createDefaultEditSettings, type EditSettings } from "@/core/entities/edit-settings"
-import { hydrateEditSettings } from "@/core/entities/edit-settings"
-import { editSettingsToXmpString, parseXmpString } from "@/core/entities/xmp"
-import type { ImageRecord } from "@/core/entities/image-record"
+import { createDefaultEditSettings } from "../../edit-settings/helpers/defaults.helpers"
+import type { EditSettings } from "../../edit-settings/types"
+import { hydrateEditSettings } from "../../edit-settings/helpers/hydrate.helpers"
+import { editSettingsToXmpString } from "../../xmp/helpers/write.helpers"
+import { parseXmpString } from "../../xmp/helpers/read.helpers"
+import type { ImageRecord } from "../../image-record/types"
 
 const fixture = (name: string) => readFileSync(`src/test/fixtures/xmp/${name}.xmp`, "utf8")
 

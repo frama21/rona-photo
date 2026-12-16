@@ -3,7 +3,7 @@
  * pathological text must never hang or blow memory — each parser either rejects cleanly
  * (an Error) or returns something well-formed, always within a tight time bound.
  *
- * Complements the dedicated corpora that already exist: `src/shared/tests/unit-test/helpers/xmp-corpus.test.ts`
+ * Complements the dedicated corpora that already exist: `src/core/entities/tests/integration-test/xmp-corpus.test.ts`
  * (camera-raw fixtures + a hostile fixture + a 200-case round-trip property test),
  * `render/__tests__/lut.test.ts` (cap tests), `decode/__tests__/tiff-chain.test.ts` (IFD cycles/
  * bombs), `masks/model/__tests__/hydrate.test.ts` (count/size caps). This file is the ReDoS/

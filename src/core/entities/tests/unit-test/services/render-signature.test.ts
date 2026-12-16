@@ -4,13 +4,10 @@ import {
   fnv1a,
   isThumbStale,
   displayThumbName
-} from "@/core/entities/image-record/services/render-signature.service"
-import {
-  SOURCE_SIG,
-  THUMB_ENGINE_VERSION
-} from "@/core/entities/image-record/constants/render-signature.constants"
-import type { ImageRecord } from "@/core/entities/image-record"
-import { createDefaultEditSettings } from "@/core/entities/edit-settings"
+} from "../../../image-record/services/render-signature.service"
+import { SOURCE_SIG, THUMB_ENGINE_VERSION } from "../../../image-record/constants/render-signature.constants"
+import type { ImageRecord } from "../../../image-record/types"
+import { createDefaultEditSettings } from "../../../edit-settings/helpers/defaults.helpers"
 
 function record(over: Partial<ImageRecord> = {}): ImageRecord {
   return {

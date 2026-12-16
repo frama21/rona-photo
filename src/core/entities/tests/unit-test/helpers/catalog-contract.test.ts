@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
-import { catalogStatus, mergeCatalog } from "@/core/entities/catalog"
+import { catalogStatus, mergeCatalog } from "../../../catalog/helpers/catalog.helpers"
 
 /** The contract lives in the design system: the cases are read from there, not copied (E2-2). */
 const DIR = resolve(process.cwd(), "design-system/lib/catalog-fixtures")

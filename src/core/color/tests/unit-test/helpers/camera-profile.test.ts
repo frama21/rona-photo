@@ -164,3 +164,20 @@ describe("createDisplayFinisher", () => {
     }
   })
 })
+
+/** A valid photo match (ADR-0032). */
+const good = {
+  curve: { contrast: 1.2, pivot: 0.6, white: 1.2 },
+  saturation: 1.05,
+  sectors: [{ center: 120, width: 40, hueShift: 3, saturation: 1.1 }]
+}
+
+describe("cameraProfileFor with a photo match", () => {
+  it("uses the match for the default profile only", () => {
+    expect(cameraProfileFor("rona-color", good).curve).toEqual(good.curve)
+    expect(cameraProfileFor("rona-color", good).sectors).toHaveLength(1)
+    expect(cameraProfileFor("rona-neutral", good).curve).not.toEqual(good.curve)
+    expect(cameraProfileFor("linear", good).curve).toBeNull()
+    expect(cameraProfileFor("rona-color")).toBe(RONA_COLOR)
+  })
+})

@@ -1,10 +1,8 @@
 import { describe, it, expect } from "vitest"
-import {
-  createDefaultEditSettings,
-  hydrateEditSettings,
-  applyPartialSettings,
-  clampEditSettings
-} from "@/core/entities/edit-settings"
+import { createDefaultEditSettings } from "../../../edit-settings/helpers/defaults.helpers"
+import { hydrateEditSettings } from "../../../edit-settings/helpers/hydrate.helpers"
+import { applyPartialSettings } from "../../../edit-settings/helpers/settings-utils.helpers"
+import { clampEditSettings } from "../../../edit-settings/helpers/clamp-settings.helpers"
 
 describe("clampEditSettings (SRS-FTR-002)", () => {
   it("leaves honest values alone, and is idempotent", () => {

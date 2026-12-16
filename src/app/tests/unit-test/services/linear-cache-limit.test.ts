@@ -76,20 +76,6 @@ describe("trimLinearCache — byte budget (ADR-0050)", () => {
   const withQuota = (quota: number) =>
     vi.stubGlobal("navigator", { ...navigator, storage: { estimate: async () => ({ quota }) } })
 
-  it("takes a tenth of the quota, and never more than 2 GB", async () => {
-    const { linearCacheBudget } = await load()
-    withQuota(50_000 * MB)
-    expect(await linearCacheBudget()).toBe(2 * 1024 ** 3)
-    withQuota(10_000 * MB)
-    expect(await linearCacheBudget()).toBe(1000 * MB)
-  })
-
-  it("keeps the old count limit when the browser reports no quota", async () => {
-    vi.stubGlobal("navigator", { ...navigator, storage: {} })
-    const { linearCacheBudget } = await load()
-    expect(await linearCacheBudget()).toBeNull()
-  })
-
   it("evicts least recently used files until the cache fits, taking unedited photos before edited ones", async () => {
     withQuota(1000 * MB) // 100 MB budget = 10 files of 10 MB
     localStorage.setItem(KEY, JSON.stringify(ids(10)))

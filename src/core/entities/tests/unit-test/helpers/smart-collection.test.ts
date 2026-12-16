@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
-import { matchesRule, evaluateSmartCollection } from "@/core/entities/project-db/helpers/smart-collection.helpers"
-import { createDefaultEditSettings } from "@/core/entities/edit-settings"
-import type { ImageRecord } from "@/core/entities/image-record"
+import { matchesRule, evaluateSmartCollection } from "../../../project-db/helpers/smart-collection.helpers"
+import { createDefaultEditSettings } from "../../../edit-settings/helpers/defaults.helpers"
+import type { ImageRecord } from "../../../image-record/types"
 
 function makeImage(overrides: Partial<ImageRecord>): ImageRecord {
   return {

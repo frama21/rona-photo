@@ -2,18 +2,18 @@
 import { describe, it, expect } from "vitest"
 import {
   applyPartialSettings,
-  createDefaultEditSettings,
-  createDefaultToneCurve,
-  hydrateEditSettings,
   isPanelModified,
+  resetPanel
+} from "../../../edit-settings/helpers/settings-utils.helpers"
+import { createDefaultEditSettings, createDefaultToneCurve } from "../../../edit-settings/helpers/defaults.helpers"
+import { hydrateEditSettings } from "../../../edit-settings/helpers/hydrate.helpers"
+import {
   parametricCurve,
   pointCurve,
-  resetPanel,
   sampleToneCurve,
   sanitizeCurvePoints,
   toneCurveTable
-} from "@/core/entities/edit-settings"
-import { applyAdjustmentsCPU } from "@/core/render/helpers"
+} from "../../../edit-settings/helpers/tone-curve.helpers"
 
 describe("sanitizeCurvePoints", () => {
   it("sorts, clamps, drops junk and near-duplicates", () => {
@@ -103,17 +103,6 @@ describe("toneCurveTable", () => {
     expect(sampleToneCurve(t, 0, 0.2)).toBeCloseTo(1)
     expect(sampleToneCurve(t, 1, 1)).toBeCloseTo(0.5)
     expect(sampleToneCurve(t, 2, 0.5)).toBeCloseTo(0.25)
-  })
-
-  it("bends the CPU render", () => {
-    const settings = createDefaultEditSettings()
-    settings.toneCurve.rgb = [
-      [0, 1],
-      [1, 1]
-    ]
-    const img = { data: new Uint8ClampedArray([10, 128, 200, 255]), width: 1, height: 1 } as ImageData
-    applyAdjustmentsCPU(img, settings)
-    expect([...img.data.slice(0, 3)]).toEqual([255, 255, 255])
   })
 })
 

@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest"
-import { hydrateEditSettings } from "@/core/entities/edit-settings"
-import { hydrateProcessVersion, type ImageRecord } from "@/core/entities/image-record"
-import { cameraProfileFromCrs, pv2WhiteBalanceFromCrs } from "@/core/entities/xmp"
+import { hydrateEditSettings } from "../../../edit-settings/helpers/hydrate.helpers"
+import { hydrateProcessVersion } from "../../../image-record/helpers/process-version.helpers"
+import type { ImageRecord } from "../../../image-record/types"
+import { cameraProfileFromCrs, pv2WhiteBalanceFromCrs } from "../../../xmp/helpers/white-balance.helpers"
 
 const junk = [NaN, Infinity, -1e9, "5500", null, undefined, {}, [], "As Shot", "RONA Color", "<x/>", 0]
 

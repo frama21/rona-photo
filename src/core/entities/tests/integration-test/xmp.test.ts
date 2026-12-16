@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { createDefaultEditSettings } from "@/core/entities/edit-settings"
-import type { ImageRecord } from "@/core/entities/image-record"
-import { editSettingsToXmpString, parseXmpString, parseLrtemplate } from "@/core/entities/xmp"
+import { createDefaultEditSettings } from "../../edit-settings/helpers/defaults.helpers"
+import type { ImageRecord } from "../../image-record/types"
+import { editSettingsToXmpString } from "../../xmp/helpers/write.helpers"
+import { parseXmpString } from "../../xmp/helpers/read.helpers"
+import { parseLrtemplate } from "../../xmp/helpers/lrtemplate.helpers"
 
 function makeImage(overrides: Partial<ImageRecord> = {}): ImageRecord {
   return {

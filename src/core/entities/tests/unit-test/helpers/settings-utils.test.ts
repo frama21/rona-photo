@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest"
 import {
   countModifiedPanels,
-  createDefaultEditSettings,
   isPanelModified,
   isSettingsModified,
   resetPanel,
   extractPanels,
   applyPartialSettings,
   settingsEqual
-} from "@/core/entities/edit-settings"
+} from "../../../edit-settings/helpers/settings-utils.helpers"
+import { createDefaultEditSettings } from "../../../edit-settings/helpers/defaults.helpers"
 
 describe("settings utils", () => {
   it("detects modified panels", () => {

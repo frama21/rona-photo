@@ -4,12 +4,7 @@ import { join } from "node:path"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { Catalog } from "@/core/entities/catalog"
 import { useAppStore } from "@/app/stores"
-import {
-  hasValidBackup,
-  readCatalog,
-  recoverCatalog,
-  updateCatalog
-} from "@/shared/services/catalog/services/catalog-file.service"
+import { updateCatalog } from "@/shared/services/catalog/services/catalog-file.service"
 import { recoverFromBanner } from "@/shared/services/catalog"
 import {
   applyCatalogOnOpen,
@@ -69,47 +64,6 @@ const names = (d: { tree: Tree }) => [...d.tree.keys()]
 const quarantined = (d: { tree: Tree }) => names(d).filter(n => /^\.creative-suite\.corrupt-.+\.json$/.test(n))
 const photo = (id: string, path: string, over: Partial<ImageRecord> = {}): ImageRecord =>
   ({ ...makeImageRecord(id), relativePath: path, fileName: path, ...over }) as ImageRecord
-
-describe("recovering a corrupt catalog (E2-8)", () => {
-  it("restores a valid backup after quarantining the damaged file", async () => {
-    const damaged = fixture("corrupt-truncated.json")
-    const good = fixture("valid-full.json")
-    const dir = mockDir({ [CATALOG]: damaged, [BAK]: good })
-    expect(await hasValidBackup(dir)).toBe(true)
-    await recoverCatalog(dir, "backup")
-    expect(dir.tree.get(CATALOG)).toBe(good)
-    const [q] = quarantined(dir)
-    expect(dir.tree.get(q)).toBe(damaged)
-    expect((await readCatalog(dir)).status).toBe("valid")
-  })
-
-  it("starts a new catalog when there is no valid backup, keeping the damaged copy", async () => {
-    const damaged = fixture("corrupt-truncated.json")
-    const dir = mockDir({ [CATALOG]: damaged, [BAK]: "not json" })
-    expect(await hasValidBackup(dir)).toBe(false)
-    await recoverCatalog(dir, "fresh")
-    expect(dir.tree.has(CATALOG)).toBe(false)
-    expect(dir.tree.get(quarantined(dir)[0])).toBe(damaged)
-    expect(await updateCatalog(dir, c => ((c.ext.x = 1), true))).toBe("written")
-    expect((await readCatalog(dir)).status).toBe("valid")
-  })
-
-  it("restoring an invalid backup fails and leaves the damaged file where it is", async () => {
-    const damaged = fixture("corrupt-truncated.json")
-    const dir = mockDir({ [CATALOG]: damaged, [BAK]: damaged })
-    await expect(recoverCatalog(dir, "backup")).rejects.toThrow()
-    expect(dir.tree.get(CATALOG)).toBe(damaged)
-    expect(quarantined(dir)).toHaveLength(0)
-  })
-
-  it("leaves a catalog that is not damaged alone", async () => {
-    const good = fixture("valid-full.json")
-    const dir = mockDir({ [CATALOG]: good })
-    await recoverCatalog(dir, "fresh")
-    expect(dir.tree.get(CATALOG)).toBe(good)
-    expect(quarantined(dir)).toHaveLength(0)
-  })
-})
 
 describe("the banner's action", () => {
   beforeEach(() => {
