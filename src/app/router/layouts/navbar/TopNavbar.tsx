@@ -85,7 +85,8 @@ export function TopNavbar() {
 
   // Persistence flushes a pending save itself when the open project changes (app/persistence).
   /** Closes the project and returns to Welcome. */
-  const closeProject = () => {
+  const closeProject = async () => {
+    if ((await (await import("@/shared/services/catalog")).leaveProject()) === "stay") return
     useAppStore.getState().catalog.closeProject()
     setView("welcome")
   }

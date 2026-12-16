@@ -44,3 +44,23 @@ export interface CollectionBase {
   name: string
   imageIds: string[]
 }
+
+/**
+ * Sync state of one project. A project that was just left may still be saving, so each keeps its own.
+ */
+export interface SyncState {
+  /** The project's id ("" when the caller gave none). */
+  id: string
+  /** Its folder. */
+  root: FileSystemDirectoryHandle
+  /** Browser storage keeps the originals in a folder of their own. */
+  opfs: boolean
+  /** The last synced signature per photo. */
+  last: Map<string, string>
+  /** The collection ids seen in the catalog. */
+  known: Set<string>
+  /** Each collection as it was at the last sync: the base of the three-way merge. */
+  base: Map<string, CollectionBase>
+  /** The revision of the catalog as last seen here: a newer one written by another app is a change to report. */
+  seen: number
+}

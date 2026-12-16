@@ -5,6 +5,8 @@ export interface ImportOptions {
   skipDuplicates?: boolean
   /** Stops the import: photos already added stay, the one in flight is discarded. */
   signal?: AbortSignal
+  /** The project the files belong to (the open one by default): when it is not open any more nothing is imported. */
+  projectId?: string
 }
 
 export interface ImportSummary {

@@ -12,3 +12,6 @@ export const FLUSH_MAX = 8
  * from its neighbour, and a skipped file is not imported (ADR-0028).
  */
 export const NEAR_DUPLICATE_MAX_BITS = 2
+
+/** Why an import was aborted when its project is being left: it then ends at once and adds nothing more. */
+export const LEFT = "project left"

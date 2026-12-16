@@ -43,7 +43,7 @@ describe("removeImages undoable + restoreRemoved", () => {
     const col = c().createCollection("Gone")
     c().addToCollection(["a"], col)
     c().removeImages(["a", "b"], { undoable: true })
-    c().addImages([makeImageRecord("a2", { relativePath: "a.jpg" })])
+    c().addImages([makeImageRecord("a2", { relativePath: "a.jpg" })], "p1")
     c().deleteCollection(col)
 
     expect(c().restoreRemoved()).toBe(1) // only b; a.jpg is back as a2

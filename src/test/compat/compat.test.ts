@@ -126,7 +126,12 @@ describe("sharded database (OPFS/IndexedDB, > 1,000 images, 500 per chunk)", () 
     // v1.3.0 quirk (kept): the shard bookkeeping field `imageChunks` leaks into the loaded DB.
     expect(back).toEqual({ ...JSON.parse(JSON.stringify(db)), imageChunks: 3 })
     // Digest of the exact serialised bytes: a change to chunking or key order fails here.
-    const meta = idbFiles.get(`${db.id}/project-db.json`) as string
+    const index = JSON.parse(idbFiles.get(`${db.id}/project-db.json`) as string) as Record<string, unknown>
+    // Added in 2.14, which older builds ignore: what vouches for the shards. Everything else keeps its bytes.
+    expect(index.imageCount).toBe(1001)
+    delete index.imageCount
+    delete index.imageChecksums
+    const meta = JSON.stringify(index)
     await expect(
       JSON.stringify({ metaSha: sha(meta), chunkSha: keys.map(k => sha(idbFiles.get(k) as string)) }, null, 1)
     ).toMatchFileSnapshot("./snapshots/db-sharded-1001.digest.json")

@@ -17,19 +17,11 @@ import {
   sharedSignature
 } from "../helpers"
 import { readCatalog, updateCatalog } from "./catalog-file.service"
-import type { CatalogWrite, CollectionBase, FileInfo } from "../types"
+import type { CatalogWrite, CollectionBase, FileInfo, SyncState } from "../types"
 
-/**
- * Sync state of the open project: the last synced signature per photo, the collection ids seen in the catalog, each
- * collection as it was at the last sync (the base of the three-way merge), and the folder it belongs to (a sync that
- * ends after another project was opened leaves the new one's state alone).
- */
-let last = new Map<string, string>()
-let known = new Set<string>()
-let base = new Map<string, CollectionBase>()
-let project: FileSystemDirectoryHandle | null = null
-/** The revision of the catalog as last seen here: a newer one written by another app is a change to report. */
-let seen = 0
+const states = new Map<string, SyncState>()
+/** The state of the project in the store. */
+let open: SyncState | null = null
 /** One sync at a time: each starts from the project as the previous one left it. */
 let chain: Promise<unknown> = Promise.resolve()
 
@@ -42,33 +34,60 @@ const baseOf = (collections: readonly Collection[]) =>
   new Map<string, CollectionBase>(collections.map(k => [k.id, { name: k.name, imageIds: [...k.imageIds] }]))
 
 /**
- * Applies the catalog to a database that is about to be loaded, and resets the sync state.
+ * Applies the catalog to a database that is about to be loaded. The sync state follows with `commit`, in the same step
+ * that puts the project into the store: a project that is never loaded leaves no trace.
  * @param handle - The project folder.
  * @param db - The database as read (its photos and collections are mutated).
- * @returns The catalog status (`none` when the folder has no catalog yet).
+ * @returns The catalog status (`none` when the folder has no catalog yet) and `commit`.
  */
-export async function applyCatalogOnOpen(
+export async function readCatalogForOpen(
   handle: FileSystemDirectoryHandle,
-  db: { images: ImageRecord[]; collections: Collection[] }
-): Promise<"none" | CatalogStatus> {
-  last = new Map()
-  known = new Set()
-  base = new Map()
-  project = handle
-  seen = 0
+  db: { id?: string; settings?: { mode: string }; images: ImageRecord[]; collections: Collection[] }
+): Promise<{ status: "none" | CatalogStatus; commit: () => void }> {
+  const state: SyncState = {
+    id: db.id ?? useAppStore.getState().catalog.projectId ?? "",
+    root: handle,
+    opfs: (db.settings?.mode ?? useAppStore.getState().catalog.projectMode) === "opfs",
+    last: new Map(),
+    known: new Set(),
+    base: new Map(),
+    seen: 0
+  }
+  let status: "none" | CatalogStatus = "none"
   try {
     const read = await readCatalog(handle)
-    seen = read.catalog?.revision ?? 0
+    status = read.status
+    state.seen = read.catalog?.revision ?? 0
     if (read.catalog) {
       applyCatalog(db.images, db.collections, read.catalog)
-      known = new Set(read.catalog.collections.map(k => k.id))
-      base = baseOf(db.collections.filter(k => known.has(k.id)))
+      const listed = new Set(Object.values(read.catalog.files).map(f => f.path))
+      for (const i of db.images) if (listed.has(i.relativePath)) state.last.set(i.id, sharedSignature(i))
+      state.known = new Set(read.catalog.collections.map(k => k.id))
+      state.base = baseOf(db.collections.filter(k => state.known.has(k.id)))
     }
-    return read.status
   } catch (err) {
     console.warn("[Catalog] could not read the catalog:", err)
-    return "none"
   }
+  return {
+    status,
+    commit: () => {
+      states.set(state.id, state)
+      open = state
+    }
+  }
+}
+
+/**
+ * Applies the catalog to a database and starts its sync state at once (see `readCatalogForOpen`).
+ * @param args - The project folder, and the database as read (its photos and collections are mutated).
+ * @returns The catalog status.
+ */
+export async function applyCatalogOnOpen(
+  ...args: Parameters<typeof readCatalogForOpen>
+): Promise<"none" | CatalogStatus> {
+  const { status, commit } = await readCatalogForOpen(...args)
+  commit()
+  return status
 }
 
 /**
@@ -78,18 +97,22 @@ export async function applyCatalogOnOpen(
  * @param handle - The project folder.
  * @param images - The photos.
  * @param collections - The collections.
+ * @param projectId - The project they belong to; the open one by default.
  * @returns What happened to the catalog, or `failed`.
  */
 export function syncCatalog(
   handle: FileSystemDirectoryHandle,
   images: ImageRecord[],
-  collections: Collection[]
+  collections: Collection[],
+  projectId = open?.id
 ): Promise<CatalogWrite | "failed"> {
+  const state = projectId === undefined ? undefined : states.get(projectId)
+  if (!state) return Promise.resolve("failed")
   /**
    * Runs this sync once the previous one ended.
    * @returns What happened.
    */
-  const run = () => syncOnce(handle, images, collections)
+  const run = () => syncOnce(state, handle, images, collections)
   const result = chain.then(run, run)
   chain = result.catch(() => undefined)
   return result
@@ -97,21 +120,26 @@ export function syncCatalog(
 
 /**
  * One sync (see `syncCatalog`).
+ * @param state - The project's sync state.
  * @param handle - The project folder.
  * @param images - The photos.
  * @param collections - The collections.
  * @returns What happened to the catalog, or `failed`.
  */
 async function syncOnce(
+  state: SyncState,
   handle: FileSystemDirectoryHandle,
   images: ImageRecord[],
   collections: Collection[]
 ): Promise<CatalogWrite | "failed"> {
-  const owner = project
-  const opfs = useAppStore.getState().catalog.projectMode === "opfs"
+  /**
+   * Whether the project is (still) the one in the store: only then is anything of it changed there.
+   * @returns True when it is.
+   */
+  const isOpen = () => open === state && (!state.id || useAppStore.getState().catalog.projectId === state.id)
   try {
     // Outdated copies: the project's collection differs from the one handed to this sync.
-    const live = useAppStore.getState().catalog.collections
+    const live = isOpen() ? useAppStore.getState().catalog.collections : collections
     const keep = new Set(
       collections
         .filter(k => {
@@ -122,30 +150,40 @@ async function syncOnce(
     )
     const read = await readCatalog(handle)
     if (read.status === "readonly" || read.status === "corrupt") {
-      useAppStore.getState().catalog.setCatalogStatus(read.status)
+      if (isOpen()) useAppStore.getState().catalog.setCatalogStatus(read.status)
       return read.status
     }
     // Another app repaired it (or it was never damaged): the marks unlock.
-    if (read.status === "valid" && useAppStore.getState().catalog.catalogStatus !== "valid" && project === owner)
+    if (read.status === "valid" && useAppStore.getState().catalog.catalogStatus !== "valid" && isOpen())
       useAppStore.getState().catalog.setCatalogStatus("valid")
-    if (read.catalog?.writer.app === "rona-photo") seen = read.catalog.revision
+    if (read.catalog?.writer.app === "rona-photo") state.seen = read.catalog.revision
     // Catalog first: what RONA has not changed follows the catalog, so defaults never overwrite another app's data.
     if (read.catalog) {
-      const adoption = adoptFromCatalog(read.catalog, images, collections, last, known, base, keep)
+      const adoption = adoptFromCatalog(
+        read.catalog,
+        images,
+        collections,
+        state.last,
+        state.known,
+        state.base,
+        keep
+      )
       const removed = new Set(adoption.removed)
       if (adoption.images.size + adoption.collections.size + adoption.added.length + removed.size > 0) {
-        if (project !== owner) return "failed"
-        const { catalog } = useAppStore.getState()
-        for (const [id, patch] of adoption.images) catalog.updateImage(id, patch)
-        useAppStore.setState(s => {
-          for (const [id, k] of adoption.collections) {
-            const at = s.catalog.collections.findIndex(x => x.id === id)
-            if (at >= 0) s.catalog.collections[at] = k
-          }
-          const ids = new Set(s.catalog.collections.map(k => k.id))
-          s.catalog.collections.push(...adoption.added.filter(k => !ids.has(k.id)))
-          s.catalog.collections = s.catalog.collections.filter(k => !removed.has(k.id))
-        })
+        // A project that was just left takes these from the catalog when it opens again.
+        if (isOpen()) {
+          const { catalog } = useAppStore.getState()
+          for (const [id, patch] of adoption.images) catalog.updateImage(id, patch)
+          useAppStore.setState(s => {
+            for (const [id, k] of adoption.collections) {
+              const at = s.catalog.collections.findIndex(x => x.id === id)
+              if (at >= 0) s.catalog.collections[at] = k
+            }
+            const ids = new Set(s.catalog.collections.map(k => k.id))
+            s.catalog.collections.push(...adoption.added.filter(k => !ids.has(k.id)))
+            s.catalog.collections = s.catalog.collections.filter(k => !removed.has(k.id))
+          })
+        }
         images = images.map(i => (adoption.images.has(i.id) ? { ...i, ...adoption.images.get(i.id) } : i))
         collections = [
           ...collections.filter(k => !removed.has(k.id)).map(k => adoption.collections.get(k.id) ?? k),
@@ -162,7 +200,7 @@ async function syncOnce(
      * @param id - A photo or collection id.
      * @returns True when changed.
      */
-    const changed = (id: string) => sigs.get(id) !== last.get(id)
+    const changed = (id: string) => sigs.get(id) !== state.last.get(id)
     // Photos that need a new entry get their fingerprint now (only those: it reads three samples of each file).
     const have = new Set(Object.values(read.catalog?.files ?? {}).map(f => f.path))
     const inCollection = new Set(collections.flatMap(k => k.imageIds))
@@ -174,27 +212,27 @@ async function syncOnce(
       // An OPFS project keeps its photos under `originals/`, the catalog path stays the project-relative one.
       const file =
         (await getFileFromPath(handle, img.relativePath)) ??
-        (opfs ? await getFileFromPath(handle, "originals/" + img.relativePath) : null)
+        (state.opfs ? await getFileFromPath(handle, "originals/" + img.relativePath) : null)
       if (file)
         info.set(img.relativePath, { size: file.size, mtime: file.lastModified, fp: await fingerprint(file) })
     }
     let written = new Set<string>()
     const result = await updateCatalog(handle, c => {
-      const dirty = mirrorToCatalog(c, images, collections, changed, info, known, base, keep)
+      const dirty = mirrorToCatalog(c, images, collections, changed, info, state.known, state.base, keep)
       written = new Set(c.collections.map(k => k.id))
       return dirty
     })
-    if (project !== owner) return result // another project was opened meanwhile: its sync state stays
-    if (result === "readonly" || result === "corrupt") useAppStore.getState().catalog.setCatalogStatus(result)
+    if ((result === "readonly" || result === "corrupt") && isOpen())
+      useAppStore.getState().catalog.setCatalogStatus(result)
     if (result === "written" || result === "unchanged") {
-      last = sigs
-      known = new Set(collections.map(k => k.id))
+      state.last = sigs
+      state.known = new Set(collections.map(k => k.id))
       const synced = collections.filter(k => written.has(k.id) && !keep.has(k.id))
-      for (const [id, b] of baseOf(synced)) base.set(id, b)
+      for (const [id, b] of baseOf(synced)) state.base.set(id, b)
       // What is now in the catalog is remembered, so a later delete by another app is told from a new collection;
       // a collection created while this sync ran is not in it yet and stays unflagged.
       const flag = new Set(synced.map(k => k.id))
-      if (useAppStore.getState().catalog.collections.some(k => flag.has(k.id) && !k.catalogSynced))
+      if (isOpen() && useAppStore.getState().catalog.collections.some(k => flag.has(k.id) && !k.catalogSynced))
         useAppStore.setState(s => {
           for (const k of s.catalog.collections) if (flag.has(k.id)) k.catalogSynced = true
         })
@@ -213,15 +251,17 @@ async function syncOnce(
  * @returns What happened to the catalog, or `failed`.
  */
 export function adoptCatalogAfterImport(handle: FileSystemDirectoryHandle): Promise<CatalogWrite | "failed"> {
-  const { images, collections } = useAppStore.getState().catalog
-  return syncCatalog(handle, images, collections)
+  const { projectId, images, collections } = useAppStore.getState().catalog
+  // The project was closed or switched during the import: what is open now says nothing about this catalog.
+  if (open?.root !== handle || open.id !== projectId) return Promise.resolve("failed")
+  return syncCatalog(handle, images, collections, projectId)
 }
 
 /**
  * The folder the shared catalog of the open project lives in (its folder, or the OPFS folder of an OPFS project).
  * @returns The folder, or null when no project is open.
  */
-export const catalogRoot = (): FileSystemDirectoryHandle | null => project
+export const catalogRoot = (): FileSystemDirectoryHandle | null => open?.root ?? null
 
 /**
  * The window came back: reads the catalog again so another app's changes apply (the sync adopts them), and says so
@@ -229,18 +269,18 @@ export const catalogRoot = (): FileSystemDirectoryHandle | null => project
  * @returns The name of the other app when it changed the catalog, else null.
  */
 export async function refreshCatalog(): Promise<string | null> {
-  const root = project
-  const { images, collections, readOnly } = useAppStore.getState().catalog
-  if (!root || readOnly) return null
+  const state = open
+  const { projectId, images, collections, readOnly } = useAppStore.getState().catalog
+  if (!state || state.id !== projectId || readOnly) return null
   let by: string | null = null
   try {
-    const read = await readCatalog(root)
+    const read = await readCatalog(state.root)
     const c = read.catalog
-    if (c && c.revision > seen && c.writer.app !== "rona-photo") by = c.writer.app
-    if (c) seen = c.revision
+    if (c && c.revision > state.seen && c.writer.app !== "rona-photo") by = c.writer.app
+    if (c) state.seen = c.revision
   } catch (err) {
     console.warn("[Catalog] could not read the catalog:", err)
   }
-  await syncCatalog(root, images, collections)
+  await syncCatalog(state.root, images, collections, state.id)
   return by
 }

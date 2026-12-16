@@ -5,38 +5,96 @@
  */
 
 import { buildProjectDB } from "@/shared/entities/project-db"
-import { storage } from "@/core/storage/services"
+import { withProjectLock } from "@/core/storage/helpers"
+import { journalEdit, journalMark, settleJournal, storage } from "@/core/storage/services"
 import { AUTOSAVE_DEBOUNCE_MS } from "@/app/config"
 import type { AppStore } from "@/app/stores"
-import type { PersistedStore } from "../types"
+import { diffEdits } from "../helpers"
+import type { DbWatch, PersistedStore } from "../types"
 
 let store: PersistedStore | null = null
 let pending: ReturnType<typeof setTimeout> | null = null
 /** The write in flight (and every write queued behind it). */
 let writing: Promise<void> = Promise.resolve()
+/** Writes queued or in flight. */
+let queued = 0
+/** The open project's last write failed. */
+let failed = false
 /** Resolves a directory-mode project's folder handle (registered by the catalog). */
 let dirHandleResolver: ((projectId: string) => FileSystemDirectoryHandle | null) | null = null
 
-/** Notes the folder database's modified time after a write (registered by the catalog's db-watch). */
-let stampDb: ((projectId: string, handle: FileSystemDirectoryHandle) => Promise<void>) | null = null
+/** Tells this tab's writes from everyone else's (registered by the catalog). */
+let watch: DbWatch | null = null
 
 /**
- * Lets the catalog register how a database write is noted, without persistence importing it back.
- * @param fn - Records the database file's modified time for a project.
+ * Lets the catalog supply the database watch, without persistence importing it back.
+ * @param w - The watch.
  */
-export function registerDbStamp(fn: NonNullable<typeof stampDb>): void {
-  stampDb = fn
+export function registerDbWatch(w: DbWatch): void {
+  watch = w
 }
 
-/** While true (the "changed outside RONA" banner is up) nothing is written: the other version must not be lost silently. */
-let autosaveHeld = false
+/**
+ * The project whose "changed outside RONA" banner is up: nothing of it is written, the other version must not be lost
+ * silently.
+ */
+let heldProject: string | null = null
 
 /**
  * Stops or resumes saving the open project (the external-change banner holds it until the user chooses).
  * @param held - True to hold every write.
  */
 export function holdAutosave(held: boolean): void {
-  autosaveHeld = held
+  heldProject = held ? (store?.getState().catalog.projectId ?? null) : null
+}
+
+/**
+ * Whether the open project has changes that are not on disk yet: waiting, being written, refused or failed.
+ * @returns True when loading another version would drop something.
+ */
+export const hasUnsavedChanges = (): boolean => pending !== null || queued > 0 || failed || heldProject !== null
+
+/**
+ * Waits for the writes this tab has started.
+ * @returns Resolves when the last of them ended.
+ */
+export const whenSaved = (): Promise<void> => writing
+
+/** The state the edit journal covers so far. */
+let noted: AppStore["catalog"] | null = null
+
+/**
+ * Notes the edits finished since the last call in the journal.
+ * @param c - The catalog state now.
+ * @param drags - Also note a slider that is still being dragged.
+ */
+function noteEdits(c: AppStore["catalog"], drags = false): void {
+  if (noted && noted.projectId === c.projectId && c.projectId && !c.readOnly) {
+    const { change, dragged } = diffEdits(noted, c, drags)
+    if (change) journalEdit(c.projectId, change)
+    if (dragged.size > 0) {
+      noted = { ...c, images: c.images.map(i => dragged.get(i.id) ?? i) }
+      return
+    }
+  }
+  noted = c
+}
+
+/** True while a project is put into the store: what it brings is not an edit. */
+let loading = false
+
+/**
+ * Puts a project into the store without taking its contents for an edit. A save still waiting for the version it
+ * replaces is dropped.
+ * @param load - Sets the store.
+ */
+export function loadWithoutSaving(load: () => void): void {
+  loading = true
+  try {
+    load()
+  } finally {
+    loading = false
+  }
 }
 
 /** Mirrors rating/label/flag/keywords/collections into the shared catalog after a folder save (ADR-0045). */
@@ -44,7 +102,8 @@ let catalogSync:
   | ((
       handle: FileSystemDirectoryHandle,
       images: AppStore["catalog"]["images"],
-      collections: AppStore["catalog"]["collections"]
+      collections: AppStore["catalog"]["collections"],
+      projectId: string
     ) => Promise<unknown>)
   | null = null
 
@@ -95,19 +154,63 @@ export function persistedProjectChanged(state: AppStore, prev: AppStore): boolea
  */
 export function startPersistence(api: PersistedStore): () => void {
   store = api
+  noted = api.getState().catalog
   return api.subscribe((state, prev) => {
-    // Photos just added (an import batch) are saved at once: waiting out the debounce lost them when the tab was
-    // reloaded right after the import, since a write started during unload is not guaranteed to finish.
-    if (persistedProjectChanged(state, prev))
+    if (prev.catalog.projectId !== state.catalog.projectId) {
+      leaveProject(prev)
+      noted = state.catalog
+    } else if (loading) {
+      if (state.catalog === prev.catalog) return
+      cancelPending()
+      failed = false
+      noted = state.catalog
+    } else if (persistedProjectChanged(state, prev)) {
+      noteEdits(state.catalog)
+      // Photos just added (an import batch) are saved at once: waiting out the debounce lost them when the tab was
+      // reloaded right after the import, since a write started during unload is not guaranteed to finish.
       scheduleProjectSave(state.catalog.images.length > prev.catalog.images.length)
-    // Closing or switching projects with a save pending: write the OLD project from its own snapshot, now.
-    else if (prev.catalog.projectId && prev.catalog.projectId !== state.catalog.projectId && pending) {
-      clearTimeout(pending)
-      pending = null
-      void persistNow(prev)
     }
   })
 }
+
+/** Drops the save that waits for its debounce. */
+function cancelPending(): void {
+  if (pending) clearTimeout(pending)
+  pending = null
+}
+
+/**
+ * Closing or switching projects: what is not saved yet is written from the OLD project's own snapshot, now. A version
+ * that was waiting for the user's choice goes into a copy instead: the other one is on disk.
+ * @param prev - The state the project was left in.
+ */
+function leaveProject(prev: AppStore): void {
+  const id = prev.catalog.projectId
+  if (!id) return
+  failed = false
+  if (heldProject === id) {
+    cancelPending()
+    heldProject = null
+    prev.status.setExternalDbChange(false)
+    noteEdits(prev.catalog, true)
+    const db = buildProjectDB(prev.catalog, new Date().toISOString())
+    const mark = journalMark()
+    if (db && watch)
+      void watch.keepCopy(db, folderOf(id, db.settings.mode)).then(kept => void (kept && settleJournal(id, mark)))
+  } else if (pending) {
+    cancelPending()
+    void persistNow(prev)
+  }
+}
+
+/**
+ * The folder a project's database lives in.
+ * @param id - The project.
+ * @param mode - Its mode.
+ * @returns The folder, or null for browser storage (or when it is unreachable).
+ */
+const folderOf = (id: string, mode: string): FileSystemDirectoryHandle | null =>
+  mode === "directory" ? (dirHandleResolver?.(id) ?? null) : null
 
 /**
  * Writes the project database now: into the bound folder in directory mode, otherwise into OPFS. Read-only and newer-schema projects are never written.
@@ -115,40 +218,76 @@ export function startPersistence(api: PersistedStore): () => void {
  * @returns Resolves when this write (and every write queued before it) has finished.
  */
 function persistNow(state: AppStore | undefined = store?.getState()): Promise<void> {
+  if (!state) return writing
+  noteEdits(state.catalog, true) // so the journal knows every state that reaches the disk
+  const mark = journalMark()
+  queued += 1
   // One write at a time, in order: back-to-back import batches must not interleave their atomic writes.
-  writing = writing.then(() => writeNow(state)).catch(() => undefined)
+  writing = writing
+    .then(() => writeNow(state, mark))
+    .catch(() => false)
+    .then(saved => {
+      queued -= 1
+      // "Saved" only when nothing newer waits: an edit made during the write is not on disk yet.
+      if (saved && !hasUnsavedChanges()) store?.getState().status.setDbSaveStatus("saved")
+    })
   return writing
 }
 
 /**
  * Builds and writes the project database (see `persistNow`).
  * @param state - The store state to save.
+ * @param mark - The journal mark of that state.
+ * @returns True when the database is on disk.
  */
-async function writeNow(state: AppStore | undefined): Promise<void> {
-  if (!store || !state) return
+async function writeNow(state: AppStore, mark: number): Promise<boolean> {
+  if (!store) return false
   const db = buildProjectDB(state.catalog, new Date().toISOString())
-  if (!db || state.catalog.readOnly || autosaveHeld) return // newer-schema projects are never written
+  if (!db || state.catalog.readOnly || heldProject === db.id) return false // newer-schema projects are never written
+  /**
+   * Whether the project being written is still the open one.
+   * @returns True when it is.
+   */
+  const isOpen = () => store?.getState().catalog.projectId === db.id
 
   // Directory-mode writes into the project folder. If the folder is unreachable
   // (permission denied / drive removed), the project is read-only — do NOT fall
   // back to OPFS, which would let stale edits diverge from the folder copy.
-  const handle = db.settings.mode === "directory" ? (dirHandleResolver?.(db.id) ?? null) : null
+  const handle = folderOf(db.id, db.settings.mode)
   if (db.settings.mode === "directory" && !handle) {
+    failed = isOpen()
     state.status.setDbSaveStatus("error")
-    return
+    return false
   }
 
   state.status.setDbSaveStatus("saving")
   try {
-    await storage.writeProjectDB(db.id, db, handle)
-    if (handle) await stampDb?.(db.id, handle) // our own write is not an outside change
+    const written = await withProjectLock(db.id, async () => {
+      // Another tab, app or tool wrote it since: saving now would drop that version.
+      if (await watch?.changed(db.id, handle)) return null
+      const result = await storage.writeProjectDB(db.id, db, handle)
+      await watch?.stamp(db.id, handle) // our own write is not an outside change
+      return result
+    })
+    if (!written) {
+      if (isOpen()) {
+        heldProject = db.id
+        store.getState().status.setExternalDbChange(true)
+      } else if (await watch?.keepCopy(db, handle)) await settleJournal(db.id, mark)
+      return false
+    }
+    if (isOpen()) failed = false
+    void settleJournal(db.id, mark)
+    if (written.backedUp === false) watch?.backupFailed()
     // An OPFS project keeps its catalog in its OPFS folder.
     const catalogDir = handle ?? (db.settings.mode === "opfs" ? await storage.opfsProjectDir(db.id) : null)
-    if (catalogDir) await catalogSync?.(catalogDir, state.catalog.images, state.catalog.collections)
-    store.getState().status.setDbSaveStatus("saved")
+    if (catalogDir) await catalogSync?.(catalogDir, state.catalog.images, state.catalog.collections, db.id)
+    return true
   } catch (err) {
     console.error("Project DB save failed:", err)
+    failed = isOpen()
     store.getState().status.setDbSaveStatus("error")
+    return false
   }
 }
 
@@ -158,10 +297,7 @@ async function writeNow(state: AppStore | undefined): Promise<void> {
  */
 export function scheduleProjectSave(immediate = false): void {
   if (!store || store.getState().catalog.readOnly) return
-  if (pending) {
-    clearTimeout(pending)
-    pending = null
-  }
+  cancelPending()
   if (immediate) {
     void persistNow()
     return
@@ -182,8 +318,7 @@ export function scheduleProjectSave(immediate = false): void {
 /** Flush pending writes (called on beforeunload / project close). */
 export function flushProjectSave(): void {
   if (pending) {
-    clearTimeout(pending)
-    pending = null
+    cancelPending()
     void persistNow()
   }
 }

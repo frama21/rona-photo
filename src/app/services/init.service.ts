@@ -1,7 +1,7 @@
 /** Application bootstrap (TDD §3.1 app/init). */
 import { cleanupExportScratch, initStorage } from "@/core/storage/services"
 import { getProjectDirHandle } from "@/shared/services/catalog/services/project-registry.service"
-import { stampProjectDb } from "@/shared/services/catalog/services/db-watch.service"
+import { projectDbChanged, stampProjectDb } from "@/shared/services/catalog/services/db-watch.service"
 import { useAppStore, watchInstall } from "@/app/stores"
 import { registerCatalogues, setLocale, t } from "@/shared/i18n"
 import { i18nSetup } from "../i18n"
@@ -13,7 +13,7 @@ import { startRouteSync } from "../router/services/route-sync.service"
 import {
   flushProjectSave,
   registerCatalogSync,
-  registerDbStamp,
+  registerDbWatch,
   registerDirHandleResolver,
   startPersistence
 } from "../stores/persistence"
@@ -54,11 +54,14 @@ export function initApp(): Promise<void> {
 
   // The store knows nothing about saving: persistence subscribes to it (SRS-ARC-007).
   registerDirHandleResolver(getProjectDirHandle)
-  registerDbStamp(stampProjectDb)
+  registerDbWatch({
+    stamp: stampProjectDb,
+    changed: projectDbChanged,
+    keepCopy: (db, handle) => import("@/shared/services/catalog").then(m => m.keepLosingVersion(db, handle)),
+    backupFailed: () => void import("@/shared/services/catalog").then(m => m.warnBackupFailed())
+  })
   // The catalog code (import pipeline, mirror) loads with the first project, not with Welcome.
-  registerCatalogSync((handle, images, collections) =>
-    import("@/shared/services/catalog").then(m => m.syncCatalog(handle, images, collections))
-  )
+  registerCatalogSync((...args) => import("@/shared/services/catalog").then(m => m.syncCatalog(...args)))
   startPersistence(useAppStore)
   // MCP bridge for AI agents: opt-in; nothing loads or connects until the user turns it on (ADR-0047).
   startMcpBridge()

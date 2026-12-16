@@ -31,7 +31,7 @@ describe("project lifecycle", () => {
   })
 
   it("addImages appends and only activates when nothing was active", () => {
-    cat().addImages([makeImageRecord("z")])
+    cat().addImages([makeImageRecord("z")], "p1")
     expect(cat().images.at(-1)?.id).toBe("z")
     expect(cat().activeImageId).toBe("a")
   })
@@ -209,9 +209,44 @@ describe("sync edits (FR-PRE-003)", () => {
   it("undoLastBatch restores every target (settings and history) and is one level", () => {
     const before = cat().images.find(i => i.id === "b")!
     cat().syncSettings("a", ["a", "b", "c"], ["light"])
-    expect(cat().undoLastBatch()).toBe(2)
-    expect(cat().images.find(i => i.id === "b")).toBe(before)
-    expect(cat().undoLastBatch()).toBe(0)
+    expect(cat().undoLastBatch()).toEqual({ undone: 2, skipped: 0 })
+    expect(cat().images.find(i => i.id === "b")).toEqual(before)
+    expect(cat().undoLastBatch()).toEqual({ undone: 0, skipped: 0 })
+  })
+
+  it("undoLastBatch keeps a rating, flag and keywords set after the batch", () => {
+    cat().syncSettings("a", ["b"], ["light"])
+    cat().setRating(["b"], 4)
+    cat().setFlag(["b"], "pick")
+    cat().undoLastBatch()
+    const b = cat().images.find(i => i.id === "b")!
+    expect(b).toMatchObject({ rating: 4, flag: "pick", history: [] })
+    expect(b.editSettings.exposure).toBe(0)
+  })
+
+  it("undoLastBatch leaves a photo that was edited again and reports it as skipped", () => {
+    cat().syncSettings("a", ["b", "c"], ["light"])
+    vi.advanceTimersByTime(1000)
+    const b = cat().images.find(i => i.id === "b")!
+    cat().updateImage("b", {
+      editSettings: { ...b.editSettings, contrast: 30 },
+      editedAt: new Date().toISOString()
+    })
+    const seen: unknown[] = []
+    const off = on("images-changed", p => void seen.push(p))
+    expect(cat().undoLastBatch()).toEqual({ undone: 1, skipped: 1 })
+    off()
+    expect(cat().images.find(i => i.id === "b")!.editSettings).toMatchObject({ contrast: 30, exposure: 1.5 })
+    expect(cat().images.find(i => i.id === "c")!.editSettings.exposure).toBe(0)
+    expect(seen).toEqual([{ ids: ["c"] }])
+  })
+
+  it("undoLastBatch does not count photos the exposure match passed over", () => {
+    const exif = { iso: 100, aperture: 4, shutter: 1 / 125 }
+    cat().updateImage("a", { exif })
+    cat().updateImage("b", { exif: { ...exif, iso: 200 } })
+    cat().matchTotalExposures("a", ["a", "b", "c"])
+    expect(cat().undoLastBatch()).toEqual({ undone: 1, skipped: 0 })
   })
 
   it("reports the targets so an open editor can reload them", () => {

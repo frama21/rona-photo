@@ -89,7 +89,7 @@ describe("debounce and status", () => {
     withImages(1)
     await vi.advanceTimersByTimeAsync(0)
     writeProjectDB.mockClear()
-    store.getState().catalog.addImages([makeImageRecord("new")])
+    store.getState().catalog.addImages([makeImageRecord("new")], "p1")
     await vi.advanceTimersByTimeAsync(0)
     expect(writeProjectDB).toHaveBeenCalledTimes(1)
   })

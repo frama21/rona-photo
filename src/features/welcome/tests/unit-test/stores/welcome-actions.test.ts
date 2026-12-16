@@ -10,7 +10,8 @@ const catalog = vi.hoisted(() => ({
   openProject: vi.fn(async () => true),
   rebuildMissingAssets: vi.fn(async () => 0),
   getRecentProjects: vi.fn(async () => [] as unknown[]),
-  attachSidecars: vi.fn((f: unknown[]) => f)
+  attachSidecars: vi.fn((f: unknown[]) => f),
+  leaveProject: vi.fn(async () => "free" as "free" | "stopped" | "stay")
 }))
 const toast = vi.hoisted(() => vi.fn())
 vi.mock("@/shared/services/catalog", () => catalog)
@@ -68,6 +69,29 @@ describe("Welcome project actions", () => {
     expect(useWelcomeStore.getState().busy).toBe(false)
   })
 
+  it("1: opening another project during an import asks first: staying opens nothing", async () => {
+    catalog.leaveProject.mockResolvedValueOnce("stay")
+    await openRecentProject("p2")
+    expect(catalog.openProject).not.toHaveBeenCalled()
+  })
+
+  it("1: once the import is stopped, the other project opens as soon as the action that ran it ended", async () => {
+    let endImport!: () => void
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "new", projectId: "p1", handle: {} })
+    catalog.importFiles.mockReturnValueOnce(
+      new Promise(r => (endImport = () => r({ imported: 1, errors: [] }))) as never
+    )
+    const opening = openFolderProject()
+    await vi.waitFor(() => expect(catalog.importFiles).toHaveBeenCalled())
+    catalog.leaveProject.mockImplementationOnce(async () => {
+      endImport()
+      return "stopped"
+    })
+    await openRecentProject("p2")
+    expect(catalog.openProject).toHaveBeenCalledWith("p2")
+    await opening
+  })
+
   it("an action is ignored while another runs", async () => {
     useWelcomeStore.getState().setBusy(true)
     await createBrowserProject("X")
@@ -77,19 +101,26 @@ describe("Welcome project actions", () => {
   })
 
   it("Open folder imports what it finds; a cancelled picker does nothing", async () => {
+    useAppStore.setState(s => void (s.catalog.projectId = "p1"))
     await openFolderProject()
     expect(catalog.importFiles).not.toHaveBeenCalled()
-    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "new", handle: {} })
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "new", projectId: "p1", handle: {} })
     await openFolderProject()
     expect(catalog.importFiles).toHaveBeenCalledTimes(1)
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "success" }))
   })
 
   it("Open folder with a database restores it and imports only the unknown files", async () => {
+    useAppStore.setState(s => void (s.catalog.projectId = "p1"))
     const reconcile = { toImport: ["new.jpg"], restored: 5, edited: 2, relinked: 0, missing: 1 }
-    catalog.openProjectFromDirectory.mockResolvedValueOnce({ kind: "restored", readOnly: false, reconcile })
+    catalog.openProjectFromDirectory.mockResolvedValueOnce({
+      kind: "restored",
+      projectId: "p1",
+      readOnly: false,
+      reconcile
+    })
     await openFolderProject()
-    expect(catalog.importFiles).toHaveBeenCalledWith(["new.jpg"])
+    expect(catalog.importFiles).toHaveBeenCalledWith(["new.jpg"], expect.anything())
     expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: "success" }))
   })
 
@@ -134,16 +165,18 @@ describe("Welcome project actions", () => {
   })
 
   it("a dropped folder with a catalog goes through the restore path", async () => {
+    useAppStore.setState(s => void (s.catalog.projectId = "p1"))
     const dir = { kind: "directory", name: "Sorted" } as unknown as FileSystemDirectoryHandle
     const reconcile = { toImport: ["n.jpg"], restored: 1, edited: 0, relinked: 0, missing: 0 }
     catalog.openProjectFromDirectory.mockResolvedValueOnce({
       kind: "restored",
+      projectId: "p1",
       handle: dir,
       readOnly: false,
       reconcile
     })
     await dropPhotosAsProject([{} as FileSystemEntry], [Promise.resolve(dir)])
-    expect(catalog.importFiles).toHaveBeenCalledWith(["n.jpg"])
+    expect(catalog.importFiles).toHaveBeenCalledWith(["n.jpg"], expect.anything())
     expect(catalog.adoptCatalogAfterImport).toHaveBeenCalledWith(dir)
   })
 

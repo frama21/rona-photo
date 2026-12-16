@@ -5,7 +5,8 @@ export type {
   CatalogRead,
   CatalogWrite,
   CollectionBase,
-  FileInfo
+  FileInfo,
+  SyncState
 } from "./catalog-file.types"
 export type { DeleteFromDiskResult } from "./delete-images.types"
 export type { ImportOptions, ImportSummary, Processed } from "./import-images.types"

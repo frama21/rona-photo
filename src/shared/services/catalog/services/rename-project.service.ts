@@ -1,5 +1,5 @@
 /** Renames a project from Welcome's recent list, where it is not open (the open one is renamed in the store). */
-import { ensureHandlePermission, loadDirectoryHandle } from "@/core/storage/helpers"
+import { ensureHandlePermission, loadDirectoryHandle, withProjectLock } from "@/core/storage/helpers"
 import { storage } from "@/core/storage/services"
 import type { ProjectDB, RecentProject } from "@/shared/entities/project-db"
 import { useAppStore } from "@/app/stores"
@@ -25,9 +25,13 @@ export async function renameProjectById(projectId: string, name: string): Promis
   // A folder project keeps its database in the folder: write access is asked for here, inside the user's action.
   const handle = await loadDirectoryHandle(projectId)
   if (handle && !(await ensureHandlePermission(handle, "readwrite"))) return false
-  const db = await storage.readProjectDB<ProjectDB>(projectId, handle)
-  if (!db) return false
-  await storage.writeProjectDB(projectId, { ...db, name: next }, handle)
+  const renamed = await withProjectLock(projectId, async () => {
+    const db = await storage.readProjectDB<ProjectDB>(projectId, handle)
+    if (!db || db.imagesMissing) return false // writing a damaged database back would make the loss permanent
+    await storage.writeProjectDB(projectId, { ...db, name: next }, handle)
+    return true
+  })
+  if (!renamed) return false
   const recents = (await storage.kv.get<RecentProject[]>(RECENTS_KEY)) ?? []
   await storage.kv.set(
     RECENTS_KEY,

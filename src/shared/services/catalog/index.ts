@@ -1,7 +1,6 @@
 export {
   adoptCatalogAfterImport,
   answerAmbiguity,
-  attachSidecars,
   catalogRoot,
   checkExternalChange,
   createOpfsProject,
@@ -13,7 +12,10 @@ export {
   getRecentProjects,
   hasValidBackup,
   importFiles,
+  isImporting,
+  keepLosingVersion,
   keepMine,
+  leaveProject,
   openProjectFromDirectory,
   openProjectWithNewFiles as openProject,
   rebuildMissingAssets,
@@ -24,17 +26,20 @@ export {
   refreshRecentCount,
   rejectedImageIds,
   reloadFromDisk,
+  stopImport,
   subscribeAmbiguities,
   syncCatalog,
-  toScannedFiles,
+  warnBackupFailed,
   writeSidecar
 } from "./services"
 // Opening a recent project also imports what its folder gained since.
 
 export {
+  attachSidecars,
   confirmDeleteFromDisk,
   removeWithUndo,
   toastBatchWithUndo,
+  toScannedFiles,
   undoLastBatch,
   undoLibraryAction,
   visibleImages

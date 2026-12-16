@@ -5,7 +5,7 @@
  */
 
 import { storage } from "@/core/storage/services"
-import { isRawName, pathStem, sidecarInfo, sidecarOwners } from "@/core/storage/helpers"
+import { isRawName } from "@/core/storage/helpers"
 import type { ScannedFile } from "@/core/storage/types"
 import {
   DEFAULT_PREVIEW_RESOLUTION,
@@ -33,14 +33,14 @@ import { computePHash, generateThumbnails } from "@/core/codecs/decode/helpers"
 import { extractExif } from "@/core/codecs/exif/helpers"
 import { useAppStore } from "@/app/stores"
 import { refreshRecentCount } from "./project.service"
-import { errorMessage, markImport, timedStage } from "@/core/helpers"
+import { errorMessage, markImport, serialQueue, timedStage } from "@/core/helpers"
 import type { ImportOptions, ImportSummary, Processed } from "@/shared/services/catalog/types"
 import { registerOperationCancel, unregisterOperationCancel } from "@/shared/services/operation-cancel.service"
 import { importProfile, importProgressLabel, sizesFor } from "@/shared/services/catalog/helpers"
 import { t } from "@/shared/i18n"
 import { toast } from "@/shared/components/ui"
 import { warmLinearCaches } from "@/shared/services/processing/services/warmup.service"
-import { FLAGS, FLUSH_MAX, NEAR_DUPLICATE_MAX_BITS } from "@/shared/services/catalog/constants"
+import { FLAGS, FLUSH_MAX, LEFT, NEAR_DUPLICATE_MAX_BITS } from "@/shared/services/catalog/constants"
 
 /**
  * A 0-5 star rating from an untrusted sidecar value.
@@ -302,20 +302,37 @@ async function keepOrSkip(
   if (record.isRaw) summary.rawCataloged++
 }
 
+/** One import at a time: the next one counts the limit and the duplicates from what the previous one left. */
+const inTurn = serialQueue()
+/** The imports that run or wait, by operation. */
+const imports = new Map<string, { projectId: string; controller: AbortController }>()
+let nextImport = 0
+
 /**
- * Ends an import's status-bar operation: forgets its cancel and the caller's signal listener, however the import ended.
- * @param opId - The operation.
- * @param abort - The listener registered on the caller's signal.
- * @param signal - The caller's signal, if any.
+ * Whether files are being imported into the open project (or wait to be).
+ * @returns True while they are.
  */
-function finishOperation(opId: string, abort: () => void, signal: AbortSignal | undefined): void {
-  unregisterOperationCancel(opId)
-  signal?.removeEventListener("abort", abort)
-  useAppStore.getState().status.completeOperation(opId)
+export function isImporting(): boolean {
+  const { projectId } = useAppStore.getState().catalog
+  return [...imports.values()].some(i => i.projectId === projectId)
+}
+
+/** Stops every import because its project is being left. Photos already in the Library stay. */
+export function stopImport(): void {
+  for (const { controller } of imports.values()) controller.abort(LEFT)
 }
 
 /**
- * Imports files into the open project. Photos are processed a few at a time (see {@link importProfile}) but are
+ * Deletes the files written for photos that did not make it into the catalog.
+ * @param projectId - The project they were written for.
+ * @param records - The photos.
+ */
+async function discard(projectId: string, records: ImageRecord[]): Promise<void> {
+  for (const record of records) await storage.deleteAssetsFor(projectId, record.id)
+}
+
+/**
+ * Imports files into the open project, after the imports asked for before it. Photos are processed a few at a time (see {@link importProfile}) but are
  * checked for duplicates and added to the catalog strictly in order, in growing batches (1, 2, 4, 8) so the first
  * photos appear right away and the grid is not re-rendered per file. Cancelling (the status bar's ✕ or `options.signal`)
  * keeps what was already added and discards the photo in flight.
@@ -324,9 +341,53 @@ function finishOperation(opId: string, abort: () => void, signal: AbortSignal | 
  * @returns Counts of imported, duplicate, unsupported and RAW files, the errors and whether it was cancelled.
  */
 export async function importFiles(files: ScannedFile[], options: ImportOptions = {}): Promise<ImportSummary> {
-  const state = useAppStore.getState()
-  const projectId = state.catalog.projectId
+  const { catalog, status } = useAppStore.getState()
+  const projectId = options.projectId ?? catalog.projectId
   if (!projectId) throw new Error("No project open")
+  const opId = `import-${Date.now()}-${nextImport++}`
+  const controller = new AbortController()
+  /**
+   * Stops the import (the status bar's ✕ or the caller's signal).
+   * @returns Nothing.
+   */
+  const abort = () => controller.abort()
+  if (options.signal?.aborted) abort()
+  options.signal?.addEventListener("abort", abort)
+  if (imports.size > 0) {
+    status.startOperation(opId, t("import.import-dialog.import-waiting", { count: files.length }))
+    status.markCancellable(opId)
+  }
+  imports.set(opId, { projectId, controller })
+  registerOperationCancel(opId, abort)
+  let handedOver = false
+  try {
+    const run = await inTurn(() => importNow(files, options, { opId, projectId, signal: controller.signal }))
+    handedOver = run.handedOver
+    return run.summary
+  } finally {
+    imports.delete(opId)
+    options.signal?.removeEventListener("abort", abort)
+    if (!handedOver) {
+      unregisterOperationCancel(opId)
+      useAppStore.getState().status.completeOperation(opId)
+    }
+  }
+}
+
+/**
+ * Runs one import when its turn comes (see `importFiles`).
+ * @param files - The files to import.
+ * @param options - Duplicate handling.
+ * @param job - The operation, the project the photos are for, and what stops it.
+ * @returns The summary, and whether the operation goes on as the background preparation of edited RAWs.
+ */
+async function importNow(
+  files: ScannedFile[],
+  options: ImportOptions,
+  job: { opId: string; projectId: string; signal: AbortSignal }
+): Promise<{ summary: ImportSummary; handedOver: boolean }> {
+  const { opId, projectId, signal } = job
+  const state = useAppStore.getState()
 
   const summary: ImportSummary = {
     imported: 0,
@@ -338,6 +399,9 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
     cancelled: false
   }
 
+  if (signal.reason === LEFT || state.catalog.projectId !== projectId)
+    return { summary: { ...summary, cancelled: true }, handedOver: false }
+
   const existingCount = state.catalog.images.length
   const capacity = MAX_CATALOG_SIZE - existingCount
   const queue = files.slice(0, Math.max(capacity, 0))
@@ -347,21 +411,11 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
       type: "info",
       title: t("catalog.limit-toast", { count: files.length - queue.length, limit: MAX_CATALOG_SIZE })
     })
-  if (queue.length === 0) return summary
+  if (queue.length === 0) return { summary, handedOver: false }
 
   markImport("start")
   const startedAt = performance.now()
   const total = queue.length
-  const opId = `import-${Date.now()}`
-  const controller = new AbortController()
-  /**
-   * Stops the import (the status bar's ✕ or the caller's signal).
-   * @returns Nothing.
-   */
-  const abort = () => controller.abort()
-  if (options.signal?.aborted) abort()
-  options.signal?.addEventListener("abort", abort)
-  registerOperationCancel(opId, abort)
   state.status.startOperation(opId, importProgressLabel(0, total, 0))
   state.status.markCancellable(opId)
   const { concurrency } = importProfile()
@@ -385,13 +439,20 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   const existingHashes = new Set(state.catalog.images.map(img => img.phash).filter(h => h.length > 0))
   const batch: ImageRecord[] = []
   let flushSize = 1
+  /** The project is gone from the screen: whatever is not in the catalog yet is dropped, files included. */
+  let left = false
   /** Adds the pending records to the catalog in one store update. */
   const flush = () => {
     if (batch.length === 0) return
     markImport("flush")
-    useAppStore.getState().catalog.addImages(batch.splice(0, batch.length))
+    left ||= signal.reason === LEFT || !useAppStore.getState().catalog.addImages([...batch], projectId)
+    if (left) return
+    batch.length = 0
     flushSize = Math.min(FLUSH_MAX, flushSize * 2)
   }
+  const leaving = new Promise<null>(resolve =>
+    signal.addEventListener("abort", () => signal.reason === LEFT && resolve(null))
+  )
 
   const pending: Array<Promise<Processed>> = []
   /**
@@ -408,100 +469,57 @@ export async function importFiles(files: ScannedFile[], options: ImportOptions =
   }
 
   let consumed = 0
-  try {
-    for (let i = 0; i < Math.min(concurrency, total); i++) startNext()
-    while (consumed < total && !controller.signal.aborted) {
-      const result = await pending[consumed]
-      if (pending.length < total) startNext()
-      const scanned = queue[consumed]
-      consumed++
-      if ("record" in result) {
-        await keepOrSkip(projectId, result.record, {
-          summary,
-          batch,
-          existingHashes,
-          skipDuplicates: options.skipDuplicates
-        })
-      } else {
-        summary.errors.push({ file: scanned.file.name, message: errorMessage(result.error) })
-      }
-      useAppStore
-        .getState()
-        .status.updateOperation(
-          opId,
-          Math.round((consumed / total) * 100),
-          importProgressLabel(consumed, total, performance.now() - startedAt),
-          t("import.import-dialog.import-now", { name: scanned.file.name })
-        )
-      if (batch.length >= flushSize) flush()
+  for (let i = 0; i < Math.min(concurrency, total); i++) startNext()
+  while (consumed < total && !signal.aborted && !left) {
+    const result = await Promise.race([pending[consumed], leaving])
+    if (!result) break
+    if (pending.length < total) startNext()
+    const scanned = queue[consumed]
+    consumed++
+    if ("record" in result) {
+      await keepOrSkip(projectId, result.record, {
+        summary,
+        batch,
+        existingHashes,
+        skipDuplicates: options.skipDuplicates
+      })
+    } else {
+      summary.errors.push({ file: scanned.file.name, message: errorMessage(result.error) })
     }
-    summary.cancelled = consumed < total
-    flush()
-    // Photos finished after the cancel point were never added: drop the files written for them.
-    for (let i = consumed; i < pending.length; i++) {
-      const left = await pending[i]
-      if ("record" in left) await storage.deleteAssetsFor(projectId, left.record.id)
-    }
-  } catch (err) {
-    finishOperation(opId, abort, options.signal)
-    throw err
+    useAppStore
+      .getState()
+      .status.updateOperation(
+        opId,
+        Math.round((consumed / total) * 100),
+        importProgressLabel(consumed, total, performance.now() - startedAt),
+        t("import.import-dialog.import-now", { name: scanned.file.name })
+      )
+    if (batch.length >= flushSize) flush()
   }
+  left ||= signal.reason === LEFT
+  flush()
+  summary.cancelled = consumed < total || left
+  if (left) {
+    const dropped = new Set(batch.map(r => r.id))
+    summary.importedIds = summary.importedIds.filter(id => !dropped.has(id))
+    summary.imported = summary.importedIds.length
+  }
+  // Photos that were never added: drop the files written for them. Someone leaving does not wait for that.
+  const unused = Promise.all(pending.slice(consumed)).then(rest =>
+    discard(projectId, [...batch, ...rest.flatMap(r => ("record" in r ? [r.record] : []))])
+  )
+  if (left) void unused.catch(() => undefined)
+  else await unused
   markImport("end")
+  if (left) return { summary, handedOver: false }
   await refreshRecentCount()
   // The photos are usable now. RAWs that came with edits (a sidecar) have those edits rendered into their thumbnails in
   // the background, as the last step of the same job; every other RAW shows its camera JPEG until it is opened.
   const editedRaws = summary.importedIds.filter(id =>
     useAppStore.getState().catalog.images.some(i => i.id === id && i.isRaw && i.processed)
   )
-  if (editedRaws.length > 0 && !summary.cancelled) {
-    options.signal?.removeEventListener("abort", abort)
-    state.status.patchOperation(opId, { stepIndex: 1 })
-    warmLinearCaches(editedRaws, opId)
-  } else {
-    finishOperation(opId, abort, options.signal)
-  }
-  return summary
-}
-
-/**
- * Pairs sidecar entries in a scanned list to their images by path stem
- * (directory-qualified, so an IMG_1.xmp in one folder can't attach to an
- * IMG_1.jpg in another) and drops the sidecar entries themselves. Shared by the
- * file-picker and drag-drop routes; `scanDirectory` does its own per-level pass.
- * @param scanned - The scanned files, sidecars included.
- * @returns The image files with their sidecars attached.
- */
-export function attachSidecars(scanned: ScannedFile[]): ScannedFile[] {
-  const sidecars = new Map<string, { rona?: File; xmp?: File }>()
-  for (const s of scanned) {
-    const side = sidecarInfo(s.relativePath)
-    if (side) {
-      const entry = sidecars.get(side.stem) ?? {}
-      entry[side.kind] = s.file
-      sidecars.set(side.stem, entry)
-    }
-  }
-  const images = scanned.filter(s => !sidecarInfo(s.relativePath)) // a sidecar is never a photo
-  // A shared-stem sidecar (raw+JPEG pair) attaches only to its owner image.
-  const owners = sidecarOwners(
-    images.map(s => ({ stem: pathStem(s.relativePath), raw: isRawName(s.relativePath) }))
-  )
-  return images.map((s, i) => {
-    const sidecar = owners.has(i) ? sidecars.get(pathStem(s.relativePath)) : undefined
-    return sidecar ? { ...s, sidecar } : s
-  })
-}
-
-/**
- * Converts a FileList / File[] (input element or drag-drop) into ScannedFiles.
- * @param files - The picked or dropped files.
- * @returns The files with relative paths and sidecars attached.
- */
-export function toScannedFiles(files: Iterable<File>): ScannedFile[] {
-  const raw: ScannedFile[] = []
-  for (const file of files) {
-    const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath
-    raw.push({ file, relativePath: rel && rel.length > 0 ? rel : file.name })
-  }
-  return attachSidecars(raw)
+  if (editedRaws.length === 0 || summary.cancelled) return { summary, handedOver: false }
+  state.status.patchOperation(opId, { stepIndex: 1 })
+  warmLinearCaches(editedRaws, opId)
+  return { summary, handedOver: true }
 }

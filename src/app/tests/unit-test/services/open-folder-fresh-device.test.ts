@@ -10,6 +10,7 @@ const backupProjectDB = vi.fn(async () => undefined)
 vi.mock("@/core/storage/services/storage.service", () => ({
   initStorage: async () => undefined,
   storage: {
+    projectDBVersion: async () => "1:1",
     writeProjectDB: (...a: unknown[]) => writeProjectDB(...(a as [])),
     backupProjectDB: (...a: unknown[]) => backupProjectDB(...(a as [])),
     readProjectDB: vi.fn(async () => null),

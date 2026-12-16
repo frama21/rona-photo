@@ -227,7 +227,7 @@ export async function seedDemoCatalog(count: number, onProgress?: (done: number)
       batch.push(record)
     }
 
-    useAppStore.getState().catalog.addImages(batch)
+    useAppStore.getState().catalog.addImages(batch, projectId)
     done += batchSize
     onProgress?.(done)
 

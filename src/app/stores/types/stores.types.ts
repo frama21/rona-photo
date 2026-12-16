@@ -63,6 +63,8 @@ export interface CatalogSlice {
   luts: string[]
   /** The database was written by a newer build: edits stay in memory and are never saved (SRS-DAT-004). */
   readOnly: boolean
+  /** Photos no copy of which could be read from a damaged database (it then opens read-only). */
+  photosMissing: number
   /** The shared catalog `.creative-suite.json`: `readonly`/`corrupt` is shown but never written (ADR-0045). */
   catalogStatus: "none" | "valid" | "readonly" | "corrupt"
 
@@ -73,8 +75,8 @@ export interface CatalogSlice {
   view: CatalogView
   /** Full settings snapshot from the last "Copy Edit" (mobile Library) — transient, never persisted. */
   copiedEditSettings: EditSettings | null
-  /** The last batch edit's targets as they were before it (sync, paste, match) — one level, transient. */
-  lastBatch: { label: string; before: ImageRecord[] } | null
+  /** The last batch edit: when it ran and its targets as they were before it (sync, paste, match) — one level, transient. */
+  lastBatch: { label: string; at: string; before: ImageRecord[] } | null
   /** The last "Remove from catalog", so Undo can bring the photos back — one level, transient. */
   lastRemoval: RemovalSnapshot | null
   gridThumbSize: ThumbSizeSetting
@@ -106,13 +108,15 @@ export interface CatalogSlice {
     luts?: string[]
     thumbSigs: Record<string, string>
     readOnly?: boolean
+    photosMissing?: number
     catalogStatus?: "none" | "valid" | "readonly" | "corrupt"
   }) => void
   setCatalogStatus: (status: "none" | "valid" | "readonly" | "corrupt") => void
   closeProject: () => void
 
   // Images
-  addImages: (records: ImageRecord[]) => void
+  /** Adds photos to the project they were made for; false (and nothing added) when another one is open by now. */
+  addImages: (records: ImageRecord[], projectId: string) => boolean
   /** `undoable` keeps what was removed for `restoreRemoved` (Remove from catalog); deleting from disk is never undoable. */
   removeImages: (ids: string[], opts?: { undoable?: boolean }) => void
   /** Puts the last undoable removal back; returns how many photos came back. */
@@ -166,8 +170,11 @@ export interface CatalogSlice {
 
   // Sync edits (PRD FR-PRE-003)
   syncSettings: (fromId: string, toIds: string[], panels?: PanelKey[]) => void
-  /** Puts the last batch edit's targets back as they were (settings and history); returns how many. */
-  undoLastBatch: () => number
+  /**
+   * Takes the last batch edit back: settings, masks and history of its targets. A target edited again since is left
+   * alone and counted as `skipped`; ratings and other marks are never touched.
+   */
+  undoLastBatch: () => { undone: number; skipped: number }
   /** Mobile Library "Copy Edit" / "Paste Edit": snapshot one photo's full settings, apply to any number of others. */
   copyEditSettings: (fromId: string) => void
   pasteEditSettings: (toIds: string[]) => void

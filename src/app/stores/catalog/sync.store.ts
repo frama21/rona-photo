@@ -1,4 +1,4 @@
-import { extractPanels, applyPartialSettings } from "@/shared/entities/edit-settings"
+import { extractPanels, applyPartialSettings, keepPhotoMatch } from "@/shared/entities/edit-settings"
 import { matchedExposure } from "@/shared/entities/helpers"
 import { deepClone } from "@/core/helpers"
 import { emit } from "@/shared/events"
@@ -25,10 +25,11 @@ export const createSyncPart: CatalogPart<
    * Remembers the targets as they are now (immer records are immutable, so references are a snapshot).
    * @param label - What the batch did.
    * @param ids - The photos it is about to change.
+   * @param at - The edit date it gives them.
    */
-  const rememberBatch = (label: string, ids: string[]): void => {
+  const rememberBatch = (label: string, ids: string[], at: string): void => {
     set(s => {
-      s.catalog.lastBatch = { label, before: get().catalog.images.filter(i => ids.includes(i.id)) }
+      s.catalog.lastBatch = { label, at, before: get().catalog.images.filter(i => ids.includes(i.id)) }
       s.catalog.lastRemoval = null // one Undo level: the most recent action wins
     })
   }
@@ -39,14 +40,31 @@ export const createSyncPart: CatalogPart<
 
     undoLastBatch: () => {
       const batch = get().catalog.lastBatch
-      if (!batch) return 0
+      if (!batch) return { undone: 0, skipped: 0 }
       const before = new Map(batch.before.map(i => [i.id, i]))
+      const undone: string[] = []
+      let skipped = 0
       set(s => {
-        s.catalog.images = s.catalog.images.map(img => before.get(img.id) ?? img)
+        for (const img of s.catalog.images) {
+          const old = before.get(img.id)
+          if (!old) continue
+          // Still the batch's own edit? Anything newer is the user's work and stays.
+          if (img.editedAt !== batch.at || img.history[img.historyIndex]?.label !== batch.label) {
+            skipped++
+            continue
+          }
+          img.editSettings = keepPhotoMatch({ ...old.editSettings }, img.editSettings)
+          img.masks = old.masks
+          img.history = old.history
+          img.historyIndex = old.historyIndex
+          img.processed = old.processed
+          img.editedAt = old.editedAt
+          undone.push(img.id)
+        }
         s.catalog.lastBatch = null
       })
-      emit("images-changed", { ids: [...before.keys()] })
-      return before.size
+      emit("images-changed", { ids: undone })
+      return { undone: undone.length, skipped }
     },
 
     copyEditSettings: fromId => {
@@ -61,7 +79,7 @@ export const createSyncPart: CatalogPart<
       const clip = get().catalog.copiedEditSettings
       if (!clip) return
       const now = new Date().toISOString()
-      rememberBatch("Paste Settings", toIds)
+      rememberBatch("Paste Settings", toIds, now)
       set(s => {
         for (const img of s.catalog.images) {
           if (!toIds.includes(img.id)) continue
@@ -83,9 +101,13 @@ export const createSyncPart: CatalogPart<
       let matched = 0
       let skipped = 0
       const label = `Match Exposure to ${source.fileName}`
+      const matchable = get().catalog.images.filter(
+        i => toIds.includes(i.id) && i.id !== fromId && matchedExposure(reference, { exif: i.exif }) !== null
+      )
       rememberBatch(
         label,
-        toIds.filter(id => id !== fromId)
+        matchable.map(i => i.id),
+        now
       )
 
       set(s => {
@@ -116,7 +138,8 @@ export const createSyncPart: CatalogPart<
       const label = `Sync Settings from ${source.fileName}`
       rememberBatch(
         label,
-        toIds.filter(id => id !== fromId)
+        toIds.filter(id => id !== fromId),
+        now
       )
       set(s => {
         for (const img of s.catalog.images) {

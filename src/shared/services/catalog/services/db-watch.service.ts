@@ -1,32 +1,43 @@
 /**
- * Remembers when RONA last read or wrote a folder project's `.rona-db.json`, so a later look at the file can tell
- * whether something else (another app, a text editor, the MCP server) wrote it meanwhile (Mcp.mdx, "DB berubah dari luar").
+ * Remembers the project database as RONA last read or wrote it, so a later look can tell whether something else (another
+ * tab, another app, a text editor, the MCP server) wrote it meanwhile (Mcp.mdx, "DB berubah dari luar").
  */
-import { PROJECT_DB_FOLDER_FILENAME } from "@/app/config"
-import { getFileFromPath } from "@/core/storage/helpers"
+import { storage } from "@/core/storage/services"
 
-/** `lastModified` of the database file as RONA last saw it, by project id. */
-const seen = new Map<string, number>()
+/** The database's stamp as RONA last saw it, by project id. */
+const seen = new Map<string, string>()
 
 /**
- * Notes the database file's modified time as the one RONA knows (after reading it or writing it).
+ * Notes a version of the database as the one this tab knows.
  * @param projectId - The project id.
- * @param handle - The project folder.
+ * @param version - Its stamp, taken before the database was read (null: there was none).
  */
-export async function stampProjectDb(projectId: string, handle: FileSystemDirectoryHandle): Promise<void> {
-  const file = await getFileFromPath(handle, PROJECT_DB_FOLDER_FILENAME)
-  if (file) seen.set(projectId, file.lastModified)
+export function noteProjectDb(projectId: string, version: string | null): void {
+  if (version) seen.set(projectId, version)
+  else seen.delete(projectId)
 }
 
 /**
- * Whether the database file changed since RONA last read or wrote it.
+ * Notes the database as it is now as the version this tab knows (after writing it).
  * @param projectId - The project id.
- * @param handle - The project folder.
- * @returns True when its modified time differs from the noted one (never for a project RONA has not stamped).
+ * @param handle - The project folder, or null for browser storage.
  */
-export async function projectDbChanged(projectId: string, handle: FileSystemDirectoryHandle): Promise<boolean> {
+export async function stampProjectDb(projectId: string, handle: FileSystemDirectoryHandle | null): Promise<void> {
+  noteProjectDb(projectId, await storage.projectDBVersion(projectId, handle))
+}
+
+/**
+ * Whether the database changed since RONA last read or wrote it.
+ * @param projectId - The project id.
+ * @param handle - The project folder, or null for browser storage.
+ * @returns True when its stamp differs from the noted one (never for a project RONA has not stamped).
+ */
+export async function projectDbChanged(
+  projectId: string,
+  handle: FileSystemDirectoryHandle | null
+): Promise<boolean> {
   const before = seen.get(projectId)
   if (before === undefined) return false
-  const file = await getFileFromPath(handle, PROJECT_DB_FOLDER_FILENAME)
-  return file !== null && file.lastModified !== before
+  const now = await storage.projectDBVersion(projectId, handle)
+  return now !== null && now !== before
 }

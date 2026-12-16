@@ -5,7 +5,7 @@ import { registerOperationCancel, unregisterOperationCancel } from "@/shared/ser
 import { toast } from "@/shared/components/ui"
 import { t } from "@/shared/i18n"
 import { errorMessage } from "@/core/helpers"
-import { enhanceImages } from "./enhance-image.helpers"
+import { enhanceImages } from "../services"
 import type { EnhanceMode, EnhanceOption } from "@/shared/services/enhance/types"
 
 /**
@@ -70,10 +70,8 @@ export async function executeEnhancement(
 
     status.completeOperation(opId)
     const done = result.succeeded.length
-    if (done > 0) {
-      const catalog = useAppStore.getState().catalog
-      catalog.selectImage(result.succeeded[0])
-    }
+    const { catalog } = useAppStore.getState()
+    if (catalog.images.some(i => i.id === result.succeeded[0])) catalog.selectImage(result.succeeded[0])
     toastOutcome(result.cancelled, done, result.failed)
   } catch (err) {
     status.failOperation(opId, errorMessage(err))

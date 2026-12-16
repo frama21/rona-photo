@@ -51,6 +51,9 @@ async function deleteOne(
   } else {
     await storage.deleteOriginal(projectId, image.relativePath)
   }
+  // An AI-enhanced photo's DNG is in the browser's storage, in one of two places (see enhance-image).
+  if (image.enhanced)
+    for (const path of [`${image.id}.dng`, `${image.id}-2.dng`]) await storage.deleteOriginal(projectId, path)
   // Include the current content-addressed thumbnail generation so a later
   // re-import cannot resurrect this photo's pixels.
   const gens = sig && sig !== SOURCE_SIG ? [displayThumbName(image.id, sig)] : []

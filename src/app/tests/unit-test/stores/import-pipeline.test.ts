@@ -51,7 +51,8 @@ vi.mock("@/shared/services/catalog/services/project.service", () => ({
 }))
 
 import { useAppStore } from "@/app/stores"
-import { importFiles } from "@/shared/services/catalog"
+import { MAX_CATALOG_SIZE } from "@/app/config"
+import { importFiles, isImporting, stopImport } from "@/shared/services/catalog"
 
 const scanned = (names: string[]) =>
   names.map(n => ({ relativePath: n, file: new File(["x"], n, { type: "image/jpeg" }) }))
@@ -93,9 +94,9 @@ describe("importFiles", () => {
     const adds: string[][] = []
     const original = useAppStore.getState().catalog.addImages
     useAppStore.setState(s => {
-      s.catalog.addImages = records => {
+      s.catalog.addImages = (records, projectId) => {
         adds.push(records.map(r => r.fileName))
-        original(records)
+        return original(records, projectId)
       }
     })
     const names = ["slow-1.jpg", "b.jpg", "c.jpg", "d.jpg", "e.jpg", "f.jpg", "g.jpg", "h.jpg"]
@@ -151,9 +152,10 @@ describe("importFiles", () => {
     const controller = new AbortController()
     const original = useAppStore.getState().catalog.addImages
     useAppStore.setState(s => {
-      s.catalog.addImages = records => {
-        original(records)
+      s.catalog.addImages = (records, projectId) => {
+        const added = original(records, projectId)
         controller.abort() // the user cancels as soon as the first photos appear
+        return added
       }
     })
     const names = Array.from({ length: 12 }, (_, i) => `n${i}.jpg`)
@@ -165,6 +167,83 @@ describe("importFiles", () => {
     // Files written for photos that never made it into the catalog are removed again.
     expect(deleteAssetsFor).toHaveBeenCalled()
     expect(useAppStore.getState().status.operations.some(o => o.state === "running")).toBe(false)
+  })
+
+  /** Puts another project into the store, as switching does. */
+  const openOther = () =>
+    useAppStore.setState(s => {
+      s.catalog.projectId = "p2"
+      s.catalog.images = []
+      s.catalog.activeImageId = null
+    })
+
+  it("1: photos still being imported never land in the project opened meanwhile, and their files are removed", async () => {
+    const written = new Set<string>()
+    writeAsset.mockImplementation((async (project: string, _kind: string, name: string) => {
+      if (project === "p1") written.add(name.split(".")[0])
+    }) as never)
+    deleteAssetsFor.mockImplementation((async (_project: string, id: string) => void written.delete(id)) as never)
+    let kept = 0
+    const unsub = useAppStore.subscribe(s => {
+      kept = s.catalog.images.length
+      if (kept === 0) return
+      unsub()
+      openOther() // the moment the first photo is in
+    })
+    const summary = await importFiles(scanned(Array.from({ length: 12 }, (_, i) => `n${i}.jpg`)))
+    expect(useAppStore.getState().catalog.images).toEqual([])
+    expect(summary.cancelled).toBe(true)
+    expect(summary.imported).toBe(kept)
+    await vi.waitFor(() => expect(written.size).toBe(kept)) // nobody waits for the clean-up
+    expect(useAppStore.getState().status.operations.some(o => o.state === "running")).toBe(false)
+  })
+
+  it("1: an import meant for a project that is no longer open does not start", async () => {
+    openOther()
+    const summary = await importFiles(scanned(["a.jpg"]), { projectId: "p1" })
+    expect(summary).toMatchObject({ imported: 0, cancelled: true })
+    expect(useAppStore.getState().catalog.images).toEqual([])
+  })
+
+  it("1: stopping the import to leave returns at once, without waiting for the photo being decoded", async () => {
+    const run = importFiles(scanned(["slow-a.jpg", "slow-b.jpg"]))
+    await Promise.resolve()
+    expect(isImporting()).toBe(true)
+    const began = performance.now()
+    stopImport()
+    expect((await run).cancelled).toBe(true)
+    expect(performance.now() - began).toBeLessThan(20) // a slow photo takes 30 ms
+    expect(isImporting()).toBe(false)
+    expect(useAppStore.getState().catalog.images).toEqual([])
+    await vi.waitFor(() => expect(deleteAssetsFor).toHaveBeenCalledTimes(2)) // the decodes that were running
+  })
+
+  it("5: a second import waits its turn, so it sees the first one's photos as duplicates", async () => {
+    hashes.queue.push("00000000000000ff", "ff000000000000ff", "00000000000000ff", "ff000000000000ff")
+    const first = importFiles(scanned(["slow-a.jpg", "b.jpg"]), { skipDuplicates: true })
+    const second = importFiles(scanned(["a.jpg", "b.jpg"]), { skipDuplicates: true })
+    const labels = useAppStore.getState().status.operations.map(o => o.label)
+    expect(labels).toEqual([expect.stringMatching(/waiting/i)])
+    expect((await first).imported).toBe(2)
+    expect(await second).toMatchObject({ imported: 0, skippedDuplicates: 2 })
+    expect(useAppStore.getState().catalog.images).toHaveLength(2)
+  })
+
+  it("5: two imports at once cannot go past the catalog limit together", async () => {
+    const full = Array.from({ length: MAX_CATALOG_SIZE - 3 }, (_, i) => ({ id: `x${i}`, phash: "" }))
+    useAppStore.setState(s => void (s.catalog.images = full as never))
+    await Promise.all([importFiles(scanned(["a.jpg", "b.jpg"])), importFiles(scanned(["c.jpg", "d.jpg"]))])
+    expect(useAppStore.getState().catalog.images).toHaveLength(MAX_CATALOG_SIZE)
+  })
+
+  it("5: an import cancelled while it waits never starts", async () => {
+    const first = importFiles(scanned(["slow-a.jpg"]))
+    const second = importFiles(scanned(["b.jpg"]))
+    const waiting = useAppStore.getState().status.operations[0]
+    useAppStore.getState().status.cancelOperation(waiting.id)
+    expect((await second).cancelled).toBe(true)
+    await first
+    expect(useAppStore.getState().catalog.images.map(i => i.fileName)).toEqual(["slow-a.jpg"])
   })
 
   it("an already-aborted signal imports nothing", async () => {

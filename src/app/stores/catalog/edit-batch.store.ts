@@ -15,7 +15,7 @@ export const createEditBatchPart: CatalogPart<"editBatch"> = (set, get) => ({
     if (targets.length === 0) return 0
     const now = new Date().toISOString()
     set(s => {
-      s.catalog.lastBatch = { label, before: targets }
+      s.catalog.lastBatch = { label, at: now, before: targets }
       s.catalog.lastRemoval = null // one Undo level: the most recent action wins
     })
     set(s => {

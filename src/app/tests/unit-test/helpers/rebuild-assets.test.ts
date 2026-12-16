@@ -143,6 +143,21 @@ describe("rebuildMissingAssets", () => {
     expect(warm).toHaveBeenCalledWith(["edited"], expect.any(String))
   })
 
+  it("1: stops when another project is opened: no original, thumbnail or signature crosses over", async () => {
+    open([img("a"), img("b"), img("c"), img("d")])
+    getOriginalBlob.mockImplementation(async () => {
+      useAppStore.setState(s => {
+        s.catalog.projectId = "other"
+        s.catalog.thumbSigs = {}
+      })
+      return new Blob(["o"])
+    })
+    await rebuildMissingAssets()
+    expect(getOriginalBlob).toHaveBeenCalledTimes(1)
+    expect(files.size).toBe(0)
+    expect(useAppStore.getState().catalog.thumbSigs).toEqual({})
+  })
+
   it("a project with everything in place starts nothing, and trims the linear cache to its limit", async () => {
     open([img("a")])
     files.set(key("thumbnails", "md", "a.jpg"), new Blob(["x"]))
