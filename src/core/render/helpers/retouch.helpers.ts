@@ -21,7 +21,10 @@ function meanColor(ctx: Ctx2D, x: number, y: number, size: number): [number, num
   const sx = Math.max(0, Math.round(x))
   const sy = Math.max(0, Math.round(y))
   const s = Math.max(1, Math.round(size))
-  const img = ctx.getImageData(sx, sy, s, s)
+  // Outside the canvas reads as transparent black: averaging it would darken a spot on the right or bottom edge.
+  const w = Math.max(1, Math.min(s, ctx.canvas.width - sx))
+  const h = Math.max(1, Math.min(s, ctx.canvas.height - sy))
+  const img = ctx.getImageData(sx, sy, w, h)
   let r = 0,
     g = 0,
     b = 0

@@ -422,3 +422,91 @@ describe("linear-first open (a PV2 RAW before its 8-bit rendering exists)", () =
     expect(created).toHaveLength(0)
   })
 })
+
+describe("without a usable GPU", () => {
+  const pixels = () => ({ data: new Uint8ClampedArray([100, 100, 100, 255]), width: 1, height: 1 }) as ImageData
+  /** A canvas with a recording 2D context. */
+  const canvas2d = () => {
+    const ctx = { drawImage: vi.fn(), getImageData: vi.fn(pixels), putImageData: vi.fn() }
+    return { ctx, canvas: { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement }
+  }
+  const unavailable = () => {
+    nextRenderer = async () => Object.assign(new FakeRenderer(), { isAvailable: false })
+  }
+  const cropped = () => {
+    const settings = createDefaultEditSettings()
+    settings.exposure = 1
+    settings.crop = { ...settings.crop, enabled: true, rect: { x: 0.25, y: 0.5, width: 0.5, height: 0.5 } }
+    return settings
+  }
+
+  async function draw(over: Partial<RenderFrame>) {
+    unavailable()
+    const { deps, make } = setup()
+    const c = await make()
+    const { ctx, canvas } = canvas2d()
+    c.attach(canvas, "auto")
+    await vi.advanceTimersByTimeAsync(0)
+    c.setSource(bitmap)
+    c.requestRender(() => frame(over))
+    await flushFrame()
+    return { ctx, deps }
+  }
+
+  it("draws the cropped photo on the 2D canvas and applies the adjustments on the CPU", async () => {
+    const { ctx } = await draw({ settings: cropped() })
+    expect(ctx.drawImage).toHaveBeenCalledWith(bitmap, 100, 100, 200, 100, 0, 0, 200, 100)
+    expect(ctx.putImageData.mock.calls[0][0].data[0]).toBeGreaterThan(100)
+  })
+
+  it("leaves the original untouched, and the whole frame uncropped, when asked", async () => {
+    const { ctx } = await draw({ settings: cropped(), showOriginal: true, applyCrop: false })
+    expect(ctx.drawImage).toHaveBeenCalledWith(bitmap, 0, 0, 400, 200, 0, 0, 400, 200)
+    expect(ctx.putImageData).not.toHaveBeenCalled()
+  })
+
+  it("draws nothing while the renderer is still starting, and nothing after cancelPending", async () => {
+    nextRenderer = () => new Promise(() => undefined)
+    const { deps, make } = setup()
+    const c = await make()
+    const { ctx, canvas } = canvas2d()
+    c.attach(canvas, "auto")
+    c.setSource(bitmap)
+    c.requestRender(() => frame())
+    await flushFrame()
+    expect(ctx.drawImage).not.toHaveBeenCalled()
+    expect(deps.onHistogram).not.toHaveBeenCalled()
+    const getFrame = vi.fn(() => frame())
+    c.requestRender(getFrame)
+    c.cancelPending()
+    await flushFrame()
+    expect(getFrame).not.toHaveBeenCalled()
+  })
+
+  it("waits for the 8-bit rendering when only the linear source is there", async () => {
+    unavailable()
+    const { make } = setup()
+    const c = await make()
+    const { ctx, canvas } = canvas2d()
+    c.attach(canvas, "auto")
+    await vi.advanceTimersByTimeAsync(0)
+    c.setSource(null, { kind: "linear", width: 40, height: 20 } as never)
+    c.requestRender(() => frame())
+    await flushFrame()
+    expect([canvas.width, canvas.height]).toEqual([40, 20])
+    expect(ctx.drawImage).not.toHaveBeenCalled()
+  })
+
+  it("does nothing on a canvas without a 2D context", async () => {
+    unavailable()
+    const { make } = setup()
+    const c = await make()
+    const getContext = vi.fn(() => null)
+    c.attach({ width: 0, height: 0, getContext } as unknown as HTMLCanvasElement, "auto")
+    await vi.advanceTimersByTimeAsync(0)
+    c.setSource(bitmap)
+    c.requestRender(() => frame())
+    await flushFrame()
+    expect(getContext).toHaveBeenCalled()
+  })
+})

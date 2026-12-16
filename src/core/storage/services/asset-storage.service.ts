@@ -25,14 +25,18 @@ function evictUrlCache(): void {
 }
 
 /**
- * Directory segments for a project asset.
+ * Where a project asset lies. An original is named by its path in the project (`day/a.jpg`): a browser takes no "/" in a
+ * file name, so its folders join the directory segments (the IndexedDB key reads the same either way).
  * @param projectId - The project id.
  * @param kind - The asset kind (thumbnails, originals, …).
+ * @param fileName - The file name, or a relative path.
  * @param size - Optional size bucket.
- * @returns The path segments.
+ * @returns The directory segments and the file name.
  */
-function assetPath(projectId: string, kind: AssetKind, size?: string): string[] {
-  return size ? [projectId, kind, size] : [projectId, kind]
+function assetPath(projectId: string, kind: AssetKind, fileName: string, size?: string): [string[], string] {
+  const folders = fileName.split("/")
+  const name = folders.pop()!
+  return [[projectId, kind, ...(size ? [size] : []), ...folders], name]
 }
 
 export const assetStorage = {
@@ -44,28 +48,23 @@ export const assetStorage = {
     size?: ThumbSize
   ): Promise<void> {
     await initStorage()
-    const segments = assetPath(projectId, kind, size)
-    if (storageBackend() === "opfs") await opfs.writeFile(segments, fileName, blob)
-    else await idbFiles.write(idbKey(segments, fileName), blob)
-    const cacheKey = idbKey(segments, fileName)
-    const cached = urlCache.get(cacheKey)
-    if (cached) {
-      URL.revokeObjectURL(cached)
-      urlCache.delete(cacheKey)
-    }
+    const [segments, name] = assetPath(projectId, kind, fileName, size)
+    if (storageBackend() === "opfs") await opfs.writeFile(segments, name, blob)
+    else await idbFiles.write(idbKey(segments, name), blob)
+    this.revokeAsset(projectId, kind, fileName, size)
   },
 
   async readAsset(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): Promise<Blob | null> {
     await initStorage()
-    const segments = assetPath(projectId, kind, size)
-    if (storageBackend() === "opfs") return opfs.readFile(segments, fileName)
-    const raw = await idbFiles.read(idbKey(segments, fileName))
+    const [segments, name] = assetPath(projectId, kind, fileName, size)
+    if (storageBackend() === "opfs") return opfs.readFile(segments, name)
+    const raw = await idbFiles.read(idbKey(segments, name))
     return raw instanceof Blob ? raw : null
   },
 
   /** Returns a cached object URL for an asset, or null when missing. */
   async assetUrl(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): Promise<string | null> {
-    const cacheKey = idbKey(assetPath(projectId, kind, size), fileName)
+    const cacheKey = idbKey(...assetPath(projectId, kind, fileName, size))
     const cached = urlCache.get(cacheKey)
     if (cached) {
       // Refresh LRU recency: re-insertion moves the key to the newest position.
@@ -77,24 +76,27 @@ export const assetStorage = {
     // at once; without this each mints and orphans its own blob URL.
     const inFlight = pendingUrls.get(cacheKey)
     if (inFlight) return inFlight
-    const promise = (async () => {
-      const blob = await this.readAsset(projectId, kind, fileName, size)
-      if (!blob) return null
-      // A concurrent caller may have resolved first while we awaited.
-      const existing = urlCache.get(cacheKey)
-      if (existing) return existing
-      const url = URL.createObjectURL(blob)
-      urlCache.set(cacheKey, url)
-      evictUrlCache()
-      return url
-    })().finally(() => pendingUrls.delete(cacheKey))
+    const promise: Promise<string | null> = this.readAsset(projectId, kind, fileName, size)
+      .then(blob => {
+        // Written, revoked or released while we read: what we hold may be old, so look again.
+        if (pendingUrls.get(cacheKey) !== promise) return this.assetUrl(projectId, kind, fileName, size)
+        if (!blob) return null
+        const url = URL.createObjectURL(blob)
+        urlCache.set(cacheKey, url)
+        evictUrlCache()
+        return url
+      })
+      .finally(() => {
+        if (pendingUrls.get(cacheKey) === promise) pendingUrls.delete(cacheKey)
+      })
     pendingUrls.set(cacheKey, promise)
     return promise
   },
 
-  /** Revokes and forgets a single cached object URL (for retiring a thumbnail). */
+  /** Revokes and forgets a single cached object URL, and any lookup still under way (the asset changed or went). */
   revokeAsset(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): void {
-    const cacheKey = idbKey(assetPath(projectId, kind, size), fileName)
+    const cacheKey = idbKey(...assetPath(projectId, kind, fileName, size))
+    pendingUrls.delete(cacheKey)
     const url = urlCache.get(cacheKey)
     if (url) {
       URL.revokeObjectURL(url)
@@ -140,9 +142,9 @@ export const assetStorage = {
   async deleteAsset(projectId: string, kind: AssetKind, fileName: string, size?: ThumbSize): Promise<void> {
     await initStorage()
     this.revokeAsset(projectId, kind, fileName, size)
-    const segments = assetPath(projectId, kind, size)
-    if (storageBackend() === "opfs") await opfs.deleteFile(segments, fileName)
-    else await idbFiles.delete(idbKey(segments, fileName))
+    const [segments, name] = assetPath(projectId, kind, fileName, size)
+    if (storageBackend() === "opfs") await opfs.deleteFile(segments, name)
+    else await idbFiles.delete(idbKey(segments, name))
   },
 
   /** Retires one thumbnail generation (all display sizes) by name. */
@@ -166,10 +168,9 @@ export const assetStorage = {
    */
   async deleteOriginal(projectId: string, relativePath: string): Promise<void> {
     await initStorage()
-    const segments = [projectId, "originals", ...relativePath.split("/").slice(0, -1)]
-    const fileName = relativePath.split("/").pop() ?? relativePath
-    if (storageBackend() === "opfs") await opfs.deleteFile(segments, fileName)
-    else await idbFiles.delete(`${projectId}/originals/${relativePath}`)
+    const [segments, name] = assetPath(projectId, "originals", relativePath)
+    if (storageBackend() === "opfs") await opfs.deleteFile(segments, name)
+    else await idbFiles.delete(idbKey(segments, name))
   },
 
   releaseUrls(): void {

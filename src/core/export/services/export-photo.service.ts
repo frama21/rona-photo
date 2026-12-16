@@ -260,11 +260,13 @@ export async function exportPhoto(job: PhotoExportJob, hooks: PhotoExportHooks):
         // Context lost: the same backend once more, then the next one for the rest of the photo.
         recover: async failed => {
           failed.dispose()
+          renderer = null // the replacement is the one to free from here on, however the photo ends
           let next: TileRenderer | null = null
           if (!retried) next = await createTileRenderer(failed.backend, setup, detail)
           else if (bi < backends.length) next = await createTileRenderer(backends[bi++], setup, detail)
           retried = true
           if (next) backend = next.backend
+          renderer = next
           return next
         }
       },

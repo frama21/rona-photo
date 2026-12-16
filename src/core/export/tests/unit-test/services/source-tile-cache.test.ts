@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   ExportStorageError,
   memoryTileBacking,
@@ -122,5 +122,46 @@ describe("opfsTileBacking", () => {
     const { opfsTileBacking } = await import("../../../services/source-tile-cache.service")
     const dir = { getFileHandle: async () => ({}) } as unknown as FileSystemDirectoryHandle
     expect(await opfsTileBacking(dir, 16)).toBeNull()
+  })
+})
+
+describe("openSourceTileCache", () => {
+  const init = { jobId: "j", imageId: "i", width: 10, height: 10, bytesPerPixel: 4, memoryBudgetBytes: 0 }
+  const open = async (over = {}) => {
+    const { openSourceTileCache } = await import("../../../services/source-tile-cache.service")
+    return openSourceTileCache({ ...init, ...over })
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("uses OPFS under the job's folder and removes the photo's folder on dispose", async () => {
+    const made: string[] = []
+    const removeEntry = vi.fn(async () => undefined)
+    const close = vi.fn()
+    const dir = (): unknown => ({
+      getDirectoryHandle: async (name: string) => (made.push(name), dir()),
+      getFileHandle: async () => ({ createSyncAccessHandle: async () => ({ close }) }),
+      removeEntry
+    })
+    vi.stubGlobal("navigator", { storage: { getDirectory: async () => dir() } })
+    const cache = await open()
+    expect(cache.backing.kind).toBe("opfs")
+    expect(made).toEqual([".export-tmp", "j", "i"])
+    await cache.dispose()
+    expect(close).toHaveBeenCalled()
+    expect(removeEntry).toHaveBeenCalledWith("i", { recursive: true })
+  })
+
+  it("falls back to IndexedDB without OPFS", async () => {
+    vi.stubGlobal("navigator", {})
+    vi.stubGlobal("indexedDB", {})
+    expect((await open()).backing.kind).toBe("idb")
+  })
+
+  it("uses memory only when the whole cache fits the budget", async () => {
+    vi.stubGlobal("navigator", {})
+    vi.stubGlobal("indexedDB", undefined)
+    const block = SOURCE_TILE * SOURCE_TILE * 4
+    expect((await open({ memoryBudgetBytes: block })).backing.kind).toBe("memory")
+    await expect(open({ memoryBudgetBytes: block - 1 })).rejects.toBeInstanceOf(ExportStorageError)
   })
 })

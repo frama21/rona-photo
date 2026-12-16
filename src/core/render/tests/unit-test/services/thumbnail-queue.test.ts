@@ -83,3 +83,90 @@ describe("ThumbnailQueue", () => {
     expect(queue.isCurrent(record)).toBe(false)
   })
 })
+
+describe("the queue of visible photos", () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+  const run = (ms = 100) => vi.advanceTimersByTimeAsync(ms)
+
+  it("waits while an import or export is busy", async () => {
+    const { record, deps, queue } = setup()
+    let busy = true
+    deps.busy = () => busy
+    queue.request(record)
+    await run(600)
+    expect(render).not.toHaveBeenCalled()
+    busy = false
+    await run(600)
+    expect(render).toHaveBeenCalledOnce()
+  })
+
+  it("drops a photo scrolled away before its turn, but not one still referenced or pinned", async () => {
+    const { record, queue } = setup()
+    queue.request(record)
+    queue.release("a")
+    queue.release("a") // nothing left to release
+    await run()
+    expect(render).not.toHaveBeenCalled()
+
+    queue.request(record)
+    queue.request(record) // a second cell
+    queue.release("a")
+    await run()
+    expect(render).toHaveBeenCalledOnce()
+
+    queue.request(record)
+    queue.request(record, true)
+    queue.release("a")
+    queue.release("a")
+    await run()
+    expect(render).toHaveBeenCalledTimes(2)
+  })
+
+  it("retries a failed render with a backoff, then gives up until the photo is invalidated", async () => {
+    const { record, queue } = setup()
+    render.mockRejectedValue(new Error("lost context"))
+    queue.request(record)
+    await run()
+    expect(render).toHaveBeenCalledTimes(1)
+    queue.request(record) // still backing off
+    await run()
+    expect(render).toHaveBeenCalledTimes(1)
+    await run(2000)
+    expect(render).toHaveBeenCalledTimes(2)
+    await run(8000)
+    expect(render).toHaveBeenCalledTimes(3)
+    await run(60_000)
+    queue.request(record)
+    await run()
+    expect(render).toHaveBeenCalledTimes(3)
+    render.mockResolvedValue(undefined)
+    queue.invalidate(record)
+    await run()
+    expect(render).toHaveBeenCalledTimes(4)
+  })
+
+  it("forgets everything on dispose", async () => {
+    const { record, queue } = setup()
+    queue.request(record)
+    queue.dispose()
+    await run()
+    expect(render).not.toHaveBeenCalled()
+  })
+
+  it("leaves a RAW that needs its linear source until new pixels invalidate it", async () => {
+    const { record, deps, queue } = setup()
+    Object.assign(record, { isRaw: true, processVersion: 2, processed: false })
+    const loadLinear = vi.fn(async () => null)
+    deps.loadLinear = loadLinear
+    queue.request(record)
+    await run()
+    queue.request(record)
+    await run()
+    expect(loadLinear).toHaveBeenCalledTimes(1)
+    expect(deps.warm).not.toHaveBeenCalled()
+    queue.invalidate(record)
+    await run()
+    expect(loadLinear).toHaveBeenCalledTimes(2)
+  })
+})

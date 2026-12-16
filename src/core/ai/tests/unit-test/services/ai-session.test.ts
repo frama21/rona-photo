@@ -3,10 +3,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 /** Sessions created so far; `run` stays open until the test answers it. */
 const created: Array<{ run: ReturnType<typeof vi.fn>; release: ReturnType<typeof vi.fn>; answer: () => void }> = []
+/** What the next session creation throws, when a test sets it. */
+const broken = vi.hoisted(() => ({ with: null as Error | null }))
 vi.mock("onnxruntime-web", () => ({
   env: { wasm: {} },
+  Tensor: class {
+    constructor(
+      readonly type: string,
+      readonly data: Float32Array,
+      readonly dims: number[]
+    ) {}
+  },
   InferenceSession: {
     create: async () => {
+      if (broken.with) throw broken.with
       const answers: Array<() => void> = []
       const session = {
         inputNames: ["in"],
@@ -36,6 +46,7 @@ async function loaded() {
 beforeEach(() => {
   vi.resetModules()
   created.length = 0
+  broken.with = null
   vi.stubGlobal("fetch", async () => new Response(new ArrayBuffer(4)))
 })
 
@@ -52,6 +63,36 @@ describe("configureAi", () => {
     expect(urls).toEqual(["https://cdn.test/m/m.onnx?v=1"])
     const ort = await import("onnxruntime-web")
     expect(ort.env.wasm.wasmPaths).toEqual({ mjs: "/a.mjs", wasm: "/a.wasm" })
+  })
+})
+
+describe("aiSessions.loadModel", () => {
+  it("reports a failed load to the app and tries again on the next call", async () => {
+    const { aiSessions } = await import("../../../services/ai-session.service")
+    const { setOperationReporter } = await import("../../../services/operation-reporter.service")
+    const calls: unknown[][] = []
+    setOperationReporter({
+      startOperation: (...a) => calls.push(["start", ...a]),
+      completeOperation: (...a) => calls.push(["complete", ...a]),
+      failOperation: (...a) => calls.push(["fail", ...a])
+    })
+    broken.with = new Error("bad graph")
+    await expect(aiSessions.loadModel("m", "Denoise")).rejects.toThrow("bad graph")
+    broken.with = null
+    await aiSessions.loadModel("m")
+    expect(calls).toEqual([
+      ["start", "ai-load-m", "Loading Denoise model…"],
+      ["fail", "ai-load-m", expect.objectContaining({ message: "bad graph" })],
+      ["start", "ai-load-m", "Loading m model…"],
+      ["complete", "ai-load-m"]
+    ])
+  })
+
+  it("loads without a reporter registered, and builds float32 tensors", async () => {
+    const { aiSessions, session } = await loaded()
+    expect(session).toBeDefined()
+    const data = new Float32Array([1, 2])
+    expect(await aiSessions.createTensor(data, [1, 2])).toMatchObject({ type: "float32", data, dims: [1, 2] })
   })
 })
 

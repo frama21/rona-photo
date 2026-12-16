@@ -237,6 +237,8 @@ function invertCanvas(canvas: OffscreenCanvas): OffscreenCanvas {
     img.data[i] = 255 - img.data[i]
     img.data[i + 1] = 255 - img.data[i + 1]
     img.data[i + 2] = 255 - img.data[i + 2]
+    // Outside the person's box the coverage is transparent, and a canvas drops the colour of a transparent pixel.
+    img.data[i + 3] = 255
   }
   ctx.putImageData(img, 0, 0)
   return canvas

@@ -1,5 +1,8 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { correctRedEyePixels, poissonBlend } from "../../../helpers/retouch-pixels.helpers"
+import { applyRetouch } from "../../../helpers/retouch.helpers"
+import type { RetouchSpot } from "../../../../entities/edit-settings/types/edit-settings.types"
+import { FakeCanvas, stubCanvas } from "../../../../../test/render-fake-canvas"
 
 const SIZE = 16
 const CENTER = { centerX: 8, centerY: 8, radius: 6, feather: 0, opacity: 100 }
@@ -148,5 +151,110 @@ describe("poissonBlend", () => {
   it("does not throw when the interior runs to the patch edge", () => {
     const donor = grad(60)
     expect(() => poissonBlend(donor, flat(128), S, 50)).not.toThrow()
+  })
+})
+
+describe("applyRetouch", () => {
+  beforeEach(() => {
+    stubCanvas()
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  const spot = (over: Partial<RetouchSpot> = {}): RetouchSpot => ({
+    id: "s",
+    mode: "clone",
+    srcX: 0.25,
+    srcY: 0.5,
+    dstX: 0.75,
+    dstY: 0.5,
+    radius: 0.1,
+    feather: 0,
+    opacity: 100,
+    ...over
+  })
+  const grey = (v: number) => [v, v, v, 255] as [number, number, number, number]
+  /** 100×100: the left half is 100 grey (the donor side), the right half 200. */
+  const halves = () => new FakeCanvas(100, 100).paint(x => grey(x < 50 ? 100 : 200))
+  const run = (source: FakeCanvas, spots: RetouchSpot[], frame?: Parameters<typeof applyRetouch>[2]) =>
+    applyRetouch(source as unknown as OffscreenCanvas, spots, frame) as unknown as FakeCanvas
+
+  it("returns the source itself when there is nothing to retouch", () => {
+    const source = halves()
+    expect(run(source, [])).toBe(source)
+  })
+
+  it("clones the donor disc onto the destination and leaves the source and the surroundings alone", () => {
+    const source = halves()
+    const out = run(source, [spot()])
+    expect(out.at(75, 50)).toEqual(grey(100))
+    expect(out.at(75, 25)).toEqual(grey(200))
+    expect(out.at(86, 50)).toEqual(grey(200))
+    expect(source.at(75, 50)).toEqual(grey(200))
+  })
+
+  it("blends by opacity, and fades out towards the rim when feathered", () => {
+    expect(run(halves(), [spot({ opacity: 50 })]).at(75, 50)[0]).toBe(150)
+    const soft = run(halves(), [spot({ feather: 100 })])
+    expect(soft.at(75, 50)[0]).toBeLessThan(115)
+    expect(soft.at(82, 50)[0]).toBeGreaterThan(160)
+  })
+
+  it("heals by matching the donor to the destination's tone", () => {
+    const out = run(halves(), [spot({ mode: "heal" })])
+    expect(out.at(75, 50)[0]).toBeGreaterThanOrEqual(199)
+  })
+
+  it.each([
+    ["the destination disc leaves the photo", { dstX: 0.03, srcX: 0.75 }, 3, 100],
+    ["the donor disc leaves the photo", { srcX: 0.03 }, 75, 200]
+  ])("heals with a mean colour shift when %s", (_why, over, x, tone) => {
+    const out = run(halves(), [spot({ mode: "heal", ...over })])
+    expect(out.at(x, 50)[0]).toBe(tone)
+  })
+
+  it("does not darken a healed spot that crosses the right or bottom edge", () => {
+    const right = run(halves(), [spot({ mode: "heal", dstX: 0.97 })])
+    expect(right.at(97, 50)).toEqual(grey(200))
+    const corner = new FakeCanvas(100, 100).paint(x => grey(x < 50 ? 100 : 200))
+    expect(run(corner, [spot({ mode: "heal", dstY: 0.97 })]).at(75, 97)).toEqual(grey(200))
+  })
+
+  it("heals a spot too large for the gradient solver with a mean colour shift", () => {
+    const wide = new FakeCanvas(800, 400).paint(x => grey(x < 400 ? 100 : 200))
+    const out = run(wide, [spot({ mode: "heal", radius: 0.21 })])
+    expect(out.at(600, 200)).toEqual(grey(200))
+  })
+
+  it.each([
+    ["white", 200, 100, 250, 255],
+    ["black", 100, 200, 10, 0]
+  ])("clamps the shifted donor at %s", (_end, left, right, outlier, expected) => {
+    const source = new FakeCanvas(100, 100).paint(x => grey(x < 50 ? left : right))
+    source.pixels.set(grey(outlier), (50 * 100 + 75) * 4) // one donor pixel far from its surroundings
+    const out = run(source, [spot({ mode: "heal", dstX: 0.03, srcX: 0.75 })])
+    expect(out.at(3, 50)).toEqual(grey(expected))
+  })
+
+  it("places spots in full-frame units when the source is one tile of the photo", () => {
+    // The right half of a 200×100 photo: a destination at 0.75 of the frame is column 50 of the tile.
+    const tile = new FakeCanvas(100, 100).paint(x => grey(x < 20 ? 100 : 200))
+    const out = run(tile, [spot({ srcX: 0.55, dstX: 0.75, radius: 0.05 })], {
+      x: 100,
+      y: 0,
+      width: 200,
+      height: 100
+    })
+    expect(out.at(50, 50)).toEqual(grey(100))
+    expect(out.at(75, 50)).toEqual(grey(200))
+  })
+
+  it("neutralises red eye in place, and ignores a circle entirely outside the photo", () => {
+    const red = () => new FakeCanvas(100, 100).paint(() => [220, 40, 45, 255])
+    const out = run(red(), [spot({ mode: "redeye" })])
+    const [r, g] = out.at(75, 50)
+    expect(r).toBeLessThan(80)
+    expect(Math.abs(r - g)).toBeLessThan(10)
+    expect(out.at(25, 50)).toEqual([220, 40, 45, 255])
+    expect(run(red(), [spot({ mode: "redeye", dstX: 1.5 })]).pixels).toEqual(red().pixels)
   })
 })

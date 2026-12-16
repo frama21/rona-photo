@@ -100,6 +100,39 @@ describe("runExportBatch", () => {
     ])
   })
 
+  it("forwards band progress and counts photos exported from an embedded preview", async () => {
+    const batch = await run(photos.slice(0, 1))
+    const progress = vi.fn()
+    const traced: unknown[] = []
+    await runExportBatch(
+      batch,
+      hooks({
+        progress,
+        trace: () => ({ record: e => void traced.push(e), finish: () => undefined }),
+        exportPhoto: (_job, _transfer, callbacks) => {
+          callbacks.onProgress({ band: 1, bands: 4 })
+          return {
+            done: Promise.resolve({
+              file: new Blob(["x"]),
+              width: 1,
+              height: 1,
+              backend: "webgpu",
+              fromEmbeddedPreview: true
+            }),
+            cancel: () => undefined
+          }
+        }
+      })
+    )
+    expect(progress.mock.calls).toEqual([
+      [0, 0.25],
+      [0, 1]
+    ])
+    expect(batch.result.embeddedPreview).toBe(1)
+    expect(batch.result.cpuFallback).toBeUndefined()
+    expect(traced).toContainEqual(expect.objectContaining({ warning: "embedded-preview-source" }))
+  })
+
   it("goes on after a failed photo, and pauses when the caller says so", async () => {
     outcome.a = "fail"
     await runExportBatch(await run(photos), hooks())

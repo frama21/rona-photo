@@ -76,6 +76,15 @@ describe("byte sinks", () => {
     await sink.write(new Uint8Array([2]))
     expect((await sink.close()).size).toBe(2)
   })
+
+  it("memory sink refuses to grow past its limit, and abort empties it", async () => {
+    const sink = memorySink(2, "image/tiff")
+    await sink.write(new Uint8Array([1, 2]))
+    await expect(sink.write(new Uint8Array([3]))).rejects.toBeInstanceOf(ExportStorageError)
+    await sink.abort()
+    await sink.write(new Uint8Array([4, 5]))
+    expect(Array.from(new Uint8Array(await (await sink.close()).arrayBuffer()))).toEqual([4, 5])
+  })
 })
 
 describe("export scratch cleanup with a resumable batch", () => {

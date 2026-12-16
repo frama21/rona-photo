@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import createRonaJpeg from "../../../../codecs/encode/vendor/jpeg-turbo/rona-jpeg.mjs"
 import { createJpegEncoder } from "../../../../codecs/encode/services/streaming-jpeg.service"
@@ -143,6 +143,43 @@ describe("streamJpegIntoCache", () => {
         load
       )
     ).toBeNull()
+  })
+
+  it("does not take a profile without a description for sRGB", () => {
+    const icc = new Uint8Array(200)
+    icc.set([0x52, 0x47, 0x42, 0x20], 16) // 'RGB '
+    new DataView(icc.buffer).setUint32(128, 1)
+    icc.set([0x63, 0x70, 0x72, 0x74], 132) // 'cprt' only
+    icc.set(new TextEncoder().encode("sRGB"), 150)
+    expect(isSrgbProfile(icc)).toBe(false)
+  })
+
+  it("frees the cache and the decoder when the scanlines are truncated", async () => {
+    const freed: number[] = []
+    let ended = 0
+    let next = 8
+    const fake = {
+      HEAPU8: new Uint8Array(1 << 20),
+      _enc_alloc: (n: number) => (next += n) - n,
+      _enc_free: (p: number) => void freed.push(p),
+      _dec_begin: () => 0,
+      _dec_width: () => 4,
+      _dec_height: () => 4,
+      _dec_rows: () => 1,
+      _dec_end: () => void ended++
+    }
+    const cache = new SourceTileCache(4, 4, 4, memoryTileBacking())
+    const dispose = vi.spyOn(cache, "dispose")
+    await expect(
+      streamJpegIntoCache(
+        new Blob([new Uint8Array(4)]),
+        1,
+        async () => cache,
+        async () => fake as never
+      )
+    ).rejects.toThrow("truncated")
+    expect(dispose).toHaveBeenCalled()
+    expect([ended, freed.length]).toEqual([1, 2])
   })
 
   it("recognises an sRGB profile by its description", () => {

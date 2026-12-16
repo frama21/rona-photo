@@ -28,4 +28,24 @@ describe("requestPersistentStorage", () => {
     withStorage({})
     await expect(requestPersistentStorage()).resolves.toBeNull()
   })
+
+  it("is false when the browser fails to answer", async () => {
+    withStorage({ persisted: () => Promise.reject(new Error("denied")), persist: vi.fn() })
+    await expect(requestPersistentStorage()).resolves.toBe(false)
+  })
+})
+
+describe("initStorage", () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("is ready although the browser refuses the request to keep the data", async () => {
+    vi.resetModules()
+    const persist = vi.fn(() => Promise.reject(new Error("denied")))
+    withStorage({ persist })
+    const { initStorage, storageBackend } = await import("../../../services/storage-backend.service")
+    await expect(initStorage()).resolves.toBeUndefined()
+    await initStorage()
+    expect(persist).toHaveBeenCalledOnce()
+    expect(storageBackend()).toBe("idb")
+  })
 })

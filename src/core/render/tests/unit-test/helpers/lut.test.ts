@@ -88,3 +88,27 @@ describe("parseLUT dispatch", () => {
     expect(parseLUT("look.cube", identityCube(2)).size).toBe(2)
   })
 })
+
+describe("parse3dlLUT bit depth", () => {
+  it.each([
+    [4095, "12-bit"],
+    [65535, "16-bit"]
+  ])("scales by %i for %s values", max => {
+    const rows = Array.from({ length: 8 }, (_, i) => (i === 7 ? `${max} ${max} ${max}` : "0 0 0"))
+    const lut = parse3dlLUT(rows.join("\n"))
+    expect([...lut.data.slice(-3)]).toEqual([255, 255, 255])
+    expect([...lut.data.slice(0, 3)]).toEqual([0, 0, 0])
+  })
+})
+
+describe("parseCubeLUT domain", () => {
+  it("normalises values from the declared domain to bytes", () => {
+    const rows = [
+      "LUT_3D_SIZE 2",
+      "DOMAIN_MIN -1 -1 -1",
+      "DOMAIN_MAX 3 3 3",
+      ...Array.from({ length: 8 }, () => "-1 1 3")
+    ]
+    expect([...parseCubeLUT(rows.join("\n")).data.slice(0, 3)]).toEqual([0, 128, 255])
+  })
+})

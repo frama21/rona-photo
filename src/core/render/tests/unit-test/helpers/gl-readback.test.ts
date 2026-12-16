@@ -64,3 +64,18 @@ describe("readPixelsAsync", () => {
     expect(await p).toBeNull()
   })
 })
+
+describe("readPixelsAsync without GL objects", () => {
+  it("resolves null without reading when no buffer can be made", async () => {
+    const { gl, calls } = fakeGL(0)
+    expect(await readPixelsAsync({ ...gl, createBuffer: () => null as never }, 1, 1, null)).toBeNull()
+    expect(calls).toEqual([])
+  })
+
+  it("frees the buffer and resolves null when no fence can be made", async () => {
+    const { gl, calls } = fakeGL(0)
+    expect(await readPixelsAsync({ ...gl, fenceSync: () => null }, 1, 1, null)).toBeNull()
+    expect(calls.at(-1)).toBe("deleteBuffer")
+    expect(calls).not.toContain("getBufferSubData")
+  })
+})

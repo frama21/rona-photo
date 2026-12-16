@@ -206,6 +206,41 @@ describe("renderTiled", () => {
     expect(img[(10 * W + 10) * 4]).toBe(10)
   })
 
+  it("treats a backend that throws like a lost context", async () => {
+    const { r } = fakeRenderer()
+    const broken: TileRenderer = {
+      ...r,
+      setSource: () => {
+        throw new Error("device lost")
+      }
+    }
+    const cache = new SourceTileCache(8, 8, 4, memoryTileBacking())
+    await cache.writeImage(new Uint8Array(256))
+    const failed: TileRenderer[] = []
+    const image = new Uint8Array(256)
+    const last = await renderTiled(
+      {
+        cache,
+        settings: createDefaultEditSettings(),
+        masks: [],
+        grainSeed: 1,
+        outputWidth: 8,
+        outputHeight: 8,
+        tileSize: 8,
+        bandHeight: 8,
+        haloPx: 0,
+        bitDepth: 8,
+        maxTextureSize: 4096,
+        onBand: async rows => image.set(rows),
+        recover: async f => (failed.push(f), r)
+      },
+      broken
+    )
+    expect(failed).toEqual([broken])
+    expect(last).toBe(r)
+    expect(image[(3 * 8 + 5) * 4]).toBe(5)
+  })
+
   it("gives up when no backend is left", async () => {
     const { r } = fakeRenderer(true)
     const cache = new SourceTileCache(8, 8, 4, memoryTileBacking())

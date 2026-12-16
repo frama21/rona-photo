@@ -53,6 +53,13 @@ Nothing you did is lost or ends up on the wrong photo when two things happen at 
 - In a folder project, a photo added from outside the folder was not copied into it and was missing when the project
   was opened again. It is now copied into the folder; an existing file is never written over. A folder that cannot be
   written to refuses the photo instead of listing one that is not there.
+- The "Background (AI)" mask did not reach outside the box around the detected person. Masks made before this need to
+  be generated again.
+- A heal spot crossing the right or bottom edge of a photo came out dark.
+- In browser storage, a photo from a subfolder could not be saved.
+- A photo or thumbnail rewritten while it was being loaded could keep showing its old version.
+- Full-resolution zoom could show empty tiles after one failed re-read of the photo.
+- An export that was cancelled or failed after a lost graphics context did not release its memory.
 
 ## [2.13.0] - 2026-12-14
 

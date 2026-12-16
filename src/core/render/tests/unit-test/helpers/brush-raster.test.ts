@@ -1,6 +1,10 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi, afterEach } from "vitest"
 import type { BrushStroke } from "../../../../entities/masks/types/masks.types"
 import { compositeStrokePatch, rasterizeStrokeCoverage } from "../../../helpers/brush-raster.helpers"
+import { rasterizeBrushMask } from "../../../helpers/brush-raster.helpers"
+import { createMask } from "../../../../entities/masks/services/factory.service"
+import type { BrushMask } from "../../../../entities/masks/types/masks.types"
+import { FakeCanvas, stubCanvas } from "../../../../../test/render-fake-canvas"
 
 const WIDTH = 1024
 const HEIGHT = 683
@@ -122,5 +126,28 @@ describe("compositeStrokePatch", () => {
     expect(master[32 * width + 32]).toBeLessThan(0.05) // core: fully erased
     expect(master[32 * width + 44]).toBeGreaterThan(0) // soft edge (12px out): only partially erased
     expect(master[32 * width + 44]).toBeLessThan(1)
+  })
+})
+
+describe("rasterizeBrushMask", () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("bakes the strokes into opaque grey coverage, erase strokes included", () => {
+    stubCanvas()
+    const dab = (x: number, erase = false): BrushStroke => ({
+      points: [{ x, y: 0.5 }],
+      size: 0.2,
+      feather: 0,
+      flow: 100,
+      erase
+    })
+    const mask = {
+      ...createMask("brush", [], "b"),
+      strokes: [dab(0.25), dab(0.75), dab(0.75, true), { ...dab(0.5), points: [] }]
+    } as BrushMask
+    const out = rasterizeBrushMask(mask, 100, 100) as unknown as FakeCanvas
+    expect(out.at(25, 50)).toEqual([255, 255, 255, 255])
+    expect(out.at(75, 50)[0]).toBeLessThan(20) // erased
+    expect(out.at(50, 50)).toEqual([0, 0, 0, 255])
   })
 })

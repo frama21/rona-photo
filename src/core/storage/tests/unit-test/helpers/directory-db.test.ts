@@ -4,6 +4,7 @@ import {
   readJSONFromDirectory,
   readJSONFromDirectoryStatus
 } from "../../../helpers/folder-json.helpers"
+import { FakeDir } from "../../../../../test/fake-dir"
 
 /**
  * Minimal in-memory stand-in for a File System Access directory handle, covering
@@ -93,5 +94,37 @@ describe("directory-mode project DB read status and backup safety", () => {
     await atomicWriteJSONInDirectory(dir, FILE, { id: "p", images: [] }) // .bak = the 3-image copy
     await atomicWriteJSONInDirectory(dir, FILE, { id: "p", images: [] }) // must not replace .bak with the empty one
     expect(JSON.parse(dir._files.get(`${FILE}.bak`)!).images).toEqual([1, 2, 3])
+  })
+})
+
+describe("directory-mode project DB when the folder fails", () => {
+  const fake = () => new FakeDir("shoot")
+
+  it("throws when the main file cannot be written, and the old one stays", async () => {
+    const dir = fake()
+    await atomicWriteJSONInDirectory(dir.handle, FILE, { v: 1 })
+    dir.hooks.beforeClose = name => {
+      if (name === FILE) throw new DOMException("disk full", "QuotaExceededError")
+    }
+    await expect(atomicWriteJSONInDirectory(dir.handle, FILE, { v: 2 })).rejects.toThrow(
+      "Failed to write project database to folder"
+    )
+    expect(await dir.text(FILE)).toBe('{"v":1}')
+  })
+
+  it("treats a file it cannot read as not there", async () => {
+    const dir = {
+      getFileHandle: async () => ({ getFile: async () => ({ text: () => Promise.reject(new Error("io")) }) })
+    } as unknown as FileSystemDirectoryHandle
+    expect(await readJSONFromDirectoryStatus(dir, FILE)).toEqual({ status: "missing" })
+  })
+
+  it("does not let an unreadable main file replace a populated backup", async () => {
+    const dir = fake()
+    dir.put(FILE, "{cut")
+    dir.put(`${FILE}.bak`, JSON.stringify({ images: [1] }))
+    expect(await atomicWriteJSONInDirectory(dir.handle, FILE, { images: [2] })).toBe(true)
+    expect(await dir.text(`${FILE}.bak`)).toBe('{"images":[1]}')
+    expect(await dir.text(FILE)).toBe('{"images":[2]}')
   })
 })

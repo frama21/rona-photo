@@ -110,6 +110,23 @@ describe("export worker client", () => {
     expect(FakeWorker.photos).toBe(0)
   })
 
+  it("is unavailable when the worker cannot even be constructed", async () => {
+    vi.stubGlobal(
+      "Worker",
+      class {
+        constructor() {
+          throw new Error("csp")
+        }
+      }
+    )
+    vi.stubGlobal("OffscreenCanvas", class {})
+    await expect(
+      exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() }).done
+    ).rejects.toMatchObject({
+      code: "unavailable"
+    })
+  })
+
   it("refuses without a worker instead of rendering on the main thread", async () => {
     vi.stubGlobal("Worker", undefined)
     const err = await exportPhotoInWorker(job, [], { onProgress: vi.fn(), onPhase: vi.fn() }).done.catch(e => e)

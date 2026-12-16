@@ -53,3 +53,60 @@ describe("project assets", () => {
     expect(apply).not.toHaveBeenCalled()
   })
 })
+
+describe("assets that cannot be read", () => {
+  it("reads a stored LUT once, and has none for a corrupt file or a LUT that is off", async () => {
+    const { readLutForSettings, cachedLutHash } = await import("../../../services/lut-store.service")
+    expect(await readLutForSettings({ ...lutOn, lut: { ...lutOn.lut, enabled: false } }, "p")).toBeNull()
+    expect(await readLutForSettings(lutOn, null)).toBeNull()
+    expect(readAsset).not.toHaveBeenCalled()
+
+    readAsset.mockResolvedValue(new Blob(["not a lut"]))
+    expect(await readLutForSettings(lutOn, "p")).toBeNull()
+    expect(cachedLutHash("p", "f.cube")).toBeUndefined()
+
+    readAsset.mockResolvedValue(new Blob([cube]))
+    const lut = await readLutForSettings(lutOn, "p")
+    expect(lut?.size).toBe(2)
+    expect(await readLutForSettings(lutOn, "p")).toBe(lut)
+    expect(readAsset).toHaveBeenCalledTimes(2)
+    expect(cachedLutHash("p", "f.cube")).toBeDefined()
+  })
+
+  it("has no mask bitmap when the stored file does not decode", async () => {
+    const { readMaskBitmap } = await import("../../../services/mask-bitmap.service")
+    readAsset.mockResolvedValue(new Blob(["x"]))
+    vi.stubGlobal("createImageBitmap", async () => Promise.reject(new Error("bad")))
+    expect(await readMaskBitmap("m", "p")).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it("fits a photo look once for concurrent asks, and reports a failed fit as not applied", async () => {
+    const { storePhotoLook } = await import("../../../services/photo-look.service")
+    const image = {
+      id: "a",
+      isRaw: true,
+      processVersion: 2,
+      dimensions: { width: 2, height: 1 },
+      editSettings: createDefaultEditSettings()
+    }
+    readAsset.mockResolvedValue(new Blob(["jpg"]))
+    const close = vi.fn()
+    vi.stubGlobal("createImageBitmap", async () => ({ width: 2, height: 1, close }))
+    const apply = vi.fn(() => {
+      throw new Error("store gone")
+    })
+    const io = { projectId: () => "p", openInDevelop: () => false, apply }
+    const ask = () => storePhotoLook(image as never, {} as never, "p", io)
+    const first = ask()
+    expect(ask()).toBe(first)
+    expect(await first).toBe(false)
+    expect(matchPhotoLook).toHaveBeenCalledOnce()
+    expect(apply).toHaveBeenCalledOnce()
+    expect(close).toHaveBeenCalledOnce()
+    const again = ask() // the failed run is forgotten, so it can be tried again
+    expect(again).not.toBe(first)
+    await again
+    vi.unstubAllGlobals()
+  })
+})

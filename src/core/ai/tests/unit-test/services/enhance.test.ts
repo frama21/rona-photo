@@ -3,10 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { ImageRecord } from "../../../../entities/image-record/types/image-record.types"
 import type { EnhanceJob, EnhanceOwner, EnhanceResult } from "../../../types/enhance.types"
 import { enhancePhoto, runEnhanceBatch } from "../../../services/enhance.service"
+import { EnhancementCancelledError } from "../../../services/ai-image-ops.service"
 import { makeImageRecord } from "../../../../../test/factories"
 
 const assets = vi.hoisted(() => new Map<string, Blob>())
 const retired = vi.hoisted(() => [] as string[])
+/** What the model run throws, when a test sets it. */
+const broken = vi.hoisted(() => ({ with: null as unknown }))
 vi.mock("@/core/storage/services/storage.service", () => ({
   storage: {
     writeAsset: async (_p: string, kind: string, name: string, blob: Blob) =>
@@ -16,11 +19,14 @@ vi.mock("@/core/storage/services/storage.service", () => ({
   }
 }))
 vi.mock("@/core/ai/services/ai-image-ops.service", () => {
-  const model = async () => ({
-    width: 4,
-    height: 2,
-    getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(32) }) })
-  })
+  const model = async () => {
+    if (broken.with) throw broken.with
+    return {
+      width: 4,
+      height: 2,
+      getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(32) }) })
+    }
+  }
   return {
     applyAINoiseReduction: model,
     applyAISuperResolution: model,
@@ -58,6 +64,7 @@ function owner(current: () => ImageRecord | undefined) {
 beforeEach(() => {
   assets.clear()
   retired.length = 0
+  broken.with = null
   vi.stubGlobal("createImageBitmap", async () => ({ close: vi.fn() }))
 })
 
@@ -89,6 +96,18 @@ describe("enhancePhoto", () => {
   })
 })
 
+describe("enhancePhoto when the model run fails", () => {
+  it.each([
+    [new EnhancementCancelledError(), { ok: false, error: "cancelled" }],
+    [new Error("out of memory"), { ok: false, error: "failed", message: "out of memory" }]
+  ])("answers %s and leaves the photo and its files alone", async (error, expected) => {
+    broken.with = error
+    const o = owner(() => photo)
+    expect(await enhancePhoto(job("replace"), o)).toEqual(expected)
+    expect([o.patches, o.added, assets.size]).toEqual([[], [], 0])
+  })
+})
+
 describe("runEnhanceBatch", () => {
   const photos = [photo, makeImageRecord("b"), makeImageRecord("c")]
   const answers = (results: EnhanceResult[]) => async () => results.shift()!
@@ -110,5 +129,24 @@ describe("runEnhanceBatch", () => {
     const result = await runEnhanceBatch(photos, one, { signal: controller.signal })
     expect(one).toHaveBeenCalledTimes(1)
     expect(result).toMatchObject({ succeeded: ["a"], cancelled: true })
+  })
+
+  it("turns each photo's progress into one fraction over the batch", async () => {
+    const seen: Array<[number, string]> = []
+    await runEnhanceBatch(
+      photos.slice(0, 2),
+      async (id, run) => {
+        run.onProgress?.(0.5)
+        return { ok: true, imageId: id }
+      },
+      { onProgress: (fraction, name) => seen.push([fraction, name]) }
+    )
+    expect(seen).toEqual([
+      [0, "a.CR2"],
+      [0.25, "a.CR2"],
+      [0.5, photos[1].fileName],
+      [0.75, photos[1].fileName],
+      [1, ""]
+    ])
   })
 })

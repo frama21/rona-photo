@@ -1,5 +1,7 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi, afterEach } from "vitest"
 import { computeHistogram } from "../../../helpers/histogram.helpers"
+import { samplePixels, summarizeHistogram } from "../../../helpers/histogram.helpers"
+import { FakeCanvas, stubCanvas } from "../../../../../test/render-fake-canvas"
 
 /** Builds an ImageData-like object (computeHistogram only reads data/length). */
 function image(fill: (i: number) => [number, number, number, number], count = 64): ImageData {
@@ -68,5 +70,44 @@ describe("computeHistogram", () => {
     // Pure black: all three clip shadows together.
     const black = computeHistogram(image(() => [0, 0, 0, 255]))
     expect(black.clippedShadowsChannels).toEqual({ r: true, g: true, b: true })
+  })
+})
+
+describe("samplePixels", () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("returns the source scaled so its long edge is maxDim", () => {
+    stubCanvas()
+    const source = new FakeCanvas(40, 20).paint(() => [1, 2, 3, 255])
+    const out = samplePixels(source as unknown as OffscreenCanvas, 10)!
+    expect([out.width, out.height]).toEqual([10, 5])
+    expect([...out.data.slice(0, 4)]).toEqual([1, 2, 3, 255])
+  })
+
+  it("is null for an empty source or without a 2D context", () => {
+    stubCanvas()
+    expect(samplePixels(new FakeCanvas(0, 10) as unknown as OffscreenCanvas)).toBeNull()
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        getContext = () => null
+      }
+    )
+    expect(samplePixels(new FakeCanvas(4, 4) as unknown as OffscreenCanvas)).toBeNull()
+  })
+})
+
+describe("summarizeHistogram", () => {
+  it.each([
+    [10, "shadows"],
+    [128, "midtones"],
+    [240, "highlights"]
+  ])("names the third holding most pixels (luma %i)", (v, dominant) => {
+    const h = computeHistogram(image(() => [v, v, v, 255]))
+    expect(summarizeHistogram(h)).toEqual({ clippedShadows: false, clippedHighlights: false, dominant })
+  })
+
+  it("has no dominant range without pixels", () => {
+    expect(summarizeHistogram(computeHistogram(image(() => [0, 0, 0, 0]))).dominant).toBeNull()
   })
 })
