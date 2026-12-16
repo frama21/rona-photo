@@ -1,1 +1,1 @@
-export type { Ambiguity, CatalogRead, CatalogWrite } from "@/core/project"
+export type { Ambiguity } from "@/core/project"

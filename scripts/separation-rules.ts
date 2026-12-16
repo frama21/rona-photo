@@ -16,7 +16,7 @@ export const ROLES: Record<string, string[]> = {
 }
 
 /** Files outside the rule: entries, registries, catalogues, config, workers, declarations, tests and stories. */
-export const EXEMPT = [
+const EXEMPT = [
   /(^|\/)index\.tsx?$/,
   /(^|\/)routes\.ts$/,
   /\/i18n\/catalogues\/(?:en|id)\.ts$/,

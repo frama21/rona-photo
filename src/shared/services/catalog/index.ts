@@ -44,7 +44,7 @@ export {
   undoLibraryAction,
   visibleImages
 } from "./helpers"
-export type { Ambiguity, ImportSummary, OpenFolderOutcome, ReconcileResult } from "./types"
+export type { Ambiguity, ImportSummary, OpenFolderOutcome } from "./types"
 
 export { useCatalogMarks, useThumbnail } from "./hooks"
 export {

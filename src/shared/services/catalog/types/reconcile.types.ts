@@ -1,7 +1,5 @@
 import type { ReconcileResult } from "@/core/project"
 
-export type { ReconcileResult } from "@/core/project"
-
 /** What "Open folder" did with the folder. */
 export type OpenFolderOutcome =
   /** Cancelled at the picker. */

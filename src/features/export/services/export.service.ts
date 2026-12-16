@@ -58,7 +58,7 @@ import type { ExportBatch, ExportCheckpoint, ExportDestination, ExportResult } f
 import { useAppStore } from "@/app/stores"
 import { DOWNLOADS, LAST_EXPORT_DIR_KEY, LAST_SETTINGS_KEY } from "@/features/export/constants"
 
-export { buildFileName, canCopyOriginalExif } from "@/core/export"
+export { buildFileName } from "@/core/export"
 
 /**
  * The settings of the last export, remembered across sessions.

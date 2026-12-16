@@ -10,7 +10,7 @@ export const ROOT = resolve(import.meta.dirname, "..")
  * Element types, first match wins (specific patterns first). `re` runs on the repo-relative posix path; the capture
  * groups become `captures` (`module` for src/features/<module>).
  */
-export const ELEMENTS: { type: string; re: RegExp; captures?: string[] }[] = [
+const ELEMENTS: { type: string; re: RegExp; captures?: string[] }[] = [
   { type: "app-stores", re: /^src\/app\/(stores|config)(\/|$)/ },
   { type: "app-paths", re: /^src\/app\/router\/paths(\/index|\.ts)?$/ },
   { type: "app", re: /^src\/app(\/|$)/ },

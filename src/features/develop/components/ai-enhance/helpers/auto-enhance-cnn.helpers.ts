@@ -9,7 +9,7 @@ import type { EditorState } from "../../../types"
 import { TWEEN_MS } from "@/features/develop/components/ai-enhance/constants"
 import { prefersReducedMotion } from "@/shared/helpers"
 
-export { blendAutoEnhance, decodeAutoEnhanceCNNOutput } from "@/core/ai"
+export { blendAutoEnhance } from "@/core/ai"
 export { computeAutoEnhanceCNN } from "@/core/ai"
 
 /**
