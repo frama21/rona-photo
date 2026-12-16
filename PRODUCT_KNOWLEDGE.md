@@ -487,8 +487,10 @@ opens it on mount (resetting zoom and tools), and again whenever the active phot
 
 - it debounces for about one second (adaptive), builds the database from the catalog, and writes it through the
   storage facade;
+- every finished edit is noted in a journal at once, so it survives a tab that dies before the save;
 - writes are atomic, with a `.bak` backup for recovery;
-- large catalogs are sharded;
+- large catalogs are sharded, with a checksum per shard; a catalog that cannot be read whole opens read-only;
+- two tabs on one project never overwrite each other: the later one asks, and the version not used is kept as a file;
 - opening or closing a project is not an edit and does not save; selection, filters, sort and view changes never
   save.
 

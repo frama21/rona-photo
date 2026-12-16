@@ -4,6 +4,48 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Nothing you did is lost or ends up on the wrong photo when two things happen at once. First step of the headless core
+(ADR-0058); the app looks the same.
+
+### Added
+
+- **Edits survive a tab that dies.** Every finished edit is noted at once and put back the next time the project opens,
+  instead of waiting for the save about a second later. If the project was saved elsewhere in the meantime, the edits
+  that do not fit that version are kept in a file beside it.
+- **Leaving a project during an import asks first.** Closing it or opening another one offers to stop the import; the
+  photos already imported stay.
+- **Imports and exports wait their turn.** A second one starts when the first has finished, and the status bar says it
+  is waiting.
+
+### Changed
+
+- **An export never replaces an original.** With the same name and format beside the original, the new file gets a
+  number (`photo-1.jpg`). A file from an earlier export is still replaced as before.
+- **Undoing a batch edit** leaves photos you edited since as they are, and keeps ratings and other marks given since.
+  The message says how many were left alone.
+- **Reload and Keep mine**, asked when a project changed outside RONA, keep the version that was not used as a file
+  beside the project.
+- **AI agents** are told RONA is busy while you drag a Develop control.
+
+### Fixed
+
+- A second export started during the first one could leave both without any file.
+- Photos from an import still running could be added to the project opened next.
+- Two tabs on one project could overwrite each other's edits; the later one now asks.
+- "Saved" was shown while the newest edit had not been written yet.
+- In browser-storage projects of more than 1,000 photos, a part of the project file that could not be read was skipped
+  and then lost with the next save. It is now read from its backup; if that fails too, the project opens read-only.
+- A backup is also used when the project file is missing, and a backup that cannot be written is reported.
+- Opening two projects quickly could show the one clicked first.
+- Auto, Auto WB, Auto Upright, Remove CA, AI masks, imported LUTs and a slider still held wrote to the photo open at the
+  end instead of the one they were started on.
+- AI Enhance could write into another project, or undo edits made while it ran.
+- Masks removed by a reset or a batch undo came back with the next edit.
+- An older LUT could replace a newer one on screen, and a photo could go blank while its image was still in use.
+- A closing message could leave an invisible area that blocked clicks below it.
+
 ## [2.13.0] - 2026-12-14
 
 Install RONA from Settings, rename a project from the recent list, GitHub links, a Help button that opens the
